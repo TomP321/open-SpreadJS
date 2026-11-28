@@ -8,7 +8,9 @@ import { FunctionArgumentsBody, InsertFunctionBody } from './FunctionDialogs.js'
 import { GoToBody, GoToSpecialBody, SeriesBody } from './GoToDialogs.js';
 import { CellStatesManagerBody, CreateCellStateBody } from './CellStatesDialogs.js';
 import { NewFormattingRuleBody, RuleManagerBody } from './ConditionalFormattingDialogs.js';
-import { ChangeChartTypeBody } from './ChartTypeDialogs.js';
+import { CfQuickRuleBody } from './CfQuickRuleDialog.js';
+import { ChangeChartTypeBody, InsertChartBody } from './ChartTypeDialogs.js';
+import { HiddenEmptyCellsBody, SelectDataBody } from './SelectDataDialogs.js';
 import { NewTableStyleBody, NewPivotStyleBody } from './TableStyleDialogs.js';
 import { FormulaSparklineBody } from './FormulaSparklineDialogs.js';
 import { BarcodeBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, RangePickButton, SlicerFieldList } from './InsertDialogs.js';
@@ -57,11 +59,21 @@ function interpolate(value: unknown, data: Record<string, unknown>, resources: u
   return out;
 }
 
+/** TASK 121: the first interactive control inside a dialog body — what the dialog focuses on open. */
+const DIALOG_FOCUSABLE_SELECTOR = [
+  '.gc-dialog-content input:not([disabled])',
+  '.gc-dialog-content textarea:not([disabled])',
+  '.gc-dialog-content select:not([disabled])',
+  '.gc-dialog-content button:not([disabled])',
+  '.gc-dialog-content [tabindex="0"]',
+].join(', ');
+
 export function DialogHost({ designer }: { designer: Designer }): React.ReactElement {
   const dialog = designer.dialog!;
   const template = dialog.template;
   const [data, setData] = useState<DialogData>(() => dialog.data);
   const [, setNonce] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
   // Adopt data replaced from OUTSIDE the host (the Rules Manager's scope dropdown and `Apply`
   // re-read the live rules via designer.refreshConditionalRuleManager, which assigns a fresh
   // dialog.data object): without this sync the dialog body would keep showing the old snapshot.
@@ -77,11 +89,83 @@ export function DialogHost({ designer }: { designer: Designer }): React.ReactEle
     const key = (event: KeyboardEvent): void => {
       if (event.type === 'keydown' && event.timeStamp < openedAt - 1) return;
       if (event.key === 'Escape') designer.closeDialog(dialog.name, false);
-      if (event.key === 'Enter' && !(event.target instanceof HTMLTextAreaElement)) designer.closeDialog(dialog.name, true);
+      // TASK 121: Enter activates the dialog's DEFAULT button — OK on most dialogs, but
+      // "Find Next" on Find (which stays open), so Enter must CLICK the primary footer
+      // button instead of always submitting with OK. Enter on a focused button belongs to
+      // that control (native click), as does Enter on a list option or in a textarea.
+      // (Measured on the trial's Format Cells and Find and Replace dialogs.)
+      if (event.key === 'Enter' && !event.defaultPrevented) {
+        const enterTarget = event.target;
+        if (enterTarget instanceof HTMLElement
+          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) return;
+        const dialogRoot = dialogRef.current;
+        const primary = dialogRoot?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary:not([disabled])');
+        if (primary) primary.click();
+        else designer.closeDialog(dialog.name, true);
+      }
     };
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('keydown', key); };
   }, [designer, dialog.name]);
+  // TASK 121: every list option and radio cell of a dialog body is a keyboard stop (the trial's
+  // Format Cells category list does exactly this); widgets that already manage their own keyboard
+  // model (CustomSelect, the Name Manager filter) carry a tabIndex and are skipped. Runs before
+  // the initial-focus effect below so a freshly opened dialog can land on an option.
+  useEffect(() => {
+    const root = dialogRef.current;
+    if (!root) return;
+    for (const el of root.querySelectorAll<HTMLElement>('[role=option]:not([tabindex]), [role=radio]:not([tabindex])')) {
+      if (el.closest('.gc-custom-select, .gc-name-filter-select')) continue;
+      el.tabIndex = 0;
+    }
+  });
+  // TASK 121: initial focus + focus restoration, as the trial does it: opening a dialog moves
+  // focus into its body (Format Cells → the selected category item, Find → the "Find what"
+  // input); closing returns focus to what had it before (the grid or the ribbon).
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const root = dialogRef.current;
+    // Prefer a body control over the dialog's own tab strip (the trial lands on the selected
+    // category / the checked radio / the Find input, not on a tab); if only the strip is
+    // focusable, use it. A SELECTED option or CHECKED radio wins over the plain first stop —
+    // the trial opens Format Cells on "General" and Go To Special on the checked radio.
+    const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab]')) : [];
+    const first = stops.find((el) => el.matches('[role=option][aria-selected="true"], [role=radio][aria-checked="true"]')) ?? stops[0] ?? (root ? root.querySelector<HTMLElement>('[role=tab]') : null);
+    (first ?? root?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary'))?.focus();
+    return () => {
+      if (previous && previous.isConnected && document.contains(previous)) previous.focus();
+    };
+  }, [dialog.name]);
+  // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
+  // the caret (and the selection, as in the trial's single-selection lists), Space activates.
+  // Enter deliberately bubbles: DialogHost's document handler submits the dialog's default
+  // button, which is what Enter on a list row does on the trial.
+  // Selection follows the caret in single-selection lists; in multi-selection ones (Unhide
+  // sheets) the arrows must not throw away the selection, so the click carries Ctrl.
+  const activateRow = (el: HTMLElement): void => {
+    if (el.closest('[aria-multiselectable="true"]')) el.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+    else el.click();
+  };
+  const onDialogKeyDown = (event: React.KeyboardEvent): void => {
+    const target = event.target as HTMLElement;
+    if (!target.matches('[role=option], [role=radio]')) return;
+    if (target.closest('.gc-custom-select, .gc-name-filter-select')) return;
+    const role = target.getAttribute('role');
+    const siblings = target.parentElement ? Array.from(target.parentElement.children).filter((sibling) => sibling.getAttribute('role') === role) : [];
+    const at = siblings.indexOf(target);
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') && siblings.length > 1) {
+      const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+      if (role === 'radio' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return; // grids with own handler
+      event.preventDefault(); event.stopPropagation();
+      const next = siblings[Math.max(0, Math.min(siblings.length - 1, at + (forward ? 1 : -1)))] as HTMLElement;
+      next.focus();
+      activateRow(next);
+    }
+    else if (event.key === ' ') {
+      event.preventDefault(); event.stopPropagation();
+      activateRow(target);
+    }
+  };
   const update = (path: string | undefined, value: unknown): void => {
     if (!path) return;
     setData((previous) => {
@@ -102,7 +186,11 @@ export function DialogHost({ designer }: { designer: Designer }): React.ReactEle
     <div className="gc-designer-dialog-overlay" data-template={dialog.name} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) designer.closeDialog(dialog.name, false); }}>
       {/* TASK 70: the aria-label follows the same dynamic title as the header, so dialogs whose
         * title changes at runtime (Text to Columns: "... Wizard - Step 2 of 3") expose it too. */}
-      <div className="gc-designer-dialog gc-dialog" role="dialog" aria-modal={template.modal !== false} aria-label={String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name)} data-template={dialog.name}>
+      {/* TASK 111: the active tab is exposed so a tabbed dialog can size itself per tab
+        * (the trial's Find and Replace dialog grows to 527 x 241 on the Replace tab). */}
+      {/* TASK 130 (official AX diff): the trial dialogs expose role=dialog + aria-label only — no
+          aria-modal and no aria-labelledby — so we match that exactly. */}
+      <div ref={dialogRef} onKeyDown={onDialogKeyDown} className="gc-designer-dialog gc-dialog" role="dialog" aria-label={String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name)} data-template={dialog.name} data-active-tab={activeTab}>
         <div className="gc-dialog-header">
           <div className="gc-dialog-title">{String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources))}</div>
           <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
@@ -118,6 +206,7 @@ export function DialogHost({ designer }: { designer: Designer }): React.ReactEle
           {buttons.map((button, index) => (
             <button
               key={index}
+              aria-label={resolveText(button.text, designer.resources)}
               className={`gc-dialog-button${button.buttonType === 'Ok' || (button.primaryWhenTab !== undefined && (Array.isArray(button.primaryWhenTab) ? button.primaryWhenTab.includes(activeTab ?? '') : button.primaryWhenTab === activeTab)) ? ' gc-dialog-button-primary' : ''}${button.className ? ` ${button.className}` : ''}`}
               disabled={button.disabled}
               onClick={() => {
@@ -192,10 +281,12 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'Button':
       return <button className={`gc-dialog-secondary${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</button>;
     case 'List':
+      // TASK 121: the options are keyboard stops; the dialog-wide arrow/Space model in
+      // DialogHost moves the caret with the selection, Space activates, Enter is the default.
       return (
         <div className={`gc-dialog-list${cls}`}>
           {((component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? []).map((item, index) => (
-            <div key={index} className={`gc-dialog-list-item${String(value) === String(item.value) ? ' selected' : ''}`} onClick={() => set(item.value)}>{resolveText(String(item.text ?? ''), resources)}</div>
+            <div key={index} role="option" tabIndex={0} aria-selected={String(value) === String(item.value)} className={`gc-dialog-list-item${String(value) === String(item.value) ? ' selected' : ''}`} onClick={() => set(item.value)}>{resolveText(String(item.text ?? ''), resources)}</div>
           ))}
         </div>
       );
@@ -259,8 +350,19 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <NewFormattingRuleBody designer={ctx.designer} data={data} update={update} />;
     case 'RuleManagerEditor':
       return <RuleManagerBody designer={ctx.designer} data={data} update={update} />;
+    /* TASK 109: the Conditional Format quick rules (Greater Than…, Top 10 Items…, …). */
+    case 'CfQuickRuleEditor':
+      return <CfQuickRuleBody designer={ctx.designer} data={data} update={update} />;
     case 'ChangeChartTypeEditor':
       return <ChangeChartTypeBody designer={ctx.designer} data={data} update={update} />;
+    /* TASK 109: the Insert ▸ Charts dialog body. */
+    case 'InsertChartEditor':
+      return <InsertChartBody designer={ctx.designer} data={data} update={update} />;
+    /* TASK 116: the Select Data Source dialog and its sub-dialogs. */
+    case 'SelectDataEditor':
+      return <SelectDataBody designer={ctx.designer} data={data as never} update={update} />;
+    case 'HiddenEmptyCellsEditor':
+      return <HiddenEmptyCellsBody data={data} update={update} />;
     case 'FunctionArgumentsEditor':
       return <FunctionArgumentsBody designer={ctx.designer} data={data} update={update} />;
     case 'SpreadSettingsEditor':
@@ -273,7 +375,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <TabStyleEditor data={data} update={update} />;
     case 'MoveOrCopySheetList':
       return <div className="gc-dialog-list gc-move-copy-list" role="listbox" aria-label={dh(ctx.designer, 'beforeSheet', 'Before sheet:')}>
-        {[...(data.names as string[]).map((name) => ({ label: name, value: name })), { label: dh(ctx.designer, 'moveToEnd', '(move to end)'), value: '(move to end)' }].map((row) => <div key={row.value} role="option" aria-selected={data.before === row.value} className={`gc-dialog-list-item${data.before === row.value ? ' selected' : ''}`} onClick={() => update('before', row.value)}>{row.label}</div>)}
+        {[...(data.names as string[]).map((name) => ({ label: name, value: name })), { label: dh(ctx.designer, 'moveToEnd', '(move to end)'), value: '(move to end)' }].map((row) => <div key={row.value} role="option" tabIndex={0} aria-selected={data.before === row.value} className={`gc-dialog-list-item${data.before === row.value ? ' selected' : ''}`} onClick={() => update('before', row.value)}>{row.label}</div>)}
       </div>;
     case 'TabColorEditor':
       return <TabColorEditor designer={ctx.designer} data={data} update={update} />;
@@ -358,12 +460,27 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
   const names = data.names as string[];
   const selected = data.selected as string[];
   const [anchor, setAnchor] = useState(0);
-  return <div className="gc-dialog-list gc-unhide-sheet-list" role="listbox" aria-label={dh(designer, 'unhideSheets', "Unhide one or more sheets:")} aria-multiselectable="true" tabIndex={0}>
-    {names.map((name, index) => <div key={name} role="option" aria-selected={selected.includes(name)} className={`gc-dialog-list-item${selected.includes(name) ? ' selected' : ''}`}
+  // TASK 121: the list is keyboard-driven — arrows move the highlighted row, Space toggles it.
+  const [cursor, setCursor] = useState(0);
+  return <div className="gc-dialog-list gc-unhide-sheet-list" role="listbox" aria-label={dh(designer, 'unhideSheets', "Unhide one or more sheets:")} aria-multiselectable="true" tabIndex={0}
+    onKeyDown={(event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); event.stopPropagation(); setCursor((at) => Math.max(0, Math.min(names.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))); }
+      else if (event.key === 'Home') { event.preventDefault(); event.stopPropagation(); setCursor(0); }
+      else if (event.key === 'End') { event.preventDefault(); event.stopPropagation(); setCursor(names.length - 1); }
+      else if (event.key === ' ') {
+        event.preventDefault(); event.stopPropagation();
+        const name = names[cursor];
+        if (name) update('selected', selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]);
+        setAnchor(cursor);
+      }
+    }}>
+    {names.map((name, index) => <div key={name} role="option" aria-selected={selected.includes(name)} className={`gc-dialog-list-item${selected.includes(name) ? ' selected' : ''}${cursor === index ? ' active' : ''}`}
+      onMouseEnter={() => setCursor(index)}
       onClick={(event) => {
         if (event.shiftKey) update('selected', names.slice(Math.min(anchor, index), Math.max(anchor, index) + 1));
         else if (event.ctrlKey || event.metaKey) { update('selected', selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]); setAnchor(index); }
         else { update('selected', [name]); setAnchor(index); }
+        setCursor(index);
       }}>{name}</div>)}
   </div>;
 }
@@ -387,6 +504,10 @@ function NameManager({ designer, data, update }: { designer: Designer; data: Rec
   }
   const selected = visible.find((entry) => entry.id === data.selected) ?? visible[0];
   const [filterOpen, setFilterOpen] = useState(false);
+  // TASK 121: keyboard model for the filter combo (arrows move the highlight, Enter picks,
+  // Escape closes just the popup). `filterHl` indexes the whole popup list, first row "Filter".
+  const filterEntries: [string, string][] = [['', 'Filter'], ...(nameFilters as [string, string][])];
+  const [filterHl, setFilterHl] = useState(0);
   const filterLabel = nameFilterLabel(filter);
   return <div className="gc-name-manager">
     <div className="gc-name-toolbar">
@@ -397,13 +518,34 @@ function NameManager({ designer, data, update }: { designer: Designer; data: Rec
         <div className={`gc-name-filter-select${filterOpen ? ' open' : ''}`}>
           <div className="gc-name-filter-field" role="combobox" aria-expanded={filterOpen} aria-haspopup="listbox" aria-label={dh(designer, 'filterWith', 'Filter with:')} tabIndex={0}
             onClick={() => setFilterOpen((open) => !open)}
-            onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); setFilterOpen(true); } }}>
+            onKeyDown={(event) => {
+              // TASK 121: the combo's popup takes Enter/Escape/Space/arrows — Enter picks the
+              // highlighted filter, Escape closes only the popup (the dialog stays open).
+              if (filterOpen) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault(); event.stopPropagation(); setFilterOpen(false);
+                  update('filter', filterEntries[filterHl]?.[0] ?? '');
+                }
+                else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFilterOpen(false); }
+                else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault(); event.stopPropagation();
+                  setFilterHl((at) => Math.max(0, Math.min(filterEntries.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1))));
+                }
+                else if (event.key === 'Home' || event.key === 'End') {
+                  event.preventDefault(); event.stopPropagation();
+                  setFilterHl(event.key === 'Home' ? 0 : filterEntries.length - 1);
+                }
+                return;
+              }
+              if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); setFilterOpen(true); setFilterHl(0); }
+            }}>
             <span className="gc-name-filter-text">{filter ? dh(designer, `nameFilter${filter}`, filterLabel) : dh(designer, 'filter', 'Filter')}</span>
             <span className="gc-name-filter-arrow" aria-hidden="true"><i /></span>
           </div>
           {filterOpen && <div className="gc-name-filter-list" role="listbox" aria-label={dh(designer, 'filterWith', 'Filter with:')}>
-            {[['', 'Filter'] as [string, string], ...nameFilters].map(([value, label]) => (
-              <div key={label} role="option" aria-selected={filter === value} className={`gc-dialog-list-item${filter === value ? ' selected' : ''}`}
+            {filterEntries.map(([value, label], index) => (
+              <div key={label} role="option" aria-selected={filter === value} className={`gc-dialog-list-item${filter === value ? ' selected' : ''}${index === filterHl ? ' active' : ''}`}
+                onMouseEnter={() => setFilterHl(index)}
                 onClick={() => { setFilterOpen(false); update('filter', value); }}>{dh(designer, value ? `nameFilter${value}` : 'filter', label)}</div>
             ))}
           </div>}
@@ -418,7 +560,7 @@ function NameManager({ designer, data, update }: { designer: Designer; data: Rec
         </th>;
       })}</tr></thead><tbody>{visible.map((entry) => <tr key={entry.id} role="option" aria-selected={entry.id === selected?.id} tabIndex={0}
         onClick={() => update('selected', entry.id)} onDoubleClick={() => designer.showNewName(entry.id)}
-        onKeyDown={(event) => { if (event.key === 'Enter') designer.showNewName(entry.id); }}>
+        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); designer.showNewName(entry.id); } }}>
         <td>{entry.name}</td><td>{valueOf(entry)}</td><td>{entry.refersTo}</td><td>{entry.scope}</td><td>{entry.comment}</td></tr>)}</tbody></table>
     </div>
   </div>;
@@ -432,7 +574,7 @@ function ValidationCriteria({ designer, data, update }: { designer: Designer; da
   return <div className="gc-validation-criteria">
     <fieldset><legend>{dh(designer, 'validationCriteria', "Validation Criteria")}</legend></fieldset>
     <div className="gc-dv-allow-row"><label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'List', 'Date', 'Time', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
-      <div><CustomCheckbox disabled={any} checked={data.ignoreBlank !== false} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
+      <div><CustomCheckbox checked={data.ignoreBlank === true} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
       {list && <CustomCheckbox checked={data.inCellDropdown !== false} onChange={(next) => update('inCellDropdown', next)} label={dh(designer, 'inCellDropdown', "In-cell dropdown")} />}</div>
     </div>
     {!list && !custom && <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>}
@@ -531,13 +673,24 @@ function TabControl({ component, data, ctx, update }: { component: IComponentRen
   const current = items[active];
   return (
     <div className={`gc-dialog-tabs${component.className ? ` ${component.className}` : ''}`}>
-      <div className="gc-dialog-tab-bar" role="tablist">
+      <div className="gc-dialog-tab-bar" role="tablist" onKeyDown={(event) => {
+        // TASK 121: arrow keys move between the tabs of a tabbed dialog (the active tab is the
+        // single Tab stop of the strip; Enter/Space work through the native button).
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        const source = event.target as HTMLElement;
+        const index = Array.prototype.findIndex.call(event.currentTarget.children, (tab: Element) => tab === source);
+        if (index < 0) return;
+        event.preventDefault();
+        const next = (index + (event.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length;
+        setActive(next);
+        (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+      }}>
         {items.map((item, index) => (
-          <button key={item.key ?? index} role="tab" aria-selected={index === active} className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{interpolate(item.text, data, ctx.designer.resources)}</button>
+          <button key={item.key ?? index} role="tab" aria-selected={index === active} tabIndex={index === active ? 0 : -1} className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{interpolate(item.text, data, ctx.designer.resources)}</button>
         ))}
       </div>
       <div className="gc-dialog-tab-panel" role="tabpanel">
-        {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}
+        {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={`${active}-${index}`} component={child} data={data} ctx={ctx} update={update} />)}
       </div>
     </div>
   );

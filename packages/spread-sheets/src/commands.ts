@@ -100,7 +100,9 @@ export class CommandManager {
     // object; only an explicit `false` marks failure (TASK 44 probes).
     const result = command.execute(this.context, options, false);
     if (result === false) return false;
-    if (command.canUndo && this.context.options?.allowUndo !== false)
+    // TASK 112: a command may report `options._noChange` (editCell on identical content — the
+    // trial records nothing for such a commit), so the undo stack must not receive an entry.
+    if (command.canUndo && this.context.options?.allowUndo !== false && (options as { _noChange?: boolean })._noChange !== true)
       this.history.add({
         // Shallow copy only: options may legitimately carry live objects
         // (sheet instances, Range arrays), which a deep clone would recurse into.

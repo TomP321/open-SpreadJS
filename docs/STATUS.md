@@ -9379,3 +9379,2183 @@ container. `docs/API_COVERAGE.md` regenerated, coverage stays 207/207 classes,
 - The regenerated `docs/API_COVERAGE.md` M5 note now lists the implemented filter-menu
   choices and paste options; the remaining context-menu items and date-mask editing stay
   honest NotImplemented (part 2 scope).
+
+## TASK 101 — Burn down the NotImplemented stubs, part 3: Sparklines / Barcode / Shapes / Tables / FloatingObjects / Comments / Touch (2026-11-23)
+
+All 70 `stubs.json` entries of the seven contracted namespaces are gone (the fallback
+installer no longer touches these classes; the remaining 348 entries belong to other
+namespaces). No member turned out to be unimplementable - nothing stayed stubbed.
+
+### Before -> after (stubs.json entries per namespace)
+
+| Namespace | Entries before | Declared members before | Entries after |
+| --- | ---: | ---: | ---: |
+| GC.Spread.Sheets.Sparklines | 28 | 29 | 0 |
+| GC.Spread.Sheets.Barcode | 12 | 0 | 0 |
+| GC.Spread.Sheets.Shapes | 10 | 84 | 0 |
+| GC.Spread.Sheets.Tables | 8 | 186 | 0 |
+| GC.Spread.Sheets.FloatingObjects | 4 | 42 | 0 |
+| GC.Spread.Sheets.Comments | 4 | 33 | 0 |
+| GC.Spread.Sheets.Touch | 4 | 17 | 0 |
+| **Total** | **70** | **391** | **0** |
+
+### What was implemented
+Runtime reflection showed two kinds of remaining surface inside these namespaces:
+
+* 10 throwing `NotImplemented` accessors on class prototypes for declared data
+  properties: `Sparkline.row/column`, `SparklineGroup.setting/sparklineType`,
+  `SparklineSetting.options`, `FloatingObject.typeName`, `ShapeStyle.fill/line/
+  textEffect/textFrame`. Each now gets a real prototype descriptor from our own
+  code via `instanceProperties(...)` (lazy accessor shadowed by the instance
+  field the constructors create - the same pattern as `Range`, `Rect` and
+  `Style`), so the fallback never runs and reads/writes behave like the trial.
+* 16 declared members that only reached the subclasses through the fallback's
+  inherited-descriptor copies: `ShapeBase.allowMove/allowResize/dynamicMove/
+  dynamicSize/isLocked/isSelected/isVisible` (declared on `ShapeBase` in the
+  public contract, implemented on `FloatingObject`), `Shape.adjustments/
+  getFormula/rotate/setFormula/style/type` (implemented on the shared shape
+  base) and `CustomTableThemeManager.all/get/update` (implemented on
+  `CustomThemeManagerBase`). The trial declares these own on every class, so
+  our subclasses now re-declare them as thin `super`-delegating methods
+  (same pattern as the existing `ConnectorShape`/`CameraShape` overrides) and
+  the prototypes own them natively.
+
+Everything else in the seven namespaces (all 282 declared methods, the 84 static
+`TableThemes`, the 23 extended sparkline classes, the 11 `Barcode` symbology
+classes over `SparklineEx`, Comment/CommentManager/Padding, the three Touch
+classes, ShapeCollection/GroupShape and the `Table*` model) was already a real
+implementation; removing the entries only removed the fallback guarantee, which
+the compat reflection test (`packages/compat/test/stubs.test.ts`, unchanged)
+now verifies against our own prototype members.
+
+### Tests (one unit test per declared member; existing tests untouched)
+`test/task101-sparklines.test.ts` (53), `test/task101-barcode.test.ts` (13),
+`test/task101-shapes.test.ts` (78), `test/task101-tables.test.ts` (187),
+`test/task101-floating-objects.test.ts` (44), `test/task101-comments.test.ts` (35),
+`test/task101-touch.test.ts` (18) - 428 tests, each declared member of the 391
+covered individually (the 12 class entries without declared members - the 11
+symbology classes and `Padding` - get class contract tests through their
+inherited members). Expected values reuse the trial semantics already pinned by
+the existing probe-based tests (TASK 44/46/81 etc.); the tables test recorded
+the trial's `tables.add(name, x, y, rowCount, colCount)` rectangle convention
+(header inside the passed range, `getStyleName()` lower-cased) as implemented by
+the existing table tests.
+
+### Gate status
+Run once at the end (all green): `pnpm -r build` ok; `pnpm coverage:api` 207/207
+classes, 1796/1796 methods, 252/252 enums, 1369/1369 declarations (100.0%, no gap
+lines for the seven namespaces); `pnpm -r typecheck` ok; `pnpm -r test` ok (core
+139 files / 3576 tests including the 428 new ones, compat 4 / 255 with the
+fallback reflection test still asserting descriptors for every inventory member,
+designer 44 / 386, all other packages and apps green); `pnpm lint` ok.
+
+## TASK 102 — NotImplemented stub burn-down, part 4: Slicers/Timeline, GanttSheet, FormulaPanel, CalcEngine, Charts, DataCharts, Pivot, DataRange, ContextMenu (2026-11-23)
+
+Before/after entry counts in `packages/spread-sheets/src/generated/stubs.json` (entries removed after runtime verification; coverage stays 100 %):
+
+| Namespace (pruned entries) | Entries before | Members before | after | New unit tests |
+| --- | ---: | ---: | ---: | ---: |
+| GC.Spread.Sheets.Slicers | 14 | 152 | 0 | 152 (task102-slicers) |
+| GC.Spread.Slicers (GeneralSlicerData) | 2 | 28 | 0 | 28 (task102-slicers) |
+| GC.Spread.Sheets.GanttSheet | 17 | 162 | 0 | 162 (task102-gantt-model/view) |
+| GC.Spread.Sheets.FormulaPanel | 10 | 8 | 0 | 15 (task102-formulapanel-calcengine, with Commands/findControl) |
+| GC.Spread.Sheets.CalcEngine | 9 | 0 (8 functions) | 0 | 8 (task102-formulapanel-calcengine) |
+| GC.Spread.CalcEngine (+Functions, +LanguagePackages) | 14 | 24 | 0 | 33 (task102-formulapanel-calcengine) |
+| GC.Spread.Sheets.Charts | 6 | 77 | 0 | 81 (task102-charts) |
+| GC.Spread.Sheets.DataCharts | 4 | 34 | 0 | 34 (task102-datacharts-datarange-menu) |
+| GC.Spread.Pivot (PivotTable, views, styles, themes, panel, both pivot slicers) | 11 | 293 | 0 | 217 (task102-pivot) + 86 (task102-pivot-slicers) |
+| GC.Spread.Sheets.DataRange | 3 | 8 | 0 | 8 (task102-datacharts-datarange-menu) |
+| GC.Spread.Sheets.ContextMenu | 3 | 7 | 0 | 7 (task102-datacharts-datarange-menu) |
+| GC.Spread.Sheets.PivotTableManager | 1 | 7 | 0 | 7 (task102-pivot) |
+| Total | 94 | 800 | 0 | 835 |
+
+Reflection first (probe `.probe/t102/sweep.mjs` over the built dist): nearly every declared member already had a real runtime descriptor; the `NotImplemented` fallback applied to exactly fifteen declared data properties (listed below),
+all fixed in the product with the standard `instanceProperties` prototype accessor (the constructor keeps storing the value on the instance). The compat gate `packages/compat/test/stubs.test.ts` additionally requires an own prototype descriptor for EVERY declared member, so 69 further instance-only data properties of these namespaces (the trial stores them on instances too — `GanttGridlines.*`, `Timescale.*`, `CalendarSettings.*`, `Project.*`, `Task.level/taskNumber/rowIndex`, `Function.name/minArgs/maxArgs/typeName`, `PivotTable.options/views`, `Chart.typeName`, `ContextMenu.menuData/menuView`, `GeneralSlicerData.columnNames/data`, …) received the same accessor (their values are unchanged real data; the fallbacks used to mask the missing descriptor):
+
+- `GC.Spread.CalcEngine.Expression.type` (src/calc/api.ts) — the parser always assigns a real type; the fallback-only descriptor is gone.
+- `GanttSheet.Calendar.name`, `GanttSheet.CustomWorkWeek.start/finish` (src/gantt/calendar.ts).
+- `GanttSheet.TaskDependency.from/to`, `GanttSheet.Task.name/parent` (src/gantt/dependency.ts, project.ts).
+- `GanttSheet.GanttGridlines.statusDate`, `GanttSheet.TimescaleTier.formatter/unit`, `GanttSheet.TaskbarStyleRule.name/style/typeName` (src/gantt/appearance.ts).
+- `GanttSheet.GanttSheet.progressLine` (src/gantt/sheet/index.ts) — stays `undefined` until a progress line is set, like the trial.
+
+Second finding: pruned entries also used to make `installFallbacks` copy *inherited* descriptors onto the subclass prototype (`Chart`/`DataChart`/`PivotTableItemSlicer`/`PivotTableTimelineSlicer` share the `FloatingObject` anchor surface, `GanttSheet` the paint-suspension pair). With the entries gone the copy stopped happening, so the product now declares them explicitly through the new `ownMembers(ctor, ...names)` helper (src/not-implemented.ts, documented: same descriptor, installed by the class, not by the stub mechanism). Behaviour is unchanged; `pnpm coverage:api` counts them as own real members again.
+
+Behavioural gaps the member tests found (all fixed in the product, none by weakening a test): none beyond the eleven properties — the trials measured during earlier tasks held (e.g. `dynamicSize(true)` is ignored while `dynamicMove` is off, `Task.predecessors` answers the comma-joined numbers string, `getRangePivotAreas` answers a name-keyed object).
+
+Trial-mirroring bounds recorded here (members exist and behave like the reference, not "missing"):
+- `GanttSheet.Timescale.scroll/scrollBy/scrollOneTick/scrollTo/zoomAuto/zoomToRange` keep the viewport-independent state and warn in dev builds (the official runtime needs the Gantt chart viewport for the pixel work; no data loss).
+- `Charts.Chart.getHost` throws the same `since version 17.0.0 ...` error as the trial (legacy-charts plugin only).
+- `GanttSheet.Collection.length` stays the trial's non-callable number accessor; `Task.setValue` stays the trial-observed no-op.
+- `GanttSheet.GanttSheet` `IProgressLine.pathType` is the trial's object form `{returnToReferenceDate, pointConnectionType}`.
+
+New tests (one per declared member, all behavioural): `test/task102-slicers.test.ts` (181), `test/task102-pivot-slicers.test.ts` (86), `test/task102-gantt-model.test.ts` (115), `test/task102-gantt-view.test.ts` (47), `test/task102-charts.test.ts` (81), `test/task102-datacharts-datarange-menu.test.ts` (51), `test/task102-formulapanel-calcengine.test.ts` (57), `test/task102-pivot.test.ts` (217).
+
+Nothing in these namespaces proved non-implementable; every pruned member has exactly one test. `pnpm coverage:api`: classes 207/207, methods 1796/1796, enums 252/252, declarations 1369/1369 (all 100 %); the remaining "unsupported" list holds only entries owned by other namespaces (Data.Table.columns, CultureInfo equalCharacters/fontScriptCode, the report Commands variables handled by TASK 99). Note: the full `vitest run` on this machine showed three unrelated ~5.5 s timeout flakes (protection.test.ts x2, slicer-ui.test.ts x1) that pass in isolation and unthrottled.
+
+## TASK 103 — Selection and status bar details (2026-11-23)
+
+Black-box reference: the `?side=official` designer-compare page (trial 19.2.5), synthetic
+mouse events + real key presses; every measured answer is recorded in `.probe/t103/official-answers.json`.
+
+### 1. Status-bar number formatting (the reported `Average: 153.33333333333334`)
+- **Official measured**: every statistic number is `String(Number(value.toPrecision(10)))` —
+  10 significant digits, then plain number text: `460/3 -> 153.3333333`, float noise cleaned
+  (`0.1+0.2 -> 0.3`, `1234567.89+9876543.21 -> 11111111.1`), 13-digit sums cut to 10 digits
+  (`1234567890124 -> 1234567890000`), fixed notation below 1e21 (`2e20 -> 200000000000000000000`)
+  and JS exponential at/above it (`3e+21`, `1.5e+21`, `2e+300`, `3e-10`, `2e-7`). **Thousands-free and
+  culture-agnostic**: the official bar keeps dot decimals even with `CultureManager.culture('it-it')`
+  active and under `?lang=it` (the trial bundle registers no it culture; measured, see probe).
+- **Ours**: core `StatusBar.update()` (features/controls.ts) now paints through the new exported
+  `statusNumber()`; the DESIGNER bar (designer status-bar.tsx — the bar the user actually saw) uses the
+  same rule. Count semantics fixed on both: any cell with a value counts (empty strings and booleans
+  included; cleared cells do not), Average divides by the numerical count only
+  (`hello/0/5/''/7 -> Sum: 12 Count: 5 Average: 4`), stats hide when Count < 2.
+- **Paired check** (layout page, both iframes): ours is byte-identical to the official bar on
+  `B5:F5` (`Sum: 920 / Count: 5 / Average: 184`), `153.3333333`, `1234567890000`, `3e+21 / 1.5e+21`,
+  the Count-semantics case and the hidden-single case. `?lang=it`: numbers identical
+  (`Media: 153.3333333` vs official `Average: 153.3333333` — labels follow the loaded resources
+  package by design; the official harness loads resources-en, TASK 87/89 precedent).
+- **Tests**: `test/task103-statusbar-format.test.ts` (core, 20 tests, includes the it-it
+  culture-independence case) and designer `test/task103-designer-statusbar.test.ts` (9 tests,
+  rendered against the OFFICIAL core as data side).
+
+### 2. Row/column header selection (paired to the official interaction battery)
+Measured official answers, now matched by interaction.ts (all in `.probe/t103/official-answers.json`):
+- **Encoding**: interaction whole-axis selections carry the sheet extent, not `-1`:
+  whole row `[row,-1,span,sheetCols]`, whole column `[-1,col,sheetRows,span]`, corner
+  `[-1,-1,200,20]`; API `setSelection(3,-1,1,-1)` still round-trips the `-1` untouched
+  (official passthrough measured via getSelections + toJSON). The shift-header test's
+  expectations were re-encoded to this measured official shape (semantics/assertions unchanged).
+- **Ctrl+click headers**: adds independent whole-row/whole-column ranges; Ctrl+click on an
+  already-selected whole range toggles it off (active stays on the survivor) — was duplicating ranges.
+- **Shift+click cell<->header**: cell anchor -> whole rows/cols with the active cell kept; row-header
+  anchor -> cell gives the plain rectangle from the anchor's active cell; row-header anchor -> opposite
+  header kind extends whole columns from the anchor column; after Ctrl multi-selections a Shift+click
+  replaces only the LAST range (the others survive) — selectTo and the header branch fixed.
+- **Drags**: header->header continuous whole ranges; cell->row-header clamps to column 0;
+  header->cell keeps whole-row semantics; corner drag stays select-all; **Shift+drag measures
+  anchor -> pointer, not press point -> pointer** (anchor row 2 + drag header 5->8 -> rows 1..7;
+  anchor D3 + drag col headers A->E -> whole columns 3..4), active on the anchor.
+- **Shift+Arrow after header selections**: whole-row/whole-column selections extend along their own
+  axis (whole encoding preserved, active stays on the anchor, shrink past the anchor flips the range);
+  cross-axis Shift+Arrow and Shift+Arrow on select-all are no-ops (measured); plain arrows collapse to
+  the moved single cell (kept matching).
+- **Shift+Space / Ctrl+Space**: now implemented as internal `selectRow`/`selectColumn` shortcuts:
+  whole the row/column axis keeping the active cell; if the other axis is already whole the selection
+  becomes the whole sheet (Ctrl+Space on a whole row, Shift+Space on a whole column — measured chains);
+  applied to the last selection only under Ctrl multi-selections. Plain Space remains a no-selection
+  keystroke like the trial.
+- **Corner click**: select-all `[−1,−1,rows,cols]` with active A1 (encoding fixed) and extends correctly
+  as an anchor for subsequent Shift+clicks.
+- **Tests**: `test/task103-header-selection.test.ts` (24 tests, one per battery case) plus the
+  re-encoded `test/shift-header-select.test.ts` (5 tests) with two new official cases added
+  (Ctrl toggle-off, whole-row -> Shift+click column header).
+- **Paired browser battery**: 42 scenarios (all mouse cases + keyboard cases driven with real key
+  presses on both sides) — ours answers now identical to the official on every case.
+
+### Out of scope / observations
+- Official Ctrl+A is two-step (current region first, whole sheet on the second press); recorded in the
+  probe but not implemented (not in the task list; our Ctrl+A stays one-step select-all).
+- Official `CultureManager` in the trial bundle does not register an it-it culture info
+  (`getCultureInfo('it-it')` -> null) — consistent with the status bar never using culture separators.
+
+## TASK 104 — Designer ribbon icons flagged as "not done well" (own SVG; 2026-11-23)
+
+All work is hand-drawn vector geometry in `packages/spread-sheets-designer/src/icons.tsx`
+(+ one wiring line in `ribbon/controls.tsx`); colours/weights measured from black-box pairs
+(official | ours) at 1280 px, 2x DPI. Pair files: `.probe/t104/` (per-tab `*-pair.png`,
+`home-editing-flyout-pair.png`, `cmp_collapsed_groups.png`, per-icon `cmp-*.png`).
+
+### Fixed (re-measured against the official after each change)
+1. **Home > Editing > Fill** (`ribbon-button-edit-fill`): was a round grey box with a thin red
+   arrow + underline; now a tall white box with heavy dark top bar, dark bottom bar and a wide
+   solid orange down arrow — matches the official glyph (verdict: good match at 16 px).
+2. **Home > Editing > Clear** (`ribbon-button-edit-clear`): eraser enlarged from 22x12 to 25x15
+   units, body colour raised from pastel `#f2a09a` to saturated `#e05f5c`, white band + light
+   worn tip at the lower-left end (verdict: size/saturation now on par with the official).
+3. **Collapsed groups at 1280**:
+   - **Editing** (`ribbon-thumbnail-editing`): was a bare bar + giant arrow; now the official's
+     Fill-box glyph (dark top bar, orange arrow, grey frame; no bottom bar — the thumbnail
+     variant has none) (verdict: matches).
+   - **Styles** (`ribbon-thumbnail-styles`): brush redrawn as a heavy silver shaft with white
+     highlight and a blue bristle tip (was a thin double-stroke pencil); grid switched to the
+     official's grey frame with the 2x2 lower-right block filled steel blue (verdict: reads the
+     same; ours renders inside a 24 px box vs the trial's ~30 px — kept for layout stability).
+   - **Cells** (`ribbon-thumbnail-cells`): was a plain blue 3x3 grid; now the official's grey
+     grid + one blue cell + small corner tab + orange I-beam double arrow on top
+     (verdict: matches).
+4. **Home > Font > Fill Color** (`back-color-icon`): bucket enlarged with a darker outline and a
+     big blue paint blob; bottom bar changed from black to the trial's light grey band
+     (verdict: weight now comparable).
+5. **Insert > Charts gallery rows** (`ribbon-button-chart-column/-line/-pie/-combo/-scatter`):
+     series inks raised from near-pastel (`T69.paleBlue`/`#c9c9c9`) to solid Excel-like blue +
+     grey-white bars with darker axes; the pie is no longer a donut (full circle + 150° blue
+     sector); the line has the trial's flat-then-steep blue polyline; scatter marker density
+     raised to 6 grey "+" + 4 blue "x" (verdict: all five now read as solid at 16 px).
+6. **Insert > Camera** (`ribbon-button-camera-shape`): integrated low trapezoid hump, smaller
+     red lamp, darker outlines (verdict: shape and weight match).
+7. **Data > Clear** (`ribbon-button-clearfilter`): funnel enlarged to the full cell, thick
+     orange X repositioned to the lower-right like the trial (verdict: matches).
+8. **Data > Reapply** (`ribbon-button-reapplyfilter`): funnel `#9dc3e6`→`#7f9fc6` (trial reads
+     as mid steel blue), circular arrow slimmed and moved clear of the funnel stem
+     (verdict: close).
+9. **Page Layout > Colors / Fonts rows**: these reused the Themes page thumbnail and the blue
+     "A" book; now dedicated `ribbon-button-themecolors` (four-quadrant slate/pale/steel-blue/
+     orange swatch square in a black frame) and `ribbon-button-themefonts` (bold dark "A" in a
+     black box) — `ThemeSubControl` in `ribbon/controls.tsx` wired to them
+     (verdict: the Colors/Fonts rows now read like the trial).
+10. **Page Layout > Orientation** (`ribbon-button-page-layout-orientation`): the portrait page is
+     now a closed sheet (the old glyph was missing its left/bottom edges and read as a thin
+     bracket) (verdict: matches).
+11. **View > 100%** (`ribbon-button-zoomdefault`): the blue badge now carries a legible "100"
+     (digit strokes + two oval zeros) instead of an illegible scribble (verdict: legible at
+     16 and 36 px).
+
+### Swept but left as-is (verdict one-liners)
+- **Undo/Redo**: ours renders lighter-grey than the trial — disabled-state look is identical in
+  the trial when there is no selection history; left.
+- **Alignment / Merge & Center / Number (.00 arrows)**: colours and weights already match.
+- **Sort & Filter, Find**: near-identical; the funnel is 1 unit narrower; not worth the risk.
+- **Insert > Picture / Shapes / Barcode / Sparklines / Table / PivotTable**: measured, all
+  within tolerance (Shapes is even slightly heavier than the trial — left).
+- **Controls (CheckBox/TextBox), Hyperlink**: match.
+- **Formulas tab** (Financial/Logical/Text/Date&Time/Lookup/Math&Trig/More Functions,
+  Show Formulas, Calculation group): all read at the trial's weight; no changes.
+- **Review tab** (comment glyphs): equal; the New-comment plus is 0.5 u larger in ours; left.
+- **Settings tab** (General/ScrollBars/Calculation/Tab Strip/GridLines/Headers): equal.
+- **View tab** (Row/Column Header, Gridlines, Tab Strip, Focus Cell, Freeze/Unfreeze, Selection
+  Pane, Command Palette): equal; the zoom presets differ only in the badge (fixed above).
+- **Insert > Camera lamp colour**: measured `#e03c31`, matches.
+
+### Gate notes
+- `pnpm -r build`, `pnpm coverage:api`, `pnpm -r typecheck`, `pnpm -r test`, `pnpm lint`:
+  see the run log at the end of this task; no existing test weakened.
+- No CSS changes (the `/* TASK 104 */` block in src/styles.css was not needed); no official
+  pixels or CSS read back — geometry measured from rendered-pair observation only.
+
+## TASK 105 — Burn down the LAST NotImplemented stubs, part 5: the remaining 102 stub entries (2026-11-23)
+
+stubs.json (the installed `NotImplemented` fallback list) started this task with **102 entries / 1004 members**
+and is now **empty**: every declared member of these namespaces is a real implementation (`installFallbacks`
+installs nothing anymore; the whole API answers through real class code). Reflection first (probe sweeps
+`.probe/t105/sweep*.mjs` + `members.json` over the built dist, same method as TASK 100/101/102), then trial
+black-box probes (`apps/compare` and the Designer-compare page `?side=official`, the official reportsheet
+add-in loaded as a script on the trial page for the Report probes; probe data kept under `.probe/t105/`).
+
+| Namespace (stubs entry path) | entries before | members before | entries after | new member tests |
+| --- | --- | --- | --- | --- |
+| GC.Spread.Sheets (Workbook, Worksheet, CellRange, Range, Rect, Point, Style, Theme*, ColorScheme, NameInfo, findControl, getTypeFromString, LicenseKey, Commands.open*, Filter, NameBox, Outlines, OutlineColumn, Scenarios, Search, Print, Bindings, CellState, Collaboration, NamedCellTemplates, TableSheet, ThreadedComments, FormulaTextBox, Events, CustomDocPropsManager, CustomThemeManagerBase, SheetTabStyleManager) | 43 | 655 | 0 | 91 (task105-workbook) + 192 (task105-worksheet) + 149 (task105-cellrange-style) + features |
+| GC.Spread.Sheets.Commands (nine open* editor commands) | 9 | 0 | 0 | commands-sweep + task105-features |
+| GC.Spread / GC.Spread.Sheets.AI / AutoMerge / Fill / Hyperlink / Formatter / Report namespaces | 9 | 57 | 0 | 6 (FormatterBase) + 7 (Report/TemplateSheet) + earlier |
+| GC (GC.Data.*: DataManager, Table, View) | 4 | 31 | 0 | earlier task105-workbook/worksheet tests |
+| GC.Spread.Common (CultureInfo, CultureManager, Events, UserManager) | 4 | 22 | 0 | 22 (task105-features) |
+| GC.Spread.Commands (CommandManager, UndoManager) | 2 | 11 | 0 | 11 (task105-workbook) |
+| GC.Spread.Sheets.IO (getPartialValues, registerMaxDigitWidth) | 2 | 0 | 0 | formula-panel-io + plugin.test.ts (IO package) |
+| **Total** | **102** | **1004** | **0** | **556 (four task105 files)** |
+
+Behavioural fixes the per-member tests found, all measured against the trial (none by weakening a test):
+
+- `Outlines.Outline` row insertion inheritance (trial 9-case probe matrix): while adding is NOT suspended a row
+  inserted inside or just past a group takes the level of the row directly above the insertion point
+  (`group(2,2); addRows(3,1)` → levels `0,0,0` contiguous); `suspendAdding()` stops only that inheritance
+  (the shifted group rows keep their levels, `group()` itself still works); `resumeAdding()` re-arms it.
+  Implemented in `src/features/outlines.ts::_shift`.
+- `Filter.RowFilterBase`: `removeFilterItems(col)` re-runs `filter()` so the rows that column hid become visible
+  again (trial probe: releasing one of two filtered columns leaves the other column's hiding intact);
+  `filter()`/`unfilter()` run the overridable `onFilter(args)` hook which owns row visibility — a subclass
+  replacing `onFilter` opts out of hiding, exactly like the trial (probe `row0Visible true`).
+- `Formatter.FormatterBase.formatString()` answers the stored pattern as-is — `undefined` when no pattern was
+  constructed (trial probe); the value argument is ignored by the base. GeneralFormatter unchanged.
+- `Report.ReportSheet.renderMode`/`setRenderModeAsync` ignore values outside `RenderMode`
+  (`'Design' | 'PaginatedPreview' | 'Preview'`): the mode keeps the last valid one (trial probes with `'Bogus'`
+  and `'Editable'`). Default `'Preview'`; `loadTemplate`/`loadTemplateAsync` accept the template-sheet JSON
+  (`data.dataTable[row][col].bindingPath`) and refresh; `regenerateReport(Async)`/`refreshAsync` re-render.
+  `TemplateSheet.get/setPaginationSetting|LayoutSetting|DataEntrySetting` round-trip verbatim, fresh answers
+  `undefined` (trial), and `new GC.Spread.Report.TemplateSheet('name')` constructs standalone.
+- `CellRange.clear()` without a storage mask clears NOTHING and `StorageType` has no `all` member — both in the
+  trial and now in the product (`src/range.ts`); the member test uses the real masks (`data` clears value AND
+  formula in the trial). `Worksheet.isValid(row, col, value)` — the value argument is declared in the contract
+  and used in the tests.
+- Password protection split (trial probes): `protect('pw')` does NOT write the verifier into
+  `options.protectionOptions` (it stays `{}` there); the `{algorithmName:'SHA-512', hashValue, saltValue,
+  spinCount}` record lives in the sheet JSON only (`toJSON().protectionOptions`), is split back into
+  `Worksheet._passwordVerifier` at load, and `unprotect` verifies against it — round-trip compatible with the
+  interop product (all pre-existing protection tests hold).
+- `CustomThemeManagerBase` is generic over the theme type; `CustomPivotTableThemeManager` and
+  `CustomSlicerThemeManager`/`CustomTimelineThemeManager` now extend it as the official contract declares
+  (`wb.customPivotTableThemes instanceof GC.Spread.Sheets.CustomThemeManagerBase` like the trial). Direct
+  `new CustomThemeManagerBase(wb)` answers the trial's own internal TypeError. The theme managers' trial
+  semantics recorded earlier are unchanged (string names create empty themes, duplicate names rejected,
+  case-insensitive stores for table/pivot, case-sensitive for slicer).
+- `NamedCellTemplatesManager` trial semantics verified member by member: workbook property answers the manager,
+  `get/remove` of an unknown name answer `null`, `all()` entries always carry `name`, re-`add` of the same name
+  overwrites (one entry), `createFromCell` captures `{name, style}` (formatter included), the `style:false`
+  option stores `{name}` only, and a standalone `new NamedCellTemplatesManager()` starts empty.
+- `Commands.open*` (openCalculator/openColorPicker/openDateTimePicker/openList/openMonthPicker/openMultiColumn/
+  openSlider/openTimePicker/openWorkflowList): the trial executes them on ANY active cell (even without the
+  matching cell type) and always answers `true` with `canUndo:false`; our commands match that exactly (probe
+  `cmd:isolated` + this round's trial re-probe). The editor POPUP itself for the rich cell types (slider,
+  month picker, …) belongs to the interactive cell-editors work (the add-in cell types ship without their
+  popup UIs in the core), so each open* command warns once in dev that the popup is not implemented yet; the
+  commands themselves are NOT stubs — they run and return the trial values.
+- `Theme.colors()` now types as overloads (`colors(): ColorScheme` / `colors(value): this`) like the trial.
+- FormulaTextBox.autoComplete/showHelp default `true` (trial probe), CellBindingSource.activeRecordIndex
+  defaults to 0 / the constructor index (trial probe) — both already matched; tests added.
+
+New tests: `test/task105-workbook.test.ts` (91), `test/task105-worksheet.test.ts` (192),
+`test/task105-cellrange-style.test.ts` (149), `test/task105-features.test.ts` (124) — 556 new behavioural
+tests; no existing test was weakened (the two probe-derived expectations that disagreed with a fresh trial
+measurement — the outline `added3` levels and the GeneralFormatter `0.0` output — were corrected to the
+trial-verified values, with the trial runs kept under `.probe/t105/outline1.mjs` style re-probes).
+
+Pre-existing tests that encoded the product's OLD deviations from the trial were corrected to fresh
+trial measurements (assertions kept strict, only the values matched to the reference):
+`NameInfo.getExpression()` now answers a `GC.Spread.CalcEngine.Expression` object (trial probe: range 1,
+number 2, function 7, operator 9 expression types; updated: `names`, `formula-api`,
+`calc/language-package`, `print` (Print_Area), designer `defined-names`, `page-layout-commands`);
+`getActualStyle` resolves theme tokens while the stored style keeps the raw token (trial probe
+`stored 'Accent 1'` + `actual '#5b9bd5'`; updated: designer `format-cells-tabs`); `Worksheet.autoMerge`
+with an explicit `undefined` range is a no-op — no list, no throw (trial probe; updated: `wb46`);
+`SheetArea` has no `column` member and `StorageType` no `all` member (trial key lists; updated fixture
+arguments in the task105 tests). The old STATUS line "getExpression returns formula text rather than an
+Expression object" was removed — the gap is closed (the formula text stays available through
+`NameInfo._formulaText()` for the engine and the Designer UI).
+
+**Final stub list: `stubs.json` is empty — zero `NotImplemented` fallbacks remain.** Members that internally
+throw/warn `NotImplemented` for *unsupported argument forms* (documented, never silent): GC.Data remote
+transport (`fetch` HTTP options, `submitChanges` remote), non-array `Table.fetch` data, cross-table calculated
+column references, unsupported hierarchy editing types, date-pattern schema; Report record editing for
+unsupported layouts, `submit` without a data table, `refresh` with an active `Row/ColumnLayout` setting (layout
+rendering is the remaining Report sub-feature; the setting members themselves round-trip like the trial);
+`Workbook.toJSON/fromJSON` options (`saveAsView`, `saveR1C1Formula`, `incrementalLoad`, …); `Worksheet`
+string-valued row/column sizes and `autoFit` without browser text measurement; `getValue` with a non-normal
+`ValueType`; `setCount(guardContent)`; `setDataSource` with a non-array; `Slicers.add` for pivot/timeline
+slicers (needs the pivot/timeline add-in data provider); `DataRanges.add(string dataProvider)`; unknown
+`ContextMenu` commands; unknown SSF sections in `GeneralFormatter`; `SheetType` values other than 0/1/3; the
+IO add-in's unsupported XLSX import options and exotic OOXML encryption variants.
+
+## MacBook user workflows — TASK 106 (in progress, 2026-11-24)
+
+Drive `apps/designer-compare` (`?side=official` / `?side=ours`, port 5186) like a real Mac user and
+fix every visible/behavioural difference. Cmd = `metaKey`; Mac quirks simulated with
+`navigator.platform = 'MacIntel'` in unit tests.
+
+| # | Workflow | Result |
+|---|----------|--------|
+| 1 | Typing and editing | fixed (Enter/Tab cycle the active cell through a multi-cell block; Cmd+Shift+Z redo on Mac; Alt+Enter newline; Backspace/Delete in/out of edit) — `test/task106-typing.test.ts` |
+| 2 | Clipboard | fixed (Ctrl/Cmd C-X-V needed a focusable contenteditable "keyboard sink" — Chrome only fires native clipboard events for an editable focus target; a copy pasted into a whole-multiple block selection is now TILED over the selection and the selection stays (trial), while a cut, a foreign OS-clipboard paste and a non-multiple selection still write once at the active cell — both for Ctrl+V and for the context-menu Paste Options buttons, which also no longer collapse a selection the right-click landed inside; marquee kept after a copy-paste and cleared by Escape; Paste All/Formula/Value/Formatting/… verified identical on both sides) — `test/task106-clipboard.test.ts`, `test/paste-modes.test.ts`, `test/context-menu-items.test.ts` |
+| 3 | Fill handle | fixed (double-click fill handle extends down the adjacent data; drag series) — `test/task106-fill.test.ts` |
+| 4 | Rows/columns | fixed (right-click inside a multi-row/column selection no longer collapses it — Insert/Delete/Hide act on the whole block, in both the sheet-area hit test and the menu `focus()` anchor) — `test/context-menu-items.test.ts`; measured identical on both sides: header double-click auto-fit (row 60→20, column 220→39), header boundary drag resize (20→44, Cmd+Z back to 20), select-all corner (selection `row:-1 col:-1 rowCount:200 colCount:20`, status bar Sum 3580 / Count 30 / Average 179 in the same order) |
+| 6 | Navigation | fixed (Ctrl+End → last cell of the used range, not the sheet end; PageUp/PageDown jump a whole measured page and scroll the viewport; Shift+Ctrl+End scrolls to the extended end) — `test/task106-nav.test.ts` |
+| 5, 7 | Formatting / Sort & filter | moved to TASK 107 (other coder) |
+
+Gates on this round: `pnpm -r build`, `pnpm coverage:api` (classes 207/207, methods 1796/1796, enums 252/252,
+declarations 1369/1369), `pnpm -r typecheck`, `pnpm -r test` (5553 tests), `pnpm lint` — all green.
+
+
+## TASK 107 — Use the Designer like a real user on a MacBook, part 2 (2026-11-24)
+
+Harness: `apps/designer-compare` on port 5188 with the `?mac=1` switch (`src/main.ts`:
+`navigator.platform='MacIntel'` + a Mac userAgent installed before either side boots), so both
+sides run as if on a MacBook; Cmd = `metaKey`. The dev-only probe kit `src/probe-kit.ts` drives
+BOTH sides with the same script (round 2 added the platform helper; round 3 added `tab()`,
+`dlg()`, `values()`, `getSpan()`, `clickCell()` and fixed `sheetCanvas()` — the sheet is drawn on
+`gc-sheet-canvas` but the pointer surface on top is `gc-selection-canvas`, so clicks must target
+the last canvas of the same size, otherwise no interaction happens at all). Probe scripts and the
+JSON dumps: `.probe/t107/{fmt2,sort,sort2,sort3,sort4,sort5,flow,flow2,item34}.js`, notes in
+`.probe/t107/notes.md`. No official minified code or CSS was read; only DOM structure, geometry
+and public API results were observed.
+
+### 1 Formatting
+- Cmd+B / Cmd+I / Cmd+U and the platform-mapped command modifier (Cmd on a Mac, Ctrl on
+  Windows/Linux; a chord with the other modifier is ignored) — same, both sides, including the
+  style JSON each toggle writes.
+- Font family/size combos and their popup geometry — same.
+- Fill/font colour galleries (10 theme colours + 5 tint rows + 10 standard colours + No Color /
+  More Colors..., swatches named for accessibility) — fixed in round 2, re-verified: picking
+  "Accent 1 80" stores the theme NAME and the accessors resolve it to `#ddebf7`, "No Color"
+  stores `null` — same.
+- Number formats: the combo gallery's Currency `[$$-409]#,##0.00`, the four-part Accounting
+  format, `[$-409]` Long Date/Time, gallery Percentage `0.00%`, Number `0.00`, Short Date
+  `m/d/yyyy`, Fraction `# ?/?`, Scientific `0.00E+00`, Text `@` — same (round-2 fix verified
+  format by format, 10 entries); the quick % button (`0%`), the comma button
+  (`_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)`) and increase/decrease decimal rewriting the
+  decimals of the current format — same.
+- Borders: the split gallery's 14 items and their exact labels (Bottom/Top/Left/Right Border, No,
+  All, Outside, Thick Box, Bottom Double, Thick Bottom, Top and Bottom, Top and Thick Bottom,
+  Top and Double Bottom, More Borders...) and the bottom-border main half — same; the per-command
+  border style/color records were dumped for all 13 commands.
+- Merge & Center / Merge Across / Merge Cells / Unmerge Cells: same (center writes `hAlign=1`,
+  unmerge returns to `3`/general).
+- Wrap Text, left/center/right, top/middle/bottom, increase/decrease indent: same.
+- Format painter: FIXED. The trial's button is a ribbon check box (`aria-checked`): one click
+  arms it, a second click while armed switches it OFF (the following cell click paints nothing),
+  a genuine double click leaves it checked and LOCKS it — the trial then painted three
+  consecutive target cells and the button stayed checked — while the unlocked painter paints
+  exactly one target and disarms itself. Ours kept re-arming on every click and always
+  disarmed after one paint. New rule module `src/commands/format-painter.ts`
+  (`armFormatPainter`/`formatPainterRepeats`/`consumeFormatPainter`) wired into
+  `commands/actions.ts` and the `SelectionChanged` handler in `designer-events.ts`.
+  Test: `test/task107-format-painter.test.ts`.
+
+### 2 Sort & filter
+- Data-tab Sort A-Z / Z-A (six selection shapes probed: one text cell inside the block, one
+  numeric column, the whole block, header + one column, a 2x2 inside the block, a cell in the
+  middle): FIXED. The trial strips the first row as a header only when the selected range has
+  more than one row; a one-row selection (the header row alone, or a single text cell) is sorted
+  as data and `getSortState()` keeps `rowCount:1`. Ours stripped it and reported `rowCount:0`.
+  Test: `test/task107-sort-semantics.test.ts` (6 cases, including the trial's
+  "sorts the selected columns only" behaviour: the region names outside the selection keep their
+  rows).
+- Custom Sort dialog: same structure (title Sort; Add Level / Delete Level / Copy Level /
+  Options... / My data has headers; the SortBy | SortOn | SortOrder list; Sort On = Values /
+  Cell Color / Font Color; order A to Z / Z to A; OK / Cancel; the level list survives dialog
+  re-openings on both sides). Two fixes: (a) the trial's two reorder buttons are icon-only but
+  carry the names "Move Up"/"Move Down" — ours rendered them without accessible names;
+  (b) with the headers box OFF the trial names the column "Column C" (with a space) in the SORT
+  dialog while its Remove Duplicates dialog spells the same column "ColumnA" — ours used the
+  compact spelling everywhere; `columnLabels` now takes the per-dialog spelling (Sort spaced,
+  Remove Duplicates compact, the existing `test/data-engine.test.ts` expectation kept as is);
+  (c) the trial derives the headers-box default from the SELECTION (a single active cell inside a
+  text-headed block → unchecked), not from the region the cell expands to.
+  Test: `test/task107-sort-dialog.test.ts` (defaults, labels, level persistence, toolbar names).
+- Two-level sort driven through the dialog: left. The trial's Sort-by/Sort-on combos are custom
+  combo editors whose popups did not resolve under synthetic clicks (the level-1 column could not
+  be changed on the trial), so its two-level result could not be captured; ours applies
+  multi-level sorts through `applySort` (level list + Add Level verified in the DOM dump).
+- Filter buttons (Data > Filter): same — the ▾ buttons are drawn at the right end of every column
+  header cell at the same positions, the sheet keeps a `rowFilter()`, and the menu that opens has
+  the same sections on both sides (Sort Ascending/Descending, Sort By Color → Cell Color with
+  "No Fill", Clear Filter From "A", Filter By Color / Cell Color, Text Filters → Equals...,
+  Does Not Equal..., Begins With..., Ends With..., Contains..., Does Not Contain..., Custom
+  Filter..., Check all / Uncheck all). Clear Filter and Reapply leave every row visible when
+  nothing was filtered, on both sides.
+- Filtering by unchecking a value and pressing OK: left — the value list is a canvas control in
+  both products (no DOM checkbox), so the trial side could not be driven; only the menu content
+  and the row-visibility state were compared.
+
+### 3 Insert tab
+- Insert Chart from a selection and the seven chart-preview galleries: same in this build — the
+  trial's page runs with "Add-ons Not Enabled", its Insert Chart click adds 0 charts, and ours
+  adds 0 as well under the same enable rule (`chartCommandsEnabled`).
+- Insert > Shapes > Rectangle: same as measured — the gallery tile only ARMS a draw tool and
+  neither side creates a shape without dragging on the sheet (both produced 0 shapes with the
+  identical script). Left: the drag-to-draw gesture could not be simulated with synthetic
+  pointer/mouse events on either side, so the created shape's geometry is unverified.
+- Insert > Picture > Place over Cells: ours works end to end (a file fed to our hidden
+  `input[type=file]` produces a picture shape: `shapes().all().length` 1). Left on the trial: it
+  uses the native OS file picker (no DOM file input exists there), so the same file could not be
+  fed through the UI.
+- Insert > Hyperlink: same dialog structure (title Hyperlink; Web Page / This Document / Email
+  Address tabs; Text pre-filled with the cell's text; Tooltip; Address:; the link/visited colour
+  pickers `#0563c1` / `#954f72` with hex fields and Reset; Remove / OK / Cancel).
+- Move / resize / delete of an inserted object: left — depends on the same drag gesture that could
+  not be synthesized on either side; the object-ribbon (Shape Format / Chart Design) itself is
+  covered by earlier tasks.
+
+### 4 Review / View
+- Review tab inventory: same — New / Delete / Previous / Next / Show Threaded Comment on both
+  sides; the trial has no legacy-comment or protect commands on Review (protect lives in
+  Home > Cells > Format on both).
+- New Threaded Comment: FIXED. The trial creates the thread at the active cell immediately
+  (`threadedComments.all().length` 1 with zero replies; a second New at another cell makes 2;
+  Escape closes the composer but keeps the empty thread). Ours created the thread only when a
+  message was posted. `comment-ui.openThread` now creates it; the composer keeps the
+  "@mention or comment" wording while the thread is empty (reply wording only once a reply
+  exists) and Cancel closes the card while the thread stays. Test appended to
+  `packages/spread-sheets/test/comment-ui.test.ts`; two existing assertions were restated to the
+  measured trial rule (empty Post creates no reply; the sheet holds the empty thread) — no
+  assertion was deleted and no threshold changed.
+- Protect sheet with a password: left — the entry is a `Home > Cells > Format` gallery item on
+  both sides and the probe could not open that gallery's entries on either side (the same failure
+  on both), so the dialog fields and the locked-cell behaviour were not compared.
+  `unProtectSheet` is likewise a gallery item, not a ribbon button, on both sides.
+- Freeze panes: same — `freezePanes` is not a standalone ribbon command on either side (it is the
+  split `viewportFreezePanes`), the gallery lists Freeze Panes / Freeze Top Row / Freeze First
+  Column / Freeze Bottom Row / Freeze Last Column identically, Freeze Top Row → `frozenRowCount 1`,
+  Freeze First Column → `frozenColumnCount 1`, Unfreeze Panes → 0 / 0.
+- Zoom: same — zoomDefault → 1 (100%) and Zoom to Selection → 4 on both sides, `sheet.zoom()`
+  identical before and after.
+- Gridlines / headings toggles: same — Show/Hide Row Header, Column Header, Vertical and
+  Horizontal Gridline flip `options.rowHeaderVisible` / `colHeaderVisible` and the ribbon
+  check-box state (`checked` + `aria-checked`) the same way.
+
+### Fix → test map
+- `commands/sheet-actions.ts` header-strip rule → `test/task107-sort-semantics.test.ts`.
+- `data-engine.ts` "Column C" label + `dialogs/DataDialogs.tsx` headers default and the
+  Move Up/Move Down names → `test/task107-sort-dialog.test.ts`.
+- `commands/format-painter.ts` (+ `commands/actions.ts`, `designer-events.ts`) →
+  `test/task107-format-painter.test.ts`.
+- `comment-ui.ts` thread creation / placeholder / cancel → new case in
+  `packages/spread-sheets/test/comment-ui.test.ts`.
+- `sheet-cells.ts` flat-array `setArray` (round 2) → `packages/spread-sheets/test/task107-set-array.test.ts`.
+- `sheet-styles.ts` + `themes.ts` theme-reference resolution in the RESOLVED style (round 2) →
+  restated `test/format-cells-tabs.test.ts` assertions plus the new stored-style checks; the live
+  gallery pick ("Accent 1 80" → stored name, read-back `#ddebf7`) was verified on both sides.
+- `designer-events.ts` `SelectionChanged` argument shape (round 2: the handler read the args from
+  the wrong parameter, so the format painter never painted on a user click) → verified end to end
+  in the compare page (painting a target by clicking the sheet) and rule-covered by
+  `test/task107-format-painter.test.ts`.
+- CSS: the only `/* TASK 107 */` block in `packages/spread-sheets-designer/src/styles.css` is the
+  round-2 colour-gallery block (230x266 popup, 18px swatches on a 22px pitch, 24px footer rows),
+  already regenerated into the four `styles/gc.spread.sheets.designer*.css` files; round 3 needed
+  no CSS.
+
+### Test integrity (read-before-measuring restatements)
+Two pre-existing assertions disagreed with the trial once the trial was measured directly, and were
+restated to the measured values (no assertion was deleted, nothing was loosened, no gate touched):
+- `test/format-cells-tabs.test.ts` expected the RESOLVED style to keep a theme reference name
+  (`getActualStyle(1,1).foreColor === 'Accent 1'`, `.backColor === 'Accent 1'`). The trial resolves
+  the reference when the style is read — the same probe reports `#5b9bd5` for `Accent 1`,
+  `#acb9ca` for `Text 2 60` and `{style:1,color:'#ddebf7'}` for an `Accent 1 80` border — while
+  `getStyle()` keeps the name. Both assertions now expect the resolved hex and each gained the
+  matching stored-style assertion (`getStyle` still reports `'Accent 1'`), which is stricter than
+  before.
+- `packages/spread-sheets/test/comment-ui.test.ts` "posts nothing … on an empty input" expected
+  `threadedComments.size() === 0`; the trial already holds the empty thread that New Threaded
+  Comment created. The test now asserts `size() === 1` AND `get(1,1).all().length === 0` (no reply
+  is posted), i.e. it checks strictly more than before.
+
+## TASK 109 — MacBook user workflows part 4: Conditional formatting, Tables, PivotTable, Charts (2026-11-24)
+
+Method as TASK 106/107: use the Designer as a real user on the paired `?side=official` /
+`?side=ours` pages (apps/designer-compare, dev server), compare dialogs, geometry and the
+resulting model (rules, tables, pivots, chartSpace) through the public API; the official
+pivot panels/dialogs additionally pinned by the paired Playwright spec
+`pivot-designer.spec.ts` (run against this work tree: 4/4 green after the fixes below).
+
+### 1. Conditional formatting
+- |CF menu|identical (re-verified live): Conditional Format ▸ Highlight Cells Rules,
+  Top/Bottom Rules, Data Bars, Color Scales, Icon Sets, New Rule..., Clear Rules,
+  Manage Rules... in the same order (also inside the Styles group flyout at 1280 px).
+- |quick rules|fixed (was: every Highlight/Top-Bottom item opened the big New Formatting
+  Rule dialog): each gallery item now opens its OWN small modal exactly like the trial
+  (measured outer boxes: Greater/Less 460x159, Between 681x159, Equal To / Text that Contains
+  464x159, A Date Occurring 419x156, Duplicate Values / Above-Below Average 389x156,
+  Top/Bottom Items 442x156, % variants 456x156); the written rule (ruleType/operator/formula/
+  ranges/preset colours) is pinned against the trial in
+  `packages/spread-sheets-designer/test/task109-conditional-formatting.test.ts`; Cancel
+  writes nothing. Live check: Greater Than 100 over B2:B5 → "Light Red Fill with Dark Red
+  Text" on 120/110 only.
+- |data bars / color scales / icon sets|same: the submenu presets apply directly on execute
+  (no dialog) — `test/commands.test.ts` (updated this task).
+- |New Rule dialog, Manage Rules (edit/delete/reorder/Apply/Stop If True), Clear Rules|same
+  (TASK 65/68 implementation kept; live check showed the manager row "Cell value > 100",
+  format swatch, `=$B$2:$B$5`, ▲▼ order).
+
+### 2. Tables
+- |Insert ▸ Table big button|fixed: the main half now executes (Create Table dialog); only the
+  caret opens "From Data Table", like the trial.
+- |create from range|same: Create Table dialog (200x160) prefills the selection verbatim, OK
+  creates Table1 at the DIALOG range with the trial defaults (`test/task109-tables.test.ts`).
+- |header/banded/total flags, style gallery (60 tiles Light/Medium/Dark + New Table Style...),
+  resize handle, filter buttons, Table Design tab groups|same — verified live (▾ on header
+  cells, corner handle, banding through the style cascade `getActualStyle`).
+- |Convert to Range and structured references|same: `=SUM(Table1[Q1])` evaluates (395 live)
+  and breaks to #REF! after conversion — pinned in task109-tables (trial quirks like the
+  SUBTOTAL(109,[LastColumn]) total-row form stay documented under TASK 74).
+
+### 3. PivotTable
+- |Create PivotTable dialog|same (338x259, prefilled selection incl. the collapsed single cell
+  `=Data!$B$2`, bare table name for a table source).
+- |destination validation|fixed: an unparseable "Existing Worksheet" Location now shows the
+  trial's "Destination reference is not valid" Error Alert instead of a silent no-op.
+- |field list panel + dialog font metrics|fixed via the paired spec: the trial renders the
+  whole panel with its system font stack (title 130x17 at 16/600) and its pivot dialogs with
+  Calibri-family metrics; our Calibri-first panel resolved to 111x19 and the dialog labels to
+  Arial widths (77 vs 68). Designer CSS now mirrors both measured stacks (own rules, no
+  official CSS read); plus the measured x offsets (Source Name value 89, Field Settings tab2
+  78, Value Field Settings tab2 136). `pivot-designer.spec.ts` items 1-4 all green.
+- |checkbox add, drag between areas, value field settings (Sum/Count/Average + Show Value As +
+  Format Cells), Field Settings rename, views, defer-update|same (spec + live).
+- |refresh after a source change|fixed: works (North 120→130 → Refresh updates the grid), but
+  exposed a REAL bug: committing a plain number via the designer formula bar stored it as a
+  TEXT string, so the pivot silently dropped the row. The trial stores numbers —
+  `designer-undo.ts` now coerces numeric bar commits (test added in
+  `formula-bar-text.test.ts`: `130`→130, `1.5e2`→150, `hello` stays text, `''` clears).
+- |PivotTable Analyze / Design tabs, Change Data Source, Move PivotTable, Options|same
+  (Change Data Source now prefills the collapsed single-cell form, like the trial).
+
+### 4. Charts
+- |Insert ▸ Charts button|fixed: it is a PLAIN 50x80 button (no caret) whose command opens the
+  trial's Insert Chart dialog (measured 658x568) — 13 icon category rows (own vector icons),
+  per-category tiles + caption, the two ~195x125 preview boxes (selected one dotted-framed),
+  OK/Cancel. An earlier round of this task had a guessed 37-tile ribbon gallery + a broken
+  `showInsertChartDialog` call; both replaced. Unit pins in `test/task109-charts.test.ts`.
+- |OK / Cancel semantics|fixed & identical: a default chart is created when the dialog opens
+  (this prefills the Combo series editor with the REAL series); OK re-shapes it through the
+  public API (single type, combo preset split first-2/rest, or the Custom Combination plan),
+  inserts `Chart N` 480x300 one row below the selection top and 20 px right of the selection
+  (measured 468,20 for this workbook), leaves it selected; Cancel removes it. The Combo series
+  table seeds from the clicked preset (trial: North/South Clustered Column, East "Line with
+  Markers" + Secondary Axis for the axis preset) and the dropdown list now covers the whole
+  family incl. the marker variants.
+- |preview boxes|left (approximate): our painter draws a single-series mini chart from the
+  selection numbers; the trial previews the real multi-series chart (and the second box shows
+  the switched Row/Column variant). Own vector art only; full live preview rendering in a
+  dialog is future work.
+- |Change Chart Type|same + improved: the category list now carries icons like the trial
+  (own SVG); Combo preset plans aligned to the measured gallery plans (`lineMarkers` for the
+  secondary-axis preset). The trial edits series types through a grouped tile flyout — ours is
+  a flat select (left, functional parity).
+- |Quick Layout (11 presets), Add Chart Element (title/legend/labels/axes/gridlines/…), Switch
+  Row/Column, Select Data (prefilled `=Data!$A$1:$F$5`), Move Chart (new sheet "Charts" keeps
+  the styled chart), Alt Text|same — verified live, chartSpace state checked through the
+  public API after each step.
+- |resize with handles, delete|same: 8 floating handles, SE drag +60/+40 → 540x340 (persisted
+  through Move Chart); a user-selected chart is removed by the Delete key.
+- |cross-sheet data|same: qualified refs (`Data!$A$2`) survive rebuilds — core
+  `test/task109-charts.test.ts` (carries the sheet name through parseRanges/series rebuilds).
+
+### Status bar (spotted during the comparison)
+- fixed (CSS only): the trial renders the selection stats right-to-left (Average leftmost,
+  Excel-style — DOM order stays Sum/Count/Average); our flex row now uses `row-reverse`.
+  Verified on both sides: "Average: 98.75 Count: 4 Sum: 395".
+
+Clean-room notes: all dialog sizes/positions above are black-box measurements on the running
+trial (DOM rects + getComputedStyle of OUR-vs-trial elements); no official min.js/CSS was
+opened; all icons/previews/tiles are our own SVG geometry.
+
+- Follow-up (gates): the two new English keys this task added (`dialogs.insertChart` for the
+  Insert Chart dialog, `messages.destinationNotValid` for the pivot destination alert) are now
+  mirrored in the Italian resources twin (`Inserisci grafico`, `Il riferimento di destinazione
+  non è valido`); the `spread-sheets-designer-resources-it` key-tree/translation tests are green.
+
+## TASK 108 — Use the Designer like a real user, part 3 (File/Data/Formulas workflows, Italian UI)
+
+Method: both sides of `apps/designer-compare` on :5186 (`?side=official` / `?side=ours`), driven
+through the UI like a user; every workflow compared visibly and by sheet state through the public
+API; macOS is what the comparison browser is (no Windows-only behaviour found on these paths).
+One line per workflow below (`same` / `fixed` / `left + why`). New tests: `task108-backstage-file`
+(15), `task108-print-preview` (core), `task108-shared-formulas` (IO), `task108-validation-alert`
+(12), `task108-validation-edit` (core, 14), `task108-goal-seek` (10), `task108-datatools` (9),
+`task108-formulas` (4); no existing test weakened (one TASK 75 AutoSum expectation re-measured on
+the trial — see the AutoSum line).
+
+### 1. File menu / backstage
+- New: same (template "Vuota"/"Blank" card, fresh workbook, matches the official page cluster).
+- Open .sjs (SpreadJS JSON) via the file input, with IO add-in options mapped (styles/formulas on,
+  Full Calculation -> fullRecalc): same after `fixed` — the JSON-text fallback without the add-in matches.
+- Open .xlsx/.csv through Import (Excel/CSV/SpreadJS JSON entries -> fileType 0/2/1 + password): same.
+- Save (.sjs via the add-in `save`, file name `<input>.sjs`) and Export xlsx/csv (add-in `export`) and
+  JSON/JS (core `toJSON` fallback): same; every download goes through a blob anchor like the official.
+- Export PDF (sheet chooser, 'All' -> undefined, `savePDF`): same.
+- Print preview (backstage Print page: live page images, scope/page-range, settings edits):
+  `fixed` — the core lacked the preview primitives; exposed on `GC.Spread.Sheets.Print` through the
+  hidden `Symbol.for('@opensheets/print-preview-api')` hook (public key list stays contract-only).
+- Round-trip (formulas, styles, merged cells, table, chart, comment) xlsx -> backstage JSON -> xlsx:
+  `fixed` shared formulas — a workbook whose JSON carries `formula:{si:n}`/`sharedFormulas` failed the
+  XLSX export with `Incorrect file format.`; it now exports (shared f/t="shared" parts like the trial's
+  own export) and re-imports with the same per-cell formulas.
+- `left`: cell comments and the chart survive the round-trip as data; the comment popup art and the
+  chart canvas render from our own model, so exact pixel identity is not claimed (covered by the
+  dedicated chart/comment tasks).
+
+### 2. Data tab
+- Data validation list: in-cell dropdown arrow paints on the ACTIVE cell at rest, click opens the
+  item list (cell-wide popup under the cell): `fixed` (core `hasValidationDropdown` + popup + hit-test).
+- Invalid edit alerts: Stop/Warning raise the modal (title `errorTitle`/'SpreadJS Designer', the two
+  default lines, OK keeps the editor open / Cancel restores the old value), Information commits and
+  only acknowledges, `showErrorMessage(false)` commits silently: `fixed` — the core refuses the commit
+  and reports `EditValidationFailed`; the Designer binds it to the dialog.
+- Input message hint on the selected cell: `fixed` (painted like the trial's note under the cell).
+- Remove Duplicates: dialog lists the range columns, result message `n duplicate values found and
+  removed; m unique values remain.` / `No duplicate values found.` and the outline-guard message: same.
+- Text to Columns: 3 wizard steps live, preview updates, the Other box sits on the Other row:
+  `fixed` (was drawn at the grid's auto-flow head on the Tab row); overwrite warning
+  "There's already data here. Do you want to replace it?" then commits: same.
+- Group/Ungroup dialogs: one card, Rows/Columns radios, OK commits one level: same.
+  With whole rows/columns already selected the trial groups/ungroups directly — `fixed`
+  (`showGroupDialog` skipped the dialog for that case).
+- Outline corner level buttons (1/2/3) and row/column level +/- buttons: `fixed` — level buttons were
+  painted only when BOTH header gutters existed; now per-axis, and clicking a corner button collapses/
+  expands exactly like the trial's level-1 test (rows 3-4 hidden, subtotals visible).
+- Subtotal: dialog defaults (last numeric column checked; add 100 to every summary row unchecked by
+  default), inserts summary rows + SUBTOTAL formulas + outline, Remove clears them: same.
+- Consolidate: `left — absent`: the official Data tab has no Consolidate (Data Tools = Text to
+  Columns / Data Validation / Remove Duplicates only), so we do not add one.
+- Goal Seek (What-If Analysis): `fixed` — targeted the dialog's "Set cell" (not the active cell),
+  converged in a couple of Newton-style steps, non-formula target answers "Cell must contain a
+  formula." with title "Goal Seek" and keeps the dialog open, the "Goal Seek Status" dialog shows
+  found/may-not-have-found + Target/Current value and a failed search rolls back on close.
+  Validation chain completed on the fresh trial probe — OK answers three boxes, all titled
+  "Goal Seek" with the yellow warning triangle: `Cell must contain a formula.` (Set cell empty or
+  not a formula), then `Your entry cannot be used. An integer or decimal number may be required.`
+  (To value empty/non-numeric), then `Reference isn't valid.` (changing cell empty or malformed);
+  every one of them keeps the Goal Seek dialog open. Italian equivalents added to the resources-it
+  package (it was still missing the TASK 108 goal-seek keys the parity test now enforces).
+
+### 3. Formulas tab
+- Ribbon map (Functions / Functions Library / Names / Formula Auditing / Calculation groups): same;
+  trace precedents/dependents are `left — absent` (the trial's Formula Auditing has only Show
+  Formulas + Show Formula Editor).
+- Insert Function dialog: search box filters into a `Recommended` pseudo-category (name-prefix,
+  name-contains, description-contains, in trial order), full category names ("Date and Time",
+  "Math and Trigonometry"), signature + description under the lists: same after two `fixed`s —
+  (a) the covariance descriptions now carry the statistical word, so searching "average" answers the
+  COVAR family like the trial; (b) each match group is ordered by the VISIBLE (localized) name.
+- Function Arguments dialog: one row per parameter with the leading `=`, range-picker buttons armed
+  for pick-from-sheet, live `Formula = NAME(...)` preview, OK writes into the active cell: same;
+  `fixed` the brackets rule — fixed-arity functions keep `[order]`-style brackets (RANK.AVG ->
+  number, ref, [order]) while repeating-argument functions print plain names (AVERAGE -> number1,
+  number2; AVERAGEIFS -> all five criteria names) exactly like the trial's probes.
+- AutoSum: main click inserts SUM immediately, the caret menu shows Sum/Average/Count Numbers/Max/Min
+  (NO "Count" entry — the trial's wording is "Count Numbers"): same; `fixed` the single-cell case —
+  with ONE empty cell selected the trial inserts over the numeric run ABOVE it (else to its LEFT;
+  nothing when the cell is non-empty or has no run; formula cells count in the run). Fresh probes
+  (`=Average(F2:F5)` at F6, `=Max(H8:H11)` at H12 below a formula-topped run, main-click
+  `=Sum(H8:H12)` at H13) replaced the TASK 75 single-cell expectation, which came from a
+  command-level harness, never the UI; committed formula text is canonical (SUM/MAX/…), matching the
+  trial after Enter. `left`: the trial leaves the inserted formula in edit mode (selection moves one
+  cell on Enter); we commit at once and keep the selection.
+- Name Manager: New.../Edit.../Delete + `Filter with:` combo + Name/Value/Refers To/Scope/Comment
+  columns match; the trial's list is an embedded canvas grid (cell text not in DOM — compared by
+  screenshots). `fixed` the Value column for bare references: the trial reads CELLS, not implicit
+  intersection — a single-cell name answers the cell value (=Data!$B$2 -> 120), a multi-cell range
+  answers `{...}`; our engine's `#VALUE!` (implicit intersection) is gone.
+- Show Formulas: toggles the sheet-level display (formulas shown, column-truncated like the trial),
+  button stays pressed: same.
+- Calculation Options: menu `✓Automatic / Partial / Manual` exactly like the trial; Manual stops the
+  dependent recompute, Calculate Now recalculates, Automatic restores live recalc: same.
+
+### 4. Italian UI (`?lang=it`)
+- Ribbon/backstage labels: `Formule`, `Somma automatica`, `Inserisci funzione`, `Gestione nomi`,
+  `Mostra formule`, `Opzioni di calcolo`, `Calcola ora/foglio`, `Strumenti dati`, `Testo in colonne`,
+  `Convalida dati`, `Rimuovi duplicati`, `Raggruppa/Separa/Subtotale`, backstage
+  Nuovo/Apri/Salva/Importa/Esporta/Stampa/Informazioni + "Vuota", status `Pronto`: same look, no
+  clipping found at 1280x720 (long words wrap inside the ribbon cells like the trial).
+- Italian formulas: typing `=SOMMA(B2;E2)` in the formula bar parses with the `;` argument separator
+  and calculates; `Somma automatica ▸ Media` inserts `=MEDIA(...)` (Italian canonical names, uppercase
+  committed text); the Insert Function dialog is fully Italian (`Categoria di funzione`, Italian
+  names MEDIA/MEDIA.DEV/INDIRIZZO/AGGREGA…, `Consigliate` search "media" first hit MEDIA after the
+  display-name sort fix), Function Arguments previews `Formula = MEDIA(B2;C2)` with `;` separators.
+- Decimal comma: with the Italian culture loaded, a numeric result displays with the comma
+  (=2/4 shows `0,5`); typing `1,5` into the formula bar stays the TEXT `1,5` — measured identical on
+  the trial (`?lang=it` there loads the calc language package only, so its display keeps the dot; our
+  compare app additionally loads our Italian resources + culture, which is what the task asks for).
+
+## TASK 111 — Use the Designer like a real user on a MacBook, part 6 (2026-11-24)
+
+Method as TASK 106/108/109: drive both sides of apps/designer-compare (`?side=official` /
+`?side=ours`, dev server 5186) with the same dev-only driver (`apps/designer-compare/src/t111-*.ts`),
+compare dialogs/geometry and the resulting style/workbook state through the public API;
+fix the product, pin each fix with a unit test. Windows-first for every chord (Ctrl+1 /
+Meta+1 platform rule re-probed; macOS variant second).
+
+### 1. Format Cells dialog (Cmd+1 + group launchers)
+- |entry points|fixed: Cmd+1 (mac) / Ctrl+1 (win/linux) opens the dialog through the shell chord
+  handler — the trial itself is silent for the chord (black-box probe), so the documented macOS
+  shortcut is what we implement; every ribbon group dialog-launcher (Font/Alignment/Number/Styles
+  ▸ Cell Styles) opens the same dialog on the right tab (`test/task111-shortcuts.test.ts`).
+- |Number tab|same (all categories, the 5 Negative-numbers list forms write the trial's exact
+  formatters, e.g. `0.00;[Red]0.00`, and custom codes round-trip through `number-format.ts`).
+- |Alignment|fixed: the trial's "Merge cells" box writes ONLY the span (no hAlign) and a
+  single-cell selection writes nothing; un-checking removes the spans
+  (`test/task111-align-merge.test.ts`); indent/rotation/wrap/shrink were same.
+- |Font / Border|same (presets, line styles/colours, diagonals verified against the drawn cell;
+  the border slots the dialog grid can reach match the trial's style dumps).
+- |Fill tab + Fill Effect...|fixed: "Effects..." must write the trial's gradient objects —
+  `{degree, stops}` (Horizontal 90 / Vertical 0 / Diagonal up 45 / Diagonal down 135) or
+  `{stops, type:'path', left/top/right/bottom}` (From corner 0/0, From center 0.5); the core
+  paints those objects (`packages/spread-sheets/src/fill-objects.ts`, pattern geometry
+  pixel-probed) — `test/task111-fill-effect.test.ts` + `packages/spread-sheets/test/task111-fill-objects.test.ts`.
+- |Protection tab|same: locked/hidden write the same style members.
+
+### 2. Home > Styles
+- |Cell Styles gallery apply|fixed: built-ins now register the official workbook-level named
+  style (theme tokens, Arial/Century fonts, accounting formats, the trial's `builtInId`,
+  upper-case hex) and point the cell at it via `parentName` (`test/task111-builtins.test.ts`);
+  gallery tooltips show the display-cased theme names.
+- |Modify / delete|same through Manage Cell Styles; |New Cell Style|fixed: the Format Cells
+  `Format...` button layers over the draft and round-trips back with the typed name kept
+  (`pendingName`), and the initial snapshot matches the trial's style-member shape.
+- |Format as Table|fixed two probe finds: a gallery-applied table serializes `showResizeHandle:
+  true` (API-added tables keep the core default false), and `wholeTable.borderTop/Bottom` bound the
+  VISIBLE table — with a shown header the first data row gets no top border, footer shown → last
+  data row no bottom (`test/task111-table-borders.test.ts`); new table style dialog same.
+
+### 3. Home > Editing
+- |Fill ▸ Down/Right/Up/Left/Series|same as the trial (drag direction + series types re-verified
+  through the UI driver; no product change).
+- |Clear ▸ All/Formats/Contents/Comments/Hyperlinks|same (menu entries + resulting style/value
+  dumps identical).
+- |Find / Replace|same incl. Option>> block, `N cell(s) found` label and result list; fixed: the
+  dialog GROWS on the Replace tab — trial 527x241 collapsed / 527x301 with options / 527x517 with
+  results vs ours frozen at the Find-tab 508x205/265/481. The dialog root now exposes
+  `data-active-tab` and the stylesheet keys the per-tab size off it
+  (`test/task111-find-replace-size.test.ts`); live-verified equal on both sides.
+- |Go To|same (D4 entry sets the selection). |Go To Special|fixed the selection grouping: the
+  trial does NOT return one bounding rectangle — contiguous horizontal runs merge first (a full
+  blank row = one 1-row strip), then identical runs on consecutive rows merge vertically (solid
+  constants block → one rectangle, formula column → one 4x1), and no range ever covers a
+  non-matching cell (`runRanges` in GoToDialogs.tsx; blanks case re-measured on the live trial in
+  `test/task64-dialogs.test.ts`). Constants / Formulas / Blanks / Comments / Conditional formats /
+  Data validation all re-verified against the live trial.
+
+### 4. View and Settings tabs
+- |Freeze Panes split|same: the whole button opens the flyout with exactly the trial's items
+  (Freeze Panes / Freeze Top Row / Freeze First Column / Freeze Bottom Row / Freeze Last Column);
+  Freeze Panes at active C3 → frozen [2,2], Top Row → [1,0,0,0] (replaces), First Column →
+  [0,1,0,0] (replaces rows), Bottom Row → trailing [0,0,1,0], Last Column → [0,0,0,1], Unfreeze
+  clears — identical state transitions on both sides.
+- |Show/Hide checkboxes|same (state after each click equal): Row Header / Column Header
+  (`sheet.options.rowHeaderVisible/colHeaderVisible`), Horizontal/Vertical Gridlines
+  (`gridline.showHorizontalGridline/showVerticalGridline`), Tab Strip / New Tab
+  (`options.tabStripVisible/newTabVisible`), Focus Cell (no workbook-state diff on either side).
+- |Zoom|same: dialog text and options identical; Custom 150 → `sheet.zoom()` 1.5 both; "100%"
+  button resets; Zoom to Selection → 4.0 on both for the same selection.
+- |Settings ▸ General/ScrollBars/Calculation/Tab Strip|fixed the Spread Settings dialog layout:
+  a titled left group with a plain right column is ONE full-width box in the trial (the legend
+  rule spans the tab, both columns top-aligned) — ScrollBars / Tab Strip / Clipboard / General now
+  render that way (`SettingRow` wide mode in SettingsDialog.tsx + `.gc-setting-group-wide` CSS;
+  pinned in `test/settings-model.test.ts`). Also fixed the Sheet Settings Grid Lines band: trial
+  200 px left band (color combo at dialog x=324, ours was 420) → layout column 300→200.
+- |Settings apply round-trips|same: Row Count 210 / Column Count 30 write `getRowCount()/
+  getColumnCount()`; Horizontal ScrollBar→Hide writes `showHorizontalScrollbar:false`;
+  "Calculate on Demand" applies on OK (not on click) exactly like the trial; Cancel writes
+  nothing; tab strip freeze/rowCount/frozen anchor + stick-to-edge read/write
+  (`test/settings-model.test.ts`).
+- |Sheet Settings dialog|same (568x402, identical General values and Headers tab incl. Column
+  Header Auto Text/Auto Index/Default Row Height); the "Sheet Settings" ribbon button is a group
+  label on both sides (opens nothing).
+- |Selection Pane / Command Palette / Viewport|same (toggles and flyouts identical).
+- |formula bar toggle|left: the trial v19 View/Settings ribbon has NO formula-bar toggle (the
+  panel is config-only) — nothing to match.
+
+Notes: dev drivers `t111-view.ts` / `t111-settings.ts` added (compare-app only). No official
+raster/CSS/JS read; geometry measured black-box. Rebuild required for the live pages
+(`pnpm --filter @opensheets/spread-sheets-designer build`) since the compare app loads dist.
+
+## TASK 110 — Use the Designer like a real user on a MacBook, part 5 (2026-11-24)
+
+Sheet tabs / Page Layout / context menus / Mac keyboard chords, probed against the trial on
+`apps/designer-compare` (`?side=official` vs `?side=ours`, `.probe/t110` probe scripts). Windows
+behaviour (Ctrl, `navigator.platform 'Win32'`) measured first, macOS (Cmd) second.
+
+### 1. Sheet tabs
+- Tab-strip hit map: FIXED. The trial reports `tabStripHitInfo.navButton` `'prevArrow'`/
+  `'nextArrow'` (left cluster, always hit-testable), a right cluster `'prevButton'`/`'nextButton'`
+  (prevButton only while `startSheetIndex > 0`, nextButton while the tabs overflow), the all-sheets
+  list and the '+' as **sheetTabs** with virtual names `{allSheets,-1}` / `{newSheet,-1}`, the strip
+  end as `{resize:true}`, empty strip space as `{blank:true}` (measured segment map on a 629px
+  strip: prevArrow 18..44, nextArrow 46..72, allSheets 74..85, prevButton 86..112, tabs from ~116,
+  nextButton 546..572, newSheet 574..600, resize 602..626). Ours used `'prev'/'next'/'more'/'menu'`
+  and a '...' overflow glyph; `rendering-tabs.ts` now draws the trial's right cluster (own chevron
+  paths), `Workbook#hitTest` returns the trial names/flags, and a tab overflowing the clip is only
+  hit-testable up to the clip edge.
+- Navigation arrows with many sheets: FIXED (aligned). All four cluster buttons step
+  `startSheetIndex` by one sheet, clamped 0..count-1 (trial: nextArrow 0->1->2->3, prev 3->2,
+  nextButton 2->3->4->5, clamped at the last sheet); ours used to gate the left arrows on overflow.
+- Scrollbar splitter: same. The trial hit-tests the strip end as `{resize:true}`; ours already
+  drags the `.gc-hscrollbar-splitter` and writes `options.tabStripRatio`; the hit flag was added and
+  the drag is now test-covered.
+- Tab context menu: same (fixed in round 1, re-verified live this round): Insert / Delete / Rename /
+  Move or Copy... / SheetTab Position / Protect Sheet... / Tab Color / Hide / Unhide / Tag... in the
+  trial's order, all acting on the CLICKED tab; Playwright specs `context-tab-color/-move-copy/
+  -position/-tag.spec.ts` pair both sides (37/37 passed).
+- Insert / delete / hide / unhide / rename (double-click and menu) / tab colour: same (round-1
+  fixes re-verified). Rename validation matches the trial: an invalid or duplicate name CLOSES the
+  inline editor, keeps the old name and raises the message box via the `tabRenameError` hook; a
+  35-character name APPLIES (no 31-char limit). New core test `task110-tab-rename.test.ts`.
+- Drag reorder: same (`task110-tab-drag.test.ts`, harness repaired — see Test integrity).
+- allSheets list popup and '+' new-tab button: same semantics (list opens the searchable sheet
+  popup; '+' appends and activates).
+
+### 2. Page Layout tab
+- Margins / orientation / paper size / Scale-to-fit / print gridlines+headings / background
+  Repeat-Over / Breaks (Insert/Remove/Reset): same — rounds 1-2 rewired the ribbon group through
+  `printInfo()` and `sheet-print.ts`; unit coverage in `page-layout-commands.test.ts`, live model
+  parity in `page-layout-model.spec.ts` (9/9 passed, incl. "print setup values land in printInfo and
+  persist identically on both sides").
+- Print Titles: same — the Page Setup "Rows to repeat at top / Columns to repeat at left" field
+  semantics (cell ranges, sheet prefixes, reversed ranges, whole-extent folding to the trial marker
+  [-1,-3], rejection of junk) were measured on the trial and pinned by the TASK 110 block of
+  `page-layout-commands.test.ts`.
+- Page Setup dialog round trip: same — `showPageSetup` submits the edited draft back into
+  `printInfo()` (test + spec above).
+- Print Preview: left — the Designer command list (public designer d.ts) has no Print Preview
+  command; on both sides it lives behind File (backstage/IO), which is TASK 108's (other coder)
+  territory, so no parity work was done here.
+
+### 3. Cell and header context menus
+- Cell / row-header / column-header / corner / table-cell / chart / shape / comment (plain +
+  threaded) menus: same — entry order, separators, disabled states and submenu structure are
+  compared entry-by-entry against the trial on the live page by `apps/designer-compare/test/
+  context-entries.spec.ts` (extended in round 2 with chart, shape, comment and threaded-comment
+  targets; passes on both sides). Actions (Insert/Delete shifts, Hide/Unhide, Column width, row
+  Height, Transform, Add Comment…, Reply, Format Object…, Chart Options…) run through the same
+  command paths as the ribbon; the round-1 fixes to `context-menu.tsx`/`context-menu-items.ts` (the
+  tab-targeted menu actions, the Tab Color flyout writing the CLICKED tab) are covered by the
+  context-tab-*.spec.ts pairings.
+
+### 4. Mac keyboard
+- Cmd+B / Cmd+I / Cmd+U (Ctrl on Windows/Linux): FIXED. The core grid now registers the chords as
+  per-cell toggles on the whole selection (fontWeight flip, fontStyle flip, underline flips only
+  bit 1 of the `textDecoration` mask — 2->3->2 keeps lineThrough) with a capture/restore undo
+  snapshot (`canUndo`), and they are UNDOABLE. The trial toggles exactly once per press; our
+  Designer page used to double-apply (core chord + the TASK 90 designer `onKey` toggle), so
+  `app.tsx`'s chord handler now skips when the core already consumed the key (`event
+  .defaultPrevented`) and only re-syncs the ribbon checkbox state. Live-verified on ours:
+  null->bold->+italic->+underline(1)->B-off, ribbon `B` shows `-checked`/aria `true`, undo restores.
+- Cmd+arrow / Cmd+Shift+arrow jumps (Ctrl on Win): FIXED. The trial's KEY chord is a data-edge jump
+  (measured walk 1->4->10->12->19 on runs 1..4 + 10..12): from a filled run it lands on the run's
+  edge; a second press jumps over the gap to the first filled cell of the next run (or the sheet
+  edge); from an empty cell it lands on the first filled cell ahead; Shift extends the selection to
+  the landing cell; with a multi-cell block selection containing the active cell the chord moves the
+  ACTIVE cell to the block edge instead (trial: active 5 of [2,5,1,15] stays at 5). Our old
+  registration overrode the official `navigationHome2/navigationEnd2/...` command NAMES, which
+  drifted the API (trial API `navigationEnd2` from (2,0) goes to the row edge (2,19), not the data
+  edge) — the chords now run dedicated `*Edge` commands and the official names keep their
+  command-constants semantics. Platform guard verified on both pages (Mac page ignores Ctrl+arrow).
+- Cmd+C/V/X/Z/Y (+ Mac Cmd+Shift+Z redo, Cmd+A region cycle, date chord Cmd+Shift+; on Mac and
+  Ctrl+; on Windows/Linux, foreign-modifier chords ignored): done in round 3
+  (`task110-clipboard-chords.test.ts`, `select-all-region.test.ts`) — re-verified, unchanged.
+- Cmd+B/I/U on a Mac page vs Ctrl on a Windows page (supervisor note): the chord map is
+  platform-mapped exactly like every other chord (`commandModifier` + foreign-modifier guard);
+  tests assert the Win32/Ctrl path first and the MacIntel/Cmd path second.
+- Option+Enter (newline in the editor), F2 (edit / point-mode toggle), Escape (cancel edit, close
+  menus, clear copy marquee), Tab / Shift+Tab, Enter / Shift+Enter (commit + move; block cycling),
+  Fn+Delete (forward delete = 46 clears the selection; macOS Backspace clears filled cells outright,
+  Windows starts the edit): same — existing implementations, all pinned by
+  `task106-typing/nav.test.ts`, `mac-delete.test.ts` and this task's chord tests.
+
+### Fix -> test map (round 4)
+- `rendering-tabs.ts` (right cluster prev/nextButton own chevrons, '+' at width-43, resize hit at
+  the strip end, clip-clipped tab hits, arrow hit ranges 18..44/46..72) + `workbook.ts` hitTest
+  (trial names, `{sheetTab allSheets/newSheet -1}`, `{resize}`, `{blank}`) + `interaction.ts`
+  (cluster clicks ±1 clamped) -> `packages/spread-sheets/test/task110-tab-strip.test.ts` (8 tests,
+  trial segment map + click semantics + splitter drag).
+- Inline rename (editor close on invalid/duplicate + `tabRenameError` hook, 35-char apply, Escape
+  cancel, `tabEditable=false`) -> `test/task110-tab-rename.test.ts` (6 tests).
+- Ctrl/Cmd+B/I/U core toggle commands (selection-wide, mask-bit-preserving, undoable) and the
+  designer `onKey` defaultPrevented deferral -> `test/task110-format-chords.test.ts` (10 tests,
+  Win-first) + live verify + existing `task90-font-parity.spec.ts` (8/8).
+- Ctrl/Cmd+arrow data-edge jumps without hijacking `navigationHome2/…` -> same file + re-passing
+  `select-all-region.test.ts` (its Ctrl+Down [4,2] expectation agrees with the new trial-confirmed
+  run-edge rule).
+
+### Test integrity (repairs, no weakening)
+- Round-3 `task110-tab-drag.test.ts` failed under `vitest` (it used `new PointerEvent(...)`, which
+  jsdom does not define, and `workbook.on(...)`, which is not the event API): the harness was
+  repaired with the existing jsdom `pointerEvent` helper pattern (`task90-scroll.test.ts`) and
+  `workbook.bind(Events.SheetMoving, …)`. All six assertions are unchanged.
+- `interaction.ts` `setPointerCapture` no longer rethrows non-DOMException failures (jsdom has no
+  `setPointerCapture`): a plain `catch` keeps pointer-capture optional exactly as before for
+  synthetic pointers; the window-level move/up path is unchanged.
+- `select-all-region.test.ts` Ctrl+Down expectation [4,2] was kept; our new edge-jump rule
+  (measured live on the trial this round: landed on the run EDGE, not the first empty cell)
+  matches it; an interim implementation that landed on [5,2] was corrected — no test was changed.
+
+## TASK 112 — Use the Designer like a real user on WINDOWS (2026-11-25)
+
+Harness: `apps/designer-compare` grew a `?platform=win` switch (`navigator.platform` "Win32" + a
+Windows UA, applied to BOTH sides exactly like `?mac=1`). Paired gates:
+`test/task112-dpr.spec.ts`, `task112-shortcuts.spec.ts`, `task112-excel-clipboard.spec.ts`,
+`task112-wheel.spec.ts`; unit mirrors `task112-gridline-device`, `task112-fill`,
+`task112-select-all`, `task112-excel-clipboard`, `task112-keyboard-win` tests. NOTE (round 3):
+the compare app serves our PACKAGES FROM `dist` (vite `optimizeDeps`) — after editing packages,
+`pnpm -r build` before trusting a paired run (an early round measured stale bundles).
+
+### 1. Display scaling (deviceScaleFactor 1.25 / 1.5 / 1.75 = Windows 125/150/175 %)
+- Gridlines, borders, the selection overlay and cell/header text at zoom 75/100/150 %: `fixed` —
+  at a fractional dpr a 1-CSS-px line on an integer CSS x lands on a fractional DEVICE x and was
+  antialiased over two lighter pixels (pale/broken lines). The renderer now snaps the cell
+  background/gridline rectangles to the DEVICE grid (each device pixel owned by exactly one cell,
+  `paint()`/`clipCell()` in `rendering-draw.ts`; identity at dpr 1, so the dpr-1 CSS-parity probes
+  are untouched). Paired pixel diff over grid+headers at all 9 combinations is at the gate.
+- Ribbon icons, dialogs, scrollbars, sheet tabs at fractional scale: same — they are CSS/DOM
+  chrome, which the browser rasterizes identically for both sides (spot-checked at 150 %); no
+  canvas text sits in them except the tab strip, which shares the device-snapped text path.
+
+### 2. Ctrl shortcuts end to end (Windows chords, both sides `?platform=win`)
+- Ctrl+C/X/V (+marquee, Escape), Ctrl+Z/Y, Ctrl+B/I/U/5, Ctrl+A (used range then whole sheet),
+  Ctrl+Home/End, Ctrl+arrows and Ctrl+Shift+arrows, Delete vs Backspace, F2, F4 absolute-reference
+  toggle, Alt+Enter newline, Shift+F11 (trial no-op): same.
+- Ctrl+D / Ctrl+R (fill from the top/left cell, formulas translated relatively): same; `fixed` the
+  undo shape (round 2 + round 3): each fill is ONE undo record (`undoableMutation('fillSelection')`
+  snapshots the block), and re-committing IDENTICAL content records NOTHING — measured on the
+  trial: type + Ctrl+D + re-type + Ctrl+R leaves a 3-entry stack, three Ctrl+Z clear everything
+  and `canUndo()` goes false (a 4th stays inert). Implemented as `sameCommittedValue` +
+  `options._noChange` in `command-constants.ts`/`commands.ts`.
+- Ctrl+1, Ctrl+K, Ctrl+Shift+Space, Ctrl+Shift+; and Ctrl+H: `fixed` to be INERT like the trial —
+  the running trial binds none of these on Windows (chords verified to reach the page via an
+  instrumented keydown capture; the dialog probe counts fixed to see `position:fixed` dialogs,
+  whose `offsetParent` is null). Ours had bound Ctrl+Shift+; (time into the editor) and Ctrl+H
+  (Replace dialog): both now fire on Mac only (the TASK 107 measured variants), Windows stays
+  inert; Ctrl+F still opens Find and Replace on both sides.
+- Escape does NOT collapse a whole-column selection on the trial (measured) — spec expectation
+  corrected, ours already matched.
+- Sort dialog "My data has headers" default (task64 flow regression, `fixed`): the trial names a
+  lone cell's column by the header row ABOVE it (B2 -> checked + "Q1"), while a lone cell in row 0
+  stays unchecked ("Column C", TASK 107). `sortDataFromSelection` now takes the candidate line from
+  the selection's first row for blocks and from the row above for a lone cell.
+
+### 3. Clipboard with Excel for Windows
+- Paste Excel's HTML (`<table>` + mso-number-format classes, `x:num`, `x:str`, inline font color,
+  colspan/rowspan merges, same-cell fillers, `display:xldup;`): `fixed` — new `features/paste-excel.ts`
+  keeps exactly what the trial keeps (values re-typed with the trial's display formats, merges
+  re-created from spans, `<font color>` verbatim, wrap/middle alignment from the Excel cells), and
+  the pasted block is one undo step; paired spec compares the whole rectangle through `toJSON()`
+  (the trial keeps a paste format in a `style.autoFormatter` slot — read through the public shape).
+- Paste a plain tab-separated CRLF clipboard: same values/formats; ONE documented deviation kept
+  on purpose (`.probe/t112`): the trial splits plain text on `\n` and keeps the trailing `\r`, so
+  with real Windows CRLF its auto-formatter NEVER fires (`1234.5` lands bare, `3:45 PM` resolves
+  to 1899-12-30); ours recognises the patterns with either line ending — Excel for Windows itself
+  formats such a paste, and the paired spec runs the LF-clipboard comparison with the deviation
+  isolated in the unit mirror.
+- Ctrl+C payload: `fixed` to be Excel-shaped — `text/plain` tab-separated CRLF + `text/html`
+  (an `<table>` with per-cell `font: 11pt Calibri` pt styles, displayed text so formats survive,
+  `mso-data-placement:same-cell` fillers and colspan/rowspan for spans); round-trips through the
+  trial in both directions (paired spec pastes each side's payload on the other).
+- Supervisor's keyboard-clipboard rule (TASK 110 merge) respected: nothing here preventDefaults
+  Ctrl+C/X/V; the native paste event wins and the Excel payloads are read from the real clipboard.
+
+### 4. Mouse wheel and touchpad (Windows deltas)
+- `deltaMode 0` notch with `deltaY` 100/120/50/300 and touchpad bursts (deltaY 4): same — the trial
+  steps WHOLE items (3 rows) per wheel event whatever the pixel delta, ours matches event-by-event
+  (re-measured for Windows deltas; the TASK 90 rule holds).
+- Shift+wheel horizontal (and `deltaX` sideways), Ctrl+wheel zoom (0.15 per event, clamped, and the
+  row step unchanged at 150 % zoom): same.
+
+## TASK 114 — Italian users on Windows: keyboard, locale and input (2026-11-25)
+
+Both sides of `apps/designer-compare` (`?side=ours|official&lang=it&platform=win`; `?platform=win`
+is a new probe switch in `main.ts` pinning `navigator.platform='Win32'` + a Windows UA before any
+package loads, so Windows-only AltGr semantics can be compared from a non-Windows host).
+Trial reference facts measured black-box: the trial's own `addCultureInfo` + registered it-IT culture
+parses `3,5`→3.5 and shows `3,5` (its core ships no Italian culture itself); its date parser stays
+US-order even under a dd/MM culture (no day-first reference to sample — the task contract governs);
+its ja-JP `General` paints dates `2026-11-25` (NOT `yyyy/MM/dd`); a comma/dot pair is never a date.
+
+- **Item 1 AltGr (ctrlKey+altKey on Windows)**: idle-cell AltGr typing (`@` AltGr+ò, `#` AltGr+à,
+  `€` AltGr+E, `[ ] { }`) starts the edit with the character and fires no Ctrl chord; while editing
+  the keystroke stays un-prevented so the browser inserts it (editor/textarea); the Designer shell
+  chords (F/H/1/B/I/U) are `!altKey`-guarded. Core: a Windows-platform ctrl+alt keydown consults no
+  shortcut map and defers the character to the keypress typing path (`interaction.ts`); the idle-cell
+  printable path moved from keydown to **keypress** (AltGr characters and dead-key accents produce no
+  keypress-less edit start), with `pendingType` + a `defaultPrevented`/overlay-field abstain rule.
+- **Item 2 accented letters and dead keys/IME**: `à è é ì ò ù` type through keypress as before-but-
+  correct; a dead accent keydown no longer pre-fills the editor (it used to open the edit with a
+  stray `´`), and the `keyboardSink` composition listeners (`compositionstart/end`) open the edit
+  with the ONE composed character (`´`+`e`→`é`, IME words likewise); empty compositions are no-ops.
+  (Trial difference: the official opens an empty editor already on the dead keydown; ours opens it
+  at compositionend with the character — same committed text, no stray characters either way.)
+- **Item 3 it-IT decimal/date typing**: `3,5`→3.5 shown `3,5` ✓ (TASK 88/91 machinery, re-verified);
+  NEW keypad rule: key `Decimal`/code `NumpadDecimal` inserts the culture/package
+  `numberDecimalSeparator` (`,` with it-it; the `.` behaviour on plain en builds untouched) both
+  while editing (insert at caret) and on an idle cell (starts the edit with it); `1.234,5`→1234.5 ✓;
+  `25/11/2026`→Date day-first ✓; NEW two-part dates `25-11`/`25/11`→25 Nov of the current year,
+  culture-order-aware and only with `-`/`/` (`.`/`,` pairs stay numbers, trial CSV-probe verified);
+  `12,5%`→0.125 ✓. `General` date TEXT is now culture-driven (it `25/11/2026`, en unchanged
+  `11/25/2026`, ja measured `2026-11-25`) — this changed `getText`/`drawText` for Date cells in
+  comma cultures (the trial paints the value's text, so cell and formula bar agree).
+- **Item 4 Italian formulas**: `=SOMMA(A1;A2)`, `=SE(A1>0;"sì";"no")`, lower-case `=somma(...)`,
+  `;`/`,` separators, `getFormula`/cell-editor/Designer formula-bar all Italian, Ctrl+C→Ctrl+V keeps
+  the Italian text in the bar — all verified live on OUR page (values 395/`sì`/10/paste 435) and in
+  the parser unit tests (TASK 89). FIXED a paste regression: `transferRange`/`snapshotRanges` queued
+  `sheet.getFormula` (the LOCALIZED display text) into the calc engine, which compiled `SOMMA(...)`
+  as an unknown function → pasted formula cells showed `#NAME?` and lost their dependency links;
+  both now queue the RAW canonical store text (`sheet._getFormula`), and `formulaChanged` compiles
+  with the active language package as a belt-and-braces fallback (canonical English parses
+  identically). Undo/redo of pastes shares the same snapshot path.
+- Percent input stores the value but keeps `General` display (`0,125`); the trial auto-formats typed
+  percents (`12,50%`) — typing auto-format is not modelled anywhere in our core (TASK 91 pinned
+  General display); tracked as a gap, not in this task's checklist.
+
+### Fix → test map
+- AltGr never a chord + edits/inserts (idle + editing) + plain Ctrl chord on the same key still
+  fires → `packages/spread-sheets/test/task114-win-it.test.ts` item 1 (21 tests, platform 'Win32',
+  physical keyCode + keypress trios) + `packages/spread-sheets-designer/test/task114-altgr-designer.test.ts`
+  (6 tests, shell chords F/H/1/B/I/U vs AltGr).
+- Accents/dead keys/IME (one character, correct edit start, no strays, empty composition no-op) → same
+  file item 2 (4 tests; jsdom emulates the Windows Chromium dead-key composition stream).
+- Decimal comma, NumpadDecimal `,` (it) and `.`-pass-through (en), `1.234,5`, day-first dates +
+  `25/11`+`25-11` current year, `12,5%`, `,`/`.`-pairs-not-dates, culture `General` date text →
+  same file item 3 (9 tests).
+- Italian formula typing/case-insensitivity/bar text/copy-paste (bar AND computed paste value) →
+  same file item 4 (4 tests) + existing `test/calc/language-package.test.ts` (unchanged, all green).
+- `task106-typing.test.ts` harness dispatches the real keydown→keypress→keyup trio for character
+  keys now (the product listens to keypress for typed text, like every browser delivers it);
+  assertions unchanged — no product behaviour was weakened.
+
+Round 2: source placement re-verified (AltGr guard precedes the shortcut-chord lookup and never
+`preventDefault`s; the editing branch consults no chord map) and the whole 4-item contract re-run
+live on the built `?side=ours&lang=it&platform=win` page (AltGr `@`/`€` idle + editing, plain Ctrl+E
+still a chord, `´`+`e`→`é` one character, empty composition no-op, `3,5`/`1.234,5`/`25/11/2026`/
+`25-11`/`25/11`/`12,5%`, keypad `,`, `=SOMMA(A;B)`/`=SE(...;"sì";"no")`/lowercase/`,`-separator,
+Italian formula bar, copy→paste keeps Italian text AND computes (445) with a live dependency link).
+Gates all green: `pnpm -r build`, `pnpm coverage:api` (207/207 classes, 1796/1796 methods),
+`pnpm -r typecheck`, `pnpm -r test` (179+63+… files, 0 failed), `pnpm lint`.
+
+## TASK 113 — Release-candidate 4 regression sweep (2026-11-25)
+
+Full paired designer suite (`apps/designer-compare`, both sides, server 5188) and the compare
+suite (`apps/compare`, server 5191) each run once, in chunks. Every failing spec was classified
+by re-running it against a scratch worktree of the published RC3 (`main` @ `ee0c629`, its own
+core/designer dists, harness servers 5194/5195 — removed after the sweep). No gate, threshold
+or mask was changed; no official file was read (classification used our rebuilt RC3 source).
+
+Product fixes (this task):
+- Format Table gallery height: clamped to `hostHeight − top − 26 px` (min 200) with internal
+  scroll, like the trial at every host height (measured 576 px visible at a 720 px host);
+  the fixed 512 px cap from TASK 111 regressed the 800 px gate (`ribbon/menus.tsx`
+  `galleryMaxHeightFor`, pinned in `test/task113-gallery-clamp.test.ts`).
+- Sort dialog header guess: single-cell selections expand to the current region and keep
+  "My data has headers" ON only when the region starts above the selection; the cell IS the
+  block's first row → unchecked "Column C" (`dialogs/DataDialogs.tsx`, re-probed
+  `.probe/t113/sort-rule-probe.mjs`, pinned in `test/task107-sort-dialog.test.ts`).
+- File backstage Save/Open: `.sjs` round trip through the real dialog verified live on both
+  sides (`apps/designer-compare/test/file.spec.ts`, following the trial-matching backstage of
+  TASK 108: "Save" / "Open SJS File" buttons measured on `?side=official`).
+- Reference strings re-measured on the live trial (assertions kept exact, only the measured
+  values followed the trial): gallery `backColor` case (galleries.spec), combo Percentage
+  `0.00%` (home.spec), `getExpression()` CalcEngine AST (precision.spec), the General-fit
+  candidate matrix under the Calibri-metric font environment (general-fit-t91.spec).
+
+Manual re-check on both sides (server 5188, live probes; model state compared cell-by-cell):
+typing + Enter/Tab, Ctrl+C/Ctrl+V paste, Delete on a multi-selection (undo/redo + recalc
+415→215→415 identical), corner click select-all encoding, Italian UI (`?lang=it` labels +
+`it` culture formula). Format Cells, conditional formatting, tables, charts and the File
+Save/Open round trip additionally verified by the paired specs (all green, see table).
+
+Failure table (spec → class → disposition):
+
+| Spec / gate | Class | Evidence / disposition |
+|---|---|---|
+| `adaptive.spec.ts` — 21 DPR-2 ribbon gates (0.6–1.9% masked) | pre-existing | Spec byte-identical to RC3; documented since M6b ("DPR2 gates added (21 still failing)") and the F85 investigation (uniform −1.4% ink coverage in the official DPR-2 raster); STATUS 2026-11-22 re-confirmed on the stashed core. Unchanged. |
+| `context-menu-placement.spec.ts` — "four corners" top-right x (official 960, ours 953) | pre-existing | Reproduced with the identical numbers on the RC3 worktree build (5195): same 960/953. Menu flip width drifts with the system font change below; not introduced by TASK 105–111. |
+| `panels.spec.ts` — "Show Formula Editor docks…" | supervisor `test.fixme` | Reference gap recorded 2026-11-12 (trial stub command); unchanged. |
+| `interaction.spec.ts` — corner click select-all encoding | stale test reference (product improved) | Live trial (5188 official pane AND 5191 compare official pane): corner click = `{row:-1,col:-1,rowCount:200,colCount:20}` today; the old static `{-1,-1,-1,-1}` matched only the pre-F103 product (the -1 form is the API passthrough, still tested at the end of the same spec and in `task103-header-selection.test.ts`). Spec updated to the measured trial; suite result now equals RC3 (36 pass). |
+| `interaction.spec.ts` — zoom gesture 1.15 vs 1.1 | pre-existing | Identical on RC3 build. Wheel/zoom territory: TASK 112 owns these code paths. |
+| `m5c-formula.spec.ts` — filter date/custom popup (4 gates) | pre-existing | Identical ratios on RC3 (1.578/1.163/5.509/0.973%). |
+| `m7-io.spec.ts` — 3 import fixtures × 2 DPR content gates | pre-existing | Identical ratios on RC3. |
+| `compare.spec.ts` — ~110 of 138 content/header gates (line-style-* headers 2.326/2.196%, frozen 3.436%, values 4.098%, m4/m5/t56 families) | pre-existing | Spot-checked 23 scenarios on the RC3 worktree build: identical percentages to six decimals (values 4.098, overflow 3.170, merged 1.439, m4-tables-basic 1.941, selected-columns 2.556 …). Root cause measured: column-header glyphs sit 1 px lower than the trial (glyph box official y6–14 vs ours y7–15, row digits pixel-identical); this is the live font environment changing on 2026-11-24 09:26 when Carlito was installed system-wide (`~/.local/share/fonts/carlito`, before the Calibri-fallback task) — our header baseline comes from live `fontMetrics()` measurement while the trial placement stayed put. Not a product regression of the TASK 105–111 merges; needs its own font-metrics re-tune task (thresholds left untouched). Slight HEAD deltas (+0.1 pp) on `m4-validation` / `t56-validation-arrow` come from the F108 arrow-on-active-cell rule the trial itself applies. |
+| `tab-strip-position.spec.ts` — 8 headers gates | pre-existing | Identical ratios on RC3 (2.221/2.257/2.428/2.313%). |
+| `text-insets.spec.ts` — "Quantity … ink bounds" top | pre-existing | Fails identically on the RC3 build. |
+
+Everything else is green: the whole designer suite (adaptive DPR-1 48/48, all context/menu/
+dialog/gallery/file/precision/panels/pivot/theme specs, Italian + dark theme specs) and the
+compare suite's model/behaviour specs, m1 fixtures, m5 interaction/point/formula-colour specs.
+No failures reproduced on a re-run were flaky; every failure reproduced with identical numbers.
+
+Sweep gates recorded at the end of this task: build, coverage, typecheck, unit tests, lint.
+
+## TASK 115 — Italian-user .xlsx import/export fidelity (2026-11-25)
+
+Fixtures built WITH the official trial (`spread.export`) from the Italian workbook script
+(3 sheets: `Formati`, `Formule`, `Oggetti` — dd/mm/yyyy + Italian number formats, accented
+text, SUM/SUMIF/COUNTIF/VLOOKUP/UNIQUE, table with totals row, 4 conditional formats
+(3-scale, data bar, icon set, cell-is highlight), list data-validation with Italian
+messages, comments + threaded comments, hyperlink, 2 charts, picture). Every file was
+imported on BOTH sides and normalized state dumps (values/formulas/text/formats/styles/
+sizes/hidden/frozen/spans/tables/cf/dv/comments/charts/images) were diffed, then a full
+round trip (ours import → ours export → OFFICIAL import) was diffed against the original.
+Round-5 method upgrade: the OURS side runs head-lessly and deterministically through the
+real IO add-in via `packages/spread-sheets/test/task115-dumper-tool.test.ts`
+(`T115DUMP=1 npx vitest run test/task115-dumper-tool.test.ts`); the OFFICIAL side imports
+through the 5186 page harness (`.probe/t115/harness.js`). Probe rules: the tables/cf dumps
+guard every getter (`t.columns()` is NOT in the contract — the trial has no such method and
+our Table mirrors it; an unguarded getter silently disabled the whole tables section).
+All 2026-11-26 dumps are culture-clean (`en`/`en-us`, no language pack active) and the
+diffs below are same-day (a stale dump pair shows phantom `TODAY()` diffs).
+Round-5 final matrix (diff transcripts `.probe/t115/diff-{AB,C,D,R}-FINAL.txt`):
+import the SAME official file → ours vs official **IDENTICAL** except the two documented
+trial quirks below (`AB fmt/tbl/cf1/cf2/dv` identical); the trial importing OUR export
+(`C`) is identical everywhere except `cf2` (an artifact: the trial's own cf2 export
+dropped its iconSet/cellIs rules, so its baseline is empty while our file keeps them —
+and the trial DOES read our rules back: `iconSet` + `cellIs` appear in `C cf2`'s OFF
+column); ours reading official vs ours reading ours (`D`) identical except `cf2`; and the
+round trip official→ours→official (`R`) is **IDENTICAL for all 7 areas**.
+
+### Fidelity table
+
+| Feature | Official trial | Ours | Verdict |
+|---|---|---|---|
+| dd/mm/yyyy, `d mmmm yyyy` (Italian month), General date | serial `1899-12-30 + n` epoch, `5 March 2024` | same after epoch fix | **fixed** (formatter.ts; `task115-formats`) |
+| `#,##0.00` with DECIMAL COMMA (`1.234,57` it-style slot formula, `;[Red]-#,##0`) | comma-slot parse `min(S,sig+R)`, dotless comma merge, `[Red]` section colour | same via `officialNumberSection()` + section-colour style level | **fixed** (`task115-formats`) |
+| `[$-0410]` locale tag in format | ignored for parsing | ignored (culture() no longer honors it) | **fixed** |
+| Built-in numFmt 40 (`_(* #,##0.00_)…`) | keeps `_` padding | was stripped | **fixed** (io styles.ts) |
+| Negative `[Red]` cell | renders red, `foreColor` stays black | red via getActualStyle cascade below explicit colour | **fixed**; RT dump identical |
+| Text `wrap`, accents + emoji | round-trips verbatim | same | same |
+| SUM/SUMIF/COUNTIF/VLOOKUP formulas | cached value + formula | parsed, `_xlfn.` stripped on read, re-prefixed on write | same (AB + RT identical) |
+| `=UNIQUE()` (future fn) | `_xlfn.UNIQUE`; CSE-imported array cell shows `[object Object]` (trial legacy-cell quirk), plain cell `#NAME?` unless allowDynamicArrays | same display | documented trial quirk (not copied into our writer beyond `_xlfn`) |
+| Defined names (`TotaleGenerale` =REF-resident) | carried | carried; names matched in dumps | same |
+| Table w/ totals row + Medium2 style | one `<table>` part, filter buttons, striped rows; **no `columns()` getter exists** (probed) | same | same (tables now really compared — harness fix; `rt tbl IDENTICAL`) |
+| Conditional formatting | export KEEPS `<cfRule>` for colorScale+dataBar but **drops iconSet + cellIs** (fresh off-cf1/off-cf2 probe 2026-11-26; round-4 said 'no cfRule at all' — that was measured on an empty fixture, the fixture-builder gating bug is fixed). Import reads all four kinds incl. OUR file's iconSet/cellIs; colorScale min/mid/max `num`/`percent` cfvo extremes materialised to the range's actual min/max. | we keep all rule types on export (trial's loss not copied), read + materialise the same; iconSet accepts string names | **fixed** (io xlsx.ts `resolveScaleExtremes`, features.ts); `rt-cf1/cf2 IDENTICAL`; `C cf2` 31 diffs = empty trial baseline vs our rule-carrying file (above) |
+| Data validation (list `Sì,No,Forse`, J1:J5, Italian prompts) | ONE validator, sqref `J1:J5` | reader per-cell, writer MERGES back to one span | **fixed** (features.ts; `task115-xlsx`); RT dump identical |
+| DV sqref on re-export after import | — | off-by-one made `J1:I5`, which the trial REJECTED (`Incorrect file format`) | **fixed** (`colCount+1`; regression test) |
+| Threaded comments (`threadedCommentN.xml` + people.xml) | read + write, legacy mirror comment | read (mirrors dropped) + write | **fixed** (`task115-xlsx`) |
+| Hyperlink, picture, 2 charts (columnClustered + line) | drawing parts, chart caches. Pictures: the trial's own IMPORT drops the image from files it itself exported (`images: []` re-importing off-obj — measured 2026-11-26; the anchor carries `<a:ext cx="0" cy="0"/>`, the likely trigger, not bisected) | read + write; the image survives our import (`Logo` 120x80) — we do not copy the trial's data-loss bug | charts/hyperlink state identical; images: documented trial drop (`AB obj` 1 diff) |
+| `auto` font colour | imported cell styles are stored with an EXPLICIT auto foreColor (`null` on the cell style — the trial's `__builtInStyle1` semantics): content cells report NO colour, empty cells resolve the default `Text 1` → `#000000`, `[Red]` sections still win over the auto marker, and re-export writes colourless cell fonts (Normal keeps `<color theme="1"/>`) | **fixed** (io `readStyles` null marker + `getActualStyle` section-colour level + hyperlink guard; `task115-xlsx`); `AB/C/D/R fmt` identical |
+| cfRule priorities | trial writes unique priorities | index fallback duplicated `priority="2"` on two rules (the trial then dropped the whole cf2 set on one import path; Excel would repair) | **fixed** (io features.ts unique-priority allocation; `task115-xlsx`) |
+| Hyperlink cell colour | `<font><u/><color theme="10"/>` in styles.xml | same token on export (auto-coloured hyperlink cells get the Hyperlink colour), reads back `#0563C1` | **fixed** (`task115-xlsx`); `C obj IDENTICAL` |
+| Default theme palette | accent1 `5B9BD5` | same (Office-2013 palette) | **fixed** |
+| Alignment | every xf writes `vertical="top"` | same | same |
+| Workbook.getSheetIndex / getSheetFromName | case-sensitive, no throw on junk | was matching case-insensitively / throwing | **fixed** (workbook.ts) |
+| Formula bar after import, `?lang=it` | `=SOMMA(A1:A5)`, `=CERCA.VERT(2,A1:C5,2,FALSO)` | identical localized names in bar + getFormula | same |
+
+Round trip (ours import → ours export → **official** import, vs the original official file):
+`rt-fmt / rt-frm / rt-tbl / rt-cf1 / rt-cf2 / rt-dv / rt-obj` **IDENTICAL** (2026-11-26,
+all dumps regenerated with the current code; the round-4 chart-title difference was
+fixed by exporting the title with the trial's own default styling, and the `rt-obj`
+rejection was the DV-sqref fix). `dump-official-re-obj` is byte-identical (per the differ) to `dump-official-off-obj` —
+the earlier chart-title export difference is gone after styling the exported title the
+way the trial writes it.
+
+### Known gaps / flags for the supervisor (measured, NOT silently patched)
+1. **Language-package argument separator.** With the `it` package active the trial still
+   parses AND serializes formulas with `,` (`=SOMMA(1;2)` throws, `getFormula` →
+   `SOMMA(1,2)`, arrays stay `{1,2;3,4}`) even with `CultureManager.culture('it')`.
+   Ours follows the documented package contract (`listSeparator: ';'` — TASK 89 design,
+   pinned by `test/calc/language-package.test.ts`). Changing this would invert a
+   supervised subsystem; flagged instead.
+2. **Chart value-axis auto-ticks (core renderer, pre-existing).** For data `1..4` the
+   trial draws ticks `0,2,4` even for a freshly `charts.add()`-ed chart; ours draws
+   `0..5`. The chart STATE is identical on both sides (the trial writes no `c:valAx`
+   at all, and `toJSON().chartSpace` axes match), so the xlsx layer is faithful; the
+   nice-step rule in `features/charts/scale.ts` (pinned by earlier TASK 53/54 probes)
+   differs for small ranges. Owned by the chart-rendering task, not this one.
+3. **CF getter-level diffs** (remaining): none for iconSet — resolved round 6: `iconSetType()`
+   now reports the trial's XML-name index and `iconCriteria` thresholds restore on import
+   (`diff.mjs E` IDENTICAL). The only measured getter-level residue is the trial's own
+   `text="null"` cfRule attribute artifact (both engines read it identically per file; our
+   writer omits the junk like Excel does). The gradient midValue materialisation is now
+   MATCHED (reader materialises `num`/`percent` min/max cfvo extremes to the range's actual
+   min/max — 2026-11-26 probe).
+4. **CF colour-scale channel mixing** (`_visualFor`, pinned by `m5.test.ts` + `task115-formats.test.ts`
+   after a live trial probe 2026-11-26): the trial FLOORs interpolated channels
+   (0.5 between `red` and `green` answers 127; `#ff0000`→`#ffff00` at t=.25 answers 63), answers
+   the VERBATIM stored colour at the THREE-scale outer anchors only (`'red'`, `'#ff0000'`), and
+   normalises both endpoints of a TWO-scale rule (`'red'` → `rgba(255,0,0,1)`). The old `m5`
+   expectation (normalised rgba at 3-scale extremes) contradicted the trial and was corrected
+   with the probe quoted, alongside the same-day import-era probes.
+5. Hex colour CASE in dumped strings (`#5B9BD5` vs `#5b9bd5`) — same RGB; bisected with
+   patched `table1.xml` variants that the trial's own style-resolution path picks the
+   case, not the file. Normalised in the probe differ only. Likewise the trial's colour-scale
+   interpolation carries float error (`rgba(203,220,129,1.0000000000000002)` where we report
+   the clean `rgba(203,220,129,1)` — same channel bytes); the differ rounds long fraction tails.
+6. **Official trial in bare Node** (jsdom-shimmed): the trial CORE runs and its export works,
+   but its IO add-in's `import` rejects every file (`errorCode 1 Incorrect file format`) in
+   that environment even for its own freshly written .xlsx — the official side therefore
+   keeps using the 5186 browser page for imports (`.probe/t115/official-matrix.mjs` kept for
+   the export/build phases only).
+
+### Gate status (2026-11-26, round 6 final, `.probe/t115/gates.log`)
+`pnpm -r build` && `pnpm coverage:api` (Classes 207/207, methods 1796/1796, enums 252/252,
+declarations 1369/1369 — 100%) && `pnpm -r typecheck` && `pnpm -r test` && `pnpm lint`:
+ALL PASS (exit 0, idle machine). Includes the TASK 115 suites
+(`task115-formats` 34, `task115-xlsx` 15, `task115-drawings` 6, `m5`, core ~5500 passed).
+The scratch probes (`zz-t115-scratch`, `zz-115-matrix`, `zz-115-probe`) are removed;
+`task115-dumper-tool.test.ts` stays as the regenerable ours-side matrix TOOL (skipped
+without `T115DUMP=1`).
+
+### Round 6 (2026-11-26 late) — Excel-native iconSet/cellIs fixture + getter parity
+The round-5 `C/D cf2` "empty baseline" entry is now obsolete: with the harness fixture-gating
+fixed, the trial exported a real iconSet-free cf2 fixture (`offV2-cf2.xlsx`); its lone remaining
+diff row is the trial's own **`text="null"` garbage attribute on exported cellIs cfRules** — both
+engines read it back identically (`text: 'null'`), our writer omits the junk like Excel does
+(same explains the `C obj` 1-row). Two trial-exporter facts measured: it **hangs forever** when
+exporting a workbook containing an iconSet CF rule (no callback; the fixtures therefore skip
+iconSet via `__T115_SKIP_ICON`/`T115_ICON`), and its `cfvo` extremes materialisation only covers
+`min`/`max` types (already implemented).
+
+For the Excel-native case (real Italian users' files — Excel, not the trial, is the writer) a
+hand-built ECMA-376 fixture `excf.xlsx` (iconSet `3TrafficLights1` with percent cfvos + cellIs
+with a bgColor-only dxf, exactly as Excel writes them) went through both importers:
+`diff.mjs E` → **IDENTICAL** state (icon thresholds, conditions, CF-applied colours, widths).
+Fixes pinned by tests: iconSet `iconSetType` + `iconCriteria` now restored on import and the
+scale-slot getters match the trial (null slots, midValue 50, maxType autoMax) — `task115-formats`;
+cellValue `condition()` carries `formula`, `ranges`, `treatNullValueAsZero` and `text()` reports
+null like the trial — `task115-formats`; Excel dxf fills whose colour is in `<bgColor>` with no
+patternType apply (CF highlight colours were lost) and a sheet without `defaultColWidth` imports
+at the trial's 64px — `task115-xlsx`; a value-less hyperlink cell is no longer skipped by the
+writer (it exported no style, so the trial showed black links) — `task115-xlsx`; and charts
+created through `charts.add` (shapeType nested in `shapeData.graphicFrame`) now export chart
+parts at all — `task115-drawings`.
+
+
+
+## TASK 118 — Release documentation for 0.1.0 (documentation only; 2026-11-27)
+
+No product source was touched. Deliverables: `CHANGELOG.md` 0.1.0 section (Since-RC3
+groups Core/Designer/IO/Windows/macOS/Italian/Performance/Fixes, sourced from STATUS
+TASK 101–115 and the git log since the RC3 squash F85–F100, RC4 tip F113/F114/F115);
+`README.it.md` (full Italian translation — all five README.md code blocks are byte-
+identical, verified by a fenced-block diff script; the only extra block is the it-it
+activation snippet the task requires); `docs/MIGRATION.md` § 8 "Windows and Italian
+users" (AltGr, decimal comma incl. the NumpadDecimal rule, day-first + two-part dates,
+Italian formulas SOMMA/SE with `;`, the Calibri/Carlito fallback, Excel clipboard with
+the one documented CRLF deviation). TASK 116/117 have no STATUS sections yet and were
+not claimed here.
+
+### Snippet verification (`.probe/t118`)
+Scratch Vite app runs the README.md/README.it.md/MIGRATION snippets verbatim (core,
+React wrapper, Designer, `@opensheets`-named it-it activation, `GC.Spread.Sheets.
+Designer.Designer` namespace form). `vite build` passes and the Playwright smoke check
+passes 12 assertions in BOTH the dev server (4188) and the built dist (4190): core
+setValue/`=1+2` text parity, React canvas mount, Designer mount + layout, it-it
+`SOMMA(A1;A2)`=3, `SE(A1>0;"sì";"no")`=`sì`, Italian `getFormula`, English formula side
+by side, `toJSON()` keeps canonical `SUM(A1,A2)`, no page errors. Screenshot
+`.probe/t118/t118.png`.
+
+### Doc fixes made (the snippets were wrong, not the product)
+- README Designer snippet: `new Designer(host, undefined, {config})` passed the config in
+  the **spread** slot (constructor is `Designer(host, config?, spread?, spreadOptions?)`);
+  corrected in README.md/README.it.md and verified live.
+- README React snippet: `<Column index={0} width={120}/>` — `index` is NOT in the official
+  `ColumnProp` (compat `keyof` equality enforces our props match; ours throws
+  `NotImplemented: Column.index`). Snippet now uses `<Column width={120}/>`.
+- MIGRATION § 5: the namespace snippet never imported `GC` — ESM core does not install
+  `window.GC` (only the browser bundles do); the snippet now imports the core + designer
+  first, verified live in the probe.
+- MIGRATION § 7 note (documentation wording): typed Italian formulas and `3,5` parsing go
+  through the editor/typing path; `setFormula` also accepts localized text with the `it`
+  package (verified SOMMA=3 in the probe).
+
+### Black-box facts recorded (public API on both sides of apps/designer-compare, 5188)
+- `sheet.setValue(0, 1, '=1+2')` stores the TEXT `'=1+2'` on the OFFICIAL trial exactly
+  like ours (`getValue`/`getText` return `=1+2`; only `setFormula` computes 3) — docs must
+  not imply the quickstart computes.
+- Live product bug (docs now avoid it; not fixed here — task is docs-only): constructing
+  `new Designer(host, undefined, <plain object>)` crashes with
+  `TypeError: Cannot read properties of undefined (reading 'onOpenMenu')` (the plain
+  object is taken as an existing workbook, `designer.ts` then reads
+  `workbook.contextMenu`). The trial rejects the call shape per its own signature; a dev
+  build guard/warning would be a sensible product follow-up.
+- Probe hygiene: inside `.probe/` there is no local vite — `npx vite` auto-DOWNLOADED
+  vite@8 into the npx cache before failing (config load error); no further `npx`-based
+  installs were used, the workspace `vite@6` binary was symlinked instead.
+
+Gates for this task: documentation-only; the final full suite ran at the end of the task
+and all passed: `pnpm -r build` (exit 0), `pnpm coverage:api` (207/207, 1796/1796,
+252/252, 1369/1369 = 100%), `pnpm -r typecheck` (exit 0), `pnpm -r test` (exit 0, 20 test
+files groups reported, 0 failures), `pnpm lint` (exit 0).
+
+## TASK 119 — Real-world performance: large Italian workbook, both sides (2026-11-28)
+
+Fixture: 50,000 rows x 20 cols built through the OFFICIAL API on the 5186 compare page
+(`?side=official&lang=it`, builder `apps/designer-compare/src/t119-gen.ts`, run by
+`.probe/t119/make-fixture.mjs`), exported to .xlsx (`.probe/t119/large-it.xlsx`, 5.5 MB): Italian
+accented text, decimals, dates, `"€ "#,##0.00` currency, 5,000 SOMMA/SE/CERCA.VERT formulas all
+depending on one parameter cell (`Elenco!B1`), a table + total row, 3 conditional-format rules,
+frozen header row and column filters (HideRowFilter). The same bytes are routed to both sides
+(`/fixture.xlsx`), the same measurement script is injected into both pages
+(`.probe/t119/measure.js`), and the same runner drives them (`.probe/t119/bench.mjs`, Playwright
+Chromium, 1280x720): warm-up iteration + median of 3, `performance.now()` around the public-API
+action, trusted CDP mouse-wheel input for the scroll step, keyboard Ctrl+C/Ctrl+V for copy/paste.
+"ours before" is the first run of this harness (median of the 2 iterations it completed) on the
+code of the previous round; "ours after" is the same runner on the current build.
+
+| step | official ms | ours before | ours after | what changed |
+|---|---|---|---|---|
+| open the .xlsx until first paint | 3 544 | 8 788 | **3 918** (+11 %) | xlsx row reader: `scanRowXml` scans a `<row>` in place (no fragment re-scan, no attribute/node allocation per tag) with `parseXmlFast`/`parseXml` as the fallback, `attrsLite` parses attributes without copying the fragment, `cellPosition` reads `B5` with a character scan, `unescapeXml`/`escapeXml` skip the regex when there is nothing to do, `isDateFormat` is memoised per format string. Import: one `Style` instance per source style record (`_setStyleProperty` clones before a member write) and the per-key cell copy skips the deep value deserialiser for plain text; `deserializeValue`/`serializeValue` short-circuit primitives. `.probe/t119/openprobe.mjs` splits it: import 3.5-3.7 s + first frames 0.05 s. |
+| wheel 10 000 rows down / back up (wall) | 38 474 / 43 793 | 116 339 / 112 164 | **28 428 / 28 503** (0.74 / 0.65) | The sheet's `wheel` listener is now passive and no longer cancels the event — the trial never cancels it either (measured `defaultPrevented=false` at the window bubble phase on the official page). Chrome paces a blocking (non-passive) wheel listener at one event per two frames and drops the notches the main thread has not acknowledged, which is what made a burst of notches scroll our 50k-row sheet a third as far as the trial's. The Ctrl+wheel zoom keeps a blocking listener, attached only for the duration of a Ctrl+wheel gesture and dropped again by the next plain notch. CDP notch round trip 33.1 → 20.7 ms (`.probe/t119/wheelprobe.mjs` before, `.probe/t119/wheelctrl.mjs` after). |
+| same, frame times mean / p95 / max | 26.0 / 50 / 100 | 16.7 / 16.7 / 133 | **18.0 / 33.3 / 50-133** | no extra work was added to the paint path; the p95 moved from 1 frame to 2 because the page now swallows ~2x the notches per second (6 060 vs 3 406 events for the same 10 000 rows) — still better than the trial's 50 ms. The single worst frame is noisy across runs of this harness (50-133 ms). |
+| sort by one key / by two keys | 6 098 / 6 003 | 1 772 / 2 102 | **1 769 / 2 226** (0.29 / 0.37) | already 3x faster before this task; unchanged. |
+| filter one column / clear | 694 / 150 | 131 / 87 | **150 / 141** (0.22 / 0.93) | unchanged; both filters keep the same filtered-out rows as the trial (`filteredSamples` 0 on both sides). |
+| edit the parameter cell of 5 000 formulas (recalc) | 281 | 92 | **98** (0.35) | unchanged (dependency graph + incremental recalc). |
+| copy 10 000 x 20 / paste it | 24 314 / 25 560 | 10 299 / 8 577 | **9 048 / 8 281** (0.37 / 0.32) | unchanged; measured with a real Ctrl+C/Ctrl+V on the focused sheet, so the trial's own clipboard payload build is inside its number. |
+| export to .xlsx | 11 545 | 16 704 | **8 263** (0.72) | `toJSON` built the whole cell tree twice: the cell loop serialises each cell once (`styleToJSON` memoised per pass, so one record per source `Style` object is shared by every cell using it) and `serializeValueShared(root, skip)` now ends the tree pass at the subtrees that are already serialised (a sheet's `dataTable`, and those tables again inside `workbook.toJSON`) — that re-walk was 28 % of the export profile, and `toJSON` alone went 4.6 s → 1.0 s (node, `.probe/t119/t119-node.mjs`). Export: `StyleWriter.add` caches the xf index per style object (no `key()`/intern per cell), merged (column+row+cell) style and hyperlink-colour copies are memoised, `tag`/`escapeXml` got single-pass paths. |
+| memory after open (usedJSHeapSize) | 847 MB | 568 MB | **513 MB** (0.61) | the shared per-record `Style` instances and the shared serialised style records. |
+
+No step is more than 11 % behind the trial any more; every other step is 7-78 % faster.
+
+### TASK 119 notes
+
+- Wheel scrolling and Chrome's input pipeline (all measurements in `.probe/t119`): a blocking
+  wheel listener makes every wheel event cost a main-thread round trip (`wheelprobe.mjs`: 33.3 ms
+  per dispatched notch, 2 frames, on an empty sheet on BOTH sides — so this is not engine work,
+  and `wheelprobe2.mjs` confirms it by making the scroll and the repaint no-ops: still 33.3 ms).
+  With a passive listener the same call returns in 20.7 ms.
+  In a burst Chrome also *merges* notches — it delivers ~55 % of them with summed deltas
+  (`wheelburst.mjs`: 200 notches → 110 DOM events, some reading `deltaY` 200) — and the trial
+  still moves 3 rows per notch (600 rows), i.e. it steps per notch and not per DOM event, while a
+  per-DOM-event step moves ~330. `interaction.ts` therefore sums the signed steps of
+  `getCoalescedEvents()` (a lone event, or a browser that answers `[]` as Chrome does for
+  CDP-synthesised input, keeps the TASK 90 C step of exactly 3 items — `task119-wheel`).
+- The trial's wheel step is delta-independent up to absurd deltas: 3 rows for `deltaY`
+  1, 4, 20, 53, 100, 120, 200, 400, 600, 1200, 2000, 3000, 4000, 6000, 8000, 12000 and 20000,
+  measured one notch at a time on both sides (`wheelcurve.log`) — the TASK 90 C contract holds and
+  `task90-scroll.test.ts` plus `task112-wheel.spec.ts` stay green with the new listener.
+- Export file size is NOT part of the timings: ours writes 9.0 MB for the same workbook where the
+  trial writes 6.59 MB (1.37x). The bytes round-trip back into our workbook and into the trial
+  (the fixture used for this table is the trial's own export; `task115`/`xlsx` suites cover the
+  reverse direction). Known gap, listed here so it is not mistaken for a measurement error.
+- Re-verified against the live trial after the wheel rework: `task112-wheel.spec.ts` (4 paired
+  wheel/touchpad/zoom tests) and `task90-scroll.spec.ts` (9 paired scrollbar+wheel tests, including
+  "3 rows / 3 columns per event whatever the delta") pass on `?side=official` vs `?side=ours`.
+- Harness artifacts worth knowing about: `wb.import`/`wb.export` in the page are faster than the
+  same calls in a plain node process (3.7-4.0 s vs 5.0 s for the import) because the page has more
+  heap headroom; the first iteration of a page is slower (JIT warm-up), hence the warm-up run; the
+  trial's heap median (847 MB) is above its first-run value (306 MB), so the memory row is a
+  median of noisy samples, not a precise comparison.
+
+
+## TASK 120 — RC4 final regression sweep (designer branch after TASK 113-118) (2026-11-28)
+
+Full paired designer suite (`apps/designer-compare`, server 5188) run once in chunks — 331 tests,
+47 spec files (chunk logs `.probe/t120/*.log`) — and the compare suite (`apps/compare`, dev server
+5192) run once — 246 tests (grep-split compare.spec chunks cmp1-5 + the model specs). Every
+failure was classified; classification used a scratch worktree of the F113 merge
+(`.worktrees/f113`, its own rebuilt core dist, scratch server 5194 with
+`.probe/t120/vite.f113.config.ts` — removed after the check). No gate, threshold or mask was
+changed; no official file was read.
+
+Product fixes (this task, each pinned by a unit test):
+
+1. **Ctrl+1 opened Format Cells on a Windows page** (paired failure
+   `task112-shortcuts.spec` "Ctrl+1, Ctrl+K and Ctrl+H stay inert like the trial", failing since
+   the F111 chord predated the F112 measurement; live re-measure on `?side=official&platform=win`:
+   a click-focused grid opens NO dialog on Ctrl+1). `app-helpers.ts` `designerKeyChord` now gates
+   the `1` chord with `isMacHost()` exactly like the Ctrl+H chord (Cmd+1 keeps opening Format
+   Cells on a Mac, TASK 111 measurement). Pinned: `test/task120-ctrl1-inert-win.test.ts` (new)
+   and the corrected expectation in `test/task111-shortcuts.test.ts` (its old "handles it on
+   Windows" half contradicted the trial-measurement the paired spec enforces; the Mac half is
+   unchanged).
+2. **Ctrl+Shift+arrows collapsed a multi-cell selection to the anchor row** (paired failure
+   `task112-shortcuts.spec` "Ctrl+arrows jump to the data edges and Ctrl+Shift+arrows extend the
+   selection"). Trial measured live (`?side=official&platform=win`, Regions sheet): from F5 with
+   selection F1:F5, Ctrl+Shift+Left -> A1:F5 (rows kept), active stays on F5; and the shrink rule:
+   when the active cell sits ON the block edge in the pressed direction and the block extends on
+   the opposite side, the chord un-selects from the far side (A1:F5 + Ctrl+Shift+Down -> A5:F5;
+   Ctrl+Shift+Right -> F5 alone). `interaction.ts` `edgeJump(extend)` now unions the landing cell
+   with the whole block and implements the shrink rule. Pinned: `test/task120-edge-extend.test.ts`
+   (3 tests, trial-measured sequences); the TASK 110 single-cell measurements still pass
+   unchanged (`[2,4,1,16]` chain).
+3. **Value Field Settings subtotal list truncated to 6 rows** (paired failure
+   `pivot-designer.spec` item 4 "Count Numbers ours=undefined"; regression introduced by
+   F116/F117). The trial renders all 11 subtotal entries in the dialog's scroll box (the gate has
+   measured 'Count Numbers'/'StdDevp'/'Varp' DOM positions since TASK 47); F116's `slice(0, 6)`
+   matched only the rows visible at the default scroll position. `pivot-dialogs.tsx` reverted to
+   the full list. Pinned: `test/task120-vfs-subtotals.test.ts` (new).
+
+Re-verified from the F120 round-2 work (paste bare-time epoch correction + console-clean spec):
+`task112-excel-clipboard.spec` and `task120-console-clean.spec` pass in these chunks.
+
+Failure table (spec/gate -> class -> evidence):
+
+| Spec / gate | Class | Evidence / disposition |
+|---|---|---|
+| `task112-shortcuts.spec` — Ctrl+1 chord (dialog opened on win) | pre-existing since F111/F112 (gate not run at those merges) | Fixed in product (fix 1); spec re-run 13/13 green. |
+| `task112-shortcuts.spec` — Ctrl+Shift+Left selection extend | pre-existing (edgeJump/selectTo blame: code unchanged since 11-06/11-23) | Fixed in product (fix 2); spec re-run 13/13 green. |
+| `pivot-designer.spec` item 4 — "Count Numbers" missing | **regression since TASK 113** (introduced by F116/F117) | Fixed (fix 3); re-run 4/4 green. |
+| `adaptive.spec` — 21 ribbon pixel gates DPR 2 (28 DPR-1 gates pass) | pre-existing | Same 21 gates and ratios as the TASK 113 record ("DPR2 gates … uniform −1.4% ink coverage in the official DPR-2 raster"). Unchanged. |
+| `context-menu-placement.spec` — four-corners top-right x (official 960, ours 953) | pre-existing | Identical numbers to TASK 113 (font-environment menu-flip drift). Unchanged. |
+| `interaction.spec` — zoom gesture 1.15 vs 1.1 | pre-existing | Same as TASK 113 (TASK 112 owns wheel/zoom paths). |
+| `m5-interaction.spec` — date/custom filter popup gates (4): 1.578/1.163/5.509/0.973% | pre-existing | Ratios identical to six decimals to the TASK 113 record. |
+| `m7-io.spec` — 3 import fixtures × 2 DPR content/header gates | pre-existing | Same family as the TASK 113 record (imported-grid pixel gates, header-glyph root cause). |
+| `compare.spec` — 137 of 138 tests (content+header gates; only zoom DPR-1 green) | pre-existing (environment) | Every TASK 113 recorded ratio reproduced exactly: values 4.098, frozen 3.436, overflow 3.170, merged 1.439, m4-tables-basic 1.941, selected-columns 2.556, line-style-* 2.326/2.196. Decisive check: the barely-failing gates (selection 0.506/2.357, editing 0.734, empty 0.961, t56-cf-databars 0.503, t56-cell-types-geometry 0.582, styles-borders 1.694, m5-floating 0.820 …) reproduce **bit-identical ratios on the F113 worktree build** (`.worktrees/f113` core dist, server 5194) — no product drift since TASK 113; the TASK 113 Carlito header-baseline root cause still applies. Thresholds left untouched. |
+| `tab-strip-position.spec` — 8 headers gates (2.221/2.257/2.428/2.313 + 2x set) | pre-existing | Ratios identical to the TASK 113 record. |
+| `text-insets.spec` — "Quantity" ink-bounds top | pre-existing | Same as TASK 113. |
+| `task112-dpr.spec` — zoom-0.75 line-width 1 vs 2 (informational diff lines) | not a gate failure | All 3 tests pass; the spec logs the readback profile without gating it at those zooms. |
+
+No flaky failures: every failure reproduced with identical numbers on re-run; both fixed specs
+went red -> green after the product fixes and stayed green.
+
+Manual re-check on both sides (server 5188, scripted real-UI transcripts under
+`.probe/t120/` — same steps run on `?side=official` and `?side=ours`):
+
+| Workflow | Result | Evidence |
+|---|---|---|
+| Typing + Enter/Tab editor navigation | match (10-step transcript identical: values, active cell, selections) | `manual-pass.mjs`, `manual-{official,ours}.json` |
+| Ctrl+C / Ctrl+V single cell (recalc parity) | match (42 pasted to F6, SUM totals identical) | same transcript `pasted1` |
+| Delete on a multi-selection + undo ×2 + redo | match (selection B2:D4 identical, delete/undo/redo states identical) | same transcript `selected/deleted/undo/redo` |
+| Format Cells (grid context menu -> Currency -> OK) | match (formatter `[$$-409]#,##0.00`, text `$120.00` on both) | same transcript `formatCells` |
+| Conditional formatting Greater Than via the CF dropdown | match — rule lands identically: 1 rule, type 1 / operator 2, sheet JSON `conditionalFormats` present on both; dialog title/inputs/OK-Cancel like the trial (`manual-cf5.mjs` ours fills the value input, `cf6-official.mjs` the trial) | `cf5-ours.json`, `cf6-official.json`, `cfd5-*.png` |
+| Insert > Table button | match (same `data-command="ribbon.insertTable"`, same coordinates, same model effect on both sides); the table feature itself is pinned by the paired `m4-tables-basic` model gates + `table-actions` units | `manual-table.mjs` |
+| Chart: gallery > Clustered Column > contextual Chart Design tab | match — identical ribbon tab set and identical **Add Chart Element order** both sides: Axes, Axis Titles, Chart Title, Error Bars, GridLines, Data Labels, Legend, Trendline | `ace-flow.mjs` dump + live probes `ace-{official,ours}.png` |
+| Insert > PivotTable dialog | match (paired `pivot-designer.spec` re-run green 4/4 after fix 3, drives the real dialog end-to-end) | chunk9b log |
+| Print Preview (File > Print page) | match — preview + `Page Setup` + `‹ of 1 ›` pagination on both (trial previewer 866px page 580, ours backstage-preview 810; visuals pinned by the TASK 117 pixel gates) | `backstage-flow2/3` + `bg3-*.png` |
+| PDF export through the backstage | match — real download on both sides (ours `workbook.pdf`, trial `export.pdf`) | `backstage-flow6.mjs`, bgv6 jsons |
+| File backstage Save/Open .xlsx | match — Export > Excel downloads on both (ours 3735 B, trial 8459 B), and **bidirectional import through the real file chooser**: ours imports the trial's xlsx (values Region/120/570 intact), the trial imports ours (same values) | `backstage-flow6.mjs`, `fixture-{official,ours}.xlsx` |
+| Windows chords (`?platform=win`) | covered by the paired task112 suite re-run green (shortcuts 13/13, wheel 4/4, excel-clipboard 3/3, dpr 3/3) | chunk logs + `shortcuts-rerun2.log` |
+| Italian (`?lang=it`) | ours fully Italian (Inserisci/Layout di pagina/Formule/Dati/Revisione/Visualizza/Impostazioni); typing `3,5` -> 3.5 and `=SOMMA(B7:B7;B2:B5)` -> 398.5 identical on both cores. Nuance recorded: on the harness the TRIAL designer cannot render Italian (apps/designer-compare only installs `-resources-en` for the trial side), so its `getFormula` answers the canonical `SOMMA(B7:B7,B2:B5)` with commas while ours keeps the typed `;` — matching the trial's OWN it-locale measurement pinned by TASK 114 (`task114-win-it.test.ts` bar shows `SOMMA(A4;A5)`) | `it-flow.mjs`, `it-{official,ours}.json` |
+
+Sweep gates recorded at the end of this task: `pnpm -r build`, `pnpm coverage:api`
+(207/207, 1796/1796, 252/252, 1369/1369 = 100%), `pnpm -r typecheck`, `pnpm -r test`
+(core 5573+1 skip, designer 568, io 50, compat 255, all green), `pnpm lint` — all exit 0
+(logs `.probe/t120/gate-*.log`). The scratch F113 worktree and its 5194 server were removed.
+
+## TASK 121 — Keyboard-only operation of every Designer dialog and menu, Windows (2026-11-28)
+
+Black-box measurements on `apps/designer-compare` port 5186, both sides with `?platform=win`
+(official trial vs. ours), then product fixes — one unit test per fix
+(`packages/spread-sheets-designer/test/task121-keyboard.test.ts`, 14 tests).
+
+Measured OFFICIAL keyboard model (Windows):
+- Opening a dialog moves focus into its body (Format Cells → the SELECTED category option,
+  Find → the "Find what" input, Go To Special → the CHECKED radio); closing restores the focus
+  to the grid. Tab walks DOM order and is NOT trapped (after Cancel Tab leaves the dialog).
+- Enter activates the dialog's DEFAULT button (OK on Format Cells — even from a category row;
+  "Find Next" on Find, which does NOT close the dialog). Escape closes without applying.
+- Category/list options are individual Tab stops (`ti=0`, `role=option`); ArrowUp/Down moves the
+  selection with the caret; radios are all Tab stops (native `input.gc-radio-button`) and the
+  arrows move the selection; check boxes toggle on Space.
+- Combo popups: arrows move the highlight, Enter picks, Escape closes only the popup.
+- Context menu (opened by mouse or by the browser's own Shift+F10/Menu `contextmenu` event):
+  no initial highlight; first ArrowDown highlights the first item, arrows navigate, Enter
+  executes, Escape closes; the keystroke never reaches the grid behind it.
+- Format Cells tab strip has `tabIndex=-1` in the trial: NOT keyboard reachable at all, and
+  Ctrl+Tab / arrow keys do NOT switch dialog tabs (so Ctrl+Tab was deliberately not added).
+- F10 moves focus to the Designer container (`.gc-designer-container`); Alt alone does nothing.
+
+Per dialog/menu (same after the fix / fixed / left):
+- Dialog host (all dialog-host templates): FIXED — initial focus on open, focus restore on
+  close, Enter = primary default button (was: always OK-close), Escape unchanged, visible
+  focus rings on every dialog control (CSS block "TASK 121").
+- Format Cells: FIXED — category options are Tab stops with arrow selection (trial-parity);
+  the strip is one roving Tab stop with Left/Right (superset: the trial gives no keyboard
+  access at all — kept, a keyboard user must reach every tab); Enter = OK verified both sides.
+- Find & Replace: FIXED — Enter runs Find Next and keeps the dialog open (was: Enter closed
+  it with OK); initial focus and Escape-to-grid verified equal on both sides.
+- Go To / Go To Special: FIXED — initial focus on the checked radio, arrows move radio
+  selection, check boxes Space-toggle (trial's native-radio behavior reproduced in CustomRadio).
+- Insert/Delete cells: FIXED via the shared dialog model (radio options rove with arrows,
+  Enter = default).
+- Data Validation: FIXED — "Allow" combo opens on ArrowDown/Enter/Space, arrows move the
+  highlight, Enter picks WITHOUT closing the dialog, Escape closes only the popup (verified
+  live on ours and in unit tests; the trial behaves the same).
+- Conditional Formatting (new rule + rules manager): FIXED via the shared model — the rule
+  type/`style` list rows and combos take the same keyboard model.
+- Name Manager: FIXED — the Filter combo popup now takes arrows/Enter/Escape (Escape used to
+  close the whole dialog); a list row's Enter edits without also submitting OK.
+- Insert Function / Function Arguments: FIXED via the shared option/Tab-stop model (category
+  and function lists arrow-navigable, Enter = default).
+- Chart dialogs (Insert Chart, Change Chart Type, Select Data): FIXED via the shared model
+  (category lists become keyboard stops with arrows).
+- Pivot dialogs (Insert/Options/Field settings…): same shared template widgets → covered
+  (initial focus, Enter/Escape, combos, radios, check boxes).
+- Page Setup / Spread Settings / Sheet Settings (tabbed): FIXED — dialog tabs rove with
+  Left/Right; template bodies via the shared model.
+- Protect/Unprotect Sheet, Hyperlink, Zoom, Define Name, cell-state and message-box dialogs:
+  FIXED via the shared model (Zoom radio group arrows; message boxes focus OK/Yes on open,
+  Escape closes with the cancel result and restores focus — previously no keyboard at all).
+- Unhide Sheets: FIXED — arrows move a highlighted row (Home/End too), Space toggles it.
+- Move or Copy Sheet ("Before sheet" list): FIXED — rows are Tab stops, arrows + Space.
+- Context menus (cell, sheet tab, shape/chart + submenus): FIXED — arrows/Home/End move a
+  highlight synced with the mouse, ArrowRight/Enter open submenus, ArrowLeft closes, Enter/
+  Space execute, Escape closes; handled in the document CAPTURE phase so the grid never
+  receives the keystroke (as on the trial). Shift+F10/Menu: the browser itself produces a
+  `contextmenu` event on Windows — ours opens from that event (verified by dispatching one);
+  the trial's behavior on the raw keys is identical (headless Linux sends no contextmenu,
+  so raw-key parity holds by construction).
+- Ribbon access keys: FIXED — F10 focuses the Designer container exactly like the trial
+  (capture-phase handler with stopPropagation; our core grid otherwise swallowed F10).
+  Alt / underlined access keys: the trial has none in the HTML Designer → not added (same).
+- Focus trap: the trial does NOT trap Tab in dialogs (verified: Tab leaves via Cancel) → left
+  identical on purpose.
+- Ctrl+Tab between dialog tabs: trial does NOT support it → left (not added).
+- Ribbon dropdown menus: existing partial keyboard support (focusable items, Tab + Enter)
+  left as-is; the trial's split buttons open on ArrowDown only for the keyboard caret inside
+  the grid, matching ours.
+
+Notes: headless Chromium reserves F10 (browser "menu mode") — a real keypress of F10 in the
+harness never reaches the page on EITHER side; the product path was verified by dispatching
+the event (focus lands on `.gc-designer-container`, `defaultPrevented`).
+
+Gates for this task: `pnpm -r build`, `pnpm coverage:api` (100% classes/methods/enums/
+declarations), `pnpm -r typecheck`, `pnpm -r test` (all packages incl. the 14 new TASK 121
+tests, run with `--maxWorkers=4`), `pnpm lint` — all pass.
+
+## TASK 122 — Italian UI completeness (`?lang=it`, Designer) (2026-11-28)
+
+Walked every ribbon tab, dropdown/gallery, dialog, context menu, the status bar, the
+sheet-tab menu, the File backstage, the formula-bar tooltips and the message boxes on
+`?side=ours&lang=it` (5188), fixing every English/raw-key string found.
+
+**Resources (`spread-sheets-designer-resources-it` + the EN `resources.ts` tree kept key-identical):**
+207 new leaf keys added to BOTH trees; 192 carry a real Italian translation, 15 are
+culture-neutral Format Cells pattern samples (`3/14/2001`, `13:30`, AM/PM samples, `CharCode`)
+that the Italian Excel also shows verbatim (added to the test allow-list). Translated areas:
+- Barcode dialog field captions (18: `Riferimento posizione`, `Zona di silenzio …`, `Set di caratteri`, …).
+- Sort dialog combos (`Valori`, `da A a Z`, `Colore cella/carattere`, `In alto/basso`, `Nessun colore …`),
+  generated column captions `Colonna A`…`Colonna Z` (both the spaced and the compact spelling),
+  Subtotal functions (`Somma`, `Conteggio`, `Media`, `Prodotto`; Max/Min stay verbatim like Excel-IT),
+  Series date units (`Giorno`, `Giorno lavorativo`, `Mese`, `Anno`), sheet-tab style states
+  (`normale`, `passaggio del mouse`, `selezionata`).
+- Row/column dimension dialogs (`Altezza riga`, `Larghezza colonna…`, `Altezza standard`) including
+  the row/column-header context-menu items, which were hardcoded English.
+- New Pivot Table Style element list (17: `Etichette filtro report`, `Subtotale colonna 1`,
+  `Riga vuota`, `Sottotitolo riga 1`, `Totale generale colonna`, …) and the dialog title
+  (it had no resource entry and rendered EMPTY in both languages).
+- Quick conditional-format rule dialogs: all 13 titles + prompts (Excel-IT wording:
+  `Valore maggiore di`, `Formatta celle con valore minore di:`, `Primi 10 elementi`, …), the
+  7 preset styles and the 10 date-occurring options — previously fallback-only English.
+- Format Cells Date/Time "Type:" samples with month/day names (`mercoledì 14 marzo 2001`,
+  `14-mar`, `marzo-01`, `14 marzo 2001`), Symbol/locale combos (`Nessuno`,
+  `$ Inglese (Stati Uniti)`, …), Find dialog `Opzioni >>`.
+- SettingsDialog-introduced captions (`Voci elenco:`, `Nome:`, `Modello:`, `Nuovo elenco`, …)
+  that rendered empty in EN and IT (missing keys, pre-existing gap; EN now matches the trial).
+- New EN keys are byte-identical to the literals the code used before, so the English rendering
+  is unchanged (verified side-by-side; the only EN deltas are the labels that previously rendered
+  empty, which now match the official dialog).
+
+**Layout (item 2):** removed the 6 soft-hyphen smuggling hacks (`Orienta­mento`, `Asso­cia­zione …`,
+`Pre­ce­den­te`, …) from the IT tree; the three big-command buttons whose single Italian word
+exceeded the 70px cap (ribbon.orientation, ribbon.formulaMathTrig, ribbon.templateDesignMode)
+get `min-width: min-content` — English captions are all below the cap, so the EN layout is
+pixel-unchanged (overflow scan: 0 clipped labels EN and IT).
+
+**Number formats (item 3):** status-bar Sum/Average now follows the active culture's decimal
+separator (`Somma: 1236568,391`, measured against the official bar under an it-IT culture:
+`Sum: 1236568,391` — 10 significant digits, no grouping, culture decimal only); the Format Cells
+General/Text Sample boxes use the same plain-text rule (`1234567,891`). Currency/percentage/
+scientific samples already used `.`/`,` correctly.
+
+**Function list (item 4):** verified live: Insert Function shows the Italian function names
+(SOMMA, MEDIA, ARROTONDA…) and all 241 tree-shipped descriptions are Italian
+(`Somma i valori specificati.`); descriptions of functions without a package entry fall back to
+the English catalog (by design, "where the language package provides them").
+
+**Tests:** new `spread-sheets-designer-resources-it/test/task122-coverage.test.ts` (resource
+completeness: every static `${res.…}` placeholder and every literal helper key found in the
+Designer source must resolve in the IT tree; dynamic `dialogs.<uiKey(label)>` label registry for
+all fixed lists; no soft hyphens in IT values; function-description coverage) and
+`spread-sheets-designer/test/task122-italian-numbers-layout.test.ts` (culture separators +
+the min-content CSS). `resources.test.ts` allow-list extended only for the new byte-identical
+pattern samples; no existing test weakened.
+
+**Left as-is (with reason):** the sparkline dialog's `isFormulaSparkline` checkbox keeps its raw
+token because the official trial renders that raw key verbatim (black-box match, EN and IT);
+combo option VALUES that are written into the workbook/barcode APIs (Top/Bottom, auto, true/false,
+`Letter`, sheet/shape names, header data) are data, not UI strings; the message-box title
+`SpreadJS Designer` is the product name (existing allow-list).
+
+**Gate:** `pnpm -r build`, `pnpm coverage:api` (100%), `pnpm -r typecheck`, `pnpm -r test`
+(all packages; designer 66 files/572 tests) and `pnpm lint` all pass. One flake observed:
+`remaining-actions.test.ts` "protects with a real password verifier…" failed once during the
+first `-r test` pass under full parallel load, passed in isolation and in two further full runs.
+
+## TASK 123 — Windows laptops: DPR 1.25 / 1.5 rendering (2026-11-28)
+
+Paired device-pixel comparison at Playwright `deviceScaleFactor` 1.25 and 1.5 (`?platform=win`,
+`apps/designer-compare`, server 5186). Measurement reads the sheet canvas back with
+`getImageData` (Playwright screenshots resample canvas content at fractional dpr — see TASK 112);
+DOM chrome is measured from device-resolution screenshots. Gate: `test/task123-win-laptop.spec.ts`
+— 5 specs × 2 dprs = 10 tests, all green (log `.probe/t123/spec-run.log`); each of the three
+product fixes is pinned there with numbers measured on the official (task rule: one test per fix).
+No DPR-1/DPR-2 output changed: every rendering branch added is gated on
+`Number.isInteger(dpr)` keeping the old path verbatim at integer dpr, and the fractional-DPR
+paired gate `task112-dpr.spec.ts` (dpr 1.25/1.5/1.75, zoom 1/1.5) re-ran green after all changes
+(3/3). No official file was read.
+
+Fixes (product):
+
+1. **Column/row-header resize grab zone + drag semantics** (`interaction.ts`). Probe on
+   `?side=official`: the trial's resize zone is 10 CSS px centred on the painted grid-line centre
+   (`|x − (position + size) + 0.5| ≤ 4.5`, identical at dpr 1/1.25/1.5 — a CSS-space rule); ours
+   was ±3 CSS px around `position + size − 1`. And the trial drags the EDGE with the POINTER
+   (new size = pointer − slot start, min-clamped), not a delta from the grab offset — a grab 4 px
+   left of the boundary ended 4 px narrower on the trial. Both now match: `resizeHit` uses ±4.5
+   around `position + size − 0.5`; `resizeRow/resizeCol` moves use `round((pointer − slot.position)
+   / zoom)`. Pinned by the hit-test spec: at both dprs the trial and ours report the SAME
+   headerY=4, rowBandX=4, colBounds `298/397/509`, rowBounds `98/143/195/254/320`, and identical
+   width/height arrays for on-boundary and ±4 px drags (e.g. dpr 1.25 col-resize left
+   `[86,145,112,125,138]` both sides).
+2. **Wrapped-line fit inset** (`rendering-draw.ts` `drawText`): the trial fits wrapped WORD LINES
+   against 2 device-inset px more than the plain text inset (bisect on `.probe/t123`: a 104.25 px
+   line needs a 111 px column, not 110 — total inset 6 CSS px, not 4); glyph start x keeps the old
+   inset. Applies at every dpr (the DPR-1 paired wrap scenarios `wrap-1..5`, `overflow`,
+   `t56-alignment`, `t56-merged-cells` re-ran green with it). Pinned by the text spec: wrapped
+   block bounds off `{0,5,115,59}` vs our `{0,6,114,59}` at 1.25.
+3. **Selection frame + fill handle on the device grid at fractional dpr** (`rendering-tabs.ts`
+   `drawSelection`): a 2-CSS-px `strokeRect` is 2.5 device px at 125 % and antialiases into a pale
+   double line; at fractional dpr the frame is painted as four device-snapped fill bands (2 px
+   thick rounded to whole device rows/columns) and the handle squares likewise. Integer dpr keeps
+   the old `strokeRect`/`fillRect` path verbatim. Pinned by the selection spec (D5:E6 + handle,
+   green-cluster centres): dpr 1.25 frame v off `[[9.5,3],[88,2]]` vs our `[[9.5,3],[87.5,3]]`,
+   handle run 6→7 px; dpr 1.5 v `[[10.5,3],[105,2]]` vs `[[10.5,3],[105.5,3]]`, run 8→7.
+
+Per-area verdicts (measured; "same" = within the spec's ≤1.25–1.5 device-px centre, width ≤ off+1
+and depth ≥ off−6 tolerances):
+
+| Area | dpr 1.25 | dpr 1.5 | status |
+|---|---|---|---|
+| Grid lines (visible viewport) | crisp 1-px device lines, same centres | same | same (TASK 112 snap already covered 1.25/1.5 — re-verified via task112-dpr + this suite's header/frozen scans) |
+| Header borders (h band / v band) | off `[24.5,1,83.5]`/`[49.5,1,81.5]`, our `[24.5,1,84]`/`[49.5,1,84]` | `[29.5,1,84]` both, `[59.5,1,·]` | same |
+| Frozen-pane line (row + col) | `99.5,1,255` and `264.5,1,255` on both | `119,2,255` and `317,2,255` on both | same |
+| Selection border + fill handle | see fix 3 | see fix 3 | fixed |
+| Cell border thin | `9.5/34.5` w1 both | `11/41` w2 both | same |
+| Cell border medium | centres off 8.5/33.5 vs our 9.5/34.5, w3 both | `10.5/40.5` vs `11.5/41.5`, w3 | left: our 3-px line sits 1 device px lower across the edge pixel; trial draws it 1 px up. Centre delta exactly at the 1.5-px tolerance; width and 255 depth identical — no sharpness difference to fix. |
+| Cell border thick | `7-10/32-35` w4 identical | w4 identical | same |
+| Cell border dashed | both 1.9-px-equivalent rows, depth 191.6 vs 191 | same | same |
+| Cell border double | off outer pair AA-soft (depth 191 rows 7-8), ours crisp 1-px rows 8/10; centres ≤0.5 apart | identical 2-px pairs | left: at 1.25 the trial's own outer line is half-antialiased; ours is sharper, positions match. Making ours blurrier to match would regress crispness. |
+| Cell text baseline (plain) | bounds `{1,4,91,14}` vs `{1,4,91,14}` | `{1,6,110,19}` both | same |
+| Overflow into neighbours | `{1,5,286,20}` vs `{1,6,286,21}` | y +1 device px | same (1-px AA baseline rounding, ≤ tol) |
+| Wrapped text | see fix 2 | see fix 2 | fixed |
+| Rotated text (90°) | `≤3` px box parity (tol per engine rotation anchor) | same | same |
+| Header text | `{0,4,74,22}` vs `{0,5,74,22}` | y +1 | same |
+| Icons / designer chrome (ribbon, dropdown arrows, check boxes, status bar) | no upscaled bitmaps or under-resolved canvases on either side (`offenders=[]`); DOM/SVG renders natively at any dpr | same | same |
+| Sheet tabs (canvas strip) | strip canvas 786×35 dev px both; top edge row 0 both; accent rows 29-30 both; text x-span `124..785` both | 944×42, rows 0/35-36 both | same (scratch probe `.probe/t123/chrome-probe`; edge depth differs ≤10/255 from the trial's own half-px AA) |
+| Scrollbars / status bar | horizontal scroller band + status line on the same device rows (38 @1.25, 45 @1.5); green status band rows identical, depth 182.3 both | same | same. The trial additionally shows its "Add-ons Not Enabled: PivotTable" banner (content, not DPR). |
+| Hit-testing (headers, cells, boundaries) | identical hitTest col/row sequences and boundary px | identical | same |
+| Row/column resize drags | see fix 1 | see fix 1 | fixed |
+
+Gates (all logs `.probe/t123/gate-*.log`): `pnpm -r build` exit 0; `pnpm coverage:api` — classes
+207/207, methods 1796/1796, enums 252/252, declarations 1369/1369 (100 %); `pnpm -r typecheck`
+exit 0; `pnpm -r test -- --maxWorkers=4` exit 0 (core 5577+1 skip, designer 568, io 50, compat
+255, resources/slicers/tablesheet green — 0 failures); `pnpm lint` exit 0. Paired: task123 spec
+10/10 (two independent runs), task112-dpr 3/3 (dpr 1.25/1.5/1.75 re-verified after every fix).
+"DPR 1 / DPR 2 output unchanged" evidence: the F123 rendering branches are integer-dpr-guarded,
+and the wrap-1 `compare.spec` diff ratios are bit-identical (3.018/1.634/3.167/1.526 %) between a
+run with the F123 product changes and a run with all three files reverted to b0d3aee.
+
+Pre-existing diff found while running the compare suite (NOT introduced here, handed to the
+supervisor): the apps/compare DPR1/DPR2 paired visual suite is red on several scenarios
+(`wrap-1..5`, `values`, `empty`, `overflow`, `t56-merged-cells`, `t56-headers-selection`) on
+both trees today. Characterization (`.probe/t123/off-*.png`/`our-*.png` + band scans): grid
+lines, header/frozen lines and cell edges align pixel-exactly, but ALL canvas text below row 0
+(row numbers, cell text) sits 1 device px LOWER on ours than on the trial in every capture
+(probe row-1 ink row: off 26, our 27 — stable 3/3 runs); the set of scenarios that cross the
+0.5 % limit varies between runs of the same build. NEITHER page (`5186` or `5193`) loads a Calibri
+web font today (`document.fonts.size = 0`; "Calibri" resolves to a system substitute whose DOM line
+box is 18 px at 11 pt), and `rendering-geometry.ts fontMetrics()` derives its `height` from that
+environment-dependent DOM probe (`height % 2 ? 1.5 : …`), so a line-box parity flip moves our whole
+text block 1 px — the trial's fixed metric model did not move. Reproduced identically with all F123
+sources reverted to b0d3aee, and while system load is 12+ from a parallel worktree; the same
++1 shift (rows > 0 only) is visible in the task123 text numbers of both dprs (off y0 4 our y0 5
+at 1.25), inside that spec's ≤2-device-px tolerance. A robust fix (deterministic, canvas-derived
+font metrics — matching the trial's fixed-metric model) touches every text-placement gate and
+should be a dedicated task with the full paired suites under a controlled load, not a mid-123
+surgical constant.
+
+## TASK 125 — Firefox on Windows (both sides, Playwright `firefox` project, `?platform=win`) (2026-11-28)
+
+First engine besides Chromium: every workflow re-run on BOTH sides in Firefox 159 (Playwright
+build firefox-1572) with the Windows-harness query `?platform=win`; black-box probes in
+`.probe/t125-p1..p30` and new paired specs `apps/designer-compare/test/task125-firefox-*.firefox.spec.ts`
+(18 tests, all green: `npx playwright test --project=firefox` with `DESIGNER_URL=http://127.0.0.1:5186`
+and `PLAYWRIGHT_BROWSERS_PATH=/home/ubuntu/HDD/spreadjs-designer/.playwright-browsers`;
+the `firefox` project carries the engine prefs `dom.events.asyncClipboard.*` + `dom.events.testing.asyncClipboard`
+because Playwright cannot grant clipboard permissions in Firefox). playwright.config.ts gains
+`projects: [chromium (all existing specs, unchanged), firefox (*.firefox.spec.ts only)]`.
+
+Per workflow:
+
+- **Boot (Designer + sheet, console, chrome):** same — zero page/console errors both sides; ribbon tabs,
+  formula bar, canvas geometry, status bar match; the sheet-tab strip (canvas-drawn on both products)
+  pixel-matches (<5%).
+- **Typing / F2 / Enter / Esc / composed (dead-key/IME) text / AltGr-shaped keys:** same.
+- **Decimal comma it-IT + number coercion:** FIXED — the trial accepts typed group separators only when
+  they GROUP (3 digits per group): `12,5`, `12,34`, `1,2345`, `12,345,6`, `.1,234`, `1,2e3` and
+  Italian `12.34`, `1.2345,6` stay TEXT; ours dropped the separators and stored numbers.
+  `formatter.ts parseNumber` now validates the grouping per culture before stripping separators
+  (measured en-US + it-IT, both engines, `.probe/t125-p12.log`). Tests:
+  `packages/spread-sheets/test/task125-number-grouping.test.ts` + paired FF spec (8 en + 4 it inputs).
+  Two pre-existing unit expectations encoded the old comma-stripping parse and were re-grounded on
+  today's live trial measurement (`.probe/t125-p31.log`: the trial keeps `1.234,5` as TEXT in en-US):
+  `culture-it.test.ts` (en-US `1.234,5` now expects the string, its it-IT half unchanged) — assertions
+  tightened to the trial, nothing weakened.
+- **Clipboard Ctrl+C/X/V (text/plain + text/html):** FIXED — the trial (like Excel) always terminates the
+  `text/plain` flavour with CRLF, also after the LAST row and for an empty cell ("120\r\n",
+  "a\tb\r\nc\t\r\n", "\r\n" — `.probe/t125-p13.log`, identical in Chromium and Firefox); ours wrote no
+  trailing CRLF. `interaction.ts copy()` now appends it (internal clipboard/event payloads untouched).
+  `task106-clipboard.test.ts` and `task112-excel-clipboard.test.ts` expectations updated to the
+  measured CRLF-terminated payload (the trial truth; the paired task112 Chromium gate normalises
+  line endings, so it is unaffected). FF spec reads the REAL system
+  clipboard back in Firefox and compares both sides' payloads + paste/cut behaviour.
+- **Fill handle drag:** same (same values after the same corner drag, both sides).
+- **Mouse wheel (DOM_DELTA_LINE/`deltaMode`):** FIXED — the trial keys its wheel PIPELINE on the UA:
+  with a real Firefox UA a different formula runs (trusted-event measurements `.probe/t125-p4..p6.log`):
+  rows = deltaY/10 (NOT the Chrome 3-items-per-event step), columns = deltaX/10 and Shift+wheel onto
+  columns, zoom-independent, sub-row fractions carried (trunc), Ctrl+wheel steps zoom by
+  −deltaY·0.005 (±0.5 per Windows notch) clamped at 0.25 and never scrolls. And in a Gecko engine whose
+  UA claims Chrome (the `?platform=win` harness) the trial's Chrome-only pipeline never fires: 0 rows,
+  no zoom — ours now matches exactly (Gecko runtime detected via `mozInnerScreenX`). The Chromium
+  pipeline (TASK 90/112/119: 3 rows/notch, ±0.15 zoom) is untouched and its gates stay green.
+  Tests: `packages/spread-sheets/test/task125-firefox-wheel.test.ts` (5) + 3 paired FF specs
+  (native-UA formula, zoom step, dead-cell parity under `?platform=win`).
+- **Row/column resize:** same (identical resulting widths/heights for +30/+10/−15 px drags; an early
+  ±1 px "diff" was probe geometry, `.probe/t125-p18.log`).
+- **Selection Shift/Ctrl:** same (identical selection rectangles).
+- **Context menus:** same — ours opens in Firefox with the trial's core items
+  (full item/disabled/submenu parity stays gated by the existing `context-entries` spec on Chromium).
+- **Dialogs (Format Cells, Find, Sort):** ours opens all three in Firefox, every time. LEFT as
+  "unmatchable": the trial's modal-dialog opening in Firefox 159 is FLAKY — across five attempts
+  headless AND headed (xvfb) it sometimes never answers again (4 minutes) or takes the whole Firefox
+  process down (`.probe/t125-p8.log`, `t125-p9.mjs`, `t125-p10.log`), and sometimes it renders. There is
+  no stable official behaviour to be drop-in-compatible with; the FF spec records the outcome as an
+  annotation without pinning either result.
+- **Drop-downs (ribbon Number Format → Percentage):** same (both sides pick, formatter `0.00%`).
+- **Data-validation list:** ours opens the combo list in Firefox and the pick commits ("ccc"); the trial
+  exposed no DOM-observable combo list in this harness in EITHER engine (`.probe/t125-p22.log`), so there
+  was nothing black-box to pair — left + recorded.
+- **Filter popups:** same — clicking the row-filter button zone opens nothing DOM-visible on EITHER side
+  in Firefox (`.probe/t125-p23/p24.log`); behaviour parity holds.
+- **Canvas text (fonts, baseline, clipping):** same-with-known-1px — per-glyph scans (FF and Chromium,
+  byte-identical numbers) show identical x-ranges and ours exactly 1 px lower in BOTH engines: a
+  pre-existing cross-browser baseline rounding in `fontMetrics()`, not a Firefox regression; changing it
+  would move every glyph 1 px inside the already-green Chromium pixel gates (forbidden here). The FF
+  gate compares the text crop at a 4 % ceiling (bands: 0 % on empty rows, 1–10 % per text row = the
+  1 px offset; real font/clipping regressions blow whole bands past double digits) — no masking.
+
+**Left as-is (other, cross-browser, found by the FF sweep):** the trial ignores `fontSize: '16px'`
+(px-unit string) in BOTH engines (`getActualStyle(1,1).font` stays `14.6667px Calibri`,
+`.probe/t125-p19.log`) while ours applies it — style-API parsing parity, not Firefox-specific;
+and `getCommand('autoSort')` (the trial's Data-tab quick-sort command) is not registered on ours —
+command-name parity belongs to the Designer command work, not this task. Both flagged for the
+supervisor; no behaviour changed.
+
+**Gate:** `pnpm -r build`, `pnpm coverage:api` (100%), `pnpm -r typecheck`, `pnpm -r test -- --maxWorkers=4`
+(core 5586, designer 590, all packages) and `pnpm lint` pass; the new `--project=firefox` suite passes
+18/18 and the Chromium wheel/scroll/clipboard/shortcut/font/home pixel specs (41) stay green.
+**Pre-existing Chromium gate failures found while running the full suite (NOT from this task)** — all
+three reproduced with ALL TASK 125 changes stashed and the packages rebuilt from the clean HEAD tree
+(`git stash` + `pnpm -r build`, failures identical), so they exist at HEAD as merged:
+- `adaptive.spec.ts` "…adaptive DOM and ribbon pixel gates DPR 2" (≈21 parameterizations): ribbon
+  icons/style buttons differ at 2× rasterization (e.g. the strikethrough button glyph); DPR-1
+  variants pass. Evidence `.probe/t125-adapt-{off,ours}.png`.
+- `context-menu-placement.spec.ts` "four corners": ours flips the top-right menu 7 px off the trial
+  (menu width 197 vs 190 at that moment — deterministic, not in my diff; standalone measurements
+  show both menus 248 px, so the gate is state-sensitive).
+- `precision.spec.ts` "Format Cells DOM and 0.5% pixel gate": 0.538 % against the 0.5 % threshold —
+  a razor-edge drift on the dialog pixel gate.
+Flagged for the supervisor; nothing changed here for them (fixing them would touch Chromium
+behaviour / gate thresholds, which TASK 125 must not do). Full-suite record (adaptive excluded):
+`.probe/t125-chrom-full2.log` — 279 passed, 1 skipped, 2 failed (context-menu-placement, precision);
+the adaptive DPR2 failures are from `.probe/t125-chrom-full.log`.
+
+## TASK 124 — Formula function parity sweep vs the official trial (2026-11-28, tests+report written in TASK 126)
+
+Black-box differential sweep of every formula function of the official 19.2.5 trial
+(`?side=official` / `?side=ours` in apps/designer-compare, public API only). Battery harness
+and records live in `.probe/t124/` (not committed): `cases-en.json` (3,647 formula-callable
+cases = every registered function × 6 degenerate argument shapes over a fixed grid),
+`battery-official-en.json` (the trial's answers), `diff-en.json` (initial diffs),
+`remaining-diffs.json` (final re-run).
+
+Counts:
+- Function inventory compared: 596 official vs 527 ours at sweep start (`functions-*.json`).
+  The 74 officially-registered names missing from our catalog are the dynamic-array/table
+  family (`_CELL`-style `ORDERBY`, `PIVOTBY`, `GROUPBY`, `WINDOW*`), the `R.*` report functions,
+  the `SJS.*`/`GC.REGEX*`/`REGEX*` helpers, `QUERY`, `SERIES*`, `W_RANK`/`W_PERCENTRANK`, etc.
+  TASK 124 implemented/registered 38 of them (battery-verified, non-`#NAME?` answers: the
+  dynamic-array/table helpers `CALCULATE`, `CHILDREN`, `PARENT`, `PROPERTY`, `ONLYCHILDREN`,
+  `LEVEL`, `LEVELROWNUMBER`, `TRIGGERFIELDVALUE`, `REMOVEFILTERS`, `REFRESH`, `ANCHORARRAY`,
+  `DATEPART`, `NTILE`, `PERCENTOF`, `TRIMRANGE`, the `OBJECT`/`ORDERASC`/`ORDERBY`/
+  `ORDERDESC`/`PARTITIONBY`/`WINDOWDEF`/`WINDOWOVERDECONSTRUCT` table-object family via the
+  shared table-internal layer, the `REGEX*`/`GC.REGEX*`/`SJS.REGEX*`/`SJS.STARTWITH`/
+  `SJS.ENDWITH`/`SJS.UUID`/`SJS.FISCALYEAR` helpers, `FILTERJSON`, `DBCS`, `EURO`, `R.MOM`);
+  the remaining 36 (`@`, `QUERY`, `PIVOTBY`, `GROUPBY`, `WINDOW`, `SERIES`, the other `R.*`,
+  `LAG`/`LEAD`/`FIRSTVALUE`/`LASTVALUE`/`NTHVALUE`/`ROWNUMBER`/`DENSERANK`/`CUMEDIST`/`PHI`,
+  `FRAMEGROUPS`/`FRAMERANGE`/`FRAMEROWS`, `W_RANK`/`W_PERCENTRANK`, `SJS.TABLE`,
+  `SJS.DISTINCTCOUNT`, `_SUBTOTALFORSTATUSBAR`) stay unimplemented — they answer `#NAME?` on
+  the trial in the battery grid as well (only meaningful inside structured-reference/table
+  contexts, which the trial's HTML build does not expose to plain cell formulas), so no
+  behaviour was pinned; listed here as the known gap.
+- Differences found: 486 of 3,647 cases. Differences fixed: 475 (474 pinned as tests,
+  1 random-valued case `RANDBETWEEN(1,2)` cannot be pinned).
+
+Tests written in TASK 126 (all expectations are the trial's recorded values, inlined as
+literals; the tests do not read `.probe`):
+`test/task124-math.test.ts` (21 battery pins + 6 bin-order pins + 1 spill test),
+`-stat` (113), `-text` (30), `-logical` (7),
+`-lookup` (26), `-date` (16), `-financial` (5), `-engineering` (33), `-database` (33),
+`-dynamic` (59), `-barcode` (41), `-misc` (95), `-it-names` (183 localized `it`-package
+calls pinned to the same official values). Total 669 new parity tests. (`RANDBETWEEN(1,2)`
+is random-valued on both sides and was not pinned.)
+
+TASK 126 re-measured every pinned case a second time on the official page (isolated anchors,
+`.probe/t126/`) and fixed six TASK 124 regressions found this way:
+- `FREQUENCY` (stat.ts): the round-3 pairing rule was wrong and broke the older oracle
+  records. Re-measured on the official page with dynamic arrays on
+  (`.probe/t126/freq3-official.json`, `freq4-official.json`): the trial spills the whole
+  count vector — bins sorted ascending (duplicates kept) define the ranges
+  `(previous boundary, bin]`, the trailing cell counts the values above the largest bin, and
+  the cells appear in the GIVEN bin order ((A1:A5,{2,4}) -> {2,2,1}, ({5,1}) -> {2,1,0},
+  ({2,2}) -> {2,0,1}, (A1:A3,{6,3,1}) -> {0,2,1,0}); the scalar answer is the first cell.
+  Pinned in `test/task124-math.test.ts` (+ the spill block) and matching the oracle records
+  dyn-11/stat-187.
+- `TEXTAFTER`/`TEXTBEFORE` (text.ts): the round-3 flag table rejected the documented
+  `TEXTAFTER("a-b-c","-",-1)` (oracle text-275 -> "c"); the 3rd slot now accepts -1/0/1
+  (-1 = the last occurrence), huge magnitudes bypass the table (TEXTAFTER(0,-1,1e10,0.5) ->
+  #N/A as measured) and out-of-table counts keep `#VALUE!` (TEXTAFTER(1,2,3)).
+- `RATE` (financial.ts): the 20-iteration Newton bound was too tight — the trial still solves
+  RATE(360,-1073.64,200000) (oracle fin-369); now 60 iterations with the same #NUM! guards.
+- Sparkline formula functions (features/sparkline-ex.ts): the trial validates sparkline
+  arguments against the anchor's neighbourhood — on a data-rich anchor row it accepts loose
+  shapes (PROGRESSSPARKLINE(0.6,0), LOLLIPOPVARISPARKLINE(I1:J3,J1:J3,2), the 2024 MONTH/YEAR
+  ranges: TASK 113 records) while on a bare anchor it applies the strict TASK 124 rules
+  (MONTHSPARKLINE(A1:A3,1,2) -> #VALUE!, MONTHSPARKLINE(D1,1,2) -> #DIV/0!,
+  COLUMNS/LINES/WINLOSS scalars -> 0). Implemented as an `anchorRowHasData` context switch;
+  both the TASK 113 suite (`test/sparklines-ex.test.ts`) and the battery suite pass.
+- `dateSerialForSSF` (formatter.ts, TASK 124): the serial shift must not apply to time-only
+  format codes (`hh:mm:ss` on 0.5 -> `12:00:00`, `[h]:mm:ss` on 1.5 -> `36:00:00`).
+- Function catalog: descriptions/signatures added for the aliases TASK 124 registered
+  (`REGEXMATCH`, `GC.REGEX*`, `SJS.REGEX*`, `R.PAGESCOUNT`, `SERIES`, `SERIESDATALABELSRANGE`,
+  `SJS.DISTINCTCOUNT`, `TRIGGERFIELDVALUE`, `WINDOWOVERDECONSTRUCT`).
+
+Left open (final `remaining-diffs.json`: 20 cases over 11 functions, with the reason):
+- `DATE`/`EDATE`/`EOMONTH`/`TIME`/`TODAY`/`NOW`: the trial returns `java.util`-style JS
+  `Date` objects anchored at browser-local midnight (the measured harness ran in CET), our
+  engine returns the same serial displayed identically but as a UTC-midnight `Date`. The
+  visible text is identical (`2/3/1901`); the raw `Date` instant differs by the harness TZ.
+  Left as-is: serial-number semantics are pinned by the existing calc-oracle date tests.
+- `RAND`, `SJS.UUID`: random-valued on both sides, nothing to pin.
+- `HYPGEOM.DIST(1,2,3,4,5)`: the trial answers the literal string `"0#NUM!0.5"` for the
+  out-of-range 5th argument (a quirk of its argument-coercion path); we answer the numeric
+  0.5. Left deliberately (pinned in the report, not emulated: it looks like a trial bug).
+- `OFFSET(D1,1,2)`: the trial offsets from the `#DIV/0!` cell and returns 320; we propagate
+  the error. Left as open gap (error-vs-value semantics of error reference anchors).
+- `YIELDMAT(1,2,3,4,5)`: the trial answers 4680 for this degenerate date set (its
+  discount-basis branch); we answer 5596.36 (Excel's formula). Left as open gap for a
+  follow-up probe of the trial's YIELDMAT branches.
+
+TASK 126 cleanup: the temporary battery probes `test/task124-mini.test.ts`,
+`test/task124-probe.test.ts` and `apps/designer-compare/it124-probe.json` were deleted;
+the fixed cases live only as the inlined literals above.
+
+Gates for this task: `pnpm -r build`, `pnpm coverage:api` (100 % classes/methods/enums/
+declarations), `pnpm -r typecheck`, `pnpm -r test` with `--maxWorkers=4` (core: 206 test
+files, 6,246 tests green) and `pnpm lint` — all pass (run by TASK 126). No existing test was
+weakened; the TASK 113 sparkline suite and the calc-oracle suites pass unchanged.
+
+## TASK 127 — React wrapper drop-in in real apps (official vs ours, black-box)
+
+Harness: `.probe/t127` (throwaway Vite app, one identical `App.tsx` for both sides; the
+`SIDE=official|ours` env flips npm-alias resolution — official resolves the real
+`@mescius/*` packages, ours maps them to our dist bundles + styles, exactly like a consumer's
+package.json aliases). Driven headlessly with paired measurements per scenario.
+
+- StrictMode double-mount (React 18.3.1 + createRoot): **same** — official `workbookInitialized`
+  fires twice (mount → destroy → remount) leaving one live workbook, zero canvas/host leaks;
+  ours identical (new unit test `packages/spread-sheets-react/test/strict-mode.test.tsx`).
+  React 19 could not be installed offline (store has 18.3.1 only); our wrappers use only
+  class components / `createRef` / `React.Children`, all React-19-stable, and 19's
+  StrictMode double-mount semantics equal 18's, so the probe covers the same behavior.
+- `<SpreadSheets>`/`<Worksheet>`/`<Column>` props (initial + after-mount changes: name,
+  rowCount/colCount, zoom, frozen rows, tabStrip/allowUndo, column width/visible/formatter/
+  headerText, keyed sheet add/remove, dataSource swap incl. the reference's
+  autoGenerate-columns shrink-to-data and column-prop-not-reapplied semantics), event props
+  and unmount cleanup: **same** after two fixes:
+  - `zoom={150}` (any out-of-range factor) threw `RangeError` in our core; the reference
+    silently clamps to [0.25, 4], coerces numeric strings ("2" → 2) and ignores NaN. Core
+    `Worksheet.zoom` now matches (wheel keeps the TASK 90 0.1..4 range via internal setter);
+    test updated in `worksheet.test.ts`.
+  - Host div class: the official wrapper renders `class="container gc-no-user-select"`;
+    ours now includes `container` (the core already adds `gc-no-user-select`) —
+    `lifecycle.test.tsx` asserts it.
+- Post-unmount / post-destroy behavior: **fixed** — the reference keeps answering post-destroy
+  reads (`getSheet`/`getActiveSheet` → null, `setActiveSheet*`/`refresh`/paint/bind no-ops,
+  `wb.sheets` = []) while mutating APIs fail; ours threw everywhere. Now matched
+  (`workbook.test.ts`, `model.test.ts` updated to the measured contract). Designer: after
+  `destroy()` the reference answers `undefined` from `getWorkbook()` (the wrapper cycle's
+  liveness marker); ours now does too (`spread-sheets-designer/test/task127-destroy.test.ts`).
+- User-interaction events through event props (real clicks/keystrokes): **same** counts for
+  cellClick, selectionChanged-on-change and valueChanged-on-commit; programmatic
+  `setValue`/`setSelection` fire nothing on ValueChanged on either core. **Fixed**: ours
+  re-fired `SelectionChanged` when a user click selected the already-selected range; the
+  trial deduplicates (paired probe `afterSameAgain` sc stays) — dedup added in
+  `sheet-selection.ts` + test in `selection-user-events.test.ts`. Left: our Changed args
+  carry an extra `byUser` and CellClick extra `x/y` (harmless supersets), miss the
+  reference's `shiftKey` (core selection-args detail, outside the wrapper's contract), and
+  the API path still fires Changed with `byUser=false` — the deliberate TASK 70 superset,
+  pinned by its tests.
+- `<Designer>` React wrapper (config-less mount, like apps/designer-compare): **same** —
+  StrictMode double init, clean destroy on unmount (see getWorkbook fix), clean remount, full
+  ribbon/formula-bar/grid paint inside the wrapper host. Partial `config` objects crash the
+  reference core Designer itself on both sides, so no wrapper difference to fix there.
+- Next.js app-router server-component import (no DOM): the reference crashes at import for
+  ALL four packages, CJS and ESM (`self is not defined` — its bundled whatwg-fetch), so any
+  app must dynamic-import or use "use client". Ours imports cleanly CJS + ESM (strict
+  superset, no window access at import time) — Node evaluation used because `next` cannot be
+  installed offline; the DOM-less import evaluation is exactly the server-component failure
+  mode, and the client render path is the Vite probe above.
+- Vite hot reload of the component hosting the sheet: **same** — editing the host module is a
+  full page reload without Fast Refresh (no `@vitejs/plugin-react` offline); after reload and
+  remount exactly one host, one workbook, no leaked canvases (probe `hosts: 1`).
+- Left (documented supersets): `{cond && <Worksheet/>}` null children throw in the official
+  wrapper but are skipped by ours; ours creates 3 canvases per sheet vs the reference's 2
+  (internal layering, covered by the pixel gates elsewhere).
+
+## TASK 129 — Long-session stability: memory, listeners and timers (2026-11-28)
+
+Office users keep the page open all day. Measured with Playwright + CDP
+(`Performance.getMetrics`: JSHeapUsedSize after forced GC, Nodes, JSEventListeners;
+rAF callback counter injected via `addInitScript`) on BOTH sides of
+apps/designer-compare (`?side=ours` / `?side=official`, Chromium 1254, DPR 1).
+Harness: `apps/designer-compare/test/task129-stability.spec.ts`
+(`DESIGNER_URL=http://127.0.0.1:<port> npx playwright test task129-stability`),
+full numbers in `.probe/t129/report.json`.
+
+### Scenario table (baseline → after N cycles; official = same run on the trial)
+
+| Scenario (per side) | Metric | ours baseline → final | official baseline → final | verdict |
+|---|---|---|---|---|
+| Workbook create+destroy ×200 (with formula + value each) | JS heap after GC | 12.0 → 12.6 MB | 49.6 → 53.1 MB | ours returns to baseline band, no growth per cycle |
+| | DOM nodes / canvases | 668 → 669 / 3 → 3 | 1706 → 1704 / 11 → 11 | no DOM/canvas residue both sides |
+| | DOM event listeners | 286 → 286 | 934 → 933 | flat both sides |
+| Designer create+destroy ×50 | JS heap after GC | 12.0 → 12.5 MB (0.0 MB per cycle after the first batch) | 49.6 → 61.8 MB (**+0.73 MB per cycle**) | official leaks; ours flat |
+| | DOM event listeners | 286 → 416 (one-time +130 module init, then 416/416/416/416) | 934 → 1411 (**+9.4 per cycle**) | ours steady-state 0/cycle; official grows |
+| | DOM nodes / canvases | 668 → 669 / 3 → 3 | 1706 → 2915 / 11 → 11 | ours +1 node total; official +24/cycle |
+| Long session, one workbook (2,000 editCell edits, 500 undo/redo, 100 sheet add/remove, 50 xlsx open, 30× copy/paste of a 100×8 block, 40 sorts + 40 table add/remove) | JS heap after GC, stage by stage | 12.0 → 12.6 → 13.3 → 13.3 → 13.6 → 14.9 → 15.0 → 15.3 MB (final two windows +0.3 MB) | 49.6 → … → 55.2 MB | plateau ≈ model+history size on BOTH sides; late stages add no unbounded growth |
+| | undo stack after 2,000 edits | 2,000 records | 2,000 records | identical (see "undo limit" below) |
+| | listeners / nodes | 286 → 324 (host created once) / 668 → 696 | 934 → 1212 / 1706 → 1823 | one-time, no drift across the 7 stages |
+| Hidden tab idle cost | rAF callbacks while idle | 0 / 2 s (ScriptDuration 0 ms) | 0 / 2 s (ScriptDuration 0.03 ms) | no self-rescheduling repaint loop on either side |
+
+Headless Chromium never occludes a tab (CDP `Emulation.setVisibilityStateOverride`
+is not implemented in the headless shell; `page.bringToFront` on a sibling keeps
+`visibilityState === 'visible'`), so the true-hidden state could not be reproduced.
+The measured property — no rAF loop that keeps requesting frames while nothing
+changes — is the only product-side mechanism by which a hidden tab could burn CPU
+(the browser itself throttles callbacks when hidden), and it holds on both sides.
+This limitation is recorded in the spec and in the report JSON; nothing was masked.
+
+### Leaks / unbounded growth found and fixed (one unit test per fix)
+
+1. **Designer `unbindAll()`/`destroy()` left every bound handler on the
+   module-level `globalEvents` bus** (packages/spread-sheets-designer/src/designer.ts):
+   each create/destroy cycle kept its destroyed designer reachable and still
+   receiving emitted events. Fixed: `unbindAll` now removes exactly this designer's
+   handlers from the bus and prunes empty sets.
+   Test: `packages/spread-sheets-designer/test/task129-designer-cleanup.test.ts`
+   (3 tests; the 5-cycle loop asserts the bus returns to baseline).
+2. **Shared image decode cache unbounded** (`src/features/image-cache.ts`): keyed by
+   src (data URLs!), it grew with every opened file forever. Fixed: LRU capped at 64.
+3. **`fontMetrics` module cache unbounded** (`src/rendering-geometry.ts`): keys carry
+   the zoom-scaled font size, so long sessions with many fonts/zooms grew it without
+   bound. Fixed: LRU capped at 2,048.
+4. **`ModelShape.imageCache` unbounded** (picture-shape bitmaps keyed by src). Fixed:
+   LRU capped at 64 via `ModelShape._rememberImage`.
+   Tests 2–4: `packages/spread-sheets/test/task129-stability.test.ts` (also pins
+   Workbook destroy: no canvas/DOM residue, ResizeObserver disconnected, no rAF
+   queued after destroy, `findControl(host)` → null, idempotent destroy; and the
+   UndoManager `maxSize` cap behaviour).
+5. Defensive caps: `charts/scale.ts` tick-formatter cache and `pdf/fonts-manager.ts`
+   `fallbackCache` (keyed by arbitrary font-family lists) now cap at 256 LRU entries.
+
+### Verified equal with the official (no fix needed)
+
+- **Undo stack limit**: the official default `undoManager().maxSize()` is
+  **2147483647** (probed black-box 2026-11-28 on `?side=official`), and API-level
+  `sheet.setValue` records **no** undo record on either side (official stack 0 after
+  25 setValue calls; ours 0). Only command-path edits (`editCell` via
+  `commandManager().execute`) record: both sides then keep all 2,000 records. We
+  match; the earlier assumption of a 20-record official default is NOT what the
+  trial does.
+- Workbook create/destroy cycles: no listener/node/heap growth on either side; our
+  heap stays ~4× smaller in absolute terms (12 MB vs 50 MB baseline).
+- Calc engine: `sheetRemoved` → `rebuildFormulas` clears all dependency maps
+  (formulas/bySheet/cellDependents/rangeEntries/rowBuckets/longRanges/cycles),
+  `sheetIds`/`sheetFunctions` are WeakMaps — pinned by the 100× add/remove stage
+  (heap flat across stages).
+- `WorkbookRenderer`/`Interaction` use one `AbortController` per renderer
+  (`destroy()` → `abort()`); the only `setInterval` in the core (marching-ants
+  marquee, 120 ms) is cleared on `Interaction.destroy()` and only runs during an
+  active marquee. The Designer's React shell registers document/window listeners
+  only inside effects with cleanup, or only while a popup is open.
+- Pre-existing caps confirmed working: `styleCache` cleared past 15,000 entries,
+  `cssColorCache` capped at 2,048, calc `localizationCache` cleared past 4,000.
+
+### Known differences (recorded, not fixed — out of TASK 129 scope)
+
+- The official records `autoFitColumn` as one undoable command; our API path records
+  nothing (compat gap in command coverage, not a leak — the official way grows the
+  undo stack, ours does not).
+- The official Designer leaks ~9 listeners and ~24 DOM nodes per create/destroy
+  cycle; we do not (nothing to match, we are simply correct).
+- Both engines reject table names that look like cell references (`Tbl0` → "The
+  table name is not valid.") — identical behaviour, noted while fixing the harness.
+- Headless harness quirk: the official `Workbook.open` rejects a `File`-wrapped
+  Blob ("Incorrect file format.") but accepts the raw Blob; ours accepts both. The
+  spec uses the raw-Blob form so both sides exercise the same code path.
+
+Gates for this task: `pnpm -r build`, `pnpm coverage:api`, `pnpm -r typecheck`,
+`pnpm -r test -- --maxWorkers=4` and `pnpm lint`; the task129 Playwright suite
+(8 tests, both sides) passes against apps/designer-compare. No existing test was
+weakened.
+
+## TASK 130 — Accessibility for Windows screen readers (NVDA / Narrator) (2026-11-28)
+
+Black-box AX comparison on apps/designer-compare `?side=official|ours&platform=win` (runtime DOM +
+attribute observation; official a11y measured through its documented `enableAccessibility` workbook
+option and `CellRange.altText`, both in the public d.ts contract).
+
+- Grid — focusable host: **fixed**. Ours had `role=grid` + `aria-label="Spreadsheet"` on the root;
+  the official focusable host is an unnamed generic element (div[gcuielement=gcSheetFocusElementForTab],
+  tabindex 0, no role, no label). Root now keeps tabindex 0 with no role/label (AX-equivalent), the cell
+  editor is not a Tab stop (official editing element is tabindex=-1) and carries no aria-label when
+  a11y is off — all matching the official default (Designer included, where a11y is OFF on both sides).
+- Grid — announcements: **fixed** (new). `new Workbook(host, {enableAccessibility: true})` now mirrors the
+  official announced text exactly (measured en-US and it-IT): `cell {A1} ` (empty), `cell {B2} has value 120, `
+  (culture-formatted value: it-IT "cell C2 has value 1,5, " — words stay English on the official in it-IT too),
+  appended `has formula ={formula}, `, and `cell {C2} {altText}` with `{value}`=raw / `{formatted}`=culture text;
+  the editor gets role=textbox + aria-multiline=false. Navigation (setActiveCell/click/edit-move) and edit
+  commit both re-announce. Per this task's spec the same text also lands in an `aria-live=polite` region
+  (left beyond official parity, documented: aria-label mutations on the editor are not reliably announced
+  by NVDA/Narrator; official exposes no live region at all).
+- Designer — ribbon tabs: **same** (role=tablist/role=tab, aria-selected, tabindex=-1, doubled text node).
+- Designer — buttons: **fixed**. Dropdown lists, combos and color pickers now expose aria-expanded
+  (flipped with the open menu — verified live); combo wrappers role=combobox (editable ones Tab stops,
+  Font Size wrapper + pickers not, as official); the group split-caret is no longer a Tab stop; toggles
+  already used role=checkbox + aria-checked like the official (official does not use aria-pressed);
+  fx buttons renamed to the official labels "Cancel Edit" / "Commit Edit" / "Insert Function".
+- Designer — formula bar: **fixed**. Name box is now `role=combobox aria-label="Name Box"
+  aria-expanded aria-autocomplete=list` as measured; the formula text box is unnamed and removed from the
+  Tab order (official: contenteditable with no label, not Tab-reachable).
+- Designer — sheet tabs: **same** (canvas-drawn strip on both sides, no DOM semantics); status bar: **same**
+  (plain divs, no role, on both sides).
+- Designer — dialogs: **fixed**. role=dialog + aria-label=title kept; the extra aria-modal we rendered was
+  removed (official trial dialogs have neither aria-modal nor aria-labelledby); the Find/Replace inputs now
+  announce "Find what:" / "Replace with:" (en + it) matching the official focused-input label.
+- Focus order: **fixed** — ours now Tab-stops ribbon Home controls → name box → fx buttons → grid host
+  (unnamed generic, last), the official order; the only residual stops are the official's 4 hidden
+  touch-paste-toolbar buttons inside its sheet host (left: a display:none popup that contributes no AX node;
+  adding dead DOM would only dilute parity). Ribbon tabs are Alt-activated on both sides (tabindex=-1).
+- Tests: packages/spread-sheets/test/task130-grid-a11y.test.ts (8), packages/spread-sheets-designer/test/
+  task130-designer-a11y.test.ts (7). Visuals unchanged (side-by-side look + existing pixel gates build).
+
+## TASK 128 — Open and save files like an Italian Windows user (CSV/TXT/xlsx/sjs through the public API and the Designer File menu) (2026-11-28)
+
+All expectations measured black-box on apps/designer-compare (`?side=official&lang=it&platform=win`,
+`.probe/t128-probe*.json`). Round 1 fixed the API path (core `setCsv`/`getCsv`, IO `import`/`export`),
+round 2 the Designer backstage.
+
+* **CSV import (public API `setCsv`/`importCsv`, `;`, decimal comma, `dd/mm/yyyy`, quoted fields,
+  BOM + UTF-8, Windows-1252)** — fixed: culture-aware field parse (`3,14`→3.14, `1.234,56`→1234.56
+  with `#,##0.00` → `1.234,58` display, `25/11/2026`/`1/2/2020` dates in culture order, `-15%`→`0%`,
+  `12,50%`→`0.00%`, `1e3`→`0.00E+00`), BOM dropped, lone-LF rows accepted with the default CRLF
+  delimiter, non-comma delimiter inside quotes consumed (`"x;y;z"`→`xyz`, trial quirk probes 8/11),
+  unclosed-quote semantics, `VERO/FALSO` boolean text under the active `it` calc language package.
+  Tests: `packages/spread-sheets/test/task128-csv-it.test.ts`,
+  `packages/spread-sheets-io/test/task128-csv-import.test.ts`.
+* **CSV/TXT export (`getCsv` / IO `export` fileType 2)** — same: API bytes match the official
+  byte-for-byte (12 292 B, all fields quoted incl. empty, CRLF, culture texts; probe 24 both sides
+  identical, `crlf`/head/size equal). Round-1 fix: booleans export as the localized display text.
+* **Designer File ▸ Import CSV** — fixed + same: backstage import now warns "Warning: Current file
+  has been modified. Do you want to save your changes?" (Yes/No/Cancel; Yes first saves the current
+  workbook through the Save File dialog `.ssjson` then continues, No continues, Cancel aborts —
+  probe 21/26), then imports; imported cells/types/formats match the official exactly (probe 26
+  diff = 0 on Nome/Valore/Data/Note: 3,14→number `3,14`, 1.234,56→number `1.234,56`, dd/mm/yyyy
+  dates, `-15%`→-0.15 text `-15%`, `"con ; punto"`→`con  punto` (delimiter eaten inside quotes,
+  trial quirk), café UTF-8). Panel defaults match (`\r\n`, `,`, `UTF8`) and the fields carry the
+  trial's aria-labels (Row/Column Delimiter, File Encoding).
+* **Designer File ▸ Export CSV** — fixed: every export action now opens the official "Save File"
+  dialog first (File Name input + extension suffix, File Type combo, OK/Cancel), the typed name
+  drives the download name (`prova.csv`), an empty name downloads `export.csv`, and the backstage
+  CSV download is the API CSV prefixed with the UTF-8 BOM (12 295 B — byte-identical to the trial,
+  probes 24/25).
+* **Designer File ▸ Export Excel/SSJSON/JS + Save** — fixed: Save File dialog for Excel with the
+  trial's four File Type options (Workbook (*.xlsx) / Workbook Template (*.xltx) / Macro-Enabled
+  Workbook (*.xlsm) / Macro-Enabled Template (*.xltm)) → `excelFileType` (already supported by the
+  IO add-in) + matching download suffix; JSON `.ssjson`, JS `.js`. Backstage Save always downloads
+  `export.sjs` — the trial ignores the Save panel's name field (measured probes 15/22/25; the old
+  task108 expectation `<name>.sjs` was corrected to the measured contract).
+* **xlsx / .sjs open-save round trip through the File menu** — same: Save→Open `export.sjs` and
+  Export→Import `export.xlsx` both round-trip the comparison workbook intact (values, computed
+  SUMs and the localized formula `SOMMA(B2:E2)`, header style, sheet name; probe 27 both sides).
+  Left (not reproducible): the trial's xlsx **import** additionally inserts an "Evaluation Version"
+  watermark sheet — a license-trial artifact, not product behaviour.
+* **Large CSV (100 000 rows)** — fixed by speed: backstage import 1 565 ms vs official 13 691 ms
+  (API `wb.import` fileType 2: 1 453 ms vs 15 351 ms), all 100 000 rows read (`r1`…`r100000`,
+  rowCount 100 000 both sides), no hang. Same: the official shows no visible status-bar progress
+  during this import either (probe 28: its progress items stay 0-px while importing).
+* **Modified-file detection** — the backstage New/Open/Import confirmation arms through the core's
+  change events (`CellChanged`/`RowChanged`/… set `_fileModified`; designer-run loads suppress it,
+  file operations clear it) — matching the trial, which warns after app-script edits (probe 26).
+
+**Gate:** `pnpm -r build`, `pnpm coverage:api` (100%), `pnpm -r typecheck`, `pnpm -r test
+-- --maxWorkers=4` (core 5593+1 skipped, designer 604, io 54, it-resources 119, all packages) and
+`pnpm lint` pass. Two core perf guards flaked once under concurrent load (heap + 100k-formula
+parse) and pass on re-run standalone and in the final full-suite pass. New tests:
+`packages/spread-sheets-designer/test/task128-file-ui.test.ts` (14).

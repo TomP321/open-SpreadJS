@@ -31,6 +31,27 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
   if (langIt) {
     await import('@mescius/spread-sheets-languagepackages');
     GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
+    // TASK 117: a real Italian user's app also registers + activates the it-IT
+    // culture (that is what @mescius/spread-sheets-resources-it does; that
+    // package is not installed here, so the harness reproduces its public
+    // effect through the public CultureManager API with the standard Italian
+    // regional conventions). Probe `cx3-itreg`: printed `&D` then follows
+    // `dd/MM/yyyy`, `&T` follows `HH:mm`.
+    const CM = GC.Spread.Common.CultureManager;
+    const it = new GC.Spread.Common.CultureInfo();
+    Object.assign(it.DateTimeFormat, { shortDatePattern: 'dd/MM/yyyy', shortTimePattern: 'HH:mm', amDesignator: '', pmDesignator: '' });
+    Object.assign(it.NumberFormat, {
+      currencySymbol: '€',
+      numberDecimalSeparator: ',', numberGroupSeparator: '.',
+      currencyDecimalSeparator: ',', currencyGroupSeparator: '.',
+      percentDecimalSeparator: ',', percentGroupSeparator: '.',
+      numberGroupSizes: [3], currencyGroupSizes: [3],
+      // The trial's addCultureInfo requires these three to be pairwise
+      // different ("…should be different in culture info").
+      listSeparator: ';', arrayListSeparator: '|', arrayGroupSeparator: '~',
+    });
+    CM.addCultureInfo('it-it', it);
+    CM.culture('it-it');
   }
   const D = GC?.Spread?.Sheets?.Designer;
   if (!D?.Designer) {

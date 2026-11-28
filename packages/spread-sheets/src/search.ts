@@ -264,3 +264,14 @@ export function searchWorkbook(workbook: Workbook, condition: SearchCondition): 
   }
   return new SearchResult();
 }
+import { instanceProperties } from './not-implemented.js';
+
+// `SearchCondition` and `SearchResult` are data records: the trial stores the
+// fields on every instance (probe t105 `searchCondition`), the constructors
+// above shadow these lazy prototype accessors with the real defaults.
+instanceProperties(
+  SearchCondition,
+  'columnEnd', 'columnStart', 'endSheetIndex', 'rowEnd', 'rowStart', 'searchFlags', 'searchOrder', 'searchString',
+  'searchTarget', 'sheetArea', 'startSheetIndex',
+);
+instanceProperties(SearchResult, 'foundColumnIndex', 'foundRowIndex', 'foundSheetIndex', 'foundString', 'searchFoundFlag');

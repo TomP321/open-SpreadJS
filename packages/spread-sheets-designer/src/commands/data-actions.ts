@@ -11,6 +11,7 @@ import {
   sheetHasOutlines, splitRows, writeSplitColumns, parseDestinationAddress,
   type Bounds, type DuplicateData, type DuplicateResult, type SortData, type SubtotalData, type TextToColumnsData,
 } from '../data-engine.js';
+import { resolveReference } from '../dialogs/GoToDialogs.js';
 import { activeRanges, activeSheet, selectionBounds, topCell } from './base.js';
 
 export function applyTable(d: Designer, styleName: string): void {
@@ -22,7 +23,10 @@ export function applyTable(d: Designer, styleName: string): void {
   const cc = range.colCount < 0 ? sheet.getColumnCount() - c : range.colCount;
   let name = 'Table1', i = 1;
   while (sheet.tables.findByName(name)) name = `Table${++i}`;
-  sheet.tables.add(name, r, c, rc, cc, styleName);
+  const table = sheet.tables.add(name, r, c, rc, cc, styleName) as unknown as { showResizeHandle?: (v: boolean) => void };
+  // TASK 111 (trial probe): a table applied from the Format as Table gallery serializes with
+  // `showResizeHandle: true` (the core default stays false — API-added tables do not carry it).
+  table?.showResizeHandle?.(true);
 }
 
 export function applyHyperlink(d: Designer, data: Record<string, unknown>): void {
@@ -74,16 +78,25 @@ export function applyHeaderStyle(d: Designer, args: Record<string, unknown>): vo
 }
 
 export function applyTableCell(d: Designer, data: Record<string, unknown>): void {
-  const sheet = activeSheet(d);
-  const { row, col, rowCount, colCount } = selectionBounds(sheet);
+  const fallback = activeSheet(d);
+  /* TASK 109: the table spans the dialog's range editor (what the user typed),
+   * not the old selection — the trial creates a 1x1 table when the range says $B$2. */
+  const resolved = typeof data.range === 'string' ? resolveReference(d, data.range) : null;
+  const sheet = resolved?.sheet ?? fallback;
+  const { row, col, rowCount, colCount } = resolved?.bounds ?? selectionBounds(sheet);
   let table = sheet.tables.all().find((item) => item.range && item.range().contains(row, col));
   if (!table) {
     let name = 'Table1', i = 1;
     while (sheet.tables.findByName(name)) name = `Table${++i}`;
     table = sheet.tables.add(name, row, col, Math.max(1, rowCount), Math.max(1, colCount), String(data.tableStyle ?? 'medium2'));
+    /* Trial-measured: a designer-created table shows the corner resize handle by default. */
+    table.showResizeHandle?.(true);
   }
+  /* TASK 109: the trial never overwrites an existing header cell (its 1x1 table
+   * from B2 keeps the value 120); only blank header cells get the auto name. */
   const headers = Array.isArray(data.headers) ? data.headers : null;
-  if (data.hasHeaders !== false && headers) for (let c = 0; c < colCount; c++) sheet.setValue(row, col + c, headers[c] ?? `Column${c + 1}`);
+  if (data.hasHeaders !== false && headers) for (let c = 0; c < colCount; c++)
+    if (sheet.getValue(row, col + c) == null) sheet.setValue(row, col + c, headers[c] ?? `Column${c + 1}`);
 }
 export function applyDataValidation(d: Designer, data: Record<string, unknown>): void {
   const sheet = activeSheet(d);
@@ -100,7 +113,7 @@ export function applyDataValidation(d: Designer, data: Record<string, unknown>):
   else if (kind === 'Text length') validator = V.createTextLengthValidator(Number(data.operator ?? 0), data.source ?? data.formula1 ?? 0, data.formula2 ?? 0);
   else if (kind === 'Custom') validator = V.createFormulaValidator(String(data.source ?? ''));
   else if (data.inputTitle || data.inputMessage || data.errorTitle || data.errorMessage) validator = new V.DefaultDataValidator();
-  validator?.ignoreBlank?.(data.ignoreBlank !== false);
+  validator?.ignoreBlank?.(data.ignoreBlank === true);
   validator?.inCellDropdown?.(data.inCellDropdown !== false);
   validator?.showErrorMessage?.(data.showErrorMessage !== false);
   validator?.errorTitle?.(String(data.errorTitle ?? ''));

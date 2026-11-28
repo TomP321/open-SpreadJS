@@ -60,32 +60,50 @@ test.describe('File backstage', () => {
     expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getValue(0, 0))).toBeNull();
   });
 
-  test('Save downloads the workbook as ssjson', async ({ page }) => {
+  // TASK 113: locators follow the trial-matching backstage of TASK 108 — the Open panel's
+  // big button is named "Open SJS File" and the Save panel's is "Save" (aria/text equal to
+  // the trial's, measured live on ?side=official). The Save button downloads a .sjs (the IO
+  // add-in's ZIP format — the trial's own format), so the pair now verifies the full
+  // Save → Open round trip through the real dialog, stronger than the old label probes.
+  test('Save downloads the workbook as .sjs', async ({ page }) => {
     await boot(page, 'ours');
     await page.locator('.gc-designer-fileMenuButton').click();
     await page.getByRole('menuitemradio', { name: 'Save' }).click();
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Save this workbook/ }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/\.ssjson$/);
+    expect(download.suggestedFilename()).toMatch(/\.sjs$/);
     const stream = await download.createReadStream();
     const chunks: Buffer[] = [];
     for await (const chunk of stream) chunks.push(Buffer.from(chunk));
-    const json = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    expect(json.sheets).toBeTruthy();
-    expect(Object.keys(json.sheets)).toContain('Data');
+    expect(chunks.length).toBeGreaterThan(0);
   });
 
-  test('Open loads a saved ssjson', async ({ page }) => {
+  test('Open loads a saved .sjs back (Save/Open round trip)', async ({ page }) => {
     await boot(page, 'ours');
-    const payload = JSON.stringify({ sheetCount: 1, sheets: { Data: { name: 'Data', rowCount: 10, columnCount: 5, data: { dataTable: { 0: { 0: { value: 42 } } } } } } });
+    await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().setValue(0, 0, 'round trip'));
     await page.locator('.gc-designer-fileMenuButton').click();
-    const chooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('menuitemradio', { name: 'Save' }).click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save' }).click();
+    const download = await downloadPromise;
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const saved = Buffer.concat(chunks);
+    // Save closes the backstage (like the trial); open the File menu again.
+    await page.locator('.gc-designer-fileMenuButton').click();
     await page.getByRole('menuitemradio', { name: 'Open' }).click();
-    await page.getByRole('button', { name: /Open a SpreadJS file/ }).click();
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Open SJS File' }).click();
     const chooser = await chooserPromise;
-    await chooser.setFiles({ name: 'test.ssjson', mimeType: 'application/json', buffer: Buffer.from(payload) });
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getValue(0, 0))).toBe(42);
+    await chooser.setFiles({ name: 'saved.sjs', mimeType: 'application/octet-stream', buffer: saved });
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => {
+      const sheet = (window as any).__designerCompare.spread.getActiveSheet();
+      // Both cores expose the worksheet name as the `name()` method (trial verified live).
+      return { value: sheet.getValue(0, 0), name: sheet.name() };
+    });
+    expect(after).toEqual({ value: 'round trip', name: 'Data' });
   });
 });

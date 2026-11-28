@@ -160,8 +160,13 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
         borders.borderTop = cloneBorder(horizontal);
         borders.borderBottom = cloneBorder(horizontal);
       }
-      if (isFirstRow && whole?.borderTop) borders.borderTop = cloneBorder(whole.borderTop);
-      if (isLastRow && whole?.borderBottom) borders.borderBottom = cloneBorder(whole.borderBottom);
+      // TASK 111 (trial probes): wholeTable borderTop/borderBottom bound the *visible* table.
+      // With the header shown the header row already carries the top border (header branch), and
+      // with the footer shown the footer row carries the bottom — the first data row gets no top
+      // and the last data row no bottom (official: Light3 + header → row1 top null; headerless →
+      // row1 top #ED7D31; footer shown → last data bottom null).
+      if (isFirstRow && !table.options.showHeader && whole?.borderTop) borders.borderTop = cloneBorder(whole.borderTop);
+      if (isLastRow && !table.options.showFooter && whole?.borderBottom) borders.borderBottom = cloneBorder(whole.borderBottom);
       if (c === 0 && whole?.borderLeft) borders.borderLeft = cloneBorder(whole.borderLeft);
       if (c === table.colCount - 1 && whole?.borderRight) borders.borderRight = cloneBorder(whole.borderRight);
     }

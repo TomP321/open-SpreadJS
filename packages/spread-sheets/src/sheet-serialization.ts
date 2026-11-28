@@ -22,6 +22,7 @@ import {
   object,
   optionDifferences,
   serializeValue,
+  serializeValueShared,
   styleFromJSON,
   styleToJSON,
   type JsonRecord,
@@ -68,6 +69,12 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
     put('frozenTrailingRowStickToEdge', sheet.settings.frozenTrailingRowStickToEdge ?? true, true);
     put('frozenTrailingColumnStickToEdge', sheet.settings.frozenTrailingColumnStickToEdge ?? true, true);
     let sharedFormulas: JsonRecord | undefined;
+    // TASK 119: cell styles repeat millions of times in a big sheet; the serialised record of
+    // each distinct source Style object is built once and handed out shared (toJSON consumers
+    // treat it as read-only) — the export profile showed 11% re-serialising the same styles.
+    const styleCache = new WeakMap<object, Record<string, unknown>>();
+    // TASK 119: cell tables are built already serialised; the final tree pass stops at them.
+    const doneTables = new Set<object>();
     for (const [area, key] of [
       [VIEW, 'data'],
       [SheetArea.rowHeader, 'rowHeaderData'],
@@ -75,16 +82,26 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
     ] as const) {
       const data = sheet.area(area),
         serialized: JsonRecord = {},
-        table: JsonRecord = {};      for (const [r, c, cell] of data.cells.entries()) {
+        table: JsonRecord = {};
+      // TASK 119: per-area serialised-style memo (see `styleCache` above).
+      for (const [r, c, cell] of data.cells.entries()) {
         const node: JsonRecord = {};
         for (const [property, value] of Object.entries(cell)) {
           if (property === 'style') {
-            if (!options.ignoreStyle) node.style = styleToJSON(cell.style);
+            // TASK 119: `styleCache` shares one record per source `Style` object (and `undefined`
+            // members are dropped, exactly like the final tree pass used to drop them).
+            if (!options.ignoreStyle) {
+              const sj = styleToJSON(cell.style, styleCache);
+              if (sj !== undefined) node.style = sj;
+            }
           } else if (property === 'formula') {
-            if (!options.ignoreFormula) node.formula = value;
+            if (!options.ignoreFormula && value !== undefined) node.formula = value;
           } else if (property === 'validator') {
             // Validators are serialised once per range in sheet.validations.
-          } else node[property] = serializeValue(value);
+          } else {
+            const sv = serializeValue(value);
+            if (sv !== undefined) node[property] = sv;
+          }
         }
         if (options._ioArrayInfo && node.formula && !node.arrayInfo) {
           const spill = sheet.calcEngine?.getSpillRange?.(sheet, r, c);
@@ -93,12 +110,15 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
         }
         if (Object.keys(node).length) {
           const row = object(table[r]);
+          // TASK 119: the node is fully serialised (style via the cache, every other member via
+          // `serializeValue`) — the row goes into `doneTables` below so the tree pass ends here.
           row[c] = node;
           table[r] = row;
         }
       }
       if (Object.keys(table).length) {
         serialized.dataTable = table;
+        doneTables.add(table);
         // Trial parity (TASK 75): equal relative formula patterns coalesce into
         // sheet-level `sharedFormulas` groups, members serialise as `{si: n}`.
         if (area === VIEW && !options.ignoreFormula && designerSerializationMode()) {
@@ -112,12 +132,12 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
         ] as const)
           if (styles.size) {
             const array: unknown[] = [];
-            for (const [index, style] of styles) array[index] = { style: styleToJSON(style) };
+            for (const [index, style] of styles) array[index] = { style: styleToJSON(style, styleCache) };
             serialized[name] = array;
           }
       }
       const defaultNode: JsonRecord = {};
-      if (!options.ignoreStyle) defaultNode.style = styleToJSON(data.defaultStyle);
+      if (!options.ignoreStyle) defaultNode.style = styleToJSON(data.defaultStyle, styleCache);
       if (data.tag !== undefined) defaultNode.tag = serializeValue(data.tag);
       if (Object.keys(defaultNode).length) serialized.defaultDataNode = defaultNode;
       result[key] = serialized;
@@ -212,8 +232,13 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
     if (sheet.threadedComments.size()) result.threadedComments = sheet.threadedComments.toJSON();
     if (sheet.names.size) result.names = sheet.getCustomNames().map((n) => n.toJSON());
     Object.assign(result, optionDifferences(sheet.options, worksheetDefaults));
+    // The password verifier serialises inside `protectionOptions` (trial probe:
+    // `{ algorithmName: 'SHA-512', hashValue, saltValue, spinCount }`) while the
+    // live options keep only user-configured keys.
+    if (sheet._passwordVerifier)
+      result.protectionOptions = { ...(result.protectionOptions as JsonRecord | undefined), ...sheet._passwordVerifier };
     if (!options.ignoreStyle && sheet.namedStyles.size)
-      result.namedStyles = sheet.getNamedStyles().map(styleToJSON);
+      result.namedStyles = sheet.getNamedStyles().map((style) => styleToJSON(style));
     const defaults = optionDifferences(sheet.dimensions, {
       rowHeight: 20,
       colWidth: 62,
@@ -232,7 +257,9 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
     // command) is view-only and must not appear in the JSON.
     if (sheet.sortStateValue) result.sortState = { ...sheet.sortStateValue };
     if (sharedFormulas) result.sharedFormulas = sharedFormulas;
-    return serializeValue(result) as JsonRecord;
+    // TASK 119: `doneTables` lets `workbook.toJSON`'s own tree pass stop at the cell tables
+    // instead of walking a sheet's whole 1M-node table a second time.
+    return serializeValueShared(serializeValueShared(result, doneTables), doneTables) as JsonRecord;
 }
 
 export function worksheetFromJSON(sheet: Worksheet, settings: object): void {
@@ -306,7 +333,16 @@ export function worksheetFromJSON(sheet: Worksheet, settings: object): void {
     /* Trial (TASK 75 sweep): the serialized flag corresponds to the sheet OPTION; load
      * it AFTER the options rebuild above (the round-2 placement was wiped by the reset). */
     if (json.printLineVisible === true) sheet.options.printLineVisible = true;
-    sheet._passwordRequired = !!sheet.options.isProtected && isRealPasswordVerifier(sheet.options.protectionOptions as JsonRecord);
+    const storedProtection = sheet.options.protectionOptions as JsonRecord | undefined;
+    if (storedProtection && (storedProtection.hashValue !== undefined || storedProtection.saltValue !== undefined || storedProtection.algorithmName !== undefined)) {
+      const verifier: JsonRecord = {};
+      for (const key of ['algorithmName', 'hashValue', 'saltValue', 'spinCount'])
+        if (storedProtection[key] !== undefined) verifier[key] = storedProtection[key];
+      for (const key of ['algorithmName', 'hashValue', 'saltValue', 'spinCount']) delete storedProtection[key];
+      sheet._passwordVerifier = verifier;
+    }
+    sheet._passwordRequired = !!sheet.options.isProtected
+      && isRealPasswordVerifier(sheet._passwordVerifier ?? storedProtection);
     const sharedRecord = object(json.sharedFormulas);
     const sharedGroups = new Map<string, { text: string; baseRow: number; baseColumn: number }>();
     for (const [si, raw] of Object.entries(sharedRecord)) {
@@ -322,10 +358,46 @@ export function worksheetFromJSON(sheet: Worksheet, settings: object): void {
     ] as const) {
       const raw = object(json[key]),
         data = sheet.area(area);
+      const styleInstanceCache = new WeakMap<object, ReturnType<typeof styleFromJSON>>();
+      /* TASK 119: 1M times per big import, the per-key loop below asks the generic value
+       * deserialiser about `value`/`formula` — a plain string that is not a `/OADate(…)` marker
+       * needs none of it, so it is copied straight over (the same fast path
+       * `deserializeValue` grew in TASK 119). */
+      const plainText = (v: unknown): v is string =>
+        typeof v === 'string' && (v.charCodeAt(0) !== 47 || v.charCodeAt(1) !== 79);
       for (const [r, row] of Object.entries(object(raw.dataTable)))
         for (const [c, node] of Object.entries(object(row))) {
-          const cell = deserializeValue(node) as CellData;
-          if (object(node).style !== undefined) cell.style = styleFromJSON(object(node).style);
+          // TASK 119: the `style` subtree is re-materialised by `styleFromJSON` below — running the
+          // generic (deep-cloning) value deserialiser over it too doubled the per-cell import work.
+          const src = object(node);
+          let cell: CellData;
+          if (src.typeName === 'SparklineExValue') cell = deserializeValue(node) as CellData;
+          else {
+            // TASK 119: a cell node is a handful of keys; the plain-text ones (99 % of the values
+            // of a text-heavy sheet) are copied over without touching the deep deserialiser.
+            const copy: Record<string, unknown> = {};
+            for (const key of Object.keys(src)) {
+              if (key === 'style') continue;
+              const v = src[key];
+              copy[key] = plainText(v) ? v : deserializeValue(v);
+            }
+            cell = copy as CellData;
+          }
+          const srcStyle = object(node).style as unknown;
+          if (srcStyle !== undefined) {
+            if (typeof srcStyle === 'object' && srcStyle !== null) {
+            // TASK 119: materialise ONE Style instance per source style record. In-workbook
+            // mutation goes through copy-on-write (_setStyleProperty clones first), so sharing is
+            // invisible — but it collapses the 1M styleFromJSON+font-parse calls of a big import
+            // into one per distinct format and lets the renderer's style caches hit.
+            let st = styleInstanceCache.get(srcStyle as object);
+            if (st === undefined) {
+              st = styleFromJSON(srcStyle);
+              styleInstanceCache.set(srcStyle as object, st);
+            }
+            cell.style = st;
+          } else cell.style = styleFromJSON(srcStyle);
+          }
           if (cell.formula !== undefined && typeof cell.formula === 'object') {
             const group = sharedGroups.get(String((cell.formula as JsonRecord).si));
             const text = group && expandSharedFormula(group.text, group.baseRow, group.baseColumn, +r, +c);

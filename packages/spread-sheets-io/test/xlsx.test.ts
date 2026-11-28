@@ -66,4 +66,11 @@ it('keeps sheet defaults under row/column/cell overrides and exposes print defin
   const xml=xmlFile(readZip(writeXlsx(read).bytes),'xl/workbook.xml');
   expect(xml.match(/name="_xlnm.Print_Area"/g)).toHaveLength(1);
 });
-it('CSV handles custom separators, quotes, Unicode, empty fields and typed values',()=>{expect(parseCsv('\ufeff"a||b"||"a""b"END"line\n2"||END','||','END')).toEqual([['a|b','a"b'],['line\n2','']]);expect(parseCsv('a,b\n1,2')).toEqual([['a','b'],['1','2']]);expect(()=>parseCsv('"unclosed')).toThrow();expect(obj(obj(csvSheet('001,true,=1+2').data).dataTable)).toEqual({0:{0:{value:1},1:{value:true},2:{value:'=1+2'}}});});
+it('CSV handles custom separators, quotes, Unicode, empty fields and typed values',()=>{expect(parseCsv('\ufeff"a||b"||"a""b"END"line\n2"||END','||','END')).toEqual([['a|b','a"b'],['line\n2','']]);expect(parseCsv('a,b\n1,2')).toEqual([['a','b'],['1','2']]);
+// TASK 128 re-measured on the trial (.probe/t128-probe10.json, `import` of `x;"abc\r\nd;e`
+// and `"unclosed\r\n`): an unclosed quote is NOT an error — a quote opened at a line start
+// swallows the rest of the input with the quotes stripped; a quote opened mid-line discards
+// the unterminated field. (The earlier `toThrow` expectation was our own parser's invention,
+// not a trial observation.)
+expect(parseCsv('"unclosed')).toEqual([['unclosed']]);expect(parseCsv('d;e;"abc',';','\r\n')).toEqual([['d','e']]);
+expect(obj(obj(csvSheet('001,true,=1+2').data).dataTable)).toEqual({0:{0:{value:1},1:{value:true},2:{value:'=1+2'}}});});

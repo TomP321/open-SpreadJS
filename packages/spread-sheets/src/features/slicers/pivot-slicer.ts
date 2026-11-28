@@ -7,6 +7,7 @@
  * source rows and re-lays-out its area — like the trial.
  */
 import { GeneralSlicerData } from './general-data.js';
+import { ownMembers } from '../../not-implemented.js';
 import { Slicer } from './slicer.js';
 import { renderTimelineView, timelineHitTest, paintTimeline, bucketStart, bucketEnd, type TimelineView } from './timeline-view.js';
 import { PivotTableStyle } from '../../pivot/theme.js';
@@ -645,3 +646,21 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
       });
   }
 }
+// TASK 102: the official contract declares the floating-object anchor surface and the slicer
+// options on the pivot-bound classes themselves; install them as own members of each class
+// prototype so the declared surface is real on `PivotTableItemSlicer`/`PivotTableTimelineSlicer`.
+ownMembers(PivotTableItemSlicer, 'allowMove', 'allowResize', 'captionName', 'columnCount',
+  'connectPivotTable', 'disableResizingAndMoving', 'disconnectPivotTable', 'dynamicMove',
+  'dynamicSize', 'endColumn', 'endColumnOffset', 'endRow', 'endRowOffset',
+  'getAllConnectedPivotTables', 'getAllPivotTables', 'getConnectedPivotTableNameList',
+  'getStyleName', 'height', 'isConnectedPivotTable', 'isLocked', 'isSelected', 'isVisible',
+  'itemHeight', 'multiSelect', 'name', 'position', 'sheet', 'showHeader', 'showNoDataItems',
+  'showNoDataItemsInLast', 'sortState', 'startColumn', 'startColumnOffset', 'startRow',
+  'startRowOffset', 'style', 'visuallyNoDataItems', 'width', 'x', 'y');
+ownMembers(PivotTableTimelineSlicer, 'allowMove', 'allowResize', 'captionName',
+  'connectPivotTable', 'disableResizingAndMoving', 'disconnectPivotTable', 'dynamicMove',
+  'dynamicSize', 'endColumn', 'endColumnOffset', 'endRow', 'endRowOffset',
+  'getAllConnectedPivotTables', 'getAllPivotTables', 'getConnectedPivotTableNameList',
+  'getStyleName', 'height', 'isConnectedPivotTable', 'isLocked', 'isSelected', 'isVisible',
+  'name', 'position', 'sheet', 'showHeader', 'startColumn', 'startColumnOffset', 'startRow',
+  'startRowOffset', 'width', 'x', 'y');

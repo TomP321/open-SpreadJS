@@ -11,6 +11,8 @@
  * (theme colour plus a percentage tint) to a hex string.
  */
 
+import { parseColor } from './colors.js';
+
 export type ColorSchemeKey =
   | 'background1' | 'background2' | 'text1' | 'text2'
   | 'accent1' | 'accent2' | 'accent3' | 'accent4' | 'accent5' | 'accent6'
@@ -42,6 +44,10 @@ export const THEME_COLOR_NAMES: Record<ColorSchemeKey, string> = {
 
 function parseHex(input: string): ColorRGBA {
   const text = String(input ?? '').trim();
+  // TASK 105 (trial probe): scheme setters accept any CSS colour — `accent1('red')`
+  // stores `{a:255,r:255,g:0,b:0}`. Keywords, `rgb()`/`hsl()` and hex all parse.
+  const parsed = parseColor(text, {});
+  if (parsed) return { a: Math.round(parsed[3] * 255), r: parsed[0], g: parsed[1], b: parsed[2] };
   const hex = text.replace('#', '');
   const short = hex.length === 3 || hex.length === 4 ? [...hex.slice(0, 3)].map((c) => c + c).join('') : hex.slice(0, 6);
   const value = Number.parseInt(short || '0', 16);
@@ -76,13 +82,72 @@ export function tintColor(color: ColorRGBA, percent: number): ColorRGBA {
   };
 }
 
+/**
+ * Resolve a theme colour REFERENCE through a sheet palette (`'Accent 1'`, `'Text 2 60'` ->
+ * lower-case `#RRGGBB`); `undefined` when the value is not a theme reference, so callers keep
+ * their own value untouched. TASK 107 (measured on the trial): a cell whose stored style is
+ * `{"backColor":"Accent 1 80"}` READS back as `#ddebf7` — the reference is resolved through the
+ * sheet theme by the accessors and by `getActualStyle`, while `getStyle` and the workbook JSON
+ * keep the name. Plain colours (`'#FF0000'`, `'red'`) are NOT references and stay verbatim.
+ */
+export function resolveThemeColor(value: unknown, palette: Record<string, string>): string | undefined {
+  const text = String(value ?? '').trim();
+  const flat = text.toLowerCase().replace(/\s+/g, ' ');
+  const match = /^(background 1|background 2|text 1|text 2|accent [1-6]|followed hyperlink|hyperlink)(?: (-?\d+(?:\.\d+)?))?$/.exec(flat);
+  if (!match) return undefined;
+  const base = palette[match[1]];
+  if (!base) return undefined;
+  const tint = Number(match[2] ?? 0);
+  if (!tint) return base;
+  return rgbToHex(tintColor(parseHex(base), tint)).toLowerCase();
+}
+
 /** `'Accent 1 80'` -> `['accent1', 80]`; `null` for anything else. */
-function splitThemeName(name: string): [ColorSchemeKey, number] | null {
+export function splitThemeName(name: string): [ColorSchemeKey, number] | null {
   const match = /^(background\s+[12]|text\s+[12]|accent\s+[1-6]|followed\s+hyperlink|hyperlink)(?:\s+(-?\d+(?:\.\d+)?))?$/i.exec(String(name ?? '').trim());
   if (!match) return null;
   const flat = match[1].toLowerCase().replace(/\s+/g, '');
   const key = COLOR_KEYS.find((candidate) => candidate.toLowerCase() === flat);
   return key ? [key, Number(match[2] ?? 0)] : null;
+}
+
+/**
+ * Tint/shade by interpolating LIGHTNESS in HSL space (TASK 105, trial probes:
+ * `accent 1 -20` answers `#327ec2`, far from a flat RGB blend): the hue and
+ * saturation are kept, lightness moves towards white (positive percent) or
+ * black (negative). Charts and the render palette keep the existing linear
+ * `tintColor` semantics.
+ */
+function hslTint(color: ColorRGBA, percent: number): ColorRGBA {
+  const t = Math.max(-1, Math.min(1, Number(percent) / 100 || 0));
+  const r = color.r / 255, g = color.g / 255, b = color.b / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  const l2 = l + ((t < 0 ? 0 : 1) - l) * Math.abs(t);
+  const hue2rgb = (p: number, q: number, tt: number): number => {
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  const q = l2 < 0.5 ? l2 * (1 + s) : l2 + s - l2 * s;
+  const p = 2 * l2 - q;
+  return {
+    a: color.a,
+    r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+    g: Math.round(hue2rgb(p, q, h) * 255),
+    b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+  };
 }
 
 /**
@@ -111,8 +176,11 @@ export class ColorScheme {
     this._name = String(name ?? '');
     const given = [background1, background2, text1, text2, accent1, accent2, accent3, accent4, accent5, accent6, link, followedLink];
     this._colors = {} as Record<ColorSchemeKey, ColorRGBA>;
+    // TASK 105 (trial probe): a scheme built without colour arguments holds fully
+    // transparent slots `{a:0,r:0,g:0,b:0}` — the trial resolves such a slot to
+    // `rgba(0,0,0,0)` rather than opaque black.
     COLOR_KEYS.forEach((key, index) => {
-      this._colors[key] = parseHex(given[index] ?? '#000000');
+      this._colors[key] = given[index] !== undefined && given[index] !== null ? parseHex(String(given[index])) : { a: 0, r: 0, g: 0, b: 0 };
     });
   }
   name(value?: string): string | this {
@@ -121,25 +189,47 @@ export class ColorScheme {
     return this;
   }
   /**
-   * Resolves a theme colour reference: a bare key (`'accent1'`) or a hex colour
-   * is returned as-is, a display name (`'Accent 1'`, `'Accent 1 80'`) becomes a
-   * lower-case hex colour, matching the trial.
+   * Resolves a theme colour reference (TASK 105, trial probes):
+   * `'Accent 1'`/`'accent 1 80'`/`'text 2'`/`'hyperlink'` map onto the scheme's
+   * colour table - the trial indexes `COLOR_KEYS` by display name plus number
+   * (`background n` -> 0+n-1, `text n` -> 2+n-1, `accent n` -> 4+n-1), so
+   * `accent 0` answers `textColor2` and out-of-range names fall through;
+   * `followedhyperlink` (unspaced) answers the followed-link slot but the spaced
+   * `'followed hyperlink'` passes through verbatim. Opaque slots resolve to a
+   * lower-case hex string, slots stored with alpha < 255 to `rgba(r,g,b,a)`
+   * (`rgba(0,0,0,0)` for a fresh scheme), tinted variants always to hex.
+   * Percentages interpolate lightness in HSL space, matching the trial's numbers.
    */
   getColor(name: string): string {
     const text = String(name ?? '').trim();
-    const parsed = splitThemeName(text);
-    if (parsed) return rgbToHex(tintColor(this._colors[parsed[0]], parsed[1])).toLowerCase();
-    const key = COLOR_KEYS.find((candidate) => candidate.toLowerCase() === text.toLowerCase());
-    if (key) return text;
-    return rgbToHex(parseHex(text)).toLowerCase();
+    const match = /^(background|text|accent)\s(\d+(?:\.\d+)?)(?:\s(-?\d+(?:\.\d+)?))?$/i.exec(text);
+    let key: ColorSchemeKey | undefined;
+    let tint = 0;
+    if (match) {
+      const base = match[1]!.toLowerCase() === 'background' ? 0 : match[1]!.toLowerCase() === 'text' ? 2 : 4;
+      key = COLOR_KEYS[base + Number.parseInt(match[2]!, 10) - 1];
+      tint = match[3] !== undefined ? Number(match[3]) : 0;
+    } else if (/^hyperlink$/i.test(text)) key = 'hyperlink';
+    else if (/^followedhyperlink$/i.test(text)) key = 'followedHyperlink';
+    if (!key) return text;
+    const color = this._colors[key];
+    if (tint) return rgbToHex(hslTint(color, tint)).toLowerCase();
+    if (color.a === 255) return rgbToHex(color).toLowerCase();
+    const alpha = Math.round((color.a / 255) * 100) / 100;
+    return `rgba(${color.r},${color.g},${color.b},${alpha})`;
   }
   /** @internal Channel record copy for a key. */
   _color(key: ColorSchemeKey): ColorRGBA {
     return { ...this._colors[key] };
   }
-  /** @internal `#RRGGBB` for a key. */
+  /** @internal CSS colour for a key: hex when opaque, `rgba()` when the stored
+   *  alpha is below 255 (TASK 105 trial probe: transparent scheme slots resolve
+   *  to `rgba(0,0,0,0)`). */
   css(key: ColorSchemeKey): string {
-    return rgbToHex(this._colors[key]);
+    const color = this._colors[key];
+    if (color.a === 255) return rgbToHex(color);
+    const alpha = Math.round((color.a / 255) * 100) / 100;
+    return `rgba(${color.r},${color.g},${color.b},${alpha})`;
   }
   private _accessor(key: ColorSchemeKey, value?: string | ColorRGBA): ColorRGBA | this {
     if (value === undefined) return this._color(key);
@@ -250,28 +340,29 @@ export class ThemeFont {
     this._body = String(value);
     return this;
   }
-  headingEastAsianFont(value?: string): string | this {
-    if (value === undefined) return this._headingEastAsian;
+  headingEastAsianFont(value?: string): string | this | undefined {
+    if (value === undefined) return this._headingEastAsian || undefined; // trial: unset answers `undefined`
     this._headingEastAsian = String(value);
     return this;
   }
-  bodyEastAsianFont(value?: string): string | this {
-    if (value === undefined) return this._bodyEastAsian;
+  bodyEastAsianFont(value?: string): string | this | undefined {
+    if (value === undefined) return this._bodyEastAsian || undefined;
     this._bodyEastAsian = String(value);
     return this;
   }
-  /** Gets/sets the heading fallback of one script (`'Jpan'`, `'Arab'`, …). */
-  headingFontScriptTypeface(script: string, typeface?: string): string | this {
+  /** Gets/sets the heading fallback of one script (`'Jpan'`, `'Arab'`, …); a script
+   *  without a fallback answers `undefined`, matching the trial (TASK 105). */
+  headingFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
     const found = this._headingScripts.find((entry) => entry.script === script);
-    if (typeface === undefined) return found ? found.typeface : '';
+    if (typeface === undefined) return found ? found.typeface : undefined;
     if (found) found.typeface = String(typeface);
     else this._headingScripts.push({ script: String(script), typeface: String(typeface) });
     return this;
   }
   /** Gets/sets the body fallback of one script. */
-  bodyFontScriptTypeface(script: string, typeface?: string): string | this {
+  bodyFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
     const found = this._bodyScripts.find((entry) => entry.script === script);
-    if (typeface === undefined) return found ? found.typeface : '';
+    if (typeface === undefined) return found ? found.typeface : undefined;
     if (found) found.typeface = String(typeface);
     else this._bodyScripts.push({ script: String(script), typeface: String(typeface) });
     return this;
@@ -346,6 +437,8 @@ export class Theme {
     this._name = String(value);
     return this;
   }
+  colors(): ColorScheme;
+  colors(value: ColorScheme): this;
   colors(value?: ColorScheme): ColorScheme | this {
     if (value === undefined) return this._colors;
     this._colors = value;

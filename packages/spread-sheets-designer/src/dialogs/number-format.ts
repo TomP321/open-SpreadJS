@@ -63,18 +63,21 @@ export function numberFormatterFor(category: string, o: NumberOptions): string |
   const dp = d > 0 ? `.${'0'.repeat(d)}` : '';
   const neg = Math.min(3, Math.max(0, Number(o.negative ?? 0)));
   const locale = LOCALE_ID[Number(o.locale ?? 0)] ?? '409';
-  // Section for the Negative numbers list; index 0 (the default) writes no section at all.
-  const negativeSection = (pos: string): string => (neg === 0 ? '' : `;${['', '[Red]', '', '[Red]'][neg]}${neg >= 2 ? `(${pos})` : `-${pos}`}`);
+  // Trial behaviour for the "Negative numbers" list (probed 2026-11, .probe/t111):
+  // 0 writes no section, 1 appends a signless [Red] section, 2/3 pad the positive
+  // section with `_)` and wrap the negative one in parentheses (3 also [Red]).
+  const negativeSection = (pos: string): string =>
+    neg === 0 ? pos : neg === 1 ? `${pos};[Red]${pos}` : `${pos}_);${neg === 3 ? '[Red]' : ''}(${pos})`;
   switch (category) {
     case 'General': return undefined;
     case 'Text': return '@';
-    case 'Number': return `${o.separator ? '#,##0' : '0'}${dp}` + negativeSection(`${o.separator ? '#,##0' : '0'}${dp}`);
+    case 'Number': { const pos = `${o.separator ? '#,##0' : '0'}${dp}`; return negativeSection(pos); }
     case 'Percentage': return d > 0 ? `0${dp}%` : '0%';
     case 'Scientific': return `0${dp}E+00`;
     case 'Currency': {
       const sym = CURRENCY_TOKEN[o.symbol ?? 1] ?? '[$$-409]';
       const pos = `${sym}#,##0${dp}`;
-      return pos + negativeSection(pos);
+      return negativeSection(pos);
     }
     case 'Accounting': {
       const sym = CURRENCY_TOKEN[o.symbol ?? 1] ?? '[$$-409]';
@@ -145,4 +148,105 @@ export function numberOptionsForFormat(input: string): NumberOptions {
   else out.type = 0;
   out.locale = 0;
   return out;
+}
+
+/**
+ * TASK 116 (an Italian user types format codes with Italian separators): when the workbook
+ * culture writes numbers with swapped separators ("." group / "," decimal — it-IT), a Custom
+ * input that is NOT already canonical ("#,##0.00" stays as it is) but reads correctly with the
+ * culture's own punctuation ("#.##0,00", "0,00%", "#.###0,00") is rewritten to the canonical
+ * code shape ("#,##0.00", "0.00%") before it is stored, so what lands on the sheet/field is the
+ * same culture-invariant code the Designer's own generators produce. The core applies the same
+ * reading at render time (`cultureLocalFormat` in `@opensheets/spread-sheets` formatter.ts), so
+ * codes that arrive through the API or a saved file keep working without a rewrite.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the GC namespace object passed by the dialog
+export function localizeFormatInput(input: string, gc: any): string {
+  const code = String(input ?? '');
+  if (!code || !/[.,]/.test(code)) return code;
+  let group: string = ',';
+  let decimal: string = '.';
+  try {
+    const cm = gc?.Spread?.Common?.CultureManager;
+    const culture = cm?.culture?.();
+    const info = culture ? cm?.getCultureInfo?.(culture) : undefined;
+    const nf = info?.numberFormat ?? info?.NumberFormat ?? {};
+    group = nf.numberGroupSeparator ?? nf.NumberGroupSeparator ?? ',';
+    decimal = nf.numberDecimalSeparator ?? nf.NumberDecimalSeparator ?? '.';
+  } catch { return code; }
+  if (group === ',' && decimal === '.') return code; // canonical culture — nothing to rewrite
+  return replaceDigitCores(code, (core) => {
+    if (canonicalCoreShape(core)) return null; // already canonical: leave it alone
+    const swapped = swappedCoreShape(core, group, decimal);
+    if (!swapped) return null;
+    return `${swapped.groups.join(',')}.${swapped.decimals}`;
+  });
+}
+
+/** Applies `rewrite` to every digit-placeholder core of a format code (the run of digit
+ * placeholders and the separators between them), leaving literals, quotes and [...] tags intact. */
+function replaceDigitCores(code: string, rewrite: (core: string) => string | null): string {
+  let out = '';
+  let i = 0;
+  while (i < code.length) {
+    const ch = code[i];
+    if (ch === '"' || ch === '\\') {
+      let j = i + 1;
+      if (ch === '\\') {
+        out += code.slice(i, Math.min(j + 1, code.length));
+        i = j + 1;
+        continue;
+      }
+      while (j < code.length && code[j] !== '"') j++;
+      out += code.slice(i, Math.min(j + 1, code.length));
+      i = j + 1;
+      continue;
+    }
+    if (ch === '[') {
+      const end = code.indexOf(']', i);
+      const stop = end < 0 ? code.length : end + 1;
+      out += code.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    if (/[0#?]/.test(ch)) {
+      let j = i;
+      while (j < code.length && /[0#?.,]/.test(code[j])) j++;
+      const core = code.slice(i, j);
+      out += rewrite(core) ?? core;
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function canonicalCoreShape(core: string): boolean {
+  const point = core.indexOf('.');
+  const intPart = point < 0 ? core : core.slice(0, point);
+  const decimals = point < 0 ? '' : core.slice(point + 1);
+  if (decimals.includes(',') || decimals.includes('.')) return false;
+  if (!intPart.includes(',')) return true;
+  const groups = intPart.split(',');
+  if (!/^[0#?]+$/.test(groups[0] ?? '')) return false;
+  return groups.slice(1).every((g) => g.length === 3 && /^[0#?]+$/.test(g));
+}
+
+function swappedCoreShape(
+  core: string,
+  group: string,
+  decimal: string,
+): { groups: string[]; decimals: string } | null {
+  const positions: number[] = [];
+  for (let i = 0; i < core.length; i++) if (core[i] === group || core[i] === decimal) positions.push(i);
+  if (!positions.length) return null;
+  const last = positions[positions.length - 1];
+  const decimals = core.slice(last + 1);
+  if (!decimals || !/^[0#?]+$/.test(decimals)) return null;
+  const groups = core.slice(0, last).split(new RegExp(`[${group === '.' ? '\\.' : decimal === '.' ? '\\.' : group}${decimal === '.' ? '\\.' : decimal}]`));
+  if (!groups.length || !/^[0#?]+$/.test(groups[0])) return null;
+  if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g))) return null;
+  return { groups, decimals };
 }

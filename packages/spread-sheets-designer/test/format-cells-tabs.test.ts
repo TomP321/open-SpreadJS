@@ -150,9 +150,9 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
     const cases: [Record<string, unknown>, string | undefined][] = [
       [{ category: 'General' }, undefined],
       [{ category: 'Number', decimals: 2, separator: false }, '0.00'],
-      [{ category: 'Number', decimals: 0, separator: true, negative: 1 }, '#,##0;[Red]-#,##0'],
+      [{ category: 'Number', decimals: 0, separator: true, negative: 1 }, '#,##0;[Red]#,##0'],
       [{ category: 'Currency', decimals: 2 }, '[$$-409]#,##0.00'],
-      [{ category: 'Currency', decimals: 2, symbol: 0, negative: 3 }, '#,##0.00;[Red](#,##0.00)'],
+      [{ category: 'Currency', decimals: 2, symbol: 0, negative: 3 }, '#,##0.00_);[Red](#,##0.00)'],
       [{ category: 'Accounting', decimals: 2, symbol: 1 }, '_([$$-409]* #,##0.00_);_([$$-409]* (#,##0.00);_([$$-409]* "-"??_);_(@_)'],
       [{ category: 'Date', type: 0 }, 'm/d/yyyy'],
       [{ category: 'Date', type: 4 }, 'mm/dd/yy'],
@@ -174,8 +174,10 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
   it('writes font longhand, foreColor and combined textDecoration like the trial', () => {
     applyFormatCells(d, { font: { family: 'Georgia', style: 'Bold', size: '16', underline: 1, strike: true, color: 'Accent 1' } });
     let style = sheet.getActualStyle(1, 1);
+    // TASK 105 trial probe: the stored style keeps the raw token while `getActualStyle` resolves theme slots to the current theme's colour.
+    expect(sheet.getStyle(1, 1).foreColor).toBe('Accent 1');
     expect([style.fontFamily, style.fontWeight, style.fontStyle, style.fontSize, style.foreColor, style.textDecoration])
-      .toEqual(['Georgia', 'bold', 'normal', '16pt', 'Accent 1', 3]);
+      .toEqual(['Georgia', 'bold', 'normal', '16pt', '#5b9bd5', 3]);
     applyFormatCells(d, { font: { family: 'Calibri', style: 'Italic', size: '11', underline: 2, strike: false, color: '#FF0000' } });
     style = sheet.getActualStyle(1, 1);
     expect([style.fontWeight, style.fontStyle, style.textDecoration]).toEqual(['normal', 'italic', 8]);
@@ -210,7 +212,8 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
 
   it('writes fill background tokens and IPatternFill like the trial', () => {
     applyFormatCells(d, { fill: { bg: 'Accent 1' } });
-    expect(sheet.getActualStyle(1, 1).backColor).toBe('Accent 1');
+    expect(sheet.getStyle(1, 1).backColor).toBe('Accent 1');
+    expect(sheet.getActualStyle(1, 1).backColor).toBe('#5b9bd5');
     applyFormatCells(d, { fill: { bg: '#FF0000' } });
     expect(sheet.getActualStyle(1, 1).backColor).toBe('#FF0000');
     applyFormatCells(d, { fill: { bg: null } });

@@ -5,7 +5,7 @@ import type {
 } from './types.js';
 import type {
   CommentUiFacade, ContextMenuState, DialogData, DialogErrorCallback, DialogState, DialogSuccessCallback,
-  DialogValidCallback, DrawTool, MessageBoxCallback, MessageBoxState, DesignerApi, DesignerEventHandler,
+  DialogValidCallback, DrawTool, MessageBoxCallback, MessageBoxState, SaveFileDialogState, SaveFileResult, DesignerApi, DesignerEventHandler,
   DesignerEvents, ClipboardData, RibbonMenuState, DockPane,
 } from './designer-api.js';
 import { CommandNames, TemplateNames } from './names-generated.js';
@@ -35,6 +35,7 @@ import { bindDesignerWorkbookEvents } from './designer-events.js';
 import {
   createCustomCellStyle, showCellTagDialog, showConvertTableDialog, showCornerTag, showCreateCellTemplateDialog,
   showDefaultValueDialog, showDeleteCellsDialog, showFormatCells, showHeaderTag, showHeadersDialog,
+  startNewCellStyleFormat,
   showInsertCellsDialog, showNewCellStyleDialog, showOutlineColumnDialog, showPasteSpecial, showRichTextDialog,
   showTransformCells,
 } from './designer-dialogs.js';
@@ -45,13 +46,15 @@ import {
 } from './designer-custom-styles.js';
 import {
   deleteConditionalRule, duplicateConditionalRule, editConditionalRule, editConditionalRuleStyle, moveConditionalRule,
-  newConditionalRule, refreshConditionalRuleManager, showNewFormattingRule, showRuleManagerDialog, toggleConditionalRuleStop, type ConditionalRuleDraft,
+  newConditionalRule, pickConditionalQuickRuleStyle, refreshConditionalRuleManager, showNewFormattingRule, showQuickConditionalRule,
+  showRuleManagerDialog, toggleConditionalRuleStop, type ConditionalRuleDraft, type QuickRuleKind,
 } from './designer-conditional-formatting.js';
 import type { TableStyleDraft } from './dialogs/TableStyleDialogs.js';
 import {
   confirmDeleteName, deleteName, insertFormula, openFunctionArguments, removeSubtotalsNow, showAutoOutline,
   showCircleInvalidData, showClearInvalidCircles, showDataValidation, showGoalSeek, showHyperlink,
   showInsertFunction, showInsertTable, showNameManager, showNewName, showRemoveDuplicates, showSort,
+  showGroupDialog,
   showGoTo, showGoToSpecial, showSeries,
   showSubtotal, showTextToColumns, showZoom, showInsertSlicerDialog,
 } from './designer-data-dialogs.js';
@@ -59,6 +62,7 @@ import {
   applyFocusCellColor, ensureStructureEditable, showBuiltInFileIcons, showConfirmPassword, showDefaultDimensionDialog, showDimensionDialog, showFormatComment,
   showMoveOrCopySheet, showProtectSheet, showProtectWorkbook, showSettings, showSheetSettings, showTabStyleSettings,
   showUnhideSheet, showUnprotectSheet, toggleFocusCell, clearSelectionCellType, clearSelectionCellDropdown, applySelectionCellType, zoomToSelection, pickWorksheetBackground,
+  installTabRenameAlert,
 } from './designer-sheet-dialogs.js';
 import {
   armDrawTool, beginShapeTextEdit, executeChartCommand, executeShapeCommand, finishDrawTool,
@@ -115,6 +119,15 @@ export class Designer implements DesignerApi {
   _undoSheetIds = new WeakMap<object, number>();
   dialog: DialogState | null = null;
   messageBox: MessageBoxState | null = null;
+  /** TASK 128: content changed since the last file operation (open/import/save/new) — the
+   *  backstage New/Open/Import then asks "Current file has been modified…". */
+  _fileModified = false;
+  /** TASK 128: set while the designer runs its own file operations so the load-time change
+   *  events do not re-mark the workbook modified. */
+  _fileOperation = false;
+  /** TASK 128: open "Save File" dialog (File ▸ Export), resolved by `closeSaveFileDialog`. */
+  saveFileDialog: SaveFileDialogState | null = null;
+  private saveFileDialogDone: ((result: SaveFileResult | null) => void) | null = null;
   activeTab = 'home';
   collapsed = false;
   fileMenuOpen = false;
@@ -172,6 +185,7 @@ export class Designer implements DesignerApi {
     this.releaseContextMenu = takeContextMenu(this.workbook.contextMenu);
     installUndoBridge(this);
     installFormulaCommit(this);
+    installTabRenameAlert(this);
     this.bindWorkbookEvents();
     // TASK 70 trial parity: the chart-launcher enabled state is snapshotted with the workbook
     // the Designer was created against (an empty sheet → all eight launchers greyed out, exactly
@@ -237,6 +251,10 @@ export class Designer implements DesignerApi {
     this.sheetHost.remove();
     this.host.classList.remove('gc-designer-container', 'en');
     if (this.ownsWorkbook && typeof this.workbook.destroy === 'function') this.workbook.destroy();
+    // TASK 127 (`.probe/t127` designer-react probe): the reference answers `undefined` from
+    // getWorkbook() after destroy(), which is what the React wrapper's StrictMode/unmount cycle
+    // relies on to prove the old designer is really gone.
+    this.workbook = undefined as unknown as Workbook;
     clearActiveDesigner(this);
     this.unbindAll();
   }
@@ -256,7 +274,18 @@ export class Designer implements DesignerApi {
     if (fn) set.delete(fn); else set.clear();
     this.events[type] = [...set];
   }
-  unbindAll(): void { this.events = {}; }
+  unbindAll(): void {
+    // TASK 129: drop every handler this designer registered from the module-level
+    // `globalEvents` bus too. Clearing only `this.events` kept destroyed designers
+    // reachable from the global bus (each create/destroy cycle grew the listener set).
+    for (const type of Object.keys(this.events)) {
+      const set = globalEvents.get(type);
+      if (!set) continue;
+      for (const fn of this.events[type] ?? []) set.delete(fn);
+      if (!set.size) globalEvents.delete(type);
+    }
+    this.events = {};
+  }
   private emit(type: string, ...args: unknown[]): void {
     emitDesignerEvent(type, ...args);
   }
@@ -328,6 +357,12 @@ export class Designer implements DesignerApi {
   }
   // Fields used by commands and the find dialog.
   _formatPainterStyle: Style | null = null;
+  /** @internal Working style for the New Cell Style dialog's Format... round-trip (TASK 111). */
+  newCellStyleDraft: Style | undefined = undefined;
+  /** @internal True while the Style dialog is temporarily replaced by Format Cells (TASK 111). */
+  _newCellStyleHandoff = false;
+  /** @internal The Style dialog's name field, preserved across the Format... round-trip. */
+  _newCellStylePendingName = '';
   _applyingPainter = false;
   _clipboard: ClipboardData | null = null;
   /** Chart Cut/Copy payload (chart JSON); consumed by paste when a chart is copied. */
@@ -527,6 +562,10 @@ export class Designer implements DesignerApi {
   toggleConditionalRuleStop(index: number, stop: boolean): void { toggleConditionalRuleStop(this, index, stop); }
   /** Format... inside the rule dialog (the Format Cells pick owned by the draft). */
   editConditionalRuleStyle(): void { editConditionalRuleStyle(this); }
+  /** TASK 109: the small dialog of one Highlight Cells Rules / Top 10 Items menu item. */
+  showQuickConditionalRuleDialog(kind: QuickRuleKind): void { showQuickConditionalRule(this, kind); }
+  /** TASK 109: "Custom Format..." inside a quick rule dialog. */
+  pickConditionalQuickRuleStyle(): void { pickConditionalQuickRuleStyle(this); }
   /** Headers... dialog (row/column header cells), entry point for the row/col context menus. */
   showHeadersDialog(axis?: 'row' | 'col', index?: number): void { showHeadersDialog(this, axis, index); }
   /** Outline Column... dialog (indicator options stored on the worksheet). */
@@ -566,6 +605,10 @@ export class Designer implements DesignerApi {
   showChartAltTextDialog(): void { showChartAltTextDialog(this); }
 
   showFormatCells(tab?: string): void { showFormatCells(this, tab); }
+  /** The New Cell Style dialog's Format... button (TASK 111): seeds a working style draft from the
+   *  active cell, closes the Style dialog temporarily (our host renders one dialog) and opens
+   *  Format Cells, then reopens the Style dialog with the draft so OK records it on the style. */
+  showCellStyleFormat(): void { startNewCellStyleFormat(this); }
   insertFunctionText(name: string, suffix = '('): void {
     // TASK 89: insert the localized display name when a calc language package is active.
     this._formulaInsertion = { text: `=${functionDisplayName(name)}${suffix}`, nonce: Date.now() };
@@ -623,6 +666,7 @@ export class Designer implements DesignerApi {
   /** Custom Sort dialog. The trial keeps the level list for the whole session. */
   showSort(): void { showSort(this); }
   showRemoveDuplicates(): void { showRemoveDuplicates(this); }
+  showGroupDialog(kind: 'group' | 'ungroup'): void { showGroupDialog(this, kind); }
   showTextToColumns(): void { showTextToColumns(this); }
   showSubtotal(): void { showSubtotal(this); }
   /** The Subtotal dialog's Remove button: strip subtotal rows and outlines. */
@@ -643,11 +687,11 @@ export class Designer implements DesignerApi {
   applyFocusCellColor(color: string): void { applyFocusCellColor(this, color); }
   zoomToSelection(): void { zoomToSelection(this); }
   /** Official Protect Sheet dialog: 18 permission checkboxes plus an optional password. */
-  showProtectSheet(): void { showProtectSheet(this); }
+  showProtectSheet(sheet?: Worksheet): void { showProtectSheet(this, sheet); }
   /** Official "Confirm Password" companion dialog; callback receives null on cancel. */
   showConfirmPassword(done: (password: string | null) => void): void { showConfirmPassword(this, done); }
   /** Official Unprotect Sheet dialog: prompts for the password and reports mismatches. */
-  showUnprotectSheet(): void { showUnprotectSheet(this); }
+  showUnprotectSheet(sheet?: Worksheet): void { showUnprotectSheet(this, sheet); }
   /** Workbook structure protection dialogs (see designer-sheet-dialogs). */
   showProtectWorkbook(): void { showProtectWorkbook(this); }
   /** True while workbook structure protection (designer scope) is active. */
@@ -698,7 +742,7 @@ export class Designer implements DesignerApi {
   showCustomHeaderFooter(kind: 'header' | 'footer', current: Record<string, string>, done: (values: Record<string, string>) => void): void {
     showCustomHeaderFooter(this, kind, current, done);
   }
-  showMoveOrCopySheet(): void { showMoveOrCopySheet(this); }
+  showMoveOrCopySheet(sheet?: Worksheet): void { showMoveOrCopySheet(this, sheet); }
 
   showUnhideSheet(): void { showUnhideSheet(this); }
 
@@ -834,6 +878,22 @@ export class Designer implements DesignerApi {
     this.messageBox = null;
     this.invalidateNow();
     if (result === 0) box.error?.(); else box.success?.(result);
+  }
+  /** TASK 128: open the backstage "Save File" dialog (File ▸ Export and the modified-file
+   *  save-first flow) and wait for OK (name + Excel file type) or Cancel (null). */
+  openSaveFileDialog(kind: SaveFileDialogState['kind']): Promise<SaveFileResult | null> {
+    if (this.saveFileDialog) this.closeSaveFileDialog(null);
+    this.saveFileDialog = { kind, nonce: Date.now() };
+    this.invalidateNow();
+    return new Promise<SaveFileResult | null>((resolve) => { this.saveFileDialogDone = resolve; });
+  }
+  closeSaveFileDialog(result: SaveFileResult | null): void {
+    if (!this.saveFileDialog) return;
+    this.saveFileDialog = null;
+    const done = this.saveFileDialogDone;
+    this.saveFileDialogDone = null;
+    this.invalidateNow();
+    done?.(result);
   }
   registerTemplate(name: string, template: IDialogTemplate): void { registerTemplate(name, template); }
   getTemplate(name: string): IDialogTemplate | null { return getTemplate(name); }

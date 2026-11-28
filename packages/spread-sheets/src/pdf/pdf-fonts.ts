@@ -146,32 +146,23 @@ export interface PdfFontSelection {
   readonly size: number;
 }
 
-const MONO = /courier|mono|consolas|menlo|lucida console/i;
-const SERIF = /times|georgia|garamond|minion|serif|mincho|song|simsun|roman/i;
-
-/** Pick the closest base-14 font for a CSS `font` shorthand (Task 17 adds TrueType embedding). */
+/**
+ * Pick the base-14 font for a family name (Task 17 adds TrueType embedding).
+ * Trial rule (TASK 117 probes on 27 families): the only family names that get
+ * their own base-14 pair are the exact (case-insensitive) names `Helvetica`
+ * and `Courier` — everything else, including `Arial`, `Calibri`,
+ * `Times New Roman`, `Courier New` and the generic keywords, exports as
+ * Times with the bold/italic variants. The size keeps the canvas' own unit.
+ */
 export function selectFont(cssFont: string, size: number, bold: boolean, italic: boolean): PdfFontSelection {
-  const family = String(cssFont || '').replace(/sans-serif/gi, 'swiss');
-  const serif = SERIF.test(family);
-  const mono = MONO.test(family);
-  let key: string;
-  if (mono) key = 'Courier';
-  else if (serif) key = 'Times-Roman';
-  else key = 'Helvetica';
-  if (mono) {
-    if (bold && italic) key = 'Courier-BoldOblique';
-    else if (bold) key = 'Courier-Bold';
-    else if (italic) key = 'Courier-Oblique';
-  } else if (serif) {
-    if (bold && italic) key = 'Times-BoldItalic';
-    else if (bold) key = 'Times-Bold';
-    else if (italic) key = 'Times-Italic';
-  } else {
-    if (bold && italic) key = 'Helvetica-BoldOblique';
-    else if (bold) key = 'Helvetica-Bold';
-    else if (italic) key = 'Helvetica-Oblique';
-  }
-  return { fontKey: key as keyof typeof BASE14_FONTS, size };
+  const name = String(cssFont || '').trim().toLowerCase();
+  const key = name === 'helvetica' ? 'Helvetica' : name === 'courier' ? 'Courier' : 'Times-Roman';
+  const variant = key === 'Courier'
+    ? (bold && italic ? 'Courier-BoldOblique' : bold ? 'Courier-Bold' : italic ? 'Courier-Oblique' : 'Courier')
+    : key === 'Helvetica'
+      ? (bold && italic ? 'Helvetica-BoldOblique' : bold ? 'Helvetica-Bold' : italic ? 'Helvetica-Oblique' : 'Helvetica')
+      : (bold && italic ? 'Times-BoldItalic' : bold ? 'Times-Bold' : italic ? 'Times-Italic' : 'Times-Roman');
+  return { fontKey: variant as keyof typeof BASE14_FONTS, size };
 }
 
 /** Parsed CSS `font` shorthand: `[[italic] [bold]] <size><unit> <family>`. */

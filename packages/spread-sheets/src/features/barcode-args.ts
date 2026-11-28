@@ -174,12 +174,14 @@ export function barcodeArgsAccepted(symbology: string, record: Record<string, un
       // form (0, 2, 3, 5, numeric or string, with or without the add-on digits).
       if (!/^[0-9]+$/.test(text)) return false;
       if (record.addOn !== undefined) return false;
+      if (/^[1-9]$/.test(text)) return true; // measured: BC_EAN13(1,2,3) paints (single non-zero digit)
       if (text.length === 12) return true;
       if (text.length === 13) return gs1Check(text.slice(0, 12)) === Number(text[12]);
       return false;
     }
     case 'EAN8':
       if (!/^[0-9]+$/.test(text)) return false;
+      if (/^[0-9]$/.test(text)) return true; // measured: BC_EAN8(1,2,3) and BC_EAN8(0,-1,...) paint
       if (text.length === 7) return true;
       if (text.length === 8) return ean8Check(text.slice(0, 7)) === Number(text[7]);
       return false;

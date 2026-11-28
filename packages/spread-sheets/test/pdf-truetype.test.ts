@@ -415,7 +415,7 @@ describe('savePDF with embedded fonts', () => {
     const objects = readPdf(bytes);
     expect(type0Fonts(objects)).toHaveLength(0);
     const text = Buffer.from(bytes).toString('latin1');
-    expect(text).toMatch(/\/BaseFont \/Helvetica\b/);
+    expect(text).toMatch(/\/BaseFont \/Times-Roman\b/);
   });
 
   it('uses a fallbackFont family string for unregistered cell fonts', async () => {
@@ -452,7 +452,7 @@ describe('savePDF with embedded fonts', () => {
     expect(fonts[0]!.baseFont).toMatch(/^[A-Z]{6}\+OpenSheetsF17-Bold$/);
     expect(extractText(objects, fonts[0]!.alias)).toBe('Ω');
     const text = Buffer.from(bytes).toString('latin1');
-    expect(text).toMatch(/\/BaseFont \/Helvetica\b/);
+    expect(text).toMatch(/\/BaseFont \/Times-Roman\b/);
     // Results are cached per family+style: a second export must not ask again.
     const asked = calls;
     expect(asked).toBeGreaterThan(0);

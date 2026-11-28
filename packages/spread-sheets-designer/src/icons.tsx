@@ -385,7 +385,14 @@ const icons: Record<string, React.ReactNode> = {
   'ribbon-control-dropdown-topthickbottomborder': <>{bGrid([3, 27])}{bEdge('M4 3h26')}{bEdge('M4 26h26', 4)}</>,
   'ribbon-control-dropdown-topdoublebottomborder': <>{bGrid([3, 27])}{bEdge('M4 3h26M4 23h26M4 27h26')}</>,
   'ribbon-control-dropdown-moreborder': <>{bEdge('M4 3h26M4 27h26M5 2v26M29 2v26')}<path d="M17 4v22M6 15h22" fill="none" stroke={P.yellow} strokeWidth={2} strokeLinecap="butt" /></>,
-  'back-color-icon': <>{path('M6 15 13 4l8 10-7 10z', P.white, P.gray, 1.8)}{path('M13 4 21 14l-4 5-8-10z', P.paleGray)}{g('M19 18c2.5 2.5 3.5 4 3.5 5.2a2 2 0 0 1-4 0C18.5 22 19 20.5 19 18Z', P.blue, 1.6)}{rect(4, 26, 24, 4, P.dark, 0)}</>,
+  /* Fill color (TASK 104 re-measure): large tilted bucket with dark outline, grey top face, a
+     big blue paint blob pouring at the right, over a light grey bar. */
+  'back-color-icon': <>
+    {path('M20 10.5c4.4 1 7 4 6.6 7.6a4 4 0 0 1-7.8 1.4z', P.blue)}
+    {path('M4.5 17.5 13.5 5.5l9.5 11-9 12z', P.white, '#595959', 1.9)}
+    {path('M13.5 5.5 23 16.5l-3.8 4.7-9.6-11z', '#d0d0d0', '#595959', 1.2)}
+    {rect(4, 26, 24, 3.8, '#d4d4d4', 0, '#a6a6a6')}
+  </>,
   'fore-color-icon': <>{g(GL.A, P.gray, 2.6)}{rect(6, 26, 20, 4, P.dark, 0)}</>,
   'ribbon-button-fill': <>{path('M6 15 13 4l8 10-7 10z', P.white, P.gray, 1.8)}{path('M13 4 21 14l-4 5-8-10z', P.paleGray)}{g('M19 18c2.5 2.5 3.5 4 3.5 5.2a2 2 0 0 1-4 0C18.5 22 19 20.5 19 18Z', P.blue, 1.6)}{rect(4, 26, 24, 4, P.yellow, 0)}</>,
   /* TASK 63 item 8 — Orientation dropdown menu items (16px variants use the re-cut base glyph above). */
@@ -485,17 +492,33 @@ const icons: Record<string, React.ReactNode> = {
   'ribbon-button-delete': <>{rect(6, 4, 20, 7, P.white, 0.5, P.gray)}{hair('M13 4v7M20 4v7', P.lightGray, 1)}{rect(6, 13, 12, 6, P.white, 0.5, P.gray)}{rect(18, 13, 8, 6, P.lightBlue, 0.5, P.blue)}{g('M21 22l9 9M30 22l-9 9', P.orange, 2.4)}{rect(6, 23, 20, 6, P.white, 0.5, P.gray)}{hair('M13 23v6M20 23v6', P.lightGray, 1)}</>,
   'ribbon-button-format': <>{rect(4, 6, 24, 21, P.white, 1, P.gray)}{rect(4, 6, 24, 5, P.midBlue)}{hair('M4 16h24M12 11v16M20 11v16', P.lightGray, 1.2)}{rect(12, 16, 8, 5, P.lightBlue, 0)}{g('M8 8h2M10 30l4-20', P.orange, 2)}</>,
   'ribbon-button-formatting-cell': <>{rect(4, 6, 24, 21, P.white, 1, P.gray)}{rect(4, 6, 24, 5, P.midBlue)}{hair('M4 16h24M12 11v16M20 11v16', P.lightGray, 1.2)}{rect(12, 16, 8, 5, P.lightBlue, 0)}</>,
-  'ribbon-thumbnail-editing': <>{rect(5, 4, 22, 6, P.dark, 1)}{path('M13 10h6v9h5l-8 8-8-8h5z', P.orange)}</>,
+  /* Collapsed "Editing" group (TASK 104): the trial's thumbnail is the Fill box without the
+     dark bottom bar — white box, grey frame, heavy dark top bar, big orange down arrow. */
+  'ribbon-thumbnail-editing': <>
+    {rect(5, 4, 22, 24, P.white, 0.5, P.lightGray)}
+    {rect(5, 4, 22, 6, '#595959', 0.5)}
+    {path('M13 11.5h6V18h4l-7 6.5L9 18h4z', '#e2703a')}
+  </>,
   /* Sum (TASK 55 pair check): solid blue block with a bold white sigma (own geometry). */
   /* TASK 63 item 8 — AutoSum: the trial draws a bare blue Sigma (serifs at the bar ends,
      the vertex mid-height), ~3.5 px thick, filling the 24 px button. */
   'ribbon-button-autosum': <><path d="M25.5 11.5V6.5H8l9 9.5-9 9.5h17.5v-5" fill="none" stroke={P.blue} strokeWidth={4.5} strokeLinecap="butt" strokeLinejoin="miter" /></>,
-  /* Editing group "Fill": white cell box with grey border, bold red down arrow whose tip
-     touches a heavy dark baseline (own geometry, TASK 55 pair check). */
-  'ribbon-button-edit-fill': <>{rect(6, 4, 20, 18, P.white, 2, P.gray)}{path('M14 7h5v8h4l-6.5 8L10 15h4z', '#e2593f')}{line('M8 26h16', P.dark, 2.6, 'butt')}</>,
-  /* Editing group "Clear": fat two-tone salmon eraser tilted -42°, lighter worn tip at the
-     upper-left end (own geometry, TASK 55 pair check). */
-  'ribbon-button-edit-clear': <g transform="rotate(-42 16 16)">{rect(5, 10, 22, 12, '#f2a09a', 2)}{rect(5, 10, 7.5, 12, '#fbcdc9', 2)}<line x1={12.5} y1={10} x2={12.5} y2={22} stroke="#e58a80" strokeWidth={1.4} /></g>,
+  /* Editing group "Fill" (TASK 104, pair .probe/t104): tall white cell box with a heavy dark
+     charcoal top bar, a dark bottom bar, thin light side rules and a wide solid orange down
+     arrow whose tip touches the bottom bar. Colours measured from the black-box pair. */
+  'ribbon-button-edit-fill': <>
+    {rect(5, 4, 22, 24, P.white, 0.5, P.lightGray)}
+    {rect(5, 4, 22, 6, '#595959', 0.5)}
+    {rect(5, 24.5, 22, 3.5, '#595959', 0.5)}
+    {path('M13 11.5h6V18h4l-7 6.5L9 18h4z', '#e2703a')}
+  </>,
+  /* Editing group "Clear" (TASK 104): large saturated two-tone eraser tilted -40° — light worn
+     tip at the lower-left end, white band, saturated salmon-red body; fills most of the grid. */
+  'ribbon-button-edit-clear': <g transform="rotate(-40 16 16)">
+    {rect(3.5, 8.5, 25, 15, '#e05f5c', 2, '#c94f4d')}
+    {rect(3.5, 8.5, 8, 15, '#f3b4b0', 2)}
+    {rect(10.5, 8.5, 3, 15, P.white, 0)}
+  </g>,
   /* "Sort & Filter": blue A over gold Z on the left, solid blue funnel on the right. */
   'ribbon-button-sortfilter': <><g transform="translate(1 1) scale(0.68)">{g(GL.A, P.blue, 3.2)}</g><g transform="translate(1 13.5) scale(0.68)">{g(GL.Z, P.gold, 3.2)}</g>{path('M18 5h12l-5.5 8v4l-4.5 4.5v-8.5z', P.blue)}</>,
   /* "Find": plain light-blue outlined magnifier, no fill (TASK 55 pair check). */
@@ -516,8 +539,30 @@ const icons: Record<string, React.ReactNode> = {
   'ribbon-thumbnail-alignment': <>{hair('M7 7h18M11 13h14M7 19h18M11 25h14', P.blue, 2)}</>,
   'ribbon-thumbnail-numbers': <>{line('M8 25 24 7', P.blue, 2)}{oval(9, 9, 4, 4.6, P.blue, 1.8)}{oval(23, 23, 4, 4.6, P.blue, 1.8)}</>,
   // Trial: blue 3x3 grid (one cell filled) crossed by a grey paint pen from lower-left to upper-right.
-  'ribbon-thumbnail-styles': <>{rect(5, 5, 22, 22, P.white, 1, P.blue)}{hair('M5 12.3h22M5 19.6h22M12.3 5v22M19.6 5v22', P.blue, 1.3)}{rect(12.6, 12.6, 6.7, 6.7, P.midBlue)}{g('M10 24.5 24 10.5', P.lightGray, 4)}{g('M10 24.5 24 10.5', P.gray, 1)}{g('M24 10.5 27.5 7', P.gray, 3)}{path('M6.5 28.5l4-1.2 1.2-4z', P.blue)}</>,
-  'ribbon-thumbnail-cells': <>{rect(4, 4, 24, 24, P.white, 2, P.blue)}{hair('M4 12h24M4 20h24M12 4v24M20 4v24', P.blue, 1.4)}{rect(12, 12, 8, 8, P.paleBlue)}</>,
+  /* Collapsed "Styles" group (TASK 104 re-shoot): gray-framed grid whose lower-right 2x2 block
+     is filled steel blue, under a heavy silver paintbrush (blue bristles) to the lower-left. */
+  'ribbon-thumbnail-styles': <>
+    {rect(5, 5, 22, 22, P.white, 1, '#7f7f7f')}
+    {rect(12.3, 12.3, 14.7, 14.7, '#5b9bd5')}
+    {hair('M5 12.3h22M5 19.6h22M12.3 5v22M19.6 5v22', '#a6a6a6', 1.2)}
+    <g transform="rotate(-45 16 16)">
+      {path('M11.5 13.6H9L6.2 12.2c-.8 2.6-.8 4.9 0 7.6L9 18.4h2.5z', P.blue)}
+      {rect(11, 13, 17.5, 6, '#d2d2d2', 2, '#8f8f8f')}
+      {hair('M14 14.6h11', P.white, 1.4)}
+    </g>
+  </>,
+  /* Collapsed "Cells" group (TASK 104): grey grid sheet with one blue cell and a small corner
+     tab, topped by a double-headed orange measurement arrow with I-beam ends. */
+  'ribbon-thumbnail-cells': <>
+    {rect(4, 8, 24, 20, P.white, 0.5, '#595959')}
+    {rect(10, 14.7, 6, 6.6, '#5b9bd5')}
+    {hair('M4 14.7h24M4 21.3h24M10 8v20M16 8v20M22 8v20', '#a6a6a6', 1.1)}
+    {path('M6 28h7l-1.2 3.4H4.8z', P.white, '#595959', 1.2)}
+    {line('M8.5 4.5h15', '#f0813c', 1.6, 'butt')}
+    {path('M8.5 4.5L11 2.6v3.8z', '#f0813c')}
+    {path('M23.5 4.5L21 2.6v3.8z', '#f0813c')}
+    {line('M6.5 2v5M25.5 2v5', '#f0813c', 1.5, 'butt')}
+  </>,
   'ribbon-thumbnail-table': <>{rect(4, 5, 24, 22, P.white, 1, P.blue)}{rect(4, 5, 24, 6, P.blue)}{hair('M4 17h24M12 11v16M21 11v16', P.blue, 1.4)}</>,
   'ribbon-thumbnail-chart': <>{rect(3, 4, 26, 24, P.white, 1, P.gray)}{rect(7, 18, 4, 7, P.blue)}{rect(13, 13, 4, 12, P.yellow)}{rect(19, 8, 4, 17, P.red)}{hair('M4 26h24', P.gray, 1.5)}</>,
   'ribbon-button-picture-big': <>{rect(4, 6, 24, 20, P.white, 1, P.gray)}{path('M6 23l6-9 5 5.5 4-4.5 7 8z', P.lightBlue)}{dot(21, 11, 3, P.orange)}</>,
@@ -592,6 +637,19 @@ const icons: Record<string, React.ReactNode> = {
     {g('M19.8 21V14.6a2.6 2.6 0 0 0-5.2 0 2.6 2.6 0 0 0 5.2 0M17.3 21v-5.5', '#44546a', 2)}
     {rect(4.5, 26, 3.4, 3.2, P.blue, 0)}{rect(8.8, 26, 3.4, 3.2, P.orange, 0)}{rect(13.1, 26, 3.4, 3.2, P.paleGray, 0)}
     {rect(17.4, 26, 3.4, 3.2, P.yellow, 0)}{rect(21.7, 26, 3.4, 3.2, P.deepBlue, 0)}{rect(26, 26, 3.4, 3.2, P.green, 0)}
+  </>,
+  /* Page Layout > Themes rows (TASK 104): Colors is the four-quadrant swatch square (slate /
+     pale / steel blue / orange) in a heavy black frame; Fonts is a bold dark serif "A" in a
+     black box. Own geometry, colours chosen to match the rendered pair. */
+  'ribbon-button-themecolors': <>
+    <rect x={3} y={3} width={26} height={26} fill="#44546a" stroke="#262626" strokeWidth={2} />
+    <rect x={16.5} y={4.5} width={12} height={12} fill="#e7e6e6" />
+    <rect x={4.5} y={16.5} width={12} height={12} fill="#5b9bd5" />
+    <rect x={16.5} y={16.5} width={12} height={12} fill="#ed7d31" />
+  </>,
+  'ribbon-button-themefonts': <>
+    <rect x={3.5} y={3.5} width={25} height={25} fill={P.white} stroke="#262626" strokeWidth={2} />
+    {g('M9 23.5 16 9l7 14.5M11.8 18.8h8.4', '#3f3f3f', 2.6)}
   </>,
   'ribbon-thumbnail-page-setup': <>{rect(8, 3, 16, 26, P.white, 1, P.gray)}{hair('M12 9h8M12 14h8M12 19h5', P.gray, 1.3)}{rect(17, 18, 10, 10, P.paleBlue, 1, P.blue)}{line('M19 23h6M22 20v6', P.blue, 1.5)}</>,
   'ribbon-thumbnail-scale-to-fit': <>{rect(4, 7, 15, 18, P.white, 1, P.gray)}{path('M19 12h8v14h-8z', P.paleBlue, P.blue)}{line('M9 21l4-4 4 4M13 17v8', P.green, 1.8)}</>,
@@ -1065,7 +1123,7 @@ const freezeCell69 = (): React.ReactElement => (
   <rect x={11.8} y={8.2} width={9} height={5} fill={T69.midBlue} stroke={T69.blue} strokeWidth={1.4} />
 );
 const hatchLines69 = (cs: number[]): React.ReactElement => (
-  <>{cs.map((c) => l69(`M${Math.max(2.8, c - 23.2).toFixed(1)} ${Math.min(23.2, c - 2.8).toFixed(1)}L${Math.min(29.8, c - 3.2).toFixed(1)} ${Math.max(3.2, c - 29.8).toFixed(1)}`, '#9dc7f0', 1.4))}</>
+  <>{cs.map((c) => <React.Fragment key={`h${c}`}>{l69(`M${Math.max(2.8, c - 23.2).toFixed(1)} ${Math.min(23.2, c - 2.8).toFixed(1)}L${Math.min(29.8, c - 3.2).toFixed(1)} ${Math.max(3.2, c - 29.8).toFixed(1)}`, '#9dc7f0', 1.4)}</React.Fragment>)}</>
 );
 icons['ribbon-button-freezepane'] = <>
   {freezeDoc69()}
@@ -1105,9 +1163,10 @@ icons['ribbon-button-zoomdefault'] = <>
   <path d="M21.5 3.2H28.8M28.8 3.2V16.5" fill="none" stroke={T69.mid} strokeWidth={1.6} strokeDasharray="1.7 2.1" strokeLinecap="butt" />
   {l69('M17.5 14.2H24.6', GEARBLUE, 2.2)}
   <path d="M24.2 11.5L28 14.2l-3.8 2.7Z" fill={GEARBLUE} />
-  <rect x={16.8} y={20.6} width={12.8} height={8.8} fill={GEARBLUE} />
-  {l69('M18.8 23.9l1.5-1.1v5.6', T69.white, 1.5)}
-  {l69r('M23 26.6m-1.6 0a1.6 2.4 0 1 0 3.2 0a1.6 2.4 0 1 0 -3.2 0', T69.white, 1.5)}
+  <rect x={15.9} y={20.2} width={13.9} height={9.4} fill={GEARBLUE} />
+  {l69('M18.9 22.1v6.6', T69.white, 1.4)}
+  <rect x={20.7} y={22.4} width={2.6} height={5.8} rx={1.2} fill="none" stroke={T69.white} strokeWidth={1.2} />
+  <rect x={24.9} y={22.4} width={2.6} height={5.8} rx={1.2} fill="none" stroke={T69.white} strokeWidth={1.2} />
   {l69r('M26.6 26.6m-1.6 0a1.6 2.4 0 1 0 3.2 0a1.6 2.4 0 1 0 -3.2 0', T69.white, 1.5)}
 </>;
 /* focusCell (24px, measured r3): plus of five adjacent squares — mid-blue #81befc arms with thin
@@ -1254,10 +1313,11 @@ icons['ribbon-button-paper-size'] = <>
    (11,1.5)-(14.5,5)) and a landscape sheet in front (8.5..28.5 x 13.5..31.2, fold
    (23.5,13.5)-(28.5,18.5)). */
 icons['ribbon-button-page-layout-orientation'] = <>
-  <path d="M1.5 14.2V1.5H11L14.5 5V9.5" fill={T69.white} stroke="#595959" strokeWidth={1.35} strokeLinejoin="miter" />
-  {l69('M11 1.5V5H14.5', '#595959', 1.3)}
-  <path d="M8.5 31.2V13.5H23.5L28.5 18.5V31.2Z" fill={T69.white} stroke="#595959" strokeWidth={1.35} strokeLinejoin="miter" />
-  {l69('M23.5 13.5V18.5H28.5', '#595959', 1.3)}
+  <path d="M1.5 21V1.5H11L14.5 5V13.5" fill={T69.white} stroke="#595959" strokeWidth={1.5} strokeLinejoin="miter" />
+  {l69('M11 1.5V5H14.5', '#595959', 1.35)}
+  <path d="M1.5 21H8.5" fill="none" stroke="#595959" strokeWidth={1.5} />
+  <path d="M8.5 31.2V13.5H23.5L28.5 18.5V31.2Z" fill={T69.white} stroke="#595959" strokeWidth={1.5} strokeLinejoin="miter" />
+  {l69('M23.5 13.5V18.5H28.5', '#595959', 1.35)}
 </>;
 icons['ribbon-control-orientationportrait'] = <>
   <path d="M9 3H20L25 8V29H9Z" fill={T69.white} stroke={T69.ink} strokeWidth={1.4} strokeLinejoin="miter" />
@@ -1385,13 +1445,15 @@ icons['gc-formula-editor-panel-ribbon-show'] = <>
    x27.6..29.7 (top one y6.5..19.6, bottom one fused with the bar); diagonals as two flat bands
    joining at the apex (outer point x21, horizontal band width ~5.8u). */
 icons['ribbon-button-autosum'] = (
+  /* User report 2026-11-23: the trial's Sigma reads as a heavy, solid glyph at 16 and 24 px; ours looked thin. Own geometry:
+     4u bars, 6.5u-wide diagonal bands meeting at the apex, 3.3u inward serifs at both right ends. */
   <g fill={GEARBLUE}>
-    <rect x={3.5} y={3.5} width={26.2} height={3} />
-    <rect x={3.5} y={25.5} width={26.2} height={3} />
-    <rect x={27.6} y={6.5} width={2.1} height={13.1} />
-    <rect x={27.6} y={23.7} width={2.1} height={4.8} />
-    <path d="M3.5 6.5H9.2L21 16H15.3Z" />
-    <path d="M15.3 16H21L9.2 25.5H3.5Z" />
+    <rect x={4} y={3.5} width={24.5} height={4} />
+    <rect x={4} y={24.5} width={24.5} height={4} />
+    <rect x={25.2} y={7.5} width={3.3} height={4.5} />
+    <rect x={25.2} y={20} width={3.3} height={4.5} />
+    <path d="M4 7.5H10.5L19 16H12.5Z" />
+    <path d="M12.5 16H19L10.5 24.5H4Z" />
   </g>
 );
 /* calculatenow (16px calc): frame 5.5..27.5 x 1.5..31.2 stroke 2 #595959; solid blue display
@@ -1484,13 +1546,12 @@ icons['ribbon-button-sortZA'] = <>
 </>;
 icons['ribbon-button-filter'] = <path d="M4 6H28L18 19V27L14 29V19Z" fill={T69.blue} />;
 icons['ribbon-button-clearfilter'] = <>
-  <path d="M4 6H25L16 18V25L12 27V18Z" fill={T69.blue} />
-  {l69('M10.2 14.8L19.8 24.4M19.8 14.8L10.2 24.4', T69.white, 5.2)}
-  {l69('M10.2 14.8L19.8 24.4M19.8 14.8L10.2 24.4', '#fa7541', 2.7)}
+  <path d="M3.5 5.5H28.5L17.5 18V24.5L13.5 27V18Z" fill={T69.blue} />
+  {l69('M18.5 19L29.5 30M29.5 19L18.5 30', '#fa7541', 3.4)}
 </>;
 icons['ribbon-button-reapplyfilter'] = <>
-  <path d="M4 6H25L16 18V25L12 27V18Z" fill={T69.paleBlue} />
-  {l69('M27 19a6 6 0 1 1-3-4.5', T69.orange, 2)}<path d="M27 10.5l1.2 5.5-5.5-1.2Z" fill={T69.orange} />
+  <path d="M3.5 5.5H28.5L17.5 18V24.5L13.5 27V18Z" fill="#7f9fc6" />
+  {l69('M28 22.5a4.6 4.6 0 1 1-1.7-3.5', T69.orange, 1.9)}<path d="M24.4 17.2l4.3 1-1.6 4z" fill={T69.orange} />
 </>;
 /* textToColumn (24px, cmap + pair r4): 3 dark text rules top-left (y6/11/15, lengths 12/16/8);
    a thin blue loop arrow sweeping left/below/right ending in an open down-right V head;
@@ -1604,17 +1665,18 @@ icons['ribbon-button-chart'] = <>
   <rect x={12.5} y={5} width={7} height={25} fill="#ffd966" />
   <rect x={21} y={9} width={7} height={21} fill="#f2b9a4" />
 </>;
-icons['ribbon-button-chart-column'] = <>{axis69()}<rect x={9} y={16} width={3.5} height={10} fill="#c9c9c9" /><rect x={14} y={11} width={3.5} height={15} fill={T69.paleBlue} /><rect x={19} y={14} width={3.5} height={12} fill={T69.paleBlue} /><rect x={24} y={9} width={3.5} height={17} fill="#c9c9c9" /></>;
-icons['ribbon-button-chart-line'] = <>{axis69()}{l69r('M9 22L14 12L19 17L25 7', T69.blue, 2)}{dot(9, 22, 1.4, T69.redSoft)}{dot(14, 12, 1.4, T69.blue)}{dot(19, 17, 1.4, T69.blue)}{dot(25, 7, 1.4, T69.blue)}{l69r('M9 16L15 20L20 13L26 16', '#a6a6a6', 1.8)}</>;
+/* Chart-gallery rows (TASK 104): the trial's gallery reads as solid saturated series colors
+   (Excel-ish blue/grey), ours rendered nearly pastel. Same geometry, much stronger inks. */
+icons['ribbon-button-chart-column'] = <>{l69('M6 3V29H30', '#7f7f7f', 2)}<rect x={9.5} y={15} width={4} height={13} fill="#5b9bd5" stroke="#2e6da4" strokeWidth={1} /><rect x={15} y={10} width={4} height={18} fill="#ffffff" stroke="#7f7f7f" strokeWidth={1.3} /><rect x={20.5} y={17} width={4} height={11} fill="#bdd7ee" stroke="#5b9bd5" strokeWidth={1} /><rect x={26} y={7} width={4} height={21} fill="#ffffff" stroke="#7f7f7f" strokeWidth={1.3} /></>;
+icons['ribbon-button-chart-line'] = <>{l69('M6 3V29H30', '#7f7f7f', 2)}{l69r('M10 20L15.5 9L20.5 14.5L26 9', '#848484', 1.8)}{[[10, 20], [15.5, 9], [20.5, 14.5], [26, 9]].map(([x, y], i) => <circle key={`g${i}`} cx={x} cy={y} r={1.9} fill="#9a9a9a" />)}{l69r('M10 26L15.5 25L26.5 7.5', '#4f81c9', 2.2)}{[[10, 26], [15.5, 25], [26.5, 7.5]].map(([x, y], i) => <circle key={`b${i}`} cx={x} cy={y} r={1.9} fill="#4f81c9" />)}</>;
 icons['ribbon-button-chart-pie'] = <>
-  <circle cx={16} cy={16.5} r={9.5} fill={T69.white} stroke={T69.mid} strokeWidth={1.40} />
-  <path d="M16 16.5V7A9.5 9.5 0 0 1 25.5 16.5Z" fill={T69.paleBlue} />
-  <circle cx={16} cy={16.5} r={4} fill={T69.white} stroke={T69.mid} strokeWidth={1.12} />
+  <circle cx={16} cy={16} r={11.5} fill="#ffffff" stroke="#7f7f7f" strokeWidth={1.8} />
+  <path d="M16 16L16 4.5A11.5 11.5 0 0 1 21.75 25.95Z" fill="#9dc3e6" stroke="#4f81c9" strokeWidth={1.2} />
 </>;
-icons['ribbon-button-chart-combo'] = <>{axis69()}<rect x={9} y={15} width={3.5} height={11} fill="#c9c9c9" /><rect x={14} y={11} width={3.5} height={15} fill={T69.paleBlue} /><rect x={19} y={13} width={3.5} height={13} fill="#c9c9c9" />{l69r('M9 12L15 17L21 9L27 13', T69.mid, 1.8)}</>;
-icons['ribbon-button-chart-scatter'] = <>{axis69()}
-  {[[10, 12], [17, 20], [23, 9]].map(([x, y], i) => <path key={`g${i}`} d={`M${x - 2} ${y}H${x + 2}M${x} ${y - 2}V${y + 2}`} stroke="#9a9a9a" strokeWidth={1.26} fill="none" />)}
-  {[[13, 17], [21, 22], [26, 14]].map(([x, y], i) => <path key={`b${i}`} d={`M${x - 1.8} ${y - 1.8}L${x + 1.8} ${y + 1.8}M${x + 1.8} ${y - 1.8}L${x - 1.8} ${y + 1.8}`} stroke={T69.blue} strokeWidth={1.26} fill="none" />)}
+icons['ribbon-button-chart-combo'] = <>{l69('M6 3V29H30', '#7f7f7f', 2)}<rect x={9.5} y={14} width={4} height={14} fill="#5b9bd5" stroke="#2e6da4" strokeWidth={1} /><rect x={15} y={9} width={4} height={19} fill="#ffffff" stroke="#7f7f7f" strokeWidth={1.3} /><rect x={20.5} y={16} width={4} height={12} fill="#bdd7ee" stroke="#5b9bd5" strokeWidth={1} />{l69r('M9 20L15 11L21 17L29 9', '#595959', 1.8)}</>;
+icons['ribbon-button-chart-scatter'] = <>{l69('M6 3V29H30', '#7f7f7f', 2)}
+  {[[12, 8.5], [21.5, 6], [26, 12.5], [16, 13.5], [21.5, 15.5], [10.5, 16.5]].map(([x, y], i) => <path key={`g${i}`} d={`M${x - 2.3} ${y}H${x + 2.3}M${x} ${y - 2.3}V${y + 2.3}`} stroke="#666666" strokeWidth={1.6} fill="none" />)}
+  {[[14.5, 22.5], [24.5, 19.5], [27, 25], [18.5, 25.5]].map(([x, y], i) => <path key={`b${i}`} d={`M${x - 2.1} ${y - 2.1}L${x + 2.1} ${y + 2.1}M${x + 2.1} ${y - 2.1}L${x - 2.1} ${y + 2.1}`} stroke="#3f7fc0" strokeWidth={1.7} fill="none" />)}
 </>;
 /* treemap preview (16px, measured r3): edge-to-edge cells on a thick #7f7f7f 2.2u gray grid:
    outer (1.2,1.2)-(30.8,30.8), a vertical rule at x13.2 (blue column | white cells), a horizontal
@@ -1666,12 +1728,12 @@ icons['ribbon-button-shapes'] = <>
   <path d="M17 21.5L22 26.5L27 21.5L22 16.5Z" fill={T69.white} stroke={T69.blue} strokeWidth={1.7} strokeLinejoin="miter" />
 </>;
 icons['ribbon-button-camera-shape'] = <>
-  <rect x={1.4} y={10.8} width={29} height={16.4} rx={2} fill={T69.white} stroke={T69.ink} strokeWidth={1.3} />
-  <path d="M10 10.8V5.9a1.3 1.3 0 0 1 1.3-1.3h8.4a1.3 1.3 0 0 1 1.3 1.3v4.9" fill={T69.white} stroke={T69.ink} strokeWidth={1.25} />
-  <circle cx={4.2} cy={14.2} r={1.45} fill="#e03c31" />
-  <circle cx={15.9} cy={19.2} r={6.2} fill={T69.white} stroke="#7d7d7d" strokeWidth={1.3} />
-  <circle cx={15.9} cy={19.2} r={4.4} fill={T69.white} stroke={GEARBLUE} strokeWidth={1.4} />
-  <circle cx={15.9} cy={19.2} r={2.8} fill="#c7e3f8" />
+  <rect x={1.4} y={10} width={29.2} height={17.4} rx={2.8} fill={T69.white} stroke="#6e6e6e" strokeWidth={1.35} />
+  <path d="M11 10.4 L12.1 6.7 a1.4 1.4 0 0 1 1.35-1 h5.1 a1.4 1.4 0 0 1 1.35 1 L21 10.4" fill={T69.white} stroke="#6e6e6e" strokeWidth={1.3} />
+  <circle cx={4.6} cy={13.9} r={1.25} fill="#e03c31" />
+  <circle cx={16.2} cy={19.2} r={6.1} fill={T69.white} stroke="#7d7d7d" strokeWidth={1.5} />
+  <circle cx={16.2} cy={19.2} r={4.2} fill={T69.white} stroke={GEARBLUE} strokeWidth={1.6} />
+  <circle cx={16.2} cy={19.2} r={2.5} fill="#c7e3f8" />
 </>;
 icons['ribbon-button-hyperlink'] = <>
   <g transform="rotate(-45 16 16)">

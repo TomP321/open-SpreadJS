@@ -53,7 +53,8 @@
     "styles",
     "LICENSE.md",
     "README.md",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "CARLITO-OFL.txt"
   ],
   "scripts": {
     "build": "tsx scripts/contract.ts && tsx scripts/clean.ts && tsup && tsx scripts/finalize.ts",

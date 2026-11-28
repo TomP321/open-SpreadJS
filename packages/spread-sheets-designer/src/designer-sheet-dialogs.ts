@@ -6,7 +6,7 @@
 import type { DesignerApi as Designer } from './designer-api.js';
 import { TemplateNames } from './names-generated.js';
 import { activeRanges, activeSheet, topCell } from './commands/actions.js';
-import { cellTypesNamespace, internals } from './core-internals.js';
+import { cellTypesNamespace, internals, type Worksheet } from './core-internals.js';
 import { messageText } from './resolve.js';
 import {
   applySettings, namedPatternEdits, readSettings, settingsTabForCommand, sheetSettingTabs, spreadSettingTabs,
@@ -14,7 +14,8 @@ import {
 } from './settings-model.js';
 
 /** Official Protect Sheet dialog: 18 permission checkboxes plus an optional password. */
-export function showProtectSheet(d: Designer): void {
+export function showProtectSheet(d: Designer, sheetArg?: Worksheet): void {
+  const targetSheet = sheetArg ?? activeSheet(d);
   d.showDialog(TemplateNames.ProtectSheetDialogTemplate ?? 'protectSheetDialogTemplate', {
     password: '',
     allowSelectLockedCells: true, allowSelectUnlockedCells: true,
@@ -34,15 +35,15 @@ export function showProtectSheet(d: Designer): void {
           d.showMessageBox(messageText(d, 'confirmPasswordMismatch', 'Confirmation password is not identical.'), 'SpreadJS Designer', 3);
           return;
         }
-        applySheetProtection(d, data, password);
+        applySheetProtection(d, data, password, targetSheet);
       });
       return;
     }
-    applySheetProtection(d, data, '');
+    applySheetProtection(d, data, '', targetSheet);
   });
 }
-function applySheetProtection(d: Designer, data: Record<string, unknown>, password: string): void {
-  const sheet = activeSheet(d);
+function applySheetProtection(d: Designer, data: Record<string, unknown>, password: string, sheetArg?: Worksheet): void {
+  const sheet = sheetArg ?? activeSheet(d);
   sheet.protect(password);
   const options = sheet.options.protectionOptions as Record<string, unknown>;
   for (const key of ['allowSelectLockedCells', 'allowSelectUnlockedCells', 'formatCells', 'allowSort', 'allowFilter',
@@ -59,8 +60,8 @@ export function showConfirmPassword(d: Designer, done: (password: string | null)
     (error) => { if ((error as Error)?.message === 'Cancelled') done(null); });
 }
 /** Official Unprotect Sheet dialog: prompts for the password and reports mismatches. */
-export function showUnprotectSheet(d: Designer): void {
-  const sheet = activeSheet(d);
+export function showUnprotectSheet(d: Designer, sheetArg?: Worksheet): void {
+  const sheet = sheetArg ?? activeSheet(d);
   d.showDialog(TemplateNames.UnprotectSheetDialogTemplate ?? 'unprotectSheetDialogTemplate', { password: '' }, (data) => {
     if (sheet.unprotect(String(data.password ?? ''))) { d.invalidate(); return; }
     d.showMessageBox(messageText(d, 'wrongPassword', 'The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.'), 'SpreadJS Designer', 3);
@@ -181,12 +182,15 @@ export function zoomToSelection(d: Designer): void {
   // The trial also scrolls the selection to the viewport origin (leftCell/topCell = selection start).
   sheet.showCell(range.row, range.col, 0, 0);
 }
-export function showMoveOrCopySheet(d: Designer): void {
+export function showMoveOrCopySheet(d: Designer, sheetArg?: Worksheet): void {
   if (!d.ensureStructureEditable()) return;
   const workbook = d.getWorkbook();
-  const sheet = workbook.getActiveSheet();
+  // TASK 110: the dialog moves/copies the sheet whose TAB opened the menu (the trial targets the
+  // clicked tab, not the active sheet), and its "Before sheet" combo pre-selects the FIRST option
+  // of the list (measured: moving a middle tab with the untouched combo lands before sheet 0).
+  const sheet = sheetArg ?? workbook.getActiveSheet();
   const names = workbook.sheets.map((candidate) => candidate.name());
-  d.showDialog('moveOrCopySheetDialog', { names, before: sheet.name(), copy: false }, (data) => {
+  d.showDialog('moveOrCopySheetDialog', { names, before: names[0], copy: false }, (data) => {
     const source = workbook.getSheetIndex(sheet.name());
     let target = data.before === '(move to end)' ? workbook.getSheetCount() : workbook.getSheetIndex(String(data.before));
     if (target < 0 || source < 0) return;
@@ -215,10 +219,13 @@ export function showUnhideSheet(d: Designer): void {
   const names = workbook.sheets.filter((sheet) => !sheet.visible()).map((sheet) => sheet.name());
   if (!names.length) return;
   d.showDialog(TemplateNames.UnhideSheetTemplate, { names, selected: [names[0]] }, (data) => {
+    let lastRevealed: Worksheet | undefined;
     for (const name of data.selected as string[]) {
       const sheet = workbook.sheets.find((candidate) => candidate.name() === name);
-      if (sheet && !sheet.visible()) sheet.visible(true);
+      if (sheet && !sheet.visible()) { sheet.visible(true); lastRevealed = sheet; }
     }
+    // TASK 110 (trial): after OK the workbook jumps to the sheet it just revealed.
+    if (lastRevealed) workbook.setActiveSheetIndex(workbook.sheets.indexOf(lastRevealed));
     d.invalidate();
   });
 }
@@ -351,4 +358,20 @@ export function ensureStructureEditable(d: Designer): boolean {
   if (!d._structureProtection?.protected) return true;
   d.showMessageBox(messageText(d, 'structureProtected', 'The workbook structure is protected. Unprotect the workbook to add, delete, rename, move or hide sheets.'), 'SpreadJS Designer', 2);
   return false;
+}
+/**
+ * TASK 110 (trial): committing an invalid name in the core's inline sheet-tab editor closes the
+ * editor and the Designer shows a "SpreadJS Designer" alert. The core renderer reports the failed
+ * commit through the `tabRenameError` hook set here (the core itself has no dialog UI).
+ */
+export function installTabRenameAlert(d: Designer): void {
+  const view = internals(d.getWorkbook().getActiveSheet())._view?.() as { tabRenameError?: (error: Error) => void } | undefined;
+  if (!view) return;
+  view.tabRenameError = (error: Error): void => {
+    const taken = (error?.message || '').indexOf('already exists') >= 0;
+    const text = taken
+      ? messageText(d, 'sheetNameTaken', 'That name is already taken. Try a different one.')
+      : messageText(d, 'sheetNameInvalidChars', 'The sheet name can not be blank or contains these characters : *, :, [, ], ?, \\, /');
+    d.showMessageBox(text, 'SpreadJS Designer', 3);
+  };
 }

@@ -4,27 +4,35 @@
  * Registered lazily from install.ts to dodge the workbook module cycle.
  */
 import { SlicerStyle, TimelineStyle } from './styles.js';
+import { CustomThemeManagerBase } from '../workbook-managers.js';
 import type { JsonRecord } from '../../serialization.js';
 
-export class CustomSlicerThemeManager {
-  protected themes = new Map<string, SlicerStyle | TimelineStyle>();
-  constructor(protected workbook?: unknown) {}
+/**
+ * Extends the shared `CustomThemeManagerBase` (official contract); the slicer
+ * flavour keeps its trial-observed case-sensitive store and name hooks of its
+ * own, so all members are overridden.
+ */
+export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle | TimelineStyle> {
+  protected styles = new Map<string, SlicerStyle | TimelineStyle>();
+  constructor(workbook?: unknown) {
+    super(workbook as never);
+  }
   /** The style flavour this manager creates for a plain name (timeline subclass overrides). */
   protected create(): SlicerStyle { return new SlicerStyle(); }
   add(theme: string | SlicerStyle | TimelineStyle): SlicerStyle | TimelineStyle | undefined {
     const name = typeof theme === 'string' ? theme : String(theme.name?.() ?? '');
-    if (!name || this.themes.has(name)) return undefined;
+    if (!name || this.styles.has(name)) return undefined;
     const style = typeof theme === 'string' ? this.create() : theme;
     style.name(name);
-    this.themes.set(name, style);
+    this.styles.set(name, style);
     return style;
   }
-  all(): (SlicerStyle | TimelineStyle)[] { return [...this.themes.values()]; }
-  get(name: string): SlicerStyle | undefined { return this.themes.get(name) as SlicerStyle | undefined; }
-  remove(name: string): void { this.themes.delete(name); }
-  update(oldThemeName: string, newTheme: SlicerStyle | TimelineStyle): void {
-    if (!this.themes.has(oldThemeName)) return;
-    this.themes.delete(oldThemeName);
+  override all(): (SlicerStyle | TimelineStyle)[] { return [...this.styles.values()]; }
+  override get(name: string): SlicerStyle | undefined { return this.styles.get(name) as SlicerStyle | undefined; }
+  override remove(name: string): void { this.styles.delete(name); }
+  override update(oldThemeName: string, newTheme: SlicerStyle | TimelineStyle): void {
+    if (!this.styles.has(oldThemeName)) return;
+    this.styles.delete(oldThemeName);
     this.add(newTheme);
   }
   toJSON(): JsonRecord[] { return this.all().map(theme => theme.toJSON()); }

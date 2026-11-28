@@ -33,6 +33,8 @@ function leafAt(tree: Tree, path: string): unknown {
 const allowedSameAsEnglish = new Set([
   // Product / app names and internal identifiers.
   'title', 'ok', 'backstage.infoText',
+  // TASK 108: the validation alert's default title is the product name itself.
+  'messages.designerDialogTitle',
   // Commands whose IT Excel caption is the English word (File, Home, Max, Min, Zoom, ...).
   'ribbon.home.file', 'ribbon.home.home', 'ribbon.home.max', 'ribbon.home.min',
   'ribbon.commands.fileMenuPanel', 'ribbon.commands.formulaBarPanel',
@@ -55,6 +57,7 @@ const allowedSameAsEnglish = new Set([
   'dialogs.a', 'dialogs.aaBbCcYyZz', 'dialogs.calibri', 'dialogs.arial', 'dialogs.tahoma', 'dialogs.timesNewRoman', 'dialogs.verdana',
   'dialogs.tag', 'dialogs.hex', 'dialogs.oK', 'dialogs.zoom', 'dialogs.layout',
   'dialogs.password', // the Italian Excel keeps the loanword "Password" verbatim
+  'backstage.password', // same loanword on the backstage Import page (TASK 108)
   'contextMenu.tag', // 'Tag' is the loanword the Italian UI uses
   // Paper sizes and reference styles printed verbatim in Italy, function category names.
   'ribbon.papers.a3', 'ribbon.papers.a4', 'ribbon.papers.a5', 'ribbon.papers.tabloid',
@@ -62,6 +65,14 @@ const allowedSameAsEnglish = new Set([
   'ribbon.cellStyles.input', 'ribbon.cellStyles.output', 'ribbon.shapes.chevron',
   'ribbon.groups.layout', 'ribbon.groups.zoom',
   'statusBar.zoom',
+  // TASK 116: the Italian Excel writes the very same word for the "Show empty cell as: Zero"
+  // option of Hidden and Empty Cell Settings.
+  'dialogs.zero',
+  // TASK 122: culture-neutral Format Cells pattern samples (digits, separators, AM/PM
+  // designator are part of the format code) and the CharCode loanword.
+  'dialogs.n3142001', 'dialogs.n314', 'dialogs.n31401', 'dialogs.n031401', 'dialogs.n31401130PM',
+  'dialogs.n314011330', 'dialogs.m', 'dialogs.m01', 'dialogs.n13000PM', 'dialogs.n1330',
+  'dialogs.n130PM', 'dialogs.n133000', 'dialogs.n30000', 'dialogs.n8871493000', 'dialogs.charCode',
 ]);
 
 const en: Tree = { ...englishResources };

@@ -794,7 +794,7 @@ describe('Custom name validation', () => {
     expect(() => sheet.addCustomName('MYA', 'B2', 0, 0)).toThrow('invalid custom name');
     expect(() => sheet.addCustomName('mya', 'C3', 0, 0)).toThrow('invalid custom name');
     expect(sheet.getCustomNames().map((info) => info.getName())).toEqual(['MYA']);
-    expect(sheet.getCustomName('MYA').getExpression()).toBe('A1');
+    expect(sheet.getCustomName('MYA').getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
     // Removing a name nothing has does not throw (trial item `dep-name-mixed`).
     expect(() => sheet.removeCustomName('NOTTHERE')).not.toThrow();
     wb.destroy();

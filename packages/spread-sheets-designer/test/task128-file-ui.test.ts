@@ -1,0 +1,267 @@
+// @vitest-environment jsdom
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * TASK 128: the Italian-Windows file workflows through the Designer File menu,
+ * measured on apps/designer-compare `?side=official&lang=it&platform=win`
+ * (probes `.probe/t128-probe16.json`, `.probe/t128-probe21.json`,
+ * `.probe/t128-probe25-official.json`, `.probe/t128-probe26-*.json`,
+ * `.probe/t128-probe27-*.json`):
+ *  - every File ▸ Export action first opens the "Save File" dialog (File Name +
+ *    File Type combo); the typed name drives the download name, an empty name
+ *    downloads as `export.<ext>`; the File Type combo maps to `excelFileType`;
+ *  - the backstage CSV download is the CSV export prefixed with a UTF-8 BOM;
+ *  - backstage Save downloads `export.sjs` (the Save page name field does not
+ *    reach the download name on the trial either);
+ *  - New/Open/Import ask "Warning: Current file has been modified. Do you want
+ *    to save your changes?" when the workbook changed since the last file
+ *    operation: Yes first saves through the Save File dialog (.ssjson) and
+ *    continues, No continues directly, Cancel aborts.
+ */
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import GC from '@mescius/spread-sheets';
+import { bindDesignerWorkbookEvents } from '../src/designer-events.js';
+import { confirmNewWorkbook, exportWorkbook, importWorkbook, newWorkbook, saveWorkbookFile } from '../src/designer-file.js';
+import { SaveFileHost } from '../src/dialogs/SaveFileHost.js';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+let wb: any;
+let d: any;
+let downloads: { name: string; blob: Blob }[];
+
+beforeEach(() => {
+  if (!Blob.prototype.text) {
+    Object.defineProperty(Blob.prototype, 'text', {
+      configurable: true,
+      value(this: Blob) { return new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsText(this); }); },
+    });
+  }
+  downloads = [];
+  Object.defineProperty(URL, 'createObjectURL', { value: vi.fn((blob: Blob) => { downloads.push({ name: '', blob }); return 'blob:test'; }), configurable: true, writable: true });
+  Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true, writable: true });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    const last = downloads[downloads.length - 1];
+    if (last && !last.name) last.name = this.download;
+  } as any);
+  const sheetStub = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn() };
+  wb = {
+    fromJSON: vi.fn(),
+    toJSON: vi.fn(() => ({ version: '19.2.5', sheetCount: 1 })),
+    getSheetCount: vi.fn(() => 1),
+    getSheet: vi.fn(() => sheetStub),
+  };
+  d = {
+    getWorkbook: () => wb,
+    fileMenuOpen: true,
+    invalidate: vi.fn(),
+    invalidateNow: vi.fn(),
+    showMessageBox: vi.fn(),
+    resources: undefined,
+    _fileModified: false,
+    _fileOperation: false,
+    saveFileDialog: null,
+    openSaveFileDialog: vi.fn(async () => ({ fileName: '', excelFileType: 'xlsx' })),
+    closeSaveFileDialog: vi.fn(),
+  };
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** Answer the confirmation message box like the trial's buttons do:
+ *  Yes -> success(2), No -> success(3), Cancel -> error callback. */
+function answerWarning(answer: 'yes' | 'no' | 'cancel'): void {
+  d.showMessageBox = vi.fn((_text: string, _title: string, _icon: number, success: (r: number) => void, error: () => void, buttons: number) => {
+    expect(buttons).toBe(2); // MessageBoxButtons.yesNoCancel
+    if (answer === 'cancel') error(); else success(answer === 'yes' ? 2 : 3);
+  });
+}
+
+function nextPick(file: File): void {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+    if (this.type !== 'file') return;
+    Object.defineProperty(this, 'files', { value: [file], configurable: true });
+    this.onchange?.call(this, new Event('change'));
+  } as any);
+}
+
+describe('backstage modified-file confirmation (probe 21/26)', () => {
+  it('asks before Import when the file was modified, and No continues the import', async () => {
+    wb.import = vi.fn((_f: unknown, success: () => void) => success());
+    d._fileModified = true;
+    answerWarning('no');
+    nextPick(new File(['a,b'], 'data.csv'));
+    await importWorkbook(d, 'csv', {});
+    expect(d.showMessageBox).toHaveBeenCalledOnce();
+    expect(String(d.showMessageBox.mock.calls[0][0])).toContain('Current file has been modified');
+    expect(wb.import).toHaveBeenCalledOnce();
+    expect(d._fileModified).toBe(false);
+  });
+  it('Yes first saves the current workbook through the Save File dialog (.ssjson), then imports', async () => {
+    wb.import = vi.fn((_f: unknown, success: () => void) => success());
+    wb.export = vi.fn((success: (blob: Blob) => void) => success(new Blob(['{}'], { type: 'application/json' })));
+    d._fileModified = true;
+    answerWarning('yes');
+    d.openSaveFileDialog = vi.fn(async () => ({ fileName: '', excelFileType: 'ssjson' }));
+    nextPick(new File(['a,b'], 'data.csv'));
+    await importWorkbook(d, 'csv', {});
+    expect(d.openSaveFileDialog).toHaveBeenCalledWith('json');
+    expect(downloads[0]?.name).toBe('export.ssjson');
+    expect(wb.import).toHaveBeenCalledOnce();
+  });
+  it('Cancel aborts the import and leaves the workbook untouched', async () => {
+    wb.import = vi.fn((_f: unknown, success: () => void) => success());
+    d._fileModified = true;
+    answerWarning('cancel');
+    nextPick(new File(['a,b'], 'data.csv'));
+    await importWorkbook(d, 'csv', {});
+    expect(d.showMessageBox).toHaveBeenCalledOnce();
+    expect(wb.import).not.toHaveBeenCalled();
+  });
+  it('no warning when the workbook was not modified (and Open clears the flag)', async () => {
+    wb.open = vi.fn((_f: unknown, success: () => void) => success());
+    d._fileModified = false;
+    nextPick(new File(['sjs'], 'book.sjs'));
+    const { openSpreadJsFile } = await import('../src/designer-file.js');
+    await openSpreadJsFile(d, {});
+    expect(d.showMessageBox).not.toHaveBeenCalled();
+    expect(wb.open).toHaveBeenCalledOnce();
+  });
+  it('New asks the same warning; Cancel keeps the workbook contents', async () => {
+    d._fileModified = true;
+    answerWarning('cancel');
+    await confirmNewWorkbook(d);
+    expect(wb.getSheet(0).clear).not.toHaveBeenCalled();
+    answerWarning('no');
+    await confirmNewWorkbook(d);
+    expect(wb.getSheet(0).clear).toHaveBeenCalledOnce();
+    expect(d._fileModified).toBe(false);
+  });
+});
+
+describe('backstage Save File dialog + export names (probes 16/24/25)', () => {
+  it('export keeps the typed name from the Save File dialog', async () => {
+    wb.export = vi.fn((success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>) => {
+      expect(options.fileType).toBe(0);
+      success(new Blob(['zip'], { type: 'application/octet-stream' }));
+    });
+    d.openSaveFileDialog = vi.fn(async () => ({ fileName: 'prova', excelFileType: 'xlsx' }));
+    const saved = await d.openSaveFileDialog('excel');
+    await exportWorkbook(d, 'excel', saved);
+    expect(downloads[0]?.name).toBe('prova.xlsx');
+  });
+  it('an empty typed name downloads as export.<ext> (trial default)', async () => {
+    wb.export = vi.fn((success: (b: Blob) => void) => success(new Blob(['zip'])));
+    await exportWorkbook(d, 'excel', {});
+    expect(downloads[0]?.name).toBe('export.xlsx');
+    await exportWorkbook(d, 'csv', {});
+    expect(downloads[1]?.name).toBe('export.csv');
+  });
+  it('the Save File dialog file type maps to excelFileType and the download suffix', async () => {
+    wb.export = vi.fn((success: (b: Blob) => void, _e: unknown, options: Record<string, unknown>) => {
+      expect(options.excelFileType).toBe('XLTX');
+      success(new Blob(['zip']));
+    });
+    await exportWorkbook(d, 'excel', { fileName: 'modello', excelFileType: 'XLTX' });
+    expect(downloads[0]?.name).toBe('modello.xltx');
+  });
+  it('the backstage CSV download carries the UTF-8 BOM (12295 = 12292 + BOM, probes 24/25)', async () => {
+    wb.export = vi.fn((success: (b: Blob) => void) => success(new Blob(['"a","b"'], { type: 'text/plain' })));
+    await exportWorkbook(d, 'csv', {});
+    // Blob.text() strips the BOM per spec — read the raw bytes like the trial download does.
+    const bytes = new Uint8Array(await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(downloads[0]!.blob);
+    }));
+    expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+  });
+  it('Save always downloads export.sjs (trial ignores the Save page name)', async () => {
+    wb.save = vi.fn((success: (b: Blob) => void) => success(new Blob(['zip'], { type: 'application/zip' })));
+    await saveWorkbookFile(d, 'nomeDiProva', {});
+    expect(downloads[0]?.name).toBe('export.sjs');
+  });
+});
+
+describe('modified-file detection through workbook events (probe 26)', () => {
+  it('content changes mark the file modified; New clears it; designer file operations do not re-mark it', () => {
+    const workbook = new GC.Spread.Sheets.Workbook();
+    const sheet = workbook.getActiveSheet();
+    const dw: any = {
+      gc: GC,
+      getWorkbook: () => workbook,
+      invalidate: vi.fn(),
+      _workbookHandlers: [],
+      _recentCommands: [],
+      _fileModified: false,
+      _fileOperation: false,
+      showMessageBox: vi.fn(),
+    };
+    bindDesignerWorkbookEvents(dw);
+    expect(dw._fileModified).toBe(false);
+    sheet.setValue(1, 1, 42);
+    expect(dw._fileModified).toBe(true);
+    dw._fileOperation = true;
+    sheet.setValue(2, 2, 'load-time change');
+    dw._fileOperation = false;
+    newWorkbook(dw);
+    expect(dw._fileModified).toBe(false);
+    expect(sheet.getValue(1, 1)).toBe(null);
+  });
+});
+
+describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host: HTMLElement;
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.append(host);
+  });
+  afterEach(() => host.remove());
+
+  function render(saveFileDialog: any, resources: Record<string, unknown> = {}) {
+    const designer: any = { ...d, saveFileDialog, resources };
+    const root = createRoot(host);
+    act(() => { root.render(React.createElement(SaveFileHost, { designer })); });
+    return () => act(() => root.unmount());
+  }
+
+  it('shows File Name + File Type combo with the trial labels and Excel type options', () => {
+    render({ kind: 'excel', nonce: 1 });
+    const name = host.querySelector('input[aria-label="File Name:"]');
+    const combo = host.querySelector('select[aria-label="File Type:"]');
+    expect(name).toBeTruthy();
+    expect(combo).toBeTruthy();
+    const options = [...host.querySelectorAll('option')].map((o) => o.textContent);
+    expect(options).toEqual(['Workbook (*.xlsx)', 'Workbook Template (*.xltx)', 'Macro-Enabled Workbook (*.xlsm)', 'Macro-Enabled Template (*.xltm)']);
+    expect(host.textContent).toContain('Save File');
+    expect(host.textContent).toContain('File Name:');
+  });
+  it('OK hands back the typed name + chosen file type; a localized tree renames the dialog', () => {
+    render({ kind: 'excel', nonce: 2 }, { saveFileTitle: 'Salva file', fileNameColon: 'Nome file:', fileTypeColon: 'Tipo di file:', saveTypeWorkbook: 'Cartella di lavoro (*.xlsx)', ok: 'OK', cancel: 'Annulla' });
+    const input = host.querySelector('input[aria-label="File Name:"]') as HTMLInputElement;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(input, 'prova');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const select = host.querySelector('select[aria-label="File Type:"]') as HTMLSelectElement;
+    act(() => {
+      select.value = 'xlsm';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const ok = [...host.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === 'OK') as HTMLButtonElement;
+    act(() => { ok.click(); });
+    expect(d.closeSaveFileDialog).toHaveBeenCalledWith({ fileName: 'prova', excelFileType: 'xlsm' });
+    expect(host.textContent).toContain('Salva file');
+    expect(host.textContent).toContain('Cartella di lavoro (*.xlsx)');
+  });
+  it('CSV/JSON/JS kinds show their single file type; Cancel (Escape) resolves null', () => {
+    render({ kind: 'json', nonce: 3 });
+    expect([...host.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['.ssjson']);
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    expect(d.closeSaveFileDialog).toHaveBeenCalledWith(null);
+  });
+});

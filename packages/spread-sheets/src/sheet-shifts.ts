@@ -383,7 +383,9 @@ export function transferRange(sheet: Worksheet,
         const next = sheet.getValue(r, c);
         if (!Object.is(value, next) || oldFormula !== sheet.getFormula(r, c))
           sheet.markDirty(r, c, value, next);
-        const formula = sheet.getFormula(r, c);
+        // TASK 114: queue the RAW stored (canonical English) formula — `getFormula` renders the
+        // active language package's localized text, which the registration must never compile.
+        const formula = sheet._getFormula(r, c);
         if (formula) sheet.queueCalc({ kind: 'formula', row: r, col: c, formula });
         else sheet.queueCalc({ kind: 'value', row: r, col: c, value: next });
       }
@@ -416,7 +418,7 @@ export function snapshotRanges(sheet: Worksheet, ranges: Range[]): () => void {
       for (const { row, col, value } of old.values()) {
         const next = sheet.getValue(row, col);
         if (!Object.is(value ?? null, next)) { sheet.markDirty(row, col, value, next); sheet._emit(Events.ValueChanged, { sheet: sheet, sheetName: sheet.name(), row, col, oldValue: value ?? null, newValue: next }); }
-        const formula = sheet.getFormula(row, col);
+        const formula = sheet._getFormula(row, col); // TASK 114: raw canonical text (see transferRange)
         if (formula) sheet.queueCalc({ kind: 'formula', row, col, formula }); else sheet.queueCalc({ kind: 'value', row, col, value: next });
       }
       sheet.invalidateLayout();

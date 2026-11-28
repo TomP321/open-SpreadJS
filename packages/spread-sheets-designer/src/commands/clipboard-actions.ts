@@ -139,9 +139,22 @@ export function pasteClipboard(d: Designer, mode: string, options: PasteOptions 
   const transpose = mode === 'transpose' || options.transpose === true;
   const operation = options.operation ?? 'none';
   const blank = (value: unknown): boolean => value === null || value === undefined || value === '';
-  for (let row = 0; row < sourceCells.length; row++) {
-    for (let col = 0; col < sourceCells[row].length; col++) {
-      const src = sourceCells[row][col];
+  // TASK 106 (measured on the trial): pasting a COPY into a selection whose size is a whole multiple
+  // of the copied block fills the WHOLE selection by repeating (tiling) the block; a cut, a
+  // non-multiple or a smaller selection writes the block once. The selection is kept either way.
+  const blockRows = sourceCells.length;
+  const blockCols = Math.max(...sourceCells.map((line) => line.length));
+  const dest = activeRanges(sheet)[0];
+  const tiled = !cut && !transpose && !!dest && dest.row >= 0 && dest.col >= 0 && dest.rowCount > 0 && dest.colCount > 0
+    && dest.rowCount < sheet.getRowCount() && dest.colCount < sheet.getColumnCount()
+    && (dest.rowCount > blockRows || dest.colCount > blockCols)
+    && dest.rowCount % blockRows === 0 && dest.colCount % blockCols === 0;
+  const spanRows = tiled ? dest.rowCount : blockRows;
+  const spanCols = tiled ? dest.colCount : blockCols;
+  for (let row = 0; row < spanRows; row++) {
+    for (let col = 0; col < spanCols; col++) {
+      const sr = row % blockRows, sc = col % sourceCells[sr].length; // the block repeats across a tiled target
+      const src = sourceCells[sr][sc];
       if (options.skipBlanks && blank(src.value) && !src.formula) continue;
       const tr = transpose ? target.row + col : target.row + row;
       const tc = transpose ? target.col + row : target.col + col;
@@ -152,24 +165,24 @@ export function pasteClipboard(d: Designer, mode: string, options: PasteOptions 
          * block as one shared group (`{si:n}` per cell plus a sheet-level `sharedFormulas` record
          * anchored at the block's top-left); our shared-formula coalescing reproduces that record
          * byte-identically from the per-cell references written here. */
-        const sr = source.row + row, sc = source.col + col;
-        const ref = columnLabel(sc) + String(sr + 1);
+        const srow = source.row + sr, scol = source.col + sc;
+        const ref = columnLabel(scol) + String(srow + 1);
         sheet.setFormula(tr, tc, sourceSheet === sheet ? ref : `${sheetQuote(sourceSheet.name())}!${ref}`);
         continue;
       }
       if (wantComments) {
-        const comment = sourceSheet.comments.get(source.row + row, source.col + col);
+        const comment = sourceSheet.comments.get(source.row + sr, source.col + sc);
         if (comment) sheet.comments.add(tr, tc, String(comment.text?.() ?? ''));
         continue;
       }
       if (wantValidation) {
-        const validator = sourceSheet.getDataValidator?.(source.row + row, source.col + col);
+        const validator = sourceSheet.getDataValidator?.(source.row + sr, source.col + sc);
         if (validator) sheet.setDataValidator?.(tr, tc, validator);
         continue;
       }
       if (wantWidths) {
         // "Keep Source Column Widths" is a full paste plus the column widths (TASK 75 r5 probe).
-        if (sourceSheet === sheet) sheet.setColumnWidth(tc, sourceSheet.getColumnWidth(source.col + col));
+        if (sourceSheet === sheet) sheet.setColumnWidth(tc, sourceSheet.getColumnWidth(source.col + sc));
       }
       let value: unknown = src.value;
       if (wantValue || wantFormula) {
@@ -189,7 +202,7 @@ export function pasteClipboard(d: Designer, mode: string, options: PasteOptions 
       }
       if (numberFormatOnly) mergeStyle(sheet, tr, tc, src.style, (key) => key === 'formatter');
       else if (withFormat)
-        pasteStyleOnto(sheet, sourceSheet, source.row + row, source.col + col, tr, tc,
+        pasteStyleOnto(sheet, sourceSheet, source.row + sr, source.col + sc, tr, tc,
           mode === 'source-theme' || mode === 'values-sourceformat', mode === 'no-borders',
           d.gc);
     }

@@ -17,8 +17,10 @@ import { getNamedPatterns, namedPattern, validatePattern } from './features/inpu
 import { FormulaTextBox, NameBox, StatusBar, StatusItem, findControl, findSheetControl } from './features/controls.js';
 import { colorFormula } from './features/formula-color.js';
 import { setGeneralFitLog } from './general-fit.js';
+import { parseCsvField } from './csv.js';
 import { Commands as formulaPanelCommands, FormulaEditor as FormulaPanelEditor, findControl as formulaPanelFindControl } from './features/formula-panel.js';
 import { ioNamespace } from './io-core.js';
+import { PRINT_PREVIEW_HOOK, printPreviewApi } from './print-doc.js';
 import { Collaboration } from './collaboration.js';
 import { CellBindingSource } from './features/binding.js';
 import { FloatingObject, FloatingObjectCollection, Picture } from './features/floating-objects.js';
@@ -306,7 +308,7 @@ export const Spread = {
     OutlineColumn: { OutlineColumn },
     Search: { ...Enums.Spread.Sheets.Search, SearchCondition, SearchResult },
     PDF: { PDFFontsManager },
-    Print: { ...Enums.Spread.Sheets.Print, PaperSize, PrintInfo, SheetPageInfo, WorksheetPaginator, WorkbookPaginator },
+    Print: { ...Enums.Spread.Sheets.Print, PaperSize, PrintInfo, SheetPageInfo, WorksheetPaginator, WorkbookPaginator, [PRINT_PREVIEW_HOOK]: printPreviewApi },
     Theme, ThemeColors, ThemeFonts, Themes, ThemeFont, ColorScheme,
     CustomThemeManagerBase, CustomDocPropsManager, SheetTabStyleManager,
     PivotTableManager,
@@ -367,6 +369,14 @@ Object.defineProperty(Spread.Sheets, '_formulaColorSegments', {
 // cell). Hidden internal hook (not part of the public contract).
 Object.defineProperty(Spread.Sheets, '_generalText', {
   value: (value: unknown) => new GeneralFormatter('General').format(value),
+  enumerable: false,
+  configurable: true,
+  writable: true,
+});
+// TASK 128: full CSV field conversion (culture-aware `General` parse plus the number format
+// percent / grouped / exponent cells). Hidden internal hook for the IO add-in.
+Object.defineProperty(Spread.Sheets, '_csvParseField', {
+  value: (raw: string) => parseCsvField(raw),
   enumerable: false,
   configurable: true,
   writable: true,

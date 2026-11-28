@@ -204,3 +204,72 @@ describe('tableAt', () => {
     expect(tableAt({ tables: { all: () => [table] } }, 6, 2)).toBeNull();
   });
 });
+
+describe('header context menu keeps a multi row/column selection (TASK 106)', () => {
+  it('Insert/Delete/Hide on a row header keep a 3-row selection (act on all 3 rows)', () => {
+    const sheet = fakeSheet({ getSelections: () => [{ row: 1, col: -1, rowCount: 3, colCount: -1 }] });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('row', 2, -1));
+    for (const label of ['Insert', 'Delete', 'Hide']) {
+      sheet.setSelection.mockClear();
+      entry(items, label).action();
+      // The right-clicked row (2) is already inside the whole-row selection -> the selection is kept,
+      // so setSelection is NOT called to collapse it to a single row.
+      expect(sheet.setSelection).not.toHaveBeenCalledWith(2, -1, 1, -1);
+    }
+    expect(d.executeBuiltin).toHaveBeenCalledWith('insertSheetRows');
+    expect(d.executeBuiltin).toHaveBeenCalledWith('deleteSheetRows');
+    expect(d.executeBuiltin).toHaveBeenCalledWith('hideRows');
+  });
+
+  it('Insert/Delete/Hide on a column header keep a multi-column selection', () => {
+    const sheet = fakeSheet({ getSelections: () => [{ row: -1, col: 2, rowCount: -1, colCount: 3 }] });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('col', -1, 3));
+    for (const label of ['Insert', 'Delete', 'Hide']) {
+      sheet.setSelection.mockClear();
+      entry(items, label).action();
+      expect(sheet.setSelection).not.toHaveBeenCalledWith(-1, 3, -1, 1);
+    }
+  });
+
+  it('still focuses the single header when the selection does not cover it (cell selection)', () => {
+    const sheet = fakeSheet({ getSelections: () => [{ row: 5, col: 5, rowCount: 1, colCount: 1 }] });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('row', 2, -1));
+    entry(items, 'Insert').action();
+    expect(sheet.setSelection).toHaveBeenCalledWith(2, -1, 1, -1);
+  });
+});
+
+describe('cell context menu and the Paste Options row (TASK 106)', () => {
+  const block = [{ row: 3, col: 9, rowCount: 1, colCount: 4 }]; // J4:M4
+  const pasteButton = (items: any[], id: string): any => entry(items, 'Paste Options:').pasteRow.find((button: any) => button.id === id);
+
+  it('a Paste Options button inside a multi-cell selection keeps the selection (trial)', () => {
+    const sheet = fakeSheet({ _clipboardMode: () => 'copy', getSelections: () => block });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('cell', 3, 11)); // right-click L4, inside J4:M4
+    pasteButton(items, 'pasteValues').action();
+    expect(sheet.setSelection).not.toHaveBeenCalled();
+    expect(sheet.setActiveCell).not.toHaveBeenCalled();
+    expect(d.executeBuiltin).toHaveBeenCalledWith('pasteValues');
+  });
+
+  it('a Paste Options button outside the selection still re-anchors to the clicked cell', () => {
+    const sheet = fakeSheet({ _clipboardMode: () => 'copy', getSelections: () => block });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('cell', 6, 6));
+    pasteButton(items, 'pasteAll').action();
+    expect(sheet.setActiveCell).toHaveBeenCalledWith(6, 6);
+    expect(sheet.setSelection).toHaveBeenCalledWith(6, 6, 1, 1);
+  });
+
+  it('the other entries keep re-anchoring on the right-clicked cell', () => {
+    const sheet = fakeSheet({ getSelections: () => block });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('cell', 3, 11));
+    entry(items, 'Clear Contents').action();
+    expect(sheet.setSelection).toHaveBeenCalledWith(3, 11, 1, 1);
+  });
+});

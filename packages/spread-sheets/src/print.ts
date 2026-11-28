@@ -9,6 +9,9 @@
 import { GC } from './generated/enums.js';
 import type { Worksheet } from './worksheet.js';
 import type { Workbook } from './workbook.js';
+import { instanceProperties } from './not-implemented.js';
+import { canvasFont } from './primitives.js';
+import { measureContext } from './sheet-layout.js';
 
 const Print = GC.Spread.Sheets.Print;
 
@@ -286,6 +289,30 @@ export interface PageHeaderFooterInput {
   footer?: Partial<PageSectionOptions>;
 }
 
+/** Whether a cell blocks text overflow (official Excel semantics: any value,
+ *  formula or text blocks neighbours from spilling through; formatting alone
+ *  does not). TASK 117 probes `v2-official-*`. */
+export function printCellHasContent(sheet: Worksheet, row: number, col: number): boolean {
+  if (row < 0 || col < 0) return true;
+  const cell = sheet.area().cells.get(row, col);
+  if (cell) {
+    if (cell.value != null) return true;
+    if ((cell as { formula?: string }).formula) return true;
+  }
+  return !!(sheet.getFormula?.(row, col) ?? '');
+}
+
+/**
+ * Canvas text-align for a printed cell (TASK 117): official `HorizontalAlign`
+ * is left=0, center=1, right=2, general=3, centerContinuous=4; under `general`
+ * numbers and dates print right, booleans centred, text left.
+ */
+export function printTextAlign(style: object, value: unknown): 'left' | 'center' | 'right' {
+  const h = (style as { hAlign?: unknown }).hAlign as number | undefined;
+  const align = h === undefined || h === null || h === 3 ? (typeof value === 'number' || value instanceof Date ? 2 : typeof value === 'boolean' ? 1 : 0) : Number(h);
+  return align === 1 || align === 4 ? 'center' : align === 2 ? 'right' : 'left';
+}
+
 /**
  * Printing options for one worksheet. Every accessor is a get/set pair that
  * returns `this` after a set, matching the reference component's chaining.
@@ -318,7 +345,12 @@ export class PrintInfo {
     return { ...PRINT_INFO_DEFAULTS.margin, ...(this._marginRaw ?? {}) };
   }
   private _paperSize = new PaperSize();
-  private _pageHeaderFooter: PageCustomHeaderFooterOptions = { normal: cloneHeaderFooter(undefined) };
+  /**
+   * Last object assigned to `pageHeaderFooter()`, kept verbatim (official
+   * TASK 117 probe: the getter and the JSON echo exactly what was set — no
+   * empty-string padding); null means never assigned.
+   */
+  private _pageHeaderFooter: PageCustomHeaderFooterOptions | null = null;
   /** Unbound fallback for the print-area range. */
   private _range = { rowStart: -1, rowEnd: -1, columnStart: -1, columnEnd: -1 };
 
@@ -344,6 +376,10 @@ export class PrintInfo {
         imageSrc: String(item.imageSrc ?? ''), page: String(item.page ?? 'all'),
       }));
     } else stored = Number(value);
+    // Official (TASK 117 probe): fitPagesWide(0)/fitPagesTall(0) mean "auto"
+    // and are normalised to -1 — the getter answers -1 and the value leaves
+    // the serialised JSON (it deep-equals the default again).
+    if ((name === 'fitPagesTall' || name === 'fitPagesWide') && stored === 0) stored = -1;
     // Same-type key/value pair; Object.assign keeps this type-safe without an assertion.
     Object.assign(this._plain, { [name]: stored });
     // Like the reference: assigning a plain field back to its default value
@@ -423,12 +459,10 @@ export class PrintInfo {
   pageHeaderFooter(): PageCustomHeaderFooterOptions;
   pageHeaderFooter(value: Partial<Record<'normal' | 'first' | 'odd' | 'even', PageHeaderFooterInput>>): this;
   pageHeaderFooter(value?: Partial<Record<'normal' | 'first' | 'odd' | 'even', PageHeaderFooterInput>>): PageCustomHeaderFooterOptions | this {
-    if (value === undefined) return structuredClone(this._pageHeaderFooter);
-    const next: PageCustomHeaderFooterOptions = {};
-    for (const key of ['normal', 'first', 'odd', 'even'] as const)
-      if (value[key]) next[key] = cloneHeaderFooter(value[key]);
-    if (!next.normal) next.normal = cloneHeaderFooter(undefined);
-    this._pageHeaderFooter = next;
+    if (value === undefined) return structuredClone(this._pageHeaderFooter ?? { normal: cloneHeaderFooter(undefined) });
+    // The reference stores the assigned object verbatim (TASK 117 probe: the
+    // getter and the JSON echo exactly the given keys — no padding).
+    this._pageHeaderFooter = structuredClone(value) as PageCustomHeaderFooterOptions;
     this._touched.add('pageHeaderFooter');
     this._change?.();
     return this;
@@ -451,7 +485,7 @@ export class PrintInfo {
     if (!this._sheet) return null;
     const name = this._sheet.getCustomName(PRINT_AREA_NAME);
     if (!name) return null;
-    const expression = String(name.getExpression() ?? '');
+    const expression = name._formulaText() || String(name.getExpression() ?? '');
     const match = /\$?([A-Za-z]{1,3})\$?(\d+):\$?([A-Za-z]{1,3})\$?(\d+)/.exec(expression);
     if (!match) return null;
     const colIndex = (letters: string): number => {
@@ -505,7 +539,10 @@ export class PrintInfo {
     if (!json) return;
     for (const key of Object.keys(this._plain))
       if (json[key] !== undefined) {
-        Object.assign(this._plain, { [key]: json[key] });
+        let value = json[key];
+        // Same "0 means auto (-1)" normalisation as the public setters (TASK 117).
+        if ((key === 'fitPagesTall' || key === 'fitPagesWide') && Number(value) === 0) value = -1;
+        Object.assign(this._plain, { [key]: value });
         this._touched.add(key);
       }
     if (json.margin) {
@@ -517,11 +554,7 @@ export class PrintInfo {
       this._touched.add('paperSize');
     }
     if (json.pageHeaderFooter) {
-      const from = json.pageHeaderFooter as Partial<Record<'normal' | 'first' | 'odd' | 'even', PageHeaderFooterInput>>;
-      const next: PageCustomHeaderFooterOptions = {};
-      for (const key of ['normal', 'first', 'odd', 'even'] as const)
-        if (from[key]) next[key] = cloneHeaderFooter(from[key]);
-      this._pageHeaderFooter = next.normal ? next : { normal: cloneHeaderFooter(undefined) };
+      this._pageHeaderFooter = structuredClone(json.pageHeaderFooter) as PageCustomHeaderFooterOptions;
       this._touched.add('pageHeaderFooter');
     }
     for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'] as const)
@@ -550,7 +583,7 @@ export class PrintInfo {
       const isDefault = Object.keys(m).length === keys.length && keys.every((k) => m[k] === d[k]);
       if (!isDefault) result.margin = { ...m };
     }
-    if (this._touched.has('pageHeaderFooter')) result.pageHeaderFooter = structuredClone(this._pageHeaderFooter);
+    if (this._touched.has('pageHeaderFooter') && this._pageHeaderFooter) result.pageHeaderFooter = structuredClone(this._pageHeaderFooter);
     if (!this._sheet)
       for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'] as const)
         if (this._touched.has(key)) result[key] = this._range[key];
@@ -573,11 +606,73 @@ export class PrintInfo {
   }
 
   /** Page content bounds: the print area when set, otherwise the used range. */
-  _contentBounds(sheet: Worksheet): { row1: number; col1: number; row2: number; col2: number } {
+  /**
+   * Rows/columns actually printed. The reference takes the union of cell
+   * values/formulas, cells that only carry a style, spans, and the rectangles
+   * of pictures and shapes (TASK 117 probes a/f/i/v), ignores content lying
+   * beyond the sheet's current row/column count (probe s) and answers a
+   * completely empty sheet with no pages at all (probe m). Comments,
+   * row/column styles and DOM floating objects do not count (probes p/q/x).
+   */
+  _contentBounds(sheet: Worksheet): { row1: number; col1: number; row2: number; col2: number } | null {
     const area = this._printArea();
     if (area) return area;
-    const used = sheet._usedRange();
-    return { row1: 0, col1: 0, row2: Math.max(used.row, 0), col2: Math.max(used.col, 0) };
+    const rows = sheet._rowLayout(), cols = sheet._columnLayout();
+    let row2 = -1, col2 = -1;
+    const put = (r: number, c: number): void => {
+      if (r >= 0 && r < rows.count && r > row2) row2 = r;
+      if (c >= 0 && c < cols.count && c > col2) col2 = c;
+    };
+    for (const [r, c, cell] of sheet.area().cells.entries())
+      if (cell.value != null || (cell as { formula?: string }).formula || (cell as { style?: unknown }).style) put(r, c);
+    // Bound sheets hold their rows in a data view, not in the cell store;
+    // their `_usedRange()` override answers the view extent. A plain sheet's
+    // `_usedRange()` always answers at least (0,0), which must not be taken
+    // as content (probe m: an empty sheet prints no pages).
+    if (typeof (sheet as unknown as { getDataView?: unknown }).getDataView === 'function') {
+      const bound = sheet._usedRange();
+      put(bound.row, bound.col);
+    }
+    for (const span of sheet.area().spans) put(span.row + span.rowCount - 1, span.col + span.colCount - 1);
+    const lastTouched = (layout: { indexAtOffset(o: number): number; count: number }, end: number): number =>
+      Math.max(0, Math.min(layout.indexAtOffset(Math.max(0, end) - 0.5), layout.count - 1));
+    for (const pic of sheet.pictures.all())
+      put(lastTouched(rows, Number(pic.y()) + Number(pic.height())), lastTouched(cols, Number(pic.x()) + Number(pic.width())));
+    for (const shape of sheet.shapes?.all() ?? [])
+      put(lastTouched(rows, Number(shape.y()) + Number(shape.height())), lastTouched(cols, Number(shape.x()) + Number(shape.width())));
+    if (row2 < 0 || col2 < 0) return null;
+    // Overflow spill (TASK 117 probe `v2-official-inv.pdf`: the sheet's data
+    // ends at column H, but the long `TOTALE …` text spills into the empty
+    // columns I–J and the reference answers an extra column band that carries
+    // the overflow tail). Left/general-text and centred text spill right when
+    // every cell between them and the spill end is empty; a value blocks the
+    // spill at its left edge. Requires text measurement, so it silently
+    // stays off in non-browser environments (unit tests cover the geometry
+    // without spill via the print area).
+    try {
+      const ctx = measureContext(sheet);
+      for (const [r, c, cell] of sheet.area().cells.entries()) {
+        if (r < 0 || c < 0 || r > row2 || c > col2) continue;
+        const style = sheet.getActualStyle(r, c) as { wordWrap?: boolean; hAlign?: number } | undefined;
+        if (!style || style.wordWrap) continue;
+        const text = sheet.getText(r, c);
+        if (!text) continue;
+        const align = printTextAlign(style, cell.value);
+        if (align === 'right') continue;
+        ctx.font = canvasFont(style as Record<string, unknown>);
+        const natural = cols.prefixSum(c) + cols.getSize(c);
+        let edge = Math.max(natural, cols.prefixSum(c) + 2 + ctx.measureText(text).width + 2);
+        if (align === 'center') {
+          // Centred text spills both ways; only the right edge widens col2.
+          edge = Math.max(edge, cols.prefixSum(c) + cols.getSize(c) / 2 + ctx.measureText(text).width / 2 + 2);
+        }
+        for (let k = c + 1; k < cols.count && cols.prefixSum(k) < edge; k++)
+          if (printCellHasContent(sheet, r, k)) { edge = cols.prefixSum(k); break; }
+        const last = Math.min(cols.indexAtOffset(Math.max(0, edge - 0.5)), cols.count - 1);
+        if (last > col2) col2 = last;
+      }
+    } catch { /* no canvas: keep the un-spilled range */ }
+    return { row1: 0, col1: 0, row2, col2 };
   }
 }
 
@@ -714,7 +809,13 @@ export class WorksheetPaginator {
     const paper = pi.paperSize();
     const landscape = pi.orientation() === Print.PrintPageOrientation.landscape;
     const paperW = paperSizePx(landscape ? paper.height() : paper.width());
-    const paperH = paperSizePx(landscape ? paper.width() : paper.height());
+    // Trial (TASK 117 MediaBox/preview probes): the page HEIGHT is quantized to
+    // whole pixels (`Math.floor`), and the built-in A4 table loses one more
+    // pixel — portrait 793.7008x1121px, landscape 1122.5197x792px — while the
+    // width axis keeps the exact conversion. A4 letter/legal land on integers
+    // already, so only the fractional metric kinds show the floor.
+    const paperH = Math.floor(paperSizePx(landscape ? paper.width() : paper.height()))
+      - (paper.kind() === Print.PaperKind.a4 ? 1 : 0);
     const margin = pi._marginEffective();
     const area = {
       x: paperSizePx(margin.left),
@@ -723,6 +824,13 @@ export class WorksheetPaginator {
       height: Math.max(1, paperH - paperSizePx(margin.top) - paperSizePx(margin.bottom)),
     };
     const bounds = pi._contentBounds(sheet);
+    if (!bounds) {
+      // Reference (TASK 117 probe m): a sheet with no printable content answers
+      // zero pages, not one blank page.
+      this._vertical = 0;
+      this._horizontal = 0;
+      return;
+    }
     const rowLayout = sheet._rowLayout();
     const colLayout = sheet._columnLayout();
     const showRowHeader = resolveVisibility(pi.showRowHeader(), sheet.options.rowHeaderVisible !== false);
@@ -758,6 +866,10 @@ export class WorksheetPaginator {
       const avail = area.height - colHeaderHeight - repeatRowSize;
       if (needed > 0) scale = Math.min(scale, (avail * fitH) / needed);
     }
+    // Official (TASK 117 probe `v2-official-fit1w.pdf`: 13.5 pt row pitch =
+    // 615/678 floored): a fit-to-page shrink is rounded DOWN to whole
+    // percent before it is applied.
+    if ((fitW > 0 || fitH > 0) && scale < base) scale = Math.floor(scale * 100) / 100;
     const manualRow = (i: number): boolean => sheet.getRowPageBreak(i);
     const manualCol = (i: number): boolean => sheet.getColumnPageBreak(i);
     const rowSplit = splitAxis(bodyRowLayout, bounds.row1, bounds.row2, manualRow, area.height - colHeaderHeight - repeatRowSize * scale, scale);
@@ -943,3 +1055,15 @@ export function printPageStarts(sheet: Worksheet): { rows: number[]; cols: numbe
   }
   return { rows: [...seenRows].sort((a, b) => a - b), cols: [...seenCols].sort((a, b) => a - b) };
 }
+
+// PrintInfo's chainable accessors are created on each instance by the class
+// fields above; these prototype accessors give every declared member its own
+// descriptor (TASK 105, same pattern as `Range.row`), so no `NotImplemented`
+// fallback is installed for PrintInfo.
+instanceProperties(
+  PrintInfo,
+  'bestFitColumns', 'bestFitRows', 'blackAndWhite', 'centering', 'columnEnd', 'columnStart', 'differentFirstPage',
+  'differentOddAndEvenPages', 'firstPageNumber', 'fitPagesTall', 'fitPagesWide', 'pageOrder', 'pageRange',
+  'qualityFactor', 'repeatColumnEnd', 'repeatColumnStart', 'repeatRowEnd', 'repeatRowStart', 'rowEnd', 'rowStart',
+  'showBorder', 'showColumnHeader', 'showGridLine', 'showRowHeader', 'useMax', 'watermark', 'zoomFactor',
+);

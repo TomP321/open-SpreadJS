@@ -18,7 +18,9 @@ export { Condition, ConditionRuleBase } from './cf-base.js';
 
 export class NormalConditionRule extends ConditionRuleBase {
   operatorValue?: number;
-  textValue = '';
+  // TASK 115: the trial's `text()` getter reports null when unset (probe: imported cellIs rule),
+  // not an empty string.
+  textValue: string | null = null;
   formulaValue = '';
   typeValue = 0;
   rankValue = 1;
@@ -43,7 +45,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.operatorValue = operator;
     this.value1Value = value1;
     this.value2Value = value2;
-    this.textValue = text ?? '';
+    this.textValue = text ?? null;
     this.formulaValue = formula ?? '';
     this.typeValue = type ?? 0;
     this.rankValue = rank ?? 1;
@@ -66,7 +68,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  text(value?: string): string | this {
+  text(value?: string): string | null | this {
     if (value === undefined) return this.textValue;
     this.textValue = value;
     this.syncCondition();
@@ -139,10 +141,15 @@ export class NormalConditionRule extends ConditionRuleBase {
         }
         return outer;
       }
-      return new Condition(CFType.cellValueCondition, {
-        compareType: this.operatorValue,
-        expected: this.value1Value,
-      });
+      const cellValueArgs: JsonRecord = { compareType: this.operatorValue, expected: this.value1Value };
+      // TASK 115 (probe): the trial's cellValue condition carries treatNullValueAsZero=true, the
+      // rule ranges and, when the XLSX stored a formula, condition.formula as well.
+      cellValueArgs.treatNullValueAsZero = true;
+      if (this.formulaValue) cellValueArgs.formula = this.formulaValue;
+      const cond = new Condition(CFType.cellValueCondition, cellValueArgs);
+      cond.treatNullValueAsZero(true);
+      cond.ranges(this.rangesValue);
+      return cond;
     }
     if (type === RuleType.specificTextRule) {
       const map: Record<number, number> = { 0: 6, 1: 7, 2: 2, 3: 4 };
@@ -216,7 +223,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   override readJSON(json: JsonRecord): void {
     super.readJSON(json);
     if (json.operator !== undefined) this.operatorValue = Number(json.operator);
-    if (json.text !== undefined) this.textValue = String(json.text);
+    if (json.text !== undefined) this.textValue = json.text === null ? null : String(json.text);
     if (json.formula !== undefined) this.formulaValue = String(json.formula);
     if (json.type !== undefined) this.typeValue = Number(json.type);
     if (json.rank !== undefined) this.rankValue = Number(json.rank);
@@ -333,15 +340,15 @@ export class ScaleRule extends ConditionRuleBase {
   }
   override readJSON(json: JsonRecord): void {
     super.readJSON(json);
-    if (json.minType !== undefined) this.minTypeValue = Number(json.minType);
+    if (json.minType !== undefined) this.minTypeValue = json.minType === null ? (null as unknown as number) : Number(json.minType);
     if (json.minValue !== undefined) { this.minValueValue = json.minValue as number | string; this._minValueSet = true; }
-    if (json.minColor !== undefined) this.minColorValue = String(json.minColor);
-    if (json.midType !== undefined) this.midTypeValue = Number(json.midType);
+    if (json.minColor !== undefined) this.minColorValue = json.minColor === null ? (null as unknown as string) : String(json.minColor);
+    if (json.midType !== undefined) this.midTypeValue = json.midType === null ? (null as unknown as number) : Number(json.midType);
     if (json.midValue !== undefined) { this.midValueValue = json.midValue as number | string; this._midValueSet = true; }
-    if (json.midColor !== undefined) this.midColorValue = String(json.midColor);
-    if (json.maxType !== undefined) this.maxTypeValue = Number(json.maxType);
+    if (json.midColor !== undefined) this.midColorValue = json.midColor === null ? (null as unknown as string) : String(json.midColor);
+    if (json.maxType !== undefined) this.maxTypeValue = json.maxType === null ? (null as unknown as number) : Number(json.maxType);
     if (json.maxValue !== undefined) { this.maxValueValue = json.maxValue as number | string; this._maxValueSet = true; }
-    if (json.maxColor !== undefined) this.maxColorValue = String(json.maxColor);
+    if (json.maxColor !== undefined) this.maxColorValue = json.maxColor === null ? (null as unknown as string) : String(json.maxColor);
   }
 }
 
@@ -358,6 +365,14 @@ export class DataBarRule extends ScaleRule {
   ) {
     super(RuleType.dataBarRule, minType, minValue, undefined, undefined, undefined, undefined, maxType, maxValue, undefined, ranges);
     this.colorValue = color;
+    // TASK 115: the trial's DataBarRule reports `null` (not a default) for the scale slots it
+    // never uses — mid* and the min/max colours stay null unless explicitly set (probe off-cf1:
+    // reading a 2-cfvo dataBar gives minColor/midColor/midType/midValue/maxColor === null).
+    this.midTypeValue = null as unknown as number;
+    this.midValueValue = null as unknown as number | string;
+    this.midColorValue = null as unknown as string;
+    this.minColorValue = null as unknown as string;
+    this.maxColorValue = null as unknown as string;
   }
   color(value?: string): unknown {
     if (value === undefined) return this.colorValue;
@@ -482,16 +497,28 @@ export class IconCriterion {
 }
 
 export class IconSetRule extends ScaleRule {
-  iconSet = 0;
+  iconSet: number | string = 0;
   override evaluate(): Style | null { return null; }
   criteria: IconCriterion[] = [];
-  iconInfos: { iconSetType: number; iconIndex: number }[] = [];
+  iconInfos: { iconSetType: number | string; iconIndex: number }[] = [];
   reverse = false;
   iconOnly = false;
-  constructor(iconSetType: number, ranges: Range[]) {
+  constructor(iconSetType: number | string, ranges: Range[]) {
     super(RuleType.iconSetRule, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, ranges);
     this.iconSet = iconSetType;
     this.resetCriteria();
+    // TASK 115: the trial's IconSetRule never exposes the scale slots (its icons use `iconCriteria`) —
+    // the min*/mid*/max* getters report null, except midValue 50 and maxType autoMax(7)
+    // (probe: fresh addIconSetRule('3TrafficLights1') and Excel-made iconSet import agree).
+    this.minTypeValue = null as unknown as number;
+    this.minValueValue = null as unknown as number | string;
+    this.minColorValue = null as unknown as string;
+    this.midTypeValue = null as unknown as number;
+    this.midValueValue = 50;
+    this.midColorValue = null as unknown as string;
+    this.maxTypeValue = 7;
+    this.maxValueValue = null as unknown as number | string;
+    this.maxColorValue = null as unknown as string;
   }
   private resetCriteria(): void {
     const count = iconCount(this.iconSet);
@@ -504,7 +531,7 @@ export class IconSetRule extends ScaleRule {
   static getIcon(iconSetType: number, iconIndex: number): unknown {
     return { iconSetType, iconIndex };
   }
-  iconSetType(value?: number): number | this {
+  iconSetType(value?: number | string): number | string | this {
     if (value === undefined) return this.iconSet;
     this.iconSet = value;
     this.resetCriteria();
@@ -515,7 +542,7 @@ export class IconSetRule extends ScaleRule {
     this.criteria = value;
     return this;
   }
-  icons(iconInfos?: { iconSetType: number; iconIndex: number }[]): { iconSetType: number; iconIndex: number }[] | this {
+  icons(iconInfos?: { iconSetType: number | string; iconIndex: number }[]): { iconSetType: number | string; iconIndex: number }[] | this {
     if (iconInfos === undefined) return this.iconInfos;
     this.iconInfos = iconInfos;
     return this;
@@ -547,9 +574,19 @@ export class IconSetRule extends ScaleRule {
   }
   override readJSON(json: JsonRecord): void {
     super.readJSON(json);
+    // TASK 115: restore the icon set itself (numeric enum or name) — imported XLSX layouts carry
+    // `iconSetType`, and without it the rule fell back to 3Arrows/0 and resetCriteria lost the
+    // threshold values read below.
+    if (json.iconSetType !== undefined) {
+      const set = typeof json.iconSetType === 'number' ? json.iconSetType : String(json.iconSetType);
+      if (set !== this.iconSet) {
+        this.iconSet = set;
+        this.resetCriteria();
+      }
+    }
     if (json.iconCriteria !== undefined) {
       this.criteria = (json.iconCriteria as JsonRecord[]).map(
-        (raw) => new IconCriterion(!!raw.isGreaterThanOrEqualTo, Number(raw.iconValueType), raw.iconValue),
+        (raw) => new IconCriterion(!!raw.isGreaterThanOrEqualTo, Number(raw.iconValueType), raw.iconValue ?? raw.value),
       );
     }
     if (json.icons !== undefined) {
@@ -564,7 +601,10 @@ export class IconSetRule extends ScaleRule {
     if (json.showIconOnly !== undefined) this.iconOnly = !!json.showIconOnly;
   }
 }
-function iconCount(iconSet: number): number {
+function iconCount(iconSet: number | string): number {
+  // TASK 115: a string icon-set name (`'3TrafficLights1'` — stored verbatim by the
+  // reference when passed) carries its count in the leading digit.
+  if (typeof iconSet === 'string') return Math.max(3, Math.min(5, Number(iconSet[0]) || 3));
   if (iconSet <= 9) return 3;
   if (iconSet <= 14) return 4;
   return 5;
@@ -856,8 +896,13 @@ export class ConditionalFormats {
   ): ConditionRuleBase {
     return this.addRule(new DataBarRule(minType, minValue, maxType, maxValue, color, ranges));
   }
-  addIconSetRule(iconSetType: number, ranges: Range[]): ConditionRuleBase {
-    return this.addRule(new IconSetRule(iconSetType, ranges));
+  addIconSetRule(iconSetType: number | string, ...args: unknown[]): ConditionRuleBase {
+    // TASK 115 (official trial probe): the reference accepts the documented
+    // `(iconSetType, ranges)` pair AND the older `(iconSetType, filterConditionType, ranges)`
+    // call shape used in many samples — the LAST array argument is the ranges either way,
+    // and string icon-set names (`'3TrafficLights1'`) are stored verbatim. It never throws.
+    const ranges = args.filter((a): a is Range[] => Array.isArray(a)).pop() as Range[] | undefined;
+    return this.addRule(new IconSetRule(iconSetType, ranges ?? []));
   }
   addRowStateRule(state: number, style: Style | Style[], ranges: Range[]): ConditionRuleBase {
     const rule = new StateRule(RuleType.rowStateRule, Array.isArray(style) ? style[0] : style, ranges);
@@ -949,15 +994,36 @@ export class ConditionalFormats {
         if (max === min) { visual = { ...(visual ?? {}), backColor: String(scale.minColor()) }; continue; }
         const t = (value - min) / (max - min);
         if (type === RuleType.twoScaleRule)
-          visual = { ...(visual ?? {}), backColor: mixColor(String(scale.minColor()), String(scale.maxColor()), t, this._xlsxImported ? Math.floor : Math.round) };
+          // TASK 115 (trial probe, live Designer 2026-11-26): a TWO-colour scale normalises
+          // its endpoint colours (min 'red' answers 'rgba(255,0,0,1)') and floors the channel
+          // mix (0.5 between red and green answers 127, not 128); the verbatim stored string
+          // is a THREE-scale outer-anchor behaviour only.
+          visual = { ...(visual ?? {}), backColor: mixColor(String(scale.minColor()), String(scale.maxColor()), t, Math.floor) };
         else {
           const mid = scaleValue(this.sheet as { getValue(r: number, c: number): unknown }, scale, values, Number(scale.midType()), scale.midValue() as number | string, false);
-          visual = {
-            ...(visual ?? {}),
-            backColor: value <= mid
-              ? mixColor(String(scale.minColor()), String(scale.midColor()), mid === min ? 0 : (value - min) / (mid - min), this._xlsxImported ? Math.floor : Math.round)
-              : mixColor(String(scale.midColor()), String(scale.maxColor()), max === mid ? 1 : (value - mid) / (max - mid), this._xlsxImported ? Math.floor : Math.round),
-          };
+          // TASK 115 (official trial probe): the three cfvo anchors are (value, colour) pairs
+          // that the reference SORTS by value before interpolating — `num 1 / max / percent 25`
+          // on data 1..5 renders red@1, mid@2, max@5 (percent < data max), which positional
+          // segmenting cannot reproduce. With anchors in natural order this equals the classic
+          // two-segment formula, so normal files are unaffected.
+          // TASK 115 (official trial probe): the reference sorts the three cfvo VALUES by
+          // magnitude and applies the colours in SLOT order (min/mid/max colour strings as
+          // given) — probe ours-cf: cfvos num 1 / max(=5) / percent 25(=2) with colours
+          // red/yellow/green render red@1, yellow@2, green@5. With anchors in natural order
+          // this equals the classic two-segment formula, so normal files are unaffected.
+          const colorsBySlot = [String(scale.minColor()), String(scale.midColor()), String(scale.maxColor())];
+          const ranked: [number, string][] = [min, mid, max].slice().sort((a, b) => a - b).map((v, k) => [v, colorsBySlot[k]]);
+          let color = ranked[0][1];
+          if (value >= ranked[ranked.length - 1][0]) color = ranked[ranked.length - 1][1];
+          else if (value > ranked[0][0]) for (let k = 1; k < ranked.length; k++)
+            if (value <= ranked[k][0]) {
+              // The reference answers the stored colour STRING only at the OUTER anchors and
+              // a mixed rgba everywhere else — including AT the mid anchor (probe
+              // colorsPercentMid: mid cell = rgba(255,255,0,1), not the '#ffff00' string).
+              color = mixColor(ranked[k - 1][1], ranked[k][1], ranked[k][0] === ranked[k - 1][0] ? 1 : (value - ranked[k - 1][0]) / (ranked[k][0] - ranked[k - 1][0]), Math.floor);
+              break;
+            }
+          visual = { ...(visual ?? {}), backColor: color };
         }
       } else if (type === RuleType.dataBarRule) {
         const barRule = rule as DataBarRule;

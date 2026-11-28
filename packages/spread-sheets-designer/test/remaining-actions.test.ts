@@ -265,5 +265,5 @@ describe('M6b command regressions', () => {
     submits[4]({ password: '', allowSelectLocked: true });
     expect(sheet.options.isProtected).toBe(true);
     expect(sheet.hasPassword()).toBe(false);
-  });
+  }, 20_000); // key derivation is deliberately slow: 2.7 s alone, >5 s with the machine at load 40 (supervisor, 2026-11-28)
 });

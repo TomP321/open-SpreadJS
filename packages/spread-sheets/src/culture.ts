@@ -194,7 +194,9 @@ CultureManager.addCultureInfo('ja-jp', japanese);
 // names, empty AM/PM designators); no official Italian culture exists in the trial,
 // so nothing here was sampled from a reference implementation. `listSeparator`
 // follows the d.ts contract (the separator of formula arguments) and reports ';'.
-// Formula *parsing* in this build stays ',' for every culture — see docs/STATUS.md.
+// Formula parsing/display follows the ACTIVE calc language package (TASK 89), whose
+// separators match this culture; the culture fields themselves drive number/date
+// formatting and parsing (TASK 88/114).
 // The language object is the core UI string table (see src/localization.ts).
 const italian = new CultureInfo();
 Object.assign(italian, {
@@ -210,3 +212,14 @@ italian.predefinedFormats = italianFormats.predefinedFormats;
 italian.instanceType = italianFormats.instanceType;
 italian._setName('it-IT');
 CultureManager.addCultureInfo('it-it', italian, italianStrings);
+import { instanceProperties } from './not-implemented.js';
+
+// The culture data fields are stored on every CultureInfo instance by the
+// constructors (the trial does the same — probes `culture:ctor-own`); these
+// lazy prototype accessors give each declared member its own descriptor
+// (TASK 105). `equalCharacters`/`fontScriptCode` keep the trial's unset value.
+instanceProperties(
+  CultureInfo,
+  'DateTimeFormat', 'displayName', 'equalCharacters', 'fontScriptCode', 'id', 'LocalNumberFormat', 'NumberFormat',
+  'paperKind', 'predefinedFormats', 'TextFormat',
+);

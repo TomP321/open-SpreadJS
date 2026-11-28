@@ -8,8 +8,9 @@
  */
 import { asRecord } from './object-access.js';
 import { GC } from './generated/enums.js';
-import { Range, Style, getFont, parseFontParts, recomposeFont } from './primitives.js';
-import { GeneralFormatter } from './formatter.js';
+import { LineBorder, Range, Style, getFont, parseFontParts, recomposeFont } from './primitives.js';
+import { resolveThemeColor, splitThemeName, themeFromValue } from './themes.js';
+import { applyFormatter, GeneralFormatter } from './formatter.js';
 import { cellTypeFromJSON, defaultCellType } from './features/cell-types.js';
 import { DefaultDataValidator } from './features/data-validation.js';
 import { coordinate, subtractRange } from './sheet-common.js';
@@ -103,6 +104,13 @@ export function setDefaultStyle(sheet: Worksheet, style: Style, area = VIEW): vo
     sheet.setStyle(-1, -1, style, area);
 }
 
+/** `true` when a resolved style colour value is a theme slot display name; the
+ *  cheap prefix guard keeps the hot `getActualStyle` path free of regex work for
+ *  ordinary colours (TASK 105). */
+function _themeTokenName(value: unknown): value is string {
+  return typeof value === 'string' && /^(accent|text|background|hyperlink|followed)/i.test(value) && splitThemeName(value) !== null;
+}
+
 export function getActualStyle(sheet: Worksheet, row: number, col: number, area = VIEW, _sheetStyleOnly = false): Style {    const data = sheet.area(area);
     // The trial centres header labels: its header areas resolve to hAlign/vAlign center.
     const header = area === SheetArea.rowHeader || area === SheetArea.colHeader;
@@ -161,12 +169,51 @@ export function getActualStyle(sheet: Worksheet, row: number, col: number, area 
       const tableStyle = sheet._tableStyleAt(row, col);
       if (tableStyle) levels.push(resolve(tableStyle));
     }
-    levels.push(resolve(sheet.cell(row, col, area)?.style));
+    // TASK 115 (official trial probe, `.probe/t115` dump off-fmt): a number-format section
+    // colour (`…;[Red](#,##0.00)` on a negative value) resolves as a cascade level —
+    // `getActualStyle(0,4).foreColor === 'Red'` — with the raw colour token verbatim.
+    // It sits ABOVE the inherited levels (table style included) but BELOW the cell's own
+    // style, so an explicit `foreColor` on the cell still wins (Excel semantics).
+    const cellStyleLevel = resolve(sheet.cell(row, col, area)?.style);
+    // TASK 115: colour captured from the number-format section; applied when the cell
+    // itself carries no real colour (undefined OR the explicit-auto `null` marker).
+    let formatSectionColor: string | undefined;
+    if (area === VIEW && row >= 0 && col >= 0) {
+      const value = sheet.getValue(row, col);
+      if (typeof value === 'number' || value instanceof Date) {
+        // Read the formatter from the cascade without calling getFormatter (whose own
+        // actual-style path would recurse into this function).
+        const withFmt = [...levels, cellStyleLevel].reverse().find((l) => typeof (l as JsonRecord).formatter === 'string');
+        const pattern = withFmt ? String((withFmt as JsonRecord).formatter) : '';
+        if (pattern.includes('[')) {
+          const formattedData: { conditionalForeColor?: string } = {};
+          applyFormatter(pattern, value, formattedData);
+          // TASK 115: `foreColor === null` is the imported EXPLICIT-AUTO marker (styles.ts readStyles)
+          // — it does not block the section colour either, only an explicit colour does.
+          if (formattedData.conditionalForeColor && (cellStyleLevel.foreColor === undefined || cellStyleLevel.foreColor === null)) formatSectionColor = formattedData.conditionalForeColor;
+        }
+      }
+    }
+    levels.push(cellStyleLevel);
     if (area === VIEW && row >= 0 && col >= 0) {
       const conditional = sheet.conditionalFormats.styleFor(row, col, sheet.getValue(row, col));
       if (conditional) levels.push(resolve(conditional));
     }
     for (const level of levels) Object.assign(result, level);
+    // The section colour lands between the inherited levels and a real cell colour: a
+    // cascaded (or explicit-auto) null foreColor gives way to it, an explicit colour does not.
+    if (formatSectionColor !== undefined && result.foreColor == null) result.foreColor = formatSectionColor;
+    // TASK 105 (trial probe): the ACTUAL style resolves theme slot names through the
+    // sheet's current colour scheme - `foreColor('accent 2')` resolves to `#ed7d31`, a
+    // tinted name `accent 1 80` to its hex variant, while plain CSS colour names stay
+    // verbatim (`yellow`, `beige`). The stored (getStyle) value keeps the raw token.
+    const scheme = _themeTokenName(result.foreColor) || _themeTokenName(result.backColor)
+      ? themeFromValue(sheet._themeValue())._colorsValue()
+      : undefined;
+    if (scheme) {
+      if (_themeTokenName(result.foreColor)) result.foreColor = scheme.getColor(String(result.foreColor));
+      if (_themeTokenName(result.backColor)) result.backColor = scheme.getColor(String(result.backColor));
+    }
     /* TASK 90 round 4 (`.probe/t90/themefont.mjs`, `themefont2.mjs`, `themejson.mjs`, measured on
      * the trial): the resolved FAMILY comes from the MOST SPECIFIC cascade level that carries a
      * `fontFamily` or a `themeFont`. A level with a `themeFont` resolves its family THROUGH the
@@ -192,10 +239,37 @@ export function getActualStyle(sheet: Worksheet, row: number, col: number, area 
       }
       break;
     }
+    // TASK 107 (measured on the trial): a theme colour REFERENCE is resolved through the sheet
+    // theme when the style is READ — `backColor('Accent 1')` then `backColor()` reports
+    // `#5b9bd5` and `borderBottom()` reports `{color:'#ddebf7', style:1}` — while `getStyle()`
+    // and the workbook JSON keep writing the name (`{"backColor":"Accent 1"}`). The resolved
+    // border objects are COPIES: the stored style's own LineBorder instances are never touched.
+    resolveThemeReferences(sheet, result);
     // TASK 90: the resolved style reports the shorthand the merged parts compose into, never a
     // remembered raw fragment (`font:'bold'` -> `bold 14.6667px Calibri`), like the trial.
     recomposeFont(result);
     return result;
+}
+
+/**
+ * Replace the theme references of `backColor`/`foreColor` and of the border members of a
+ * resolved style with the colours the sheet theme gives them (`resolveThemeColor`).
+ */
+function resolveThemeReferences(sheet: Worksheet, result: Style): void {
+  const palette = sheet._themePalette();
+  for (const key of ['backColor', 'foreColor'] as const) {
+    const value = (result as JsonRecord)[key];
+    if (typeof value !== 'string') continue;
+    const resolved = resolveThemeColor(value, palette);
+    if (resolved) (result as JsonRecord)[key] = resolved;
+  }
+  for (const key of ['borderTop', 'borderBottom', 'borderLeft', 'borderRight', 'diagonalUp', 'diagonalDown'] as const) {
+    const border = (result as JsonRecord)[key] as { color?: unknown } | undefined;
+    if (!border || typeof border !== 'object' || typeof border.color !== 'string') continue;
+    const resolved = resolveThemeColor(border.color, palette);
+    if (!resolved || resolved === border.color) continue;
+    (result as JsonRecord)[key] = Object.assign(new LineBorder(), border, { color: resolved });
+  }
 }
 
 /**
@@ -265,7 +339,15 @@ export function setStyleName(sheet: Worksheet, row: number, col: number, name: s
 }
 
 export function _setStyleProperty(sheet: Worksheet, row: number, col: number, property: string, value: unknown, area = VIEW): void {
-    const style = sheet.getStyle(row, col, area) ?? new Style();
+    // TASK 119: imported cells share one Style instance per source record — clone before the
+    // in-place member write so a setCell-style edit on one cell never touches its twins.
+    const read = sheet.getStyle(row, col, area);
+    const style =
+      read === undefined || read === null
+        ? new Style()
+        : typeof read === 'string'
+          ? (read as unknown as Style) // named-style reference: like before, a member write on it throws
+          : Object.assign(new Style(), read);
     const oldValue = sheet.getActualStyle(row, col, area)[property];
     style[property] = value;
     const data = sheet.area(area);

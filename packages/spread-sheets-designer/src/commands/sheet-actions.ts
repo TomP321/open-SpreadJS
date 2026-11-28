@@ -413,10 +413,12 @@ export function sortSelection(d: Designer, ascending: boolean): void {
   // Trial (TASK 75 sweep): even a 1-row selection records a `sortState`; the sort of a
   // single row is a data no-op, so do not bail out early here.
   // The trial treats the first row as a header only when every cell of it is a
-  // non-empty string (and then sorts the remaining rows).
+  // non-empty string (and then sorts the remaining rows). TASK 107 (probe D on the trial:
+  // a 1-row selection — the header row alone, or one text cell — keeps `rowCount:1` and is
+  // never header-stripped, so the strip needs more than one row to begin with).
   if (hasHeader === null) {
-    hasHeader = true;
-    for (let c = bounds.col; c < bounds.col + bounds.colCount; c++) {
+    hasHeader = bounds.rowCount > 1;
+    for (let c = bounds.col; hasHeader && c < bounds.col + bounds.colCount; c++) {
       const value = sheet.getValue(bounds.row, c);
       if (typeof value !== 'string' || value.trim() === '') { hasHeader = false; break; }
     }

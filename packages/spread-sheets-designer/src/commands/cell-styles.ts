@@ -5,7 +5,7 @@ import type { Style, Workbook } from '../core-internals.js';
 import { createStyle } from '../core-internals.js';
 import { activeRanges, activeSheet } from './base.js';
 
-export interface CellStyleDef { name: string; group: string; value?: string; style?: Record<string, unknown>; preview?: string; /** CSS for the gallery preview when it must show the style as styled text (Titles and Headings). */ previewCss?: Record<string, string>; plain?: boolean; kind?: 'style' | 'cellType' }
+export interface CellStyleDef { name: string; /** Gallery title override (the official tile shows a truncated "Explanatory..."). */ display?: string; group: string; value?: string; style?: Record<string, unknown>; preview?: string; /** CSS for the gallery preview when it must show the style as styled text (Titles and Headings). */ previewCss?: Record<string, string>; plain?: boolean; kind?: 'style' | 'cellType'; /** Exact official properties for the workbook named style (theme tokens, Arial/Century fonts, accounting formats, borders). */ built?: Record<string, unknown>; /** The trial's `builtInId` marker recorded in the serialized named style. */ builtInId?: number }
 
 /** One cellButton for the cell-type style templates: a right-positioned button; `imageType` uses the
  *  core CellButton image enum numbering (clear=2, cancel=3, ok=4, dropdown=5); visibility: 0=always, 2=onEditing. */
@@ -80,44 +80,57 @@ const CELL_STYLES: CellStyleDef[] = [
   { name: 'NumberRange', group: 'Color, DateTime and Other Cell Type Style', kind: 'cellType', value: 'sliderRange-cellbutton' },
   { name: 'OKCancel', group: 'Color, DateTime and Other Cell Type Style', kind: 'cellType', value: 'okcancel-cellbutton' },
   { name: 'Clear', group: 'Color, DateTime and Other Cell Type Style', kind: 'cellType', value: 'clear-cellbutton' },
-  { name: 'Normal', group: 'Good, Bad and Neutral', style: {} },
-  { name: 'Bad', group: 'Good, Bad and Neutral', style: { backColor: '#ffc7ce', foreColor: '#9c0006' } },
-  { name: 'Good', group: 'Good, Bad and Neutral', style: { backColor: '#c6efce', foreColor: '#006100' } },
-  { name: 'Neutral', group: 'Good, Bad and Neutral', style: { backColor: '#ffeb9c', foreColor: '#9c6500' } },
-  { name: 'Calculation', group: 'Data And Model', style: { backColor: '#f2f2f2', foreColor: '#fa7d00', fontWeight: 'bold' } },
-  { name: 'Check Cell', group: 'Data And Model', style: { backColor: '#a5a5a5', foreColor: '#ffffff', fontWeight: 'bold' } },
-  { name: 'Explanatory...', group: 'Data And Model', style: { foreColor: '#7f7f7f', fontStyle: 'italic' } },
-  { name: 'Input', group: 'Data And Model', style: { backColor: '#ffcc99', foreColor: '#3f3f76' } },
-  { name: 'Linked Cell', group: 'Data And Model', style: { foreColor: '#fa7d00' } },
-  { name: 'Note', group: 'Data And Model', style: { backColor: '#ffffcc', borderTop: { color: '#b2b2b2', style: 1 }, borderBottom: { color: '#b2b2b2', style: 1 } } },
-  { name: 'Output', group: 'Data And Model', style: { backColor: '#f2f2f2', foreColor: '#3f3f3f', fontWeight: 'bold' } },
-  { name: 'Warning Text', group: 'Data And Model', style: { foreColor: '#ff0000' } },
-  { name: 'Hyperlink', group: 'Data And Model', style: { foreColor: '#0563c1', textDecoration: 'underline' } },
-  { name: 'Heading 1', group: 'Titles and Headings', style: { fontSize: '15pt', fontFamily: 'Calibri Light', foreColor: '#44546a' }, preview: 'Heading 1', previewCss: { borderBottom: '1px solid #44546a', fontWeight: 'bold' } },
-  { name: 'Heading 2', group: 'Titles and Headings', style: { fontSize: '13pt', fontFamily: 'Calibri Light', foreColor: '#44546a' }, preview: 'Heading 2', previewCss: { borderBottom: '1px solid #44546a', fontWeight: 'bold' } },
-  { name: 'Heading 3', group: 'Titles and Headings', style: { fontSize: '11pt', fontFamily: 'Calibri Light', foreColor: '#44546a' }, preview: 'Heading 3', previewCss: { fontWeight: 'bold' } },
-  { name: 'Heading 4', group: 'Titles and Headings', style: { fontSize: '11pt', fontFamily: 'Calibri Light', foreColor: '#44546a', fontStyle: 'italic' }, preview: 'Heading 4', previewCss: { fontWeight: 'bold', fontStyle: 'italic' } },
-  { name: 'Title', group: 'Titles and Headings', style: { fontSize: '18pt', fontFamily: 'Calibri Light', foreColor: '#44546a' }, preview: 'Title', previewCss: { fontWeight: 'normal' } },
-  { name: 'Total', group: 'Titles and Headings', style: { fontWeight: 'bold', borderTop: { color: '#000000', style: 1 }, borderBottom: { color: '#000000', style: 5 } }, preview: 'Total', previewCss: { fontWeight: 'bold', borderTop: '1px solid #44546a', borderBottom: '3px solid #44546a' } },
-  ...['20%', '40%', '60%', ''].flatMap((level, row) => ACCENTS.map((accent, index) => ({
+  /* TASK 111 (trial black-box sweep, .probe saved dumps): the gallery applies a built-in by
+   * registering a workbook-level named style with these exact properties (theme tokens stay
+   * tokens, borders with no color serialize as `{style:N}`, and the style carries the trial's
+   * `builtInId` marker) and pointing the cell's own style at it through `parentName`. */
+  { name: 'Normal', group: 'Good, Bad and Neutral', style: {}, built: {} },
+  { name: 'Bad', group: 'Good, Bad and Neutral', style: { backColor: '#ffc7ce', foreColor: '#9c0006' }, built: { backColor: '#FFC7CE', foreColor: '#9C0006', builtInId: 27 } },
+  { name: 'Good', group: 'Good, Bad and Neutral', style: { backColor: '#c6efce', foreColor: '#006100' }, built: { backColor: '#C6EFCE', foreColor: '#006100', builtInId: 26 } },
+  { name: 'Neutral', group: 'Good, Bad and Neutral', style: { backColor: '#ffeb9c', foreColor: '#9c6500' }, built: { backColor: '#FFEB9C', foreColor: '#9C6500', builtInId: 28 } },
+  { name: 'Calculation', group: 'Data And Model', style: { backColor: '#f2f2f2', foreColor: '#fa7d00', fontWeight: 'bold' }, built: { backColor: '#F2F2F2', foreColor: '#FCA957', font: 'bold 14.6667px Arial', themeFont: 'Body', borderLeft: { style: 1 }, borderTop: { style: 1 }, borderRight: { style: 1 }, borderBottom: { style: 1 }, builtInId: 22 } },
+  { name: 'Check Cell', group: 'Data And Model', style: { backColor: '#a5a5a5', foreColor: '#ffffff', fontWeight: 'bold' }, built: { backColor: '#A5A5A5', foreColor: '#FFFFFF', font: 'bold 14.6667px Arial', themeFont: 'Body', borderLeft: { style: 6 }, borderTop: { style: 6 }, borderRight: { style: 6 }, borderBottom: { style: 6 }, builtInId: 23 } },
+  { name: 'Explanatory Text', display: 'Explanatory...', group: 'Data And Model', style: { foreColor: '#7f7f7f', fontStyle: 'italic', fontWeight: 'bold' }, built: { foreColor: '#7F7F7F', font: 'italic bold 14.6667px Arial', themeFont: 'Body', builtInId: 53 } },
+  { name: 'Input', group: 'Data And Model', style: { backColor: '#ffcc99', foreColor: '#3f3f76' }, built: { backColor: '#FFCC99', foreColor: '#3F3F76', font: 'bold 14.6667px Arial', themeFont: 'Body', borderLeft: { style: 1 }, borderTop: { style: 1 }, borderRight: { style: 1 }, borderBottom: { style: 1 }, builtInId: 20 } },
+  { name: 'Linked Cell', group: 'Data And Model', style: { foreColor: '#fa7d00' }, built: { foreColor: '#FCA957', font: 'bold 14.6667px Arial', themeFont: 'Body', borderBottom: { color: '#FDD3A9', style: 6 }, builtInId: 24 } },
+  { name: 'Note', group: 'Data And Model', style: { backColor: '#ffffcc', borderLeft: { style: 1 }, borderTop: { style: 1 }, borderRight: { style: 1 }, borderBottom: { style: 1 } }, built: { backColor: '#FFFFCC', font: '14.6667px Arial', themeFont: 'Body', borderLeft: { style: 1 }, borderTop: { style: 1 }, borderRight: { style: 1 }, borderBottom: { style: 1 }, builtInId: 10 } },
+  { name: 'Output', group: 'Data And Model', style: { backColor: '#f2f2f2', fontWeight: 'bold' }, built: { backColor: '#F2F2F2', font: 'bold 14.6667px Arial', themeFont: 'Body', borderLeft: { style: 1 }, borderTop: { style: 1 }, borderRight: { style: 1 }, borderBottom: { style: 1 }, builtInId: 21 } },
+  { name: 'Warning Text', group: 'Data And Model', style: { foreColor: '#ff3030' }, built: { foreColor: '#FF3030', font: '14.6667px Arial', themeFont: 'Body', builtInId: 11 } },
+  { name: 'Hyperlink', group: 'Data And Model', style: { foreColor: '#0563c1', textDecoration: 'underline' }, built: { foreColor: 'hyperlink', font: '14.6667px Calibri', themeFont: 'Body', textDecoration: 1, builtInId: 8 } },
+  { name: 'Heading 1', group: 'Titles and Headings', style: { fontSize: '20px', fontFamily: 'Arial', foreColor: '#44546a', fontWeight: 'bold' }, preview: 'Heading 1', previewCss: { borderBottom: '2px solid #4472c4', fontWeight: 'bold' }, built: { foreColor: 'Text 2', font: 'bold 20px Arial', themeFont: 'Body', borderBottom: { color: 'Accent 1', style: 2 }, builtInId: 16 } },
+  { name: 'Heading 2', group: 'Titles and Headings', style: { fontSize: '17px', fontFamily: 'Arial', foreColor: '#44546a', fontWeight: 'bold' }, preview: 'Heading 2', previewCss: { borderBottom: '2px solid #d6dce4', fontWeight: 'bold' }, built: { foreColor: 'Text 2', font: 'bold 17px Arial', themeFont: 'Body', borderBottom: { color: 'Accent 1 40', style: 2 }, builtInId: 17 } },
+  { name: 'Heading 3', group: 'Titles and Headings', style: { fontSize: '14.6667px', fontFamily: 'Arial', foreColor: '#44546a', fontWeight: 'bold' }, preview: 'Heading 3', previewCss: { borderBottom: '1px solid #d6dce4', fontWeight: 'bold' }, built: { foreColor: 'Text 2', font: 'bold 14.6667px Arial', themeFont: 'Body', borderBottom: { color: 'Accent 1 40', style: 1 }, builtInId: 18 } },
+  { name: 'Heading 4', group: 'Titles and Headings', style: { fontSize: '14.6667px', fontFamily: 'Arial', foreColor: '#44546a', fontWeight: 'bold' }, preview: 'Heading 4', previewCss: { fontWeight: 'bold' }, built: { foreColor: 'Text 2', font: 'bold 14.6667px Arial', themeFont: 'Body', builtInId: 19 } },
+  { name: 'Title', group: 'Titles and Headings', style: { fontSize: '24px', fontFamily: 'Century', foreColor: '#44546a', fontWeight: 'bold' }, preview: 'Title', previewCss: { fontWeight: 'bold' }, built: { foreColor: 'Text 2', font: 'bold 24px Century', themeFont: 'Headings', builtInId: 15 } },
+  { name: 'Total', group: 'Titles and Headings', style: { fontWeight: 'bold', borderTop: { color: '#1f497d', style: 1 }, borderBottom: { color: '#4472c4', style: 6 } }, preview: 'Total', previewCss: { fontWeight: 'bold', borderTop: '1px solid #1f497d', borderBottom: '3px solid #4472c4' }, built: { font: 'bold 14.6667px Arial', themeFont: 'Body', borderTop: { color: '#1F497D', style: 1 }, borderBottom: { color: 'Accent 1', style: 6 }, builtInId: 25 } },
+  ...['20%', '40%', '60%', ''].flatMap((level, _row) => ACCENTS.map((accent, index) => ({
     name: level ? `${level} - Accent${index + 1}` : `Accent${index + 1}`,
     group: 'Themed Cell Style',
     style: {
       backColor: level === '20%' ? tint(accent, 0.8) : level === '40%' ? tint(accent, 0.6) : level === '60%' ? tint(accent, 0.4) : accent,
-      foreColor: accent === '#ffc000' || accent === '#a5a5a5' ? '#000000' : (level === '60%' || level === '' ? '#ffffff' : '#1f3864'),
-      fontWeight: row === 0 ? 'normal' : 'normal',
+      foreColor: level === '' ? '#ffffff' : '#000000',
+      fontWeight: 'normal',
+    },
+    // The trial stores these as theme tokens: base accent = "Accent N 0" with "Background 1 0"
+    // text; the tints carry "Text 1 0". builtInId: base 29 + (n-1)*4, +1/+2/+3 for 20/40/60%.
+    built: {
+      backColor: `Accent ${index + 1} ${level === '20%' ? 80 : level === '40%' ? 60 : level === '60%' ? 40 : 0}`,
+      foreColor: level === '' ? 'Background 1 0' : 'Text 1 0',
+      builtInId: 29 + index * 4 + (level === '20%' ? 1 : level === '40%' ? 2 : level === '60%' ? 3 : 0),
     },
   }))),
-  { plain: true, name: 'Comma', group: 'Number Format', style: { formatter: '#,##0.00' } },
-  { plain: true, name: 'Comma [0]', group: 'Number Format', style: { formatter: '#,##0' } },
-  { plain: true, name: 'Currency', group: 'Number Format', style: { formatter: '$#,##0.00' } },
-  { plain: true, name: 'Currency [0]', group: 'Number Format', style: { formatter: '$#,##0' } },
-  { plain: true, name: 'Percent', group: 'Number Format', style: { formatter: '0%' } },
+  // The trial's Number Format tiles carry the full Excel accounting format strings, not the
+  // short `#,##0.00`/`$#,##0.00` forms (visible: right-aligned currency symbol, blanks as `-`).
+  { plain: true, name: 'Comma', group: 'Number Format', style: { formatter: '#,##0.00' }, built: { formatter: '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)', builtInId: 3 } },
+  { plain: true, name: 'Comma [0]', group: 'Number Format', style: { formatter: '#,##0' }, built: { formatter: '_(* #,##0_);_(* (#,##0);_(* "-"_);_(@_)', builtInId: 6 } },
+  { plain: true, name: 'Currency', group: 'Number Format', style: { formatter: '$#,##0.00' }, built: { formatter: '_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)', builtInId: 4 } },
+  { plain: true, name: 'Currency [0]', group: 'Number Format', style: { formatter: '$#,##0' }, built: { formatter: '_($* #,##0_);_($* (#,##0);_($* "-"_);_(@_)', builtInId: 7 } },
+  { plain: true, name: 'Percent', group: 'Number Format', style: { formatter: '0%' }, built: { formatter: '0%', builtInId: 5 } },
 ];
 export const cellStyleGroups = Array.from(new Set(CELL_STYLES.map((s) => s.group))).map((name) => ({
   name,
   columns: name === 'Color, DateTime and Other Cell Type Style' ? 5 : 6,
-  styles: CELL_STYLES.filter((s) => s.group === name).map((style) => ({ ...style, preview: style.preview ?? style.name })),
+  styles: CELL_STYLES.filter((s) => s.group === name).map((style) => ({ ...style, preview: style.preview ?? style.display ?? style.name })),
 }));
 
 /** Copy one resolved style's own (defined) fields into a fresh Style. `name` and `parentName`
@@ -167,8 +180,18 @@ function setCellStyleParentName(d: Designer, name: string): void {
   }
 }
 
+/** Register one built-in gallery style as a workbook named style (trial materialization,
+ *  TASK 111): exact properties from `built` (theme tokens kept as tokens, `builtInId` marker). */
+function registerBuiltInStyle(d: Designer, name: string, props: Record<string, unknown>): void {
+  const wb: Workbook = d.getWorkbook();
+  if (wb.getNamedStyle(name)) return;
+  const style = new d.gc.Spread.Sheets.Style();
+  Object.assign(style, props);
+  style.name = name;
+  wb.addNamedStyle(style);
+}
+
 export function applyCellStyle(d: Designer, value: string): void {
-  const sheet = activeSheet(d), GC = d.gc;
   const wb: Workbook = d.getWorkbook();
   const item = CELL_STYLES.find((s) => (s.value ?? s.name) === value);
   if (item?.kind === 'cellType') {
@@ -182,13 +205,11 @@ export function applyCellStyle(d: Designer, value: string): void {
     setCellStyleParentName(d, value);
     return;
   }
-  const style = new GC.Spread.Sheets.Style();
-  if (item) Object.assign(style, item.style as object);
-  for (const range of activeRanges(sheet)) {
-    const r = Math.max(0, range.row), c = Math.max(0, range.col);
-    const rc = range.rowCount < 0 ? sheet.getRowCount() : range.rowCount;
-    const cc = range.colCount < 0 ? sheet.getColumnCount() : range.colCount;
-    sheet.getRange(r, c, rc, cc).setStyle(style);
+  if (item) {
+    // TASK 111: the trial registers the built-in as a workbook named style and the cell keeps
+    // only its base defaults plus `parentName` — verified black-box (getStyle().toJSON()).
+    registerBuiltInStyle(d, item.name, { ...(item.built ?? item.style ?? {}) });
+    setCellStyleParentName(d, item.name);
   }
 }
 

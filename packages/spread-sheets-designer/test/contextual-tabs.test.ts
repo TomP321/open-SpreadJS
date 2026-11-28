@@ -101,11 +101,11 @@ describe('contextual tab structure (trial config)', () => {
     ]);
   });
 
-  it('lists the Add Chart Element flyout in the trial row order', () => {
+  it('lists the Add Chart Element flyout in the trial row order (re-checked on the running official, 2026-11-27: Error Bars after Chart Title)', () => {
     const layouts = chartDesignGroups[0];
     const row = (layouts.commandGroup.children as any[])[0];
     expect((row.children as any[])[0].children.map((flyout: any) => flyout.command)).toEqual(
-      ['axes', 'axisTitles', 'chartTitle', 'gridLines', 'dataLabels', 'legend', 'errorBars', 'trendline'],
+      ['axes', 'axisTitles', 'chartTitle', 'errorBars', 'gridLines', 'dataLabels', 'legend', 'trendline'],
     );
   });
 

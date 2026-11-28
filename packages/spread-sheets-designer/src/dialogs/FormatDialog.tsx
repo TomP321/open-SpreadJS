@@ -5,8 +5,10 @@ import type { DesignerApi as Designer } from '../designer-api.js';
 import type { GCRoot } from '../core-internals.js';
 import { getResources, resolveText, uiKey } from '../resolve.js';
 import { CUSTOM_CODES, DATE_TYPES, FRACTION_TYPES, LOCALE_ITEMS, NUMBER_CATEGORIES, SPECIAL_TYPES, SYMBOL_ITEMS, TIME_TYPES, numberFormatterFor } from './number-format.js';
-import { CustomSelect } from './custom-widgets.js';
+import { CustomRadio, CustomSelect } from './custom-widgets.js';
+import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState, type GradientState } from './fill-effect.js';
 import { T } from './t.js';
+import { cultureDecimalSeparator } from '../status-bar.js';
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
@@ -21,6 +23,20 @@ const fmt = (designer: Designer, key: string, fallback: string): string =>
  * in state/data; only the rendering follows the loaded language package). */
 const displayName = (designer: Designer, name: string, tree = 'dialogs'): string =>
   resolveText(`\${res.${tree}.${uiKey(name)}}`, designer.resources) || name;
+/** TASK 122: Currency/Accounting "Symbol:" combo — the currency glyph prefix stays, the
+ * locale name follows the loaded language package (`dialogs.<uiKey>`). */
+const symbolLabel = (designer: Designer, item: string): string => {
+  const m = /^([$¥₩]?\s*)(.*)$/.exec(item);
+  return m ? `${m[1]}${displayName(designer, m[2])}` : displayName(designer, item);
+};
+/** TASK 122: plain number text (General/Text samples) with the active culture's decimal separator. */
+export function plainNumberText(value: unknown, decimalSeparator: string | undefined): string {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const text = String(value);
+    return decimalSeparator && decimalSeparator !== '.' ? text.split('.').join(decimalSeparator) : text;
+  }
+  return String(value ?? '');
+}
 /** Fill palette: 'Accent 1 80' = theme name + tint; translate the name, keep the tint. */
 const paletteName = (designer: Designer, token: string): string => {
   const m = /^(.*) (-?\d+)$/.exec(token);
@@ -100,7 +116,11 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
     try { return String(new designer.gc.Spread.Formatter.GeneralFormatter(pattern).format(value as never)); } catch { return String(value ?? ''); }
   };
   const sampleValue = data.sampleValue ?? '';
-  const sampleText = category === 'General' ? String(sampleValue ?? '') : formatPreview(formatter, sampleValue);
+  // TASK 122: General/Text show the plain number text with the DECIMAL separator of the
+  // active culture (like the official dialog under it-IT: `1234567,891`).
+  const sampleText = category === 'General' || category === 'Text'
+    ? plainNumberText(sampleValue, cultureDecimalSeparator(designer))
+    : formatPreview(formatter, sampleValue);
 
   const choose = (value: string): void => {
     // Entering Custom keeps the code currently displayed; every other category resets
@@ -122,8 +142,12 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
       {/* The trial frames the category list in its own bordered box (150x382, bottom edge
           46px below the last item); the role=listbox list is the inner 336px column. */}
       <div className="gc-num-cat-frame">
+        {/* TASK 121 (measured on the trial): every category option is its own Tab stop (`ti=0`),
+          * ArrowUp/Down moves the selection (and the sample), Enter is the dialog default (OK). */}
         <div className="gc-num-cat-list" role="listbox" aria-label={fmt(designer, 'category', 'Category:')}>
-          {CATEGORIES.map((name) => <div key={name} role="option" aria-selected={category === name} title={CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name} className={`gc-num-cat-item${category === name ? ' selected' : ''}`} onClick={() => choose(name)}>{CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name}</div>)}
+          {CATEGORIES.map((name) => <div key={name} role="option" aria-selected={category === name} title={CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name} className={`gc-num-cat-item${category === name ? ' selected' : ''}`}
+            {...optionRow(() => choose(name))}
+            onClick={() => choose(name)}>{CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name}</div>)}
         </div>
       </div>
       <fieldset className="gc-num-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend><div className="gc-num-sample-text">{sampleText}</div></fieldset>
@@ -135,7 +159,7 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
       {category === 'Number' && <BoxCheck className="gc-num-sep" text={T('use1000Separator', 'Use 1000 Separator(,)')} checked={separator} onChange={(v) => update('separator', v)} />}
       {(category === 'Currency' || category === 'Accounting') && <>
         <div className="gc-num-label gc-num-sym-label">{fmt(designer, 'symbol', 'Symbol:')}</div>
-        <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text, value: String(i) }))} />
+        <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text: symbolLabel(designer, text), value: String(i) }))} />
       </>}
       {negativeList !== undefined && <>
         <div className="gc-num-label gc-num-neg-label">{fmt(designer, 'negativeNumbers', 'Negative numbers:')}</div>
@@ -151,12 +175,14 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
       </>}
       {(category === 'Date' || category === 'Time' || category === 'Special') && <>
         <div className="gc-num-label gc-num-locale-label">{T('localeLocation', 'locale (location):')}</div>
-        <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text, value: String(i) }))} />
+        <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text: displayName(designer, text), value: String(i) }))} />
       </>}
       {category === 'Custom' && <>
         <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
         <div className="gc-num-custom">
-          <input className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code} onChange={(event) => update('formatCode', event.target.value)} />
+          {/* TASK 111: on a General cell the trial's Type box shows the literal `General` (our data keeps
+            * an empty code so an untouched dialog still writes no change; the fallback is display-only). */}
+          <input className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code || 'General'} onChange={(event) => update('formatCode', event.target.value)} />
           <div className="gc-num-custom-list" role="listbox">
             {CUSTOM_CODES.map((item) => <div key={item} role="option" aria-selected={code === item} title={item} className={`gc-num-list-row${code === item ? ' selected' : ''}`} onClick={() => update('formatCode', item)}>{item}</div>)}
           </div>
@@ -169,8 +195,10 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
 }
 
 /* Spinner like the trial's: 80x24 box, plain input plus a 19px column with stacked up/down
- * arrow buttons (own SVG triangles). Text commits on Enter/blur; values are integers clamped
- * to [min, max]. */
+ * arrow buttons (own SVG triangles); values are integers clamped to [min, max]. TASK 111:
+ * the trial commits every fully-typed integer live (its Sample box re-renders while the
+ * field keeps focus), so a valid number also commits on each keystroke; Enter/blur still
+ * clamp and revert junk. */
 function Spinner({ value, onChange, className, min = -90, max = 999, ariaLabel }: { value: number; onChange: (v: number) => void; className?: string; min?: number; max?: number; ariaLabel?: string }): React.ReactElement {
   const [text, setText] = useState(String(value));
   useEffect(() => { setText(String(value)); }, [value]);
@@ -184,7 +212,7 @@ function Spinner({ value, onChange, className, min = -90, max = 999, ariaLabel }
   return (
     <span className={`gc-format-spinner${className ? ` ${className}` : ''}`}>
       <input className="gc-format-spinner-input" aria-label={ariaLabel} value={text}
-        onChange={(event) => setText(event.target.value)} onBlur={commit}
+        onChange={(event) => { const next = event.target.value; setText(next); const n = Math.round(Number(next)); if (next.trim() !== '' && Number.isFinite(n)) onChange(clamp(n)); }} onBlur={commit}
         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commit(); } }} />
       <span className="gc-format-spinner-buttons">
         <button type="button" aria-label={T('increase', 'Increase')} onClick={() => step(1)}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></button>
@@ -236,7 +264,7 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
 /* Checkbox of the Alignment tab as the trial draws it: a 16px box with our own check path. */
 function BoxCheck({ text, checked, onChange, className }: { text: string; checked: boolean; onChange: (v: boolean) => void; className?: string }): React.ReactElement {
   return (
-    <div className={`gc-align-check${checked ? ' checked' : ''}${className ? ` ${className}` : ''}`} role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}>
+    <div className={`gc-align-check${checked ? ' checked' : ''}${className ? ` ${className}` : ''}`} role="checkbox" aria-checked={checked} aria-label={text /* TASK 111: the trial's check box exposes its caption as aria-label */} tabIndex={0} onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onChange(!checked); } }} onClick={() => onChange(!checked)}>
       <span className="gc-align-check-box">{checked && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.5 11.5 12.6 4.7" fill="none" stroke="#444444" strokeWidth="1.4" /></svg>}</span>
       <span className="gc-align-check-label">{text}</span>
     </div>
@@ -274,9 +302,9 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
     <div className="gc-format-alignment-layout">
       <div className="gc-align-head gc-align-head-ta"><span>{T('textAlignment', 'Text alignment')}</span></div>
       <div className="gc-align-lbl gc-align-lbl-h">{fmt(designer, 'horizontalAlignment', 'Horizontal:')}</div>
-      <Select className="gc-format-align-combo gc-format-halign" value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
+      <Select className="gc-format-align-combo gc-format-halign" aria-label={fmt(designer, 'horizontalAlignment', 'Horizontal:')} value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
       <div className="gc-align-lbl gc-align-lbl-v">{fmt(designer, 'verticalAlignment', 'Vertical:')}</div>
-      <Select className="gc-format-align-combo gc-format-valign" value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
+      <Select className="gc-format-align-combo gc-format-valign" aria-label={fmt(designer, 'verticalAlignment', 'Vertical:')} value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
       <div className="gc-align-lbl gc-align-lbl-i">{fmt(designer, 'indent', 'Indent:')}</div>
       <Spinner className="gc-format-indent-spinner" ariaLabel={fmt(designer, 'indent', 'Indent:')} value={Number(data.indent ?? 0)} min={0} max={255} onChange={(v) => update('indent', v)} />
       <div className="gc-align-head gc-align-head-tc"><span>{T('textControl', 'Text control')}</span></div>
@@ -286,7 +314,7 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
       <BoxCheck className="gc-align-check-ellipsis" text={T('showEllipsis', 'Show Ellipsis')} checked={bool('showEllipsis')} onChange={(v) => update('showEllipsis', v)} />
       <div className="gc-align-head gc-align-head-rtl"><span>{T('rightToLeft', 'Right-to-left')}</span></div>
       <div className="gc-align-lbl gc-align-lbl-d">{fmt(designer, 'textDirection', 'Text direction:')}</div>
-      <Select className="gc-format-align-combo gc-format-direction" value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
+      <Select className="gc-format-align-combo gc-format-direction" aria-label={fmt(designer, 'textDirection', 'Text direction:')} value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
       <div className="gc-format-orientation-group">
         <div className="gc-format-orientation-title">{fmt(designer, 'orientation', 'Orientation')}</div>
         <div className={`gc-format-vertical-text${bool('verticalText') ? ' selected' : ''}`} role="checkbox" aria-checked={bool('verticalText')} aria-label={T('verticalText', 'Vertical text')} onClick={toggleVertical}>
@@ -634,7 +662,7 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
           {[0, 1].map((column) => (
             <div key={column} className="gc-bd-style-col">
               {LINE_STYLES.slice(column * 7, column * 7 + 7).map((item) => (
-                <div key={item.name} role="radio" aria-checked={state.style === item.value} aria-label={displayName(designer, item.name)} title={displayName(designer, item.name)} className={`gc-bd-style${state.style === item.value ? ' selected' : ''}`} onClick={() => edit({ style: item.value })}>
+                <div key={item.name} role="radio" aria-checked={state.style === item.value} aria-label={displayName(designer, item.name)} title={displayName(designer, item.name)} className={`gc-bd-style${state.style === item.value ? ' selected' : ''}`} {...radioCell(state.style === item.value, false, item.value, () => edit({ style: item.value }))} onClick={() => edit({ style: item.value })}>
                   {item.value === 0 ? <span className="gc-bd-style-none">{fmt(designer, 'none', 'None')}</span> : <svg width="54" height="6" viewBox="0 0 54 6" aria-hidden="true">{(() => { const g = GRID_SAMPLE[item.value] ?? { w: 1 }; return g.double ? <><line x1="0" y1="1.5" x2="54" y2="1.5" stroke="#000000" strokeWidth={1} /><line x1="0" y1="4.5" x2="54" y2="4.5" stroke="#000000" strokeWidth={1} /></> : <line x1="0" y1="3" x2="54" y2="3" stroke={g.color ?? '#000000'} strokeWidth={g.w} strokeDasharray={g.dash} />; })()}</svg>}
                 </div>
               ))}
@@ -649,7 +677,7 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
         <div className="gc-bd-presets">
           {(['none', 'outline', 'inside'] as const).map((preset) => (
             <div key={preset} className="gc-bd-preset-item">
-              <div role="button" aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></div>
+              <div role="button" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></div>
               <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
             </div>
           ))}
@@ -719,13 +747,17 @@ const PATTERN_STYLES = [
   { type: 13, name: 'Light Horizontal' }, { type: 14, name: 'Light Vertical' }, { type: 15, name: 'Light Down' }, { type: 16, name: 'Light Up' },
   { type: 17, name: 'Light Grid' }, { type: 18, name: 'Light Trellis' },
 ];
-interface FillState { bg: string | null | undefined; patternColor: string; patternType: number | undefined }
+interface FillState { bg: string | null | undefined; patternColor: string; patternType: number | undefined; gradient?: Record<string, unknown>; gradientState?: GradientState }
 function readFillState(data: Record<string, unknown>): FillState {
   const given = data.fill as FillState | undefined;
   if (given) return given;
   const backColor = data.backColor;
   if (backColor && typeof backColor === 'object') {
-    const pattern = backColor as { type?: number; patternColor?: string; backgroundColor?: string };
+    const pattern = backColor as { type?: number; patternColor?: string; backgroundColor?: string; stops?: unknown };
+    if (Array.isArray(pattern.stops)) {
+      const gradientState = readGradientState(pattern as Record<string, unknown>);
+      return { bg: undefined, patternColor: '', patternType: undefined, gradient: backColor as Record<string, unknown>, gradientState };
+    }
     return { bg: pattern.backgroundColor || undefined, patternColor: pattern.patternColor ?? '', patternType: Number(pattern.type) };
   }
   return { bg: typeof backColor === 'string' ? backColor : undefined, patternColor: '', patternType: undefined };
@@ -766,21 +798,23 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
   const state = readFillState(data);
   const gc = designer.gc;
   const edit = (patch: Partial<FillState>): void => update('fill', { ...state, ...patch });
+  const clearGradient = { gradient: undefined, gradientState: undefined } as const;
   const bgValue = state.bg === null || state.bg === undefined ? '' : state.bg;
   const background = bgValue === '' ? 'transparent' : paletteColor(gc, bgValue);
   const patternForeground = state.patternColor === '' ? '#000000' : paletteColor(gc, state.patternColor);
   const [effectOpen, setEffectOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const fillGradient = (v: string) => edit({ bg: v, patternType: undefined, ...clearGradient });
   return (
     <div className="gc-format-fill-layout">
       <div className="gc-fill-lbl gc-fill-lbl-bg">{fmt(designer, 'backColor', 'Background Color:')}</div>
-      <div role="button" aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null })}>{T('noColor', 'No Color')}</div>
+      <div role="button" aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null, patternType: undefined, ...clearGradient })}>{T('noColor', 'No Color')}</div>
       <div className="gc-fill-palette">
         {PALETTE_ROWS.map((row, rowIndex) => (
           <React.Fragment key={rowIndex}>
             {rowIndex === 1 || rowIndex === PALETTE_ROWS.length - 1 ? <div className="gc-num-palette-space" /> : null}
             <div className="gc-num-palette-row">
-              {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => edit({ bg: name })} />)}
+              {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => fillGradient(name)} />)}
             </div>
           </React.Fragment>
         ))}
@@ -790,14 +824,20 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
       <div className="gc-fill-lbl gc-fill-lbl-patcol">{fmt(designer, 'patternColor', 'Pattern Color:')}</div>
       <ColorDropdown className="gc-fill-patcol-dd" gc={gc} value={state.patternColor} ariaLabel={fmt(designer, 'patternColor', 'Pattern Color:')} onChange={(v) => edit({ patternColor: v })} />
       <div className="gc-fill-lbl gc-fill-lbl-patstyle">{fmt(designer, 'patternStyle', 'Pattern Style:')}</div>
-      <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v })} />
+      <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v, ...clearGradient })} />
       <fieldset className="gc-fill-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend>
         <div className="gc-fill-sample-box">
-          <PatternPreview type={state.patternType} fg={patternForeground} bg={background} width={600} height={60} />
+          {state.gradient && state.gradientState
+            ? <div style={{ width: '100%', height: 60, background: gradientCss((name) => paletteColor(gc, name), state.gradientState!) }} />
+            : <PatternPreview type={state.patternType} fg={patternForeground} bg={background} width={600} height={60} />}
         </div>
       </fieldset>
-      {moreOpen && <MoreColorsPopup gc={gc} designer={designer} initial={bgValue} onPick={(name) => { edit({ bg: name }); setMoreOpen(false); }} onClose={() => setMoreOpen(false)} />}
-      {effectOpen && <FillEffectPopup gc={gc} designer={designer} initial={bgValue} onPick={(value) => { edit({ bg: value }); setEffectOpen(false); }} onClose={() => setEffectOpen(false)} />}
+      {moreOpen && <MoreColorsPopup gc={gc} designer={designer} initial={bgValue} onPick={(name) => { fillGradient(name); setMoreOpen(false); }} onClose={() => setMoreOpen(false)} />}
+      {effectOpen && <FillEffectPopup
+        gc={gc} designer={designer}
+        initial={state.gradientState ?? { color1: '#ffffff', color2: '#5B9BD5', shading: 'Horizontal' }}
+        onPick={(v) => { edit({ bg: undefined, patternType: undefined, gradientState: v, gradient: buildGradientObject((name) => paletteColor(gc, name), v) }); setEffectOpen(false); }}
+        onClose={() => setEffectOpen(false)} />}
     </div>
   );
 }
@@ -851,22 +891,59 @@ function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
   );
 }
 
-function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoot; designer: Designer; initial: string; onPick: (v: string) => void; onClose: () => void }): React.ReactElement {
+/** Fill Effect dialog — the trial's shape (probed 2026-11): a 503x597 dialog titled
+ * "Fill Effect" with tabs Gradient (active) / Color (disabled), radios One color
+ * (disabled) / Two color (default) / Preset (disabled), Color 1 and Color 2 dropdowns,
+ * a Shading styles group (Horizontal default, Vertical, Diagonal up, Diagonal down,
+ * From corner, From center), a Variants box with four drawn tiles and a Sample preview.
+ * OK writes the trial's gradient object: linear `{degree, stops}` (Horizontal 90,
+ * Vertical 0, Diagonal up 45, Diagonal down 135) or `{type:'path', left/top/right/bottom,
+ * stops}` for the From corner (0) / From center (0.5) variants. */
+function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoot; designer: Designer; initial: GradientState; onPick: (v: GradientState) => void; onClose: () => void }): React.ReactElement {
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
-  const [from, setFrom] = useState(initial || '#FFFFFF');
-  const [to, setTo] = useState('#B7CFE8');
+  const [fill, setFill] = useState<GradientState>(initial);
+  const resolve = (name: string): string => paletteColor(gc, name);
   return (
     <div className="gc-num-dd-mask gc-fill-subdialog-mask" onClick={onClose}>
-      <div role="dialog" aria-label={T('fillEffect2', 'Fill Effect')} className="gc-fill-subdialog" onClick={(event) => event.stopPropagation()}>
-        <div className="gc-fill-subdialog-title">{T('fillEffect2', 'Fill Effect')}</div>
-        <div className="gc-num-label" style={{ position: 'static', width: 70, display: 'inline-block' }}>{T('from', 'From:')}</div>
-        <input className="gc-dialog-input" aria-label={T('gradientFrom', 'Gradient from')} value={from} style={{ width: 100 }} onChange={(event) => setFrom(event.target.value)} />
-        <span style={{ background: `linear-gradient(90deg, ${paletteColor(gc, from)}, ${paletteColor(gc, to)})`, width: 120, height: 24, display: 'inline-block', marginLeft: 8, border: '1px solid #d1d1d1' }} />
-        <div className="gc-num-label" style={{ position: 'static', width: 70, display: 'inline-block', marginTop: 8 }}>{T('to', 'To:')}</div>
-        <input className="gc-dialog-input" aria-label={T('gradientTo', 'Gradient to')} value={to} style={{ width: 100 }} onChange={(event) => setTo(event.target.value)} />
+      <div role="dialog" aria-label={T('fillEffect2', 'Fill Effect')} className="gc-fill-effect-dialog" onClick={(event) => event.stopPropagation()}>
+        <div className="gc-designer-dialog-header gc-fill-effect-title"><span className="gc-designer-dialog-title">{T('fillEffect2', 'Fill Effect')}</span><span className="gc-fill-effect-close" role="button" aria-label={T('close', 'Close')} onClick={onClose} /></div>
+        <div className="gc-fill-effect-tabs" role="tablist">
+          <span role="tab" aria-selected className="gc-designer-tabs-nav-item selected">{T('gradient', 'Gradient')}</span>
+          <span role="tab" aria-selected={false} aria-disabled className="gc-designer-tabs-nav-item gc-fill-effect-tab-disabled">{T('gradientTabColor', 'Color')}</span>
+        </div>
+        <div className="gc-fill-effect-body">
+          <div className="gc-fill-effect-colors">
+            <CustomRadio checked={false} disabled onChange={() => undefined} label={T('oneColor', 'One color')} />
+            <CustomRadio checked onChange={() => undefined} label={T('twoColor', 'Two color')} />
+            <CustomRadio checked={false} disabled onChange={() => undefined} label={T('preset', 'Preset')} />
+          </div>
+          <div className="gc-fill-effect-c1">
+            <div className="gc-num-label gc-fe-c1-label">{T('color1', 'Color 1')}</div>
+            <ColorDropdown className="gc-fe-color1-dd" gc={gc} value={fill.color1} ariaLabel={T('color1', 'Color 1')} onChange={(v) => setFill({ ...fill, color1: v })} />
+          </div>
+          <div className="gc-fill-effect-c2">
+            <div className="gc-num-label gc-fe-c2-label">{T('gradientColor2', 'Color 2')}</div>
+            <ColorDropdown className="gc-fe-color2-dd" gc={gc} value={fill.color2} ariaLabel={T('color2', 'Color 2')} onChange={(v) => setFill({ ...fill, color2: v })} />
+          </div>
+          <fieldset className="gc-fe-shading"><legend>{T('shadingStyles', 'Shading styles')}</legend>
+            {GRADIENT_SHADINGS.map((name) => (
+              <CustomRadio key={name} checked={fill.shading === name} onChange={() => setFill({ ...fill, shading: name })} label={T(uiKey(name), name)} />
+            ))}
+          </fieldset>
+          <fieldset className="gc-fe-variants"><legend>{T('variants', 'Variants')}</legend>
+            {(['Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const).map((name) => (
+              <div key={name} role="button" aria-label={`${T('gradient', 'Gradient')} ${T(uiKey(name), name)}`} title={T(uiKey(name), name)}
+                className={`gc-fe-variant${fill.shading === name ? ' selected' : ''}`} style={{ background: gradientCss(resolve, { ...fill, shading: name }) }}
+                onClick={() => setFill({ ...fill, shading: name })} />
+            ))}
+          </fieldset>
+          <fieldset className="gc-fe-sample"><legend>{T('sample', 'Sample')}</legend>
+            <div className="gc-fe-sample-box" style={{ background: gradientCss(resolve, fill) }} />
+          </fieldset>
+        </div>
         <div className="gc-fill-subdialog-buttons">
-          <button type="button" className="gc-dialog-primary gc-fill-subdialog-ok" onClick={() => onPick(`gradient:${paletteColor(gc, from)} ${paletteColor(gc, to)}`)}>{okText}</button>
+          <button type="button" className="gc-dialog-primary gc-fill-subdialog-ok" onClick={() => onPick(fill)}>{okText}</button>
           <button type="button" className="gc-dialog-secondary" onClick={onClose}>{cancelText}</button>
         </div>
       </div>
@@ -986,7 +1063,7 @@ function PaddingTab({ data, update }: Props): React.ReactElement {
         <Label text={T('text', 'Text')} /><Input className="gc-format-label-text" value={data.labelText ?? ''} onChange={(v) => update('labelText', v)} />
         <Label text={T('alignment', 'Alignment')} />
         <div className="gc-format-label-alignment" role="radiogroup" aria-label={T('alignment', 'Alignment')}>
-          {LABEL_ALIGNMENTS.map((item) => <button key={item.value} role="radio" aria-checked={alignment === Number(item.value)} aria-label={item.text} title={item.text} className={`gc-format-alignment-icon gc-format-alignment-${item.value}${alignment === Number(item.value) ? ' selected' : ''}`} onClick={() => update('labelAlignment', Number(item.value))}><i /></button>)}
+          {LABEL_ALIGNMENTS.map((item, index) => <button key={item.value} role="radio" aria-checked={alignment === Number(item.value)} aria-label={item.text} title={item.text} className={`gc-format-alignment-icon gc-format-alignment-${item.value}${alignment === Number(item.value) ? ' selected' : ''}`} {...radioCell(alignment === Number(item.value), LABEL_ALIGNMENTS.some((entry) => alignment === Number(entry.value)), index, () => update('labelAlignment', Number(item.value)))} onClick={() => update('labelAlignment', Number(item.value))}><i /></button>)}
         </div>
         <Label text={T('fonts', 'Fonts')} />
         <div className="gc-format-label-fonts">
@@ -1124,6 +1201,53 @@ function MaskTab({ data, update }: Props): React.ReactElement {
   );
 }
 
+/** TASK 121: `role=option` rows the trial exposes as individual Tab stops — arrow keys move
+ * the caret between siblings, Space selects; Enter belongs to the dialog's default button. */
+function optionRow(select: () => void): React.DOMAttributes<HTMLElement> & { tabIndex: number } {
+  return {
+    tabIndex: 0,
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      const el = event.currentTarget;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault(); event.stopPropagation();
+        const siblings = el.parentElement?.children;
+        if (!siblings || siblings.length === 0) return;
+        const at = Array.prototype.indexOf.call(siblings, el);
+        const next = siblings[Math.max(0, Math.min(siblings.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))] as HTMLElement | undefined;
+        if (!next) return;
+        next.focus();
+        // Single-selection lists on the trial move the selection with the caret (ArrowDown in
+        // the category list switches to Number and repaints the Sample), so the row is clicked.
+        next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }
+      else if (event.key === ' ') { event.preventDefault(); event.stopPropagation(); select(); }
+    },
+  };
+}
+
+/** TASK 121: `role=radio` cells of the trial's icon grids: one Tab stop for the group (the
+ * selected cell, or the first when none is), arrow keys move the selection. */
+function radioCell(checked: boolean, groupHasSelection: boolean, index: number, select: () => void): React.DOMAttributes<HTMLElement> & { tabIndex: number } {
+  return {
+    tabIndex: checked || (!groupHasSelection && index === 0) ? 0 : -1,
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.key === ' ') { event.preventDefault(); event.stopPropagation(); select(); return; }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault(); event.stopPropagation();
+      const el = event.currentTarget;
+      const group = el.closest('[role=radiogroup]');
+      if (!group) return;
+      const cells = Array.from(group.querySelectorAll<HTMLElement>('[role=radio]'));
+      const at = cells.indexOf(el);
+      const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+      const next = cells[(at + (forward ? 1 : cells.length - 1)) % cells.length];
+      if (!next) return;
+      next.focus();
+      next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    },
+  };
+}
+
 export function FormatDialogContent({ designer, data, update }: Props): React.ReactElement {
   // TASK 65: the trial's table-element format dialog offers only Font/Border/Fill;
   // `formatTabs` in the dialog data restricts the strip the same way.
@@ -1154,8 +1278,20 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
   }, [tabs]);
   return (
     <div className={`gc-format-dialog-content gc-format-tab-${tab.key}`}>
-      <div className="gc-dialog-tab-bar gc-format-tab-bar" role="tablist" ref={tabBarRef}>
-        {tabs.map((item, index) => <button key={item.key} role="tab" aria-selected={index === active} className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{resolveText(item.text, designer.resources) || item.text}</button>)}
+      <div className="gc-dialog-tab-bar gc-format-tab-bar" role="tablist" ref={tabBarRef} onKeyDown={(event) => {
+        // TASK 121: the strip's active tab is its only Tab stop; ArrowLeft/Right switch tabs
+        // (the trial keeps the strip out of the Tab order entirely — we keep one stop so a
+        // keyboard user can reach every Format Cells tab at all).
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        const source = event.target as HTMLElement;
+        const at = Array.prototype.findIndex.call(event.currentTarget.children, (tab: Element) => tab === source);
+        if (at < 0) return;
+        event.preventDefault();
+        const next = (at + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        setActive(next);
+        (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+      }}>
+        {tabs.map((item, index) => <button key={item.key} role="tab" aria-selected={index === active} tabIndex={index === active ? 0 : -1} className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{resolveText(item.text, designer.resources) || item.text}</button>)}
       </div>
       <div className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`} role="tabpanel">
         {tab.key === 'number' && <NumberTab designer={designer} data={data} update={update} />}

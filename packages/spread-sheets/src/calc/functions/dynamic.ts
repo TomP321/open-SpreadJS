@@ -19,7 +19,12 @@ import { type DefinedFunction, define } from './common.js';
 import { lookupCompare } from './lookup.js';
 
 function gate(ctx: EvalContext): Value | undefined {
-  return ctx.host.allowDynamicArray() ? undefined : error(ErrorCode.name);
+  // TASK 115 (official trial probe): a legacy CSE array formula (`setArrayFormula`, xlsx
+  // `t="array"`) evaluates the dynamic functions EVEN with the workbook's
+  // `allowDynamicArray` off — the trial materialises `=UNIQUE()` in the array range
+  // (dumps `off-frm`/`ours-frm`). Only a scalar (implicit-intersection) context rejects
+  // them with `#NAME?`.
+  return ctx.arrayMode || ctx.host.allowDynamicArray() ? undefined : error(ErrorCode.name);
 }
 
 function arrayOf(args: Args, ctx: EvalContext, index: number): CalcArray {
@@ -123,7 +128,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
     const byColumn = args.isMissing(3) ? false : args.boolean(3);
     return sortArray(array, index, order, byColumn);
   }),
-  define('SORTBY', 2, 255, (args, ctx) => {
+  define('SORTBY', 2, 253, (args, ctx) => {
     const blocked = gate(ctx);
     if (blocked) return blocked;
     const array = arrayOf(args, ctx, 0);
@@ -285,7 +290,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
     }
     return new CalcArray(result);
   }),
-  define('VSTACK', 1, 255, (args, ctx) => {
+  define('VSTACK', 1, 253, (args, ctx) => {
     const blocked = gate(ctx);
     if (blocked) return blocked;
     const rows: ScalarValue[][] = [];
@@ -304,7 +309,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
       }
     return new CalcArray(rows);
   }),
-  define('HSTACK', 1, 255, (args, ctx) => {
+  define('HSTACK', 1, 253, (args, ctx) => {
     const blocked = gate(ctx);
     if (blocked) return blocked;
     const arrays: CalcArray[] = [];
@@ -420,7 +425,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
     }
     return new CalcArray(result);
   }),
-  define('CHOOSECOLS', 2, 255, (args, ctx) => {
+  define('CHOOSECOLS', 2, 253, (args, ctx) => {
     const blocked = gate(ctx);
     if (blocked) return blocked;
     const array = arrayOf(args, ctx, 0);
@@ -437,7 +442,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
     }
     return new CalcArray(result);
   }),
-  define('CHOOSEROWS', 2, 255, (args, ctx) => {
+  define('CHOOSEROWS', 2, 253, (args, ctx) => {
     const blocked = gate(ctx);
     if (blocked) return blocked;
     const array = arrayOf(args, ctx, 0);
@@ -547,7 +552,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
   ),
   define(
     'BYROW',
-    2,
+    1,
     2,
     (args, ctx) => {
       const blocked = gate(ctx);
@@ -568,7 +573,7 @@ export const DYNAMIC_FUNCTIONS: DefinedFunction[] = [
   ),
   define(
     'BYCOL',
-    2,
+    1,
     2,
     (args, ctx) => {
       const blocked = gate(ctx);

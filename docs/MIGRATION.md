@@ -191,7 +191,8 @@ resources once at construction, and labels measured at startup (ribbon widths,
 adaptive layout) then use the Italian strings.
 
 ```ts
-import '@opensheets/spread-sheets-designer';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-designer'; // installs GC.Spread.Sheets.Designer
 import '@opensheets/spread-sheets-designer-resources-it'; // after the designer, before construction
 
 const designer = new GC.Spread.Sheets.Designer.Designer(host); // UI in Italian
@@ -382,8 +383,99 @@ Notes when you switch:
 - `CultureManager.getResources('it-it')` answers the string table on our core; the trial core
   answers `{}`/`null` for every culture (its UI text is compiled in), so a migration helper that
   probes `getResources` must tolerate `null` when it runs against the official package.
-- `it-it` reports `NumberFormat.listSeparator = ';'` (the d.ts contract for formula arguments).
-  Formula parsing/display follows the **calc language package**, not the culture: `culture('it-it')`
-  alone keeps English `,` formulas; loading `@opensheets/spread-sheets-resources-it` (or calling
   `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')`) activates the Italian grammar —
   the gap recorded in docs/STATUS.md § TASK 88 is closed by § TASK 89.
+
+## 8. Windows and Italian users
+
+Behaviour on Windows and with Italian keyboards/formulas was measured black-box against
+the official trial in paired runs (`apps/designer-compare` with `?platform=win` /
+`?lang=it`, docs/STATUS.md § TASK 112 and § TASK 114). What you can rely on:
+
+**Keyboard on Windows**
+
+- Standard Ctrl chords work as in the trial: Ctrl+C/X/V (with the marching-ants marquee,
+  Escape clears it), Ctrl+Z/Y, Ctrl+B/I/U, Ctrl+A, Ctrl+Home/End, Ctrl+arrows (and with
+  Shift), F2, F4 (absolute-reference toggle in the editor), Alt+Enter (newline in the
+  editor), Ctrl+D / Ctrl+R fill from the top/left cell — each fill is ONE undo step.
+- Chords the trial leaves inert on Windows are inert for us too (Ctrl+1, Ctrl+K,
+  Ctrl+Shift+Space, Ctrl+Shift+;, Ctrl+H); some of them exist on macOS only.
+- Mouse wheel and touchpad use the trial's rules for Windows deltas: one wheel event
+  scrolls whole rows (3 at default row height) whatever the pixel delta; Shift+wheel
+  scrolls horizontally; Ctrl+wheel zooms 0.15 per event.
+- At Windows display scaling of 125 / 150 / 175 % (fractional device pixel ratios) the
+  grid, gridlines, borders, selection and cell text snap to the device pixel grid, so
+  lines stay crisp (no half-pixel antialiased double lines).
+
+**AltGr (Italian and other layouts)**
+
+On a Windows layout `AltGr` arrives as `Ctrl+Alt`. It is never treated as a shortcut
+chord: with an idle cell, AltGr+`ò` → `@`, AltGr+`à` → `#`, AltGr+`E` → `€` (and `[ ]
+{ }`) start the edit with that character; while editing, the keystroke is left to the
+browser so the character is inserted at the caret. The Designer's own Ctrl+letter ribbon
+shortcuts (Find, etc.) ignore any chord that carries AltGr. On macOS the equivalent is
+`Option`+key with the same result.
+
+```ts
+// Nothing to configure — this is the default behaviour on navigator.platform 'Win32'.
+// Verified pairs: AltGr+E inserts € into A1; plain Ctrl+E is still a chord; AltGr+ò
+// while editing types @ into the cell editor.
+```
+
+**Decimal comma and dates**
+
+With the Italian culture loaded (§ 7) — or with the `it` language package for formulas —
+
+- typing `3,5` stores `3.5` and paints `3,5`; `1.234,5` stores `1234.5`; `12,5%` stores
+  `0.125`;
+- the numeric-pad decimal key inserts the culture's separator: on an Italian layout
+  `NumpadDecimal` types `,` (both into a fresh edit and into an open editor at the caret);
+  en builds keep `.`;
+- `25/11/2026` reads day-first; two-part dates `25/11` and `25-11` resolve to 25 November
+  of the current year (`.`/`,` pairs are never read as dates);
+- `General`-format date text follows the culture: `25/11/2026` in cell and formula bar
+  with `it-it` (unchanged `11/25/2026` in en).
+
+**Formulas in Italian**
+
+With the Italian calc language package active (§ 7), the formula grammar is
+Excel-in-Italy in the cell, the editor, the Designer formula bar and `getFormula()`:
+
+```ts
+GC.Spread.Common.CultureManager.culture('it-it');
+// with '@opensheets/spread-sheets-resources-it' imported, typing into a cell:
+//   A1=1 A2=2, then =SOMMA(A1;A2)   (';' or ',' both accepted)
+//   =SE(A1>0;"sì";"no")             (case-insensitive names too)
+sheet.getFormula(0, 2); // 'SOMMA(A1;A2)' — shown in Italian
+// toJSON()/XLSX keep the canonical English '=SUM(A1,A2)'; copy → paste keeps the
+// Italian text AND the dependency link (the pasted formula recalculates).
+```
+
+Names and booleans are accepted in Italian and still in English (`=SUM(...)` keeps
+working side by side). Function-name matching is case-insensitive (`=somma(a1;a2)`).
+
+**Calibri fallback (systems without Office)**
+
+Cells are laid out for Calibri 11 pt. Where Calibri is not installed (macOS without
+Office, most Linux systems) we fall back to a sans face with the same metrics — Carlito
+is metric-compatible with Calibri and MIT-licensed; install it system-wide (on Linux:
+`~/.local/share/fonts/carlito`) for the closest rendering. Without any Calibri-metric
+font installed the generic sans is used, so column auto-fit and text metrics stay
+consistent either way (they come from live font measurement, not hard-coded tables).
+
+**Clipboard with Excel**
+
+- Ctrl+C writes an Excel-shaped payload: `text/plain` tab-separated CRLF **plus**
+  `text/html` (`<table>` with per-cell `11pt Calibri` styles, displayed text so number
+  formats survive, `mso-data-placement:same-cell` fillers and `colspan`/`rowspan` for
+  merged cells). Excel and the official trial accept it; pasting back from Excel into the
+  trial and from the trial into Excel round-trips.
+- Pasting Excel's HTML keeps what the trial keeps: values re-typed with their display
+  formats, merges re-created from spans, `<font color>` colours, wrap/alignment from the
+  Excel cells — as one undo step.
+- One documented deviation from the trial on **plain tab-separated** clipboards: the
+  trial keeps a trailing `\r` from Windows CRLF, which suppresses its own auto-formatter
+  (`1234.5` lands bare, `3:45 PM` becomes a date serial). We recognise those patterns
+  with either line ending — matching what Excel for Windows itself does with such a
+  paste (docs/STATUS.md § TASK 112).
+

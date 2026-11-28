@@ -12,9 +12,14 @@ export interface SeriesData {
 }
 
 function readRect(sheet: Worksheet, rect: Rect): (string | number | null | Date)[] {
+  /* TASK 109: a `Sheet!$A$1`-qualified reference reads its OWN sheet (a chart moved
+   * to another sheet keeps plotting the original source, like the trial). */
+  const source = rect.sheet
+    ? (sheet.parent as { getSheetFromName?: (name: string) => Worksheet | null } | undefined)?.getSheetFromName?.(rect.sheet) ?? sheet
+    : sheet;
   const out: (string | number | null | Date)[] = [];
   for (let r = 0; r < rect.rowCount; r++)
-    for (let c = 0; c < rect.colCount; c++) out.push(sheet.getValue(rect.row + r, rect.col + c) as string | number | null | Date);
+    for (let c = 0; c < rect.colCount; c++) out.push(source.getValue(rect.row + r, rect.col + c) as string | number | null | Date);
   return out;
 }
 

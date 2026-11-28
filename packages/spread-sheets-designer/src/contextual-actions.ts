@@ -726,7 +726,7 @@ export function executeContextualCommand(d: Designer, name: string, value?: unkn
      * the trial after each row click (measure24-official: center=2 insideBase=3
      * insideEnd=4 outsideEnd=6; "None" only clears the SHOW flag — it keeps the
      * labels' current position, and a fresh chart reads the type default 6). */
-    const positions: Record<string, number> = { dataLabelsCenter: 2, dataLabelsInsideBase: 3, dataLabelsInsideEnd: 4, dataLabelsOutsideEnd: 6, dataLabelShow: 6 };
+    const positions: Record<string, number> = { dataLabelsCenter: 2, dataLabelsInsideBase: 3, dataLabelsInsideEnd: 4, dataLabelsOutsideEnd: 6, dataLabelShow: 6, dataLabelsLeft: 5, dataLabelsRight: 7, dataLabelsAbove: 8, dataLabelsBelow: 1, dataLabelBestFit: 0 };
     eachSelectedChart(d, (chart) => {
       const current = (chart.dataLabels() as Record<string, unknown> | undefined) ?? {};
       const showValue = name !== 'dataLabelsNone';

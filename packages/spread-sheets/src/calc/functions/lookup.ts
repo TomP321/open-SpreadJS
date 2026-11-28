@@ -106,8 +106,12 @@ function referenceFromArea(area: AreaRef): ReferenceValue {
 
 function offsetReference(args: Args, _ctx: EvalContext): Value {
   const value = args.value(0);
-  if (!(value instanceof ReferenceValue) || value.areas.length !== 1) return error(ErrorCode.ref);
+  // TASK 124 (measured): OFFSET's base must be a reference (OFFSET(1,2,3) -> #VALUE!);
+  // a 2-D multi-cell base answers #VALUE!, a 1-D multi-cell base answers #N/A.
+  if (!(value instanceof ReferenceValue) || value.areas.length !== 1) return error(ErrorCode.value);
   const area = value.areas[0]!;
+  if (area.r2 > area.r1 && area.c2 > area.c1) return error(ErrorCode.value);
+  if (area.r2 > area.r1 || area.c2 > area.c1) return error(ErrorCode.na);
   const rows = Math.trunc(args.number(1));
   const cols = Math.trunc(args.number(2));
   const height = args.isMissing(3) ? area.r2 - area.r1 + 1 : Math.trunc(args.number(3));
@@ -242,6 +246,8 @@ function lookupValue(args: Args, ctx: EvalContext): Value {
   const lookup = args.scalar(0);
   if (isError(lookup)) return lookup;
   const table = args.value(1);
+  // TASK 124 (measured): table_array must be a reference or array (VLOOKUP(1,2,3) -> #VALUE!).
+  if (!(table instanceof ReferenceValue) && !(table instanceof CalcArray)) return error(ErrorCode.value);
   // A plain single-area table reference never needs full materialisation: the
   // scan reads the first column only (and stops at the first exact hit), then
   // reads the one result cell. Same values and error order as the generic
@@ -298,6 +304,9 @@ function lookupValue(args: Args, ctx: EvalContext): Value {
 function hlookupValue(args: Args, ctx: EvalContext): Value {
   const lookup = args.scalar(0);
   if (isError(lookup)) return lookup;
+  // TASK 124 (measured): table_array must be a reference or array (HLOOKUP(1,2,3) -> #VALUE!).
+  const rawTable = args.value(1);
+  if (!(rawTable instanceof ReferenceValue) && !(rawTable instanceof CalcArray)) return error(ErrorCode.value);
   const table = matrixOf(args, ctx, 1);
   const rowCount = table.rowCount;
   const colCount = table.colCount;
@@ -376,9 +385,11 @@ function indexFunction(args: Args, ctx: EvalContext): Value {
   const table = matrixOf(args, ctx, 0);
   row = args.isMissing(1) ? 0 : Math.trunc(args.number(1));
   col = args.isMissing(2) ? 0 : Math.trunc(args.number(2));
-  if (args.count > 3 && Math.trunc(args.number(3)) !== 1) return error(ErrorCode.ref);
   if (row < 0 || col < 0) return error(ErrorCode.value);
   if (row === 0 && col === 0) return error(ErrorCode.value);
+  // TASK 124 (measured): row/col beyond the sheet grid answer #VALUE! (INDEX(0,-1,1e10,0.5)).
+  if (row > 1048576 || col > 16384) return error(ErrorCode.value);
+  if (args.count > 3 && Math.trunc(args.number(3)) !== 1) return error(ErrorCode.ref);
   if (row > table.rowCount || col > table.colCount) return error(ErrorCode.ref);
   if (row === 0) return table.at(0, col - 1);
   if (col === 0) return table.rowCount === 1 ? table.at(0, row - 1) : error(ErrorCode.ref);
@@ -394,6 +405,9 @@ function matchFunction(args: Args, ctx: EvalContext): Value {
   if (table.rowCount === 1) for (let col = 0; col < table.colCount; col++) values.push(table.at(0, col));
   else for (let row = 0; row < table.rowCount; row++) values.push(table.at(row, 0));
   const matchType = args.isMissing(2) ? 1 : Math.trunc(args.number(2));
+  // TASK 124 (measured): a match type outside -1/0/1 answers #N/A (MATCH(0,-1,1e10) and
+  // MATCH(1,2,3) -> #N/A); approximate modes reject text operands (MATCH("foo","bar") -> #VALUE!).
+  if (matchType !== -1 && matchType !== 0 && matchType !== 1) return error(ErrorCode.na);
   if (matchType === 0) {
     for (let index = 0; index < values.length; index++) {
       if (exactMatch(values[index]!, lookup, true)) return index + 1;
@@ -401,6 +415,8 @@ function matchFunction(args: Args, ctx: EvalContext): Value {
     return error(ErrorCode.na);
   }
   if (matchType > 0) {
+    if (typeof lookup === 'string' || typeof lookup === 'boolean') return error(ErrorCode.value);
+    for (const value of values) if (typeof value === 'string' || typeof value === 'boolean') return error(ErrorCode.value);
     const found = approximateIndex(values, lookup, 'ascending');
     return found < 0 ? error(ErrorCode.na) : found + 1;
   }
@@ -414,6 +430,11 @@ function matchFunction(args: Args, ctx: EvalContext): Value {
 function xlookupFunction(args: Args, ctx: EvalContext): Value {
   const lookup = args.scalar(0);
   if (isError(lookup)) return lookup;
+  // TASK 124 (measured): XLOOKUP requires reference/array operands (XLOOKUP(1,2,3) -> #VALUE!).
+  for (const index of [1, 2]) {
+    const value = args.value(index);
+    if (!(value instanceof ReferenceValue) && !(value instanceof CalcArray)) return error(ErrorCode.value);
+  }
   const lookupArray = matrixOf(args, ctx, 1);
   const returnArray = matrixOf(args, ctx, 2);
   const matchMode = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
@@ -474,11 +495,20 @@ function xlookupFunction(args: Args, ctx: EvalContext): Value {
 function xmatchFunction(args: Args, ctx: EvalContext): Value {
   const lookup = args.scalar(0);
   if (isError(lookup)) return lookup;
+  // TASK 124 (measured): a 2-D lookup_array answers #VALUE! (XMATCH(1,B1:C3) -> #VALUE!).
+  const rawArray = args.value(1);
+  if (
+    (rawArray instanceof ReferenceValue && rawArray.areas.some((a) => a.r2 > a.r1 && a.c2 > a.c1)) ||
+    (rawArray instanceof CalcArray && rawArray.rowCount > 1 && rawArray.colCount > 1)
+  )
+    return error(ErrorCode.value);
   const table = matrixOf(args, ctx, 1);
   const values: ScalarValue[] = [];
   if (table.rowCount === 1) for (let col = 0; col < table.colCount; col++) values.push(table.at(0, col));
   else for (let row = 0; row < table.rowCount; row++) values.push(table.at(row, 0));
   const matchMode = args.isMissing(2) ? 0 : Math.trunc(args.number(2));
+  // TASK 124 (measured): an invalid match mode answers #N/A (XMATCH(1,2,3) -> #N/A).
+  if (matchMode !== -1 && matchMode !== 0 && matchMode !== 1 && matchMode !== 2) return error(ErrorCode.na);
   const searchMode = args.isMissing(3) ? 1 : Math.trunc(args.number(3));
   let index = -1;
   if (matchMode === 0) {
@@ -567,16 +597,62 @@ export const LOOKUP_FUNCTIONS: DefinedFunction[] = [
     }
     return new CalcArray(rows);
   }),
-  define('AREAS', 1, 1, (args) => {
+  define('AREAS', 1, 255, (args, ctx) => {
+    /* TASK 124 (measured on the trial): AREAS counts only the reference arguments
+     * (`=AREAS(1)` -> 0, `=AREAS(A1:A3,1,2)` -> 1) and a single-cell reference pointing at an
+     * error propagates it (`=AREAS(D1)` -> #DIV/0!). */
+    let areas = 0;
+    for (let index = 0; index < args.count; index++) {
+      const value = args.value(index);
+      if (!(value instanceof ReferenceValue)) continue;
+      if (value.areas.length === 1) {
+        const area = value.areas[0]!;
+        if (area.r1 === area.r2 && area.c1 === area.c2) {
+          const cell = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
+          if (cell instanceof CalcError) return cell;
+        }
+      }
+      areas += value.areas.length;
+    }
+    return areas;
+  }),
+  define('FORMULATEXT', 1, 1, (args, ctx) => {
+    /* TASK 124 (measured): FORMULATEXT requires a reference (`=FORMULATEXT(1)` -> #VALUE!). */
     const value = args.value(0);
-    return value instanceof ReferenceValue ? value.areas.length : error(ErrorCode.value);
+    if (!(value instanceof ReferenceValue) || !value.areas.length) return error(ErrorCode.value);
+    const area = value.areas[0]!;
+    const formula = ctx.host.getFormulaText(area.sheet, area.r1, area.c1);
+    // TASK 124 (measured): FORMULATEXT of a formula-less cell answers #N/A.
+    return formula ? `=${formula}` : error(ErrorCode.na);
   }),
   define('CHOOSE', 2, 255, (args, _ctx) => {
     const index = args.number(0);
     if (index < 1 || index >= args.count) return error(ErrorCode.value);
     return args.value(Math.trunc(index));
   }, { lazy: true }),
-  define('HYPERLINK', 1, 2, (args, _ctx) => (args.isMissing(1) ? args.text(0) : args.text(1))),
+  define('HYPERLINK', 1, 2, (args, _ctx) => {
+    // TASK 124 (measured): HYPERLINK(url) shows the url as text; with a friendly name the
+    // value is returned uncoerced (HYPERLINK(1,2) -> 2 as a number); references answer
+    // #VALUE! and an error argument propagates.
+    for (let index = 0; index < 2 && index < args.count; index++) {
+      let value = args.value(index);
+      if (value instanceof ReferenceValue) {
+        const areas = value.areas;
+        // TASK 124 (measured): a single-cell reference is scalarized (HYPERLINK(D1,1) -> #DIV/0!).
+        if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+          const area = areas[0]!;
+          value = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1) ?? value;
+        }
+      }
+      if (isError(value)) return value;
+      if (value instanceof ReferenceValue || value instanceof CalcArray) return error(ErrorCode.value);
+    }
+    if (args.isMissing(1)) return args.text(0);
+    const friendly = args.value(1);
+    if (typeof friendly === 'number') return friendly;
+    if (typeof friendly === 'boolean') return friendly ? 'TRUE' : 'FALSE';
+    return args.text(1);
+  }),
 ];
 
 export { referenceFromArea, parseAreaText, columnIndex, columnName, lookupCompare, exactMatch };

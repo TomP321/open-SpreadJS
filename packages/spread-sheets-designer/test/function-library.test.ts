@@ -74,7 +74,9 @@ describe('Designer function library', () => {
   });
 
   it('draws one Function Arguments row per parameter', () => {
-    expect(functionArgumentRows('VLOOKUP')).toEqual(['lookup_value', 'table_array', 'col_index_num', 'range_lookup']);
+    // TASK 108 trial probe: fixed-arity functions KEEP the optional brackets (VLOOKUP's
+    // fourth row reads `[range_lookup]`), repeating-argument functions print plain names.
+    expect(functionArgumentRows('VLOOKUP')).toEqual(['lookup_value', 'table_array', 'col_index_num', '[range_lookup]']);
     expect(functionArgumentRows('SUM')).toEqual(['number1', 'number2']);
     expect(functionArgumentRows('PI')).toEqual([]);
   });

@@ -2,6 +2,7 @@ import { TableSheet, registerSheetTabJSONHook } from '../../tablesheet/index.js'
 import { View } from '../../data/index.js';
 import { Range, Style } from '../../primitives.js';
 import { dateToSerial, serialToDate } from '../../formatter.js';
+import { instanceProperties, ownMembers } from '../../not-implemented.js';
 import { Project, type Task } from '../project.js';
 import { GanttMapping } from '../mapping.js';
 import { addWorkingTime, workDayLength } from '../work-time.js';
@@ -66,7 +67,7 @@ export class GanttSheet extends TableSheet {
   private columnsValue: GanttColumn[] = [];
   readonly gridlines = new GanttGridlines();
   /** `undefined` while no progress line is defined, matching the trial. */
-  progressLine: IProgressLine | undefined;
+  declare progressLine: IProgressLine | undefined;
 
   get project(): Project { return this.projectValue; }
   /** The project's mapping, exposed as the sheet-level `mapping`. */
@@ -905,6 +906,12 @@ export class GanttSheet extends TableSheet {
     defineOwn('_pendingGanttSection', section);
   }
 }
+// TASK 102: `progressLine` is a declared data property; the standard lazy prototype accessor
+// keeps the member descriptor real, and setting it stores the value on the instance.
+instanceProperties(GanttSheet, 'progressLine', 'gridlines');
+// TASK 102: the official contract declares paint suspension on `GanttSheet` as well; install
+// them as own members of the class prototype so the declared surface is real on `GanttSheet`.
+ownMembers(GanttSheet, 'resumePaint', 'suspendPaint');
 
 registerSheetTabJSONHook((sheet, settings) => {
   const section = settings.gantt as Record<string, unknown> | undefined;

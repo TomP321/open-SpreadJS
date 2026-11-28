@@ -4,7 +4,7 @@
  * shift/split the trial applies to the data range on row/column operations.
  */
 
-export interface Rect { row: number; col: number; rowCount: number; colCount: number }
+export interface Rect { row: number; col: number; rowCount: number; colCount: number; /** TASK 109: the owning sheet of a qualified `Sheet!A1` reference (a moved chart keeps reading its source sheet). */ sheet?: string }
 
 const SEGMENT = /([a-z]{1,3})\$?(\d+)?/gi;
 
@@ -26,12 +26,16 @@ export function cellAddress(row: number, col: number, absolute = true): string {
 }
 
 export function rectToString(rect: Rect, sheetName: string): string {
+  const raw = rect.sheet ?? sheetName;
+  const name = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(raw) ? raw : `'${String(raw).replace(/'/g, "''")}'`;
   const start = cellAddress(rect.row, rect.col);
-  if (rect.rowCount === 1 && rect.colCount === 1) return `${sheetName}!${start}`;
-  return `${sheetName}!${start}:${cellAddress(rect.row + rect.rowCount - 1, rect.col + rect.colCount - 1)}`;
+  if (rect.rowCount === 1 && rect.colCount === 1) return `${name}!${start}`;
+  return `${name}!${start}:${cellAddress(rect.row + rect.rowCount - 1, rect.col + rect.colCount - 1)}`;
 }
 
 function parseSegment(text: string): Rect | null {
+  const sheetMatch = /^('[^']*'|[a-z0-9_.$]+)!\s*/i.exec(text);
+  const sheet = sheetMatch ? sheetMatch[1].replace(/^'(.*)'$/, '$1') : undefined;
   const withoutSheet = text.replace(/^('[^']*'|[a-z0-9_.$]+)!\s*/i, '');
   const found = [...withoutSheet.matchAll(SEGMENT)];
   if (!found.length) return null;
@@ -42,7 +46,7 @@ function parseSegment(text: string): Rect | null {
   const a = read(found[0] as RegExpExecArray);
   const b = found[1] ? read(found[1] as RegExpExecArray) : a;
   const row = Math.min(a.row, b.row), col = Math.min(a.col, b.col);
-  return { row, col, rowCount: Math.abs(b.row - a.row) + 1, colCount: Math.abs(b.col - a.col) + 1 };
+  return { row, col, rowCount: Math.abs(b.row - a.row) + 1, colCount: Math.abs(b.col - a.col) + 1, ...(sheet ? { sheet } : {}) };
 }
 
 /** Parse `Sheet1!$A$1:$C$4` or comma separated multi-area strings into rectangles. */

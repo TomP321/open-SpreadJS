@@ -136,8 +136,9 @@ export interface SheetView {
   viewHeight?: number;
   /** Grid hit test for a pixel point (context-menu target resolution). */
   hitTest?(x: number, y: number): { row: number; col: number } | null;
-  /** Interaction controller: the threaded-comment overlay API lives here. */
-  interaction?: { commentUi?: CommentUiFacade };
+  /** Interaction controller: the threaded-comment overlay API lives here, and (TASK 108) the
+   *  answers of the data-validation alert: OK re-focuses the open editor, Cancel discards it. */
+  interaction?: { commentUi?: CommentUiFacade; validationRetry?(): void; validationCancel?(): void };
   /** Queue a repaint of this sheet (used after moving a chart onto another sheet). */
   schedule?: () => void;
 }
@@ -528,6 +529,8 @@ export interface ConditionalFormatsInternals {
   addIconSetRule(iconSetType: number, ranges: unknown[]): unknown;
   addFormulaRule(formula: string, style: unknown, ranges: unknown[]): unknown;
   addCellValueRule(operator: number, value1: unknown, value2: unknown, style: unknown, ranges: unknown[]): unknown;
+  addSpecificTextRule(operator: number, text: string, style: unknown, ranges: unknown[]): unknown;
+  addDateOccurringRule(type: number, style: unknown, ranges: unknown[]): unknown;
   addTop10Rule(direction: number, rank: number, style: unknown, ranges: unknown[], isPercent: boolean): unknown;
   addAverageRule(type: number, style: unknown, ranges: unknown[]): unknown;
   addUniqueRule(style: unknown, ranges: unknown[]): unknown;
@@ -669,4 +672,25 @@ export interface CellTypesRecord { [name: string]: (new () => unknown) | undefin
 export function cellTypesNamespace(gc: GCRoot): CellTypesRecord {
   const ns = gc.Spread?.Sheets?.CellTypes ?? {};
   return extendView<CellTypesRecord, object>(ns);
+}
+
+/**
+ * The core's print-preview primitives (TASK 108, backstage Print page), exposed
+ * through the non-enumerable symbol hook the core installs on
+ * `GC.Spread.Sheets.Print`. Undefined on a core without the hook.
+ */
+const PRINT_PREVIEW_HOOK = Symbol.for('@opensheets/print-preview-api');
+export interface PrintPreviewPageModel { paperSize: { width: number; height: number }; [key: string]: unknown }
+export interface PrintPreviewRun { sheetIndex: number; sheet: Worksheet; pages: PrintPreviewPageModel[] }
+export interface PrintPreviewApiView {
+  collectPrintPages(workbook: Workbook, sheetIndexes: number[]): PrintPreviewRun[];
+  collectPrintImages(sheet: Worksheet): string[];
+  sheetPrintModels(sheet: Worksheet): PrintPreviewPageModel[];
+  loadPrintImages(sources: string[]): Promise<Record<string, HTMLImageElement>>;
+  paintPrintPage(ctx: unknown, sheet: Worksheet, page: PrintPreviewPageModel, images: Record<string, HTMLImageElement>, pageCount: number): void;
+}
+export function printPreviewApiOf(gc: GCRoot): PrintPreviewApiView | undefined {
+  const ns = extendView<Record<symbol, unknown>, GCRoot['Spread']['Sheets']['Print']>(gc.Spread.Sheets.Print);
+  const api = ns[PRINT_PREVIEW_HOOK];
+  return api && typeof api === 'object' ? api as PrintPreviewApiView : undefined;
 }

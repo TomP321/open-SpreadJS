@@ -285,6 +285,10 @@ export function executeDesignerSpecial(d: Designer, name: string, value: unknown
        * spec that was green through RC1, so the immediate branch is gone. */
       d.showRemoveDuplicates(); return true;
     case 'textToColumn': d.showTextToColumns(); return true;
+    // TASK 108 (trial probe): the "Group..." / "Ungroup..." menu items open the small
+    // Rows/Columns dialog; the dialog's OK performs the outline change (`applyGroup`).
+    case 'innerGroup': d.showGroupDialog('group'); return true;
+    case 'innerUngroup': d.showGroupDialog('ungroup'); return true;
     case 'subtotal': d.showSubtotal(); return true;
     case 'autoOutline': d.showAutoOutline(); return true;
     /* Trial (TASK 75 probe): Circle Invalid Data does not open a dialog — it sets the

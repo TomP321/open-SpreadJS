@@ -1,5 +1,6 @@
 import { Collection } from './collection.js';
 import type { Task } from './project.js';
+import { instanceProperties } from '../not-implemented.js';
 
 /** Options accepted by `GanttSheet.bindGanttView`. Mirrors the trial `IGanttSheetOptions`. */
 export type IGanttSheetOptions = {
@@ -37,14 +38,19 @@ export class GanttGridlines {
   middleTierColumn = { lineColor: '#FFFFFF', lineType: 1 };
   projectFinish = { lineColor: '#808080', lineType: 4 };
   projectStart = { lineColor: '#808080', lineType: 4 };
-  statusDate: { lineColor: string; lineType: number } | undefined;
+  declare statusDate: { lineColor: string; lineType: number } | undefined;
   topTierColumn = { lineColor: '', lineType: 0 };
 }
+// TASK 102: `statusDate` is a declared data property with no default line (the trial draws it
+// only after the project has a status date): prototype accessor, instance stores the value.
+instanceProperties(GanttGridlines, 'statusDate', 'bottomTierColumn', 'currentDate', 'ganttRows', 'middleTierColumn', 'projectFinish', 'projectStart', 'topTierColumn');
 export class NonWorkingTimeStyle {
   color = '#F7F7F7';
   drawMode: 'Behind' | 'None' = 'Behind';
   pattern = 'solidFill';
 }
+// TASK 102: declared data properties; instances store the values their initializers set.
+instanceProperties(NonWorkingTimeStyle, 'color', 'drawMode', 'pattern');
 export class TaskbarLayout {
   barHeight = 12;
   barTextDateFormat = 'yyyy/mm/dd hh:mm';
@@ -52,13 +58,18 @@ export class TaskbarLayout {
   roundBarsToWholeDays = true;
   tipDateFormat = 'yyyy/mm/dd hh:mm';
 }
+instanceProperties(TaskbarLayout, 'barHeight', 'barTextDateFormat', 'linkLineMode', 'roundBarsToWholeDays', 'tipDateFormat');
 export class TimescaleTier {
   count = 1;
-  formatter: string | ((date: Date, project: unknown) => string) | undefined;
+  declare formatter: string | ((date: Date, project: unknown) => string) | undefined;
   labelAlign: 'Left' | 'Center' | 'Right' = 'Left';
   showTickLines = true;
-  unit: number | undefined;
+  declare unit: number | undefined;
 }
+// TASK 102: `formatter`/`unit` are declared data properties; a standalone tier starts without
+// either (the owning Timescale assigns `unit`), so both live behind the standard lazy
+// prototype accessor and instances store whatever value they are given.
+instanceProperties(TimescaleTier, 'formatter', 'unit', 'count', 'labelAlign', 'showTickLines');
 
 const DEV_NOT_IMPLEMENTED = '[OpenSheets] Not implemented';
 
@@ -109,6 +120,10 @@ export class Timescale {
   zoomToRange(_start: Date, _end: Date, _adjustTierUnit?: boolean): void { warnTimescale('zoomToRange'); }
 }
 
+instanceProperties(Timescale, 'autoFitMode', 'bottomTier', 'margin', 'maxDate', 'middleTier', 'minDate',
+  'nonWorkingTime', 'showScaleSeparator', 'tierMode', 'timescaleBottomTierTextStyle',
+  'timescaleMiddleTierTextStyle', 'timescaleTopTierTextStyle', 'topTier');
+
 function warnTimescale(method: string): void {
   if (typeof process === 'undefined' || process.env.NODE_ENV !== 'production')
     console.warn(`${DEV_NOT_IMPLEMENTED}: Timescale.${method} requires the Gantt chart viewport.`);
@@ -124,12 +139,14 @@ export interface TaskbarRuleTask {
 
 /** Base class for custom task bar appearance rules. */
 export class TaskbarStyleRule {
-  // Declared as class fields so they become own instance properties and shadow any
-  // prototype-level coverage stub installed for the declared members.
-  name: string;
-  style: Record<string, unknown> | undefined;
-  typeName: string | undefined;
-  constructor(name: string) { this.name = name; }
+  // TASK 102: declared data properties. The prototype carries the standard lazy accessors;
+  // instances store the values the constructor or `fromJSON` supplies (shadowing them).
+  declare name: string;
+  declare style: Record<string, unknown> | undefined;
+  declare typeName: string | undefined;
+  constructor(name?: string) {
+    if (name !== undefined) this.name = name;
+  }
   match(_task: Task | TaskbarRuleTask): boolean { return false; }
   getFromDate(task: Task | TaskbarRuleTask): Date | undefined {
     return task.startDisplayed ?? task.start ?? undefined;
@@ -146,6 +163,7 @@ export class TaskbarStyleRule {
       ...(this.typeName === undefined ? {} : { typeName: this.typeName }) };
   }
 }
+instanceProperties(TaskbarStyleRule, 'name', 'style', 'typeName');
 
 /** A rule whose `match` callback is a predicate over the task. */
 class PredicateTaskbarStyleRule extends TaskbarStyleRule {

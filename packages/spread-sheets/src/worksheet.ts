@@ -23,6 +23,7 @@ import { autoMerge as autoMergeImpl, type AutoMergeInfo } from './auto-merge.js'
 import { fillAuto as fillAutoImpl } from './fill-auto.js';
 import { CellRange } from './range.js';
 import { applyNamedCellTemplateAddress } from './named-cell-templates.js';
+import type { NamedCellTemplatesManager } from './named-cell-templates.js';
 import type { CellsInfo, FormulaInfo } from './calc/engine-introspect.js';
 import { SearchCondition, SearchResult, searchSheet } from './search.js';
 import { EventHub, type EventHandler, type EventInfo } from './events.js';
@@ -74,9 +75,10 @@ import { _setDataValidator, _setStyleProperty, _setValidatorRecord, _tableStyleA
 import { getActiveCalcLanguagePackage } from './calc/language-packages.js';
 import { localizeFormulaText } from './calc/parser.js';
 import { addSpan, autoFitColumn, autoFitRow, axisMetadata, frozenColumnCount, frozenRowCount, frozenTrailingColumnCount, frozenTrailingRowCount, getCellRect, measureContext, removeSpan, setAxisMetadata, setDimension, _columnCount, _outlineGutters, _rowCount, _setColumnVisible, _setRowVisible } from './sheet-layout.js';
-import { _backgroundImageJSON, _clearPrintAreaName, _manualPageBreaks, _pageBreakIndices, _setPrintAreaRange, _themeFonts, _themePalette, _themeValue, backgroundImage, currentTheme, getBackgroundImageInfo, getColumnPageBreak, getRowPageBreak, isPrintLineVisible, printInfo, setColumnPageBreak, setRowPageBreak, showColumnOutline, showRowOutline, tabColor, visible, zoom } from './sheet-print.js';
+import { _backgroundImageJSON, _clearPrintAreaName, _manualPageBreaks, _pageBreakIndices, _setPrintAreaRange, _setZoomFactor, _themeFonts, _themePalette, _themeValue, backgroundImage, currentTheme, getBackgroundImageInfo, getColumnPageBreak, getRowPageBreak, isPrintLineVisible, printInfo, setColumnPageBreak, setRowPageBreak, showColumnOutline, showRowOutline, tabColor, visible, zoom } from './sheet-print.js';
 import { _clipboardMode, _clipboardSource, _setUserSelections, addSelection, clearSelection, getActiveColumnIndex, getActiveRowIndex, getSelections, setActiveCell, setSelection, updateSelections } from './sheet-selection.js';
 import { clearRange, resizeAxis, shiftAxis, shiftAxisBand, snapshotRanges, transferRange } from './sheet-shifts.js';
+import { instanceProperties } from './not-implemented.js';
 
 const { SheetArea, StorageType, CopyToOptions, ValueType, EditorStatus } = GC.Spread.Sheets;
 const VIEW = SheetArea.viewport;
@@ -105,6 +107,8 @@ export interface WorkbookHost {
   _scenariosCapturing: boolean;
   /** @internal Pivot slicer caches restored before their pivot tables exist; applied at the end of the load. */
   _pendingPivotSlicerCaches?: unknown[];
+  /** @internal Set by `Workbook.fromJSON` while the workbook is rebuilt (TASK 128). */
+  _jsonLoading?: boolean;
   invalidateLayout(): void;
   repaint(): void;
   isPaintSuspended(): boolean;
@@ -115,6 +119,8 @@ export interface WorkbookHost {
   _isUndoing(): boolean;
   /** Workbook scenarios (scenario capture hooks on the value path). */
   readonly scenarioManager: ScenarioManager;
+  /** Workbook named cell templates (`applyNamedCellTemplate` source, TASK 105). */
+  readonly namedCellTemplates: NamedCellTemplatesManager;
   /** Collaboration recorder hook (`Workbook.collaboration`, TASK 44 item 4). */
   collaboration?: { _recordValue(sheetName: string, row: number, col: number, value: unknown): void } | undefined;
   destroy(): void;
@@ -234,6 +240,13 @@ export class Worksheet {
   extraJSON: JsonRecord = {};
   /** True while protection was armed with a real password (session or JSON). */
   _passwordRequired = false;
+  /**
+   * Password verifier created by `protect('pw')`; the trial keeps it out of the
+   * live `options.protectionOptions` and only serialises it in the sheet JSON
+   * (`toJSON().protectionOptions`). Manually configured (or imported) verifier
+   * fields on `options.protectionOptions` are split into this field at load.
+   */
+  _passwordVerifier?: Record<string, unknown>;
   _printInfo?: PrintInfo;
   _printInfoJSON?: Record<string, unknown>;
   _printLineVisible = false;
@@ -382,7 +395,7 @@ export class Worksheet {
   getArray(row: number, col: number, rowCount: number, colCount: number, getFormula = false): unknown[][] {
     return getArray(this, row, col, rowCount, colCount, getFormula);
   }
-  setArray(row: number, col: number, array: unknown[][], setFormula = false): void {
+  setArray(row: number, col: number, array: unknown[], setFormula = false): void {
     setArray(this, row, col, array, setFormula);
   }
   getCell(row: number, col: number, area = VIEW): CellRange {
@@ -418,6 +431,10 @@ export class Worksheet {
     this._formatterEpoch++;
     (this.calcEngine as { tablesChanged?: () => void } | undefined)?.tablesChanged?.();
     this.slicers._refreshForTables();
+    /* TASK 109: table styles join the actual-style cascade, so a table add/remove/
+     * edit must invalidate the view's resolved-style cache too (a plain repaint
+     * re-paints the stale cached styles: bands/header colours stay invisible). */
+    this.invalidateLayout();
   }
   setStyleName(row: number, col: number, name: string, area = VIEW): void {
     setStyleName(this, row, col, name, area);
@@ -435,7 +452,15 @@ export class Worksheet {
    * spans; returns undefined like the trial). Direction none cancels intersecting entries;
    * re-registering an overlapping range throws.
    */
-  autoMerge(range: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): void {
+  autoMerge(): AutoMergeInfo[];
+  autoMerge(range: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): void;
+  autoMerge(range?: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): AutoMergeInfo[] | void {
+    if (arguments.length === 0)
+      // Trial (t105 probe `autoMergeNoArg`): no arguments lists every recorded request.
+      return this._autoMerges.map(info => ({ ...info }));
+    if (range === undefined)
+      // Trial (t105 probe `autoMergeUndef`): an explicit `undefined` range does nothing.
+      return;
     autoMergeImpl(this, range, direction, mode, sheetArea, selectionMode);
   }
   /** Pattern fill over `wholeRange` seeded by `startRange` (TASK 46, trial-verified rules). */
@@ -738,6 +763,10 @@ export class Worksheet {
   zoom(value?: number): number | this {
     return zoom(this, value) as number | this;
   }
+  /** Internal: wheel-gesture zoom factor without the public [0.25, 4] clamp (TASK 127). */
+  _setZoomFactor(factor: number): void {
+    _setZoomFactor(this, factor);
+  }
   tabColor(): string | undefined;
   tabColor(value: string): this;
   tabColor(value?: string): string | undefined | this {
@@ -862,7 +891,7 @@ export class Worksheet {
     toCol: number,
     rowCount: number,
     colCount: number,
-    option = 0,
+    option = CopyToOptions.all,
   ): void {
     this.transfer(fromRow, fromCol, toRow, toCol, rowCount, colCount, option, false);
   }
@@ -1317,5 +1346,22 @@ export class Worksheet {
   }
   fromJSON(settings: object): void {
     worksheetFromJSON(this, settings);
+    // TASK 128 (trial `.probe/t128-probe5.json`/`.probe/t128-probe6.json`): the sheet's whole
+    // content is replaced, so the replaced content's stored formulas must leave the calc
+    // graph — otherwise a later edit to a precedence recalculates a phantom cell the trial
+    // no longer has. Rebuild the calc state from the new content. `Workbook.fromJSON`
+    // reloads every sheet once at its end, so it suppresses this per-sheet rebuild.
+    if (!this.parent?._jsonLoading) this.calcEngine?.loadFormulas?.();
   }
 }
+
+// The collection/data properties of the official Worksheet contract: every
+// hosted or headless constructor owns the real managers on the instance; the
+// prototype accessors give each declared member its own descriptor (TASK 105,
+// same pattern as `Range.row`), replacing the former `NotImplemented` fallback.
+instanceProperties(
+  Worksheet,
+  'autoGenerateColumns', 'cellStates', 'charts', 'columnOutlines', 'comments', 'conditionalFormats', 'dataCharts',
+  'dataRanges', 'defaults', 'floatingObjects', 'options', 'outlineColumn', 'pictures', 'pivotTables', 'rowOutlines',
+  'shapes', 'slicers', 'tables', 'threadedComments',
+);

@@ -52,6 +52,19 @@ export interface DialogState {
   initialTab?: string;
 }
 
+/**
+ * TASK 128: state of the backstage "Save File" dialog the official shows before every
+ * File ▸ Export action (File Name input + File Type combo + OK/Cancel).
+ */
+export interface SaveFileDialogState {
+  kind: 'excel' | 'csv' | 'json' | 'javascript';
+  nonce: number;
+}
+/** Result the Save File dialog hands back on OK (null on Cancel). */
+export interface SaveFileResult {
+  fileName: string;
+  excelFileType: string;
+}
 export interface MessageBoxState {
   text: string;
   title: string;
@@ -63,6 +76,10 @@ export interface MessageBoxState {
 }
 
 /** Payload of a right-click on the sheet area / row / col / corner / tab / object. */
+/** TASK 110: `tabIndex` is the workbook sheet index of the sheet TAB that was right-clicked
+ *  (from the core's public `hitTest` → `tabStripHitInfo.sheetTab.sheetIndex`). Every tab-menu
+ *  action applies to that sheet, not to the active one — the official trial hides/renames/
+ *  inserts-before/deletes the CLICKED tab (measured with clicked tab ≠ active sheet). */
 export interface ContextMenuState {
   x: number;
   y: number;
@@ -70,6 +87,7 @@ export interface ContextMenuState {
   row: number;
   col: number;
   objectName?: string;
+  tabIndex?: number;
 }
 
 /** Payload of an open ribbon dropdown, anchored at the control's client rect. */
@@ -149,6 +167,12 @@ export interface DesignerApi extends IDesignerCommandContext {
   /* UI state (mutated by the shell components and the command dispatch) */
   dialog: DialogState | null;
   messageBox: MessageBoxState | null;
+  /** TASK 128: open backstage "Save File" dialog state (see SaveFileHost). */
+  saveFileDialog: SaveFileDialogState | null;
+  /** TASK 128: content changed since the last file operation (New/Open/Import confirm). */
+  _fileModified: boolean;
+  /** TASK 128: set while the designer runs its own file operations (load events ignored). */
+  _fileOperation: boolean;
   activeTab: string;
   collapsed: boolean;
   fileMenuOpen: boolean;
@@ -258,8 +282,22 @@ export interface DesignerApi extends IDesignerCommandContext {
     text: string, title: string, icon: MessageBoxIcon, successCallback?: DesignerEventHandler,
     errCallback?: DesignerEventHandler, buttons?: MessageBoxButtons,
   ): void;
+  /** TASK 128: the backstage "Save File" dialog (File ▸ Export and the modified-file
+   *  save-first confirmation). Resolves with the typed name + chosen Excel file type on OK,
+   *  null on Cancel. @internal-ish: the official keeps this dialog internal to the designer. */
+  openSaveFileDialog(kind: 'excel' | 'csv' | 'json' | 'javascript'): Promise<SaveFileResult | null>;
+  closeSaveFileDialog(result: SaveFileResult | null): void;
   showPasteSpecial(): void;
   showFormatCells(tab?: string): void;
+  /** The New Cell Style dialog's Format... button: opens Format Cells on top of the Style dialog,
+   *  editing a working style draft (the dialog itself stays open); OK records the edits on the
+   *  pending named style rather than writing to cells. The trial layers the two dialogs (TASK 111). */
+  showCellStyleFormat(): void;
+  /** @internal Working style edited by the New Cell Style dialog's Format... round-trip. */
+  newCellStyleDraft: Style | undefined;
+  /** @internal Style dialog name + open state preserved across the Format... round-trip. */
+  _newCellStyleHandoff: boolean;
+  /** @internal */ _newCellStylePendingName: string;
   showInsertCellsDialog(): void;
   showDeleteCellsDialog(): void;
   showCellTagDialog(row: number, col: number): void;
@@ -311,6 +349,10 @@ export interface DesignerApi extends IDesignerCommandContext {
   deleteConditionalRule(index: number): void;
   toggleConditionalRuleStop(index: number, stop: boolean): void;
   editConditionalRuleStyle(): void;
+  /** TASK 109: opens the trial's small dialog for one Conditional Format gallery item. */
+  showQuickConditionalRuleDialog(kind: import('./dialogs/CfQuickRuleDialog.js').QuickRuleKind): void;
+  /** TASK 109: the quick dialog's "Custom Format..." entry. */
+  pickConditionalQuickRuleStyle(): void;
   showInsertTable(): void;
   /* PivotTable UI (TASK 47). */
   hasActivePivot(): boolean;
@@ -342,6 +384,8 @@ export interface DesignerApi extends IDesignerCommandContext {
   showDataValidation(): void;
   showSort(): void;
   showRemoveDuplicates(): void;
+  /** TASK 108: the Group.../Ungroup... outline dialog. */
+  showGroupDialog(kind: 'group' | 'ungroup'): void;
   showTextToColumns(): void;
   showSubtotal(): void;
   showAutoOutline(): void;
@@ -349,13 +393,13 @@ export interface DesignerApi extends IDesignerCommandContext {
   showClearInvalidCircles(): void;
   showGoalSeek(): void;
   showZoom(): void;
-  showProtectSheet(): void;
-  showUnprotectSheet(): void;
+  showProtectSheet(sheet?: Worksheet): void;
+  showUnprotectSheet(sheet?: Worksheet): void;
   showProtectWorkbook(): void;
   showConfirmPassword(done: (password: string | null) => void): void;
   showFormatComment(): void;
   showInsertPicture(): void;
-  showMoveOrCopySheet(): void;
+  showMoveOrCopySheet(sheet?: Worksheet): void;
   showUnhideSheet(): void;
   showDimensionDialog(axis: 'row' | 'column'): void;
   showSettings(command: string): void;

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /* User report 2026-11-23 (MacBook): "the delete does not clear all the selected rows / cells". macOS has no Delete key:
  * its "delete" key is Backspace, and Excel for Mac clears every selected cell with it. On a Mac, Backspace on a
- * multi-cell selection must therefore clear the whole selection (like Delete); elsewhere, and with a single cell, it keeps
+ * its "delete" key is Backspace, and Excel for Mac clears every selected cell with it — TASK 110 re-measured on the trial
+ * that this includes a SINGLE filled cell (no edit); Windows/Linux Backspace keeps
  * the SpreadJS behaviour (edit the active cell from an empty text). Cmd+click on headers adds ranges like Ctrl+click. */
 import { afterEach, describe, expect, it } from 'vitest';
 import GC from '../src/index.js';
@@ -65,14 +66,24 @@ describe('Backspace on a Mac', () => {
     expect(sheet.getValue(4, 0)).toBe(40);
   });
 
-  it('keeps editing the active cell for a single cell on a Mac and everywhere else', () => {
+  it('clears a single filled cell outright on a Mac (TASK 110 trial re-measurement), edits it elsewhere', () => {
+    // TASK 110 (real-keyboard probe on the Mac-simulated trial page, snapshot t110-kb3mac):
+    // Backspace on a SINGLE filled cell cleared the value outright (no edit); the Windows/Linux
+    // trial keeps starting an edit and leaves the value until commit (measured too, t110-kb3).
     setPlatform('MacIntel');
     let h = host();
     h.sheet.setActiveCell(1, 1);
     backspace(h.root);
-    expect(h.sheet.isEditing()).toBe(true);
-    h.sheet.endEdit(true);
+    expect(h.sheet.isEditing()).toBe(false);
+    expect(h.sheet.getValue(1, 1)).toBe(null);
+    expect(h.sheet.getValue(0, 1)).toBe(1);
     setPlatform('Linux x86_64');
+    h = host();
+    h.sheet.setActiveCell(1, 1);
+    backspace(h.root);
+    expect(h.sheet.isEditing()).toBe(true);
+    expect(h.sheet.getValue(1, 1)).toBe(11);
+    h.sheet.endEdit(true);
     h = host();
     h.sheet.setActiveCell(1, 1);
     h.sheet.setSelection(1, 1, 2, 2);

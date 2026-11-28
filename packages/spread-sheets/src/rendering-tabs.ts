@@ -121,11 +121,13 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
     const colRuns = s.columnOutlines._runs();
     const rowMax = s.rowOutlines.getMaxLevel();
     const colMax = s.columnOutlines.getMaxLevel();
-    // Level buttons.
-    if (renderer.rowGutter && renderer.colGutter) {
+    // Level buttons (TASK 108 trial probe: the trial paints the row level buttons whenever the
+    // ROW outline exists, even with no column outline — the old both-gutters condition hid them).
+    if (renderer.rowGutter || renderer.colGutter) {
       ctx.save();
       ctx.font = `${Number((12 * renderer.zoom).toFixed(4))}px Calibri`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#666666';
+      if (renderer.rowGutter)
       for (let level = 0; level <= rowMax + 1; level++) {
         // TASK 56 raw scan: trial level buttons are 17px boxes (edges 16 apart) on a 17px pitch —
         // adjacent boxes show double border columns (2|18, 19|35), not a merged single line.
@@ -135,6 +137,7 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
         ctx.strokeRect(x + 0.5, y + 0.5, 16, 16);
         ctx.fillStyle = '#666666'; ctx.fillText(String(level + 1), x + 8.5, y + 8.5);
       }
+      if (renderer.colGutter)
       for (let level = 0; level <= colMax + 1; level++) {
         const x = renderer.rowGutter + 11, y = 2 + level * 17;
         ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 17, 17);
@@ -233,11 +236,37 @@ export function drawSelection(renderer: WorkbookRenderer, ): void {
           continue;
         }
         ctx.strokeStyle = resolveColor(s.getSelections().length > 1 ? 'white' : String(s.options.selectionBorderColor ?? '#217346')); ctx.lineWidth = s.getSelections().length > 1 ? 1 : 2;
-        if (s.getSelections().length === 1) ctx.strokeRect(Math.round(rect.x) - 1, Math.round(rect.y) - 1, Math.round(rect.width) + 1, Math.round(rect.height) + 1);
+        // TASK 123 (Windows laptops, dpr 1.25/1.5): like the gridlines and user borders (TASK 112)
+        // the trial keeps the selection frame and the fill handle on whole DEVICE pixels — a
+        // 2-CSS-px stroke is 2.5 device px at 125 % and antialiases into a pale double line.
+        // Quantise to the device grid at fractional dpr; integer dpr keeps the old path verbatim.
+        const selDpr = renderer.dpr || 1;
+        if (s.getSelections().length === 1) {
+          const px = Math.round(rect.x) - 1, py = Math.round(rect.y) - 1, pw = Math.round(rect.width) + 1, ph = Math.round(rect.height) + 1;
+          if (Number.isInteger(selDpr)) ctx.strokeRect(px, py, pw, ph);
+          else {
+            ctx.fillStyle = ctx.strokeStyle as string; // the device-snapped frame is painted as four fill bands
+            const inv = 1 / selDpr, t = Math.max(1, Math.round(2 * selDpr));
+            const x0 = Math.round((px - 1) * selDpr), y0 = Math.round((py - 1) * selDpr);
+            const x1 = Math.round((px + pw + 1) * selDpr), y1 = Math.round((py + ph + 1) * selDpr);
+            ctx.fillRect(x0 * inv, y0 * inv, (x1 - x0) * inv, t * inv);
+            ctx.fillRect(x0 * inv, (y1 - t) * inv, (x1 - x0) * inv, t * inv);
+            ctx.fillRect(x0 * inv, y0 * inv, t * inv, (y1 - y0) * inv);
+            ctx.fillRect((x1 - t) * inv, y0 * inv, t * inv, (y1 - y0) * inv);
+          }
+        }
         const inTable = !!renderer.sheet!._tableAt(s.getActiveRowIndex(), s.getActiveColumnIndex());
         if (!inTable && s.getSelections().length === 1 && renderer.workbook.options.allowUserDragFill && range.rowCount < s.getRowCount() && range.colCount < s.getColumnCount()) {
-          ctx.fillStyle = 'white'; ctx.fillRect(rect.x + rect.width - 5, rect.y + rect.height - 5, 7, 7);
-          ctx.fillStyle = resolveColor(String(s.options.selectionBorderColor ?? '#217346')); ctx.fillRect(rect.x + rect.width - 3, rect.y + rect.height - 3, 5, 5);
+          const fillDev = (x: number, y: number, w: number, h: number): [number, number, number, number] => {
+            if (Number.isInteger(selDpr)) return [x, y, w, h];
+            const inv = 1 / selDpr;
+            const dx0 = Math.round(x * selDpr), dy0 = Math.round(y * selDpr);
+            return [dx0 * inv, dy0 * inv, Math.max(1, Math.round((x + w) * selDpr) - dx0) * inv, Math.max(1, Math.round((y + h) * selDpr) - dy0) * inv];
+          };
+          let [fx, fy, fw, fh] = fillDev(rect.x + rect.width - 5, rect.y + rect.height - 5, 7, 7);
+          ctx.fillStyle = 'white'; ctx.fillRect(fx, fy, fw, fh);
+          [fx, fy, fw, fh] = fillDev(rect.x + rect.width - 3, rect.y + rect.height - 3, 5, 5);
+          ctx.fillStyle = resolveColor(String(s.options.selectionBorderColor ?? '#217346')); ctx.fillRect(fx, fy, fw, fh);
         }
         ctx.restore();
       }
@@ -337,13 +366,14 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
         const available = renderer.workbook.sheets.some((sheet, index) => !!sheet.visible() && (reverse ? index < start : index > start));
         ctx.fillStyle = resolveColor(available ? '#0a6332' : '#c6c6c6');
         ctx.beginPath(); ctx.moveTo(x + dx + (reverse ? 2 : -2), 11); ctx.lineTo(x + dx + (reverse ? -2 : 2), 14); ctx.lineTo(x + dx + (reverse ? 2 : -2), 17); ctx.fill();
-        renderer.tabHits.push({ x: x + dx - 12, width: 24, index: reverse ? -2 : -3 });
+        // TASK 110 trial hit map (bottom strip, canvas 629px): prevArrow 18..44, nextArrow 46..72.
+        renderer.tabHits.push({ x: x + dx - (reverse ? 10 : 11), width: 26, index: reverse ? -2 : -3 });
       }
     }
     ctx.font = 'bold 10pt "Segoe UI"';
     const overflow = renderer.workbook.sheets.reduce((sum, sheet) => sum + Math.ceil(ctx.measureText(sheet.name()).width + 26), 0) > width - (options.tabNavigationVisible ? top ? 99 : 114 : 0) - (top ? 55 : 81);
     const list = options.tabNavigationVisible && (options.allSheetsListVisible === 1 || (options.allSheetsListVisible === 2 && overflow));
-    if (list) { ctx.fillStyle = '#217346'; for (let y = 9; y <= 19; y += 5) ctx.fillRect(71 + dx, y, 15, 2); renderer.tabHits.push({ x: 66 + dx, width: 26, index: -4 }); }
+    if (list) { ctx.fillStyle = '#217346'; for (let y = 9; y <= 19; y += 5) ctx.fillRect(71 + dx, y, 15, 2); renderer.tabHits.push({ x: 70 + dx, width: 16, index: -4 }); }
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     const active = renderer.workbook.getActiveSheetIndex();
     const indexes: number[] = [], widths: number[] = [];
@@ -380,7 +410,11 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       ctx.fillStyle = selected ? '#217346' : sheet.options.sheetTabColor ? 'white' : '#444';
       ctx.font = `${selected ? 'bold ' : ''}10pt "Segoe UI"`; ctx.textAlign = 'left';
       ctx.fillText(sheet.name(), bx + 12, top ? 15 : 13);
-      renderer.tabHits.push({ x: bx, width: w, index: i }); ctx.textAlign = 'center';
+      // TASK 110: a tab that overflows the clip is only hit-testable up to the clip edge (the trial
+      // reports the right cluster there, never the hidden tab).
+      const hitWidth = Math.min(w, clipX + 1 - bx);
+      if (hitWidth > 0) renderer.tabHits.push({ x: bx, width: hitWidth, index: i });
+      ctx.textAlign = 'center';
     }
     if (slots.length) {
       ctx.fillStyle = '#ababab';
@@ -389,14 +423,36 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       if (fits) boundary(end, active === indexes[slots.length - 1]);
     }
     ctx.restore();
+    // TASK 110 trial map: a left-cluster `prevButton` («) appears right after the list button
+    // whenever startSheetIndex > 0 (86..112 with the list, 74..100 without).
+    if (options.tabNavigationVisible && renderer.workbook.startSheetIndex() > 0) {
+      const cx = (list ? 99 : 87) + dx;
+      ctx.strokeStyle = resolveColor('#0a6332'); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx + 3, 10); ctx.lineTo(cx - 3, 14); ctx.lineTo(cx + 3, 18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 8, 10); ctx.lineTo(cx + 2, 14); ctx.lineTo(cx + 8, 18); ctx.stroke();
+      renderer.tabHits.push({ x: cx - 13, width: 26, index: -5 });
+    }
     if (options.newTabVisible) {
-      if (!fits) { ctx.fillStyle = '#217346'; ctx.font = 'bold 10pt "Segoe UI"'; ctx.fillText('...', width - (top ? 42 : 71), 13); renderer.tabHits.push({ x: width - (top ? 55 : 84), width: 25, index: -4 }); }
-      const cx = fits ? Math.min(width - 20, end + (top ? 42 : 41)) : width - (top ? 14 : 44);
+      if (!fits) {
+        // TASK 110 trial map: the right cluster is a `nextButton` (») at 546..572 (width-83..width-57)
+        // followed by the '+' new-tab button at 574..600 (width-55..width-31); there is no '...' glyph.
+        const nx = width - 70;
+        ctx.strokeStyle = resolveColor('#0a6332'); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(nx - 3, 10); ctx.lineTo(nx + 3, 14); ctx.lineTo(nx - 3, 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(nx - 8, 10); ctx.lineTo(nx - 2, 14); ctx.lineTo(nx - 8, 18); ctx.stroke();
+        renderer.tabHits.push({ x: nx - 13, width: 26, index: -6 });
+      }
+      const cx = fits ? Math.min(width - 20, end + (top ? 42 : 41)) : width - (top ? 14 : 43);
       ctx.strokeStyle = '#7f7f7f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, 14, 7, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#7f7f7f'; ctx.fillRect(cx - 3.5, 13, 7, 2); ctx.fillRect(cx - 1, 10.5, 2, 7);
       renderer.tabHits.push({ x: cx - 12, width: 24, index: -1 });
     }
-    if (!top) { ctx.fillStyle = '#217346'; for (let y = 10; y <= 20; y += 4) ctx.fillRect(width - 15, y, 2, 2); }
+    if (!top) {
+      ctx.fillStyle = '#217346'; for (let y = 10; y <= 20; y += 4) ctx.fillRect(width - 15, y, 2, 2);
+      // TASK 110 trial map: the strip's right end (width-27..width-1) hit-tests as `{resize: true}` —
+      // the tab-strip/scrollbar splitter (dragged via the .gc-hscrollbar-splitter element).
+      renderer.tabHits.push({ x: width - 27, width: 26, index: -7 });
+    }
 }
 
 export function drawVerticalTabs(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D): void {

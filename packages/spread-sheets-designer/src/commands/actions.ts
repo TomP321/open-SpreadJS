@@ -7,7 +7,7 @@
  * page-layout-actions, data-actions) and are re-exported here so every
  * existing import of `commands/actions.js` keeps working. */
 import type { DesignerApi as Designer } from '../designer-api.js';
-import { applyInsertAction, chartCommandsEnabled } from './insert.js';
+import { applyInsertAction, chartCommandsEnabled, showInsertChartDialog } from './insert.js';
 import { pivotCommandEnabled } from '../pivot-designer.js';
 import { contextualCommandEnabled, setTableFlag } from '../contextual-actions.js';
 import { hyperlinkWriter, internals, outlinesOf, printInfoOf, tableInternals } from '../core-internals.js';
@@ -37,6 +37,7 @@ import {
   applyAutoOutlineCommand, applyCircleInvalid, applyClearCircles, applyDataValidation, applyHeaderStyle,
   applyHyperlink, applySort, applySubtotal, applyTable, applyTableCell, removeDuplicateRows, removeSubtotals, splitTextToColumns,
 } from './data-actions.js';
+import { armFormatPainter } from './format-painter.js';
 
 /* Re-exports: the public surface of this module is unchanged by the split. */
 export { activeSheet, activeRanges, topCell, currentStyle } from './base.js';
@@ -321,7 +322,6 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
        * data-inside selection inserts nothing, and the selection is never collapsed. */
       const fn = name === 'average' ? 'AVERAGE' : name === 'max' ? 'MAX' : name === 'min' ? 'MIN' : name === 'countNumbers' ? 'COUNT' : 'SUM';
       const bounds = selectionBounds(sheet);
-      if (bounds.rowCount === 1 && bounds.colCount === 1) return;
       const letters = (index: number): string => {
         let out = '';
         let value = index + 1;
@@ -332,14 +332,38 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
       const put = (row: number, col: number, from: [number, number][], to: [number, number][]): void =>
         sheet.setFormula(row, col, `=${fn}(${a1(from[0][0], from[0][1])}:${a1(to[to.length - 1][0], to[to.length - 1][1])})`);
       const { row, col, rowCount, colCount } = bounds;
+      // TASK 108 (trial probe on `?side=official`): the result cell is the selection's EMPTY
+      // tail cell when it has none (`B2:B6` with B6 empty → B6 = SUM(B2:B5)); with a fully
+      // filled band the trial writes just OUTSIDE the selection over the whole band
+      // (`B2:B5` data → B6 = SUM(B2:B5)) and never overwrites data.
+      const isEmpty = (r: number, c: number): boolean => {
+        const value = sheet.getValue(r, c);
+        return value === null || value === undefined || value === '';
+      };
+      // TASK 108 (trial probe): a SINGLE empty cell gets the function over the numeric
+      // run ABOVE it (F6 below F2:F5 → `=AVERAGE(F2:F5)`), else over the run to its LEFT;
+      // an empty cell without either run, or a non-empty cell, stays untouched (the
+      // TASK 75 probe's "single-cell or data-inside selection inserts nothing").
+      if (rowCount === 1 && colCount === 1) {
+        if (!isEmpty(row, col)) return;
+        const isNumber = (r: number, c: number): boolean => typeof sheet.getValue(r, c) === 'number';
+        let up = 0;
+        while (row - 1 - up >= 0 && isNumber(row - 1 - up, col)) up++;
+        if (up > 0) { put(row, col, [[row - up, col]], [[row - 1, col]]); return; }
+        let left = 0;
+        while (col - 1 - left >= 0 && isNumber(row, col - 1 - left)) left++;
+        if (left > 0) put(row, col, [[row, col - left]], [[row, col - 1]]);
+        return;
+      }
       if (rowCount > 1 && colCount === 1) {
-        // Vertical band: the formula lands in the last selected cell over the rest.
         const last = row + rowCount - 1;
-        put(last, col, [[row, col]], [[last - 1, col]]);
+        if (isEmpty(last, col)) put(last, col, [[row, col]], [[last - 1, col]]);
+        else put(last + 1, col, [[row, col]], [[last, col]]);
       }
       else if (colCount > 1 && rowCount === 1) {
         const last = col + colCount - 1;
-        put(row, last, [[row, col]], [[row, last - 1]]);
+        if (isEmpty(row, last)) put(row, last, [[row, col]], [[row, last - 1]]);
+        else put(row, last + 1, [[row, col]], [[row, last]]);
       }
       else {
         // Square: sums to the right of every row and below every column, corner last.
@@ -353,7 +377,11 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     case 'up': fillDirection(d, 'up'); return;
     case 'left': fillDirection(d, 'left'); return;
     case 'right': fillDirection(d, 'right'); return;
-    case 'formatPainter': d._formatPainterStyle = sheet.getActualStyle(topCell(sheet).row, topCell(sheet).col); return;
+    /* TASK 107 (measured on the trial's Clipboard group, `.probe/t107`): the Format Painter is a
+     * check-box button — one click ARMS it (checked), a second click while it is armed switches
+     * it OFF, and a real double click leaves it checked and locks it for repeated painting (the
+     * trial painted three consecutive target cells and the button stayed checked). */
+    case 'formatPainter': armFormatPainter(d, () => sheet.getActualStyle(topCell(sheet).row, topCell(sheet).col) as never); return;
     case 'applyFormatPainter': applyFormatPainter(d); return;
     case 'pasteAll': pasteClipboard(d, 'all'); return;
     /* Trial (TASK 75 r4): the official registry spells the formula-paste command
@@ -379,22 +407,23 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
        * reachable programmatically. */
       pasteClipboard(d, 'links'); return;
     case 'pasteLinkedPicture': insertLinkedPicture(d); return;
-    /* Trial (TASK 75 probe): every Highlight Cells Rules / Top 10 item opens its quick
-     * dialog instead of writing the rule from `execute` — the rule only arrives when the
-     * dialog is confirmed. The gallery presets below (bars/scales/icons) apply directly. */
-    case 'highlightCellsRulesGreaterThan': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesLessThan': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesBetween': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesEqualTo': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesContains': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesDateOccurring': d.showNewFormattingRuleDialog('contain'); return;
-    case 'highlightCellsRulesDuplicateValues': d.showNewFormattingRuleDialog('contain'); return;
-    case 'topBottomRulesTop10': d.showNewFormattingRuleDialog('topBottom'); return;
-    case 'topBottomRulesTop10Percent': d.showNewFormattingRuleDialog('topBottom'); return;
-    case 'topBottomRulesBottom10': d.showNewFormattingRuleDialog('topBottom'); return;
-    case 'topBottomRulesBottom10Percent': d.showNewFormattingRuleDialog('topBottom'); return;
-    case 'topBottomRulesAboveAverage': d.showNewFormattingRuleDialog('topBottom'); return;
-    case 'topBottomRulesBelowAverage': d.showNewFormattingRuleDialog('topBottom'); return;
+    /* Trial (TASK 75 probe, TASK 109 re-measured): every Highlight Cells Rules / Top
+     * Bottom item opens its OWN small dialog (not the New Formatting Rule dialog) and
+     * the rule only arrives when that dialog is confirmed. The gallery presets below
+     * (bars/scales/icons) apply directly. */
+    case 'highlightCellsRulesGreaterThan': d.showQuickConditionalRuleDialog('greaterThan'); return;
+    case 'highlightCellsRulesLessThan': d.showQuickConditionalRuleDialog('lessThan'); return;
+    case 'highlightCellsRulesBetween': d.showQuickConditionalRuleDialog('between'); return;
+    case 'highlightCellsRulesEqualTo': d.showQuickConditionalRuleDialog('equalTo'); return;
+    case 'highlightCellsRulesContains': d.showQuickConditionalRuleDialog('textContains'); return;
+    case 'highlightCellsRulesDateOccurring': d.showQuickConditionalRuleDialog('dateOccurring'); return;
+    case 'highlightCellsRulesDuplicateValues': d.showQuickConditionalRuleDialog('duplicate'); return;
+    case 'topBottomRulesTop10': d.showQuickConditionalRuleDialog('top10'); return;
+    case 'topBottomRulesTop10Percent': d.showQuickConditionalRuleDialog('top10Percent'); return;
+    case 'topBottomRulesBottom10': d.showQuickConditionalRuleDialog('bottom10'); return;
+    case 'topBottomRulesBottom10Percent': d.showQuickConditionalRuleDialog('bottom10Percent'); return;
+    case 'topBottomRulesAboveAverage': d.showQuickConditionalRuleDialog('aboveAverage'); return;
+    case 'topBottomRulesBelowAverage': d.showQuickConditionalRuleDialog('belowAverage'); return;
     case 'gradientFillBlueDataBar': applyDataBar(d, 'blue'); return;
     case 'gradientFillGreenDataBar': applyDataBar(d, 'green'); return;
     case 'gradientFillRedDataBar': applyDataBar(d, 'red'); return;
@@ -567,6 +596,9 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
       for (const col of breaks.cols) sheet.setColumnPageBreak(col, false);
       return;
     }
+    // TASK 110: the trial swaps the Background button for "Delete Background" once a worksheet
+    // background exists; that command clears it through the public API.
+    case 'deleteWorksheetBackground': sheet.backgroundImage(''); return;
     case 'worksheetBackgroundRepeat': {
       const info = internals(sheet).getBackgroundImageInfo();
       patchBackground(sheet, { layout: info.option.layout === 'repeat' ? 'none' : 'repeat' });
@@ -605,6 +637,19 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
     /* Trial (TASK 75 probe): Group... does not group on `execute` — its dialog collects
      * the level first; our quick dialog lands in the follow-up (documented). */
     case 'innerGroup': return;
+    /* TASK 108: the Group.../Ungroup... dialog's OK — one outline level over the selection. */
+    case 'applyGroup': case 'applyUngroup': {
+      const axis = String((args.data as Record<string, unknown> | undefined)?.axis ?? args.axis ?? 'rows');
+      const { row, col, rowCount, colCount } = selectionBounds(sheet);
+      const outline = axis === 'columns' ? sheet.columnOutlines : sheet.rowOutlines;
+      const start = axis === 'columns' ? col : row;
+      const count = axis === 'columns' ? colCount : rowCount;
+      if (count > 0) {
+        if (name === 'applyGroup') outline.group(start, count);
+        else outline.ungroupRange(start, count);
+      }
+      return;
+    }
     case 'innerUngroup':
       /* Trial (TASK 75 r3, five-case probe): bare `execute` never ungroups — like
        * `innerGroup`, the work goes through its dialog; a bare call leaves the sheet alone. */
@@ -682,6 +727,18 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
     case 'setDefaultDimensionSize': {
       if (args.axis === 'row') sheet.setRowHeight(-1, args.value as number);
       else sheet.setColumnWidth(-1, args.value as number);
+      return;
+    }
+    case 'insertChart': {
+      /* TASK 109 (re-measured on the trial 2026-11-24): the big Charts button is a PLAIN
+       * button (50x80, no caret: `gc-designer-ribbon-button`, aria "Insert Chart") and its
+       * click opens the trial's `insertChartDlgTemplate` DIALOG — 658x568, the same
+       * category/tile list as Change Chart Type (Column..Combo, 13 categories) plus the
+       * "Choose the chart type and axis for your data series" table for Combo, OK/Cancel.
+       * OK inserts `Chart 1` 480x300 anchored one row below the selection top, 20 px right
+       * of the selection, and leaves it selected. (An earlier round of this task guessed a
+       * 37-tile gallery menu; the trial measurement above replaces that.) */
+      showInsertChartDialog(d);
       return;
     }
     default:

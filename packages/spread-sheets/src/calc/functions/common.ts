@@ -60,7 +60,7 @@ export function* rangeEntries(args: Args, ctx: EvalContext, start: number, end: 
   for (let index = start; index < end; index++) yield* entries(args, ctx, index);
 }
 
-export type CoercionMode = 'coerce' | 'ignore' | 'error';
+export type CoercionMode = 'coerce' | 'ignore' | 'error' | 'zero' | 'allZero';
 
 export interface NumberOptions {
   refText?: CoercionMode;
@@ -123,6 +123,18 @@ export function numbers(
         if (!fromReference) raise(ErrorCode.value);
         return;
       }
+      if (mode === 'zero') {
+        // TASK 124 (measured, official VARA/STDEVA/SKEW.P family): text in a reference counts as
+        // its numeric value when it parses, otherwise as a literal 0.
+        const parsed = parseNumberText(value);
+        result.push(parsed !== undefined ? parsed : 0);
+        return;
+      }
+      if (mode === 'allZero') {
+        // TASK 124 (measured, official AVERAGEA family): text in a reference/array always counts 0.
+        result.push(0);
+        return;
+      }
       const parsed = parseNumberText(value);
       if (parsed !== undefined) result.push(parsed);
       else if (!fromReference) raise(ErrorCode.value);
@@ -161,12 +173,87 @@ export const NUMBER_MODES = {
     directText: 'ignore',
     directBool: 'coerce',
   },
+  // TASK 124 (measured on the trial): AVERAGE/MAX/MIN/STDEV*/VAR*/PRODUCT reject a DIRECT
+  // boolean with #VALUE! while ignoring booleans found inside references.
   average: {
     refText: 'ignore',
     refBool: 'ignore',
     arrayText: 'ignore',
     arrayBool: 'ignore',
     directText: 'error',
+    directBool: 'error',
+  },
+  // TASK 124: STDEVA/VARA/VARPA/STDEVPA family — reference text -> numeric or 0.
+  avar: {
+    refText: 'zero',
+    refBool: 'coerce',
+    arrayText: 'zero',
+    arrayBool: 'coerce',
+    refNull: 'skip',
+    directText: 'coerce',
+    directBool: 'error',
+  },
+  // TASK 124 (measured): MODE.MULT counts reference text as its numeric value (or a
+  // literal 0 when unparseable) and blanks as 0 (MODE.MULT(B1:C3,1,2) -> 0).
+  modemult: {
+    refText: 'zero',
+    refBool: 'coerce',
+    arrayText: 'zero',
+    arrayBool: 'coerce',
+    refNull: 'zero',
+    directText: 'error',
+    directBool: 'coerce',
+  },
+  // TASK 124: STDEVA/VARA/VARPA accept a direct boolean (measured #DIV/0!/0 results),
+  // while the trial's VARA rejects it with #VALUE!.
+  avarCoerce: {
+    refText: 'zero',
+    refBool: 'coerce',
+    arrayText: 'zero',
+    arrayBool: 'coerce',
+    refNull: 'skip',
+    directText: 'coerce',
+    directBool: 'coerce',
+  },
+  // TASK 124: AVERAGEA family — reference/array text always counts as 0.
+  averagea: {
+    refText: 'allZero',
+    refBool: 'coerce',
+    arrayText: 'allZero',
+    arrayBool: 'coerce',
+    refNull: 'skip',
+    directText: 'coerce',
+    directBool: 'coerce',
+  },
+  // TASK 124: LARGE/SMALL family — booleans inside references are ignored.
+  large: {
+    refText: 'coerce',
+    refBool: 'ignore',
+    arrayText: 'coerce',
+    arrayBool: 'ignore',
+    directText: 'error',
+    directBool: 'error',
+  },
+  // TASK 124: SKEW.P — reference text -> numeric when parseable, otherwise skipped;
+  // booleans ignored everywhere (measured SKEW.P(B1:C3,1,2) counts {4, 5, 0, 1, 2}).
+  skewp: {
+    refText: 'coerce',
+    refBool: 'ignore',
+    arrayText: 'coerce',
+    arrayBool: 'ignore',
+    refNull: 'skip',
+    directText: 'ignore',
+    directBool: 'ignore',
+  },
+  // TASK 124 (measured): QUARTILE/PERCENTILE family ignores text and booleans inside
+  // references entirely (QUARTILE.EXC(B1:C3,1) -> #NUM! with only {4, 0} counted).
+  quartile: {
+    refText: 'ignore',
+    refBool: 'ignore',
+    arrayText: 'ignore',
+    arrayBool: 'ignore',
+    refNull: 'skip',
+    directText: 'coerce',
     directBool: 'coerce',
   },
   median: {
@@ -296,7 +383,12 @@ export function makeCriterion(criteria: ScalarValue): Criterion {
 function equalsLiteral(value: ScalarValue, target: number | boolean): boolean {
   if (value === null) return target === 0 || target === false;
   if (typeof value === 'number') return value === target;
-  if (typeof value === 'boolean') return value === target;
+  if (typeof value === 'boolean') {
+    // TASK 124 (measured): a boolean cell counts as 1/0 against a numeric criterion
+    // (COUNTIF(B1:C3,1) -> 1 counting TRUE) but not the reverse (COUNTIF(A1:A3,TRUE) -> 0).
+    if (typeof target === 'number') return (value ? 1 : 0) === target;
+    return value === target;
+  }
   if (value instanceof Date) return dateToSerial(value) === target;
   if (typeof value === 'string') {
     const parsed = parseNumberText(value);

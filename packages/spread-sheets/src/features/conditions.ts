@@ -328,6 +328,7 @@ export class Condition {
     if (this.two) { json.item2 = this.two.toJSON(); if (!this.ranges_.length || this.two.conType === 13) delete (json.item2 as JsonRecord).ignoreBlank; }
     for (const key of ['expected', 'formula', 'expectTypeId', 'customValueType', 'integerValue', 'type', 'isPercent'])
       if (this.args[key] !== undefined && !(key === 'integerValue' && !this.args[key])) json[key] = serializeValue(this.args[key]);
+    if (this.treatNullAsZero_) json.treatNullValueAsZero = true;
     if (this.args.ignoreBlank !== undefined) json.ignoreBlank = this.args.ignoreBlank;
     if (this.args.ignoreCase !== undefined) json.ignoreCase = this.args.ignoreCase;
     if (this.args.useWildCards !== undefined) json.useWildCards = this.args.useWildCards;

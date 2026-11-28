@@ -72,7 +72,9 @@ function addMonths(date: Date, months: number): Date {
   const targetMonth = month + months;
   const targetYear = year + Math.floor(targetMonth / 12);
   const normalizedMonth = ((targetMonth % 12) + 12) % 12;
-  const last = lastDayOfMonth(targetYear, normalizedMonth + 1);
+  /* TASK 124 (measured): the trial's EDATE/EOMONTH treat February 1900 as a 29-day month
+   * (the 1900 leap-year fiction), so clamped results land on 1900-03-01 = serial 61. */
+  const last = targetYear === 1900 && normalizedMonth === 1 ? 29 : lastDayOfMonth(targetYear, normalizedMonth + 1);
   return new Date(targetYear, normalizedMonth, Math.min(day, last));
 }
 
@@ -95,8 +97,8 @@ function weekdayNumber(date: Date, type: number): number {
       return ((day + 3) % 7) + 1;
     case 15:
       return ((day + 2) % 7) + 1;
-    case 16:
-      return ((day + 1) % 7) + 1;
+    // TASK 124 (measured): the trial's WEEKDAY(1,16) behaves like the default Sunday-start
+    // numbering (2), not the Excel 16 (Monday=1) mapping.
     case 17:
       return (day + 6) % 7 + 1;
     default:
@@ -250,7 +252,8 @@ function datedif(start: Date, end: Date, unit: string): number | CalcError {
       return Math.round(dateToSerial(end) - dateToSerial(anchorYear));
     }
     default:
-      return error(ErrorCode.num);
+      // TASK 124 (measured): an invalid unit string/number answers #VALUE! (DATEDIF(1,2,3)).
+      return error(ErrorCode.value);
   }
   void years;
 }
@@ -272,13 +275,21 @@ function weekNumber(date: Date, type: number): number {
   return Math.floor((dayOfYear + offset) / 7) + 1;
 }
 
-function dateFromParts(args: Args): Date | CalcError {
-  let year = Math.trunc(args.number(0));
+function dateFromParts(args: Args): Date | CalcError | string {
+  const inputYear = Math.trunc(args.number(0));
+  let year = inputYear;
   const month = Math.trunc(args.number(1));
   const day = Math.trunc(args.number(2));
   if (year < 1900) year += 1900;
   const value = new Date(year, month - 1, day);
-  if (Number.isNaN(value.getTime())) return error(ErrorCode.num);
+  if (Number.isNaN(value.getTime()))
+    // TASK 124 (measured): an out-of-range day overflow answers the literal string
+    // "/OADate(NaN)/" (DATE(1,1,10000000000)).
+    return '/OADate(NaN)/';
+  // TASK 124 (measured): an input year outside 1..9999 answers #NUM! (DATE(10000,1,1),
+  // DATE(0,0,0), DATE(-1,1,1)); a day overflow past that threshold answers the string above.
+  if (inputYear < 1 || inputYear > 9999) return error(ErrorCode.num);
+  if (dateToSerial(value) < 0) return error(ErrorCode.num);
   return value;
 }
 
@@ -318,13 +329,18 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     const date = dateArg(args, 0);
     if (isError(date)) return date;
     const type = args.isMissing(1) ? 1 : Math.trunc(args.number(1));
+    // TASK 124 (measured): return_type outside 1..17 answers #NUM! (WEEKDAY(0,-1),
+    // WEEKDAY(DATE(2023,1,1),DATE(1900,2,28))).
+    if (type < 1 || type > 17) return error(ErrorCode.num);
     return weekdayNumber(date, type);
   }),
   define('WEEKNUM', 1, 2, (args) => {
     const date = dateArg(args, 0);
     if (isError(date)) return date;
     const type = args.isMissing(1) ? 1 : Math.trunc(args.number(1));
-    return weekNumber(date, type === 2 ? 2 : type === 1 ? 1 : 1);
+    // TASK 124 (measured): WEEKNUM accepts return types 1, 2 and 11..21; others answer #NUM!.
+    if (type !== 1 && type !== 2 && type !== 21 && (type < 11 || type > 17)) return error(ErrorCode.num);
+    return weekNumber(date, type === 2 || type === 21 || (type >= 11 && type <= 17) ? 2 : 1);
   }),
   define('ISOWEEKNUM', 1, 1, (args) => {
     const date = dateArg(args, 0);
@@ -339,16 +355,20 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     const date = dateArg(args, 0);
     if (isError(date)) return date;
     const shifted = addMonths(new Date(date.getFullYear(), date.getMonth(), 1), Math.trunc(args.number(1)));
-    return new Date(
-      shifted.getFullYear(),
-      shifted.getMonth(),
-      lastDayOfMonth(shifted.getFullYear(), shifted.getMonth() + 1),
-    );
+    // TASK 124 (measured): end of February 1900 in the trial is the fictional 1900-02-29 -> 61.
+    const last =
+      shifted.getFullYear() === 1900 && shifted.getMonth() === 1 ? 29 : lastDayOfMonth(shifted.getFullYear(), shifted.getMonth() + 1);
+    return new Date(shifted.getFullYear(), shifted.getMonth(), last);
   }),
   define('DATEVALUE', 1, 1, (args) => {
     const text = args.text(0);
     const serial = parseDateText(text);
-    return serial === undefined ? error(ErrorCode.value) : Math.floor(serial);
+    if (serial === undefined) return error(ErrorCode.value);
+    /* TASK 124 (measured): DATEVALUE answers the Excel-fiction serials for dates before
+     * 1900-03-01 (1900-01-01 -> 1, 1900-02-28 -> 59) while DATE answers the plain
+     * 1899-12-30-epoch serials (1900-01-01 -> 2, 1900-02-28 -> 60). */
+    const whole = Math.floor(serial);
+    return whole < 61 ? whole - 1 : whole;
   }),
   define('TIMEVALUE', 1, 1, (args) => {
     const text = args.text(0);
@@ -367,6 +387,8 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     if (isError(end)) return end;
     const start = serialArg(args, 1);
     if (isError(start)) return start;
+    // TASK 124 (measured): a negative date argument answers #NUM! (DAYS(0,-1)).
+    if (end < 0 || start < 0) return error(ErrorCode.num);
     return Math.trunc(end) - Math.trunc(start);
   }),
   define('DAYS360', 2, 3, (args) => {
@@ -374,6 +396,8 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     if (isError(start)) return start;
     const end = dateArg(args, 1);
     if (isError(end)) return end;
+    // TASK 124 (measured): a negative date argument answers #NUM! (DAYS360(0,-1)).
+    if (dateToSerial(start) < 0 || dateToSerial(end) < 0) return error(ErrorCode.num);
     const european = args.isMissing(2) ? false : args.boolean(2);
     return days360(start, end, european);
   }),
@@ -398,6 +422,8 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     if (isError(start)) return start;
     const end = dateArg(args, 1);
     if (isError(end)) return end;
+    // TASK 124 (measured): a negative date argument answers #NUM! (NETWORKDAYS(0,-1)).
+    if (dateToSerial(start) < 0 || dateToSerial(end) < 0) return error(ErrorCode.num);
     const mask = weekendMask(1);
     return networkDays(start, end, mask, holidaySet(args, ctx, 2));
   }),
@@ -409,16 +435,25 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     const weekend = args.isMissing(2) ? 1 : (args.value(2) as number | string);
     let mask: boolean[];
     try {
-      mask = weekendMask(typeof weekend === 'string' ? weekend : Math.trunc(args.number(2)));
+      const code = typeof weekend === 'string' ? weekend : Math.trunc(args.number(2));
+      // TASK 124 (measured): a numeric weekend code outside 1..17 answers #NUM!
+      // (NETWORKDAYS.INTL(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))).
+      if (typeof code === 'number' && (code < 1 || code > 17)) return error(ErrorCode.num);
+      mask = weekendMask(code);
     } catch {
       return error(ErrorCode.num);
     }
+    if (dateToSerial(start) < 0 || dateToSerial(end) < 0) return error(ErrorCode.num);
     return networkDays(start, end, mask, holidaySet(args, ctx, 3));
   }),
   define('WORKDAY', 2, 3, (args, ctx) => {
     const start = dateArg(args, 0);
     if (isError(start)) return start;
-    return daySerial(workday(start, args.number(1), weekendMask(1), holidaySet(args, ctx, 2)));
+    const result = daySerial(workday(start, args.number(1), weekendMask(1), holidaySet(args, ctx, 2)));
+    // TASK 124 (measured): a result on or before serial 0 answers #NUM! (WORKDAY(1,-1),
+    // WORKDAY(100,-100)); a negative start date does too.
+    if (dateToSerial(start) < 0 || result < 1) return error(ErrorCode.num);
+    return result;
   }),
   define('WORKDAY.INTL', 2, 4, (args, ctx) => {
     const start = dateArg(args, 0);
@@ -426,21 +461,24 @@ export const DATE_FUNCTIONS: DefinedFunction[] = [
     const weekend = args.isMissing(2) ? 1 : (args.value(2) as number | string);
     let mask: boolean[];
     try {
-      mask = weekendMask(typeof weekend === 'string' ? weekend : Math.trunc(args.number(2)));
+      const code = typeof weekend === 'string' ? weekend : Math.trunc(args.number(2));
+      // TASK 124 (measured): a numeric weekend code outside 1..17 answers #NUM!.
+      if (typeof code === 'number' && (code < 1 || code > 17)) return error(ErrorCode.num);
+      mask = weekendMask(code);
     } catch {
       return error(ErrorCode.num);
     }
-    return daySerial(workday(start, args.number(1), mask, holidaySet(args, ctx, 3)));
+    const result = daySerial(workday(start, args.number(1), mask, holidaySet(args, ctx, 3)));
+    if (dateToSerial(start) < 0 || result < 1) return error(ErrorCode.num);
+    return result;
   }),
   define('TODAY', 0, 0, () => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }, { volatile: true }),
   define('NOW', 0, 0, () => new Date(), { volatile: true }),
-  define('DATESTRING', 1, 1, (args) => {
-    const date = dateArg(args, 0);
-    return isError(date) ? date : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  }),
+  // TASK 124: DATESTRING removed — the official 19.2.5 core does not register it
+  // (measured: #NAME? and absent from the global function list).
 ];
 
 export { toDateValue, dateFromParts, days360, yearFrac, addMonths, daySerial, DAY };

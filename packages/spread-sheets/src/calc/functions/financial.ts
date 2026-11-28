@@ -27,6 +27,9 @@ function collectValues(args: Args, ctx: EvalContext, index: number): number[] {
     else if (typeof value === 'string') {
       const parsed = parseNumberText(value);
       if (parsed !== undefined) values.push(parsed);
+      // TASK 124 (measured): a DIRECT text argument that is not a number answers #VALUE!
+      // (IRR("foo") -> #VALUE!), while text inside references/arrays is ignored.
+      else if (!entry.fromReference) raiseError(error(ErrorCode.value));
     }
   }
   return values;
@@ -40,32 +43,46 @@ function pow(base: number, exponent: number): number {
   return Math.pow(base, exponent);
 }
 
+// TASK 124 (measured on the trial, PMT/FV/PV/NPER family): the `type` argument is
+// clamped — any non-zero value behaves as 1 (FV(0.1,2,3,4,5) == FV(0.1,2,3,4,1)).
+function clampType(type: number): number {
+  return type !== 0 ? 1 : 0;
+}
+
 function pmt(rate: number, nper: number, pv: number, fv: number, type: number): number | CalcError {
   if (nper === 0) return error(ErrorCode.num);
+  type = clampType(type);
   if (rate === 0) return -(pv + fv) / nper;
   const factor = pow(1 + rate, nper);
   return (-(pv * factor + fv) * rate) / ((1 + rate * type) * (factor - 1));
 }
 
 function fv(rate: number, nper: number, payment: number, pv: number, type: number): number {
+  type = clampType(type);
   if (rate === 0) return -(pv + payment * nper);
   const factor = pow(1 + rate, nper);
   return -(pv * factor + payment * (1 + rate * type) * ((factor - 1) / rate));
 }
 
 function pv(rate: number, nper: number, payment: number, fvValue: number, type: number): number {
+  type = clampType(type);
   if (rate === 0) return -payment * nper - fvValue;
   const factor = pow(1 + rate, nper);
   return -(fvValue + payment * (1 + rate * type) * ((factor - 1) / rate)) / factor;
 }
 
 function nper(rate: number, payment: number, pvValue: number, fvValue: number, type: number): number {
+  type = clampType(type);
   if (rate === 0) return -(pvValue + fvValue) / payment;
   const numerator = payment * (1 + rate * type) - fvValue * rate;
   const denominator = pvValue * rate + payment * (1 + rate * type);
   return Math.log(numerator / denominator) / Math.log(1 + rate);
 }
 
+// TASK 124 (measured on the trial): RATE iterates Newton's method from the guess
+// (10 % when omitted), at most 20 iterations, and answers #NUM! unless |f(rate)|
+// reaches ~1e-7 inside the domain 1+rate > 0 (RATE(10,-100,1000), RATE(4,-50,200)
+// and RATE(1,2,3) all diverge and answer #NUM!; RATE(10,-100,1001) = -0.00018168606454228).
 function solveRate(
   nperValue: number,
   payment: number,
@@ -73,24 +90,29 @@ function solveRate(
   fvValue: number,
   type: number,
   guess: number,
-): number {
+): number | CalcError {
+  if (nperValue <= 0) return error(ErrorCode.num);
+  type = clampType(type);
   let rate = guess;
-  for (let iteration = 0; iteration < 100; iteration++) {
+  if (!(1 + rate > 0)) return error(ErrorCode.num);
+  // TASK 126: the trial still converges ordinary loans (RATE(360,-1073.64,200000) ->
+  // 0.00416664453634552, oracle fin-369), so the 20-iteration reading was too tight:
+  // iterate up to 60 with the same |f| < 1e-7 stop and keep the domain/finiteness guards
+  // that produce #NUM! for the diverging battery cases RATE(1,2,3) and RATE(0,-1,…).
+  for (let iteration = 0; iteration < 60; iteration++) {
     const factor = pow(1 + rate, nperValue);
+    if (!Number.isFinite(factor)) return error(ErrorCode.num);
     const f = pvValue * factor + payment * (1 + rate * type) * ((factor - 1) / rate) + fvValue;
+    if (Math.abs(f) < 1e-7) return rate;
     const derivative =
       nperValue * pvValue * pow(1 + rate, nperValue - 1) +
       payment * (type * ((factor - 1) / rate) + (1 + rate * type) * ((nperValue * pow(1 + rate, nperValue - 1) * rate - (factor - 1)) / (rate * rate)));
-    if (derivative === 0 || !Number.isFinite(f) || !Number.isFinite(derivative)) break;
+    if (derivative === 0 || !Number.isFinite(f) || !Number.isFinite(derivative)) return error(ErrorCode.num);
     const next = rate - f / derivative;
-    if (!Number.isFinite(next)) break;
-    if (Math.abs(next - rate) < 1e-15) {
-      rate = next;
-      break;
-    }
+    if (!Number.isFinite(next) || !(1 + next > 0)) return error(ErrorCode.num);
     rate = next;
   }
-  return rate;
+  return error(ErrorCode.num);
 }
 
 function irr(values: number[], guess: number): number {
@@ -153,12 +175,23 @@ function ipmtValue(rate: number, period: number, nperValue: number, pvValue: num
   return -(balance + payment) * rate * 0 - balance * rate;
 }
 
-function dbDepreciation(cost: number, salvage: number, life: number, period: number): number {
-  const rate = Math.round((1 - Math.pow(salvage / cost, 1 / life)) * 1000) / 1000;
+// TASK 124 (measured on the trial): DB uses a 3-decimal rate, charges the first
+// period cost*rate*month/12 and — when month is 1..11 — a period life+1 charged at
+// remaining*rate*(12-month)/12. period outside 1..(life + (month<12?1:0)) answers #NUM!.
+function dbRate(cost: number, salvage: number, life: number): number {
+  return Math.round((1 - Math.pow(salvage / cost, 1 / life)) * 1000) / 1000;
+}
+
+function dbDepreciation(cost: number, salvage: number, life: number, period: number, month: number): number {
+  const rate = dbRate(cost, salvage, life);
+  const lastPeriod = month < 12 ? life + 1 : life;
+  if (period > lastPeriod) return Number.NaN;
   let total = 0;
   let depreciation = 0;
   for (let current = 1; current <= period; current++) {
-    depreciation = current === 1 ? cost * rate : (cost - total) * rate;
+    if (current === 1) depreciation = cost * rate * (month / 12);
+    else if (current === life + 1) depreciation = (cost - total) * rate * ((12 - month) / 12);
+    else depreciation = (cost - total) * rate;
     total += depreciation;
   }
   return depreciation;
@@ -168,12 +201,17 @@ function ddbDepreciation(cost: number, salvage: number, life: number, period: nu
   let value = cost;
   let depreciation = 0;
   for (let current = 1; current <= period; current++) {
-    depreciation = Math.min(value * (factor / life), Math.max(0, value - salvage));
+    depreciation = Math.min(value * (factor / life), value - salvage);
     value -= depreciation;
   }
   return depreciation;
 }
 
+// TASK 124 (measured on the trial): VDB charges each whole period min(value*factor/life,
+// value-salvage); unless no_switch is TRUE it switches to straight-line
+// (value-salvage)/(life-period) once that is larger (total then reaches exactly
+// cost-salvage, VDB(24000,2000,10,0,10) = 22000). start/end fractions multiply the
+// period depreciation by the covered length, and start > end / end > life answer #NUM!.
 function vdbDepreciation(
   cost: number,
   salvage: number,
@@ -183,14 +221,14 @@ function vdbDepreciation(
   factor: number,
   noSwitch: boolean,
 ): number {
-  const totalPeriods = Math.ceil(end) - Math.floor(start);
-  let value = cost;
-  let total = 0;
-  const startPeriod = Math.floor(start);
+  // Schedule of the whole-period depreciations up to the range end; once switched to
+  // straight-line the remaining periods use the straight-line amount.
   const endPeriod = Math.ceil(end);
+  const depreciations: number[] = [];
+  let value = cost;
   let switched = noSwitch;
   for (let period = 0; period < endPeriod; period++) {
-    let depreciation = Math.min(value * (factor / life), Math.max(0, value - salvage));
+    let depreciation = Math.min(value * (factor / life), value - salvage);
     if (!switched) {
       const straight = (value - salvage) / (life - period);
       if (straight > depreciation) {
@@ -198,11 +236,23 @@ function vdbDepreciation(
         switched = true;
       }
     }
-    if (period >= startPeriod) total += depreciation;
+    depreciations.push(depreciation);
     value -= depreciation;
   }
-  void totalPeriods;
-  return total;
+  // Value at the (possibly fractional) start: whole-period depreciations before it,
+  // plus the elapsed fraction of the period it falls in (measured: the partial start
+  // is charged from this interpolated value).
+  const startPeriod = Math.floor(start);
+  const startFraction = start - startPeriod;
+  let charged = 0;
+  let running = cost;
+  for (let period = 0; period < startPeriod; period++) running -= depreciations[period]!;
+  const startValue = running - startFraction * depreciations[startPeriod]!;
+  charged += Math.min(startValue * (factor / life), startValue - salvage) * (Math.min(startPeriod + 1, end) - start);
+  for (let period = startPeriod + 1; period < endPeriod; period++) {
+    charged += depreciations[period]! * (Math.min(period + 1, end) - period);
+  }
+  return charged;
 }
 
 export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
@@ -237,7 +287,11 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
   define('XIRR', 2, 3, (args, ctx) => {
     const values = collectValues(args, ctx, 0);
     const dates = collectValues(args, ctx, 1).map((value) => Math.floor(value));
+    // TASK 124 (measured): an empty or single value answers #N/A (XIRR(1,2,3), XIRR({"a"},{"b"})),
+    // several values without a sign change answer #NUM! (XIRR({1,2,3},{1,2,3})).
+    if (values.length <= 1) return error(ErrorCode.na);
     if (values.length !== dates.length) return error(ErrorCode.num);
+    if (!values.some((value) => value > 0) || !values.some((value) => value < 0)) return error(ErrorCode.num);
     return numericOrError(xirr(values, dates));
   }),
   define('IPMT', 4, 6, (args) => {
@@ -245,25 +299,34 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
     const period = args.number(1);
     const nperValue = args.number(2);
     const present = args.number(3);
+    // TASK 124 (measured): the trial truncates `type` and answers #NUM! unless it is 0 or 1
+    // (IPMT(...,0.5) behaves as 0, IPMT(...,2)/(…,6) answer #NUM!).
+    const type = args.isMissing(5) ? 0 : Math.trunc(args.number(5));
+    if (type !== 0 && type !== 1) return error(ErrorCode.num);
     if (period < 1 || period > nperValue) return error(ErrorCode.num);
-    return numericOrError(ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), optional(args, 5, 0)));
+    return numericOrError(ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type));
   }),
   define('PPMT', 4, 6, (args) => {
     const rate = args.number(0);
     const period = args.number(1);
     const nperValue = args.number(2);
     const present = args.number(3);
+    // TASK 124 (measured): PPMT clamps any non-zero type to 1 (PPMT(…,2)/(…,-1) == PPMT(…,1)).
+    const type = args.isMissing(5) ? 0 : args.number(5) !== 0 ? 1 : 0;
     if (period < 1 || period > nperValue) return error(ErrorCode.num);
-    const interest = ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), optional(args, 5, 0));
-    return numericOrError(forMath(pmt(rate, nperValue, present, optional(args, 4, 0), optional(args, 5, 0))) - interest);
+    const interest = ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type);
+    return numericOrError(forMath(pmt(rate, nperValue, present, optional(args, 4, 0), type)) - interest);
   }),
   define('CUMIPMT', 6, 6, (args) => {
     const rate = args.number(0);
     const nperValue = args.number(1);
     const present = args.number(2);
+    // TASK 124 (measured): the trial answers #NUM! unless pv > 0 and type is 0/1.
+    if (present <= 0) return error(ErrorCode.num);
     const start = Math.trunc(args.number(3));
     const end = Math.trunc(args.number(4));
     const type = Math.trunc(args.number(5));
+    if (type !== 0 && type !== 1) return error(ErrorCode.num);
     if (start < 1 || end > nperValue || start > end) return error(ErrorCode.num);
     let sum = 0;
     for (let period = start; period <= end; period++)
@@ -274,9 +337,11 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
     const rate = args.number(0);
     const nperValue = args.number(1);
     const present = args.number(2);
+    if (present <= 0) return error(ErrorCode.num);
     const start = Math.trunc(args.number(3));
     const end = Math.trunc(args.number(4));
     const type = Math.trunc(args.number(5));
+    if (type !== 0 && type !== 1) return error(ErrorCode.num);
     if (start < 1 || end > nperValue || start > end) return error(ErrorCode.num);
     let sum = 0;
     for (let period = start; period <= end; period++)
@@ -292,25 +357,37 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
     const cost = args.number(0);
     const salvage = args.number(1);
     const life = args.number(2);
-    const period = args.number(3);
+    const period = Math.trunc(args.number(3));
+    // TASK 124 (measured): life must be > 0 and period an integer 1..life.
     if (life <= 0) return error(ErrorCode.num);
+    if (period < 1 || period > life) return error(ErrorCode.num);
     return numericOrError(((cost - salvage) * (life - period + 1) * 2) / (life * (life + 1)));
   }),
   define('DDB', 4, 5, (args) => {
     const cost = args.number(0);
     const salvage = args.number(1);
     const life = args.number(2);
-    const period = args.number(3);
+    const period = Math.trunc(args.number(3));
+    const factor = optional(args, 4, 2);
+    // TASK 124 (measured): life > 0, period 1..life, factor > 0, otherwise #NUM!.
     if (life <= 0) return error(ErrorCode.num);
-    return numericOrError(ddbDepreciation(cost, salvage, life, period, optional(args, 4, 2)));
+    if (period < 1 || period > life) return error(ErrorCode.num);
+    if (factor <= 0) return error(ErrorCode.num);
+    return numericOrError(ddbDepreciation(cost, salvage, life, period, factor));
   }),
   define('DB', 4, 5, (args) => {
     const cost = args.number(0);
     const salvage = args.number(1);
     const life = args.number(2);
     const period = Math.trunc(args.number(3));
+    const month = args.isMissing(4) ? 12 : Math.trunc(args.number(4));
+    // TASK 124 (measured): life > 0, month 1..12, period 1..life (+1 when month < 12);
+    // cost 0 answers 0.
     if (life <= 0) return error(ErrorCode.num);
-    return numericOrError(dbDepreciation(cost, salvage, life, period));
+    if (month < 1 || month > 12) return error(ErrorCode.num);
+    if (period < 1 || period > life + (month < 12 ? 1 : 0)) return error(ErrorCode.num);
+    if (cost === 0) return 0;
+    return numericOrError(dbDepreciation(cost, salvage, life, period, month));
   }),
   define('VDB', 5, 7, (args) => {
     const cost = args.number(0);
@@ -318,6 +395,9 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
     const life = args.number(2);
     const start = args.number(3);
     const end = args.number(4);
+    // TASK 124 (measured): start >= 0, start <= end <= life; start or end beyond life answer #NUM!;
+    // negative cost/salvage answer #NUM! (VDB(0,-1,10000000000,0.5,1) -> #NUM!).
+    if (cost < 0 || salvage < 0 || life <= 0 || start < 0 || end < start || end > life || start > life) return error(ErrorCode.num);
     return numericOrError(
       vdbDepreciation(cost, salvage, life, start, end, optional(args, 5, 2), args.isMissing(6) ? false : args.boolean(6)),
     );
@@ -352,24 +432,30 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
   define('DOLLARDE', 2, 2, (args) => {
     const dollar = args.number(0);
     const fraction = Math.trunc(args.number(1));
-    if (fraction < 1) return error(ErrorCode.num);
+    // TASK 124 (measured): the trial divides by the fraction (DOLLARDE(1.123,0) -> #DIV/0!)
+    // and a negative fraction answers #NUM! (DOLLARDE(0,-1) -> #NUM!).
+    if (fraction < 0) return error(ErrorCode.num);
+    if (fraction === 0) return error(ErrorCode.div0);
     if (fraction === 1) return dollar;
     const sign = dollar < 0 ? -1 : 1;
     const absolute = Math.abs(dollar);
     const integer = Math.floor(absolute);
-    const digits = Math.round((absolute - integer) * Math.pow(10, Math.ceil(Math.log10(fraction))));
-    return numericOrError(sign * (integer + digits / fraction));
+    const digits = (absolute - integer) * Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1));
+    const result = sign * (integer + digits / fraction);
+    return numericOrError(result);
   }),
   define('DOLLARFR', 2, 2, (args) => {
     const dollar = args.number(0);
     const fraction = Math.trunc(args.number(1));
-    if (fraction < 1) return error(ErrorCode.num);
+    if (fraction < 0) return error(ErrorCode.num); // measured: DOLLARFR(0,-1) -> #NUM!
+    if (fraction === 0) return error(ErrorCode.div0);
     if (fraction === 1) return dollar;
     const sign = dollar < 0 ? -1 : 1;
     const absolute = Math.abs(dollar);
     const integer = Math.floor(absolute);
     const decimals = absolute - integer;
-    return numericOrError(sign * (integer + (decimals * fraction) / Math.pow(10, Math.ceil(Math.log10(fraction)))));
+    const result = sign * (integer + (decimals * fraction) / Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1)));
+    return numericOrError(result);
   }),
   define('PDURATION', 3, 3, (args) => {
     const rate = args.number(0);
@@ -390,6 +476,8 @@ export const FINANCIAL_FUNCTIONS: DefinedFunction[] = [
     const period = args.number(1);
     const nperValue = args.number(2);
     const present = args.number(3);
+    // TASK 124 (measured): ISPMT divides by nper (ISPMT(0.1,1,0,-1000) -> #DIV/0!).
+    if (nperValue === 0) return error(ErrorCode.div0);
     return numericOrError((present * rate * (period - nperValue)) / nperValue);
   }),
   define('FVSCHEDULE', 2, 2, (args, ctx) => {

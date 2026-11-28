@@ -439,7 +439,12 @@ export class CalcEngine implements EvalHost {
       let ast: AstNode | undefined = parsedAst && parsedR1c1 === this.isR1C1() ? parsedAst : undefined;
       if (!ast) {
         try {
-          ast = this.compile(text);
+          /* TASK 114: compile with the ACTIVE language package as a fallback — `parseFormula`
+           * accepts both the canonical English text and the package's localized form, so a
+           * formula that reaches registration still carrying localized text (an old queued
+           * write, a 3rd-party store tweak) resolves `SOMMA` to `SUM` instead of producing a
+           * #NAME? value. Canonical English text parses identically with or without the package. */
+          ast = this.compile(text, this.isR1C1(), getActiveCalcLanguagePackage());
         } catch {
           ast = undefined;
         }

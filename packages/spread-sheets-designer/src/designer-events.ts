@@ -6,9 +6,21 @@ import type { DesignerApi as Designer } from './designer-api.js';
 import { setDockPane } from './dock-panes.js';
 import { invalidateChartLauncherState, toA1 } from './commands/insert.js';
 import { activeSheet } from './commands/base.js';
+import { installTabRenameAlert } from './designer-sheet-dialogs.js';
+import { consumeFormatPainter } from './commands/format-painter.js';
 import { activePivot } from './pivot-designer.js';
-import { chartsOf } from './core-internals.js';
+import { chartsOf, internals } from './core-internals.js';
+import { messageText } from './resolve.js';
+import { MessageBoxIcon, MessageBoxButtons } from './types.js';
 import type GC from '@mescius/spread-sheets';
+
+/** Core `EditValidationFailed` / contract `ValidationError` args as the alert handlers read them. */
+type ValidationEditArgs = {
+  sheet?: GC.Spread.Sheets.Worksheet;
+  row: number;
+  col: number;
+  validator?: GC.Spread.Sheets.DataValidation.DefaultDataValidator & { showErrorMessage?(): boolean };
+};
 
 const insertColumnName = (index: number): string => toA1({ row: 0, col: index, rowCount: 1, colCount: 1 }).replace(/\d+$/, '');
 
@@ -69,8 +81,25 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
     const handler = (): void => schedule();
     try { d.getWorkbook().bind(type, handler); d._workbookHandlers.push([type, handler]); } catch { /* ignore */ }
   }
+  // TASK 128: backstage New/Open/Import confirm when "current file has been modified" — any
+  // content/style change after the last file operation marks it (the trial marks it too when
+  // the app edited the workbook through the public API, probe `.probe/t128-probe21.json`).
+  // Changes while the designer itself runs a file operation are ignored (load events).
+  const markFileModified = (): void => { if (!d._fileOperation) d._fileModified = true; };
+  for (const type of [
+    events.CellChanged, events.RowChanged, events.ColumnChanged, events.RangeChanged,
+    events.RowHeightChanged, events.ColumnWidthChanged, events.ClipboardPasted,
+    events.DragFillBlockCompleted, events.FloatingObjectChanged, events.FloatingObjectRemoved,
+  ]) {
+    try { d.getWorkbook().bind(type as string, markFileModified); d._workbookHandlers.push([type as string, markFileModified]); } catch { /* ignore */ }
+  }
   // TASK 70: an active-sheet switch always takes the new sheet's selection into the chart rule.
   try { d.getWorkbook().bind(events.ActiveSheetChanged, () => { invalidateChartLauncherState(d); }); } catch { /* ignore */ }
+  // TASK 110: when the core's inline sheet-tab rename editor opens (double-click or the
+  // context-menu Rename), make sure the renderer carries the alert hook — an invalid commit must
+  // show the "SpreadJS Designer" message. The view may not exist yet at Designer construction,
+  // so the hook is (re)installed here as well.
+  try { d.getWorkbook().bind(events.SheetTabDoubleClick, () => { installTabRenameAlert(d); }); } catch { /* ignore */ }
   /* TASK 77 (trial measurements on apps/designer-compare, see `pivotFieldListFollowSelection`
    * above for the full rule): the docked pivot Field List panel follows the selection while its
    * follow mode is armed; a sheet switch re-reads the new sheet's selection the same way. */
@@ -107,20 +136,28 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
     for (const chart of chartsOf(info.sheet ?? activeSheet(d)).all()) if (chart.isSelected?.()) chart.isSelected(false);
   };
   try { d.getWorkbook().bind(events.SelectionChanged, closeObjectSelection); d._workbookHandlers.push([events.SelectionChanged, closeObjectSelection]); } catch { /* ignore */ }
-  d.getWorkbook().bind(events.SelectionChanged, (args: SelectionChangedArgs) => {
+  /* TASK 107: the core emits workbook events as `(eventObject, info)`, so this handler must read
+   * the args from the SECOND parameter (the neighbouring handlers do; this one kept the historical
+   * single-parameter signature). With `args` holding the event object, `args.byUser`/`args.sheet`
+   * were always undefined: the format painter never painted on a user click, and the "select a
+   * range on the sheet" flow (chart/conditional-formatting picking) never completed. */
+  d.getWorkbook().bind(events.SelectionChanged, (event: unknown, args?: SelectionChangedArgs) => {
+    const info = args?.byUser !== undefined || args?.sheet !== undefined ? args : (event as SelectionChangedArgs);
     const painter = d._formatPainterStyle;
     // Trial (TASK 75 r3 probe): an API-driven selection change does NOT consume the
     // armed format painter — only a user interaction paints.
-    if (painter && args?.byUser === true && !d._applyingPainter) {
+    if (painter && info?.byUser === true && !d._applyingPainter) {
       d._applyingPainter = true;
       try { d.runUndoable('applyFormatPainter', {}); } finally {
-        d._formatPainterStyle = null;
+        // TASK 107: only the unlocked (single-click) painter consumes itself; the trial's
+        // double-click lock keeps painting the following targets.
+        consumeFormatPainter(d);
         d._applyingPainter = false;
       }
     }
     const pick = d._rangePick;
-    if (pick && args?.sheet) {
-      const ranges = args.sheet.getSelections?.() ?? [];
+    if (pick && info?.sheet) {
+      const ranges = info.sheet.getSelections?.() ?? [];
       const range = ranges[0];
       if (range && range.rowCount > 0 && range.colCount > 0) {
         const endRow = range.row + range.rowCount - 1, endCol = range.col + range.colCount - 1;
@@ -133,4 +170,36 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
     }
     void args;
   });
+  // TASK 108 (official probe): data-validation alert for a blocked UI edit. The core keeps the
+  // cell editor open and emits `EditValidationFailed`; the trial shows the validator's custom
+  // title/message (fallbacks: 'SpreadJS Designer' + the two default lines), Stop = red icon,
+  // Warning = yellow triangle, OK/Cancel buttons — OK re-focuses the edit (text selected),
+  // Cancel discards it (old value restored). Information alerts commit first and acknowledge
+  // with a single OK (the core fires the contract `ValidationError` after such a commit).
+  const validationFail = (_event: unknown, args?: ValidationEditArgs): void => {
+    const validator = args?.validator;
+    if (!validator) return;
+    const style = Number(validator.errorStyle?.() ?? 0);
+    const title = String(validator.errorTitle?.() ?? '') || messageText(d, 'designerDialogTitle', 'SpreadJS Designer');
+    const custom = String(validator.errorMessage?.() ?? '');
+    const text = custom || `${messageText(d, 'invalidValueEntered', 'The Value you entered is not valid.')}\n\n${messageText(d, 'restrictedValues', 'A user has restricted values that can be entered into this cell.')}`;
+    const interaction = internals(args?.sheet ?? activeSheet(d))._view()?.interaction;
+    d.showMessageBox(text, title, style === 1 ? MessageBoxIcon.warning : MessageBoxIcon.error,
+      () => interaction?.validationRetry?.(),
+      () => interaction?.validationCancel?.(),
+      MessageBoxButtons.okCancel);
+  };
+  try { d.getWorkbook().bind('EditValidationFailed', validationFail); d._workbookHandlers.push(['EditValidationFailed', validationFail]); } catch { /* ignore */ }
+  const validationInfo = (_event: unknown, args?: ValidationEditArgs): void => {
+    const validator = args?.validator;
+    if (!validator || Number(validator.errorStyle?.() ?? 0) !== 2) return;
+    if (typeof validator.showErrorMessage !== 'function' || !validator.showErrorMessage()) return;
+    const value = (args as { value?: unknown })?.value;
+    if (typeof value === 'string' && value.startsWith('=')) return;
+    const title = String(validator.errorTitle?.() ?? '') || messageText(d, 'designerDialogTitle', 'SpreadJS Designer');
+    const custom = String(validator.errorMessage?.() ?? '');
+    const text = custom || `${messageText(d, 'invalidValueEntered', 'The Value you entered is not valid.')}\n\n${messageText(d, 'restrictedValues', 'A user has restricted values that can be entered into this cell.')}`;
+    d.showMessageBox(text, title, MessageBoxIcon.info, undefined, undefined, MessageBoxButtons.ok);
+  };
+  try { d.getWorkbook().bind(events.ValidationError, validationInfo); d._workbookHandlers.push([events.ValidationError, validationInfo]); } catch { /* ignore */ }
 }

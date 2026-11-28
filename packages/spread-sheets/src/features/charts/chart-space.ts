@@ -103,6 +103,9 @@ function cellIsBlank(sheet: Worksheet, row: number, col: number): boolean {
 }
 
 export function headerEdgesOf(sheet: Worksheet, rect: RectLike): HeaderEdges {
+  /* TASK 109: a qualified rect (`Sheet!A1`) detects its headers on its own sheet. */
+  const qualified = (rect as { sheet?: string }).sheet;
+  if (qualified) sheet = (sheet.parent as { getSheetFromName?: (name: string) => Worksheet | null } | undefined)?.getSheetFromName?.(qualified) ?? sheet;
   const { row, col, rowCount, colCount } = rect;
   const cornerBlank = cellIsBlank(sheet, row, col);
   const top = colCount > 1 && (cornerBlank || cellIsText(sheet, row, col + colCount - 1));

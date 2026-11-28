@@ -112,17 +112,18 @@ describe('built-in designer commands', () => {
     expect(sheet.tables.all()[0].name()).toContain('Table');
   });
 
-  it('routes gallery commands like the trial: highlight presets open the New Rule dialog, data bars apply', () => {
+  it('routes gallery commands like the trial: highlight presets open their quick dialog, data bars apply', () => {
     const sheet = d.getWorkbook().getActiveSheet();
     sheet.setSelection(1, 1, 2, 1);
     const before = sheet.conditionalFormats.getRules().length;
-    // Trial (TASK 75 sweep): the Highlight Cells / Top Bottom rules menus open the New
-    // Formatting Rule dialog — a bare execute writes no rule.
+    // Trial (TASK 75 sweep, re-measured TASK 109): each Highlight Cells / Top Bottom
+    // item opens its OWN small dialog (Greater Than…, Top 10 Items…) — a bare execute
+    // writes no rule; the New Formatting Rule dialog only comes from the More Rules items.
     const opened: string[] = [];
-    (d as { showNewFormattingRuleDialog?: (kind: string) => void }).showNewFormattingRuleDialog = (kind: string) => opened.push(kind);
+    (d as { showQuickConditionalRuleDialog?: (kind: string) => void }).showQuickConditionalRuleDialog = (kind: string) => opened.push(kind);
     applyBuiltin(d as never, 'highlightCellsRulesGreaterThan');
     applyBuiltin(d as never, 'topBottomRulesTop10');
-    expect(opened).toEqual(['contain', 'topBottom']);
+    expect(opened).toEqual(['greaterThan', 'top10']);
     expect(sheet.conditionalFormats.getRules().length).toBe(before);
     // The data-bar / color-scale / icon-set presets DO write their rule on execute.
     applyBuiltin(d as never, 'gradientFillBlueDataBar');
@@ -152,10 +153,18 @@ describe('built-in designer commands', () => {
     sheet.setSelection(1, 0, 1, 3);
     applyBuiltin(d as never, 'average');
     expect(sheet.getFormula(1, 2)).toBe('AVERAGE(A2:B2)');
-    // A single-cell selection inserts nothing.
+    // TASK 108 fresh trial probe (re-measures the TASK 75 "single-cell inserts
+    // nothing" reading, which came from a command-level harness): with a SINGLE
+    // empty cell selected the trial inserts over the numeric run ABOVE it —
+    // AutoSum ▸ Max on H12 with H8:H11 above inserted `=Max(H8:H11)` (committed
+    // text `MAX(H8:H11)`, formula cells count as numbers in the run). A single
+    // cell without a run above or to the left still inserts nothing.
     sheet.setSelection(4, 1, 1, 1);
     applyBuiltin(d as never, 'max');
-    expect(sheet.getFormula(4, 1)).toBeNull();
+    expect(sheet.getFormula(4, 1)).toBe('MAX(B2:B4)');
+    sheet.setSelection(10, 5, 1, 1);
+    applyBuiltin(d as never, 'min');
+    expect(sheet.getFormula(10, 5)).toBeNull();
     sheet.setSelection(1, 1, 1, 1);
     applyBuiltin(d as never, 'clearContent');
     expect(sheet.getValue(1, 1)).toBeNull();

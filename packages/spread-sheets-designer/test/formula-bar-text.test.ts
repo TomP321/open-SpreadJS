@@ -117,4 +117,25 @@ describe('formula bar text (TASK 91)', () => {
     expect(sheet.getFormula(1, 1)).toBe('SUM(A1:A2)+1');
     expect(extendView<SheetInternals, object>(sheet)._arrayFormula(1, 1)).toEqual({ rowCount: 1, colCount: 2 });
   });
+
+  it('TASK 109: a plain number committed from the bar stores a NUMBER, like the trial', () => {
+    const sheet = workbook.getActiveSheet();
+    const d = designer as ReturnType<typeof makeDesigner> & { _undoSheets: Map<number, unknown>; _undoSheetIds: Map<unknown, number> };
+    d._undoSheets = new Map();
+    d._undoSheets.set(0, sheet);
+    d._undoSheetIds = new Map([[sheet, 0]]);
+    d.showMessageBox = ((message: string): undefined => { throw new Error(`commit failed: ${message}`); }) as never;
+    installFormulaCommit(d as never);
+    act(() => { sheet.setActiveCell(9, 2); designer.invalidate(); });
+    commitFormula(d as never, '130');
+    /* Trial (measured 2026-11-24 through its own formula bar): getValue is the number 130. */
+    expect(sheet.getValue(9, 2)).toBe(130);
+    commitFormula(d as never, '1.5e2');
+    expect(sheet.getValue(9, 2)).toBe(150);
+    /* Plain text stays text, and an empty commit clears the cell (unchanged behaviour). */
+    commitFormula(d as never, 'hello');
+    expect(sheet.getValue(9, 2)).toBe('hello');
+    commitFormula(d as never, '');
+    expect(sheet.getValue(9, 2)).toBeNull();
+  });
 });

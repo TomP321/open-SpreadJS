@@ -2,6 +2,7 @@
  * Automatic value-axis scale ("nice numbers") matching the trial's default
  * behaviour: data 0..8 -> 0..10 majorUnit 2, data 0..10 -> 0..10 majorUnit 2.
  */
+import { GeneralFormatter } from '../../formatter.js';
 export interface AxisScale { min: number; max: number; unit: number; ticks: number[] }
 
 function niceStep(rough: number): number {
@@ -59,26 +60,39 @@ export function computeScale(dataMin: number, dataMax: number, forced?: {
   return { min: round(min, unit), max: round(max, unit), unit, ticks };
 }
 
-/** Format a tick value like the trial's `General` axis format. */
-export function formatAxisNumber(value: number): string {
-  if (Number.isInteger(value)) return String(value);
-  const text = String(Math.round(value * 10000) / 10000);
-  return text;
+/** Format a tick value like the trial's `General` axis format. TASK 116: the text comes from
+ * the core `GeneralFormatter`, so the axis labels follow the workbook culture (`1234,5` under
+ * it-IT) exactly like the cells under the chart do. The tick value is rounded first — the trial
+ * never paints the floating-point noise of a computed tick. */
+const formatterCache = new Map<string, GeneralFormatter>();
+function valueFormatter(format: string): GeneralFormatter {
+  let formatter = formatterCache.get(format);
+  if (!formatter) {
+    formatter = new GeneralFormatter(format);
+    formatterCache.set(format, formatter);
+    // TASK 129: bounded — a long-lived chart session may format many distinct
+    // number formats; the cache must not grow without bound.
+    while (formatterCache.size > 256) {
+      const oldest = formatterCache.keys().next();
+      if (oldest.done) break;
+      formatterCache.delete(oldest.value);
+    }
+  }
+  return formatter;
 }
 
-/** Format a data-label / axis value with a simple .NET-ish format code. */
+export function formatAxisNumber(value: number): string {
+  const rounded = Number.isInteger(value) ? value : Math.round(value * 10000) / 10000;
+  return valueFormatter('General').format(rounded);
+}
+
+/** Format a data-label / axis value with the number format code of the axis or label.
+ * TASK 116 (measured on the trial through `axes().primaryValue.numberFormat()` and the Designer's
+ * chart dialogs): the code is a SpreadJS format code, so it runs through the same formatter the
+ * cells use — separators follow the culture, `[$€-410]` tags, percent scaling and the
+ * culture-shaped codes an Italian user types (`#.##0,00`) all behave like everywhere else. */
 export function formatValue(value: number, format?: string): string {
-  if (!format || format === 'General') return String(Math.round(value * 100000) / 100000);
-  const percent = format.endsWith('%');
-  const decimals = /\.0+/.exec(format)?.[0]?.length ? (/\.0+/.exec(format)![0].length - 1) : 0;
-  const scaled = percent ? value * 100 : value;
-  let text = scaled.toFixed(decimals);
-  if (/,/.test(format)) {
-    const [int, frac] = text.split('.');
-    const sign = int.startsWith('-') ? '-' : '';
-    const digits = sign ? int.slice(1) : int;
-    text = sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? `.${frac}` : '');
-  }
-  const prefix = /^[^0#.,%]+/.exec(format)?.[0] ?? '';
-  return prefix + text + (percent ? '%' : '');
+  if (!format || format === 'General')
+    return valueFormatter('General').format(Math.round(value * 100000) / 100000);
+  return valueFormatter(format).format(value);
 }

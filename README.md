@@ -61,7 +61,7 @@ import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 export default () => (
   <SpreadSheets>
     <Worksheet name="Data">
-      <Column index={0} width={120} />
+      <Column width={120} />
     </Worksheet>
   </SpreadSheets>
 );
@@ -83,7 +83,7 @@ import { Designer } from '@mescius/spread-sheets-designer';
 import '@mescius/spread-sheets-designer-resources-en';
 import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 
-new Designer(document.getElementById('designer-host')!, undefined, { /* custom config */ });
+new Designer(document.getElementById('designer-host')!, undefined, undefined, { /* custom spread options */ });
 ```
 
 The Designer component (ribbon, formula bar, status bar, property panels, dialogs, context

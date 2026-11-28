@@ -139,10 +139,12 @@ export function lineLooksLikeHeader(sheet: Worksheet, row: number, col: number, 
 }
 
 /** Column labels: header text when headers are on, otherwise ColumnA... */
-export function columnLabels(sheet: Worksheet, region: Bounds, hasHeaders: boolean): string[] {
+export function columnLabels(sheet: Worksheet, region: Bounds, hasHeaders: boolean, spacedColumnNames = false): string[] {
   return Array.from({ length: region.colCount }, (_, index) => {
     const name = hasHeaders ? String(sheet.getValue(region.row, region.col + index) ?? '').trim() : '';
-    return name || `Column${columnName(region.col + index)}`;
+    /* TASK 107 (measured side by side on the trial): the Remove Duplicates dialog names an
+     * unnamed column "ColumnA" (no space), while the Sort dialog writes "Column A". */
+    return name || `Column${spacedColumnNames ? ' ' : ''}${columnName(region.col + index)}`;
   });
 }
 
@@ -482,7 +484,11 @@ export function applySubtotalToSheet(sheet: Worksheet, data: SubtotalData): void
   const finalOfOriginal = (r: number): number => r + pending.filter((item) => item.at <= r).length;
   // Bottom-up keeps earlier (smaller) positions valid during addRows.
   for (let i = pending.length - 1; i >= 0; i--) sheet.addRows(pending[i]!.at, 1);
-  const summaryColumns = (data.columns ?? []).filter((index) => index >= 0 && index < region.colCount && index !== data.groupColumn);
+  const summaryColumns = (data.columns ?? [])
+    .filter((index) => index >= 0 && index < region.colCount && index !== data.groupColumn);
+  // TASK 108 (trial probe): with every "Add subtotal to" box unchecked the trial still inserts
+  // the summary rows but writes NO SUBTOTAL formulas (the earlier "numeric columns" fallback
+  // was wrong — measured by reading the trial DOM `input.checked` state and the sheet after OK).
   const formula = (colIndex: number, from: number, to: number): string =>
     `=SUBTOTAL(${code},${columnName(colIndex)}${from + 1}:${columnName(colIndex)}${to + 1})`;
   const finalFirst = finalOfOriginal(firstData);

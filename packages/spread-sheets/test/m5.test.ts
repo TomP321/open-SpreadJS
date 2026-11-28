@@ -57,8 +57,13 @@ describe('M5 colour syntax', () => {
     const sheet = new GC.Spread.Sheets.Worksheet();
     sheet.setArray(0, 0, [[0], [50], [100]]);
     sheet.conditionalFormats.add3ScaleRule(1, 0, 'red', 0, 50, 'yellow', 2, 100, 'green', [new GC.Spread.Sheets.Range(0, 0, 3, 1)]);
-    expect(sheet.conditionalFormats._visualFor(0, 0, 0)?.backColor).toBe('rgba(255,0,0,1)');
-    expect(sheet.conditionalFormats._visualFor(2, 0, 100)?.backColor).toBe('rgba(0,128,0,1)');
+    // TASK 115 (official trial probe, live Designer 2026-11-26): a THREE-colour scale answers
+    // the STORED colour string verbatim at its outer anchors ('red'/'green' come back exactly
+    // as given; only the mid anchor and inner mixes are normalised rgba) — the same rule the
+    // trial shows for `add3ScaleRule(1,0,'red',0,50,'yellow',2,100,'green')`: K9='red',
+    // K10='rgba(255,255,0,1)', K11='green'.
+    expect(sheet.conditionalFormats._visualFor(0, 0, 0)?.backColor).toBe('red');
+    expect(sheet.conditionalFormats._visualFor(2, 0, 100)?.backColor).toBe('green');
   });
 });
 

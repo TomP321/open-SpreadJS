@@ -13,7 +13,7 @@ import type { DesignerApi as Designer } from '../designer-api.js';
 import {
   BUILT_IN_CUSTOM_LISTS, customListCaption, customListEntries,
   parseCustomListEntries, userCustomLists,
-  type SettingField, type SettingGroup, type SettingLayout, type SettingTab, type SettingValue,
+  type SettingField, type SettingGroup, type SettingLayout, type SettingRow as SettingRowModel, type SettingTab, type SettingValue,
 } from '../settings-model.js';
 import { ColorCombo } from './ColorCombo.js';
 import { resolveText } from '../resolve.js';
@@ -277,6 +277,42 @@ function NamedPatternTab({ designer, data, update }: {
   );
 }
 
+/** One row of the `rows` layout: left group(s) and an optional right column.
+ * TASK 111: when the left group is the titled one and the right column is a plain
+ * (untitled) group, the trial draws ONE full-width group box: the legend rule spans
+ * the whole tab and both columns start below it, top-aligned. */
+function SettingRow({ row, layout, data, designer, onAction, setValue }: {
+  row: SettingRowModel;
+  layout: SettingLayout;
+  data: SettingsDialogData;
+  designer: Designer;
+  onAction: (field: SettingField) => void;
+  setValue: (key: string, value: SettingValue) => void;
+}): React.ReactElement {
+  const field = (f: SettingField) => (
+    <FieldRow key={f.key} field={f} value={data.values?.[f.key]} layout={layout} designer={designer} onAction={onAction} onChange={(value) => setValue(f.key, value)} />
+  );
+  const left = row.groups[0];
+  const wide = row.groups.length === 1 && !!row.right?.length && !!left?.title;
+  if (wide && left?.title) {
+    return (
+      <fieldset className={`gc-setting-group gc-setting-group-wide${left.bordered ? ' gc-setting-group-bordered' : ''}`}>
+        <legend>{rt(designer, left.title)}</legend>
+        <div className="gc-setting-group-cols">
+          <div className="gc-setting-group-col">{left.fields.map(field)}</div>
+          <div className="gc-setting-group-col">{row.right?.map((group, at) => <React.Fragment key={at}>{group.fields.map(field)}</React.Fragment>)}</div>
+        </div>
+      </fieldset>
+    );
+  }
+  return (
+    <div className="gc-setting-row">
+      {row.groups.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}
+      {row.right?.length ? <div className="gc-setting-row-right">{row.right.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}</div> : null}
+    </div>
+  );
+}
+
 function TabBody({ tab, subTab, designer, data, update, onAction, setValue }: {
   tab: SettingTab;
   subTab: string;
@@ -300,12 +336,7 @@ function TabBody({ tab, subTab, designer, data, update, onAction, setValue }: {
           ))}
         </div>
       ) : null}
-      {rows.map((row, index) => (
-        <div key={index} className="gc-setting-row">
-          {row.groups.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}
-          {row.right?.length ? <div className="gc-setting-row-right">{row.right.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}</div> : null}
-        </div>
-      ))}
+      {rows.map((row, index) => <SettingRow key={index} row={row} layout={layout} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
     </div>
   );
 }

@@ -128,7 +128,10 @@ describe('threaded comment card editor', () => {
     const h = openCard();
     h.post().click(); // disabled: browsers suppress the click; jsdom must too
     h.input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(h.sheet.threadedComments.size()).toBe(0);
+    // TASK 107 (trial probe): an empty Post creates NO reply; the sheet keeps only the empty
+    // thread the New Threaded Comment button itself creates (`all().length === 0`).
+    expect(h.sheet.threadedComments.size()).toBe(1);
+    expect(h.sheet.threadedComments.get(1, 1)!.all().length).toBe(0);
     expect(h.card()).toBeTruthy(); // card still open
     h.wb.destroy();
   });
@@ -265,6 +268,30 @@ describe('classic comment connector line (TASK 92 item 3)', () => {
     ui.openThread();
     expect(host.querySelector('.os-thread-card')).toBeTruthy();
     expect(svg(host)).toBeNull();
+    wb.destroy();
+  });
+});
+
+/**
+ * TASK 107 item 4 (measured on the trial's Review tab, probes `.probe/t107`): "New Threaded
+ * Comment" creates the thread object at the active cell immediately — `threadedComments.all()`
+ * reports one thread with zero replies — a second New at another cell makes it two, and closing
+ * the composer (Cancel/Escape) keeps the empty thread.
+ */
+describe('TASK 107: New Threaded Comment creates the empty thread right away', () => {
+  it('creates the thread at the active cell and keeps it after Cancel', () => {
+    const { wb, sheet, ui, host } = openCard(2, 2);
+    expect(sheet.threadedComments.all().length).toBe(1);
+    const thread = sheet.threadedComments.all()[0];
+    expect([thread.row(), thread.col()]).toEqual([2, 2]);
+    expect(thread.all().length).toBe(0);
+    const cancel = host.querySelector<HTMLButtonElement>('.os-thread-card button[title=Cancel]');
+    expect(cancel).toBeTruthy();
+    cancel!.click();
+    expect(sheet.threadedComments.all().length).toBe(1);
+    sheet.setActiveCell(3, 3);
+    ui.openThread();
+    expect(sheet.threadedComments.all().map((t) => [t.row(), t.col()])).toEqual([[2, 2], [3, 3]]);
     wb.destroy();
   });
 });

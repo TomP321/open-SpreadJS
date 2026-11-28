@@ -22,9 +22,13 @@ describe('Workbook', () => {
     expect(wb.getSheetCount()).toBe(3);
     expect(wb.getActiveSheet()).toBe(initial);
     expect(sheet.getParent()).toBe(wb);
-    expect(wb.getSheetFromName('inserted')).toBe(sheet);
+    // TASK 115: official trial probe (19.2.5, live Designer) shows these lookups are
+    // case-sensitive and a missing name gives null (never -1, never a throw).
+    expect(wb.getSheetFromName('Inserted')).toBe(sheet);
+    expect(wb.getSheetFromName('inserted')).toBeUndefined();
     expect(wb.getSheetIndex('Inserted')).toBe(0);
-    expect(wb.getSheetIndex('absent')).toBe(-1);
+    expect(wb.getSheetIndex('inserted')).toBeNull();
+    expect(wb.getSheetIndex('absent')).toBeNull();
     wb.setActiveSheet('Inserted');
     expect(wb.getActiveSheetIndex()).toBe(0);
     expect(wb.activeSheetIndex(2)).toBe(wb);
@@ -174,6 +178,14 @@ describe('Workbook', () => {
     wb.focus();
     wb.refresh();
     wb.repaint();
-    expect(() => wb.getSheet(0)).toThrow('destroyed');
+    // TASK 127 official-parity (`.probe/t127` post-destroy matrix): the reference's read-only
+    // accessors keep answering after destroy (getSheet/getActiveSheet → null, setters are
+    // no-ops); mutating APIs still fail.
+    expect(wb.getSheet(0)).toBeNull();
+    expect(wb.getActiveSheet()).toBeNull();
+    expect(wb.getSheetCount()).toBe(0);
+    expect(() => wb.setActiveSheetIndex(0)).not.toThrow();
+    expect(() => wb.setActiveSheet('Sheet1')).not.toThrow();
+    expect(() => wb.addSheet(0)).toThrow('destroyed');
   });
 });

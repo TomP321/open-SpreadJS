@@ -31,6 +31,12 @@ export const MISC_FUNCTIONS: DefinedFunction[] = [
     if (!text) return error(ErrorCode.num);
     const value = parseComplex(text);
     if (!value) return error(ErrorCode.num);
+    // TASK 124 (measured): real inputs evaluate as 1/sinh(re) (IMCSCH(1) -> "0.8509181282393216").
+    if (value.im === 0) {
+      const sinh = Math.sinh(value.re);
+      if (sinh === 0) return error(ErrorCode.num);
+      return formatComplex(1 / sinh, 0, value.suffix);
+    }
     const sinh = { re: Math.sinh(value.re) * Math.cos(value.im), im: Math.cosh(value.re) * Math.sin(value.im) };
     const denominator = sinh.re * sinh.re + sinh.im * sinh.im;
     if (denominator === 0) return error(ErrorCode.num);
@@ -41,6 +47,11 @@ export const MISC_FUNCTIONS: DefinedFunction[] = [
     if (!text) return error(ErrorCode.num);
     const value = parseComplex(text);
     if (!value) return error(ErrorCode.num);
+    if (value.im === 0) {
+      const cosh = Math.cosh(value.re);
+      if (cosh === 0) return error(ErrorCode.num); // measured: IMSECH(1) -> "0.6480542736638855"
+      return formatComplex(1 / cosh, 0, value.suffix);
+    }
     const cosh = { re: Math.cosh(value.re) * Math.cos(value.im), im: Math.sinh(value.re) * Math.sin(value.im) };
     const denominator = cosh.re * cosh.re + cosh.im * cosh.im;
     if (denominator === 0) return error(ErrorCode.num);

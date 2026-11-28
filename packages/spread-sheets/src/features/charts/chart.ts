@@ -5,6 +5,7 @@
  * happens on a canvas hosted by the floating-object layer (paint.ts).
  */
 import { FloatingObject } from '../floating-objects.js';
+import { instanceProperties, ownMembers } from '../../not-implemented.js';
 import type { Worksheet } from '../../worksheet.js';
 import type { WorkbookRenderer } from '../../rendering.js';
 import { GC as ApiEnums } from '../../generated/enums.js';
@@ -91,7 +92,8 @@ export class Chart extends FloatingObject {
   }
 
   private _rebuildSpace(colorScheme?: [number, string[]]): void {
-    const sheetName = this._sheet?.name() ?? 'Sheet1';
+    /* TASK 109: a `Sheet!A1`-qualified dataRange keeps its OWN sheet (moved charts). */
+    const sheetName = parseRanges(String(this._normalizedDataRange()))[0]?.sheet ?? this._sheet?.name() ?? 'Sheet1';
     this._space = buildChartSpace({
       chartType: Number(this.props.chartType), dataRange: this._normalizedDataRange(),
       sheetName, orientation: Number(this.props.dataOrientation), name: String(this.name()),
@@ -104,7 +106,11 @@ export class Chart extends FloatingObject {
     const rects = parseRanges(text);
     if (!rects.length) return text;
     const sheetName = this._sheet?.name() ?? 'Sheet1';
-    const join = (r: JsonRecord) => `${sheetName}!$${colLetters(r.col)}$${r.row + 1}:$${colLetters(r.col + r.colCount - 1)}$${r.row + r.rowCount}`;
+    const join = (r: JsonRecord) => {
+      const raw = (r.sheet as string | undefined) ?? sheetName;
+      const name = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(raw) ? raw : `'${String(raw).replace(/'/g, "''")}'`;
+      return `${name}!$${colLetters(r.col)}$${r.row + 1}:$${colLetters(r.col + r.colCount - 1)}$${r.row + r.rowCount}`;
+    };
     return rects.map(join).join(',');
   }
 
@@ -162,7 +168,7 @@ export class Chart extends FloatingObject {
       return this._normalizedDataRange();
     }
     this.props.dataRange = String(value);
-    const sheetName = this._sheet?.name() ?? 'Sheet1';
+    const sheetName = parseRanges(this._normalizedDataRange())[0]?.sheet ?? this._sheet?.name() ?? 'Sheet1';
     rebuildRefs(this._space, {
       chartType: Number(this.props.chartType), dataRange: this._normalizedDataRange(),
       sheetName, orientation: Number(this.props.dataOrientation), name: String(this.name()),
@@ -174,7 +180,7 @@ export class Chart extends FloatingObject {
   switchDataOrientation(): boolean {
     if (this._manualSeries) return false;
     this.props.dataOrientation = Number(this.props.dataOrientation) === 1 ? 0 : 1;
-    const sheetName = this._sheet?.name() ?? 'Sheet1';
+    const sheetName = parseRanges(this._normalizedDataRange())[0]?.sheet ?? this._sheet?.name() ?? 'Sheet1';
     // Rebuilt series carry no spPr (the palette colour stays implicit).
     // The trial keeps the SWITCHED orientation (trial probe `.probe/t54/sweep-chart-r5c.log`
     // axis-scale/orientation-switch: $B$1..$D$1 column series on the 3x3 fixture), so this
@@ -561,6 +567,13 @@ export class Chart extends FloatingObject {
     } else {
       chart.props.chartType = primary ? groupPublicType(primary) : ChartType.columnClustered;
     }
+    // TASK 115: the XLSX reader emits a minimal chartSpace marked `__rebuild` (group + series
+    // references only — OOXML carries no trial-layout JSON). Regenerate the full trial-style
+    // chart space from the recovered type and range, exactly like `charts.add()` builds it.
+    if (chart._space && chart._space.__rebuild === true) {
+      chart.props.explicitOrientation = true;
+      chart._rebuildSpace();
+    }
     const start = json.shapeData?.startPoint;
     const end = json.shapeData?.endPoint;
     if (start && end) chart._setAnchors({
@@ -648,3 +661,11 @@ function colorObject(value: unknown): JsonRecord {
 
 
 export { refsFor, unionRange };
+// TASK 102: the official contract declares these shared members on `Chart` itself (the class
+// is a floating object with the same anchor/geometry surface as `FloatingObject`); install them
+// as own members of the class prototype so the declared surface is real on `Chart`.
+instanceProperties(Chart, 'typeName');
+ownMembers(Chart, 'allowMove', 'allowResize', 'content', 'dynamicMove', 'dynamicSize',
+  'endColumn', 'endColumnOffset', 'endRow', 'endRowOffset', 'fixedPosition', 'height', 'isLocked',
+  'isVisible', 'name', 'startColumn', 'startColumnOffset', 'startRow', 'startRowOffset',
+  'width', 'x', 'y');

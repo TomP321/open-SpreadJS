@@ -3,10 +3,10 @@
  * static font/format lists. */
 import type { DesignerApi as Designer } from '../designer-api.js';
 import type { SelectionRange, Worksheet } from '../core-internals.js';
-import { internals, styleWriter } from '../core-internals.js';
+import { internals, recordView, styleWriter } from '../core-internals.js';
 import type GC from '@mescius/spread-sheets';
 import { activeRanges, activeSheet, currentStyle } from './base.js';
-import { numberFormatterFor, UNDERLINE_DECORATION } from '../dialogs/number-format.js';
+import { localizeFormatInput, numberFormatterFor, UNDERLINE_DECORATION } from '../dialogs/number-format.js';
 
 export { UNDERLINE_DECORATION } from '../dialogs/number-format.js';
 
@@ -17,12 +17,16 @@ export const H = { left: 0, center: 1, right: 2, general: 3, top: 0, middle: 1, 
 export const formatList = [
   { text: '${res.ribbon.home.general}', value: 'General', iconClass: 'number-format-general' },
   { text: '${res.ribbon.home.number}', value: '0.00', iconClass: 'number-format-number' },
-  { text: '${res.ribbon.home.currency}', value: '$#,##0.00', iconClass: 'number-format-currency' },
-  { text: '${res.ribbon.home.accounting}', value: '$#,##0.00_);($#,##0.00)', iconClass: 'number-format-accounting' },
+  // TASK 107 (measured cell by cell on the trial's Number combo gallery, `.probe/t107`): the trial
+  // writes the Excel BUILT-IN codes with the culture tag — Currency `[$$-409]#,##0.00`, Accounting
+  // the four-part ` _(` form, Long Date/Time carry `[$-409]`, and the gallery's Percentage is the
+  // two-decimal `0.00%` (the Number group's % BUTTON is `0%`, which stays as it is).
+  { text: '${res.ribbon.home.currency}', value: '[$$-409]#,##0.00', iconClass: 'number-format-currency' },
+  { text: '${res.ribbon.home.accounting}', value: '_([$$-409]* #,##0.00_);_([$$-409]* (#,##0.00);_([$$-409]* "-"??_);_(@_)', iconClass: 'number-format-accounting' },
   { text: '${res.ribbon.home.shortDate}', value: 'm/d/yyyy', iconClass: 'number-format-shortdate' },
-  { text: '${res.ribbon.home.longDate}', value: 'dddd, mmmm dd, yyyy', iconClass: 'number-format-longdate' },
-  { text: '${res.ribbon.home.time}', value: 'h:mm:ss AM/PM', iconClass: 'number-format-time' },
-  { text: '${res.ribbon.home.percentage}', value: '0%', iconClass: 'number-format-percentage' },
+  { text: '${res.ribbon.home.longDate}', value: '[$-409]dddd, mmmm dd, yyyy', iconClass: 'number-format-longdate' },
+  { text: '${res.ribbon.home.time}', value: '[$-409]h:mm:ss AM/PM', iconClass: 'number-format-time' },
+  { text: '${res.ribbon.home.percentage}', value: '0.00%', iconClass: 'number-format-percentage' },
   { text: '${res.ribbon.home.fraction}', value: '# ?/?', iconClass: 'number-format-fraction' },
   { text: '${res.ribbon.home.scientific}', value: '0.00E+00', iconClass: 'number-format-scientific' },
   { text: '${res.ribbon.home.text}', value: '@', iconClass: 'number-format-text' },
@@ -299,17 +303,24 @@ export function normalizeDecoration(value: unknown): Record<string, unknown> | u
 export function applyFormatCells(d: Designer, data: Record<string, unknown>): void {
   const sheet = activeSheet(d);
   const ranges = activeRanges(sheet);
-  const set = (property: string, value: unknown): void => setStyleProperty(sheet, ranges, property, value);
+  // TASK 111: while the New Cell Style dialog is open its Format... round-trip edits a working
+  // style draft instead of the cells (the trial layers Format Cells over the Style dialog and
+  // writes OK into the pending named style).
+  const draft = d.newCellStyleDraft ? recordView(d.newCellStyleDraft as object) : undefined;
+  const set = (property: string, value: unknown): void => { if (draft) draft[property] = value; else setStyleProperty(sheet, ranges, property, value); };
   if (data.formatCode !== undefined || data.category !== undefined || data.decimals !== undefined || data.separator !== undefined
     || data.negative !== undefined || data.symbol !== undefined || data.type !== undefined || data.locale !== undefined) {
     // The Number tab owns the formatter: build the exact code the trial writes for the
     // selected category + option state (Custom uses the typed/selected code).
     const category = String(data.category ?? 'General');
-    const code = category === 'Custom' ? String(data.formatCode ?? '') : (numberFormatterFor(category, {
+    // TASK 116: a Custom code typed in the culture's own separators ("#.##0,00" in it-IT)
+    // is normalized to the canonical code shape before it is written.
+    const code = category === 'Custom' ? localizeFormatInput(String(data.formatCode ?? ''), d.gc) : (numberFormatterFor(category, {
       decimals: Number(data.decimals ?? 2), separator: !!data.separator, negative: Number(data.negative ?? 0),
       symbol: Number(data.symbol ?? 1), type: Number(data.type ?? 0), locale: Number(data.locale ?? 0),
     }) ?? '');
-    for (const range of ranges) {
+    if (draft) set('formatter', !code || code === 'General' ? undefined : code);
+    else for (const range of ranges) {
       const r = Math.max(0, range.row), c = Math.max(0, range.col);
       const rows = range.row < 0 ? [range.row] : Array.from({ length: range.rowCount }, (_, i) => r + i);
       const cols = range.col < 0 ? [range.col] : Array.from({ length: range.colCount }, (_, i) => c + i);
@@ -358,7 +369,13 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
   if (data.locked !== undefined) set('locked', !!data.locked);
   if (data.hidden !== undefined) set('hidden', !!data.hidden);
   if (data.mergeCells !== undefined) {
-    if (data.mergeCells) mergeCenter(d); else unmerge(d);
+    // TASK 111 (trial probe): the Format Cells Merge cells box writes only the span
+    // (`mergeCells` semantics), unlike the ribbon Merge & Centre which also centers;
+    // a single-cell selection stays a plain cell. Merging is range-only: the New Cell
+    // Style draft ignores it.
+    if (draft) { /* no merges on a style draft */ }
+    else if (data.mergeCells) mergeCenter(d, 'span');
+    else unmerge(d);
   }
   if (data.cellButtons !== undefined) set('cellButtons', normalizeCellButtons(data.cellButtons));
   if (data.decoration !== undefined) set('decoration', normalizeDecoration(data.decoration));
@@ -391,7 +408,11 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
     const lineStyles: Record<string, number> = { thin: 1, medium: 2, dashed: 3, dotted: 4, thick: 5, double: 6 };
     const line = data.borderPreset === 'none' ? null : new GC.Spread.Sheets.LineBorder(String(data.borderColor ?? '#000000'), Number(data.lineStyleValue ?? lineStyles[String(data.lineStyle)] ?? 1));
     const opts = data.borderPreset === 'outline' ? { outline: true } : data.borderPreset === 'inside' ? { inside: true } : { all: true };
-    for (const range of ranges) sheet.getRange(Math.max(0, range.row), Math.max(0, range.col), Math.max(1, range.rowCount), Math.max(1, range.colCount)).setBorder(line as GC.Spread.Sheets.LineBorder, opts);
+    if (draft) {
+      void opts;
+      const keys = data.borderPreset === 'outline' ? ['borderTop', 'borderBottom', 'borderLeft', 'borderRight'] : ['borderTop', 'borderBottom', 'borderLeft', 'borderRight'];
+      for (const key of keys) draft[key] = line ? { color: line.color, style: line.style } : undefined;
+    } else for (const range of ranges) sheet.getRange(Math.max(0, range.row), Math.max(0, range.col), Math.max(1, range.rowCount), Math.max(1, range.colCount)).setBorder(line as GC.Spread.Sheets.LineBorder, opts);
   }
   if (data.border !== undefined) {
     // The Border tab's logical edges over the selection: outer edges go on the range rim,
@@ -405,7 +426,13 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
     const GC = d.gc;
     const make = (edge: Edge): GC.Spread.Sheets.LineBorder | undefined =>
       edge === undefined ? undefined : new GC.Spread.Sheets.LineBorder(String(edge?.color ?? '#000'), Number(edge?.style ?? 0) as GC.Spread.Sheets.LineStyle);
-    for (const range of ranges) {
+    if (draft) {
+      // A style draft has no inside edges: the dialog's grid writes its four outer slots.
+      for (const [slot, key] of [['top', 'borderTop'], ['bottom', 'borderBottom'], ['left', 'borderLeft'], ['right', 'borderRight'], ['diagonalUp', 'diagonalUp'], ['diagonalDown', 'diagonalDown']] as const) {
+        const line = make(edges[slot]);
+        if (line !== undefined) draft[key] = line;
+      }
+    } else for (const range of ranges) {
       const rows = range.row < 0 ? [-1] : Array.from({ length: Math.max(1, range.rowCount) }, (_, i) => Math.max(0, range.row) + i);
       const cols = range.col < 0 ? [-1] : Array.from({ length: Math.max(1, range.colCount) }, (_, i) => Math.max(0, range.col) + i);
       rows.forEach((row, ri) => cols.forEach((col, ci) => {
@@ -426,12 +453,16 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
     // '#FF0000', ...) or undefined for No Color. Inside a pattern the trial stores the
     // background as a resolved colour — theme names become lower-case hex ('Accent 2' ->
     // '#ed7d31'), hex tokens pass through unchanged (probed .probe/t43/official-writes.json).
-    const fill = data.fill as { bg?: string | null; patternColor?: string; patternType?: number };
+    const fill = data.fill as { bg?: string | null; patternColor?: string; patternType?: number; gradient?: Record<string, unknown> };
     if (fill.patternType) {
       const bg = fill.bg ?? '';
       const schemes = d.gc.Spread.Sheets.ThemeColors;
       const resolved = bg && !/^#/i.test(bg) ? (schemes.Office.getColor(bg) ?? bg) : bg;
       set('backColor', { type: Number(fill.patternType), patternColor: fill.patternColor ?? '', backgroundColor: resolved });
+    } else if (fill.gradient) {
+      // TASK 111: the Fill Effect dialog stores the trial's gradient object
+      // ({degree, stops} or {stops, type:'path', ...}) with resolved hex stops.
+      set('backColor', { ...fill.gradient });
     } else if (fill.bg !== undefined) set('backColor', fill.bg === null ? undefined : String(fill.bg));
   }
 }

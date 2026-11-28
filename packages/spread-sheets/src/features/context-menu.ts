@@ -1,4 +1,5 @@
 import defaultData from './context-menu-data.json';
+import { instanceProperties } from '../not-implemented.js';
 import { clone } from '../primitives.js';
 import { menuIcon } from './menu-icons.js';
 import { ltext } from '../localization.js';
@@ -62,6 +63,9 @@ export class ContextMenu {
   onOpenMenu(_menuData: MenuItemData[], _itemsDataForShown: MenuItemData[], _hitInfo: object, _spread: object): boolean { return false; }
 }
 /** Drop redundant separators after context filtering, as the reference does. */
+// TASK 102: declared data properties; the instances store the arrays themselves.
+instanceProperties(ContextMenu, 'menuData', 'menuView');
+
 export function compactMenu(items: MenuItemData[]): MenuItemData[] {
   return items.filter((item, i) => item.type !== 'separator' || (i > 0 && items.slice(i + 1).some(next => next.type !== 'separator') && items[i - 1].type !== 'separator'));
 }

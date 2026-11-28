@@ -1,5 +1,5 @@
-import { address, arr, bool, cellPosition, normalFormula, obj, range, rangeAddress, type RecordValue, type Rect } from './common.js';
-import { child, children, declaration, parseXml, tag, textOf, type XmlNode } from './xml.js';
+import { address, arr, bool, cellPosition, colNumber, normalFormula, obj, range, rangeAddress, type RecordValue, type Rect } from './common.js';
+import { child, children, declaration, descendants, escapeXml, parseXml, tag, textOf, type XmlNode } from './xml.js';
 import { colorXml, readColor, type ReadStyles, type StyleWriter } from './styles.js';
 import { MAIN, type Relationship, REL } from './zip.js';
 const comparison=['equal','notEqual','greaterThan','greaterThanOrEqual','lessThan','lessThanOrEqual','between','notBetween'];
@@ -16,8 +16,21 @@ export function writeValidations(values:unknown):string {
     let f1=c.item1?conditionValue(obj(c.item1)):conditionValue(c); const f2=c.item2?conditionValue(obj(c.item2)):undefined;
     if(type===3&&c.formula!==undefined)f1='='+c.formula;
     if((type===4||type===5)&&!c.item1) { /* dates use their own comparison enum */ }
-    return tag('dataValidation',{type:validationTypes[type],operator:type!==3&&type!==7&&type!==0?comparison[op]:undefined,sqref:String(d.ranges??'A1').replace(/,\s*/g,' '),allowBlank:d.ignoreBlank!==false,showDropDown:d.inCellDropdown===false?1:undefined,showErrorMessage:d.showErrorMessage!==false,showInputMessage:d.showInputMessage!==false,errorStyle:['stop','warning','information'][Number(d.errorStyle??0)],errorTitle:d.errorTitle,error:d.errorMessage,promptTitle:d.inputTitle,prompt:d.inputMessage},(f1===undefined?'':tag('formula1',{},escapeFormula(type===3&&typeof f1==='string'&&!f1.startsWith('=')?'"'+f1.replace(/"/g,'""')+'"':formulaValue(f1))))+(f2===undefined?'':tag('formula2',{},escapeFormula(formulaValue(f2)))));
-  });return nodes.length?tag('dataValidations',{count:nodes.length},nodes.join('')):'';
+    return {xml:tag('dataValidation',{type:validationTypes[type],operator:type!==3&&type!==7&&type!==0?comparison[op]:undefined,sqref:String(d.ranges??'A1').replace(/,\s*/g,' '),allowBlank:d.ignoreBlank!==false,showDropDown:d.inCellDropdown===false?1:undefined,showErrorMessage:d.showErrorMessage!==false,showInputMessage:d.showInputMessage!==false,errorStyle:['stop','warning','information'][Number(d.errorStyle??0)],errorTitle:d.errorTitle,error:d.errorMessage,promptTitle:d.inputTitle,prompt:d.inputMessage},(f1===undefined?'':tag('formula1',{},escapeFormula(type===3&&typeof f1==='string'&&!f1.startsWith('=')?'"'+f1.replace(/"/g,'""')+'"':formulaValue(f1))))+(f2===undefined?'':tag('formula2',{},escapeFormula(formulaValue(f2))))),attrs:String(d.ranges??'A1')};
+  });
+  // TASK 115: the official writes ONE `<dataValidation>` per validator with a merged sqref
+  // (`J1:J5`), while the core serialises one record per cell. Group identical validations and
+  // merge their ranges into maximal spans so the bytes match the trial's export.
+  const groups=new Map<string,{attrs:string[],xml:string}>();
+  for(const n of nodes){const key=n.xml.replace(/sqref="[^"]*"\s*/,'');const g=groups.get(key);if(g)g.attrs.push(n.attrs);else groups.set(key,{attrs:[n.attrs],xml:n.xml});}
+  const merged=[...groups.values()].map(g=>{const rects=g.attrs.flatMap(a=>a.split(/[, ]+/).filter(Boolean)).map(a=>{const m=/^\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/.exec(a)!;const c1=colNumber(m[1]),r1=+m[2]-1;if(!m[3])return {row:r1,col:c1,rowCount:1,colCount:1};return {row:r1,col:c1,rowCount:+m[4]-r1,colCount:colNumber(m[3])-c1+1};});
+    const spans=[...rects];
+    for(let i=0;i<spans.length;i++)for(let j=i+1;j<spans.length;j++){const a=spans[i],b=spans[j];
+      if(a.col===b.col&&a.colCount===b.colCount&&(a.row+a.rowCount===b.row||b.row+b.rowCount===a.row)){spans[i]={row:Math.min(a.row,b.row),col:a.col,rowCount:a.rowCount+b.rowCount,colCount:a.colCount};spans.splice(j,1);i--;break;}
+      if(a.row===b.row&&a.rowCount===b.rowCount&&(a.col+a.colCount===b.col||b.col+b.colCount===a.col)){spans[i]={row:a.row,col:Math.min(a.col,b.col),rowCount:a.rowCount,colCount:a.colCount+b.colCount};spans.splice(j,1);i--;break;}}
+    const sqref=spans.map(r=>r.rowCount===1&&r.colCount===1?address(r.row,r.col):`${address(r.row,r.col)}:${address(r.row+r.rowCount-1,r.col+r.colCount-1)}`).join(' ');
+    return g.xml.replace(/sqref="[^"]*"/,`sqref="${sqref}"`);});
+  return merged.length?tag('dataValidations',{count:merged.length},merged.join('')):'';
 }
 function escapeFormula(s:string):string {return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 export function readValidations(node:XmlNode|undefined):RecordValue[] {
@@ -40,7 +53,22 @@ export function readValidations(node:XmlNode|undefined):RecordValue[] {
   });
 }
 export function writeConditional(values:unknown,styles:StyleWriter,warnings:string[]):string {
-  return arr(obj(values).rules).map((v,i)=>{const r=obj(v),t=Number(r.ruleType),a:RecordValue={priority:r.priority??i+1,stopIfTrue:r.stopIfTrue?1:undefined};let body='';
+  // TASK 115: cfRule priorities must be unique across a sheet (Excel repairs duplicates).
+  // toJSON only stores an explicit priority when it differs from 1, so the array-index
+  // fallback collided when rule 0 carried a stored priority — allocate the smallest
+  // unused positive integer instead.
+  const ruleList = arr(obj(values).rules);
+  const taken = new Set<number>();
+  ruleList.forEach((v) => { const p = Number(obj(v).priority); if (Number.isInteger(p) && p > 0) taken.add(p); });
+  let next = 1;
+  const prio = ruleList.map((v) => {
+    const p = Number(obj(v).priority);
+    if (Number.isInteger(p) && p > 0) return p;
+    while (taken.has(next)) next++;
+    taken.add(next);
+    return next;
+  });
+  return ruleList.map((v,i)=>{const r=obj(v),t=Number(r.ruleType),a:RecordValue={priority:prio[i],stopIfTrue:r.stopIfTrue?1:undefined};let body='';
     if(r.style)a.dxfId=styles.dxf(obj(r.style));
     if(t===1){a.type='cellIs';a.operator=comparison[Number(r.operator??0)];body=tag('formula',{},escapeFormula(formulaValue(r.value1)))+([6,7].includes(Number(r.operator))?tag('formula',{},escapeFormula(formulaValue(r.value2))):'');}
     else if(t===3){a.type='expression';body=tag('formula',{},escapeFormula(normalFormula(String(r.formula??r.value1??''))));}
@@ -51,7 +79,7 @@ export function writeConditional(values:unknown,styles:StyleWriter,warnings:stri
     else if(t===8){a.type='aboveAverage';a.aboveAverage=Number(r.type??0)%2===0;a.equalAverage=Number(r.type??0)>=2;}
     else if(t===10||t===11){a.type='colorScale';const keys=t===11?['min','mid','max']:['min','max'];body=tag('colorScale',{},keys.map(k=>tag('cfvo',{type:scaleTypes[Number(r[k+'Type']??0)],val:normalFormula(String(r[k+'Value']??0))})).join('')+keys.map(k=>colorXml(r[k+'Color'],undefined,'color')).join(''));}
     else if(t===12){a.type='dataBar';body=tag('dataBar',{showValue:r.showBarOnly?0:1},['min','max'].map(k=>tag('cfvo',{type:scaleTypes[Number(r[k+'Type']??0)],val:r[k+'Value']})).join('')+colorXml(r.color??'#638ec6'));if(r.gradient===false||r.showBorder||r.useNegativeFillColor)warnings.push('Advanced data-bar appearance needs x14 extension mapping');}
-    else if(t===13){a.type='iconSet';const name=iconSets[Number(r.iconSetType??0)];if(!name){warnings.push('Custom icon set is not mapped');return '';}const criteria=arr(r.iconCriteria??r.criteria);const count=+name[0];body=tag('iconSet',{iconSet:name,showValue:r.showIconOnly?0:1,reverse:r.reverseIconOrder?1:0},Array.from({length:count},(_,j)=>{const c=obj(criteria[j-1]);return tag('cfvo',{type:j===0?'percent':({1:'num',4:'percent',5:'percentile',7:'formula'} as Record<number,string>)[Number(c.iconValueType??4)],val:j===0?0:c.value??j*100/count,gte:c.isGreaterThanOrEqualTo===false?0:1});}).join(''));}
+    else if(t===13){a.type='iconSet';const name=typeof r.iconSetType==='string'?(iconSets.includes(r.iconSetType)?r.iconSetType:''):(iconSets[Number(r.iconSetType??0)]||'');if(!name){warnings.push('Custom icon set is not mapped');return '';}const criteria=arr(r.iconCriteria??r.criteria);const count=+name[0];body=tag('iconSet',{iconSet:name,showValue:r.showIconOnly?0:1,reverse:r.reverseIconOrder?1:0},Array.from({length:count},(_,j)=>{const c=obj(criteria[j-1]);return tag('cfvo',{type:j===0?'percent':({1:'num',4:'percent',5:'percentile',7:'formula'} as Record<number,string>)[Number(c.iconValueType??4)],val:j===0?0:(c.iconValue ?? c.value) ?? j*100/count,gte:c.isGreaterThanOrEqualTo===false?0:1});}).join(''));}
     else {warnings.push(`Conditional rule type ${t} is not mapped`);return '';}
     return tag('conditionalFormatting',{sqref:arr(r.ranges).map(x=>rangeAddress(x as Rect)).join(' ')},tag('cfRule',a,body));
   }).join('');
@@ -102,6 +130,48 @@ export function readComments(xml:string):RecordValue[] {return children(child(pa
 export function commentsVml(values:unknown):string {
   return `<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">`+tag('o:shapelayout',{'v:ext':'edit'},tag('o:idmap',{'v:ext':'edit',data:1}))+tag('v:shapetype',{id:'_x0000_t202',coordsize:'21600,21600','o:spt':202,path:'m,l,21600r21600,l21600,xe'},tag('v:stroke',{joinstyle:'miter'})+tag('v:path',{gradientshapeok:'t','o:connecttype':'rect'}))+arr(values).map((v,i)=>{const c=obj(v);return tag('v:shape',{id:`_x0000_s${1025+i}`,type:'#_x0000_t202',style:'position:absolute;margin-left:80pt;margin-top:5pt;width:108pt;height:59pt;z-index:1;visibility:hidden',fillcolor:'#ffffe1','o:insetmode':'auto'},tag('v:fill',{color2:'#ffffe1'})+tag('v:shadow',{on:'t',color:'black',obscured:'t'})+tag('v:path',{'o:connecttype':'none'})+tag('v:textbox',{style:'mso-direction-alt:auto'},tag('div',{style:'text-align:left'},''))+tag('x:ClientData',{ObjectType:'Note'},tag('x:MoveWithCells')+tag('x:SizeWithCells')+tag('x:AutoFill',{},'False')+tag('x:Row',{},String(c.rowIndex))+tag('x:Column',{},String(c.colIndex))));}).join('')+'</xml>';
 }
+/** Read `xl/threadedComments/threadedCommentN.xml` (+ `people.xml`) into the core's
+ *  nested `threadedComments` JSON shape `{row:{col:{replies,resolved}}}` (TASK 115). */
+export function readThreadedComments(xml:string,peopleXml:string|undefined):RecordValue {
+  const names=new Map<string,string>();
+  if(peopleXml)for(const n of descendants(parseXml(peopleXml),'person'))names.set(n.attrs.personId??'',n.attrs.displayName??n.attrs.personId??'');
+  const out:RecordValue={};const threads=new Map<string,RecordValue>();
+  for(const n of descendants(parseXml(xml),'threadedComment')){
+    const a=n.attrs;if(!a.ref)continue;
+    const [rowIndex,colIndex]=cellPosition(a.ref);
+    let t=threads.get(a.id??a.ref);
+    if(!t){const by=obj(out[String(rowIndex)]??(out[String(rowIndex)]={}));t={replies:[],resolved:false};by[String(colIndex)]=t;threads.set(a.id??a.ref,t);}
+    arr(t.replies).push({message:[{type:0,value:textOf(child(n,'text'))}],createdAt:a.dT?new Date(a.dT):new Date(),authorId:names.get(a.personId??'')??a.personId??'Author'});
+  }
+  return out;
+}
+/** Deterministic GUID for a key (so re-exports keep stable person/thread ids). */
+function guidFor(key:string):string {
+  let h1=0x811c9dc5,h2=0x1000193,h3=0xdeadbeef;
+  for(let i=0;i<key.length;i++){const c=key.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2+c,0x85ebca6b)>>>0;h3=Math.imul(h3^c,0xc2b2ae35)>>>0;}
+  const hex=(n:number)=>(n>>>0).toString(16).padStart(8,'0');
+  const s=hex(h1)+hex(h2)+hex(h3);
+  return `{${s.slice(0,8)}-${s.slice(8,12)}-4${s.slice(13,16)}-8${s.slice(17,20)}-${s.slice(20,32)}}`.toUpperCase();
+}
+/** Emit the threaded-comment part and the workbook people part (TASK 115). */
+export function threadedCommentsXml(json:RecordValue):{comments:string,people:string} {
+  const persons=new Map<string,string>();const nodes:string[]=[];let seq=0;
+  const iso=(v:unknown)=>{const d=v instanceof Date?v:new Date();const p=(n:number,w=2)=>String(n).padStart(w,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3).slice(0,2)}`;};
+  for(const [rk,by]of Object.entries(json??{}))for(const [ck,raw]of Object.entries(obj(by))){
+    const th=obj(raw);
+    for(const rep of arr(th.replies)){
+      const p=obj(rep);
+      const message=arr(p.message).map(b=>String(obj(b).value??'')).join('');
+      const author=String(p.authorId??'Author')||'Author';
+      if(!persons.has(author))persons.set(author,guidFor('person:'+author));
+      nodes.push(tag('threadedComment',{ref:address(Number(rk),Number(ck)),dT:iso(p.createdAt),personId:persons.get(author),id:guidFor(`comment:${author}:${rk},${ck}:${seq++}`)},tag('text',{'xml:space':'preserve'},escapeXml(message))));
+    }
+  }
+  const comments=declaration+tag('ThreadedComments',{xmlns:'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'},nodes.join(''));
+  const people=declaration+tag('persons',{xmlns:'http://schemas.microsoft.com/office/spreadsheetml/2016/people'},[...persons].map(([displayName,personId])=>tag('person',{displayName,personId})).join(''));
+  return {comments,people};
+}
+
 export function writeHyperlinks(data:RecordValue,rels:Relationship[]):string {
   const links:string[]=[];
   for(const [r,row]of Object.entries(data))for(const [c,raw]of Object.entries(obj(row))){const h=obj(obj(raw).hyperlink);if(!h.url)continue;const url=String(h.url),internal=url.startsWith('#');let id:string|undefined;if(!internal){id=`rId${rels.length+1}`;while(rels.some(r=>r.id===id))id+='x';rels.push({id,type:REL+'/hyperlink',target:url,external:true});}links.push(tag('hyperlink',{ref:address(+r,+c),'r:id':id,location:internal?url.slice(1):undefined,tooltip:h.tooltip,display:h.display}));}

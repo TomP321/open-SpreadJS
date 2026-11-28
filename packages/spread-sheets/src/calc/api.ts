@@ -6,6 +6,7 @@ import type { Workbook } from '../workbook.js';
 import type { Worksheet } from '../worksheet.js';
 import type { CalcEngine } from './engine.js';
 import { Range } from '../primitives.js';
+import { instanceProperties } from '../not-implemented.js';
 import { columnLabel, parseFormula, astToText, translateRefs } from './parser.js';
 import { addCalcLanguagePackageDescriptions, languagePackages, getActiveCalcLanguagePackage } from './language-packages.js';
 import { registerItalianCalcLanguagePackage } from './italian-language-package.js';
@@ -49,12 +50,15 @@ export const ExpressionType = {
 } as const;
 
 export class Expression {
-  type: number;
+  // TASK 102: declared data property — the standard lazy prototype accessor keeps the
+  // member descriptor real; expressions built by the parser store their own `type`.
+  declare type: number;
   [key: string]: unknown;
-  constructor(type: number) {
-    this.type = type;
+  constructor(type?: number) {
+    if (type !== undefined) this.type = type;
   }
 }
+instanceProperties(Expression, 'type');
 
 export const RangeReferenceRelative = {
   allAbsolute: 0,
@@ -361,7 +365,11 @@ export function rangesToFormula(
     .join(',');
 }
 
-/** Goal seek: adjusts a cell until a formula reaches the desired result. */
+/**
+ * Goal seek: adjusts a cell until a formula reaches the desired result.
+ * TASK 108: secant iteration like the trial (a proportional 1%-of-residual step needed
+ * hundreds of iterations and did not converge on the default sheet within 200).
+ */
 export function goalSeek(
   changingSheet: Worksheet,
   changingRow: number,
@@ -374,22 +382,38 @@ export function goalSeek(
 ): boolean | Promise<boolean> {
   const maximumIterations = options.maximumIterations ?? 200;
   const tolerance = options.tolerance ?? 0.001;
-  let guess = Number(changingSheet.getValue(changingRow, changingColumn)) || 0;
-  let previousResult = Number(formulaSheet.getValue(formulaRow, formulaColumn));
+  const readValue = (): number => Number(formulaSheet.getValue(formulaRow, formulaColumn));
+  const write = (x: number): void => { changingSheet.setValue(changingRow, changingColumn, x); };
+  let x0 = Number(changingSheet.getValue(changingRow, changingColumn)) || 0;
+  write(x0);
+  let f0 = readValue();
+  if (!Number.isFinite(f0)) return false;
+  if (Math.abs(f0 - desiredResult) <= tolerance) { options.callback?.({ currentIteration: 0, currentValue: x0, currentFormulaResult: f0, succeeded: true }); return true; }
+  // Second probe point: a relative step (or ±1 at zero); for a linear formula the secant
+  // step lands on the exact solution in one iteration.
+  let x1 = x0 + (Math.abs(x0) > 1e-9 ? Math.abs(x0) * 0.05 + tolerance : 1);
+  write(x1);
+  let f1 = readValue();
+  if (!Number.isFinite(f1)) return false;
   for (let iteration = 1; iteration <= maximumIterations; iteration++) {
-    if (Math.abs(previousResult - desiredResult) <= tolerance) return true;
-    const delta = Math.abs(previousResult - desiredResult) * 0.01 + tolerance * 0.01;
-    const next = guess + (desiredResult > previousResult ? delta : -delta);
-    changingSheet.setValue(changingRow, changingColumn, next);
-    const result = Number(formulaSheet.getValue(formulaRow, formulaColumn));
+    let next: number;
+    if (Math.abs(f1 - f0) > 1e-12) {
+      next = x1 - (f1 - desiredResult) * (x1 - x0) / (f1 - f0);
+    } else {
+      next = x1 + (desiredResult > f1 ? Math.abs(desiredResult - f1) * 0.1 + 1 : -(Math.abs(f1 - desiredResult) * 0.1 + 1));
+    }
+    if (!Number.isFinite(next)) return false;
+    write(next);
+    const result = readValue();
     if (!Number.isFinite(result)) return false;
-    const info = { currentIteration: iteration, currentValue: next, currentFormulaResult: result, succeeded: false };
+    const done = Math.abs(result - desiredResult) <= tolerance;
+    const info = { currentIteration: iteration, currentValue: next, currentFormulaResult: result, succeeded: done };
     const callbackResult = options.callback?.(info);
-    if (callbackResult === true) return true;
-    guess = next;
-    previousResult = result;
+    if (callbackResult === true || done) return true;
+    x0 = x1; f0 = f1;
+    x1 = next; f1 = result;
   }
-  return Math.abs(previousResult - desiredResult) <= tolerance;
+  return Math.abs(f1 - desiredResult) <= tolerance;
 }
 
 /** The GC.Spread.Sheets.CalcEngine namespace object. */

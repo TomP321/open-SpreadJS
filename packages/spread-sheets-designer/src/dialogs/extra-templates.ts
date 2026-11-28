@@ -129,7 +129,7 @@ const tabStyleSettingTemplate: IDialogTemplate = {
 };
 
 export const validationDefaults = {
-  validationType: 'Any value', operator: 6, source: '', formula2: '', ignoreBlank: true, inCellDropdown: true,
+  validationType: 'Any value', operator: 6, source: '', formula2: '', ignoreBlank: false, inCellDropdown: true,
   showInputMessage: true, inputTitle: '', inputMessage: '', showErrorMessage: true,
   errorStyle: 0, errorTitle: '', errorMessage: '', highlightType: 0, highlightColor: 'red',
   highlightPosition: 4, highlightImage: '', iconPickerOpen: false,
@@ -187,6 +187,19 @@ const subtotalTemplate: IDialogTemplate = {
   ],
 };
 
+/* TASK 108 (trial probe on `?side=official`): Group.../Ungroup... open the same small card —
+ * a "Group"/"Ungroup" fieldset with Rows/Columns radios (Rows default) and OK/Cancel. */
+const outlineAxisTemplate = (kind: 'group' | 'ungroup'): IDialogTemplate => ({
+  templateName: kind, title: sr(kind), modal: true,
+  content: [{ type: 'GroupBox', text: sr(kind), className: 'gc-outline-axis', children: [
+    { type: 'Radio', bindingPath: 'axis', value: 'rows', text: sr('rows') },
+    { type: 'Radio', bindingPath: 'axis', value: 'columns', text: sr('columns') },
+  ] }],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+});
+const groupTemplate = outlineAxisTemplate('group');
+const ungroupTemplate = outlineAxisTemplate('ungroup');
+
 const goalSeekTemplate: IDialogTemplate = {
   templateName: TemplateNames.GoalSeekDialogTemplate ?? 'GoalSeekDialogTemplate', title: sr('goalSeek'), modal: true,
   content: [
@@ -198,6 +211,28 @@ const goalSeekTemplate: IDialogTemplate = {
     row([text(sr('tolerance'), 'gc-dialog-label'), number('tolerance', 'gc-goal-tolerance')]),
   ],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+
+/* TASK 108 (trial probe): after the search the trial shows a "Goal Seek Status" dialog
+ * ("Goal Seeking with Cell $H$2 found a solution." / "... may not have found a solution.",
+ * Target value: / Current value:, Step and Pause buttons, OK / Cancel).
+ * The body rows are text entries passed via dialog data (the host renders `content`
+ * entries; text entries read the data object by key). */
+const goalSeekStatusTemplate: IDialogTemplate = {
+  templateName: TemplateNames.GoalSeekStatusDialogTemplate ?? 'GoalSeekStatusDialogTemplate', title: sr('goalSeekStatus'), modal: true,
+  content: [
+    text('{goalSeekMessage}', 'gc-goal-seek-message'),
+    row([text(sr('goalSeekTargetValue'), 'gc-dialog-label'), text('{goalSeekTarget}', 'gc-goal-seek-value')]),
+    row([text(sr('goalSeekCurrentValue'), 'gc-dialog-label'), text('{goalSeekCurrent}', 'gc-goal-seek-value')]),
+  ],
+  buttons: [
+    // The trial's solver is async and these control it; ours runs synchronously, so both
+    // render in the trial's disabled end-state (they are inert but present in the layout).
+    { text: sr('goalSeekStep'), closeAfterClick: false, className: 'gc-goal-seek-step', disabled: true },
+    { text: sr('goalSeekPause'), closeAfterClick: false, className: 'gc-goal-seek-pause', disabled: true },
+    { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+  ],
 };
 
 /** TASK 68: the trial's Zoom dialog is a narrow single column: a bordered
@@ -341,9 +376,9 @@ const unhideSheetTemplate: IDialogTemplate = {
 
 const sizeTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map((axis) => ({
   templateName: axis === 'Row' ? TemplateNames.RowHeightDialogTemplate : TemplateNames.ColumnWidthDialogTemplate,
-  title: axis === 'Row' ? 'Row Height' : 'Column Width', modal: true,
-  content: [row([text(axis === 'Row' ? 'Row height:' : 'Column width:', 'gc-dialog-label'), {
-    type: 'TextEditor', bindingPath: 'size', placeholder: axis === 'Row' ? 'Row height:' : 'Column width:',
+  title: axis === 'Row' ? sr('rowHeight') : sr('columnWidth'), modal: true,
+  content: [row([text(axis === 'Row' ? sr('rowHeightColon') : sr('columnWidthColon'), 'gc-dialog-label'), {
+    type: 'TextEditor', bindingPath: 'size', placeholder: axis === 'Row' ? sr('rowHeightColon') : sr('columnWidthColon'),
   }])],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 }));
@@ -354,8 +389,8 @@ const standardTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map((a
   templateName: axis === 'Row'
     ? TemplateNames.DefaultRowHeightDialogTemplate ?? 'defaultRowHeightDialogTemplate'
     : TemplateNames.DefaultColumnWidthDialogTemplate ?? 'defaultColumnWidthDialogTemplate',
-  title: axis === 'Row' ? 'Standard Height' : 'Standard Width', modal: true,
-  content: [row([text(axis === 'Row' ? 'Standard row height:' : 'Standard column width:', 'gc-dialog-label'), {
+  title: axis === 'Row' ? sr('standardHeight') : sr('standardWidth'), modal: true,
+  content: [row([text(axis === 'Row' ? sr('standardRowHeightColon') : sr('standardColumnWidthColon'), 'gc-dialog-label'), {
     type: 'TextEditor', bindingPath: 'size',
   }])],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
@@ -438,22 +473,26 @@ const shapeLinkTemplate: IDialogTemplate = {
 const insertCellsTemplate: IDialogTemplate = {
   templateName: 'insertCellsDialogTemplate', title: sr('insert'), modal: true,
   content: [
-    text(sr('insert')),
-    { type: 'Radio', bindingPath: 'shift', value: 'right', text: sr('shiftCellsRight') },
-    { type: 'Radio', bindingPath: 'shift', value: 'down', text: sr('shiftCellsDown') },
-    { type: 'Radio', bindingPath: 'shift', value: 'row', text: sr('entireRow') },
-    { type: 'Radio', bindingPath: 'shift', value: 'column', text: sr('entireColumn') },
+    // The official dialog frames the four options in a group box titled like the dialog, one option per line.
+    { type: 'GroupBox', text: sr('insert'), className: 'gc-shift-cells-group', children: [
+      { type: 'Radio', bindingPath: 'shift', value: 'right', text: sr('shiftCellsRight') },
+      { type: 'Radio', bindingPath: 'shift', value: 'down', text: sr('shiftCellsDown') },
+      { type: 'Radio', bindingPath: 'shift', value: 'row', text: sr('entireRow') },
+      { type: 'Radio', bindingPath: 'shift', value: 'column', text: sr('entireColumn') },
+    ] },
   ],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
 const deleteCellsTemplate: IDialogTemplate = {
   templateName: 'deleteCellsDialogTemplate', title: sr('delete'), modal: true,
   content: [
-    text(sr('delete')),
-    { type: 'Radio', bindingPath: 'shift', value: 'left', text: sr('shiftCellsLeft') },
-    { type: 'Radio', bindingPath: 'shift', value: 'up', text: sr('shiftCellsUp') },
-    { type: 'Radio', bindingPath: 'shift', value: 'row', text: sr('entireRow') },
-    { type: 'Radio', bindingPath: 'shift', value: 'column', text: sr('entireColumn') },
+    // The official dialog frames the four options in a group box titled like the dialog, one option per line.
+    { type: 'GroupBox', text: sr('delete'), className: 'gc-shift-cells-group', children: [
+      { type: 'Radio', bindingPath: 'shift', value: 'left', text: sr('shiftCellsLeft') },
+      { type: 'Radio', bindingPath: 'shift', value: 'up', text: sr('shiftCellsUp') },
+      { type: 'Radio', bindingPath: 'shift', value: 'row', text: sr('entireRow') },
+      { type: 'Radio', bindingPath: 'shift', value: 'column', text: sr('entireColumn') },
+    ] },
   ],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
@@ -597,7 +636,7 @@ const newCellStyleTemplate: IDialogTemplate = {
   templateName: 'newCellStyleDialogTemplate', title: sr('style'), modal: true,
   content: [row([text(sr('styleName'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'name' }])],
   buttons: [
-    { text: sr('format'), closeAfterClick: false, className: 'gc-new-cell-style-format', click: (context) => { const ctx = buttonCtx(context); ctx.designer.closeDialog('newCellStyleDialogTemplate', true); ctx.designer.showFormatCells(); return false; } },
+    { text: sr('format'), closeAfterClick: false, className: 'gc-new-cell-style-format', click: (context) => { const ctx = buttonCtx(context); ctx.designer.showCellStyleFormat(); return false; } },
     { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
     { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
   ],
@@ -607,9 +646,42 @@ const changeChartTypeTemplate: IDialogTemplate = {
   content: [{ type: 'ChangeChartTypeEditor' }],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
+/* TASK 109: the Insert ▸ Charts dialog (trial "Insert Chart", measured 658x568). */
+const insertChartTemplate: IDialogTemplate = {
+  templateName: 'insertChartDialogTemplate', title: sr('insertChart'), modal: true,
+  content: [{ type: 'InsertChartEditor' }],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
 const selectDataTemplate: IDialogTemplate = {
   templateName: 'selectDataDialogTemplate', title: sr('selectDataSource'), modal: true,
-  content: [row([text(sr('dataRange'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'range', placeholder: sr('dataRange') }])],
+  /* TASK 116: the trial's full Select Data Source body (series list, axis labels, switch). */
+  content: [{ type: 'SelectDataEditor' }],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+/* TASK 116: the Select Data sub-dialogs the trial opens from it (213x181 Add/Edit Series,
+ * the axis-label range editor and Hidden and Empty Cell Settings). */
+const seriesFields: IComponentRenderType[] = [
+  col([text(sr('seriesName'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'name', className: 'sd-series-field' }]),
+  col([text(sr('seriesYValues'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'values', className: 'sd-series-field' }]),
+];
+const addSeriesTemplate: IDialogTemplate = {
+  templateName: 'addSeriesDialogTemplate', title: sr('addSeries'), modal: true,
+  content: seriesFields,
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+const editSeriesTemplate: IDialogTemplate = {
+  templateName: 'editSeriesDialogTemplate', title: sr('editSeries'), modal: true,
+  content: seriesFields,
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+const categoryLabelsTemplate: IDialogTemplate = {
+  templateName: 'chartCategoryLabelsDialogTemplate', title: sr('axisLabels'), modal: true,
+  content: [row([text(sr('axisLabelsRange'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'range' }])],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+const hiddenEmptyCellsTemplate: IDialogTemplate = {
+  templateName: 'hiddenEmptyCellsDialogTemplate', title: sr('hiddenEmptyCellSettings'), modal: true,
+  content: [{ type: 'HiddenEmptyCellsEditor' }],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
 const moveChartTemplate: IDialogTemplate = {
@@ -730,6 +802,16 @@ const newFormattingRuleTemplate: IDialogTemplate = {
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
 
+/** TASK 109: the Conditional Format quick-rule dialogs — one small modal per gallery
+ *  item (Greater Than…, Between…, Top 10 Items…, A Date Occurring…, …). The caption
+ *  comes from the draft's `dialogTitle`, which the command layer fills in. */
+export const CF_QUICK_RULE_TEMPLATE = 'conditionalFormatQuickRuleDialogTemplate';
+const cfQuickRuleTemplate: IDialogTemplate = {
+  templateName: CF_QUICK_RULE_TEMPLATE, title: sr('greaterThan'), modal: true,
+  content: [{ type: 'CfQuickRuleEditor' }],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+};
+
 /** TASK 65 item 4: the Conditional Formatting Rules Manager. */
 const ruleManagerTemplate: IDialogTemplate = {
   templateName: 'ruleManagerDialogTemplate', title: sr('conditionalFormattingRulesManager'), modal: true,
@@ -745,14 +827,16 @@ export const extraTemplates: IDialogTemplate[] = [
   renameSheetTemplate, sheetTagTemplate, unhideSheetTemplate, moveOrCopySheetTemplate, tabColorDialogTemplate, ...sizeTemplates, ...standardTemplates, insertSlicerTemplate,
   insertTableTemplate, hyperlinkTemplate, insertFunctionTemplate, functionArgumentsTemplate, nameManagerTemplate, newNameTemplate,
   dataValidationTemplate, sortTemplate, removeDuplicatesTemplate, textToColumnsTemplate, subtotalTemplate,
-  goalSeekTemplate, zoomTemplate, protectSheetTemplate, unprotectSheetTemplate, confirmPasswordTemplate, protectWorkbookTemplate, commentTemplate,
+  groupTemplate, ungroupTemplate,
+  goalSeekTemplate, goalSeekStatusTemplate, zoomTemplate, protectSheetTemplate, unprotectSheetTemplate, confirmPasswordTemplate, protectWorkbookTemplate, commentTemplate,
   barcodeTemplate, cameraTemplate, sparklineTemplate, shapeLinkTemplate, shapeSizeTemplate,
   insertCellsTemplate, deleteCellsTemplate, cellTagTemplate, defaultValueTemplate, transformCellsTemplate,
   richTextTemplate, headerCellsTemplate, outlineColumnTemplate, pasteSpecialTemplate, cellTemplateTemplate,
-  changeChartTypeTemplate, selectDataTemplate, moveChartTemplate, formatChartAreaTemplate, newCellStyleTemplate,
+  changeChartTypeTemplate, insertChartTemplate, selectDataTemplate, addSeriesTemplate, editSeriesTemplate, categoryLabelsTemplate, hiddenEmptyCellsTemplate,
+  moveChartTemplate, formatChartAreaTemplate, newCellStyleTemplate,
   resizeTableTemplate, chartAltTextTemplate, sparklineWeightTemplate,
   pageSetupTemplate, spreadSettingTemplate, sheetSettingTemplate, builtInFileIconsTemplate, tabStyleSettingTemplate,
   gotoTemplate, gotoSpecialTemplate, fillSeriesTemplate,
-  tableStyleTemplate, pivotTableStyleTemplate, cellStatesManagerTemplate, newCellStateTemplate, newFormattingRuleTemplate, ruleManagerTemplate,
+  tableStyleTemplate, pivotTableStyleTemplate, cellStatesManagerTemplate, newCellStateTemplate, newFormattingRuleTemplate, cfQuickRuleTemplate, ruleManagerTemplate,
   formulaSparklineTemplate,
 ];

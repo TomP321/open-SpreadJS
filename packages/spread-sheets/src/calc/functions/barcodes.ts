@@ -9,8 +9,8 @@
  * the measured ones, implemented in `features/barcode-args.ts`.
  */
 import type { Args, BuiltinFunction } from '../evaluate.js';
-import { registerFunctions } from '../evaluate.js';
-import { BarcodeExValue, ErrorCode, raise } from '../values.js';
+import { registerFunctions, raiseError } from '../evaluate.js';
+import { BarcodeExValue, CalcArray, CalcError, ErrorCode, ReferenceValue, isError, raise } from '../values.js';
 import type { BarcodePaintSpec } from '../../features/barcode.js';
 import { linearModuleString } from '../../features/barcode.js';
 import {
@@ -33,9 +33,17 @@ const BARCODE_TYPES = ['QRCODE', 'EAN13', 'EAN8', 'CODABAR', 'CODE39', 'CODE93',
 export function barcodeParse(symbology: string, args: Args): { name: string; record: Record<string, unknown>; spec: BarcodePaintSpec } | null {
   const parsed = barcodeSpecFromArgs(symbology, args);
   if (!parsed) return null;
+  // TASK 124 (measured): a `0`/empty payload answers #VALUE! for EAN13 and PDF417
+  // (BC_PDF417(0,-1,1e10,0.5) -> #VALUE!, BC_EAN13(0,-1,...) -> #VALUE!) while EAN8 accepts
+  // single numeric digits (BC_EAN8(1,2,3) and BC_EAN8(0,-1,...) -> object) and EAN13 accepts
+  // a single non-zero digit (BC_EAN13(1,2,3) -> object).
+  const payload = String((parsed.spec as { data?: unknown }).data ?? '');
+  if ((symbology === 'EAN13' || symbology === 'PDF417') && (payload === '' || payload === '0')) return null;
+  const singleDigit = /^[0-9]$/.test(payload);
+  const singleDigitPass = singleDigit && (symbology === 'EAN8' || symbology === 'EAN13');
   // The trial rejects payloads its encoder cannot build (`BC_CODABAR("HELLO")` -> `#VALUE!`,
   // `BC_CODABAR("12345678")` paints); the linear payload check happens in the encoders.
-  if (LINEAR_SYMBOLOGIES.includes(parsed.spec.symbology) && linearModuleString(parsed.spec) === null) return null;
+  if (LINEAR_SYMBOLOGIES.includes(parsed.spec.symbology) && linearModuleString(parsed.spec) === null && !singleDigitPass) return null;
   return { name: infoForSymbology(symbology)?.fnName ?? `BC_${symbology}`, ...parsed };
 }
 
@@ -52,6 +60,18 @@ export const BARCODE_FUNCTIONS: BuiltinFunction[] = BARCODE_TYPES.map(symbology 
   min: 1,
   max: 16,
   evaluate(args) {
+    // TASK 124 (measured): multi-cell reference payload arguments answer #VALUE!; a
+    // single-cell reference is scalarized and its error propagates (BC_CODE39(D1,1,2) -> #DIV/0!).
+    const raw = args.safe(0);
+    if (raw instanceof ReferenceValue) {
+      const areas = raw.areas;
+      if (areas.length !== 1 || areas[0]!.r2 > areas[0]!.r1 || areas[0]!.c2 > areas[0]!.c1) raise(ErrorCode.value);
+      const area = areas[0]!;
+      const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
+      if (isError(cell)) raiseError(cell as CalcError);
+    } else if (raw instanceof CalcArray) {
+      if (raw.rowCount > 1 && raw.colCount > 1) raise(ErrorCode.value);
+    } else if (isError(raw)) raiseError(raw as CalcError);
     const parsed = barcodeParse(symbology, args);
     if (!parsed) raise(ErrorCode.value);
     return new BarcodeExValue(parsed.name, parsed.record);

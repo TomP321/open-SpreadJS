@@ -2,7 +2,7 @@ import type { DataManager } from '../data/index.js';
 import { GC } from '../generated/enums.js';
 import { CellRange } from '../range.js';
 import { Worksheet } from '../worksheet.js';
-import { notImplemented } from '../not-implemented.js';
+import { notImplemented, ownMembers } from '../not-implemented.js';
 import { TemplateSheet, type TemplateCell } from './template.js';
 import { selectRows } from './data.js';
 import { ReportChanges, type Cell, type Field, type RecordRef } from './changes.js';
@@ -350,7 +350,13 @@ export class ReportSheet extends Worksheet {
   renderMode(): Mode;
   renderMode(value: Mode): Mode;
   renderMode(value?: Mode): Mode {
-    if (value !== undefined) { this.mode = value; this.reportOptions().renderMode = value; this.refresh(); }
+    // Trial probe: values outside `GC.Spread.Report.RenderMode` are ignored —
+    // the mode (and `options.renderMode`) keep the last valid one.
+    if (value === 'Design' || value === 'Preview' || value === 'PaginatedPreview') {
+      this.mode = value;
+      this.reportOptions().renderMode = value;
+      this.refresh();
+    }
     return this.mode;
   }
   /**
@@ -1010,3 +1016,16 @@ export class ReportSheet extends Worksheet {
     if (this.collapsed.size) this.applyCollapse();
   }
 }
+
+// The trial declares the full Worksheet surface on `ReportSheet` itself; the
+// class owns its overrides, `ownMembers` re-declares the rest as inherited
+// descriptors (TASK 105, same pattern as the slicer/chart anchors).
+ownMembers(
+  ReportSheet,
+  'options', 'addRecordAt', 'bind', 'currentPage', 'deleteRecordAt', 'generatePageSheets', 'getActualStyle',
+  'getCells', 'getChanges', 'getCollapseState', 'getColumnWidth', 'getPageCount', 'getPagesCount', 'getRange',
+  'getRowHeight', 'getSpan', 'getStyle', 'getTemplate', 'getTemplateCell', 'getValue', 'isDirty', 'loadTemplate',
+  'loadTemplateAsync', 'name', 'parameter', 'printInfo', 'printPageIndexes', 'refresh', 'refreshAsync',
+  'regenerateReport', 'regenerateReportAsync', 'renderMode', 'repaint', 'resetCellValue', 'setParametersUI',
+  'setRenderModeAsync', 'submit', 'toggleCollapseState', 'toWorksheet', 'unbind', 'updateCellValue',
+);

@@ -121,3 +121,31 @@ describe('Sheet Settings model', () => {
     expect(after.frozenTrailingColumnStickToEdge).toBe(false);
   });
 });
+
+/* TASK 111: the trial draws a titled left group + plain right column as ONE full-width
+ * box (the legend rule spans the tab and the columns are top-aligned). The renderer
+ * switches on exactly this row shape; pin the model rows it relies on. */
+describe('Spread Settings full-width group rows (TASK 111)', () => {
+  const wide = (tabKey: string) => {
+    const tab = spreadSettingTabs.find((t) => t.key === tabKey);
+    const row = tab?.rows?.[0];
+    return { leftTitle: row?.groups[0]?.title, rightTitle: row?.right?.[0]?.title, rightCount: row?.right?.length ?? 0 };
+  };
+  it('ScrollBars / Tab Strip / Clipboard rows qualify for the wide layout', () => {
+    for (const key of ['scrollBars', 'tabStrip', 'clipboard']) {
+      const w = wide(key);
+      expect(r(w.leftTitle as string), key).toBeTruthy();
+      expect(w.rightCount, key).toBe(1);
+      expect(w.rightTitle, key).toBeUndefined();
+    }
+  });
+  it('the Sheet Settings Grid Lines band is 200px (color combo at dialog x=320, trial 324)', () => {
+    expect(sheetSettingTabs.find((t) => t.key === 'gridlines')?.layout?.column).toBe(200);
+  });
+  it('the wide-group styles are shipped', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.gc-setting-group-wide\s*\{\s*width:\s*100%/);
+    expect(css).toMatch(/\.gc-setting-group-cols\s*\{\s*display:\s*flex/);
+  });
+});

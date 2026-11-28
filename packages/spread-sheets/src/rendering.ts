@@ -1,5 +1,6 @@
 import { ImageExValue } from './calc/values.js';
 import { canvasColor as resolveColor } from './colors.js';
+import { watchWebFonts } from './features/web-fonts.js';
 import { sheetChrome } from './sheet-chrome.js';
 import type { Workbook } from './workbook.js';
 import type { Worksheet } from './worksheet.js';
@@ -114,13 +115,18 @@ export class WorkbookRenderer {
   tabHits: { x: number; width: number; index: number; cross?: [number, number] }[] = [];
   copiedRange?: Range;
   currentSheet?: Worksheet;
+  /** TASK 130: polite live region created only while `options.enableAccessibility` is on. */
+  private live?: HTMLDivElement;
   offsets = new WeakMap<Worksheet, [number, number]>();
   used?: { row: number; col: number };
   readonly metrics = { frames: 0, lastFrameMs: 0, paintedCells: 0 };
 
   constructor(readonly workbook: Workbook, host: HTMLElement) {
     this.root = element('div', 'gc-spread-sheets opensheets-viewport', host);
-    this.root.tabIndex = 0; this.root.setAttribute('role', 'grid'); this.root.setAttribute('aria-label', 'Spreadsheet');
+    // TASK 130 (official black-box AX comparison): the official focusable host is a plain,
+    // *unnamed* generic element (div[gcuielement=gcSheetFocusElementForTab], tabindex 0) — no
+    // role=grid, no aria-label. Match it so NVDA/Narrator announce the same thing on both sides.
+    this.root.tabIndex = 0;
     this.canvas = element('canvas', 'gc-sheet-canvas', this.root);
     this.overlay = element('canvas', 'gc-selection-canvas', this.root);
     const stripEdge = element('div', 'gc-tab-strip-edge', this.root);
@@ -133,11 +139,15 @@ export class WorkbookRenderer {
     this.selectionContext = this.overlay.getContext('2d')!;
     this.tabContext = this.tabs.getContext('2d')!;
     this.editor = element('textarea', 'gc-cell-editor', this.root); this.editor.style.display = 'none';
-    this.editor.spellcheck = false; this.editor.setAttribute('aria-label', ltext('controls.cellEditor', 'Cell editor'));
+    // TASK 130: the official editing element is not a Tab stop (the grid owns the keyboard).
+    this.editor.spellcheck = false; this.editor.tabIndex = -1;
     this.vertical = this.scrollControl(true); this.horizontal = this.scrollControl(false);
     const splitter = element('div', 'gc-hscrollbar-splitter', this.root);
     splitter.addEventListener('pointerdown', e => {
-      e.preventDefault(); splitter.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      // Synthetic pointer ids (dev probes/e2e helpers) have no active pointer to capture; the drag
+      // still works via the window-level move/up listeners below.
+      try { splitter.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
       const move = (event: PointerEvent) => {
         if (this.tabPosition !== 0) return;
         const x = event.clientX - this.root.getBoundingClientRect().left;
@@ -149,9 +159,65 @@ export class WorkbookRenderer {
     this.interaction = new Interaction(this);
     if (typeof ResizeObserver !== 'undefined') { this.observer = new ResizeObserver(() => this.schedule(true)); this.observer.observe(host); }
     window.addEventListener('resize', () => this.schedule(true), { signal: this.abort.signal });
+    // Cell text drawn before the Calibri/Carlito web face arrives is repainted once it does (src/features/web-fonts.ts).
+    watchWebFonts(this.abort.signal, () => this.schedule(true));
+    this.a11ySync(); // TASK 130: apply enableAccessibility DOM from the start
     this.schedule(true);
   }
   get sheet(): Worksheet | undefined { return this.workbook.getActiveSheet(); }
+  /** TASK 130 — screen-reader support (NVDA / Narrator), official black-box measured.
+   *
+   * With `options.enableAccessibility` the official SpreadJS labels its cell-editor host
+   * `role=textbox aria-multiline=false` and puts the announced text into its `aria-label`:
+   *   "cell {A1} "                                  empty cell
+   *   "cell {A1} has value {formatted}, "           value (culture-formatted text)
+   *   "cell {A1} has formula ={formula}, "          appended for formula cells
+   *   "cell {A1} {altText resolved}"                altText replaces value/formula parts;
+   *                                                 {value} -> raw value, {formatted} -> culture text
+   * The strings stay English even in it-IT culture (measured on the official); only the value
+   * part follows the culture ("cell C2 has value 1,5, "). Navigation and commit both re-announce.
+   * In addition (this task's spec) the same text is mirrored into an `aria-live=polite` region,
+   * because aria-label mutations on the editor element are not reliably announced by NVDA/Narrator. */
+  a11yEnabled(): boolean { return !!(this.workbook.options as Record<string, unknown> | undefined)?.enableAccessibility; }
+  a11yLabel(sheet: Worksheet): string {
+    const row = sheet.activeRow ?? 0, col = sheet.activeCol ?? 0;
+    const ref = this.workbook.options?.referenceStyle === 1 ? `R${row + 1}C${col + 1}` : `${columnLabel(col)}${row + 1}`;
+    let label = `${ltext('a11y.cell', 'cell')} ${ref} `;
+    const alt = sheet.getAltText(row, col);
+    if (typeof alt === 'string' && alt) {
+      const value = sheet.getValue(row, col);
+      return label + alt.replace(/\{value\}/g, String(value ?? '')).replace(/\{formatted\}/g, sheet.getText(row, col));
+    }
+    const value = sheet.getValue(row, col);
+    if (value !== null && value !== undefined && value !== '') label += `${ltext('a11y.hasValue', 'has value')} ${sheet.getText(row, col)}, `;
+    const formula = sheet.getFormula(row, col);
+    if (formula) label += `${ltext('a11y.hasFormula', 'has formula')} =${formula}, `;
+    return label;
+  }
+  /** Re-apply (or remove) the accessibility DOM according to `options.enableAccessibility`. */
+  a11ySync(): void {
+    if (!this.a11yEnabled()) {
+      this.live?.remove(); this.live = undefined;
+      this.editor.removeAttribute('role'); this.editor.removeAttribute('aria-multiline'); this.editor.removeAttribute('aria-label');
+      return;
+    }
+    if (!this.live) {
+      this.live = element('div', 'opensheets-a11y-live', this.root);
+      this.live.setAttribute('aria-live', 'polite'); this.live.setAttribute('aria-atomic', 'true');
+      this.live.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+    }
+    this.editor.setAttribute('role', 'textbox'); this.editor.setAttribute('aria-multiline', 'false');
+    const sheet = this.sheet;
+    if (sheet) this.a11yAnnounce(sheet);
+  }
+  /** Announce the active cell of `sheet` (address + formatted value [+ formula]). */
+  a11yAnnounce(sheet: Worksheet): void {
+    if (!this.a11yEnabled()) return;
+    if (!this.live) this.a11ySync(); // the option was flipped on after construction: build the DOM first
+    const label = this.a11yLabel(sheet);
+    this.editor.setAttribute('aria-label', label);
+    if (this.live && this.live.textContent !== label) this.live.textContent = label;
+  }
   invalidateCell(row: number, col: number): void {
     this.used = undefined;
     if (row < 0 || col < 0) { this.styleCache.clear(); this.fullDirty = true; return; }
@@ -166,8 +232,10 @@ export class WorkbookRenderer {
     else if (!this.dirtyCells.length || (this.workbook.options.focusCell as { enabled?: boolean } | undefined)?.enabled) this.fullDirty = true;
     if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.paint(); this.interaction?.commentUi.sync(); });
   }
+  dpr = 1;
   sizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, width: number, height: number): void {
     const dpr = window.devicePixelRatio || 1;
+    this.dpr = dpr;
     const w = Math.max(0, Math.round(width * dpr)), h = Math.max(0, Math.round(height * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;

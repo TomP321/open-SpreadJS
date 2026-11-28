@@ -179,9 +179,15 @@ export class Outline {
   ungroupRange(index: number, count: number): void {
     // The trial drops one grouping level inside the range and keeps the entries
     // (their flags survive), so an outer group around the range stays grouped.
+    // TASK 108 (trial probe): when the LAST level of an entry is dropped, a collapsed
+    // group would otherwise orphan its rows hidden with no control left to show them —
+    // the trial reveals them again.
     for (let i = index; i < index + count; i++) {
       const item = this.items[i];
-      if (item) item.level = Math.max(-1, item.level - 1);
+      if (item) {
+        item.level = Math.max(-1, item.level - 1);
+        if (item.level < 0 && (item.collapsed || item.viewCollapsed)) { item.collapsed = false; item.viewCollapsed = false; }
+      }
     }
     this.invalidateTree();
     this.sheet?.invalidateLayout();
@@ -342,6 +348,10 @@ export class Outline {
     this.sheet?.invalidateLayout();
   }
   suspendAdding(): void { this.suspended = true; }
+  /** Resumes automatic outline-level inheritance on row/column insertion (TASK 105,
+   *  trial probe): while NOT suspended, a row inserted inside or just past a group
+   *  joins it - it takes the level of the row directly above the insertion point;
+   *  suspended (or inserting where the row above is ungrouped) the new row stays out. */
   resumeAdding(): void { this.suspended = false; }
   /** Adjusts outline entries for inserted or removed axes. */
   _shift(index: number, amount: number, remove: boolean): void {
@@ -354,6 +364,12 @@ export class Outline {
       if (remove && i >= index && i < index + amount) continue;
       const target = i >= index + (remove ? amount : 0) ? i + (remove ? -amount : amount) : i;
       next[target] = item;
+    }
+    if (!remove && !this.suspended) {
+      for (let i = index; i < index + amount; i++) {
+        const above = next[i - 1];
+        if (above && above.level >= 0) next[i] = { level: above.level, collapsed: above.collapsed, viewCollapsed: false };
+      }
     }
     this.items = next;
     this.invalidateTree();

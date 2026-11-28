@@ -193,6 +193,10 @@ describe('Worksheet', () => {
     const s = new Worksheet('State');
     s.addSpan(1, 1, 2, 3);
     expect(s.getSpan(2, 3)).toMatchObject({ row: 1, col: 1, rowCount: 2, colCount: 3 });
+    // Trial (TASK 117 probe): re-adding the exact same span is a silent no-op.
+    s.addSpan(1, 1, 2, 3);
+    expect(s.getSpans()).toHaveLength(1);
+    expect(s.getSpan(2, 3)).toMatchObject({ row: 1, col: 1, rowCount: 2, colCount: 3 });
     expect(s.getSpan(5, 5)).toBeNull();
     expect(() => s.addSpan(2, 2, 2, 2)).toThrow('Overlapping');
     expect(s.getSpans(new GC.Spread.Sheets.Range(0, 0, 1, 1))).toEqual([]);
@@ -229,7 +233,14 @@ describe('Worksheet', () => {
     expect(s.tabColor()).toBe('red');
     expect(s.zoom(2)).toBe(s);
     expect(s.zoom()).toBe(2);
-    expect(() => s.zoom(0)).toThrow(RangeError);
+    // TASK 127 (`.probe/t127` official parity): out-of-range factors are clamped, never thrown;
+    // non-finite values are ignored; numeric strings are coerced.
+    s.zoom(0); expect(s.zoom()).toBe(0.25);
+    s.zoom(-3); expect(s.zoom()).toBe(0.25);
+    s.zoom(0.01); expect(s.zoom()).toBe(0.25);
+    s.zoom(150); expect(s.zoom()).toBe(4);
+    s.zoom(NaN); expect(s.zoom()).toBe(4);
+    s.zoom('2' as unknown as number); expect(s.zoom()).toBe(2);
   });
   it('clears selected storage without affecting other cell fields', () => {
     const s = new Worksheet('Clear');

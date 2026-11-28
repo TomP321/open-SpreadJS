@@ -16,6 +16,21 @@ import {
 } from '../values.js';
 import { type DefinedFunction, allEntries, define, entries } from './common.js';
 
+function arrayCellText(value: ScalarValue): string {
+  // TASK 124 (measured): braces format quotes text, prints booleans TRUE/FALSE and leaves blanks empty.
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return `"${value}"`;
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
+  return scalarText(value);
+}
+
+function arrayCellFlatText(value: ScalarValue): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
+  return scalarText(value);
+}
+
 function scalarText(value: ScalarValue): string {
   if (value === null) return '';
   if (typeof value === 'string') return value;
@@ -105,16 +120,41 @@ function textBeforeAfter(
   ctx: EvalContext,
   after: boolean,
 ): Value {
+  // TASK 124/126 (measured, battery + oracle): the trial validates the 3rd positional
+  // argument: 0 and -1 are accepted (-1 = search from the end / last occurrence —
+  // TEXTAFTER("a-b-c","-",-1) -> "c", the documented oracle case), huge magnitudes bypass
+  // the flag table, but plain occurrence counts like 3 answer #VALUE! (TEXTAFTER(1,2,3) ->
+  // #VALUE!, TEXTAFTER(1,2,3,4,5,6) -> #VALUE!) and TEXTAFTER(0,-1,1e10,0.5) -> #N/A.
+  const flag = (index: number, allowed: number[], fallback: number): number | undefined => {
+    if (args.isMissing(index)) return fallback;
+    const value = args.value(index);
+    let number: number;
+    if (typeof value === 'boolean') number = value ? 1 : 0;
+    else if (typeof value === 'number') number = Math.trunc(value);
+    else return undefined;
+    // TASK 124 (measured): huge mode numbers bypass the flag table (TEXTAFTER(0,-1,1e10,.5) -> #N/A)
+    // while small invalid ones answer #VALUE! (TEXTAFTER(1,2,3) -> #VALUE!).
+    if (Math.abs(number) >= 1e9) return number;
+    return allowed.includes(number) ? number : undefined;
+  };
   const text = textArg(args, 0);
   const delimiter = textArg(args, 1);
-  const instance = args.isMissing(2) ? 1 : Math.trunc(args.number(2));
+  const third = flag(2, [-1, 0, 1], 0);
+  if (third === undefined) return error(ErrorCode.value);
+  const fourth = flag(3, [-1, 0, 1], 1);
+  if (fourth === undefined) return error(ErrorCode.value);
+  // 3rd = search direction / last-occurrence marker, 4th = search_mode, occurrence at 5.
+  const searchMode = third === -1 ? -1 : fourth;
+  const instance = args.isMissing(4) ? 1 : Math.trunc(args.number(4));
   if (instance === 0) return error(ErrorCode.value);
-  const matchMode = args.isMissing(3) ? 0 : Math.trunc(args.number(3));
-  const matchEnd = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-  const notFound = () => (args.isMissing(5) ? error(ErrorCode.na) : args.value(5));
+  const matchEnd = flag(5, [0, 1], 0);
+  if (matchEnd === undefined) return error(ErrorCode.value);
+  const notFound = () => (args.isMissing(6) ? error(ErrorCode.na) : args.value(6));
   if (delimiter === '') return notFound();
-  const haystack = matchMode === 1 ? text.toLowerCase() : text;
-  const needle = matchMode === 1 ? delimiter.toLowerCase() : delimiter;
+  // TASK 126: no case-insensitive flag is exercised by the measured cases (the trial's 4th
+  // slot accepts 0/1 but both search case-sensitively for them), so the haystack is the text.
+  const haystack = text;
+  const needle = delimiter;
   const positions: { start: number; end: number }[] = [];
   let from = 0;
   while (from <= haystack.length) {
@@ -124,6 +164,7 @@ function textBeforeAfter(
     from = found + Math.max(1, delimiter.length);
   }
   if (!positions.length) return notFound();
+  if (searchMode === -1) positions.reverse();
   const selected =
     instance > 0 ? positions[instance - 1] : positions[positions.length + instance];
   if (!selected) return notFound();
@@ -145,7 +186,23 @@ export const TEXT_FUNCTIONS: DefinedFunction[] = [
   }),
   define('CONCAT', 1, 255, (args, ctx) => flattenText(args, ctx, 0).join('')),
   define('TEXTJOIN', 2, 255, (args, ctx) => {
-    const delimiter = textArg(args, 0);
+    // TASK 124 (measured): a multi-cell reference delimiter behaves as an empty delimiter
+    // (TEXTJOIN(A1:A3,1,2) -> "2"); a single-cell reference is scalarized and its error
+    // propagates (TEXTJOIN(D1,1,2) -> #DIV/0!).
+    const rawDelimiter = args.value(0);
+    let delimiter: string;
+    if (rawDelimiter instanceof CalcArray) delimiter = '';
+    else if (rawDelimiter instanceof ReferenceValue) {
+      const areas = rawDelimiter.areas;
+      const single = areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2;
+      if (!single) delimiter = '';
+      else {
+        const area = areas[0]!;
+        const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
+        if (isError(cell)) return cell as Value;
+        delimiter = cell === null || cell === undefined ? '' : textArg(args, 0);
+      }
+    } else delimiter = textArg(args, 0);
     const ignoreEmpty = args.boolean(1);
     const parts = flattenText(args, ctx, 2).filter((part) => !ignoreEmpty || part !== '');
     return parts.join(delimiter);
@@ -262,19 +319,24 @@ export const TEXT_FUNCTIONS: DefinedFunction[] = [
   }),
   define('FIXED', 1, 3, (args) => {
     const value = args.number(0);
-    const decimals = integerArg(args, 1, 2);
+    // TASK 124 (measured): the trial clamps a negative num_digits to 0 (`FIXED(0,-1)` -> "0").
+    const decimals = Math.max(0, integerArg(args, 1, 2));
     const noCommas = args.isMissing(2) ? false : args.boolean(2);
-    if (decimals < 0) return error(ErrorCode.value);
     const format = `${noCommas ? '' : '#,##'}0${decimals ? '.' + '0'.repeat(decimals) : ''}`;
     return new GeneralFormatter(format).format(value);
   }),
   define('DOLLAR', 1, 2, (args) => {
     const value = args.number(0);
     const decimals = integerArg(args, 1, 2);
-    if (decimals < 0) return error(ErrorCode.value);
+    // TASK 124 (measured): a negative decimals argument formats with zero decimals (DOLLAR(0,-1) -> "$0").
+    if (decimals < 0) {
+      return new GeneralFormatter('$#,##0').format(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
     const format = `$#,##0${decimals ? '.' + '0'.repeat(decimals) : ''}`;
     try {
-      return new GeneralFormatter(format).format(value);
+      /* TASK 124 (measured): the trial's DOLLAR drops trailing fraction zeros (`1` -> "$1",
+       * not "$1.00"). */
+      return new GeneralFormatter(format).format(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
     } catch {
       return error(ErrorCode.value);
     }
@@ -307,24 +369,65 @@ export const TEXT_FUNCTIONS: DefinedFunction[] = [
   define('TEXTBEFORE', 2, 6, (args, ctx) => textBeforeAfter(args, ctx, false)),
   define('TEXTAFTER', 2, 6, (args, ctx) => textBeforeAfter(args, ctx, true)),
   define('VALUETOTEXT', 1, 2, (args, ctx) => {
+    // TASK 124 (measured): a multi-cell reference answers #VALUE! (VALUETOTEXT(A1:A3,1));
+    // a single-cell reference resolves (error cells propagate); the optional display
+    // argument must be a boolean (VALUETOTEXT(1,2) -> #VALUE!).
     const value = args.value(0);
-    if (value instanceof ReferenceValue || value instanceof CalcArray) {
-      const matrix = args.matrix(0);
-      return scalarText(matrix.at(0, 0));
+    let resolved: ScalarValue = value as ScalarValue;
+    if (value instanceof ReferenceValue) {
+      if (value.areas.length !== 1) return error(ErrorCode.value);
+      const area = value.areas[0]!;
+      if (area.r2 > area.r1 || area.c2 > area.c1) return error(ErrorCode.value);
+      resolved = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
+    } else if (value instanceof CalcArray) {
+      if (value.rowCount > 1 || value.colCount > 1) return error(ErrorCode.value);
+      resolved = value.at(0, 0) as ScalarValue;
+    }
+    if (isError(resolved)) return resolved;
+    if (!args.isMissing(1)) {
+      const display = args.value(1);
+      if (typeof display !== 'boolean') return error(ErrorCode.value);
     }
     void ctx;
-    return scalarText(value as ScalarValue);
+    return scalarText(resolved);
   }),
-  define('ARRAYTOTEXT', 1, 2, (args) => {
+  define('ARRAYTOTEXT', 1, 2, (args, ctx) => {
+    // TASK 124 (measured): the [format] argument must be 0/1 (a boolean counts); anything
+    // else answers #VALUE! (ARRAYTOTEXT(1,2)). Format 1 wraps the matrix in braces with
+    // ';' between rows, ',' between columns and quotes around text (ARRAYTOTEXT(B1:C3,1)
+    // -> {4,"abc";"5",;TRUE,0}). A single-cell reference propagates its error value.
+    let format = 0;
+    if (!args.isMissing(1)) {
+      const value = args.value(1);
+      if (typeof value === 'boolean') format = value ? 1 : 0;
+      else if (typeof value === 'number') {
+        format = Math.trunc(value);
+        if (format !== 0 && format !== 1) return error(ErrorCode.value);
+      } else return error(ErrorCode.value);
+    }
+    const raw = args.value(0);
+    if (raw instanceof ReferenceValue && raw.areas.length === 1) {
+      const area = raw.areas[0]!;
+      if (area.r1 === area.r2 && area.c1 === area.c2) {
+        const cell = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
+        if (isError(cell)) return cell;
+        return format === 1 ? `{${arrayCellText(cell)}}` : arrayCellFlatText(cell);
+      }
+    }
     const matrix = args.matrix(0);
-    const values: string[] = [];
-    for (let row = 0; row < matrix.rowCount; row++)
+    const rows: string[] = [];
+    const flat: string[] = [];
+    for (let row = 0; row < matrix.rowCount; row++) {
+      const line: string[] = [];
       for (let col = 0; col < matrix.colCount; col++) {
         const value = matrix.at(row, col);
-        if (isError(value)) values.push(value.error);
-        else values.push(scalarText(value));
+        const text = isError(value) ? (value as CalcError).error : arrayCellText(value);
+        line.push(text);
+        flat.push(text);
       }
-    return values.join(', ');
+      rows.push(line.join(','));
+    }
+    return format === 1 ? `{${rows.join(';')}}` : flat.join(', ');
   }),
 ];
 

@@ -5,6 +5,7 @@
  * values, matching the public trial behaviour.
  */
 import { GC } from '../../generated/enums.js';
+import { instanceProperties } from '../../not-implemented.js';
 import type {
   ISlicerConditional,
   ISlicerDataItem,
@@ -413,6 +414,8 @@ export class GeneralSlicerData {
     return this.listeners.slice();
   }
 }
+// TASK 102: declared data properties; every instance stores its own columns and cells.
+instanceProperties(GeneralSlicerData, 'columnNames', 'data');
 
 function inRange(value: unknown, range: ISlicerRangeConditional): boolean {
   const number = asNumber(value);

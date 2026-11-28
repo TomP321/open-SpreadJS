@@ -164,12 +164,25 @@ describe('PDF document structure', () => {
       {
         name: 'A4',
         setup: (sheet) => sheet.printInfo().paperSize(new Print.PaperSize(Print.PaperKind.a4) as never),
-        box: [595.2756, 841.8898],
+        // Trial MediaBox (TASK 117): the A4 page height is 1121px, not the exact
+        // 1122.52 (`841.8898`) — 595.275591 x 840.75 pt.
+        box: [595.2756, 840.75],
       },
       {
         name: 'landscape',
         setup: (sheet) => sheet.printInfo().orientation(Print.PrintPageOrientation.landscape as never),
         box: [792, 612],
+      },
+      {
+        // Trial (TASK 117): landscape A4 = 841.889764 x 594 pt — the width keeps
+        // the exact conversion, the height is the floored-then-minus-one A4 one.
+        name: 'A4 landscape',
+        setup: (sheet) => {
+          const pi = sheet.printInfo();
+          pi.paperSize(new Print.PaperSize(Print.PaperKind.a4) as never);
+          pi.orientation(Print.PrintPageOrientation.landscape as never);
+        },
+        box: [841.889764, 594],
       },
     ];
     for (const testCase of cases) {
@@ -242,7 +255,9 @@ describe('PDF painting of the print pages', () => {
     expect(Number(tm[4])).toBeGreaterThan(0);
     expect(Number(tm[2])).toBe(0);
     expect(Number(tm[3])).toBe(0);
-    expect([...fontAliases(pdf).values()]).toContain('Helvetica');
+    // TASK 117 trial probe: `Arial` is not one of the two exact base-14 names
+    // the trial honours, so the cell text exports with the Times default.
+    expect([...fontAliases(pdf).values()]).toContain('Times-Roman');
     for (const object of pdf.objects.values()) {
       if (!object.dict.includes('/Type /Font')) continue;
       expect(object.dict).toContain('/Subtype /Type1');
@@ -262,7 +277,7 @@ describe('PDF painting of the print pages', () => {
     const content = pageContent(pdf, 0);
     const aliases = fontAliases(pdf);
     const used = new Set([...content.matchAll(/\/(F\d+) [\d.]+ Tf/g)].map((match) => aliases.get(match[1]!)));
-    expect([...used].sort()).toEqual(['Courier', 'Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Times-BoldItalic']);
+    expect([...used].sort()).toEqual(['Times-Bold', 'Times-BoldItalic', 'Times-Italic', 'Times-Roman']);
   });
 
   it('paints a filled cell as a coloured closed path', async () => {
@@ -276,8 +291,9 @@ describe('PDF painting of the print pages', () => {
     expect(fill, 'the red cell is a filled path').not.toBeNull();
     const points = [...fill![1]!.matchAll(/(-?[\d.-]+) (-?[\d.-]+) [ml]/g)].map((m) => [Number(m[1]), Number(m[2])]);
     expect(points).toHaveLength(4);
-    // Cell A1 sits below the 0.7in left / 0.75in top margin of the printable area.
-    expect(points[0]).toEqual([50.4, 738]);
+    // Cell A1 sits below the 0.7in left / 0.75in top margin of the printable area, after the printed row/column headers
+    // (TASK 117: cells start past the header band like the official PDFs, 40px x 0.75 = 30pt left, 20px x 0.75 = 15pt down).
+    expect(points[0]).toEqual([80.4, 723]);
     expect(points[2]![1]).toBeLessThan(points[0]![1]);
   });
 
@@ -613,10 +629,17 @@ describe('base-14 font tables', () => {
   });
 
   it('picks the closest base-14 family for a CSS family list', () => {
-    expect(selectFont('Calibri, sans-serif', 11, false, false).fontKey).toBe('Helvetica');
-    expect(selectFont('Arial', 11, true, false).fontKey).toBe('Helvetica-Bold');
-    expect(selectFont('Times New Roman, serif', 11, false, true).fontKey).toBe('Times-Italic');
-    expect(selectFont('Consolas, monospace', 11, true, true).fontKey).toBe('Courier-BoldOblique');
+    expect(selectFont('Calibri', 11, false, false).fontKey).toBe('Times-Roman');
+    expect(selectFont('Arial', 11, true, false).fontKey).toBe('Times-Bold');
+    expect(selectFont('Times New Roman', 11, false, true).fontKey).toBe('Times-Italic');
+    expect(selectFont('Consolas', 11, true, true).fontKey).toBe('Times-BoldItalic');
+    // Trial (TASK 117 probe): only the exact base-14 names `Helvetica` and
+    // `Courier` (any case) select their own family; everything else is Times.
+    expect(selectFont('helvetica', 11, false, false).fontKey).toBe('Helvetica');
+    expect(selectFont('HELVETICA', 11, true, true).fontKey).toBe('Helvetica-BoldOblique');
+    expect(selectFont('Courier', 11, true, false).fontKey).toBe('Courier-Bold');
+    expect(selectFont('Courier New', 11, false, false).fontKey).toBe('Times-Roman');
+    expect(selectFont('Helvetica Neue', 11, false, false).fontKey).toBe('Times-Roman');
   });
 
   it('measures with the AFM advances (public Adobe metrics)', () => {
@@ -739,8 +762,8 @@ describe('Workbook.savePDF', () => {
 
   it('reports a painting failure through errorCallback and never throws', async () => {
     const workbook = bookWith((sheet) => sheet.setArray(0, 0, [['x']]));
-    const sheet = workbook.getSheet(0) as unknown as { _usedRange(): { row: number; col: number } };
-    const spy = vi.spyOn(sheet, '_usedRange').mockImplementation(() => {
+    const sheet = workbook.getSheet(0) as unknown as { printInfo(): unknown };
+    const spy = vi.spyOn(sheet, 'printInfo').mockImplementation(() => {
       throw new Error('boom');
     });
     const failure = await new Promise<{ errorCode: number; errorMessage: string } | null>((resolve) => {
@@ -750,5 +773,18 @@ describe('Workbook.savePDF', () => {
     expect(failure).not.toBeNull();
     expect(failure!.errorCode).toBe(PdfErrorCode.exportFailed);
     expect(failure!.errorMessage).toContain('boom');
+  });
+
+  // Reference (TASK 117 probe m): exporting with no printable content answers
+  // the success callback with a valid zero-page document, not an error.
+  it('exports a valid zero-page PDF for an empty sheet', async () => {
+    const workbook = bookWith(() => undefined);
+    const { bytes, pages } = await exportWorkbookPdf(workbook, {}, 0);
+    expect(pages).toBe(0);
+    const pdf = readPdf(bytes);
+    expect(pdf.text.startsWith('%PDF-')).toBe(true);
+    expect(pdf.text).toContain('/Count 0');
+    expect(pagesOf(pdf)).toHaveLength(0);
+    expect(pdf.trailer).toContain('startxref');
   });
 });

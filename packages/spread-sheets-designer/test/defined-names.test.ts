@@ -12,8 +12,9 @@ describe('Designer defined names', () => {
     expect(entries.map((entry) => [entry.name, entry.scope, entry.comment])).toEqual([['Revenue', 'Workbook', 'Workbook total'], ['Revenue', sheet.name(), 'Local']]);
     saveDefinedName(workbook, { name: 'Costs', refersTo: '=C1', comment: 'Updated' }, 'Revenue');
     expect(workbook.getCustomName('Revenue')).toBeUndefined();
-    expect(workbook.getCustomName('Costs').getExpression()).toBe('C1');
-    expect(sheet.getCustomName('Revenue').getExpression()).toBe('B1');
+    // TASK 105: `getExpression()` answers a trial-style `CalcEngine.Expression` object; the formula text is the designer-visible part (`_formulaText`).
+    expect((workbook.getCustomName('Costs') as { _formulaText?: () => string })._formulaText?.()).toBe('C1');
+    expect((sheet.getCustomName('Revenue') as { _formulaText?: () => string })._formulaText?.()).toBe('B1');
     deleteDefinedName(workbook, entries[1]!.id);
     expect(sheet.getCustomNames()).toHaveLength(0);
     expect(workbook.getCustomNames()).toHaveLength(1);
@@ -25,7 +26,7 @@ describe('Designer defined names', () => {
     workbook.addCustomName('Immutable', '42', 0, 0, '', true);
     expect(() => saveDefinedName(workbook, { name: 'Changed', refersTo: '=3' }, 'Immutable')).toThrow('read-only');
     deleteDefinedName(workbook, 'Immutable');
-    expect(workbook.getCustomName('Immutable').getExpression()).toBe('42');
+    expect((workbook.getCustomName('Immutable') as { _formulaText?: () => string })._formulaText?.()).toBe('42');
   });
   it('validates names without rejecting addresses beyond the worksheet limits', () => {
     for (const name of ['Revenue', '_Quarter.1', 'Équipe', 'XFE1', 'A1048577']) expect(validDefinedName(name), name).toBe(true);

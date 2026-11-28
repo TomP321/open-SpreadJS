@@ -9,6 +9,7 @@ import type { DesignerShape } from './core-internals.js';
 import { chartInternals, chartsOf, chartsNamespace, internals, shapesOf } from './core-internals.js';
 import { toA1, selectedShapes as insertSelectedShapes, applySeriesPlans } from './commands/insert.js';
 import { CHART_TYPE_CATEGORIES, CHART_TYPE_TILES, type ChartSeriesPlan } from './dialogs/ChartTypeDialogs.js';
+import { applySelectData, selectDataDraft } from './dialogs/SelectDataDialogs.js';
 import { activeRanges, activeSheet, topCell } from './commands/actions.js';
 import { currentRegion } from './data-engine.js';
 import { selectionBounds } from './commands/base.js';
@@ -252,10 +253,13 @@ export function showChangeChartTypeDialog(d: Designer, chart: GC.Spread.Sheets.C
   }, () => undefined);
 }
 export function showSelectDataDialog(d: Designer, chart: GC.Spread.Sheets.Charts.Chart): void {
-  const current = (chartInternals(chart)?.data?.() ?? {}) as { formula?: string };
-  d.showDialog('selectDataDialogTemplate', { range: String(current.formula ?? '') }, (data) => {
-    if (chart) { chartInternals(chart)?.data?.({ formula: String(data.range ?? '') }); d.invalidate(); }
-  }, () => undefined);
+  /* TASK 109 (trial Select Data Source): the range editor is prefilled with the chart's own
+   * data range in the `=Sheet!$A$1:$F$5` form. Ours used to read an internal `data().formula`
+   * that is empty for gallery/move-created charts, so the dialog opened BLANK and OK wiped
+   * the series. The public `dataRange()` is the reliable source. */
+  if (!chart) return;
+  const data = selectDataDraft(d, String(chart.name())) as unknown as Record<string, unknown>;
+  d.showDialog('selectDataDialogTemplate', data, (result) => applySelectData(d, result as never), () => undefined);
 }
 /**
  * Move Chart dialog (TASK 68), matching the trial: "New sheet:" with a name
@@ -298,6 +302,42 @@ function addNamedSheet(workbook: GC.Spread.Sheets.Workbook, name: string): GC.Sp
   created.name(name);
   return created;
 }
+/** TASK 109: a moved chart keeps reading its ORIGINAL sheet — every data reference
+ *  is qualified with the source sheet name (the trial's Move Chart keeps the series). */
+const quoteSheetName = (name: string): string =>
+  /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+function qualifyChartRef(text: unknown, source: GC.Spread.Sheets.Worksheet | null): string {
+  const raw = String(text ?? '').trim();
+  if (!raw || !source) return raw;
+  const q = quoteSheetName(source.name());
+  return raw.split(',').map((part) => {
+    const p = part.trim();
+    if (!p || p.includes('!')) return p;
+    return `${q}!${p.replace(/^=/, '')}`;
+  }).join(',');
+}
+function qualifySpaceRefs(space: Record<string, unknown> | undefined, source: GC.Spread.Sheets.Worksheet | null): void {
+  const plot = (space as { chart?: { plotArea?: Record<string, unknown> } })?.chart?.plotArea;
+  if (!plot || !source) return;
+  const qualifyNode = (node: Record<string, unknown> | undefined): void => {
+    if (!node) return;
+    for (const key of ['tx', 'cat', 'val', 'bubbleSize', 'xVal', 'yVal']) {
+      const ref = node[key] as { strRef?: { f?: string }, numRef?: { f?: string } } | undefined;
+      for (const kind of ['strRef', 'numRef']) {
+        const one = ref?.[kind as 'strRef' | 'numRef'];
+        if (one?.f) one.f = qualifyChartRef(one.f, source);
+      }
+    }
+  };
+  for (const key of Object.keys(plot)) {
+    const groups = plot[key] as Record<string, unknown>[] | undefined;
+    if (!Array.isArray(groups)) continue;
+    for (const group of groups) {
+      const series = (group as { ser?: Record<string, unknown>[] }).ser;
+      if (Array.isArray(series)) for (const ser of series) qualifyNode(ser);
+    }
+  }
+}
 /** Re-creates the chart on the target sheet through the public `charts.add` API and carries
  *  its chartSpace payload over so type, series and styles survive the move (TASK 68). */
 function moveChartToSheet(d: Designer, chart: GC.Spread.Sheets.Charts.Chart, target: GC.Spread.Sheets.Worksheet): void {
@@ -306,11 +346,16 @@ function moveChartToSheet(d: Designer, chart: GC.Spread.Sheets.Charts.Chart, tar
   const firstType = Number(seriesView[0]?.chartType ?? chart.chartType?.() ?? enums.columnClustered);
   const name = String(chart.name());
   const position = { x: Number(chart.x?.() ?? 0), y: Number(chart.y?.() ?? 0), width: Number(chart.width()), height: Number(chart.height()) };
-  const formula = String(chartInternals(chart)?.data?.()?.formula ?? '');
+  const source = chartSheetOf(chart);
+  const formula = qualifyChartRef(String(chartInternals(chart)?.data?.()?.formula ?? ''), source);
   const space = chartInternals(chart)?._space;
-  chartSheetOf(chart)?.charts.remove(name);
+  source?.charts.remove(name);
   const created = chartInternals(chartsOf(target).add(name, firstType, position.x, position.y, position.width, position.height, formula || undefined));
-  if (space !== undefined && created) created._space = JSON.parse(JSON.stringify(space));
+  if (space !== undefined && created) {
+    const carried = JSON.parse(JSON.stringify(space)) as Record<string, unknown>;
+    qualifySpaceRefs(carried, source);
+    created._space = carried;
+  }
   internals(target)._view?.()?.schedule?.();
 }
 function chartSheetOf(chart: GC.Spread.Sheets.Charts.Chart | null): GC.Spread.Sheets.Worksheet | null {

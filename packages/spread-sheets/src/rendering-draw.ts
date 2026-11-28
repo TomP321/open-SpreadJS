@@ -14,6 +14,7 @@ import { cachedImage } from './features/image-cache.js';
 import { paintFormulaSparkline } from './features/sparklines.js';
 import { workbookSparklineOf } from './features/sparkline-ex.js';
 import { canvasColor as resolveColor, mixColor, withAlpha } from './colors.js';
+import { isFillObject, paintFillObject } from './fill-objects.js';
 import { Range, Style, type LineBorder } from './primitives.js';
 import { GeneralFormatter } from './formatter.js';
 import { generalFitText, generalNumberText, recordGeneralFit } from './general-fit.js';
@@ -86,6 +87,12 @@ export function paint(renderer: WorkbookRenderer, ): void {
     // A ReportSheet in Preview/PaginatedPreview paints no cell gridlines (see src/sheet-chrome.ts).
     const chrome = sheetChrome(s);
     const showGridlines = chrome.gridlines;
+    // TASK 112: on Windows display scales (dpr 1.25/1.5/1.75) a 1-CSS-px gridline at an integer
+    // CSS x still lands on a fractional DEVICE x (e.g. 88*1.5) and canvas antialiases it over two
+    // lighter device pixels — the trial snaps its gridlines to whole device pixels instead. Place
+    // the fill on the device grid: round the boundary in device space and keep the `- 1` inside the
+    // cell that CSS parity probes measured at dpr 1 (at dpr 1 this is exactly the old formula).
+    const gridInv = 1 / (renderer.dpr || 1);
     // Focus Cell: tint the active row/column (Excel-like crosshair highlight).
     const focus = renderer.workbook.options.focusCell as { enabled?: boolean; color?: string; opacity?: number } | undefined;
     const focusActive = !!focus?.enabled;
@@ -96,22 +103,37 @@ export function paint(renderer: WorkbookRenderer, ): void {
     // Backgrounds and grid precede all text, allowing text to flow through empty neighbours.
     const paintBackground = (row: AxisSlot, col: AxisSlot, span: Range | undefined): void => {
       const r = span?.row ?? row.index, c = span?.col ?? col.index;
-      const rect = span ? renderer.rangeRect(span, row, col) : { x: col.position, y: row.position, width: col.size, height: row.size };
+      let rect = span ? renderer.rangeRect(span, row, col) : { x: col.position, y: row.position, width: col.size, height: row.size };
+      if (gridInv !== 1) {
+        // TASK 112: at fractional dpr every device pixel is owned by exactly one cell — the cell
+        // whose [ceil(start), ceil(end)) device range contains it. Background and gridline then
+        // share whole pixels: the neighbour's background starts at the NEXT pixel and can no
+        // longer wash 1/4-3/4 over the gridline pixel (the pale/broken lines at 125-175 % scale).
+        const x0 = Math.ceil(rect.x / gridInv), x1 = Math.ceil((rect.x + rect.width) / gridInv);
+        const y0 = Math.ceil(rect.y / gridInv), y1 = Math.ceil((rect.y + rect.height) / gridInv);
+        rect = { x: x0 * gridInv, y: y0 * gridInv, width: (x1 - x0) * gridInv, height: (y1 - y0) * gridInv };
+      }
       renderer.clipCell(ctx, row, col, () => {
         const style = renderer.style(r, c);
-        ctx.fillStyle = resolveColor(typeof style.backColor === 'string' ? style.backColor : 'white');
+        // Trial parity (TASK 111): a pattern/gradient backColor object paints its own fill;
+        // a plain string keeps the fast path.
+        const fillObject = isFillObject(style.backColor) ? (style.backColor as Record<string, unknown>) : undefined;
+        if (!fillObject) ctx.fillStyle = resolveColor(typeof style.backColor === 'string' ? style.backColor : 'white');
         const hideGrid = !!style.backColor;
         // A table-sheet stripe merges sideways (the trial shows no vertical edge inside a striped
         // row) but never paints over the blue row-boundary line above it.
         const up = hideGrid && '_isTableSheet' in s ? 0 : hideGrid ? 1 : 0;
-        ctx.fillRect(rect.x - (hideGrid ? 1 : 0), rect.y - up, rect.width + (hideGrid ? 1 : 0), rect.height + (hideGrid ? 1 : 0));
+        const bx = rect.x - (hideGrid ? 1 : 0), by = rect.y - up;
+        const bw = rect.width + (hideGrid ? 1 : 0), bh = rect.height + (hideGrid ? 1 : 0);
+        if (fillObject) paintFillObject(ctx, fillObject, bx, by, bw, bh, resolveColor, rect.x, rect.y);
+        else ctx.fillRect(bx, by, bw, bh);
         if (focusFill && (row.index === focusRow || col.index === focusCol) && !(row.index === focusRow && col.index === focusCol)) {
           ctx.fillStyle = focusFill;
           ctx.fillRect(rect.x - (hideGrid ? 1 : 0), rect.y - (hideGrid ? 1 : 0), rect.width + (hideGrid ? 1 : 0), rect.height + (hideGrid ? 1 : 0));
         }
         ctx.fillStyle = resolveColor(s.options.gridline.color);
-        if (!hideGrid && showGridlines && s.options.gridline.showVerticalGridline) ctx.fillRect(Math.round(rect.x + rect.width) - 1, rect.y, 1, rect.height);
-        if (!hideGrid && showGridlines && s.options.gridline.showHorizontalGridline) ctx.fillRect(rect.x, Math.round(rect.y + rect.height) - 1, rect.width, 1);
+        if (!hideGrid && showGridlines && s.options.gridline.showVerticalGridline) { const xd = Math.round((rect.x + rect.width) * renderer.dpr) - 1; ctx.fillRect(xd * gridInv, rect.y, gridInv, rect.height); }
+        if (!hideGrid && showGridlines && s.options.gridline.showHorizontalGridline) { const yd = Math.round((rect.y + rect.height) * renderer.dpr) - 1; ctx.fillRect(rect.x, yd * gridInv, rect.width, gridInv); }
         if ('_isGanttSheet' in s) {
           // The trial Gantt grid paints plain black cell edges on every column; the row edges sit
           // on the first pixel of the row (equal to the previous row's bottom, measured y = 40+30n).
@@ -225,6 +247,7 @@ export function paint(renderer: WorkbookRenderer, ): void {
     if (s.tables.all().length || s.rowFilter()) renderer.drawFilterButtons(ctx);
     renderer.drawFreezeLines(ctx);
     ctx.restore();
+    drawValidationTip(renderer);
     renderer.drawSelection(); renderer.drawTabs();
     renderer.drawCameraOutlines();
     renderer.drawTableHandles();
@@ -393,7 +416,21 @@ export function clipCell(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
     const previousDepth = renderer.contextDepth;
     ctx.save();
     try {
-      ctx.beginPath(); ctx.rect(col.min, row.min, col.max - col.min, row.max - row.min); ctx.clip(); action();
+      ctx.beginPath();
+      // TASK 112 (Windows display scales 125-175 %): with a fractional devicePixelRatio the slot
+      // edges fall on fractional DEVICE pixels, and the clip used to slice the device-snapped
+      // gridline fill right through its only pixel — lines came out pale/broken. Round the clip
+      // out to whole device pixels (max shift < 1 device px, visible at fractional dpr only).
+      const dpr = renderer.dpr;
+      if (dpr && !Number.isInteger(dpr)) {
+        const inv = 1 / dpr;
+        const x0 = Math.floor(col.min * dpr), x1 = Math.ceil(col.max * dpr);
+        const y0 = Math.floor(row.min * dpr), y1 = Math.ceil(row.max * dpr);
+        ctx.rect(x0 * inv, y0 * inv, (x1 - x0) * inv, (y1 - y0) * inv);
+      } else {
+        ctx.rect(col.min, row.min, col.max - col.min, row.max - row.min);
+      }
+      ctx.clip(); action();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!renderer.paintWarnings.has(message)) {
@@ -525,7 +562,12 @@ export function drawText(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
     const shownMeasured = hashes ? ctx.measureText(shown).width : generalNumber && fitted && fitted !== text ? ctx.measureText(fitted).width : measured;
     if (generalNumber) recordGeneralFit(`${renderer.sheet!.name()}:${row},${col}`, shown); // TASK 91 test hook (no-op unless enabled)
     const alignMode = hashes ? 0 : align;
-    const lines = style.wordWrap ? wrappedLines(shown, width, t => ctx.measureText(t).width) : shown.split('\n');
+    // TASK 123 (Windows laptops dpr 1.25/1.5, same at dpr 1/1.5 — `.probe/t123` maxline
+    // bisect): the trial fits wrapped WORD LINES against `width − 2*z` more than the plain
+    // text inset (threshold: a 104.25 px line needs a 111 px column, not 110 — total inset
+    // 6 px, not our drawing inset 2). Glyph start x keeps the 2 px inset; only the line-fit
+    // width shrinks.
+    const lines = style.wordWrap ? wrappedLines(shown, Math.max(0, width - 2 * z), t => ctx.measureText(t).width) : shown.split('\n');
     const blockHeight = lines.length * lineHeight;
     // The trial's Gantt grid sits its vertically-centred text one pixel lower than the plain
     // middle formula (measured: 'Design' ink spans y81-93 in the trial vs y80-92 without the nudge),
@@ -598,7 +640,9 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
       [strongerBorder(rightStyle.borderRight as LineBorder, renderer.style(row, endCol).borderLeft as LineBorder), rect.x + rect.width - 1, rect.y - 1, rect.x + rect.width - 1, rect.y + rect.height - 1],
     ];
     for (const [border, x1, y1, x2, y2] of sides) if (border && border.style) {
-      ctx.save(); ctx.fillStyle = resolveColor(border.color);
+      // TASK 111: official gallery styles (Note, Input, ...) carry borders without a
+      // color ({style:1}); the trial renders those as black.
+      ctx.save(); ctx.fillStyle = resolveColor(border.color ?? 'black');
       const z = renderer.zoom, horizontal = y1 === y2;
       const weight = border.style === 6 ? 1 : borderWeight(border) >= 30 ? 3 : borderWeight(border) >= 20 ? 2 : 1;
       const patterns: Record<number, number[]> = { 3: [3, 1], 4: [2, 2], 7: [1, 1], 8: [9, 3], 9: [8, 2, 2, 2], 10: [9, 3, 3, 3], 11: [9, 3, 3, 3, 3, 3], 12: [9, 3, 3, 3, 3, 3], 13: [11, 1, 5, 1] };
@@ -611,8 +655,15 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
       const startOffset = !horizontal && continuation && border.style !== 13 ? z : 0;
       const length = (horizontal ? x2 - x1 : y2 - y1) + (border.style === 13 ? 0 : z);
       const paint = (offset: number, run: number, delta: number, thickness: number) => {
-        const cross = Math.round((horizontal ? y1 : x1) - Math.floor(thickness / 2) * z + delta);
-        ctx.fillRect(horizontal ? x1 + offset : cross, horizontal ? cross : y1 + offset + startOffset, horizontal ? run : thickness * z, horizontal ? thickness * z : run);
+        // TASK 112 (black-box, `.probe/t112` border scans at dpr 1.25/1.5/1.75): the trial's
+        // border thickness does NOT follow the sheet zoom — at zoom 1 and zoom 3 the medium
+        // inner border is the same device width — and every line lands on whole device pixels
+        // (no AA tail, no doubled pixel). Quantize the cross size and position to the device
+        // grid instead of scaling by zoom. At dpr 1 this is the old thickness-wide fill.
+        const dpr = renderer.dpr || 1;
+        const widthPx = Math.max(1, Math.round(thickness * dpr));
+        const cross = (Math.round((horizontal ? y1 : x1) * dpr) - Math.floor(widthPx / 2) + Math.round(delta * dpr) + (horizontal ? 0 : 0)) / dpr;
+        ctx.fillRect(horizontal ? x1 + offset : cross, horizontal ? cross : y1 + offset + startOffset, horizontal ? run : widthPx / dpr, horizontal ? widthPx / dpr : run);
       };
       const line = (delta: number, thickness: number) => {
         for (let offset = 0, part = 0; offset < length - startOffset;) {
@@ -627,9 +678,9 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
         // Extend the backing far enough to suppress the gridline there too; vertical
         // sides only extend their leading column, like the official raster.
         if (border.style === 13) paint(length - startOffset, z, 0, horizontal ? weight : 1);
-        ctx.fillStyle = resolveColor(border.color);
+        ctx.fillStyle = resolveColor(String(border.color ?? 'black'));
       }
-      if (border.style === 6) { ctx.fillStyle = resolveColor(String(style.backColor ?? 'white')); paint(0, length, 0, 1); ctx.fillStyle = resolveColor(border.color); line(-z, 1); line(z, 1); }
+      if (border.style === 6) { ctx.fillStyle = resolveColor(String(style.backColor ?? 'white')); paint(0, length, 0, 1); ctx.fillStyle = resolveColor(String(border.color ?? 'black')); line(-z, 1); line(z, 1); }
       else if (border.style === 13) {
         for (let offset = 0, part = 0; offset < length - startOffset;) {
           const run = pattern![part % pattern!.length] * z;
@@ -657,7 +708,7 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
       const weight = border.style === 6 ? 1 : borderWeight(border) >= 30 ? 3 : borderWeight(border) >= 20 ? 2 : 1;
       ctx.save();
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-      ctx.strokeStyle = resolveColor(border.color); ctx.lineWidth = weight * dz;
+      ctx.strokeStyle = resolveColor(String(border.color ?? 'black')); ctx.lineWidth = weight * dz;
       const dash = diagPatterns[border.style];
       if (dash) ctx.setLineDash(dash.map((run) => run * dz));
       ctx.stroke(); ctx.restore();
@@ -766,13 +817,33 @@ export function drawCommentIndicator(renderer: WorkbookRenderer, ctx: CanvasRend
     ctx.restore();
 }
 
+/**
+ * A list validator with an in-cell dropdown on a cell the user is looking at
+ * (the active cell or the cell being edited — TASK 108 probe: the trial keeps
+ * the arrow up whenever the cell is selected, not only during edit).
+ */
+export function hasValidationDropdown(sheet: { getDataValidator(row: number, col: number): unknown }, row: number, col: number): boolean {
+  const validator = sheet.getDataValidator(row, col) as { type?: () => number; inCellDropdown?: () => boolean } | null;
+  if (!validator) return false;
+  return (typeof validator.type === 'function' ? validator.type() : 0) === 3
+    && (typeof validator.inCellDropdown !== 'function' || !!validator.inCellDropdown());
+}
+
+/** The arrow button inside a cell rect (the paint and the click hit-test share this box). */
+export function validationDropdownRect(rect: Rect): Rect {
+  const width = Math.min(18, rect.width);
+  return { x: rect.x + rect.width - width, y: rect.y, width, height: rect.height - 1 };
+}
+
 export function drawValidationUI(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D, row: number, col: number, value: unknown, rect: Rect): void {
     const sheet = renderer.sheet!;
     const validator = sheet.getDataValidator(row, col) as { type?: () => number; inCellDropdown?: () => boolean; highlightStyle?: () => { type?: number; color?: string; position?: number } } | null;
     if (!validator) return;
     const type = typeof validator.type === 'function' ? validator.type() : 0;
     const editing = renderer.interaction.editingAt(row, col);
-    if (editing && type === 3 && (typeof validator.inCellDropdown !== 'function' || validator.inCellDropdown())) {
+    // TASK 108 (official probe): the arrow paints on the active cell at rest, too.
+    const active = row === sheet.getActiveRowIndex() && col === sheet.getActiveColumnIndex();
+    if ((editing || active) && type === 3 && (typeof validator.inCellDropdown !== 'function' || validator.inCellDropdown())) {
       const width = Math.min(18, rect.width);
       ctx.save();
       ctx.fillStyle = '#f0f0f0';
@@ -795,6 +866,51 @@ export function drawValidationUI(renderer: WorkbookRenderer, ctx: CanvasRenderin
         : undefined;
       renderer.drawValidationHighlight(ctx, style ?? {}, rect);
     }
+}
+
+/**
+ * TASK 108 (official probe): the input-message hint of the selected cell is painted on the
+ * canvas — a small pale-yellow note below the cell, left edge at the cell centre, bold title
+ * line plus the message; it follows scroll/zoom for free and covers the cells underneath.
+ */
+export function drawValidationTip(renderer: WorkbookRenderer): void {
+  const sheet = renderer.sheet;
+  if (!sheet) return;
+  const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+  if (row < 0 || col < 0) return;
+  if (renderer.interaction?.editingAt(row, col)) return; // official: no tip while the cell is being edited
+  const validator = sheet.getDataValidator(row, col) as { showInputMessage?: () => boolean; inputTitle?: () => string; inputMessage?: () => string } | null;
+  if (!validator) return;
+  if (typeof validator.showInputMessage === 'function' && !validator.showInputMessage()) return;
+  const message = String(validator.inputMessage?.() ?? '');
+  if (!message) return;
+  const title = String(validator.inputTitle?.() ?? '');
+  const zoom = renderer.zoom;
+  const rect = renderer.cellRect(row, col);
+  const ctx = renderer.context;
+  const lines: { text: string; bold: boolean }[] = [];
+  if (title) lines.push({ text: title, bold: true });
+  lines.push({ text: message, bold: false });
+  const padX = 5 * zoom, padY = 3 * zoom, lineH = 15 * zoom;
+  ctx.save();
+  ctx.font = `${12 * zoom}px Calibri, 'Segoe UI', Arial, sans-serif`;
+  let width = 0;
+  for (const line of lines) width = Math.max(width, ctx.measureText(line.text).width);
+  const boxWidth = Math.ceil(width) + padX * 2, boxHeight = lines.length * lineH + padY * 2;
+  const x = Math.round(rect.x + rect.width / 2), y = Math.round(rect.y + rect.height + 2);
+  ctx.fillStyle = '#ffffe1';
+  ctx.fillRect(x, y, boxWidth, boxHeight);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, boxWidth - 1, boxHeight - 1);
+  ctx.fillStyle = '#000';
+  let top = y + padY;
+  for (const line of lines) {
+    ctx.font = `${line.bold ? 'bold ' : ''}${12 * zoom}px Calibri, 'Segoe UI', Arial, sans-serif`;
+    ctx.fillText(line.text, x + padX, top + 11 * zoom);
+    top += lineH;
+  }
+  ctx.restore();
 }
 
 export function drawValidationHighlight(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D, style: { type?: number; color?: string; position?: number; image?: string }, rect: Rect): void {

@@ -115,7 +115,25 @@ test('Name Manager edits worksheet names, filters scopes and returns after Cance
   await page.locator('.gc-name-editor').fill('LocalTotal');
   await page.locator('.gc-name-refers').fill('=SUM(B2:E2)');
   await page.getByRole('button', { name: 'OK', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getCustomName('LocalTotal').getExpression())).toBe('SUM(B2:E2)');
+  // TASK 105 aligned `getExpression()` with the official contract (the trial returns a
+  // CalcEngine Expression object — verified live on ?side=official: type 7 FunctionExpression
+  // `SUM`, one ReferenceExpression argument covering B2:E2), not a plain string.
+  const expr = await page.evaluate(() => {
+    const e = (window as any).__designerCompare.spread.getActiveSheet().getCustomName('LocalTotal').getExpression();
+    const ref = e && e.arguments && e.arguments[0];
+    return {
+      type: e && e.type,
+      functionName: e && e.functionName,
+      argCount: e && e.arguments && e.arguments.length,
+      ref: ref && { type: ref.type, row: ref.row, column: ref.column, rowCount: ref.rowCount, columnCount: ref.columnCount },
+    };
+  });
+  expect(expr).toEqual({
+    type: 7,
+    functionName: 'SUM',
+    argCount: 1,
+    ref: { type: 1, row: 1, column: 1, rowCount: 1, columnCount: 4 },
+  });
   await page.getByRole('combobox', { name: 'Filter with:' }).click();
   await page.locator('.gc-name-filter-list [role="option"]').filter({ hasText: 'Scoped to Worksheet' }).click();
   await expect(page.locator('.gc-name-list tr[role="option"]')).toHaveCount(1);

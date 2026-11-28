@@ -14,6 +14,104 @@ import { resolveText } from './resolve.js';
 import { hasActiveFormulaSparkline, hasActiveSparkline, hasActiveTable, hasSelectedChart, hasSelectedObject } from './contextual-actions.js';
 
 /**
+ * Host detection for the Designer's own keyboard chords (TASK 107, measured on the trial with
+ * `navigator.platform = 'MacIntel'`): the trial maps the command modifier to the platform — a
+ * Mac fires its ribbon chords with Cmd only (Ctrl+B is ignored there), Windows/Linux with Ctrl
+ * only (Cmd+B is ignored there).
+ */
+export function isMacHost(): boolean {
+  const nav = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
+  if (!nav) return false;
+  return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform ?? nav.platform ?? '') || /Macintosh|Mac OS X/.test(nav.userAgent ?? '');
+}
+
+/** The chord modifier the trial uses on this platform: Cmd on a Mac, Ctrl elsewhere. */
+export function commandModifier(event: { ctrlKey?: boolean; metaKey?: boolean }): boolean {
+  return isMacHost() ? !!event.metaKey && !event.ctrlKey : !!event.ctrlKey && !event.metaKey;
+}
+
+/**
+ * The Designer shell's global keyboard chords (TASK 90 B/I/U, TASK 107 F/H and F9,
+ * TASK 111 Cmd+1/Ctrl+1 for Format Cells). Handles the event and returns true when a
+ * chord fired. Our own dialog/palette inputs keep the keystroke, like the trial.
+ */
+export function designerKeyChord(designer: Designer, event: KeyboardEvent): boolean {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  const control = commandModifier(event);
+  if (control && !event.shiftKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
+    event.preventDefault();
+    designer.openFind('find');
+    return true;
+  }
+  // TASK 112 (trial with `?platform=win`): the Windows Designer does NOT bind Ctrl+H (Ctrl+F opens the combined Find and
+  // Replace dialog); TASK 107 measured Cmd+H opening Replace on a Mac, so the chord stays Mac-only.
+  if (control && isMacHost() && !event.shiftKey && !event.altKey && (event.key === 'h' || event.key === 'H')) {
+    event.preventDefault();
+    designer.openFind('replace');
+    return true;
+  }
+  // TASK 111 measured Cmd+1 opening Format Cells on the Mac-simulated trial. TASK 112 measured
+  // (fresh trial with `?platform=win`, re-confirmed by the TASK 120 sweep): the Windows Designer
+  // does NOT bind Ctrl+1 — a click-focused grid opens no dialog — so the chord stays Mac-only,
+  // exactly like the Ctrl+H rule above.
+  if (control && isMacHost() && !event.shiftKey && !event.altKey && event.key === '1') {
+    event.preventDefault();
+    designer.showFormatCells();
+    return true;
+  }
+  // TASK 90 A/B: the B/I/U chords toggle the ribbon checkboxes through the same
+  // command path as the checkbox click (`executeCommand(name, name, !checked)`), so
+  // the chord and the button are one and the same command.
+  if (control && !event.shiftKey && !event.altKey) {
+    const chordMap: Record<string, string | undefined> = { b: 'fontWeight', i: 'fontItalic', u: 'fontUnderline' };
+    const chord = chordMap[event.key.toLowerCase()];
+    if (chord) {
+      // TASK 110: the core grid consumes the same chord (its keydown preventDefaults it, like the official's
+      // sheet core); when it already acted, only re-sync the ribbon state or the chord would toggle twice.
+      if (event.defaultPrevented) { designer.invalidate(); return true; }
+      event.preventDefault();
+      designer.executeCommand(chord, chord, !designer.getCommandState(chord).checked);
+      designer.invalidate();
+      return true;
+    }
+  }
+  if (event.key !== 'F9') return false;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return false;
+  event.preventDefault();
+  designer.calculate(!event.shiftKey);
+  return true;
+}
+
+/**
+ * TASK 121 (measured on the trial with `?platform=win`): F10 is the ribbon access key — the
+ * trial moves focus from the grid to the Designer container (`.gc-designer-container`); our
+ * core keeps the canvas keyboard caret, so focusing a leaf (the tab strip) would be snatched
+ * back — the container keeps it, exactly like the trial. Lives in its own function because the
+ * core grid swallows F10 (stopPropagation) before a bubble-phase document listener would see
+ * it; the DesignerShell registers it in the CAPTURE phase.
+ */
+export function designerRibbonAccessKey(designer: Designer, event: KeyboardEvent): boolean {
+  void designer;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  // Headless Chromium reserves F10: some embedders deliver it only as a legacy `keypress`
+  // (with `key` empty), so accept the F10 keyCode from any keyboard event we are given.
+  const isF10 = event.key === 'F10' || (event.key === '' && event.keyCode === 121);
+  if (!isF10 || commandModifier(event) || event.shiftKey || event.altKey) return false;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return false;
+  const container = document.querySelector<HTMLElement>('.gc-designer-container') ?? document.querySelector<HTMLElement>('.gc-designer-ribbon');
+  if (!container) return false;
+  if (container.tabIndex < 0) container.tabIndex = -1;
+  event.preventDefault();
+  // Stop the keystroke from also reaching the core grid (it treats F10 as grid interaction
+  // and would snatch the keyboard caret back to the canvas).
+  event.stopPropagation();
+  container.focus();
+  return true;
+}
+
+/**
  * Floating object as the designer's Selection panel and object menus drive it.
  * The contract's `FloatingObject` has the same trio; our core shape objects add
  * the picture extras, so the collections are unified through this view.

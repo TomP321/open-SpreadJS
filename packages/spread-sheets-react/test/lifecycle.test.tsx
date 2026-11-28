@@ -39,6 +39,10 @@ it('fills its parent with the host element, the way the official wrapper does, u
   expect(element.style.width).toBe('100%');
   expect(element.style.height).toBe('100%');
   expect(element.style.overflow).toBe('visible');
+  // TASK 127 official parity: the reference wrapper renders `class="container gc-no-user-select"`
+  // (black-box on the trial app; `.probe/t127` hostClass measurement).
+  expect(element.classList.contains('container')).toBe(true);
+  expect(element.classList.contains('gc-no-user-select')).toBe(true);
   act(() => root.render(<SpreadSheets hostStyle={{ width: 480, height: 240 }}><Worksheet name="Fill" /></SpreadSheets>));
   expect((host.firstElementChild as HTMLElement).style.width).toBe('480px');
   expect((host.firstElementChild as HTMLElement).style.height).toBe('240px');

@@ -1,8 +1,10 @@
 /** Database functions (DSUM, DAVERAGE, ...). */
 import { Args, EvalContext, raise, raiseError } from '../evaluate.js';
 import {
+  CalcArray,
   CalcError,
   ErrorCode,
+  ReferenceValue,
   ScalarValue,
   Value,
   dateToSerial,
@@ -80,6 +82,12 @@ function numberValue(value: ScalarValue): number | undefined {
 }
 
 function aggregate(args: Args, ctx: EvalContext, mode: Mode): Value {
+  // TASK 124 (measured): the trial's D* family requires reference database and criteria
+  // operands (DSUM(A1:A3,1,2) and DSUM(D1,1,2) both answer #VALUE!).
+  if (!(args.value(0) instanceof ReferenceValue) && !(args.value(0) instanceof CalcArray))
+    return error(ErrorCode.value);
+  if (!(args.value(2) instanceof ReferenceValue) && !(args.value(2) instanceof CalcArray))
+    return error(ErrorCode.value);
   const database = args.array(0);
   const field = args.scalar(1);
   const criteria = args.array(2);

@@ -1,4 +1,5 @@
 import { Worksheet } from '../worksheet.js';
+import { ownMembers } from '../not-implemented.js';
 import type { SerializationOptions } from '../sheet-common.js';
 
 export interface TemplateCell {
@@ -78,3 +79,11 @@ export class TemplateSheet extends Worksheet {
     this.dataEntry = setting?.dataEntrySetting ?? old?.dataEntry;
   }
 }
+
+// Declared on `TemplateSheet` in the official contract; the trial also mirrors
+// the Worksheet data surface on derived sheets (`ownMembers`, TASK 105).
+ownMembers(
+  TemplateSheet,
+  'getDataEntrySetting', 'getLayoutSetting', 'getPaginationSetting', 'getTemplateCell', 'setDataEntrySetting',
+  'setLayoutSetting', 'setPaginationSetting', 'setTemplateCell',
+);

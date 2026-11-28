@@ -1007,6 +1007,10 @@ export function getBuiltin(name: string): BuiltinFunction | undefined {
 export function builtinNames(): string[] {
   return [...BUILTINS.keys()].sort();
 }
+/** All registered built-ins in registration order (public `findGlobalFunction('')` parity). */
+export function builtinList(): BuiltinFunction[] {
+  return [...BUILTINS.values()];
+}
 
 // Re-export helpers used by function modules.
 export { astToText, raise, raiseError, normalizeNumber, numberToText, dateToSerial };

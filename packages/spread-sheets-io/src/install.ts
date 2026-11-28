@@ -66,21 +66,28 @@ function validateOptions(o:IoOptions):void {
   for(const key of ['frozenColumnsAsRowHeaders','frozenRowsAsColumnHeaders','saveR1C1Formula','incrementalLoad','convertSheetTableToDataTable'])if(o[key])throw new Error(`NotImplemented: IO ${key}`);
 }
 function jsonOptions(o:IoOptions):RecordValue {return {ignoreStyle:o.includeStyles===false,ignoreFormula:o.includeFormulas===false,includeBindingSource:o.includeBindingSource,_ioOwnedData:true,_ioArrayInfo:true};}
-function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}return formatError();}
+function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}console.warn('[opensheets/spread-sheets-io] unexpected error',error);return formatError();}
 async function bytesOf(file:Blob):Promise<Uint8Array> {
   if(typeof file.arrayBuffer==='function')return new Uint8Array(await file.arrayBuffer());
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(new Uint8Array(reader.result as ArrayBuffer));reader.onerror=()=>reject(reader.error);reader.readAsArrayBuffer(file);});
 }
+// TASK 128 (trial `.probe/t128-probe2.json`): an unknown CSV `encoding` label (the backstage's
+// `System`) does not fail the import — the trial decodes with its default UTF-8.
+function csvEncoding(value:unknown):string{const label=String(value??'utf-8');try{new TextDecoder(label);return label;}catch{return 'utf-8';}}
+// TASK 128: CSV fields are converted with the core's culture-aware `setCsv` parser (hidden
+// `_csvParseField` hook) so `import`/`setCsv` store the same values and formats.
+let csvFieldParser:((raw:string)=>{value:unknown;format?:string})|undefined;
 async function doImport(book:IoWorkbook,file:Blob,o:IoOptions):Promise<void> {
   validateOptions(o);let bytes=await bytesOf(file);const kind=o.fileType??0;
   if(isCompound(bytes))bytes=decryptXlsx(bytes,o.password);
   if(kind===0){const result=readXlsx(bytes,o);
     // Core+IO has no print module: retain print parts privately for export.
     result.state.printInfo=Object.values(obj(result.json.sheets)).map(s=>{const sheet=obj(s),print=obj(sheet.printInfo);delete sheet.printInfo;return print;});
+    result.state.printInfoByName=Object.fromEntries(Object.values(obj(result.json.sheets)).map(s=>{const sheet=obj(s),print=obj(sheet.printInfo);delete sheet.printInfo;return [String(sheet.name),print];}));
     for(const [sheetIndex,cells]of (result.state.inlineStrings??[]).entries())for(const entry of cells){const sheet=obj(Object.values(obj(result.json.sheets))[sheetIndex]);obj(obj(obj(obj(sheet.data).dataTable)[entry.row])[entry.col]).value=entry.value;}
     await book.fromJSON(result.json,jsonOptions(o));applyImportedMetadata(book,result.json,result.state.theme??defaultTheme);state.set(book,result.state);report(result.state.warnings);}
   else if(kind===1){const parsed:unknown=JSON.parse(new TextDecoder().decode(bytes));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid workbook JSON');await book.fromJSON(parsed,jsonOptions(o));state.delete(book);}
-  else if(kind===2){const text=new TextDecoder(String(o.encoding??'utf-8')).decode(bytes),s=book.getSheet(book.getActiveSheetIndex());s.fromJSON(csvSheet(text,o,s.name()));state.delete(book);}
+  else if(kind===2){const text=new TextDecoder(csvEncoding(o.encoding)).decode(bytes),s=book.getSheet(book.getActiveSheetIndex());s.fromJSON(csvSheet(text,o,s.name(),csvFieldParser));state.delete(book);}
   else throw new Error('Unknown file type');
   if(o.fullRecalc)book.calculate();
 }
@@ -90,13 +97,15 @@ async function doExport(book:IoWorkbook,o:IoOptions):Promise<Blob> {
   const json=book.toJSON(jsonOptions(o));
   if(kind===1)return new Blob([JSON.stringify(json)],{type:'text/plain;charset=utf-8'});
   if(kind!==0)throw new Error('Unknown file type');
-  const previous=state.get(book);if(previous?.printInfo)Object.values(obj(json.sheets)).forEach((s,i)=>{if(Object.keys(previous.printInfo?.[i]??{}).length)obj(s).printInfo=previous.printInfo![i];});
+  const previous=state.get(book);if(previous?.printInfo||previous?.printInfoByName)Object.values(obj(json.sheets)).forEach((s,i)=>{const name=String(obj(s).name);const print=(previous.printInfoByName?.[name] as RecordValue|undefined)??previous.printInfo?.[i];if(print&&Object.keys(print).length)obj(s).printInfo=print;});
   const result=writeXlsx(json,{...o,displayText:(si:number,row:number,col:number)=>{const sheet=book.getSheet(si);return sheet?sheet.getText(row,col):'';}},o.losslessEditing===false?undefined:previous);report(result.warnings);
   return new Blob([result.bytes as Uint8Array<ArrayBuffer>],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 /** Install against the host constructor; no second core copy is bundled. */
 export function install(GC:IoGC):void {
   const proto=GC.Spread.Sheets.Workbook.prototype;
+  const parseHook=(GC.Spread.Sheets as Record<string,unknown>)['_csvParseField'];
+  if(typeof parseHook==='function')csvFieldParser=parseHook as (raw:string)=>{value:unknown;format?:string};
   Object.defineProperty(proto,'import',{configurable:true,writable:true,value:function(this:IoWorkbook,file:Blob|undefined,success?:IoCallback,error?:IoCallback,options:IoOptions={}){
     if(!file)return;
     if(!(file instanceof Blob)){error?.(formatError());return;}

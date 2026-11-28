@@ -65,16 +65,28 @@ export function updateSelections(sheet: Worksheet, selections: Range[], byUser =
     };
     sheet._emit(Events.SelectionChanging, info);
     if (info.cancel) return false;
-    sheet.selections = _expandSelectionToSpans(sheet, selections);
-    sheet._emit(Events.SelectionChanged, {
-      sheet: sheet,
-      sheetName: sheet.sheetName,
-      oldSelections: info.oldSelections,
-      newSelections: sheet.getSelections(),
-      byUser,
-    });
+    const expanded = _expandSelectionToSpans(sheet, selections);
+    // TASK 127 (`.probe/t127` paired click probe): clicking the already-selected cell fires
+    // CellClick but NOT SelectionChanged on the trial — an unchanged range is deduplicated.
+    // (API-path firing with byUser=false stays, per the TASK 70 header above.)
+    const same = _sameRanges(sheet.selections, expanded);
+    sheet.selections = expanded;
+    if (!same) {
+      sheet._emit(Events.SelectionChanged, {
+        sheet: sheet,
+        sheetName: sheet.sheetName,
+        oldSelections: info.oldSelections,
+        newSelections: sheet.getSelections(),
+        byUser,
+      });
+    }
     sheet.batch.invalidate();
     return true;
+}
+
+function _sameRanges(a: { row: number; col: number; rowCount: number; colCount: number }[], b: { row: number; col: number; rowCount: number; colCount: number }[]): boolean {
+    if (a.length !== b.length) return false;
+    return a.every((r, i) => { const o = b[i]; return r.row === o.row && r.col === o.col && r.rowCount === o.rowCount && r.colCount === o.colCount; });
 }
 
 export function setActiveCell(sheet: Worksheet, row: number, col: number, byUser = false): void {
@@ -94,12 +106,14 @@ export function setActiveCell(sheet: Worksheet, row: number, col: number, byUser
     sheet.activeRow = row;
     sheet.activeCol = col;
     sheet._emit(Events.EnterCell, { sheet: sheet, sheetName: sheet.sheetName, row, col });
+    sheet._view()?.a11yAnnounce(sheet); // TASK 130: screen-reader announcement of the new active cell
 }
 
 export function _setUserSelections(sheet: Worksheet, ranges: Range[], row: number, col: number): void {
     if (sheet.policy === 0) ranges = ranges.map(range => new Range(Math.max(0, range.row), Math.max(0, range.col), 1, 1));
     if (!updateSelections(sheet, sheet.policy === 2 ? ranges : ranges.slice(-1), true)) return;
     sheet.activeRow = row; sheet.activeCol = col;
+    sheet._view()?.a11yAnnounce(sheet); // TASK 130: screen-reader announcement of the new active cell
 }
 
 export function _clipboardMode(sheet: Worksheet, ): 'none' | 'copy' | 'cut' {

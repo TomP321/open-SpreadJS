@@ -1,4 +1,12 @@
-import entries from './generated/stubs.json';
+import entriesRaw from './generated/stubs.json';
+
+/** One declared API entry from the generated contract (`stubs.json`). */
+interface StubEntry {
+  path: string;
+  kind: string;
+  members: { name: string; kind: string; declarationKind?: string }[];
+}
+const entries: StubEntry[] = entriesRaw as StubEntry[];
 
 export const STUB = Symbol.for('@opensheets/NotImplemented');
 export function notImplemented(path: string): never { throw new Error(`NotImplemented: ${path}`); }
@@ -29,6 +37,28 @@ export function instanceProperties(ctor: { prototype: object }, ...names: string
         Object.defineProperty(this, name, { value, writable: true, enumerable: true, configurable: true });
       },
     });
+  }
+}
+/**
+ * Declares the given names as own members of the class by installing the descriptor it
+ * inherits (from a base class prototype) directly on the class prototype. Used where the
+ * official contract declares the member on the derived class as well (Chart, the slicers,
+ * ...): the behaviour is the base implementation, but users introspecting the class see it
+ * as its own, exactly like in the reference. Names already own are left untouched.
+ */
+export function ownMembers(ctor: { prototype: object }, ...names: string[]): void {
+  const target = ctor.prototype as Container;
+  for (const name of names) {
+    if (Object.hasOwn(target, name)) continue;
+    let parent = Object.getPrototypeOf(target) as Container | null;
+    while (parent) {
+      const descriptor = Object.getOwnPropertyDescriptor(parent, name);
+      if (descriptor) {
+        Object.defineProperty(target, name, descriptor);
+        break;
+      }
+      parent = Object.getPrototypeOf(parent) as Container | null;
+    }
   }
 }
 /**

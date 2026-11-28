@@ -19,13 +19,14 @@ import { ribbonGroupLabelResources } from './label-resources.js';
 
 
 /** TASK 87: labels rendered inside ribbon popups (`ribbon.menus` subtree). */
-import { colorSwatches } from './colors.js';
+import { standardColors, themeColorBases, themeColorNames, themeColorTints, themeSwatchColor } from '../color-gallery.js';
 import { ConfigNode, GroupFlyoutContext, groupItems, nodeKey, ShapeStyleTileControl } from './controls.js';
 import { dismissRibbonMenu } from './menu-dismissal.js';
 import { customTableThemeTiles, TablePreview, type PreviewTheme } from '../dialogs/TableStyleDialogs.js';
 import { PivotStyleGalleryMenu, ThemeGalleryMenu } from './theme-galleries.js';
 import { ChartPreviewGallery, chartPreviewGalleries, isChartPreviewGallery } from './chart-galleries.js';
-import { sparklineWeightItems } from '../contextual-actions.js';
+import { selectedCharts, sparklineWeightItems } from '../contextual-actions.js';
+import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis } from '../contextual-ribbon.js';
 import { ChangeColorsGallery, ChartStyleGallery, QuickLayoutGallery } from './chart-design-galleries.js';
 
 /** Dropdowns whose items the trial renders flush-left with no icon column (TASK 51). */
@@ -38,6 +39,13 @@ const LARGE_ICON_SUBMENU_ITEMS = new Set(['highlightCellsRules', 'topBottomRules
 
 const mk = (key: string): string => `\${res.ribbon.menus.${key}}`;
 const mt = (designer: Designer, key: string, en: string): string => resolveText(mk(key), designer.resources) || en;
+/** TASK 113: the trial clamps the Format Table gallery to the space left under the ribbon
+ *  (host height − gallery top − 26 px; measured 576 px visible at a 720 px host, natural
+ *  614 px at 800 px) and scrolls inside it with overflow auto. */
+export function galleryMaxHeightFor(hostHeight: number, top: number): number {
+  return Math.max(200, hostHeight - top - 26);
+}
+
 export function RibbonMenu(): React.ReactElement | null {
   const d = useDesigner();
   useDesignerVersion();
@@ -112,6 +120,7 @@ export function RibbonMenu(): React.ReactElement | null {
   // after render instead, which is exactly the trial behaviour.
   const flipWidth = galleryWidth || (menu.command === 'cellStyles' ? 644 : menu.command === 'formatTable2' ? 520 : menu.command === 'pasteAll' ? 175 : menu.command === 'margins' ? 270 : menu.command === 'paperSize' ? 170 : menu.command === 'conditionFormat' || menu.command === 'ribbonNumberFormat' ? 185.72 : menu.command === 'fontFamily' ? 131.578 : command?.dropdownMaxWidth ?? 0);
   if (!isGroupMenu && flipWidth && left + flipWidth > hostRect.width - 6) left = Math.max(6, hostRect.width - flipWidth - (isGallery ? 10 : 6));
+  const formatTableMaxHeight = galleryMaxHeightFor(hostRect.height, top);
   if (panelRect) { /* element rendered; no-op keeps tests deterministic */ }
   const isColor = command?.type === 'colorPicker';
   const isCombo = command?.type === 'comboBox' || command?.type === 'editableSelect';
@@ -123,7 +132,10 @@ export function RibbonMenu(): React.ReactElement | null {
     <div
       ref={hostRef}
       className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? ' sd-combo-dropdown' : ''}${isGroupMenu ? ' gc-designer-group-menu' : ''}${menu.command === 'conditionFormat' ? ' gc-designer-condition-menu' : ''}${menu.command === 'cellEditors' ? ' gc-designer-cell-editors-menu' : ''}${menu.command === 'mergeCenter' ? ' gc-designer-merge-menu' : ''}${menu.command === 'border' ? ' sd-border-menu' : ''}${menu.command === 'orientation' ? ' sd-orientation-menu' : ''}${menu.command === 'sparklineGallery' ? ' sparklineGallery-dropdown-container' : ''}${isChartPreviewGallery(menu.command) ? ' gc-designer-large-icon' : ''} gc-designer-dropdown-slide-in`}
-      style={{ left, top, minWidth: explicitWidth && !isGallery ? explicitWidth : undefined, maxWidth: isGallery ? (menu.command === 'cellStyles' ? 644 : 520) : galleryWidth || maxWidth, maxHeight: isGallery ? 'none' : galleryHeight, width: isGallery ? (menu.command === 'cellStyles' ? 644 : 520) : explicitWidth, zIndex: 10000 }}
+      // TASK 113: the trial clamps the Format Table gallery to the space left under the
+      // ribbon (see `galleryMaxHeightFor`) and scrolls inside when clamped. The fixed 512 px
+      // cap from TASK 111 was a regression against the 0.5 % gate at 800 px height.
+      style={{ left, top, minWidth: explicitWidth && !isGallery ? explicitWidth : undefined, maxWidth: isGallery ? (menu.command === 'cellStyles' ? 644 : 520) : galleryWidth || maxWidth, maxHeight: isGallery ? (menu.command === 'formatTable2' ? formatTableMaxHeight : 'none') : galleryHeight, overflowY: menu.command === 'formatTable2' ? 'auto' : undefined, width: isGallery ? (menu.command === 'cellStyles' ? 644 : 520) : explicitWidth, zIndex: 10000 }}
       role="menu"
       aria-label={isChartPreviewGallery(menu.command) ? commandTitle(d, command, menu.command) || undefined : undefined}
     >
@@ -145,6 +157,7 @@ export function RibbonMenu(): React.ReactElement | null {
         isColor ? <ColorMenu command={menu.command} /> :
         isCombo ? <ComboMenu command={menu.command} /> :
         menu.command === 'dataBar' || menu.command === 'colorScalesList' || menu.command === 'iconSetList' ? <ConditionalFormattingFlyout command={menu.command} /> :
+        menu.command === 'addChartElement' ? <MenuList node={pruneAddChartElementMenu(d, node)} command={command} level={0} /> :
         Array.isArray(command?.dropdownList) && command.dropdownList.length ? <ListDropdownMenu command={menu.command} /> :
         menu.command === 'pasteAll' ? <PasteGalleryMenu node={node} /> :
         menu.command === 'shapeStylesMore' ? <ShapeStylesMoreMenu /> :
@@ -491,8 +504,58 @@ function findNode(d: Designer, commandName: string): ICommandGroup | string | un
   return found;
 }
 
-function MenuList({ node, command, level, textOnly = false }: { node?: ICommandGroup | string; command?: ICommand; level: number; textOnly?: boolean }): React.ReactElement {
-  const items = typeof node === 'object' && node ? [...(node.children ?? []), ...(node.commands ?? [])] : (command?.subCommands ?? []);
+/**
+ * TASK 116: the trial prunes the "Add Chart Element" flyout to what the SELECTED chart can
+ * actually use (measured type-by-type on `?side=official`: a pie chart offers only Chart
+ * Title / Data Labels / Legend, a radar chart drops Axis Titles, Error Bars and Trendline,
+ * the funnel/waterfall family drops Error Bars and Trendline, the Data Labels positions
+ * change per family, and the Secondary-axis rows only appear on a chart that has a
+ * secondary axis). Our config keeps the full command tree (so every trial command name is
+ * registered); the flyout is filtered here at render time.
+ */
+export function pruneAddChartElementMenu(d: Designer, node?: ICommandGroup | string): ICommandGroup | string | undefined {
+  const chart = selectedCharts(d)[0];
+  if (!chart || typeof node !== 'object' || !node) return node;
+  const type = Number(chart.chartType());
+  const rows = chartElementMenuRows(type);
+  const labelItems = chartElementDataLabelItems(type);
+  const secondary = chartHasSecondaryAxis(chart);
+  const rowOf = (name: string): string => {
+    if (name.startsWith('axisTitles')) return 'axisTitles';
+    if (name.startsWith('axes')) return 'axes';
+    if (name.startsWith('chartTitle')) return 'chartTitle';
+    if (name.startsWith('errorBar')) return 'errorBars';
+    if (name.startsWith('gridLines')) return 'gridLines';
+    if (name.startsWith('dataLabel')) return 'dataLabels';
+    if (name.startsWith('legend')) return 'legend';
+    if (name.startsWith('trendline')) return 'trendline';
+    return name;
+  };
+  const isSeparator = (item: ICommandGroup | string): boolean =>
+    item === 'separator' || (typeof item === 'object' && !!item && (item as ICommandGroup).type === 'separator');
+  const keep = (item: ICommandGroup | string): boolean => {
+    if (isSeparator(item)) return true;
+    const name = typeof item === 'string' ? item : String((item as ICommandGroup).command ?? '');
+    if (/Secondary/.test(name)) return secondary;
+    const row = rowOf(name);
+    if (!rows.includes(row)) return false;
+    if (row === 'dataLabels' && !['dataLabels', 'dataLabelsNone', 'dataLabelsMoreDataLabelsOption'].includes(name) && !labelItems.includes(name)) return false;
+    return true;
+  };
+  const tidy = (items: (ICommandGroup | string)[]): (ICommandGroup | string)[] => {
+    const kept = items.filter(keep);
+    while (kept.length && isSeparator(kept[0])) kept.shift();
+    while (kept.length && isSeparator(kept[kept.length - 1])) kept.pop();
+    return kept.filter((item, index) => !isSeparator(item) || index === 0 || !isSeparator(kept[index - 1]));
+  };
+  const mapChildren = (group: ICommandGroup): ICommandGroup =>
+    Array.isArray(group.children)
+      ? { ...group, children: tidy(group.children as (ICommandGroup | string)[]).map((child) => (typeof child === 'object' && Array.isArray((child as ICommandGroup).children) ? mapChildren(child as ICommandGroup) : child)) }
+      : group;
+  return mapChildren(node as ICommandGroup);
+}
+
+function MenuList({ node, command, level, textOnly = false }: { node?: ICommandGroup | string; command?: ICommand; level: number; textOnly?: boolean }): React.ReactElement {  const items = typeof node === 'object' && node ? [...(node.children ?? []), ...(node.commands ?? [])] : (command?.subCommands ?? []);
   if (items.length) {
     return (
       <div className={`gc-designer-ribbon-menu-list${textOnly ? ' sd-no-icons' : ''}`}>
@@ -527,7 +590,13 @@ function MenuItem({ node, level }: { node: ICommandGroup | string; level: number
   const iconClass = isRadioRow ? (state.checked ? 'context-check-green' : undefined) : command?.iconClass;
   const children = typeof node === 'object' ? node.children ?? node.commands : command?.subCommands as never;
   const isColorItem = command?.type === 'colorPicker';
-  const isSub = (!!children && (children as never[]).length > 0) || isColorItem || command?.dropdownArrow === true;
+  const hasChildren = (!!children && (children as never[]).length > 0) || isColorItem;
+  /* TASK 116 (measured on the trial's Insert ▸ Table / PivotTable flyouts): the row is a split
+   * control — icon+label half RUNS the command, the small triangle is decoration (sub-menu
+   * trigger only when the command actually has children). `dropdownArrow` marks those rows that
+   * show the trial's triangle without owning a submenu (insertTableFromDataTable,
+   * insertPivotTableFromDataTable): clicking them must execute the command. */
+  const isSub = hasChildren || command?.dropdownArrow === true;
   // Trial (TASK 55): every item that opens a submenu shows the right-pointing arrow,
   // including "Clear Rules". Tall rows (and the 32px icon column) are only used by the
   // category entries of the Conditional Formatting menu.
@@ -548,12 +617,12 @@ function MenuItem({ node, level }: { node: ICommandGroup | string; level: number
       title={title}
       aria-label={title}
       data-command={`menu.${name}`}
-      onMouseEnter={() => { if (isSub) setOpenSub(true); }}
-      onMouseLeave={() => { if (isSub) setOpenSub(false); }}
+      onMouseEnter={() => { if (hasChildren) setOpenSub(true); }}
+      onMouseLeave={() => { if (hasChildren) setOpenSub(false); }}
       onClick={(event) => {
         event.stopPropagation();
         if (disabled) return;
-        if (isSub) { setOpenSub(!openSub); return; }
+        if (hasChildren) { setOpenSub(!openSub); return; }
         if (name === 'formatTableListContent') { d.openMenu = { ...d.openMenu!, command: 'formatTable2' }; d.invalidate(); return; }
         if (name === 'cellStylesListContent') { d.openMenu = { ...d.openMenu!, command: 'cellStyles' }; d.invalidate(); return; }
         d.executeCommand(name, name);
@@ -647,25 +716,61 @@ function ComboMenu({ command }: { command: string }): React.ReactElement {
   );
 }
 
+/**
+ * TASK 107 (fill / font colour taken from the ribbon): the trial's colour gallery is the
+ * workbook theme grid — the ten theme colours (Background 1, Text 1, Background 2, Text 2,
+ * Accent 1..6) followed by five tint/shade rows of the same ten columns — then the ten
+ * standard colours, and the two footer buttons "No Color" and "More Colors...".
+ * Measured in the trial (`.probe/t107`): 70 swatches of 18x18 in a 230x266 popup, every
+ * swatch carries its name as the accessible label ("Accent 1", "Accent 1 80", "#C00000"),
+ * and the cell style it writes keeps the theme NAME: picking "Accent 1 80" stores
+ * `{"backColor":"Accent 1 80"}` while the accessor resolves it to `#ddebf7`. "No Color"
+ * stores `{"backColor":null}`. Our gallery used a 50-swatch ramp table with no labels,
+ * a "No Fill" footer that stored 'transparent' and no "More Colors..." at all.
+ */
 function ColorMenu({ command }: { command: string }): React.ReactElement {
   const d = useDesigner();
+  const apply = (value: unknown): void => { d.executeCommand(command, command, value); d.openMenu = null; d.invalidate(); };
+  const moreColors = (): void => {
+    d.openMenu = null;
+    d.invalidate();
+    d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: '#FFFFFF' }, (data: Record<string, unknown>) => {
+      if (['red', 'green', 'blue'].every((key) => data[key] === '' || data[key] === undefined)) { apply(null); return; }
+      const hex = ['red', 'green', 'blue'].map((key) => Math.max(0, Math.min(255, Number(data[key]) || 0)).toString(16).padStart(2, '0')).join('');
+      apply(`#${hex}`.toUpperCase());
+    });
+  };
+  const bases = themeColorBases(d.getWorkbook().getActiveSheet() as unknown);
+  const rows = themeColorTints.map((tints, rowIndex) => tints.map((tint, column) => {
+    const label = rowIndex === 0 ? themeColorNames[column] : `${themeColorNames[column]} ${tint}`;
+    return { label, color: themeSwatchColor(bases, column, tint) };
+  }));
   return (
-    <div className="gc-designer-color-menu">
-      <div className="gc-designer-color-menu-title">{mt(d, 'themeColors', 'Theme Colors')}</div>
-      <div className="gc-designer-color-grid">
-        {colorSwatches.flat().map((color, index) => (
-          <div key={index} className="gc-designer-color-cell" style={{ background: color }} onClick={() => { d.executeCommand(command, command, color); d.openMenu = null; d.invalidate(); }} />
-        ))}
+    <div className="gc-designer-color-menu gc-designer-color-picker">
+      <div className="gc-designer-color-picker-group">
+        <div className="gc-designer-color-menu-title gc-designer-color-picker-group-name">{mt(d, 'themeColors', 'Theme Colors')}</div>
+        {/* One grid, ten columns: the trial's tint rows sit on a 22px pitch (18px swatch + 4px gap). */}
+        <div className="gc-designer-color-grid gc-designer-color-picker-row">
+          {rows.flat().map((cell) => (
+            <div key={cell.label} role="menuitem" tabIndex={-1} aria-label={cell.label} title={cell.label} className="gc-designer-color-cell gc-designer-color-picker-color" style={{ background: cell.color }} onClick={() => apply(cell.label)} />
+          ))}
+        </div>
       </div>
-      <div className="gc-designer-color-menu-title">{mt(d, 'standardColors', 'Standard Colors')}</div>
-      <div className="gc-designer-color-grid">
-        {['#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'].map((color) => (
-          <div key={color} className="gc-designer-color-cell" style={{ background: color }} onClick={() => { d.executeCommand(command, command, color); d.openMenu = null; d.invalidate(); }} />
-        ))}
+      <div className="gc-designer-color-picker-group">
+        <div className="gc-designer-color-menu-title gc-designer-color-picker-group-name">{mt(d, 'standardColors', 'Standard Colors')}</div>
+        <div className="gc-designer-color-grid gc-designer-color-picker-row">
+          {standardColors.map((color) => {
+            const label = color.toUpperCase();
+            return <div key={label} role="menuitem" tabIndex={-1} aria-label={label} title={label} className="gc-designer-color-cell gc-designer-color-picker-color" style={{ background: color }} onClick={() => apply(label)} />;
+          })}
+        </div>
       </div>
-      {command === 'focusCellColor'
-        ? <div className="gc-designer-color-menu-footer sd-more-colors" onClick={() => { d.openMenu = null; d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: '#FFFFFF' }, () => undefined); }}>{mt(d, 'moreColors', 'More Colors...')}</div>
-        : <div className="gc-designer-color-menu-footer" onClick={() => { d.executeCommand(command, command, 'transparent'); d.openMenu = null; d.invalidate(); }}>{mt(d, 'noFill', 'No Fill')}</div>}
+      <div className="gc-designer-color-menu-footer-row">
+        {command === 'focusCellColor' ? null : (
+          <div role="menuitem" tabIndex={0} aria-label={mt(d, 'noColor', 'No Color')} className="gc-tab-no-color" onClick={() => apply(null)}><span className="gc-tab-no-color-icon" aria-hidden="true" /><span>{mt(d, 'noColor', 'No Color')}</span></div>
+        )}
+        <div role="menuitem" tabIndex={0} aria-label={mt(d, 'moreColors', 'More Colors...')} className="gc-tab-more-colors" onClick={moreColors}><svg className="gc-tab-more-colors-icon" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#ffca00" /><circle cx="2.5" cy="3.2" r="0.8" fill="#b5ba84" /><circle cx="3.3" cy="4.2" r="0.8" fill="#bbbb7d" /><circle cx="5" cy="2.8" r="1.2" fill="#3a81ca" /><circle cx="8.8" cy="2.9" r="1.25" fill="#4abb72" /><circle cx="9.6" cy="4" r="0.9" fill="#c1d05e" /><circle cx="2.9" cy="5.9" r="1.25" fill="#fa7947" /></svg><span>{mt(d, 'moreColors', 'More Colors...')}</span></div>
+      </div>
     </div>
   );
 }
@@ -714,13 +819,16 @@ function CustomTableThemeTile({ name, preview }: { name: string; preview: Previe
 }
 function TableThemeTile({ theme }: { theme: string }): React.ReactElement {
   const d = useDesigner();
+  // TASK 111: the trial's tile tooltips are the display-cased theme names ('Light1' ... 'Dark11')
+  // while the stored/applied theme id stays lower-case (matching the serialized table `style`).
+  const display = theme.charAt(0).toUpperCase() + theme.slice(1);
   // TASK 55: the trial previews mini tables whose rows carry hairline "text" dashes; variants
   // every third style additionally band the columns (own drawing, no copied artwork).
   const n = Number(/(\d+)$/.exec(theme)?.[1] ?? '0');
   const solidHeader = !theme.startsWith('light');
   const classes = `gc-designer-table-preview ${theme}${solidHeader ? ' sd-solid-header' : ''}${n % 3 === 1 ? ' sd-col-bands' : ''}`;
   return (
-    <div className="gc-designer-gallery-tile gc-designer-table-tile" title={theme} data-value={theme} onClick={() => { d.executeCommand('formatTableListContent', 'formatTableListContent', theme); d.openMenu = null; d.invalidate(); }}>
+    <div className="gc-designer-gallery-tile gc-designer-table-tile" title={display} data-value={theme} onClick={() => { d.executeCommand('formatTableListContent', 'formatTableListContent', theme); d.openMenu = null; d.invalidate(); }}>
       <div className={classes} data-theme={theme}>
         <div className="gc-designer-table-preview-header" />
         <div className="gc-designer-table-preview-row" />
@@ -815,7 +923,7 @@ function CellStylesGallery(): React.ReactElement {
                 ...(previewCss ?? {}),
               };
               return (
-                <div key={style.name} className={`gc-designer-cell-style-tile${style.kind === 'cellType' ? ' gc-designer-cell-type-tile' : ''}`} title={cs(style.name)} data-value={payload} onClick={() => apply(payload)}>
+                <div key={style.name} className={`gc-designer-cell-style-tile${style.kind === 'cellType' ? ' gc-designer-cell-type-tile' : ''}`} title={cs(style.display ?? style.name)} data-value={payload} onClick={() => apply(payload)}>
                   {style.kind === 'cellType' ? (
                     <span className="gc-designer-cell-type-row"><CellTypeIcon name={style.name} /><span className="gc-designer-cell-type-label">{cs(style.name)}</span></span>
                   ) : (

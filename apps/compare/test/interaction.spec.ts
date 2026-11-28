@@ -39,8 +39,14 @@ test('mouse, keyboard, multiple ranges, headers, hidden rows and selection polic
   const box = (await page.locator('#ours-pane').boundingBox())!;
   await page.mouse.click(box.x + 15, box.y + 90);
   expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getSelections()[0].col)).toBe(-1);
+  // TASK 113 (live probe on ?side=official, 5188 + 5191): a CORNER click in the trial selects
+  // the whole sheet encoded as {row:-1, col:-1, rowCount: <sheet rows>, colCount: <sheet cols>}
+  // (measured: {-1,-1,200,20} on the default 200x20 sheet) — the -1/-1/-1/-1 form is only kept
+  // by the trial when the API sets it (setSelection(-1,-1,-1,-1) passthrough, covered below and
+  // in packages/spread-sheets/test/task103-header-selection.test.ts). F103 aligned our corner
+  // click with the measured trial; the old static constant here matched the pre-F103 product.
   await page.mouse.click(box.x + 15, box.y + 10);
-  expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getSelections()[0])).toEqual({ row: -1, col: -1, rowCount: -1, colCount: -1 });
+  expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getSelections()[0])).toEqual({ row: -1, col: -1, rowCount: 200, colCount: 20 });
   await page.evaluate(() => { const s = window.__compare!.ours.getActiveSheet(); s.setRowVisible(3, false); s.setActiveCell(2, 2); });
   await page.keyboard.press('ArrowDown'); expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getActiveRowIndex())).toBe(4);
 });

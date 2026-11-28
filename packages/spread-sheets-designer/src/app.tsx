@@ -7,6 +7,7 @@ import { DesignerContext, useDesignerVersion } from './store.js';
 import type { DesignerApi as Designer } from './designer-api.js';
 import { DialogHost } from './dialogs/DialogHost.js';
 import { MessageBoxHost } from './dialogs/MessageBoxHost.js';
+import { SaveFileHost } from './dialogs/SaveFileHost.js';
 import { DrawOverlay, ShapeFormatPanel } from './insert-ui.js';
 import { Ribbon } from './ribbon/ribbon.js';
 import { RibbonMenu } from './ribbon/menus.js';
@@ -19,6 +20,7 @@ import { Backstage } from './backstage.js';
 import { PivotItemMenu } from './pivot-panel.js';
 import { CommandPalette } from './command-palette.js';
 import { FormulaEditorPanel } from './formula-editor-panel.js';
+import { designerKeyChord, designerRibbonAccessKey } from './app-helpers.js';
 
 export function DesignerApp({ designer }: { designer: Designer }): React.ReactElement {
   return (
@@ -31,47 +33,19 @@ export function DesignerApp({ designer }: { designer: Designer }): React.ReactEl
 function DesignerShell({ designer }: { designer: Designer }): React.ReactElement {
   useDesignerVersion();
   // Trial parity: F9 recalculates the workbook, Shift+F9 the active sheet;
-  // Ctrl+F / Ctrl+H open the Find and Replace dialog (the trial handles the
-  // chord even while the cell editor has focus, so only our own dialog
-  // inputs keep the keystroke).
+  // Ctrl+F / Ctrl+H open the Find and Replace dialog; Cmd+1 / Ctrl+1 opens the
+  // Format Cells dialog (the trial handles the chords even while the cell editor
+  // has focus, so only our own dialog inputs keep the keystroke). The chord table
+  // itself lives in `designerKeyChord` (unit-tested in task111-shortcuts).
   useEffect(() => {
-    const onKey = (event: KeyboardEvent): void => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return;
-      const control = event.ctrlKey || event.metaKey;
-      if (control && !event.shiftKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
-        event.preventDefault();
-        designer.openFind('find');
-        return;
-      }
-      if (control && !event.shiftKey && !event.altKey && (event.key === 'h' || event.key === 'H')) {
-        event.preventDefault();
-        designer.openFind('replace');
-        return;
-      }
-      // TASK 90 A/B (trial probe `.probe/t90/ctrl-keys2-r1.json`): Ctrl+B / Ctrl+I / Ctrl+U toggle
-      // the ribbon Bold / Italic / Underline checkbox — the trial resolved `14.6667px Calibri` to
-      // `bold 14.6667px Calibri`, then `italic bold ...`, then textDecoration 1, keeping the
-      // checked state in sync (the ribbon box gained `...-checked` after each chord). We dispatch
-      // through the same command path as the checkbox click (`executeCommand(name, name, !checked)`)
-      // so the chord and the button are one and the same command.
-      if (control && !event.shiftKey && !event.altKey) {
-        const chordMap: Record<string, string | undefined> = { b: 'fontWeight', i: 'fontItalic', u: 'fontUnderline' };
-        const chord = chordMap[event.key.toLowerCase()];
-        if (chord) {
-          event.preventDefault();
-          designer.executeCommand(chord, chord, !designer.getCommandState(chord).checked);
-          designer.invalidate();
-          return;
-        }
-      }
-      if (event.key !== 'F9') return;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-      event.preventDefault();
-      designer.calculate(!event.shiftKey);
-    };
+    const onKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
+    // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
+    // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
+    const onCapture = (event: KeyboardEvent): void => { designerRibbonAccessKey(designer, event); };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onCapture, true);
+    document.addEventListener('keypress', onCapture, true);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
   }, [designer]);
   return (
     <div className="gc-designer-panel-container-vertical gc-designer-host" role="main">
@@ -89,6 +63,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
       <PivotItemMenu />
       {designer.dialog && <DialogHost key={`${designer.dialog.name}:${designer.dialog.nonce}`} designer={designer} />}
       {designer.messageBox && <MessageBoxHost designer={designer} />}
+      {designer.saveFileDialog && <SaveFileHost key={`${designer.saveFileDialog.kind}:${designer.saveFileDialog.nonce}`} designer={designer} />}
       {designer.commandPaletteOpen && <CommandPalette />}
       <DrawOverlay />
       <ShapeFormatPanel />

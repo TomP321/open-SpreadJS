@@ -27,23 +27,33 @@ function columnIndexOf(label: string): number {
 }
 
 /**
- * TASK 68: like the trial, `insertTable` opens the small "Create Table" dialog:
- * a single-cell selection expands to the current region, the range is shown in
- * absolute A1 style and the header row is detected from the data.
+ * TASK 68/TASK 109: like the trial, `insertTable` opens the small "Create Table"
+ * dialog. TASK 109 measurement (?side=official): the range editor is prefilled
+ * with the SELECTION verbatim in absolute A1 style (a single-cell selection stays
+ * a single-cell table — no current-region expansion), and the header row is
+ * detected from the data.
  */
 export function showInsertTable(d: Designer): void {
   const sheet = activeSheet(d);
   const range = activeRanges(sheet)[0];
   const bounds = { row: Math.max(0, range?.row ?? 0), col: Math.max(0, range?.col ?? 0), rowCount: Math.max(1, range?.rowCount ?? 1), colCount: Math.max(1, range?.colCount ?? 1) };
-  const region = bounds.rowCount === 1 && bounds.colCount === 1 ? currentRegion(sheet, bounds) : bounds;
+  const region = bounds;
   const endCol = region.col + Math.max(1, region.colCount) - 1;
   const endRow = region.row + Math.max(1, region.rowCount) - 1;
-  const reference = `$${columnName(region.col)}$${region.row + 1}:$${columnName(endCol)}$${endRow + 1}`;
+  /* TASK 109: the trial's range editor prints a single-cell range as one cell. */
+  const reference = region.rowCount === 1 && region.colCount === 1
+    ? `$${columnName(region.col)}$${region.row + 1}`
+    : `$${columnName(region.col)}$${region.row + 1}:$${columnName(endCol)}$${endRow + 1}`;
+  /* TASK 109 re-measurement: the trial's table always starts with Header Row ON
+   * (its 1x1 table from a numeric $B$2 has showHeader() === true); the header NAMES
+   * come from the first row when it is text and fall back to Column1..n otherwise. */
   const headers: string[] = [];
   const cc = Math.max(1, region.colCount);
-  let hasHeaders = true;
-  for (let i = 0; i < cc; i++) { const value = sheet.getValue(region.row, region.col + i); if (typeof value !== 'string') { hasHeaders = false; break; } }
-  for (let i = 0; i < cc; i++) headers.push(hasHeaders ? String(sheet.getValue(region.row, region.col + i) ?? `Column${i + 1}`) : `Column${i + 1}`);
+  const hasHeaders = true;
+  for (let i = 0; i < cc; i++) {
+    const value = sheet.getValue(region.row, region.col + i);
+    headers.push(typeof value === 'string' ? value : `Column${i + 1}`);
+  }
   d.showDialog(TemplateNames.InsertTableDialogTemplate ?? 'insertTableDialogTemplate', { range: reference, hasHeaders, headers: headers.join(', '), tableStyle: 'medium2' },
     (data) => d.runUndoable('applyTable', { data }), (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
 }
@@ -168,8 +178,10 @@ export function showNewName(d: Designer, previousId?: string): void {
   const scopes = [{ text: resolveText('${res.findDialog.workBook}', d.resources) || 'Workbook', value: 'Workbook' }, ...Array.from({ length: wb.getSheetCount() }, (_, i) => ({ text: wb.getSheet(i).name(), value: wb.getSheet(i).name() }))];
   const sheetReference = /^[A-Za-z_][\w.]*$/.test(sheet.name()) ? sheet.name() : `'${sheet.name().replace(/'/g, "''")}'`;
   d.showDialog(TemplateNames.NewNameTemplate ?? 'newNameTemplate', {
+    // TASK 108 (trial probe): editing an existing name opens the same dialog titled "Edit Name".
     name: previous?.name ?? '', refersTo: previous?.refersTo ?? `=${sheetReference}!$${columnName(col)}$${row + 1}`,
     comment: previous?.comment ?? '', scope: previous?.scope ?? 'Workbook', scopes,
+    dialogTitle: previous ? messageText(d, 'editNameTitle', 'Edit Name') : undefined,
   }, (data) => { saveDefinedName(wb, data, previousId); if (returnToManager) showNameManager(d); else d.invalidate(); },
   (error) => { if ((error as Error)?.message === 'Cancelled') { if (returnToManager) showNameManager(d); } else d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
   (data) => {
@@ -230,6 +242,31 @@ export function showSort(d: Designer): void {
       d.runUndoable('applySort', { data: submitted });
     }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'sort', 'Sort'), 3); });
 }
+/**
+ * TASK 108 (trial probe): the Group.../Ungroup... dialogs — one card, Rows/Columns radios,
+ * OK commits one outline level over the selection. Ungroup drops one level inside the range
+ * and keeps surrounding levels (the trial's `ungroupRange`).
+ */
+export function showGroupDialog(d: Designer, kind: 'group' | 'ungroup'): void {
+  const sheet = activeSheet(d);
+  const selection = sheet.getSelections()[0];
+  const wholeRows = !!selection && selection.row >= 0 && selection.col < 0;
+  const wholeColumns = !!selection && selection.row < 0;
+  // TASK 108 (trial probe): with whole rows (or whole columns) already selected the trial
+  // does NOT ask — the axis is known and it groups/ungroups that selection directly.
+  // The Rows/Columns dialog appears only for a plain cell range.
+  if (wholeRows || wholeColumns) {
+    const axis = wholeColumns ? 'columns' : 'rows';
+    d.runUndoable(kind === 'group' ? 'applyGroup' : 'applyUngroup', { data: { axis } });
+    d.invalidate();
+    return;
+  }
+  const data: Record<string, unknown> = { axis: 'rows' };
+  d.showDialog(kind, data,
+    (submitted) => d.runUndoable(kind === 'group' ? 'applyGroup' : 'applyUngroup', { data: submitted }),
+    (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, kind, kind === 'group' ? 'Group' : 'Ungroup'), 3); });
+}
+
 export function showRemoveDuplicates(d: Designer): void {
   const data = duplicateDataFromSelection(d);
   d.showDialog(TemplateNames.RemoveDuplicatesTemplate ?? 'removeDuplicatesTemplate', data, (submitted) => {
@@ -293,15 +330,71 @@ export function showClearInvalidCircles(d: Designer): void {
 export function showGoalSeek(d: Designer): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
+  const cellMatch = (raw: string): { row: number; col: number } | null => {
+    const m = String(raw ?? '').trim().match(/^\$?([A-Za-z]{1,3})\$?(\d+)$/);
+    if (!m) return null;
+    const cellCol = columnIndexOf(m[1]!.replace(/\$/g, ''));
+    const cellRow = Number(m[2]) - 1;
+    return cellCol >= 0 && cellRow >= 0 ? { row: cellRow, col: cellCol } : null;
+  };
   d.showDialog(TemplateNames.GoalSeekDialogTemplate ?? 'GoalSeekDialogTemplate', { formulaCell: `$${columnName(col)}$${row + 1}`, goal: '', changingCell: '', maxIterations: 200, tolerance: 0.001 }, (data) => {
-    const changing = String(data.changingCell ?? '').match(/^\$?([A-Za-z]+)\$?(\d+)$/);
-    if (!changing) throw new Error(messageText(d, 'validChangingCell', 'Enter a valid changing cell'));
-    const changingCol = columnIndexOf(changing[1]);
-    const changingRow = Number(changing[2]) - 1;
+    const target = cellMatch(String(data.formulaCell ?? ''));
+    const changing = cellMatch(String(data.changingCell ?? ''));
+    const goal = Number(data.goal ?? '');
+    const maximumIterations = Number(data.maxIterations ?? 200) || 200;
+    const tolerance = Number(data.tolerance ?? 0.001) || 0.001;
     const gp = d.gc.Spread.Sheets.CalcEngine?.goalSeek;
     if (!gp) throw new Error(messageText(d, 'goalSeekUnavailable', 'Goal Seek is not available'));
-    gp(sheet, changingRow, changingCol, sheet, row, col, Number(data.goal ?? 0));
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'goalSeek', 'Goal Seek'), 3); });
+    // Same chain as the validator above (the trial keeps its dialog open on every failure);
+    // a caller that submits straight through — e.g. the TASK 68 harness via `closeDialog` —
+    // must see the same message box, so these throw instead of returning silently.
+    if (!target) throw new Error(messageText(d, 'goalSeekReferenceInvalid', "Reference isn't valid."));
+    if (String(sheet.getFormula(target.row, target.col) ?? '') === '') throw new Error(messageText(d, 'goalSeekFormulaCellRequired', 'Cell must contain a formula.'));
+    if (String(data.goal ?? '').trim() === '' || !Number.isFinite(goal)) throw new Error(messageText(d, 'goalSeekNumericEntry', 'Your entry cannot be used. An integer or decimal number may be required.'));
+    if (!changing) throw new Error(messageText(d, 'goalSeekReferenceInvalid', "Reference isn't valid."));
+    // TASK 108 (trial probe): the search targets the dialog's "Set cell" (not the active
+    // cell); the changing cell is restored when the trial could not reach the goal.
+    const keep = sheet.getValue(changing.row, changing.col);
+    // The contract's IGoalSeekOptions marks every member required; the dialog needs no
+    // per-iteration progress, so `callback` is asserted away and our goalSeek defaults it.
+    const result = gp(sheet, changing.row, changing.col, sheet, target.row, target.col, goal, { maximumIterations, tolerance } as unknown as Parameters<typeof gp>[7]);
+    void Promise.resolve(result).then((succeeded) => {
+      const current = Number(sheet.getValue(target.row, target.col));
+      // The trial shows the (still changed) value in the status dialog and rolls the changing
+      // cell back only when the dialog closes on a failure (probe: B7 stayed huge while open).
+      const restore = (): void => { if (!succeeded) { sheet.setValue(changing.row, changing.col, keep); d.invalidate(); } };
+      d.showDialog(TemplateNames.GoalSeekStatusDialogTemplate ?? 'GoalSeekStatusDialogTemplate', {
+        goalSeekMessage: messageText(d, succeeded ? 'goalSeekFoundMessage' : 'goalSeekNoSolutionMessage',
+          succeeded ? 'Goal Seeking with Cell {0} found a solution.' : 'Goal Seeking with Cell {0} may not have found a solution.', [String(data.formulaCell)]),
+        goalSeekTargetValue: messageText(d, 'goalSeekTargetValue', 'Target value:'),
+        goalSeekCurrentValue: messageText(d, 'goalSeekCurrentValue', 'Current value:'),
+        goalSeekTarget: String(goal), goalSeekCurrent: String(current),
+      }, restore, restore);
+      d.invalidate();
+    });
+  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'goalSeek', 'Goal Seek'), 3); },
+  (data) => {
+    // Trial validation chain (TASK 108 probe on `?side=official`, three boxes, all titled
+    // "Goal Seek", dialog stays open): Set cell without a formula -> `Cell must contain a
+    // formula.`; To value empty/non-numeric -> `Your entry cannot be used. An integer or
+    // decimal number may be required.`; changing cell empty/invalid -> `Reference isn't valid.`
+    // The trial renders these three with the yellow warning triangle (icon type 2), not the red error.
+    const target = cellMatch(String(data.formulaCell ?? ''));
+    if (!target || String(sheet.getFormula(target.row, target.col) ?? '') === '') {
+      d.showMessageBox(messageText(d, 'goalSeekFormulaCellRequired', 'Cell must contain a formula.'), messageText(d, 'goalSeek', 'Goal Seek'), 2);
+      return false;
+    }
+    const goalRaw = String(data.goal ?? '').trim();
+    if (goalRaw === '' || !Number.isFinite(Number(goalRaw))) {
+      d.showMessageBox(messageText(d, 'goalSeekNumericEntry', 'Your entry cannot be used. An integer or decimal number may be required.'), messageText(d, 'goalSeek', 'Goal Seek'), 2);
+      return false;
+    }
+    if (!cellMatch(String(data.changingCell ?? ''))) {
+      d.showMessageBox(messageText(d, 'goalSeekReferenceInvalid', "Reference isn't valid."), messageText(d, 'goalSeek', 'Goal Seek'), 2);
+      return false;
+    }
+    return true;
+  });
 }
 /**
  * TASK 68: Insert Slicer (Data ribbon). The trial lists the pivot-table fields

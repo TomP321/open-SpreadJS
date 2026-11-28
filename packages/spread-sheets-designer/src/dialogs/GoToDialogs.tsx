@@ -55,6 +55,47 @@ function boundingRange(cells: { row: number; col: number }[], scope: Bounds): Sh
   };
 }
 
+/** TASK 111 (trial probes): Go To Special selects the matching cells grouped into ranges. The
+ *  trial's grouping is row-major: contiguous horizontal runs within a row merge first (a full
+ *  blank row is one [r,0,1,w] strip), then runs that are identical in column span on consecutive
+ *  rows merge vertically (a solid block → one rectangle, a vertical formula strip → one [r,c,h,1]).
+ *  Non-adjacent matches never merge, so no range ever covers a non-matching cell.
+ *  Probes: 3x3 constant block -> [0,0,3,3]; F2:F5 -> [1,5,4,1]; scattered blanks -> row strips. */
+function runRanges(cells: { row: number; col: number }[]): SheetSelectionResult | null {
+  if (!cells.length) return null;
+  const set = new Set(cells.map((cell) => `${cell.row},${cell.col}`));
+  // Horizontal runs per row.
+  const byRow = new Map<number, Array<{ start: number; end: number }>>();
+  for (const cell of [...cells].sort((a, b) => a.row - b.row || a.col - b.col)) {
+    const runs = byRow.get(cell.row) ?? [];
+    byRow.set(cell.row, runs);
+    const last = runs[runs.length - 1];
+    if (last && cell.col === last.end + 1 && set.has(`${cell.row},${cell.col}`)) last.end = cell.col;
+    else runs.push({ start: cell.col, end: cell.col });
+  }
+  // Merge a run upward/downward while the row below repeats the exact same [start,end].
+  const rows = [...byRow.keys()].sort((a, b) => a - b);
+  const consumed = new Set<string>();
+  const ranges: Bounds[] = [];
+  for (const row of rows) {
+    for (const run of byRow.get(row)!) {
+      const key = `${row},${run.start},${run.end}`;
+      if (consumed.has(key)) continue;
+      let height = 1;
+      for (;;) {
+        const next = byRow.get(row + height);
+        if (!next || !next.some((r) => r.start === run.start && r.end === run.end)) break;
+        // only merge if that lower run is not already partly consumed
+        if (consumed.has(`${row + height},${run.start},${run.end}`)) break;
+        consumed.add(`${row + height},${run.start},${run.end}`);
+        height++;
+      }
+      ranges.push({ row, col: run.start, rowCount: height, colCount: run.end - run.start + 1 });
+    }
+  }
+  return { ranges, active: { row: ranges[0]!.row, col: ranges[0]!.col } };
+}
+
 /** Merge per-row/per-column ranges into maximal contiguous vertical strips. */
 function stripRanges(rows: number[], scope: Bounds, activeRow: number): SheetSelectionResult | null {
   if (!rows.length) return null;
@@ -225,13 +266,13 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
   switch (data.option) {
     case 'notes':
       forEach((row, col) => { if (sheet.comments.get(row, col)) matches.push({ row, col }); });
-      return boundingRange(matches, scope);
+      return runRanges(matches);
     case 'constants':
       forEach((row, col) => {
         if (sheet.getFormula(row, col)) return;
         if (!anyType(data) || passType(sheet.getValue(row, col), data)) matches.push({ row, col });
       });
-      return boundingRange(matches, scope);
+      return runRanges(matches);
     case 'formulas':
       forEach((row, col) => {
         const formula = sheet.getFormula(row, col);
@@ -244,12 +285,12 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
         const isNumber = !errorValue && !isText && !isLogical && (kind === 'numbers' || value instanceof Date);
         if ((isNumber && data.numbers) || (isText && data.text) || (isLogical && data.logicals) || (errorValue && data.errors)) matches.push({ row, col });
       });
-      return boundingRange(matches, scope);
+      return runRanges(matches);
     case 'blanks':
       forEach((row, col) => {
         if (sheet.getValue(row, col) == null && !sheet.getFormula(row, col)) matches.push({ row, col });
       });
-      return boundingRange(matches, scope);
+      return runRanges(matches);
     case 'currentRegion':
       return { ranges: [currentRegion(sheet, { row: activeRow, col: activeCol, rowCount: 1, colCount: 1 })], active: { row: activeRow, col: activeCol } };
     case 'currentArray': {
@@ -653,7 +694,7 @@ export function SeriesBody({ data, update }: {
         <div className={`gc-dialog-groupbox gc-series-unit${isDate ? '' : ' disabled'}`}>
           <legend>{T('dateUnit', 'Date unit')}</legend>
           {(['day', 'weekday', 'month', 'year'] as const).map((unit) => (
-            <SpecialRadio key={unit} label={unit[0]!.toUpperCase() + unit.slice(1)} disabled={!isDate}
+            <SpecialRadio key={unit} label={T(unit, unit[0]!.toUpperCase() + unit.slice(1))} disabled={!isDate}
               checked={String(data.unit ?? 'day') === unit} onClick={() => update('unit', unit)} />
           ))}
         </div>

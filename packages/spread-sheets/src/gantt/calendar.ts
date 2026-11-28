@@ -1,6 +1,7 @@
 export type Time = { hour: number; minute: number };
 export type WorkDay = { start: Time; end: Time }[];
 export type DurationUnit = 'Month' | 'Week' | 'Day' | 'Hour' | 'Minute';
+import { instanceProperties } from '../not-implemented.js';
 
 export class CalendarSettings {
   daysPerMonth = 20;
@@ -15,6 +16,10 @@ export class CalendarSettings {
   weekStartOn = 0;
 }
 
+// TASK 102: declared data properties; every instance stores its own settings object.
+instanceProperties(CalendarSettings, 'daysPerMonth', 'defaultDurationDecimalDigits', 'defaultDurationUnit',
+  'defaultFinishTime', 'defaultStartTime', 'hoursPerDay', 'hoursPerWeek', 'unitLabels', 'unitLabelsPlurals', 'weekStartOn');
+
 export class WorkWeek {
   constructor(private workDays: WorkDay[]) {
     if (workDays.length !== 7) throw new Error('invalidWorkDays');
@@ -22,8 +27,8 @@ export class WorkWeek {
   getWorkDay(index: number): WorkDay { return this.workDays[index]; }
 }
 export class CustomWorkWeek extends WorkWeek {
-  start: Date;
-  finish: Date;
+  declare start: Date;
+  declare finish: Date;
   constructor(workDays: WorkDay[], start: Date, finish: Date) {
     super(workDays);
     Object.defineProperties(this, { start: { value: start, writable: true, enumerable: true },
@@ -32,6 +37,9 @@ export class CustomWorkWeek extends WorkWeek {
     this.finish = finish;
   }
 }
+// TASK 102: declared data properties; the prototype carries the standard lazy accessors so the
+// member descriptors exist even when a subclass instance cannot be constructed from empty args.
+instanceProperties(CustomWorkWeek, 'start', 'finish');
 const interval = (start: number, end: number) => ({ start: { hour: start, minute: 0 }, end: { hour: end, minute: 0 } });
 const standardDays = (): WorkDay[] => Array.from({ length: 7 }, (_, day) =>
   day === 0 || day === 6 ? [] : [interval(8, 12), interval(13, 17)]);
@@ -42,16 +50,18 @@ export class Calendar {
   static standard = new Calendar('Standard', new WorkWeek(standardDays()));
   static hours24 = new Calendar('24 Hours', new WorkWeek(Array.from({ length: 7 }, () => [interval(0, 24)])));
   static nightShift = new Calendar('Night Shift', new WorkWeek(nightDays()));
-  name: string;
+  // TASK 102: `name` is a declared data property; standard lazy prototype accessor, instances
+  // store the value their constructor was given (shadowing it).
+  declare name: string;
   defaultWorkWeek: WorkWeek;
   customWorkWeeks: CustomWorkWeek[];
   constructor(name: string, defaultWorkWeek = new WorkWeek(standardDays()), customWorkWeeks: CustomWorkWeek[] = []) {
-    Object.defineProperties(this, { name: { value: name, writable: true, enumerable: true },
+    Object.defineProperties(this, {
       defaultWorkWeek: { value: defaultWorkWeek, writable: true, enumerable: true },
       customWorkWeeks: { value: customWorkWeeks, writable: true, enumerable: true } });
-    this.name = name;
     this.defaultWorkWeek = defaultWorkWeek;
     this.customWorkWeeks = customWorkWeeks;
+    if (name !== undefined) this.name = name;
   }
   copyTo(newName: string): Calendar {
     const copyDays = (week: WorkWeek) => Array.from({ length: 7 }, (_, i) =>
@@ -60,3 +70,4 @@ export class Calendar {
       new CustomWorkWeek(copyDays(week), new Date(week.start), new Date(week.finish))));
   }
 }
+instanceProperties(Calendar, 'name', 'defaultWorkWeek', 'customWorkWeeks');

@@ -53,12 +53,16 @@ describe('M0 model', () => {
     }
     expect(() => sheet.getValue(0, 0, SheetArea.viewport, ValueType.richText)).toThrow('NotImplemented');
   });
-  it('destroys idempotently and rejects subsequent reads', () => {
+  it('destroys idempotently and answers reads the way the reference does', () => {
     const workbook = new Workbook();
     workbook.destroy();
     workbook.destroy();
     expect(workbook.sheets).toEqual([]);
-    expect(() => workbook.getActiveSheet()).toThrow('destroyed');
+    // TASK 127 (`.probe/t127` post-destroy matrix): the reference's sheet getters answer
+    // null after destroy and its setters are no-ops; mutating APIs keep rejecting.
+    expect(workbook.getActiveSheet()).toBeNull();
+    expect(workbook.getSheet(0)).toBeNull();
+    expect(() => workbook.addSheet(0)).toThrow('destroyed');
   });
   it('renderer-dependent members fail explicitly', () => {
     const sheet = new Worksheet('Unsupported');

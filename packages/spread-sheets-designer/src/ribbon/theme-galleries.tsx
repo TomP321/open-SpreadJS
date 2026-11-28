@@ -228,7 +228,7 @@ export function PivotStyleGalleryMenu(): React.ReactElement {
     <div className="gc-pivot-style-gallery" role="menu" aria-label={resource(d, '${res.ribbon.commands.pivotTableStyleListContent}') || 'PivotTable Styles'}>
       {customs.length > 0 && (
         <div className="gc-pivot-style-section">
-          <div className="gc-pivot-style-section-title">{resource(d, '${res.custom}') || 'Custom'}</div>
+          <div className="gc-pivot-style-section-title">{resource(d, '${res.dialogs.custom}') || 'Custom'}</div>
           <div className="gc-pivot-style-grid">
             {customs.map((item) => tile(item.name, item.name, false, item.name.toLowerCase() === String(current).toLowerCase(),
               <TablePreview theme={{ ...item.theme }} width={61} height={49} />, item.name))}

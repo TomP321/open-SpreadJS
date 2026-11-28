@@ -3,8 +3,32 @@ export const obj = (value: unknown): RecordValue => value && typeof value === 'o
 export const arr = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 export interface Rect { row: number; col: number; rowCount: number; colCount: number }
 export function columnName(col: number): string { let s = ''; for (col++; col > 0; col = Math.floor((col-1)/26)) s = String.fromCharCode(65+(col-1)%26)+s; return s; }
+/** Column letters to zero-based index. */
+export function colNumber(s: string): number { let n = 0; for (const ch of s.toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
 export function address(row: number, col: number): string { return `${columnName(col)}${row+1}`; }
 export function cellPosition(a: string): [number,number] {
+  // TASK 119: one call per cell of every worksheet row (1M for a 50k x 20 sheet) — a character
+  // scan skips the regex pipeline; anything the scan does not accept falls back to the validating
+  // regex below, so the accepted set and the thrown errors are unchanged.
+  {
+    const n = a.length;
+    let i = a.charCodeAt(0) === 36 ? 1 : 0;      // '$A1'
+    const cs = i;
+    while (i < n) { const ch = a.charCodeAt(i); if ((ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) i++; else break; }
+    const ce = i;
+    if (ce > cs && ce - cs <= 3 && i < n) {
+      if (a.charCodeAt(i) === 36) i++;           // 'A$1'
+      const rs = i;
+      while (i < n) { const ch = a.charCodeAt(i); if (ch >= 48 && ch <= 57) i++; else break; }
+      if (i > rs && i === n) {
+        let c = 0;
+        for (let k = cs; k < ce; k++) c = c * 26 + (a.charCodeAt(k) & 31);   // 'A'/'a' -> 1 … 'Z'/'z' -> 26
+        const r = +a.slice(rs, i) - 1;
+        if (r < 0 || r > 1048575 || c < 1 || c > 16384) throw new Error(`Address out of bounds ${a}`);
+        return [r, c - 1];
+      }
+    }
+  }
   const m = /^\$?([A-Za-z]{1,3})\$?(\d+)$/.exec(a); if (!m) throw new Error(`Invalid address ${a}`);
   let c = 0; for (const l of m[1].toUpperCase()) c = c*26+l.charCodeAt(0)-64;
   const r = +m[2]-1; if (r < 0 || r > 1048575 || c < 1 || c > 16384) throw new Error(`Address out of bounds ${a}`);
@@ -12,6 +36,13 @@ export function cellPosition(a: string): [number,number] {
 }
 export function range(a: string): Rect { const [s,e=s] = a.split(':'); const [r,c] = cellPosition(s), [r2,c2] = cellPosition(e); return {row:r,col:c,rowCount:r2-r+1,colCount:c2-c+1}; }
 export function rangeAddress(r: Rect): string { const a = address(r.row,r.col); return r.rowCount===1&&r.colCount===1 ? a : `${a}:${address(r.row+r.rowCount-1,r.col+r.colCount-1)}`; }
+/** Excel stores "future functions" (newer than the XLSX baseline) with a `_xlfn.` prefix —
+ *  the official trial exports `=_xlfn.UNIQUE(A1:A5)` (TASK 115 probe, off-frm.xlsx).
+ *  Re-attach the prefix on export (import strips it via `normalFormula`). */
+const FUTURE_FUNCTIONS = ['UNIQUE','SORTBY','SORT','FILTER','SEQUENCE','RANDARRAY','XLOOKUP','XMATCH','LET','LAMBDA','MAP','REDUCE','SCAN','BYROW','BYCOL','TAKE','DROP','TOCOL','TOROW','WRAPROWS','WRAPCOLS','CHOOSECOLS','CHOOSEROWS','TEXTSPLIT','TEXTBEFORE','TEXTAFTER','VSTACK','HSTACK','IMAGE','CONCAT','NUMBERVALUE','IFS','SWITCH','MAXIFS','MINIFS'];
+export function prefixFutureFunctions(f: string): string {
+  return f.replace(new RegExp('(^|[^\\w.])(' + FUTURE_FUNCTIONS.join('|') + ')\\s*\\(', 'g'), (_m, pre: string, name: string) => `${pre}_xlfn.${name}(`);
+}
 export function normalFormula(f: string): string { return f.replace(/^=/,'').replace(/_xlfn\.(?:_xlws\.)?|_xlws\./g,''); }
 /** Shift A1 references without touching quoted string literals or sheet names. */
 export function shiftFormula(formula: string, dr: number, dc: number, signature = false): string {
@@ -31,4 +62,4 @@ export function resolvePart(base: string, target: string): string {
 }
 export function relsPath(part: string): string { const i=part.lastIndexOf('/'); return `${part.slice(0,i+1)}_rels/${part.slice(i+1)}.rels`; }
 export interface IoOptions extends RecordValue { fileType?: number; includeStyles?: boolean; includeFormulas?: boolean; password?: string }
-export interface IoState { archive: Record<string,Uint8Array>; sheetPaths: string[]; theme?:string[]; warnings: string[]; printInfo?:RecordValue[]; inlineStrings?:{row:number;col:number;value:string}[][] }
+export interface IoState { archive: Record<string,Uint8Array>; sheetPaths: string[]; sheetPathsByName?: RecordValue; theme?:string[]; warnings: string[]; printInfo?:RecordValue[]; printInfoByName?:RecordValue; inlineStrings?:{row:number;col:number;value:string}[][] }

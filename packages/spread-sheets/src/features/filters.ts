@@ -323,7 +323,11 @@ export class RowFilterBase {
   }
   removeFilterItems(col: number): void {
     this.items.delete(col);
+    if (!this.filteredColumns.has(col)) return;
     this.filteredColumns.delete(col);
+    // TASK 105 (trial probe): releasing a filtered column re-runs the filter so the
+    // rows that column hid become visible again.
+    this.filter();
   }
   getFilterItems(col: number): Condition[] {
     return [...(this.items.get(col) ?? [])];
@@ -391,14 +395,17 @@ export class RowFilterBase {
       }
       if (keep) {
         this.filtered.delete(row);
-        this.setRowVisible(row, true);
       } else {
         this.filtered.add(row);
-        this.setRowVisible(row, false);
       }
     }
-    sheet._emit(this.tableName ? Events.TableFiltering : Events.RangeFiltering, this.eventArgs(col === undefined ? columns : [col], Filter.FilterActionType.filter));
-    sheet._emit(this.tableName ? Events.TableFiltered : Events.RangeFiltered, this.eventArgs(col === undefined ? columns : [col], Filter.FilterActionType.filter));
+    const filteringArgs = this.eventArgs(col === undefined ? columns : [col], Filter.FilterActionType.filter);
+    sheet._emit(this.tableName ? Events.TableFiltering : Events.RangeFiltering, filteringArgs);
+    // TASK 105 (trial probe): `filter()` runs the overridable `onFilter` hook with
+    // the filtered-out rows; the standard hook applies row visibility, and a user
+    // subclass that replaces `onFilter` stops the hiding just like in the trial.
+    this.onFilter(filteringArgs);
+    sheet._emit(this.tableName ? Events.TableFiltered : Events.RangeFiltered, filteringArgs);
   }
   private eventArgs(columns: number[], action: number): JsonRecord {
     return {
@@ -423,10 +430,10 @@ export class RowFilterBase {
     if (col === undefined) this.filtered.clear();
     else if (this.range)
       for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++) this.filtered.delete(row);
-    for (const row of this.filtered) this.setRowVisible(row, true);
-    for (let row = this.range?.row ?? 0; row < (this.range?.row ?? 0) + (this.range?.rowCount ?? 0); row++) {
-      if (!this.filtered.has(row)) this.setRowVisible(row, true);
-    }
+    // The standard `onFilter` hook (TASK 105, trial probe) receives the POST-unfilter
+    // args (empty filtered-out list for the released rows) and restores visibility; a
+    // subclass that replaces `onFilter` opts out of the visibility handling, like the trial.
+    this.onFilter(this.eventArgs(columns, Filter.FilterActionType.unfilter));
     sheet._emit(this.tableName ? Events.TableFilterCleared : Events.RangeFilterCleared, info);
   }
   reset(): void {
@@ -500,7 +507,18 @@ export class RowFilterBase {
     const cell = view.cellRect(hit.row ?? this.range.row, this.range.col + column);
     view.interaction.openFilter(this, column, hit.x ?? cell.x, hit.y ?? cell.y, this.sheet!.getText(Math.max(0, this.range.row - 1), this.range.col + column));
   }
-  onFilter(_args: unknown): void {}
+  /**
+   * Overridable filter-action hook (TASK 105, trial probe of the documented
+   * subclass recipe): `filter()` and `unfilter()` call it with the filtered-out
+   * rows; the standard implementation applies the row visibility, and a user
+   * subclass that replaces it opts out of the hiding, exactly like the trial.
+   */
+  onFilter(args: unknown): void {
+    const sheet = this.sheet;
+    if (!sheet || !this.range) return;
+    const filteredOut = new Set(((args as { filteredOutRows?: number[] })?.filteredOutRows ?? []));
+    for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++) this.setRowVisible(row, !filteredOut.has(row));
+  }
 }
 
 export class HideRowFilter extends RowFilterBase {
@@ -540,3 +558,9 @@ export function filterFromJSON(json: unknown, table = false): HideRowFilter {
   void table;
   return filter;
 }
+import { instanceProperties } from '../not-implemented.js';
+
+// `RowFilterBase.range`/`extendedRange`/`typeName` are declared data properties:
+// the trial stores them on every filter instance (probe t105 `filter`), the
+// constructor above shadows these lazy prototype accessors with the real values.
+instanceProperties(RowFilterBase, 'extendedRange', 'range', 'typeName');

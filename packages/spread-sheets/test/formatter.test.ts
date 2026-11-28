@@ -64,7 +64,12 @@ describe('Excel formatter', () => {
     expect(new GeneralFormatter('m/d/yyyy').parse('2023-02-29')).toBeNull();
     expect(dateToSerial(new Date(2024, 1, 29))).toBe(45351);
     expect(serialToDate(45351.5)).toEqual(new Date(2024, 1, 29, 12));
-    expect(dateToSerial(new Date(1900, 0, 1))).toBe(1);
+    // TASK 115 trial probe: the reference engine maps serials uniformly from the
+    // 1899-12-30 epoch — `1900-01-01` is serial 2 (not the Excel-convention 1) and
+    // `0.604166` is 30/12/1899 14:30 (probed 2026-11-25 via export/import round trip).
+    expect(dateToSerial(new Date(1900, 0, 1))).toBe(2);
+    expect(dateToSerial(new Date(1899, 11, 30))).toBe(0);
+    expect(serialToDate(0.6041666666666666)).toEqual(new Date(1899, 11, 30, 14, 30));
     expect(dateToSerial(new Date(1900, 2, 1))).toBe(61);
     expect(new GeneralFormatter('yyyy-mm-dd').format(new Date(2024, 1, 29))).toBe('2024-02-29');
   });

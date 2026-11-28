@@ -2,6 +2,8 @@
  * Public custom function API (GC.Spread.CalcEngine.Functions.*).
  */
 import { CalcError, CalcArray, Value } from './values.js';
+import { instanceProperties } from '../not-implemented.js';
+import { builtinList, getBuiltin, type BuiltinFunction } from './evaluate.js';
 
 export interface IFunctionDescription {
   description: string;
@@ -126,13 +128,44 @@ export class AsyncFunction extends Function {
   }
 }
 
+// TASK 102: `name`/`minArgs`/`maxArgs`/`typeName` are declared data properties; the standard
+// lazy prototype accessors keep the member descriptors on the class, and every instance stores
+// its own values from the constructor.
+instanceProperties(Function, 'name', 'minArgs', 'maxArgs', 'typeName');
+
 export function defineGlobalCustomFunction(name: string, fn: Function): Function {
   globalFunctions.set(name.toUpperCase(), fn);
   return fn;
 }
-export function findGlobalFunction(name?: string): Function | Function[] {
-  if (!name) return [...globalFunctions.values()];
-  return globalFunctions.get(name.toUpperCase()) as Function;
+
+/** TASK 124: the trial's `findGlobalFunction('')` answers with EVERY global
+ * function — the built-in ones included — as `Function`-shaped objects
+ * carrying `name`/`minArgs`/`maxArgs`. Built-ins get lazily wrapped adapters
+ * (same adapter instance per name). `findGlobalFunction(name)` answers with a
+ * custom function when registered, otherwise the built-in adapter, otherwise
+ * undefined (the trial returns undefined for unknown names too).
+ */
+const builtinAdapters = new Map<string, Function>();
+
+function builtinAdapter(builtIn: BuiltinFunction): Function {
+  let adapter = builtinAdapters.get(builtIn.name);
+  if (!adapter) {
+    adapter = new Function(builtIn.name, builtIn.min, builtIn.max);
+    adapter.evaluate = (...args: unknown[]) =>
+      builtIn.evaluate(args as never, undefined as never);
+    builtinAdapters.set(builtIn.name, adapter);
+  }
+  return adapter;
+}
+
+export function findGlobalFunction(name?: string): Function | Function[] | undefined {
+  if (!name) return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
+  const upper = name.toUpperCase();
+  return globalFunctions.get(upper) ?? builtinAdapterIfBuiltin(upper);
+}
+function builtinAdapterIfBuiltin(name: string): Function | undefined {
+  const builtIn = getBuiltin(name);
+  return builtIn ? builtinAdapter(builtIn) : undefined;
 }
 export function removeGlobalFunction(name?: string): void {
   if (!name) globalFunctions.clear();

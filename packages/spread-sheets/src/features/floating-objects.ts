@@ -3,6 +3,7 @@ import type { WorkbookRenderer } from '../rendering.js';
 import { resolveColor } from '../colors.js';
 import type { JsonRecord } from '../serialization.js';
 import { Events } from '../events.js';
+import { instanceProperties } from '../not-implemented.js';
 const defaults: JsonRecord = { isSelected: false, isLocked: true, dynamicMove: true, dynamicSize: true, allowMove: true, allowResize: true, isVisible: true, fixedPosition: false };
 export class FloatingObject {
   typeName = '0';
@@ -117,7 +118,15 @@ export class FloatingObject {
         const up = () => { element.removeEventListener('pointermove', move); element.removeEventListener('pointerup', up); this._sheet?._emit(dir ? Events.FloatingObjectChanged : Events.FloatingObjectChanged, { sheet: this._sheet, floatingObject: this, propertyName: dir ? 'size' : 'position' }); };
         element.addEventListener('pointermove', move); element.addEventListener('pointerup', up);
       });
-      this.element.addEventListener('keydown', e => { if (e.key === 'Escape') { this.isSelected(false); view.root.focus(); } if (e.key === 'Delete') { this._sheet?.floatingObjects.remove(String(this.name())); this._sheet?.pictures.remove(String(this.name())); this._sheet?.shapes?.remove(String(this.name())); this._sheet?.charts.remove(String(this.name())); this._sheet?.dataCharts?.remove(String(this.name())); } });
+      // TASK 116: the object owns the key (stopPropagation) so the sheet's own Delete path
+      // (clear the selected cells) does not also run for it.
+      this.element.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.stopPropagation(); this.isSelected(false); view.root.focus(); }
+        if (e.key === 'Delete') {
+          e.stopPropagation();
+          this._sheet?.floatingObjects.remove(String(this.name())); this._sheet?.pictures.remove(String(this.name())); this._sheet?.shapes?.remove(String(this.name())); this._sheet?.charts.remove(String(this.name())); this._sheet?.dataCharts?.remove(String(this.name()));
+        }
+      });
     }
     if (this.element.parentElement !== layer) layer.append(this.element);
     const a = this.anchors(), rows = this._sheet!._rowLayout(), cols = this._sheet!._columnLayout();
@@ -141,9 +150,11 @@ export class FloatingObject {
   }
   fromJSON(json: JsonRecord): void { for (const key of Object.keys(this.props)) if (json[key] !== undefined) this.props[key] = json[key]; this.origin = json.startRow !== undefined && json.endRow !== undefined && json.startColumn !== undefined && json.endColumn !== undefined ? { row: Number(json.startRow), col: Number(json.startColumn), dx: Number(json.startColumnOffset ?? 0), dy: Number(json.startRowOffset ?? 0), endRow: Number(json.endRow), endCol: Number(json.endColumn), endDx: Number(json.endColumnOffset ?? 0), endDy: Number(json.endRowOffset ?? 0) } : undefined; if (json.content && typeof document !== 'undefined') { const template = document.createElement('template'); template.innerHTML = String(json.content); this.contentElement = template.content.firstElementChild as HTMLElement; } }
 }
+// TASK 101: `typeName` is a declared data property: give the prototype a real
+// lazy descriptor (shadowed by the instance field) instead of a fallback stub.
+instanceProperties(FloatingObject, 'typeName');
 export class Picture extends FloatingObject {
-  override typeName = '1';
-  private image?: HTMLImageElement;
+  override typeName = '1';  private image?: HTMLImageElement;
   constructor(name: string, src: string, x = 0, y = 0, width = 100, height = 100) { super(name, x, y, width, height); Object.assign(this.props, { src, backColor: undefined, borderColor: undefined, borderWidth: 1, borderStyle: 'none', borderRadius: -1, pictureStretch: 0 }); }
   src(value?: string): unknown { return this.property('src', value); }
   backColor(value?: string): unknown { return this.property('backColor', value); }

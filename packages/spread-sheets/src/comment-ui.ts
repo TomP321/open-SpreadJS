@@ -363,6 +363,11 @@ export class CommentUi {
     if (!sheet) return;
     const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
     const exists = sheet.threadedComments.get(row, col);
+    /* TASK 107 (measured on the trial's Review tab): "New Threaded Comment" CREATES the thread
+     * at the active cell right away — `threadedComments.all().length` becomes 1 with zero
+     * replies, a second New at another cell makes it 2, and Escape (closing the composer without
+     * posting) does not remove the empty thread. Ours only created it when a message was posted. */
+    if (!exists) sheet.threadedComments.add(row, col);
     this.pendingNewThread = !exists;
     this.closeBox();
     this.showCard(row, col, activeCell);
@@ -699,7 +704,9 @@ export class CommentUi {
     input.setAttribute('contenteditable', 'true');
     // The placeholder is a CSS ::before visual (ensureEditorStyles): never editable content,
     // never counted by syncPostState()/post(), and it cannot swallow the first keypress.
-    input.dataset.placeholder = thread ? ctext('mentionReply', '@mention or reply') : ctext('mentionComment', '@mention or comment');
+    /* TASK 107: the trial's composer keeps the "new comment" wording while the thread it created
+     * has no replies yet (the thread object exists from the moment New is clicked). */
+    input.dataset.placeholder = thread && thread.all().length ? ctext('mentionReply', '@mention or reply') : ctext('mentionComment', '@mention or comment');
     const refreshPlaceholder = (): void => {
       const text = input.textContent ?? '';
       // Browsers leave <br> or empty text nodes after backspacing to nothing; restore a
@@ -752,7 +759,9 @@ export class CommentUi {
       input.textContent = '';
       refreshPlaceholder();
       syncPostState();
-      if (this.pendingNewThread && !thread) this.closeCard();
+      /* TASK 107: the composer closes on Cancel even though the (still empty) thread the trial
+       * created stays in the sheet. */
+      if (this.pendingNewThread && (!thread || !thread.all().length)) this.closeCard();
       this.pendingNewThread = false;
     });
     buttons.append(post, cancel);

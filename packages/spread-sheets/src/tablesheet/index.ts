@@ -1,4 +1,5 @@
 import { Worksheet } from '../worksheet.js';
+import { ownMembers } from '../not-implemented.js';
 import type { Workbook } from '../workbook.js';
 import { View } from '../data/index.js';
 import { convertSchemaValue } from '../data/schema.js';
@@ -816,3 +817,18 @@ function tableSheetPrintInfo(this: TableSheet, value?: unknown): unknown {
 Object.defineProperty(TableSheet.prototype, 'printInfo', {
   value: tableSheetPrintInfo, writable: true, configurable: true,
 });
+
+// The trial declares its whole public surface on `TableSheet` itself: the class
+// owns its overrides, `ownMembers` re-declares the Worksheet-inherited members
+// as own descriptors (TASK 105, same pattern as the slicer/chart anchors).
+ownMembers(
+  TableSheet,
+  'options', 'addHierarchyItemAbove', 'addHierarchyItemAfter', 'addHierarchyItemBefore', 'addHierarchyItemBelow',
+  'addRow', 'applyFreeHeaderArea', 'applyNamedCellTemplate', 'applyTableTheme', 'cancelChanges',
+  'collapseAllHierarchyLevels', 'currentTheme', 'demoteHierarchyLevel', 'detailColumnsVisible',
+  'expandAllHierarchyLevels', 'expandGroup', 'expandGroupItem', 'expandHierarchyLevel', 'filter', 'getChanges',
+  'getDataView', 'getTableTheme', 'groupBy', 'groupOutlinePosition', 'hasRowState', 'moveDown', 'moveUp',
+  'printInfo', 'promoteHierarchyLevel', 'removeFilter', 'removeGroupBy', 'removeRow', 'removeSort', 'resetRow',
+  'rowActionOptions', 'saveRow', 'setDataView', 'setDefaultRowHeight', 'sort', 'submitChanges',
+  'togglePinnedColumns', 'togglePinnedRows',
+);

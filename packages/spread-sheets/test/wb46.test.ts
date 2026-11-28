@@ -188,9 +188,12 @@ describe('Worksheet.autoMerge (trial-matched semantics)', () => {
     expect(s2.toJSON().autoMergeRangeInfos).toEqual(s.toJSON().autoMergeRangeInfos);
     expect(() => s2.autoMerge(new Range(1, 0, 2, 2))).toThrow('intersect');
   });
-  it('requires a Range instance', () => {
+  it('ignores an undefined range and rejects non-Range numbers/objects (trial probe, TASK 105)', () => {
     const s = new WorksheetCtor('AM');
-    expect(() => s.autoMerge(undefined as never)).toThrow(TypeError);
+    expect(s.autoMerge(undefined as never)).toBeUndefined();
+    expect(s.autoMerge()).toEqual([]);
+    expect(() => s.autoMerge(5 as never)).toThrow(TypeError);
+    expect(() => s.autoMerge({} as never)).toThrow(TypeError);
   });
 });
 

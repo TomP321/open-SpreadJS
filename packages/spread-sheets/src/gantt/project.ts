@@ -3,6 +3,7 @@ import { GanttMapping, type Duration } from './mapping.js';
 import { addTaskTime, addWorkingTime, workingSlot, workingTimeBetween } from './work-time.js';
 import { TaskDependency, type TaskDependencyType } from './dependency.js';
 import { createDefaultTaskStyleRules, TaskbarLayout, TaskbarStyleRule, Timescale } from './appearance.js';
+import { instanceProperties } from '../not-implemented.js';
 import type { Collection } from './collection.js';
 import { asRecord } from '../object-access.js';
 
@@ -23,7 +24,10 @@ const hasDate = (value: OptionalDate): value is Date => value !== undefined && v
 
 /** A task owned by a project. */
 export class Task {
-  name?: string;
+  // TASK 102: `name`/`parent` are declared data properties; the prototype carries the standard
+  // lazy accessors (reads before any assignment answer `undefined`, as in the trial), and
+  // outline/`addTasks` code stores real values on the instance.
+  declare name?: string;
   private modeValue: TaskScheduleMode = 'Auto';
   get mode(): TaskScheduleMode { return this.modeValue; }
   set mode(value: TaskScheduleMode) {
@@ -45,7 +49,7 @@ export class Task {
   get children(): Task[] { return this._children.slice(); }
   /** Live child list for the owning project's internal outline operations. */
   _childList(): Task[] { return this._children; }
-  parent?: Task;
+  declare parent?: Task;
   private startValue?: OptionalDate;
   private finishValue?: OptionalDate;
   /**
@@ -219,6 +223,7 @@ export class Task {
   _setLayout(date: Date | undefined): void { this.layoutStart = date; }
   _clearPins(): void { this.startPinned = false; this.finishPinned = false; this.durationPinned = false; }
 }
+instanceProperties(Task, 'name', 'parent', 'level', 'rowIndex', 'taskNumber');
 
 /** Grammar of one predecessor/successor entry observed on the trial: a number, an optional
  * dependency type, and an optional `+`/`-` suffix. The suffix is accepted and discarded; the
@@ -795,3 +800,5 @@ function isAncestor(candidate: Task, task: Task): boolean {
   for (let node: Task | undefined = task; node; node = node.parent) if (node === candidate) return true;
   return false;
 }
+// TASK 102: declared data properties; the constructor stores the real values on every instance.
+instanceProperties(Project, 'calendarSettings', 'currentDate', 'layout', 'root', 'statusDate', 'taskStyleRules', 'timescale');

@@ -59,6 +59,9 @@ export function addSpan(sheet: Worksheet, row: number, col: number, rowCount: nu
     if (!rowCount || !colCount) return;
     const span = new Range(row, col, rowCount, colCount),
       spans = sheet.area(area).spans;
+    // Trial (TASK 117 probe): re-adding the EXACT span that already exists is a
+    // silent no-op; only a genuinely overlapping span is rejected.
+    if (spans.some((s) => s.row === row && s.col === col && s.rowCount === rowCount && s.colCount === colCount)) return;
     if (spans.some((s) => s.intersect(row, col, rowCount, colCount))) throw new Error('Overlapping spans');
     spans.push(span);
     // TASK 56 (`t56-sel` probe): the trial re-normalizes stored selections when a span is added

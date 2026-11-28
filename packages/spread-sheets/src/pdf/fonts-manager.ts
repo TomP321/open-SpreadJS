@@ -193,7 +193,14 @@ function effectiveProvider(): FallbackProvider | null {
 
 function callProvider(provider: FallbackProvider, familyList: string, bold: boolean, italic: boolean): TrueTypeFont | null {
   const cacheKey = `${familyList}|${bold ? 'b' : ''}${italic ? 'i' : ''}`;
-  if (fallbackCache.has(cacheKey)) return fallbackCache.get(cacheKey) ?? null;
+  if (fallbackCache.has(cacheKey)) {
+    // TASK 129: refresh LRU position (the family list varies per printed sheet,
+    // so the keys are unbounded in a long session).
+    const hit = fallbackCache.get(cacheKey) ?? null;
+    fallbackCache.delete(cacheKey);
+    fallbackCache.set(cacheKey, hit);
+    return hit;
+  }
   let font: TrueTypeFont | null = null;
   try {
     const result = provider(familyList);
@@ -204,6 +211,12 @@ function callProvider(provider: FallbackProvider, familyList: string, bold: bool
     console.warn(`OpenSheets savePDF: PDFFontsManager.fallbackFont threw: ${String(error)}`);
   }
   fallbackCache.set(cacheKey, font);
+  // TASK 129: bounded LRU — keys are arbitrary font-family lists seen while printing.
+  while (fallbackCache.size > 256) {
+    const oldest = fallbackCache.keys().next();
+    if (oldest.done) break;
+    fallbackCache.delete(oldest.value);
+  }
   return font;
 }
 

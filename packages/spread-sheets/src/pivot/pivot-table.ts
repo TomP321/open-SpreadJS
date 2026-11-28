@@ -4,6 +4,7 @@
  * into worksheet cells; the public API follows the v19.2.5 contract.
  */
 import { Range } from '../primitives.js';
+import { instanceProperties } from '../not-implemented.js';
 import type { Style } from '../primitives.js';
 import { Events } from '../events.js';
 import { themeFromValue } from '../themes.js';
@@ -104,7 +105,6 @@ let cacheIdCounter = 100000000;
 
 export class PivotTable {
   options: IPivotTableOption;
-  // `views` (TASK 42) stays on the NotImplemented fallback installed from stubs.json.
 
   private sheet: PivotSheet;
   private row: number;
@@ -165,7 +165,11 @@ export class PivotTable {
     this.sheet = sheet as PivotSheet;
     this.row = row ?? 0;
     this.col = col ?? 0;
-    this.layout = (layout ?? PivotTableLayoutType.compact) as PivotTableLayoutType;
+    /* TASK 116 (measured on the trial): `pivotTables.add(name, source, row, col)` without a
+     * layout type yields layoutType() === PivotTableLayoutType.outline (the JSON carries
+     * compact:false, outline:true). Compact is only selected explicitly (or on JSON restore
+     * without the trial's flags). */
+    this.layout = (layout ?? PivotTableLayoutType.outline) as PivotTableLayoutType;
     this.options = { ...DEFAULT_OPTIONS, ...(options ?? {}) };
     this.themeKey = 'light0';
     this.themeObject = resolveTheme(style, this.sheet);
@@ -775,6 +779,15 @@ export class PivotTable {
     if (!model) return undefined;
     if (showDataAsInfo === undefined) return model.showDataAsInfo as never ?? { showDataAs: 0 };
     asRecord(model).showDataAsInfo = showDataAsInfo;
+    /* TASK 116 (re-measured on the trial, apps/designer-compare 5188): `showDataAs` writes the
+     * raw ratio into the cells and changes NOTHING else — no number format is attached
+     * (trial `getCell().formatter()` stays undefined and the grid shows `0.189873…`).
+     * Round 2 assumed a default "0.00%"; the fresh probe disproves it, so the format belongs to
+     * the Value Field Settings dialog only (`_fieldFormatter`). */
+    if (asRecord(model)._pctFormatterAuto) {
+      asRecord(model).formatter = undefined;
+      asRecord(model)._pctFormatterAuto = false;
+    }
     this._showDataAsList = this._showDataAsList.filter(entry => entry.valueFieldName !== fieldName);
     this._showDataAsList.push({ valueFieldName: fieldName, showDataAsInfo });
     this._apply();
@@ -1056,6 +1069,12 @@ export class PivotTable {
 
   private matchesArea(cell: LayoutCell, area: IPivotArea): boolean {
     if (!area) return false;
+    /* TASK 116 (trial probe): `setStyle`/`addConditionalRule` areas are ARRAYS of area
+     * descriptors (the trial serializes them as `{"0": {...}}`), and a measure is named as
+     * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]`. Match when ANY part matches. */
+    const parts = areaParts(area);
+    if (parts.length > 1) return parts.some((part) => this.matchesArea(cell, part as IPivotArea));
+    if (parts.length === 1 && parts[0] !== area) return this.matchesArea(cell, parts[0] as IPivotArea);
     if (area.type !== undefined) {
       if (area.type === 0) { if (cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue') { /* data */ } else if (!cell.text) return false; }
       if (area.type === 5 && !['corner', 'colHeader'].includes(cell.kind)) return false;
@@ -1078,6 +1097,25 @@ export class PivotTable {
     }
     if (area.grandRow && cell.kind !== 'grandLabel' && cell.kind !== 'grandValue') return false;
     if (area.grandCol && cell.kind !== 'grandValue' && !(cell.kind === 'colHeader')) return false;
+    /* TASK 116 (measured on the trial): `setStyle` areas describe the data measures as
+     * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]` (the trial's own serialization of
+     * the area, see `.probe/t116`), and an area that names a measure only paints that
+     * measure's value cells — not the labels or the headers. */
+    const measures = (area as Record<string, unknown>).data as
+      { field?: string; subtotalTypes?: number[] }[] | undefined;
+    if (Array.isArray(measures) && measures.length) {
+      const info = cell.node?.valueInfo;
+      if (!info) return false;
+      const matched = measures.some((measure) => {
+        const model = measure.field ? this.fieldFor(measure.field) : undefined;
+        const names = [measure.field, model?.sourceName, model?.displayName].filter(Boolean);
+        if (!names.includes(info.sourceName)) return false;
+        if (Array.isArray(measure.subtotalTypes) && measure.subtotalTypes.length)
+          return measure.subtotalTypes.includes(info.subtotalType as number);
+        return true;
+      });
+      if (!matched) return false;
+    }
     return true;
   }
 
@@ -1091,9 +1129,10 @@ export class PivotTable {
 
   // ---------------------------------------------------------------- style
 
-  private stylesFor(cell: LayoutCell): { style?: PivotTableStyle; slot: string } {
+  private stylesFor(cell: LayoutCell): { style?: PivotTableStyle; slot: string; formatter?: string } {
     const theme = this.themeObject ?? getBuiltInTheme(this.themeKey);
     let style: PivotTableStyle | undefined;
+    let formatter: string | undefined;
     if (theme) {
       // Excel style taxonomy: wholeTable underlies every pivot cell, the header
       // block adds the header-row fill and the first-header font.
@@ -1110,6 +1149,9 @@ export class PivotTable {
         const source = asRecord(entry.style);
         const target = asRecord(style);
         for (const key of Object.keys(source)) if (source[key] !== undefined) target[key] = source[key];
+        // TASK 116: a `formatter` on a pivot-area style is a NUMBER FORMAT, not a paint
+        // property: it lands on the cell's own formatter (the trial writes it there too).
+        if (typeof source.formatter === 'string' && source.formatter) formatter = source.formatter;
       }
     // TASK 46: pivot conditional rules paint the rule style over matching cells.
     for (const entry of this.conditionalRules) {
@@ -1125,7 +1167,7 @@ export class PivotTable {
         'borderHorizontal', 'borderVertical', 'textDecoration', 'font', 'fontStyle', 'fontWeight', 'fontSize', 'fontFamily'])
         if (source[key] !== undefined) target[key] = source[key];
     }
-    return { style, slot: cell.slot };
+    return { style, slot: cell.slot, formatter };
   }
 
   getStyle(pivotArea: IPivotArea): Style | undefined {
@@ -1359,6 +1401,10 @@ export class PivotTable {
       if (!sourceName) return;
       this.add(sourceName, String(dataField.name ?? sourceName), PivotTableFieldType.valueField,
         subtotalFromName(dataField.subtotal), order);
+      // TASK 116: restore the show-as mode written as the trial's enum name.
+      const mode = typeof dataField.showDataAs === 'string'
+        ? Number(Object.keys(SHOW_DATA_AS_NAMES).find(key => SHOW_DATA_AS_NAMES[key] === dataField.showDataAs) ?? 0) : undefined;
+      if (mode) this.showDataAs(String(dataField.name ?? sourceName), { showDataAs: mode } as never);
     });
     // item order (trial `fields[].items`) doubles as sort/label-filter state
     for (const field of fields) {
@@ -1393,6 +1439,9 @@ export class PivotTable {
         model.sortInfo = { sortType } as never;
       }
       if (typeof field.subtotalTop === 'boolean') model.isShowSubtotalTop = field.subtotalTop;
+      // TASK 116: restore the field's dialog number format (trial `numberFormat`).
+      if (typeof field.numberFormat === 'string' && field.numberFormat && field.numberFormat !== 'General')
+        asRecord(model).formatter = field.numberFormat;
     }
     this.restorePivotFilters(entry, cache);
     void cache;
@@ -1814,6 +1863,9 @@ export class PivotTable {
         if (model.sortInfo?.sortType !== undefined) entry.sortType = sortTypeName(model.sortInfo.sortType);
         if (model.area !== PivotTableFieldType.valueField) entry.subtotalTop = model.isShowSubtotalTop;
         if (model.valueFilter) entry.measureFilter = true;
+        // TASK 116 (measured): the dialog number format of a field is carried as
+        // `numberFormat` on the field entry (the trial writes "0.00%" for % of Grand Total).
+        if (asRecord(model).formatter) entry.numberFormat = String(asRecord(model).formatter);
       const pivotFilter = this.pivotFilterJson(model, cacheFields);
       if (pivotFilter) pivotFilters.push(pivotFilter);
       }
@@ -1878,6 +1930,12 @@ export class PivotTable {
         .filter(entry => entry !== undefined),
       dataFields: this.areaFields(PivotTableFieldType.valueField).map(model => ({
         name: model.displayName, subtotal: ooxmlSubtotal(model.subtotal), fld: cacheFields.indexOf(model.sourceName),
+        // TASK 116 (trial measurement): the show-as mode is carried as the enum NAME on the
+        // dataFields entry (`showDataAs:"percentOfTotal"` for % of Grand Total).
+        ...(() => {
+          const mode = (asRecord(model).showDataAsInfo as { showDataAs?: number } | undefined)?.showDataAs ?? 0;
+          return mode ? { showDataAs: SHOW_DATA_AS_NAMES[mode] ?? 'normal' } : {};
+        })(),
       })).filter(entry => entry.fld >= 0),
       ...(pivotFilters.length ? { pivotFilters } : {}),
       rowItems: this.rowItemsJson(),
@@ -2231,7 +2289,7 @@ export class PivotTable {
     if (cell.text !== undefined) this.sheet.setValue(row, col, cell.text);
     else if (shown !== undefined && shown !== null) this.sheet.setValue(row, col, shown);
     else this.sheet.setValue(row, col, null);
-    const { style } = this.stylesFor(cell);
+    const { style, formatter: areaFormatter } = this.stylesFor(cell);
     if (style) {
       const written = style._toSheetStyle(paletteOf(this.sheet)) as Style & { textIndent?: number };
       if (cell.indent) written.textIndent = cell.indent;
@@ -2240,8 +2298,8 @@ export class PivotTable {
     // Dialog number formats (TASK 47): value cells / row labels of a formatted field.
     if (this.sheet.setFormatter) {
       const fmt = cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue'
-        ? this.formatterForValue(cell.node?.valueInfo)
-        : cell.kind === 'rowLabel' ? this.formatterForLabel(cell.node?.fieldInfos) : undefined;
+        ? this.formatterForValue(cell.node?.valueInfo) ?? areaFormatter
+        : cell.kind === 'rowLabel' ? this.formatterForLabel(cell.node?.fieldInfos) ?? areaFormatter : areaFormatter;
       if (fmt) { this.sheet.setFormatter(row, col, fmt); this._formatterWritten.add(`${row},${col}`); }
       else if (this._formatterWritten.has(`${row},${col}`)) { this.sheet.setFormatter(row, col, 'General'); this._formatterWritten.delete(`${row},${col}`); }
     }
@@ -2399,11 +2457,37 @@ export class PivotTable {
       };
     };
 
-    // Without a data field the trial keeps an empty placeholder area.
+    // TASK 116 (measured on the trial): with fields in the row/column areas but NO data field
+    // the trial still lays out the label axis — corner header, item labels and the Grand Total
+    // line — just without any value columns. The 18x3 blank placeholder belongs ONLY to a
+    // pivot with no area fields at all (the "Drag text fields" area of a fresh report).
     if (!valueFields.length) {
-      for (let r = 0; r < 18; r++)
-        for (let c = 0; c < 3; c++) cells.push({ row: r, col: c, kind: 'value', slot: 'wholeTableStyle' });
-      return finish(pageFields.length, Math.max(0, pageFields.length + 1 - this.row), 18, 3);
+      if (!rowFields.length) {
+        for (let r = 0; r < 18; r++)
+          for (let c = 0; c < 3; c++) cells.push({ row: r, col: c, kind: 'value', slot: 'wholeTableStyle' });
+        return finish(pageFields.length, Math.max(0, pageFields.length + 1 - this.row), 18, 3);
+      }
+      const paths: string[][] = [[]];
+      for (const model of rowFields) {
+        const next: string[][] = [];
+        for (const path of paths) {
+          const under = path.map((item, i) => [rowFields[i]!.sourceName, item] as const);
+          for (const item of this.visibleItems(model, under)) next.push([...path, item]);
+        }
+        paths.length = 0;
+        paths.push(...next);
+      }
+      const corner = rowFields.length === 1 ? rowFields[0]!.displayName : 'Row Labels';
+      cells.push({ row: 0, col: 0, kind: 'corner', text: corner, slot: 'firstHeaderCellStyle' });
+      let r = 1;
+      for (const path of paths) {
+        const col = compact ? 0 : Math.max(0, path.length - 1);
+        cells.push({ row: r, col, kind: 'rowLabel', text: label(rowFields[path.length - 1], path[path.length - 1]), level: path.length - 1, slot: 'wholeTableStyle' });
+        r++;
+      }
+      const labelGrand = ((options.grandTotalPosition ?? GrandTotalPosition.both) & GrandTotalPosition.row) !== 0;
+      if (labelGrand) cells.push({ row: r, col: 0, kind: 'grandLabel', text: 'Grand Total', slot: 'grandTotalRowStyle' });
+      return finish(pageFields.length, Math.max(0, pageFields.length + 1 - this.row), r + (labelGrand ? 1 : 0), 1);
     }
 
     const grandRow = ((options.grandTotalPosition ?? GrandTotalPosition.both) & GrandTotalPosition.row) !== 0 && rowFields.length > 0;
@@ -2680,6 +2764,47 @@ export class PivotTable {
       }
     });
 
+    // TASK 116 (measured on the trial, round 3): "Show value as" writes the RAW ratio into the
+    // cells (East 80 of 435 -> 0.18390804597701) and changes nothing else — no number format.
+    // `PivotShowDataAs` semantics per the trial's grid:
+    //   1 percentOfTotal -> value / that measure's grand total (Grand Total cell -> 1)
+    //   2 percentOfRow   -> value / that measure's total for the SAME ROW (so a single-item row
+    //                       and every subtotal/Grand Total cell show 1)
+    //   3 percentOfCol   -> value / that measure's total for the SAME COLUMN
+    // The remaining dialog modes (Difference From / Running Total / Rank / parent variants)
+    // stay on the raw value for now — documented in docs/STATUS.md (TASK 116).
+    const asMode = (model: PivotFieldModel): number => (asRecord(model).showDataAsInfo as { showDataAs?: number } | undefined)?.showDataAs ?? 0;
+    if (valueFields.some((model) => asMode(model) >= 1 && asMode(model) <= 3)) {
+      const valueCells = cells.filter((cell) => (cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue') && cell.node?.valueInfo);
+      const modelFor = (cell: LayoutCell): PivotFieldModel | undefined => {
+        const info = cell.node?.valueInfo as { sourceName?: string } | undefined;
+        return valueFields.find((model) => model.displayName === info?.sourceName || model.sourceName === info?.sourceName);
+      };
+      const rawValue = new Map<LayoutCell, number>();
+      for (const cell of valueCells) if (typeof cell.value === 'number') rawValue.set(cell, cell.value);
+      const sumLeaves = (pred: (cell: LayoutCell) => boolean): number => {
+        let total = 0;
+        for (const cell of valueCells) if (cell.kind === 'value' && pred(cell)) { const raw = rawValue.get(cell); if (raw !== undefined) total += raw; }
+        return total;
+      };
+      for (const cell of valueCells) {
+        const model = modelFor(cell);
+        const raw = rawValue.get(cell);
+        if (!model || raw === undefined) continue;
+        const mode = asMode(model);
+        if (mode < 1 || mode > 3) continue;
+        const base = mode === 1
+          ? sumLeaves((other) => modelFor(other) === model)
+          : mode === 2
+            ? cell.kind === 'value'
+              ? sumLeaves((other) => modelFor(other) === model && other.row === cell.row)
+              : raw
+            : sumLeaves((other) => modelFor(other) === model && other.col === cell.col);
+        if (!base) continue;
+        cell.value = raw / base;
+      }
+    }
+
     return finish(pageRows, contentTop, headerRows + rows.length, labelCols + dataCols);
   }
 
@@ -2921,6 +3046,10 @@ function mergePivotStyle(base: PivotTableStyle | undefined, top: PivotTableStyle
   return out;
 }
 
+// TASK 102: declared data properties; the constructor stores the options bag and the
+// view manager on every instance.
+instanceProperties(PivotTable, 'options', 'views');
+
 export function resolveTheme(style: string | PivotTableTheme | undefined, sheet: PivotSheet | undefined): PivotTableTheme | undefined {
   if (!style) return undefined;
   if (style instanceof PivotTableTheme) return style;
@@ -2962,7 +3091,37 @@ function slotForArea(area: IPivotArea): string | undefined {
   return undefined;
 }
 
-/** Stable serialization key for an IPivotArea object (TASK 46 rule matching). */
+/**
+ * One `IPivotArea` argument as the list of area descriptors it carries. The public type is a
+ * single descriptor, but the trial accepts (and serializes) ARRAYS — `setStyle([{...}], style)`
+ * and `styles[i].pivotArea === {"0": {...}}` — so both shapes are normalized here (TASK 116).
+ */
+function areaParts(area: unknown): unknown[] {
+  if (!area) return [];
+  if (Array.isArray(area)) return area;
+  if (typeof area === 'object') {
+    const entries = Object.entries(area as Record<string, unknown>);
+    if (entries.length && entries.every(([key]) => /^\d+$/.test(key))) return entries.map(([, value]) => value);
+  }
+  return [area];
+}
+
+/** `PivotShowDataAs` mode -> the JSON name the trial writes on `dataFields[].showDataAs`. */
+const SHOW_DATA_AS_NAMES: Record<number | string, string> = {
+  0: 'normal', 1: 'percentOfTotal', 2: 'percentOfRow', 3: 'percentOfCol', 4: 'percent',
+  5: 'percentOfParentRow', 6: 'percentOfParentCol', 7: 'percentOfParent', 8: 'difference',
+  9: 'percentDiff', 10: 'runTotal', 11: 'rankSmallest', 12: 'rankLargest',
+  13: 'percentOfRunningTotal', 14: 'index', 15: 'differenceFrom', 16: 'percentDiffFrom',
+  17: 'runningTotalIn', 18: 'rankOrderedAscending', 19: 'rankOrderedDescending',
+  normal: 'normal', percentOfTotal: 'percentOfTotal', percentOfRow: 'percentOfRow',
+  percentOfCol: 'percentOfCol', percent: 'percent', percentOfParentRow: 'percentOfParentRow',
+  percentOfParentCol: 'percentOfParentCol', percentOfParent: 'percentOfParent',
+  difference: 'difference', percentDiff: 'percentDiff', runTotal: 'runTotal',
+  rankSmallest: 'rankSmallest', rankLargest: 'rankLargest',
+  percentOfRunningTotal: 'percentOfRunningTotal', index: 'index',
+};
+
+/** Stable serialization key for the given pivot area (TASK 46 rule matching). */
 function stableAreaKey(area: unknown): string {
   const walk = (value: unknown): unknown =>
     value && typeof value === 'object'

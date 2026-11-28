@@ -187,7 +187,7 @@ export class NameBox {
     this.input = document.createElement('input'); this.input.className = 'opensheets-name-input'; this.input.setAttribute('aria-label', ctext('nameBox', 'Name box')); const container = document.createElement('div'); container.className = 'opensheets-name-container'; container.append(this.input); this.host.replaceChildren(container); controls.set(this.host, this);
     if (this.options.showCustomNameListIndicator) { const arrow = document.createElement('button'); arrow.className = 'opensheets-name-arrow'; arrow.setAttribute('aria-label', ctext('names', 'Names')); arrow.addEventListener('click', () => { const existing = this.host.querySelector('.opensheets-name-list'); if (existing) { existing.remove(); return; } const list = document.createElement('div'); list.className = 'opensheets-name-list'; list.setAttribute('role', 'listbox'); list.style.maxHeight = `${this.options.dropDownMaxHeight}px`; for (const name of [...workbook.getCustomNames(), ...workbook.getActiveSheet().getCustomNames()]) { const button = document.createElement('button'); button.textContent = name.getName(); button.setAttribute('role', 'option'); button.addEventListener('click', () => { this.input.value = name.getName(); this.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); list.remove(); }); list.append(button); } this.host.append(list); }, { signal: this.abort.signal }); container.append(arrow); }
     this.input.addEventListener('keydown', e => { if (e.key === 'Escape') { this.refresh(); workbook.focus(); } if (e.key !== 'Enter') return; e.preventDefault(); const text = this.input.value, sheet = workbook.getActiveSheet();
-      try { const name = sheet.getCustomName(text) ?? workbook.getCustomName(text), ref = name ? String(name.getExpression()).replace(/^=/, '') : text; const parsed = sparklineRange(ref); const target = parsed.sheetName ? workbook.getSheetFromName(parsed.sheetName) : sheet; if (target && this.options.enableNavigateToRange) { if (target !== sheet) workbook.setActiveSheet(target.name()); target.setActiveCell(parsed.range.row, parsed.range.col); target.setSelection(parsed.range.row, parsed.range.col, parsed.range.rowCount, parsed.range.colCount); target.showCell(parsed.range.row, parsed.range.col); } }
+      try { const name = sheet.getCustomName(text) ?? workbook.getCustomName(text), ref = name ? (name._formulaText() || String(name.getExpression())).replace(/^=/, '') : text; const parsed = sparklineRange(ref); const target = parsed.sheetName ? workbook.getSheetFromName(parsed.sheetName) : sheet; if (target && this.options.enableNavigateToRange) { if (target !== sheet) workbook.setActiveSheet(target.name()); target.setActiveCell(parsed.range.row, parsed.range.col); target.setSelection(parsed.range.row, parsed.range.col, parsed.range.rowCount, parsed.range.colCount); target.showCell(parsed.range.row, parsed.range.col); } }
       catch { if (this.options.enableAddCustomName && /^[A-Za-z_][\w.]*$/.test(text)) { const r = sheet.getSelections()[0]; workbook.addCustomName(text, `${columnLabel(r.col)}${r.row + 1}:${columnLabel(r.col + r.colCount - 1)}${r.row + r.rowCount}`, 0, 0); } }
       this.refresh(); workbook.focus();
     }, { signal: this.abort.signal });
@@ -196,6 +196,18 @@ export class NameBox {
   getHost(): HTMLElement { return this.host; }
   refresh(): void { const s = this.workbook.getActiveSheet(); this.input.value = `${columnLabel(s.getActiveColumnIndex())}${s.getActiveRowIndex() + 1}`; }
   dispose(): void { for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged]) this.workbook.unbind(event, this.bound); this.abort.abort(); this.host.replaceChildren(...this.original); controls.delete(this.host); }
+}
+/**
+ * Status-bar number format, measured black-box against the official bar:
+ * round to 10 significant digits, then render with plain JS number text —
+ * fixed notation below 1e21 (trailing zeros dropped: `153.33333333333334` ->
+ * `153.3333333`, float noise cleaned: `0.30000000000000004` -> `0.3`),
+ * exponential `1e+21`/`3e-10` beyond the JS thresholds. Thousands-free and
+ * culture-agnostic: the official bar ignores CultureManager separators.
+ */
+export function statusNumber(value: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  return String(Number(value.toPrecision(10)));
 }
 export interface StatusItemOptions { menuContent?: string; align?: 'left' | 'right'; tipText?: string; visible?: boolean; showStatusInContexMenu?: boolean; value?: unknown }
 export class StatusItem {
@@ -233,11 +245,19 @@ export class StatusBar {
   update(): void {
     if (!this.workbook) return; const sheet = this.workbook.getActiveSheet(), selections = sheet.getSelections().map(r => r.normalized(sheet.getRowCount(), sheet.getColumnCount()));
     let count = 0; const values: number[] = [];
-    for (const [row, col] of sheet._viewCellStore()?.entries() ?? []) if (selections.some(r => r.contains(row, col))) { const value = sheet.getValue(row, col); if (value != null && value !== '') count++; if (typeof value === 'number' && Number.isFinite(value)) values.push(value); }
+    // Official semantics (measured black-box): Count counts every cell that holds a value —
+    // empty strings and booleans included — while only finite numbers feed Sum/Average/Min/Max.
+    for (const [row, col] of sheet._viewCellStore()?.entries() ?? []) if (selections.some(r => r.contains(row, col))) { const value = sheet.getValue(row, col); if (value != null) count++; if (typeof value === 'number' && Number.isFinite(value)) values.push(value); }
     const sum = values.reduce((a, b) => a + b, 0), show = count > 1;
-    const computed: Record<string, unknown> = { cellMode: this.mode, count: show ? `Count: ${count}` : '', numericalCount: show ? `Numerical Count: ${values.length}` : '', sum: show && values.length ? `Sum: ${sum}` : '', average: show && values.length ? `Average: ${sum / values.length}` : '', min: show && values.length ? `Min: ${Math.min(...values)}` : '', max: show && values.length ? `Max: ${Math.max(...values)}` : '', zoomPanel: `${Math.round(sheet.zoom() * 100)}%` };
-    const painted: Record<string, string> = { cellMode: stext(`mode.${this.mode}`, this.mode), count: show ? stext('count', 'Count: {0}', count) : '', numericalCount: show ? stext('numericalCount', 'Numerical Count: {0}', values.length) : '', sum: show && values.length ? stext('sum', 'Sum: {0}', sum) : '', average: show && values.length ? stext('average', 'Average: {0}', sum / values.length) : '', min: show && values.length ? stext('min', 'Min: {0}', Math.min(...values)) : '', max: show && values.length ? stext('max', 'Max: {0}', Math.max(...values)) : '', zoomPanel: computed.zoomPanel as string };
+    const computed: Record<string, unknown> = { cellMode: this.mode, count: show ? `Count: ${count}` : '', numericalCount: show ? `Numerical Count: ${values.length}` : '', sum: show && values.length ? `Sum: ${statusNumber(sum)}` : '', average: show && values.length ? `Average: ${statusNumber(sum / values.length)}` : '', min: show && values.length ? `Min: ${statusNumber(Math.min(...values))}` : '', max: show && values.length ? `Max: ${statusNumber(Math.max(...values))}` : '', zoomPanel: `${Math.round(sheet.zoom() * 100)}%` };
+    const painted: Record<string, string> = { cellMode: stext(`mode.${this.mode}`, this.mode), count: show ? stext('count', 'Count: {0}', count) : '', numericalCount: show ? stext('numericalCount', 'Numerical Count: {0}', values.length) : '', sum: show && values.length ? stext('sum', 'Sum: {0}', statusNumber(sum)) : '', average: show && values.length ? stext('average', 'Average: {0}', statusNumber(sum / values.length)) : '', min: show && values.length ? stext('min', 'Min: {0}', statusNumber(Math.min(...values))) : '', max: show && values.length ? stext('max', 'Max: {0}', statusNumber(Math.max(...values))) : '', zoomPanel: computed.zoomPanel as string };
     for (const item of this.items) { if (item.name === 'zoomSlider') { const input = this.view.querySelector<HTMLInputElement>('.status-zoomSlider input'); if (input) input.value = String(Math.round(sheet.zoom() * 100)); } else if (item.name in computed) { item.value = computed[item.name]; item.onUpdate(painted[item.name] ?? String(item.value)); } else { item.onUpdate(); if (['progress', 'calcProgress'].includes(item.name)) this.view.querySelector<HTMLElement>(`.status-${item.name}`)!.style.display = 'none'; } }
   }
   dispose(): void { this.unbind(); this.items.forEach(item => item.onDispose()); this.host.replaceChildren(...this.original); controls.delete(this.host); }
 }
+import { instanceProperties } from '../not-implemented.js';
+
+// `NameBox.options` is a declared data property: the constructor stores the
+// options object on the instance; the lazy prototype accessor gives the member
+// its own descriptor (TASK 105), replacing the former `NotImplemented` fallback.
+instanceProperties(NameBox, 'options');

@@ -41,6 +41,7 @@ const PANEL_CSS = `/* ---- PivotTable Fields panel (TASK 42 item 5 / TASK 47 ite
    with list-style none, a 12x12 inline-block checkbox at margin-left 13, the 221x19 label
    inline-block and the 20x13 dropdown absolute at the right edge; the children are separated by
    whitespace text nodes, which is what makes the trial item innerText start with a space. */
+.gc-panel-all-field-rows { list-style: none; margin: 0; padding: 0; }
 .gc-panel-all-field-item { position: relative; height: 22px; line-height: 19px; cursor: grab; display: list-item; list-style: none; }
 .gc-panel-all-field-item:hover { background: #f2f2f2; }
 .gc-panel-checkbox { width: 12px; height: 12px; margin: 3px 4px 0 0; flex: 0 0 auto; }
@@ -118,6 +119,8 @@ const AREAS: { area: number; label: string; key: string }[] = [
 interface PanelField {
   sourceName: string;
   displayName: string;
+  /** The label of the all-fields tree: the data-source column name (TASK 109). */
+  treeName: string;
   dataType: PivotDataType;
   area: number;
   index: number;
@@ -211,7 +214,10 @@ export class PivotPanel {
       const info = this.pivot.getField(source.name);
       out.push({
         sourceName: source.name,
+        /* TASK 109 (trial field list): the all-fields tree lists the SOURCE column names
+         * ("Q1") while the drop areas show the pivot field name ("Sum of Q1"). */
         displayName: info?.fieldName ?? source.name,
+        treeName: source.name,
         dataType: info?.dataType ?? PivotDataType.string,
         area: info ? (info.pivotArea as number) : -1,
         index: info?.pivotIndex ?? -1,
@@ -258,6 +264,11 @@ export class PivotPanel {
     section.append(textNode(panelText('choose'), 'gc-panel-fields-title'));
     const box = el('div', 'gc-panel-search-box');
     const fieldsList = el('div', 'gc-panel-all-field');
+    /* TASK 116 (DOM parity with the trial): the field rows are `li.gc-panel-all-field-item`
+     * inside a bare <ul> within `.gc-panel-all-field` (the trial's users style/drag against
+     * these elements). */
+    const fieldRows = el('ul', 'gc-panel-all-field-rows');
+    fieldsList.append(fieldRows);
     fieldsList.addEventListener('dragover', event => { if (this.dragging && this.dragging.from !== -1) event.preventDefault(); });
     fieldsList.addEventListener('drop', event => {
       if (!this.dragging || this.dragging.from === -1) return;
@@ -276,7 +287,7 @@ export class PivotPanel {
     });
     box.append(input, el('span', 'gc-panel-search-icon'), el('span', 'gc-panel-search-clear'));
     section.append(box);
-    for (const field of fields) fieldsList.append(this.fieldItem(field));
+    for (const field of fields) fieldRows.append(this.fieldItem(field));
     section.append(fieldsList);
     section.append(textNode(panelText('noMatches'), 'gc-panel-all-field-no-matches'));
     this.refreshFieldList(section, fields);
@@ -284,9 +295,12 @@ export class PivotPanel {
   }
 
   private fieldItem(field: PanelField): HTMLElement {
-    const item = el('div', 'gc-panel-all-field-item');
-    item.title = field.displayName;
-    item.dataset.name = field.displayName;
+    const item = el('li', 'gc-panel-all-field-item');
+    /* TASK 109 (trial's PivotTable Fields tree): the tree lists the data-source COLUMN names
+     * ("Region", "Q1") — the auto-summarised name ("Sum of Q1") appears only on the drop-area
+     * chip. `data-displayname` keeps the pivot field name for the chevron menu lookup. */
+    item.title = field.sourceName;
+    item.dataset.name = field.sourceName;
     item.dataset.sourcename = field.sourceName;
     item.dataset.displayname = field.displayName;
     item.draggable = true;
@@ -298,7 +312,7 @@ export class PivotPanel {
       if (check.checked) this.placeField(field.sourceName, field.dataType);
       else this.change(() => this.pivot?.updateField(field.sourceName, -1 as never));
     });
-    item.append(check, gap(), labelSpan(field.displayName, field.area !== -1 ? 'gc-panel-all-field-checked' : 'gc-panel-all-field-unchecked'), gap(), el('span', 'gc-panel-field-dropdown'));
+    item.append(check, gap(), labelSpan(field.treeName, field.area !== -1 ? 'gc-panel-all-field-checked' : 'gc-panel-all-field-unchecked'), gap(), el('span', 'gc-panel-field-dropdown'));
     item.addEventListener('dragstart', event => {
       this.dragging = { name: field.sourceName, from: -1 };
       event.dataTransfer?.setData('text/plain', field.sourceName);
@@ -308,7 +322,7 @@ export class PivotPanel {
   }
 
   private refreshFieldList(section: HTMLElement, fields: PanelField[]): void {
-    const list = section.querySelector('.gc-panel-all-field');
+    const list = section.querySelector('.gc-panel-all-field-rows');
     if (!list) return;
     const needle = this.search.trim().toLowerCase();
     let visible = 0;

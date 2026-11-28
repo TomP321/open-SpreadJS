@@ -59,8 +59,18 @@ describe('selection events: byUser marking (trial parity)', () => {
     expect(s.getSelections()[0]).toMatchObject({ row: 0, col: 0, rowCount: 2, colCount: 2 });
   });
 
-  it('cancelling SelectionChanging on a user selection prevents the Changed event', () => {
+  it('deduplicates a user selection over the unchanged range (TASK 127 paired click probe)', () => {
     const wb = new Workbook();
+    const s = wb.getActiveSheet();
+    s._userSetSelection(3, 3, 1, 1);
+    const { fired } = recorder(wb);
+    s._userSetSelection(3, 3, 1, 1); // a click on the already-selected cell
+    expect(fired.filter((entry) => entry.event === Events.SelectionChanged)).toHaveLength(0);
+    s._userSetSelection(4, 3, 1, 1); // a real move still fires
+    expect(fired.filter((entry) => entry.event === Events.SelectionChanged)).toHaveLength(1);
+  });
+
+  it('cancelling SelectionChanging on a user selection prevents the Changed event', () => {    const wb = new Workbook();
     const s = wb.getActiveSheet();
     s.bind(Events.SelectionChanging, (_e: unknown, info) => { (info as { cancel: boolean }).cancel = true; });
     const { fired } = recorder(wb);

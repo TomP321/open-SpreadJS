@@ -1,19 +1,24 @@
 import { Range, clone } from '../primitives.js';
+import { instanceProperties } from '../not-implemented.js';
 import type { Worksheet } from '../worksheet.js';
 import { resolveColor } from '../colors.js';
 import type { JsonRecord } from '../serialization.js';
 import { drawSparklineRecord } from './sparkline-draw.js';
 export type SparklineOptions = Record<string, string | number | boolean>;
-/** The trial's visible `SparklineSetting.options` (no group-extent fields: those are internal). */
+/** The trial's visible `SparklineSetting` options (22 keys, measured through the formula
+ * sparkline records). The classic `SparklineSetting` adds the group axis extent on top — the
+ * trial keeps `groupMaxValue`/`groupMinValue` as `±Number.MAX_VALUE` sentinels and always
+ * writes them to the setting JSON. */
 export const sparklineDefaults: SparklineOptions = {
   axisColor: 'black', firstMarkerColor: '#95b3d7', highMarkerColor: 'Blue', lastMarkerColor: '#95b3d7', lowMarkerColor: 'Blue',
   markersColor: '#244062', negativeColor: 'Brown', seriesColor: '#244062', displayEmptyCellsAs: 0, rightToLeft: false,
   displayHidden: false, displayXAxis: false, showFirst: false, showHigh: false, showLast: false, showLow: false,
   showNegative: false, showMarkers: false, manualMax: 0, manualMin: 0, maxAxisType: 0, minAxisType: 0, lineWeight: 1,
 };
+export const sparklineGroupExtent: SparklineOptions = { groupMaxValue: -Number.MAX_VALUE, groupMinValue: Number.MAX_VALUE };
 export class SparklineSetting {
   options: SparklineOptions;
-  constructor(setting: SparklineOptions = {}) { this.options = { ...sparklineDefaults, ...setting }; }
+  constructor(setting: SparklineOptions = {}) { this.options = { ...sparklineDefaults, ...sparklineGroupExtent, ...setting }; }
   clone(): SparklineSetting { return new SparklineSetting({ ...this.options }); }
   toJSON(): JsonRecord { return Object.fromEntries(Object.entries(this.options).filter(([key, value]) => key.startsWith('group') || value !== sparklineDefaults[key])); }
   fromJSON(json: object): void { this.options = { ...sparklineDefaults, ...json }; }
@@ -61,7 +66,13 @@ export class Sparkline {
   }
   paintSparkline(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void { paintSparkline(ctx, this._values(), this.owner.sparklineType, this.owner.setting.options, x, y, w, h, this.owner.setting.options.minAxisType === 1 || this.owner.setting.options.maxAxisType === 1 ? this.owner._members.flatMap(s => s._values()).filter((n): n is number => n !== null) : []); }
   toJSON(): JsonRecord {
-    const result: JsonRecord = { row: this.row, col: this.column, orientation: this.orientation, data: { row: this.reference.row, col: this.reference.col, rowCount: this.reference.rowCount, colCount: this.reference.colCount, sheetName: this.sheetName } };
+    // Trial key shape/order: `{row, col, data:{row, rowCount, col, colCount[, sheetName]}, orientation}`.
+    const data: JsonRecord = {
+      row: this.reference.row, rowCount: this.reference.rowCount,
+      col: this.reference.col, colCount: this.reference.colCount,
+      ...(this.sheetName ? { sheetName: this.sheetName } : {}),
+    };
+    const result: JsonRecord = { row: this.row, col: this.column, data, orientation: this.orientation };
     if (this.axis) { result.dateAxisData = { row: this.axis.row, col: this.axis.col, rowCount: this.axis.rowCount, colCount: this.axis.colCount, sheetName: null }; result.dateAxisOrientation = this.axisOrientation; result.displayDateAxis = this.displayAxis; }
     return result;
   }
@@ -86,6 +97,13 @@ export class SparklineGroup {
   dateAxisOrientation(value?: number): unknown { if (value === undefined) return this._members[0]?.dateAxisOrientation(); this._members.forEach(s => s.dateAxisOrientation(value)); return this; }
   toJSON(): JsonRecord { return { setting: this.setting.toJSON(), sparklineType: this.sparklineType, sparklines: this._members.map(s => s.toJSON()) }; }
 }
+// TASK 101: the declared data properties (`Sparkline.row/column`,
+// `SparklineGroup.setting/sparklineType`, `SparklineSetting.options`) get real
+// prototype descriptors from our own code (lazy instance-shadowing accessors),
+// so the `NotImplemented` fallback no longer has to install throwing stubs.
+instanceProperties(SparklineSetting, 'options');
+instanceProperties(Sparkline, 'row', 'column');
+instanceProperties(SparklineGroup, 'setting', 'sparklineType');
 export function paintSparkline(ctx: CanvasRenderingContext2D, data: (number | null)[], type: number, settings: SparklineOptions, x: number, y: number, w: number, h: number, groupValues: number[] = []): void {
   const values = settings.displayEmptyCellsAs === 1 ? data.map(n => n ?? 0) : data;
   const numeric = values.filter((n): n is number => n !== null);

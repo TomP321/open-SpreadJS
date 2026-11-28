@@ -1,5 +1,9 @@
 import type { ICommand } from '../types.js';
-import { fontFamilies, fontSizes } from './actions.js';
+/* TASK 109: import these straight from style-actions: actions.ts now imports app-helpers
+ * (it opens the chart gallery), app-helpers imports config, config imports this module —
+ * going through actions.ts puts a re-export in the middle of that cycle and the bindings
+ * are not initialized yet when the specs below evaluate. */
+import { fontFamilies, fontSizes } from './style-actions.js';
 import { moreFunctionCategories, ribbonFunctions } from '../function-library.js';
 import { pivotCommandSpecs } from '../pivot-ribbon.js';
 import { contextualCommandSpecs, shapeDesignCommandSpecs } from '../contextual-ribbon.js';
@@ -340,6 +344,8 @@ const tabSpecs: Record<string, Spec> = {
   breaks: { text: rc('breaks'), title: rc('breaks'), type: 'dropdown', iconClass: 'ribbon-button-breaks', bigButton: true, dropdownMaxWidth: 180 },
   printTitles: { text: rc('printTitles'), title: rc('printTitles'), iconClass: 'ribbon-button-print-titles', bigButton: true, maxWidth: 68.015625 },
   worksheetBackground: { maxWidth: 70, text: rc('worksheetBackgroundText'), title: rc('worksheetBackground'), iconClass: 'ribbon-button-page-setup-background', bigButton: true },
+  // TASK 110: the trial's swap-in button (visible only while a worksheet background is set).
+  deleteWorksheetBackground: { maxWidth: 70, text: rc('deleteWorksheetBackgroundText'), title: rc('deleteWorksheetBackground'), iconClass: 'ribbon-button-page-setup-background', bigButton: true },
   worksheetBackgroundRepeat: { text: rc('worksheetBackgroundRepeat'), title: rc('worksheetBackgroundRepeat'), type: 'checkbox' },
   worksheetBackgroundOverContent: { text: rc('worksheetBackgroundOverContent'), title: rc('worksheetBackgroundOverContent'), type: 'checkbox' },
   scaleToFitWidthText: { text: rc('scaleToFitWidthTextText'), title: rc('scaleToFitWidthText'), type: 'label', iconClass: 'ribbon-button-scale-to-fit-page-width-text' },

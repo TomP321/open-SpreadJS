@@ -11,6 +11,21 @@ import {
 } from '../data-engine.js';
 import { CustomCheckbox, CustomSelect } from './custom-widgets.js';
 import { T } from './t.js';
+import { resolveText, uiKey } from '../resolve.js';
+
+/* TASK 122: Sort combo display text follows the loaded language package; the raw
+ * option strings stay the internal data values (they feed the sort engine). */
+const SORT_LABEL_KEYS: Record<string, string> = {
+  Values: 'values', 'Cell Color': 'cellColor', 'Font Color': 'fontColor',
+  'A to Z': 'aToZ', 'Z to A': 'zToA', 'On Top': 'onTop', 'On Bottom': 'onBottom',
+};
+const sortOption = (text: string): { text: string; value: string } => ({ text: T(SORT_LABEL_KEYS[text] ?? uiKey(text), text), value: text });
+
+/* TASK 122: display-only localization of the generated column captions ("Column A"/"ColumnA")
+ * of the Sort and Remove Duplicates dialogs; header values are data and stay untouched. */
+function columnLabelDisplay(designer: Designer, label: string, tree: 'columnLabelsSpaced' | 'columnLabelsCompact'): string {
+  return resolveText(`\${res.${tree}.${uiKey(label)}}`, designer.resources) || label;
+}
 
 export interface BodyProps {
   designer: Designer;
@@ -58,7 +73,7 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
   const hasHeaders = data.hasHeaders !== false;
   const levels = (data.levels ?? []) as SortLevel[];
   const selected = Number(data.selected ?? 0);
-  const labels = useMemo(() => columnLabels(sheet, region, hasHeaders), [sheet, region, hasHeaders]);
+  const labels = useMemo(() => columnLabels(sheet, region, hasHeaders, true), [sheet, region, hasHeaders]);
   const columnIndex = (level: SortLevel): number => level.column;
   const setLevel = (index: number, patch: Partial<SortLevel>): void => {
     const next = levels.map((level, position) => (position === index ? { ...level, ...patch } : level));
@@ -72,9 +87,9 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
       const value = level.sortOn === 'Font Color' ? style?.foreColor : style?.backColor;
       if (typeof value === 'string' && value && value !== 'transparent') colors.set(value.toLowerCase(), value);
     }
-    return [{ text: level.sortOn === 'Font Color' ? 'No Font Color' : 'No Cell Color', value: '' }, ...[...colors.values()].map((color) => ({ text: color, value: color }))];
+    return [{ text: level.sortOn === 'Font Color' ? T('noFontColor', 'No Font Color') : T('noCellColor', 'No Cell Color'), value: '' }, ...[...colors.values()].map((color) => ({ text: color, value: color }))];
   };
-  const columnOptions = [{ text: '', value: -1 }, ...labels.map((label, index) => ({ text: label, value: index }))];
+  const columnOptions = [{ text: '', value: -1 }, ...labels.map((label, index) => ({ text: columnLabelDisplay(designer, label, 'columnLabelsSpaced'), value: index }))];
   const addLevel = (): void => {
     update('levels', [...levels, { column: -1, sortOn: 'Values', order: 'A to Z', color: '' }]);
     update('selected', levels.length);
@@ -104,8 +119,10 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
         <div className="gc-image-button" role="button" onClick={addLevel}>{addIcon}<span>{T('addLevel', 'Add Level')}</span></div>
         <div className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={deleteLevel}>{removeIcon}<span>{T('deleteLevel', 'Delete Level')}</span></div>
         <div className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={copyLevel}>{copyIcon}<span>{T('copyLevel', 'Copy Level')}</span></div>
-        <div className={`gc-image-button icon-only${selected > 0 ? '' : ' disable'}`} role="button" onClick={() => move(-1)}>{upIcon}</div>
-        <div className={`gc-image-button icon-only${selected >= 0 && selected < levels.length - 1 ? '' : ' disable'}`} role="button" onClick={() => move(1)}>{downIcon}</div>
+        {/* TASK 107 (trial probe E): the trial's Move Up / Move Down are icon-only toolbar
+         * buttons that carry the accessible names "Move Up" and "Move Down". */}
+        <div className={`gc-image-button icon-only${selected > 0 ? '' : ' disable'}`} role="button" aria-label={T('moveUp', 'Move Up')} title={T('moveUp', 'Move Up')} onClick={() => move(-1)}>{upIcon}</div>
+        <div className={`gc-image-button icon-only${selected >= 0 && selected < levels.length - 1 ? '' : ' disable'}`} role="button" aria-label={T('moveDown', 'Move Down')} title={T('moveDown', 'Move Down')} onClick={() => move(1)}>{downIcon}</div>
         <div className="gc-image-button" role="button" onClick={() => update('optionsOpen', true)}>{T('options', 'Options...')}</div>
         <span className="gc-custom-sort-header-spacer" />
         <CustomCheckbox label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
@@ -118,13 +135,13 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
               <span className="gc-custom-sort-label">{index === 0 ? T('sortByLabel', 'Sort by') : T('thenBy', 'Then by')}</span>
               <CustomSelect className="gc-sort-column" ariaLabel="SortBy" value={level.column} options={columnOptions} onChange={(value) => setLevel(index, { column: Number(value) })} />
             </span>
-            <CustomSelect className="gc-sort-on" ariaLabel="SortOn" value={level.sortOn} options={['Values', 'Cell Color', 'Font Color'].map((text) => ({ text, value: text }))}
+            <CustomSelect className="gc-sort-on" ariaLabel="SortOn" value={level.sortOn} options={['Values', 'Cell Color', 'Font Color'].map(sortOption)}
               onChange={(sortOn) => setLevel(index, { sortOn: sortOn as SortLevel['sortOn'], order: sortOn === 'Values' ? 'A to Z' : 'On Top', color: '' })} />
             {level.sortOn === 'Values'
-              ? <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['A to Z', 'Z to A'].map((text) => ({ text, value: text }))} onChange={(order) => setLevel(index, { order: String(order) })} />
+              ? <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['A to Z', 'Z to A'].map(sortOption)} onChange={(order) => setLevel(index, { order: String(order) })} />
               : <span className="gc-sort-color-order">
                 <CustomSelect className="gc-sort-color" ariaLabel="Color" value={level.color} options={colorOptions(level)} onChange={(color) => setLevel(index, { color: String(color) })} />
-                <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['On Top', 'On Bottom'].map((text) => ({ text, value: text }))} onChange={(order) => setLevel(index, { order: String(order) })} />
+                <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['On Top', 'On Bottom'].map(sortOption)} onChange={(order) => setLevel(index, { order: String(order) })} />
               </span>}
           </div>
         ))}
@@ -153,7 +170,14 @@ export function sortDataFromSelection(designer: Designer, previous?: { levels?: 
   const selection = boundsFromSelection(designer);
   const sheet = designer.getWorkbook().getActiveSheet();
   const region = effectiveDataRange(sheet, selection);
-  const hasHeaders = region.rowCount > 1 && lineLooksLikeHeader(sheet, region.row, region.col, region.colCount);
+  /* TASK 107 (trial probe G): a multi-row selection guesses the header line from its own
+   * first row. TASK 113 (re-measured, .probe/t113/sort-rule-probe.mjs): with a single-cell
+   * selection the trial expands to the current region and keeps "My data has headers" ON
+   * only when that region starts ABOVE the selection (B2 in A1:F5 → Q1, checked); a cell
+   * that IS the block's first row (C1) opens UNchecked as "Column C". */
+  const hasHeaders = selection.rowCount > 1
+    ? lineLooksLikeHeader(sheet, selection.row, selection.col, selection.colCount)
+    : region.row < selection.row && region.rowCount > 1 && lineLooksLikeHeader(sheet, region.row, region.col, region.colCount);
   // The trial preselects the active cell's column ("Q1" with B2 active).
   const activeColumn = Math.min(Math.max(0, Math.max(0, sheet.getActiveColumnIndex()) - region.col), Math.max(0, region.colCount - 1));
   const levels: SortLevel[] = previous?.levels?.length ? previous.levels.map((level) => ({ ...level, column: level.column < region.colCount ? level.column : -1 }))
@@ -183,7 +207,7 @@ export function RemoveDuplicatesBody({ designer, data, update }: BodyProps): Rea
       <div className="gc-dialog-text">{T('columns', 'Columns')}</div>
       <div className="gc-rd-list">
         {labels.map((label, index) => (
-          <label key={index} className="gc-dialog-checkbox gc-rd-item"><input type="checkbox" checked={!!checked[index]} onChange={() => toggle(index)} /><span>{label}</span></label>
+          <label key={index} className="gc-dialog-checkbox gc-rd-item"><input type="checkbox" checked={!!checked[index]} onChange={() => toggle(index)} /><span>{columnLabelDisplay(designer, label, 'columnLabelsCompact')}</span></label>
         ))}
       </div>
     </div>
@@ -217,7 +241,6 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
     const next = formats.map((format, index) => (index === wizard.selectedColumn ? { ...format, ...patch } : format));
     update('formats', next);
   };
-  const canFinish = step === 3;
   const goTo = (target: number): void => {
     update('step', target);
     update('dialogTitle', T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', String(target)));
@@ -238,7 +261,8 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
         </fieldset>
         <div className="gc-dialog-text">{T('previewOfSelectedData', 'Preview of selected data:')}</div>
         <div className="gc-t2c-preview gc-t2c-step1-preview">
-          {texts.slice(0, 30).map((text, index) => <div key={index} className="gc-t2c-line"><span className="gc-t2c-line-number">{index + 1}</span><span className="gc-t2c-line-text">{text}</span></div>)}
+          {/* TASK 108 (trial probe): the gutter numbers are the sheet's real row numbers. */}
+          {texts.slice(0, 30).map((text, index) => <div key={index} className="gc-t2c-line"><span className="gc-t2c-line-number">{(Number(wizard.region?.row) || 0) + index + 1}</span><span className="gc-t2c-line-text">{text}</span></div>)}
         </div>
       </>}
       {step === 2 && String(data.mode) === 'Delimited' && <>
@@ -292,7 +316,8 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
         <button className="gc-dialog-button" onClick={() => designer.closeDialog(designer.dialog!.name, false)}>{T('cancel', 'Cancel')}</button>
         <button className={`gc-dialog-button${step === 1 ? ' disable' : ''}`} disabled={step === 1} onClick={back}>{T('backWizard', '< Back')}</button>
         <button className={`gc-dialog-button${step === 3 ? ' disable' : ' gc-dialog-button-primary'}`} disabled={step === 3} onClick={next}>{T('nextGt', 'Next >')}</button>
-        <button className={`gc-dialog-button${step === 3 ? ' gc-dialog-button-primary' : ' disable'}`} disabled={!canFinish} onClick={() => designer.closeDialog(designer.dialog!.name, true)}>{T('finish', 'Finish')}</button>
+        {/* TASK 108 (trial probe): Finish is live on every step (it commits the current settings). */}
+        <button className={`gc-dialog-button${step === 3 ? ' gc-dialog-button-primary' : ''}`} onClick={() => designer.closeDialog(designer.dialog!.name, true)}>{T('finish', 'Finish')}</button>
       </div>
     </div>
   );
@@ -368,14 +393,13 @@ function formatName(format: TextColumnFormat): string {
 }
 
 export function textToColumnsDataFromSelection(designer: Designer): DialogData {
-  const sheet = designer.getWorkbook().getActiveSheet();
   const selection = boundsFromSelection(designer);
-  const first = String(sheet.getText ? sheet.getText(selection.row, selection.col) : sheet.getValue(selection.row, selection.col) ?? '');
-  const delimited = /[,;\t ]/.test(first);
+  // TASK 108 (trial probe): the wizard always opens with "The Text Wizard has determined that
+  // your data is Delimited" — the trial does not sniff the text for a delimiter at all.
   const startAddress = `${String.fromCharCode(65 + selection.col)}${selection.row + 1}`;
   const endAddress = `${String.fromCharCode(65 + selection.col + selection.colCount - 1)}${selection.row + selection.rowCount - 1}`;
   return {
-    kind: 't2c', step: 1, mode: delimited ? 'Delimited' : 'Fixed width', region: selection,
+    kind: 't2c', step: 1, mode: 'Delimited', region: selection,
     dialogTitle: T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', '1'),
     delimiters: { tab: true, semicolon: false, comma: false, space: false, other: '' },
     consecutive: false, qualifier: '"', breaks: [] as number[],
@@ -402,7 +426,8 @@ export function SubtotalDialogBody({ designer, data, update }: BodyProps): React
           update('checked', labels.map((_, position) => position !== index));
         }} />
       <div className="gc-dialog-text gc-dialog-label">{T('useFunction', 'Use function:')}</div>
-      <Combo className="gc-subtotal-function" ariaLabel="Use function:" value={data.fn ?? 'Sum'} options={['Sum', 'Count', 'Average', 'Max', 'Min', 'Product'].map((text) => ({ text, value: text }))} onChange={(value) => update('fn', String(value))} />
+      {/* TASK 122: subtotal function names follow the language package (dialogs.sum/count/...); the raw token is the data value. */}
+      <Combo className="gc-subtotal-function" ariaLabel="Use function:" value={data.fn ?? 'Sum'} options={['Sum', 'Count', 'Average', 'Max', 'Min', 'Product'].map((text) => ({ text: T(uiKey(text), text), value: text }))} onChange={(value) => update('fn', String(value))} />
       <div className="gc-dialog-text gc-dialog-label">{T('addSubtotalTo', 'Add subtotal to:')}</div>
       <div className="gc-subtotal-columns">
         {labels.map((label, index) => (
@@ -421,7 +446,9 @@ export function subtotalDataFromSelection(designer: Designer): DialogData {
   const region = effectiveDataRange(sheet, boundsFromSelection(designer));
   return {
     kind: 'subtotal', region, groupColumn: 0, fn: 'Sum', replace: true, pageBreak: false, summaryBelow: true,
-    checked: Array.from({ length: region.colCount }, (_, index) => index !== 0),
+    // TASK 108 (trial probe, DOM `input.checked` read): the dialog opens with the LAST column
+    // of the range checked only (with A1:F5 -> "Total"; with A1:E5 -> "Q4").
+    checked: Array.from({ length: region.colCount }, (_unused, index) => index === region.colCount - 1),
   };
 }
 

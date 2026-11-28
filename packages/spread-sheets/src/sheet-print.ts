@@ -120,6 +120,15 @@ export function backgroundImage(sheet: Worksheet, src?: string | null, option?: 
       sheet._backgroundImage = next;
     }
     sheet.invalidateLayout();
+    // TASK 110 (trial): the Designer's Background group refreshes whenever the background is set
+    // or cleared — including through a plain API call — so the change announces itself like the
+    // other sheet-level settings do (see `visible` above).
+    sheet._emit(Events.SheetChanged, {
+      sheetName: sheet.sheetName,
+      sheetIndex: sheet.parent?.getSheetIndex(sheet.sheetName) ?? -1,
+      propertyName: 'backgroundImage',
+      cancel: false,
+    });
     return sheet._backgroundImage.src;
 }
 
@@ -183,11 +192,20 @@ export function visible(sheet: Worksheet, value?: number | boolean): number | Wo
 
 export function zoom(sheet: Worksheet, value?: number): number | Worksheet {
     if (value === undefined) return Number(sheet.settings.zoomFactor);
-    if (value < 0.1 || value > 4 || !Number.isFinite(value))
-      throw new RangeError('Zoom must be between 0.1 and 4');
-    sheet.settings.zoomFactor = value;
-    sheet.invalidateLayout();
+    // Black-box parity (TASK 127 `.probe/t127`): the reference silently clamps to [0.25, 4] —
+    // zoom(100) ends at 4, zoom(0)/zoom(-1)/zoom(0.01) end at 0.25 — coerces numeric strings
+    // ("2" -> 2) and ignores non-finite values; it never throws. The user wheel gesture is not
+    // bound by this floor (TASK 90 measured the trial wheel going to 0.1), so it uses
+    // `_setZoomFactor` below.
+    const factor = Number(value);
+    if (Number.isFinite(factor)) _setZoomFactor(sheet, Math.min(4, Math.max(0.25, factor)));
     return sheet;
+}
+
+/** Internal zoom setter: stores any finite factor (wheel gesture range 0.1..4, TASK 90). */
+export function _setZoomFactor(sheet: Worksheet, factor: number): void {
+    sheet.settings.zoomFactor = factor;
+    sheet.invalidateLayout();
 }
 
 export function tabColor(sheet: Worksheet, value?: string): string | undefined | Worksheet {

@@ -18,7 +18,7 @@ import {
   isReference,
   numberToText,
 } from '../values.js';
-import { type DefinedFunction, allEntries, define} from './common.js';
+import { type DefinedFunction, allEntries, define } from './common.js';
 
 function scalarOf(ctx: EvalContext, value: Value): ScalarValue {
   if (value instanceof ReferenceValue) {
@@ -61,6 +61,9 @@ function arrayCondition(ctx: EvalContext, value: Value): CalcArray | undefined {
     if (value.areas.length !== 1) return undefined;
     const area = value.areas[0]!;
     if (area.r1 === area.r2 && area.c1 === area.c2) return undefined;
+    /* TASK 124 (measured): without dynamic arrays the trial does NOT broadcast a
+     * multi-cell condition — `IF(A1:B1,"a","b")` answers `#VALUE!`. */
+    if (!ctx.arrayMode && !ctx.host.allowDynamicArray()) return undefined;
     return new CalcArray(toMatrix(ctx, value));
   }
   if (value instanceof CalcArray) return value;
@@ -103,7 +106,7 @@ function selectArray(
 export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   define(
     'IF',
-    1,
+    2,
     3,
     (args, ctx) => {
       const condition = args.value(0);
@@ -126,14 +129,30 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   define(
     'IFS',
     2,
-    255,
+    254,
     (args, ctx) => {
       for (let index = 0; index + 1 < args.count; index += 2) {
-        const value = args.value(index);
-        if (isError(value)) return value;
-        const test = truthy(scalarOf(ctx, value));
-        if (isError(test)) return test;
-        if (test) return safeScalar(args, index + 1, ctx);
+        // TASK 124 (measured): IFS scalarizes a 1-D reference to its first cell
+        // (IFS(A1:A3,1,2) -> 1) but rejects 2-D references (-> #VALUE!); errors and text answer #VALUE!.
+        let value = args.value(index);
+        if (value === MISSING) return error(ErrorCode.value);
+        if (value instanceof ReferenceValue) {
+          if (value.areas.length !== 1) return error(ErrorCode.value);
+          const area = value.areas[0]!;
+          if (area.r2 > area.r1 && area.c2 > area.c1) return error(ErrorCode.value);
+          value = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as Value;
+        }
+        if (isError(value) || value instanceof CalcArray) return error(ErrorCode.value);
+        if (typeof value !== 'boolean' && typeof value !== 'number') {
+          if (typeof value === 'string') {
+            const upper = value.toUpperCase();
+            if (upper !== 'TRUE' && upper !== 'FALSE') return error(ErrorCode.value);
+            if (upper === 'TRUE') return safeScalar(args, index + 1, ctx);
+            continue;
+          }
+          return error(ErrorCode.value);
+        }
+        if (value === true || (typeof value === 'number' && value !== 0)) return safeScalar(args, index + 1, ctx);
       }
       return error(ErrorCode.na);
     },
@@ -175,7 +194,7 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   define(
     'SWITCH',
     3,
-    255,
+    253,
     (args, ctx) => {
       const target = args.value(0);
       const targetScalar = scalarOf(ctx, target);
@@ -205,32 +224,44 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   ),
   define('AND', 1, 255, (args, ctx) => {
     let result = true;
+    let sawValue = false;
     for (const entry of allEntries(args, ctx)) {
       if (entry.value === null) continue;
+      if (typeof entry.value === 'string' && !/^(TRUE|FALSE)$/i.test(entry.value)) continue; // TASK 124: measured trial ignores plain text in AND/OR/XOR
+      sawValue = true;
       const converted = truthy(entry.value);
       if (isError(converted)) return converted;
       if (!converted) result = false;
     }
+    if (!sawValue) return error(ErrorCode.value);
     return result;
   }),
   define('OR', 1, 255, (args, ctx) => {
     let result = false;
+    let sawValue = false;
     for (const entry of allEntries(args, ctx)) {
       if (entry.value === null) continue;
+      if (typeof entry.value === 'string' && !/^(TRUE|FALSE)$/i.test(entry.value)) continue;
+      sawValue = true;
       const converted = truthy(entry.value);
       if (isError(converted)) return converted;
       if (converted) result = true;
     }
+    if (!sawValue) return error(ErrorCode.value);
     return result;
   }),
   define('XOR', 1, 255, (args, ctx) => {
     let result = false;
+    let sawValue = false;
     for (const entry of allEntries(args, ctx)) {
       if (entry.value === null) continue;
+      if (typeof entry.value === 'string' && !/^(TRUE|FALSE)$/i.test(entry.value)) continue;
+      sawValue = true;
       const converted = truthy(entry.value);
       if (isError(converted)) return converted;
       if (converted) result = !result;
     }
+    if (!sawValue) return error(ErrorCode.value);
     return result;
   }),
   define('NOT', 1, 1, (args, ctx) => {
@@ -265,13 +296,22 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   }),
   define('ISREF', 1, 1, (args) => args.value(0) instanceof ReferenceValue),
   define('ISFORMULA', 1, 1, (args, ctx) => {
+    // TASK 124 (measured): ISFORMULA requires a reference (ISFORMULA(1) -> #VALUE!);
+    // a range tests its top-left cell.
     const value = args.value(0);
-    if (!(value instanceof ReferenceValue) || !value.areas.length) return false;
+    if (!(value instanceof ReferenceValue) || !value.areas.length) return error(ErrorCode.value);
     const area = value.areas[0]!;
     return ctx.host.hasFormula(area.sheet, area.r1, area.c1);
   }),
   define('N', 1, 1, (args, ctx) => {
-    const value = scalarOf(ctx, args.value(0));
+    // TASK 124 (measured): N flattens a reference to its FIRST cell (N(A1:A3) -> 1, N(B1:C3) -> 4).
+    const raw = args.value(0);
+    let value: ScalarValue;
+    if (raw instanceof ReferenceValue && raw.areas.length) {
+      const area = raw.areas[0]!;
+      value = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
+    } else if (raw instanceof CalcArray) value = raw.at(0, 0) as ScalarValue;
+    else value = scalarOf(ctx, raw);
     if (isError(value)) return value;
     if (value === null) return 0;
     if (typeof value === 'number') return value;
@@ -280,9 +320,11 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
     return 0;
   }),
   define('T', 1, 1, (args, ctx) => {
+    // TASK 124 (measured): the trial's T returns '' for anything non-text, including
+    // references and error cells (T(A1:A3) -> '', T(D1) -> '').
     const value = scalarOf(ctx, args.value(0));
-    if (isError(value)) return value;
-    return typeof value === 'string' ? value : '';
+    if (typeof value === 'string') return value;
+    return '';
   }),
   define('TYPE', 1, 1, (args, ctx) => {
     const raw = args.value(0);
@@ -294,8 +336,12 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
     }
     return valueType(raw as ScalarValue);
   }),
-  define('ERROR.TYPE', 1, 1, (args) => {
-    const value = args.value(0);
+  define('ERROR.TYPE', 1, 1, (args, ctx) => {
+    // TASK 124 (measured): ERROR.TYPE scalarises its argument first: a non-intersecting
+    // multi-cell reference becomes #VALUE! and answers 3; a single-cell reference resolves
+    // (ERROR.TYPE(D1) -> 2).
+    let value = args.value(0) as Value;
+    if (value instanceof ReferenceValue || value instanceof CalcArray) value = scalarOf(ctx, value);
     if (!isError(value)) return error(ErrorCode.na);
     const codes: Record<string, number> = {
       '#NULL!': 1,
@@ -322,8 +368,12 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
     if (value instanceof ReferenceValue && value.areas.length) sheet = value.areas[0]!.sheet;
     else if (typeof value === 'string') {
       const found = ctx.host.sheetFromName(value);
+      // TASK 124 (measured): SHEET("foo") with an unknown name answers #N/A.
       if (!found) return error(ErrorCode.na);
       sheet = found;
+    } else if (typeof value === 'number' || typeof value === 'boolean' || value === null) {
+      // TASK 124 (measured): SHEET(1) -> #VALUE! (only references/names are accepted).
+      return error(ErrorCode.value);
     }
     return ctx.host.workbookIndex(sheet);
   }),
@@ -331,23 +381,20 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
     if (args.isMissing(0)) return ctx.host.sheetCount();
     const value = args.value(0);
     if (value instanceof ReferenceValue) return 1;
+    if (typeof value === 'string') {
+      const found = ctx.host.sheetFromName(value);
+      // TASK 124 (measured): SHEETS("foo") -> #VALUE! for an unknown name.
+      return found ? ctx.host.sheetCount() : error(ErrorCode.value);
+    }
+    // TASK 124 (measured): SHEETS(1) / SHEETS(0) -> #N/A (numbers are not valid arguments).
+    if (typeof value === 'number' || typeof value === 'boolean' || value === null || isError(value))
+      return error(ErrorCode.na);
     return ctx.host.sheetCount();
-  }),
-  define('AREAS', 1, 1, (args) => {
-    const value = args.value(0);
-    return value instanceof ReferenceValue ? value.areas.length : error(ErrorCode.value);
-  }),
-  define('FORMULATEXT', 1, 1, (args, ctx) => {
-    const value = args.value(0);
-    if (!(value instanceof ReferenceValue) || !value.areas.length) return error(ErrorCode.na);
-    const area = value.areas[0]!;
-    const formula = ctx.host.getFormulaText(area.sheet, area.r1, area.c1);
-    return formula ? `=${formula}` : error(ErrorCode.na);
   }),
   define(
     'LET',
     3,
-    255,
+    253,
     (args, ctx) => {
       const environment = { vars: new Map(ctx.env?.vars), parent: ctx.env };
       let index = 0;
@@ -367,7 +414,7 @@ export const LOGICAL_FUNCTIONS: DefinedFunction[] = [
   define(
     'LAMBDA',
     1,
-    255,
+    253,
     (args, ctx) => {
       const params: string[] = [];
       for (let index = 0; index < args.count - 1; index++) {

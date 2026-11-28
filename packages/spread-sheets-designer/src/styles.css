@@ -646,8 +646,9 @@
 /* Message boxes ---------------------------------------------------------- */
 .gc-designer-messagebox { width: 460px; min-height: 180px; margin-top: 240px; }
 .gc-messagebox-header { display: flex; align-items: center; gap: 12px; padding: 16px 18px 8px; }
-.gc-messagebox-icon { width: 28px; height: 28px; border-radius: 50%; background: #217346; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
+.gc-messagebox-icon { width: 28px; height: 28px; border-radius: 50%; background: #0078d4; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; } /* TASK 108: the trial's info icon is blue, not green */
 .gc-messagebox-icon-2 { background: #d88b00; }
+.gc-messagebox-icon-triangle { background: transparent; } /* TASK 108: SVG triangle instead of the circle */
 .gc-messagebox-icon-3 { background: #c42b1c; }
 .gc-messagebox-title { font-size: 15px; font-weight: 600; flex: 1 1 auto; }
 .gc-messagebox-text { padding: 8px 58px 16px; font-size: 13px; line-height: 20px; white-space: pre-wrap; flex: 1 1 auto; }
@@ -1871,8 +1872,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
   height: 20px; box-sizing: border-box; white-space: nowrap; margin: 0;
 }
 .gc-sparkline-gallery .gc-designer-group-content { display: flex; flex-wrap: wrap; padding: 0; margin-bottom: 6px; }
+/* TASK 116: the trial's sparkline gallery tiles measure 60x56 (8 tiles exactly fill the
+ * 480px content column; re-measured on `?side=official`: x 373,433,493,… y 143,221,…). */
 .sparkline-insert-item {
-  width: 56px; height: 52px; box-sizing: border-box; display: flex; align-items: center;
+  width: 60px; height: 56px; box-sizing: border-box; display: flex; align-items: center;
   justify-content: center; border-radius: 2px; cursor: default; user-select: none;
 }
 .sparkline-insert-item:hover { background: var(--sjs-color-background-hover); }
@@ -2131,7 +2134,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-t2c-columns { display: flex; gap: 24px; margin-top: 6px; }
 .gc-t2c-delimiters { display: grid; grid-template-columns: auto auto; grid-auto-flow: column; grid-template-rows: repeat(5, 20px); gap: 0 18px; align-content: start; min-width: 100px; }
 .gc-t2c-delimiters .gc-dialog-checkbox { min-height: 20px; height: 20px; gap: 6px; }
-.gc-t2c-other { width: 34px; height: 20px; margin-left: 4px; padding: 0 2px; }
+.gc-t2c-other { width: 34px; height: 20px; margin-left: 4px; padding: 0 2px; } /* TASK 108: the trial puts the Other box on the OTHER row (row 5), not at the grid's auto-flow head */
+.gc-t2c-delimiters .gc-t2c-other { grid-column: 2; grid-row: 5; }
 .gc-t2c-qualifier { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 .gc-t2c-qualifier-row { display: flex; align-items: center; gap: 8px; }
 .gc-t2c-qualifier-combo { width: 60px; }
@@ -3659,3 +3663,366 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-font-preview-group { border: 0; }
 .gc-font-preview-group::before { content: ''; position: absolute; left: 2px; top: 0; width: 346px; height: 96px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
 .gc-font-preview-group legend { margin-left: 8px; background: #fff; }
+
+/* TASK 107 -------------------------------------------------------------------
+ * Ribbon colour galleries (Home ▸ Font ▸ Background Colour / Font Colour, and the
+ * colour submenus of the Styles galleries): the trial's popup is 230x266 with a 220
+ * wide content box, 18x18 swatches laid out ten per row on a 22px pitch, a 20px group
+ * name above each group and two 24px footer rows ("No Color", "More Colors...").
+ * Our gallery used 244px-wide menus with 20px swatches (popup 254x207) — the grid and
+ * the group split were different from what the user sees side by side.
+ */
+.gc-designer-color-menu.gc-designer-color-picker { width: 220px; padding: 0; }
+.gc-designer-color-picker .gc-designer-color-menu-title { height: 20px; line-height: 20px; padding: 0 2px; }
+.gc-designer-color-picker .gc-designer-color-grid { grid-template-columns: repeat(10, 18px); column-gap: 4px; row-gap: 4px; padding: 5px 2px 2px; }
+.gc-designer-color-picker .gc-designer-color-cell { width: 18px; height: 18px; }
+.gc-designer-color-picker .gc-designer-color-picker-group + .gc-designer-color-picker-group { margin-top: 6px; }
+.gc-designer-color-menu-footer-row { display: flex; flex-direction: column; }
+
+/* Insert / Delete cells (Home > Cells > Insert|Delete > ...Cells..., context menu): the official frames the four options in a
+ * 1px light-grey group box 196px wide, 15px from the dialog edge, one option per 24px line (ours is 140px tall so it fits
+ * the fixed dialog body instead of being clipped). */
+.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group,
+.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group {
+  box-sizing: border-box; min-height: 140px; margin: 0 -5px; padding: 6px 5px 10px; border: 1px solid #d1d1d1;
+}
+.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group > .gc-custom-radio,
+.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group > .gc-custom-radio { display: flex; }
+/* TASK 109 */
+/* Conditional Format quick-rule dialogs (Greater Than…, Between…, Top 10 Items…, A Date
+   Occurring…, Duplicate Values…, Above/Below Average…). Sizes are the trial's measured
+   outer dialog boxes (paired probes 2026-11-24, docs/STATUS.md TASK 109): 460x159 for the
+   single-value rules, 681x159 for Between, 464x159 for Equal To / Text That Contains,
+   419x156 for A Date Occurring, 389x156 for Duplicate Values and the two Average rules,
+   442x156 for Top/Bottom 10 Items and 456x156 for the % variants. All markup, spacing and
+   the preview square below are our own. */
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"] { width: 460px; height: 159px; min-height: 159px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-between) { width: 681px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-equalTo),
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-textContains) { width: 464px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-dateOccurring) { width: 419px; height: 156px; min-height: 156px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-duplicate),
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-aboveAverage),
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-belowAverage) { width: 389px; height: 156px; min-height: 156px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-top10),
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-bottom10) { width: 442px; height: 156px; min-height: 156px; }
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-top10Percent),
+.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-bottom10Percent) { width: 456px; height: 156px; min-height: 156px; }
+.gc-cf-quick { display: flex; flex-direction: column; gap: 14px; padding: 4px 18px 0 18px; }
+.gc-cf-quick-prompt { font-weight: bold; line-height: 14px; }
+.gc-cf-quick-line { display: flex; align-items: center; gap: 8px; }
+.gc-cf-quick-value { width: 159px; }
+.gc-cf-quick-between .gc-cf-quick-value { width: 250px; }
+.gc-cf-quick-rank { width: 82px; }
+.gc-cf-quick-percent { margin-left: -4px; }
+.gc-cf-quick-preview { flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 2px; }
+.gc-cf-quick-select { width: 200px; }
+.gc-cf-quick-dateOccurring .gc-cf-quick-select,
+.gc-cf-quick-duplicate .gc-cf-quick-select { width: 100px; }
+.gc-cf-quick-aboveAverage .gc-cf-quick-select,
+.gc-cf-quick-belowAverage .gc-cf-quick-select { width: 176px; }
+.gc-cf-quick-range { white-space: nowrap; }
+
+/* TASK 109 */
+/* Ribbon dropdowns that host a nested flyout must not clip it (trial behaviour): the base
+ * rule's `overflow-y: auto` resolves `overflow-x: visible` to auto as well, which cuts the
+ * absolutely positioned `.gc-designer-submenu` at the parent's width (measured with
+ * elementFromPoint on ?side=ours: the Add Chart Element ▸ Legend/Data Labels/Chart Title
+ * flyouts existed in the DOM but the click landed on the sheet canvas). The conditional
+ * formatting menu already opts out individually (TASK 55); `:has()` covers every other
+ * flyout-hosting menu. */
+.gc-designer-ribbon-dropdown:has(.gc-designer-submenu) { overflow: visible; }
+
+/* TASK 109: the status bar stats render right-to-left like the trial (DOM order stays
+ * Sum/Count/Average — the trial floats them so Average ends up leftmost, Excel-style). */
+.gc-statusbar-stats { flex-direction: row-reverse; }
+
+/* TASK 109 (paired Playwright measurement pivot-designer.spec.ts, font probe
+ * .probe/t109/font-probe.mjs, and computed-style reads on the trial panel DOM): the trial
+ * renders the WHOLE pivot panel with its system stack `-apple-system, …, Helvetica, Arial`
+ * (12/16px -> Arial/Liberation metrics: 'PivotTable Fields' 130.4 x 17, 'Choose fields to
+ * add to report' 157.4, 'Filters' 32.7), while our Calibri-first stack resolves to the
+ * metric-compatible substitute (111 x 19 etc.). The trial's pivot DIALOGS conversely use
+ * Calibri-family metrics (12px 'Source Name:' at 68). Both stacks are plain font-family
+ * choices for OUR elements; no official CSS was read. */
+.gc-designer-pivot-table-fields,
+.gc-designer-pivot-table-fields .gc-panel-all,
+.gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.gc-designer-dialog .gc-value-field-dialog,
+.gc-designer-dialog .gc-value-field-dialog input,
+.gc-designer-dialog .gc-value-field-dialog button,
+.gc-designer-dialog .gc-value-field-dialog select { font-family: Calibri, 'Segoe UI', Arial, sans-serif; }
+/* With the Calibri-family label (68 wide) the trial's Source Name value sits at x=89
+ * (13 + 68 + 8 gap, measured in the paired pivot-designer.spec.ts run). The Field
+ * Settings second tab likewise lands at x=78 in the trial (77 left + the 1px selected
+ * frame our tab paints). */
+.gc-value-field-dialog .gc-pd-src { left: 89px; }
+.gc-field-settings-dialog .gc-pd-tab2 { left: 77px; }
+.gc-vfs-dialog .gc-pd-tab2 { left: 135px; }
+
+/* TASK 109: the Insert ▸ Charts dialog (trial box measured 658x568, category rows 30px
+ * with a 30x22 own-vector icon, the two preview boxes ~195x125, the selected one framed
+ * with a dotted outline). All sizes from black-box measurement; all art our own. */
+.gc-designer-dialog[data-template="insertChartDialogTemplate"] { width: 658px; height: 568px; min-height: 568px; }
+.gc-insert-chart-category { display: flex; align-items: center; gap: 8px; height: 30px; line-height: 30px; padding: 0 8px; }
+.gc-insert-chart-category-icon { flex: 0 0 30px; display: inline-flex; align-items: center; }
+.gc-insert-chart-previews { display: flex; gap: 30px; margin-top: 10px; }
+.gc-insert-chart-preview { width: 195px; height: 125px; border: 1px solid #e4e4e4; background: #fff; }
+.gc-insert-chart-preview.selected { border-style: dotted; border-color: #7f7f7f; }
+/* TASK 108: backstage File-menu pages (Open/Save/Import/Export/Print/Info) */
+.gc-designer-backstage-page { display: flex; align-items: flex-start; gap: 40px; padding: 14px 0 0 120px; }
+.gc-designer-backstage-page-main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.gc-designer-backstage-section { color: #217346; font-size: 20px; font-weight: 300; margin-bottom: 6px; }
+.gc-designer-backstage-subsection { font-size: 14px; color: var(--sjs-color-foreground); margin: 2px 0; }
+.gc-designer-backstage-flags { display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; }
+.gc-designer-backstage-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-check.group-start { margin-top: 11px; }
+.gc-designer-backstage-check input { margin: 0; }
+.gc-designer-backstage-formats { display: flex; flex-direction: column; width: 300px; margin-top: 34px; }
+.gc-designer-backstage-format { padding: 21px 14px; font-size: 13px; color: var(--sjs-color-foreground); cursor: default; border-radius: 2px; }
+.gc-designer-backstage-format:hover { background: #f2f2f2; }
+.gc-designer-backstage-format.selected { background: #ebebeb; }
+.gc-designer-backstage-actions { display: flex; gap: 14px; margin-top: 16px; }
+.gc-designer-backstage-actions-row { align-items: flex-end; }
+.gc-designer-backstage-big { width: 120px; min-height: 120px; border: 1px solid #d1d1d1; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; cursor: default; }
+.gc-designer-backstage-big:hover { background: #f5f5f5; }
+.gc-designer-backstage-big-label { font-size: 12px; color: var(--sjs-color-foreground); text-align: center; max-width: 108px; overflow-wrap: anywhere; }
+.gc-designer-backstage-filename { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.gc-designer-backstage-filename input { width: 190px; height: 24px; border: 1px solid #cfcfcf; padding: 0 6px; font-size: 13px; background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
+.gc-designer-backstage-password { width: 200px; height: 26px; border: 1px solid #cfcfcf; padding: 0 6px; font-size: 13px; margin: 4px 0 8px; background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
+.gc-designer-backstage-fields { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.gc-designer-backstage-field { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-field input, .gc-designer-backstage-field select { width: 258px; height: 26px; border: 1px solid #cfcfcf; padding: 0 6px; font-size: 13px; background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
+.gc-designer-backstage-field-inline { flex-direction: row; align-items: center; gap: 24px; margin-top: 14px; }
+.gc-designer-backstage-field-inline input, .gc-designer-backstage-field-inline select { width: 220px; }
+.gc-designer-backstage-select { position: relative; display: inline-block; }
+.gc-designer-backstage-select-button { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid #d1d1d1; background: #fff; padding: 7px 8px; cursor: default; text-align: left; }
+.gc-designer-backstage-select-button:hover { background: #f5f5f5; }
+.gc-designer-backstage-select-icon { flex: 0 0 auto; width: 34px; display: flex; justify-content: center; align-items: center; }
+.gc-designer-backstage-select-text { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.gc-designer-backstage-select-title { font-size: 13px; color: var(--sjs-color-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-designer-backstage-select-sub { font-size: 11px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-designer-backstage-select-caret { flex: 0 0 auto; border: 4px solid transparent; border-top-color: #555; margin-top: 12px; }
+.gc-designer-backstage-select-menu { position: absolute; left: 0; top: calc(100% - 1px); z-index: 12; background: #fff; border: 1px solid #c9c9c9; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.18); min-width: 100%; max-width: 420px; max-height: 262px; overflow: auto; }
+.gc-designer-backstage-select-item { padding: 6px 10px; cursor: default; display: flex; flex-direction: column; }
+.gc-designer-backstage-select-item:hover { background: #eaf3ee; }
+.gc-designer-backstage-select-item.selected { background: #e2eee6; }
+.gc-designer-backstage-page-icon { width: 22px; height: 28px; border: 1px solid #9aa4ab; background: #fff; position: relative; }
+.gc-designer-backstage-page-icon-narrow::after { content: ''; position: absolute; inset: 4px 6px; border: 1px solid #c4ccd2; }
+.gc-designer-backstage-page-icon-scale { border-color: #217346; color: #217346; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+.gc-designer-backstage-pages { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+.gc-designer-backstage-spin input { width: 54px; height: 22px; border: 1px solid #cfcfcf; padding: 0 4px; background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
+.gc-designer-backstage-link { color: #217346; font-size: 13px; cursor: default; text-decoration: underline; margin: 8px 0 0 8px; align-self: flex-start; }
+.gc-designer-backstage-check input:disabled { accent-color: #767676; opacity: 1; }
+.gc-designer-backstage-print-page { align-self: stretch; width: 100%; gap: 0; padding-right: 0; }
+.gc-designer-backstage-print-page .gc-designer-backstage-page-main { width: 330px; flex: 0 0 330px; }
+.gc-designer-backstage-preview { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; background: #f4f4f4; }
+.gc-designer-backstage-preview-area { flex: 1 1 auto; overflow: auto; display: flex; justify-content: center; padding: 20px; }
+.gc-designer-backstage-preview-canvas { background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25); flex: 0 0 auto; }
+.gc-designer-backstage-preview-pager { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 0 10px; font-size: 12px; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-preview-pager input { width: 44px; height: 20px; border: 1px solid #cfcfcf; text-align: center; background: #fff; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-pager-button { width: 24px; height: 22px; border: 1px solid #c9c9c9; background: #fff; cursor: default; font-size: 14px; line-height: 1; }
+.gc-designer-backstage-pager-button:disabled { color: #b5b5b5; }
+.gc-designer-backstage-info-row { display: flex; align-items: center; gap: 20px; min-height: 26px; }
+.gc-designer-backstage-info-label { width: 130px; flex: 0 0 130px; font-size: 13px; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-info-row input { width: 300px; height: 22px; border: 1px solid transparent; background: transparent; font-size: 13px; color: var(--sjs-color-foreground); }
+.gc-designer-backstage-info-row input::placeholder { color: #9e9e9e; }
+.gc-designer-backstage-info-row input:hover, .gc-designer-backstage-info-row input:focus { border-color: #cfcfcf; background: var(--sjs-color-background); }
+.gc-designer-backstage-info-value { font-size: 13px; color: var(--sjs-color-foreground); }
+.gc-designer-container[data-theme="dark"] .gc-designer-backstage-format:hover, .gc-designer-container[data-theme="dark"] .gc-designer-backstage-big:hover { background: #333334; }
+.gc-designer-container[data-theme="dark"] .gc-designer-backstage-format.selected, .gc-designer-container[data-theme="dark"] .gc-designer-backstage-select-item.selected { background: #3a3d41; }
+.gc-designer-container[data-theme="dark"] .gc-designer-backstage-select-button, .gc-designer-container[data-theme="dark"] .gc-designer-backstage-select-menu, .gc-designer-container[data-theme="dark"] .gc-designer-backstage-big, .gc-designer-container[data-theme="dark"] .gc-designer-backstage-pager-button { background: var(--sjs-color-background); }
+.gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview { background: #1e1e1e; }
+.gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview-canvas { background: #fff; }
+
+/* TASK 108 */
+/* Message boxes (official probe): a small card, title centered at the top with the X close,
+   the icon beside the message text, and the buttons centered in the footer. */
+.gc-designer-messagebox {
+  margin: auto; width: 340px; min-height: 156px;
+  background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke);
+  box-shadow: var(--sjs-shadow-8); border-radius: 8px;
+  display: flex; flex-direction: column; font-size: 12px;
+}
+.gc-designer-messagebox-overlay { align-items: center; }
+.gc-messagebox-header { height: 48px; align-items: flex-start; justify-content: center; position: relative; padding: 10px 18px 8px; }
+.gc-messagebox-header .gc-messagebox-title { font-size: 14.5px; font-weight: 400; line-height: 18px; flex: 0 1 auto; }
+.gc-messagebox-body { flex: 1 1 auto; display: flex; align-items: flex-start; gap: 14px; padding: 4px 20px 10px; min-height: 0; }
+.gc-messagebox-body .gc-messagebox-icon { flex: 0 0 auto; margin-top: 1px; }
+.gc-messagebox-body .gc-messagebox-text { flex: 1 1 auto; padding: 0; }
+.gc-designer-messagebox .gc-dialog-footer { flex: 0 0 auto; justify-content: center; padding: 0 12px 16px; }
+.gc-remove-duplicates .gc-rd-buttons { display: flex; border: 1px solid #d1d1d1; border-radius: 4px; padding: 0 6px; gap: 8px; width: auto; }
+.gc-remove-duplicates .gc-rd-header-spacer { flex: 0 0 12px; }
+.gc-remove-duplicates .gc-rd-buttons .gc-dialog-checkbox { flex: 0 0 auto; min-height: 0; }
+.gc-rd-list { width: auto; height: 128px; margin-top: 2px; }
+.gc-rd-item { height: 17px; min-height: 17px; }
+/* TASK 108 (trial probe): Group.../Ungroup... — a small card, Rows/Columns radios, OK/Cancel centered. */
+.gc-designer-dialog[data-template="group"], .gc-designer-dialog[data-template="ungroup"] { width: 204px; height: 188px; min-height: 188px; }
+.gc-designer-dialog[data-template="group"] .gc-dialog-footer, .gc-designer-dialog[data-template="ungroup"] .gc-dialog-footer { justify-content: center; padding: 0 12px 10px; flex-basis: 44px; }
+.gc-outline-axis { display: flex; flex-direction: column; gap: 6px; }
+.gc-outline-axis .gc-dialog-radio { min-height: 20px; }
+/* TASK 108 (trial probe): Goal Seek Status — a 405x198 card; message top-left (wraps),
+   Target value / Current value rows (bold values), Step + Pause stacked top-right, OK/Cancel bottom-right. */
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] { width: 405px; height: 198px; min-height: 198px; }
+.gc-goal-seek-message { font-size: 12px; line-height: 16px; padding: 0 110px 0 0; }
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-column-set { align-items: center; gap: 8px; margin-top: 8px; }
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-label { flex: 0 0 90px; }
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-value { font-weight: 700; flex: 1 1 auto; }
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-step { position: absolute; top: 44px; right: 16px; width: 83px; }
+.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-pause { position: absolute; top: 74px; right: 16px; width: 83px; }
+
+/* TASK 111 */
+/* Format Cells > Fill > "Fill Effect..." dialog — the trial's 503x597 layout: title bar,
+   Gradient/Color tab strip, radio column (One color, Two color [default], Preset — only the
+   Two color row is enabled), Color 1 / Color 2 dropdowns, Shading styles group (6 radios),
+   Variants (4 drawn tiles), Sample preview and OK/Cancel in the footer. */
+.gc-fill-effect-dialog { position: relative; z-index: 42; box-sizing: border-box; width: 503px; height: 597px; border: 1px solid #d1d1d1; border-radius: 6px; background: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25); overflow: hidden; font-size: 12px; color: #242424; }
+.gc-fill-effect-title { display: flex; align-items: center; justify-content: center; height: 34px; border-bottom: 1px solid #e4e4e4; font-size: 13px; }
+.gc-fill-effect-close { position: absolute; right: 8px; top: 9px; width: 16px; height: 16px; cursor: pointer; }
+.gc-fill-effect-close::before, .gc-fill-effect-close::after { content: ''; position: absolute; left: 1px; top: 7px; width: 14px; height: 1.5px; background: #666; }
+.gc-fill-effect-close::before { transform: rotate(45deg); }
+.gc-fill-effect-close::after { transform: rotate(-45deg); }
+.gc-fill-effect-tabs { display: flex; gap: 0; padding: 10px 14px 0; border-bottom: 1px solid #d1d1d1; }
+.gc-fill-effect-tabs .gc-designer-tabs-nav-item { height: 30px; line-height: 30px; padding: 0 8px; cursor: pointer; }
+.gc-fill-effect-tabs .gc-designer-tabs-nav-item.selected { border-bottom: 2px solid #00b050; font-weight: 600; }
+.gc-fill-effect-tab-disabled { color: #aaa !important; cursor: default !important; }
+.gc-fill-effect-body { position: relative; height: calc(100% - 34px - 46px); }
+.gc-fill-effect-colors { position: absolute; left: 33px; top: 36px; width: 120px; }
+.gc-fill-effect-colors .gc-custom-radio { display: flex; height: 24px; }
+.gc-fill-effect-c1 { position: absolute; left: 185px; top: 32px; }
+.gc-fill-effect-c2 { position: absolute; left: 185px; top: 70px; }
+.gc-fe-c1-label, .gc-fe-c2-label { position: static !important; margin-bottom: 3px; }
+.gc-fill-effect-body .gc-num-colordd { width: 140px; }
+.gc-fe-shading { position: absolute; left: 34px; top: 250px; width: 130px; height: 160px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 8px 8px; }
+.gc-fe-shading legend, .gc-fe-variants legend, .gc-fe-sample legend { font-size: 12px; color: #242424; padding: 0 4px; }
+.gc-fe-variants { position: absolute; left: 174px; top: 250px; width: 166px; height: 165px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 9px 8px; display: grid; grid-template-columns: 59px 59px; grid-auto-rows: 66px; gap: 10px 6px; justify-content: space-between; align-content: start; }
+.gc-fe-variants legend { margin-left: 4px; }
+.gc-fe-variant { width: 59px; height: 66px; border: 1px solid #777; cursor: pointer; box-sizing: border-box; }
+.gc-fe-variant.selected { outline: 2px solid #00b050; outline-offset: -1px; }
+.gc-fe-sample { position: absolute; left: 354px; top: 250px; width: 110px; height: 165px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 13px 8px; }
+.gc-fe-sample-box { width: 82px; height: 82px; border: 1px solid #777; box-sizing: border-box; margin-top: 2px; }
+.gc-fill-effect-dialog .gc-fill-subdialog-buttons { position: absolute; right: 16px; bottom: 14px; margin: 0; }
+.gc-fill-effect-dialog .gc-dialog-primary { background: #00b050; border-color: #00b050; color: #fff; }
+
+/* TASK 111 */
+/* Find and Replace: the trial grows the dialog on the Replace tab (extra "Replace with"
+   row and the wider footer): 527x241 collapsed, 527x301 with Option open, 527x517 with the
+   Find All results — vs 508x205/265/481 on the Find tab (trial-measured 2026-11-24). */
+.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"] { width: 527px; height: 241px; min-height: 241px; }
+.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"]:has(.gc-find-options) { height: 301px; min-height: 301px; }
+.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"]:has(.gc-find-results-section) { height: 517px; min-height: 517px; }
+
+/* TASK 111 (2): Spread Settings groups whose right column is a plain list draw as ONE
+   full-width box (the legend rule spans the tab) with the columns top-aligned — trial
+   behaviour in the ScrollBars / Tab Strip / Clipboard tabs. */
+.gc-setting-group-wide { width: 100%; box-sizing: border-box; }
+.gc-setting-group-cols { display: flex; align-items: flex-start; }
+.gc-setting-group-cols > .gc-setting-group-col { min-width: 0; }
+.gc-setting-group-cols > .gc-setting-group-col:first-child { flex: 0 0 var(--gc-setting-column, 350px); }
+.gc-setting-group-cols > .gc-setting-group-col:last-child { flex: 1 1 auto; }
+.gc-setting-group-cols .gc-setting-line,
+.gc-setting-group-cols .gc-setting-checkbox,
+.gc-setting-group-cols .gc-setting-radios,
+.gc-setting-group-cols .gc-setting-block { margin-left: 4px; }
+
+/* TASK 116 --------------------------------------------------------------- */
+/* Select Data Source dialog (Chart Design ▸ Data). Geometry transcribed from the
+ * trial's dialog box (706x448: full-width data-range row, centred Switch Row/Column
+ * button with the two curved arrows, a 300px Legend Entries panel and a 320px
+ * Horizontal (Category) Axis Labels panel, Hidden and Empty Cells under them). */
+.sd-select-data { display: flex; flex-direction: column; gap: 8px; min-width: 674px; padding: 4px 0 0; }
+.sd-select-data-range { display: flex; align-items: center; gap: 10px; }
+.sd-select-data-range > label { font-size: 13px; white-space: nowrap; }
+.sd-select-data-range > input { flex: 1 1 auto; height: 24px; }
+.sd-select-data-pick { width: 24px; height: 22px; padding: 0; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.sd-select-data-switch { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; }
+.sd-select-data-switch .sd-switch-row-column { display: inline-flex; align-items: center; gap: 6px; width: 170px; justify-content: center; }
+.sd-switch-arrow { width: 62px; height: 34px; border: 1px solid #b6b6b6; border-bottom: 0; border-right: 0; }
+.sd-switch-arrow-left { border-radius: 0 0 0 14px; border-left: 0; }
+.sd-switch-arrow-right { border-radius: 0 0 14px 0; border-right: 0; }
+.sd-select-data-panels { display: flex; gap: 34px; }
+.sd-select-data-panel { display: flex; flex-direction: column; gap: 4px; }
+.sd-select-data-panel:first-child { width: 302px; }
+.sd-select-data-panel:last-child { width: 320px; }
+.sd-select-data-panel-title { font-size: 13px; }
+.sd-select-data-toolbar { display: flex; align-items: center; gap: 2px; height: 26px; }
+.sd-select-data-toolbar > button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); font-size: 12px; cursor: pointer; }
+.sd-select-data-toolbar > button.sd-move { width: 32px; padding: 0; justify-content: center; }
+.sd-caret { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.sd-caret-up { border-bottom: 6px solid #808080; }
+.sd-caret-down { border-top: 6px solid #808080; }
+.sd-select-data-list { height: 182px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); overflow: auto; }
+.sd-select-data-item { padding: 6px 10px; font-size: 12px; }
+.sd-select-data-item.selected { background: #dce6f1; }
+.sd-hidden-empty { width: 182px; }
+.sd-hidden-empty-body { display: flex; flex-direction: column; gap: 10px; min-width: 240px; padding: 4px 2px; }
+.sd-hidden-empty-line { display: flex; gap: 14px; align-items: flex-start; }
+.sd-hidden-empty-caption { font-size: 12px; white-space: nowrap; }
+.sd-hidden-empty-radios { display: flex; flex-direction: column; gap: 6px; }
+.sd-radio-row, .sd-check-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.gc-designer-dialog[data-template="selectDataDialogTemplate"] { width: 706px; height: 448px; min-height: 448px; margin-top: 136px; }
+.gc-designer-dialog[data-template="addSeriesDialogTemplate"],
+.gc-designer-dialog[data-template="editSeriesDialogTemplate"] { width: 213px; height: 181px; min-height: 181px; }
+.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] { width: 213px; height: 148px; min-height: 148px; }
+.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] { width: 330px; height: 208px; min-height: 208px; }
+.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-header,
+.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-header,
+.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-header,
+.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
+.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-footer,
+.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-footer,
+.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-footer,
+.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
+.sd-series-field { width: 159px; }
+
+/* TASK 121: keyboard-only operation on Windows — focus rings for every dialog control,
+   the context-menu keyboard highlight and the combo-box popup highlight. */
+.gc-dialog-input:focus-visible,
+.gc-dialog-textarea:focus-visible,
+.gc-dialog-button:focus-visible,
+.gc-dialog-secondary:focus-visible,
+.gc-dialog-tab:focus-visible,
+.gc-dialog-close:focus-visible,
+.gc-messagebox .gc-dialog-close:focus-visible {
+  outline: 2px solid #217346;
+  outline-offset: 1px;
+}
+.gc-custom-select-field:focus-visible {
+  outline: 2px solid #217346;
+  outline-offset: 1px;
+}
+.gc-custom-select-field:focus:not(:focus-visible) {
+  outline: 2px solid #217346;
+}
+.gc-custom-select-list .gc-dialog-list-item.active {
+  background: var(--sjs-color-background-hover);
+  outline: 1px solid #217346;
+  outline-offset: -1px;
+}
+.gc-custom-checkbox-box:focus-visible,
+.gc-custom-radio:focus-visible,
+.gc-dialog-list-item:focus-visible,
+.gc-move-copy-list .gc-dialog-list-item:focus-visible,
+.gc-unhide-sheet-list:focus-visible,
+.gc-name-list tr:focus-visible,
+.gc-name-filter-field:focus-visible {
+  outline: 2px solid #217346;
+  outline-offset: 1px;
+}
+.gc-designer-context-item-active {
+  background: var(--sjs-color-background-hover);
+}
+.gc-designer-container[data-theme="dark"] .gc-designer-context-item-active { background: #d3f0e0; }
+
+/* TASK 122: Italian captions longer than the 70px cap of the big-command buttons
+ * (Orientamento, Matematiche, Associazione foglio). min-width:min-content widens a
+ * button only when a single unbreakable word is wider than today's cap; every
+ * English caption of these three buttons is shorter than the cap, so the English
+ * layout is unchanged. */
+.gc-designer-ribbon-list-large[data-command="ribbon.orientation"],
+.gc-designer-ribbon-list-large[data-command="ribbon.formulaMathTrig"],
+.gc-designer-ribbon-list-large[data-command="ribbon.templateDesignMode"] { min-width: min-content; }
+
+/* TASK 128: the backstage "Save File" dialog (File ▸ Export). Same dialog shell as the
+ * message box, two stacked fields (File Name + extension suffix, File Type combo). */
+.gc-designer-savefile .gc-designer-savefile-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }

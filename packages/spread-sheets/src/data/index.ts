@@ -1,4 +1,4 @@
-import { notImplemented } from '../not-implemented.js';
+import { instanceProperties, notImplemented } from '../not-implemented.js';
 import { parseFormula, type AstNode } from '../calc/parser.js';
 import { Evaluator, type EvalHost } from '../calc/evaluate.js';
 import { CalcArray, type Value } from '../calc/values.js';
@@ -1211,3 +1211,11 @@ export class View {
   async cancelChanges(): Promise<void> { await this.table?.cancelChanges(); }
   async submitChanges(): ReturnType<Table['submitChanges']> { return this.table?.submitChanges(); }
 }
+
+// The declared data properties of the GC.Data records: the trial stores them on
+// every instance (probe t105 `dmNew`/`tblAfterFetch`/`viewNew`), the model code
+// above assigns the real values there; the lazy prototype accessors give each
+// member its own descriptor (TASK 105).
+instanceProperties(DataManager, 'relationships', 'tables');
+instanceProperties(Table, 'columns', 'name', 'options', 'views');
+instanceProperties(View, 'autoFilter', 'autoSort');

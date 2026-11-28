@@ -1,24 +1,62 @@
 /** Additional financial functions: coupons, bonds, discount instruments. */
-import { Args} from '../evaluate.js';
+import { Args } from '../evaluate.js';
 import {
+  CalcArray,
   CalcError,
   ErrorCode,
-  ScalarValue,
+  ReferenceValue,
   Value,
   dateToSerial,
   error,
   normalizeNumber,
+  parseNumberText,
   serialToDate,
 } from '../values.js';
 import { type DefinedFunction, define } from './common.js';
 import { days360 } from './date.js';
 
-const DAY = 86400000;
-
-function serialOf(value: ScalarValue): number {
-  if (typeof value === 'number') return value;
+// TASK 124 (measured on the trial): every date argument of the bond/discount
+// functions is a strict scalar — a multi-cell range answers #VALUE!, text that is
+// not a number answers #VALUE!, an empty cell answers #VALUE!, an error value is
+// propagated, TRUE/FALSE coerce to 1/0, numeric text coerces.
+function dateArg(args: Args, index: number): number | CalcError {
+  let value = args.value(index);
+  // A single-cell reference reads through (its error value propagates, measured);
+  // only non-intersecting / multi-cell references answer #VALUE!.
+  if (value instanceof ReferenceValue) {
+    const areas = value.areas;
+    if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+      value = args.environment().host.getCellValue(areas[0]!.sheet, areas[0]!.r1, areas[0]!.c1) as Value;
+    } else return error(ErrorCode.value);
+  }
+  if (value instanceof CalcError) return value;
+  if (isReferenceLike(value)) return error(ErrorCode.value);
+  if (value === null || (value as unknown) === undefined) return error(ErrorCode.value);
+  if (typeof value === 'number') return Number.isFinite(value) ? value : error(ErrorCode.num);
   if (value instanceof Date) return dateToSerial(value);
-  return NaN;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (typeof value === 'string') {
+    const parsed = parseNumberText(value);
+    return parsed !== undefined ? parsed : error(ErrorCode.value);
+  }
+  return error(ErrorCode.value);
+}
+
+function isReferenceLike(value: unknown): boolean {
+  return value instanceof ReferenceValue || value instanceof CalcArray || Array.isArray(value);
+}
+
+// TASK 124 (measured): basis must be an integer 0..4, otherwise #NUM!.
+function basisArg(args: Args, index: number): number | CalcError {
+  if (args.isMissing(index)) return 0;
+  const basis = Math.trunc(args.number(index));
+  if (basis < 0 || basis > 4) return error(ErrorCode.num);
+  return basis;
+}
+
+// Serials far outside the supported calendar (Excel max 2958465) are invalid dates.
+function validSerial(serial: number): boolean {
+  return Number.isFinite(serial) && serial >= -695755 && serial <= 2958465;
 }
 
 function roundDate(serial: number): Date {
@@ -119,6 +157,18 @@ function priceValue(
 function isErr(value: unknown): value is CalcError {
   return typeof value === 'object' && value !== null && 'error' in (value as object);
 }
+
+// COUP*: (settlement, maturity, frequency, [basis]) with the trial's scalar/basis rules.
+function coupSchedule(args: Args): CouponSchedule | CalcError {
+  const settlement = dateArg(args, 0);
+  const maturity = dateArg(args, 1);
+  const basis = basisArg(args, 3);
+  if (isErr(settlement)) return settlement;
+  if (isErr(maturity)) return maturity;
+  if (isErr(basis)) return basis;
+  if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+  return couponSchedule(settlement, maturity, Math.trunc(args.number(2)), basis);
+}
 function yieldValue(
   settlementSerial: number,
   maturitySerial: number,
@@ -170,23 +220,28 @@ function odds(
   args: Args,
   mode: 'price' | 'yield',
 ): Value {
-  const settlement = serialOf(args.scalar(0));
-  const maturity = serialOf(args.scalar(1));
-  const issue = serialOf(args.scalar(2));
-  const firstCoupon = serialOf(args.scalar(3));
+  const settlement = dateArg(args, 0);
+  const maturity = dateArg(args, 1);
+  const issue = dateArg(args, 2);
+  const firstCoupon = dateArg(args, 3);
+  const basis = basisArg(args, 8);
+  if (isErr(settlement)) return settlement;
+  if (isErr(maturity)) return maturity;
+  if (isErr(issue)) return issue;
+  if (isErr(firstCoupon)) return firstCoupon;
+  if (isErr(basis)) return basis;
+  if (!validSerial(settlement) || !validSerial(maturity) || !validSerial(issue) || !validSerial(firstCoupon)) return error(ErrorCode.num);
   const rate = args.number(4);
   if (mode === 'price') {
     const yieldRate = args.number(5);
     const redemption = args.number(6);
     const frequency = Math.trunc(args.number(7));
-    const basis = args.isMissing(8) ? 0 : Math.trunc(args.number(8));
     const value = priceValue(settlement, maturity, rate, yieldRate, redemption, frequency, basis);
     return isErr(value) ? value : numericResult(value);
   }
   const price = args.number(5);
   const redemption = args.number(6);
   const frequency = Math.trunc(args.number(7));
-  const basis = args.isMissing(8) ? 0 : Math.trunc(args.number(8));
   const value = yieldValue(settlement, maturity, rate, price, redemption, frequency, basis);
   void issue;
   void firstCoupon;
@@ -200,137 +255,208 @@ function numericResult(value: number): number | CalcError {
 
 export const FINANCIAL_EXTRA_FUNCTIONS: DefinedFunction[] = [
   define('COUPPCD', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : Math.round(dateToSerial(schedule.previous));
   }),
   define('COUPNCD', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : Math.round(dateToSerial(schedule.next));
   }),
   define('COUPNUM', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : schedule.periods;
   }),
   define('COUPDAYS', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : Math.round(schedule.daysInPeriod);
   }),
   define('COUPDAYBS', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : Math.round(schedule.daysFromPrevious);
   }),
   define('COUPDAYSNC', 3, 4, (args) => {
-    const schedule = couponSchedule(serialOf(args.scalar(0)), serialOf(args.scalar(1)), Math.trunc(args.number(2)));
+    const schedule = coupSchedule(args);
     return isErr(schedule) ? schedule : Math.round(schedule.daysToNext);
   }),
   define('PRICE', 6, 7, (args) => {
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 6);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const value = priceValue(
-      serialOf(args.scalar(0)),
-      serialOf(args.scalar(1)),
+      settlement,
+      maturity,
       args.number(2),
       args.number(3),
       args.number(4),
       Math.trunc(args.number(5)),
-      args.isMissing(6) ? 0 : Math.trunc(args.number(6)),
+      basis,
     );
     return isErr(value) ? value : numericResult(value);
   }),
   define('YIELD', 6, 7, (args) => {
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 6);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const value = yieldValue(
-      serialOf(args.scalar(0)),
-      serialOf(args.scalar(1)),
+      settlement,
+      maturity,
       args.number(2),
       args.number(3),
       args.number(4),
       Math.trunc(args.number(5)),
-      args.isMissing(6) ? 0 : Math.trunc(args.number(6)),
+      basis,
     );
     return numericResult(value);
   }),
   define('DURATION', 5, 6, (args) => {
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 5);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const value = durationValue(
-      serialOf(args.scalar(0)),
-      serialOf(args.scalar(1)),
+      settlement,
+      maturity,
       args.number(2),
       args.number(3),
       Math.trunc(args.number(4)),
-      args.isMissing(5) ? 0 : Math.trunc(args.number(5)),
+      basis,
     );
     return isErr(value) ? value : numericResult(value);
   }),
   define('MDURATION', 5, 6, (args) => {
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 5);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const value = durationValue(
-      serialOf(args.scalar(0)),
-      serialOf(args.scalar(1)),
+      settlement,
+      maturity,
       args.number(2),
       args.number(3),
       Math.trunc(args.number(4)),
-      args.isMissing(5) ? 0 : Math.trunc(args.number(5)),
+      basis,
     );
     if (isErr(value)) return value;
     return numericResult(value / (1 + args.number(3) / args.number(4)));
   }),
   define('DISC', 4, 5, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
     const price = args.number(2);
     const redemption = args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const days = basisDays(settlement, maturity, basis);
+    const days = basisDays(settlementDate, maturityDate, basis);
     if (days <= 0 || price <= 0 || redemption <= 0) return error(ErrorCode.num);
-    return numericResult(((redemption - price) / redemption) * (yearBasis(basis, settlement, maturity) / days));
+    return numericResult(((redemption - price) / redemption) * (yearBasis(basis, settlementDate, maturityDate) / days));
   }),
   define('INTRATE', 4, 5, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
     const investment = args.number(2);
     const redemption = args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const days = basisDays(settlement, maturity, basis);
+    const days = basisDays(settlementDate, maturityDate, basis);
     if (days <= 0) return error(ErrorCode.num);
-    return numericResult(((redemption - investment) / investment) * (yearBasis(basis, settlement, maturity) / days));
+    return numericResult(((redemption - investment) / investment) * (yearBasis(basis, settlementDate, maturityDate) / days));
   }),
   define('RECEIVED', 4, 5, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
     const investment = args.number(2);
     const discount = args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const days = basisDays(settlement, maturity, basis);
-    const denominator = 1 - (discount * days) / yearBasis(basis, settlement, maturity);
+    const days = basisDays(settlementDate, maturityDate, basis);
+    if (days <= 0) return error(ErrorCode.num);
+    const denominator = 1 - (discount * days) / yearBasis(basis, settlementDate, maturityDate);
     if (denominator === 0) return error(ErrorCode.num);
     return numericResult(investment / denominator);
   }),
   define('PRICEDISC', 4, 5, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
     const discount = args.number(2);
     const redemption = args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const days = basisDays(settlement, maturity, basis);
-    return numericResult(redemption - (discount * redemption * days) / yearBasis(basis, settlement, maturity));
+    const days = basisDays(settlementDate, maturityDate, basis);
+    if (days <= 0) return error(ErrorCode.num);
+    return numericResult(redemption - (discount * redemption * days) / yearBasis(basis, settlementDate, maturityDate));
   }),
   define('YIELDDISC', 4, 5, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
     const price = args.number(2);
     const redemption = args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const days = basisDays(settlement, maturity, basis);
+    const days = basisDays(settlementDate, maturityDate, basis);
     if (days <= 0 || price <= 0) return error(ErrorCode.num);
-    return numericResult(((redemption - price) / price) * (yearBasis(basis, settlement, maturity) / days));
+    return numericResult(((redemption - price) / price) * (yearBasis(basis, settlementDate, maturityDate) / days));
   }),
   define('PRICEMAT', 5, 6, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
-    const issue = roundDate(serialOf(args.scalar(2)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const issue = dateArg(args, 2);
+    const basis = basisArg(args, 5);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(issue)) return issue;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity) || !validSerial(issue)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
+    const issueDate = roundDate(issue);
     const rate = args.number(3);
     const yieldRate = args.number(4);
-    const basis = args.isMissing(5) ? 0 : Math.trunc(args.number(5));
-    const daysIssueToSettlement = basisDays(issue, settlement, basis);
-    const daysIssueToMaturity = basisDays(issue, maturity, basis);
-    const daysSettlementToMaturity = basisDays(settlement, maturity, basis);
-    const b = yearBasis(basis, issue, maturity);
+    // TASK 124 (measured): the trial answers #NUM! when issue is not before settlement
+    // or settlement is not before maturity.
+    const daysIssueToSettlement = basisDays(issueDate, settlementDate, basis);
+    const daysIssueToMaturity = basisDays(issueDate, maturityDate, basis);
+    const daysSettlementToMaturity = basisDays(settlementDate, maturityDate, basis);
+    if (daysIssueToSettlement < 0 || daysSettlementToMaturity <= 0 || daysIssueToMaturity < 0) return error(ErrorCode.num);
+    const b = yearBasis(basis, issueDate, maturityDate);
     const value =
       (100 + (rate * 100 * daysIssueToMaturity) / b) /
         (1 + (yieldRate * daysSettlementToMaturity) / b) -
@@ -338,91 +464,128 @@ export const FINANCIAL_EXTRA_FUNCTIONS: DefinedFunction[] = [
     return numericResult(value);
   }),
   define('YIELDMAT', 5, 6, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
-    const issue = roundDate(serialOf(args.scalar(2)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    const issue = dateArg(args, 2);
+    const basis = basisArg(args, 5);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (isErr(issue)) return issue;
+    if (isErr(basis)) return basis;
+    if (!validSerial(settlement) || !validSerial(maturity) || !validSerial(issue)) return error(ErrorCode.num);
+    const settlementDate = roundDate(settlement);
+    const maturityDate = roundDate(maturity);
+    const issueDate = roundDate(issue);
     const rate = args.number(3);
     const price = args.number(4);
-    const basis = args.isMissing(5) ? 0 : Math.trunc(args.number(5));
-    const b = yearBasis(basis, issue, maturity);
-    const dim = basisDays(issue, maturity, basis);
-    const a = basisDays(issue, settlement, basis);
-    const dsm = basisDays(settlement, maturity, basis);
+    const b = yearBasis(basis, issueDate, maturityDate);
+    // TASK 124 (measured, YIELDMAT(1,2,3,4,5) = 4680): the trial charges the issue->
+    // maturity and issue->settlement day counts as magnitudes but requires maturity > settlement.
+    const dim = Math.abs(basisDays(issueDate, maturityDate, basis));
+    const a = Math.abs(basisDays(issueDate, settlementDate, basis));
+    const dsm = basisDays(settlementDate, maturityDate, basis);
     if (dsm <= 0) return error(ErrorCode.num);
     const value =
       ((100 + (rate * 100 * dim) / b) / (price + (rate * 100 * a) / b) - 1) * (b / dsm);
     return numericResult(value);
   }),
   define('TBILLPRICE', 3, 3, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const discount = args.number(2);
-    const days = Math.round((maturity.getTime() - settlement.getTime()) / DAY);
+    // TASK 124 (measured, TBILLPRICE(0.1,100,20) = -455): the day count is the raw
+    // serial difference (fractions kept) and must be in (0, 365].
+    const days = maturity - settlement;
     if (days <= 0 || days > 365) return error(ErrorCode.num);
     return numericResult(100 * (1 - (discount * days) / 360));
   }),
   define('TBILLYIELD', 3, 3, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const price = args.number(2);
-    const days = Math.round((maturity.getTime() - settlement.getTime()) / DAY);
+    const days = maturity - settlement;
     if (days <= 0 || days > 365 || price <= 0) return error(ErrorCode.num);
     return numericResult(((100 - price) / price) * (360 / days));
   }),
   define('TBILLEQ', 3, 3, (args) => {
-    const settlement = roundDate(serialOf(args.scalar(0)));
-    const maturity = roundDate(serialOf(args.scalar(1)));
+    const settlement = dateArg(args, 0);
+    const maturity = dateArg(args, 1);
+    if (isErr(settlement)) return settlement;
+    if (isErr(maturity)) return maturity;
+    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
     const discount = args.number(2);
-    const days = Math.round((maturity.getTime() - settlement.getTime()) / DAY);
+    const days = maturity - settlement;
     if (days <= 0 || days > 365) return error(ErrorCode.num);
-    return numericResult((365 * discount) / (360 - discount * days));
+    const denominator = 360 - discount * days;
+    if (denominator <= 0) return error(ErrorCode.num);
+    return numericResult((365 * discount) / denominator);
   }),
   define('ACCRINTM', 3, 5, (args) => {
-    const issue = roundDate(serialOf(args.scalar(0)));
-    const settlement = roundDate(serialOf(args.scalar(1)));
+    const issue = dateArg(args, 0);
+    const settlement = dateArg(args, 1);
+    const basis = basisArg(args, 4);
+    if (isErr(issue)) return issue;
+    if (isErr(settlement)) return settlement;
+    if (isErr(basis)) return basis;
+    if (!validSerial(issue) || !validSerial(settlement)) return error(ErrorCode.num);
+    const issueDate = roundDate(issue);
+    const settlementDate = roundDate(settlement);
     const rate = args.number(2);
     const par = args.isMissing(3) ? 1000 : args.number(3);
-    const basis = args.isMissing(4) ? 0 : Math.trunc(args.number(4));
-    const b = yearBasis(basis, issue, settlement);
-    const days = basisDays(issue, settlement, basis);
+    const b = yearBasis(basis, issueDate, settlementDate);
+    const days = basisDays(issueDate, settlementDate, basis);
+    if (days <= 0) return error(ErrorCode.num);
     return numericResult((par * rate * days) / b);
   }),
   define('ACCRINT', 6, 8, (args) => {
-    const issue = roundDate(serialOf(args.scalar(0)));
-    const firstCoupon = roundDate(serialOf(args.scalar(1)));
-    const settlement = roundDate(serialOf(args.scalar(2)));
+    // TASK 124 (measured on the trial): the trial's ACCRINT is the simple accrual
+    // par*rate*days(issue,settlement)/year — the first-interest argument only has to
+    // be a valid date, and frequency must be 1/2/4 (ACCRINT(1,2,3,4,5,2,0) = 0.111111111111111).
+    const issue = dateArg(args, 0);
+    const firstCoupon = dateArg(args, 1);
+    const settlement = dateArg(args, 2);
+    const basis = basisArg(args, 6);
+    if (isErr(issue)) return issue;
+    if (isErr(firstCoupon)) return firstCoupon;
+    if (isErr(settlement)) return settlement;
+    if (isErr(basis)) return basis;
+    if (!validSerial(issue) || !validSerial(firstCoupon) || !validSerial(settlement)) return error(ErrorCode.num);
     const rate = args.number(3);
     const par = args.isMissing(4) ? 1000 : args.number(4);
     const frequency = Math.trunc(args.number(5));
-    const basis = args.isMissing(6) ? 0 : Math.trunc(args.number(6));
-    const b = yearBasis(basis, issue, settlement);
-    const months = 12 / frequency;
-    let accrued = 0;
-    let periodStart = new Date(issue);
-    let periodEnd = new Date(firstCoupon);
-    if (settlement <= firstCoupon) {
-      const days = basisDays(issue, settlement, basis);
-      return numericResult((par * rate * days) / b);
-    }
-    const coupon = (par * rate) / frequency;
-    while (periodEnd <= settlement) {
-      accrued += coupon;
-      periodStart = periodEnd;
-      periodEnd = addMonths(periodEnd, months);
-    }
-    accrued += (coupon * basisDays(periodStart, settlement, basis)) / basisDays(periodStart, periodEnd, basis);
-    return numericResult(accrued);
+    if (frequency !== 1 && frequency !== 2 && frequency !== 4) return error(ErrorCode.num);
+    const issueDate = roundDate(issue);
+    const settlementDate = roundDate(settlement);
+    const b = yearBasis(basis, issueDate, settlementDate);
+    const days = basisDays(issueDate, settlementDate, basis);
+    if (days <= 0) return error(ErrorCode.num);
+    return numericResult((par * rate * days) / b);
   }),
   define('AMORLINC', 6, 7, (args) => {
     const cost = args.number(0);
-    const purchased = roundDate(serialOf(args.scalar(1)));
-    const firstPeriod = roundDate(serialOf(args.scalar(2)));
+    const purchased = dateArg(args, 1);
+    const firstPeriod = dateArg(args, 2);
+    const basis = basisArg(args, 6);
+    if (isErr(purchased)) return purchased;
+    if (isErr(firstPeriod)) return firstPeriod;
+    if (isErr(basis)) return basis;
+    if (!validSerial(purchased) || !validSerial(firstPeriod)) return error(ErrorCode.num);
     const salvage = args.number(3);
     const period = Math.trunc(args.number(4));
     const rate = args.number(5);
     if (rate <= 0 || cost <= 0) return error(ErrorCode.num);
-    const fullPeriodDays = basisDays(purchased, firstPeriod, args.isMissing(6) ? 0 : Math.trunc(args.number(6)));
-    const firstDepreciation = cost * rate * (fullPeriodDays / yearBasis(args.isMissing(6) ? 0 : Math.trunc(args.number(6)), purchased, firstPeriod));
+    if (firstPeriod <= purchased) return error(ErrorCode.num);
+    const purchasedDate = roundDate(purchased);
+    const firstPeriodDate = roundDate(firstPeriod);
+    const fullPeriodDays = basisDays(purchasedDate, firstPeriodDate, basis);
+    const fullPeriodYears = fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate);
+    const firstDepreciation = cost * rate * fullPeriodYears;
     let depreciation: number;
     if (period === 0) depreciation = firstDepreciation;
     else {
@@ -435,19 +598,30 @@ export const FINANCIAL_EXTRA_FUNCTIONS: DefinedFunction[] = [
   }),
   define('AMORDEGRC', 6, 7, (args) => {
     const cost = args.number(0);
-    const purchased = roundDate(serialOf(args.scalar(1)));
-    const firstPeriod = roundDate(serialOf(args.scalar(2)));
+    const purchased = dateArg(args, 1);
+    const firstPeriod = dateArg(args, 2);
+    const basis = basisArg(args, 6);
+    if (isErr(purchased)) return purchased;
+    if (isErr(firstPeriod)) return firstPeriod;
+    if (isErr(basis)) return basis;
+    if (!validSerial(purchased) || !validSerial(firstPeriod)) return error(ErrorCode.num);
     const salvage = args.number(3);
     const period = Math.trunc(args.number(4));
     const rate = args.number(5);
-    if (rate <= 0 || cost <= 0) return error(ErrorCode.num);
+    // TASK 124 (measured): the trial answers #NUM! unless 1/rate is a whole useful-life
+    // (rate 0.1/0.5/1 are accepted; 0.9/1.5/6 answer #NUM!).
+    if (rate <= 0) return error(ErrorCode.num);
     const life = 1 / rate;
-    const coefficient = life < 3 ? 1 : life < 5 ? 1.5 : life < 7 ? 2 : 2.5;
+    const wholeLife = Math.round(life);
+    if (wholeLife < 1 || Math.abs(life - wholeLife) > 1e-9) return error(ErrorCode.num);
+    if (firstPeriod <= purchased) return error(ErrorCode.num);
+    const coefficient = wholeLife < 4 ? 1 : wholeLife < 5 ? 1.5 : wholeLife < 6 ? 2 : wholeLife < 11 ? 2.5 : wholeLife < 16 ? 3 : wholeLife < 21 ? 3.5 : 4;
     const rateApplied = rate * coefficient;
-    const amortBasis = args.isMissing(6) ? 0 : Math.trunc(args.number(6));
-    const fullPeriodDays = basisDays(purchased, firstPeriod, amortBasis);
+    const purchasedDate = roundDate(purchased);
+    const firstPeriodDate = roundDate(firstPeriod);
+    const fullPeriodDays = basisDays(purchasedDate, firstPeriodDate, basis);
     let value = cost;
-    let depreciation = value * rateApplied * (fullPeriodDays / yearBasis(amortBasis, purchased, firstPeriod));
+    let depreciation = value * rateApplied * (fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate));
     if (period === 0) return numericResult(depreciation);
     value -= depreciation;
     for (let current = 1; current <= period; current++) {

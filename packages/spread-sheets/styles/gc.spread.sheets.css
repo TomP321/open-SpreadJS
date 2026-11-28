@@ -2,7 +2,7 @@
 .opensheets-host { position: relative; overflow: hidden; background: #fff; }
 .opensheets-host .opensheets-viewport { position: absolute; inset: 0; overflow: hidden; outline: none; background: #f6f6f6; font: 11pt Calibri; user-select: none; touch-action: none; }
 .opensheets-host .gc-sheet-canvas, .opensheets-host .gc-selection-canvas, .opensheets-host .gc-tab-strip { position: absolute; left: 0; top: 0; display: block; }
-.opensheets-host .gc-selection-canvas { cursor: cell; }
+.opensheets-host .gc-selection-canvas { cursor: default; }
 .opensheets-host .gc-tab-strip { cursor: default; }
 .opensheets-host .gc-cell-editor { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden; user-select: text; white-space: pre-wrap; }
 .opensheets-host .gc-sheetTabEditor, .opensheets-host .gc-tab-editor { position: absolute; z-index: 1; box-sizing: border-box; margin: 0; border: 0; outline: none; padding: 0; background: #fff; font: 700 10pt "Segoe UI", Arial, sans-serif; }
@@ -401,3 +401,9 @@
 .opensheets-host .opensheets-filter-period-menu { position: absolute; display: none; z-index: 3; background: white; border: 1px solid #a7abb0; box-shadow: 2px 3px 5px #0004; white-space: nowrap; max-height: 420px; overflow-y: auto; }
 .opensheets-host .opensheets-filter-period-item { height: 20px; line-height: 20px; padding: 0 14px; cursor: pointer; outline: none; }
 .opensheets-host .opensheets-filter-period-item:hover, .opensheets-host .opensheets-filter-period-item:focus { background: #e5f1fb; color: #1e395b; }
+
+/* TASK 108: in-cell list validation dropdown (official probe: cell-wide white list under the cell). */
+.opensheets-host .gc-validation-dropdown { position: absolute; z-index: 6; background: white; border: 1px solid #999; max-height: 210px; overflow-y: auto; box-sizing: border-box; font: 11pt Calibri, 'Segoe UI', Arial, sans-serif; color: #000; }
+.opensheets-host .gc-validation-dropdown-item { height: 17px; line-height: 17px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.opensheets-host .gc-validation-dropdown-item:hover { background: #f1f1f1; }
+.opensheets-host .gc-validation-dropdown-active { background: #e5e5e5; }

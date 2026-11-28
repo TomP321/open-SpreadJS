@@ -114,8 +114,8 @@ export async function exportWorkbookPdf(
 ): Promise<PdfExportResult> {
   const indexes = resolvePdfSheetIndexes(workbook, sheetIndex);
   const runs = collectPrintPages(workbook, indexes);
-  const total = runs.reduce((sum, run) => sum + run.pages.length, 0);
-  if (!total) throw new PdfExportError(PdfErrorCode.emptyDocument, 'There is no page to export.');
+  // Reference (TASK 117 probe m): an empty print target does NOT raise
+  // `emptyDocument`; it exports a valid PDF with zero pages (`/Count 0`).
   const sources = [...new Set(runs.flatMap((run) => collectPrintImages(run.sheet)))];
   const images = await loadPrintImages(sources);
   const writer = new PdfWriter();
@@ -127,7 +127,7 @@ export async function exportWorkbookPdf(
     const sheet = run.sheet;
     for (const page of run.pages) {
       const context = new PdfCanvasContext({ width: page.paperSize.width, height: page.paperSize.height, pool, report });
-      paintPrintPage(context, sheet, page, images, run.pages.length);
+      paintPrintPage(context, sheet, page, images, run.pages.length, { pdfGeneralNumbers: true });
       contexts.push(context);
       pageDicts.push(new PdfDict()
         .set('Type', new PdfName('Page'))

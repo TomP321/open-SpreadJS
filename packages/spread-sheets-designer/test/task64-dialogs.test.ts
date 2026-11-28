@@ -177,7 +177,9 @@ describe('Go To Special selection semantics (trial-measured)', () => {
   it('Blanks, Last cell and Current region', () => {
     sheet.setValue(3, 3, null);
     sheet.setValue(4, 4, null);
-    expect(run({ option: 'blanks' })).toMatchObject({ ranges: [{ row: 3, col: 3, rowCount: 2, colCount: 2 }] });
+    // TASK 111 re-measured on the live trial: diagonal blanks are NOT merged into a 2x2 bounding
+    // box (that would also select the non-blank (3,4)/(4,3)); each isolated blank is its own range.
+    expect(run({ option: 'blanks' })).toMatchObject({ ranges: [{ row: 3, col: 3, rowCount: 1, colCount: 1 }, { row: 4, col: 4, rowCount: 1, colCount: 1 }] });
     sheet.setActiveCell(1, 1);
     expect(run({ option: 'lastCell' })).toMatchObject({ ranges: [{ row: 4, col: 5, rowCount: 1, colCount: 1 }], active: { row: 4, col: 5 } });
     expect(run({ option: 'currentRegion' })).toMatchObject({ ranges: [{ row: 0, col: 0, rowCount: 5, colCount: 6 }] });

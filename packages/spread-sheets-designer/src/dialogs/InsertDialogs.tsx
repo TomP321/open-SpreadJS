@@ -7,6 +7,7 @@ import { CustomRadio, CustomSelect } from './custom-widgets.js';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.js';
 import { PAPER_ITEMS } from '../page-setup.js';
 import { T } from './t.js';
+import { uiKey } from '../resolve.js';
 
 /** The trial's range-picker button: captures the current sheet selection into the field. */
 export function RangePickButton({ component, data, ctx, update }: {
@@ -65,7 +66,8 @@ const barcodeLineOptions: BarcodeField[] = [
 
 const field = (data: DialogData, update: (path: string, value: unknown) => void) => ([label, path, kind, options]: BarcodeField): React.ReactElement => (
   <div className="gc-dialog-column-set gc-barcode-row" key={path}>
-    <span className="gc-dialog-label">{label}</span>
+    {/* TASK 122: the field captions follow the loaded language package (`dialogs.<uiKey>`). */}
+    <span className="gc-dialog-label">{T(uiKey(label), label)}</span>
     {kind === 'combo'
       ? <CustomSelect className="gc-dialog-select" ariaLabel={label} value={String(data[path] ?? '')} options={(options ?? []).map((option) => ({ text: option, value: option }))} onChange={(next) => update(path, String(next))} />
       : kind === 'number'
@@ -353,7 +355,7 @@ export function PageSheetTab({ data, ctx, update }: {
       {check('draft.headings', 'Row and column headings', update, draft)}
     </div>
     <div className="gc-sheet-order-row">
-      <span className="gc-dialog-label">{T('pageOrder', 'Page order:')}</span>
+      <span className="gc-dialog-label">{T('pageOrder', 'Page order')}</span>
       <div className="gc-sheet-order-radios">
         <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-page-order" checked={Number(draft.pageOrder) !== 2} onChange={() => update('draft.pageOrder', 1)} /><span>{T('downThenOver', 'Down, then over')}</span></label>
         <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-page-order" checked={Number(draft.pageOrder) === 2} onChange={() => update('draft.pageOrder', 2)} /><span>{T('overThenDown', 'Over, then down')}</span></label>

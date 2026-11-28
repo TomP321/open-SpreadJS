@@ -12,6 +12,10 @@ export async function bootOurs(host: HTMLElement): Promise<any> {
   const core: any = await import('@opensheets/spread-sheets');
   const GC = core.default ?? core;
   (globalThis as any).GC = GC;
+  // TASK 108: the compare page loads the same add-ins the official side loads that OUR
+  // packages implement (print/pdf machinery lives in the core, the IO add-in installs
+  // workbook.open/import/export/save) so the backstage File menu has full parity.
+  await import('../../../packages/spread-sheets-io/dist/gc.spread.sheets.io.esm.js');
   const designerModule: any = await import('@opensheets/spread-sheets-designer');
   // TASK 87: `?lang=it` loads the Italian resource package before the Designer is
   // created (the official order: load the resource package, then construct), so

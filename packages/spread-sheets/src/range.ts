@@ -276,6 +276,9 @@ export class CellRange {
     this._each((r, c) => this.sheet._setStyleProperty(r, c, 'borderRadius', value, this.sheetArea));
   }
   clear(type: number): void {
+    // Trial probe: without a storage mask `CellRange.clear()` clears nothing
+    // (`StorageType` has no `all` member in the trial either).
+    if (type === undefined) return;
     this.sheet.clear(this.row, this.col, this.rowCount, this.colCount, this.sheetArea, type);
   }
   /**

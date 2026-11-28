@@ -16,11 +16,16 @@ import { activeSheet, selectionBounds } from './commands/base.js';
 import { buildFormatData } from './designer-dialogs.js';
 import { conditionFormatsOf } from './core-internals.js';
 import { beginFormatStylePick, styleFromFormatData, takeFormatStyleTarget } from './dialogs/style-bridge.js';
+import { CF_QUICK_RULE_TEMPLATE } from './dialogs/extra-templates.js';
+import { CF_QUICK_STYLES, quickRuleData, type QuickRuleKind } from './dialogs/CfQuickRuleDialog.js';
+export type { QuickRuleKind };
 import { T } from './dialogs/t.js';
 
 const RULE_TEMPLATE = TemplateNames.NewFormattingRuleDialogTemplate ?? 'newFormattingRuleDialogTemplate';
 const MANAGER_TEMPLATE = 'ruleManagerDialogTemplate';
 const FORMAT_TEMPLATE = TemplateNames.FormatDialogTemplate ?? 'formatDialogTemplate';
+/* TASK 109: the Conditional Format quick-rule dialog (our own template name). */
+const QUICK_TEMPLATE = CF_QUICK_RULE_TEMPLATE;
 
 /** The kind the editor and the manager speak about a rule with. */
 export type ConditionalRuleKind = 'style' | 'dataBar' | 'colorScale' | 'iconSet' | 'cellValue' | 'top10' | 'average' | 'unique' | 'formula' | 'state';
@@ -32,6 +37,9 @@ export interface ConditionalRuleDraft {
   editing: number | undefined;
   /** Back to the manager after the rule dialog closes (Edit/Duplicate flow). */
   returnToManager: boolean;
+  /** TASK 109: the dialog the draft belongs to (the full rule dialog by default,
+   *  the quick-rule dialog for the Highlight Cells / Top 10 gallery items). */
+  template?: string;
 }
 
 const presets: Record<string, Record<string, unknown>> = {
@@ -51,18 +59,37 @@ export function showNewFormattingRule(designer: Designer, preset?: string, optio
     returnToManager: options?.returnToManager ?? false,
   };
   designer._conditionalRuleDraft = draft;
-  designer.showDialog(RULE_TEMPLATE, draft.data,
-    (submitted) => {
-      const current = designer._conditionalRuleDraft;
-      designer._conditionalRuleDraft = undefined;
-      applyConditionalRule(designer, submitted as DialogData, current?.editing);
-      if (current?.returnToManager) showRuleManagerDialog(designer);
-    },
-    () => {
-      const current = designer._conditionalRuleDraft;
-      designer._conditionalRuleDraft = undefined;
-      if (current?.returnToManager) showRuleManagerDialog(designer);
-    });
+  openRuleDraft(designer, draft);
+}
+
+/** Shows the dialog the draft belongs to (the full rule dialog or the TASK 109 quick
+ *  dialog) and commits the rule it produces. */
+function openRuleDraft(designer: Designer, draft: ConditionalRuleDraft): void {
+  const template = draft.template ?? RULE_TEMPLATE;
+  const commit = (submitted: unknown): void => {
+    const current = designer._conditionalRuleDraft;
+    designer._conditionalRuleDraft = undefined;
+    const data = submitted as DialogData;
+    if (current?.template === QUICK_TEMPLATE) applyQuickConditionalRule(designer, data);
+    else applyConditionalRule(designer, data, current?.editing);
+    if (current?.returnToManager) showRuleManagerDialog(designer);
+  };
+  const abort = (): void => {
+    const current = designer._conditionalRuleDraft;
+    designer._conditionalRuleDraft = undefined;
+    if (current?.returnToManager) showRuleManagerDialog(designer);
+  };
+  designer.showDialog(template, draft.data, commit, abort);
+}
+
+/** TASK 109: the small dialog behind one Highlight Cells Rules / Top 10 Items menu
+ *  item. The trial shows it instead of the full rule dialog and writes the rule on OK. */
+export function showQuickConditionalRule(designer: Designer, kind: QuickRuleKind): void {
+  const draft: ConditionalRuleDraft = {
+    data: quickRuleData(kind), editing: undefined, returnToManager: false, template: QUICK_TEMPLATE,
+  };
+  designer._conditionalRuleDraft = draft;
+  openRuleDraft(designer, draft);
 }
 
 /** Opens the Conditional Formatting Rules Manager. TASK 68: the trial defaults
@@ -160,6 +187,87 @@ export function applyConditionalRule(designer: Designer, data: DialogData, editi
     else formats.addRowStateRule?.(state, style, ranges);
   }
   designer.invalidate();
+}
+
+/* ------------------------------------------------------------------ quick rules (TASK 109) --- */
+
+/** The `ComparisonOperators` / `TextComparisonOperators` members the quick dialogs need,
+ *  read from the running core (the trial writes the same numbers into its rules). */
+function quickOperators(designer: Designer): { equalsTo: number; greaterThan: number; lessThan: number; between: number; contains: number } {
+  const enums = cfEnums(designer);
+  const comparison = cast(enums.ComparisonOperators ?? {}) as Record<string, number>;
+  const text = cast(enums.TextComparisonOperators ?? {}) as Record<string, number>;
+  return {
+    equalsTo: Number(comparison.equalsTo ?? 0),
+    greaterThan: Number(comparison.greaterThan ?? 2),
+    lessThan: Number(comparison.lessThan ?? 4),
+    between: Number(comparison.between ?? 6),
+    contains: Number(text.contains ?? 0),
+  };
+}
+
+/** The rule range of the current selection (every quick dialog works on it). */
+function quickRanges(designer: Designer): unknown[] {
+  const sheet = activeSheet(designer);
+  const bounds = selectionBounds(sheet);
+  const sheets = cast(cast(cast(designer.gc).Spread).Sheets);
+  const RangeCtor = sheets.Range as unknown as new (row: number, col: number, rowCount: number, colCount: number) => unknown;
+  return [new RangeCtor(Math.max(0, bounds.row), Math.max(0, bounds.col), Math.max(1, bounds.rowCount), Math.max(1, bounds.colCount))];
+}
+
+/** Writes the rule one quick dialog describes, through the public `conditionalFormats` API. */
+export function applyQuickConditionalRule(designer: Designer, data: DialogData): void {
+  const record = cast(data);
+  const kind = String(record.kind ?? 'greaterThan');
+  const formats = conditionFormatsOf(activeSheet(designer));
+  const ranges = quickRanges(designer);
+  const ops = quickOperators(designer);
+  const presetIndex = Math.max(0, Math.min(CF_QUICK_STYLES.length - 1, Number(record.preset ?? 0)));
+  /* A "Custom Format..." pick stays in `style` and wins over the preset list. */
+  const style = ruleStyle(designer, (record.style as Record<string, unknown> | undefined) ?? CF_QUICK_STYLES[presetIndex].style);
+  const numberOrText = (raw: unknown): unknown => {
+    const text = String(raw ?? '').trim();
+    const asNumber = Number(text);
+    return text !== '' && Number.isFinite(asNumber) ? asNumber : text;
+  };
+  const top10 = Number((cfEnums(designer).Top10RuleDirection as Record<string, unknown> | undefined)?.bottom ?? 1);
+  const isPercent = kind === 'top10Percent' || kind === 'bottom10Percent';
+  switch (kind) {
+    case 'greaterThan': formats.addCellValueRule?.(ops.greaterThan, numberOrText(record.value1), undefined, style, ranges); break;
+    case 'lessThan': formats.addCellValueRule?.(ops.lessThan, numberOrText(record.value1), undefined, style, ranges); break;
+    case 'between': formats.addCellValueRule?.(ops.between, numberOrText(record.value1), numberOrText(record.value2), style, ranges); break;
+    case 'equalTo': formats.addCellValueRule?.(ops.equalsTo, numberOrText(record.value1), undefined, style, ranges); break;
+    case 'textContains': formats.addSpecificTextRule?.(ops.contains, String(record.value1 ?? ''), style, ranges); break;
+    case 'dateOccurring': formats.addDateOccurringRule?.(Number(record.dateType ?? 1), style, ranges); break;
+    case 'duplicate':
+      if (String(record.duplicateMode ?? 'duplicate') === 'unique') formats.addUniqueRule?.(style, ranges);
+      else formats.addDuplicateRule?.(style, ranges);
+      break;
+    case 'top10':
+    case 'top10Percent':
+      formats.addTop10Rule?.(0, Number(numberOrText(record.rank) ?? 10), style, ranges, isPercent);
+      break;
+    case 'bottom10':
+    case 'bottom10Percent':
+      formats.addTop10Rule?.(top10, Number(numberOrText(record.rank) ?? 10), style, ranges, isPercent);
+      break;
+    case 'aboveAverage': formats.addAverageRule?.(0, style, ranges); break;
+    case 'belowAverage': formats.addAverageRule?.(1, style, ranges); break;
+    default: break;
+  }
+  designer.invalidate();
+}
+
+/** "Custom Format..." inside a quick dialog: the Format Cells pick owned by the draft. */
+export function pickConditionalQuickRuleStyle(designer: Designer): void {
+  const draft = designer._conditionalRuleDraft;
+  if (!draft) return;
+  const data = beginFormatStylePick(
+    { onOk: (style) => finishRuleStylePick(designer, style), onCancel: () => finishRuleStylePick(designer, undefined) },
+    buildFormatData(designer), draft.data.style as Record<string, unknown> | undefined);
+  designer.showDialog(FORMAT_TEMPLATE, data,
+    (submitted) => { const target = takeFormatStyleTarget(); target?.onOk(styleFromFormatData(submitted as DialogData)); },
+    () => { takeFormatStyleTarget()?.onCancel?.(); });
 }
 
 /* ---------------------------------------------------------------- manager --- */
@@ -372,21 +480,10 @@ export function editConditionalRuleStyle(designer: Designer): void {
     () => { takeFormatStyleTarget()?.onCancel?.(); });
 }
 
-/** Puts the picked style into the draft and re-opens the rule dialog. */
+/** Puts the picked style into the draft and re-opens the dialog that owns it. */
 function finishRuleStylePick(designer: Designer, style: Record<string, unknown> | undefined): void {
   const draft = designer._conditionalRuleDraft;
   if (!draft) return;
   if (style) draft.data = { ...draft.data, style };
-  designer.showDialog(RULE_TEMPLATE, draft.data,
-    (submitted) => {
-      const current = designer._conditionalRuleDraft;
-      designer._conditionalRuleDraft = undefined;
-      applyConditionalRule(designer, submitted as DialogData, current?.editing);
-      if (current?.returnToManager) showRuleManagerDialog(designer);
-    },
-    () => {
-      const current = designer._conditionalRuleDraft;
-      designer._conditionalRuleDraft = undefined;
-      if (current?.returnToManager) showRuleManagerDialog(designer);
-    });
+  openRuleDraft(designer, draft);
 }

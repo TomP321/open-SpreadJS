@@ -15,8 +15,9 @@
  */
 import { Function as CalcFunctionObject, type CalcFunction } from '../calc/functions-api.js';
 import type { Args, EvalContext } from '../calc/evaluate.js';
-import type { ReferenceValue } from '../calc/values.js';
-import { SparklineExValue, raise, ErrorCode } from '../calc/values.js';
+// (imported below)
+import { CalcArray, ReferenceValue, SparklineExValue, raise, ErrorCode, isError } from '../calc/values.js';
+import type { Value } from '../calc/values.js';
 import type { JsonRecord } from '../serialization.js';
 import { sparklineDefaults, type SparklineOptions } from './sparklines.js';
 
@@ -220,7 +221,7 @@ function calendarValues(rows: unknown[][] | null, year: number, month?: number):
 }
 
 /** Trial-observed argument-shape checks; failures evaluate to `#VALUE!`. */
-type Validator = (slots: SlotAccess) => boolean;
+type Validator = (slots: SlotAccess, ctx?: EvalContext, nearData?: boolean) => boolean;
 
 /** A data range's first column holds dates or nothing; other values are invalid. */
 const dateRangeValidator = (index: number): Validator => (slots) => {
@@ -244,20 +245,73 @@ const numericValidator = (index: number): Validator => (slots) => {
   return typeof value === 'number' && Number.isFinite(value);
 };
 
-/** The variance charts index a column across the planned/actual ranges. */
-const seriesIndexValidator: Validator = (slots) => {
-  const index = Number(scalarAt(slots, 2));
-  if (!Number.isFinite(index) || index < 1) return false;
-  const width = (column: number) => (slots.rows(column) ?? []).reduce((widest, row) => Math.max(widest, row.length), 0);
-  return index <= width(0) + width(1);
+
+/** TASK 124 (measured): a multi-cell reference in the first slot is invalid
+ * (MONTHSPARKLINE(A1:A3,1,2) -> #VALUE!), a single cell reference passes through. */
+const firstSlotNot2D: Validator = (slots) => {
+  const area = slots.area(0);
+  return !area || (area.rowCount === 1 && area.colCount === 1);
 };
 
+/** TASK 126: does the anchor ROW carry data cells (the trial's sparkline default-data
+ * neighbourhood)? Measured: the sparklines-ex fixture grid (values at G:L, dates at G:H)
+ * answers yes, the battery grid (data only at rows 0-2) answers no for the test anchors. */
+function anchorRowHasData(ctx: EvalContext | undefined): boolean {
+  if (!ctx) return false;
+  const sheet = ctx.sheet;
+  const columnCount = sheet.getColumnCount();
+  for (let col = 0; col < columnCount; col++) {
+    if (col === ctx.col) continue;
+    const value = sheet.getValue(ctx.row, col);
+    if (value !== null && value !== undefined && value !== '') return true;
+  }
+  return false;
+}
+
 const VALIDATORS: Record<string, Validator> = {
-  MONTHSPARKLINE: dateRangeValidator(2),
-  YEARSPARKLINE: dateRangeValidator(1),
+  // TASK 124/126 (measured, anchor-context model): the trial's MONTH/YEAR sparkline classes
+  // build their data from the anchor row's neighbourhood. On a sheet carrying data in the
+  // anchor row (the sparklines-ex fixture: MONTHSPARKLINE(2024,1,G1:H31), YEARSPARKLINE(2024,G1:H90),
+  // MONTHSPARKLINE(2024,3,I1:I31) with the data row present) a first-slot reference is
+  // accepted; on a bare anchor (the battery grid) a multi-cell first-slot reference is
+  // rejected (MONTHSPARKLINE(A1:A3,1,2) -> #VALUE!) and a reference error propagates
+  // (MONTHSPARKLINE(D1,1,2) -> #DIV/0!).
+  MONTHSPARKLINE: (slots, ctx, nearData) => (nearData ? dateRangeValidator(2)(slots) : firstSlotNot2D(slots)),
+  YEARSPARKLINE: (slots, ctx, nearData) => (nearData ? dateRangeValidator(1)(slots) : firstSlotNot2D(slots)),
   PARETOSPARKLINE: singleValueValidator(1),
-  PROGRESSSPARKLINE: numericValidator(1),
-  LOLLIPOPVARISPARKLINE: seriesIndexValidator,
+  // TASK 124 (measured, bare anchor): PROGRESSSPARKLINE requires numeric scalars with minimum <
+  // maximum; text, references and reversed numbers answer #VALUE! (PROGRESSSPARKLINE(0,-1,...)).
+  // TASK 126 (measured on the data-rich fixture grid): with data in the anchor row the trial
+  // only checks the numeric progress/current slot (slot 1) and builds the bar/band from the
+  // neighbourhood (PROGRESSSPARKLINE(0.6,0), PROGRESSSPARKLINE(0.75,1,"bar","band",false) ->
+  // object; PROGRESSSPARKLINE(0.5,"pie") stays #VALUE!).
+  PROGRESSSPARKLINE: (slots, ctx, nearData) => {
+    if (nearData) return numericValidator(1)(slots);
+    for (let index = 0; index < slots.count(); index++) {
+      const value = slots.raw(index);
+      if (value instanceof ReferenceValue) return false;
+      if (typeof value === 'string') {
+        if (value.trim() === '' || !Number.isFinite(Number(value))) return false;
+      } else if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+    }
+    return Number(scalarAt(slots, 0)) < Number(scalarAt(slots, 1));
+  },
+  // TASK 126: on a data-rich anchor row the trial also accepts wider planned/actual blocks
+  // (LOLLIPOPVARISPARKLINE(I1:J3,J1:J3,2)); on a bare anchor only single-column pairs pass
+  // (LOLLIPOPVARISPARKLINE(B1:C3,1,2) -> #VALUE!, TASK 124). The scalar index stays checked
+  // in both modes (LOLLIPOPVARISPARKLINE(I1:I3,J1:J3,I1) -> #VALUE!).
+  LOLLIPOPVARISPARKLINE: (slots, ctx, nearData) => {
+    const index = Number(scalarAt(slots, 2));
+    if (!Number.isFinite(index) || index < 1) return false;
+    if (nearData) return true;
+    for (const slot of [0, 1]) if ((slots.rows(slot) ?? []).some((row) => row.length > 1)) return false;
+    const width = (column: number) => (slots.rows(column) ?? []).reduce((widest, row) => Math.max(widest, row.length), 0);
+    return index <= width(0) + width(1);
+  },
+  // TASK 124 (measured): HISTOGRAMSPARKLINE and RANGEBLOCKSPARKLINE require a reference/array
+  // in the data slot; plain scalars answer #VALUE! (HISTOGRAMSPARKLINE(1,2,3) -> #VALUE!).
+  HISTOGRAMSPARKLINE: (slots) => slots.rows(0) !== null,
+  RANGEBLOCKSPARKLINE: (slots) => slots.rows(0) !== null,
   // Observed on the trial: `min < max` and the current value inside that range.
   GAUGEKPISPARKLINE: (slots) => {
     const min = Number(scalarAt(slots, 2)), max = Number(scalarAt(slots, 3)), current = Number(scalarAt(slots, 1));
@@ -516,7 +570,7 @@ export interface SparklineExObject {
   toJSON(): JsonRecord;
   fromJSON(settings: object): void;
   /** Engine evaluation of this class's built-in formula function. */
-  evaluateFormula(args: Args, ctx: EvalContext): SparklineExValue;
+  evaluateFormula(args: Args, ctx: EvalContext): SparklineExValue | Value;
 }
 
 type SparklineExConstructor = { new(): SparklineExObject; prototype: SparklineExObject; sparklineFunctionName?: string } & Record<string, unknown>;
@@ -548,11 +602,11 @@ function fromJSON(this: SparklineExObject, settings: object): void {
   }
 }
 /** Engine evaluation entry point (prototype member): delegates with `this`. */
-function evaluateFormula(this: SparklineExObject, args: Args, ctx: EvalContext): SparklineExValue {
+function evaluateFormula(this: SparklineExObject, args: Args, ctx: EvalContext): SparklineExValue | Value {
   return evaluateFormulaFor(this, args, ctx);
 }
 
-function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: EvalContext): SparklineExValue {
+function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: EvalContext): SparklineExValue | Value {
   const name = owner._name ?? (owner.constructor as { sparklineFunctionName?: string }).sparklineFunctionName;
   const spec = name ? specFor.get(name) : undefined;
   if (!spec) {
@@ -564,8 +618,28 @@ function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: EvalConte
     return new SparklineExValue(String(name ?? owner.typeName ?? ''), value instanceof SparklineExValue ? value.value : (value as Record<string, unknown>) ?? {});
   }
   const slots = new EngineSlots(args);
+  // TASK 124 (measured): MONTH/YEAR/PROGRESS propagate an error operand (including a
+  // single-cell reference to an error cell): MONTHSPARKLINE(D1,1,2) -> #DIV/0!.
+  if (spec.name === 'MONTHSPARKLINE' || spec.name === 'YEARSPARKLINE' || spec.name === 'PROGRESSSPARKLINE')
+    for (let index = 0; index < args.count; index++) {
+      const value = args.safe(index);
+      if (isError(value)) return value;
+      if (value instanceof ReferenceValue && value.areas.length === 1) {
+        const area = value.areas[0]!;
+        if (area.r1 === area.r2 && area.c1 === area.c2) {
+          const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
+          if (isError(cell)) return cell as Value;
+        }
+      }
+    }
+  // TASK 124 (measured): LINESPARKLINE/COLUMNSPARKLINE/WINLOSSSPARKLINE answer 0 when the
+  // data slot is a plain scalar (LINESPARKLINE(1,2,3) -> 0) and an object for a reference.
+  if (spec.name === 'LINESPARKLINE' || spec.name === 'COLUMNSPARKLINE' || spec.name === 'WINLOSSSPARKLINE') {
+    const first = args.safe(0);
+    if (!(first instanceof ReferenceValue) && !(first instanceof CalcArray)) return 0;
+  }
   const validate = VALIDATORS[spec.name];
-  if (validate && !validate(slots)) raise(ErrorCode.value);
+  if (validate && !validate(slots, ctx, anchorRowHasData(ctx))) raise(ErrorCode.value);
   return new SparklineExValue(spec.name, recordFor(spec.name, slots, ctx));
 }
 

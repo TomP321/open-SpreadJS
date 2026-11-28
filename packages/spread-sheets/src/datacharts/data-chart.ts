@@ -12,6 +12,7 @@
  * do not move it.
  */
 import { FloatingObject } from '../features/floating-objects.js';
+import { ownMembers } from '../not-implemented.js';
 import type { Worksheet } from '../worksheet.js';
 import type { WorkbookRenderer } from '../rendering.js';
 import { GC as ApiEnums } from '../generated/enums.js';
@@ -505,3 +506,7 @@ export class DataChart extends FloatingObject {
         this._element = undefined;
     }
 }
+// TASK 102: the official contract declares these shared members on `DataChart` itself; install
+// them as own members of the class prototype so the declared surface is real on `DataChart`.
+ownMembers(DataChart, 'allowMove', 'allowResize', 'alt', 'dynamicMove', 'dynamicSize', 'height',
+  'isLocked', 'isSelected', 'name', 'width', 'x', 'y');

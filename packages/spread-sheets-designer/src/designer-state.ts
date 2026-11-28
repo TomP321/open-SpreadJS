@@ -61,6 +61,7 @@ export function computeCommandState(d: Designer, commandName: string): CommandSt
   const style = currentStyle(d);
   const format = String(style.formatter ?? 'General');
   const span = internals(sheet).getSpan(topCell(sheet).row, topCell(sheet).col);
+  const hasBackground = !!sheet.backgroundImage();
   switch (commandName) {
     case 'fontFamily': state.value = style.fontFamily ?? 'Calibri'; break;
     case 'fontSize': {
@@ -117,8 +118,14 @@ export function computeCommandState(d: Designer, commandName: string): CommandSt
       state.checked = kind !== undefined && Number(sheet.printInfo().paperSize().kind()) === kind;
       break;
     }
-    case 'worksheetBackgroundRepeat': state.checked = internals(sheet).getBackgroundImageInfo().option.layout === 'repeat'; break;
-    case 'worksheetBackgroundOverContent': state.checked = internals(sheet).getBackgroundImageInfo().option.paintOrder === 'over-content'; break;
+    // TASK 110 (measured on the trial): with NO worksheet background the two checkboxes are
+    // greyed out and "Repeat" is shown CHECKED; "Over Content" stays unchecked. Once a
+    // background exists both follow the model's layout / paintOrder options, and the main
+    // button swaps to "Delete Background" (trial command `deleteWorksheetBackground`).
+    case 'worksheetBackgroundRepeat': state.checked = !hasBackground ? true : internals(sheet).getBackgroundImageInfo().option.layout === 'repeat'; break;
+    case 'worksheetBackgroundOverContent': state.checked = hasBackground && internals(sheet).getBackgroundImageInfo().option.paintOrder === 'over-content'; break;
+    case 'worksheetBackground': state.visible = !hasBackground; break;
+    case 'deleteWorksheetBackground': state.visible = hasBackground; break;
     case 'fitPageWidth': state.value = fitPagesLabel(sheet.printInfo().fitPagesWide()); break;
     case 'fitPageTall': state.value = fitPagesLabel(sheet.printInfo().fitPagesTall()); break;
     case 'fitPageScale': state.value = Math.round(sheet.printInfo().zoomFactor() * 100); break;

@@ -26,7 +26,7 @@ export interface ContextItem {
   /** Present on the "Paste Options:" icon row (rendered as 6 icon buttons). */
   pasteRow?: { id: string; icon: string; title: string; action: () => void }[];
 }
-export interface ContextMenuState { kind: 'cell' | 'row' | 'col' | 'corner' | 'tab' | 'shape' | 'chart'; row: number; col: number; objectName?: string }
+export interface ContextMenuState { kind: 'cell' | 'row' | 'col' | 'corner' | 'tab' | 'shape' | 'chart'; row: number; col: number; objectName?: string; tabIndex?: number }
 
 interface TableRef { table: Table; range: { row: number; col: number; rowCount: number; colCount: number } }
 
@@ -81,17 +81,38 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
   const sheet: Worksheet = d.getWorkbook().getActiveSheet();
   const clip = internals(sheet)._clipboardMode();
   const anchor = (): void => { if (menu.row >= 0 && menu.col >= 0) { sheet.setActiveCell(menu.row, menu.col); sheet.setSelection(menu.row, menu.col, 1, 1); } };
+  // TASK 106: the Paste Options buttons are different — a right-click INSIDE a multi-cell selection
+  // keeps it (measured on the official: J4:M4 selected, right-click L4, "Paste Value" fills all four
+  // and the selection stays), so they only re-anchor when the clicked cell is outside the selection.
+  const anchorKeepSelection = (): void => {
+    if (menu.row < 0 || menu.col < 0) return;
+    const inside = sheet.getSelections().some((r) => r.row >= 0 && r.col >= 0
+      && menu.row >= r.row && menu.row < r.row + r.rowCount && menu.col >= r.col && menu.col < r.col + r.colCount);
+    if (inside) return;
+    sheet.setActiveCell(menu.row, menu.col); sheet.setSelection(menu.row, menu.col, 1, 1);
+  };
   const run = (action: () => void): (() => void) => () => { anchor(); action(); };
   const focus = (axis: 'row' | 'col'): (() => void) => () => {
-    if (axis === 'row' && menu.row >= 0) { sheet.setSelection(menu.row, -1, 1, -1); }
-    if (axis === 'col' && menu.col >= 0) { sheet.setSelection(-1, menu.col, -1, 1); }
+    // Keep an existing whole-row/column selection that already covers the right-clicked header so
+    // Insert/Delete/Hide/Format apply to ALL selected rows/columns (the official keeps the block;
+    // collapsing to the single right-clicked header acted on one row — TASK 106). Only focus the
+    // single header when the current selection does not already represent it (e.g. a cell range).
+    const R = sheet.getRowCount(), C = sheet.getColumnCount();
+    if (axis === 'row' && menu.row >= 0) {
+      const covered = sheet.getSelections().some((r) => r.col < 0 && (r.row < 0 || (r.row <= menu.row && menu.row < r.row + (r.rowCount < 0 ? R : r.rowCount))));
+      if (!covered) sheet.setSelection(menu.row, -1, 1, -1);
+    }
+    if (axis === 'col' && menu.col >= 0) {
+      const covered = sheet.getSelections().some((r) => r.row < 0 && (r.col < 0 || (r.col <= menu.col && menu.col < r.col + (r.colCount < 0 ? C : r.colCount))));
+      if (!covered) sheet.setSelection(-1, menu.col, -1, 1);
+    }
   };
 
   const clipboardHead = (pasteSpecial: boolean): ContextItem[] => {
     const head: ContextItem[] = [
       { id: 'cut', label: cm('cut'), icon: 'ribbon-button-cut', action: () => d.executeBuiltin('cut') },
       { id: 'copy', label: cm('copy'), icon: 'ribbon-button-copy', action: () => d.executeBuiltin('copy') },
-      { id: 'pasteOptions', label: cm('pasteOptions'), pasteRow: PASTE_ROW(d, anchor) },
+      { id: 'pasteOptions', label: cm('pasteOptions'), pasteRow: PASTE_ROW(d, anchorKeepSelection) },
     ];
     if (pasteSpecial && clip === 'copy') head.push({ id: 'pasteSpecial', label: cm('pasteSpecial'), action: () => d.showPasteSpecial() });
     return head;
@@ -119,7 +140,8 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
     if (!headerInTable) items.push({ id: 'transform', label: cm('transformCells'), icon: 'context-transform-cells', action: () => { select(); d.showTransformCells(); } });
     items.push(
       { id: 'tag', label: cm('tag'), action: () => { select(); d.showHeaderTag(isRow ? 'row' : 'col', isRow ? menu.row : menu.col); } },
-      { id: 'size', label: isRow ? 'Row Height...' : 'Column Width...', action: () => { select(); d.showDimensionDialog(isRow ? 'row' : 'column'); } },
+      /* TASK 122: these two labels followed the loaded language package via `contextMenu`. */
+      { id: 'size', label: isRow ? res(d, 'rowHeight', 'Row Height...') : res(d, 'columnWidth', 'Column Width...'), action: () => { select(); d.showDimensionDialog(isRow ? 'row' : 'column'); } },
       { id: 'hide', label: cm('hide'), action: () => { select(); d.executeBuiltin(isRow ? 'hideRows' : 'hideColumns'); } },
       { id: 'unhide', label: cm('unhide'), action: () => { select(); d.executeBuiltin(isRow ? 'unHideRows' : 'unHideColumns'); } },
       { id: 'headers', label: cm('headers'), action: () => { select(); d.showHeadersDialog(isRow ? 'row' : 'col', isRow ? menu.row : menu.col); } },

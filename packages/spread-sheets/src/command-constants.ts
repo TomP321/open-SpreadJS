@@ -53,6 +53,19 @@ function sheetAt(context: Workbook, options: CommandOptions): Worksheet | undefi
 function num(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
+/**
+ * TASK 112 (measured on the trial): re-committing the SAME content to a cell is a no-op that
+ * creates no undo record. `newValue` starting with `=` is a formula (stored without the sign);
+ * values are Date-aware (same instant equals). `before` is the snapshot `{ value, formula }`.
+ */
+function sameCommittedValue(before: { value?: unknown; formula?: unknown }, newValue: unknown): boolean {
+  if (before.formula !== null && before.formula !== undefined) return typeof newValue === 'string' && newValue.startsWith('=') && newValue.slice(1) === before.formula;
+  if (typeof newValue === 'string' && newValue.startsWith('=')) return false;
+  const a = before.value, b = newValue;
+  if (a === b) return true;
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  return a !== a && b !== b; // both NaN
+}
 
 function isRange(value: unknown): value is Range {
   return value instanceof Range;
@@ -524,8 +537,27 @@ export const commandConstants: Record<string, SweepCommand> = {
       const previousValue = sheet.getValue(row, col);
       if (!isUndo && !Object.hasOwn(options, '_before'))
         options._before = { value: sheet.getValue(row, col), formula: sheet.getFormula(row, col) };
+      // TASK 108 (official probe): a Stop/Warning alert on a UI edit keeps the editor open and
+      // nothing is committed — the sheet layer (Designer) raises the dialog and retries or cancels.
+      // Information alerts (errorStyle 2) commit the value; formulas validate on their result, skipped here.
+      const validator = sheet.getDataValidator(row, col) as { showErrorMessage?: () => boolean; errorStyle?: () => number } | null;
+      if (!isUndo && validator && validator.showErrorMessage?.() && (validator.errorStyle?.() ?? 0) !== 2
+        && !(typeof options.newValue === 'string' && options.newValue.startsWith('='))
+        && !sheet.isValid(row, col, options.newValue)) {
+        options._validationRejected = true;
+        sheet._emit('EditValidationFailed', { sheet, sheetName: sheet.name(), row, col, validator, value: options.newValue });
+        // The contract-level event (IValidationErrorEventArgs in the public d.ts) fires on the
+        // failed validation too — the rejected-commit probe (TASK 108) says nothing about it,
+        // and the pre-existing `M4 events` test requires it on an invalid editCell.
+        sheet._emit(Events.ValidationError, { sheet, sheetName: sheet.name(), row, col, validator, value: options.newValue });
+        return false;
+      }
+      // TASK 112 (measured on the trial): re-typing the SAME content into a cell and committing
+      // creates NO undo record — after `=B2*2` + fill + re-type + fill the trial's undo stack has
+      // three entries, and three Ctrl+Z clear everything with canUndo() false afterwards.
+      const before = object(options._before);
+      if (!isUndo && sameCommittedValue(before, options.newValue)) { options._noChange = true; return true; }
       if (isUndo) {
-        const before = object(options._before);
         if (typeof before.formula === 'string') {
           sheet.setFormula(row, col, before.formula);
           sheet._setCalculatedValue(row, col, before.value);

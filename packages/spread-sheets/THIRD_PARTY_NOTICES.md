@@ -23,3 +23,15 @@ The barcode encoders themselves (Code 39/93/128, GS1-128, Codabar, EAN, QR, Data
 high-level encoding, Reed-Solomon, symbol placement) are written in this repository from the public
 symbology specifications. During development ZXing (Apache-2.0), bwip-js (MIT) and JsBarcode (MIT)
 were consulted as references and a local ZXing-based reader was used to verify readability.
+
+## Carlito — SIL Open Font License 1.1
+
+- **What:** "OpenSheets Calibri Fallback" (Regular and Bold) in `packages/spread-sheets/src/features/web-fonts-data.ts`.
+  It is a modified version of the Carlito font: a Latin subset, renamed as the OFL requires for a modified version
+  (Reserved Font Name "Carlito"), and stored as base64 WOFF2.
+- **Use:** only where Calibri is missing (macOS without Office, Linux). The core then registers these faces under the family
+  name `Calibri` (`src/features/web-fonts.ts`), so cell text keeps Calibri's metrics instead of falling back to a serif face.
+- **Project:** https://github.com/googlefonts/carlito (source files from https://github.com/google/fonts/tree/main/ofl/carlito)
+- **Copyright:** 2013 The Carlito Project Authors, with Reserved Font Name "Carlito".
+- **Licence:** SIL Open Font License 1.1, full text in `packages/spread-sheets/CARLITO-OFL.txt`, which ships in the npm package.
+- **How it is produced:** `packages/spread-sheets/scripts/calibri-fallback.md`.

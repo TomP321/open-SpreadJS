@@ -92,16 +92,7 @@ React: supported workbook option/event props, incremental worksheet/column confi
 ## Explicit unsupported runtime APIs
 
 - `GC.Data.Table` unsupported or add-on-only members: `columns`.
-- `GC.Spread.CalcEngine.Expression` unsupported or add-on-only members: `type`.
 - `GC.Spread.Common.CultureInfo` unsupported or add-on-only members: `equalCharacters`, `fontScriptCode`.
-- `GC.Spread.Sheets.GanttSheet.Calendar` unsupported or add-on-only members: `name`.
-- `GC.Spread.Sheets.GanttSheet.CustomWorkWeek` unsupported or add-on-only members: `finish`, `start`.
-- `GC.Spread.Sheets.GanttSheet.GanttGridlines` unsupported or add-on-only members: `statusDate`.
-- `GC.Spread.Sheets.GanttSheet.GanttSheet` unsupported or add-on-only members: `progressLine`.
-- `GC.Spread.Sheets.GanttSheet.Task` unsupported or add-on-only members: `name`, `parent`.
-- `GC.Spread.Sheets.GanttSheet.TaskbarStyleRule` unsupported or add-on-only members: `name`, `style`, `typeName`.
-- `GC.Spread.Sheets.GanttSheet.TaskDependency` unsupported or add-on-only members: `from`, `to`.
-- `GC.Spread.Sheets.GanttSheet.TimescaleTier` unsupported or add-on-only members: `formatter`, `unit`.
 
 ## Missing surfaces
 

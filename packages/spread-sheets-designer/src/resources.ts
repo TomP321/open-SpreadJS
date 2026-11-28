@@ -7,6 +7,15 @@ export const englishResources = {
   title: 'OpenSheets Designer',
   defaultFont: '11pt Calibri',
   ok: 'OK',
+  /* TASK 128: labels of the backstage "Save File" dialog (File ▸ Export), measured on the
+   * trial (`.probe/t128-probe16.json`, `.probe/t128-probe25-official.json`). */
+  saveFileTitle: 'Save File',
+  fileNameColon: 'File Name:',
+  fileTypeColon: 'File Type:',
+  saveTypeWorkbook: 'Workbook (*.xlsx)',
+  saveTypeWorkbookTemplate: 'Workbook Template (*.xltx)',
+  saveTypeMacroWorkbook: 'Macro-Enabled Workbook (*.xlsm)',
+  saveTypeMacroTemplate: 'Macro-Enabled Template (*.xltm)',
   cancel: 'Cancel',
   apply: 'Apply',
   /* TASK 93: PivotTable Styles gallery tile context menu. */
@@ -107,6 +116,8 @@ export const englishResources = {
       orientation: "Change Page Orientation", paperSize: "Size", printArea: "Print Area",
       breaks: "Breaks", printTitles: "Print Titles", worksheetBackgroundText: "Background",
       worksheetBackground: "Worksheet Background", worksheetBackgroundRepeat: "Repeat", worksheetBackgroundOverContent: "Over Content",
+      // TASK 110: once a worksheet background exists the trial swaps the group's main button.
+      deleteWorksheetBackgroundText: "Delete Background", deleteWorksheetBackground: "Delete Worksheet Background",
       scaleToFitWidthTextText: "Width:", scaleToFitWidthText: "Width", scaleToFitHeightTextText: "Height:",
       scaleToFitHeightText: "Height", scaleToFitScaleTextText: "Scale:", scaleToFitScaleText: "Scale",
       fitPageWidth: "Width of Printout", fitPageTall: "Height of Printout", fitPageScale: "Scale",
@@ -313,7 +324,10 @@ export const englishResources = {
     },
     functionCategories: {
       financial: "Financial", logical: "Logical", text: "Text",
-      dateTime: "Date & Time", lookupReference: "Lookup & Reference", mathTrig: "Math & Trig",
+      // TASK 108: the Insert Function dialog lists the FULL category names (trial probe:
+      // "Date and Time", "Lookup and Reference", "Math and Trigonometry"); the ribbon
+      // buttons keep the short labels in the formula* resources above.
+      dateTime: "Date and Time", lookupReference: "Lookup and Reference", mathTrig: "Math and Trigonometry",
       statistical: "Statistical", engineering: "Engineering", information: "Information",
       database: "Database", web: "Web", all: "All", recommended: "Recommended",
     },
@@ -587,6 +601,10 @@ export const englishResources = {
     linkRadius: 'Link corner radius values', unlinkRadius: 'Unlink corner radius values',
   },
   statusBar: { ready: 'Ready', zoom: 'Zoom', zoomIn: 'Zoom In', zoomOut: 'Zoom Out', sum: 'Sum:', count: 'Count:', average: 'Average:', inMode: 'In {0} mode', zoomLevel: '{0} level' },
+  /* TASK 122: generated column captions of the Sort ("Column A") and Remove Duplicates
+   * ("ColumnA") dialogs; the compact/spaced spelling mirrors each dialog's rendering. */
+  columnLabelsSpaced: Object.fromEntries('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((letter) => [`column${letter}`, `Column ${letter}`])),
+  columnLabelsCompact: Object.fromEntries('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((letter) => [`column${letter}`, `Column${letter}`])),
   contextMenu: {
     pasteAll: "Paste All", pasteFormula: "Paste Formula", pasteValue: "Paste Value",
     pasteFormatting: "Paste Formatting", valuesFormatting: "Values & Formatting", formulaFormatting: "Formula & Formatting",
@@ -595,6 +613,8 @@ export const englishResources = {
     clearContents: "Clear Contents", insertCopiedCells: "Insert Copied Cells", insertCutCells: "Insert Cut Cells",
     transformCells: "Transform Cells...", tag: "Tag...", hide: "Hide",
     unhide: "Unhide", headers: "Headers...", outlineColumn: "Outline Column...",
+    /* TASK 122: the row/column-header menus open the dimension dialogs (label was hardcoded before). */
+    rowHeight: "Row Height...", columnWidth: "Column Width...",
     filter: "Filter", removeHyperlinks: "Remove Hyperlinks", defineName: "Define Name...",
     insert2: "Insert...", delete2: "Delete...", insertCopiedCells2: "Insert Copied Cells...",
     insertCutCells2: "Insert Cut Cells...", replyToThreadedComment: "Reply to Threaded Comment", deleteThreadedComment: "Delete Threaded Comment",
@@ -621,14 +641,24 @@ export const englishResources = {
   messages: {
   invalidRange: "The range is not valid.", resizeTable: "Resize Table", headersSameRow: "The headers must remain in the same row.",
   overlapRange: "The resulting table range must overlap the original table range.", noMatch: "Spread cannot find a match.", pluginMissing: "{0} requires a plugin that is not installed.\nInstall the corresponding SpreadJS plugin to use this feature.",
-  sheetNameExists: "A sheet with that name already exists.", moveChart: "Move Chart", confirmPasswordMismatch: "Confirmation password is not identical.",
+  sheetNameExists: "A sheet with that name already exists.", sheetNameTaken: "That name is already taken. Try a different one.", sheetNameInvalidChars: "The sheet name can not be blank or contains these characters : *, :, [, ], ?, \\, /", moveChart: "Move Chart", confirmPasswordMismatch: "Confirmation password is not identical.",
   wrongPassword: "The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.", structureProtected: "The workbook structure is protected. Unprotect the workbook to add, delete, rename, move or hide sheets.", openFailed: "Cannot open the specified file.\n{0}",
-  open: "Open", createTable: "Create Table", invalidReference: "The reference is not valid.",
+  open: "Open", import: "Import", export: "Export", save: "Save", createTable: "Create Table", invalidReference: "The reference is not valid.",
+  destinationNotValid: "Destination reference is not valid",
   goTo: "Go To", noCellsFound: "No cells were found.", editNameTitle: "Edit Name",
   error: "Error", replace: "Replace",
   newNameTitle: "New Name", deleteNameConfirm: "Are you sure you want to delete the name {0}?", dataValidation: "Data Validation",
+  /* TASK 108: data-validation alert (Stop/Warning/Information) shown by the Designer. */
+  designerDialogTitle: "SpreadJS Designer", invalidValueEntered: "The Value you entered is not valid.",
+  /* TASK 128: backstage New/Open/Import ask before discarding a modified file
+   * (trial probe `.probe/t128-probe21.json`). */
+  fileModifiedWarning: "Warning: Current file has been modified. Do you want to save your changes?",
+  restrictedValues: "A user has restricted values that can be entered into this cell.",
   removeDuplicatesOutline: "You cannot remove duplicate information when the range has an outline. To remove duplicates, clear the outline and perform the remove duplicates operation again.", replaceDataConfirm: "There's already data here. Do you want to replace it?", textToColumns: "Text to Columns",
   modifyOutline: "Modify existing outline?", validChangingCell: "Enter a valid changing cell", goalSeekUnavailable: "Goal Seek is not available",
+  goalSeekFormulaCellRequired: "Cell must contain a formula.",
+  goalSeekNumericEntry: "Your entry cannot be used. An integer or decimal number may be required.",
+  goalSeekReferenceInvalid: "Reference isn't valid.",
   goalSeek: "Goal Seek", insertSlicer: "Insert Slicer", pasteLinkNote: "Paste Link pastes the copied range; a live link to the source is not supported yet.",
   pasteSpecial: "Paste Special", rowTagDialog: "Row Tag Dialog", columnTagDialog: "Column Tag Dialog",
   convertTableConfirm: "Do you want to convert the table to a normal range ?",
@@ -638,10 +668,56 @@ export const englishResources = {
   cellEditorsAddin: "NotImplemented: {0} requires the cell editors add-in.", calcDup: "Calculated item or field could not be created because another calculated item or field with the same name already exists: \"{0}\".",
   },
   backstage: {
-  openFile: "Open a SpreadJS file...", saveWorkbook: "Save this workbook...", saveCopy: "Save a copy...",
-  importNote: "Excel, CSV and PDF import need the IO plugin and are planned for a later milestone.", importButton: "Import Excel/CSV...", exportNote: "Excel, CSV and PDF export need the IO/print plugins and are planned for a later milestone.",
-  exportButton: "Export Excel/CSV/PDF...", printButton: "Print...", infoText: "OpenSheets Designer",
-  infoText2: "Drop-in compatible SpreadJS Designer foundation.",
+  /* TASK 108: the backstage mirrors the official File menu — Open/Save (.sjs
+   * with IO options), Import/Export (Excel/CSV/PDF/JSON), Print (settings +
+   * preview) and Info (document properties). Labels transcribed from the
+   * running official backstage (black-box). */
+  printButton: "Print", infoText: "OpenSheets Designer",
+  sjsFile: "SpreadJS File (.sjs)", openSjsButton: "Open SJS File", saveButton: "Save", fileName: "File Name",
+  excelFile: "Excel File", csvFile: "CSV File", pdfFile: "PDF File", jsonObsolete: "SpreadJS JSON (obsolete)",
+  openFlags: "Open Flags", saveFlags: "Save Flags", password: "Password",
+  importExcelButton: "Import Excel File", importCsvButton: "Import CSV File", importJsonButton: "Import SSJSON File",
+  exportExcelButton: "Export Excel File", exportCsvButton: "Export CSV File", exportPdfButton: "Export PDF File",
+  exportJsonButton: "Export SSJSON File", exportJsButton: "Export Javascript File",
+  basicSettings: "Basic Settings", exportSettings: "Export Settings", chooseSheet: "Choose the sheet to export:", all: "All",
+  printUnavailable: "Printing is not available in this build.", printTitle: "Print",
+  settings: "Settings", printActiveSheets: "Print Active Sheets", printActiveSheetsHint: "Only print the active sheets",
+  printAllSheets: "Print All Sheets", printAllSheetsHint: "Print all the sheets",
+  printSelection: "Print Selection", printSelectionHint: "Print only the selection",
+  pages: "Pages:", to: "to",
+  portrait: "Portrait Orientation", landscape: "Landscape Orientation",
+  marginsNormal: "Normal", marginsNormalHint: "Top:0.75\" Bottom:0.75\" Left:0.7\" ...",
+  marginsWide: "Wide", marginsWideHint: "Top:1\" Bottom:1\" Left:0.7\" ...",
+  marginsNarrow: "Narrow", marginsNarrowHint: "Top:0.75\" Bottom:0.75\" Left:0.25\" ...",
+  noScaling: "No Scaling", noScalingHint: "Print sheets at their actual size",
+  fitToPage: "Fit to Page", fitToPageHint: "Shrink or enlarge to fit on the specified number of pages",
+  fitSheetOnePage: "Fit Sheet on One Page", fitSheetOnePageHint: "Fit all content on one page",
+  pageSetup: "Page Setup", of: "of",
+  properties: "Properties", relatedDates: "Related Dates", relatedPeople: "Related People",
+  title: "Title", tags: "Tags", comments: "Comments", template: "Template", status: "Status",
+  categories: "Categories", subject: "Subject", hyperlinkBase: "Hyperlink Base", company: "Company",
+  manager: "Manager", author: "Author", lastModified: "Last Modified", created: "Created",
+  lastPrinted: "Last Printed", lastModifiedBy: "Last Modified By",
+  titlePlaceholder: "Add a title", keywordsPlaceholder: "Add a tag", descriptionPlaceholder: "Add comments",
+  contentStatusPlaceholder: "Add text", categoryPlaceholder: "Add a category", subjectPlaceholder: "Specify the subject",
+  hyperlinkBasePlaceholder: "Add text", companyPlaceholder: "Specify the company", managerPlaceholder: "Specify the manager",
+  creatorPlaceholder: "Add an author",
+  csv: { sheetIndex: "Sheet Index", row: "Row Index", column: "Column Index", rowCount: "Row Count", columnCount: "Column Count", rowDelimiter: "Row Delimiter", columnDelimiter: "Column Delimiter", fileEncoding: "File Encoding" },
+  pdf: { title: "Title:", author: "Author:", application: "Application:", subject: "Subject:", keywords: "Key words:" },
+  flag: {
+    incrementalLoading: "Incremental Loading", incrementalLoad: "Incremental Load", lazyLoad: "Lazy Load",
+    includeStyles: "Include Styles", includeFormulas: "Include Formulas", fullCalculation: "Full Calculation",
+    includeUnusedStyles: "Include Unused Styles", incrementalCalculation: "Incremental Calculation",
+    calcOnDemand: "Calc on Demand", dynamicReferences: "Dynamic References",
+    includeUnusedNames: "Include Unused Names", saveAsView: "Save as View",
+    includeAutoMergedCells: "Include Auto Merged Cells", includeCalcModelCache: "Include Calc Model Cache",
+    saveR1C1Formula: "Save the R1C1 Formula", includeBindingSource: "Include Binding Source",
+    includeEmptyRegionCells: "Include Empty Region Cells", includePivotCache: "Save external source pivotCache",
+    convertSheetTableToDataTable: "Convert Sheet Tables To Data Tables",
+    frozenRowsAsColumnHeaders: "Frozen Rows as Column Headers", frozenColumnsAsRowHeaders: "Frozen Columns as Row Headers",
+    includeLosslessEditing: "Include Lossless Editing Content",
+    rowHeadersAsFrozenColumns: "Row Headers as Frozen Columns", columnHeadersAsFrozenRows: "Column Headers as Frozen Rows",
+  },
   },
   /* TASK 87: the core pivot field-list panel captions (the core package keeps its
    * own English constants; the Designer replaces them with these values so a
@@ -669,6 +745,10 @@ export const englishResources = {
   enter: "Enter", noNamesDefined: "There are no names defined.",
   },
   settings: {
+  /* TASK 122: captions introduced by SettingsDialog.tsx (custom-list and named-pattern
+   * editors, tablist aria labels) that had no resource entry and rendered empty. */
+  newList: "New List", listEntries: "List entries:", name: "Name:", pattern: "Pattern:",
+  namedPatternsList: "Named patterns", spreadSettings: "Spread Settings", sheetSettings: "Sheet Settings",
   show: "Show", hide: "Hide", auto: "Auto",
   none: "None", column: "Column", row: "Row",
   both: "Both", normal: "Normal", split: "Split",
@@ -785,6 +865,7 @@ export const englishResources = {
   inputMessage: "Input Message", errorAlert: "Error Alert", highlightStyle: "Highlight Style",
   clearAll: "Clear All", sort: "Sort", removeDuplicates: "Remove Duplicates",
   convertTextToColumnsWizard: "Convert Text to Columns Wizard", subtotal: "Subtotal", goalSeek: "Goal Seek",
+  /* TASK 108: Group.../Ungroup... outline dialog. */ group: "Group", ungroup: "Ungroup",
   zoom: "Zoom", magnification: "Magnification", protectSheet: "Protect Sheet",
   unprotectSheet: "Unprotect Sheet", confirmPassword: "Confirm Password", protectStructureAndWindows: "Protect Structure and Windows",
   comment: "Comment", pageSetup: "Page Setup", page: "Page",
@@ -811,7 +892,20 @@ export const englishResources = {
   subtract: "Subtract", multiply: "Multiply", divide: "Divide",
   transform: "Transform", pasteLink: "Paste Link", createCellTemplate: "Create Cell Template",
   cellTemplateName: "Cell template name:", format: "Format...", changeChartType: "Change Chart Type",
+  insertChart: "Insert Chart",
   selectDataSource: "Select Data Source", dataRange: "Data range:", moveChart: "Move Chart",
+  /* TASK 116: Select Data Source and its sub-dialogs (trial captions, measured on
+   * `?side=official`: 706x448 main dialog, 213x181 Add/Edit Series, Hidden and Empty Cell
+   * Settings). */
+  chartDataRange: "Chart data range:", switchRowColumn: "Switch Row/Column",
+  legendEntries: "Legend Entries (Series)", categoryAxisLabels: "Horizontal (Category) Axis Labels",
+  hiddenAndEmptyCells: "Hidden and Empty Cells",
+  editLabel: "Edit", addSeries: "Add Series", editSeries: "Edit Series",
+  seriesYValues: "Series yValues", blankSeries: "(blank series)",
+  axisLabels: "Axis Labels", axisLabelsRange: "Axis label range:",
+  hiddenEmptyCellSettings: "Hidden and Empty Cell Settings", showEmptyCellAs: "Show empty cell as:",
+  gaps: "Gaps", zero: "Zero", connectDataPoints: "Connect data points with line",
+  showNaAsEmpty: "Show #N/A as an empty cell", showHiddenData: "Show data in hidden rows and columns",
   formatChartArea: "Format Chart Area", resizeTable: "Resize Table", sparklineWeight: "Sparkline Weight",
   altText: "Alt Text", goTo: "Go To", special: "Special...",
   goToSpecial: "Go To Special", series: "Series", newTableStyle: "New Table Style",
@@ -874,7 +968,8 @@ export const englishResources = {
   firstPageNumber: "First page number:", firstPageNumber2: "First page number", printPreview: "Print Preview",
   centerOnPage: "Center on page", custom2: "custom", header: "Header:",
   customHeader: "Custom Header...", customFooter: "Custom Footer...", footer: "Footer:",
-  printTitles: "Print titles", print: "Print", pageOrder: "Page order:",
+  // TASK 110: the trial's Sheet tab caption has no colon ("Page order").
+  printTitles: "Print titles", print: "Print", pageOrder: "Page order",
   downThenOver: "Down, then over", overThenDown: "Over, then down", goTo2: "Go to:",
   reference: "Reference:", directOnly: "Direct only", allLevels: "All levels",
   select: "Select", numbers: "Numbers", logicals: "Logicals",
@@ -1022,6 +1117,14 @@ export const englishResources = {
   byChangingCell: "By changing cell:",
   maximumIterations: "Maximum iterations:",
   tolerance: "Tolerance:",
+  /* TASK 108: Goal Seek status dialog + validation, transcribed from the trial. */
+  goalSeekStatus: "Goal Seek Status",
+  goalSeekTargetValue: "Target value:",
+  goalSeekCurrentValue: "Current value:",
+  goalSeekStep: "Step",
+  goalSeekPause: "Pause",
+  goalSeekFoundMessage: "Goal Seeking with Cell {0} found a solution.",
+  goalSeekNoSolutionMessage: "Goal Seeking with Cell {0} may not have found a solution.",
   passwordToUnprotectSheetOptional: "Password to unprotect sheet (optional)",
   allowAllUsersOfThisWorksheetTo: "Allow all users of this worksheet to:",
   password: "Password:",
@@ -1085,13 +1188,76 @@ export const englishResources = {
   backWizard: "< Back", localeLocation: "locale (location):",
   editRuleEllipsis: "Edit Rule...", pagesWideBy: "page(s) wide by",
   textToColumnsWizardStep: "Convert Text to Columns Wizard - Step {0} of 3",
+  // TASK 122: captions that were hardcoded in dialog bodies until now (EN values are
+  // byte-identical to the old literals, so the English rendering does not change).
+  locationReference: "Location Reference", quietZoneLeft: "Quiet Zone Left", quietZoneTop: "Quiet Zone Top",
+  quietZoneRight: "Quiet Zone Right", quietZoneBottom: "Quiet Zone Bottom", backgroundColor: "Background Color",
+  errorCorrectionLevel: "Error Correction Level", model: "Model", version: "Version",
+  connection: "Connection", connectionNo: "Connection No", charCode: "CharCode", charset: "Charset",
+  showLabel: "Show Label", labelPosition: "Label Position", addOn: "Add On",
+  addOnLabelPosition: "Add On Label Position", textAlign: "Text Align",
+  cellColor: "Cell Color", fontColor: "Font Color", aToZ: "A to Z", zToA: "Z to A",
+  onTop: "On Top", onBottom: "On Bottom", noFontColor: "No Font Color", noCellColor: "No Cell Color",
+  day: "Day", weekday: "Weekday", month: "Month", year: "Year",
+  stateNormal: "normal", stateHover: "hover", stateSelected: "selected",
+  reportFilterLabels: "Report Filter Labels", reportFilterValues: "Report Filter Values",
+  subtotalColumn1: "Subtotal Column 1", subtotalColumn2: "Subtotal Column 2", subtotalColumn3: "Subtotal Column 3",
+  blankRow: "Blank Row", subtotalRow1: "Subtotal Row 1", subtotalRow2: "Subtotal Row 2", subtotalRow3: "Subtotal Row 3",
+  columnSubHeading1: "Column SubHeading 1", columnSubHeading2: "Column SubHeading 2", columnSubHeading3: "Column SubHeading 3",
+  rowSubHeading1: "Row SubHeading 1", rowSubHeading2: "Row SubHeading 2", rowSubHeading3: "Row SubHeading 3",
+  grandTotalColumn: "Grand Total Column", grandTotalRow: "Grand Total Row",
+  rowHeight: "Row Height", columnWidth: "Column Width",
+  rowHeightColon: "Row height:", columnWidthColon: "Column width:",
+  standardHeight: "Standard Height", standardWidth: "Standard Width",
+  standardRowHeightColon: "Standard row height:", standardColumnWidthColon: "Standard column width:",
+  // TASK 122: Format Cells > Date/Time "Type:" sample labels. Culture-neutral pattern
+  // samples stay identical in IT (allowedSameAsEnglish); the month/day-name samples follow the Italian month names.
+  n3142001: "3/14/2001", wednesdayMarch142001: "Wednesday, March 14, 2001", n314: "3/14",
+  n31401: "3/14/01", n031401: "03/14/01", n14Mar: "14-Mar", n14Mar01: "14-Mar-01", mar01: "Mar-01",
+  march01: "March-01", march142001: "March 14, 2001", n31401130PM: "3/14/01 1:30 PM", n314011330: "3/14/01 13:30",
+  m: "M", m01: "M-01", n14Mar2001: "14-Mar-2001",
+  n13000PM: "1:30:00 PM", n1330: "13:30", n130PM: "1:30 PM", n133000: "13:30:00",
+  n30000: "30:00.0", n8871493000: "887149:30:00",
+  // TASK 122: Symbol / locale (location) combo names of the Number tab.
+  englishUnitedStates: "English (United States)", japaneseJapan: "Japanese (Japan)",
+  chineseChina: "Chinese (China)", koreanKorea: "Korean (Korea)",
+  // TASK 122: quick conditional-format rule sentence fragments (byte-identical to the
+  // fallbacks the dialog already shows in English) and the New Pivot Table Style title.
+  firstValue: "first value", and2: "and", dateOccurring2: "date occurring",
+  duplicateOrUnique: "duplicate or unique", duplicateWord: "duplicate", uniqueWord: "unique",
+  forTheSelectedRange: "for the selected range", withWord: "with", withStyle: "with style",
+  chartTitle: "Chart Title", series1: "Series1",
+  close: "Close", gradient: "Gradient", gradientTabColor: "Color", oneColor: "One color",
+  twoColor: "Two color", preset: "Preset", color1: "Color 1", gradientColor2: "Color 2",
+  shadingStyles: "Shading styles", variants: "Variants",
+  newPivotTableStyle: "New Pivot Table Style",
+  // TASK 122: quick conditional-format rule dialogs (titles, prompts, preset and
+  // date-occurring options) — values byte-identical to the fallbacks used so far.
+  greaterThanDialog: "Greater Than", greaterThanPrompt: "Format cells that are GREATER THAN:",
+  lessThanDialog: "Less Than", lessThanPrompt: "Format cells that are LESS THAN:",
+  betweenDialog: "Between", betweenPrompt: "Format cells that are BETWEEN:",
+  equalToDialog: "Equal To", equalToPrompt: "Format cells that are EQUAL TO:",
+  textThatContains: "Text That Contains", textContainsPrompt: "Format cells that contain the text:",
+  aDateOccurring: "A Date Occurring", dateOccurringPrompt: "Format cells that contain a date occurring:",
+  duplicateValuesDialog: "Duplicate Values", duplicateContainsPrompt: "Format cells that contain:",
+  top10ItemsDialog: "Top 10 Items", top10PercentDialog: "Top 10%",
+  bottom10ItemsDialog: "Bottom 10 Items", bottom10PercentDialog: "Bottom 10%",
+  rankTopPrompt: "Format cells that rank in the TOP:", rankBottomPrompt: "Format cells that rank in the BOTTOM:",
+  aboveAverageDialog: "Above Average", aboveAveragePrompt: "Format cells that are ABOVE AVERAGE:",
+  belowAverageDialog: "Below Average", belowAveragePrompt: "Format cells that are BELOW AVERAGE:",
+  lightRedFillDarkRedText: "Light Red Fill with Dark Red Text", yellowFillDarkYellowText: "Yellow Fill with Dark Yellow Text",
+  greenFillDarkGreenText: "Green Fill with Dark Green Text", lightRedFill: "Light Red Fill",
+  redText: "Red Text", redBorder: "Red Border", customFormat: "Custom Format...",
+  yesterday: "Yesterday", today: "Today", tomorrow: "Tomorrow", last7Days: "In the last 7 days",
+  lastWeek: "Last week", thisWeek: "This week", nextWeek: "Next week", lastMonth: "Last month",
+  thisMonth: "This month", nextMonth: "Next month",
   // TASK 87: aria labels for template editors that have no visible caption (fallback
   // `dialogs.<bindingName>`); IT translates them, EN keeps the internal names' wording.
   alt: "Alternate text", buttonTooltip: "Tooltip", buttonValue: "Value",
   changingCell: "By changing cell", errorTitle: "Error title", fontFamily: "Font family",
   formulaCell: "Formula cell", goal: "To find value", inputTitle: "Input title",
   locationRange: "Location range", maskPattern: "Pattern", maskPlaceholder: "Placeholder",
-  replaceText: "Replace text", searchText: "Search text", url: "Link", weight: "Font weight",
+  replaceText: "Replace with:", searchText: "Find what:", url: "Link", weight: "Font weight",
   // TASK 87: display names for the data-bearing English names in Format Cells
   // (border edges/styles, fill patterns) and Go To Special; the values double as the
   // resource lookup keys through uiKey().
@@ -1369,8 +1535,8 @@ export const englishResources = {
     INTERCEPT: 'Finds the intercept of a linear regression line.',
     RSQ: 'Finds the square of Pearson’s correlation coefficient.',
     PEARSON: 'Finds the correlation coefficient between two data sets.',
-    COVARIANCE_S: 'Calculates sample covariance for two data sets.',
-    COVARIANCE_P: 'Calculates population covariance for two data sets.',
+    COVARIANCE_S: 'Returns the sample covariance, the average of the products of paired deviations for two sets of numbers.',
+    COVARIANCE_P: 'Returns the population covariance, the average of the products of paired deviations for two sets of numbers.',
     STEYX: 'Estimates the standard error of a predicted y value.',
     PMT: 'Calculates the periodic payment of an annuity.',
     PPMT: 'Calculates the principal paid in one period of a loan.',

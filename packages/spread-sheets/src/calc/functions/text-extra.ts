@@ -1,6 +1,6 @@
 /** Additional text and locale functions. */
 import { type Args, type EvalContext } from '../evaluate.js';
-import { CalcError, ErrorCode, error, isReference, normalizeNumber, type Value } from '../values.js';
+import { CalcError, ErrorCode, ReferenceValue, error, isReference, isError, normalizeNumber, type Value } from '../values.js';
 import { type DefinedFunction, define } from './common.js';
 import { textArg} from './text.js';
 
@@ -151,6 +151,9 @@ interface PivotManagerLike {
 
 /** GETPIVOTDATA(data_name, pivot_table, [field1, item1], ...) — TASK 42 item 3. */
 function getPivotData(args: Args, ctx: EvalContext): Value {
+  // TASK 124 (measured): a reference data_field answers #REF! (GETPIVOTDATA(A1:A3,1,2) and
+  // GETPIVOTDATA(D1,1,2) -> #REF!).
+  if (isReference(args.value(0))) return error(ErrorCode.ref);
   const first = args.scalar(0);
   if (first instanceof CalcError) return first;
   const dataName = first === null ? '' : typeof first === 'string' ? first : String(first);
@@ -181,11 +184,54 @@ function getPivotData(args: Args, ctx: EvalContext): Value {
 }
 
 export const TEXT_EXTRA_FUNCTIONS: DefinedFunction[] = [
-  define('ASC', 1, 1, (args) => toHalfWidth(textArg(args, 0))),
-  define('BAHTTEXT', 1, 1, (args) => bahtText(args.number(0))),
-  define('ENCODEURL', 1, 1, (args) => encodeURIComponent(textArg(args, 0)).replace(/'/g, '%27')),
-  define('WEBSERVICE', 1, 1, () => ''),
-  define('FILTERXML', 2, 2, () => error(ErrorCode.value)),
+  define('ASC', 1, 1, (args) => {
+    // TASK 124 (measured): the trial renders the number 0 as empty text (ASC(0) -> "", ASC(1) -> "1").
+    const value = args.value(0);
+    if (typeof value === 'number' && value === 0) return '';
+    return toHalfWidth(textArg(args, 0));
+  }),
+  define('BAHTTEXT', 1, 1, (args) => {
+    const value = args.number(0);
+    // TASK 124 (measured): BAHTTEXT(0) answers #VALUE!.
+    if (value <= 0) return error(ErrorCode.value);
+    return bahtText(value);
+  }),
+  // TASK 124 (measured): the trial accepts ENCODEURL() with no arguments and answers #VALUE!.
+  define('ENCODEURL', 0, 1, (args) => {
+    if (args.isMissing(0)) return error(ErrorCode.value);
+    return encodeURIComponent(textArg(args, 0)).replace(/'/g, '%27');
+  }),
+  define('WEBSERVICE', 1, 1, (args) => {
+    // TASK 124 (measured): multi-cell references answer #VALUE!, a single-cell reference is
+    // scalarized so its error propagates (WEBSERVICE(D1) -> #DIV/0!), the scalar 0 answers
+    // #VALUE! and every other operand returns '' (no network in the trial battery).
+    let value = args.value(0);
+    if (value instanceof ReferenceValue) {
+      const areas = value.areas;
+      if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+        const area = areas[0]!;
+        value = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1) ?? value;
+      }
+    }
+    if (isError(value)) return value;
+    if (isReference(value)) return error(ErrorCode.value);
+    if (typeof value === 'number' && value === 0) return error(ErrorCode.value);
+    return '';
+  }),
+  define('FILTERXML', 2, 2, (args) => {
+    // TASK 124 (measured): an error operand propagates (FILTERXML(D1,1) -> #DIV/0!), everything
+    // else the trial can serve answers #VALUE! (no XML engine in the trial battery).
+    const first = args.value(0);
+    if (first instanceof ReferenceValue) {
+      const areas = first.areas;
+      if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+        const area = areas[0]!;
+        const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
+        if (isError(cell)) return cell as Value;
+      }
+    } else if (isError(first)) return first;
+    return error(ErrorCode.value);
+  }),
   define('GETPIVOTDATA', 2, 255, getPivotData),
   define('EUROCONVERT', 3, 5, (args) => {
     const value = args.number(0);

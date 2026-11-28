@@ -43,6 +43,9 @@ test.describe('Home galleries', () => {
     await expect(gallery.getByText('Titles and Headings')).toBeVisible();
     await gallery.getByText('Bad', { exact: true }).click();
     await page.waitForTimeout(100);
-    expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getActualStyle(1, 1).backColor)).toBe('#ffc7ce');
+    // TASK 111 made the gallery apply the trial's built-in style members; the trial's own
+    // `getActualStyle().backColor` reads back upper-case (measured live on ?side=official),
+    // so the assertion now matches the trial exactly.
+    expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getActualStyle(1, 1).backColor)).toBe('#FFC7CE');
   });
 });

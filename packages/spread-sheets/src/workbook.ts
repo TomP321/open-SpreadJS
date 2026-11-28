@@ -25,6 +25,7 @@ import { WorksheetPaginator } from './print.js';
 import { saveWorkbookPdf, type SavePdfOptions } from './pdf/export.js';
 import { Worksheet } from './worksheet.js';
 import { CalcEngine } from './calc/engine.js';
+import { formulaToExpression } from './calc/api.js';
 import { assertCustomFunction } from './calc/functions-api.js';
 import { INVALID_CUSTOM_NAME, assertCustomName, assertNameFormula, normalizeNameFormula } from './calc/custom-names.js';
 import type { CellsInfo } from './calc/engine-introspect.js';
@@ -46,7 +47,7 @@ import {
   mergeOptions,
   object,
   optionDifferences,
-  serializeValue,
+  serializeValueShared,
   styleFromJSON,
   styleToJSON,
   type JsonRecord,
@@ -119,6 +120,23 @@ export class Workbook {
   readonly customTableThemes = new CustomTableThemeManager(this);
   /** Custom pivot themes (`customPivotTableThemes.add/all/get/remove/update`). */
   readonly customPivotTableThemes = new CustomPivotTableThemeManager(this);
+  /**
+   * Slicer/timeline theme managers: the core leaves these unbound until the slicers
+   * feature patches a lazy creator onto the shared prototype (`installSlicers`), so
+   * hosted workbooks answer a manager and the declaration mirrors the official
+   * contract (`customSlicerThemes`, `customTimelineThemes`).
+   */
+  declare customSlicerThemes: import('./features/slicers/themes-manager.js').CustomSlicerThemeManager;
+  declare customTimelineThemes: import('./features/slicers/themes-manager.js').CustomTimelineThemeManager;
+  /**
+   * IO add-on members: the trial core exposes `undefined` for these until
+   * `@mescius/spread-sheets-io` (ours: `@opensheets/spread-sheets-io`) patches them;
+   * `index.ts` installs the `undefined` placeholders, the IO package replaces them.
+   */
+  declare import: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, importOptions?: unknown) => void) | undefined;
+  declare export: ((successCallBack?: (data?: unknown) => void, errorCallBack?: (error?: unknown) => void, exportOptions?: unknown) => void) | undefined;
+  declare open: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, openOptions?: unknown) => void) | undefined;
+  declare save: ((successCallBack?: (data?: unknown) => void, errorCallBack?: (error?: unknown) => void, saveOptions?: unknown) => void) | undefined;
   /** TASK 46: workbook.defaultPivotTableTheme/defaultSlicerTheme/defaultTimelineTheme storage. */
   private _defaultThemes: { pivot?: PivotTableTheme | string; slicer?: SlicerStyle | string; timeline?: TimelineStyle | string } = {};
   /** TASK 46: workbook.injectAI configuration (no request is issued offline). */
@@ -135,6 +153,8 @@ export class Workbook {
   _scenariosCapturing = false;
   /** @internal See WorkbookHost._pendingPivotSlicerCaches. */
   _pendingPivotSlicerCaches?: unknown[];
+  /** @internal Set by `fromJSON` while the workbook is being rebuilt (TASK 128). */
+  _jsonLoading = false;
   /** `defaultTableTheme()` result: `undefined` until a name is set, `null` for an unknown one. */
   private defaultTheme: TableTheme | null | undefined;
   private host?: HTMLElement;
@@ -497,7 +517,10 @@ export class Workbook {
     this.removeSheet(this.sheets.indexOf(tab));
   }
   getSheet(index: number): Worksheet {
-    this.assertAlive();
+    // TASK 127 (`.probe/t127` post-destroy matrix): after destroy() the reference returns null
+    // from its sheet getters instead of throwing, so app cleanup paths that still hold the
+    // workbook reference do not crash. Mutating APIs (add/removeSheet, fromJSON, ...) still fail.
+    if (this.destroyed) return null as unknown as Worksheet;
     return this.sheets[index]!;
   }
   getSheetCount(): number {
@@ -526,10 +549,21 @@ export class Workbook {
     saveWorkbookPdf(this, successCallback, errorCallback, options, sheetIndex);
   }
   getSheetFromName(name: string): Worksheet {
-    return this.sheets.find((s) => s.name().toLowerCase() === name.toLowerCase())!;
+    // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
+    // the lookup is CASE-SENSITIVE (`getSheetFromName('DATA')` for a `Data` sheet returns
+    // undefined) and a missing name yields undefined — never throws.
+    if (typeof name !== 'string') return undefined as unknown as Worksheet;
+    return this.sheets.find((s) => s.name() === name) as Worksheet;
   }
   getSheetIndex(name: string): number {
-    return this.sheets.findIndex((s) => s.name().toLowerCase() === name.toLowerCase());
+    // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
+    // only an exact-case sheet-name string resolves; every other argument — a missing
+    // name, a Worksheet instance, a number, undefined — returns null (not -1) and never
+    // throws. Typed `number` because the official d.ts declares it so; the runtime
+    // contract (null) is what user code observes.
+    if (typeof name !== 'string') return null as unknown as number;
+    const index = this.sheets.findIndex((s) => s.name() === name);
+    return index >= 0 ? index : (null as unknown as number);
   }
   /**
    * Rebase the sheet-name counter on fromJSON (TASK 81, live-trial probe 2026-11-20).
@@ -676,12 +710,24 @@ export class Workbook {
         const tab = view.tabHits[i];
         if (along < tab.x || along >= tab.x + tab.width) continue;
         if (tab.cross && (across < tab.cross[0] || across >= tab.cross[1])) continue;
-        const target = tab.index >= 0 ? this.sheets[tab.index] : sheet;
-        result.tabStripHitInfo = tab.index < 0
-          ? { navButton: tab.index === -2 ? 'prev' : tab.index === -3 ? 'next' : tab.index === -4 ? 'more' : 'menu', x: clientX - tabRect.left, y: clientY - tabRect.top }
-          : { sheetTab: { sheetName: target?.name() ?? '', sheetIndex: tab.index }, x: clientX - tabRect.left, y: clientY - tabRect.top };
+        const x = clientX - tabRect.left, y = clientY - tabRect.top;
+        // TASK 110 trial map: arrows report navButton 'prevArrow'/'nextArrow'/'prevButton'/'nextButton';
+        // the all-sheets list and the '+' button report a sheetTab with virtual names 'allSheets' /
+        // 'newSheet' at index -1; the strip end reports {resize}; empty strip space reports {blank}.
+        if (tab.index >= 0) {
+          const target = this.sheets[tab.index];
+          result.tabStripHitInfo = { sheetTab: { sheetName: target?.name() ?? '', sheetIndex: tab.index }, x, y };
+        } else if (tab.index === -4 || tab.index === -1) {
+          result.tabStripHitInfo = { sheetTab: { sheetName: tab.index === -4 ? 'allSheets' : 'newSheet', sheetIndex: -1 }, x, y };
+        } else if (tab.index === -7) {
+          result.tabStripHitInfo = { resize: true, x, y };
+        } else {
+          result.tabStripHitInfo = { navButton: tab.index === -2 ? 'prevArrow' : tab.index === -3 ? 'nextArrow' : tab.index === -5 ? 'prevButton' : 'nextButton', x, y };
+        }
         return result;
       }
+      result.tabStripHitInfo = { blank: true, x: clientX - tabRect.left, y: clientY - tabRect.top };
+      return result;
     }
     return result;
   }
@@ -697,7 +743,7 @@ export class Workbook {
     if (index >= 0) this.setActiveSheetIndex(index);
   }
   setActiveSheetIndex(index: number): void {
-    this.assertAlive();
+    if (this.destroyed) return; // TASK 127: a no-op after destroy in the reference, not a throw.
     if (!Number.isInteger(index) || index < 0 || index >= this.sheets.length || index === this.active) return;
     const oldSheet = this.getActiveSheet(),
       newSheet = this.getSheet(index),
@@ -707,6 +753,7 @@ export class Workbook {
     this.active = index;
     this._syncSheetSelection();
     this._emit(Events.ActiveSheetChanged, { oldSheet, newSheet });
+    this.renderer?.a11ySync(); // TASK 130: announce the new sheet's active cell for screen readers
     this.repaint();
   }
   activeSheetIndex(): number;
@@ -727,7 +774,9 @@ export class Workbook {
   }
   changeSheetIndex(name: string, index: number): boolean {
     const current = this.getSheetIndex(name);
-    if (current < 0 || index < 0 || index >= this.sheets.length) return false;
+    // (TASK 115: getSheetIndex returns null when not found; null >= 0 would be true,
+    // so the guard checks the value explicitly.)
+    if (current === null || current === undefined || current < 0 || index < 0 || index >= this.sheets.length) return false;
     const active = this.getActiveSheet();
     const [sheet] = this.sheets.splice(current, 1);
     this.sheets.splice(index, 0, sheet);
@@ -838,6 +887,7 @@ export class Workbook {
     const taken = this.names.get(key);
     if (taken) throw new Error(INVALID_CUSTOM_NAME);
     const info = new NameInfo(name, normalizeNameFormula(formula.replace(/^=/, ''), nameR1c1), baseRow, baseCol, comment, isReadOnly);
+    info._parse = (f: string) => formulaToExpression(this, f);
     info._onRename = (previous, next) => {
       const existing = this.names.get(next.toLowerCase());
       if (existing && existing !== info) throw new Error('Name already exists');
@@ -996,6 +1046,16 @@ export class Workbook {
     if (this.active) result.activeSheetIndex = this.active;
     const plainSheets = Object.fromEntries(this.sheets.flatMap((sheet, index) => sheet instanceof TableSheet ? [] :
       [[sheet.name(), { ...sheet.toJSON(options), index, order: index }]]));
+    // TASK 119: every sheet record above comes from `worksheetToJSON`, whose cell tables are
+    // built already serialised — the workbook-level tree pass stops at those tables instead of
+    // walking a 1M-cell sheet a second time.
+    const doneTables = new Set<object>();
+    for (const sheet of Object.values(plainSheets) as JsonRecord[]) {
+      const data = sheet.data as JsonRecord | undefined;
+      if (data?.dataTable) doneTables.add(data.dataTable);
+      for (const key of ['rowHeaderData', 'colHeaderData'] as const)
+        if ((sheet[key] as JsonRecord | undefined)?.dataTable) doneTables.add((sheet[key] as JsonRecord).dataTable!);
+    }
     // The trial omits the `sheets` section entirely when no plain worksheet exists
     // (probe .probe/api-sweep-item2b.json top-level keys).
     if (Object.keys(plainSheets).length) result.sheets = plainSheets;
@@ -1072,7 +1132,12 @@ export class Workbook {
       };
     }
     if (!options.ignoreStyle && this.namedStyles.size)
-      result.namedStyles = this.getNamedStyles().map(styleToJSON);
+      {
+      // TASK 119: one memo per `toJSON` pass — named styles are referenced by many cells, and
+      // sharing the record is what the cell loop already does (see `worksheetToJSON`).
+      const namedStyleCache = new WeakMap<object, Record<string, unknown>>();
+      result.namedStyles = this.getNamedStyles().map((style) => styleToJSON(style, namedStyleCache));
+    }
     // TASK 46: the trial add-on writes the resolved default theme objects; we keep the
     // core-only key layout (the keys appear only once a default theme is registered).
     // TASK 93 (trial parity): a default stored as a NAME serializes as the lower-case
@@ -1101,7 +1166,7 @@ export class Workbook {
     if (slicerCaches.length) result.slicerCaches = slicerCaches;
     const sparklineExs = serializedSparklineExs(this);
     result.sparklineExs = sparklineExs.length ? sparklineExs : undefined;
-    const serialized = serializeValue(result) as JsonRecord;
+    const serialized = serializeValueShared(result, doneTables) as JsonRecord;
     // The trial keeps both scenario keys on every workbook JSON (probe
     // f40sc7-fresh2: `scenarios` present with an undefined value until the
     // manager has materialized scenarios, `scenarioAdditionalInfo` always an
@@ -1123,6 +1188,10 @@ export class Workbook {
     this.batch.calc = 0;
     this.suspendPaint();
     this.suspendEvent();
+    // TASK 128: Worksheet.fromJSON rebuilds the calc graph for a single replaced sheet;
+    // inside a whole-workbook load the sheets are replaced one by one and the single
+    // `calc.loadFormulas()` at the end of this method does the work instead.
+    this._jsonLoading = true;
     try {
       for (const sheet of this.sheets) sheet._attach();
       this.sheets = [];
@@ -1401,9 +1470,11 @@ export class Workbook {
             .map(([key, value]) => [key, clone(value)]),
         ),
       };
+      this._jsonLoading = false;
       this.calc?.loadFormulas();
       this.invalidateLayout();
     } finally {
+      this._jsonLoading = false;
       this.resumeEvent();
       this.resumePaint();
     }
@@ -1450,7 +1521,11 @@ export class Workbook {
 // `touchToolStrip` is a declared data property: the coverage report reads its
 // descriptor from the prototype, the hosted constructor shadows it with the
 // real strip (see the member doc above).
-instanceProperties(Workbook, 'touchToolStrip');
+// The lazy manager/data properties of the official Workbook contract: the
+// constructors own the real values on every instance; these prototype accessors
+// give each declared member its own descriptor (TASK 105, same pattern as
+// `Range.row`), so no `NotImplemented` fallback is installed for Workbook.
+instanceProperties(Workbook, 'collaboration', 'contextMenu', 'customPivotTableThemes', 'customSlicerThemes', 'customTableThemes', 'customTimelineThemes', 'docProps', 'name', 'namedCellTemplates', 'options', 'scenarioManager', 'sheets', 'sheetTabStyles', 'touchToolStrip');
 
 /** Page rectangles of one sheet for Workbook.pageInfo (TASK 46, trial shape). */
 function sheetPageInfos(sheet: Worksheet): Record<string, number>[] {

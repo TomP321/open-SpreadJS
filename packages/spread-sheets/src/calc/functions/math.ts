@@ -175,6 +175,10 @@ function criteriaSum(
   mode: 'sum' | 'average' | 'count' | 'max' | 'min',
 ): Value {
   const rangeEntries = [...entries(args, ctx, 0)];
+  /* TASK 124 (measured on the trial): SUMIF's range and sum_range must be real references —
+   * `=SUMIF(1,2,3)` and `=SUMIF(A1:A3,1,2)` both answer `#VALUE!`. */
+  if (!(args.value(0) instanceof ReferenceValue)) return error(ErrorCode.value);
+  if (args.count > 2 && !(args.value(2) instanceof ReferenceValue)) return error(ErrorCode.value);
   const criterion = makeCriterion(args.scalar(1));
   const sumArg = args.count > 2 ? args.value(2) : undefined;
   const sumEntries = sumArg !== undefined && sumArg !== MISSING ? [...entries(args, ctx, 2)] : rangeEntries;
@@ -214,6 +218,11 @@ function multiCriteria(
   mode: 'sum' | 'average' | 'max' | 'min' | 'count',
 ): Value {
   const first = [...entries(args, ctx, 0)];
+  /* TASK 124 (measured): SUMIFS/AVERAGEIFS/COUNTIFS/MAXIFS/MINIFS require references for the
+   * sum range and every criteria range. */
+  if (!(args.value(0) instanceof ReferenceValue)) return error(ErrorCode.value);
+  for (let pair = 0; pair < Math.floor((args.count - 1) / 2); pair++)
+    if (!(args.value(pair * 2 + 1) instanceof ReferenceValue)) return error(ErrorCode.value);
   const criteriaPairs = Math.floor((args.count - 1) / 2);
   const criteria: ReturnType<typeof makeCriterion>[] = [];
   for (let pair = 0; pair < criteriaPairs; pair++) {
@@ -252,6 +261,15 @@ function multiCriteria(
   if (mode === 'average') return normalizeNumber(selected.reduce((sum, value) => sum + value, 0) / selected.length);
   if (mode === 'max') return Math.max(...selected);
   return Math.min(...selected);
+}
+
+/** TASK 124 (measured): true when any argument is a two-dimensional reference. */
+function has2DReference(args: Args): boolean {
+  for (let index = 0; index < args.count; index++) {
+    const value = args.value(index);
+    if (value instanceof ReferenceValue && value.areas.some((area) => area.r2 > area.r1 && area.c2 > area.c1)) return true;
+  }
+  return false;
 }
 
 export const MATH_FUNCTIONS: DefinedFunction[] = [
@@ -361,7 +379,7 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
     if (value * multiple < 0) return error(ErrorCode.num);
     return normalizeNumber(Math.sign(value) * Math.round(Math.abs(value) / Math.abs(multiple)) * Math.abs(multiple));
   }),
-  define('CEILING', 1, 2, (args) => {
+  define('CEILING', 2, 2, (args) => {
     const value = args.number(0);
     const significance = args.isMissing(1) ? 1 : args.number(1);
     if (significance === 0) return 0;
@@ -390,7 +408,7 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
     if (significance === 0) return 0;
     return normalizeNumber(Math.ceil(value / significance - 1e-14) * significance);
   }),
-  define('FLOOR', 1, 2, (args) => {
+  define('FLOOR', 2, 2, (args) => {
     const value = args.number(0);
     const significance = args.isMissing(1) ? 1 : args.number(1);
     if (significance === 0) return 0;
@@ -550,6 +568,8 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
     return numeric(Math.pow(n, k));
   }),
   define('GCD', 1, 255, (args, ctx) => {
+    // TASK 124 (measured): GCD rejects two-dimensional references (GCD(B1:C3,1,2) -> #VALUE!).
+    if (has2DReference(args)) return error(ErrorCode.value);
     const values = numbers(args, ctx, { refText: 'coerce', refBool: 'ignore', directText: 'coerce', directBool: 'ignore' });
     if (values.some((value) => value < 0)) return error(ErrorCode.num);
     let result = 0;
@@ -557,7 +577,10 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
     return result;
   }),
   define('LCM', 1, 255, (args, ctx) => {
+    // TASK 124 (measured): a zero argument wins before the negativity check
+    // (LCM(0,-1,10000000000,0.5) -> 0).
     const values = numbers(args, ctx, { refText: 'coerce', refBool: 'ignore', directText: 'coerce', directBool: 'ignore' });
+    if (values.some((value) => Math.trunc(value) === 0)) return 0;
     if (values.some((value) => value < 0)) return error(ErrorCode.num);
     let result = 1;
     for (const value of values) {
@@ -573,7 +596,11 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
   define('ROMAN', 1, 2, (args) => {
     const value = Math.trunc(args.number(0));
     if (value < 0 || value > 3999) return error(ErrorCode.value);
-    void args;
+    // TASK 124 (measured): a form argument outside 0..4 answers #VALUE! (ROMAN(0,-1) -> #VALUE!).
+    if (!args.isMissing(1)) {
+      const form = Math.trunc(args.number(1));
+      if (form < 0 || form > 4) return error(ErrorCode.value);
+    }
     return toRoman(value);
   }),
   define('ARABIC', 1, 1, (args) => {
@@ -636,11 +663,16 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
       return parsed;
     });
     let sum = 0;
-    for (let index = 0; index < coefficients.length; index++)
-      sum += coefficients[index]! * Math.pow(x, n + index * m);
+    for (let index = 0; index < coefficients.length; index++) {
+      const term = coefficients[index]! * Math.pow(x, n + index * m);
+      if (!Number.isFinite(term)) return error(ErrorCode.num); // measured: SERIESSUM(0,-1,1e10,0.5) -> #NUM!
+      sum += term;
+    }
     return numeric(sum);
   }),
   define('MULTINOMIAL', 1, 255, (args, ctx) => {
+    // TASK 124 (measured): MULTINOMIAL rejects two-dimensional references (MULTINOMIAL(B1:C3,1,2) -> #VALUE!).
+    if (has2DReference(args)) return error(ErrorCode.value);
     const values = numbers(args, ctx, NUMBER_MODES.sumsq);
     if (values.some((value) => value < 0)) return error(ErrorCode.num);
     const total = values.reduce((sum, value) => sum + Math.trunc(value), 0);
@@ -655,7 +687,10 @@ export const MATH_FUNCTIONS: DefinedFunction[] = [
     if (low > high) return error(ErrorCode.num);
     return Math.floor(Math.random() * (high - low + 1)) + low;
   }, { volatile: true }),
-  define('RANDARRAY', 0, 5, (args) => {
+  define('RANDARRAY', 0, 5, (args, ctx) => {
+    /* TASK 124 (measured): the trial gates RANDARRAY behind the dynamic-array option like the
+     * other spill functions (`=RANDARRAY()` -> #NAME? with the option off). */
+    if (!ctx.arrayMode && !ctx.host.allowDynamicArray()) return error(ErrorCode.name);
     const rows = args.isMissing(0) ? 1 : Math.trunc(args.number(0));
     const cols = args.isMissing(1) ? 1 : Math.trunc(args.number(1));
     const min = args.isMissing(2) ? 0 : args.number(2);
@@ -698,6 +733,15 @@ function applyProduct(a: ScalarValue, b: ScalarValue): ScalarValue {
 }
 
 function pairAggregate(args: Args, ctx: EvalContext, combine: (a: number, b: number) => number): Value {
+  // TASK 124 (measured): a direct text operand that cannot parse answers #VALUE!
+  // (SUMXMY2("foo","bar") -> #VALUE!), while references keep their skip-text behaviour.
+  for (const index of [0, 1]) {
+    const raw = args.value(index);
+    if (typeof raw === 'string') {
+      const parsed = parseNumberText(raw);
+      if (parsed === undefined) return error(ErrorCode.value);
+    } else if (isError(raw)) return raw;
+  }
   const left = args.array(0);
   const right = args.array(1);
   if (left.rowCount !== right.rowCount || left.colCount !== right.colCount) return error(ErrorCode.na);
@@ -761,6 +805,13 @@ function subtotal(args: Args, ctx: EvalContext): Value {
 function aggregate(args: Args, ctx: EvalContext): Value {
   const code = Math.trunc(args.number(0));
   const options = Math.trunc(args.number(1));
+  // TASK 124 (measured): AGGREGATE's first ref operand must be a reference or array
+  // (AGGREGATE(1,2,3) -> #VALUE!); an error there propagates (AGGREGATE(D1,1,2) -> #DIV/0!).
+  {
+    const ref1 = args.value(2);
+    if (isError(ref1)) return ref1;
+    if (!(ref1 instanceof ReferenceValue) && !(ref1 instanceof CalcArray)) return error(ErrorCode.value);
+  }
   const values: Value[] = [];
   for (let index = 2; index < args.count; index++) values.push(args.value(index));
   const nested = new NestedArgs(values);

@@ -1,4 +1,5 @@
 import type { Duration } from './mapping.js';
+import { instanceProperties } from '../not-implemented.js';
 
 export type TaskDependencyType = 'FS' | 'SS' | 'FF' | 'SF';
 
@@ -12,11 +13,16 @@ export type TaskDependencyType = 'FS' | 'SS' | 'FF' | 'SF';
  * predecessor strings, which the trial parses and drops as well.
  */
 export class TaskDependency<T = unknown> {
-  // Declared as class fields so they become own instance properties and shadow any
-  // prototype-level coverage stub installed for the declared members.
-  from: T;
-  to: T;
-  type: TaskDependencyType;
+  // TASK 102: declared data properties; the prototype carries the standard lazy accessors
+  // and the constructor stores the values it is given (shadowing them on the instance).
+  declare from: T;
+  declare to: T;
+  declare type: TaskDependencyType;
   lag?: Duration | null;
-  constructor(from: T, to: T, type: TaskDependencyType = 'FS') { this.from = from; this.to = to; this.type = type; }
+  constructor(from?: T, to?: T, type: TaskDependencyType = 'FS') {
+    if (from !== undefined) this.from = from;
+    if (to !== undefined) this.to = to;
+    this.type = type;
+  }
 }
+instanceProperties(TaskDependency, 'from', 'to', 'type');

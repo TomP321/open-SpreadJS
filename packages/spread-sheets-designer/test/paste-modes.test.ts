@@ -163,3 +163,26 @@ describe('context-menu paste modes', () => {
     expect(sheet.getValue(2, 4)).not.toBeNull();
   });
 });
+
+describe('Paste Options tile over a larger selection (TASK 106)', () => {
+  it('a 1x3 copy pasted into a 2x6 selection fills the whole selection and keeps it', () => {
+    const { designer, sheet } = setup();
+    sheet.setActiveCell(2, 4);
+    sheet.setSelection(2, 4, 2, 6); // setActiveCell first: it would collapse a block selection
+    pasteClipboard(designer, 'values');
+    for (let row = 2; row < 4; row++) for (let col = 4; col < 10; col++) {
+      expect(sheet.getValue(row, col), `r${row}c${col}`).toBe([3, 4, 7][(col - 4) % 3]);
+      expect(sheet.getFormula(row, col), `formula r${row}c${col}`).toBeNull(); // values only
+    }
+    expect(sheet.getSelections().at(-1)).toMatchObject({ row: 2, col: 4, rowCount: 2, colCount: 6 });
+  });
+
+  it('a non-multiple selection pastes the block once, like the trial', () => {
+    const { designer, sheet } = setup();
+    sheet.setActiveCell(2, 4);
+    sheet.setSelection(2, 4, 2, 5); // 5 is not a multiple of the 3-column block
+    pasteClipboard(designer, 'values');
+    expect([sheet.getValue(2, 4), sheet.getValue(2, 5), sheet.getValue(2, 6)]).toEqual([3, 4, 7]);
+    expect([sheet.getValue(2, 7), sheet.getValue(2, 8), sheet.getValue(2, 9)]).toEqual([null, null, null]);
+  });
+});

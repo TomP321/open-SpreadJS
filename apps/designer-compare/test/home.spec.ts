@@ -42,7 +42,9 @@ test.describe('Home tab commands', () => {
     await page.locator('[data-command="ribbon.ribbonNumberFormat"] .gc-designer-ribbon-list-btn').click();
     await page.getByRole('menuitem', { name: 'Percentage' }).click();
     await page.waitForTimeout(100);
-    expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getActualStyle(1, 1).formatter)).toBe('0%');
+    // TASK 111 aligned the combo's Percentage with the trial's `0.00%` (the Number group's
+    // % button stays `0%`); re-verified live on ?side=official (.probe/t113/percent-probe.mjs).
+    expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getActualStyle(1, 1).formatter)).toBe('0.00%');
     // TASK 77 paired probes `.probe/t77/run/t77-merge-{official,ours}.json` (server 5188): the trial's
     // `Merge Cells` menu writes a span only for a MULTI-cell selection (1x1 keeps getSpan null on both
     // sides — the same rule the sweep measures as `mergeCells` status `same`). Drive the dropdown with

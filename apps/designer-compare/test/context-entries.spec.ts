@@ -18,6 +18,17 @@ const setup = async (page: Page): Promise<void> => {
     if (!sheet.tables.findByName('Sales')) sheet.tables.add('Sales', 0, 0, 4, 5);
     if (!sheet.charts.all().some((chart: any) => chart.name() === 'Chart1')) sheet.charts.add('Chart1', (window as any).GC.Spread.Sheets.Charts.ChartType.columnClustered, 700, 250, 300, 180, 'A1:C5');
     if (!sheet.shapes.all().some((shape: any) => shape.name() === 'Rect1')) sheet.shapes.add('Rect1', (window as any).GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 470, 380, 150, 70);
+    // TASK 110: a plain comment, a threaded comment and a merged block, all clear of the table.
+    const Comments = (window as any).GC.Spread.Sheets.Comments;
+    if (!sheet.getRange(11, 12, 1, 1).comment()) {
+      // `Comment` members are accessor METHODS on both engines, and the contract exposes only
+      // `text(...)` (no authorName/visible setters), so build it through the constructor + text().
+      sheet.getRange(11, 12, 1, 1).comment(new Comments.Comment('note one'));
+    }
+    try {
+      if (!sheet.threadedComments.get(13, 12)) sheet.threadedComments.add(13, 12, { text: 'thread note' });
+    } catch { /* threaded comments need the comment addon on some builds */ }
+    if (!sheet.getSpan(15, 9)) sheet.addSpan(15, 9, 2, 3);
     spread.refresh();
   });
   await page.waitForTimeout(300);
@@ -195,6 +206,16 @@ const dumpFor = async (page: Page, side: 'official' | 'ours'): Promise<Entry[]> 
 
 interface ContextCase { name: string; before?: (page: Page) => Promise<void>; point: (page: Page, side: 'official' | 'ours') => Promise<{ x: number; y: number }> }
 
+/** TASK 110: put every context in a known clipboard state (copy B2, then Escape). */
+const resetClipboard = async (page: Page): Promise<void> => {
+  const copy = await findPoint(page, 'viewport', 1, 1);
+  await page.mouse.click(copy.x, copy.y);
+  await page.keyboard.press('Control+C');
+  await page.waitForTimeout(250);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+};
+
 const contexts: ContextCase[] = [
   { name: 'plain cell', point: (page) => findPoint(page, 'viewport', 8, 7) },
   { name: 'cell in table', point: (page) => findPoint(page, 'viewport', 2, 2) },
@@ -222,6 +243,32 @@ const contexts: ContextCase[] = [
       await page.waitForTimeout(200);
     },
     point: (page) => findPoint(page, 'viewport', 3, 0),
+  },
+  // TASK 110: comments and merged cells (the trial's cell menu changes for the first).
+  // Each of these contexts re-establishes its own clipboard state (copy + Escape) so a previous
+  // context cannot leak into it — the trial clears the copy on Escape, and so do we.
+  { name: 'cell with comment', before: resetClipboard, point: (page) => findPoint(page, 'viewport', 11, 12) },
+  // The merged block's anchor cell (hit-testing a covered cell reports the anchor on both sides).
+  { name: 'merged cell block', before: resetClipboard, point: (page) => findPoint(page, 'viewport', 15, 9) },
+  {
+    // TASK 110: right-clicking inside an existing multi-row / multi-column selection keeps the
+    // whole selection on both sides, so the menu is the multi-header menu.
+    name: 'row header (three rows selected)',
+    before: async (page) => {
+      await resetClipboard(page);
+      await page.evaluate(() => { (window as any).__designerCompare.spread.getActiveSheet().setSelection(2, -1, 3, -1); });
+      await page.waitForTimeout(200);
+    },
+    point: (page) => findPoint(page, 'rowHeader', 3),
+  },
+  {
+    name: 'column header (three columns selected)',
+    before: async (page) => {
+      await resetClipboard(page);
+      await page.evaluate(() => { (window as any).__designerCompare.spread.getActiveSheet().setSelection(-1, 6, -1, 3); });
+      await page.waitForTimeout(200);
+    },
+    point: (page) => findPoint(page, 'colHeader', undefined, 7),
   },
   { name: 'sheet tab', point: (page) => findPoint(page, 'tab') },
   { name: 'chart', point: (page, side) => findObjectPoint(page, side, 'chart') },
@@ -314,12 +361,46 @@ const snapshot = (page: Page): Promise<unknown> => page.evaluate(() => {
   };
   const values: unknown[] = [];
   for (let row = 0; row < 10; row++) for (let col = 0; col < 6; col++) values.push(norm(sheet.getValue(row, col)));
-  return { values, formulas: [1, 2, 3].map((row) => sheet.getFormula(row, 5)), rowCount: sheet.getRowCount(), colCount: sheet.getColumnCount(), heights: [1, 2, 3].map((row) => sheet.getRowHeight(row)), widths: [1, 2, 3].map((col) => sheet.getColumnWidth(col)), tableRanges: sheet.tables.all().map((table: any) => ({ name: table.name(), ...table.range() })) };
+  // TASK 110: the comment contexts need the comment state in the compared snapshot.
+  const commentAt = (row: number, col: number) => {
+    try {
+      const comment = sheet.getRange(row, col, 1, 1).comment();
+      if (!comment) return null;
+      const text = typeof comment.text === 'function' ? comment.text() : comment.text;
+      return { row, col, text: String(text ?? '') };
+    } catch { return 'ERR'; }
+  };
+  const comments = [commentAt(11, 12), commentAt(9, 8), commentAt(9, 9)].filter(Boolean);
+  return { values, formulas: [1, 2, 3].map((row) => sheet.getFormula(row, 5)), rowCount: sheet.getRowCount(), colCount: sheet.getColumnCount(), heights: [1, 2, 3].map((row) => sheet.getRowHeight(row)), widths: [1, 2, 3].map((col) => sheet.getColumnWidth(col)), tableRanges: sheet.tables.all().map((table: any) => ({ name: table.name(), ...table.range() })), comments };
 });
 
 interface ActionCase { name: string; timeout?: number; run: (page: Page, side: 'official' | 'ours') => Promise<void>; setup?: (page: Page) => Promise<void> }
 
 const actionCases: ActionCase[] = [
+  {
+    // TASK 110: the cell-menu comment entries must do the same thing on both engines.
+    name: 'cell Insert Comment',
+    run: async (page) => {
+      const point = await findPoint(page, 'viewport', 9, 8);
+      await page.mouse.click(point.x, point.y);
+      await page.mouse.click(point.x, point.y, { button: 'right' });
+      await page.getByRole('menuitem', { name: 'Insert Comment', exact: true }).first().click();
+      await page.waitForTimeout(400);
+      await page.keyboard.type('hello note');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'cell Delete Comment',
+    run: async (page) => {
+      const point = await findPoint(page, 'viewport', 11, 12);
+      await page.mouse.click(point.x, point.y);
+      await page.mouse.click(point.x, point.y, { button: 'right' });
+      await page.getByRole('menuitem', { name: 'Delete Comment', exact: true }).first().click();
+      await page.waitForTimeout(400);
+    },
+  },
   {
     name: 'row header Insert',
     run: async (page) => {

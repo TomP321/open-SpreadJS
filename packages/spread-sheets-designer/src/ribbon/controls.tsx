@@ -130,6 +130,7 @@ export function CollapsedGroup({ group, panelId, suffix = '' }: { group: IButton
         data-command={commandId}
         aria-label={shown}
         aria-haspopup="true"
+        aria-expanded={selected}
         title={shown}
         role="button"
         aria-disabled="true"
@@ -141,7 +142,8 @@ export function CollapsedGroup({ group, panelId, suffix = '' }: { group: IButton
             <div className={`gc-designer-ribbon-icon ${group.thumbnailClass ?? ''}`}><DesignerIcon className={group.thumbnailClass} size={24} /></div>
           </div>
         </div>
-        <div role="button" className="gc-designer-ribbon-list-hover-item dropdown-btn" aria-haspopup="true" aria-disabled="false" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}>
+        {/* TASK 130 (official AX): the trial's group split-button caret is not a Tab stop (ti=-1). */}
+        <div role="button" className="gc-designer-ribbon-list-hover-item dropdown-btn" aria-haspopup="true" aria-disabled="false" tabIndex={-1} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}>
           <div className="gc-designer-ribbon-text" style={metrics.twoLine ? { maxWidth: 52 } : undefined}>{shown}</div>
           <div className="ribbon-button-thumbnail-group-icon ribbon-custom-triangle-1-s" />
         </div>
@@ -260,7 +262,7 @@ export function CommandControl({ name, node }: { name: string; node?: ICommandGr
       role="button"
       title={title}
       aria-label={title}
-      aria-disabled={disabled}
+      aria-disabled={disabled || undefined}
       data-command={`ribbon.${name}`}
       tabIndex={0}
       onClick={() => { if (!disabled) { d.executeCommand(name, name); d.invalidate(); } }}
@@ -277,7 +279,7 @@ export function CommandControl({ name, node }: { name: string; node?: ICommandGr
 export function ThemeSettingControl({ title }: { title: string }): React.ReactElement {
   const d = useDesigner();
   return (
-    <div className="gc-designer-combo-container gc-theme-setting-icon" role="combobox" tabIndex={-1} title={title} aria-label={title} data-command="ribbon.ThemeSetting" onClick={() => d.executeCommand('ThemeSetting')}>
+    <div className="gc-designer-combo-container gc-theme-setting-icon" role="combobox" aria-expanded="false" tabIndex={-1} title={title} aria-label={title} data-command="ribbon.ThemeSetting" onClick={() => d.executeCommand('ThemeSetting')}>
       <div className="gc-theme-setting-icon-container">
         <div className="gc-theme-setting-icon-border"><DesignerIcon className="ribbon-thumbnail-themes" size={30} /></div>
         <div className="gc-theme-setting-icon-text">{resource(d, '${res.ribbon.commands.ThemeSetting}') || title || 'Themes'}</div>
@@ -290,8 +292,8 @@ export function ThemeSettingControl({ title }: { title: string }): React.ReactEl
 export function ThemeSubControl({ name, title }: { name: string; title: string }): React.ReactElement {
   const d = useDesigner();
   return (
-    <div className={`gc-designer-combo-container ${name === 'ThemeColors' ? 'gc-theme-color-icon' : 'gc-theme-font-icon'}`} role="combobox" tabIndex={-1} title={title} aria-label={title} data-command={`ribbon.${name}`} onClick={() => d.executeCommand(name)}>
-      <div className="gc-theme-sub-icon"><DesignerIcon className={name === 'ThemeColors' ? 'ribbon-thumbnail-themes' : 'ribbon-button-textfunction'} size={16} /></div>
+    <div className={`gc-designer-combo-container ${name === 'ThemeColors' ? 'gc-theme-color-icon' : 'gc-theme-font-icon'}`} role="combobox" aria-expanded="false" tabIndex={-1} title={title} aria-label={title} data-command={`ribbon.${name}`} onClick={() => d.executeCommand(name)}>
+      <div className="gc-theme-sub-icon"><DesignerIcon className={name === 'ThemeColors' ? 'ribbon-button-themecolors' : 'ribbon-button-themefonts'} size={16} /></div>
       <div className="gc-theme-sub-text">{resource(d, name === 'ThemeColors' ? '${res.ribbon.commands.ThemeColorsText}' : '${res.ribbon.commands.ThemeFontsText}') || (name === 'ThemeColors' ? 'Colors' : 'Fonts')}</div>
       <div className="gc-designer-ribbon-list-triangle" />
     </div>
@@ -363,7 +365,7 @@ export function BigCommandButton({ name, command, title, text, disabled }: { nam
       role="button"
       title={title}
       aria-label={title}
-      aria-disabled={!!disabled}
+      aria-disabled={disabled ? true : undefined}
       data-command={`ribbon.${name}`}
       tabIndex={0}
       style={command.maxWidth ? { width: command.maxWidth, maxWidth: command.maxWidth } : undefined}
@@ -395,7 +397,7 @@ export function HorizontalCommandButton({ name, command, title, text, disabled }
       role="button"
       title={title}
       aria-label={title}
-      aria-disabled={disabled}
+      aria-disabled={disabled || undefined}
       data-command={`ribbon.${name}`}
       tabIndex={0}
       ref={buttonRef}
@@ -432,6 +434,7 @@ export function CheckBoxControl({ name, command, state, title, text, disabled }:
       title={title}
       aria-label={title}
       aria-checked={!!state.checked}
+      aria-disabled={disabled || undefined}
       tabIndex={0}
       data-command={`ribbon.${name}`}
       onClick={() => { if (!disabled) { d.executeCommand(name, name, !state.checked); d.invalidate(); } }}
@@ -519,6 +522,12 @@ export function ComboBoxControl({ name, command, state, title, editable }: { nam
       data-command={printSize ? undefined : `ribbon.${name}`}
       title={title}
       aria-label={title}
+      /* TASK 130 (official AX): the trial combo wrapper is a named combobox with aria-expanded;
+         only the editable ones (Font Family, Number Format) are Tab stops, the Font Size
+         spinner wrapper is not. */
+      role="combobox"
+      aria-expanded={d.openMenu?.command === name}
+      tabIndex={name === 'fontFamily' || name === 'ribbonNumberFormat' ? 0 : undefined}
     >
       {editor}
       {name !== 'fontSize' && (
@@ -544,6 +553,11 @@ export function ColorPickerControl({ name, command, state, title, disabled }: { 
       className={`gc-designer-combo-container gc-designer-ribbon-colorPicker gc-designer-ribbon-button${labeled ? ' gc-designer-ribbon-colorPicker-labeled' : ''}${disabled ? ' gc-designer-ribbon-button-disable' : ''}`}
       data-command={`ribbon.${name}`}
       title={title}
+      /* TASK 130 (official AX): the trial color picker container is the named combobox (ti=-1). */
+      role="combobox"
+      aria-label={title}
+      aria-expanded={d.openMenu?.command === name}
+      tabIndex={-1}
       style={command.maxWidth ? { width: command.maxWidth, minWidth: command.maxWidth, maxWidth: command.maxWidth, flex: '0 0 auto' } : undefined}
     >
       <div
@@ -564,6 +578,27 @@ export function ColorPickerControl({ name, command, state, title, disabled }: { 
   );
 }
 
+/**
+ * TASK 116: the trial's big buttons that are real SPLIT buttons (the icon half runs a
+ * command, only the label/caret half opens the menu). Measured on the running trial by
+ * dumping the class list of every `gc-designer-ribbon-list` on all eight tabs plus the
+ * chart-design contextual tab: only these carry `gc-designer-ribbon-list-split`; every
+ * other large dropdown (`sparklineGallery`, `addChartElement`, `quickLayout`,
+ * `changeColors`, `chartStyle`, `insertPicture`, `insertShape`, `insertFormControlShape`,
+ * `margins`, `orientation`, `paperSize`, `printArea`, `breaks`, the formula-category
+ * buttons, `calculationOptionsPanel`, `whatIfAnalysis`, `viewportFreezePanes`, …) is a
+ * plain `gc-designer-ribbon-list-large`, where a click ANYWHERE on the control opens the
+ * menu.
+ */
+const TRIAL_LARGE_SPLIT_COMMANDS = new Set([
+  'pasteAll', 'insertTable', 'insertPivotTable', 'editingAutoSum', 'formulaAutoSum',
+  'dataValidation', 'templateDesignMode', 'focusCell',
+]);
+
+export function isTrialLargeSplit(name: string): boolean {
+  return TRIAL_LARGE_SPLIT_COMMANDS.has(name);
+}
+
 export function DropdownControl({ name, node }: { name: string; node?: ICommandGroup }): React.ReactElement {
   const d = useDesigner();
   const inGroupFlyout = React.useContext(GroupFlyoutContext);
@@ -573,6 +608,8 @@ export function DropdownControl({ name, node }: { name: string; node?: ICommandG
   const text = command?.text ? resource(d, command.text) : '';
   const title = commandTitle(d, command, name) || name;
   const disabled = state.enabled === false;
+  // TASK 130 (official AX): every ribbon dropdown button exposes aria-expanded, flipped with the menu.
+  const expanded = d.openMenu?.command === name;
   const openMenu = (event: React.MouseEvent): void => {
     event.stopPropagation();
     // Trial behaviour (TASK 60 item 2): a greyed split button ignores both halves — the
@@ -593,12 +630,18 @@ export function DropdownControl({ name, node }: { name: string; node?: ICommandG
       // The official split button toggles the highlight on the main click and only the arrow opens the menu.
       d.executeCommand('focusCell', 'focusCell');
       d.invalidate();
-    } else if (name === 'insertPivotTable') {
-      // The trial's PivotTable big button runs its command on the main click
-      // (only the caret opens the From Data Table menu).
+    } else if (name === 'insertPivotTable' || name === 'insertTable') {
+      // TASK 109: the trial's PivotTable AND Table big buttons run their command on
+      // the main click (only the caret/label half opens the From Data Table menu).
       d.executeCommand(name, name);
       d.invalidate();
-    } else if (command?.type === 'dropdown' || big || name === 'editingSortFilter' || name === 'editingFind' || name === 'editingAutoSum' || name === 'border' || name === 'mergeCenter' || name === 'orientationList' || name === 'clear' || name === 'editingFillDown') {
+    } else if (name === 'editingAutoSum' || name === 'formulaAutoSum') {
+      // TASK 108 (trial probe on both sides): the AutoSum MAIN click inserts SUM immediately;
+      // only the caret opens the Sum/Average/Count/Max/Min menu. (Home = `editingAutoSum`,
+      // Formulas tab = `formulaAutoSum` — both are the same split button.)
+      d.executeCommand(name, name);
+      d.invalidate();
+    } else if (command?.type === 'dropdown' || big || name === 'editingSortFilter' || name === 'editingFind' || name === 'border' || name === 'mergeCenter' || name === 'orientationList' || name === 'clear' || name === 'editingFillDown') {
       openMenu(event);
     } else {
       d.executeCommand(name, name);
@@ -613,6 +656,7 @@ export function DropdownControl({ name, node }: { name: string; node?: ICommandG
         data-command={`ribbon.${name}`}
         aria-label={title}
         aria-haspopup="true"
+        aria-expanded={expanded}
         title={title}
         role="button"
         tabIndex={-1}
@@ -626,11 +670,13 @@ export function DropdownControl({ name, node }: { name: string; node?: ICommandG
   if (big) {
     return (
       <div
-        className={`gc-designer-ribbon-list gc-designer-ribbon-list-large gc-designer-ribbon-list-split${name === 'pasteAll' ? ' gc-designer-ribbon-paste-dropdown' : ''}${disabled ? ' gc-designer-ribbon-list-disabled' : ''}`}
+        onClick={openMenu}
+        className={`gc-designer-ribbon-list gc-designer-ribbon-list-large${isTrialLargeSplit(name) ? ' gc-designer-ribbon-list-split' : ''}${name === 'pasteAll' ? ' gc-designer-ribbon-paste-dropdown' : ''}${name === 'sparklineGallery' ? ' sparklineGallery-dropdown-container' : ''}${disabled ? ' gc-designer-ribbon-list-disabled' : ''}`}
         data-buttontype="dropdown"
         data-command={`ribbon.${name}`}
         aria-label={title}
         aria-haspopup="true"
+        aria-expanded={expanded}
         title={title}
         role="button"
         tabIndex={-1}
@@ -651,11 +697,13 @@ export function DropdownControl({ name, node }: { name: string; node?: ICommandG
   const showText = !!text && (inGroupFlyout || node?.command === 'mergeCenter' || name === 'group' || name === 'ungroup' || name === 'clearSparkline' || currentRibbon(d).ribbonHeight < 115);
   return (
     <div
+      onClick={openMenu}
       className={`gc-designer-ribbon-list gc-designer-ribbon-list-horizontal${showText ? ' gc-designer-ribbon-list-split' : ''}${disabled ? ' gc-designer-ribbon-list-disabled' : ''}`}
       data-buttontype="dropdown"
       data-command={`ribbon.${name}`}
       aria-label={title}
       aria-haspopup="true"
+      aria-expanded={expanded}
       title={title}
       role="button"
       tabIndex={-1}

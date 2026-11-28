@@ -103,6 +103,11 @@ export function FormulaBar(): React.ReactElement {
                 className="gc-name-box-selector"
                 value={nameValue}
                 aria-label={P(d, 'nameBox', 'Name Box')}
+                /* TASK 130 (official AX): the trial name box is a labelled combobox with
+                   aria-expanded + aria-autocomplete=list. */
+                role="combobox"
+                aria-expanded={namesOpen}
+                aria-autocomplete="list"
                 onChange={(event) => setNameValue(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') { d.commitReference(nameValue); event.currentTarget.blur(); }
@@ -136,8 +141,10 @@ export function FormulaBar(): React.ReactElement {
             </div>
             <span className="gc-designer-formula-bar-splitter" aria-hidden="true"><i /><i /><i /></span>
             <div className="gc-designer-formula-bar-button-group">
-              <button className="gc-designer-formula-button cancel" aria-label={resolveText('${res.cancel}', d.resources) || 'Cancel'} title={resolveText('${res.cancel}', d.resources) || 'Cancel'} onClick={() => { setFormulaValue(formula); setEditing(false); }}>×</button>
-              <button className="gc-designer-formula-button commit" aria-label={P(d, 'enter', 'Enter')} title={P(d, 'enter', 'Enter')} onClick={() => { d.commitFormula(formulaValue); setEditing(false); }}>✓</button>
+              {/* TASK 130 (official AX): trial fx buttons announce "Cancel Edit" / "Commit Edit" /
+                  "Insert Function" (aria-label), while their tooltips keep the short strings. */}
+              <button className="gc-designer-formula-button cancel" aria-label={P(d, 'cancelEdit', 'Cancel Edit')} title={resolveText('${res.cancel}', d.resources) || 'Cancel'} onClick={() => { setFormulaValue(formula); setEditing(false); }}>×</button>
+              <button className="gc-designer-formula-button commit" aria-label={P(d, 'commitEdit', 'Commit Edit')} title={P(d, 'enter', 'Enter')} onClick={() => { d.commitFormula(formulaValue); setEditing(false); }}>✓</button>
               <button className="gc-designer-formula-button fx" aria-label={P(d, 'insertFunction', 'Insert Function')} title={P(d, 'insertFunction', 'Insert Function')} onClick={() => d.showInsertFunction()}>fx</button>
             </div>
             <div className="gc-designer-formula-bar-text-box">
@@ -150,7 +157,9 @@ export function FormulaBar(): React.ReactElement {
                 className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
                 ref={inputRef}
                 value={formulaValue}
-                aria-label={P(d, 'formulaBar', 'Formula Bar')}
+                /* TASK 130 (official AX): the trial formula text box is an unnamed contenteditable
+                   that is NOT part of the Tab order (focus arrives by click/script only). */
+                tabIndex={-1}
                 onFocus={() => setEditing(true)}
                 onChange={(event) => setFormulaValue(event.target.value)}
                 onScroll={(event) => { if (layerRef.current) layerRef.current.scrollLeft = event.currentTarget.scrollLeft; }}

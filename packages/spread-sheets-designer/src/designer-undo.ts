@@ -77,6 +77,20 @@ export function undoSheetKey(d: Designer, sheet: Worksheet): number {
   }
   return key;
 }
+/**
+ * TASK 109 (measured 2026-11-24 through the trial's own formula bar): committing a plain
+ * number (`130`) stores it as a NUMBER (right-aligned, feeds aggregates like pivot
+ * refreshes); only other literal text stays a string.
+ */
+function commitLiteral(text: string): unknown {
+  const trimmed = text.trim();
+  if (/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(trimmed)) {
+    const value = Number(trimmed);
+    if (Number.isFinite(value)) return value;
+  }
+  return text;
+}
+
 export function installFormulaCommit(d: Designer): void {
   d.getWorkbook().commandManager().register('__designerFormulaCommit', {
     canUndo: true,
@@ -92,7 +106,7 @@ export function installFormulaCommit(d: Designer): void {
         }
         else if (text.startsWith('=')) sheet.setFormula(options.row, options.col, text); else {
           sheet.setFormula(options.row, options.col, null);
-          sheet.setValue(options.row, options.col, text === '' ? null : text);
+          sheet.setValue(options.row, options.col, text === '' ? null : commitLiteral(text));
         }
       }
       d.invalidate();

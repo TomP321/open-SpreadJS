@@ -3,7 +3,7 @@
  * The item DATA is built in context-menu-items.ts; this file only renders. */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useDesigner, useDesignerVersion } from './store.js';
-import { shapesOf } from './core-internals.js';
+import { internals, shapesOf } from './core-internals.js';
 import type GC from '@mescius/spread-sheets';
 import { DesignerIcon } from './icons.js';
 import { buildContextItems } from './context-menu-items.js';
@@ -49,6 +49,14 @@ export function DesignerContextMenu(): React.ReactElement {
   }, [tabColorOpen]);
   const [shapeSub, setShapeSub] = useState<string | null>(null);
   const [subOpen, setSubOpen] = useState<string | null>(null);
+  // TASK 121: keyboard navigation of the context menu, as measured on the trial: while the menu
+  // is open its document-level keydown handler (capture, so the grid never sees the keystroke)
+  // moves a highlight with ArrowUp/Down/Home/End, opens a submenu on ArrowRight / Enter, closes
+  // it on ArrowLeft, executes the highlighted item on Enter and closes the menu on Escape. The
+  // sheet keeps DOM focus (the trial keeps it there too) — the highlight is a class on the item.
+  const [hl, setHl] = useState(-1);
+  const [subHl, setSubHl] = useState(-1);
+  const onKeyRef = useRef<(event: KeyboardEvent) => void>(() => { /* replaced during render */ });
   // Submenus use the same placement rule as the main menu (TASK 9): measured, not guessed.
   useLayoutEffect(() => {
     const root = menuRef.current;
@@ -77,14 +85,65 @@ export function DesignerContextMenu(): React.ReactElement {
       const host = d.getWorkbook().getHost();
       if (event.button === 0 && host && host.contains(target)) { event.stopPropagation(); event.preventDefault(); }
     };
-    const onKey = (event: KeyboardEvent): void => { if (event.key === 'Escape') close(); };
+    const onKey = (event: KeyboardEvent): void => { onKeyRef.current(event); };
     document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey); };
+    document.addEventListener('keydown', onKey, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey, true); };
   }, []);
   const run = (action: () => void): void => { action(); close(); };
+  // Installs this render's key handler for the given item lists (see the TASK 121 note above).
+  const installNav = (navItems: ContextItem[], openSub: (item: ContextItem) => void, closeSub: () => void, subItems: (ContextItem | import('./context-menu-items.js').ContextSubItem)[] | null): void => {
+    const top = navItems.filter((item) => !item.disabled);
+    const sub = subItems ? subItems.filter((item) => !item.disabled) : null;
+    onKeyRef.current = (event: KeyboardEvent): void => {
+      const target = event.target as HTMLElement | null;
+      if (target && typeof target.closest === 'function' && target.closest('input,textarea,[contenteditable="true"]')) return;
+      const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
+      if (event.key === 'Escape') { stop(); close(); return; }
+      const list = sub ?? top;
+      const index = sub ? subHl : hl;
+      const setIndex = sub ? setSubHl : setHl;
+      switch (event.key) {
+        case 'ArrowDown': case 'ArrowUp': {
+          stop();
+          const dir = event.key === 'ArrowDown' ? 1 : -1;
+          setIndex(list.length ? (index < 0 ? (dir > 0 ? 0 : list.length - 1) : (index + dir + list.length) % list.length) : -1);
+          break;
+        }
+        case 'Home':
+          stop();
+          if (list.length) setIndex(0);
+          break;
+        case 'End':
+          stop();
+          if (list.length) setIndex(list.length - 1);
+          break;
+        case 'ArrowRight': {
+          if (sub) break;
+          const item = top[hl];
+          if (item && 'submenu' in item && item.submenu) { stop(); openSub(item); setSubHl(-1); }
+          break;
+        }
+        case 'ArrowLeft':
+          if (sub) { stop(); closeSub(); setSubHl(-1); }
+          break;
+        case 'Enter': case ' ': {
+          stop();
+          const item = (sub ?? top)[sub ? subHl : hl];
+          if (!item) break;
+          if (!sub && 'submenu' in item && item.submenu) { openSub(item); setSubHl(0); }
+          else run(item.action ?? (() => undefined));
+          break;
+        }
+        default:
+          break;
+      }
+    };
+  };
   const sheet = d.getWorkbook().getActiveSheet();
-  const tabBases = tabThemeBases(sheet);
+  // TASK 110: the Tab Color flyout writes the sheet of the CLICKED tab.
+  const tabTarget = menu.kind === 'tab' ? (menu.tabIndex !== undefined ? d.getWorkbook().sheets[menu.tabIndex] ?? sheet : sheet) : sheet;
+  const tabBases = tabThemeBases(tabTarget);
   if (menu.kind === 'shape' || menu.kind === 'chart') {
     const allObjects: HostableObject[] = [...sheet.floatingObjects.all(), ...sheet.pictures.all(), ...shapesOf(sheet).all(), ...sheet.charts.all()];
     let entries: ContextItem[];
@@ -131,13 +190,18 @@ export function DesignerContextMenu(): React.ReactElement {
     );
     entries = shapeItems;
     }
+    const shapeNav = entries.filter((item) => !item.separator);
+    const shapeSubItems = shapeSub ? entries.find((item) => item.id === shapeSub)?.submenu ?? null : null;
+    installNav(shapeNav, (item) => setShapeSub(item.id), () => setShapeSub(null), shapeSubItems);
+    const shapeEnabled = shapeNav.filter((item) => !item.disabled);
+    const shapeSubEnabled = shapeSubItems ? shapeSubItems.filter((item) => !item.disabled) : null;
     return (
       <div ref={menuRef} className="gc-designer-context-menu gc-designer-ribbon-dropdown gc-designer-context-menu-shape" style={{ left: menu.x - host.left, top: menu.y - host.top, width: 190, maxHeight: 'none', overflow: 'visible', zIndex: 12000 }} role="menu" onContextMenu={(event) => event.preventDefault()}>
         {entries.map((item) => item.separator
           ? <div key={item.id} className="gc-designer-ribbon-separator-horizontal" />
           : (
-            <div key={item.id} role="menuitem" aria-disabled={item.disabled || undefined} className={`gc-designer-context-item${item.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}`} data-command={`contextMenu.${item.id}`}
-              onMouseEnter={() => setShapeSub(item.submenu ? item.id : null)}
+            <div key={item.id} role="menuitem" aria-disabled={item.disabled || undefined} className={`gc-designer-context-item${item.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}${!item.disabled && hl >= 0 && shapeEnabled[hl] === item ? ' gc-designer-context-item-active' : ''}`} data-command={`contextMenu.${item.id}`}
+              onMouseEnter={() => { setShapeSub(item.submenu ? item.id : null); setHl(shapeEnabled.indexOf(item)); setSubHl(-1); }}
               onClick={() => { if (!item.disabled) { if (item.submenu) setShapeSub(item.id); else run(item.action!); } }}>
               {item.icon && <DesignerIcon className={item.icon} size={16} />}
               <span data-label={tr(item.label)}>{tr(item.label)}</span>
@@ -145,7 +209,8 @@ export function DesignerContextMenu(): React.ReactElement {
               {item.submenu && shapeSub === item.id && (
                 <div className="gc-designer-ribbon-dropdown gc-designer-context-submenu" style={{ maxHeight: 'none', overflow: 'visible' }} role="menu" onClick={(event) => event.stopPropagation()}>
                   {item.submenu.map((sub) => (
-                    <div key={sub.label} role="menuitem" aria-disabled={sub.disabled || undefined} className={`gc-designer-context-item${sub.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}`}
+                    <div key={sub.label} role="menuitem" aria-disabled={sub.disabled || undefined} className={`gc-designer-context-item${sub.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}${shapeSubEnabled && !sub.disabled && shapeSubEnabled[subHl] === sub ? ' gc-designer-context-item-active' : ''}`}
+                      onMouseEnter={() => setSubHl(shapeSubEnabled ? shapeSubEnabled.indexOf(sub) : -1)}
                       onClick={() => { if (!sub.disabled) { close(); sub.action(); } }}>{sub.icon ? <span className="gc-designer-context-sub-icon"><DesignerIcon className={sub.icon} size={16} /></span> : <span className="gc-designer-context-sub-icon" />}{tr(sub.label)}</div>
                   ))}
                 </div>
@@ -158,24 +223,57 @@ export function DesignerContextMenu(): React.ReactElement {
   let items: ContextItem[];
   if (menu.kind === 'tab') {
     const structureLocked = d.workbookStructureProtected;
+    const wb = d.getWorkbook();
+    // TASK 110 (measured on the trial with clicked tab ≠ active sheet): Insert/Delete/Rename/
+    // Move-or-Copy/Protect/Tab Color/Hide/Tag all apply to the CLICKED tab; Insert lands the new
+    // sheet before it and activates it; an empty-strip right-click keeps the active sheet as target.
+    const targetIndex = (): number => (menu.tabIndex !== undefined ? menu.tabIndex : wb.getSheetIndex(wb.getActiveSheet().name()));
+    const target = () => wb.sheets[Math.max(0, targetIndex())] ?? wb.getActiveSheet();
+    const renameInline = (): void => {
+      // Official tab-menu Rename opens the SAME inline editor as a tab double-click: an
+      // `input.gc-sheetTabEditor` over the tab. Trigger the core editor by double-clicking the
+      // target tab's slot on the strip.
+      const view = internals(target())._view?.();
+      const hits = (view as { tabHits?: { x: number; width: number; index: number }[] } | undefined)?.tabHits;
+      const tabs = (view as { tabs?: HTMLElement } | undefined)?.tabs;
+      const hit = hits?.find((h) => h.index === targetIndex());
+      if (!tabs || !hit) return;
+      const rect = tabs.getBoundingClientRect();
+      const x = rect.left + hit.x + hit.width / 2, y = rect.top + 14;
+      const fire = (t: string, detail: number): void => {
+        const init = { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window, button: 0, buttons: 1, pointerId: 1, which: 1, detail };
+        if (t !== 'dblclick') tabs.dispatchEvent(new PointerEvent('pointer' + t, init));
+        tabs.dispatchEvent(new MouseEvent(t, init));
+      };
+      fire('mousedown', 1); fire('mouseup', 1); fire('click', 1); fire('dblclick', 2);
+    };
     items = [
-      { id: 'insertSheet', label: cm('insert'), disabled: structureLocked, action: () => d.executeBuiltin('insertSheet') },
-      { id: 'deleteSheet', label: cm('delete'), disabled: structureLocked, action: () => d.executeBuiltin('deleteSheet') },
-      { id: 'rename', label: cm('rename'), disabled: structureLocked, action: () => {
-        const name = sheet.name();
-        d.showDialog('renameSheetDialog', { name }, (data) => { sheet.name(String(data.name ?? name)); });
-      } },
-      { id: 'moveCopy', label: cm('moveOrCopy'), disabled: structureLocked, action: () => d.showMoveOrCopySheet() },
+      { id: 'insertSheet', label: cm('insert'), disabled: structureLocked, action: () => { const at = targetIndex(); wb.addSheet(at); wb.setActiveSheetIndex(at); } },
+      { id: 'deleteSheet', label: cm('delete'), disabled: structureLocked, action: () => { if (wb.getSheetCount() > 1) wb.removeSheet(targetIndex()); } },
+      { id: 'rename', label: cm('rename'), disabled: structureLocked, action: () => { renameInline(); } },
+      { id: 'moveCopy', label: cm('moveOrCopy'), disabled: structureLocked, action: () => d.showMoveOrCopySheet(target()) },
       { id: 'tabPosition', label: cm('sheetTabPosition'), action: () => setTabPositionOpen((open) => !open) },
-      { id: 'protect', label: sheet.options.isProtected ? cm('unprotectSheet') : cm('protectSheet'), action: () => sheet.options.isProtected ? d.showUnprotectSheet() : d.showProtectSheet() },
+      { id: 'protect', label: target().options.isProtected ? cm('unprotectSheet') : cm('protectSheet'), action: () => target().options.isProtected ? d.showUnprotectSheet(target()) : d.showProtectSheet(target()) },
       { id: 'tabColor', label: cm('tabColor'), action: () => setTabColorOpen((open) => !open) },
-      { id: 'hideSheet', label: cm('hide'), disabled: structureLocked, action: () => { if (d.getWorkbook().sheets.filter((s) => s.visible()).length > 1) { sheet.visible(false); const next = d.getWorkbook().sheets.findIndex((s) => s.visible()); d.getWorkbook().setActiveSheetIndex(next); } } },
-      { id: 'unhideSheet', label: cm('unhide'), disabled: structureLocked || !d.getWorkbook().sheets.some((s) => !s.visible()), action: () => d.showUnhideSheet() },
-      { id: 'tagSheet', label: cm('tag'), action: () => d.showDialog('sheetTagDialog', { tag: sheet.tag() ?? '' }, (data) => { sheet.tag(String(data.tag ?? '')); }) },
+      { id: 'hideSheet', label: cm('hide'), disabled: structureLocked, action: () => {
+        const clicked = target();
+        if (wb.sheets.filter((s) => s.visible()).length > 1) {
+          clicked.visible(false);
+          if (wb.getActiveSheet() === clicked) { const next = wb.sheets.findIndex((s) => s.visible()); wb.setActiveSheetIndex(next); }
+          d.invalidate();
+        }
+      } },
+      { id: 'unhideSheet', label: cm('unhide'), disabled: structureLocked || !wb.sheets.some((s) => !s.visible()), action: () => d.showUnhideSheet() },
+      { id: 'tagSheet', label: cm('tag'), action: () => { const clicked = target(); d.showDialog('sheetTagDialog', { tag: clicked.tag() ?? '' }, (data) => { clicked.tag(String(data.tag ?? '')); }); } },
     ];
   } else {
     items = buildContextItems(d, menu);
   }
+  const mainNav = items.filter((item) => !item.separator && !item.pasteRow);
+  const mainSubItems = subOpen ? mainNav.find((item) => item.id === subOpen)?.submenu ?? null : null;
+  installNav(mainNav, (item) => setSubOpen(item.id), () => setSubOpen(null), mainSubItems);
+  const mainEnabled = mainNav.filter((item) => !item.disabled);
+  const mainSubEnabled = mainSubItems ? mainSubItems.filter((item) => !item.disabled) : null;
   return (
     <div ref={menuRef} className={`gc-designer-context-menu gc-designer-ribbon-dropdown${menu.kind === 'tab' ? ' gc-designer-context-menu-tab' : ''}`} style={{ left: menu.x - host.left, top: menu.y - host.top, width: menu.kind === 'tab' ? 190 : 248, maxHeight: 'none', overflow: 'visible', zIndex: 12000 }} role="menu" onContextMenu={(event) => event.preventDefault()}>
       {items.map((item) => item.separator
@@ -192,7 +290,7 @@ export function DesignerContextMenu(): React.ReactElement {
             </div>
           </div>
         ) : (
-          <div key={item.id} role="menuitem" aria-disabled={item.disabled} className={`gc-designer-context-item${item.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}`} data-command={`contextMenu.${item.id}`} onMouseEnter={() => { if (item.id === 'tabPosition') setTabPositionOpen(true); if (item.id === 'tabColor') setTabColorOpen(true); if (item.submenu) setSubOpen(item.id); }} onMouseLeave={() => { if (item.id === 'tabPosition') setTabPositionOpen(false); if (item.id === 'tabColor') setTabColorOpen(false); if (item.submenu) setSubOpen((current) => current === item.id ? null : current); }} onClick={() => { if (!item.disabled) { if (item.id === 'tabPosition' || item.id === 'tabColor') item.action!(); else if (item.submenu) setSubOpen(item.id); else run(item.action!); } }}>
+          <div key={item.id} role="menuitem" aria-disabled={item.disabled} className={`gc-designer-context-item${item.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}${!item.disabled && hl >= 0 && mainEnabled[hl] === item ? ' gc-designer-context-item-active' : ''}`} data-command={`contextMenu.${item.id}`} onMouseEnter={() => { if (item.id === 'tabPosition') setTabPositionOpen(true); if (item.id === 'tabColor') setTabColorOpen(true); if (item.submenu) setSubOpen(item.id); setHl(mainEnabled.indexOf(item)); setSubHl(-1); }} onMouseLeave={() => { if (item.id === 'tabPosition') setTabPositionOpen(false); if (item.id === 'tabColor') setTabColorOpen(false); if (item.submenu) setSubOpen((current) => current === item.id ? null : current); }} onClick={() => { if (!item.disabled) { if (item.id === 'tabPosition' || item.id === 'tabColor') item.action!(); else if (item.submenu) setSubOpen(item.id); else run(item.action!); } }}>
             {menu.kind === 'tab' && ['deleteSheet', 'rename', 'protect'].includes(item.id) && <svg className="gc-tab-menu-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={`M0.5 1.5h15M0.5 4.5h15M0.5 8.5h${item.id === 'protect' ? 9.5 : item.id === 'deleteSheet' ? 8 : 7.5}M0.5 11.5h${item.id === 'protect' ? 7.5 : 8.5}M0.5 13.5h4.5M0.5 1.5v12M5.5 1.5v10.5M10.5 1.5v7M15.5 1.5v7`} />{item.id === 'deleteSheet' ? <path stroke="#d35c36" strokeWidth="1.5" d="M7.8 8.8l7 7m0-7l-7 7" /> : item.id === 'rename' ? <path stroke="#1684cc" strokeWidth="2.6" d="M6.5 15.5L15.5 7" /> : <><path stroke="#d66a30" d="M8.5 10.5v-1.5a2 2 0 0 1 4 0v1.5" /><path fill="#e78440" stroke="#d66a30" d="M8 11h5.5v4.5h-5.5z" /></>}</svg>}
             {item.icon ? <DesignerIcon className={item.icon} size={16} /> : menu.kind === 'tab' ? null : <span className="gc-designer-context-icon-blank" aria-hidden="true" />}
             <span data-label={tr(item.label)}>{tr(item.label)}</span>{item.shortcut && <span className="gc-designer-context-shortcut">{item.shortcut}</span>}
@@ -201,16 +299,16 @@ export function DesignerContextMenu(): React.ReactElement {
               <div className="gc-tab-color-inner">
                 <div className="gc-tab-color-list">
                   <div className="gc-designer-color-menu-title">{tr(cm('themeColors'), 'Theme Colors')}</div>
-                  <div className="gc-tab-theme-row"><div className="gc-tab-color-grid">{tabThemeTints[0].map((tint, index) => { const name = tabThemeNames[index]; return <div key={name} className="gc-designer-color-cell" role="radio" aria-label={name} style={{ background: tabSwatchColor(tabBases, index, tint) }} onClick={() => { sheet.options.sheetTabColor = name; close(); }} />; })}</div></div>
-                  <div className="gc-tab-tint-rows"><div className="gc-tab-color-grid">{tabThemeTints.slice(1).flatMap((row) => row.map((tint, index) => { const name = `${tabThemeNames[index]} ${tint}`; return <div key={name} className="gc-designer-color-cell" role="radio" aria-label={name} style={{ background: tabSwatchColor(tabBases, index, tint) }} onClick={() => { sheet.options.sheetTabColor = name; close(); }} />; }))}</div></div>
+                  <div className="gc-tab-theme-row"><div className="gc-tab-color-grid">{tabThemeTints[0].map((tint, index) => { const name = tabThemeNames[index]; return <div key={name} className="gc-designer-color-cell" role="radio" aria-label={name} style={{ background: tabSwatchColor(tabBases, index, tint) }} onClick={() => { tabTarget.options.sheetTabColor = name; close(); }} />; })}</div></div>
+                  <div className="gc-tab-tint-rows"><div className="gc-tab-color-grid">{tabThemeTints.slice(1).flatMap((row) => row.map((tint, index) => { const name = `${tabThemeNames[index]} ${tint}`; return <div key={name} className="gc-designer-color-cell" role="radio" aria-label={name} style={{ background: tabSwatchColor(tabBases, index, tint) }} onClick={() => { tabTarget.options.sheetTabColor = name; close(); }} />; }))}</div></div>
                   <div className="gc-designer-color-menu-title">{tr(cm('standardColors'), 'Standard Colors')}</div>
-                  <div className="gc-tab-theme-row"><div className="gc-tab-color-grid">{['#C00000', '#FF0000', '#FFC000', '#FFFF00', '#92D050', '#00B050', '#00B0F0', '#0070C0', '#002060', '#7030A0'].map((color) => <div key={color} role="radio" aria-label={color} className="gc-designer-color-cell" style={{ background: color }} onClick={() => { sheet.options.sheetTabColor = color; close(); }} />)}</div></div>
+                  <div className="gc-tab-theme-row"><div className="gc-tab-color-grid">{['#C00000', '#FF0000', '#FFC000', '#FFFF00', '#92D050', '#00B050', '#00B0F0', '#0070C0', '#002060', '#7030A0'].map((color) => <div key={color} role="radio" aria-label={color} className="gc-designer-color-cell" style={{ background: color }} onClick={() => { tabTarget.options.sheetTabColor = color; close(); }} />)}</div></div>
                 </div>
-                <div role="menuitem" className="gc-tab-no-color" onClick={() => { sheet.options.sheetTabColor = ''; close(); }}><span className="gc-tab-no-color-icon" aria-hidden="true" /><span>{tr(cm('noColor'), 'No Color')}</span></div>
+                <div role="menuitem" className="gc-tab-no-color" onClick={() => { tabTarget.options.sheetTabColor = ''; close(); }}><span className="gc-tab-no-color-icon" aria-hidden="true" /><span>{tr(cm('noColor'), 'No Color')}</span></div>
                 <div role="menuitem" className="gc-tab-more-colors" onClick={() => {
-                  d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: sheet.options.sheetTabColor || '#FFFFFF' }, (data) => {
+                  d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: tabTarget.options.sheetTabColor || '#FFFFFF' }, (data) => {
                     const hex = ['red', 'green', 'blue'].map((key) => Math.max(0, Math.min(255, Number(data[key]) || 0)).toString(16).padStart(2, '0')).join('');
-                    sheet.options.sheetTabColor = ['red', 'green', 'blue'].every((key) => data[key] === '') ? '' : `#${data.pickerSelected ? hex : hex.toUpperCase()}`;
+                    tabTarget.options.sheetTabColor = ['red', 'green', 'blue'].every((key) => data[key] === '') ? '' : `#${data.pickerSelected ? hex : hex.toUpperCase()}`;
                     d.invalidate();
                   });
                   close();
@@ -222,7 +320,7 @@ export function DesignerContextMenu(): React.ReactElement {
             </div>}
             {item.submenu && subOpen === item.id && <div className="gc-designer-ribbon-dropdown gc-designer-context-submenu" style={{ maxHeight: 'none', overflow: 'visible' }} role="menu" onClick={(event) => event.stopPropagation()}>
               {item.submenu.map((sub) => (
-                <div key={sub.id ?? sub.label} role="menuitem" aria-disabled={sub.disabled || undefined} className={`gc-designer-context-item${sub.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}`} data-command={`contextMenu.${item.id}.${sub.id ?? sub.label}`} onClick={() => { if (!sub.disabled) { close(); sub.action(); } }}>{sub.icon ? <span className="gc-designer-context-sub-icon"><DesignerIcon className={sub.icon} size={16} /></span> : <span className="gc-designer-context-sub-icon" />}{tr(sub.label)}</div>
+                <div key={sub.id ?? sub.label} role="menuitem" aria-disabled={sub.disabled || undefined} className={`gc-designer-context-item${sub.disabled ? ' gc-designer-ribbon-list-item-disabled' : ''}${mainSubEnabled && !sub.disabled && mainSubEnabled[subHl] === sub ? ' gc-designer-context-item-active' : ''}`} data-command={`contextMenu.${item.id}.${sub.id ?? sub.label}`} onMouseEnter={() => setSubHl(mainSubEnabled ? mainSubEnabled.indexOf(sub) : -1)} onClick={() => { if (!sub.disabled) { close(); sub.action(); } }}>{sub.icon ? <span className="gc-designer-context-sub-icon"><DesignerIcon className={sub.icon} size={16} /></span> : <span className="gc-designer-context-sub-icon" />}{tr(sub.label)}</div>
               ))}
             </div>}
           </div>

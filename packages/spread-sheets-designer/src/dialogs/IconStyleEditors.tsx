@@ -75,7 +75,8 @@ export function TabStyleEditor({ data, update }: {
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.state}>
-              <td className="gc-tab-style-state">{row.state}</td>
+              {/* TASK 122: state row captions follow the language package (kept lowercase like the trial). */}
+              <td className="gc-tab-style-state">{T(`state${row.state[0]!.toUpperCase()}${row.state.slice(1)}`, row.state)}</td>
               <td><input className="gc-dialog-input" aria-label={`${row.state} background`} value={row.backColor} onChange={(event) => write(rows.map((item, at) => (at === index ? { ...item, backColor: event.target.value } : item)))} /></td>
               <td><input className="gc-dialog-input" aria-label={`${row.state} text colour`} value={row.foreColor} onChange={(event) => write(rows.map((item, at) => (at === index ? { ...item, foreColor: event.target.value } : item)))} /></td>
             </tr>

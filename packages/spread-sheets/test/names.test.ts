@@ -8,7 +8,9 @@ for (const kind of ['workbook', 'worksheet'])
     const name = owner.getCustomName('NAMED');
     expect(owner.getCustomNames()).toEqual([name]);
     expect(name.getName()).toBe('Named');
-    expect(name.getExpression()).toBe('A1');
+    // Trial (TASK 105): `getExpression` answers a `GC.Spread.CalcEngine.Expression` object.
+    expect(name.getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
+    expect((name.getExpression() as { type: number }).type).toBe(GC.Spread.CalcEngine.ExpressionType.reference);
     expect(name.getRow()).toBe(2);
     expect(name.getColumn()).toBe(3);
     expect(name.getComment()).toBe('note');
@@ -17,7 +19,7 @@ for (const kind of ['workbook', 'worksheet'])
     expect(name.isReadOnly()).toBe(false);
     name.set('Renamed', 'B2', 4, 5, 'new');
     expect(name.getName()).toBe('Renamed');
-    expect(name.getExpression()).toBe('B2');
+    expect(name.getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
     expect(name.getRow()).toBe(4);
     expect(name.getColumn()).toBe(5);
     expect(name.getComment()).toBe('new');

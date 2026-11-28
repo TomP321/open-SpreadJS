@@ -189,6 +189,9 @@ export const styleProperties = [
   'watermark',
   'wordWrap',
   'quotePrefix',
+  // TASK 111: the official trial records which built-in Cell Styles gallery tile a
+  // named style came from (observed via getNamedStyle().toJSON() after gallery apply).
+  'builtInId',
 ] as const;
 export type StyleProperty = (typeof styleProperties)[number];
 // Shorthand-font bookkeeping (TASK 79): `font` is a *prototype* accessor (like the trial's, so
@@ -232,7 +235,16 @@ const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
 
 /** `'Segoe UI'` -> `"'Segoe UI'"`; a double-quoted name becomes single-quoted like the trial, and
  *  quoted names and comma lists are otherwise left as written. */
+const quotedFamilies = new Map<string, string>();
 export function quoteFontFamily(family: string): string {
+  const hit = quotedFamilies.get(family);
+  if (hit !== undefined) return hit;
+  const out = quoteFontFamilyUncached(family);
+  if (quotedFamilies.size > 4096) quotedFamilies.clear();
+  quotedFamilies.set(family, out);
+  return out;
+}
+function quoteFontFamilyUncached(family: string): string {
   return family
     .split(',')
     .map((part) => {
@@ -271,7 +283,18 @@ function assignFontKeywords(parts: FontParts, tokens: string[]): void {
   }
 }
 
+const fontParseCache = new Map<string, { parts: FontParts; residual: boolean } | undefined>();
 export function parseFontParts(value: unknown): { parts: FontParts; residual: boolean } | undefined {
+  if (typeof value !== 'string') return undefined;
+  // TASK 119: pure memo — the renderer re-derives the same handful of shorthands millions of
+  // times per large-sheet paint; the parsed parts are interned and never mutated by callers.
+  if (fontParseCache.has(value)) return fontParseCache.get(value);
+  const parsed = parseFontPartsUncached(value);
+  if (fontParseCache.size > 8192) fontParseCache.clear();
+  fontParseCache.set(value, parsed);
+  return parsed;
+}
+function parseFontPartsUncached(value: string): { parts: FontParts; residual: boolean } | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
   if (!text) return undefined;
@@ -531,6 +554,11 @@ instanceProperties(Style, ...styleProperties, 'quotePrefix');
 export class NameInfo {
   _onRename?: (previous: string, next: string) => void;
   _onChange?: () => void;
+  /** Owner-provided parser (set by `addCustomName`): `getExpression` answers a
+   *  `GC.Spread.CalcEngine.Expression` object, like the trial (TASK 105). */
+  _parse?: (formula: string) => unknown;
+  /** The formula text without a leading `=` — the engine's evaluation source. */
+  private text: string;
   constructor(
     private n = '',
     private expr: unknown = '',
@@ -538,11 +566,27 @@ export class NameInfo {
     private c = 0,
     private comment = '',
     private readOnly = false,
-  ) {}
+  ) {
+    this.text = typeof expr === 'string' ? expr : '';
+  }
+  /** @internal Formula text (A1 style, no `=`) currently held by the name. */
+  _formulaText(): string {
+    return this.text;
+  }
   getName(): string {
     return this.n;
   }
+  /** The name's expression as a `GC.Spread.CalcEngine.Expression` object
+   *  (TASK 105 trial probe: number names type 2, function names 7, operator
+   *  names 9, range names 1 reference objects). */
   getExpression(): unknown {
+    if (typeof this.expr === 'string' && this._parse) {
+      try {
+        this.expr = this._parse(this.expr);
+      } catch {
+        /* unparseable values (defensive) stay readable as the raw text */
+      }
+    }
     return this.expr;
   }
   getRow(): number {
@@ -563,7 +607,10 @@ export class NameInfo {
       this._onRename?.(this.n, name);
       this.n = name;
     }
-    if (formula !== undefined) this.expr = formula;
+    if (formula !== undefined) {
+      this.text = typeof formula === 'string' ? formula.replace(/^=/, '') : this.text;
+      this.expr = formula;
+    }
     if (baseRow !== undefined) this.r = baseRow;
     if (baseCol !== undefined) this.c = baseCol;
     if (comment !== undefined) this.comment = comment;
@@ -572,7 +619,7 @@ export class NameInfo {
   toJSON(): Record<string, unknown> {
     return {
       name: this.n,
-      formula: this.expr,
+      formula: this.text,
       row: this.r,
       col: this.c,
       ...(this.comment ? { comment: this.comment } : {}),

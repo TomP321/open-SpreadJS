@@ -68,7 +68,7 @@ describe('Cell Styles gallery: cell-type tiles', () => {
 
   it('style tiles still write their explicit style and the cell-type templates stay out of the Custom list', () => {
     applyCellStyle(d, 'Bad');
-    expect(sheet.getActualStyle(1, 1).backColor).toBe('#ffc7ce');
+    expect(sheet.getActualStyle(1, 1).backColor).toBe('#FFC7CE'); // TASK 111: official built-in named style stores the upper-case hex
     applyCellStyle(d, 'slider-cellbutton');
     expect(customCellStyles(d)).toEqual([]);
   });

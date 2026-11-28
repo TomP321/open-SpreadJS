@@ -51,10 +51,32 @@ export function SheetArea(): React.ReactElement {
         else if (col < 0) kind = 'row';
       } else if (y >= (view.viewHeight ?? 0)) kind = 'tab';
     }
-    if (kind === 'cell' && row >= 0 && col >= 0) { sheet.setActiveCell(row, col); sheet.setSelection(row, col, 1, 1); }
-    else if (kind === 'row' && row >= 0) sheet.setSelection(row, -1, 1, -1);
-    else if (kind === 'col' && col >= 0) sheet.setSelection(-1, col, -1, 1);
-    d.contextMenu = { x: event.clientX, y: event.clientY, kind, row, col };
+    // TASK 110: right-click anywhere on the tab strip (even on empty strip area, like the trial)
+    // resolves which TAB was clicked through the core's public workbook `hitTest`; the returned
+    // sheet index targets every tab-menu action (Insert lands BEFORE that tab, Hide/Rename/Delete
+    // act on it — measured on the official with clicked tab ≠ active sheet).
+    let tabIndex: number | undefined;
+    if (kind === 'tab') {
+      const info = (d.getWorkbook() as unknown as { hitTest?: (x: number, y: number) => { tabStripHitInfo?: { sheetTab?: { sheetIndex?: number } } } }).hitTest?.(x, y);
+      const idx = info?.tabStripHitInfo?.sheetTab?.sheetIndex;
+      if (typeof idx === 'number' && idx >= 0) tabIndex = idx;
+    }
+    // Only re-anchor to the single right-clicked row/column/cell when the hit is NOT already inside
+    // the current selection. Right-clicking a header/cell inside a multi-row / multi-column /
+    // multi-cell selection must keep the whole selection so Insert/Delete/Hide/Copy act on all of
+    // it (the official keeps the block — collapsing it acted on one row/column/cell; TASK 106).
+    const R = sheet.getRowCount(), C = sheet.getColumnCount();
+    const selections = sheet.getSelections();
+    if (kind === 'cell' && row >= 0 && col >= 0) {
+      if (!selections.some((r) => r.contains(row, col))) { sheet.setActiveCell(row, col); sheet.setSelection(row, col, 1, 1); }
+    }
+    else if (kind === 'row' && row >= 0) {
+      if (!selections.some((r) => r.col < 0 && (r.row < 0 || (r.row <= row && row < r.row + (r.rowCount < 0 ? R : r.rowCount))))) sheet.setSelection(row, -1, 1, -1);
+    }
+    else if (kind === 'col' && col >= 0) {
+      if (!selections.some((r) => r.row < 0 && (r.col < 0 || (r.col <= col && col < r.col + (r.colCount < 0 ? C : r.colCount))))) sheet.setSelection(-1, col, -1, 1);
+    }
+    d.contextMenu = { x: event.clientX, y: event.clientY, kind, row, col, tabIndex };
     d.openMenu = null;
     d.invalidate();
   };

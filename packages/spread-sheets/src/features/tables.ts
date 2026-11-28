@@ -212,27 +212,37 @@ export class Table {
   }
   showResizeHandle(value?: boolean): unknown {
     if (value === undefined) return this.options.showResizeHandle;
+    if (this.options.showResizeHandle === value) return this;
     this.options.showResizeHandle = value;
+    this.sheet?._tablesChanged(); // TASK 109: the corner handle is a paint-level option
     return this;
   }
   bandRows(value?: boolean): unknown {
     if (value === undefined) return this.options.bandRows;
+    if (this.options.bandRows === value) return this;
     this.options.bandRows = value;
+    this.sheet?._tablesChanged(); // TASK 109: bands live in the resolved-style cache
     return this;
   }
   bandColumns(value?: boolean): unknown {
     if (value === undefined) return this.options.bandColumns;
+    if (this.options.bandColumns === value) return this;
     this.options.bandColumns = value;
+    this.sheet?._tablesChanged();
     return this;
   }
   highlightFirstColumn(value?: boolean): unknown {
     if (value === undefined) return this.options.highlightFirstColumn;
+    if (this.options.highlightFirstColumn === value) return this;
     this.options.highlightFirstColumn = value;
+    this.sheet?._tablesChanged();
     return this;
   }
   highlightLastColumn(value?: boolean): unknown {
     if (value === undefined) return this.options.highlightLastColumn;
+    if (this.options.highlightLastColumn === value) return this;
     this.options.highlightLastColumn = value;
+    this.sheet?._tablesChanged();
     return this;
   }
   allowAutoExpand(value?: boolean): unknown {
@@ -801,6 +811,17 @@ export class CustomTableThemeManager extends CustomThemeManagerBase {
   }
   remove(name: string): void {
     super.remove(name);
+  }
+  // TASK 101: `all`/`get`/`update` are declared on the concrete manager as well;
+  // own members delegate to the shared base instead of relying on inheritance.
+  override all(): TableTheme[] {
+    return super.all();
+  }
+  override get(name: string): TableTheme | undefined {
+    return super.get(name);
+  }
+  override update(oldThemeName: string, newTheme: TableTheme): void {
+    super.update(oldThemeName, newTheme);
   }
   /** @internal The workbook `tableStyles` JSON, `undefined` while there are none. */
   _toJSON(): JsonRecord[] | undefined {

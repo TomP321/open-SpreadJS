@@ -496,6 +496,11 @@ export function searchFunctions(search: string): string[] {
     else if (lower.includes(needle) || localized.includes(needle)) inside.push(name);
     else if ((functionCatalog[name]?.description ?? '').toLowerCase().includes(needle)) described.push(name);
   }
+  // TASK 108 (Italian probe): each group is ordered by the VISIBLE name — in Italian
+  // `MEDIA` precedes `MEDIA.DEV` although the catalogue order (canonical English) puts
+  // AVEDEV first; alphabetical English order (the trial's `average` probe) is unchanged.
+  const display = (name: string): string => (language ? (language.englishToFunction(name) ?? name) : name).toLowerCase();
+  for (const group of [prefix, inside, described]) group.sort((a, b) => (display(a) < display(b) ? -1 : display(a) > display(b) ? 1 : 0));
   return [...prefix, ...inside, ...described];
 }
 
@@ -528,13 +533,18 @@ export function functionParameters(name: string): string[] {
 }
 
 /**
- * Rows the Function Arguments dialog shows for a function: the trial draws one
- * row per argument, names without the optional-value brackets and without the
- * repeating-argument ellipsis row.
+ * Rows the Function Arguments dialog shows for a function: one row per argument,
+ * the repeating-argument ellipsis never being a row (trial probes): a function
+ * with a repeating argument prints every other name WITHOUT its optional-value
+ * brackets (AVERAGE -> `number1`, `number2`; AVERAGEIFS -> all five criteria
+ * names), while a fixed-arity function keeps the brackets on its optional
+ * arguments (RANK.AVG -> `number`, `ref`, `[order]`).
  */
 export function functionArgumentRows(name: string): string[] {
-  return functionParameters(name)
-    .map((parameter) => parameter.replace(/^\[|\]$/g, '').trim())
+  const parameters = functionParameters(name);
+  const repeating = parameters.some((parameter) => parameter.trim() === '...');
+  return parameters
+    .map((parameter) => (repeating ? parameter.replace(/^\[|\]$/g, '').trim() : parameter.trim()))
     .filter((parameter) => parameter.length > 0 && parameter !== '...');
 }
 

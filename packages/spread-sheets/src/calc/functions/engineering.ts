@@ -1,9 +1,14 @@
 /** Engineering functions: base conversion, bit operations, complex numbers, units. */
 import { Args, EvalContext } from '../evaluate.js';
 import {
+  CalcArray,
+  CalcError,
   ErrorCode,
+  ReferenceValue,
   Value,
+  dateToSerial,
   error,
+  isError,
   normalizeNumber,
 } from '../values.js';
 import { type DefinedFunction, define } from './common.js';
@@ -14,13 +19,34 @@ const OCT_BITS = 30;
 const HEX_BITS = 40;
 
 function parseBase(text: string, base: number): number | undefined {
+  // TASK 124 (measured): the trial parses the valid leading run of digits and stops at the
+  // first character outside the base (HEX2DEC("foo") -> 15); no valid leading digit -> #VALUE!.
   const trimmed = text.trim().toUpperCase();
   if (!trimmed) return undefined;
-  const valid =
-    base === 2 ? /^[01]+$/ : base === 8 ? /^[0-7]+$/ : base === 16 ? /^[0-9A-F]+$/ : /^[0-9A-Z]+$/;
-  if (!valid.test(trimmed)) return undefined;
-  const value = parseInt(trimmed, base);
+  let digits = '';
+  for (const ch of trimmed) {
+    const code = ch.charCodeAt(0);
+    const digit = code >= 48 && code <= 57 ? code - 48 : code >= 65 && code <= 90 ? code - 55 : -1;
+    if (digit < 0 || digit >= base) break;
+    digits += ch;
+  }
+  if (!digits) return undefined;
+  const value = parseInt(digits, base);
   return Number.isNaN(value) ? undefined : value;
+}
+
+/** TASK 124 (measured): parse an engineering base-text argument. A valid leading run of
+ * digits parses (HEX2DEC("foo") -> 15); a text with no valid leading digit or more than the
+ * Excel digit budget (10 digits) answers `#NUM!` (BIN2DEC("foo") -> #NUM!). The `#VALUE!`
+ * answers for BIN2HEX("foo","bar") etc. come from converting `places` first. */
+function fromTwosComplement(text: string, base: number, bits: number): number | CalcError {
+  const value = parseBase(text, base);
+  if (value === undefined) return error(ErrorCode.num);
+  const digits = text.replace(/^-/, '').length;
+  if (digits > 10) return error(ErrorCode.num);
+  const maximum = 2 ** bits;
+  if (digits >= bits / Math.log2(base) && value >= maximum / 2) return value - maximum;
+  return value;
 }
 
 function toBase(value: number, base: number, bits: number): string {
@@ -29,14 +55,6 @@ function toBase(value: number, base: number, bits: number): string {
     return twoComplement.toString(base).toUpperCase();
   }
   return value.toString(base).toUpperCase();
-}
-
-function fromTwosComplement(text: string, base: number, bits: number): number {
-  const value = parseBase(text, base);
-  if (value === undefined) return NaN;
-  const maximum = 2 ** bits;
-  if (text.length >= bits / Math.log2(base) && value >= maximum / 2) return value - maximum;
-  return value;
 }
 
 function baseConvert(
@@ -48,6 +66,8 @@ function baseConvert(
 ): string | ReturnType<typeof error> {
   if (fromBase === 10) {
     if (!Number.isFinite(value) || !Number.isInteger(value)) return error(ErrorCode.num);
+    // TASK 124 (measured): a negative places answers #NUM! (DEC2BIN(0,-1) -> #NUM!).
+    if (places !== undefined && places < 0) return error(ErrorCode.num);
     const limit = 2 ** (bits - 1);
     if (value < -limit || value >= limit) return error(ErrorCode.num);
     const text = toBase(Math.trunc(value), toBaseValue, bits);
@@ -99,6 +119,42 @@ function formatComplex(re: number, im: number, suffix = 'i'): string {
 function complexArg(args: Args, index: number): { re: number; im: number; suffix: string } | undefined {
   const text = args.text(index);
   return complexParts(text);
+}
+
+/** TASK 124 (measured): IMSUM/IMPRODUCT flatten reference/array arguments into their cells
+ * (IMSUM(A1:A3,1,2) -> "9"); a non-parseable cell (text or error) answers #NUM!
+ * (IMSUM(B1:C3,1,2) and IMSUM(D1,1,2) -> #NUM!). */
+function complexCollect(args: Args): { parts: { re: number; im: number; suffix: string }[] } | { err: CalcError } {
+  const parts: { re: number; im: number; suffix: string }[] = [];
+  const scalarPart = (cell: unknown): { re: number; im: number; suffix: string } | undefined => {
+    if (typeof cell === 'number') return { re: cell, im: 0, suffix: 'i' };
+    if (typeof cell === 'boolean') return { re: cell ? 1 : 0, im: 0, suffix: 'i' };
+    if (cell instanceof Date) return { re: dateToSerial(cell), im: 0, suffix: 'i' };
+    if (typeof cell === 'string') return complexParts(cell);
+    return undefined;
+  };
+  for (let index = 0; index < args.count; index++) {
+    const raw = args.value(index);
+    if (raw instanceof ReferenceValue || raw instanceof CalcArray) {
+      const matrix = args.array(index);
+      for (let r = 0; r < matrix.rowCount; r++)
+        for (let c = 0; c < matrix.colCount; c++) {
+          const cell = matrix.at(r, c);
+          if (cell === null || cell === undefined || cell === '') continue;
+          if (isError(cell)) return { err: error(ErrorCode.num) };
+          const parsed = scalarPart(cell);
+          if (!parsed) return { err: error(ErrorCode.num) };
+          parts.push(parsed);
+        }
+    } else if (isError(raw)) {
+      return { err: error(ErrorCode.num) };
+    } else {
+      const parsed = complexArg(args, index);
+      if (!parsed) return { err: error(ErrorCode.num) };
+      parts.push(parsed);
+    }
+  }
+  return { parts };
 }
 
 // ---------------------------------------------------------------------------
@@ -348,58 +404,64 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
   define('BIN2DEC', 1, 1, (args) => {
     const text = args.text(0);
     const value = fromTwosComplement(text, 2, BIN_BITS);
-    return Number.isNaN(value) ? error(ErrorCode.num) : value;
+    return isError(value) ? value : value;
   }),
   define('OCT2DEC', 1, 1, (args) => {
     const value = fromTwosComplement(args.text(0), 8, OCT_BITS);
-    return Number.isNaN(value) ? error(ErrorCode.num) : value;
+    return isError(value) ? value : value;
   }),
   define('HEX2DEC', 1, 1, (args) => {
     const value = fromTwosComplement(args.text(0), 16, HEX_BITS);
-    return Number.isNaN(value) ? error(ErrorCode.num) : value;
+    return isError(value) ? value : value;
   }),
   define('BIN2OCT', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: `places` converts first (BIN2OCT("foo","bar") -> #VALUE!)
     const value = fromTwosComplement(args.text(0), 2, BIN_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 8, OCT_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 8, OCT_BITS, places);
   }),
   define('BIN2HEX', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: places converts first
     const value = fromTwosComplement(args.text(0), 2, BIN_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 16, HEX_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 16, HEX_BITS, places);
   }),
   define('OCT2BIN', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: places converts first
     const value = fromTwosComplement(args.text(0), 8, OCT_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 2, BIN_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 2, BIN_BITS, places);
   }),
   define('OCT2HEX', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: places converts first
     const value = fromTwosComplement(args.text(0), 8, OCT_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 16, HEX_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 16, HEX_BITS, places);
   }),
   define('HEX2BIN', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: places converts first
     const value = fromTwosComplement(args.text(0), 16, HEX_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 2, BIN_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 2, BIN_BITS, places);
   }),
   define('HEX2OCT', 1, 2, (args) => {
+    const places = args.isMissing(1) ? undefined : Math.trunc(args.number(1)); // measured: places converts first
     const value = fromTwosComplement(args.text(0), 16, HEX_BITS);
-    if (Number.isNaN(value)) return error(ErrorCode.num);
-    return baseConvert(value, 10, 8, OCT_BITS, args.isMissing(1) ? undefined : Math.trunc(args.number(1)));
+    if (isError(value)) return value;
+    return baseConvert(value, 10, 8, OCT_BITS, places);
   }),
-  define('BITAND', 2, 2, (args) => bitOp(args, (a, b) => a & b)),
-  define('BITOR', 2, 2, (args) => bitOp(args, (a, b) => a | b)),
-  define('BITXOR', 2, 2, (args) => bitOp(args, (a, b) => a ^ b)),
-  define('BITLSHIFT', 2, 2, (args) => {
-    const value = args.number(0);
-    const shift = Math.trunc(args.number(1));
+  define('BITAND', 0, 2, (args) => bitOp(args, (a, b) => a & b)),
+  define('BITOR', 0, 2, (args) => bitOp(args, (a, b) => a | b)),
+  define('BITXOR', 0, 2, (args) => bitOp(args, (a, b) => a ^ b)),
+  define('BITLSHIFT', 0, 2, (args) => {
+    const value = Math.trunc(args.isMissing(0) ? 0 : args.number(0));
+    const shift = Math.trunc(args.isMissing(1) ? 0 : args.number(1));
     if (value < 0 || value > 0xffffffff || shift < -53 || shift > 53) return error(ErrorCode.num);
     return shift >= 0 ? (value * 2 ** shift) % 2 ** 48 : Math.floor(value / 2 ** -shift);
   }),
-  define('BITRSHIFT', 2, 2, (args) => {
-    const value = args.number(0);
-    const shift = Math.trunc(args.number(1));
+  define('BITRSHIFT', 0, 2, (args) => {
+    const value = Math.trunc(args.isMissing(0) ? 0 : args.number(0));
+    const shift = Math.trunc(args.isMissing(1) ? 0 : args.number(1));
     if (value < 0 || value > 0xffffffff || shift < -53 || shift > 53) return error(ErrorCode.num);
     return shift >= 0 ? Math.floor(value / 2 ** shift) : value * 2 ** -shift;
   }),
@@ -443,12 +505,12 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
     return value ? formatComplex(value.re, -value.im, value.suffix) : error(ErrorCode.num);
   }),
   define('IMSUM', 1, 255, (args) => {
+    const collected = complexCollect(args);
+    if ('err' in collected) return collected.err;
     let re = 0;
     let im = 0;
     let suffix = 'i';
-    for (let index = 0; index < args.count; index++) {
-      const value = complexArg(args, index);
-      if (!value) return error(ErrorCode.num);
+    for (const value of collected.parts) {
       re += value.re;
       im += value.im;
       suffix = value.suffix;
@@ -462,12 +524,12 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
     return formatComplex(a.re - b.re, a.im - b.im, a.suffix);
   }),
   define('IMPRODUCT', 1, 255, (args) => {
+    const collected = complexCollect(args);
+    if ('err' in collected) return collected.err;
     let re = 1;
     let im = 0;
     let suffix = 'i';
-    for (let index = 0; index < args.count; index++) {
-      const value = complexArg(args, index);
-      if (!value) return error(ErrorCode.num);
+    for (const value of collected.parts) {
       const nextRe = re * value.re - im * value.im;
       const nextIm = re * value.im + im * value.re;
       re = nextRe;
@@ -486,11 +548,27 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
   }),
   define('IMPOWER', 2, 2, (args) => {
     const value = complexArg(args, 0);
-    const power = args.number(1);
     if (!value) return error(ErrorCode.num);
+    // TASK 124 (measured): the power parses as a complex real number (IMPOWER("foo","bar") ->
+    // #NUM!) and 0 raised to a negative power answers #NUM! (IMPOWER(0,-1) -> #NUM!).
+    const powerArg = args.value(1);
+    let power: number | undefined;
+    if (isError(powerArg)) power = undefined;
+    else if (typeof powerArg === 'number') power = powerArg;
+    else if (typeof powerArg === 'boolean') power = powerArg ? 1 : 0;
+    else if (powerArg === null || powerArg === undefined) power = 0;
+    else if (typeof powerArg === 'string') {
+      const parsed = complexParts(powerArg);
+      if (parsed && parsed.im === 0) power = parsed.re;
+    }
+    if (power === undefined || !Number.isFinite(power)) return error(ErrorCode.num);
+    if (value.re === 0 && value.im === 0 && power < 0) return error(ErrorCode.num);
     const magnitude = Math.pow(Math.hypot(value.re, value.im), power);
     const angle = Math.atan2(value.im, value.re) * power;
-    return formatComplex(magnitude * Math.cos(angle), magnitude * Math.sin(angle), value.suffix);
+    const re = magnitude * Math.cos(angle);
+    const im = magnitude * Math.sin(angle);
+    if (!Number.isFinite(re) || !Number.isFinite(im)) return error(ErrorCode.num);
+    return formatComplex(re, im, value.suffix);
   }),
   define('IMSQRT', 1, 1, (args) => {
     const value = complexArg(args, 0);
@@ -508,16 +586,19 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
   define('IMLN', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
+    if (value.re === 0 && value.im === 0) return error(ErrorCode.num); // measured: IMLN(0) -> #NUM!
     return formatComplex(Math.log(Math.hypot(value.re, value.im)), Math.atan2(value.im, value.re), value.suffix);
   }),
   define('IMLOG10', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
+    if (value.re === 0 && value.im === 0) return error(ErrorCode.num); // measured: IMLOG10(0) -> #NUM!
     return formatComplex(Math.log10(Math.hypot(value.re, value.im)), Math.atan2(value.im, value.re) / Math.LN10, value.suffix);
   }),
   define('IMLOG2', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
+    if (value.re === 0 && value.im === 0) return error(ErrorCode.num); // measured: IMLOG2(0) -> #NUM!
     return formatComplex(Math.log2(Math.hypot(value.re, value.im)), Math.atan2(value.im, value.re) / Math.LN2, value.suffix);
   }),
   define('IMSIN', 1, 1, (args) => complexTrig(args, Math.sin, Math.cos, false)),
@@ -543,15 +624,28 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
   define('IMSEC', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
+    // TASK 124 (measured): real inputs evaluate as 1/cos(re) (IMSEC(1) -> "1.8508157176809255").
+    if (value.im === 0) {
+      const cos = Math.cos(value.re);
+      if (cos === 0) return error(ErrorCode.num);
+      return formatComplex(1 / cos, 0, value.suffix);
+    }
     const cos = complexCos(value);
     const denominator = cos.re * cos.re + cos.im * cos.im;
+    if (denominator === 0) return error(ErrorCode.num);
     return formatComplex(cos.re / denominator, -cos.im / denominator, value.suffix);
   }),
   define('IMCSC', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
+    if (value.im === 0) {
+      const sin = Math.sin(value.re);
+      if (sin === 0) return error(ErrorCode.num); // measured: IMCSC(0) -> #NUM!
+      return formatComplex(1 / sin, 0, value.suffix);
+    }
     const sin = complexSin(value);
     const denominator = sin.re * sin.re + sin.im * sin.im;
+    if (denominator === 0) return error(ErrorCode.num);
     return formatComplex(sin.re / denominator, -sin.im / denominator, value.suffix);
   }),
   define('CONVERT', 3, 3, (args) => {
@@ -587,24 +681,79 @@ export const ENGINEERING_FUNCTIONS: DefinedFunction[] = [
     const x = args.number(0);
     const n = Math.trunc(args.number(1));
     if (x <= 0 || n < 0) return error(ErrorCode.num);
-    // Series approximation valid for small orders.
-    const jn = besselJ(x, n);
-    if (n === 0) return normalizeNumber((2 / Math.PI) * (Math.log(x / 2) + 0.5772156649015329) * jn + 0.073 * x);
-    return normalizeNumber(-jn);
+    return normalizeNumber(besselYFull(x, n));
   }),
   define('BESSELK', 2, 2, (args) => {
     const x = args.number(0);
     const n = Math.trunc(args.number(1));
     if (x <= 0 || n < 0) return error(ErrorCode.num);
-    const i0 = besselI(x, 0);
-    if (n === 0) return normalizeNumber(-Math.log(x / 2) * i0 - 0.5772156649015329 + x * 0.1);
-    return normalizeNumber(1 / (x * 2));
+    return normalizeNumber(besselKFull(x, n));
   }),
 ];
 
+// TASK 124 (measured): the trial evaluates Y_n/K_n from the small-x logarithmic series for
+// order 0, the Wronskian identities (I0*K1 + I1*K0 = 1/x, J0*Y1 - J1*Y0 = -2/(pi*x)) for
+// order 1, and the standard upward recurrences from there (BESSELK(1,2) -> 1.62483889863518,
+// BESSELY(1,2) -> -1.65068260681625).
+const EULER_GAMMA = 0.5772156649015329;
+function besselKFull(x: number, n: number): number {
+  const i0 = besselI(x, 0);
+  const i1 = besselI(x, 1);
+  let k0 = -(Math.log(x / 2) + EULER_GAMMA) * i0;
+  let term = 1;
+  let harmonic = 0;
+  for (let k = 1; k < 200; k++) {
+    term *= (x * x) / 4 / (k * k);
+    harmonic += 1 / k;
+    const add = term * harmonic;
+    k0 += add;
+    if (add < Math.abs(k0) * 1e-17) break;
+  }
+  const k1 = (1 / x - i1 * k0) / i0;
+  if (n === 0) return k0;
+  if (n === 1) return k1;
+  let prev = k0;
+  let cur = k1;
+  for (let m = 1; m < n; m++) {
+    const next = prev + (2 * m) / x * cur;
+    prev = cur;
+    cur = next;
+  }
+  return cur;
+}
+function besselYFull(x: number, n: number): number {
+  const j0 = besselJ(x, 0);
+  const j1 = besselJ(x, 1);
+  let series = 0;
+  let term = 1;
+  let harmonic = 0;
+  let sign = -1;
+  for (let k = 1; k < 200; k++) {
+    term *= (x * x) / 4 / (k * k);
+    harmonic += 1 / k;
+    sign = -sign;
+    const add = term * harmonic * sign;
+    series += add;
+    if (Math.abs(add) < Math.abs(series) * 1e-17) break;
+  }
+  const y0 = (2 / Math.PI) * ((Math.log(x / 2) + EULER_GAMMA) * j0 + series);
+  const y1 = (j1 * y0 - 2 / (Math.PI * x)) / j0;
+  if (n === 0) return y0;
+  if (n === 1) return y1;
+  let prev = y0;
+  let cur = y1;
+  for (let m = 1; m < n; m++) {
+    const next = (2 * m) / x * cur - prev;
+    prev = cur;
+    cur = next;
+  }
+  return cur;
+}
+
 function bitOp(args: Args, operation: (a: number, b: number) => number): Value {
-  const a = Math.trunc(args.number(0));
-  const b = Math.trunc(args.number(1));
+  // TASK 124 (measured): the trial's BIT* family takes 0..2 arguments; missing arguments are 0.
+  const a = Math.trunc(args.isMissing(0) ? 0 : args.number(0));
+  const b = Math.trunc(args.isMissing(1) ? 0 : args.number(1));
   if (a < 0 || b < 0 || a > 0xffffffff || b > 0xffffffff) return error(ErrorCode.num);
   return operation(a, b) >>> 0;
 }

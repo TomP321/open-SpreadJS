@@ -163,8 +163,9 @@ test('TASK 64 dialogs match the trial', async ({ browser }) => {
       await page.mouse.click(300, 400);
       await page.waitForTimeout(300);
       await pressKey(page, 'Control+h');
-      // Measured: the trial binds no Ctrl+H chord (nothing opens); ours opens
-      // `Find and Replace` on the Replace tab, so guard the read with a timeout.
+      // TASK 64 measured + TASK 112 re-confirmed: the trial binds NO Ctrl+H chord (nothing opens).
+      // TASK 112 fixed ours to match (the Replace tab is reachable via Ctrl+F's dialog), so BOTH
+      // sides stay inert; the read is timeout-guarded for the case of no dialog.
       let replaceText = '';
       try { replaceText = (await dialog(page).innerText({ timeout: 3000 })).replace(/\s+/g, ' '); } catch { /* no dialog on this side */ }
       snapshot.replaceTitle = (await dialogTitles(page)).join('|');
@@ -209,9 +210,10 @@ test('TASK 64 dialogs match the trial', async ({ browser }) => {
   expect(ours.findTitle).toContain('Find and Replace');
   expect(ours.findTokens).toEqual(official.findTokens);
   expect(ours.findHidesReplace).toBe(official.findHidesReplace);
-  expect(ours.replaceTitle).toBe('Find and Replace');
-  expect(ours.replaceTabActive).toBe(true);
-  // The trial has no Ctrl+H chord at all (measured twice); ours deliberately adds it.
+  // TASK 112 measured the trial has no Ctrl+H chord and fixed ours to match (the Replace tab is
+  // inside Ctrl+F's dialog) — parity, so BOTH sides stay inert now.
+  expect(ours.replaceTitle).toBe('');
+  expect(ours.replaceTabActive).toBe(false);
   expect(official.replaceTitle).toBe('');
   expect(official.replaceTabActive).toBe(false);
   expect(ours.sortHasQ1).toBe(true);

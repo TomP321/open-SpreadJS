@@ -14,7 +14,7 @@ import { pivotInternals, rangeWriter, recordView } from './core-internals.js';
 import { setDockPane } from './dock-panes.js';
 import type { Worksheet } from './core-internals.js';
 import type GC from '@mescius/spread-sheets';
-import { activeSheet, topCell } from './commands/base.js';
+import { activeSheet, selectionBounds, topCell } from './commands/base.js';
 import { CommandNames, TemplateNames } from './names-generated.js';
 import { messageText } from './resolve.js';
 import { T } from './dialogs/t.js';
@@ -118,6 +118,9 @@ export function normalizeSourceRef(d: Designer, text: string): string | null {
   const r2 = match[5] ? Number(match[5]) - 1 : r1;
   if (Number.isNaN(c1) || Number.isNaN(c2) || r1 < 0 || r2 < 0) return null;
   const sheetName = match[1] ? match[1].replace(/^'|'$/g, '').replace(/''/g, "'") : activeSheet(d).name();
+  /* TASK 109 (trial): a single-cell source stays collapsed — the trial's Change Data Source
+   * prefills `=Data!$B$2`, not `=Data!$B$2:$B$2`. */
+  if (c1 === c2 && r1 === r2) return `=${sheetRef(sheetName)}!$${columnName(c1)}$${r1 + 1}`;
   return `=${sheetRef(sheetName)}!$${columnName(c1)}$${r1 + 1}:$${columnName(c2)}$${r2 + 1}`;
 }
 
@@ -138,12 +141,19 @@ export function parseLocation(d: Designer, text: string): { sheet: string; row: 
  */
 export function defaultSourceRef(d: Designer): string {
   const sheet = activeSheet(d);
-  const { row, col } = topCell(sheet);
+  const bounds = selectionBounds(sheet);
+  const { row, col } = bounds;
   for (const table of sheet.tables.all()) {
     const range = table.range();
-    if (row >= range.row && row < range.row + range.rowCount && col >= range.col && col < range.col + range.colCount) return `=${table.name()}`;
+    /* TASK 109: the trial prints the bare table name (no `=`, no sheet prefix). */
+    if (row >= range.row && row < range.row + range.rowCount && col >= range.col && col < range.col + range.colCount) return table.name();
   }
-  return `=${sheetRef(sheet.name())}!$${columnName(Math.max(0, row))}$${Math.max(0, row) + 1}`;
+  /* TASK 109 (measured on the trial through the Create PivotTable dialog): the editor prefills
+   * the SELECTION verbatim — `=Data!$A$1:$F$5` for A1:F5, `=Data!$C$3` for a single cell. */
+  const from = `$${columnName(Math.max(0, col))}$${Math.max(0, row) + 1}`;
+  const to = `$${columnName(Math.max(0, col) + bounds.colCount - 1)}$${Math.max(0, row) + bounds.rowCount}`;
+  const single = bounds.rowCount === 1 && bounds.colCount === 1;
+  return `=${sheetRef(sheet.name())}!${from}${single ? '' : `:${to}`}`;
 }
 
 /* ---------------------------------------------------- the active field --- */
@@ -538,7 +548,11 @@ export function createPivot(d: Designer, data: { source: string; placement: stri
   let row = 2;
   let col = 0;
   if (data.placement === 'existing') {
-    const at = parseLocation(d, data.location) ?? { sheet: activeSheet(d).name(), row: 0, col: 0 };
+    /* TASK 109 (trial, Create PivotTable > Existing Worksheet with an empty/invalid Location):
+     * the dialog closes and the trial says "Destination reference is not valid" in an
+     * Error Alert box — not a silent no-op, not a fallback to A1. */
+    const at = parseLocation(d, data.location);
+    if (!at) throw new Error(messageText(d, 'destinationNotValid', 'Destination reference is not valid'));
     sheet = wb.getSheetFromName(at.sheet) ?? wb.getActiveSheet();
     row = at.row;
     col = at.col;
@@ -590,7 +604,8 @@ export function movePivot(d: Designer, data: { placement: string; location: stri
   const wb = d.getWorkbook();
   if (data.placement === 'existing') {
     const at = parseLocation(d, data.location);
-    if (!at) return;
+    /* TASK 109: same trial rule as Create — an unparseable destination is an Error Alert, not a silent no-op. */
+    if (!at) throw new Error(messageText(d, 'destinationNotValid', 'Destination reference is not valid'));
     const sheet = wb.getSheetFromName(at.sheet) ?? wb.getActiveSheet();
     pivot.position(at.row, at.col, sheet.name());
     wb.setActiveSheet(sheet.name());
@@ -617,10 +632,10 @@ export function showInsertPivotTable(d: Designer): void {
     dialogTitle: T('createPivotTable', 'Create PivotTable'),
     range: defaultSourceRef(d),
     placement: 'new',
-    location: 'A1',
+    location: '',
   }, (data) => {
     createPivot(d, { source: String(data.range ?? ''), placement: String(data.placement ?? 'new'), location: String(data.location ?? 'A1') });
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), T('createPivotTable', 'Create PivotTable'), 3); }, (data) => validatePivotSource(d, data as Record<string, unknown>));
+  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), T('errorAlert', 'Error Alert'), 3); }, (data) => validatePivotSource(d, data as Record<string, unknown>));
 }
 
 export function showChangeDataSource(d: Designer): void {
@@ -795,6 +810,10 @@ export function showValueFieldSettings(d: Designer, fieldName: string): void {
     baseField: shown?.baseFieldName ?? '',
     baseItem: shown?.baseFieldItem ?? '',
     format: pivotInternals(pivot)._fieldFormatter?.(fieldName) ?? '',
+    /* TASK 116: remember the format the dialog opened with — only a CHANGED format counts as
+     * an explicit user choice (writing the untouched '' back would wipe the trial's automatic
+     * "0.00%" format of the percent show-as modes). */
+    initialFormat: pivotInternals(pivot)._fieldFormatter?.(fieldName) ?? '',
   }, (data) => applyValueFieldSettings(d, fieldName, data));
 }
 
@@ -851,7 +870,9 @@ export function applyValueFieldSettings(d: Designer, fieldName: string, data: Re
       } as never);
     }
     const bridge = pivotInternals(pivot);
-    if (typeof bridge._fieldFormatter === 'function' && data.format !== undefined) bridge._fieldFormatter(name, String(data.format ?? '') || null);
+    /* TASK 116: apply the format only when the user actually changed it (the untouched
+     * initial '' must not wipe the automatic "0.00%" of the percent show-as modes). */
+    if (typeof bridge._fieldFormatter === 'function' && data.format !== undefined && String(data.format) !== String((data as Record<string, unknown>).initialFormat ?? '')) bridge._fieldFormatter(name, String(data.format ?? '') || null);
     reapply(pivot);
   } finally {
     d.getWorkbook().resumePaint();

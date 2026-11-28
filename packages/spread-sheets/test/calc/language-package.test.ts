@@ -322,7 +322,8 @@ describe('parsing and display with the Italian package', () => {
     const ws = wb.getSheet(0);
     ws.setFormula(4, 0, '=MIEITOTALI*2');
     expect(ws.getValue(4, 0)).toBe(6);
-    expect(wb.getCustomNames()[0].getExpression()).toBe('SUM($A$1,$A$2)');
+    expect(wb.getCustomNames()[0].getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
+    expect((wb.getCustomNames()[0].getExpression() as { type: number }).type).toBe(GC.Spread.CalcEngine.ExpressionType.function);
   });
   it('conditional-formatting rule formulas typed in Italian store the canonical text', async () => {
     useItalian();

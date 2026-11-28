@@ -5,6 +5,7 @@
  * code is entirely our own (see shape-geometry.ts).
  */
 import { FloatingObject } from './floating-objects.js';
+import { instanceProperties } from '../not-implemented.js';
 import { paintFormControl, paintShape, type ShapeControl } from './shape-geometry.js';
 export type { ShapeControl } from './shape-geometry.js';
 import type { Worksheet } from '../worksheet.js';
@@ -56,6 +57,9 @@ export class ShapeStyle {
   }
   toJSON(): JsonRecord { return { fill: this.fill, line: this.line, textEffect: this.textEffect, textFrame: this.textFrame }; }
 }
+// TASK 101: real prototype descriptors for the declared data properties (the
+// instance fields created in the constructor shadow them; no fallback stubs).
+instanceProperties(ShapeStyle, 'fill', 'line', 'textEffect', 'textFrame');
 
 /** Anchor side of a shape: the cell index plus the pixel offset inside that cell. */
 interface AnchorSide {
@@ -105,6 +109,15 @@ function qualifyShapeFormula(formula: string, sheetName: string): string {
  *   a path the trial does not bind, `setFormula`/`hyperlink` return nothing.
  */
 export class ShapeBase extends FloatingObject {
+  // TASK 101: the trial declares these FloatingObject flags on `ShapeBase` too;
+  // re-declared here so `ShapeBase.prototype` owns them, delegating to the base.
+  override allowMove(value?: boolean): unknown { return super.allowMove(value); }
+  override allowResize(value?: boolean): unknown { return super.allowResize(value); }
+  override dynamicMove(value?: boolean): unknown { return super.dynamicMove(value); }
+  override dynamicSize(value?: boolean): unknown { return super.dynamicSize(value); }
+  override isLocked(value?: boolean): unknown { return super.isLocked(value); }
+  override isSelected(value?: boolean): unknown { return super.isSelected(value); }
+  override isVisible(value?: boolean): unknown { return super.isVisible(value); }
   /** Anchor exactly as the accessors report it (uncapped index and offset). */
   private anchor: ShapeAnchor = { row: -1, col: -1, rowOffset: 0, colOffset: 0, endRow: -1, endCol: -1, endRowOffset: 0, endColumnOffset: 0 };
   /** Size preserved while a start anchor moves; a size set directly (also a negative one) is kept. */
@@ -763,7 +776,7 @@ export class ModelShape extends ShapeBase {
         const loaded = new Image();
         loaded.src = src;
         loaded.onload = (): void => { this._sheet?._view()?.schedule(); };
-        ModelShape.imageCache.set(src, loaded);
+        ModelShape._rememberImage(src, loaded);
       }
       if (image?.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, w, h);
       return;
@@ -808,6 +821,24 @@ export class ModelShape extends ShapeBase {
     };
   }
   static imageCache = new Map<string, HTMLImageElement>();
+
+  /**
+   * TASK 129: bounded LRU for the picture-shape decode cache. The key is the image
+   * source (often a data URL), so repeatedly opening workbooks with pictures must not
+   * keep every decoded bitmap alive; Map insertion order is the LRU order.
+   */
+  private static _maxCachedShapeImages = 64;
+  /** @internal test hook: current number of cached shape images. */
+  static _imageCacheSize(): number { return ModelShape.imageCache.size; }
+  static _rememberImage(src: string, image: HTMLImageElement): void {
+    ModelShape.imageCache.delete(src);
+    ModelShape.imageCache.set(src, image);
+    while (ModelShape.imageCache.size > ModelShape._maxCachedShapeImages) {
+      const oldest = ModelShape.imageCache.keys().next();
+      if (oldest.done) break;
+      ModelShape.imageCache.delete(oldest.value);
+    }
+  }
 
   /** Text label drawn inside the shape from the model bag (the text ACCESSORS live on `Shape`). */
   private _paintText(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -865,6 +896,14 @@ export class Shape extends ModelShape {
   }
   /** Text-box flag (public name of `txBox`). */
   isTextBox(value?: boolean): boolean | this { return this.txBox(value) as boolean | this; }
+  // TASK 101: the trial declares these on `Shape` as well; our own members
+  // delegate to the shared shape base instead of relying on inherited lookups.
+  adjustments(arrayValue?: number[]): number[] | this { return super.adjustments(arrayValue) as number[] | this; }
+  override getFormula(path: string): string | undefined { return super.getFormula(path); }
+  override setFormula(path: string, formula: string): void { super.setFormula(path, formula); }
+  override rotate(value?: number | string): number | void { return super.rotate(value); }
+  type(value?: number): number | this { return super.type(value) as number | this; }
+  style(value?: ShapeStyle | JsonRecord): ShapeStyle | this { return super.style(value) as ShapeStyle | this; }
 }
 
 /** Camera shape: a live mirror of a cell range (`range()` is the public accessor). */

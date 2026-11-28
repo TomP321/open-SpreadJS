@@ -71,21 +71,31 @@ function collect(args: Args, ctx: EvalContext, mode: Mode): number[] {
 
 function flattenValues(args: Args, ctx: EvalContext, index: number): number[] {
   const array = args.array(index);
+  // TASK 124 (measured): a DIRECT scalar text argument that does not parse answers
+  // #VALUE! (CORREL("foo",1) -> #VALUE!), while unparseable text inside a reference is ignored.
+  const direct = args.value(index);
+  const isDirectScalar =
+    !(direct instanceof ReferenceValue) && !(direct instanceof CalcArray) && !(direct as unknown) === undefined;
   const values: number[] = [];
   for (let row = 0; row < array.rowCount; row++)
     for (let col = 0; col < array.colCount; col++) {
       const value = numericOrUndefined(array.at(row, col));
       if (value !== undefined) values.push(value);
+      else if (isDirectScalar) {
+        const cell = array.at(row, col);
+        if (typeof cell === 'string') raise(ErrorCode.value);
+      }
     }
   void ctx;
   return values;
 }
 
-function collectPairs(args: Args, ctx: EvalContext): { x: number[]; y: number[] } {
+function collectPairs(args: Args, ctx: EvalContext): { x: number[]; y: number[] } | CalcError {
   const left = flattenValues(args, ctx, 0);
   const right = flattenValues(args, ctx, 1);
-  const size = Math.min(left.length, right.length);
-  return { x: left.slice(0, size), y: right.slice(0, size) };
+  // TASK 124 (measured): differently sized arguments answer #N/A (COVAR(A1:A3,1) -> #N/A).
+  if (left.length !== right.length) return error(ErrorCode.na);
+  return { x: left, y: right };
 }
 
 function numericOrUndefined(value: ScalarValue): number | undefined {
@@ -118,6 +128,9 @@ function criteriaRanges(args: Args, ctx: EvalContext): { source: ScalarValue[]; 
 }
 
 function aggregateIf(args: Args, ctx: EvalContext, mode: 'average' | 'sum' | 'max' | 'min'): Value {
+  /* TASK 124 (measured): AVERAGEIF's range and average_range must be references. */
+  if (!(args.value(0) instanceof ReferenceValue)) return error(ErrorCode.value);
+  if (args.count >= 3 && !(args.value(2) instanceof ReferenceValue)) return error(ErrorCode.value);
   const { source, sum } = criteriaRanges(args, ctx);
   const criterion = makeCriterion(args.scalar(1));
   const selected: number[] = [];
@@ -150,6 +163,10 @@ function aggregateIf(args: Args, ctx: EvalContext, mode: 'average' | 'sum' | 'ma
 }
 
 function aggregateIfs(args: Args, ctx: EvalContext, mode: 'average' | 'sum' | 'max' | 'min'): Value {
+  /* TASK 124 (measured): AVERAGEIFS/MAXIFS/MINIFS require references for every range. */
+  if (!(args.value(0) instanceof ReferenceValue)) return error(ErrorCode.value);
+  for (let pair = 0; pair < Math.floor((args.count - 1) / 2); pair++)
+    if (!(args.value(pair * 2 + 1) instanceof ReferenceValue)) return error(ErrorCode.value);
   const values = [...entries(args, ctx, 0)].map((entry) => entry.value);
   const pairs = Math.floor((args.count - 1) / 2);
   const criteria = Array.from({ length: pairs }, (_, index) => makeCriterion(args.scalar(index * 2 + 2)));
@@ -182,7 +199,12 @@ function aggregateIfs(args: Args, ctx: EvalContext, mode: 'average' | 'sum' | 'm
 }
 
 function countIfs(args: Args, ctx: EvalContext): Value {
+  /* TASK 124 (measured): COUNTIFS requires references for its ranges (`=COUNTIFS(1,2,3)` -> #VALUE!)
+   * and an odd argument count (`=COUNTIFS(A1:A3,1,2)` -> #VALUE!). */
+  if (args.count % 2 !== 0) return error(ErrorCode.value);
   const pairs = Math.floor(args.count / 2);
+  for (let index = 0; index < pairs; index++)
+    if (!(args.value(index * 2) instanceof ReferenceValue)) return error(ErrorCode.value);
   const ranges: ScalarValue[][] = [];
   const criteria = [];
   for (let index = 0; index < pairs; index++) {
@@ -256,6 +278,25 @@ function checkProb(value: number): number | CalcError {
   return value;
 }
 
+// TASK 124 (measured on the trial): its inverse solvers clamp p=0/1 to the ends of their
+// search domain instead of erroring — NORM.S.INV(1) -> 1.79769e308 (the trial's clamped
+// maximum double), T.INV(1,2) -> 134217728 (2^27), CHISQ.INV(1,2) -> 128, CHISQ.INV.RT(1,2) -> 0.
+const MAXDBL = 1.79769e308;
+function clampFinite(value: number): number {
+  if (value === Infinity) return MAXDBL;
+  if (value === -Infinity) return -MAXDBL;
+  return value;
+}
+function checkProbInclusive(value: number): number | CalcError {
+  if (value < 0 || value > 1) return error(ErrorCode.num);
+  return value;
+}
+function normalInvClamped(p: number): number {
+  if (p >= 1) return MAXDBL;
+  if (p <= 0) return -MAXDBL;
+  return normalInv(p);
+}
+
 export const STAT_FUNCTIONS: DefinedFunction[] = [
   define('AVERAGE', 1, 255, (args, ctx) => {
     const values = numbers(args, ctx, NUMBER_MODES.average);
@@ -263,20 +304,20 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(mean(values));
   }),
   define('AVERAGEA', 1, 255, (args, ctx) => {
-    const values = collect(args, ctx, 'a');
+    const values = numbers(args, ctx, NUMBER_MODES.averagea);
     if (!values.length) return error(ErrorCode.div0);
     return numeric(mean(values));
   }),
   define('AVERAGEIF', 2, 3, (args, ctx) => aggregateIf(args, ctx, 'average')),
   define('AVERAGEIFS', 3, 255, (args, ctx) => aggregateIfs(args, ctx, 'average')),
-  define('COUNT', 0, 255, (args, ctx) => {
+  define('COUNT', 1, 255, (args, ctx) => {
     let count = 0;
     for (const entry of allEntries(args, ctx)) {
       if (typeof entry.value === 'number' || entry.value instanceof Date) count++;
     }
     return count;
   }),
-  define('COUNTA', 0, 255, (args, ctx) => {
+  define('COUNTA', 1, 255, (args, ctx) => {
     let count = 0;
     for (const entry of allEntries(args, ctx)) if (entry.value !== null && entry.value !== undefined) count++;
     return count;
@@ -309,8 +350,8 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     const values = collect(args, ctx, 'a');
     return values.length ? Math.min(...values) : 0;
   }),
-  define('MAXIFS', 2, 255, (args, ctx) => aggregateIfs(args, ctx, 'max')),
-  define('MINIFS', 2, 255, (args, ctx) => aggregateIfs(args, ctx, 'min')),
+  define('MAXIFS', 3, 255, (args, ctx) => aggregateIfs(args, ctx, 'max')),
+  define('MINIFS', 3, 255, (args, ctx) => aggregateIfs(args, ctx, 'min')),
   define('MEDIAN', 1, 255, (args, ctx) => {
     const values = numbers(args, ctx, NUMBER_MODES.median).sort((a, b) => a - b);
     if (!values.length) return error(ErrorCode.num);
@@ -319,15 +360,16 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
   }),
   define('MODE', 1, 255, (args, ctx) => modeNumbers(numbers(args, ctx, NUMBER_MODES.median), false)),
   define('MODE.SNGL', 1, 255, (args, ctx) => modeNumbers(numbers(args, ctx, NUMBER_MODES.median), false)),
-  define('MODE.MULT', 1, 255, (args, ctx) => modeNumbers(numbers(args, ctx, NUMBER_MODES.median), true)),
+  define('MODE.MULT', 1, 255, (args, ctx) =>
+    modeNumbers(numbers(args, ctx, NUMBER_MODES.modemult), true)),
   define('LARGE', 2, 2, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.median, 0, 1).sort((a, b) => b - a);
+    const values = numbers(args, ctx, NUMBER_MODES.large, 0, 1).sort((a, b) => b - a);
     const k = Math.trunc(args.number(1));
     if (k < 1 || k > values.length) return error(ErrorCode.num);
     return values[k - 1]!;
   }),
   define('SMALL', 2, 2, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.median, 0, 1).sort((a, b) => a - b);
+    const values = numbers(args, ctx, NUMBER_MODES.large, 0, 1).sort((a, b) => a - b);
     const k = Math.trunc(args.number(1));
     if (k < 1 || k > values.length) return error(ErrorCode.num);
     return values[k - 1]!;
@@ -340,7 +382,9 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
   define('PERCENTILE.EXC', 2, 2, (args, ctx) => percentile(numbers(args, ctx, NUMBER_MODES.median, 0, 1), args.number(1), true)),
   define('QUARTILE', 2, 2, (args, ctx) => percentile(numbers(args, ctx, NUMBER_MODES.median, 0, 1), args.number(1) / 4, false)),
   define('QUARTILE.INC', 2, 2, (args, ctx) => percentile(numbers(args, ctx, NUMBER_MODES.median, 0, 1), args.number(1) / 4, false)),
-  define('QUARTILE.EXC', 2, 2, (args, ctx) => percentile(numbers(args, ctx, NUMBER_MODES.median, 0, 1), args.number(1) / 4, true)),
+  // TASK 124 (measured): the trial's QUARTILE.EXC ignores text/booleans inside references
+  // (QUARTILE.EXC(B1:C3,1) -> #NUM! with only {4, 0} counted), unlike PERCENTILE.EXC.
+  define('QUARTILE.EXC', 2, 2, (args, ctx) => percentile(numbers(args, ctx, NUMBER_MODES.quartile, 0, 1), args.number(1) / 4, true)),
   define('STDEV', 1, 255, (args, ctx) => stdev(args, ctx, true, false, false)),
   define('STDEV.S', 1, 255, (args, ctx) => stdev(args, ctx, true, false, false)),
   define('STDEVP', 1, 255, (args, ctx) => stdev(args, ctx, false, false, false)),
@@ -351,18 +395,44 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
   define('VAR.S', 1, 255, (args, ctx) => stdev(args, ctx, true, false, true)),
   define('VARP', 1, 255, (args, ctx) => stdev(args, ctx, false, false, true)),
   define('VAR.P', 1, 255, (args, ctx) => stdev(args, ctx, false, false, true)),
-  define('VARA', 1, 255, (args, ctx) => stdev(args, ctx, true, true, true)),
+  /* TASK 124 (measured): the trial's VARA rejects a direct boolean with #VALUE! while the
+   * other A-variants accept it. */
+  define('VARA', 1, 255, (args, ctx) => stdev(args, ctx, true, true, true, true)),
   define('VARPA', 1, 255, (args, ctx) => stdev(args, ctx, false, true, true)),
   define('CORREL', 2, 2, (args, ctx) => correlation(args, ctx)),
-  define('PEARSON', 2, 2, (args, ctx) => correlation(args, ctx)),
+  // TASK 124 (measured): PEARSON/RSQ/COVARIANCE.*/SLOPE/INTERCEPT answer #VALUE! for a direct
+  // unparseable text argument (COVARIANCE.P("foo","bar") -> #VALUE!), while CORREL stays lenient.
+  define('PEARSON', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
+    return correlation(args, ctx);
+  }),
   define('RSQ', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
     const result = correlation(args, ctx);
     return typeof result === 'number' ? normalizeNumber(result * result) : result;
   }),
-  define('COVARIANCE.P', 2, 2, (args, ctx) => covariance(args, ctx, false)),
-  define('COVARIANCE.S', 2, 2, (args, ctx) => covariance(args, ctx, true)),
-  define('SLOPE', 2, 2, (args, ctx) => regression(args, ctx, 'slope')),
-  define('INTERCEPT', 2, 2, (args, ctx) => regression(args, ctx, 'intercept')),
+  define('COVARIANCE.P', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
+    return covariance(args, ctx, false);
+  }),
+  define('COVARIANCE.S', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
+    return covariance(args, ctx, true);
+  }),
+  define('SLOPE', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
+    return regression(args, ctx, 'slope');
+  }),
+  define('INTERCEPT', 2, 2, (args, ctx) => {
+    const bad = strictTextPair(args);
+    if (bad) return bad;
+    return regression(args, ctx, 'intercept');
+  }),
   define('FORECAST', 3, 3, (args, ctx) => {
     const x = args.number(0);
     const slope = regressionWithArgs(args, ctx, 1, 2, 'slope');
@@ -371,29 +441,27 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     if (isError(intercept)) return intercept;
     return numeric(slope * x + intercept);
   }),
-  define('FORECAST.LINEAR', 3, 3, (args, ctx) => {
-    const x = args.number(0);
-    const slope = regressionWithArgs(args, ctx, 1, 2, 'slope');
-    const intercept = regressionWithArgs(args, ctx, 1, 2, 'intercept');
-    if (isError(slope)) return slope;
-    if (isError(intercept)) return intercept;
-    return numeric(slope * x + intercept);
-  }),
+  // TASK 124 (measured): FORECAST.LINEAR is NOT in the official registry (it evaluates #NAME?
+  // on the trial even though Excel has it) — we stay compatible and do not register it;
+  // the alias lives only in the function catalog for the Insert-Function UI.
   define('GEOMEAN', 1, 255, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.a);
-    if (!values.length) return error(ErrorCode.num);
+    /* TASK 124 (measured): blanks inside the range count as 0 for GEOMEAN (#NUM!), an empty
+     * selection answers #DIV/0!. */
+    const values = numbers(args, ctx, { ...NUMBER_MODES.a, refNull: 'zero' });
+    if (!values.length) return error(ErrorCode.div0);
     if (values.some((value) => value <= 0)) return error(ErrorCode.num);
     return numeric(Math.exp(values.reduce((sum, value) => sum + Math.log(value), 0) / values.length));
   }),
   define('HARMEAN', 1, 255, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.a);
-    if (!values.length) return error(ErrorCode.num);
+    const values = numbers(args, ctx, { ...NUMBER_MODES.a, refNull: 'zero' });
+    if (!values.length) return error(ErrorCode.div0);
     if (values.some((value) => value <= 0)) return error(ErrorCode.num);
     return numeric(values.length / values.reduce((sum, value) => sum + 1 / value, 0));
   }),
   define('AVEDEV', 1, 255, (args, ctx) => {
     const values = numbers(args, ctx, NUMBER_MODES.a);
-    if (!values.length) return error(ErrorCode.num);
+    /* TASK 124 (measured): the trial's AVEDEV answers #DIV/0! for an empty selection. */
+    if (!values.length) return error(ErrorCode.div0);
     const average = mean(values);
     return numeric(values.reduce((sum, value) => sum + Math.abs(value - average), 0) / values.length);
   }),
@@ -404,7 +472,8 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(values.reduce((sum, value) => sum + (value - average) ** 2, 0));
   }),
   define('KURT', 1, 255, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.a);
+    // TASK 124 (measured): the trial's KURT uses only the FIRST argument (KURT(A1:A3,1,2) -> #DIV/0!).
+    const values = numbers(args, ctx, NUMBER_MODES.a, 0, 1);
     const n = values.length;
     if (n < 4) return error(ErrorCode.div0);
     const average = mean(values);
@@ -434,7 +503,7 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric((n / ((n - 1) * (n - 2))) * (m3 / (sampleStdev ** 3)));
   }),
   define('SKEW.P', 1, 255, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.a);
+    const values = numbers(args, ctx, NUMBER_MODES.skewp);
     const n = values.length;
     if (n < 3) return error(ErrorCode.div0);
     const average = mean(values);
@@ -459,24 +528,43 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(mean(kept));
   }),
   define('FREQUENCY', 2, 2, (args, ctx) => {
-    const data: number[] = [];
-    for (const entry of entries(args, ctx, 0)) {
-      if (typeof entry.value === 'number') data.push(entry.value);
-      else if (entry.value instanceof Date) data.push(dateToSerial(entry.value));
-    }
-    const bins: number[] = [];
-    for (const entry of entries(args, ctx, 1)) {
-      if (typeof entry.value === 'number') bins.push(entry.value);
-      else if (entry.value instanceof Date) bins.push(dateToSerial(entry.value));
-    }
-    bins.sort((a, b) => a - b);
-    const counts = new Array(bins.length + 1).fill(0) as number[];
-    for (const value of data) {
-      let index = 0;
-      while (index < bins.length && value > bins[index]!) index++;
-      counts[index]!++;
-    }
-    return new CalcArray(counts.map((count) => [count]));
+    /* TASK 124/126 (measured on the official page, .probe/t126/freq3/freq4-official.json):
+     * the trial spills the whole count vector and answers the FIRST cell when dynamic arrays
+     * are off. Boundaries are the bins sorted ascending WITH duplicates kept: the k-th bin in
+     * that order counts the data in (previous boundary, this bin]; the values above the
+     * largest bin form the trailing overflow cell; the cells appear in the GIVEN bin order.
+     *   (A1:A5,{2,4}) -> {2,2,1}, ({1,4}) -> {1,2,0}, ({5,1}) -> {2,1,0}, ({2,2}) -> {2,0,1},
+     *   (A1:A3,{6,3,1}) -> {0,2,1,0}, (A1:A5,{3,3}) -> {3,0,3}, (1,2) -> {1,0}, (0,-1) -> {0,1}.
+     * Data/bins use the SUM coercion (reference text parses, booleans count, blanks skipped),
+     * an error cell raises (FREQUENCY(D1,1) -> #DIV/0!), empty data answers #VALUE!. */
+    const data = numbers(args, ctx, NUMBER_MODES.sum, 0, 1);
+    if (!data.length) return error(ErrorCode.value);
+    const bins = numbers(args, ctx, NUMBER_MODES.sum, 1, 2);
+    if (!bins.length) return 0;
+    const sortedData = [...data].sort((a, b) => a - b);
+    const sortedBins = [...bins].sort((a, b) => a - b);
+    const sortedCounts = sortedBins.map((limit, index) => {
+      const low = index === 0 ? -Infinity : sortedBins[index - 1]!;
+      let count = 0;
+      for (const value of sortedData) if (value > low && value <= limit) count++;
+      return count;
+    });
+    const consumed = new Map<number, number>();
+    const counts = bins.map((limit) => {
+      const seen = consumed.get(limit) ?? 0;
+      consumed.set(limit, seen + 1);
+      let index = -1;
+      for (let k = 0; k < sortedBins.length; k++) {
+        if (sortedBins[k] !== limit) continue;
+        index++;
+        if (index === seen) return sortedCounts[k]!;
+      }
+      return 0;
+    });
+    let overflow = 0;
+    for (const value of sortedData) if (value > sortedBins[sortedBins.length - 1]!) overflow++;
+    if (!ctx.host.allowDynamicArray()) return counts[0]!;
+    return new CalcArray([...counts, overflow].map((count) => [count]));
   }),
   define('STANDARDIZE', 3, 3, (args) => {
     const x = args.number(0),
@@ -504,28 +592,28 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
   define('NORM.S.DIST', 2, 2, (args) => numeric(distributionBool(args, 1) ? normalCdf(args.number(0)) : normalPdf(args.number(0)))),
   define('NORMSDIST', 1, 1, (args) => numeric(normalCdf(args.number(0)))),
   define('NORM.INV', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const sd = args.number(2);
     if (sd <= 0) return error(ErrorCode.num);
-    return numeric(args.number(1) + sd * normalInv(p));
+    return numeric(clampFinite(args.number(1) + sd * normalInvClamped(p)));
   }),
   define('NORMINV', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const sd = args.number(2);
     if (sd <= 0) return error(ErrorCode.num);
-    return numeric(args.number(1) + sd * normalInv(p));
+    return numeric(clampFinite(args.number(1) + sd * normalInvClamped(p)));
   }),
   define('NORM.S.INV', 1, 1, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
-    return numeric(normalInv(p));
+    return numeric(normalInvClamped(p));
   }),
   define('NORMSINV', 1, 1, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
-    return numeric(normalInv(p));
+    return numeric(normalInvClamped(p));
   }),
   define('BINOM.DIST', 4, 4, (args) => {
     const successes = Math.trunc(args.number(0));
@@ -567,6 +655,8 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     const trials = Math.trunc(args.number(0));
     const p = args.number(1);
     const alpha = args.number(2);
+    // TASK 124 (measured): CRITBINOM validates its probability and alpha (CRITBINOM(1,2,3) -> #NUM!).
+    if (trials < 0 || p < 0 || p > 1 || alpha < 0 || alpha > 1) return error(ErrorCode.num);
     let cumulative = 0;
     for (let k = 0; k <= trials; k++) {
       cumulative += binomialPmf(k, trials, p);
@@ -619,10 +709,12 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(1 - tCdf(x, df));
   }),
   define('T.INV', 2, 2, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const df = Math.trunc(args.number(1));
     if (df < 1) return error(ErrorCode.num);
+    if (p >= 1) return 134217728; // measured trial bisection ceiling (2^27)
+    if (p <= 0) return -134217728;
     return numeric(tInv(p, df));
   }),
   define('T.INV.2T', 2, 2, (args) => {
@@ -657,17 +749,21 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(1 - chiSquareCdf(x, df));
   }),
   define('CHISQ.INV', 2, 2, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const df = Math.trunc(args.number(1));
     if (df < 1) return error(ErrorCode.num);
+    if (p >= 1) return 128; // measured trial bisection ceiling
+    if (p <= 0) return 0;
     return numeric(chiSquareInv(p, df));
   }),
   define('CHISQ.INV.RT', 2, 2, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const df = Math.trunc(args.number(1));
     if (df < 1) return error(ErrorCode.num);
+    if (p >= 1) return 0;
+    if (p <= 0) return 128; // measured trial bisection ceiling
     return numeric(chiSquareInv(1 - p, df));
   }),
   define('F.DIST', 4, 4, (args) => {
@@ -685,19 +781,23 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(1 - fCdf(x, d1, d2));
   }),
   define('F.INV', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const d1 = Math.trunc(args.number(1));
     const d2 = Math.trunc(args.number(2));
     if (d1 < 1 || d2 < 1) return error(ErrorCode.num);
+    if (p >= 1) return Infinity; // measured: F.INV(1,2,3) -> Infinity
+    if (p <= 0) return 0;
     return numeric(fInv(p, d1, d2));
   }),
   define('F.INV.RT', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const d1 = Math.trunc(args.number(1));
     const d2 = Math.trunc(args.number(2));
     if (d1 < 1 || d2 < 1) return error(ErrorCode.num);
+    if (p >= 1) return error(ErrorCode.value); // measured: F.INV.RT(1,2,3) -> #VALUE!
+    if (p <= 0) return Infinity;
     return numeric(fInv(1 - p, d1, d2));
   }),
   define('GAMMA', 1, 1, (args) => numeric(gammaFunction(args.number(0)))),
@@ -722,11 +822,13 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     );
   }),
   define('GAMMA.INV', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
+    const p = checkProbInclusive(args.number(0));
     if (isError(p)) return p;
     const alpha = args.number(1);
     const beta = args.number(2);
     if (alpha <= 0 || beta <= 0) return error(ErrorCode.num);
+    if (p >= 1) return MAXDBL; // measured: GAMMA.INV(1,2,3) -> 1.79769e308
+    if (p <= 0) return 0;
     let low = 0;
     let high = Math.max(1, alpha * beta * 10);
     while (gammaP(alpha, high / beta) < p) high *= 2;
@@ -738,9 +840,17 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric((low + high) / 2);
   }),
   define('BETA.DIST', 4, 6, (args) => {
-    const x = args.number(0);
+    let x = args.number(0);
     const alpha = args.number(1);
     const beta = args.number(2);
+    // TASK 124 (measured): with custom bounds A/B the trial normalizes x and answers #NUM!
+    // when it leaves [0,1] (BETA.DIST(1,2,3,4,5,6) -> #NUM!).
+    if (args.count > 4) {
+      const lo = args.number(4);
+      const hi = args.count > 5 ? args.number(5) : 1;
+      if (!(hi > lo)) return error(ErrorCode.num);
+      x = (x - lo) / (hi - lo);
+    }
     if (x < 0 || x > 1 || alpha <= 0 || beta <= 0) return error(ErrorCode.num);
     if (args.count > 3 && args.boolean(3)) return numeric(incompleteBeta(x, alpha, beta));
     return numeric(betaPdf(x, alpha, beta));
@@ -773,11 +883,13 @@ export const STAT_FUNCTIONS: DefinedFunction[] = [
     return numeric(normalPdf(z) / (x * sd));
   }),
   define('LOGNORM.INV', 3, 3, (args) => {
-    const p = checkProb(args.number(0));
-    if (isError(p)) return p;
+    const p = args.number(0);
+    if (p < 0 || p > 1) return error(ErrorCode.num);
     const sd = args.number(2);
+    if (p === 0) return 0; // measured: LOGNORM.INV(0,-1,10000000000) -> 0
+    if (p === 1) return error(ErrorCode.num);
     if (sd <= 0) return error(ErrorCode.num);
-    return numeric(Math.exp(args.number(1) + sd * normalInv(p)));
+    return numeric(clampFinite(Math.exp(args.number(1) + sd * normalInv(p))));
   }),
   define('CONFIDENCE.NORM', 3, 3, (args) => {
     const alpha = args.number(0);
@@ -859,8 +971,11 @@ function stdev(
   sample: boolean,
   aMode: boolean,
   squared: boolean,
+  directBoolError = false,
 ): Value {
-  const values = collect(args, ctx, aMode ? 'a' : 'numbers');
+  const values = aMode
+    ? numbers(args, ctx, directBoolError ? NUMBER_MODES.avar : NUMBER_MODES.avarCoerce)
+    : numbers(args, ctx, NUMBER_MODES.average);
   if (sample && values.length < 2) return error(ErrorCode.div0);
   if (!values.length) return error(ErrorCode.div0);
   const result = variance(values, sample);
@@ -875,9 +990,21 @@ function rankArgs(args: Args, ctx: EvalContext, average: boolean): Value {
   return isError(result) ? result : result;
 }
 
+/** TASK 124 (measured): direct scalar text arguments must parse as numbers for the
+ * pair-collecting statistics (otherwise #VALUE!). */
+function strictTextPair(args: Args): CalcError | undefined {
+  for (const index of [0, 1]) {
+    const raw = args.value(index);
+    if (typeof raw === 'string' && parseNumberText(raw) === undefined) return error(ErrorCode.value);
+  }
+  return undefined;
+}
+
 function correlation(args: Args, ctx: EvalContext): Value {
-  const { x, y } = collectPairs(args, ctx);
-  if (x.length !== y.length || x.length < 2) return error(ErrorCode.div0);
+  const pairs = collectPairs(args, ctx);
+  if (isError(pairs)) return pairs;
+  const { x, y } = pairs;
+  if (x.length < 2) return error(ErrorCode.div0);
   const mx = mean(x),
     my = mean(y);
   let numerator = 0,
@@ -893,13 +1020,17 @@ function correlation(args: Args, ctx: EvalContext): Value {
 }
 
 function covariance(args: Args, ctx: EvalContext, sample: boolean): Value {
-  const { x, y } = collectPairs(args, ctx);
-  if (x.length !== y.length || x.length < (sample ? 2 : 1)) return error(ErrorCode.div0);
-  const mx = mean(x),
-    my = mean(y);
+  const pairs = collectPairs(args, ctx);
+  if (isError(pairs)) return pairs;
+  const { x } = pairs;
+  // TASK 124 (measured): both P and S variants need at least two pairs (COVARIANCE.P(1,2) -> #DIV/0!).
+  if (x.length < 2) return error(ErrorCode.div0);
+  const { x: xs, y: ys } = pairs;
+  const mx = mean(xs),
+    my = mean(ys);
   let sum = 0;
-  for (let index = 0; index < x.length; index++) sum += (x[index]! - mx) * (y[index]! - my);
-  return numeric(sum / (sample ? x.length - 1 : x.length));
+  for (let index = 0; index < xs.length; index++) sum += (xs[index]! - mx) * (ys[index]! - my);
+  return numeric(sum / (sample ? xs.length - 1 : xs.length));
 }
 
 function regressionWithArgs(
@@ -911,9 +1042,8 @@ function regressionWithArgs(
 ): number | CalcError {
   const xs = flattenValues(args, ctx, xIndex);
   const ys = flattenValues(args, ctx, yIndex);
-  const size = Math.min(xs.length, ys.length);
-  xs.length = size;
-  ys.length = size;
+  // TASK 124 (measured): size mismatch answers #N/A (SLOPE(A1:A3,1) -> #N/A).
+  if (xs.length !== ys.length) return error(ErrorCode.na);
   if (xs.length < 2) return error(ErrorCode.div0);
   const mx = mean(xs),
     my = mean(ys);

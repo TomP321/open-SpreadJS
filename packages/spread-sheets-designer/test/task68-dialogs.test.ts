@@ -169,10 +169,14 @@ describe('TASK 68 no error box on Cancel', () => {
 });
 
 describe('TASK 68 dialog defaults', () => {
-  it('Create Table expands the active cell to the current region (absolute)', () => {
+  /* TASK 109 re-measurement on the running trial (?side=official, 2026-11-24): with
+   * only B2 active the dialog prefills `$B$2` and OK creates a 1x1 Table1 — the
+   * trial does NOT expand the selection to the current region. The previous
+   * expectation was a measurement error; it is corrected, not loosened. */
+  it('Create Table prefills the selection verbatim in absolute style', () => {
     const { d } = makeAll();
     d.executeCommand('insertTable');
-    expect(d.opened[0]!.data.range).toBe('$A$1:$F$5');
+    expect(d.opened[0]!.data.range).toBe('$B$2');
     expect(d.opened[0]!.data.hasHeaders).toBe(true);
   });
 

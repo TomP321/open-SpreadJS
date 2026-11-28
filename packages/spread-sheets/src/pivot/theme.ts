@@ -8,6 +8,7 @@
 import type { Style, LineBorder } from '../primitives.js';
 import { instanceProperties } from '../not-implemented.js';
 import { asRecord } from '../object-access.js';
+import { CustomThemeManagerBase } from '../features/workbook-managers.js';
 
 /** Splits a CSS font shorthand into the parts the style object exposes. */
 function parseFont(value: string): { style?: string; weight?: string; size?: string; family?: string } {
@@ -174,6 +175,10 @@ export class PivotTableStyle {
       if (border) style[key] = { ...border, color: color(border.color) };
     }
     if (this.textDecoration !== undefined) style.textDecoration = this.textDecoration;
+    // TASK 116: `setStyle(pivotArea, style)` accepts a worksheet Style, whose `formatter` is
+    // the number format the trial applies to the matching pivot cells.
+    const formatter = (asRecord(this)).formatter;
+    if (typeof formatter === 'string' && formatter) style.formatter = formatter;
     return style as Style;
   }
 }
@@ -397,30 +402,23 @@ export class PivotTableTheme {
 
 /**
  * Workbook-level store of custom pivot themes
- * (`spread.customPivotTableThemes`).
+ * (`spread.customPivotTableThemes`). Extends the shared `CustomThemeManagerBase`
+ * (as the official contract declares); `add` accepts a plain name and creates an
+ * empty theme carrying it, like the table manager. The add/get/remove/update
+ * members are re-declared own members (the official d.ts repeats them per class,
+ * the same pattern as `CustomTableThemeManager`).
  */
-export class CustomPivotTableThemeManager {
-  private themes = new Map<string, PivotTableTheme>();
-  constructor(_workbook?: unknown) { /* trial-compatible signature */ }
+export class CustomPivotTableThemeManager extends CustomThemeManagerBase<PivotTableTheme> {
   add(theme: string | PivotTableTheme): PivotTableTheme | undefined {
-    let value: PivotTableTheme;
     if (typeof theme === 'string') {
-      value = new PivotTableTheme();
+      const value = new PivotTableTheme();
       value.name(theme);
-    } else {
-      value = theme;
+      return super.add(value);
     }
-    const name = String(value.name() ?? '');
-    if (!name || this.themes.has(name.toLowerCase())) return undefined;
-    this.themes.set(name.toLowerCase(), value);
-    return value;
+    return super.add(theme);
   }
-  all(): PivotTableTheme[] { return [...this.themes.values()]; }
-  get(name: string): PivotTableTheme | undefined { return this.themes.get(String(name).toLowerCase()); }
-  remove(name: string): void { this.themes.delete(String(name).toLowerCase()); }
-  update(oldThemeName: string, newTheme: PivotTableTheme): void {
-    this.themes.delete(String(oldThemeName).toLowerCase());
-    const name = String(newTheme?.name?.() ?? '');
-    if (name) this.themes.set(name.toLowerCase(), newTheme);
-  }
+  override all(): PivotTableTheme[] { return super.all(); }
+  override get(name: string): PivotTableTheme | undefined { return super.get(name); }
+  override remove(name: string): void { super.remove(name); }
+  override update(oldThemeName: string, newTheme: PivotTableTheme): void { super.update(oldThemeName, newTheme); }
 }

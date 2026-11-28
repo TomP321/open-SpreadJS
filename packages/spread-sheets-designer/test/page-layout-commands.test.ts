@@ -9,6 +9,7 @@ import GC from '@mescius/spread-sheets';
 import { applyBuiltin, commandEnabled } from '../src/commands/actions.js';
 import { Designer } from '../src/designer.js';
 import { applyPageSetupDraft, pageSetupDraft } from '../src/page-setup.js';
+import { DefaultConfig } from '../src/config.js';
 
 function makeDesigner(): { d: any; sheet: any; workbook: any } {
   const workbook = new (GC as any).Spread.Sheets.Workbook();
@@ -19,6 +20,11 @@ function makeDesigner(): { d: any; sheet: any; workbook: any } {
     getWorkbook: () => workbook,
     invalidate: () => undefined,
     _pageSetupSynced: new WeakSet(),
+    // TASK 110 ribbon-state checks go through getCommandState → getCommand → this.config, and
+    // executeCommand records the command in this.recent-commands list.
+    config: DefaultConfig,
+    _recentCommands: [],
+    subscribers: new Set(),
   });
   return { d, sheet, workbook };
 }
@@ -70,7 +76,7 @@ describe('Page Layout commands write through printInfo', () => {
     applyBuiltin(d, 'setPrintArea');
     expect([pi().rowStart(), pi().columnStart(), pi().rowEnd(), pi().columnEnd()]).toEqual([1, 1, 3, 4]);
     const name = sheet.getCustomName('Print_Area');
-    expect(String(name?.getExpression?.() ?? '')).toContain('$B$2:$E$4');
+    expect(String((name as { _formulaText?: () => string } | undefined)?._formulaText?.() ?? '')).toContain('$B$2:$E$4');
     // The trial persists the print area with the sheet, through this name.
     expect(JSON.stringify(sheet.toJSON())).toMatch(/Print_Area/);
     expect(commandEnabled(d, 'clearPrintArea')).toBe(true);
@@ -179,6 +185,116 @@ describe('Page Setup dialog draft reaches the model', () => {
     expect(pi.orientation()).toBe(2);
     expect([pi.repeatRowStart(), pi.repeatRowEnd()]).toEqual([1, 2]);
     expect(pi.showGridLine()).toBe(true);
+  });
+});
+
+/*
+ * TASK 110 (measured on the trial through the Page Setup / Print Titles dialog, typing into the
+ * fields and reading printInfo() back after OK): the two repeat fields accept more than their own
+ * axis, and the trial stores a core Range, so several inputs land on the trial's "all" marker
+ * [-1, -3] (which the dialog renders as `$1:$1048576`).
+ */
+describe('TASK 110: Print Titles field semantics match the trial', () => {
+  let d: any, sheet: any;
+  beforeEach(() => {
+    ({ d, sheet } = makeDesigner());
+  });
+  const apply = (repeatRows: string, repeatColumns: string): number[] => {
+    applyPageSetupDraft(sheet, { ...pageSetupDraft(sheet), repeatRows, repeatColumns });
+    const pi = sheet.printInfo();
+    return [pi.repeatRowStart(), pi.repeatRowEnd(), pi.repeatColumnStart(), pi.repeatColumnEnd()];
+  };
+
+  it('rows field: row ranges, cell ranges, sheet prefixes, reversed ranges', () => {
+    expect(apply('3:4', '')).toEqual([2, 3, -1, -1]);
+    expect(apply('$3:$4', '')).toEqual([2, 3, -1, -1]);
+    expect(apply('1:2', '')).toEqual([0, 1, -1, -1]);
+    expect(apply('A1:B4', '')).toEqual([0, 3, -1, -1]);
+    expect(apply('A1', '')).toEqual([0, 0, -1, -1]);
+    expect(apply('Data!$3:$4', '')).toEqual([2, 3, -1, -1]);
+    // The trial sorts a reversed range instead of rejecting it ($2:$4).
+    expect(apply('4:2', '')).toEqual([1, 3, -1, -1]);
+  });
+
+  it('columns field: column ranges, cell ranges, reversed ranges', () => {
+    expect(apply('', '$C:$D')).toEqual([-1, -1, 2, 3]);
+    expect(apply('', 'C:D')).toEqual([-1, -1, 2, 3]);
+    expect(apply('', 'B2:C3')).toEqual([-1, -1, 1, 2]);
+    expect(apply('', '$B$2:$C$3')).toEqual([-1, -1, 1, 2]);
+    expect(apply('', 'B$2')).toEqual([-1, -1, 1, 1]);
+    expect(apply('', 'Data!C:D')).toEqual([-1, -1, 2, 3]);
+    expect(apply('', 'D:C')).toEqual([-1, -1, 2, 3]);
+  });
+
+  it('both fields apply together', () => {
+    expect(apply('1:2', 'C:D')).toEqual([0, 1, 2, 3]);
+  });
+
+  it('wrong-axis ranges land on the trial marker [-1, -3]', () => {
+    expect(apply('', '$2:$2')).toEqual([-1, -1, -1, -3]);
+    expect(apply('$C:$D', '')).toEqual([-1, -3, -1, -1]);
+  });
+
+  it('a range covering the whole sheet extent folds into the same marker, partial ones do not', () => {
+    expect(apply('$1:$1048576', '')).toEqual([-1, -3, -1, -1]);
+    expect(apply('1:1048576', '')).toEqual([-1, -3, -1, -1]);
+    expect(apply('A1:XFD1048576', '')).toEqual([-1, -3, -1, -1]);
+    expect(apply('', '$A:$XFD')).toEqual([-1, -1, -1, -3]);
+    // Partial ranges keep their own bounds.
+    expect(apply('1:1000', '')).toEqual([0, 999, -1, -1]);
+    expect(apply('$2:$1048576', '')).toEqual([1, 1048575, -1, -1]);
+  });
+
+  it('the marker and the stored bounds render back into the fields exactly like the trial', () => {
+    applyPageSetupDraft(sheet, { ...pageSetupDraft(sheet), repeatRows: '', repeatColumns: '$2:$2' });
+    expect(pageSetupDraft(sheet).repeatColumns).toBe('$1:$1048576');
+    applyPageSetupDraft(sheet, { ...pageSetupDraft(sheet), repeatColumns: '', repeatRows: '$C:$D' });
+    expect(pageSetupDraft(sheet).repeatRows).toBe('$1:$1048576');
+    applyPageSetupDraft(sheet, { ...pageSetupDraft(sheet), repeatRows: '', repeatColumns: 'B2:C3' });
+    expect(pageSetupDraft(sheet).repeatColumns).toBe('$B:$C');
+    applyPageSetupDraft(sheet, { ...pageSetupDraft(sheet), repeatRows: '4:2', repeatColumns: '' });
+    expect(pageSetupDraft(sheet).repeatRows).toBe('$2:$4');
+  });
+
+  it('single tokens, junk and out-of-sheet ranges are rejected (both pairs back to -1)', () => {
+    expect(apply('', 'D')).toEqual([-1, -1, -1, -1]);
+    expect(apply('C', '')).toEqual([-1, -1, -1, -1]);
+    expect(apply('1', '')).toEqual([-1, -1, -1, -1]);
+    expect(apply('junk', 'junk:more')).toEqual([-1, -1, -1, -1]);
+    expect(apply('$1:$1048577', '')).toEqual([-1, -1, -1, -1]);
+    expect(apply('', 'A:XFE')).toEqual([-1, -1, -1, -1]);
+  });
+
+  it('background group: no background = Repeat checked and both boxes disabled, button is "Background"', () => {
+    const state = (name: string) => (Designer.prototype.getCommandState as (this: unknown, name: string) => any).call(d, name);
+    expect(state('worksheetBackgroundRepeat').checked).toBe(true);
+    expect(state('worksheetBackgroundOverContent').checked).toBe(false);
+    expect(state('worksheetBackgroundRepeat').enabled).toBe(false);
+    expect(state('worksheetBackgroundOverContent').enabled).toBe(false);
+    expect(state('worksheetBackground').visible).toBe(true);
+    expect(state('deleteWorksheetBackground').visible).toBe(false);
+  });
+
+  it('background group: a background enables the boxes, follows the model and swaps in "Delete Background"', () => {
+    const state = (name: string) => (Designer.prototype.getCommandState as (this: unknown, name: string) => any).call(d, name);
+    sheet.backgroundImage('data:image/png;base64,AAAA', { layout: 'none', paintOrder: 'normal' });
+    expect(state('worksheetBackgroundRepeat').checked).toBe(false);
+    expect(state('worksheetBackgroundOverContent').checked).toBe(false);
+    expect(state('worksheetBackgroundRepeat').enabled).toBe(true);
+    expect(state('worksheetBackground').visible).toBe(false);
+    expect(state('deleteWorksheetBackground').visible).toBe(true);
+    applyBuiltin(d, 'worksheetBackgroundRepeat');
+    applyBuiltin(d, 'worksheetBackgroundOverContent');
+    expect(sheet.getBackgroundImageInfo().option.layout).toBe('repeat');
+    expect(sheet.getBackgroundImageInfo().option.paintOrder).toBe('over-content');
+    expect(state('worksheetBackgroundRepeat').checked).toBe(true);
+    expect(state('worksheetBackgroundOverContent').checked).toBe(true);
+    // (the real Designer constructor attaches `execute` to every commandMap entry, so the ribbon
+    // button goes executeCommand → executeBuiltin → the same builtin case; the fake calls it directly)
+    applyBuiltin(d, 'deleteWorksheetBackground');
+    expect(sheet.backgroundImage()).toBeFalsy();
+    expect(state('worksheetBackground').visible).toBe(true);
+    expect(state('deleteWorksheetBackground').visible).toBe(false);
   });
 });
 

@@ -28,6 +28,17 @@ describe('independently authored ribbon artwork', () => {
       expect(svg).not.toMatch(/<image|data:|NaN|undefined/);
     }
   });
+  it('renders every icon as a keyed React list (TASK 116: a keyless <path> array made React log a warning on the live page)', () => {
+    const warnings: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => { warnings.push(args.map(String).join(' ')); };
+    try {
+      for (const className of classes) renderToStaticMarkup(React.createElement(DesignerIcon, { className }));
+    } finally {
+      console.error = original;
+    }
+    expect(warnings.filter((text) => /unique "key" prop/.test(text))).toEqual([]);
+  });
   it('uses multiple colours for clipboard, charts, page layout and viewport artwork', () => {
     for (const name of ['ribbon-button-paste', 'ribbon-button-chart-column', 'ribbon-button-chart-pie', 'ribbon-button-margins', 'ribbon-button-freezepane']) expect(iconColourCount(name), name).toBeGreaterThan(1);
   });

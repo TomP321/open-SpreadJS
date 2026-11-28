@@ -1,10 +1,13 @@
 import type { BuiltinFunction } from '../evaluate.js';
-import { ImageExValue } from '../values.js';
+import { ErrorCode, ImageExValue, error } from '../values.js';
 
 /** `=IMAGE(src, [alt], [sizing], [height], [width])` — picture in a cell. */
 export const IMAGE_FUNCTIONS: BuiltinFunction[] = [{
   name: 'IMAGE', min: 1, max: 10,
   evaluate(args) {
+    // TASK 124 (measured): a numeric/boolean src answers #VALUE! (IMAGE(1,2,3) -> #VALUE!).
+    const raw = args.value(0);
+    if (typeof raw === 'number' || typeof raw === 'boolean') return error(ErrorCode.value);
     return new ImageExValue({
       src: args.text(0),
       alt: args.count > 1 ? args.text(1) : '',

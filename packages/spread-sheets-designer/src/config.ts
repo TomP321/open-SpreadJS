@@ -256,7 +256,7 @@ const pageSetupGroup: ICommandGroup = {
 const pageLayoutGroups: IButtonGroup[] = [
   g('Themes', 'ribbon-thumbnail-themes', { children: [c('ThemeSetting'), dir('vertical', [c('ThemeColors'), c('ThemeFonts')])] }),
   g('Page Setup', 'ribbon-thumbnail-page-setup', pageSetupGroup, { indicator: 'indicatorPage', class: 'rb-page-setup' }),
-  g('Background', 'ribbon-thumbnail-page-setup', { children: [c('worksheetBackground'), dir('vertical', [c('worksheetBackgroundRepeat'), c('worksheetBackgroundOverContent')])] }),
+  g('Background', 'ribbon-thumbnail-page-setup', { children: [c('worksheetBackground'), c('deleteWorksheetBackground'), dir('vertical', [c('worksheetBackgroundRepeat'), c('worksheetBackgroundOverContent')])] }),
   g('Scale to Fit', 'ribbon-thumbnail-scale-to-fit', {
     children: [dir('horizontal', [
       dir('vertical', [c('scaleToFitWidthText'), c('scaleToFitHeightText'), c('scaleToFitScaleText')]),

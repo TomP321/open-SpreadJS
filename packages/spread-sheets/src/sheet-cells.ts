@@ -13,6 +13,7 @@ import { CellBindingSource, getPath, setPath } from './features/binding.js';
 import { CellStore } from './structures.js';
 import { assertCustomFunction } from './calc/functions-api.js';
 import { INVALID_CUSTOM_NAME, assertCustomName, assertNameFormula, normalizeNameFormula } from './calc/custom-names.js';
+import { formulaToExpression } from './calc/api.js';
 import { CellRange, adjustFormula } from './range.js';
 
 import { GC } from './generated/enums.js';
@@ -22,7 +23,7 @@ import { Events, type EventInfo } from './events.js';
 import { applyFormatter, parseWithFormatter } from './formatter.js';
 import { list, object, type JsonRecord } from './serialization.js';
 import { RowFilterBase } from './features/filters.js';
-import { hashSheetPassword, verifySheetPassword } from './protection.js';
+import { hashSheetPassword, isRealPasswordVerifier, verifySheetPassword } from './protection.js';
 import type { WorkbookHost, Worksheet } from './worksheet.js';
 import type { ICalcEngine } from './calc.js';
 import type { CellsInfo, FormulaInfo } from './calc/engine-introspect.js';
@@ -242,11 +243,17 @@ export function getArray(sheet: Worksheet, row: number, col: number, rowCount: n
     );
 }
 
-export function setArray(sheet: Worksheet, row: number, col: number, array: unknown[][], setFormula = false): void {
+export function setArray(sheet: Worksheet, row: number, col: number, array: unknown[], setFormula = false): void {
     sheet.suspendCalcService();
     sheet.suspendPaint();
     try {
-      array.forEach((values, r) =>
+      // TASK 107: the trial also accepts a FLAT array — every element becomes a row of one cell
+      // written downward (`setArray(14, 1, ['one','two','three'])` fills 15B, 16B and 17B).
+      // Ours threw `values?.forEach is not a function` on that input.
+      const rows: unknown[][] = Array.isArray(array) && array.length > 0 && !array.some((entry) => Array.isArray(entry))
+        ? array.map((value) => [value])
+        : (array as unknown[][]);
+      rows.forEach((values, r) =>
         values?.forEach((value, c) => {
           if (setFormula) sheet.setFormula(row + r, col + c, value == null ? null : String(value));
           else sheet.setValue(row + r, col + c, value);
@@ -405,7 +412,9 @@ export function axisChanged(sheet: Worksheet,
 
 export function name(sheet: Worksheet, value?: string): string | Worksheet {
     if (value === undefined) return sheet.sheetName;
-    if (!value || /[\[\]:*?\\/]/.test(value) || value.length > 31) throw new Error('Invalid worksheet name');
+    // TASK 110 (trial inline rename probe): a 35-character name APPLIES — the trial enforces only
+    // "not blank, no : [ ] * ? \ /" and uniqueness, not the Excel 31-char limit.
+    if (!value || /[\[\]:*?\\/]/.test(value)) throw new Error('Invalid worksheet name');
     const existing = sheet.parent?.getSheetFromName(value);
     if (existing && existing !== sheet) throw new Error('Worksheet name already exists');
     const old = sheet.sheetName;
@@ -421,18 +430,27 @@ export function name(sheet: Worksheet, value?: string): string | Worksheet {
 }
 
 export function protect(sheet: Worksheet, password?: string): void {
-    const options: JsonRecord = { ...(sheet.options.protectionOptions as JsonRecord | undefined) };
-    if (password) Object.assign(options, { algorithmName: 'SHA-512', ...hashSheetPassword(password) }, { spinCount: 100000 });
-    else { delete options.hashValue; delete options.saltValue; delete options.algorithmName; }
-    sheet.options.protectionOptions = options;
+    // Trial probe: `protect('pw')` does NOT write into the live
+    // `options.protectionOptions` (it stays `{}`); the verifier only surfaces in
+    // `toJSON().protectionOptions` (`algorithmName/hashValue/saltValue/spinCount`).
+    if (password) {
+      sheet._passwordVerifier = { algorithmName: 'SHA-512', ...hashSheetPassword(password), spinCount: 100000 };
+    } else {
+      sheet._passwordVerifier = undefined;
+      const options: JsonRecord = { ...(sheet.options.protectionOptions as JsonRecord | undefined) };
+      delete options.hashValue; delete options.saltValue; delete options.algorithmName;
+      sheet.options.protectionOptions = options;
+    }
     sheet._passwordRequired = !!password;
     sheet.options.isProtected = true;
 }
 
 export function unprotect(sheet: Worksheet, password?: string): boolean {
     if (!sheet.options.isProtected) return true;
-    const options = (sheet.options.protectionOptions ?? {}) as JsonRecord;
-    if (sheet._passwordRequired && !verifySheetPassword(password ?? '', String(options.saltValue ?? ''), String(options.hashValue ?? '')))
+    const verifier = sheet._passwordVerifier
+      ?? (isRealPasswordVerifier(sheet.options.protectionOptions as JsonRecord | undefined)
+        ? sheet.options.protectionOptions as JsonRecord : undefined);
+    if (sheet._passwordRequired && !verifySheetPassword(password ?? '', String(verifier?.saltValue ?? ''), String(verifier?.hashValue ?? '')))
       return false;
     sheet.options.isProtected = false;
     sheet._passwordRequired = false;
@@ -472,6 +490,9 @@ export function addCustomName(sheet: Worksheet,
     const taken = sheet.names.get(key);
     if (taken) throw new Error(INVALID_CUSTOM_NAME);
     const info = new NameInfo(name, normalizeNameFormula(formula.replace(/^=/, ''), r1c1), baseRow, baseCol, comment, isReadOnly);
+    // TASK 105 (trial probe): the name's expression object comes from the calc
+    // engine, materialized on `getExpression()`.
+    info._parse = (f: string) => formulaToExpression(sheet, f);
     info._onRename = (previous, next) => {
       const existing = sheet.names.get(next.toLowerCase());
       if (existing && existing !== info) throw new Error('Name already exists');

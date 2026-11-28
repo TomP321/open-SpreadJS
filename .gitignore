@@ -19,3 +19,4 @@ playwright-report/
 
 # Generated at build time from the official public d.ts (devDependency); not distributed in git
 packages/spread-sheets/src/generated/contract.txt
+awkprof.out

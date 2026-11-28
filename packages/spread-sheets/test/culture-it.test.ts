@@ -144,13 +144,14 @@ describe('it-IT culture registration', () => {
     sheet.startEdit(true, '22/11/2026');
     sheet.endEdit();
     expect(sheet.getValue(0, 1)).toEqual(new Date(2026, 10, 22));
-    // Under en-US the same typed text is a different number: '.' is the decimal
-    // separator there, so 1.234,5 reads as 1.2345 (the trailing ,5 group).
+    // Under en-US the same typed text is NOT a number: the trial keeps "1.234,5" as TEXT (and every
+    // other "decimal point then ragged comma group" shape — `.probe/t125-p31.log`, TASK 125; the
+    // old 1.2345 expectation came from the comma-stripping parse this fix removed).
     CultureManager.culture('en-us');
     sheet.setActiveCell(0, 2);
     sheet.startEdit(true, '1.234,5');
     sheet.endEdit();
-    expect(sheet.getValue(0, 2)).toBe(1.2345);
+    expect(sheet.getValue(0, 2)).toBe('1.234,5');
     wb.destroy();
   });
 

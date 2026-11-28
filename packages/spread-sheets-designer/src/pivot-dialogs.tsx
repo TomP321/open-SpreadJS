@@ -10,7 +10,7 @@ import type { DesignerApi as Designer, DialogData } from './designer-api.js';
 import { SUBTOTAL_ITEMS, SHOW_DATA_AS_ITEMS, applyCalcFieldAdd, applyCalcFieldDelete, applyCalcFieldModify, applyCalcItemAdd, applyCalcItemDelete, calcFieldEntries, moveCalcItem, pivotItemNames, solveOrderEntries } from './pivot-designer.js';
 import type { PivotTable } from './pivot-designer.js';
 import { FormatDialogContent } from './dialogs/FormatDialog.js';
-import { numberFormatterFor } from './dialogs/number-format.js';
+import { localizeFormatInput, numberFormatterFor } from './dialogs/number-format.js';
 import { T } from './dialogs/t.js';
 import { resolveText } from './resolve.js';
 
@@ -46,7 +46,7 @@ export function InsertPivotTableBody({ designer: _designer, data, update }: { de
       </label>
     </div>
     <div className={`gc-range-select gc-insert-pivot-location${!existing ? ' gc-component-disabled' : ''}`}>
-      <input className="gc-dialog-input" value={String(data.location ?? '')} disabled={!existing} onChange={(event) => update('location', event.target.value)} placeholder="A1" aria-label={T('location', 'Location')} />
+      <input className="gc-dialog-input" value={String(data.location ?? '')} disabled={!existing} onChange={(event) => update('location', event.target.value)} aria-label={T('location', 'Location')} />
       <span className="gc-range-select-button" aria-hidden="true" />
     </div>
   </div>;
@@ -130,9 +130,9 @@ export function PivotGroupingBody({ data, update }: { designer?: Designer; data:
    so every `top` below is the trial y minus 34). */
 
 /** Resolve the Format Cells data into the formatter it stands for (trial defaults: 2 decimals, $ symbol). */
-function numberFormatFromData(data: DialogData): string {
+function numberFormatFromData(data: DialogData, gc?: unknown): string {
   const category = String(data.category ?? 'General');
-  if (category === 'Custom') return String(data.formatCode ?? '');
+  if (category === 'Custom') return localizeFormatInput(String(data.formatCode ?? ''), gc);
   try {
     return numberFormatterFor(category, {
       decimals: Math.round(Number(data.decimals ?? 2)), separator: !!data.separator,
@@ -157,7 +157,7 @@ function FormatCellsOverlay({ designer, initial, onOk, onCancel }: { designer: D
         <div className="gc-dialog-content gc-pivot-nf-content"><FormatDialogContent designer={designer} data={nfData} update={update} /></div>
         <div className="gc-dialog-footer">
           <button className="gc-dialog-button" onClick={onCancel}>{resolveText('${res.cancel}', designer.resources) || 'Cancel'}</button>
-          <button className="gc-dialog-button gc-dialog-button-primary" onClick={() => onOk(numberFormatFromData(nfData))}>OK</button>
+          <button className="gc-dialog-button gc-dialog-button-primary" onClick={() => onOk(numberFormatFromData(nfData, designer.gc))}>OK</button>
         </div>
       </div>
     </div>
@@ -200,6 +200,10 @@ export function ValueFieldSettingsBody({ designer, data, update }: { designer: D
         <div className="gc-pd-panel-head">{T('summarizeValuesFieldBy', 'Summarize values field by')}</div>
         <div className="gc-vfs-note">{T('chooseTheTypeOfCalculationThatYouWantToUseToSummarizeDataFromTheSelectedField', 'Choose the type of calculation that you want to use to summarize data from the selected field')}</div>
         <div className="gc-vfs-list" role="listbox" aria-label={T('summarizeValuesFieldBy', 'Summarize values field by')}>
+          {/* The trial renders the FULL 11-item subtotal list inside the scroll box (TASK 47
+           * gate `pivot-designer.spec` item 4 measures 'Count Numbers'/'StdDevp'/'Varp' in the
+           * DOM; TASK 116's 6-item cap matched only the rows visible at the default scroll
+           * position and dropped the rest — reverted by the TASK 120 sweep). */}
           {SUBTOTAL_ITEMS.map((item) => (
             <div key={item.text} role="option" aria-selected={Number(data.subtotal ?? 8) === item.value} className={`gc-vfs-item${Number(data.subtotal ?? 8) === item.value ? ' selected' : ''}`} onClick={() => update('subtotal', item.value)}>{T(item.labelKey, item.text)}</div>
           ))}
