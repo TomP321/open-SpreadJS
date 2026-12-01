@@ -4,6 +4,197 @@ All notable changes to the OpenSheets packages. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.0 (stable) — 2026-12-01
+
+Stable release. Same drop-in story as the RCs: every package replaces its
+`@mescius/spread-sheets*` 19.2.5 counterpart through npm aliases, with the same public
+`GC` API, export shapes and stylesheet file names. What changed since RC4 is the
+TASK 131–145 hardening sweep — every one of those items was measured against the
+official trial through the public API only (black-box, both sides driven by the same
+script), and each behaviour fix is pinned by its own unit test. Nothing in the public
+API was added or removed; switching from the official remains a package-alias change.
+
+### Since RC4 (2026-11-27 → 11-29)
+
+Windows tablets (touch and pen)
+
+- Tap selects on release with the trial's event order (CellClick → SelectionChanged),
+  tap-and-drag pans 1:1 without touching the selection, flings keep a kinetic run-out,
+  two-finger pinch zooms continuously (zoom = start × finger-distance ratio, clamped
+  0.5..4, ViewZooming/ViewZoomed per step), double-tap opens the editor with the trial's
+  EditStarting → CellDoubleClick order, and pen behaves exactly like the mouse (TASK 131).
+
+Data binding (TASK 132, measured with `setDataSource`/`bindColumns`/tables both sides)
+
+- A bound sheet's values are virtual like the trial's: `toJSON()` carries no `dataTable`
+  for bound cells, `getUsedRange` answers null, header text resolves from the binding.
+- `autoGenerateColumns` true/false/`reset` follow the measured model (an explicit `true`
+  forces regeneration and flips the flag back; `false` keeps existing bindings; row count
+  follows the data length whatever `reset` says).
+- `bindColumns`/`bindColumn`: `visible:false` hides the column (width 0, size survives in
+  JSON), string sizes are ignored, `formatter` materializes as the column style and
+  resolves for every row, `cellType` is the row editor, `value` functions compute and
+  show in `getDataItem`, nested paths read/write through.
+- Dirty tracking matches: `getDirtyRows()` reports `{row, item, originalItem}` with the
+  pre-batch snapshot, pending inserts stay out of the dirty list, `clearPendingChanges`
+  honors the `ClearPendingChangeType` mask; row ops splice the bound array.
+- Tables from data: virtual header labels (`Column1`…), header-cell writes rename columns
+  (collision → `value+position`), `table.insertRows/deleteRows` splice records without
+  touching sheet row ops, `table.getDirtyRows()` follows its record through splices.
+- `sortRange` on sheet-bound data reorders the SOURCE records; over a data-bound table
+  range it is a no-op that reports success (trial behaviour).
+- `CellBindingSource` + `setBindingPath` bind only through explicit paths; a plain array
+  answers nothing through cell binding, like the trial.
+- Header-area reads answer the trial's values: row headers their row number (column 0
+  only), column headers the letter or the bound column name; `setDataSource(obj)` throws
+  the trial's `The data source is not supported!` message yet keeps the object.
+- 50,000 bound rows stay fast: bind 3 ms vs 135 ms, 1,000 edits + `getDirtyRows`
+  20 ms vs 559 ms against the official.
+
+Mouse feedback on Windows (TASK 133)
+
+- Fill-handle cursor zone −3..+1 px, `crosshair` like the trial; cell buttons keep the
+  arrow and show the `#d3d3d3` hover fill; hyperlink and comment cells keep the arrow.
+- Row/column resize now paints the trial's 1 px black dotted guide lines at both edges
+  while dragging; floating objects get `move` over the body, 13 px edge handles with
+  `ns-/ew-resize`, and a `crosshair` rotate handle 20 px above; the tab-strip splitter is
+  a 32 px `col-resize` grip; hovered sheet tabs go bold like the trial; Designer chrome
+  (ribbon, splitters, panel handles) carries the trial's `pointer`/`w-resize`/`ns-resize`.
+
+Public API behaviour (TASK 134/137, 11 both-sides batteries)
+
+- Writes outside the row/column count are dropped, negative/fractional coordinates read
+  null without throwing, `getTag` of a cleared cell is null, an unset
+  `getDataValidator` reads `undefined`.
+- `addRows/deleteRows/addColumns/deleteColumns` shift names, conditional formats,
+  validations and spans like the trial; RowChanging/ColumnChanging carry the trial's
+  argument shapes; named styles and `getActualStyle` composition fixed.
+- API `setActiveCell`/`setSelection`/`addSelection` fire NO public selection events
+  (the formula bar/name box ignores API `setSelection` and follows API `setActiveCell`,
+  exactly like the official Designer); `clearSelection` resets the active cell to (0,0)
+  announcing `ActiveCellChanged`.
+- Comment API event sequence fixed: `comments.add/set` → `CellChanged('comment')`,
+  `comment.text()` → `CommentChanged('text')` (single source — the UI commit no longer
+  double-fires), `comments.remove` → `CommentRemoved` then `CellChanged`, no
+  `CommentRemoving`.
+
+Designer ribbon commands (TASK 135, all 482 commands run on both sides)
+
+- Undo/Redo dropdown items no longer fall through into the Function Arguments dialog;
+  `loadSchema`/`clearBindingPath` stay silent like the official; dialog notices for
+  unimplemented add-ins carry the official titles; gallery "General" and the quick date
+  buttons report their checked state like the trial; the custom-sort launchers select
+  below the header row (A2:C5) like the official.
+- Every ribbon command now produces the documented workbook model; the remaining JSON
+  diffs recorded in docs/STATUS.md are serialization-shape details, not behaviour.
+
+Clipboard (TASK 136/136b, 51 both-sides probes, 0 diffs left)
+
+- `copyTo`/`moveTo` semantics measured cell by cell: formula re-basing (relative,
+  absolute, cross-sheet, `#REF!` when a shifted reference falls off the sheet), materialised
+  styles for public copies vs raw style records for UI cuts, partial-span clipping,
+  conditional-format/validation carry-over with shifted duplicates and priority bumps,
+  copy over bound table cells writing style-only records.
+- Excel interop byte-for-byte: the official's clipboard flavours (full HTML document with
+  deduplicated `.sjs1` styles, `rowSpan/colSpan class=N`, displayed text through the
+  formatter, `mso-data-placement` fillers) and an Excel-made fixture pasting identically.
+- `ClipboardChanging/Changed/Pasting/Pasted` order, arguments and both cancel paths;
+  `copyPasteHeaderOptions`, `allowCopyPasteExcelStyle`, `allowExtendPasteRange`, tiling a
+  single copied cell over a multi-cell target; cut references follow to the target (Excel).
+
+Keyboard in the grid on Windows (TASK 138, 151 both-sides cases)
+
+- Navigation: Ctrl+arrows jump over hidden rows/columns and into/out of merges, Ctrl+End
+  uses the used range, PageUp/PageDown count pages in VISIBLE rows, Tab/Enter cycle in
+  the trial's wrap order, Ctrl+PageUp/PageDown fire no sheet-change pair.
+- Selection: Ctrl+Shift+arrows stay silent answering only the active-cell pair,
+  Ctrl+Shift+Home/End do announce, Shift/Ctrl+Space are silent, F8 extend mode, Ctrl+A
+  cycles region → whole sheet (×3 inside a Table).
+- Editing: typed values auto-format and cache the format (`1,234` → `#,##0`, culture-aware
+  `1.234,5`), commits announce the trial's event sequence, Ctrl+D/Ctrl+R over formulas
+  fire the trial's four events per target and copy the RESOLVED style, Alt+Enter newline,
+  Ctrl+Enter fill-then-enter, F2/Escape flows.
+- Formatting chords: Ctrl+B/I/U, the number-format keys `~ ! @ # $ % ^ &`, Ctrl+9/0 and
+  Shift variants hide/unhide with the trial's selection move, Ctrl+1 (Mac), Ctrl+K,
+  Shift+F2 blur-commit comment editor, Shift+F10 context menu.
+- The sheet JSON materializes an opened sheet's `defaultDataNode` records like the trial.
+
+Undo/redo (TASK 139)
+
+- Undo/redo parity sweep against the trial — command records, batching and event order on
+  the Windows grid; see docs/STATUS.md TASK 139 for the measured list.
+
+### Final regression sweep (TASK 140, 2026-11-29 → 11-30)
+
+Re-ran every both-sides battery from TASK 132–138 plus the real-app drop-in check on the
+Windows pages; five behaviour differences introduced or left over were re-measured on the
+official and fixed, each with its own test:
+
+- Ctrl+D / Ctrl+R with a ONE-cell selection now fill from the cell above / to the left (the
+  selection is the target, like Excel), and a fill REPLACES the target's formula instead of
+  keeping it; the trial's single-cell fill also announces no events (`task140-ctrld`).
+- A custom function that throws now yields `#VALUE!` in the cell instead of propagating out of
+  the calculation flush (the trial: `=BOOM(1)` → `#VALUE!`).
+- Conditional-format color-scale rules serialize `minValue`/`maxValue` only when they were
+  assigned — the ribbon presets no longer write spurious `0`s into the JSON.
+- `setDataSource(plainObject)` follows the trial's identity rule: the first bind stores the
+  object and throws `The data source is not supported!`, re-binding the SAME object is a silent
+  no-op whatever the binding path is, and an array/`null` bind drops the stored object again.
+- Hiding rows at the top walks the sheet's serialized `topCellIndex` past the hidden band like
+  the trial (unhiding never walks it back), and `Range.autoFormatter()` reads the cell's own
+  style, as the trial's actual style carries no auto-formatter.
+- `ClipboardPasting`/`ClipboardPasted` announce the raw clipboard text when the copied block is
+  empty (a whole row/column of empty cells → `\r\n`, matching the trial).
+
+### Performance and Firefox (TASK 141–142, 2026-11-30)
+
+- Performance was re-measured against the TASK 119 large-workbook numbers and the official on the same
+  machine. Three slow-downs introduced during this sweep were found and fixed: editing a cell that 5,000
+  formulas depend on (441 → 188 ms; official 354 ms), Ctrl+C of a 10,000 × 20 block (33 s → 8.9 s; official
+  23 s) and `.xlsx` export (up to 14 s → 8.5 s; official 9.7 s). Opening, wheel scrolling, sorting,
+  filtering and paste are equal to or faster than the official (the JSON round trip too, after TASK 145).
+- Every both-sides battery of TASK 132–139 was re-run in Firefox: all keys that match in Chromium match in
+  Firefox too, after one Firefox-only fix (pasting Excel HTML from the clipboard).
+
+### Ribbon commands, macOS and JSON speed (TASK 143–145, 2026-11-30)
+
+- Designer ribbon: 481 of the 482 commands run on both sides now leave exactly the workbook the official leaves
+  (343 before): every Home, Formulas, Data, View, Settings and Page Layout command, and 103 of 104 on Insert (TASK 144).
+- macOS: the keyboard, clipboard and undo shortcuts and the mouse/trackpad gestures were re-measured with the official
+  Mac behaviour (Cmd chords, Backspace as delete, Ctrl+click, trackpad pinch and horizontal scroll). Cmd+1 and Cmd+H do
+  nothing, like the official (TASK 143).
+- `toJSON` is now about 2x faster and `fromJSON` about 3x faster than the official on the large-workbook benchmark, with
+  byte-identical output (TASK 145).
+
+### Designer dialogs, icons and sorting (TASK 146–153, 2026-11-30 → 12-01)
+
+- Designer dialogs: every option of every tab, the messages and the keyboard/position/drag behaviour
+  checked against the trial in English and Italian (TASK 146, 148, 149); the dialog path and the API
+  path now commit the same core values (TASK 149b).
+- Context menus, status bar, name box, formula bar and side panels match the trial's items and
+  states (TASK 147).
+- Icons: every ribbon tab (TASK 150–151) and the drop-down menus, submenus and cell context menu
+  (TASK 153) were reviewed at high DPI against the trial and redrawn where they were weak. All icons
+  are our own vector geometry; letters and digits inside icons are set from the outlines of two
+  open-licence fonts, converted to paths: Carlito (Copyright 2013 The Carlito Project Authors) and
+  Liberation Serif (Copyright (c) 2010 Google Corporation, Copyright (c) 2012 Red Hat, Inc.), both
+  under the SIL Open Font License 1.1.
+- Sorting (user report): blank cells now always sort last in both directions, values order as in the
+  trial (numbers and dates, errors, text case-insensitive, booleans; ties keep their order), and
+  `sortRange`'s `sortInfo.index` / `RowFilter.sortColumn` take sheet columns like the trial, so ranges
+  not starting at column A sort correctly from the ribbon, the Sort dialog, the filter menu and tables.
+
+### What to expect when switching from the official
+
+- Drop-in: same npm aliases, same `GC` namespace, same CSS file names, same JSON; files
+  written by the official 19.2.5 open unchanged and round-trip (see the drop-in check).
+- Deliberate deviations, all recorded in docs/STATUS.md: the in-place cell editor is a
+  `TEXTAREA` (the trial's is a class-less contenteditable `div`) with identical observable
+  behaviour; long-press on touch fires `TouchToolStripOpening` (the trial never does in
+  Chromium); the trial's own inconsistencies in partial table rebinding and
+  mutated-table JSON restore are not replicated; add-in dialogs we do not ship (cell-type
+  settings galleries, sparkline per-type dialogs) stay silent no-ops.
+
 ## 0.1.0 — 2026-11-27
 
 First release. Each package is a drop-in replacement for its `@mescius/spread-sheets*`
@@ -234,6 +425,8 @@ Windows, Italian and real-app QA (TASK 121–130)
   from our code (docs/STATUS.md, TASK 57, `.probe/t57/dpr2-evidence.md`).
 - Print preview UI, GC.Data advanced filters/window formulas, TableSheet/Gantt/ReportSheet
   remain partial; see docs/STATUS.md per module.
+- Designer ribbon: one of the 482 commands run on both sides (on the Insert tab) still leaves a workbook that
+  differs from the official in a detail (docs/STATUS.md, TASK 144).
 
 ### Clean-room
 

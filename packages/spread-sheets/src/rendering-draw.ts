@@ -14,6 +14,7 @@ import { cachedImage } from './features/image-cache.js';
 import { paintFormulaSparkline } from './features/sparklines.js';
 import { workbookSparklineOf } from './features/sparkline-ex.js';
 import { canvasColor as resolveColor, mixColor, withAlpha } from './colors.js';
+import { storedAutoFormatter } from './auto-format.js';
 import { isFillObject, paintFillObject } from './fill-objects.js';
 import { Range, Style, type LineBorder } from './primitives.js';
 import { GeneralFormatter } from './formatter.js';
@@ -251,6 +252,7 @@ export function paint(renderer: WorkbookRenderer, ): void {
     renderer.drawSelection(); renderer.drawTabs();
     renderer.drawCameraOutlines();
     renderer.drawTableHandles();
+    renderer.drawResizeGuide();
     if (renderer._barcodeCells.length) { renderer.paintBarcodes(ctx); renderer._barcodeCells.length = 0; }
     const objects = [...s.floatingObjects.all(), ...s.pictures.all(), ...s.shapes.all(), ...s.charts.all(), ...(s.dataCharts?.all() ?? [])];
     if (objects.length || renderer.floatingLayer) {
@@ -412,6 +414,28 @@ export function drawTableHandles(renderer: WorkbookRenderer, ): void {
     }
 }
 
+/** TASK 133 (resize-drag probe): while a row/column boundary is dragged the trial paints 1-px
+ * black dotted lines (dot 1 px, gap 1 px — measured on `?side=official&platform=win` screenshots)
+ * across the whole canvas — over the header tracks too — at both ends of the row/column being
+ * resized: its stationary edge and the edge following the pointer. */
+export function drawResizeGuide(renderer: WorkbookRenderer): void {
+    const guide = renderer.resizeGuide;
+    if (!guide) return;
+    const ctx = renderer.selectionContext;
+    ctx.save();
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([1, 1]);
+    ctx.beginPath();
+    if (guide.row) {
+      for (const y of [guide.start, guide.at]) { const yy = Math.round(y) + 0.5; ctx.moveTo(0, yy); ctx.lineTo(renderer.viewWidth, yy); }
+    } else {
+      for (const x of [guide.start, guide.at]) { const xx = Math.round(x) + 0.5; ctx.moveTo(xx, 0); ctx.lineTo(xx, renderer.viewHeight); }
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
 export function clipCell(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D, row: AxisSlot, col: AxisSlot, action: () => void): void {
     const previousDepth = renderer.contextDepth;
     ctx.save();
@@ -459,14 +483,21 @@ export function text(renderer: WorkbookRenderer, row: number, col: number, value
     const s = renderer.sheet!;
     if (s.options.showFormulas && s.getFormula(row, col)) return '=' + s.getFormula(row, col);
     if (value == null || (value === 0 && !s.options.showZeros)) return '';
-    if (!style.formatter && !(value instanceof Date) && typeof value !== 'object') {
+    // TASK 138 (`e-type-*-commit`, Windows): a typed value paints with the automatic format the
+    // trial cached in its style (`50%` -> "50%"); the resolved style does not carry it, so look it
+    // up here (guarded by the sheet's `_autoFormatters` flag — one boolean on ordinary sheets).
+    const auto = style.formatter === undefined || style.formatter === null || style.formatter === ''
+      ? storedAutoFormatter(s, row, col)
+      : undefined;
+    const pattern = typeof style.formatter === 'string' && style.formatter ? style.formatter : auto;
+    if (!pattern && !(value instanceof Date) && typeof value !== 'object') {
       // TASK 91 (2b): a plain number without a formatter paints the `General` text, which
       // follows the current culture's decimal separator (`396,5` under it-it).
       return typeof value === 'boolean' ? String(value).toUpperCase() : typeof value === 'number' ? generalNumberText(value) : String(value);
     }
-    if (typeof style.formatter === 'string') {
-      let formatter = renderer.formatters.get(style.formatter);
-      if (!formatter) renderer.formatters.set(style.formatter, formatter = new GeneralFormatter(style.formatter));
+    if (typeof pattern === 'string') {
+      let formatter = renderer.formatters.get(pattern);
+      if (!formatter) renderer.formatters.set(pattern, formatter = new GeneralFormatter(pattern));
       return formatter.format(value);
     }
     return s.getText(row, col);
@@ -995,7 +1026,7 @@ export function drawFilterButtons(renderer: WorkbookRenderer, ctx: CanvasRenderi
         const tableFilter = table.rowFilter();
         draw(col.position, rowSlot.position, col.size, rowSlot.size, {
           filtered: tableFilter.isFiltered(index),
-          sort: tableFilter.getSortState(index),
+          sort: tableFilter.getSortState(col.index),
         });
       }
     }
@@ -1008,7 +1039,7 @@ export function drawFilterButtons(renderer: WorkbookRenderer, ctx: CanvasRenderi
         if (filter.filterButtonVisible(col.index) === false) continue;
         draw(col.position, 0, col.size, renderer.headerHeight, {
           filtered: filter.isFiltered(index),
-          sort: filter.getSortState(index),
+          sort: filter.getSortState(col.index),
         });
       }
     }

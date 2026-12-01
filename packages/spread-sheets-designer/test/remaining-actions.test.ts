@@ -100,8 +100,10 @@ describe('M6b command regressions', () => {
     expect(sheet.getDataValidator(1, 1).isValid(sheet, 1, 1, 'Red')).toBe(true);
     expect(sheet.getDataValidator(1, 1).isValid(sheet, 1, 1, 'Blue')).toBe(false);
     applyBuiltin(d, 'applyDataValidation', { data: { validationType: 'Any value' } });
-    expect(sheet.getDataValidator(1, 1)).toBeNull();
-    expect(sheet.getDataValidator(2, 1)).toBeNull();
+    // TASK 137 (trial probe `dvRemove.v0`, re-measured on the official for this test): an unset/
+    // removed validator reads back as `undefined` (a bare property read), not null.
+    expect(sheet.getDataValidator(1, 1)).toBeUndefined();
+    expect(sheet.getDataValidator(2, 1)).toBeUndefined();
   });
 
   it('reopens validation with its criteria, messages, alert style and highlight intact', () => {
@@ -116,7 +118,9 @@ describe('M6b command regressions', () => {
     d.showDialog = (_name: string, initial: typeof data) => { data = initial; };
     Designer.prototype.showDataValidation.call(d);
     expect(data).toMatchObject({ validationType: 'Decimal', operator: 6, source: 2, formula2: 5, ignoreBlank: false, inputTitle: 'Amount', inputMessage: 'Enter 2–5', errorStyle: 1, errorTitle: 'Outside range', errorMessage: 'Check the amount', highlightType: 1, highlightColor: '#ff8800' });
-    expect(sheet.getDataValidator(1, 1).highlightStyle()).toEqual({ type: 1, color: '#ff8800' });
+    // TASK 149 (ex/dv-highlight-hl-dogear-ok, official toJSON): the dog-ear highlight stores a
+    // position too (trial default 0).
+    expect(sheet.getDataValidator(1, 1).highlightStyle()).toEqual({ type: 1, color: '#ff8800', position: 0 });
   });
 
   it('supports input messages on cells without restricting their values', () => {
@@ -224,7 +228,8 @@ describe('M6b command regressions', () => {
     const cellButtons = [{ caption: 'Run', command: 'run', enabled: true, width: 20, position: 1, visibility: 0, buttonBackColor: '#ffffff' }];
     const decoration = { cornerFold: { position: 3, size: 8, color: '#ff0000' }, icons: [{ src: '/icon.svg', position: 1, width: 16, height: 16 }] };
     applyFormatCells(d, { cellButtons, decoration });
-    // Trial shape (probe .probe/t6/format-tabs3): the six core fields always, defaults dropped.
+    // Trial shape (probe .probe/t6/format-tabs3 + TASK 149 ex/fc-cellbutton-add-ok): the six core
+    // fields always, style fields equal to the defaults dropped.
     expect(sheet.getActualStyle(0, 0).cellButtons).toEqual([
       { imageType: 5, visibility: 0, position: 1, command: 'run', enabled: true, useButtonStyle: false, caption: 'Run', buttonBackColor: '#ffffff' },
     ]);

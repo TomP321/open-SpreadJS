@@ -53,6 +53,7 @@ import {
   type JsonRecord,
 } from './serialization.js';
 import workbookDefaults from './workbook-defaults.json';
+import { ownedSheetJSON } from './sheet-serialization.js';
 import { designerSerializationMode } from './serialization-mode.js';
 import { asRecord } from './object-access.js';
 import {
@@ -576,8 +577,11 @@ export class Workbook {
   private _rebaseSheetNameCounter(): void {
     this.nameCounter = Math.max(1, this.sheets.length);
   }
-  addSheet(index: number, sheet?: Worksheet): void {
+  addSheet(index?: number, sheet?: Worksheet): void {
     this.assertAlive();
+    // TASK 134 (`batt4.crossSheet`, probe `p.crosssheet`): the trial accepts `addSheet()` with
+    // no index and appends the new sheet at the end.
+    if (index === undefined) index = this.sheets.length;
     if (!Number.isInteger(index) || index < 0 || index > this.sheets.length)
       throw new RangeError('Invalid sheet index');
     if (sheet?.getParent() && sheet.getParent() !== this)
@@ -743,16 +747,35 @@ export class Workbook {
     if (index >= 0) this.setActiveSheetIndex(index);
   }
   setActiveSheetIndex(index: number): void {
+    this._setActiveSheetIndex(index, false);
+  }
+  /**
+   * TASK 138 (battery `n-ctrl-page-down`/`n-ctrl-page-up`, Windows): the Ctrl+PageUp/PageDown
+   * KEYBOARD sheet switch changes the active sheet on the trial WITHOUT the public
+   * `ActiveSheetChanging`/`ActiveSheetChanged` pair (verified live: the sheet switches, both
+   * handlers stay silent). The public API keeps firing them (`batt6` in TASK 134).
+   */
+  _setActiveSheetIndex(index: number, silent: boolean): void {
     if (this.destroyed) return; // TASK 127: a no-op after destroy in the reference, not a throw.
     if (!Number.isInteger(index) || index < 0 || index >= this.sheets.length || index === this.active) return;
     const oldSheet = this.getActiveSheet(),
-      newSheet = this.getSheet(index),
-      info = { oldSheet, newSheet, cancel: false };
-    this._emit(Events.ActiveSheetChanging, info);
-    if (info.cancel) return;
+      newSheet = this.getSheet(index);
+    if (!silent) {
+      const info = { oldSheet, newSheet, cancel: false };
+      this._emit(Events.ActiveSheetChanging, info);
+      if (info.cancel) return;
+    }
     this.active = index;
+    /* TASK 138 (battery `n-ctrl-page-down`, Windows; the `official-model` fixture): activating a
+     * sheet materializes its area default styles in the sheet JSON — Ctrl+PageDown to a never
+     * opened sheet makes its three `defaultDataNode` records (with the style record's value-less
+     * `name`/`fontForColumnWidth` members) appear in `toJSON()`, and the fixture's
+     * `addSheet`+`setActiveSheetIndex` sheet carries them head-less too. The sheet left behind
+     * stays materialized (its records keep serializing). */
+    newSheet._openDefaultNodes();
+    if (oldSheet) oldSheet._openDefaultNodes();
     this._syncSheetSelection();
-    this._emit(Events.ActiveSheetChanged, { oldSheet, newSheet });
+    if (!silent) this._emit(Events.ActiveSheetChanged, { oldSheet, newSheet });
     this.renderer?.a11ySync(); // TASK 130: announce the new sheet's active cell for screen readers
     this.repaint();
   }
@@ -1044,6 +1067,14 @@ export class Workbook {
     if (customTableStyles) result.tableStyles = customTableStyles;
     if (this.start) result.startSheetIndex = this.start;
     if (this.active) result.activeSheetIndex = this.active;
+    // TASK 138 (`n-ctrl-page-down`, Windows): the sheet that is ACTIVE when the workbook
+    // serializes carries its area `defaultDataNode` records even if no activation ever ran
+    // (the constructor-active sheet of the `official-blank` capture) — the trial's first sheet
+    // has them, its never-opened added sheet has none.
+    {
+      const activeSheet = this.sheets[this.active];
+      if (activeSheet) activeSheet._defaultNodeRealized = true;
+    }
     const plainSheets = Object.fromEntries(this.sheets.flatMap((sheet, index) => sheet instanceof TableSheet ? [] :
       [[sheet.name(), { ...sheet.toJSON(options), index, order: index }]]));
     // TASK 119: every sheet record above comes from `worksheetToJSON`, whose cell tables are
@@ -1053,8 +1084,23 @@ export class Workbook {
     for (const sheet of Object.values(plainSheets) as JsonRecord[]) {
       const data = sheet.data as JsonRecord | undefined;
       if (data?.dataTable) doneTables.add(data.dataTable);
+      // TASK 139: keep the sparse outline `items` arrays intact through the workbook tree pass too.
+      for (const key of ['rowOutlines', 'columnOutlines'] as const)
+        if (sheet[key]) doneTables.add(sheet[key] as object);
       for (const key of ['rowHeaderData', 'colHeaderData'] as const)
         if ((sheet[key] as JsonRecord | undefined)?.dataTable) doneTables.add((sheet[key] as JsonRecord).dataTable!);
+      // TASK 146 (table-chart/insertTable): table records keep the trial's value-less `reservedElement`
+      // own key — their VALUES were pre-serialised in `worksheetToJSON`, so this pass stops at them.
+      if (Array.isArray(sheet.tables))
+        for (const record of sheet.tables) if (record !== null && typeof record === 'object') doneTables.add(record as object);
+      // TASK 138 (`n-ctrl-page-down`): the emitted `defaultDataNode.style` records keep the style
+      // serializer's value-less `name`/`fontForColumnWidth` members — the trial's records carry
+      // them, so this second tree pass must not prune them either.
+      for (const key of ['data', 'rowHeaderData', 'colHeaderData'] as const) {
+        const style = (sheet[key] as JsonRecord | undefined)?.defaultDataNode &&
+          ((sheet[key] as JsonRecord).defaultDataNode as JsonRecord).style;
+        if (style !== null && typeof style === 'object') doneTables.add(style as object);
+      }
     }
     // The trial omits the `sheets` section entirely when no plain worksheet exists
     // (probe .probe/api-sweep-item2b.json top-level keys).
@@ -1146,7 +1192,7 @@ export class Workbook {
     if (defaultThemes.pivot) result.defaultPivotTableStyle = typeof this._defaultThemes.pivot === 'string' ? this._defaultThemes.pivot : defaultThemes.pivot.toJSON();
     if (defaultThemes.slicer) result.defaultSlicerStyle = defaultThemes.slicer.toJSON();
     if (defaultThemes.timeline) result.defaultTimelineStyle = defaultThemes.timeline.toJSON();
-    if (this.names.size) result.names = this.getCustomNames().map((n) => n.toJSON());
+    if (this.names.size) result.names = this.getCustomNames().map((n) => n.toJSON('')); // TASK 134: workbook-scoped names get the trial's bare `!` qualification
     const templates = this.namedCellTemplates.all();
     if (templates.length) result.namedCellTemplates = Object.fromEntries(templates.map(template => [template.name!, template]));
     const external = this.externalRefs.toJSON();
@@ -1175,6 +1221,19 @@ export class Workbook {
     delete serialized.scenarioAdditionalInfo;
     serialized.scenarios = this.scenarioManager._scenariosJSON();
     serialized.scenarioAdditionalInfo = this.scenarioManager._additionalJSON();
+    /* TASK 144 (battery whole-blob captures + `insertSheet`): the DESIGNER-build trial writes
+     * `dataManager.queries: null` and `scenarioAdditionalInfo.activeScenario: null` — null-filled
+     * members, not absent keys. The plain build's SAVED files (official-*.json fixtures) have no
+     * such members, so this must stay gated on the Designer serialisation mode. */
+    if (designerSerializationMode()) {
+      if (!Object.hasOwn(serialized, 'dataManager') || serialized.dataManager === null || typeof serialized.dataManager !== 'object')
+        serialized.dataManager = { queries: null, relationships: [], tables: [] };
+      else if (!Object.hasOwn(serialized.dataManager, 'queries'))
+        serialized.dataManager = { queries: null, ...serialized.dataManager };
+      const sai = serialized.scenarioAdditionalInfo as JsonRecord | undefined;
+      if (sai && typeof sai === 'object' && !Object.hasOwn(sai, 'activeScenario'))
+        serialized.scenarioAdditionalInfo = { activeScenario: null, ...sai };
+    }
     return serialized;
   }
   async fromJSON(data: object, options: JsonRecord = {}): Promise<void> {
@@ -1192,6 +1251,14 @@ export class Workbook {
     // inside a whole-workbook load the sheets are replaced one by one and the single
     // `calc.loadFormulas()` at the end of this method does the work instead.
     this._jsonLoading = true;
+    /* TASK 144 (battery `pasteAll`/`openPasteSpecialDialog`): the trial's pending paste
+     * buffer does not survive a workbook load — after `fromJSON` a `pasteAll` finds
+     * nothing and a bare `openPasteSpecialDialog` opens no dialog. Our buffer lives on
+     * the (persistent) view interaction, so the load must drop it explicitly — BEFORE
+     * the teardown below (a repaint triggered while the sheets are already detached
+     * reads `getActiveRowIndex` off the dead active sheet). */
+    (this as unknown as { _renderer?: () => { interaction?: { _clearClipboard?: () => void } } | undefined })
+      ._renderer?.()?.interaction?._clearClipboard?.();
     try {
       for (const sheet of this.sheets) sheet._attach();
       this.sheets = [];
@@ -1269,8 +1336,9 @@ export class Workbook {
         Array.isArray(json.slicerCaches) ? json.slicerCaches as unknown[] : [];
       for (const { name, raw, table } of sheetEntries) {
         // The IO parser owns its temporary JSON and can transfer it without a
-        // second million-cell object graph. Public fromJSON still copies input.
-        const settings = options._ioOwnedData ? object(raw) : clone(object(raw));
+        // second million-cell object graph. Public fromJSON still copies input —
+        // TASK 145: per-section, with the never-retained cell areas copied shallowly.
+        const settings = options._ioOwnedData ? object(raw) : ownedSheetJSON(raw, options);
         if (options.ignoreStyle) {
           delete settings.namedStyles;
           for (const area of ['data', 'rowHeaderData', 'colHeaderData']) {

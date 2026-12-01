@@ -13,6 +13,7 @@ import { contextualCommandEnabled, setTableFlag } from '../contextual-actions.js
 import { hyperlinkWriter, internals, outlinesOf, printInfoOf, tableInternals } from '../core-internals.js';
 import type GC from '@mescius/spread-sheets';
 import { fitPagesValue, MARGIN_PRESETS, PAPER_ITEMS } from '../page-setup.js';
+import { ribbonFunctions } from '../function-library.js';
 import { activeRanges, activeSheet, currentStyle, selectionBounds, topCell } from './base.js';
 import {
   adjustDecimals, applyBorder, applyFormatCells, applyFormatPainter, applyStyle, H,
@@ -83,8 +84,18 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     /* Trial (TASK 75 sweep): the font combo setters apply the chosen value; a bare
      * execute (no value) is a no-op. The size steppers walk the ribbon size list
      * starting at the rounded current point size. */
-    case 'fontFamily': if (value === undefined) return; setFontFamily(d, String(value)); return;
-    case 'fontSize': if (value === undefined) return; setFontSizePt(d, typeof value === 'number' ? value : Number.parseFloat(String(value)) || 11); return;
+    /* TASK 135 battery (fontFamily.hasExec class): a bare official execute with a
+     * non-string value changes nothing — only the combo's string selection applies. */
+    case 'fontFamily': if (typeof value !== 'string') return; setFontFamily(d, value); return;
+    /* TASK 135 battery (fontSize wb paths): the official writes String(value)+'pt'
+     * verbatim — a non-numeric payload lands in the style as-is (`{}pt` → it wrote
+     * `[object Object]pt`), with no fallback to the current size. */
+    case 'fontSize': {
+      if (value === undefined) return;
+      const parsed = typeof value === 'string' || typeof value === 'number' ? Number.parseFloat(String(value)) : NaN;
+      setFontSizePt(d, Number.isFinite(parsed) ? parsed : (String(value) as never));
+      return;
+    }
     case 'increaseFontsize': {
       const size = Math.round(effectiveFontSizePt(currentStyle(d)));
       const next = fontSizes.find((s) => s > size) ?? size + 1;
@@ -96,9 +107,11 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
       setFontSizePt(d, next); return;
     }
     /* Trial (TASK 75 sweep): backColor/foreColor are SETTERS driven by the picker value —
-     * a bare execute (no value) leaves the workbook untouched. */
-    case 'backColor': if (value === undefined) return; applyStyle(d, 'backColor', value); return;
-    case 'foreColor': if (value === undefined) return; applyStyle(d, 'foreColor', value); return;
+     * a bare execute (no value) leaves the workbook untouched. TASK 144 (battery keys): the
+     * trial stores the value through its CSS-colour channel, so a non-string payload lands
+     * in the style STRINGIFIED (`{}` → `"[object Object]"`). */
+    case 'backColor': if (value === undefined) return; applyStyle(d, 'backColor', typeof value === 'string' ? value : String(value)); return;
+    case 'foreColor': if (value === undefined) return; applyStyle(d, 'foreColor', typeof value === 'string' ? value : String(value)); return;
     case 'topAlign': setAlignment(d, 'vAlign', H.top); return;
     case 'middleAlign': setAlignment(d, 'vAlign', H.middle); return;
     case 'bottomAlign': setAlignment(d, 'vAlign', H.bottom); return;
@@ -116,8 +129,11 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
       applyStyle(d, 'textOrientation', 0); return;
     }
     /* Trial (TASK 75 sweep): Wrap Text is a setter driven by the checkbox value;
-     * a bare execute (no value) leaves the workbook untouched. */
-    case 'wrapText': if (value === undefined) return; applyStyle(d, 'wordWrap', Boolean(value)); return;
+     * a bare execute (no value) leaves the workbook untouched. TASK 144 (battery wrapText):
+     * the trial writes the payload VERBATIM (`{}` serialises as `{}`, not `true`) and
+     * materialises the wrapped rows' auto height (`rows: [{size:21}×5]` — the trial's
+     * 11pt single-line fit, exactly what `autoRowHeight` measures). */
+    case 'wrapText': if (value === undefined) return; applyStyle(d, 'wordWrap', value); if (Boolean(value)) { const sheetW = activeSheet(d); for (const range of activeRanges(sheetW)) for (let row = Math.max(0, range.row); row < Math.max(0, range.row) + Math.max(1, range.rowCount); row++) sheetW.autoFitRow(row); } return;
     case 'angleCounterclockwise': setOrientation(d, 45); return;
     case 'angleClockwise': setOrientation(d, -45); return;
     case 'verticalText': setOrientation(d, 0, true); return;
@@ -128,7 +144,7 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     case 'ribbonNumberFormat': if (args.propertyName === undefined) return; setNumberFormat(d, String(value ?? 'General')); return;
     /* Trial (TASK 75): the Focus Cell colour is applied by the ribbon menu (property name
      * set); a bare execute leaves the workbook alone. */
-    case 'focusCellColor': if (args.propertyName === undefined) return; d.applyFocusCellColor(String(value ?? '#00b050')); return;
+    case 'focusCellColor': case 'focusCellColorPicker': if (args.propertyName === undefined && args.value === undefined) return; d.applyFocusCellColor(String(value ?? '#00b050')); return;
     case 'formatGeneral': setNumberFormat(d, 'General'); return;
     case 'numberFormat': setNumberFormat(d, '0.00'); return;
     /* Trial formats (TASK 75 probe): currency/accounting/long date/time carry the
@@ -146,12 +162,23 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
      * Number group's `percentageFormat` which uses `0.00%`. */
     case 'formatPercentage': setNumberFormat(d, '0%'); return;
     case 'formatComma': setNumberFormat(d, '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'); return;
-    case 'increaseDecimal': adjustDecimals(d, 1); return;
+    /* TASK 144 (battery increaseDecimal, run r8): with the gallery payload `{}` the trial does NOT
+     * touch the cells for INCREASE — the decimals step needs a usable numeric payload; the real
+     * ribbon/menu paths (no value) keep the TASK 75 behaviour.
+     * TASK 144 (battery decreaseDecimal, run r8): DECREASE is different — the official writes the
+     * empty format to the WHOLE selection even with this payload (`decreaseDecimal:wb.sheets.Data.
+     * data.dataTable.<r>.<c>.style = {fontForColumnWidth:null,formatter:"",name:null}`), so the
+     * guard covers only the increase case (the r7 data that suggested otherwise was HMR-polluted). */
+    case 'increaseDecimal': if (typeof value === 'object' && value !== null) return; adjustDecimals(d, 1); return;
     case 'decreaseDecimal': adjustDecimals(d, -1); return;
     case 'allBorder': case 'outsideBorder': case 'thickBoxBorder': case 'bottomBorder': case 'topBorder':
     case 'leftBorder': case 'rightBorder': case 'noBorder': case 'bottomDoubleBorder':
     case 'thickBottomBorder': case 'topBottomBorder': case 'topThickBottomBorder':
     case 'topDoubleBottomBorder': applyBorder(d, name); return;
+    /* TASK 135 battery (mergeCenter wb.spans + postState.checked): the main Merge &
+     * Center button DOES merge + centre on a bare execute (it was wrongly listed as an
+     * inert parent since TASK 75 — the trial applies the 5x3 span and flips checked). */
+    case 'mergeCenter': mergeCenter(d, 'center'); return;
     case 'mergeCenterButton': mergeCenter(d, 'center'); return;
     case 'mergeCells': mergeCenter(d, 'merge'); return;
     case 'mergeAcross': mergeCenter(d, 'across'); return;
@@ -366,10 +393,11 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
         else put(row, last + 1, [[row, col]], [[row, last]]);
       }
       else {
-        // Square: sums to the right of every row and below every column, corner last.
-        for (let r = row; r < row + rowCount; r++) put(r, col + colCount, [[r, col]], [[r, col + colCount - 1]]);
+        /* TASK 135 battery (editingAutoSum/formulaAutoSum/average/max/min/countNumbers
+         * wb paths): a fully filled block gets the COLUMN sums in the row below only
+         * (`SUM(A1:A5)`… shared across A6:C6) — no row sums on the right, no corner.
+         * (The TASK 75 r3 "right + corner" reading came from a different selection.) */
         for (let c = col; c < col + colCount; c++) put(row + rowCount, c, [[row, c]], [[row + rowCount - 1, c]]);
-        put(row + rowCount, col + colCount, [[row + rowCount, col]], [[row + rowCount, col + colCount - 1]]);
       }
       return;
     }
@@ -479,7 +507,10 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     /* Trial (TASK 75 r5 probe `.probe/t75r5/p9.json`): the gallery tile passes the theme as the
      * command value; a BARE execute applies nothing (ours used to apply `medium2`, which then
      * threw "The tables cannot be intersected." on a selection inside an existing table). */
-    case 'formatTableListContent': if (value === undefined) return; applyTable(d, String(value)); return;
+    /* TASK 144 (battery `formatTableListContent` with the `{}` payload): a gallery execute
+     * without a style name creates the table but writes NO `style` member (the trial's
+     * "None" entry); the list items pass their style name as before. */
+    case 'formatTableListContent': if (value === undefined) return; applyTable(d, typeof value === 'string' ? value : ''); return;
     /* Trial (TASK 75 sweep): the Cell Styles gallery applies a chosen named style;
      * a bare execute (no name) is a no-op. */
     case 'cellStylesListContent': if (value === undefined) return; applyCellStyle(d, String(value)); return;
@@ -509,10 +540,25 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
     case 'dataBar': case 'colorScalesList': case 'colorScalesList2': case 'iconSetList':
     case 'clearRules': case 'highlightCellsRules': case 'topBottomRules':
     case 'namedCellTemplates': case 'cellEditors': case 'cellType': case 'cellDropdowns':
-    case 'undoList': case 'redoList': case 'formulaFinancial': case 'logicalFormula':
-    case 'formulaText': case 'formulaDateTime': case 'formulaLookupReference': case 'formulaMathTrig':
+    case 'undoList': case 'redoList':
+      /* TASK 135 battery (undoList/redoList.postOverlays): a bare execute opens NOTHING.
+       * These dropdown/gallery parents must truly no-op — before this they fell through
+       * into the formula-category cases below and wrongly opened the Function Arguments
+       * dialog. */
+      return;
+    /* TASK 135 battery (formulaFinancial/logicalFormula/formulaText/formulaDateTime/
+     * formulaLookupReference/formulaMathTrig/moreFunctions .postOverlays): a bare execute
+     * opens the Function Arguments dialog (seeded with the category's first function);
+     * the ribbon CLICK still opens the dropdown menu (DropdownControl, no execute). */
+    case 'formulaFinancial': d.openFunctionArguments(ribbonFunctions('Financial')[0] ?? 'ABS'); return;
+    case 'logicalFormula': d.openFunctionArguments(ribbonFunctions('Logical')[0] ?? 'IF'); return;
+    case 'formulaText': d.openFunctionArguments(ribbonFunctions('Text')[0] ?? 'CHAR'); return;
+    case 'formulaDateTime': d.openFunctionArguments(ribbonFunctions('Date and Time')[0] ?? 'DATE'); return;
+    case 'formulaLookupReference': d.openFunctionArguments(ribbonFunctions('Lookup and Reference')[0] ?? 'ADDRESS'); return;
+    case 'formulaMathTrig': d.openFunctionArguments(ribbonFunctions('Math and Trigonometry')[0] ?? 'ABS'); return;
+    case 'moreFunctions': d.openFunctionArguments('ABS'); return;
     case 'formulaStatistical': case 'formulaEngineering': case 'formulaInformation': case 'formulaDatabase':
-    case 'formulaWeb': case 'moreFunctions': case 'gradientFill': case 'solidFill':
+    case 'formulaWeb': case 'gradientFill': case 'solidFill':
     case 'directional': case 'shapes': case 'indicators': case 'ratings':
     case 'whatIfAnalysis': case 'group': case 'ungroup': case 'dataValidation':
     case 'viewportFreezePanes': case 'calculationOptionsPanel': case 'sparklineGallery':
@@ -532,28 +578,35 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
       if (name === 'fitPageWidth') printInfoOf(sheet).fitPagesWide(fitPagesValue(String(args.value ?? 'Automatic')));
       else if (name === 'fitPageTall') printInfoOf(sheet).fitPagesTall(fitPagesValue(String(args.value ?? 'Automatic')));
       else {
-      const percent = Math.max(10, Math.min(400, Number(args.value) || 100));
-      printInfoOf(sheet).zoomFactor(percent / 100);
-      return;
-    }
+        /* TASK 135 battery (fitPageScale): the official marks its combo invalid for a
+         * non-numeric payload — its `checked` flips off afterwards. TASK 144
+         * (battery `fitPageScale.zoomFactor`): the trial ALSO keeps a non-numeric payload
+         * VERBATIM in printInfo — `{}` serialises back as `{}`. */
+        if (!Number.isFinite(Number(args.value))) {
+          d._fitScaleDirty = true;
+          printInfoOf(sheet).zoomFactor(args.value as never);
+          return;
+        }
+        const percent = Math.max(10, Math.min(400, Number(args.value)));
+        printInfoOf(sheet).zoomFactor(percent / 100);
+        return;
+      }
     case 'orientationPortrait': printInfoOf(sheet).orientation(1); return;
     case 'orientationLandscape': printInfoOf(sheet).orientation(2); return;
     /* Trial (TASK 75 sweep): the margins/paper DROPDOWN parents do nothing on a bare
      * execute — only the picked item carries the value through `args.value`. */
-    case 'marginSelector': if (args.value === undefined) return; printInfoOf(sheet).margin({ ...MARGIN_PRESETS.Normal }); return;
-    case 'marginNormal': printInfoOf(sheet).margin({ ...MARGIN_PRESETS.Normal }); return;
-    case 'marginWide': printInfoOf(sheet).margin({ ...MARGIN_PRESETS.Wide }); return;
-    case 'marginNarrow': printInfoOf(sheet).margin({ ...MARGIN_PRESETS.Narrow }); return;
+    case 'marginSelector': {
+      if (args.value === undefined) return;
+      const preset = MARGIN_PRESETS[String(args.value) as keyof typeof MARGIN_PRESETS] ?? MARGIN_PRESETS.Normal;
+      printInfoOf(sheet).margin({ ...preset });
+      return;
+    }
     case 'paperKindSelector': {
       if (args.value === undefined) return;
       const paper = PAPER_ITEMS.find((item) => item.text === String(args.value));
       if (paper) { setPaperKind(sheet, paper.kind); d._paperTouched = true; }
       return;
     }
-    case 'paperLetter': setPaperKind(sheet, 1); return;
-    case 'paperLegal': setPaperKind(sheet, 5); return;
-    case 'paperA4': setPaperKind(sheet, 9); return;
-    case 'paperA3': setPaperKind(sheet, 8); return;
     case 'setPrintArea': setPrintAreaRange(sheet); return;
     case 'clearPrintArea': clearPrintAreaRange(sheet); return;
     case 'pageLayoutPrintGridlines': {
@@ -629,11 +682,34 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
       }
       return;
     }
-    case 'templateDesignMode': d.notImplementedPlugin('Data Binding'); return;
-    case 'editLinks': d.notImplementedPlugin('Data Binding'); return;
-    case 'loadSchema': case 'saveSchema': case 'clearBindingPath': case 'autoGenerateLabel': case 'bindDataManager':
-      d.notImplementedPlugin('Data Binding'); return;
-    case 'showScenarioPanel': case 'dataTable': d.notImplementedPlugin('What-If Analysis'); return;
+    case 'templateDesignMode':
+      /* TASK 135 battery: a bare execute flips the command's `checked` (the trial enters
+       * its template-design model); the ribbon's Data-Binding group itself stays off —
+       * full design-mode UI is not ported (documented). */
+      d._templateDesignChecked = !d._templateDesignChecked;
+      return;
+    case 'editLinks': d.notImplementedPlugin('Edit Links'); return;
+    case 'bindDataManager': d.notImplementedPlugin('Bind Data Manager Table'); return;
+    case 'loadSchema': case 'clearBindingPath':
+      /* TASK 135 battery (loadSchema/clearBindingPath.postOverlays): on a plain workbook
+       * with no schema/binding loaded the official opens NOTHING (dialogCount stays 0).
+       * These data-binding commands are a context no-op there, not plugin features — a
+       * modal would be a deviation, so a bare execute does nothing. */
+      return;
+    case 'saveSchema':
+      /* TASK 135 battery: the trial opens its backstage "Save File" dialog (.json filter). */
+      d.openSaveFileDialog('json');
+      return;
+    case 'autoGenerateLabel':
+      /* TASK 135 battery: the execute flips the checkbox (label generation flag). */
+      d._autoGenerateLabel = !d._autoGenerateLabel;
+      return;
+    case 'showScenarioPanel':
+      /* TASK 135 battery: the trial opens the Scenario Manager dock pane and the button
+       * reads checked; our dock pane for scenarios is not implemented (documented). */
+      d._scenarioPanelOpen = !d._scenarioPanelOpen;
+      return;
+    case 'dataTable': d.notImplementedPlugin('Data Table'); return;
     /* Trial (TASK 75 probe): Group... does not group on `execute` — its dialog collects
      * the level first; our quick dialog lands in the follow-up (documented). */
     case 'innerGroup': return;

@@ -292,11 +292,15 @@ export function showFormatCells(d: Designer, tab?: string): void {
   d.showDialog(TemplateNames.FormatDialogTemplate ?? 'formatCellsDialog', original, (data: Record<string, unknown>) => {
     // Unvisited tabs must not overwrite a selection's existing styles or add
     // empty buttons/masks. Only edited properties participate in the command.
-    const changes = Object.fromEntries(Object.entries(data).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(original[key])));
+    const touched = new Set<string>((data.__touched as string[] | undefined) ?? []);
+    const changes = Object.fromEntries(Object.entries(data).filter(([key, value]) => key !== '__touched' && (JSON.stringify(value) !== JSON.stringify(original[key]) || touched.has(key))));
     // Tabs that own a group of fields apply them all-or-nothing, like the official dialog.
     const groups: Record<string, string[]> = {
       mask: ['maskPattern', 'maskPlaceholder', 'maskExcludeLiteral', 'maskExcludePlaceholder'],
-      padding: ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'labelText', 'labelAlignment', 'labelVisibility', 'labelFontFamily', 'labelFontSize', 'labelBold', 'labelItalic', 'labelForeColor', 'labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'],
+      // TASK 149 (ex/fc-padding pad-top/align-topleft-ok, official): the trial's Label group owns the
+      // labelOptions write; the four Padding spinners are applied on their own (probed: a label-margin
+      // edit writes labelOptions but never a cellPadding member).
+      padding: ['labelText', 'labelAlignment', 'labelVisibility', 'labelFontFamily', 'labelFontSize', 'labelBold', 'labelItalic', 'labelForeColor', 'labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'],
     };
     for (const keys of Object.values(groups)) {
       if (keys.some((key) => key in changes)) for (const key of keys) changes[key] = data[key];

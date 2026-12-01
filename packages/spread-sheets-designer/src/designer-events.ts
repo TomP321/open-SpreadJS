@@ -72,11 +72,20 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
   const types = [
     events.SelectionChanged, events.ActiveSheetChanged, events.ValueChanged, events.CellChanged,
     events.RangeChanged, events.SheetChanged, events.RowChanged, events.ColumnChanged,
-    events.EditEnded, events.ClipboardChanged,
+    events.EditEnded, events.EditStarting, events.ClipboardChanged,
     events.FloatingObjectSelectionChanged, events.FloatingObjectChanged, events.FloatingObjectRemoved, events.FloatingObjectLoaded,
+    // TASK 147 (battery panels.comments): a raw-API threaded-comment change updates the docked
+    // comment panel live on the trial; ours stayed on "No comments" because the panel only
+    // re-reads on invalidate, so the change event must drive it.
+    events.ThreadedCommentChanged,
     // Pivot changes repaint the contextual ribbon, the docked panel and the Active Field box (TASK 47).
     events.PivotTableChanged, events.PivotTableChanging,
-  ].filter(Boolean);
+    // TASK 147 (battery nameBox.base): a PROGRAMMATIC setActiveCell moves the active cell with no
+    // public selection event — the core announces it only through `EnterCellInternal`, and the trial
+    // re-reads the name box + formula bar from it. Without this listener ours kept showing a stale
+    // "B2" after the sheet moved the active cell programmatically (the trial showed the new "E4").
+    (events as unknown as { EnterCellInternal?: string }).EnterCellInternal,
+  ].filter((name): name is string => Boolean(name));
   for (const type of types) {
     const handler = (): void => schedule();
     try { d.getWorkbook().bind(type, handler); d._workbookHandlers.push([type, handler]); } catch { /* ignore */ }
@@ -104,7 +113,10 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
    * above for the full rule): the docked pivot Field List panel follows the selection while its
    * follow mode is armed; a sheet switch re-reads the new sheet's selection the same way. */
   const pivotFieldListAutoShow = (): void => pivotFieldListFollowSelection(d);
-  for (const type of [events.SelectionChanged, events.ActiveSheetChanged]) {
+  // TASK 147 (battery panels.pivot): a PROGRAMMATIC active-cell move onto a pivot opens the Field
+  // List on the trial, and that path announces itself only via EnterCellInternal (no public
+  // SelectionChanged), so the auto-show must listen to it too.
+  for (const type of [events.SelectionChanged, events.ActiveSheetChanged, (events as unknown as { EnterCellInternal?: string }).EnterCellInternal].filter((name): name is string => Boolean(name))) {
     try { d.getWorkbook().bind(type, pivotFieldListAutoShow); d._workbookHandlers.push([type, pivotFieldListAutoShow]); } catch { /* ignore */ }
   }
   // A cell button (style.cellButtons) command that names a designer command runs through the designer.

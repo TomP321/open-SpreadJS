@@ -203,10 +203,21 @@ describe('TASK 77 clearTableStyle (paint-safe cleared table, trial style-cleared
     expect(sheet.getValue(1, 1)).toBe(120);
   });
 
-  it('leaves a selection outside every table without side effects', () => {
+  it('creates a default table over a selection outside every table (battery clearTableStyle, r8)', () => {
+    // TASK 144 (battery `clearTableStyle` on a table-less selection): the official CLEAR from
+    // the Format-as-Table gallery CREATES a table spanning the SELECTION exactly, default
+    // medium2, showResizeHandle true, unset reservedElement null — the pre-TASK-144
+    // "no side effects" reading came from the stale r5 probe.
     sheet.setSelection(9, 9, 1, 1);
-    const before = JSON.stringify(sheetJson(sheet).tables);
+    const before = JSON.parse(JSON.stringify(sheetJson(sheet).tables)) as Record<string, unknown>[];
     clearTableStyleOfSelection(designer);
-    expect(JSON.stringify(sheetJson(sheet).tables)).toBe(before);
+    const tables = sheetJson(sheet).tables as Record<string, any>[];
+    expect(tables).toHaveLength(before.length + 1);
+    expect(tables[0]).toEqual(before[0]); // the existing table is untouched
+    const created = tables[1];
+    expect(created).toMatchObject({ row: 9, col: 9, rowCount: 1, colCount: 1, style: 'medium2', showResizeHandle: true });
+    // Supervisor probe 2026-11-30 (official): `reservedElement` is a value-less own member, so it is ABSENT from the
+    // JSON text this test reads (sheetJson stringifies) — the TASK 144 battery had normalised it to null.
+    expect('reservedElement' in created).toBe(false);
   });
 });

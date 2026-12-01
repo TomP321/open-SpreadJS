@@ -30,10 +30,32 @@ interface FormulaCommitCommand {
   sheetKey: number;
 }
 
+/**
+ * TASK 139 (battery `dsn.insertRows`/`dsn.insertColumns`/`dsn.deleteRows`/`dsn.deleteColumns`/
+ * `dsn.hideRows`, official `getUndoStack` cmds): the trial names the stack entry of a Designer
+ * action with the command the trial itself registers for it — the context-menu command for the
+ * row/column structure actions, `Designer.hideRows` for hiding rows. The bridge records those
+ * names via `_historyCmd` so `getUndoStack()` reads the same on both sides.
+ */
+const officialHistoryLabels: Record<string, string> = {
+  insertSheetRows: 'gc.spread.contextMenu.insertRows',
+  insertRows: 'gc.spread.contextMenu.insertRows',
+  insertSheetColumns: 'gc.spread.contextMenu.insertColumns',
+  insertColumns: 'gc.spread.contextMenu.insertColumns',
+  deleteSheetRows: 'gc.spread.contextMenu.deleteRows',
+  deleteRows: 'gc.spread.contextMenu.deleteRows',
+  deleteSheetColumns: 'gc.spread.contextMenu.deleteColumns',
+  deleteColumns: 'gc.spread.contextMenu.deleteColumns',
+  hideRows: 'Designer.hideRows',
+};
+
 export function runUndoable(d: Designer, commandName: string, args: Record<string, unknown>): void {
   const sheet = activeSheet(d);
   const before = JSON.stringify(sheet.toJSON());
-  d.getWorkbook().commandManager().execute({ cmd: '__designerUndoable', actionName: commandName, args, before, sheetKey: undoSheetKey(d, sheet) });
+  const options: Record<string, unknown> = { cmd: '__designerUndoable', actionName: commandName, args, before, sheetKey: undoSheetKey(d, sheet) };
+  const label = officialHistoryLabels[commandName];
+  if (label) options._historyCmd = label;
+  d.getWorkbook().commandManager().execute(options);
   d.invalidate();
 }
 export function applyUndoableAction(d: Designer, name: string, args: Record<string, unknown>): boolean | void {
@@ -54,19 +76,26 @@ export function installUndoBridge(d: Designer): void {
       if (isUndo) {
         if (options.before) sheet.fromJSON(JSON.parse(options.before));
         d.invalidate();
-        return true;
+        // TASK 139 (battery `dsn.*` official stepRets): the trial's Designer commands report
+        // `undefined` from their undo replay — `Designer.hideRows` is the measured exception
+        // (undo=true, redo=undefined).
+        return options.actionName === 'hideRows' ? true : undefined;
       }
       if (options.after) {
         sheet.fromJSON(JSON.parse(options.after));
         d.invalidate();
-        return true;
+        return undefined; // redo replay: the trial's Designer commands report nothing (dsn stepRets)
       }
       const result = applyBuiltin(d, options.actionName, options.args ?? {});
       options.after = JSON.stringify(sheet.toJSON());
       d.invalidate();
-      return result !== false;
+      return result === false ? false : undefined;
     },
   });
+  // TASK 139 (battery `ui.type_enter` official `after.um.cmds=['editCell']`, fresh-page probe
+  // 2026-11-29 — round 1's 'Designer.deleteLeftCells' label came from a cross-case-contaminated
+  // page where the official keyboard input no-oped): the trial hosts the cell-edit commit under
+  // the CORE `editCell` command; the Designer installs no override.
 }
 export function undoSheetKey(d: Designer, sheet: Worksheet): number {
   let key = d._undoSheetIds.get(sheet);
@@ -115,7 +144,7 @@ export function installFormulaCommit(d: Designer): void {
   });
 }
 /** Commits formula-bar text through the undoable bridge (snapshots the sheet JSON first). */
-export function commitFormula(d: Designer, text: string): void {
+export function commitFormula(d: Designer, text: string, move?: 'down' | 'right'): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
   const before = JSON.stringify(sheet.toJSON());
@@ -125,5 +154,19 @@ export function commitFormula(d: Designer, text: string): void {
       cmd: '__designerFormulaCommit', row, col, value: text, before, array, sheetKey: undoSheetKey(d, sheet),
     });
   } catch (error) { d.showMessageBox(String(error), messageText(d, 'error', 'Error'), 3); }
+  // TASK 147 (official battery): Enter in the formula bar commits and moves the active cell
+  // DOWN, Tab commits and moves it RIGHT (probe t147 fbTab: A22 "77" + Tab -> value committed,
+  // active B22). The ✓ button passes no move. Multi-cell selections keep the block.
+  if (move) {
+    const sel = sheet.getSelections();
+    const single = sel.length === 1 && sel[0].rowCount === 1 && sel[0].colCount === 1;
+    if (single) {
+      const targetRow = move === 'down' ? Math.min(row + 1, sheet.getRowCount() - 1) : row;
+      const targetCol = move === 'right' ? Math.min(col + 1, sheet.getColumnCount() - 1) : col;
+      const view = extendView<{ _userSetActiveCell?: (row: number, col: number) => void }, object>(sheet);
+      if (view._userSetActiveCell) view._userSetActiveCell(targetRow, targetCol);
+      else sheet.setActiveCell(targetRow, targetCol);
+    }
+  }
   d.invalidate();
 }

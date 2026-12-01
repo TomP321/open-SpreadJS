@@ -206,6 +206,8 @@ export class CalcEngine implements EvalHost {
   recalculating = false;
   minimal = false;
   orderCounter = 0;
+  /** TASK 141: number of registered formulas whose text contains '[' (possible structured references). */
+  bracketFormulaCount = 0;
   lastParsed: { text: string; r1c1: boolean; ast: AstNode; language?: string } | undefined;
   nameDepth = 0;
 
@@ -628,6 +630,15 @@ export class CalcEngine implements EvalHost {
   }
   /** Rebuilds formulas after table definitions changed. */
   tablesChanged(): void {
+    /* TASK 141 (performance regression check): a table-touching cell write (e.g. editing a table
+     * header cell — TASK 132 renames the bound column and calls `_tablesChanged`) ran a FULL
+     * dependency-graph rebuild + recalculation: scanning every stored cell of every sheet
+     * (`.probe/t141/p-recalc.cpuprofile`: editing one Elenco header cell rebuilt the graph of the
+     * 50k-row sheet → the parameter-cell recalc went 98 ms at TASK 119 to 441-513 ms). Only
+     * formulas can depend on a table definition, and only through STRUCTURED references — whose
+     * text always contains '[' — so a workbook without bracketed formula text needs no rebuild;
+     * the graph and its cached values stay exactly as they are. */
+    if (!this.bracketFormulaCount) return;
     this.rebuildFormulas(true);
   }
 

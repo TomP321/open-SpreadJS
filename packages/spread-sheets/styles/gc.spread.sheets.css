@@ -24,7 +24,9 @@
 .opensheets-host .gc-scroll-arrowDown::after { border-top-color: #7f7f7f; left: 3px; top: 5px; }
 .opensheets-host .gc-scroll-arrowLeft::after { border-right-color: #7f7f7f; top: 3px; left: 0; }
 .opensheets-host .gc-scroll-arrowRight::after { border-left-color: #7f7f7f; top: 3px; left: 5px; }
-.opensheets-host .gc-hscrollbar-splitter { position: absolute; width: 8px; cursor: col-resize; }
+/* TASK 133 (tab-strip grip probe): the trial's col-resize cursor zone around the splitter grip is
+ * ~28 px wide (measured x 680..708 at the strip edge, centred on the visible dots) — ours was 8 px. */
+.opensheets-host .gc-hscrollbar-splitter { position: absolute; width: 32px; cursor: col-resize; }
 .opensheets-host .gc-contextmenu { position: absolute; z-index: 10; min-width: 170px; padding: 3px 0; background: #fff; color: #444; border: 1px solid #aaa; box-shadow: 2px 3px 5px #0003; font: 12px Arial; }
 .opensheets-host .gc-contextmenu-menuitem { display: block; width: 100%; border: 0; padding: 7px 24px; background: transparent; color: inherit; text-align: left; font: inherit; }
 .opensheets-host .gc-contextmenu-menuitem:hover { background: #e1e1e1; }
@@ -95,11 +97,19 @@
 .opensheets-host .opensheets-floating-content { width: 100%; height: 100%; overflow: hidden; }
 .opensheets-host .opensheets-floating-object.selected { outline: 1px solid #777; }
 .opensheets-host .opensheets-slicer.selected { outline: none; }
-.opensheets-host .opensheets-floating-handle { display: none; position: absolute; width: 7px; height: 7px; margin: -4px; border: 1px solid #808080; background: white; box-sizing: border-box; }
+.opensheets-host .opensheets-floating-handle { display: none; position: absolute; width: 13px; height: 13px; margin: -6.5px; box-sizing: border-box; }
+/* TASK 133: the trial's resize cursor zone around a floating-object handle is ~13 px wide
+ * (measured ±6 px around the handle centre on `?side=official&platform=win`); the painted
+ * square stays 7 px, centred inside the larger transparent hit box. */
+.opensheets-host .opensheets-floating-handle::before { content: ''; position: absolute; left: 3px; top: 3px; width: 7px; height: 7px; border: 1px solid #808080; background: white; box-sizing: border-box; }
 .opensheets-host .selected.resizable .opensheets-floating-handle { display: block; }
-.opensheets-host .handle-nw { left: 0; top: 0; cursor: nw-resize; }.opensheets-host .handle-n { left: 50%; top: 0; cursor: n-resize; }.opensheets-host .handle-ne { left: 100%; top: 0; cursor: ne-resize; }.opensheets-host .handle-w { left: 0; top: 50%; cursor: w-resize; }.opensheets-host .handle-e { left: 100%; top: 50%; cursor: e-resize; }.opensheets-host .handle-sw { left: 0; top: 100%; cursor: sw-resize; }.opensheets-host .handle-s { left: 50%; top: 100%; cursor: s-resize; }.opensheets-host .handle-se { left: 100%; top: 100%; cursor: se-resize; }
-.opensheets-host .opensheets-shape-rotate { position: absolute; left: 50%; top: -18px; width: 9px; height: 9px; margin: -4.5px; border: 1px solid #4472c4; border-radius: 50%; background: white; cursor: grab; box-sizing: border-box; }
-.opensheets-host .opensheets-shape-rotate::before { content: ''; position: absolute; left: 50%; top: 9px; width: 1px; height: 9px; background: #4472c4; }
+/* TASK 133: cursor names measured on the trial: edge handles are two-way (`ns-`/`ew-resize`), not one-way. */
+.opensheets-host .handle-nw { left: 0; top: 0; cursor: nw-resize; }.opensheets-host .handle-n { left: 50%; top: 0; cursor: ns-resize; }.opensheets-host .handle-ne { left: 100%; top: 0; cursor: ne-resize; }.opensheets-host .handle-w { left: 0; top: 50%; cursor: ew-resize; }.opensheets-host .handle-e { left: 100%; top: 50%; cursor: ew-resize; }.opensheets-host .handle-sw { left: 0; top: 100%; cursor: sw-resize; }.opensheets-host .handle-s { left: 50%; top: 100%; cursor: ns-resize; }.opensheets-host .handle-se { left: 100%; top: 100%; cursor: se-resize; }
+/* TASK 133: selected object body shows the four-arrow `move` cursor on the trial; the rotate
+ * handle sits 20 px above the top edge, 2 px left of centre, and shows `crosshair` (measured). */
+.opensheets-host .opensheets-floating-object.selected, .opensheets-host .opensheets-floating-object.selected .opensheets-floating-content { cursor: move; }
+.opensheets-host .opensheets-shape-rotate { position: absolute; left: calc(50% - 2px); top: -20px; width: 9px; height: 9px; margin: -4.5px; border: 1px solid #4472c4; border-radius: 50%; background: white; cursor: crosshair; box-sizing: border-box; }
+.opensheets-host .opensheets-shape-rotate::before { content: ''; position: absolute; left: 50%; top: 10px; width: 1px; height: 11px; background: #4472c4; }
 .opensheets-formula-input { min-height: 20px; padding: 3px; box-sizing: border-box; font: 11pt Calibri; white-space: pre-wrap; outline: none; background: white; color: black; }
 .opensheets-name-input { width: 100%; height: 100%; min-height: 22px; border: 1px solid #ccc; padding: 2px 4px; box-sizing: border-box; font: 11pt Calibri; }
 .opensheets-status-bar { display: flex; gap: 16px; align-items: center; min-height: 22px; border-top: 1px solid #ccc; background: #f6f6f6; font: 12px 'Segoe UI', Arial; color: #444; padding: 0 8px; box-sizing: border-box; }

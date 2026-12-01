@@ -35,6 +35,7 @@ import {
   drawCommentIndicator,
   drawDataBar,
   drawFilterButtons,
+  drawResizeGuide,
   drawTableHandles,
   drawText,
   drawValidationHighlight,
@@ -105,6 +106,9 @@ export class WorkbookRenderer {
   width = 0; height = 0; viewWidth = 0; viewHeight = 0;
   /** Cell button currently under the pointer (drawn with its hover background). */
   hoverButton?: { row: number; col: number; index: number };
+  /** Sheet-tab index whose label is hovered in the tab strip (TASK 133: the trial bolds the
+   * label of a hovered non-active tab; the active tab already draws bold, so nothing changes). */
+  hoverTab?: number;
   hoverCell?: { row: number; col: number };
   viewportX = 0; viewportY = 0; tabVertical = false; tabPosition = 0; hscrollExtent = 0; tabStripOverflow = false;
   /** Tab pitch rectangles along the strip axis (x = start including its separator), used by drag-and-drop. */
@@ -248,6 +252,9 @@ export class WorkbookRenderer {
       if (this.currentSheet) this.offsets.set(this.currentSheet, [this.scrollX, this.scrollY]);
       [this.scrollX, this.scrollY] = this.offsets.get(s) ?? [0, 0];
       this.currentSheet = s; this.styleCache.clear(); this.fullDirty = true;
+      // TASK 138 (battery `n-ctrl-page-down`): first render of a sheet materializes its area
+      // default styles in `toJSON()` — exactly where the trial creates the sheet view.
+      s._openDefaultNodes();
     }
     this.width = this.root.clientWidth; this.height = this.root.clientHeight;
     const opts = this.workbook.options;
@@ -287,7 +294,7 @@ export class WorkbookRenderer {
     Object.assign(stripEdge.style, { top: `${geometry.viewportY + this.viewHeight}px`, left: `${geometry.viewportX + geometry.stripWidth}px`, width: `${Math.max(0, this.viewWidth - geometry.stripWidth)}px`, display: opts.tabStripVisible && !tableSheetBand && geometry.stripWidth < this.viewWidth ? '' : 'none' });
     stripEdge.style.background = '#ababab';
     const split = this.root.querySelector<HTMLElement>('.gc-hscrollbar-splitter')!;
-    Object.assign(split.style, { top: `${geometry.viewportY + this.viewHeight}px`, left: `${geometry.stripX + geometry.stripLength - 4}px`, height: `${geometry.stripHeight}px`, display: geometry.splitter && opts.tabStripVisible && !tableSheetBand ? '' : 'none' });
+    Object.assign(split.style, { top: `${geometry.viewportY + this.viewHeight}px`, left: `${geometry.stripX + geometry.stripLength - 32}px`, height: `${geometry.stripHeight}px`, display: geometry.splitter && opts.tabStripVisible && !tableSheetBand ? '' : 'none' });
     this.vertical.root.style.display = opts.showVerticalScrollbar && !tableSheetBand ? '' : 'none';
     Object.assign(this.vertical.root.style, { left: `${geometry.viewportX + this.viewWidth + 4}px`, top: `${geometry.viewportY}px`, height: `${this.viewHeight}px` });
     this.horizontal.root.style.display = opts.showHorizontalScrollbar && !tableSheetBand ? '' : 'none';
@@ -386,6 +393,12 @@ export class WorkbookRenderer {
   /** Table corner handles (bottom-right triangle) shown when the selection is inside the table. */
   drawTableHandles(): void {
     drawTableHandles(this);
+  }
+  /** Dotted feedback lines painted while a row/column boundary is dragged (TASK 133): `at` is the
+   * dragged edge, `start` the row/column's stationary edge, both in view pixels; unset when idle. */
+  resizeGuide?: { row: boolean; start: number; at: number };
+  drawResizeGuide(): void {
+    drawResizeGuide(this);
   }
   /** Handle rectangles for table resize hit-testing (view pixels). */
   readonly _tableHandles: { name: string; x: number; y: number; size: number }[] = [];
@@ -678,13 +691,27 @@ export class WorkbookRenderer {
   }
   showCell(row: number, col: number, vertical = 3, horizontal = 3): void {
     const s = this.sheet!;
+    // TASK 138 (battery `s-ctrl-shift-end`, Windows): when the scroll brings a row/column to the
+    // BOTTOM/RIGHT edge the trial stops at a ROW/COLUMN boundary — the first slot that is fully
+    // visible — so Ctrl+Shift+End on a 100-row sheet in the 551 px row area lands on top 73
+    // (27 rows that fit fully), not on the pixel-aligned 72 (`start + size - available` = 1449 px,
+    // mid row 72).
+    const alignToSlot = (axis: AxisLayout, leading: number, value: number): number => {
+      let low = Math.max(0, leading), high = axis.count;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (axis.prefixSum(mid) < value) low = mid + 1;
+        else high = mid;
+      }
+      return axis.prefixSum(low);
+    };
     const offset = (axis: AxisLayout, index: number, origin: number, extent: number, current: number, leading: number, position: number) => {
       if (index < leading) return current;
       const start = axis.prefixSum(index) - axis.prefixSum(leading), size = axis.getSize(index), available = (extent - origin) / this.zoom - axis.prefixSum(leading);
       if (position === 0) return start;
       if (position === 1) return start - (available - size) / 2;
-      if (position === 2) return start - available + size;
-      return start < current ? start : start + size > current + available ? start + size - available : current;
+      if (position === 2) return alignToSlot(axis, leading, start - available + size);
+      return start < current ? start : start + size > current + available ? alignToSlot(axis, leading, start + size - available) : current;
     };
     this.setScroll(offset(s._columnLayout(), col, this.headerWidth, this.viewWidth, this.scrollX, s.frozenColumnCount(), horizontal), offset(s._rowLayout(), row, this.headerHeight, this.viewHeight, this.scrollY, s.frozenRowCount(), vertical));
   }

@@ -61,7 +61,7 @@ describe('TASK 112 Ctrl+D / Ctrl+R fill', () => {
     expect([s.getValue(10, 1), s.getValue(11, 1)], 'both filled cells cleared at once').toEqual([null, null]);
     expect(s.getValue(9, 1), 'the fill source survives').toBe(240);
   });
-  it('records nothing on an unchanged commit (trial: re-typing the same content adds no undo step)', () => {
+  it('records a step on a command-level unchanged commit (TASK 139 battery `g1.editCell_sameValue`: the trial records even an identical re-commit — cmds=[\'editCell\'], dStack=1)', () => {
     const host = document.createElement('div');
     const wb = new Workbook(host);
     const s = wb.getActiveSheet();
@@ -70,14 +70,15 @@ describe('TASK 112 Ctrl+D / Ctrl+R fill', () => {
     s.setSelection(9, 1, 1, 1);
     cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 9, col: 1, newValue: 'hello' });
     expect(um.getUndoStack().length, 'a real edit records one step').toBe(1);
-    // Re-committing the identical value must NOT push a second record (the trial's Ctrl+Z count).
     cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 9, col: 1, newValue: 'hello' });
-    expect(um.getUndoStack().length, 'an unchanged commit records nothing').toBe(1);
-    // A Date re-commit with the same instant is also unchanged.
+    expect(um.getUndoStack().length, 'the trial records the identical command-level re-commit too').toBe(2);
+    expect(um.undo(), 'and its undo restores the state').toBe(true);
+    expect(um.getUndoStack().length).toBe(1);
+    // A Date re-commit with the same instant is recorded the same way.
     const d = new Date(2024, 11, 31);
     cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 9, col: 2, newValue: d });
     const n = um.getUndoStack().length;
     cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 9, col: 2, newValue: new Date(2024, 11, 31) });
-    expect(um.getUndoStack().length, 'the same instant is unchanged').toBe(n);
+    expect(um.getUndoStack().length, 'the same instant is recorded as a step too').toBe(n + 1);
   });
 });

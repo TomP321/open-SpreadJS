@@ -1018,7 +1018,15 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   it('setHyperlink attaches the link read back by getHyperlink', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setHyperlink(1, 1, { url: 'https://a/', text: 'A' });
-    expect(sheet.getHyperlink(1, 1)).toMatchObject({ url: 'https://a/', text: 'A' });
+    // TASK 136 (battery key ui-comment-hl, `.probe/t136/batt4-official.json` dt.0.1): the trial
+    // keeps only the canonical IHyperlink members — an extra `text` is dropped, and getHyperlink
+    // answers {url, tooltip:'', target:0, drawUnderline:true, command:''}.
+    const link = sheet.getHyperlink(1, 1) as Record<string, unknown>;
+    expect(link.url).toBe('https://a/');
+    expect(link.text).toBeUndefined();
+    expect(link.tooltip).toBe('');
+    expect(link.target).toBe(0);
+    expect(link.drawUnderline).toBe(true);
   });
   it('setRowCount resizes the viewport height read by getRowCount', () => {
     const sheet = new Workbook().getActiveSheet();

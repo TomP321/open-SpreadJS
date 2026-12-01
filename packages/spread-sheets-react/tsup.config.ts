@@ -16,7 +16,8 @@ export default [
     entry: ['src/index.tsx'],
     format: ['esm', 'cjs'],
     dts: true,
-    clean: true,
+    // No `clean`: the configs run concurrently and it deleted the script-tag build's
+    // `gc.spread.sheets.react.min.js` when that one finished first (release check 2026-11-30).
     external: ['react', 'react-dom', '@mescius/spread-sheets'],
   },
   {

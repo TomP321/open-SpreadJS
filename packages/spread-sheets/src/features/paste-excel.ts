@@ -46,6 +46,10 @@ export interface PastedCellStyle {
   /** Number format from `mso-number-format`. */
   formatter?: string;
   wordWrap?: boolean;
+  /** TASK 136 (battery key ui-comment-date-copy): set when the declaration list mentions
+   * `white-space` at all. In the trial's own clipboard flavour (`gc-sjs-clipboard="true"`) a
+   * `nowrap` is a table-layout artefact: the paste then carries NO wordWrap in the record. */
+  wrapDeclared?: boolean;
 }
 
 /** One grid position of a pasted HTML table: `text === null` means "style only, no value". */
@@ -68,6 +72,35 @@ export interface PastedValue {
 /** The trial's paste font size (9 pt = 12 px) and the family it falls back to when the HTML has none. */
 const PASTE_FONT_SIZE = '12';
 const PASTE_FONT_FAMILY = "'Segoe UI', Helvetica, Verdana, sans-serif";
+/**
+ * TASK 136 (battery ui-excel-paste): the fallback when the pasted document has no `<style>` block.
+ * TASK 142 (battery key ui-excel-paste, Firefox): the trial reads it from the ENGINE — Chromium
+ * answers `'Times New Roman'`, Firefox `serif` (the generic name, unquoted) — so measure the
+ * document's default font instead of hard-coding Chromium's answer.
+ */
+/**
+ * The engine default family, shaped the way the trial writes it: quotes only when the name has
+ * spaces (Chromium `Times New Roman` → `'Times New Roman'`, Firefox `serif` stays bare).
+ * Probed per call (pastes are rare; unit tests can stub `getComputedStyle` per test).
+ */
+function pasteFontBrowserDefault(): string {
+  let family = PASTE_FONT_BROWSER_DEFAULT_FALLBACK;
+  try {
+    const probe = document.createElement('span');
+    probe.style.display = 'none';
+    // `font: initial` escapes the app stylesheet's font-family and lands on the engine default.
+    probe.style.font = 'initial';
+    probe.textContent = ' ';
+    document.body.appendChild(probe);
+    const f = getComputedStyle(probe).fontFamily;
+    probe.remove();
+    const first = (f ?? '').split(',')[0]?.trim();
+    if (first) family = first;
+  } catch { /* non-DOM environment: keep the fallback */ }
+  const bare = family.replace(/^['"]|['"]$/g, '');
+  return /\s/.test(bare) ? `'${bare}'` : bare;
+}
+const PASTE_FONT_BROWSER_DEFAULT_FALLBACK = "'Times New Roman'";
 
 /** A decoded style while it is still being assembled (the px size is folded into `font` later). */
 type DraftStyle = PastedCellStyle & { family?: string; sizePx?: string };
@@ -120,7 +153,7 @@ function unescapeFormat(value: string): string {
 }
 
 /** Apply one `a:b;c:d` declaration list onto a style object. */
-function applyDeclarations(style: DraftStyle, declarations: string): void {
+function applyDeclarations(style: DraftStyle, declarations: string, flavor = false): void {
   for (const part of declarations.split(';')) {
     const at = part.indexOf(':');
     if (at < 1) continue;
@@ -159,8 +192,11 @@ function applyDeclarations(style: DraftStyle, declarations: string): void {
         break;
       case 'white-space':
         // `white-space:nowrap` (the trial's own copy writes it) keeps the cell unwrapped; anything
-        // else wraps, which is what the trial stores for a plain Excel table cell.
-        if (/nowrap/i.test(value)) style.wordWrap = false;
+        // else wraps, which is what the trial stores for a plain Excel table cell. In the trial's
+        // own flavour (TASK 136, battery ui-comment-date-copy) the declaration is recorded but
+        // never becomes a wordWrap in the paste.
+        style.wrapDeclared = true;
+        if (/nowrap/i.test(value)) style.wordWrap = flavor ? undefined : false;
         else if (/normal|pre|break/i.test(value)) style.wordWrap = true;
         break;
       default: break;
@@ -169,7 +205,7 @@ function applyDeclarations(style: DraftStyle, declarations: string): void {
 }
 
 /** CSS of the pasted document → class selector rules (only the properties we can carry). */
-function classRules(doc: Document): RuleMap {
+function classRules(doc: Document, flavor: boolean): RuleMap {
   const rules: RuleMap = new Map();
   for (const style of doc.querySelectorAll('style')) {
     const css = style.textContent ?? '';
@@ -179,7 +215,7 @@ function classRules(doc: Document): RuleMap {
         const name = selector.trim().replace(/^\./, '');
         if (!/^[\w-]+$/.test(name)) continue; // element/pseudo selectors carry nothing we support
         const draft = {} as DraftStyle;
-        applyDeclarations(draft, declarations);
+        applyDeclarations(draft, declarations, flavor);
         rules.set(name, Object.assign(rules.get(name) ?? {}, draft));
       }
     }
@@ -221,7 +257,17 @@ export function parseExcelHtml(html: string): PastedCell[][] | null {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const rows = [...doc.querySelectorAll('table tr')];
   if (!rows.length) return null;
-  const rules = classRules(doc);
+  // TASK 136 (battery key ui-comment-date-copy): the trial recognises its OWN clipboard payload
+  // (`gc-sjs-clipboard="true"`) — for it the `white-space` declarations are not carried as wordWrap.
+  const flavor = !!doc.querySelector('table[gc-sjs-clipboard]');
+  const rules = classRules(doc, flavor);
+  // TASK 136 (battery key ui-excel-paste, `.probe/t136/batt3-official.json`): when the pasted HTML
+  // carries NO `<style>` block at all, the trial reads the cells' font from the browser default —
+  // 16 px 'Times New Roman' — not from its own 12 px 'Segoe UI' default (which applies when the
+  // document has a style block, measured in TASK 112 `.probe/t112`).
+  const pasteDefault = doc.querySelector('style')
+    ? { size: PASTE_FONT_SIZE, family: PASTE_FONT_FAMILY }
+    : { size: '16', family: pasteFontBrowserDefault() };
   // Which columns a `rowspan` still covers, and the style of the cell that covers them (the trial
   // gives a covered position the ANCHOR's style, without a value).
   const pending = new Map<number, { rows: number; style?: PastedCellStyle }>();
@@ -249,12 +295,12 @@ export function parseExcelHtml(html: string): PastedCell[][] | null {
         const rule = rules.get(name);
         if (rule) Object.assign(draft, rule);
       }
-      applyDeclarations(draft, td.getAttribute('style') ?? '');
+      applyDeclarations(draft, td.getAttribute('style') ?? '', flavor);
       const color = fontTagColor(td);
       if (color) draft.foreColor = color;
-      // The trial writes an explicit font on every pasted cell: its 9 pt size, the family from the
-      // HTML when it has one, its own default family otherwise.
-      draft.font = [draft.fontWeight === '700' ? '700' : '', draft.fontStyle ?? '', `${draft.sizePx ?? PASTE_FONT_SIZE}px`, draft.family ?? PASTE_FONT_FAMILY]
+      // The trial writes an explicit font on every pasted cell: its size, the family from the
+      // HTML when it has one, the document default otherwise (see `pasteDefault` above).
+      draft.font = [draft.fontWeight === '700' ? '700' : '', draft.fontStyle ?? '', `${draft.sizePx ?? pasteDefault.size}px`, draft.family ?? pasteDefault.family]
         .filter(Boolean).join(' ');
       const style = { ...draft } as PastedCellStyle & Partial<DraftStyle>;
       delete style.family;

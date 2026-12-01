@@ -115,6 +115,59 @@ export class Events {
   static ValueChanged = 'ValueChanged';
   static ViewZoomed = 'ViewZoomed';
   static ViewZooming = 'ViewZooming';
+  // TASK 134 battery 6 probe `batt6.eventNames` / `batt6b.bound`: the trial's runtime
+  // Events object exposes these names beyond the public d.ts; real apps bind them
+  // (WorksheetDataChanged, ActiveCellChanged, WorkbookUndo/Redo show up in official
+  // samples), so our enum covers the same vocabulary.
+  static ActiveCellChanged = 'ActiveCellChanged';
+  static AfterFromSnapshot = 'AfterFromSnapshot';
+  static BeforeDragDrop = 'BeforeDragDrop';
+  static ChartClicked = 'ChartClicked';
+  static DataChartClicked = 'DataChartClicked';
+  static DrawingElementZIndexChanged = 'DrawingElementZIndexChanged';
+  static DropdownSpreadKeyboardEnter = 'DropdownSpreadKeyboardEnter';
+  static DropdownSpreadMouseClick = 'DropdownSpreadMouseClick';
+  static DropdownSpreadTouchTap = 'DropdownSpreadTouchTap';
+  static EditEnd = 'EditEnd';
+  static EditStarted = 'EditStarted';
+  static FloatingElementSelected = 'FloatingElementSelected';
+  static FormulaTextboxEditEnded = 'FormulaTextboxEditEnded';
+  static FormulaTextboxEditStarted = 'FormulaTextboxEditStarted';
+  static FormulaTextBoxCaretChanged = 'FormulaTextBoxCaretChanged';
+  static FormulaTextBoxTextChanged = 'FormulaTextBoxTextChanged';
+  static FormulaTextBoxUpdatePosition = 'FormulaTextBoxUpdatePosition';
+  static HyperlinkOpening = 'HyperlinkOpening';
+  static PasteEnd = 'PasteEnd';
+  static PivotTableAdded = 'PivotTableAdded';
+  static PivotTableFormatClick = 'PivotTableFormatClick';
+  static ProgressChanged = 'ProgressChanged';
+  static ReportPaginationPageChanged = 'ReportPaginationPageChanged';
+  static ReportPaginationSettingChanged = 'ReportPaginationSettingChanged';
+  static ReportSheetModeChanged = 'ReportSheetModeChanged';
+  static ReportSheetTemplateRangeChanged = 'ReportSheetTemplateRangeChanged';
+  static SheetTabAllSheetsListContextMenuOpened = 'SheetTabAllSheetsListContextMenuOpened';
+  static SheetTabAllSheetsListContextMenuOpening = 'SheetTabAllSheetsListContextMenuOpening';
+  static TableSheetColHeaderRowCountChanged = 'TableSheetColHeaderRowCountChanged';
+  static TableSheetGroupFieldSetting = 'TableSheetGroupFieldSetting';
+  static UserZooming = 'UserZooming';
+  static WorkbookRedo = 'WorkbookRedo';
+  static WorkbookUndo = 'WorkbookUndo';
+  static WorksheetDataChanged = 'WorksheetDataChanged';
+  // Runtime-internal names the trial also exposes on Events (probe `batt6.eventNames`);
+  // apps do not bind them, they keep the vocabulary aligned.
+  static ActiveSheetChangedInternal = 'ActiveSheetChangedInternal';
+  static ActiveSheetChangingInternal = 'ActiveSheetChangingInternal';
+  static CustomNameChangedInternal = 'CustomNameChangedInternal';
+  static EnterCellInternal = 'EnterCellInternal';
+  static InternalSelectionChanging = 'InternalSelectionChanging';
+  static ScenarioChangedInternal = 'ScenarioChangedInternal';
+  static SelectionChangedForPresenceInternal = 'SelectionChangedForPresenceInternal';
+  static SheetBackgroundChangedInternal = 'SheetBackgroundChangedInternal';
+  static SheetOptionsChangedInternal = 'SheetOptionsChangedInternal';
+  static ShapeDragEndedInternal = 'ShapeDragEndedInternal';
+  static ShapeDragStartedInternal = 'ShapeDragStartedInternal';
+  static ThreadedCommentChangedInternal = 'ThreadedCommentChangedInternal';
+  static WorkbookOptionsChangedInternal = 'WorkbookOptionsChangedInternal';
 }
 
 export interface ModelEvent {

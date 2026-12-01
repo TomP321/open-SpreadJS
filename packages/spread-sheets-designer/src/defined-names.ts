@@ -112,16 +112,28 @@ export function validDefinedName(name: string): boolean {
   for (const letter of cell[1]!.toUpperCase()) column = column * 26 + letter.charCodeAt(0) - 64;
   return column > 16384 || Number(cell[2]) > 1048576;
 }
+/* TASK 149 (ex/new-name dup-name/bad-name/empty-name/bad-ref-ok, official): the trial's New Name
+ * validation — exact texts and boxes; a bad Refer to is NOT validated (probed: an unparseable
+ * reference closes the dialog and stores nothing). Each error carries a `messageKey` so the
+ * Designer shows the localized resource text in a 'SpreadJS Designer' box. */
+function nameError(key: string, text: string): Error {
+  const error = new Error(text) as Error & { messageKey?: string };
+  error.messageKey = key;
+  return error;
+}
 export function validateDefinedName(workbook: Workbook, data: Record<string, unknown>, previousId?: string): void {
   const name = String(data.name ?? '').trim(), scope = String(data.scope ?? 'Workbook'), formula = String(data.refersTo ?? '').trim();
-  if (!validDefinedName(name)) throw new Error('Enter a valid name that is not a cell reference.');
-  if (!formula || formula === '=') throw new Error('Enter a reference or formula.');
+  if (!name) throw nameError('nameNotValid', 'The name you entered is not valid.');
+  if (!validDefinedName(name)) throw nameError('nameNotValidOrConflict', 'The name you entered is not valid (wrong syntax or conflict with an existing name).');
+  if (!formula || formula === '=') throw nameError('enterReferenceOrFormula', 'Enter a reference or formula.');
   const entries = definedNames(workbook), previous = entries.find((item) => item.id === previousId);
   if (previous?.readOnly) throw new Error('This name is read-only.');
-  if (entries.some((item) => item.id !== previousId && item.scope === scope && item.name.toLowerCase() === name.toLowerCase())) throw new Error('This name already exists in the selected scope.');
+  if (entries.some((item) => item.id !== previousId && item.scope === scope && item.name.toLowerCase() === name.toLowerCase())) throw nameError('nameAlreadyExists', 'The name you entered already exists. Enter a unique name.');
   nameOwner(workbook, scope);
 }
-export function saveDefinedName(workbook: Workbook, data: Record<string, unknown>, previousId?: string): void {
+/** TASK 146 battery (functions/defineName): a new name anchors to the selection's top-left cell —
+ *  the trial stores `{row:1, col:1}` for a name defined with B2 selected, not `0,0`. */
+export function saveDefinedName(workbook: Workbook, data: Record<string, unknown>, previousId?: string, base?: { row: number; col: number }): void {
   validateDefinedName(workbook, data, previousId);
   const name = String(data.name ?? '').trim(), scope = String(data.scope ?? 'Workbook'), formula = String(data.refersTo ?? '').trim();
   const previous = definedNames(workbook).find((item) => item.id === previousId);
@@ -130,7 +142,7 @@ export function saveDefinedName(workbook: Workbook, data: Record<string, unknown
     const info = owner.getCustomName(previous.name);
     info.set(name, formula.replace(/^=/, ''), info.getRow(), info.getColumn(), String(data.comment ?? ''));
   } else {
-    owner.addCustomName(name, formula, 0, 0, String(data.comment ?? ''));
+    owner.addCustomName(name, formula, base?.row ?? 0, base?.col ?? 0, String(data.comment ?? ''));
     if (previous) nameOwner(workbook, previous.scope).removeCustomName(previous.name);
   }
 }

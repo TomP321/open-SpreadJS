@@ -330,9 +330,11 @@ export const contextualCommandSpecs: Record<string, Spec> = {
   sparklineWeight: { text: r('ribbon.sparkLineDesign.sparklineWeight'), title: r('ribbon.sparkLineDesign.sparklineWeight'), type: 'comboBox', comboWidth: 115 },
   sparklineGroup: { text: r('ribbon.sparkLineDesign.group'), title: r('ribbon.sparkLineDesign.groupTip'), iconClass: 'ribbon-button-sparkline-group', maxWidth: 71 },
   sparklineUnGroup: { text: r('ribbon.sparkLineDesign.unGroup'), title: r('ribbon.sparkLineDesign.unGroupTip'), iconClass: 'ribbon-button-sparkline-ungroup', maxWidth: 84 },
-  clearSparkline: { text: r('ribbon.sparkLineDesign.clear'), title: r('ribbon.sparkLineDesign.clearSparkline'), iconClass: 'ribbon-button-clearall', maxWidth: 86, type: 'dropdown', dropdownMaxWidth: 230 },
-  clearSelectedSparkline: { text: r('ribbon.sparkLineDesign.clearSparkline'), title: r('ribbon.sparkLineDesign.clearSparkline'), iconClass: 'ribbon-button-clearall' },
-  clearSelectedSparklineGroups: { text: r('ribbon.sparkLineDesign.clearSparklineGroup'), title: r('ribbon.sparkLineDesign.clearSparklineGroup'), iconClass: 'ribbon-button-clearall' },
+  /* TASK 151: the Sparkline "Clear" button has its own glyph (red-pink eraser over a blue
+     sparkline, official ink 14x14 in the 16px box) — no longer the Home Clear reuse. */
+  clearSparkline: { text: r('ribbon.sparkLineDesign.clear'), title: r('ribbon.sparkLineDesign.clearSparkline'), iconClass: 'ribbon-button-sparkline-clear', maxWidth: 86, type: 'dropdown', dropdownMaxWidth: 230 },
+  clearSelectedSparkline: { text: r('ribbon.sparkLineDesign.clearSparkline'), title: r('ribbon.sparkLineDesign.clearSparkline'), iconClass: 'ribbon-button-sparkline-clear' },
+  clearSelectedSparklineGroups: { text: r('ribbon.sparkLineDesign.clearSparklineGroup'), title: r('ribbon.sparkLineDesign.clearSparklineGroup'), iconClass: 'ribbon-button-sparkline-clear' },
   /* Trial big button: 55×80 ("Settings" in an "Argument" group; the tab appears
    * without activation, like the cell-sparkline tab — 5188 probe Nov 20). */
   formulaSparklineSetting: { text: r('ribbon.formulaSparklineDesign.settings'), title: r('ribbon.formulaSparklineDesign.settings'), iconClass: 'ribbon-button-formula-sparkline-settings', bigButton: true, maxWidth: 55 },

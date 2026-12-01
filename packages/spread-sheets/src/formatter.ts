@@ -411,10 +411,10 @@ export function applyFormatter(formatter: unknown, value: unknown, data?: Format
   return new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General').format(value, data);
 }
 /** Reads edited text back with the cell's formatter. */
-export function parseWithFormatter(formatter: unknown, text: string): unknown {
-  if (formatter instanceof GeneralFormatter) return formatter.parse(text);
+export function parseWithFormatter(formatter: unknown, text: string, fromSetText = false): unknown {
+  if (formatter instanceof GeneralFormatter) return formatter.parse(text, fromSetText);
   if (formatter instanceof FormatterBase) return formatter.parse(text);
-  return new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General').parse(text);
+  return new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General').parse(text, fromSetText);
 }
 /** Instance surface of `GC.Spread.Formatter.FormatterBase`. */
 export interface FormatterBase {
@@ -627,14 +627,19 @@ export class GeneralFormatter extends FormatterBase {
     if (data) data.content = this.content(text, culture);
     return text;
   }
-  parse(input: string): unknown {
+  parse(input: string, fromSetText = false): unknown {
     const text = input.trim();
     if (!text) return null;
-    if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
+    // TASK 134 (`setText_bool`): the trial's `setText` on a General cell keeps `true`/`false`
+    // as TEXT — only the interactive editor coerces them.
+    if (/^(true|false)$/i.test(text)) return fromSetText ? input : text.toLowerCase() === 'true';
     if (this.pattern === '@') return input;
     const culture = this.culture();
     const general = /^general$/i.test(this.pattern);
-    if ((general || SSF.is_date(this.pattern)) && /[\d]/.test(text)) {
+    // TASK 134 (`setText_date` vs `setText_fmtdate`): `setText` parses dates only when the
+    // cell carries a DATE pattern — a General cell keeps the raw text (`4/5/2024` stays a
+    // string), while the editor (fromSetText = false) still parses them.
+    if ((general || SSF.is_date(this.pattern)) && (!fromSetText || SSF.is_date(this.pattern)) && /[\d]/.test(text)) {
       const date = this.parseDate(text, culture);
       if (date) return date;
     }

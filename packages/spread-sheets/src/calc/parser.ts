@@ -543,7 +543,7 @@ function renderRef(node: RefNode, options: LexOptions): string {
     const externalSheet = node.external.sheet ? `${formatSheetName(node.external.sheet)}!` : '';
     return `${workbook}${externalSheet}${text}`;
   }
-  return node.sheet ? `${formatSheetName(node.sheet)}!${text}` : text;
+  return node.bare ? `!${text}` : node.sheet ? `${formatSheetName(node.sheet)}!${text}` : text;
 }
 
 /** Canonical number literal -> the culture's decimal form (`1.5` -> `1,5`); no-op for '.' cultures. */
@@ -698,16 +698,25 @@ export function translateRefs(node: AstNode, rows: number, columns: number): Ast
         const delta = node.c1Rel ? columns : 0;
         return { ...node, c1: node.c1 + delta, c2: node.c2 + (node.c2Rel ? columns : 0) };
       }
-      return {
+      const shifted = {
         ...node,
         r1: node.r1Rel ? node.r1 + rows : node.r1,
         r2: node.r2Rel ? node.r2 + rows : node.r2,
         c1: node.c1Rel ? node.c1 + columns : node.c1,
         c2: node.c2Rel ? node.c2 + columns : node.c2,
       };
+      if (!node.r1c1 && (shifted.r1 < 0 || shifted.r2 < 0 || shifted.c1 < 0 || shifted.c2 < 0))
+        return { kind: 'error', value: '#REF!' };
+      return shifted;
     }
-    case 'range':
-      return { ...node, start: translateRefs(node.start, rows, columns), end: translateRefs(node.end, rows, columns) };
+    case 'range': {
+      const start = translateRefs(node.start, rows, columns);
+      const end = translateRefs(node.end, rows, columns);
+      // TASK 136 (battery key copyTo-ref-off): a reference shifted off the sheet becomes a #REF!
+      // error node (the official stores `#REF!*2` as the formula text and evaluates to #REF!).
+      if (start.kind === 'error' || end.kind === 'error') return { kind: 'error', value: '#REF!' };
+      return { ...node, start, end };
+    }
     case 'union':
       return { ...node, parts: node.parts.map((part) => translateRefs(part, rows, columns)) };
     case 'intersect':
@@ -912,4 +921,57 @@ function mergeRange(left: AstNode, right: AstNode): AstNode {
     }
   }
   return { kind: 'range', start: left, end: right };
+}
+
+/**
+ * TASK 134 (battery 2 `st.names`, battery 4 `name.namesJSON`, probes `wbRef`/`cross`): the trial's
+ * JSON qualifies every SAME-SHEET, UNQUALIFIED reference inside a custom name's expression with
+ * the owning sheet — `SUM(A1:A5)` is stored as `SUM(Sheet1!A1:A5)`, an expression without any
+ * reference (`42`, `"hi"`) keeps its bare text, and workbook-scoped names get the dangling `!`
+ * the trial writes for them.
+ */
+export function qualifyFormulaRefs(text: string, sheetName: string, r1c1 = false): string {
+  try {
+    const visit = (node: AstNode): AstNode => {
+      if (node.kind === 'error') {
+        // The trial qualifies a stored `#REF!` too: `Sheet1!#REF!` (battery 2 `deleteCol`).
+        return { kind: 'name', name: node.value, sheet: sheetName } as AstNode;
+      }
+      if (node.kind === 'ref') {
+        if (node.external) return node;
+        // TASK 146 (defineName battery): workbook-scoped names render their refs with the trial's
+        // dangling `!` (`!$B$2:$C$5`); a sheet name of `''` cannot render, so mark the node bare.
+        if (!node.sheet) return { ...node, sheet: sheetName, ...(sheetName === '' ? { bare: true } : {}) };
+        if (node.sheet === sheetName) return { ...node, sheet: '' };
+        return node;
+      }
+      switch (node.kind) {
+        case 'range':
+          return { ...node, start: visit(node.start), end: visit(node.end) };
+        case 'union':
+          return { ...node, parts: node.parts.map(visit) };
+        case 'intersect':
+          return { ...node, left: visit(node.left), right: visit(node.right) };
+        case 'binary':
+          return { ...node, left: visit(node.left), right: visit(node.right) };
+        case 'unary':
+          return { ...node, operand: visit(node.operand) };
+        case 'percent':
+          return { ...node, operand: visit(node.operand) };
+        case 'paren':
+          return { ...node, inner: visit(node.inner) };
+        case 'function':
+          return { ...node, args: node.args.map(visit) };
+        case 'spill':
+          return { ...node, ref: visit(node.ref) };
+        case 'call':
+          return { ...node, callee: visit(node.callee), args: node.args.map(visit) };
+        default:
+          return node;
+      }
+    };
+    return astToText(visit(parseFormula(text, { r1c1 })), { r1c1 });
+  } catch {
+    return text;
+  }
 }

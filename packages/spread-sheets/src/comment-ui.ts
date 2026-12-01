@@ -150,6 +150,7 @@ export class CommentUi {
   /** One SVG above the grid carrying every visible comment's connector line (TASK 92 item 3). */
   private connectorSvg?: SVGSVGElement;
   private box?: { row: number; col: number; host: HTMLElement; textarea?: HTMLTextAreaElement; kind: 'comment' | 'thread' };
+  private pointerHook?: (row: number, col: number) => void;
   private card?: HTMLElement;
   private cardCell?: { row: number; col: number };
   private pointerInUi = false;
@@ -165,8 +166,21 @@ export class CommentUi {
     if (!this.layer) {
       this.layer = el('div', PANEL_CLASS, { ...ABSOLUTE, left: '0', top: '0', width: '0', height: '0', zIndex: '6' });
       this.view.root.append(this.layer);
+      // TASK 136 (battery keys ui-comment-date-copy, ui-comment-hl, ui-cobj-hl, ui-comment-date):
+      // the trial's active comment intercepts clicks on its box; during a pending copy such a
+      // click resets the internal clipboard. Route clicks that land on the box DOM to the hook.
+      this.layer.addEventListener('pointerdown', (event) => {
+        if (!this.box || this.box.kind !== 'comment') return;
+        if (!this.layer || !this.layer.contains(event.target as Node)) return;
+        this.pointerHook?.(this.box.row, this.box.col);
+      });
     }
     return this.layer;
+  }
+
+  /** TASK 136: set by the interaction so a click on the comment box can reset the copy. */
+  setPointerHook(fn: (row: number, col: number) => void): void {
+    this.pointerHook = fn;
   }
 
   /**
@@ -297,8 +311,9 @@ export class CommentUi {
     if (comment && box.textarea) {
       const value = box.textarea.value;
       if (value !== comment.text()) {
+        // TASK 137: `Comment.text()` now fires the `CommentChanged`('text') itself (single source,
+        // same event as the API path), so the UI does not emit it a second time.
         comment.text(value);
-        sheet?._emit(Events.CommentChanged, { sheet, sheetName: sheet.name(), comment, row: box.row, col: box.col, propertyName: 'text', newValue: value });
       }
       if (comment.commentState() !== 3) {
         comment.commentState(3);
@@ -551,7 +566,9 @@ export class CommentUi {
     this.closeCard();
     this.pendingNewThread = pending;
     this.cardCell = { row, col };
-    const card = el('div', 'os-thread-card', {
+    /* TASK 146 (links-comments/NewThreadedComment): the trial anchors the editor in a
+     * `gc-popup-gc-dialog1 ui-widget` container — ours reproduces the same container classes. */
+    const card = el('div', 'os-thread-card gc-popup-gc-dialog1 ui-widget', {
       ...ABSOLUTE, width: '261px', background: '#ffffff', borderRadius: '2px',
       boxShadow: 'rgba(0, 0, 0, 0.2) 0px 1px 16px 0px, rgb(196, 128, 203) 0px 0px 0px 3px',
       fontFamily: 'Segoe UI, Arial, sans-serif', fontSize: '12px', color: '#333', overflow: 'hidden', zIndex: '2',
@@ -561,6 +578,9 @@ export class CommentUi {
     card.addEventListener('pointerdown', (event) => event.stopPropagation());
     card.addEventListener('keydown', (event) => event.stopPropagation());
     const thread = sheet.threadedComments.get(row, col);
+    /* TASK 146 (links-comments/NewThreadedComment): the trial shows the author header (avatar,
+     * user name, cell reference) on a brand-new empty thread card too, not only after a reply. */
+    if (thread && !thread.all().length) card.append(this.buildNewThreadHeader(thread));
     if (thread?.resolved()) card.append(this.buildResolvedHeader(thread));
     for (const reply of thread?.all() ?? []) card.append(this.buildReply(reply.authorId, reply.message, reply.createdAt, thread));
     card.append(this.buildEditor(row, col, thread));
@@ -571,6 +591,26 @@ export class CommentUi {
       const input = card.querySelector<HTMLElement>('[contenteditable]');
       setTimeout(() => input?.focus(), 0);
     }
+  }
+
+  /** Author header of a new (reply-less) thread card, laid out like the trial's: avatar circle,
+   *  bold user name, cell reference on the right. */
+  private buildNewThreadHeader(thread: ThreadedComment): HTMLElement {
+    const authorId = UserManager.current() ?? UserManager.guestId();
+    const name = UserManager._knownNameSync(authorId) || 'Guest';
+    const header = el('div', 'os-thread-new-header', { display: 'flex', gap: '8px', padding: '8px 8px 0', alignItems: 'center' });
+    const avatar = el('div', 'os-thread-avatar', {
+      width: '24px', height: '24px', borderRadius: '50%', flex: '0 0 auto',
+      background: userColor(UserManager._isKnown(authorId) ? authorId : UserManager.guestId()), color: '#fff', fontWeight: 'bold',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', lineHeight: '1',
+    });
+    avatar.textContent = (name || '?').slice(0, 1).toUpperCase();
+    const nameEl = el('span', 'os-thread-new-name', { fontWeight: 'bold', color: '#333' });
+    nameEl.textContent = name;
+    const ref = el('span', 'os-thread-new-ref', { color: '#999', fontSize: '11px' });
+    ref.textContent = cellRef(thread.row(), thread.col());
+    header.append(avatar, nameEl, el('span', '', { flex: '1' }), ref);
+    return header;
   }
 
   private buildResolvedHeader(thread: ThreadedComment): HTMLElement {

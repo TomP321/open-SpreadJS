@@ -23,6 +23,10 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
     await import('@mescius/spread-sheets-pivot-addon');
   }
   await import('@mescius/spread-sheets-designer-resources-en');
+  // TASK 149: the official Italian Designer resources package (`@mescius/spread-sheets-designer-resources-it`)
+  // is not installed in this offline harness and cannot be imported statically, so `?lang=it` keeps the
+  // official UI English; the Italian check therefore verifies OUR resources against the official EN structure
+  // (see .probe/t149/diff-it.mjs and docs/STATUS.md "TASK 149").
   await import('@mescius/spread-sheets-designer');
   // TASK 89 black-box reference: with `?lang=it` the official calc-engine language
   // packages add-in is loaded and 'it' activated BEFORE the Designer (and its

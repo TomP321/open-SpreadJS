@@ -4,7 +4,7 @@
  * mirrors the trial as observed through the public API. */
 import type GC from '@mescius/spread-sheets';
 import type { GCRoot, Worksheet } from './core-internals.js';
-import { styleWriter } from './core-internals.js';
+import { internals, styleWriter } from './core-internals.js';
 
 export type Bounds = { row: number; col: number; rowCount: number; colCount: number };
 
@@ -191,7 +191,21 @@ export function applySortToSheet(sheet: Worksheet, data: SortData): void {
   const rowCount = data.region.rowCount - (byRows ? skip : 0);
   const colCount = data.region.colCount - (byRows ? 0 : skip);
   if (byRows ? rowCount < 2 : colCount < 2) return;
-  sheet.sortRange(row, col, rowCount, colCount, byRows, infos);
+  // The dialog levels name a column (or row) of the region; sortRange takes SHEET indexes.
+  const base = byRows ? col : row;
+  const sheetInfos = infos.map((info) => ({ ...info, index: base + info.index }));
+  sheet.sortRange(row, col, rowCount, colCount, byRows, sheetInfos);
+  /* TASK 149 (ex/sort-by-q1-az/sort-by-q2-za/sort-sorton-cellcolor-ok, official): the trial records
+   * the SORTED range in `sortState` but keeps the condition column/row indexes ABSOLUTE (sheet
+   * coordinates), and an unchosen color serializes as null. */
+  const stateConditions = sheetInfos.map((info) => {
+    const item = info as unknown as Record<string, unknown>;
+    const clone: Record<string, unknown> = { ...item };
+    if (clone.backColor === '') clone.backColor = null;
+    if (clone.fontColor === '') clone.fontColor = null;
+    return clone;
+  });
+  internals(sheet).sortStateValue = { row, col, rowCount, colCount, byRow: byRows, sortConditions: stateConditions };
 }
 
 /**
@@ -411,7 +425,7 @@ export function writeSplitColumns(sheet: Worksheet, GC: GCRoot, data: TextToColu
       sheet.clear(targetRow, targetCol, 1, 1, 3, GC.Spread.Sheets.StorageType.data);
       const value = coerceFieldValue(raw, format, GC);
       if (value !== '') sheet.setValue(targetRow, targetCol, value);
-      if (format.format === 'Date') styleWriter(sheet).setStyle(targetRow, targetCol, { formatter: 'm/d/yyyy' });
+      if (format.format === 'Date') styleWriter(sheet).setStyleRecord(targetRow, targetCol, { formatter: 'm/d/yyyy' });
     }
   }
   return { replaced: false };
@@ -502,7 +516,7 @@ export function applySubtotalToSheet(sheet: Worksheet, data: SubtotalData): void
   let grandRow = -1;
   pending.forEach((item, i) => {
     const row = item.at + i;
-    styleWriter(sheet).setStyle(row, groupCol, labelFont(row));
+    styleWriter(sheet).setStyleRecord(row, groupCol, labelFont(row));
     if (item.grand) {
       grandRow = row;
       sheet.setValue(row, groupCol, `Grand ${word}`);

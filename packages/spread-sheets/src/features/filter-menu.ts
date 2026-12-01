@@ -121,8 +121,8 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
   };
   const visible = filter.filterDialogVisibleInfo() as Record<string, boolean>;
   if (visible.sortByValue !== false) {
-    row(ftext('sortAscending', 'Sort Ascending'), 'asc', () => { filter.sortColumn(column, true); close(); });
-    row(ftext('sortDescending', 'Sort Descending'), 'desc', () => { filter.sortColumn(column, false); close(); });
+    row(ftext('sortAscending', 'Sort Ascending'), 'asc', () => { filter.sortColumn(range.col + column, true); close(); });
+    row(ftext('sortDescending', 'Sort Descending'), 'desc', () => { filter.sortColumn(range.col + column, false); close(); });
   }
   const colors = new Map<string, 'backColor' | 'foreColor'>();
   for (let r = range.row; r < range.row + range.rowCount; r++) { const style = sheet.getStyle(r, range.col + column); for (const key of ['backColor', 'foreColor'] as const) if (style && typeof style[key] === 'string') colors.set(String(style[key]), key); }
@@ -132,7 +132,7 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
       ? (key === 'backColor' ? ftext('sortByCellColor', 'Sort By Cell Color') : ftext('sortByFontColor', 'Sort By Font Color'))
       : (key === 'backColor' ? ftext('filterByCellColor', 'Filter By Cell Color') : ftext('filterByFontColor', 'Filter By Font Color'));
     const action = (color: string) => () => {
-      if (sort) { sheet.sortRange(range.row, range.col, range.rowCount, range.colCount, true, [{ index: column, ascending: true, [key === 'backColor' ? 'backColor' : 'fontColor']: color }]); close(); }
+      if (sort) { sheet.sortRange(range.row, range.col, range.rowCount, range.colCount, true, [{ index: range.col + column, ascending: true, [key === 'backColor' ? 'backColor' : 'fontColor']: color }]); close(); }
       else apply([new Condition(CF.ConditionType.colorCondition, { expected: color, compareType: key === 'backColor' ? 0 : 1 })]);
     };
     return [...entries.map(([color]) => ({ label: '', color, heading, action: action(color) })), { label: key === 'backColor' ? ftext('noFill', 'No Fill') : ftext('automatic', 'Automatic'), color: '', heading, action: action(key === 'backColor' ? '' : '#000000') }];

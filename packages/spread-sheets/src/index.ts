@@ -106,13 +106,15 @@ import {
 } from './features/conditional-formatting.js';
 import {
   DefaultDataValidator,
-  createDateValidator,
-  createFormulaListValidator,
-  createFormulaValidator,
-  createListValidator,
+  // TASK 134 (battery 5 `dvTypes`): the trial's `DataValidation` namespace enumerates the
+  // factories in this order; member order is observable through `Object.keys`.
   createNumberValidator,
-  createTextLengthValidator,
+  createDateValidator,
   createTimeValidator,
+  createTextLengthValidator,
+  createFormulaValidator,
+  createFormulaListValidator,
+  createListValidator,
 } from './features/data-validation.js';
 import {
   Base as CellTypeBase,
@@ -274,13 +276,13 @@ export const Spread = {
     DataValidation: {
       ...Enums.Spread.Sheets.DataValidation,
       DefaultDataValidator,
-      createDateValidator,
-      createFormulaListValidator,
-      createFormulaValidator,
-      createListValidator,
       createNumberValidator,
-      createTextLengthValidator,
+      createDateValidator,
       createTimeValidator,
+      createTextLengthValidator,
+      createFormulaValidator,
+      createFormulaListValidator,
+      createListValidator,
     },
     CellTypes: {
       ...Enums.Spread.Sheets.CellTypes,

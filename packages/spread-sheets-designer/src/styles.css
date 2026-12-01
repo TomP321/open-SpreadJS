@@ -484,7 +484,7 @@
 }
 .gc-designer-namebox-arrow { width: 18px; height: 21px; display: flex; align-items: center; justify-content: center; flex: 0 0 18px; }
 .gc-designer-namebox-arrow .gc-designer-ribbon-list-triangle { transform: scale(.8); }
-.gc-designer-formula-bar-splitter { width: 32px; height: 24px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 1px; }
+.gc-designer-formula-bar-splitter { width: 32px; height: 24px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 1px; cursor: w-resize; }
 .gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: #666; display: block; }
 .gc-designer-formula-bar-button-group { height: 25px; width: 66px; flex: 0 0 66px; display: flex; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); padding: 0 2px; box-sizing: border-box; }
 .gc-designer-formula-button {
@@ -496,7 +496,7 @@
 .gc-designer-formula-input {
   width: 100%; height: 20px; border: 0; background: var(--sjs-color-background); font-size: 12px; padding: 0; outline: none; color: var(--sjs-color-foreground);
 }
-.gc-designer-resize-container-vertical-handle { height: 10px; position: relative; cursor: row-resize; }
+.gc-designer-resize-container-vertical-handle { height: 10px; position: relative; cursor: ns-resize; }
 .gc-designer-resize-container-vertical-handle::after { content: ""; position: absolute; left: 50%; top: 4px; width: 30px; height: 2px; background: #dfe3e6; transform: translateX(-50%); }
 
 /* Sheet + status --------------------------------------------------------- */
@@ -561,29 +561,37 @@
 
 /* Dialogs ---------------------------------------------------------------- */
 .gc-designer-dialog-overlay, .gc-designer-messagebox-overlay {
-  position: absolute; inset: 0; z-index: 11000; background: rgba(240, 240, 240, .3); display: flex;
+  position: absolute; inset: 0; z-index: 11000; background: rgba(240, 240, 240, .3); /* nested (sheet) overlay keeps rgba; see the :empty rule at the end of this file for the sibling overlay */ display: flex;
   align-items: flex-start; justify-content: center;
 }
+/* TASK 148 (official parity): the trial centers every dialog in the VIEWPORT (`position: fixed`,
+ * inset 0, `margin: auto`), at z-index 2000, and paints the Fluent elevation shadow
+ * `0 0 2px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.14)` (dark theme: .24/.28 alphas). The old
+ * `margin-top` values kept the dialogs at the wrong y on every viewport size. */
 .gc-designer-dialog {
   -webkit-font-smoothing: antialiased;
-  margin-top: 111px; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke);
-  width: 672px; max-width: calc(100% - 40px); height: 578px; min-height: 578px;
-  box-shadow: var(--sjs-shadow-8); display: flex; flex-direction: column;
+  position: fixed; inset: 0; margin: auto; z-index: 2000;
+  background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke);
+  width: 672px; height: 578px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14); display: flex; flex-direction: column;
   font-size: 12px; border-radius: 8px;
 }
-.gc-dialog-header { height: 48px; display: flex; align-items: flex-start; justify-content: center; position: relative; flex: 0 0 48px; padding-top: 9px; box-sizing: border-box; }
-.gc-dialog-title { font-size: 14.5px; font-weight: 400; line-height: 18px; }
-.gc-dialog-close { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border: 0; background: transparent; font-size: 20px; cursor: default; color: #444; }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog { box-shadow: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28); }
+/* TASK 148: every trial dialog header is 34px tall with the 14.5px/500 title centred and the
+ * 35x34 close button (`.gc-designer-dialog-close-button`) flush in the top-right corner. */
+.gc-dialog-header { height: 34px; display: flex; align-items: center; justify-content: center; position: relative; flex: 0 0 34px; padding: 2px; box-sizing: border-box; background: var(--sjs-color-background); border-radius: 8px 8px 0 0; }
+.gc-dialog-title { font-size: 14.5px; font-weight: 500; line-height: 30px; padding-left: 5px; }
+.gc-dialog-close { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border: 0; background: var(--sjs-color-background); cursor: pointer; color: #000; } /* TASK 148: the trial close button computes bg=dialog surface and the default 13.3333px button font-size (the X is a 20px SVG, not text). */
 .gc-dialog-close:hover { background: #f0f0f0; }
-.gc-dialog-content { flex: 1 1 auto; padding: 0 20px; overflow: auto; min-height: 0; }
-.gc-dialog-footer { flex: 0 0 64px; display: flex; align-items: flex-end; justify-content: flex-end; gap: 12px; padding: 0 12px 5px; }
-.gc-dialog-button { width: 79px; height: 32px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); font-size: 13px; cursor: default; padding: 0; border-radius: 4px; }
+.gc-dialog-content { flex: 1 1 auto; margin: 0 5px 5px; padding: 10px 8px 0; overflow: auto; min-height: 0; }
+.gc-dialog-footer { flex: 0 0 45.65625px; height: 45.65625px; display: flex; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 8px; box-sizing: border-box; }
+.gc-dialog-button { min-width: 80px; height: 29.65625px; width: auto; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); font-size: 13.3333px; color: var(--sjs-color-foreground); cursor: default; padding: 1px 6px; margin: 0 5px; border-radius: 4px; box-sizing: border-box; }
 .gc-dialog-button:hover { background: var(--sjs-color-background-hover); }
 .gc-dialog-button-primary { background: var(--sjs-color-brand-background); border-color: var(--sjs-color-stroke); color: #fff; }
 .gc-dialog-button-primary:hover { background: var(--sjs-color-brand-background-hover); }
 .gc-dialog-tabs { height: 100%; display: flex; flex-direction: column; }
-.gc-dialog-tab-bar { display: flex; flex-direction: row; border-bottom: 0; margin: 2px 0 3px; flex: 0 0 auto; }
-.gc-dialog-tab { height: 24px; padding: 0 8px; background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 12px; font-weight: 400; cursor: default; white-space: nowrap; position: relative; }
+.gc-dialog-tab-bar { display: flex; flex-direction: row; border-bottom: 0; margin: 0; flex: 0 0 auto; }
+.gc-dialog-tab { height: 30px; padding: 0 10px; background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 12px; font-weight: 400; color: var(--sjs-color-foreground); cursor: pointer; white-space: nowrap; position: relative; }
 .gc-dialog-tab.selected { border-bottom-color: transparent; font-weight: 400; }
 .gc-dialog-tab.selected::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -2px; height: 2px; background: var(--sjs-color-brand-background); }
 .gc-dialog-tab-panel { flex: 1 1 auto; min-height: 0; padding-top: 0; }
@@ -592,19 +600,22 @@
 .gc-dialog-column-set { display: flex; flex-direction: row; align-items: flex-start; gap: 18px; }
 .gc-dialog-column { min-width: 0; }
 .gc-dialog-container { display: flex; flex-direction: column; gap: 8px; }
-.gc-dialog-input, .gc-dialog-select { height: 28px; border: 1px solid #b3b3b3; padding: 0 6px; font-size: 12px; background: var(--sjs-color-background); min-width: 80px; }
+/* TASK 148: trial dialog editors: 24px tall, 1px #d1d1d1 (token) border with a 4px radius,
+ * 1px/5px padding, foreground-colored text and NO focus ring (the trial shows none). */
+.gc-dialog-input, .gc-dialog-select { height: 24px; box-sizing: border-box; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; padding: 1px 5px; font-size: 12px; color: var(--sjs-color-foreground); background: var(--sjs-color-background); min-width: 80px; }
 .gc-dialog-number { width: 80px; }
 .gc-dialog-checkbox, .gc-dialog-radio { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; }
 .gc-dialog-checkbox input, .gc-dialog-radio input { margin: 0; }
 .gc-dialog-color { display: flex; align-items: center; gap: 6px; }
-.gc-dialog-color input[type="color"] { width: 28px; height: 28px; padding: 0; border: 1px solid #b3b3b3; background: #fff; }
+.gc-dialog-color input[type="color"] { width: 28px; height: 28px; padding: 0; border: 1px solid var(--sjs-color-stroke); background: #fff; }
 .gc-dialog-color .gc-dialog-input { width: 96px; }
 .gc-dialog-list { border: 1px solid var(--sjs-color-stroke); height: 300px; overflow-y: auto; padding: 4px; }
-.gc-dialog-list-item { height: 28px; display: flex; align-items: center; padding: 0 9px; font-size: 12px; cursor: default; }
+.gc-dialog-list-item { height: 28px; display: flex; align-items: center; padding: 0 9px; font-size: 12px; cursor: pointer; }
 .gc-dialog-list-item:hover { background: var(--sjs-color-background-hover); }
 .gc-dialog-list-item.selected { background: var(--sjs-color-background-selected); color: inherit; }
 .gc-unhide-sheet-list { width: 320px; height: 180px; }
-.gc-dialog-secondary { height: 28px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); font-size: 12px; }
+.gc-dialog-secondary { height: 26px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); font-size: 12px; color: var(--sjs-color-foreground); padding: 1px 6px; cursor: pointer; box-sizing: border-box; }
+.gc-dialog-secondary:hover { background: var(--sjs-color-background-hover); }
 .gc-dialog-label-line { height: 1px; background: #e1e1e1; margin: 4px 0; }
 .gc-dialog-border-preview { width: 160px; height: 90px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
 .gc-dialog-border-preview span { width: 90px; height: 46px; border: 1px solid #333; }
@@ -962,7 +973,7 @@
 }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-header { height: 34px; flex: 0 0 34px; padding-top: 2px; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-title { font-size: 14.5px; font-weight: 500; line-height: 30px; }
-.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close { width: 35px; height: 34px; right: 0; top: 0; font-size: 20px; }
+.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close { width: 35px; height: 34px; right: 0; top: 0 }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-content { padding: 11px 6px 0; overflow: hidden; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-footer { flex: 0 0 45.7px; height: 45.7px; align-items: flex-start; padding: 8px 14px 0 0; gap: 10px; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button { width: 82.2px; height: 29.7px; font-size: 13.3333px; }
@@ -1128,7 +1139,7 @@
 .gc-format-description { left: -152px; }
 
 /* Format Cells text metrics */
-.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-title { width: 87.2px; padding-left: 5px; text-align: left; font-size: 14.5px; }
+.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-title { width: 87.2px; padding-left: 5px; text-align: start; font-size: 14.5px; }
 .gc-format-tab-bar .gc-dialog-tab { min-width: 60px; padding: 0 7px 0 10px; text-align: left; }
 .gc-format-category-label { line-height: 14px; }
 .gc-format-category-list .gc-dialog-list-item { align-items: flex-start; padding: 3px 3px 0 2px; }
@@ -1320,8 +1331,9 @@
 
 /* Stable Format Cells legend/footer text positions from the reference DOM. */
 .gc-format-sample-group legend { padding: 0 4px; }
-.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { transform: translate(.03125px, .015625px); }
-.gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button:not(.gc-dialog-button-primary) { transform: translate(.015625px, .015625px); }
+/* TASK 148 (real getComputedStyle on the trial, rest AND pressed): the trial's Format Cells footer
+ * buttons have `transform: none` — the old sub-pixel translate tweak made our pressed-state
+ * transform differ from the trial (matrix vs none). Removed. */
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { border-color: #d1d1d1; }
 
 /* Tab overflow stays inside the ribbon host; arrows scroll only the tab rail. */
@@ -1387,7 +1399,7 @@
 /* The narrow tab scroller composites disabled Review controls separately. */
 .gc-designer-ribbon[data-active-tab="review"][data-tab-overflow="false"] .gc-designer-ribbon-button-disable { transform: none; }
 /* Data Validation: four observed tabs and persistent validation/message state. */
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 598px; height: 528px; min-height: 528px; margin-top: 96px; border-radius: 8px; }
+.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 598px; height: 526.7px; min-height: 526.7px; /* TASK 148: trial frame measures 598 x 526.7. */ margin-top: 96px; border-radius: 8px; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-header { height: 40px; flex-basis: 40px; background: #fff; border-radius: 8px 8px 0 0; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-content { padding: 7px 23px 0; }
 .gc-validation-tabs .gc-dialog-tab-bar { margin: 0 0 10px; height: 27px; }
@@ -1409,8 +1421,8 @@
 /* Name Manager: toolbar, list and buttons (the trial draws the names grid with
    `Times New Roman` bold green header cells). */
 .gc-name-toolbar { display: flex; gap: 7px; align-items: center; margin-bottom: 5px; }
-.gc-name-toolbar button { height: 26px; min-width: 60px; }
-.gc-name-toolbar button:first-child { width: 102px; }
+.gc-name-toolbar > button, .gc-name-toolbar > [role=button] { height: 26px; min-width: 60px; }
+.gc-name-toolbar > button:first-child, .gc-name-toolbar > [role=button]:first-child { width: 102px; }
 .gc-name-toolbar label { margin-left: auto; display: flex; align-items: center; gap: 24px; }
 .gc-name-toolbar select { width: 150px; height: 24px; }
 .gc-name-manager .gc-name-list { height: 241px; width: 100%; border: 1px solid #d1d1d1; border-radius: 4px; overflow: auto; }
@@ -1519,7 +1531,7 @@
 /* Threaded comments dock panel ------------------------------------------- */
 .gc-designer-dock-row { display: flex; flex-direction: row; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .gc-designer-dock-row .gc-designer-sheet-area { min-width: 0; }
-.gc-designer-threaded-comment-panel {
+.gc-designer-panel.gc-designer-threaded-comment-panel {
   width: 315px; flex: 0 0 315px; display: flex; flex-direction: column; min-height: 0;
   background: #fff; border-left: 1px solid #d4d4d4; font-size: 12px; color: #333;
 }
@@ -1583,10 +1595,11 @@
  * from the trial at viewport 1280x720: 314px wide, top at the sheet-area top,
  * title "PivotTable Fields" + close X in the first row. Body = core PivotPanel
  * (its CSS carries the trial's internal geometry). */
-.gc-designer-pivot-table-fields {
+.gc-designer-panel.gc-designer-pivot-table-panel {
   width: 314px; flex: 0 0 314px; position: relative; display: flex; flex-direction: column; min-height: 0;
   background: #f5f5f5; box-shadow: -1px 0 0 #d4d4d4; font-size: 12px; color: #242424;
 }
+.gc-designer-pivot-table-fields { flex: 1 1 auto; min-height: 0; position: relative; }
 .gc-designer-pivot-table-fields-host { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 /* TASK 58: like the trial, the designer host restyles the core pivot panel: the trial's
    designer-rendered panel keeps 15px horizontal padding and a 12px gap under the title
@@ -1957,11 +1970,11 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 
 /* Insert Function dialog -------------------------------------------------- */
 .gc-designer-dialog[data-template="insertFunctionDialogTemplate"] { width: 548px; height: 533px; min-height: 533px; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-content { padding: 0 19px; overflow: hidden; }
+.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-content { padding: 0 19px; overflow: hidden; } /* TASK 148 r2: the trial indents the search box and galleries with margin-left 5px from the shared content edge (x=19), this legacy 19px padding must not stack. See the round-2 block at the end of this file. */
 /* Vertical rhythm measured from the trial's open dialog (label 45, search 63,
    galleries 101, lists 119, signature 401 and description 420 from the top). */
-.gc-insert-function { display: flex; flex-direction: column; height: 100%; padding-top: 11px; }
-.gc-insert-function-label { font-size: 12px; line-height: 14px; padding-bottom: 4px; }
+.gc-insert-function { display: flex; flex-direction: column; height: 100%; } /* TASK 148: the trial label starts at the shared content edge (y=45); the old 11px top padding pushed the whole dialog body down. */
+.gc-insert-function-label { font-size: 12px; line-height: 14px; height: 14px; padding-bottom: 0; } /* TASK 148: trial label block is 14px tall at y=45, search follows at 63. */
 .gc-function-search { display: flex; align-items: center; gap: 6px; border: 1px solid #b3b3b3; height: 30px; padding: 0 6px; color: #767676; }
 .gc-function-search:focus-within { border-color: #217346; }
 .gc-function-search-input { flex: 1 1 auto; height: 28px; border: 0; padding: 0; min-width: 0; }
@@ -2089,7 +2102,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-image-button.disable { color: #a6a6a6; pointer-events: none; border-color: #e5e5e5; }
 .gc-image-button.icon-only { padding: 0 5px; min-width: 28px; justify-content: center; }
 .gc-image-button svg { flex: 0 0 auto; color: #217346; }
-.gc-custom-sort-toolbar .gc-image-button + .gc-image-button { margin-left: 4px; }
+.gc-custom-sort-toolbar .gc-image-button + .gc-image-button { margin-left: 0; /* TASK 148: the trial gap between Sort toolbar buttons is the flex gap 5px alone (measured x 14,106.4,212.1,311.1,344.1,377.1). */ }
 .gc-custom-sort-header-spacer { flex: 1 1 auto; }
 .gc-custom-sort-headers { flex: 0 0 auto; }
 .gc-custom-sort-list { flex: 1 1 auto; border-top: 1px solid #d1d1d1; overflow-y: auto; margin-top: 5px; }
@@ -2116,7 +2129,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-button + .gc-dialog-button { width: 82px; }
 .gc-remove-duplicates { display: flex; flex-direction: column; }
 .gc-rd-note { margin-bottom: 4px; }
-.gc-rd-buttons { align-items: center; height: 38px; }
+.gc-rd-buttons { align-items: center; height: 28px; /* TASK 148: the trial row is a 28px pill (26px buttons + border), buttons land at y=70. */ }
 .gc-rd-buttons .gc-image-button svg { color: #444; }
 .gc-rd-header-spacer { flex: 1 1 auto; }
 .gc-rd-list { border: 1px solid #d1d1d1; width: 320px; height: 128px; overflow-y: auto; box-sizing: border-box; padding: 8px 0 8px 10px; display: flex; flex-direction: column; }
@@ -2565,10 +2578,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* TASK 64 */
 /* Custom dropdown replacing native <select> in the Sort dialog and Name Manager. */
 .gc-custom-select { position: relative; display: inline-block; }
-.gc-custom-select-field { display: flex; align-items: center; height: 24px; background: #fff; border: 1px solid #7a7a7a; cursor: pointer; }
+.gc-custom-select-field { display: flex; align-items: center; height: 24px; box-sizing: border-box; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); border-radius: 4px; cursor: pointer; color: var(--sjs-color-foreground); }
 .gc-custom-select.disabled .gc-custom-select-field { background: #f4f4f4; color: #aaa; cursor: default; }
 .gc-custom-select-text { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; font-size: 12px; }
-.gc-custom-select-arrow { flex: 0 0 auto; width: 18px; height: 100%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #d1d1d1; background: #f7f7f7; }
+.gc-custom-select-arrow { flex: 0 0 auto; width: 18px; height: 100%; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--sjs-color-stroke); border-radius: 0 4px 4px 0; background: var(--sjs-color-background); }
 .gc-custom-select-arrow i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #555; }
 .gc-custom-select-list { position: absolute; z-index: 30; top: calc(100% + 1px); left: 0; min-width: 100%; max-height: 180px; overflow-y: auto; background: #fff; border: 1px solid #7a7a7a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
 .gc-custom-select-list .gc-dialog-list-item { padding: 3px 8px; white-space: nowrap; font-size: 12px; }
@@ -2576,7 +2589,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-select-list .gc-dialog-list-item.selected { background: #e4f1ea; }
 
 /* Custom checkbox (Sort dialog "My data has headers"). */
-.gc-custom-checkbox { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; user-select: none; }
+.gc-custom-checkbox { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; user-select: none; color: var(--sjs-color-foreground); }
 .gc-custom-checkbox.disabled { color: #aaa; cursor: default; }
 .gc-custom-checkbox-box { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid #7a7a7a; background: #fff; display: flex; align-items: center; justify-content: center; color: transparent; }
 .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: #1f1f1f; }
@@ -2607,7 +2620,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-goto-special { width: 100%; }
 .gc-goto-select-group { border: 0; padding: 0; margin: 0; }
 .gc-goto-select-group > legend { font-size: 12px; color: #242424; padding: 0; margin-bottom: 4px; border-bottom: 1px solid #e3e3e3; width: 100%; }
-.gc-goto-columns { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; }
+.gc-goto-columns { display: grid; grid-template-columns: 168px 1fr; column-gap: 0; }
 .gc-goto-column { display: flex; flex-direction: column; }
 .gc-goto-radio { display: flex; align-items: center; gap: 6px; min-height: 16px; font-size: 12px; cursor: pointer; user-select: none; }
 .gc-goto-radio-dot { width: 12px; height: 12px; flex: 0 0 auto; border: 1px solid #7a7a7a; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
@@ -2957,10 +2970,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * custom select that keeps its legacy .gc-dialog-select sizing class live here. */
 .gc-custom-radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; user-select: none; min-height: 24px; }
 .gc-custom-radio.disabled { color: #aaa; cursor: default; }
-.gc-custom-radio-box { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid #7a7a7a; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.gc-custom-radio-box { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid var(--sjs-color-foreground); border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
 .gc-custom-radio-box i { width: 7px; height: 7px; border-radius: 50%; background: transparent; }
 .gc-custom-radio.checked .gc-custom-radio-box i { background: #3273c3; }
-.gc-custom-radio:focus-visible { outline: 1px solid #3273c3; outline-offset: 1px; }
+.gc-custom-radio:focus-visible { outline: none; } /* TASK 148: no focus ring, like the trial. */
 /* A CustomSelect that keeps its legacy .gc-dialog-select class only for width: the
    base box/padding would double the field, so the wrapper stays transparent. */
 .gc-custom-select.gc-dialog-select { border: 0; padding: 0; background: transparent; height: auto; box-sizing: content-box; }
@@ -2988,7 +3001,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    keeps a 16x16 stroked square with our own check glyph centred inside; all visuals remain
    path/shape art. */
 .gc-custom-checkbox .gc-custom-checkbox-box { width: 16px; height: 19px; box-sizing: border-box; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; color: transparent; }
-.gc-custom-checkbox-square { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #7a7a7a; background: #fff; display: flex; align-items: center; justify-content: center; }
+.gc-custom-checkbox-square { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--sjs-color-foreground); background: #fff; display: flex; align-items: center; justify-content: center; }
 .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: transparent; }
 .gc-custom-checkbox.checked .gc-custom-checkbox-square { color: #1f1f1f; }
 .gc-custom-checkbox.disabled .gc-custom-checkbox-square { background: #f4f4f4; border-color: #bdbdbd; }
@@ -3419,8 +3432,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog *,
 .gc-designer-container[data-theme="dark"] .gc-messagebox * { color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay,
-.gc-designer-container[data-theme="dark"] .gc-designer-messagebox-overlay { background: rgba(20, 20, 20, .3); } /* official dark: opaque #141414 at opacity .3 */
-.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: var(--sjs-color-foreground); }
+.gc-designer-container[data-theme="dark"] .gc-designer-messagebox-overlay { background: rgba(20, 20, 20, .3); } /* nested overlay keeps rgba; sibling overlay (TASK 148) gets opaque colour + opacity .3 at the end of this file */
+.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; } /* TASK 148: the trial's close BUTTON computes color #000 in both themes; the light glyph in dark mode comes from the SVG stroke below. */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-input, .gc-designer-container[data-theme="dark"] .gc-dialog-select { border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-color input[type="color"] { border-color: var(--sjs-color-stroke); }
@@ -3443,7 +3456,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * tab underline #60bd81, dialog/button borders #666666, shadow = --sjs-shadow-8 (.24/.28). */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-header { background: var(--sjs-color-background); }
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close { background: var(--sjs-color-background); color: #d6d6d6; } /* trial dark: X glyph pixels ~#d6d6d6 on #292929 */
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close { background: var(--sjs-color-background); color: #000; } /* TASK 148: trial dark close button color #000; the X glyph stays ~#d6d6d6 via the svg stroke. */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-container[data-theme="dark"] .gc-format-tab-bar .gc-dialog-tab { color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button { color: var(--sjs-color-foreground); }
@@ -3471,7 +3484,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Custom combo boxes (TASK 68) in the dark palette --------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-custom-select-field { background: var(--sjs-color-background); border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { background: var(--sjs-color-background-disabled); color: var(--sjs-color-foreground-disabled); }
-.gc-designer-container[data-theme="dark"] .gc-custom-select-arrow { background: var(--sjs-color-background-hover); border-left-color: var(--sjs-color-stroke); }
+.gc-designer-container[data-theme="dark"] .gc-custom-select-arrow { background: var(--sjs-color-background); /* TASK 148: the trial combo arrow paints the dialog surface in dark too (rgb(41,41,41)), not the hover grey. */ border-left-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-custom-select-arrow i { border-top-color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-custom-select-list { border-color: var(--sjs-color-stroke); box-shadow: var(--sjs-shadow-8); }
 .gc-designer-container[data-theme="dark"] .gc-custom-select-list .gc-dialog-list-item:hover { background: #2f3a33; }
@@ -3976,23 +3989,20 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .sd-series-field { width: 159px; }
 
 /* TASK 121: keyboard-only operation on Windows — focus rings for every dialog control,
-   the context-menu keyboard highlight and the combo-box popup highlight. */
+   the context-menu keyboard highlight and the combo-box popup highlight.
+   TASK 148 (official parity, measured with real Tab presses on the trial): the trial's dialogs
+   show NO focus ring at all — the outline stays `none` on inputs, buttons, tabs, options,
+   check boxes and the close button in both themes — so the rings are dropped here. The controls
+   are still all Tab stops with the same walk order; only the painted ring differs. */
 .gc-dialog-input:focus-visible,
 .gc-dialog-textarea:focus-visible,
 .gc-dialog-button:focus-visible,
 .gc-dialog-secondary:focus-visible,
 .gc-dialog-tab:focus-visible,
 .gc-dialog-close:focus-visible,
-.gc-messagebox .gc-dialog-close:focus-visible {
-  outline: 2px solid #217346;
-  outline-offset: 1px;
-}
+.gc-messagebox .gc-dialog-close:focus-visible,
 .gc-custom-select-field:focus-visible {
-  outline: 2px solid #217346;
-  outline-offset: 1px;
-}
-.gc-custom-select-field:focus:not(:focus-visible) {
-  outline: 2px solid #217346;
+  outline: none;
 }
 .gc-custom-select-list .gc-dialog-list-item.active {
   background: var(--sjs-color-background-hover);
@@ -4006,8 +4016,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-unhide-sheet-list:focus-visible,
 .gc-name-list tr:focus-visible,
 .gc-name-filter-field:focus-visible {
-  outline: 2px solid #217346;
-  outline-offset: 1px;
+  outline: none; /* TASK 148: the trial has no focus ring in dialogs (measured). */
 }
 .gc-designer-context-item-active {
   background: var(--sjs-color-background-hover);
@@ -4026,3 +4035,733 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* TASK 128: the backstage "Save File" dialog (File ▸ Export). Same dialog shell as the
  * message box, two stacked fields (File Name + extension suffix, File Type combo). */
 .gc-designer-savefile .gc-designer-savefile-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+
+/* TASK 133: Windows mouse-feedback parity — the official Designer shows the hand
+ * (`pointer`) cursor over every interactive ribbon/control element, while ours left
+ * them at the inherited `default` arrow. Measured per class with
+ * getComputedStyle().cursor on `?side=official&platform=win` vs `?side=ours`.
+ * Disabled controls keep the arrow (`.gc-designer-ribbon-button-disable`, and the
+ * disabled list/color-picker variants), matching the trial. */
+.gc-designer-fileMenuButton,
+.gc-designer-ribbon-tab-nav-text,
+.gc-designer-ribbon-button,
+.gc-designer-ribbon-button-icon,
+.gc-designer-ribbon-icon,
+.gc-designer-ribbon-text,
+.gc-designer-ribbon-list,
+.gc-designer-ribbon-list-hover-item,
+.gc-designer-ribbon-list-icon,
+.gc-designer-ribbon-list-triangle,
+.gc-designer-ribbon-list.gc-designer-ribbon-list-large.gc-designer-ribbon-list-split,
+.gc-designer-ribbon-list.gc-designer-ribbon-list-horizontal,
+.gc-designer-ribbon-check-box,
+.gc-designer-ribbon-check-box-icon,
+.gc-designer-ribbon-check-box-item-text,
+.gc-designer-combo-container.gc-designer-ribbon-colorPicker,
+.gc-designer-ribbon-colorPicker-icon,
+.gc-designer-color-picker-button,
+.gc-designer-ribbon-group-indicator,
+.gc-designer-ribbon-group-indicator-icon,
+.gc-designer-ribbon-tab-collapsed-button,
+.gc-designer-fontsize-arrow,
+.ribbon-button-thumbnail-group-icon,
+.ribbon-custom-triangle-1-s,
+.sd-text-content {
+  cursor: pointer;
+}
+/* the Font Family combo arrow and the name-box dropdown stay the arrow on the trial (measured) */
+.gc-designer-ribbon-toolbar-group-list-item-arrow {
+  cursor: auto;
+}
+/* the disabled variants and the undo/redo cluster fall back to the arrow (as measured on the trial) */
+.gc-designer-ribbon-button.gc-designer-ribbon-button-disable,
+.gc-designer-ribbon-list.gc-designer-ribbon-button-disable,
+.gc-designer-combo-container.gc-designer-ribbon-colorPicker.gc-designer-ribbon-button-disable,
+.gc-accessbar-undo,
+.gc-accessbar-redo {
+  cursor: default;
+}
+
+/* TASK 146 — dialog parity widgets: scale colour combo swatch, quick-rule value picker
+ * caret, hidden rule-manager editor (geometry measured black-box on the trial). */
+.gc-custom-select-swatch {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 3px 4px;
+  border: 1px solid #c8c8c8;
+}
+.gc-cf-quick-value-wrap { position: relative; display: inline-flex; align-items: center; }
+.gc-cf-quick-value-button {
+  width: 22px;
+  height: 22px;
+  margin-left: 4px;
+  border: 1px solid #c8c8c8;
+  background: #f5f6f7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.gc-cf-quick-value-glyph {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #5f5f5f;
+}
+.gc-cf-manager-editor {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 166px;
+  height: 36px;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* TASK 148 (battery): the trial keeps the Name Manager filter's hidden search editor as a
+ * 166x36 box parked at the VIEWPORT origin (measured dialog-relative (−395,−262.7) @1400x900 and
+ * (−655,−352.7) @1920x1080 — both land at viewport (0,0)), so the accessibility/DOM tree shows it.
+ * `visibility: hidden` keeps it invisible; the layout box stays measurable like the trial's. */
+.gc-name-filter-editor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 166px;
+  height: 36px;
+  color: #000; /* TASK 148 (dark battery): the trial's hidden editor computes black text/outline even in the dark theme. */
+  visibility: hidden;
+  pointer-events: none;
+}
+/* (beats the broad `dark … .gc-designer-dialog * { color: … }` rule) */
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-name-filter-editor { color: #000; }
+/* Cell Button editor: present in the DOM but invisible until a button exists — visibility:hidden
+ * keeps the a11y controls addressable (the trial's clipped canvas panel records the same controls);
+ * the panel shows empty on both sides with no buttons (TASK 146 battery format-cells/"Cell Button"). */
+.gc-format-buttons-detail {
+  height: 250px;
+}
+.gc-format-buttons-column-hidden { visibility: hidden; }
+.gc-format-button-imagesrc-empty { display: none; }
+.gc-format-hidden-editor {
+  position: absolute;
+  left: 0;
+  top: 500px;
+  width: 166px;
+  height: 36px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.gc-format-button-file {
+  position: absolute;
+  left: 0;
+  top: 500px;
+  width: 70px;
+  height: 20px;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* TASK 146: the vertical-text preview stacks its letters like the trial (one "T e x t" text run in
+ * vertical writing mode → a single innerText line). The Padding font row reproduces the trial's
+ * widgets: the Font Family editable combo shows its value in the named input (the combo's own text
+ * span is hidden so it is not duplicated), the B/I toggles and the Font Color button render their
+ * glyphs as CSS art (no DOM letters), and Font Color opens a small standard-colour grid. */
+.gc-format-vertical-text-inner { writing-mode: vertical-rl; line-height: 15px; letter-spacing: 1px; }
+.gc-format-padding-preview-content { display: none; }
+.gc-format-label-font-family-wrap { position: relative; display: inline-flex; }
+.gc-format-label-font-family-combo .gc-custom-select-text { display: none; }
+.gc-format-label-font-family { position: absolute; left: 1px; top: 1px; width: calc(100% - 24px); height: calc(100% - 2px); border: none; background: transparent; font: inherit; padding: 0 4px; box-sizing: border-box; }
+.gc-format-label-bold::before { content: 'B'; font-weight: 700; color: #2e74b5; }
+.gc-format-label-italic::before { content: 'I'; font-style: italic; color: #2e74b5; }
+.gc-format-label-color { border-bottom-width: 3px; }
+.gc-format-label-color::before { content: 'A'; font-weight: 700; color: #242424; }
+.gc-format-label-color-wrap { position: relative; display: inline-flex; }
+.gc-format-label-color-grid { position: absolute; z-index: 30; top: 24px; left: 0; display: grid; grid-template-columns: repeat(5, 18px); gap: 2px; padding: 4px; background: #fff; border: 1px solid #c8c8c8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+.gc-format-color-swatch { width: 16px; height: 16px; border: 1px solid #d1d1d1; cursor: pointer; }
+/* TASK 146 (paste/openPasteSpecialDialog): the trial's Paste Special is a sheet dialog — title and
+ * footer are text spans (no button elements), close is a `×` span, OK/Cancel are plain bordered
+ * buttons (not the designer's green primary). Our chrome variant reproduces that structure. */
+.gc-dialog-sheet .gc-dialog-header { padding: 6px 12px 2px; }
+.gc-sjs-dialog-title { position: relative; display: flex; align-items: center; justify-content: center; }
+.gc-sjs-dialog-title .sjs-cancel-icon { position: absolute; right: 0; top: 0; cursor: pointer; font-size: 15px; line-height: 1; color: #5f5f5f; }
+.gc-sjs-dialog-footer { display: flex; align-items: center; justify-content: space-between; }
+.gc-sjs-dialog-button { display: inline-block; min-width: 52px; padding: 5px 14px; border: 1px solid #c8c8c8; background: #fff; color: #242424; text-align: center; cursor: pointer; }
+.gc-sjs-footer-right .gc-sjs-dialog-button { margin-left: 6px; }
+.gc-custom-radio:focus { outline: none; }
+
+/* TASK 146 */
+/* protectSheet/ok (probe: official Confirm Password measures 328 x 205 on the win layout). */
+.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] { width: 328px; height: 205px; min-height: 205px; }
+.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-confirm-password { margin-top: 8px; }
+.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
+
+/* Dialog close button hover (reported by the user 2026-11-30, measured on the trial: Format Cells, Insert Function, Name Manager,
+ * Data Validation all turn the 35x34 close button RED rgb(255,0,0) with a WHITE glyph and a 0 8px 0 0 corner on hover).
+ * Ours went light grey, and in Format Cells not at all (its own background rule out-ranked the generic hover). Light theme only:
+ * the dark-theme hover was not measured. */
+.gc-designer-container:not([data-theme="dark"]) .gc-designer-dialog .gc-dialog-close:hover,
+.gc-designer-container:not([data-theme="dark"]) .gc-messagebox .gc-dialog-close:hover {
+  background: #ff0000;
+  color: #ffffff;
+  border-radius: 0 8px 0 0;
+}
+
+/* TASK 147 */
+/* Status bar: each aggregate is a statusitem like the trial's (the bar lays them out
+   right-aligned inside .gc-statusbar-stats, so they are static, not absolute). */
+.gc-statusbar-stats .gc-statusbar-statusitem-container { position: static; height: 22px; line-height: 22px; }
+/* The trial keeps a zero-size progress item on the bar while idle. */
+.gc-statusbar-progress { left: 0; width: 0; overflow: hidden; }
+/* TASK 147 (status.zoom.controls): toggled-off zoom items stay MOUNTED but unrendered (display:none) —
+   exactly like the trial: getBoundingClientRect stays 0x0, the bar text drops them, yet the element's
+   own innerText still reads "100%" (fallback to textContent). */
+.gc-statusbar-zoom-value.gc-statusbar-off, .gc-statusbar-zoom-group.gc-statusbar-off { display: none; }
+/* The status-bar context menu (right-click on the bar): trial look — white sheet,
+   24px rows, check column, right-aligned live value. */
+.gc-statusbar-contextmenu { min-width: 190px; background: #fff; color: #222; border: 1px solid #c4c4c4; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif; font-size: 12px; z-index: 1300; user-select: none; }
+.gc-statusbar-contextmenu .gc-ui-contextmenu-menuitem-content { display: flex; align-items: center; height: 24px; padding: 0 10px 0 6px; cursor: default; white-space: nowrap; }
+.gc-statusbar-contextmenu .gc-ui-contextmenu-menuitem-content:hover { background: #f2f2f2; }
+.gc-statusbar-contextmenu-check-container { flex: 0 0 20px; width: 20px; display: flex; align-items: center; justify-content: center; }
+.gc-statusbar-contextmenu-check { width: 8px; height: 5px; border-left: 1.6px solid #333; border-bottom: 1.6px solid #333; transform: rotate(-45deg) translate(1px, -1px); }
+.gc-statusbar-contextmenu-content { flex: 0 0 auto; }
+.gc-statusbar-contextmenu-status { display: none; margin-left: auto; padding-left: 18px; color: #333; }
+/* TASK 147: expanded formula bar — the text box fills the dragged height and wraps. */
+.gc-designer-formula-bar[data-expanded="true"] { align-items: flex-start; }
+.gc-designer-formula-bar-text-box[data-expanded="true"] { height: calc(100% - 1px); overflow: auto; }
+.gc-designer-formula-bar-text-box textarea.gc-designer-formula-input { height: 100%; resize: none; white-space: pre-wrap; word-break: break-word; }
+.gc-designer-formula-bar-text-box[data-expanded="true"] .gc-designer-formula-color-layer { white-space: pre-wrap; word-break: break-word; }
+
+/* TASK 147: side-panel frame shared by the three dock panes (measured on the trial):
+   dv-stack > panel > div > resize-container > panel-dialog-container(+right-border) >
+   [close-button-container > close-button-image(icon, no text), panel content]. */
+.gc-designer-dock-panel > div { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.gc-designer-dock-panel .gc-designer-resize-container { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.gc-designer-dock-panel .gc-designer-panel-dialog-container { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.gc-designer-dock-panel .gc-designer-panel-dialog-close-button-container {
+  position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; border: 0; background: transparent; padding: 0; border-radius: 3px; z-index: 2;
+}
+.gc-designer-dock-panel .gc-designer-panel-dialog-close-button-container:hover { background: #ebebeb; }
+.gc-designer-dock-panel .gc-designer-panel-dialog-close-button-image { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; color: #242424; }
+.gc-designer-dv-stack-container { display: flex; flex-direction: row-reverse; flex: 0 0 auto; min-width: 0; min-height: 0; align-items: stretch; }
+/* TASK 147: the trial scopes the ribbon container classes to the ribbon; inside the dock stack they
+   must not center or space-evenly the panel content (measured: full-height panel, left-aligned rows). */
+.gc-designer-selection-pane .gc-designer-selection-side-panel { flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.gc-designer-selection-pane .gc-tab-selection-buttons { flex-direction: row; justify-content: flex-start; }
+.gc-designer-threaded-comment-side-panel { flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.gc-designer-selection-pane .image-container { display: flex; align-items: center; gap: 4px; }
+.gc-designer-selection-pane .button-icon:empty { display: none; }
+
+/* TASK 147: Threaded Comments panel rebuilt on the trial's structure: title row, then the core
+   side-panel (fixed header: icon New button, "N items", icon-only funnel with checkbox dropdown;
+   scrollable card list inside panel-item > ui-container). */
+.gc-designer-threaded-comment-side-panel { padding: 10px; min-height: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
+.gc-designer-threaded-comment-side-panel > .gc-designer-panel-title { margin: 2px 0 10px; }
+.gc-designer-threaded-comment-side-panel > .gc-designer-panel-title .gc-designer-text { font-size: 16px; color: #242424; }
+.gc-designer-threaded-comment-side-panel > .gc-designer-threaded-comment-panel { flex: 1 1 auto; min-height: 0; display: flex; }
+.gc-threaded-comment-panel-side-panel { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.gc-threaded-comment-panel-title { display: none; } /* the visible caption is the designer panel-title above */
+.gc-threaded-comment-panel-fixed-header { flex: 0 0 auto; }
+.gc-tab-threaded-comment-buttons { display: flex; align-items: center; gap: 8px; height: 30px; margin-bottom: 8px; }
+.gc-tab-threaded-comment-panel-show {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid #d1d1d1;
+  border-radius: 4px; background: #fff; color: #242424; font: inherit; font-size: 12px; cursor: pointer; flex: 0 0 auto;
+}
+.gc-tab-threaded-comment-panel-show:hover { background: #f5f5f5; }
+.gc-threaded-comment-panel-new-button-icon { display: inline-flex; width: 16px; height: 16px; color: #1a7f37; }
+.gc-tab-threaded-comment-panel-item { flex: 1 1 auto; text-align: center; color: #444; font-size: 12px; min-width: 0; }
+.gc-threaded-comment-panel-filter-container { position: relative; flex: 0 0 auto; }
+.gc-tab-threaded-comment-panel-filter {
+  width: 35px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d1d1d1;
+  border-radius: 4px; background: #fff; cursor: pointer; padding: 0; position: relative;
+}
+.gc-tab-threaded-comment-panel-filter:hover { background: #f5f5f5; }
+.gc-threaded-comment-panel-filter-icon { display: inline-flex; width: 16px; height: 16px; color: #444; }
+.gc-threaded-comment-panel-filter-badge { display: none; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #c00000; }
+.gc-threaded-comment-panel-filter-badge-active { display: block; }
+.gc-threaded-comment-panel-filter-backdrop { position: fixed; inset: 0; z-index: 30; }
+.gc-threaded-comment-panel-filter-dropdown {
+  position: absolute; top: 32px; right: 0; z-index: 31; width: 170px; background: #fff; border: 1px solid #d8d8d8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); padding: 4px 0; font-size: 12px; color: #242424;
+}
+.gc-threaded-comment-panel-filter-section { padding: 2px 0; }
+.gc-threaded-comment-panel-filter-option { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; cursor: pointer; white-space: nowrap; }
+.gc-threaded-comment-panel-filter-option:hover { background: #f0f0f0; }
+.gc-threaded-comment-panel-clear-filter-icon { display: inline-flex; width: 14px; height: 14px; color: #666; flex: 0 0 14px; }
+.gc-threaded-comment-panel-clear-filter-icon-disabled { opacity: 0.4; }
+.gc-threaded-comment-panel-filter-divider { height: 1px; background: #e5e5e5; margin: 4px 0; }
+.gc-threaded-comment-panel-filter-separator { color: #888; padding: 4px 10px 2px; }
+.gc-threaded-comment-panel-filter-checkbox {
+  width: 13px; height: 13px; border: 1px solid #8a8a8a; border-radius: 2px; box-sizing: border-box;
+  background: #fff; position: relative; flex: 0 0 13px;
+}
+.gc-threaded-comment-panel-filter-checkbox-checked { background: #107c41; border-color: #107c41; }
+.gc-threaded-comment-panel-filter-checkbox-checked::after {
+  content: ""; position: absolute; left: 3px; top: 0.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.gc-threaded-comment-panel-scrollable-container { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.gc-threaded-comment-panel-scrollable-container > .gc-threaded-comment-panel { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.gc-threaded-comment-panel-item { flex: 0 0 auto; }
+.gc-ui-threaded-comment-container { min-width: 0; }
+.gc-designer-threaded-comment-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gc-designer-threaded-comment-card-head .gc-designer-threaded-comment-card-address { margin-bottom: 0; }
+.gc-designer-threaded-comment-card-active { border-color: #8c2d9e; box-shadow: 0 0 0 1px #8c2d9e; }
+/* TASK 147: an empty thread shows the trial's composer placeholder instead of a timestamped row
+   (the panel keeps its light surface in the dark theme, like the existing panels). */
+.gc-designer-threaded-comment-composer { border: 1px solid #e0e0e0; border-radius: 3px; color: #999; padding: 3px 6px; margin-top: 3px; background: #fff; }
+
+/* Dialog close button geometry (reported by the user 2026-11-30): on the trial EVERY dialog's close button is 35x34, flush with
+ * the header's top-right corner (1px inside the dialog's 1px border) with a 0 8px 0 0 corner, so the red hover fills the corner
+ * up to the dialog edge (measured on Format Cells, Insert Function, Data Validation, Name Manager). Only some of our templates
+ * had that; the generic button was 24x24 inset 10px. Template rules with their own measured geometry still override this. */
+.gc-designer-dialog .gc-dialog-close {
+  width: 35px;
+  height: 34px;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 8px 0 0;
+}
+/* The trial's X glyph spans 10x10 px at rest (ours drew 8x8 from a 16px icon): scale the icon to 20px. */
+.gc-designer-dialog .gc-dialog-close svg { width: 20px; height: 20px; }
+/* The trial draws the X bolder on hover (pixel count of the white glyph on red, measured): thicker stroke on hover only. */
+.gc-designer-container:not([data-theme="dark"]) .gc-designer-dialog .gc-dialog-close:hover svg path { stroke-width: 1.6; }
+
+/* TASK 148 — dialog frame parity with the trial (measured black-box with real Playwright
+ * mouse/keyboard on `?side=official&platform=win`, light + dark, at 1400x900 and 1920x1080).
+ * Every trial Designer dialog is CENTERED IN THE VIEWPORT: position fixed with inset 0 and
+ * `margin: auto` at z-index 2000 (so the legacy per-template `margin-top` rules must not apply),
+ * the frame carries the Fluent elevation shadow, the header is 34px with the 14.5px/500 title
+ * centred, the content area sits at `margin: 0 5px 5px; padding: 10px 8px 0` (its controls start
+ * at x=14, y=45 from the dialog corner) and the footer is 45.65625px tall with 8px padding; the
+ * footer buttons are 29.65625px tall, min-width 80px, auto width with 1px/6px padding and a 5px
+ * side margin. Sheet-style dialogs (`.gc-dialog-sheet`, e.g. Paste Special) keep their own
+ * measured chrome. */
+.gc-designer-dialog:not(.gc-dialog-sheet) {
+  position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  margin: auto !important; z-index: 2000 !important; max-width: none !important;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14) !important;
+}
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog:not(.gc-dialog-sheet) { box-shadow: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28) !important; }
+.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-header { height: 34px !important; min-height: 34px !important; flex: 0 0 34px !important; padding: 2px !important; align-items: center !important; box-sizing: border-box; background: var(--sjs-color-background) !important; border-radius: 8px 8px 0 0 !important; }
+.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-content { margin: 0 5px 5px !important; padding: 10px 8px 0 !important; box-sizing: border-box; }
+.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-footer { flex: 0 0 45.65625px !important; height: 45.65625px !important; align-items: flex-start !important; padding: 8px !important; gap: 0 !important; box-sizing: border-box; }
+.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-footer .gc-dialog-button { width: auto !important; min-width: 80px; height: 29.65625px !important; padding: 1px 6px !important; margin: 0 5px !important; box-sizing: border-box; }
+/* The trial paints the close-button glyph in true black in the light theme (measured rgb(0,0,0);
+ * several templates had #242424/#444). The supervisor's red hover rule (0,5,0) still out-ranks
+ * this (0,4,0), so the white hover glyph is untouched. */
+.gc-designer-container:not([data-theme="dark"]) .gc-designer-dialog .gc-dialog-close { color: #000; }
+/* Every trial list option / check box / radio row uses the pointer cursor. */
+.gc-designer-dialog [role=option], .gc-designer-dialog [role=radio], .gc-designer-dialog [role=checkbox] { cursor: pointer; }
+/* TASK 148 round 2 (same battery run): the trial footer button = `display:inline-flex` with the
+ * caption in a `padding: 0 1em` span (Cancel 82.2px, Find Next 97.7px, Replace All 107.3px,
+ * OK/Close 80px via `min-width: 80px`). */
+.gc-designer-dialog .gc-dialog-footer .gc-dialog-button { display: inline-flex; align-items: center; white-space: nowrap; }
+.gc-designer-dialog .gc-dialog-footer .gc-dialog-button > .gc-dialog-button-text { padding: 0 1em; }
+/* TASK 148: the overlay is a plain viewport-fixed blocker (trial: position fixed, no close on outside click). */
+.gc-designer-dialog-overlay, .gc-designer-messagebox-overlay { position: fixed !important; inset: 0 !important; }
+/* TASK 148: with `height` fixed and the dialog centered, the legacy per-template `min-height` only adds noise. */
+.gc-designer-dialog { min-height: 0 !important; }
+/* TASK 148 geometry pass (all values = trial measurements at 1400x900 and 1920x1080): */
+.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-input,
+.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-input { flex: 0 0 120px; width: 120px; margin-left: auto; }
+.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 244px; height: 121.7px; }
+.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { height: 121.7px; }
+.gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 332px; height: 333.7px; }
+.gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 340.1px; height: 321.6px; }
+.gc-goto-reference { height: 24px; width: 304px; }
+.gc-goto-radio { min-height: 14px; height: 14.85px; }
+.gc-goto-check { min-height: 19px; }
+.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
+.gc-insert-table-range { width: 159px; }
+.gc-range-pick-button { width: 22px; height: 22px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px; }
+.gc-validation-tabs .gc-dialog-tab-bar { height: 30px; }
+.gc-validation-tabs .gc-dialog-tab { height: 30px; }
+.gc-validation-tabs .gc-dialog-tab:first-child { padding-left: 10px; }
+.gc-validation-tabs .gc-dialog-tab-panel { padding: 4px 0 0 10px; }
+.gc-custom-sort-row .gc-custom-select { flex: 0 0 auto; }
+.gc-custom-sort-row .gc-sort-column { width: 180px; flex: 0 0 auto; }
+.gc-custom-sort-row .gc-sort-on { width: 210px; flex: 0 0 auto; }
+.gc-custom-sort-row .gc-sort-order { width: 207px; flex: 0 0 auto; }
+/* New Name: the trial keeps one 80px label column (controls start at x=94) and a 96px Comment box. */
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor,
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-refers { width: 280px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-comment { height: 96px; width: 280px; }
+/* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
+ * image buttons keep the plain look with radius 4 and the pointer cursor; the trial dims only via
+ * `opacity: .6` (Name Manager Edit/Delete) or not at all (Sort Move Up/Down) — never via text or
+ * border colour, so our greyed disabled colours come off. Tabs carry no border (the indicator is
+ * the ::after underline). Combo/check/radio disabled states follow the same rule. */
+.gc-designer-dialog .gc-image-button { border-radius: 4px; cursor: pointer; padding: 1px 6px; }
+.gc-designer-dialog .gc-image-button:disabled, .gc-designer-dialog .gc-image-button.disable { color: var(--sjs-color-foreground); border-color: var(--sjs-color-stroke); opacity: 1; }
+.gc-designer-dialog .gc-image-button.icon-only:disabled, .gc-designer-dialog .gc-image-button.icon-only.disable { color: var(--sjs-color-foreground); border-color: var(--sjs-color-stroke); }
+.gc-name-toolbar button:disabled, .gc-name-toolbar [role=button][aria-disabled="true"] { opacity: .6; cursor: default; }
+.gc-name-toolbar { margin: 5px 2px 0; }
+.gc-custom-select.disabled .gc-custom-select-field { background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
+.gc-custom-checkbox.disabled { color: inherit; }
+.gc-custom-radio.disabled { color: inherit; }
+.gc-goto-radio.disabled, .gc-goto-check.disabled { color: var(--sjs-color-foreground); }
+.gc-goto-radio.disabled .gc-goto-radio-dot, .gc-goto-check.disabled .gc-goto-check-box { border-color: var(--sjs-color-foreground); background: #fff; }
+.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field,
+.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { color: var(--sjs-color-foreground); background: var(--sjs-color-background); } /* TASK 148: the trial dims disabled combos via OPACITY only (measured white text); in dark the disabled combo keeps the SURFACE background (Data Validation "Data:" computes rgb(41,41,41), not #141414). */
+.gc-designer-dialog[data-template="dataValidationDialogTemplate"] [role=checkbox] { cursor: default; }
+.gc-designer-container[data-theme="dark"] .gc-goto-radio.disabled .gc-goto-radio-dot,
+.gc-designer-container[data-theme="dark"] .gc-goto-check.disabled .gc-goto-check-box { background: var(--sjs-color-background); }
+/* Dialog tabs: the trial uses NO border on the tab (h30, `padding: 0 10px`, pointer cursor); the
+ * selection is the brand underline drawn inside the 30px box. */
+.gc-designer-dialog .gc-dialog-tab { border-bottom: 0; }
+.gc-designer-dialog .gc-dialog-tab.selected::after { bottom: 0; }
+/* Trial focus model: no painted focus ring anywhere in dialogs (options included, both themes). */
+.gc-designer-dialog [role=option], .gc-designer-dialog [role=tab] { outline: none; }
+/* Format Cells categories: hovering a SELECTED row still shows the plain hover grey (measured
+ * rgb(245,245,245) on the trial, ours kept the selected grey). */
+.gc-designer-dialog .gc-num-cat-item:hover { background: var(--sjs-color-background-hover); }
+/* Format Cells: the trial's tab strip sits at the content edge (x=14) — our extra 8px left pad
+ * on the content wrapper pushed tabs to 20 and categories to 31. */
+.gc-format-dialog-content { padding-left: 0; }
+/* Go To: the input is a flex item of a column — without `flex: 0 0 auto` it shrinks to 18px. */
+.gc-goto-dialog .gc-dialog-input { flex: 0 0 auto; height: 24px; }
+/* Go To Special: the trial starts the radio group 12px lower (legend block) and indents the
+ * sub-checks to x=37 (ours 34). */
+.gc-goto-select-group > legend { margin-bottom: 15.1px; }
+.gc-goto-filters, .gc-goto-levels { margin-left: 22px; }
+/* TASK 148 (battery y): the indented level pair sits Dependents -> Direct only 21.0px apart, its
+ * two rows 16.8 apart and the row after the pair resumes the plain 14.9 pitch (measured trial
+ * input-y: Direct 141.0, All 157.8, Last cell 172.7). A flex row centres the 16px margin-box of
+ * `input.gc-radio-button` at (h-16)/2+1, so first row 18.75 + margin-top 4.2 + margin-bottom 0
+ * reproduces all three pitches exactly. */
+.gc-goto-levels { margin-top: 4.2px; margin-bottom: 0; }
+.gc-goto-levels .gc-goto-radio:first-child { height: 18.75px; }
+/* Protect Sheet: the trial keeps ONE checkbox column at x=24 with a 20px pitch and a 250px password box. */
+.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
+.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
+/* Find & Replace: the trial height on the Replace tab is 240.7px; the editors are 380px wide. */
+.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"] { height: 240.7px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px !important; }
+/* Data Validation: the tab panel has no top padding on the trial (combo y=130.7, ours 134). */
+.gc-validation-tabs .gc-dialog-tab-panel { padding-top: 0; }
+/* Insert Hyperlink: fixed 92px label column, 39px row pitch, trial control widths (measured
+ * inputs x=114: Text/ScreenTip 240px, Target combo 100px, colour combos 180px, Reset 82x26). */
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 92px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-text,
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tooltip { width: 240px; flex: 0 0 auto; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-custom-select { width: 100px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color { width: 180px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color .gc-custom-select { width: 180px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color + .gc-dialog-secondary,
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-secondary { width: 82px; margin-left: 10px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set { margin-bottom: 0; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set { margin-left: 15px; } /* TASK 148: trial tab rows start at x=29 (75px label → input x=104). */
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 75px; width: 75px; }
+/* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
+.gc-function-search { height: 24px; border-color: var(--sjs-color-stroke); }
+.gc-function-search-input { height: 22px; }
+/* Name Manager filter combo: same chrome as the dialog combos (trial #d1d1d1 border, white arrow). */
+.gc-name-filter-field { border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); }
+.gc-name-filter-arrow { border-radius: 0 4px 4px 0; background: var(--sjs-color-background); }
+
+/* TASK 148 round 2 — remaining frame/state/keyboard diffs, all measured black-box on the trial
+ * (real Playwright mouse/keyboard, `?side=official&platform=win`, light + dark, 1400x900 & 1920x1080).
+ * The trial's overlay is a SIBLING of the dialog (`position: fixed; inset: 0; z-index: 2000`) painted
+ * as an OPAQUE colour at `opacity: .3` (computed bg rgb(240,240,240) / dark rgb(20,20,20)), while our
+ * legacy NESTED overlay (sheet-chrome dialogs, the pivot host) keeps the rgba background — the empty
+ * sibling is what the battery sees on the trial. */
+.gc-designer-dialog-overlay:empty { background: #f0f0f0; opacity: .3; z-index: 2000; }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay:empty { background: #141414; opacity: .3; }
+/* The header element itself carries the 14.5px/500 title font on the trial (computed on the header,
+ * not only on the title child); the content area paints the dialog surface. */
+.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-header { font-size: 14.5px; font-weight: 500; }
+.gc-dialog-content { background: var(--sjs-color-background); }
+/* Tab strip + close button (all templates): the trial tabs paint the surface (light #fff, dark
+ * #292929); the dark close glyph pixels are ~#d6d6d6 although the close BUTTON computes color
+ * #000 in both themes, so in the dark theme the SVG gets an explicit stroke. */
+.gc-designer-dialog .gc-dialog-tab { background: var(--sjs-color-background); }
+/* TASK 148 round 3: the tabs are non-focusable divs now (the trial's are un-tabbable spans);
+ * without the button UA rules the caption needs flex centring. */
+.gc-designer-dialog .gc-dialog-tab { display: inline-flex; align-items: center; }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close svg path,
+.gc-designer-container[data-theme="dark"] .gc-messagebox .gc-dialog-close svg path { stroke: #d6d6d6; }
+/* Combos and range buttons (measured both themes): the combo FIELD keeps the arrow cursor
+ * (`cursor: auto`), the 19x22 dropdown button is the pointer; trial list rows are not pointer either. */
+.gc-custom-select-field { cursor: auto; }
+.gc-custom-select-arrow { cursor: pointer; width: 19px; }
+.gc-designer-dialog [role=checkbox] { cursor: auto; }
+/* TASK 148 round 3 (battery re-run): the trial's `.check-box-container` computes cursor AUTO when
+ * enabled (dataValidation's "Ignore Blank" shows DEFAULT only because it is DISABLED there); the
+ * radios are native inputs whose trial cursor is DEFAULT. */
+.gc-designer-dialog [role=checkbox][aria-disabled="true"] { cursor: default; }
+.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-goto-radio, .gc-designer-dialog input.gc-radio-button { cursor: default; }
+.gc-range-pick-button { cursor: pointer; }
+/* Custom check boxes: the trial's 16x19 check-box container computes colour/border #242424
+ * (dark: foreground white); ours hid the glyph with color:transparent on that very element.
+ * The glyph is coloured by the 16x16 square inside, so the container gets the foreground back. */
+.gc-custom-checkbox .gc-custom-checkbox-box, .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: var(--sjs-color-foreground); }
+/* Dialog toolbar buttons (`div.gc-image-button`) — the trial paints the dialog SURFACE
+ * (light rgb(255,255,255), dark rgb(41,41,41)) with the #d1d1d1/#666 stroke,
+ * sizes from `div.button-icon` margin 5 + `div.button-text` padding 3px 3px (measured widths:
+ * Add Level 87.4, Delete Level 100.7, Copy Level 94, Move Up/Down 28, Options... 102, and the
+ * trial's toolbar rows keep a 5px gap), and shows NO focus ring (the focused Add Level computes
+ * outline-style none). The trial's caption column is a hair wider than ours at 12px, so each
+ * button carries the measured width. */
+.gc-designer-dialog .gc-image-button { background: var(--sjs-color-background); border-color: var(--sjs-color-stroke); padding: 0; gap: 0; }
+.gc-designer-dialog .gc-image-button:hover { background: var(--sjs-color-background-hover); }
+.gc-designer-dialog .gc-image-button:focus, .gc-designer-dialog .gc-image-button:focus-visible { outline: none; }
+.gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }
+.gc-designer-dialog .gc-image-button > span { padding: 3px; }
+.gc-designer-dialog .gc-image-button.icon-only > svg { margin: 5px; }
+/* Name Manager toolbar (trial `div.gc-designer-button`): transparent background, widths
+ * New... 102 / Edit... 70 / Delete 60 (the existing 7px row gap already reproduces the trial's
+ * margin-left 2 + right 5 rhythm at x=16/125/202). */
+.gc-name-toolbar > button, .gc-name-toolbar > [role=button] { background: transparent; }
+.gc-name-toolbar > button:nth-child(2), .gc-name-toolbar > [role=button]:nth-child(2) { min-width: 70px; }
+.gc-name-filter-field { cursor: auto; }
+.gc-name-filter-arrow { width: 19px; }
+.gc-custom-sort-toolbar { gap: 5px; }
+.gc-custom-sort-toolbar > .gc-image-button, .gc-rd-buttons > .gc-image-button { margin: 0; }
+.gc-rd-buttons { gap: 7px; }
+.gc-rd-buttons > .gc-image-button + .gc-image-button { margin-left: 2px; }
+.gc-rd-buttons .gc-rd-header-spacer { display: none; }
+.gc-custom-sort-toolbar .gc-image-button:nth-child(1) { min-width: 87.4px; }
+.gc-custom-sort-toolbar .gc-image-button:nth-child(2) { min-width: 100.7px; }
+.gc-custom-sort-toolbar .gc-image-button:nth-child(3) { min-width: 94px; }
+.gc-custom-sort-toolbar .gc-image-button:nth-child(6) { min-width: 102px; }
+/* Sort dialog: the trial row is a 281/231/231 grid (x of the combos 103.3/301/532 at 1400x900),
+ * label 70px at x=25, combo wrappers 180/210/207 with margin-left 5; our CustomSelect wrapper is a
+ * flex box so the field must stretch to the wrapper width (it collapsed to 64px otherwise). */
+.gc-custom-sort-row { grid-template-columns: 281px 231px 231px; }
+.gc-custom-sort-label { width: 70px; }
+.gc-custom-sort-by { padding-left: 10px; gap: 8px; }
+.gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }
+/* Remove Duplicates (trial DOM: the rows use the same skinned 16x19 check boxes as the rest of the
+ * dialogs, pitch 20, and the row buttons are 97/122 wide at x=20/127). Skinning the native inputs
+ * keeps them keyboard-operable exactly like the trial's custom widget. */
+.gc-rd-buttons > .gc-image-button:nth-child(1) { min-width: 97px; }
+.gc-rd-buttons > .gc-image-button:nth-child(2) { min-width: 122px; }
+.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
+.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-note { height: 24px; line-height: 12px; }
+.gc-rd-item { height: 20px; min-height: 20px; }
+/* New Name: the trial keeps ONE 80px label column (controls at x=94 incl. the 8px flex gap), a
+ * 254px "Refer to:" editor input (button at x=350) and a 96px Comment box (our generic
+ * .gc-dialog-textarea min-height 120 would otherwise win over `height`). */
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set { gap: 8px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-refers { width: 254px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-comment { height: 96px; min-height: 96px; max-height: 96px; }
+/* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
+ * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
+.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
+/* Go To Special: the trial check rows are 20px (ours 19). */
+.gc-goto-check { min-height: 20px; }
+/* Insert Hyperlink: trial rows are 24px tall with a 100px label cell (no flex gap) at margin-bottom
+ * 15 — except the Link-Color row (10) — and the two-line "Visited Link Color:" cell makes that row
+ * 26 tall; the tab content starts 20px under the strip. (Measured y: 45, 84, 123, 162, 196, tabs 237,
+ * tab content 287, Address row 316.) */
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { gap: 0; height: 24px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 100px; width: 100px; line-height: 12px; padding: 5px 0 0; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(4) { height: 24px; margin-bottom: 10px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(5) { height: 26px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-tab-bar { margin-bottom: 20px; }
+/* Insert Function: the trial's search editor is a 510px rounded box at x=19, y=63 (label 14px at
+ * y=45) with a transparent 476px input; the gallery sits at x=19 y=115 (margin-top 28) and its rows
+ * are 20px content + 2px padding + 2px margin (pitch 26, text inset 2). */
+.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-insert-function > .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
+.gc-function-search { margin-left: 5px; margin-top: 4px; width: 510px; border-radius: 4px; background: var(--sjs-color-background); }
+.gc-function-search-input { width: 476px; flex: 0 0 476px; background: transparent; }
+.gc-function-galleries { margin-left: 5px; margin-top: 28px; }
+.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-list-item { height: 20px; box-sizing: content-box; padding: 2px 0 2px 2px; margin-bottom: 2px; }
+/* Find and Replace (trial DOM + real grid click): the window is MODELESS — no overlay at all, the
+ * dialog floats above the sheet (z-index 2000) and the grid stays usable; the footer buttons the
+ * trial keeps mounted-but-hidden on the other tab belong to the dialog's option definitions. */
+.gc-designer-dialog[data-template="findDialogTemplate"] { z-index: 2000; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set { height: 24px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 86px; line-height: 12px; padding-top: 5px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-checkbox { margin: 0 8px 0 0; min-height: 24px; }
+/* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
+ * dialog's z-index 2000, otherwise it swallows every hover/click of the dialog beneath it): */
+/* Go To Special: the trial check rows compute cursor `default`, and the Filters block sits 7px
+ * under the last radio (ours touched it). */
+.gc-goto-check { cursor: default; }
+/* TASK 148 (battery y): the trial leaves 23.8px from the last indented check (Errors 186.2) to
+ * the next radio (Blanks 210.0) — 20px check row + 3.8 gap; ours had 2px. */
+.gc-goto-filters { margin-top: 6px; margin-bottom: 3.9px; }
+/* Protect Sheet: the trial starts the check column 13px under the "allow" caption (group padding). */
+.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-allow-label { margin-bottom: 13px; }
+/* Insert Table: the 159px range input is a flex item — without flex-basis it shrank to 154px. */
+.gc-insert-table-range { flex: 0 0 auto; }
+/* TASK 148 round 2c: Name Manager filter group — the trial right-aligns it 20px inside the row
+ * (combo ends at x=576 of the 608px dialog); our row runs to the content edge, so pad 18px. */
+.gc-name-toolbar { padding-right: 18px; }
+/* TASK 148 round 3 — trial micro-geometry (diff .probe/t148/diff-1400x900.txt round 2): */
+/* the trial paints no focus ring anywhere in a dialog (the focused Go To Special radio computes
+ * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
+.gc-designer-dialog :focus, .gc-designer-dialog :focus-visible { outline: none; }
+/* Find's Option toggle: trial cursor is the default arrow (not pointer). */
+.gc-designer-dialog .gc-find-options-button { cursor: default; }
+/* Find tab panels keep their 480px column when the dialog grows for the Replace tab
+ * (the trial's Option button stays at x=409 on both tabs). */
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { width: 480px; flex: 0 0 480px; }
+/* Go To Special check rows: the trial row computes `default` (our [role=checkbox] auto rule above
+ * is overridden by the trial-measured default here with equal weight and a later source order). */
+.gc-designer-dialog .gc-goto-check { cursor: default; }
+/* Sort header check box: the trial's row ends 3px further left (x=636.6). */
+.gc-custom-sort-toolbar .gc-custom-checkbox { margin-right: 3px; }
+/* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
+/* TASK 148 round 3 (battery): the trial's New Name content padding is the generic 10px; the rows
+ * land at y=47/75/103/138 (Name input carries a 2px top offset, 4px gaps, the Refer-to row is a
+ * 280x26 `.gc-designer-range-select` box, Comment 9px below it). */
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(1) { margin-top: 2px; margin-bottom: 2px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(2) { margin-bottom: 2px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(3) { margin-bottom: 9px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-scope { width: 100px; }
+/* the trial's New Name range editor: a bordered 280x26 box (`.gc-designer-range-select`) holding a
+ * BORDERLESS 254x16 white input at y=108 (fs 12, radius 0, padding 1px 2px) and a bare 22x22 icon
+ * button (transparent, fs 12). Scoped: the Data Validation range picker keeps its visible button. */
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor { display: inline-flex; align-items: center; width: 280px; height: 26px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); box-sizing: border-box; padding: 0 1px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor .gc-name-refers { border: 0; border-radius: 0; background: var(--sjs-color-background); height: 16px; box-sizing: border-box; padding: 1px 2px; font-size: 12px; flex: 0 0 254px; width: 254px; }
+.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor .gc-range-pick-button { background: transparent; border: 0; color: var(--sjs-color-foreground); margin-left: 0; font-size: 12px; }
+/* Insert Hyperlink: the trial's "Link to a web page:" line is a 14px block with 15px under it. */
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; margin-bottom: 15px; }
+/* Insert Function: the trial search box is 30px tall (63..93) with a 24px borderless input at y=66;
+ * the galleries start 22px under the box. */
+.gc-function-search { height: 30px; margin-top: 4px; }
+.gc-function-search-input { height: 24px; }
+.gc-function-galleries { margin-top: 22px; }
+/* Remove Duplicates: the trial pill sits directly under the 24px note (buttons land at y=70). */
+.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-buttons { margin-top: -4px; padding-left: 5px; }
+
+/* TASK 148 round 3 — DOM-level widget parity (native radio inputs, Go To Special and Remove
+ * Duplicates check boxes, Create Table range editor, Insert Function search row) plus the last
+ * micro-offsets. All measured black-box on the trial (real Playwright mouse/keyboard,
+ * `?side=official&platform=win`, light + dark, 1400x900 and 1920x1080). */
+
+/* Native radio (custom-widgets' `input.gc-radio-button`): on the trial the input itself is
+ * 16x14, borderless and transparent with margin 1px (appearance:none); we draw the ring and the
+ * checked dot with our own pseudo-elements so the battery sees the trial's computed border/bg. */
+.gc-custom-radio input.gc-radio-button { appearance: none; -webkit-appearance: none; width: 16px; height: 14px; margin: 1px; border: 0; padding: 0; background: transparent; position: relative; flex: 0 0 auto; box-sizing: content-box; color: #000; border-radius: 0; }
+.gc-custom-radio input.gc-radio-button::before { content: ""; position: absolute; left: 2px; top: 1px; width: 10px; height: 10px; box-sizing: border-box; border: 1px solid #7a7a7a; border-radius: 50%; background: #fff; }
+.gc-custom-radio input.gc-radio-button:checked::after { content: ""; position: absolute; left: 5px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: #1f1f1f; }
+.gc-custom-radio input.gc-radio-button:disabled { background: transparent; color: #545454; border-color: #545454; cursor: not-allowed; }
+.gc-custom-radio input.gc-radio-button:disabled::before { border-color: #c8c8c8; background: #f6f6f6; }
+.gc-custom-radio input.gc-radio-button:focus, .gc-custom-radio input.gc-radio-button:focus-visible { outline: none; }
+.gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button::before { border-color: #c8c8c8; background: var(--sjs-color-background); }
+.gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button:checked::after { background: var(--sjs-color-foreground); }
+/* The Insert/Delete Cells radio rows indent the input to x=23 (trial), Go To Special rows are
+ * flush (input x=15 inside the row at x=14). */
+.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-custom-radio,
+.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-custom-radio { padding-left: 7px; }
+/* the fieldset's padding (the legend rides its border, so it stays put) lands the first
+ * input row at the trial y=73 */
+.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group,
+.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group { padding-top: 9px; }
+
+/* Go To Special rows became the shared widgets: the trial row is 20px with the 16x19 box at +1px. */
+.gc-goto-check { height: 20px; align-items: center; padding-left: 1px; }
+
+/* Remove Duplicates: the column list rows sit at y=130 on a 20px pitch (trial), the role box at
+ * x=24 inside the row; the header check aligns with the 26px buttons at y=74. */
+.gc-rd-list { padding-top: 16px; padding-left: 8px; }
+.gc-rd-item { height: 20px; min-height: 20px; align-items: center; padding: 0 1px; }
+.gc-rd-header-check { margin-left: -1px; }
+
+/* Create Table (insertTable): the trial's row IS the bordered `.gc-range-select` container
+ * (185x28, 1px #d1d1d1, radius 4, padding 1) with a borderless 159x16 white input and a bare
+ * 22x22 transparent button; the row sits at x=9 (dialog content is 4px wider left than ours). */
+.gc-create-table-range-row { width: 185px; height: 28px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); box-sizing: border-box; padding: 1px; margin-left: -5px; }
+.gc-create-table-range-row .gc-insert-table-range { border: 0; border-radius: 0; background: var(--sjs-color-background); height: 16px; box-sizing: border-box; padding: 1px 2px; font-size: 12px; flex: 0 0 159px; width: 159px; }
+.gc-create-table-range-row .gc-range-pick-button { background: transparent; border: 0; width: 22px; height: 22px; font-size: 12px; color: var(--sjs-color-foreground); }
+.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 3px; }
+.gc-create-table-range-row .gc-range-pick-button { margin-left: 0; }
+
+/* Insert Function: the trial search row is the `.gc-search-editor` box at 19,63 510x30 (border
+ * on the WRAP, transparent borderless 476x24 input at 44,66); the option rows start at y=120
+ * (ours ran 10px low). */
+.gc-function-search { width: 510px; height: 30px; margin-left: 5px; padding: 0 8px 0 24px; gap: 0; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); box-sizing: border-box; }
+.gc-function-search-input { flex: 0 0 476px; width: 476px; height: 24px; }
+.gc-insert-function-label { padding-bottom: 4px; margin-bottom: 0; }
+.gc-function-galleries { margin-top: 12px; }
+
+/* The focused DIALOG ROOT itself (the trial's tab-strip click lands focus there): the trial's
+ * root computes `3px none` (no ring), ours `1px auto` — kill the ring on the element itself. */
+.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible { outline: medium none currentColor; }
+
+/* Name Manager filter arrow (trial `div.gc-designer-combo-button`): pointer cursor, and in dark
+ * its left border is the dark stroke (#666666), not the light #d1d1d1 we inherited. */
+.gc-name-filter-arrow { cursor: pointer; border-left: 1px solid var(--sjs-color-stroke); }
+
+/* TASK 148 (real-mouse drag probe on the trial): the dialog header is a `cursor: move` drag
+ * handle (the title text must not select while dragging, and touch drags must not scroll);
+ * sheet-chrome dialogs (anchored by their overlay) are excluded — the trial never drags them. */
+.gc-designer-dialog:not(.gc-dialog-sheet) > .gc-dialog-header { cursor: move; user-select: none; touch-action: none; }
+
+/* TASK 150 (DPR2 pair, Home ribbon): the trial's ribbon dropdown carets measure 6.5px wide x
+ * 4px tall with ink ~#888888; ours were 4x4 #444 — narrower and much darker ("heavier").
+ * Same triangle, reference size and ink. */
+.gc-designer-ribbon-list-triangle::after {
+  left: 1.75px;
+  border-left-width: 3.25px;
+  border-right-width: 3.25px;
+  border-top-color: #888888;
+}
+
+/* Font size combo caret: the official draws it exactly like the font-name combo caret (small grey triangle); ours was an 8x5 #444
+ * one (user report on the Home icons, 2026-12-01). Same 6x4 #888 triangle as `.gc-designer-ribbon-comboBox .gc-designer-ribbon-list-triangle`. */
+.gc-designer-fontsize-arrow::after { border-left-width: 3px; border-right-width: 3px; border-top: 4px solid #888888; }
+
+/* TASK 149 */
+/* Format Cells color dropdown (official-measured): 22px group captions and 24px footer rows
+   ("No Color" — a 12px white box with a grey frame, our own drawing — and "More Colors..."). */
+.gc-num-palette-group { height: 22px; line-height: 22px; font-size: 12px; color: #242424; }
+.gc-num-dd-nocolor, .gc-num-dd-morecolors { display: flex; align-items: center; height: 24px; padding-left: 4px; font-size: 12px; color: #242424; cursor: default; user-select: none; }
+.gc-num-dd-nocolor:hover, .gc-num-dd-morecolors:hover { background: #f0f0f0; }
+.gc-num-dd-nocolor-icon { display: inline-block; width: 12px; height: 12px; margin-right: 8px; box-sizing: border-box; border: 1px solid #7a7a7a; background: #fff; }
+.gc-num-dd-morecolors-icon { margin-right: 8px; }
+
+/* TASK 151 (contact-sheet measure, DPR1): the trial renders the Shape Format group
+ * split-button thumbnails (Group / Align / Bring Forward / Send Backward) as 24px glyph
+ * boxes (official ink 21x20/21x21), ours collapsed them into the generic 16px list-icon
+ * box (13x13 / 6.5x11). Give those four command boxes the trial's 24px box. */
+.gc-designer-ribbon [data-command="ribbon.shapeCommandGroup"] .gc-designer-ribbon-list-icon,
+.gc-designer-ribbon [data-command="ribbon.shapeCommandAlign"] .gc-designer-ribbon-list-icon,
+.gc-designer-ribbon [data-command="ribbon.bringShapeForwardGroup"] .gc-designer-ribbon-list-icon,
+.gc-designer-ribbon [data-command="ribbon.sendShapeBackwardGroup"] .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
+.gc-designer-ribbon [data-command="ribbon.shapeCommandGroup"] .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon,
+.gc-designer-ribbon [data-command="ribbon.shapeCommandAlign"] .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon,
+.gc-designer-ribbon [data-command="ribbon.bringShapeForwardGroup"] .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon,
+.gc-designer-ribbon [data-command="ribbon.sendShapeBackwardGroup"] .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
+
+/* TASK 153 (paperSize dropdown, DPR3 pair vs the trial): the trial's Size list is 142 px wide at
+   the same anchor; ours measured 146 px (418 vs 412 right edge). Trim the row padding to match. */
+.sd-paper-item { padding: 0 7px; }
+
+/* TASK 153 — menu glyph sizes re-measured on both sides (DPR3 pairs, .probe/t153/r4 + r5).
+   Cell Editors: the trial's two parent rows are 40px tall with a 24px glyph (flyout 159.7x94);
+   ours drew the same rows at 16px inside a 153.7x94 flyout. Merge & Center: the opposite — the
+   trial's four rows are 30px with a 16px glyph inside the same 139.7x138 box ours already
+   matched, so the 24px icon box (Task 55) is replaced by the measured 16px. */
+.gc-designer-cell-editors-menu [data-command="menu.cellType"] > .gc-designer-ribbon-list-item-left,
+.gc-designer-cell-editors-menu [data-command="menu.cellDropdowns"] > .gc-designer-ribbon-list-item-left,
+.gc-designer-cell-editors-menu [data-command="menu.cellType"] > .gc-designer-ribbon-list-item-left .gc-designer-ribbon-icon,
+.gc-designer-cell-editors-menu [data-command="menu.cellDropdowns"] > .gc-designer-ribbon-list-item-left .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
+.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon,
+.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon svg { width: 16px; height: 16px; flex-basis: 16px; }
+/* TASK 153: CF tile galleries re-measured against the trial DOM — Data Bars and Color Scales
+   tiles are 30x38 with a 24x24 preview and NO gap (3 columns / 5 columns), Icon Sets tiles are
+   104x24 in two columns (ours used 34x31 / 28x28 tiles with 4px gaps, which made the Icon Sets
+   flyout 497px tall against the trial's 415 and shrank every mark). */
+.sd-cf-preview,
+.sd-cf-iconset-preview { display: block; }
+.sd-cf-databar-row { grid-template-columns: repeat(3, 30px); gap: 0; }
+.sd-cf-colorscales .sd-cf-tile-grid { grid-template-columns: repeat(5, 30px); gap: 0; }
+.sd-cf-databar .sd-cf-tile,
+.sd-cf-colorscales .sd-cf-tile { padding: 6px 2px; }
+.sd-cf-iconsets { width: 214px; }
+.sd-cf-iconset-row { grid-template-columns: repeat(2, 104px); gap: 0; }
+.sd-cf-iconsets .sd-cf-tile { padding: 0; }
+/* The trial's gallery section captions are 20px tall (ours 24), which over the four Icon Sets
+   groups and the two Data Bars groups is the whole height difference. */
+.sd-cf-flyout .gc-designer-ribbon-menu-group-title { height: 20px; min-height: 20px; line-height: 20px; }

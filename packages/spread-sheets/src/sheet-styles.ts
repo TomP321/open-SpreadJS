@@ -8,17 +8,29 @@
  */
 import { asRecord } from './object-access.js';
 import { GC } from './generated/enums.js';
-import { LineBorder, Range, Style, getFont, parseFontParts, recomposeFont } from './primitives.js';
+import { LineBorder, Range, Style, composeFont, getFont, recomposeFont } from './primitives.js';
 import { resolveThemeColor, splitThemeName, themeFromValue } from './themes.js';
 import { applyFormatter, GeneralFormatter } from './formatter.js';
 import { cellTypeFromJSON, defaultCellType } from './features/cell-types.js';
 import { DefaultDataValidator } from './features/data-validation.js';
-import { coordinate, subtractRange } from './sheet-common.js';
+import { coordinate, subtractRange, outOfBounds, _worksheetDataChanged } from './sheet-common.js';
 import type { JsonRecord } from './serialization.js';
 import type { Worksheet } from './worksheet.js';
 
 const { SheetArea } = GC.Spread.Sheets;
 const VIEW = SheetArea.viewport;
+
+/** TASK 134: depth counter >0 while a core-internal command implementation runs;
+ *  those write merged plain style records (see the `setStyle` guard). */
+let lenientStyleWrites = 0;
+export function lenientStyleWriteScope<T>(fn: () => T): T {
+  lenientStyleWrites++;
+  try {
+    return fn();
+  } finally {
+    lenientStyleWrites--;
+  }
+}
 
 export function getStyle(sheet: Worksheet, row: number, col: number, area = VIEW): Style | null {
     coordinate(row, true);
@@ -40,7 +52,11 @@ export function getStyle(sheet: Worksheet, row: number, col: number, area = VIEW
       if (!named) {
         try { named = sheet.parent?.getNamedStyle(style); } catch { named = undefined; }
       }
-      if (!named) return Object.assign(new Style(), { parentName: style });
+      // TASK 134 battery 3 (`batt3.namedRemove`, official probe `namedRemove`): once the named
+      // style is gone the reference resolves to NO style — `getStyle` answers null (while
+      // `getStyleName` keeps reporting the raw reference). The trial does not synthesize a
+      // dangling child style.
+      if (!named) return null;
       const copy = Object.assign(new Style(), named);
       // TASK 79: `font` lives on the prototype, so Object.entries above misses it — carry the
       // exact composed/raw shorthand through the setter (last, so the parsed parts re-check).
@@ -54,10 +70,17 @@ export function getStyle(sheet: Worksheet, row: number, col: number, area = VIEW
 export function setStyle(sheet: Worksheet, row: number, col: number, style: Style | null, area = VIEW): void {
     coordinate(row, true);
     coordinate(col, true);
+    // TASK 134 (`A.setStyle_plain`): the trial IGNORES a value that is not a `Style`
+    // instance (a plain record leaves the cell answering no style at all). Internal
+    // writers either construct `new Style()` (the Designer uses `setStyleRecord`) or
+    // run inside `lenientStyleWriteScope` (the core's own command implementations).
+    if (style === undefined || (style !== null && !(style instanceof Style) && !lenientStyleWrites)) return;
     const data = sheet.area(area),
       old = sheet.getStyle(row, col, area);
-    if (row === -1 && col === -1) data.defaultStyle = style ?? new Style();
-    else if (row === -1 || col === -1) {
+    if (row === -1 && col === -1) {
+      data.defaultStyle = style ?? new Style();
+      delete data.omitDefaultNode; // TASK 139: writing the default node brings it back into the JSON
+    } else if (row === -1 || col === -1) {
       const map = row === -1 ? data.colStyles : data.rowStyles,
         index = row === -1 ? col : row;
       if (style) map.set(index, style);
@@ -77,6 +100,9 @@ export function setStyle(sheet: Worksheet, row: number, col: number, style: Styl
         sheet.prune(row, col, area);
       }
     }
+    // TASK 134 battery 6 (`batt6.setStyle`): the trial announces the style write with a
+    // `WorksheetDataChanged` of type `style` before the `CellChanged`.
+    _worksheetDataChanged(sheet, 'style');
     sheet.changed(row, col, area, '[styleinfo]', old ?? undefined, style ?? undefined);
 }
 
@@ -151,17 +177,38 @@ export function getActualStyle(sheet: Worksheet, row: number, col: number, area 
       // pre-TASK 90 code) produced fragments like `12pt` / `bold`, and handing one to the canvas is
       // an invalid `font` value Chromium ignores: the cell is drawn in the previous font.
       const font = getFont(style);
-      const parts = typeof font === 'string' ? parseFontParts(font)?.parts : undefined;
+      /* TASK 149b (reconciles TASK 90 and TASK 149, live official probes on BOTH paths): a style's
+       * long-hand members are what the cascade merges. A stored `font` shorthand has already been
+       * parsed into those members when it was set (TASK 79), so the merge below needs no re-parse
+       * (TASK 90 `font:'18pt'` -> own `fontSize:'18pt'`, family completes from the default ->
+       * `18pt Calibri`, `font:'Georgia'` -> `14.6667px Georgia`). What must pass through VERBATIM
+       * is a font value the members cannot express — an unparseable/garbage string or a residual
+       * shorthand (TASK 144) — the composition of the long-hands (`getFont`) differs from it then.
+       * Re-parsing the COMPOSITION of a long-hand-only style (the pre-TASK 149 code, exposed once
+       * the keyword classifier became case-insensitive) materialized phantom members: the trial's
+       * actual style for `fontStyle:"Bold Italic"` reports `fontStyle:"Bold Italic"` and NO
+       * `fontWeight` (ex/fc-font-style-bolditalic-ok). */
+      const composed = composeFont(style);
+      const rawFont = font !== undefined && font !== composed ? font : undefined;
       const own: JsonRecord = {};
       for (const [key, value] of Object.entries(style)) {
-        if (value === undefined || key === 'font') continue;
+        // TASK 138 (`e-type-*-commit`): the typed value's automatic-format cache is NOT part of the
+        // resolved style — the trial's `getActualStyle()` carries no `autoFormatter` (live probe:
+        // `undefined`); only the cell's text/paint path uses it.
+        if (value === undefined || key === 'font' || key === 'autoFormatter' || key === '_autoFormatter') continue;
         own[key] = value;
       }
-      if (parts) {
-        for (const member of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const)
-          if (parts[member] !== undefined && own[member] === undefined) own[member] = parts[member];
-      } else if (font !== undefined) own.font = font; // a value the parser cannot express stays verbatim
-      return { ...parent, ...own };
+      if (rawFont !== undefined) own.font = rawFont; // a value the members cannot express stays verbatim
+      const merged = { ...parent, ...own };
+      // TASK 136 (battery key ui-comment-date-copy): the trial's AutoFormatter cell slot carries
+      // the effective number format (`formatCached`) without a `formatter` on the style — resolve
+      // it into the cascade so getFormatter/getText see it, but never write it back as a formatter.
+      // Only the PASTE slot (`autoFormatter`) resolves; the typed-value cache (`_autoFormatter`,
+      // TASK 138) stays out of getFormatter like the trial. Both keys stay out of the actual style.
+      const auto = (style as { autoFormatter?: unknown }).autoFormatter as { formatCached?: unknown } | undefined;
+      if (merged.formatter === undefined && auto && typeof auto === 'object' && typeof auto.formatCached === 'string')
+        merged.formatter = auto.formatCached;
+      return merged;
     };
     const levels: JsonRecord[] = [];
     for (const style of [data.defaultStyle, data.colStyles.get(col), data.rowStyles.get(row)]) levels.push(resolve(style));
@@ -294,6 +341,8 @@ export function fillStyleRecord(sheet: Worksheet, row: number, col: number): Jso
   if (computed.formatter != null) record.formatter = computed.formatter;
   for (const key of ['borderLeft', 'borderTop', 'borderRight', 'borderBottom', 'diagonalDown', 'diagonalUp',
     'wordWrap', 'showEllipsis', 'shrinkToFit', 'textIndent', 'textDecoration', 'textOrientation', 'isVerticalText',
+    // TASK 149 (ex/fc-alignment dir-rtl-official): the trial stores `textDirection` on the cell style.
+    'textDirection',
     'cellType', 'cellButtons', 'watermark', 'cellPadding', 'quotePrefix'])
     if (computed[key] != null) record[key] = computed[key];
   return record;
@@ -330,6 +379,60 @@ export function _themeFontRaw(sheet: Worksheet, row: number, col: number, area =
   return getActualStyle(sheet, row, col, area).themeFont;
 }
 
+/**
+ * TASK 139 (battery `g1.editCell_value` official `after.dBase`/`u1.vb`): the trial's `editCell`
+ * command materialises an anonymous AutoFormatter style record on every cell it writes a TEXT
+ * value into (numbers stay style-free) and its undo drops that record again. These internal
+ * accessors capture/restore/assign the cell's explicit style slot for the command layer.
+ */
+export function getCellStyleRecord(sheet: Worksheet, row: number, col: number, area = VIEW): Style | string | undefined {
+  return sheet.area(area).cells.get(row, col)?.style;
+}
+export function setCellStyleRecord(sheet: Worksheet, row: number, col: number, style: Style | string | undefined, area = VIEW): void {
+  const store = area === VIEW && sheet.viewAreaCache ? sheet.viewAreaCache.cells : sheet.area(area).cells;
+  const cell = store.get(row, col);
+  if (style === undefined) {
+    if (cell && cell.style !== undefined) {
+      delete cell.style;
+      sheet.prune(row, col, area);
+    }
+    return;
+  }
+  if (cell) cell.style = style;
+  else store.set(row, col, { style });
+}
+export function materializeEditStyle(sheet: Worksheet, row: number, col: number, area = VIEW): void {
+  const store = area === VIEW && sheet.viewAreaCache ? sheet.viewAreaCache.cells : sheet.area(area).cells;
+  const cell = store.get(row, col);
+  const current = cell?.style;
+  if (current && typeof current !== 'string' && current.autoFormatter !== undefined) return; // already carries the slot
+  if (current && typeof current !== 'string') {
+    current.autoFormatter = {};
+    return;
+  }
+  if (typeof current === 'string') return; // named-style reference: left untouched (not measured on the trial)
+  const style = new Style();
+  style.autoFormatter = {};
+  if (cell) cell.style = style;
+  else store.set(row, col, { style });
+}
+/**
+ * TASK 138 (batteries `e-ctrl-d`/`e-ctrl-d-bold`/`e-ctrl-r`; TASK 139b probe `.probe/t139b/fill-official.json`
+ * for the `fill` and `dragDrop` commands): the trial's fill copies what the source cell PAINTS WITH,
+ * not only what it stores — the resolved style (the inherited row/column/default members included) is
+ * written onto every target, so a fill over a row-level `vAlign:center` leaves the target bottom-aligned
+ * like the source. A named-style reference stays a reference.
+ */
+export function resolvedStyleForCopy(sheet: Worksheet, row: number, col: number, area = VIEW): Style {
+  const stored = sheet.getStyle(row, col, area);
+  const copy = stored instanceof Style ? stored.clone() : new Style();
+  if (stored && typeof stored === 'object' && !(stored instanceof Style)) Object.assign(copy, stored);
+  if (typeof stored === 'string') copy.name = stored;
+  const actual = getActualStyle(sheet, row, col, area);
+  for (const key of ['hAlign', 'vAlign', 'imeMode', 'themeFont'] as const)
+    if (actual[key] !== undefined) copy[key] = actual[key];
+  return copy;
+}
 export function setStyleName(sheet: Worksheet, row: number, col: number, name: string, area = VIEW): void {
     if (row === -1) sheet.area(area).colStyles.set(col, name);
     else if (col === -1) sheet.area(area).rowStyles.set(row, name);
@@ -356,7 +459,11 @@ export function _setStyleProperty(sheet: Worksheet, row: number, col: number, pr
     else if (col === -1) data.rowStyles.set(row, style);
     else sheet.ensure(row, col, area).style = style;
     sheet._formatterEpoch++;
-    sheet.changed(row, col, area, property, oldValue, value);
+    if (property !== 'formatter') {
+      // TASK 134 battery 6 (`batt6.setFormatter`): the trial fires NO event for a
+      // formatter-only write (`setFormatter`, bound-column formatters included).
+      sheet.changed(row, col, area, property, oldValue, value);
+    }
 }
 
 /** True when the style record can bring a formatter (directly or by name) into a cell's actual style. */
@@ -364,10 +471,17 @@ function styleCanCarryFormatter(style: Style | string | undefined): boolean {
     if (!style) return false;
     if (typeof style === 'string') return true;
     const record = asRecord(style);
-    return record.formatter !== undefined || typeof record.parentName === 'string';
+    // TASK 136 (battery key ui-comment-date-copy): an autoFormatter slot with a cached format
+    // carries a formatter too (the trial resolves it into the actual style).
+    const auto = record.autoFormatter as { formatCached?: unknown } | undefined;
+    return record.formatter !== undefined || typeof record.parentName === 'string' || (auto !== undefined && auto !== null && typeof auto === 'object' && auto.formatCached !== undefined);
 }
 
 export function getFormatter(sheet: Worksheet, row: number, col: number, area = VIEW): unknown {
+    // TASK 134 (`getText_oob`): out-of-sheet reads answer null — EXCEPT a bound column's
+    // formatter, which the trial resolves virtually for every row (TASK 132 `t132-b8`).
+    if (outOfBounds(sheet, row, col, area) && !(area === VIEW && sheet.hasBoundValues && sheet.boundColumns.get(col)))
+      return null;
     const data = sheet.area(area);
     // Plain cell (nothing in its chain can carry a formatter, no tables, no
     // conditional formats): the resolved formatter is the area's default and
@@ -395,7 +509,15 @@ export function setFormatter(sheet: Worksheet, row: number, col: number, value: 
 
 export function getCellType(sheet: Worksheet, row: number, col: number, area = VIEW): unknown {
     const stored = sheet.getActualStyle(row, col, area).cellType;
-    if (!stored) return (sheet.cachedDefaultCellType ??= defaultCellType());
+    if (!stored) {
+      // TASK 132 (trial `t132-b6`): a `bindColumns` cellType is the column's editor —
+      // getCellType answers it for every row of the bound column.
+      if (area === SheetArea.viewport && col >= 0) {
+        const binding = sheet.boundColumns.get(col);
+        if (binding?.cellType) return binding.cellType;
+      }
+      return (sheet.cachedDefaultCellType ??= defaultCellType());
+    }
     if (typeof stored === 'object' && stored && typeof (stored as { typeName?: unknown }).typeName === 'string')
       return cellTypeFromJSON(stored) ?? defaultCellType();
     return stored;
@@ -410,7 +532,9 @@ export function getDataValidator(sheet: Worksheet, row: number, col: number, are
       for (const record of sheet.validationRecords)
         if (record.ranges.some((range) => range.contains(row, col))) return record.validator;
     }
-    return sheet.cell(row, col, area)?.validator ?? null;
+    // TASK 134 (battery 5 `dvRemove.v0`): after `setDataValidator(r, c, null)` the trial answers
+    // `undefined` (a bare property read), not null.
+    return sheet.cell(row, col, area)?.validator;
 }
 
 export function _setDataValidator(
@@ -428,7 +552,25 @@ export function _setDataValidator(
       value = ranged ? fifth : third,
       area = ranged ? sixth : fourth;
     void area;
-    sheet._setValidatorRecord(new Range(row, col, rows, cols), (value ?? null) as DefaultDataValidator | null);
+    const range = new Range(row, col, rows, cols);
+    // TASK 134 battery 6 (`batt6.dvRemove`, `batt6b.dvRemove`): removing validators over a range
+    // announces a `CellChanged` with property `validator` at the range start (old validator
+    // object, new null); adding one fires nothing.
+    let removedValidator: DefaultDataValidator | undefined;
+    if (!value)
+      for (const record of sheet.validationRecords)
+        if (
+          record.ranges.some(
+            (existing) =>
+              existing.row < range.row + range.rowCount && range.row < existing.row + existing.rowCount &&
+              existing.col < range.col + range.colCount && range.col < existing.col + existing.colCount,
+          )
+        ) {
+          removedValidator = record.validator;
+          break;
+        }
+    sheet._setValidatorRecord(range, (value ?? null) as DefaultDataValidator | null);
+    if (removedValidator) sheet.changed(range.row, range.col, VIEW, 'validator', removedValidator, null);
 }
 
 export function _setValidatorRecord(sheet: Worksheet, range: Range, validator: DefaultDataValidator | null): void {
@@ -471,9 +613,13 @@ export function getTag(sheet: Worksheet, row: number, col: number, area = VIEW):
 
 export function setTag(sheet: Worksheet, row: number, col: number, value: unknown, area = VIEW): void {
     const cell = sheet.ensure(row, col, area);
+    const old = cell.tag;
     if (value === undefined) delete cell.tag;
     else cell.tag = value;
     sheet.prune(row, col, area);
+    // TASK 134 battery 6 (`batt6.cellTagComment`, `batt6b.cellTag`): the trial announces a tag
+    // write as `CellChanged` with property name `tag`.
+    sheet.changed(row, col, area, 'tag', old, value);
 }
 
 export function getDefaultValue(sheet: Worksheet, row: number, col: number): unknown {
@@ -484,8 +630,9 @@ export function setDefaultValue(sheet: Worksheet, row: number, col: number, valu
     sheet.ensure(row, col).defaultValue = value;
 }
 
-export function getBindingPath(sheet: Worksheet, row: number, col: number): string {
-    return sheet.cell(row, col)?.bindingPath ?? '';
+export function getBindingPath(sheet: Worksheet, row: number, col: number): string | undefined {
+    // TASK 132 (trial `t132-e1`): an unbound cell reports `undefined`, not ''.
+    return sheet.cell(row, col)?.bindingPath;
 }
 
 export function getAltText(sheet: Worksheet, row: number, col: number, area = VIEW): unknown {

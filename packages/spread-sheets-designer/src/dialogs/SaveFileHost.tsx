@@ -63,9 +63,11 @@ export function SaveFileHost({ designer }: { designer: Designer }): React.ReactE
       role="presentation"
       onMouseDown={(event) => { if (event.target === event.currentTarget) designer.closeSaveFileDialog(null); }}
     >
-      <div ref={rootRef} className="gc-designer-messagebox gc-dialog gc-designer-savefile" role="dialog" aria-modal="true" aria-label={resolveText('${res.saveFileTitle}', designer.resources) || 'Save File'}>
+      {/* TASK 135: same message-box shell as MessageBoxHost — carry `.gc-designer-message-box`
+       * and a `.gc-dialog-title` so the dialog reads identically through the public DOM. */}
+      <div ref={rootRef} className="gc-designer-messagebox gc-designer-message-box gc-dialog gc-designer-savefile" role="dialog" aria-modal="true" aria-label={resolveText('${res.saveFileTitle}', designer.resources) || 'Save File'}>
         <div className="gc-messagebox-header">
-          <div className="gc-messagebox-title">{resolveText('${res.saveFileTitle}', designer.resources) || 'Save File'}</div>
+          <div className="gc-messagebox-title gc-dialog-title">{resolveText('${res.saveFileTitle}', designer.resources) || 'Save File'}</div>
           <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeSaveFileDialog(null)}>×</button>
         </div>
         <div className="gc-designer-savefile-body">

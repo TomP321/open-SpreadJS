@@ -166,20 +166,25 @@ export function autoFitRow(d: Designer): void {
 
 export function hideRows(d: Designer, hide: boolean): void {
   const sheet = activeSheet(d);
-  /* Trial (TASK 75 r5 unhide probe): showing rows touches only the ones that ARE hidden —
-   * an already-visible row gets no `visible: true` record. */
+  /* TASK 75 r5 unhide probe (REVISED by TASK 144 battery `unHideRows`): the ribbon
+   * Unhide Rows records `visible: true` for EVERY row of the selection — also for rows
+   * that were never hidden (both battery runs show `rows: [{visible:true},...]` x5 on
+   * the pristine sheet). The old "touches only hidden rows" note measured the core API,
+   * not this command. */
   for (const range of activeRanges(sheet))
     for (let i = 0; i < range.rowCount; i++) {
       const row = Math.max(0, range.row) + i;
-      if (hide ? sheet.getRowVisible(row) : !sheet.getRowVisible(row)) sheet.setRowVisible(row, !hide);
+      if (hide ? sheet.getRowVisible(row) : true) sheet.setRowVisible(row, !hide);
     }
 }
 export function hideColumns(d: Designer, hide: boolean): void {
   const sheet = activeSheet(d);
+  // TASK 144 (battery `unHideColumns`): like `hideRows`, the command records `visible: true`
+  // for every selected column.
   for (const range of activeRanges(sheet))
     for (let i = 0; i < range.colCount; i++) {
       const col = Math.max(0, range.col) + i;
-      if (hide ? sheet.getColumnVisible(col) : !sheet.getColumnVisible(col)) sheet.setColumnVisible(col, !hide);
+      if (hide ? sheet.getColumnVisible(col) : true) sheet.setColumnVisible(col, !hide);
     }
 }
 
@@ -424,7 +429,8 @@ export function sortSelection(d: Designer, ascending: boolean): void {
     }
   }
   const start = hasHeader ? 1 : 0;
-  const index = Math.max(0, Math.min(bounds.colCount - 1, anchorCol - bounds.col));
+  // sortInfo.index is the SHEET column (trial contract), clamped into the sorted range.
+  const index = Math.max(bounds.col, Math.min(bounds.col + bounds.colCount - 1, anchorCol));
   sheet.sortRange(bounds.row + start, bounds.col, bounds.rowCount - start, bounds.colCount, true, [{ index, ascending }]);
   /* Trial (TASK 75 r4, true multi-selection probes): the ribbon sort records the state of
    * the SORTED range (header row excluded) — a 1x1 selection is the degenerate 1x1 case

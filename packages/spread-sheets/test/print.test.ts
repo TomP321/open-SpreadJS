@@ -345,15 +345,19 @@ describe('pagination', () => {
     styledOnly.setStyle(60, 0, new GC.Spread.Sheets.Style({ backColor: '#ff0' }));
     expect(pages(styledOnly)).toBe(2);
     // Out-of-sheet-range content is ignored (probe s/n: a value at row 250 of a
-    // 200-row sheet prints nothing; it counts once the sheet has 300 rows).
+    // 200-row sheet prints nothing — TASK 137 re-measured: the write is dropped there too).
     const beyond = sheetWith([['x']]);
     beyond.setStyle(300, 0, new GC.Spread.Sheets.Style({ backColor: '#f0f' }));
     expect(pages(beyond)).toBe(1);
     const farValue = sheetWith([]);
     farValue.setValue(250, 0, 'x');
     expect(pages(farValue)).toBe(0);
+    // TASK 137 (measured on the official trial, probe `t137.A_oobImmediate`/`A_oobAfterResize`):
+    // an out-of-grid write is DROPPED there — growing the sheet afterwards does not resurrect
+    // it (`getValue(250, 0)` stays null), so the print bounds stay empty (0 pages, not 6).
     farValue.setRowCount(300);
-    expect(pages(farValue)).toBe(6);
+    expect(farValue.getValue(250, 0)).toBeNull();
+    expect(pages(farValue)).toBe(0);
     const span = sheetWith([]);
     span.addSpan(60, 0, 2, 2);
     expect(pages(span)).toBe(2);

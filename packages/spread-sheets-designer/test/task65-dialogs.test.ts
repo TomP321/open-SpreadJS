@@ -273,7 +273,9 @@ describe('Conditional formatting dialogs (TASK 65 item 4)', () => {
     const rules = (sheet.conditionalFormats as any).getRules();
     expect(rules).toHaveLength(1);
     expect(Number((rules[0] as any).ruleType())).toBe(Number((GC as any).Spread.Sheets.ConditionalFormatting.RuleType.cellValueRule));
-    expect(String((rules[0] as any).value1())).toBe('100');
+    // TASK 146 (battery cf/highlightCellsRulesGreaterThan + probe-cf-new): the trial's dialogs
+    // commit cell-value bounds as formula strings, so the rule answers the expression form.
+    expect(String((rules[0] as any).value1())).toBe('=100');
   });
 
   it('the Format style presets add their rule kinds (TASK 68 official names)', () => {

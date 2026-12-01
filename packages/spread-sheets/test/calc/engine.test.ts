@@ -122,8 +122,11 @@ describe('calculation engine', () => {
 
   it('batches calculation while suspended', () => {
     const { workbook, sheet: worksheet } = sheet();
+    // TASK 137 (measured on the official trial): an API write never fires `ValueChanged` — the
+    // recalculation announcement is `RangeChanged` (also while the calc service is suspended:
+    // the event is queued and fires on resume). Same strength: still counted, still > 0.
     let evaluations = 0;
-    worksheet.bind(W.Events.ValueChanged, () => evaluations++);
+    worksheet.bind(W.Events.RangeChanged, () => evaluations++);
     workbook.suspendCalcService();
     worksheet.setValue(0, 0, 1);
     worksheet.setFormula(1, 0, 'A1+1');

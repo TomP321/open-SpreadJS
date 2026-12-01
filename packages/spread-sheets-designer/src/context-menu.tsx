@@ -263,7 +263,8 @@ export function DesignerContextMenu(): React.ReactElement {
           d.invalidate();
         }
       } },
-      { id: 'unhideSheet', label: cm('unhide'), disabled: structureLocked || !wb.sheets.some((s) => !s.visible()), action: () => d.showUnhideSheet() },
+      /* TASK 153 (parity gate icon-menus.spec): the trial disables Unhide when the workbook has no hidden sheet. */
+      { id: 'unhideSheet', label: cm('unhide'), disabled: structureLocked || !d.getWorkbook().sheets.some((s) => s.visible() === false), action: () => d.showUnhideSheet() },
       { id: 'tagSheet', label: cm('tag'), action: () => { const clicked = target(); d.showDialog('sheetTagDialog', { tag: clicked.tag() ?? '' }, (data) => { clicked.tag(String(data.tag ?? '')); }); } },
     ];
   } else {
@@ -280,7 +281,7 @@ export function DesignerContextMenu(): React.ReactElement {
         ? <div key={item.id} className="gc-designer-ribbon-separator-horizontal" />
         : item.pasteRow ? (
           <div key={item.id} className="gc-designer-paste-options" data-command={`contextMenu.${item.id}`}>
-            <span className="gc-designer-paste-options-label"><DesignerIcon className="context-paste-all" size={16} />{tr(item.label)}</span>
+            <span className="gc-designer-paste-options-label"><DesignerIcon className="context-paste-options" size={16} />{tr(item.label)}</span>
             <div className="gc-designer-paste-options-row">
               {item.pasteRow.map((button) => (
                 <div key={button.id} role="menuitem" title={tr(button.title)} aria-label={tr(button.title)} data-paste={button.id} className="gc-designer-paste-option" onClick={() => run(button.action)}>

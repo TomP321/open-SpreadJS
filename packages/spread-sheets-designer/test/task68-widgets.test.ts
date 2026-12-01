@@ -84,13 +84,19 @@ describe('CustomCheckbox / CustomRadio (replace the native inputs)', () => {
     expect(host.querySelector<HTMLElement>('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('renders no native radio and fires onChange when not selected', () => {
+  it('renders the trial\'s native input.gc-radio-button and fires onChange from input or label', () => {
     let fires = 0;
     act(() => root.render(React.createElement(CustomRadio, { checked: false, onChange: () => { fires += 1; }, label: 'Delimited' })));
-    expect(host.querySelector('input[type=radio]')).toBeNull();
-    const radio = host.querySelector<HTMLElement>('[role=radio]')!;
-    expect(radio.getAttribute('aria-checked')).toBe('false');
-    act(() => { radio.click(); });
+    // TASK 148 (real-event DOM probe on the trial): the radios ARE native `input.gc-radio-button`
+    // (appearance:none, 16x14, the circle drawn by us) — the old "no native input" divergence is gone.
+    const input = host.querySelector<HTMLInputElement>('input[type=radio]')!;
+    expect(input).not.toBeNull();
+    expect(input.className).toBe('gc-radio-button');
+    expect(input.getAttribute('aria-label')).toBe('Delimited');
+    expect(input.checked).toBe(false);
+    act(() => { input.click(); });
     expect(fires).toBe(1);
+    act(() => { host.querySelector<HTMLElement>('.gc-custom-radio-label')!.parentElement!.click(); });
+    expect(fires).toBe(2);
   });
 });

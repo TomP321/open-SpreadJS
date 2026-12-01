@@ -36,7 +36,7 @@ const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 
 const mod = (n: number, count: number): number => ((n % count) + count) % count;
 
-interface Series {
+export interface Series {
   /** Value at the start-anchored index k (negative for fills above/left of the block). */
   at(k: number): unknown;
 }
@@ -215,4 +215,12 @@ function fillLine(
   } else {
     for (let pos = Math.min(startEdge - 1, wholeHi); pos >= wholeLo; pos--) put(pos);
   }
+}
+
+/**
+ * TASK 139 (`fill` command, AutoFillType.fillSeries): the linear/date/cycle series detection
+ * for one start line — the same detector the `autoFill` API's FillType.linear path uses.
+ */
+export function detectFillSeries(values: unknown[]): Series | null {
+  return detectSeries(values, 1);
 }

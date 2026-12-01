@@ -92,6 +92,18 @@ export class SparseGrid<T> {
       for (const [row, cells] of chunk) for (const [col, value] of cells.ascending()) yield [row, col, value];
   }
   /**
+   * TASK 145: allocation-free `entries()` traversal (same stream, no per-entry tuple, no
+   * per-row array snapshot). For consumers that only READ the grid (the serialization cell
+   * loops); unlike `entries()` the caller must not mutate the grid mid-iteration.
+   */
+  forEach(onEntry: (row: number, col: number, value: T) => void): void {
+    for (const chunk of this.chunks.values())
+      for (const [row, cells] of chunk) {
+        const cols = cells.cols, vals = cells.vals;
+        for (let i = 0; i < cols.length; i++) onEntry(row, cols[i]!, vals[i]!);
+      }
+  }
+  /**
    * Like `entries()` but in ascending (row, col) order, or descending with
    * `reverse`. Columns are stored sorted, so only chunk and row keys may need
    * sorting; ordered writes (setArray) hit the cheap monotonicity check.
@@ -147,6 +159,8 @@ export class AxisLayout {
   private hidden = new Set<number>();
   /** Indices explicitly shown (serialised as `visible: true`); see `setVisible`. */
   private shown = new Set<number>();
+  /** Indices hidden by a row filter (serialised with `isFilter: true`); see `markFilterHidden`. */
+  private filterHidden = new Set<number>();
   constructor(
     public count: number,
     private baseSize: number,
@@ -170,6 +184,17 @@ export class AxisLayout {
   setSize(index: number, size: number): void {
     const old = this.getSize(index);
     this.sizes.set(index, size);
+    this.update(index, this.getSize(index) - old);
+  }
+  /**
+   * TASK 139 (`resizeRow`/`autoFitRow` undo probes: the trial leaves NO materialised
+   * `rows/columns` record when an undo restores the default size): drop the explicit size
+   * so the index falls back to the default and is no longer serialised.
+   */
+  clearSize(index: number): void {
+    if (!this.sizes.has(index)) return;
+    const old = this.getSize(index);
+    this.sizes.delete(index);
     this.update(index, this.getSize(index) - old);
   }
   /**
@@ -197,11 +222,24 @@ export class AxisLayout {
   unrecordVisible(index: number): void {
     this.shown.delete(index);
   }
+  /**
+   * TASK 139 (battery `g1.filter_api`, official `rows: [{visible:false, isFilter:true}]`): rows
+   * hidden by a row filter carry an extra `isFilter` marker in the serialised record; a filter
+   * restore drops it. Outline collapse hiding goes through `setVisible(record:false)` and never
+   * marks it.
+   */
+  markFilterHidden(index: number): void {
+    this.filterHidden.add(index);
+  }
+  clearFilterHidden(index: number): void {
+    this.filterHidden.delete(index);
+  }
   resize(count: number): void {
     this.count = count;
     for (const i of this.sizes.keys()) if (i >= count) this.sizes.delete(i);
     for (const i of this.hidden) if (i >= count) this.hidden.delete(i);
     for (const i of this.shown) if (i >= count) this.shown.delete(i);
+    for (const i of this.filterHidden) if (i >= count) this.filterHidden.delete(i);
     this.rebuild();
   }
   reset(start: number, count: number): void {
@@ -209,6 +247,7 @@ export class AxisLayout {
     for (const i of this.sizes.keys()) if (i >= start && i < end) this.sizes.delete(i);
     for (const i of this.hidden) if (i >= start && i < end) this.hidden.delete(i);
     for (const i of this.shown) if (i >= start && i < end) this.shown.delete(i);
+    for (const i of this.filterHidden) if (i >= start && i < end) this.filterHidden.delete(i);
     this.rebuild();
   }
   private update(index: number, delta: number): void {
@@ -262,15 +301,19 @@ export class AxisLayout {
     this.sizes = new Map([...this.sizes].map(([i, v]) => [translate(i), v] as const).filter(([i]) => i >= 0));
     this.hidden = new Set([...this.hidden].map(translate).filter((i) => i >= 0));
     this.shown = new Set([...this.shown].map(translate).filter((i) => i >= 0));
+    this.filterHidden = new Set([...this.filterHidden].map(translate).filter((i) => i >= 0));
     this.count += remove ? -count : count;
     this.rebuild();
   }
-  *entries(): IterableIterator<[number, { size?: number; visible?: boolean }]> {
-    for (const i of [...new Set([...this.sizes.keys(), ...this.hidden, ...this.shown])].sort((a, b) => a - b)) {
-      const value: { size?: number; visible?: boolean } = {};
+  *entries(): IterableIterator<[number, { size?: number; visible?: boolean; isFilter?: boolean }]> {
+    for (const i of [...new Set([...this.sizes.keys(), ...this.hidden, ...this.shown, ...this.filterHidden])].sort((a, b) => a - b)) {
+      const value: { size?: number; visible?: boolean; isFilter?: boolean } = {};
       if (this.sizes.has(i)) value.size = this.sizes.get(i);
-      if (this.hidden.has(i)) value.visible = false;
-      else if (this.shown.has(i)) value.visible = true;
+      if (this.hidden.has(i)) {
+        value.visible = false;
+        if (this.filterHidden.has(i)) value.isFilter = true;
+      } else if (this.shown.has(i)) value.visible = true;
+      if (value.visible === undefined && Object.keys(value).length === 0) continue;
       yield [i, value];
     }
   }
@@ -325,6 +368,14 @@ class ColumnValueGrid {
       for (let i = 0; i < 1024; i++) if (block.tags[i]) {
         const tag = block.tags[i];
         yield [chunk * 1024 + i, col, tag === 1 ? block.values[i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined];
+      }
+  }
+  /** TASK 145: allocation-free `entries()` traversal (see `SparseGrid.forEach`). */
+  forEach(onEntry: (row: number, col: number, value: unknown) => void): void {
+    for (const [col, column] of this.columns) for (const [chunk, block] of column)
+      for (let i = 0; i < 1024; i++) {
+        const tag = block.tags[i];
+        if (tag) onEntry(chunk * 1024 + i, col, tag === 1 ? block.values[i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined);
       }
   }
   /** Row-major ordered traversal: scan aligned 1024-row windows across the touched columns. */
@@ -422,6 +473,14 @@ export class ValueGrid {
     }
     yield* this.overflow.entries();
   }
+  /** TASK 145: allocation-free `entries()` traversal (see `SparseGrid.forEach`). */
+  forEach(onEntry: (row: number, col: number, value: unknown) => void): void {
+    for (const [page, block] of this.pages) for (let i = 0; i < 1024; i++) {
+      const tag = block.tags[i];
+      if (tag) onEntry(page * 1024 + i, block.columns[i] - 1, tag === 1 ? block.values![i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined);
+    }
+    this.overflow.forEach(onEntry);
+  }
   /** Ordered (row, col) traversal: the primary-slot stream merged with the overflow stream. */
   *orderedEntries(reverse = false): IterableIterator<[number, number, unknown]> {
     const sign = reverse ? -1 : 1;
@@ -488,6 +547,13 @@ function* mergeOrdered<T, U>(
 }
 
 /** Plain numeric cells have no cell object. Metadata is materialized only for mutations. */
+/** Allocation-free stand-in for `Object.keys(cell).length === 1` (cell records are plain). */
+function singleValueKey(cell: object): boolean {
+  for (const key in cell) {
+    if (key !== 'value') return false;
+  }
+  return true;
+}
 export class CellStore<T extends { value?: unknown }> {
   private numeric = new ValueGrid();
   private metadata = new SparseGrid<T>();
@@ -514,13 +580,35 @@ export class CellStore<T extends { value?: unknown }> {
   }
   set(row: number, col: number, cell: T | undefined): void {
     this.numeric.delete(row, col);
-    if (cell && typeof cell.value === 'number' && Object.keys(cell).length === 1) {
+    if (cell && typeof cell.value === 'number' && singleValueKey(cell)) {
       this.metadata.set(row, col, undefined); this.numeric.set(row, col, cell.value);
     } else this.metadata.set(row, col, cell);
+  }
+  /**
+   * TASK 145: load-path write. `Worksheet.fromJSON` restores onto freshly cleared area stores
+   * (the same loop never writes a cell twice), so `set`'s pre-delete scan of the numeric grid is
+   * pure overhead there — measured on a 1M-cell import. Behaviour equals `set` under the
+   * empty-store precondition.
+   */
+  setFresh(row: number, col: number, cell: T | undefined): void {
+    if (cell && typeof cell.value === 'number' && singleValueKey(cell)) this.numeric.set(row, col, cell.value);
+    else this.metadata.set(row, col, cell);
   }
   *entries(): IterableIterator<[number, number, T]> {
     for (const [row, col, value] of this.numeric.entries()) yield [row, col, { value } as T];
     yield* this.metadata.entries();
+  }
+  /**
+   * TASK 145: raw streams for the serialization cell loops — `entries()` wraps every plain
+   * numeric cell in a fresh `{ value }` object (≈ 1M allocations per big export) before the
+   * consumer rebuilds the cell node from it; these hand out the stored values directly.
+   * The stream order equals `entries()` (numeric primary pages, numeric overflow, metadata).
+   */
+  forEachNumericValue(onEntry: (row: number, col: number, value: number) => void): void {
+    this.numeric.forEach((row, col, value) => onEntry(row, col, value as number));
+  }
+  forEachCell(onEntry: (row: number, col: number, cell: T) => void): void {
+    this.metadata.forEach(onEntry);
   }
   /** Ordered (row, col) traversal across the numeric and metadata stores. */
   *orderedEntries(reverse = false): IterableIterator<[number, number, T]> {

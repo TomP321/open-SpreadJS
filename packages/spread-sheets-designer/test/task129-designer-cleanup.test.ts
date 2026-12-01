@@ -58,6 +58,10 @@ describe('Designer destroy cleans the global event bus (TASK 129)', () => {
     // The bus may still hold handlers bound through other instances/APIs, but it
     // must not have grown: no residue from this designer.
     expect(countHandlers()).toBeLessThanOrEqual(before);
+    // Unmount the React root (TASK 139b): the constructor's concurrent-mode render would
+    // otherwise still be scheduled when this file's environment is torn down, and its commit
+    // flush (`prepareForCommit` → `window`) surfaces as an unhandled error in a later file.
+    (designer as unknown as { destroy: () => void }).destroy();
   });
 
   it('destroy() drops its own handlers and does not grow the bus over cycles', () => {

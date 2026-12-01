@@ -196,44 +196,53 @@ export class DefaultDataValidator {
     return this.ranges_;
   }
   toJSON(): JsonRecord {
+    // TASK 134 (battery 5 `dv*.json` + trial probe): the trial writes `comparisonOperator` (only
+    // for the single-value comparison criteria), then `type`, the `condition`, `highlightStyle`,
+    // the optionals, and `ranges` last.
     const result: JsonRecord = {};
-    const relation =
-      this.conditionValue && this.conditionValue.item1() !== undefined;
-    const operator = this.comparisonOperator();
-    if (
-      (!relation || operator === 7) &&
-      (this.comparisonOperatorValue !== undefined ||
-        (!!this.conditionValue && (relation ||
-          [Criteria.wholeNumber, Criteria.decimalValues, Criteria.date, Criteria.time, Criteria.textLength].includes(this.typeValue))))
-    )
-      result.comparisonOperator = operator;
+    const condition = this.conditionValue;
+    const single = !!condition && !condition.item1();
+    const op = this.comparisonOperator();
+    // TASK 149 (ex/dv-settings-notbetween-pair-official): the trial also writes the outer
+    // `comparisonOperator` for the `not between` composite (7) — the plain `between` pair stays without it.
+    const writesOperator =
+      !!condition &&
+      [Criteria.wholeNumber, Criteria.decimalValues, Criteria.date, Criteria.time, Criteria.textLength].includes(this.typeValue) &&
+      (single || (single === false && op === 7));
+    if (writesOperator) result.comparisonOperator = op;
+    // TASK 149 (ex/dv-error-error-fill/dv-message-input-fill-official): the trial omits `type` for
+    // the default Any-value validator (probed entries carry no type at all).
+    if (this.typeValue !== Criteria.anyValue) result.type = this.typeValue;
+    if (condition) {
+      if (this.ranges_.length) condition.ranges(this.ranges_);
+      result.condition = serializeValue(this.conditionToJSON(condition));
+    }
+    result.highlightStyle = this.highlight;
     if (this.errorMessageValue) result.errorMessage = this.errorMessageValue;
     if (this.errorStyleValue) result.errorStyle = this.errorStyleValue;
     if (this.errorTitleValue) result.errorTitle = this.errorTitleValue;
-    result.highlightStyle = this.highlight;
     if (this.inputMessageValue) result.inputMessage = this.inputMessageValue;
     if (this.inputTitleValue) result.inputTitle = this.inputTitleValue;
     if (!this.dropdownValue) result.inCellDropdown = false;
     if (!this.showErrorMessageValue) result.showErrorMessage = false;
     if (!this.showInputMessageValue) result.showInputMessage = false;
     if (!this.ignoreBlankValue) result.ignoreBlank = false;
-    if (this.conditionValue) {
-      if (this.ranges_.length) this.conditionValue.ranges(this.ranges_);
-      result.condition = serializeValue(this.conditionToJSON(this.conditionValue));
-    }
     result.ranges = this.ranges_.length ? this.ranges_.map(rangeToAddress).join(', ') : '';
-    result.type = this.typeValue;
     return result;
   }
   private conditionToJSON(condition: Condition): JsonRecord {
     const json = condition.toJSON();
-    if (condition.ranges().length && json.ranges === undefined)
-      json.ranges = condition.ranges().map((range) => ({
+    // TASK 134 (battery 2 `deleteCol.st.validations`): the ranges the record actually covers win
+    // over any ranges an imported condition still carries, so structure changes show up in JSON.
+    const ranges = this.ranges_.length ? this.ranges_ : condition.ranges();
+    if (ranges.length) {
+      json.ranges = ranges.map((range) => ({
         row: range.row,
         col: range.col,
         rowCount: range.rowCount,
         colCount: range.colCount,
       }));
+    } else delete json.ranges;
     return json;
   }
   fromJSON(data: object): void {
@@ -279,22 +288,25 @@ export function createNumberValidator(
   isIntegerValue?: boolean,
 ): DefaultDataValidator {
   const type = isIntegerValue ? Criteria.wholeNumber : Criteria.decimalValues;
-  const condition = numberCondition(typeOperator, v1, v2, !!isIntegerValue);
+  const condition = numberCondition(typeOperator, v1, v2, !!isIntegerValue, isIntegerValue !== undefined);
   return setType(new DefaultDataValidator(), type, condition);
 }
-function numberCondition(typeOperator: number, v1: unknown, v2: unknown, integer: boolean): Condition {
+function numberCondition(typeOperator: number, v1: unknown, v2: unknown, integer: boolean, integerGiven: boolean): Condition {
+  // TASK 134 (battery 5 `dvTypes` probe): `integerValue` is stored only when the caller passed the
+  // fourth argument — `createNumberValidator(greaterThan, 5.5)` has none, `(..., true)` has it.
+  const withInt = integer && integerGiven;
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {
     const low = typeOperator === Comparison.between ? Comparison.greaterThanOrEqualsTo : Comparison.lessThan;
     const high = typeOperator === Comparison.between ? Comparison.lessThanOrEqualsTo : Comparison.greaterThan;
     const outer = new Condition(0, { compareType: typeOperator === Comparison.between ? 1 : 0 });
-    outer.item1(new Condition(1, { compareType: low, expected: v1, integerValue: integer }));
-    outer.item2(new Condition(1, { compareType: high, expected: v2, integerValue: integer }));
+    outer.item1(new Condition(1, { compareType: low, expected: v1, ...(withInt ? { integerValue: true } : {}) }));
+    outer.item2(new Condition(1, { compareType: high, expected: v2, ...(withInt ? { integerValue: true } : {}) }));
     return outer;
   }
   return new Condition(1, {
     compareType: typeOperator,
     expected: v1,
-    ...(integer ? { integerValue: true } : {}),
+    ...(withInt ? { integerValue: true } : {}),
   });
 }
 export function createDateValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
@@ -302,21 +314,26 @@ export function createDateValidator(typeOperator: number, v1: unknown, v2?: unkn
   return setType(new DefaultDataValidator(), Criteria.date, condition);
 }
 function dateCondition(typeOperator: number, v1: unknown, v2: unknown): Condition {
+  // TASK 134 (battery 5 `dvDate` + trial probe): `createDateValidator` stores the comparison in
+  // DateCompareType numbers (greaterThan -> after(4), lessThan -> beforeEqualsTo(2)); the trial's
+  // own between form puts `afterEqualsTo` on the lower bound. Evaluation semantics match.
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {
     const outer = new Condition(0, { compareType: 1 });
     outer.item1(new Condition(5, { compareType: 5, expected: v1 }));
     outer.item2(new Condition(5, { compareType: 3, expected: v2 }));
     return outer;
   }
-  const dateOp: Record<number, number> = { 0: 0, 1: 1, 2: 4, 3: 5, 4: 2, 5: 3 };
+  const dateOp: Record<number, number> = { 0: 2, 1: 0, 2: 4, 3: 5, 4: 3, 5: 1 };
   return new Condition(5, { compareType: dateOp[typeOperator] ?? typeOperator, expected: v1 });
 }
 export function createTimeValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
+  // TASK 134 (battery 5 `createTimeValidator` JSON + trial between measurement): the trial stores
+  // a time between as item1=afterEqualsTo(5), item2=beforeEqualsTo(3) and greaterThan as 4.
   const timeOp: Record<number, number> = { 0: 0, 1: 1, 2: 4, 3: 5, 4: 2, 5: 3 };
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {
     const outer = new Condition(0, { compareType: 1 });
-    outer.item1(new Condition(13, { compareType: Comparison.lessThanOrEqualsTo, expected: v1 }));
-    outer.item2(new Condition(13, { compareType: Comparison.greaterThanOrEqualsTo, expected: v2 }));
+    outer.item1(new Condition(13, { compareType: 5, expected: v1 }));
+    outer.item2(new Condition(13, { compareType: 3, expected: v2 }));
     return setType(new DefaultDataValidator(), Criteria.time, outer);
   }
   return setType(new DefaultDataValidator(), Criteria.time, new Condition(13, { compareType: timeOp[typeOperator] ?? typeOperator, expected: v1 }));

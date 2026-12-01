@@ -127,10 +127,14 @@ describe('undo history stays bounded (TASK 129)', () => {
     });
     for (let i = 0; i < 50; i++) wb.commandManager().execute({ cmd: 't129put', i: ++n });
     expect(um.getUndoStack().length).toBeLessThanOrEqual(10);
-    // undo still works for the records kept, and stops once they are gone
+    // undo still works for the records kept, and stops once they are gone.
+    // TASK 139 (battery `g4.undo_on_empty`, official `u1.ret`/`u2.ret` = true): the trial's
+    // `undo()` answers `true` even on an empty stack, so the loop is driven by the stack size.
     let undos = 0;
-    while (um.undo() && undos < 20) undos++;
+    while (um.canUndo() && um.undo() && undos < 20) undos++;
     expect(undos).toBeLessThanOrEqual(10);
+    expect(um.canUndo()).toBe(false);
+    expect(um.undo()).toBe(true);
     wb.destroy();
   });
 });

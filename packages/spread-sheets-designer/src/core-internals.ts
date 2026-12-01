@@ -440,12 +440,15 @@ export function workbookDefaultFont(workbook: Workbook | undefined): string | un
 /* ---------------------------------------------- relaxed-argument views --- */
 
 /**
- * `Worksheet.setStyle` viewed with the arguments our core really accepts: the
- * contract types the value as a `Style`, while the implementation also merges
- * plain style records and treats `null` as "clear the cell style".
+ * `Worksheet.setStyle` viewed with the arguments the contract allows: a `Style` value
+ * only — the trial (and since TASK 134, ours) ignores anything that is not a `Style`
+ * instance (probe `A.setStyle_plain`). Our own style layers write plain records through
+ * the core's internal `Worksheet.setStyleRecord` instead.
  */
 export interface StyleWriter {
-  setStyle(row: number, col: number, value: Style | Partial<Style> | null, sheetArea?: SheetArea): void;
+  setStyle(row: number, col: number, value: Style | null, sheetArea?: SheetArea): void;
+  /** Internal lenient entry: merges a plain style record into a fresh `Style`. */
+  setStyleRecord(row: number, col: number, value: Style | Partial<Style> | null, sheetArea?: SheetArea): void;
 }
 export function styleWriter(sheet: Worksheet): StyleWriter & Worksheet {
   return extendView<StyleWriter, Worksheet>(sheet);

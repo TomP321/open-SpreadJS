@@ -10,6 +10,7 @@ import {
   type Bounds, type SortLevel, type TextColumnFormat, type TextToColumnsData,
 } from '../data-engine.js';
 import { CustomCheckbox, CustomSelect } from './custom-widgets.js';
+import { ColorCombo } from './ColorCombo.js';
 import { T } from './t.js';
 import { resolveText, uiKey } from '../resolve.js';
 
@@ -116,14 +117,14 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
   return (
     <div className="gc-custom-sort-dialog" data-testid="custom-sort-dialog">
       <div className="gc-custom-sort-toolbar gc-column-set">
-        <div className="gc-image-button" role="button" onClick={addLevel}>{addIcon}<span>{T('addLevel', 'Add Level')}</span></div>
-        <div className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={deleteLevel}>{removeIcon}<span>{T('deleteLevel', 'Delete Level')}</span></div>
-        <div className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={copyLevel}>{copyIcon}<span>{T('copyLevel', 'Copy Level')}</span></div>
+        <div className="gc-image-button" role="button" tabIndex={-1} onClick={addLevel}>{addIcon}<span>{T('addLevel', 'Add Level')}</span></div>
+        <div tabIndex={-1} className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={deleteLevel}>{removeIcon}<span>{T('deleteLevel', 'Delete Level')}</span></div>
+        <div tabIndex={-1} className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={copyLevel}>{copyIcon}<span>{T('copyLevel', 'Copy Level')}</span></div>
         {/* TASK 107 (trial probe E): the trial's Move Up / Move Down are icon-only toolbar
          * buttons that carry the accessible names "Move Up" and "Move Down". */}
-        <div className={`gc-image-button icon-only${selected > 0 ? '' : ' disable'}`} role="button" aria-label={T('moveUp', 'Move Up')} title={T('moveUp', 'Move Up')} onClick={() => move(-1)}>{upIcon}</div>
-        <div className={`gc-image-button icon-only${selected >= 0 && selected < levels.length - 1 ? '' : ' disable'}`} role="button" aria-label={T('moveDown', 'Move Down')} title={T('moveDown', 'Move Down')} onClick={() => move(1)}>{downIcon}</div>
-        <div className="gc-image-button" role="button" onClick={() => update('optionsOpen', true)}>{T('options', 'Options...')}</div>
+        <div className={`gc-image-button icon-only${selected > 0 ? '' : ' disable'}`} role="button" tabIndex={-1} aria-label={T('moveUp', 'Move Up')} title={T('moveUp', 'Move Up')} onClick={() => move(-1)}>{upIcon}</div>
+        <div className={`gc-image-button icon-only${selected >= 0 && selected < levels.length - 1 ? '' : ' disable'}`} role="button" tabIndex={-1} aria-label={T('moveDown', 'Move Down')} title={T('moveDown', 'Move Down')} onClick={() => move(1)}>{downIcon}</div>
+        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => update('optionsOpen', true)}><span>{T('options', 'Options...')}</span></div>
         <span className="gc-custom-sort-header-spacer" />
         <CustomCheckbox label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
       </div>
@@ -133,7 +134,7 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
           <div key={index} className={`gc-custom-sort-row${index === selected ? ' selected' : ''}`} onClick={() => update('selected', index)}>
             <span className="gc-custom-sort-by">
               <span className="gc-custom-sort-label">{index === 0 ? T('sortByLabel', 'Sort by') : T('thenBy', 'Then by')}</span>
-              <CustomSelect className="gc-sort-column" ariaLabel="SortBy" value={level.column} options={columnOptions} onChange={(value) => setLevel(index, { column: Number(value) })} />
+              <CustomSelect className="gc-sort-column" ariaLabel={T('sortByLabel', 'Sort by')} value={level.column} options={columnOptions} onChange={(value) => setLevel(index, { column: Number(value) })} />
             </span>
             <CustomSelect className="gc-sort-on" ariaLabel="SortOn" value={level.sortOn} options={['Values', 'Cell Color', 'Font Color'].map(sortOption)}
               onChange={(sortOn) => setLevel(index, { sortOn: sortOn as SortLevel['sortOn'], order: sortOn === 'Values' ? 'A to Z' : 'On Top', color: '' })} />
@@ -169,19 +170,36 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
 export function sortDataFromSelection(designer: Designer, previous?: { levels?: SortLevel[]; hasHeaders?: boolean; byRows?: boolean } | null): DialogData {
   const selection = boundsFromSelection(designer);
   const sheet = designer.getWorkbook().getActiveSheet();
-  const region = effectiveDataRange(sheet, selection);
+  /* TASK 146 battery (sort-filter/customSortEditing.checked): the trial always sizes the Sort
+   * range to the CURRENT REGION around the selection (also for multi-cell selections), so a
+   * partial selection (B2:C5 in the A1:C5 block) opens with "My data has headers" checked. */
+  const full = currentRegion(sheet, selection);
+  /* TASK 149 (probe5-sort, official): with a partial-column selection (B2:C5) the "Sort by"
+   * combo offers only the SELECTION's column headers (Q1/Q2) and OK reorders only those
+   * columns (column A stays put) — the row span still comes from the current region. */
+  /* TASK 149 re-check against TASK 107 probe G: the column clamp applies to MULTI-column
+   * selections only — a single-cell (or single-column) selection still expands to the whole
+   * current region (task107: C1 opens over A1:C5 as "Column C"). */
+  const plain = selection.col >= 0 && selection.row >= 0 && selection.colCount > 1 && selection.rowCount > 0;
+  const col = plain ? Math.max(full.col, selection.col) : full.col;
+  const right = plain ? Math.min(full.col + full.colCount, selection.col + selection.colCount) : full.col + full.colCount;
+  const region: Bounds = { row: full.row, rowCount: full.rowCount, col, colCount: Math.max(1, right - col) };
   /* TASK 107 (trial probe G): a multi-row selection guesses the header line from its own
    * first row. TASK 113 (re-measured, .probe/t113/sort-rule-probe.mjs): with a single-cell
    * selection the trial expands to the current region and keeps "My data has headers" ON
    * only when that region starts ABOVE the selection (B2 in A1:F5 → Q1, checked); a cell
    * that IS the block's first row (C1) opens UNchecked as "Column C". */
-  const hasHeaders = selection.rowCount > 1
-    ? lineLooksLikeHeader(sheet, selection.row, selection.col, selection.colCount)
+  /* TASK 146 battery (sort-filter/customSortEditing.checked "My data has headers"): with a
+   * PARTIAL multi-row selection (B2:C5 in the A1:C5 block) the trial still expands to the
+   * current region and reads the header from the REGION's first row (checked). TASK 113 rule
+   * kept: a selection that IS the block's first row (C1) opens UNchecked as "Column C". */
+  const hasHeaders = region.row === selection.row
+    ? selection.rowCount > 1 && lineLooksLikeHeader(sheet, region.row, region.col, region.colCount)
     : region.row < selection.row && region.rowCount > 1 && lineLooksLikeHeader(sheet, region.row, region.col, region.colCount);
-  // The trial preselects the active cell's column ("Q1" with B2 active).
-  const activeColumn = Math.min(Math.max(0, Math.max(0, sheet.getActiveColumnIndex()) - region.col), Math.max(0, region.colCount - 1));
+  // TASK 146 battery + screenshot (.probe/t146/shots/customSortEditing-official.png): the trial
+  // opens the Sort dialog with an EMPTY "Sort by" combo (the level exists, no column picked).
   const levels: SortLevel[] = previous?.levels?.length ? previous.levels.map((level) => ({ ...level, column: level.column < region.colCount ? level.column : -1 }))
-    : [{ column: activeColumn, sortOn: 'Values', order: 'A to Z', color: '' }];
+    : [{ column: -1, sortOn: 'Values', order: 'A to Z', color: '' }];
   return { kind: 'sort', region, hasHeaders, byRows: previous?.byRows !== false, levels, selected: 0, optionsOpen: false };
 }
 
@@ -199,15 +217,18 @@ export function RemoveDuplicatesBody({ designer, data, update }: BodyProps): Rea
     <div className="gc-remove-duplicates" data-testid="remove-duplicates-dialog">
       <div className="gc-dialog-text gc-rd-note">{T('toDeleteDuplicateValuesSelectOneOrMoreColumnsThatContainDuplicates', 'To delete duplicate values, select one or more columns that contain duplicates.')}</div>
       <div className="gc-column-set gc-rd-buttons">
-        <div className="gc-image-button" role="button" onClick={() => setAll(true)}>{selectAllIcon}<span>{T('selectAll', 'Select All')}</span></div>
-        <div className="gc-image-button" role="button" onClick={() => setAll(false)}>{unselectAllIcon}<span>{T('unselectAll', 'Unselect All')}</span></div>
+        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => setAll(true)}>{selectAllIcon}<span>{T('selectAll', 'Select All')}</span></div>
+        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => setAll(false)}>{unselectAllIcon}<span>{T('unselectAll', 'Unselect All')}</span></div>
         <span className="gc-rd-header-spacer" />
-        <label className="gc-dialog-checkbox"><input type="checkbox" checked={hasHeaders} onChange={(event) => update('hasHeaders', event.target.checked)} /><span>{T('myDataHasHeaders', 'My data has headers')}</span></label>
+        {/* TASK 148 (real-event DOM probe on the trial): both "My data has headers" and the column
+         * rows use the shared `div[role=checkbox]` 16x19 box (tabIndex -1) with the label OUTSIDE
+         * the role element, rows on a 20px pitch — battery keys `checkbox:ColumnA` on both sides. */}
+        <CustomCheckbox className="gc-rd-header-check" label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
       </div>
       <div className="gc-dialog-text">{T('columns', 'Columns')}</div>
       <div className="gc-rd-list">
         {labels.map((label, index) => (
-          <label key={index} className="gc-dialog-checkbox gc-rd-item"><input type="checkbox" checked={!!checked[index]} onChange={() => toggle(index)} /><span>{columnLabelDisplay(designer, label, 'columnLabelsCompact')}</span></label>
+          <CustomCheckbox key={index} className="gc-rd-item" label={columnLabelDisplay(designer, label, 'columnLabelsCompact')} checked={!!checked[index]} onChange={() => toggle(index)} />
         ))}
       </div>
     </div>
@@ -455,6 +476,9 @@ export function subtotalDataFromSelection(designer: Designer): DialogData {
 /* --------------------------------------------- validation highlight -- */
 
 export const HIGHLIGHT_POSITIONS = ['Top Left', 'Top Right', 'Bottom Right', 'Bottom Left', 'Outside Left', 'Outside Right'];
+// TASK 149 (it enum, validation/Stile evidenziazione): the trial's Position combo options are dialog
+// resources — `?lang=it` translates them (T resolves the `dialogs` subtree).
+const HIGHLIGHT_POSITION_KEYS = ['topLeft', 'topRight', 'bottomRight', 'bottomLeft', 'outsideLeft', 'outsideRight'];
 
 export function ValidationHighlightBody({ designer, data, update }: BodyProps): React.ReactElement {
   const type = Number(data.highlightType ?? 0);
@@ -462,12 +486,14 @@ export function ValidationHighlightBody({ designer, data, update }: BodyProps): 
   return (
     <div className="gc-dv-highlight">
       <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('style2', 'Style:')}</span>
-        <Combo className="gc-dv-highlight-type" ariaLabel="Style:" value={type} options={[{ text: T('circle', 'Circle'), value: 0 }, { text: T('dogear', 'Dogear'), value: 1 }, { text: T('icon', 'Icon'), value: 2 }]} onChange={(value) => update('highlightType', Number(value))} /></div>
+        <Combo className="gc-dv-highlight-type" ariaLabel={T('style2', 'Style:')} value={type} options={[{ text: T('circle', 'Circle'), value: 0 }, { text: T('dogear', 'Dogear'), value: 1 }, { text: T('icon', 'Icon'), value: 2 }]} onChange={(value) => update('highlightType', Number(value))} /></div>
       <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('color2', 'Color:')}</span>
-        <span className="gc-dialog-color"><input type="color" aria-label={T('color', 'Color')} value={normalizeHex(String(data.highlightColor ?? 'red'))} onChange={(event) => update('highlightColor', event.target.value)} /></span></div>
+        {/* TASK 149 (enum/validation Highlight Style ctrl "combobox|Color:"): the trial shows a swatch
+         * combo (theme + standard colour gallery), not a native color input. */}
+        <ColorCombo width={78} ariaLabel={T('color2', 'Color:')} designer={designer} value={normalizeHex(String(data.highlightColor ?? 'red'))} onChange={(value) => update('highlightColor', String(value))} /></div>
       {type === 2 && <>
         <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('position', 'Position:')}</span>
-          <Combo className="gc-dv-highlight-position" ariaLabel="Position:" value={position} options={HIGHLIGHT_POSITIONS.map((text, value) => ({ text, value }))} onChange={(value) => update('highlightPosition', Number(value))} /></div>
+          <Combo className="gc-dv-highlight-position" ariaLabel={T('position', 'Position:')} value={position} options={HIGHLIGHT_POSITIONS.map((text, value) => ({ text: T(HIGHLIGHT_POSITION_KEYS[value], text), value }))} onChange={(value) => update('highlightPosition', Number(value))} /></div>
         <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('icon', 'Icon')}</span>
           <span className="gc-dv-icon-row"><button className="gc-dialog-secondary gc-dv-select-icon" onClick={() => update('iconPickerOpen', true)}>{T('selectIcon', 'Select Icon')}</button></span></div>
       </>}
@@ -503,7 +529,9 @@ function IconPicker({ data, update }: BodyProps): React.ReactElement {
             </span>
           ))}
         </div>
-        <div className="gc-dialog-footer"><button className="gc-dialog-button" onClick={() => update('iconPickerOpen', false)}>{T('cancel', 'Cancel')}</button></div>
+        {/* TASK 149 (ex/dv-highlight hl-icon-cancel, official): the trial's Select Icon gallery carries no
+         * own OK/Cancel button — closing is by picking an icon or the X, and the dialog's Cancel always
+         * closes the whole Data Validation dialog. Our footer Cancel used to intercept Cancel clicks. */}
       </div>
     </div>
   );

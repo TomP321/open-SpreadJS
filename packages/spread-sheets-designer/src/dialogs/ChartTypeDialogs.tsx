@@ -9,7 +9,7 @@
  * Axis checkbox). All tile art is our own inline SVG geometry, sized to the
  * measured tile box; series changes go through the public `chart.series()` API
  * with a per-series `chartType`/`axisGroup`, exactly like the trial's insert. */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.js';
 import { chartsNamespace } from '../core-internals.js';
 import { CustomSelect } from './custom-widgets.js';
@@ -369,105 +369,76 @@ function displayName(designer: Designer, ref: string): string {
   return value === null || value === undefined || value === '' ? ref : String(value);
 }
 
-/* TASK 109: the two big preview boxes of the Insert Chart dialog (trial boxes measured
- * ~195 x 125, the selected one carries a dotted frame). The painter draws a mini chart of
- * the CURRENT selection values through the public getValue API — title, y tick labels, grid
- * lines, plot of the selected tile kind, category numbers and a Series1 legend. Every path
- * and text is our own geometry; nothing is traced from the official rendering. */
-const PREVIEW_VALUES_CAP = 12;
-
-function previewSamples(designer: Designer): number[] {
-  const sheet = designer.getWorkbook()?.getActiveSheet?.();
-  if (!sheet) return [];
-  const range = (sheet.getSelections?.() ?? [])[0] ?? { row: sheet.getActiveRowIndex(), col: sheet.getActiveColumnIndex(), rowCount: 1, colCount: 1 };
-  const values: number[] = [];
-  const rowCount = Math.max(1, range.rowCount), colCount = Math.max(1, range.colCount);
-  for (let row = range.row; row < range.row + rowCount && values.length < PREVIEW_VALUES_CAP; row++) {
-    for (let col = range.col; col < range.col + colCount && values.length < PREVIEW_VALUES_CAP; col++) {
-      const value = sheet.getValue(Math.max(0, row), Math.max(0, col));
-      if (typeof value === 'number' && Number.isFinite(value)) values.push(value);
-    }
-  }
-  return values;
-}
-
-/** One preview box: mini chart of `kind` over the sample values (own geometry). */
-function ChartPreviewLarge({ kind, values }: { kind: ChartTileKind; values: number[] }): React.ReactElement {
-  const w = 195, h = 125;
-  const plot = { x: 30, y: 22, width: 152, height: 72 };
-  const bottom = plot.y + plot.height;
-  const max = Math.max(1, ...values.map((value) => Math.abs(value)));
-  const ticks = [1, 2 / 3, 1 / 3, 0].map((f) => Math.round(max * f));
-  const n = Math.max(1, values.length);
-  const slot = plot.width / n;
-  const bar = Math.min(46, Math.max(6, Math.floor(slot * 0.6)));
-  const barH = (value: number): number => Math.max(1, Math.round((Math.abs(value) / max) * plot.height));
-  const stroke = '#d7d7d7';
-  const axis = '#7f7f7f';
-  const blue = '#4f81bd';
-  const grey = '#f2f2f2';
-  const orange = '#f08b3a';
-  const poly = (kind === 'line' || kind === 'lineStacked' || kind === 'scatterLines');
-  const area = kind === 'area' || kind === 'areaStacked';
-  const horizontal = kind === 'bar';
-  const stacked = kind === 'columnStacked' || kind === 'areaStacked' || kind === 'lineStacked';
-  const combo = kind === 'comboColumnLine' || kind === 'comboColumnLineAxis' || kind === 'comboAreaColumn' || kind === 'comboCustom';
-  const round = kind === 'pie' || kind === 'doughnut';
-  const points = (offset: number): string => values.map((value, index) =>
-    `${Math.round(plot.x + slot * index + slot / 2)},${Math.round(bottom - (barH(value) * 0.8) - offset)}`).join(' ');
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-      <text x={w / 2} y={12} textAnchor="middle" fontSize="9" fill={axis}>{T('chartTitle', 'Chart Title')}</text>
-      {ticks.map((tick, index) => (
-        <text key={index} x={plot.x - 4} y={plot.y + (plot.height * index) / 3 + 3} textAnchor="end" fontSize="7" fill={axis}>{tick}</text>
-      ))}
-      {[0, 1, 2].map((index) => (
-        <line key={index} x1={plot.x} y1={plot.y + (plot.height * index) / 3} x2={plot.x + plot.width} y2={plot.y + (plot.height * index) / 3} stroke={stroke} />
-      ))}
-      <line x1={plot.x} y1={plot.y} x2={plot.x} y2={bottom} stroke={axis} />
-      <line x1={plot.x} y1={bottom} x2={plot.x + plot.width} y2={bottom} stroke={axis} />
-      {round ? <>
-        <circle cx={plot.x + plot.width / 2} cy={plot.y + plot.height / 2} r={30} fill={blue} />
-        <path d={`M${plot.x + plot.width / 2},${plot.y + plot.height / 2} L${plot.x + plot.width / 2},${plot.y + plot.height / 2 - 30} A30,30 0 0,1 ${plot.x + plot.width / 2 + 26},${plot.y + plot.height / 2 - 15} Z`} fill={grey} stroke={axis} />
-        {kind === 'doughnut' && <circle cx={plot.x + plot.width / 2} cy={plot.y + plot.height / 2} r={13} fill="#fff" />}
-      </> : horizontal ? values.slice(0, 4).map((value, index) => (
-        <rect key={index} x={plot.x + 2} y={plot.y + 6 + index * 17} width={Math.round((Math.abs(value) / max) * (plot.width - 4))} height={12} fill={index % 2 ? grey : blue} stroke={index % 2 ? axis : 'none'} />
-      )) : poly || combo || area || kind === 'scatter' ? <>
-        {(area || combo) && values.map((value, index) => (
-          <rect key={index} x={Math.round(plot.x + slot * index + (slot - bar) / 2)} y={bottom - barH(value)} width={bar} height={barH(value)}
-            fill={area ? blue : index < 2 ? blue : grey} stroke={index < 2 && !area ? 'none' : axis} opacity={area ? 0.75 : 1} />
-        ))}
-        {(kind === 'lineStacked' || kind === 'comboAreaColumn' || kind === 'comboColumnLineAxis' || kind === 'comboCustom')
-          ? <polyline points={points(stacked ? 10 : 0)} fill="none" stroke={orange} />
-          : <polyline points={points(0)} fill="none" stroke={poly ? blue : orange} />}
-        {(kind === 'scatter' || kind === 'scatterLines') && values.map((value, index) => (
-          <circle key={index} cx={plot.x + slot * index + slot / 2} cy={bottom - barH(value) * 0.8} r={2.5} fill={blue} />
-        ))}
-      </> : values.map((value, index) => (
-        <g key={index}>
-          <rect x={Math.round(plot.x + slot * index + (slot - bar) / 2)} y={bottom - barH(value)} width={bar} height={barH(value)} fill={blue} />
-          {stacked && <rect x={Math.round(plot.x + slot * index + (slot - bar) / 2)} y={bottom - barH(value) - 8} width={bar} height={8} fill={grey} stroke={axis} />}
-        </g>
-      ))}
-      {kind === 'comboColumnLineAxis' && <line x1={plot.x + plot.width + 4} y1={plot.y} x2={plot.x + plot.width + 4} y2={bottom} stroke={axis} strokeDasharray="2 2" />}
-      {Array.from({ length: n }).map((_, index) => (
-        <text key={index} x={plot.x + slot * index + slot / 2} y={bottom + 10} textAnchor="middle" fontSize="7" fill={axis}>{index + 1}</text>
-      ))}
-      <line x1={plot.x + plot.width / 2 - 26} y1={h - 8} x2={plot.x + plot.width / 2 - 12} y2={h - 8} stroke={blue} />
-      <text x={plot.x + plot.width / 2 - 8} y={h - 5} fontSize="7" fill={axis}>{T('series1', 'Series1')}</text>
-    </svg>
-  );
-}
-
 /** The body of the TASK 109 Insert Chart dialog: icon category list, tile row, caption,
  *  the two live preview boxes and (Combo) the Custom Combination editor. */
+/** TASK 146 (table-chart/insertChart): the trial renders the two preview charts on a canvas —
+ * fixed DEMO series (blue/orange/grey, 4 categories), "Chart Title" + "Series1..3" lettering drawn
+ * as pixels. Same here (our own drawing code, no bitmaps): the labels are canvas text so the DOM
+ * stays label-free, exactly like the trial. */
+const CHART_PREVIEW_DEMO: number[][] = [[100, 60, 80, 70], [80, 90, 60, 40], [40, 30, 20, 95]];
+function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactElement {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx2d = canvas?.getContext('2d');
+    if (!ctx2d) return;
+    const w = 195, h = 125;
+    const plot = { x: 30, y: 22, width: 152, height: 72 };
+    const bottom = plot.y + plot.height;
+    const axis = '#7f7f7f';
+    ctx2d.clearRect(0, 0, w, h);
+    ctx2d.fillStyle = axis;
+    ctx2d.font = '9px "Segoe UI", Arial, sans-serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.fillText('Chart Title', w / 2, 14);
+    const max = 100;
+    ctx2d.textAlign = 'right';
+    ctx2d.font = '7px "Segoe UI", Arial, sans-serif';
+    [1, 2 / 3, 1 / 3, 0].forEach((f, index) => ctx2d.fillText(String(Math.round(max * f)), plot.x - 4, plot.y + (plot.height * index) / 3 + 3));
+    ctx2d.strokeStyle = '#d7d7d7';
+    for (let i = 0; i < 3; i++) { ctx2d.beginPath(); ctx2d.moveTo(plot.x, plot.y + (plot.height * i) / 3); ctx2d.lineTo(plot.x + plot.width, plot.y + (plot.height * i) / 3); ctx2d.stroke(); }
+    ctx2d.strokeStyle = axis;
+    ctx2d.beginPath(); ctx2d.moveTo(plot.x, plot.y); ctx2d.lineTo(plot.x, bottom); ctx2d.lineTo(plot.x + plot.width, bottom); ctx2d.stroke();
+    const round = kind === 'pie' || kind === 'doughnut';
+    if (round) {
+      ctx2d.fillStyle = '#4f81bd';
+      ctx2d.beginPath(); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 30, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = '#f2f2f2'; ctx2d.strokeStyle = axis;
+      ctx2d.beginPath(); ctx2d.moveTo(plot.x + plot.width / 2, plot.y + plot.height / 2); ctx2d.lineTo(plot.x + plot.width / 2, plot.y + plot.height / 2 - 30); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 30, -Math.PI / 2, -Math.PI / 6); ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke();
+      if (kind === 'doughnut') { ctx2d.fillStyle = '#fff'; ctx2d.beginPath(); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 13, 0, Math.PI * 2); ctx2d.fill(); }
+    } else {
+      const n = CHART_PREVIEW_DEMO[0].length;
+      const slot = plot.width / n;
+      const seriesColors = ['#4f81bd', '#f08b3a', '#a6a6a6'];
+      const bar = Math.min(15, Math.max(6, Math.floor(slot * 0.28)));
+      CHART_PREVIEW_DEMO.forEach((series, s) => {
+        ctx2d.fillStyle = seriesColors[s % seriesColors.length];
+        series.forEach((value, index) => {
+          const barH = Math.max(2, Math.round((value / max) * plot.height));
+          const x = Math.round(plot.x + slot * index + slot / 2 - (bar * 1.5) / 2 + bar * s);
+          ctx2d.fillRect(x, bottom - barH, bar, barH);
+        });
+      });
+      ctx2d.fillStyle = axis; ctx2d.textAlign = 'center';
+      for (let i = 0; i < n; i++) ctx2d.fillText(String(i + 1), plot.x + slot * i + slot / 2, bottom + 10);
+      const legend = ['Series1', 'Series2', 'Series3'];
+      ctx2d.textAlign = 'left';
+      legend.forEach((name, s) => {
+        const x = plot.x + 18 + s * 42;
+        ctx2d.fillStyle = seriesColors[s]; ctx2d.fillRect(x, h - 10, 8, 4);
+        ctx2d.fillStyle = axis; ctx2d.fillText(name, x + 10, h - 6);
+      });
+    }
+  }, [kind]);
+  return <canvas ref={ref} className="gc-insert-chart-preview-canvas" width={195} height={125} aria-hidden="true" />;
+}
+
 export function InsertChartBody({ designer, data, update }: Props): React.ReactElement {
   const category = String(data.category ?? 'Column');
   const tiles = CHART_TYPE_TILES[category] ?? [];
   const tileIndex = Math.min(tiles.length - 1, Math.max(0, Number(data.tile ?? 0)));
   const tile = tiles[tileIndex];
   const series = (data.series ?? []) as ChartSeriesPlan[];
-  const values = previewSamples(designer);
   const enums: Record<string, number> = designer.gc?.Spread?.Sheets?.Charts ? chartsNamespace(designer.gc).ChartType : {};
   const typeNameOf = (value: number): string =>
     SERIES_CHART_TYPES.find((item) => Number(enums[item.typeName]) === value)?.typeName ?? SERIES_CHART_TYPES[0].typeName;
@@ -487,24 +458,32 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
         ))}
       </div>
       <div className="gc-chart-type-right">
+        {/* TASK 146 (table-chart/insertChart controls): the trial paints its type tiles on the canvas
+         * (no accessibility controls for the tiles); the two preview boxes are the only extra
+         * controls — role=radio named by the selected public ChartType member. Our tiles are plain
+         * divs (still clickable), the preview boxes reproduce the trial's radios. */}
         <div className="gc-chart-type-tiles">
           {tiles.map((item, index) => (
-            <button key={item.label} type="button" title={T(uiKey(item.label), item.label)}
+            <div key={item.label} tabIndex={0} title={T(uiKey(item.label), item.label)}
               className={`gc-chart-type-tile${index === tileIndex ? ' selected' : ''}`}
               onClick={() => {
                 update('tile', index);
                 /* Trial: a Combo preset seeds the series table (see comboSeriesRows). */
                 if (category === 'Combo' && item.plan) update('comboBase', item.plan);
-              }}>
+              }}
+              onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); update('tile', index); if (category === 'Combo' && item.plan) update('comboBase', item.plan); } }}>
               <ChartTileArt kind={item.kind} />
-            </button>
+            </div>
           ))}
         </div>
         <div className="gc-chart-type-caption">{tile ? T(uiKey(tile.label), tile.label) : ''}</div>
         <div className="gc-chart-type-separator" />
         <div className="gc-insert-chart-previews">
-          {tile && <div className="gc-insert-chart-preview selected"><ChartPreviewLarge kind={tile.kind} values={values} /></div>}
-          {tiles[tileIndex + 1] && <div className="gc-insert-chart-preview"><ChartPreviewLarge kind={tiles[tileIndex + 1].kind} values={values} /></div>}
+          {/* TASK 146 (table-chart/insertChart lines): the trial's preview charts are drawn on a
+           * canvas — the "Chart Title"/axis/legend lettering is pixels, not DOM text — and they show
+           * fixed DEMO series (not the sheet selection). Ours: a canvas with our own drawing. */}
+          {tile && <div className="gc-insert-chart-preview selected" role="radio" aria-label={tile.typeName}><ChartPreviewCanvas kind={tile.kind} /></div>}
+          {tiles[tileIndex + 1] && <div className="gc-insert-chart-preview" role="radio" aria-label={tile.typeName}><ChartPreviewCanvas kind={tiles[tileIndex + 1].kind} /></div>}
         </div>
         {category === 'Combo' && <SeriesPlanTable designer={designer} series={comboRows} update={update} typeNameOf={typeNameOf} />}
       </div>

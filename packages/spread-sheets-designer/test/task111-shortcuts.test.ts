@@ -1,9 +1,8 @@
 /* TASK 111 #1: Format Cells dialog entry points.
- * (a) The Cmd+1 chord (macOS) opens the Format Cells dialog through the Designer
- *     shell's global chord handler; on a Mac the Ctrl variant must not fire, and
- *     on Windows/Linux Ctrl+1 must (same platform rule as the TASK 107 chords,
- *     probed on the trial at .probe/t111 — the trial itself is silent for the
- *     chord, our support is the documented macOS Format Cells shortcut).
+ * (a) The global chord handler keeps the `1` key inert on every platform: the trial itself is
+ *     silent for Ctrl+1 (TASK 112) and — re-measured fresh by TASK 143 on `?platform=mac`
+ *     (battery `f-ctrl-1`) — also for Cmd+1. Format Cells stays reachable via the ribbon,
+ *     the context menu and the `formatCells` designer command.
  * (b) The Number tab's "Negative numbers" list writes the trial's formatters
  *     (probed live on the trial: option 1 -> `0.00;[Red]0.00`, option 2 ->
  *     `0.00_);(0.00)`, option 3 -> `0.00_);[Red](0.00)`; Currency wraps the
@@ -52,12 +51,17 @@ afterEach(() => {
 });
 
 describe('Cmd+1 / Ctrl+1 opens Format Cells', () => {
-  it('fires on Cmd+1 on a Mac', () => {
+  it('Cmd+1 is inert on a Mac too (TASK 143 re-measurement, battery `f-ctrl-1`)', () => {
+    // TASK 111 originally measured Cmd+1 opening Format Cells on the Mac-simulated trial.
+    // TASK 143 re-ran the full keyboard battery on `?platform=mac` (dumps
+    // `.probe/t143/{k138,iso138}-official.json` + chord probes `meta-1`/`ctrl-1` in
+    // `.probe/t143/keys.mjs`): the official Mac build opens NO dialog on Cmd+1 — the chord is
+    // inert on both platforms (Format Cells stays available via ribbon and context menu).
     const { calls, designer } = makeDesigner();
     const event = keyEvent('1', { meta: true });
-    expect(designerKeyChord(designer, event)).toBe(true);
-    expect(calls).toEqual(['showFormatCells:']);
-    expect(event.defaultPrevented).toBe(true);
+    expect(designerKeyChord(designer, event)).toBe(false);
+    expect(calls).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('ignores Ctrl+1 on a Mac AND on Windows (TASK 112 trial measurement, re-confirmed TASK 120)', () => {
@@ -65,8 +69,8 @@ describe('Cmd+1 / Ctrl+1 opens Format Cells', () => {
     expect(designerKeyChord(mac.designer, keyEvent('1', { ctrl: true }))).toBe(false);
     expect(mac.calls).toEqual([]);
     // TASK 112 measured the fresh trial with `?platform=win` (paired spec task112-shortcuts.spec,
-    // re-run by the TASK 120 sweep): the Windows Designer does NOT bind Ctrl+1 — the chord is
-    // Mac-only like Ctrl+H. Cmd+1 on a Mac still opens Format Cells (TASK 111 measurement, above).
+    // re-run by the TASK 120 sweep): the Windows Designer does NOT bind Ctrl+1. TASK 143 confirmed
+    // the Mac build is inert on Cmd+1 as well (see the test above).
     setPlatform('Win32', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
     expect(commandModifier({ ctrlKey: true })).toBe(true);
     const win = makeDesigner();
@@ -74,7 +78,7 @@ describe('Cmd+1 / Ctrl+1 opens Format Cells', () => {
     expect(win.calls).toEqual([]);
   });
 
-  it('does not steal the chord from the Find/Replace dialogs and still handles F/H', () => {    const { calls, designer } = makeDesigner();
+  it('does not steal the chord from the Find/Replace dialogs and still handles F (H stays inert — TASK 143)', () => {    const { calls, designer } = makeDesigner();
     const host = document.createElement('div');
     host.className = 'gc-designer-dialog';
     const input = document.createElement('input');
@@ -85,8 +89,10 @@ describe('Cmd+1 / Ctrl+1 opens Format Cells', () => {
     expect(designerKeyChord(designer, event)).toBe(false);
     expect(calls).toEqual([]);
     expect(designerKeyChord(designer, keyEvent('f', { meta: true }))).toBe(true);
-    expect(designerKeyChord(designer, keyEvent('h', { meta: true }))).toBe(true);
-    expect(calls).toEqual(['openFind:find', 'openFind:replace']);
+    // TASK 143 chord probe `meta-h` on `?platform=mac`: the official is silent on Cmd+H there
+    // too (Cmd+F opens the combined Find and Replace) — the Mac-only Replace chord is gone.
+    expect(designerKeyChord(designer, keyEvent('h', { meta: true }))).toBe(false);
+    expect(calls).toEqual(['openFind:find']);
     host.remove();
   });
 });

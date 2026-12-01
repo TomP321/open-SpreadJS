@@ -259,6 +259,9 @@ export function mergeAcross(d: Designer): void {
 const CELL_BUTTON_DEFAULTS: [string, unknown][] = [
   ['width', 20], ['caption', ''], ['imageSrc', ''], ['captionAlign', 1], ['hoverBackColor', ''], ['buttonBackColor', ''],
 ];
+/* TASK 149 (ex/fc-cellbutton add-caption/add-command/add-visibility-ok, official): a MODIFIED
+ * existing button stores the trial's grey hover colour when its own hoverBackColor is the default. */
+const MODIFIED_HOVER_BACK_COLOR = '#d3d3d3';
 
 /** Serialize dialog button state like the official trial: the six core fields are always
  * written; styling fields only when they differ from their defaults. */
@@ -266,14 +269,28 @@ export function normalizeCellButtons(value: unknown): Record<string, unknown>[] 
   if (!Array.isArray(value)) return [];
   return value.map((entry) => {
     const button = (entry ?? {}) as Record<string, unknown>;
+    const touched = button.__touched === true;
+    delete button.__touched;
     const out: Record<string, unknown> = {
       imageType: Number(button.imageType ?? 5),
       visibility: Number(button.visibility ?? 0),
       position: Number(button.position ?? 1),
-      command: String(button.command ?? 'none'),
-      enabled: button.enabled !== false,
-      useButtonStyle: !!button.useButtonStyle,
     };
+    /* TASK 149 (ex/fc-cellbutton add-ok vs add-caption/add-command/add-visibility-ok, official):
+     * a FRESH untouched Add stores the full trial default record (`command:'none'`, `enabled:true`,
+     * `useButtonStyle:false`, no hover color); a button the dialog EDITED stores only the changed
+     * members plus the resolved grey hover colour `#d3d3d3` (the trial's editor installs it). */
+    if (touched) {
+      if (!button.hoverBackColor) button.hoverBackColor = MODIFIED_HOVER_BACK_COLOR;
+      const command = String(button.command ?? '').trim();
+      if (command && command.toLowerCase() !== 'none') out.command = command.toLowerCase();
+      if (button.enabled === false) out.enabled = false;
+      if (button.useButtonStyle === true) out.useButtonStyle = true;
+    } else {
+      out.command = String(button.command ?? 'none');
+      out.enabled = button.enabled !== false;
+      out.useButtonStyle = !!button.useButtonStyle;
+    }
     for (const [key, fallback] of CELL_BUTTON_DEFAULTS) {
       const current = button[key] === undefined ? fallback : button[key];
       if (JSON.stringify(current) !== JSON.stringify(fallback)) out[key] = current;
@@ -296,8 +313,22 @@ export function normalizeDecoration(value: unknown): Record<string, unknown> | u
   const color = String(fold.color ?? '');
   if (position || size || color) out.cornerFold = { position, size, color };
   const icons = Array.isArray(decoration.icons) ? decoration.icons as Record<string, unknown>[] : [];
-  if (icons.length) out.icons = icons.map((icon) => ({ src: String(icon.src ?? ''), position: Number(icon.position ?? 1), width: Number(icon.width ?? 16), height: Number(icon.height ?? 16) }));
+  // TASK 149 (ex/fc-decoration corner-add/size-3-ok, official): an untouched icon slot serializes as
+  // nothing at all — the trial writes `icons` only for icons that actually carry a source/size.
+  const filled = icons.filter((icon) => String(icon.src ?? '') || Number(icon.width ?? 16) !== 16 || Number(icon.height ?? 16) !== 16 || Number(icon.position ?? 1) !== 1);
+  if (filled.length) out.icons = filled.map((icon) => ({ src: String(icon.src ?? ''), position: Number(icon.position ?? 1), width: Number(icon.width ?? 16), height: Number(icon.height ?? 16) }));
   return Object.keys(out).length ? out : undefined;
+}
+
+/** `autoFitRow` needs the canvas text measurement; headless sheets report NotImplemented. */
+function fitRow(sheet: Worksheet, row: number): boolean {
+  try {
+    sheet.autoFitRow(row);
+    return true;
+  } catch (error) {
+    if (/NotImplemented/.test(String((error as Error)?.message))) return false;
+    throw error;
+  }
 }
 
 export function applyFormatCells(d: Designer, data: Record<string, unknown>): void {
@@ -330,7 +361,9 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
   if (data.hAlign !== undefined) set('hAlign', Number(data.hAlign));
   if (data.vAlign !== undefined) set('vAlign', Number(data.vAlign));
   if (data.indent !== undefined || data.orientation !== undefined || data.verticalText !== undefined) {
-    if (data.indent !== undefined) set('textIndent', Number(data.indent));
+    // TASK 149 (ex/fc-alignment indent-1/indent-abc-official): an invalid indent commits as the
+    // default 0; the trial omits a zero `textIndent` but still writes the orientation quartet.
+    if (data.indent !== undefined) { const indent = Math.max(0, Number(data.indent) || 0); set('textIndent', indent || undefined); }
     // The trial's Orientation editor commits with the Indent spinner: editing any of these on OK
     // writes textOrientation and isVerticalText too (e.g. an angle edit alone writes isVerticalText: false).
     set('textOrientation', Number(data.orientation ?? 0));
@@ -340,6 +373,18 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
   if (data.shrinkToFit !== undefined) set('shrinkToFit', !!data.shrinkToFit);
   if (data.showEllipsis !== undefined) set('showEllipsis', !!data.showEllipsis);
   if (data.textDirection !== undefined && data.textDirection !== '') set('textDirection', Number(data.textDirection));
+  /* TASK 149 (ex/fc-alignment wrap/h-justify/h-distributed/v-justify-official, probe13-rows):
+   * committing word-wrap or a justified/distributed alignment re-fits every selection row — the
+   * trial materialises the fitted height (default font: 20 -> 21 px). Plain alignments do not. */
+  if (!draft && (data.wrapText === true || Number(data.hAlign) === 5 || Number(data.hAlign) === 6 || Number(data.vAlign) === 3)) {
+    // Headless workbooks have no text measurement (`autoFit` is NotImplemented there): the re-fit
+    // is a rendering materialisation, so a measurement-less sheet keeps its row heights.
+    let measure = true;
+    for (const range of ranges) {
+      if (range.row < 0) { for (let r = 0; measure && r < Math.max(1, range.rowCount); r++) measure = fitRow(sheet, r); continue; }
+      for (let r = range.row; measure && r < range.row + Math.max(1, range.rowCount); r++) measure = fitRow(sheet, r);
+    }
+  }
   if (data.fontFamily !== undefined) set('fontFamily', String(data.fontFamily));
   if (data.fontStyle !== undefined) {
     set('fontStyle', /italic/i.test(String(data.fontStyle)) ? 'italic' : 'normal');
@@ -356,18 +401,27 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
     const touched = font.touched ?? ['family', 'style', 'size', 'underline', 'strike', 'color'];
     if (touched.includes('family')) set('fontFamily', String(font.family) || undefined);
     if (touched.includes('style')) {
-      set('fontStyle', /italic/i.test(String(font.style)) ? 'italic' : 'normal');
-      set('fontWeight', /bold/i.test(String(font.style)) ? 'bold' : 'normal');
+      /* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial stores the combo's
+       * DISPLAY string verbatim in fontStyle (probed {fontStyle:'Italic'}, {fontStyle:'Bold'},
+       * {fontStyle:'Bold Italic'}) and writes no fontWeight from this dialog; the CSS slots accept
+       * style/weight in either order, so the canvas keeps rendering. */
+      set('fontStyle', String(font.style) || 'Normal');
     }
     if (touched.includes('size')) {
+      /* TASK 149 (ex/fc-font-size-abc-ok, official): even non-numeric sizes get the unit appended
+       * (probed: typing "abc" stores fontSize "abcpt" and NO fontFamily — the trailing family name
+       * in the shorthand parser ("abcpt Calibri") is what wrote a bogus fontFamily before). */
       const size = String(font.size ?? '').trim();
-      if (size) set('fontSize', /^\d+(?:\.\d+)?$/.test(size) ? `${size}pt` : size);
+      if (size) set('fontSize', `${size}pt`);
     }
     if (touched.includes('color')) set('foreColor', font.color === '' ? '#000000' : String(font.color));
     if (touched.includes('underline') || touched.includes('strike')) set('textDecoration', (UNDERLINE_DECORATION[Number(font.underline)] ?? 0) | (font.strike ? 2 : 0));
   }
   if (data.locked !== undefined) set('locked', !!data.locked);
   if (data.hidden !== undefined) set('hidden', !!data.hidden);
+  // TASK 149 (ex/fc-protection-allowedit-ok, official): the trial's "Allow Edit in Cell" box writes
+  // the style member `allowEditInCell` (probed unchecked: allowEditInCell:false).
+  if (data.allowEdit !== undefined) set('allowEditInCell', !!data.allowEdit);
   if (data.mergeCells !== undefined) {
     // TASK 111 (trial probe): the Format Cells Merge cells box writes only the span
     // (`mergeCells` semantics), unlike the ribbon Merge & Centre which also centers;
@@ -421,7 +475,7 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
     // Slot meanings: undefined = untouched (never written), null = cleared (empty line
     // border, style 0 — the trial's None writes these), object = apply this border.
     type Edge = { style: number; color: string } | null | undefined;
-    const border = data.border as { edges?: Record<string, Edge>; corners?: number[] };
+    const border = data.border as { edges?: Record<string, Edge>; corners?: number[]; radiusTouched?: boolean; radiusMode?: string };
     const edges = border.edges ?? {};
     const GC = d.gc;
     const make = (edge: Edge): GC.Spread.Sheets.LineBorder | undefined =>
@@ -445,7 +499,29 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
       }));
     }
     const corners = (border.corners ?? [0, 0, 0, 0]).map((v) => Math.max(0, Math.round(Number(v) || 0)));
-    if (corners.some((v) => v > 0)) set('borderRadius', `${corners[0]} ${corners[1]} ${corners[3]} ${corners[2]}`);
+    /* TASK 149 (ex/fc-border-radius tl/unlink-ok, official probes): in the default "Outer" mode the
+     * trial stores the four corner values on the FOUR REGION CORNER CELLS, each only in the slot
+     * facing that region corner ("5 0 0 0" at top-left, "0 0 0 5" at bottom-left — CSS order tl tr
+     * br bl); untouched slots serialize as 0 and interior cells get no style at all. */
+    const radiusTouched = border.radiusTouched === true || corners.some((v) => v > 0);
+    if (draft || border.radiusMode === 'all' || ranges.some((range) => range.row < 0 || range.col < 0)) {
+      if (corners.some((v) => v > 0)) set('borderRadius', `${corners[0]} ${corners[1]} ${corners[3]} ${corners[2]}`);
+    } else if (radiusTouched && String(border.radiusMode ?? 'outer') === 'outer') {
+      for (const range of ranges) {
+        const r0 = Math.max(0, range.row), c0 = Math.max(0, range.col);
+        const r1 = r0 + Math.max(1, range.rowCount) - 1, c1 = c0 + Math.max(1, range.colCount) - 1;
+        for (const [row, col] of [[r0, c0], [r0, c1], [r1, c0], [r1, c1]] as const) {
+          // dialog corner order: [top-left, top-right, bottom-left, bottom-right]; CSS order tl tr br bl.
+          const value = [
+            row === r0 && col === c0 ? corners[0] : 0,
+            row === r0 && col === c1 ? corners[1] : 0,
+            row === r1 && col === c1 ? corners[3] : 0,
+            row === r1 && col === c0 ? corners[2] : 0,
+          ].join(' ');
+          internals(sheet)._setStyleProperty(row, col, 'borderRadius', value);
+        }
+      }
+    }
   }
   if (data.fill !== undefined) {
     // Fill tab state: a pattern writes the IPatternFill record exactly like the trial
@@ -476,5 +552,5 @@ export function applyFormatPainter(d: Designer): void {
   const r = Math.max(0, range.row), c = Math.max(0, range.col);
   const rc = range.rowCount < 0 ? sheet.getRowCount() : range.rowCount;
   const cc = range.colCount < 0 ? sheet.getColumnCount() : range.colCount;
-  for (let row = r; row < r + rc; row++) for (let col = c; col < c + cc; col++) styleWriter(sheet).setStyle(row, col, source.clone ? source.clone() : { ...source });
+  for (let row = r; row < r + rc; row++) for (let col = c; col < c + cc; col++) styleWriter(sheet).setStyleRecord(row, col, source.clone ? source.clone() : { ...source });
 }

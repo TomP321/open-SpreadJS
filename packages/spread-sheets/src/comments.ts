@@ -6,6 +6,7 @@ import { SparseGrid } from './structures.js';
 import { serializeValue, deserializeValue, type JsonRecord } from './serialization.js';
 import type { Worksheet } from './worksheet.js';
 import { Events } from './events.js';
+import { GC } from './generated/enums.js';
 import type { Range } from './primitives.js';
 import { Style } from './primitives.js';
 
@@ -47,9 +48,15 @@ export class Comment {
   private explicit = new Set<string>();
   private materialized = false;
   private authorId?: string;
+  // TASK 137 (measured on the official trial): a comment that lives in a sheet's `comments`
+  // collection reports its own property edits, e.g. `comment.text('d')` fires
+  // `CommentChanged` with propertyName 'text'. The manager attaches the owner on `set`.
+  private owner?: Worksheet;
   constructor(text = '') {
     this.content = text;
   }
+  /** Internal: the sheet this comment is stored in (undefined once removed). */
+  _setOwner(sheet: Worksheet | undefined): void { this.owner = sheet; }
   private prop(key: string, value?: unknown): unknown {
     if (value === undefined) return this.props[key] ?? COMMENT_DEFAULTS[key];
     this.props[key] = value;
@@ -60,7 +67,12 @@ export class Comment {
   text(value: string): this;
   text(value?: string): string | this {
     if (value === undefined) return this.content;
+    const oldValue = this.content;
     this.content = value;
+    // TASK 137 (measured on the official trial): setting the text of a stored comment fires
+    // `CommentChanged` with propertyName 'text' (UI commit and API share this single source).
+    if (this.owner && oldValue !== value)
+      this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue });
     return this;
   }
   rowIndex(): number { return this.row; }
@@ -277,12 +289,18 @@ export class CommentManager {
     return this.all().map((comment) => comment.toJSON());
   }
   set(row: number, col: number, comment: Comment): void {
+    const previous = this.store.get(row, col);
+    previous?._setOwner(undefined);
     comment._position(row, col);
+    comment._setOwner(this.sheet);
     this.store.set(row, col, comment);
     const entries = [...this.store.entries()];
     entries.forEach(([, , item], index) => item.zIndex(898 - (entries.length - 1 - index)));
     this.sheet?._invalidate();
-    if (this.sheet) this.sheet._emit(Events.CommentChanged, { sheet: this.sheet, sheetName: this.sheet.name(), comment, row, col, propertyName: 'commentState', newValue: comment.commentState() });
+    // TASK 134 battery 6 (`batt6.cellTagComment`): placing a comment through the API never fires
+    // `CommentChanged` (that belongs to its UI state changes) — TASK 137 measured on the official
+    // trial that the actual announcement is `CellChanged` with propertyName 'comment'.
+    if (this.sheet) this.sheet.changed(row, col, GC.Spread.Sheets.SheetArea.viewport, 'comment', previous ?? null, comment);
   }
   get(row: number, col: number): Comment | null {
     return this.store.get(row, col) ?? null;
@@ -293,10 +311,14 @@ export class CommentManager {
   }
   remove(row: number, col: number): void {
     const comment = this.store.get(row, col);
-    if (comment && this.sheet) this.sheet._emit(Events.CommentRemoving, { sheet: this.sheet, sheetName: this.sheet.name(), comment, row, col, cancel: false });
     this.store.set(row, col, undefined);
+    comment?._setOwner(undefined);
     this.sheet?._invalidate();
+    // TASK 137 (measured on the official trial): `comments.remove(row, col)` fires NO
+    // `CommentRemoving` (that is a UI-only event); the API sequence is `CommentRemoved` followed
+    // by `CellChanged` with propertyName 'comment'.
     if (comment && this.sheet) this.sheet._emit(Events.CommentRemoved, { sheet: this.sheet, sheetName: this.sheet.name(), comment, row, col });
+    if (this.sheet) this.sheet.changed(row, col, GC.Spread.Sheets.SheetArea.viewport, 'comment', comment ?? null, null);
   }
   all(): Comment[] {
     return [...this.store.entries()].map(([, , comment]) => comment);

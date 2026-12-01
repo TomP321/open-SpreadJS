@@ -24,6 +24,7 @@ import { internals, recordView, type Worksheet } from '../core-internals.js';
 import type { Bounds } from '../data-engine.js';
 import { currentRegion } from '../data-engine.js';
 import { definedNames } from '../defined-names.js';
+import { CustomCheckbox, CustomRadio } from './custom-widgets.js';
 import { T } from './t.js';
 
 /* ------------------------------------------------------- shared helpers -- */
@@ -96,35 +97,41 @@ function runRanges(cells: { row: number; col: number }[]): SheetSelectionResult 
   return { ranges, active: { row: ranges[0]!.row, col: ranges[0]!.col } };
 }
 
-/** Merge per-row/per-column ranges into maximal contiguous vertical strips. */
-function stripRanges(rows: number[], scope: Bounds, activeRow: number): SheetSelectionResult | null {
-  if (!rows.length) return null;
-  const ranges: Bounds[] = [];
-  let start = rows[0]!, previous = rows[0]!;
-  for (const row of rows.slice(1)) {
-    if (row !== previous + 1) { ranges.push({ row: start, col: scope.col, rowCount: previous - start + 1, colCount: scope.colCount }); start = row; }
-    previous = row;
+/** TASK 149 (ex/gotospecial r-Row-differences/r-Column-differences-ok): merge per-row ranges that
+ *  share their column span and touch vertically (and the column mirror) into maximal selections;
+ *  the trial makes the first merged selection's top-left the active cell. */
+function mergeRanges(ranges: Bounds[]): SheetSelectionResult | null {
+  if (!ranges.length) return null;
+  const merged = [...ranges];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    outer: for (let i = 0; i < merged.length; i++) {
+      for (let j = i + 1; j < merged.length; j++) {
+        const a = merged[i]!, b = merged[j]!;
+        const vertical = a.col === b.col && a.colCount === b.colCount && a.row + a.rowCount === b.row;
+        const horizontal = a.row === b.row && a.rowCount === b.rowCount && a.col + a.colCount === b.col;
+        if (vertical) { merged[i] = { row: a.row, col: a.col, rowCount: a.rowCount + b.rowCount, colCount: a.colCount }; merged.splice(j, 1); changed = true; break outer; }
+        if (horizontal) { merged[i] = { row: a.row, col: a.col, rowCount: a.rowCount, colCount: a.colCount + b.colCount }; merged.splice(j, 1); changed = true; break outer; }
+      }
+    }
   }
-  ranges.push({ row: start, col: scope.col, rowCount: previous - start + 1, colCount: scope.colCount });
-  return { ranges, active: { row: activeRow, col: scope.col } };
-}
-
-function columnStrips(cols: number[], scope: Bounds, activeCol: number): SheetSelectionResult | null {
-  if (!cols.length) return null;
-  const ranges: Bounds[] = [];
-  let start = cols[0]!, previous = cols[0]!;
-  for (const col of cols.slice(1)) {
-    if (col !== previous + 1) { ranges.push({ row: scope.row, col: start, rowCount: scope.rowCount, colCount: previous - start + 1 }); start = col; }
-    previous = col;
-  }
-  ranges.push({ row: scope.row, col: start, rowCount: scope.rowCount, colCount: previous - start + 1 });
-  return { ranges, active: { row: scope.row, col: activeCol } };
+  return { ranges: merged, active: { row: merged[0]!.row, col: merged[0]!.col } };
 }
 
 /* ------------------------------------------------------ reference parse -- */
 
 /** `$B$2`, `B2`, `B2:E5`, an optional `Sheet1!` / `'My Sheet'!` prefix. */
 const REFERENCE = /^(?:(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_.]*))!)?\$?([A-Za-z]{1,3})\$?([1-9]\d{0,6})(?::\$?([A-Za-z]{1,3})\$?([1-9]\d{0,6}))?$/;
+
+/**
+ * TASK 147: a token that is a syntactically valid defined-NAME (like `MyName`). The name box does
+ * not alert for these even when the name is not defined — the trial leaves the typed text in the
+ * box (measured on `?side=official` nameBox.typedNameRaw: no dialog, box keeps "MyName").
+ */
+export function isDefinedNameToken(text: string): boolean {
+  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(text.trim());
+}
 
 function columnIndexOf(label: string): number {
   let col = 0;
@@ -197,6 +204,18 @@ export function gotoNameItems(designer: Designer): string[] {
  * selection through the sheet's multi-range primitive instead.
  */
 export function applySelection(designer: Designer, sheet: Worksheet, ranges: Bounds[], active: { row: number; col: number }): void {
+  // TASK 147 (battery nameBox.typedB7): a designer-driven cell jump (name box Enter, Go To)
+  // drops the selection of any shape/picture/chart the way clicking a cell does — otherwise
+  // the name box keeps showing the shape's name after navigation (.probe nameBox Rect1 diff).
+  const drop = sheet as unknown as {
+    floatingObjects?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };
+    pictures?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };
+    shapes?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };
+    charts?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };
+  };
+  for (const group of [drop.floatingObjects, drop.pictures, drop.shapes, drop.charts]) {
+    for (const item of group?.all() ?? []) if (item.isSelected()) item.isSelected(false);
+  }
   if (!ranges.length) {
     // TASK 70: designer-driven jumps move the selection through the core's USER path
     // (selection events fire with byUser; the trial recomputes ribbon caches there).
@@ -291,8 +310,12 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
         if (sheet.getValue(row, col) == null && !sheet.getFormula(row, col)) matches.push({ row, col });
       });
       return runRanges(matches);
-    case 'currentRegion':
-      return { ranges: [currentRegion(sheet, { row: activeRow, col: activeCol, rowCount: 1, colCount: 1 })], active: { row: activeRow, col: activeCol } };
+    case 'currentRegion': {
+      // TASK 149 (ex/gotospecial r-Current-region-ok, official): the trial selects the whole region
+      // and the active cell lands on its top-left corner.
+      const region = currentRegion(sheet, { row: activeRow, col: activeCol, rowCount: 1, colCount: 1 });
+      return { ranges: [region], active: { row: region.row, col: region.col } };
+    }
     case 'currentArray': {
       // The trial grows the selection to the whole array-formula block of the active cell.
       const view = recordView(sheet);
@@ -335,25 +358,32 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
       for (const shape of shapes) shape.isSelected(true);
       return { ranges: [], active: { row: activeRow, col: activeCol } };
     }
+    /* TASK 149 (ex/gotospecial r-Row-differences/r-Column-differences-ok, official battery): the
+     * trial's "Row differences" selects, IN EACH ROW, from the FIRST CELL THAT DIFFERS FROM THE
+     * ROW'S FIRST CELL to the end of that row (Excel's `xlRowDifferences`); "Column differences"
+     * is the column mirror. Equal starts on consecutive rows merge into one selection, and the
+     * active cell moves to the first range's top-left. */
     case 'rowDifferences': {
-      const rows: number[] = [];
+      const ranges: Bounds[] = [];
       for (let r = scope.row; r < scope.row + scope.rowCount; r++) {
-        if (r === scope.row) { rows.push(r); continue; }
-        let differs = false;
-        for (let c = scope.col; c < scope.col + scope.colCount && !differs; c++) differs = cellDiffers(sheet, r, c, r - 1, c);
-        if (differs) rows.push(r);
+        let start = -1;
+        for (let c = scope.col + 1; c < scope.col + scope.colCount; c++) {
+          if (cellDiffers(sheet, r, c, r, scope.col)) { start = c; break; }
+        }
+        if (start >= 0) ranges.push({ row: r, col: start, rowCount: 1, colCount: scope.col + scope.colCount - start });
       }
-      return stripRanges(rows, scope, Math.max(rows[0] ?? scope.row, activeRow));
+      return mergeRanges(ranges);
     }
     case 'columnDifferences': {
-      const cols: number[] = [];
+      const ranges: Bounds[] = [];
       for (let c = scope.col; c < scope.col + scope.colCount; c++) {
-        if (c === scope.col) { cols.push(c); continue; }
-        let differs = false;
-        for (let r = scope.row; r < scope.row + scope.rowCount && !differs; r++) differs = cellDiffers(sheet, r, c, r, c - 1);
-        if (differs) cols.push(c);
+        let start = -1;
+        for (let r = scope.row + 1; r < scope.row + scope.rowCount; r++) {
+          if (cellDiffers(sheet, r, c, scope.row, c)) { start = r; break; }
+        }
+        if (start >= 0) ranges.push({ row: start, col: c, rowCount: scope.row + scope.rowCount - start, colCount: 1 });
       }
-      return columnStrips(cols, scope, Math.max(cols[0] ?? scope.col, activeCol));
+      return mergeRanges(ranges);
     }
     case 'precedents':
     case 'dependents': {
@@ -463,34 +493,23 @@ function cellDiffers(sheet: Worksheet, row: number, col: number, aboveRow: numbe
 
 /* --------------------------------------------------------- dialog UI ----- */
 
-/** One custom radio (trial look: ring + inner dot, our own SVG). */
+/** One custom radio (trial look: ring + inner dot, our own SVG).
+ * TASK 148 (real-event DOM probe on the trial): the Go To Special radios are native
+ * `input.gc-radio-button` (16x14, tabIndex 0, cursor default) with the label as a sibling —
+ * delegate to the shared CustomRadio so both dialogs get the identical DOM and keyboard model. */
 export function SpecialRadio({ checked, disabled, label, onClick }: {
   checked: boolean; disabled?: boolean; label: string; onClick: () => void;
 }): React.ReactElement {
-  return (
-    <div role="radio" aria-checked={checked} aria-label={label} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : 0}
-      className={`gc-goto-radio${checked ? ' checked' : ''}${disabled ? ' disabled' : ''}`}
-      onClick={disabled ? undefined : onClick}
-      onKeyDown={(event) => { if (!disabled && (event.key === ' ' || event.key === 'Enter')) onClick(); }}>
-      <span className="gc-goto-radio-dot" aria-hidden="true" />
-      <span className="gc-goto-radio-label">{label}</span>
-    </div>
-  );
+  return <CustomRadio label={label} checked={checked} disabled={disabled} onChange={onClick} className="gc-goto-radio" />;
 }
 
-/** One custom checkbox of the Go To Special dialog. */
+/** One custom checkbox of the Go To Special dialog.
+ * TASK 148: on the trial this is the same `div[role=checkbox]` 16x19 box (tabIndex -1, label
+ * outside the role element) as everywhere else in the Designer — delegate to CustomCheckbox. */
 function SpecialCheck({ checked, disabled, label, onChange }: {
   checked: boolean; disabled?: boolean; label: string; onChange: (value: boolean) => void;
 }): React.ReactElement {
-  return (
-    <div role="checkbox" aria-checked={checked} aria-label={label} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : 0}
-      className={`gc-goto-check${checked ? ' checked' : ''}${disabled ? ' disabled' : ''}`}
-      onClick={disabled ? undefined : () => onChange(!checked)}
-      onKeyDown={(event) => { if (!disabled && (event.key === ' ' || event.key === 'Enter')) onChange(!checked); }}>
-      <span className="gc-goto-check-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="m1.5 5.2 2.4 2.6 4.6-5.4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></span>
-      <span>{label}</span>
-    </div>
-  );
+  return <CustomCheckbox label={label} checked={checked} disabled={disabled} onChange={onChange} className="gc-goto-check" />;
 }
 
 /** Go To: the names list (click fills the reference editor) plus the editor. */
@@ -559,13 +578,14 @@ export function GoToSpecialBody({ data, update }: {
             {radio('rowDifferences', T('rowDifferences', 'Row differences'))}
             {radio('columnDifferences', T('columnDifferences', 'Column differences'))}
             {radio('precedents', T('precedents', 'Precedents'))}
-            {levelGroup('precedents')}
             {radio('dependents', T('dependents', 'Dependents'))}
+            {/* TASK 148 (battery y values): the trial draws the level pair ONCE, indented AFTER
+             * Dependents (Dependents y=120, Direct only y=141, All levels y=157.8). */}
             {levelGroup('dependents')}
             {radio('lastCell', T('lastCell', 'Last cell'))}
             {radio('visibleCells', T('visibleCells', 'Visible cells only'))}
             {radio('conditionalFormats', T('conditionalFormats', 'Conditional formats'))}
-            {radio('dataValidation', T('dataValidation', 'Data validation'))}
+            {radio('dataValidation', T('gotoDataValidation', 'Data validation'))}
             <div className={`gc-goto-levels${option === 'conditionalFormats' || option === 'dataValidation' ? '' : ' disabled'}`}>
               <SpecialRadio label={T('all', 'All')} checked={String(data.formatLevel ?? 'all') === 'all'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'all')} />
               <SpecialRadio label={T('same', 'Same')} checked={String(data.formatLevel ?? 'all') === 'same'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'same')} />

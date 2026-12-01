@@ -82,11 +82,17 @@ describe('GC.Spread.Sheets.FormulaPanel namespace (core d.ts contract)', () => {
     sheet.setSelection(0, 0, 1, 1);
     editor.refresh();
     expect(editor.text()).toBe('=SUM(1,2)');
+    // TASK 137 (measured on the official trial: the Designer formula bar/name box keeps showing
+    // the old cell after an API `setSelection`, while an API `setActiveCell` moves it — the API
+    // selection announces itself only through internals the panel does not follow, the active-
+    // cell move through `EnterCellInternal`, which it does).
     sheet.setValue(5, 3, 'plain');
-    sheet.setSelection(5, 3, 1, 1); // SelectionChanged event refreshes
+    sheet.setSelection(2, 2, 1, 1); // API selection change: the panel must NOT follow
+    expect(editor.text()).toBe('=SUM(1,2)');
+    sheet.setActiveCell(5, 3); // API active-cell move: the panel follows
     expect(editor.text()).toBe('plain');
     editor.detach();
-    sheet.setSelection(0, 0, 1, 1);
+    sheet.setActiveCell(0, 0);
     expect(editor.text()).toBe('plain'); // no longer following
     editor.destroy();
     wb.destroy();

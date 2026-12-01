@@ -480,33 +480,37 @@ export function showInsertChartDialog(d: Designer): void {
   const below = rangeToPixels(sheet, { row: at.row + 1, col: 0, rowCount: 1, colCount: 0 });
   const charts = chartsOf(sheet);
   const name = nextChartName(sheet);
-  let chart: ReturnType<typeof charts.add>;
+  const clustered = chartTypeValue(d, 'columnClustered');
+  /* TASK 144 (battery `insertChart`: shapes official=(missing) ours=[...]): the trial
+   * inserts NOTHING while the dialog is open — the chart appears on OK only. The series
+   * preview for the dialog's table is built from a throw-away chart space (add + remove
+   * synchronously, so no snapshot between them ever sees the preview chart). */
+  let series: { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number }[];
   try {
-    chart = charts.add(name, chartTypeValue(d, 'columnClustered'), bounds.x + bounds.width + 20, below.y, 480, 300, toA1(at));
+    const preview = charts.add(name, clustered, bounds.x + bounds.width + 20, below.y, 480, 300, toA1(at));
+    const seriesView = ((preview.series().get() ?? []) as unknown[]) as Record<string, unknown>[];
+    series = seriesView.map((item): { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number } => ({
+      name: String(item.name ?? ''), xValues: item.xValues ? String(item.xValues) : undefined, yValues: item.yValues ? String(item.yValues) : undefined,
+      chartType: Number(item.chartType ?? clustered), axisGroup: Number(item.axisGroup ?? 0),
+    }));
+    charts.remove(name);
   } catch (error) {
     console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
     return;
   }
-  const seriesView = ((chart.series().get() ?? []) as unknown[]) as Record<string, unknown>[];
-  const series = seriesView.map((item): { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number } => ({
-    name: String(item.name ?? ''), xValues: item.xValues ? String(item.xValues) : undefined, yValues: item.yValues ? String(item.yValues) : undefined,
-    chartType: Number(item.chartType ?? chartTypeValue(d, 'columnClustered')), axisGroup: Number(item.axisGroup ?? 0),
-  }));
-  const cleanup = (): void => {
-    try { charts.remove(name); } catch { /* already gone */ }
-    d.invalidate();
-  };
   d.showDialog('insertChartDialogTemplate', { category: 'Column', tile: 0, series }, (data: Record<string, unknown>) => {
     const cat = String(data.category ?? 'Column');
     const selected = (CHART_TYPE_TILES[cat] ?? [])[Number(data.tile ?? 0)];
-    if (!selected) { cleanup(); return; }
+    if (!selected) return;
+    let chart: ReturnType<typeof charts.add>;
     try {
+      chart = charts.add(name, clustered, bounds.x + bounds.width + 20, below.y, 480, 300, toA1(at));
       if (cat === 'Combo') {
         /* Trial (measured 2026-11-24 via the dialog itself): a Combo preset splits the
          * REAL series over the preset's two plot groups (first two in the first group),
          * the series table seeds from the preset and its edits win over it; OK applies
          * the effective plan. `comboSeriesRows` computes exactly the table's state. */
-        const rows = comboSeriesRows(cat, Number(data.tile ?? 0), series, data, (name) => chartTypeValue(d, name));
+        const rows = comboSeriesRows(cat, Number(data.tile ?? 0), series, data, (n) => chartTypeValue(d, n));
         applySeriesPlans(d, chart, rows);
         if (selected.plan) extendView<{ _applyGalleryComboStyle(): void }, GC.Spread.Sheets.Charts.Chart>(chart)._applyGalleryComboStyle();
       } else if (selected.custom) {
@@ -524,11 +528,12 @@ export function showInsertChartDialog(d: Designer): void {
     } catch (error) {
       /* Gallery rule (TASK 75 r5): a type the data cannot feed inserts nothing, silently. */
       console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
-      cleanup();
+      try { charts.remove(name); } catch { /* not added */ }
+      d.invalidate();
       return;
     }
     d.invalidate();
-  }, cleanup);
+  });
 }
 
 /**
@@ -550,9 +555,14 @@ export function insertComboChart(d: Designer, name: string, plan?: { first: stri
   const chart = charts.add(nextChartName(sheet), first, bounds.x + bounds.width + 20, below.y, 480, 300, toA1(range));
   const series = chart.series();
   const built = (series.get() ?? []) as Record<string, unknown>[];
-  if (built.length > 2) {
-    const extras = built.slice(2);
-    for (let index = built.length - 1; index >= 2; index--) series.remove(index);
+  /* TASK 144 (battery comboChart* keys): the trial always moves the TAIL of the series into
+   * the second plot group — at most two stay in the first, and the second group always gets
+   * one, so a two-series contract splits 1/1 (TASK 75 r5 measured 2/1 and 2/2 for bigger
+   * ranges, which the same rule reproduces). */
+  if (built.length >= 2) {
+    const keep = Math.min(2, built.length - 1);
+    const extras = built.slice(keep);
+    for (let index = built.length - 1; index >= keep; index--) series.remove(index);
     for (const item of extras) {
       /* TASK 75 r5: the trial's preset series carry NO name/category reference at all when the
        * source grid has no headers — passing the empty strings here materialised `tx`/`cat`. */

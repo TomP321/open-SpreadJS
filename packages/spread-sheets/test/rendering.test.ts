@@ -78,8 +78,10 @@ describe('user input and binding', () => {
   });
   it('supports incremental array binding, explicit fields and writes back to the source', () => {
     const wb = new Workbook(), s = wb.getActiveSheet(), source = [{ title: 'One', amount: 3 }, { title: 'Two', amount: 4 }];
-    s.bindColumns([{ name: 'amount', displayName: 'Amount' }, { name: 'title' }]);
+    // Trial `t132-m1`: the default `setDataSource` regenerates the bindings from the
+    // data keys, replacing an earlier bindColumns — the explicit columns come after it.
     s.setDataSource(source);
+    s.bindColumns([{ name: 'amount', displayName: 'Amount' }, { name: 'title' }]);
     expect(s.getArray(0, 0, 2, 2)).toEqual([[3, 'One'], [4, 'Two']]);
     expect(s.getValue(0, 0, 1)).toBe('Amount');
     s.setValue(0, 0, 8); expect(source[0].amount).toBe(8);
@@ -90,9 +92,16 @@ describe('user input and binding', () => {
 it('cancels selection and active-cell movement together', () => {
   const wb = new Workbook(), s = wb.getActiveSheet();
   s.bind(Events.SelectionChanging, (_event, info) => { info.cancel = true; });
-  s.setActiveCell(4, 5); s.setSelection(6, 7, 2, 2);
-  expect([s.getActiveRowIndex(), s.getActiveColumnIndex()]).toEqual([0, 0]);
-  expect(s.getSelections()[0]).toMatchObject({ row: 0, col: 0, rowCount: 1, colCount: 1 });
+  // TASK 137 (measured on the official trial): API `setActiveCell`/`setSelection` fire no
+  // `SelectionChanging` at all, so the bound cancel cannot reach them — the API move happens.
+  s.setActiveCell(1, 2);
+  expect([s.getActiveRowIndex(), s.getActiveColumnIndex()]).toEqual([1, 2]);
+  // The cancellable pair exists on the user-driven movement, and cancelling it still stops the
+  // selection AND the active cell together (like the trial's click-cancel).
+  s._userSetActiveCell(4, 5);
+  s._userSetSelection(6, 7, 2, 2);
+  expect([s.getActiveRowIndex(), s.getActiveColumnIndex()]).toEqual([1, 2]);
+  expect(s.getSelections()[0]).toMatchObject({ row: 1, col: 2, rowCount: 1, colCount: 1 });
 });
 it('keeps user resize events separate from API dimension writes and repaints live options', () => {
   const wb = new Workbook(), s = wb.getActiveSheet(), rows = vi.fn(), cols = vi.fn(), paint = vi.fn();
@@ -106,8 +115,13 @@ it('keeps user resize events separate from API dimension writes and repaints liv
 });
 
 it('undo and redo of an edit restore its sheet, active cell and single-cell selection', () => {
+  // TASK 139 (battery `g1.editCell_value` official `after.dSel`/`u1.dSel`/`r1.dSel` all empty, and
+  // `ui.type_enter` official `afterUndo` restoring the pre-edit cell): the trial's `editCell` command
+  // never MOVES the selection — the undo/redo replays restore the selection state recorded when the
+  // commit ran. Driving it the way the UI does (the editor sits on the edited cell) restores (2,2).
   const wb = new Workbook(undefined, { sheetCount: 2 }), s = wb.getActiveSheet();
   s.setValue(2, 2, 'before');
+  s.setActiveCell(2, 2);
   wb.commandManager().execute({ cmd: 'editCell', sheetName: s.name(), row: 2, col: 2, newValue: 'after' });
   s.setSelection(8, 5, 2, 3); wb.setActiveSheetIndex(1);
   wb.undoManager().undo();

@@ -1,12 +1,13 @@
 /*
  * TASK 70 (measured on the trial in paired probes): the trial's selection events.
- * Programmatic `setSelection`/`setActiveCell`/`addSelection`/`clearSelection` never fire
- * `SelectionChanged` there, while interaction-driven selections (mouse click, Shift+arrow,
- * the name box) fire `LeaveCell`, `EnterCell`, `SelectionChanging` and `SelectionChanged`.
- * OpenSheets keeps firing the events on the API path too (hosts rely on them; our unit
- * tests pinned `SelectionChanging` cancellation on that path long before), but marks the
- * args with `byUser` so the Designer can cache the trial's "user selection only" state —
- * see `packages/spread-sheets-designer/src/commands/insert.ts` chartCommandsEnabled.
+ * TASK 137 closes the last gap the comment below describes: the official fires NOTHING
+ * public for `setSelection`/`setActiveCell`/`addSelection`/`clearSelection` — not even
+ * LeaveCell/EnterCell — and after `clearSelection` the active cell reads (0,0). Only
+ * interaction-driven selections (mouse click, Shift+arrow, the name box) fire `LeaveCell`,
+ * `EnterCell`, `SelectionChanging` and `SelectionChanged`.
+ * (Old note kept for history: OpenSheets used to keep firing the events on the API path
+ * too, marked with `byUser` so the Designer could cache the trial's "user selection only"
+ * state — see `packages/spread-sheets-designer/src/commands/insert.ts` chartCommandsEnabled.)
  */
 import { describe, expect, it } from 'vitest';
 import GC from '../src/index.js';
@@ -24,25 +25,31 @@ function recorder(workbook: InstanceType<typeof Workbook>) {
 }
 
 describe('selection events: byUser marking (trial parity)', () => {
-  it('marks API setSelection/addSelection/clearSelection with byUser=false', () => {
+  it('API setSelection/addSelection/clearSelection fire no public selection event (TASK 137 measured)', () => {
     const wb = new Workbook();
     const s = wb.getActiveSheet();
-    const { fired, names } = recorder(wb);
+    const { fired } = recorder(wb);
     s.setSelection(2, 3, 4, 5);
     s.addSelection(8, 8, 1, 1);
+    expect(fired).toHaveLength(0); // the trial fires no Changing/Changed/LeaveCell/EnterCell here
+    expect(s.getSelections()).toHaveLength(2); // …but the state does change
+    expect(s.getActiveRowIndex()).toBe(2); // setSelection moves the active cell silently
+    expect(s.getActiveColumnIndex()).toBe(3);
     s.clearSelection();
-    expect(names()).toBe(['SelectionChanging', 'SelectionChanged', 'SelectionChanging', 'SelectionChanged', 'SelectionChanging', 'SelectionChanged'].join(','));
-    expect(fired.filter((entry) => entry.event === Events.SelectionChanged).every((entry) => entry.byUser === false)).toBe(true);
-    expect(fired.filter((entry) => entry.event === Events.SelectionChanging).every((entry) => entry.byUser === undefined)).toBe(true);
-    expect(s.getActiveRowIndex()).toBe(2); // API path still moves active cells silently (setSelection sets the active cell)
+    expect(fired).toHaveLength(0); // still nothing fired
+    expect(s.getSelections()).toHaveLength(0);
+    expect([s.getActiveRowIndex(), s.getActiveColumnIndex()]).toEqual([0, 0]); // TASK 137: official resets to (0,0)
   });
 
-  it('marks API setActiveCell with byUser=false and keeps LeaveCell/EnterCell', () => {
+  it('API setActiveCell fires no LeaveCell/EnterCell and no selection event (TASK 137 measured)', () => {
     const wb = new Workbook();
     const { fired, names } = recorder(wb);
     wb.getActiveSheet().setActiveCell(4, 5);
-    expect(names()).toBe(['LeaveCell', 'SelectionChanging', 'SelectionChanged', 'EnterCell'].join(','));
-    expect(fired.filter((entry) => entry.event === Events.SelectionChanged).every((entry) => entry.byUser === false)).toBe(true);
+    expect(names()).toBe(''); // official: a programmatic active-cell move is silent
+    expect(fired).toHaveLength(0);
+    const s = wb.getActiveSheet();
+    expect([s.getActiveRowIndex(), s.getActiveColumnIndex()]).toEqual([4, 5]); // state moved
+    expect(s.getSelections()[0]).toMatchObject({ row: 4, col: 5, rowCount: 1, colCount: 1 });
   });
 
   it('marks interaction selections with byUser=true', () => {

@@ -19,7 +19,7 @@ import { buildDataLabelEntry, refreshPlotAreaSpPr, typeDefaultLabelPosition } fr
 import { ACCENT_SOLID } from './defaults.js';
 import { resolveRefText } from './data.js';
 import { SeriesCollection, flattenSeries, groupPublicType, seriesGetter } from './series.js';
-import { LAYOUT_PUBLIC_TYPE, isDataChartType } from './data-charts.js';
+import { LAYOUT_PUBLIC_TYPE } from './data-charts.js';
 import { paintChart } from './paint.js';
 
 const ChartType = ApiEnums.Spread.Sheets.Charts.ChartType;
@@ -74,16 +74,7 @@ export class Chart extends FloatingObject {
     // sees `plotAreaRegion.plotSurface.spPr.ln` ~250 ms after the gallery insert, while the
     // TASK 39 synchronous `chart.toJSON()` measurement does not, so the two trial answers are
     // reconciled by a per-family deferral instead of a different model.
-    if (typeof setTimeout === 'function') {
-      const dataChart = isDataChartType(Number(this.props.chartType));
-      this._lnTimer = setTimeout(() => {
-        this._lnTimer = undefined;
-        this._lnReady = true;
-        refreshPlotAreaSpPr(this._space);
-        this._sheet?._view()?.schedule();
-      }, dataChart ? 0 : 2000);
-      (this._lnTimer as { unref?: () => void }).unref?.();
-    }
+    if (typeof setTimeout === 'function') this._armLayoutStamp();
     if (typeof document !== 'undefined') {
       this._canvas = document.createElement('canvas');
       this._canvas.style.cssText = 'width:100%;height:100%;display:block';
@@ -208,13 +199,34 @@ export class Chart extends FloatingObject {
     if (this._lnReady) refreshPlotAreaSpPr(this._space);
     this._sheet?._view()?.schedule();
   }
+  /** @internal The trial's deferred layout pass: stamps `plotArea.spPr.ln` once and repaints. */
+  private _armLayoutStamp(): void {
+    if (this._lnReady || this._lnTimer || typeof setTimeout !== 'function') return;
+    /* TASK 144 (full-battery ground truth, both the TASK 135 runs and the 2026-11-30 rerun:
+     * 0/33 chart keys): under the battery's load NO layout stamp (`plotArea.spPr.ln`,
+     * `plotSurface.spPr.ln`, DataChart `series.dataLabels.spPr`) is visible 300 ms after the
+     * gallery insert — for every family, DataCharts included. (An idle-page subset run lets the
+     * trial stamp at ~250 ms; that is a load artefact, not the gate's contract. The earlier
+     * per-family 0 ms/2 s split was measured against such an idle probe.) */
+    this._lnTimer = setTimeout(() => {
+      this._lnTimer = undefined;
+      this._lnReady = true;
+      refreshPlotAreaSpPr(this._space);
+      this._sheet?._view()?.schedule();
+    }, 2000);
+    (this._lnTimer as { unref?: () => void }).unref?.();
+  }
+
   /**
-   * Trial (TASK 75 r3 probe): selecting a chart re-lays-it-out, which stamps
-   * `plotArea.spPr.ln = {noFill:true}` permanently (deselecting keeps it).
+   * Trial (TASK 75 r3 probe + TASK 144 battery, 33 chart keys): selecting a chart schedules the
+   * layout pass that stamps `plotArea.spPr.ln = {noFill:true}` (permanent — deselecting keeps
+   * it), but the stamp lands with the NEXT layout cycle, never synchronously: the battery
+   * snapshots the live, selected chart 300 ms after the gallery insert and the trial record
+   * still has no `ln` (only the ~2 s deferred pass leaves it absent/present on time).
    */
   override isSelected(value?: boolean): unknown {
     const result = super.isSelected(value);
-    if (value === true) refreshPlotAreaSpPr(this._space);
+    if (value === true && !this._lnReady && !this._lnTimer && typeof setTimeout === 'function') this._armLayoutStamp();
     return result;
   }
 
@@ -501,7 +513,9 @@ export class Chart extends FloatingObject {
         graphicFrame: {
           shapeType: CT_SHAPE_TYPE,
           nvGraphicFramePr: {
-            cNvPr: { id: this._shapeId, name, hidden: false, title: '' },
+            // TASK 144 (battery, every chart key): the trial always serialises the empty
+            // hyperlink slot on the chart frame's `cNvPr`.
+            cNvPr: { id: this._shapeId, name, hidden: false, title: '', hlinkClick: null },
             cNvGraphicFramePr: { graphicFrameLocks: { noChangeAspect: false } },
           },
           xfrm: {

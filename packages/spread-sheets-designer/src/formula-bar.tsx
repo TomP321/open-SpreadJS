@@ -4,9 +4,9 @@ import { useDesigner, useDesignerVersion } from './store.js';
 import { extendView, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.js';
 import { columnName } from './app-helpers.js';
 import { definedNames } from './defined-names.js';
-import { applySelection, resolveReference } from './dialogs/GoToDialogs.js';
+import { applySelection, isDefinedNameToken, resolveReference } from './dialogs/GoToDialogs.js';
 
-import { resolveText } from './resolve.js';
+import { resolveText, messageText } from './resolve.js';
 
 /**
  * TASK 91: what the bar shows for a cell — the formula with its leading `=` (the trial colours
@@ -41,6 +41,27 @@ const P = (designer: { resources: Record<string, unknown> }, key: string, en: st
 export function FormulaBar(): React.ReactElement {
   const d = useDesigner();
   useDesignerVersion();
+  // TASK 147 (official battery q7/q8-official): the bar's bottom handle drags the formula area
+  // taller (free height, the text box fills it and wraps). The height lives on the Designer so
+  // it survives re-renders, like the trial's.
+  const [barHeight, setBarHeight] = useState(() => (d as { _formulaBarHeight?: number })._formulaBarHeight ?? 22);
+  const expanded = barHeight > 24;
+  const startBarResize = (event: React.MouseEvent): void => {
+    event.preventDefault();
+    const startY = event.clientY;
+    const startH = barHeight;
+    const move = (moveEvent: MouseEvent): void => {
+      const h = Math.max(22, Math.min(window.innerHeight / 2, startH + moveEvent.clientY - startY));
+      (d as { _formulaBarHeight?: number })._formulaBarHeight = h;
+      setBarHeight(h);
+    };
+    const up = (): void => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  };
   const sheet = d.getWorkbook().getActiveSheet();
   const { row, col } = { row: Math.max(0, sheet.getActiveRowIndex()), col: Math.max(0, sheet.getActiveColumnIndex()) };
   const reference = `${columnName(col)}${row + 1}`;
@@ -59,11 +80,16 @@ export function FormulaBar(): React.ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const insertionNonce = useRef(0);
+  // TASK 147 (battery nameBox.typedInvalid): the trial restores the box to the text it SHOWED
+  // before the invalid edit (which can be a defined NAME like "MyName", not the cell reference),
+  // so the last committed box text is tracked separately from the recomputed display name.
+  const committedName = useRef(displayName);
   const lastRef = useRef(`${reference}:${row}:${col}:${displayName}:${formula}`);
   useEffect(() => {
     const key = `${reference}:${row}:${col}:${displayName}:${formula}`;
     if (lastRef.current !== key) {
       lastRef.current = key;
+      committedName.current = displayName;
       setNameValue(displayName);
       if (!editing) setFormulaValue(formula);
     }
@@ -94,10 +120,10 @@ export function FormulaBar(): React.ReactElement {
     if (input && layer) layer.scrollLeft = input.scrollLeft;
   });
   return (
-    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel">
-      <div className="gc-designer-panel">
+    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" style={{ height: barHeight + 15, flexBasis: barHeight + 15 }}>
+      <div className="gc-designer-panel" style={{ height: '100%' }}>
         <div className="gc-designer-resize-container">
-          <div className="gc-designer-formula-bar">
+          <div className="gc-designer-formula-bar" style={{ height: barHeight }}>
             <div className="gc-designer-formula-bar-nameBox">
               <input
                 className="gc-name-box-selector"
@@ -110,8 +136,21 @@ export function FormulaBar(): React.ReactElement {
                 aria-autocomplete="list"
                 onChange={(event) => setNameValue(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter') { d.commitReference(nameValue); event.currentTarget.blur(); }
-                  if (event.key === 'Escape') setNameValue(displayName);
+                  if (event.key === 'Enter') {
+                    // TASK 147 (official battery nameBox): an entry that resolves to a reference or
+                    // defined name navigates; a syntactically-valid but UNDEFINED name (e.g. "MyName")
+                    // DEFINES it for the selection (trial behaviour) and keeps the text; only a
+                    // genuinely invalid entry ("nope!!") alerts "You must enter a valid reference…"
+                    // and restores the box to the text it showed before the edit.
+                    event.preventDefault(); // the alert's auto-focused OK must not eat this Enter
+                    if (!d.commitReference(nameValue) && !isDefinedNameToken(nameValue)) {
+                      d.showMessageBox(messageText(d, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(d, 'designerDialogTitle', 'SpreadJS Designer'), 3);
+                      setNameValue(committedName.current);
+                    } else {
+                      committedName.current = nameValue;
+                    }
+                    event.currentTarget.blur();
+                  }
                 }}
               />
               <div className="gc-designer-namebox-arrow" role="button" aria-label={P(d, 'nameBoxDropdown', 'Name Box Dropdown')} aria-expanded={namesOpen}
@@ -147,31 +186,55 @@ export function FormulaBar(): React.ReactElement {
               <button className="gc-designer-formula-button commit" aria-label={P(d, 'commitEdit', 'Commit Edit')} title={P(d, 'enter', 'Enter')} onClick={() => { d.commitFormula(formulaValue); setEditing(false); }}>✓</button>
               <button className="gc-designer-formula-button fx" aria-label={P(d, 'insertFunction', 'Insert Function')} title={P(d, 'insertFunction', 'Insert Function')} onClick={() => d.showInsertFunction()}>fx</button>
             </div>
-            <div className="gc-designer-formula-bar-text-box">
+            <div className="gc-designer-formula-bar-text-box" data-expanded={expanded || undefined}>
               <div ref={layerRef} className="gc-designer-formula-color-layer" aria-hidden="true" style={{ visibility: colored ? 'visible' : 'hidden' }}>
                 {segments.map((segment, index) => (
                   <span key={index} style={segment.color ? { color: segment.color } : undefined}>{segment.text}</span>
                 ))}
               </div>
-              <input
-                className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
-                ref={inputRef}
-                value={formulaValue}
-                /* TASK 130 (official AX): the trial formula text box is an unnamed contenteditable
-                   that is NOT part of the Tab order (focus arrives by click/script only). */
-                tabIndex={-1}
-                onFocus={() => setEditing(true)}
-                onChange={(event) => setFormulaValue(event.target.value)}
-                onScroll={(event) => { if (layerRef.current) layerRef.current.scrollLeft = event.currentTarget.scrollLeft; }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') { d.commitFormula(formulaValue); setEditing(false); event.currentTarget.blur(); }
-                  if (event.key === 'Escape') { setFormulaValue(formula); setEditing(false); }
-                }}
-                onBlur={() => { if (editing) setEditing(false); }}
-              />
+              {expanded ? (
+                <textarea
+                  className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
+                  ref={inputRef as unknown as React.RefObject<HTMLTextAreaElement>}
+                  value={formulaValue}
+                  tabIndex={-1}
+                  onFocus={() => setEditing(true)}
+                  onChange={(event) => setFormulaValue(event.target.value)}
+                  onScroll={(event) => { if (layerRef.current) { layerRef.current.scrollLeft = event.currentTarget.scrollLeft; layerRef.current.scrollTop = event.currentTarget.scrollTop; } }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') { d.commitFormula(formulaValue, 'down'); setEditing(false); event.currentTarget.blur(); }
+                    if (event.key === 'Tab') { event.preventDefault(); d.commitFormula(formulaValue, 'right'); setEditing(false); event.currentTarget.blur(); }
+                    // TASK 147 (battery formula.afterEsc): Escape reverts the bar to the cell's real
+                    // content (the trial re-reads the empty cell → ""), canceling the edit.
+                    if (event.key === 'Escape') { setFormulaValue(formula); setEditing(false); }
+                  }}
+                  onBlur={() => { if (editing) setEditing(false); }}
+                />
+              ) : (
+                <input
+                  className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
+                  ref={inputRef as React.RefObject<HTMLInputElement>}
+                  value={formulaValue}
+                  /* TASK 130 (official AX): the trial formula text box is an unnamed contenteditable
+                     that is NOT part of the Tab order (focus arrives by click/script only). */
+                  tabIndex={-1}
+                  onFocus={() => setEditing(true)}
+                  onChange={(event) => setFormulaValue(event.target.value)}
+                  onScroll={(event) => { if (layerRef.current) layerRef.current.scrollLeft = event.currentTarget.scrollLeft; }}
+                  onKeyDown={(event) => {
+                    // TASK 147 (official battery q6-official): Enter commits and moves the active
+                    // cell DOWN (A21 -> A22, focus back to the grid), Tab commits and moves it
+                    // RIGHT (A22 -> B22); Escape cancels the edit and reverts the bar to the cell.
+                    if (event.key === 'Enter') { d.commitFormula(formulaValue, 'down'); setEditing(false); event.currentTarget.blur(); }
+                    if (event.key === 'Tab') { event.preventDefault(); d.commitFormula(formulaValue, 'right'); setEditing(false); event.currentTarget.blur(); }
+                    if (event.key === 'Escape') { setFormulaValue(formula); setEditing(false); }
+                  }}
+                  onBlur={() => { if (editing) setEditing(false); }}
+                />
+              )}
             </div>
           </div>
-          <div className="gc-designer-resize-container-vertical-handle gc-designer-resize-container-bottom-handle" />
+          <div className="gc-designer-resize-container-vertical-handle gc-designer-resize-container-bottom-handle" role="separator" aria-orientation="horizontal" onMouseDown={startBarResize} />
         </div>
       </div>
     </div>

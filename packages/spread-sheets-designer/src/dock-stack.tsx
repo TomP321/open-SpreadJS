@@ -14,6 +14,14 @@ import { activateDockPane, dockPaneVisible } from './dock-panes.js';
 import type { DockPane } from './designer-api.js';
 
 const TAB_ICON: Record<DockPane, string> = {
+  // TASK 147: the dv-stack tab carries the official's own icon class on the tab (measured on the trial:
+  // `ribbon-button-pivot-table-field-list`, `gc-designer-selection-pane-ribbon`,
+  // `gc-designer-threaded-comment-button-icon`); the drawn vector stays our own.
+  threaded: 'gc-designer-threaded-comment-button-icon',
+  selection: 'gc-designer-selection-pane-ribbon',
+  pivot: 'ribbon-button-pivot-table-field-list',
+};
+const TAB_GLYPH: Record<DockPane, string> = {
   threaded: 'ribbon-button-review-showThreadedComments',
   selection: 'gc-designer-selection-pane-ribbon',
   pivot: 'ribbon-button-pivot-table-field-list',
@@ -25,10 +33,7 @@ export function DockStack(): React.ReactElement | null {
   const panes = d._dockPanes ?? [];
   if (!panes.length && !d.pivotFieldListMounted) return null;
   return (
-    <div className="gc-designer-dv-stack-container gc-designer-component-container">
-      {d.pivotFieldListMounted && <PivotFieldListPanel />}
-      {dockPaneVisible(d, 'threaded') && <ThreadedCommentPanel />}
-      {dockPaneVisible(d, 'selection') && <SelectionPanePanel />}
+    <div className="gc-designer-dv-stack-container gc-designer-component-container gc-designer-flex-default">
       {panes.length > 1 && (
         <div className="gc-designer-dv-stack-tab-container">
           {panes.map((pane) => (
@@ -38,12 +43,15 @@ export function DockStack(): React.ReactElement | null {
               onClick={() => activateDockPane(d, pane)}
             >
               <div className={`gc-designer-dv-stack-icon ${TAB_ICON[pane]}`}>
-                <DesignerIcon className={TAB_ICON[pane]} size={20} />
+                <DesignerIcon className={TAB_GLYPH[pane]} size={20} />
               </div>
             </div>
           ))}
         </div>
       )}
+      {d.pivotFieldListMounted && <PivotFieldListPanel />}
+      {dockPaneVisible(d, 'threaded') && <ThreadedCommentPanel />}
+      {dockPaneVisible(d, 'selection') && <SelectionPanePanel />}
     </div>
   );
 }

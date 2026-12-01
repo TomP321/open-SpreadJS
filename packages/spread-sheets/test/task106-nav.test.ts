@@ -61,12 +61,17 @@ const place = (h: View, row: number, col = 0): void => {
 };
 const top = (h: View): number => h.sheet.getViewportTopRow(1);
 
-/** The trial's page size at this viewport: the rows that fully fit, frozen band included. */
+/** The trial's page size at this viewport (TASK 138 re-re-measurement, `.probe/t138/probe5.cjs`,
+ * 2026-11-29: 27 at 551 px of row area with 20 px rows, and the page NEVER swallows the partially
+ * visible row — the round-1 "ceil" reading was a hidden row in the page span, which the trial
+ * counts in INDICES: with row 14 hidden it pages 28 from top 0 and 27 from top 20). With frozen
+ * rows the trial pages by (rows that fully fit - 1): 26 for 1/5/10 frozen rows at 551 px. */
 function trialPage(h: View): number {
   const rowHeight = h.sheet.getRowHeight(0) ?? 19;
   const frozen = h.sheet.frozenRowCount();
   const pane = (h.view.viewHeight - h.view.headerHeight) / h.view.zoom - rowHeight * frozen;
-  return Math.floor(pane / rowHeight) + (frozen > 0 ? frozen - 1 : 0);
+  const full = Math.floor(pane / rowHeight);
+  return frozen > 0 ? full + frozen - 1 : full;
 }
 
 describe('PageUp/PageDown scroll a whole page (official)', () => {
@@ -126,7 +131,10 @@ describe('PageUp/PageDown scroll a whole page (official)', () => {
 
   it('with frozen rows the page is one shorter than the unfrozen sheet page (trial: 26 for 1/5/10)', () => {
     const h = host();
-    const plain = trialPage(h);
+    // TASK 138 re-measurement: the UNFROZEN page grew to ceil(rows that fit) (28 at 551 px),
+    // while the trial's frozen-pane page stays floor(scrollable rows) + frozen - 1 (26 at 551 px
+    // with 2/5/10 frozen rows) — the partial row is only counted when nothing is frozen.
+    const rowHeight = h.sheet.getRowHeight(0) ?? 19;
     for (const frozen of [1, 5, 10]) {
       h.sheet.frozenRowCount(frozen, 50);
       h.view.layout();
@@ -134,7 +142,8 @@ describe('PageUp/PageDown scroll a whole page (official)', () => {
       place(h, 50);
       h.view.showCell(50, 0, 0, 3);
       key(h, 'PageDown');
-      expect([frozen, h.sheet.getActiveRowIndex() - 50, top(h)]).toEqual([frozen, plain - 1, 50 + plain - 1]);
+      const frozenPage = Math.floor((((h.view.viewHeight - h.view.headerHeight) / h.view.zoom) - rowHeight * frozen) / rowHeight) + frozen - 1;
+      expect([frozen, h.sheet.getActiveRowIndex() - 50, top(h)]).toEqual([frozen, frozenPage, 50 + frozenPage]);
     }
   });
 });

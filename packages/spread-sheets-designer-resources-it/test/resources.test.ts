@@ -65,6 +65,9 @@ const allowedSameAsEnglish = new Set([
   'ribbon.cellStyles.input', 'ribbon.cellStyles.output', 'ribbon.shapes.chevron',
   'ribbon.groups.layout', 'ribbon.groups.zoom',
   'statusBar.zoom',
+  // TASK 147: the Italian Excel keeps Min/Max verbatim in the status bar and in its status-bar
+  // menu (same caption convention as the already allowed ribbon.home.min/max).
+  'statusBar.min', 'statusBar.max', 'statusBar.minMenu', 'statusBar.maxMenu',
   // TASK 116: the Italian Excel writes the very same word for the "Show empty cell as: Zero"
   // option of Hidden and Empty Cell Settings.
   'dialogs.zero',

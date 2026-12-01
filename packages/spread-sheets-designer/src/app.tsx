@@ -61,7 +61,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
       {designer.openMenu && <RibbonMenu />}
       {designer.contextMenu && <DesignerContextMenu />}
       <PivotItemMenu />
-      {designer.dialog && <DialogHost key={`${designer.dialog.name}:${designer.dialog.nonce}`} designer={designer} />}
+      {designer.stackedDialogs.map((entry) => <DialogHost key={`${entry.name}:${entry.nonce}`} designer={designer} entry={entry} />)}
       {designer.messageBox && <MessageBoxHost designer={designer} />}
       {designer.saveFileDialog && <SaveFileHost key={`${designer.saveFileDialog.kind}:${designer.saveFileDialog.nonce}`} designer={designer} />}
       {designer.commandPaletteOpen && <CommandPalette />}

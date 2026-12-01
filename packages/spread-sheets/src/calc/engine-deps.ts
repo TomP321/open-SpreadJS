@@ -318,6 +318,9 @@ export function installFormula(engine: CalcEngine,
   ): void {
     key ??= engine.key(sheet, row, col);
     engine.graphVersion++;
+    // TASK 141: keep the structured-reference text counter exact across replacements.
+    const previous = engine.formulas.get(key);
+    if (previous?.text.includes('[')) engine.bracketFormulaCount = Math.max(0, engine.bracketFormulaCount - 1);
     const cell: FormulaCell = {
       key,
       sheet,
@@ -332,6 +335,9 @@ export function installFormula(engine: CalcEngine,
       rangeDeps: [],
     };
     engine.formulas.set(key, cell);
+    // TASK 141: formulas with '[' in their text can carry structured (table) references; the
+    // counter lets `tablesChanged` skip the full rebuild when none exist.
+    if (text.includes('[')) engine.bracketFormulaCount++;
     const sheetId = engine.sheetId(sheet);
     engine.bySheet.get(sheetId)!.set(`${row}:${col}`, cell);
     engine.indexFormula(sheetId, row, col, key);
@@ -430,6 +436,7 @@ export function removeFormula(engine: CalcEngine, key: string): void {
     // (the usual `setFormula` into an empty cell) must leave them intact.
     engine.graphVersion++;
     engine.formulas.delete(key);
+    if (cell.text.includes('[')) engine.bracketFormulaCount = Math.max(0, engine.bracketFormulaCount - 1);
     const sheetId = engine.sheetId(cell.sheet);
     engine.bySheet.get(sheetId)?.delete(`${cell.row}:${cell.col}`);
     engine.unindexFormula(sheetId, cell.row, cell.col, key);
@@ -584,6 +591,7 @@ export function adjustStructure(engine: CalcEngine,
 
 export function rebuildFormulas(engine: CalcEngine, calculate = true): void {
     engine.formulas.clear();
+    engine.bracketFormulaCount = 0; // TASK 141: the re-registration loop below recounts
     engine.bySheet.clear();
     engine.cellDependents.clear();
     engine.rangeEntries.clear();
@@ -612,6 +620,7 @@ export function rebuildFormulas(engine: CalcEngine, calculate = true): void {
 
 export function loadFormulas(engine: CalcEngine, ): void {
     engine.formulas.clear();
+    engine.bracketFormulaCount = 0; // TASK 141
     engine.bySheet.clear();
     engine.cellDependents.clear();
     engine.rangeEntries.clear();

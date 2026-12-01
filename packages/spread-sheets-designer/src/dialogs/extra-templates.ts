@@ -21,7 +21,14 @@ const insertTableTemplate: IDialogTemplate = {
   title: sr('createTable'), modal: true,
   content: [
     text(sr('whereIsTheDataForYourTable'), 'gc-create-table-question'),
-    row([editor('range', 'gc-insert-table-range gc-create-table-range'), { type: 'RangePickButton', target: 'range', className: 'gc-create-table-pick' }], 'gc-create-table-range-row'),
+    /* TASK 148 (real-event DOM probe on the trial): both the range input and its picker button
+     * carry the DIALOG TITLE ("Create Table") as accessible name, and the row is the bordered
+     * 185x28 `.gc-range-select` container (1px #d1d1d1, radius 4, padding 1) holding a
+     * borderless 159x16 input and a bare 22x22 button. */
+    row([
+      { type: 'TextEditor', bindingPath: 'range', placeholder: sr('createTable'), className: 'gc-insert-table-range gc-create-table-range' },
+      { type: 'RangePickButton', target: 'range', placeholder: sr('createTable'), className: 'gc-create-table-pick' },
+    ], 'gc-create-table-range-row'),
   ],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
@@ -30,8 +37,8 @@ const hyperlinkTemplate: IDialogTemplate = {
   templateName: TemplateNames.HyperlinkDialogTemplate ?? 'hyperlinkDialogTemplate',
   title: sr('hyperlink'), modal: true,
   content: [
-    row([text(sr('textToDisplay'), 'gc-dialog-label'), editor('text', 'gc-hyperlink-text')]),
-    row([text(sr('screenTip'), 'gc-dialog-label'), editor('tooltip', 'gc-hyperlink-tooltip')]),
+    row([text(sr('textToDisplay'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'text', placeholder: sr('textToDisplay'), className: 'gc-hyperlink-text' }]),
+    row([text(sr('screenTip'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'tooltip', placeholder: sr('screenTip'), className: 'gc-hyperlink-tooltip' }]),
     row([text(sr('target'), 'gc-dialog-label'), select('target', [
       { text: sr('blank'), value: 'blank' }, { text: sr('self'), value: 'self' }, { text: sr('parent'), value: 'parent' }, { text: sr('topFrame'), value: 'top' },
     ], 'gc-hyperlink-target')]),
@@ -40,8 +47,14 @@ const hyperlinkTemplate: IDialogTemplate = {
     {
       type: 'TabControl', className: 'gc-hyperlink-tabs', items: [
         { key: 'web', text: sr('webPage'), children: [text(sr('linkToAWebPage')), row([text(sr('address'), 'gc-dialog-label'), editor('address', 'gc-hyperlink-address')])] },
-        { key: 'document', text: sr('thisDocument'), children: [text(sr('typeTheCellReference')), row([text(sr('location2'), 'gc-dialog-label'), editor('reference', 'gc-hyperlink-reference')])] },
-        { key: 'email', text: sr('emailAddress'), children: [row([text(sr('eMailAddress'), 'gc-dialog-label'), editor('email', 'gc-hyperlink-email')]), row([text(sr('subject'), 'gc-dialog-label'), editor('subject', 'gc-hyperlink-subject')])] },
+        { key: 'document', text: sr('thisDocument'), children: [
+          row([text(sr('typeTheCellReference'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'reference', placeholder: sr('typeTheCellReference'), className: 'gc-hyperlink-reference' }]),
+          // TASK 149 (probe6-hlink, official): the trial's "This Document" tab lists the workbook's
+          // places ("Cell Reference": every sheet, then "Defined Names"); clicking a sheet writes
+          // `<SheetName>!A1` into the reference field without switching sheets.
+          { type: 'HyperlinkPlace', className: 'gc-hyperlink-place' },
+        ] },
+        { key: 'email', text: sr('emailAddress'), children: [row([text(sr('eMailAddress'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'email', placeholder: sr('eMailAddress'), className: 'gc-hyperlink-email' }]), row([text(sr('subject'), 'gc-dialog-label'), editor('subject', 'gc-hyperlink-subject')])] },
       ],
     },
   ],
@@ -88,10 +101,11 @@ const nameManagerTemplate: IDialogTemplate = {
 const newNameTemplate: IDialogTemplate = {
   templateName: TemplateNames.NewNameTemplate ?? 'newNameTemplate', title: sr('newName'), modal: true,
   content: [
-    row([text(sr('name2'), 'gc-dialog-label'), editor('name', 'gc-name-editor')]),
-    row([text(sr('scope2'), 'gc-dialog-label'), { type: 'ComboBox', bindingPath: 'scope', itemsPath: 'scopes', className: 'gc-name-scope' }]),
-    row([text(sr('referTo'), 'gc-dialog-label'), editor('refersTo', 'gc-name-refers')]),
-    row([text(sr('comment2'), 'gc-dialog-label'), { type: 'TextArea', bindingPath: 'comment', className: 'gc-name-comment' }]),
+    row([text(sr('name2'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'name', placeholder: sr('name2'), className: 'gc-name-editor' }]),
+    row([text(sr('scope2'), 'gc-dialog-label'), { type: 'ComboBox', bindingPath: 'scope', itemsPath: 'scopes', ariaLabel: sr('scope2'), className: 'gc-name-scope' }]),
+    row([text(sr('referTo'), 'gc-dialog-label'), { type: 'RangePickerEditor', bindingPath: 'refersTo', className: 'gc-name-refers', placeholder: '{dialogTitle} - ${res.dialogs.referToSuffix}' }]),
+
+    row([text(sr('comment2'), 'gc-dialog-label'), { type: 'TextArea', bindingPath: 'comment', placeholder: sr('comment2'), className: 'gc-name-comment' }]),
   ],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
@@ -129,10 +143,12 @@ const tabStyleSettingTemplate: IDialogTemplate = {
 };
 
 export const validationDefaults = {
-  validationType: 'Any value', operator: 6, source: '', formula2: '', ignoreBlank: false, inCellDropdown: true,
+  validationType: 'Any value', operator: 6, source: '', formula2: '', ignoreBlank: true, inCellDropdown: true,
   showInputMessage: true, inputTitle: '', inputMessage: '', showErrorMessage: true,
   errorStyle: 0, errorTitle: '', errorMessage: '', highlightType: 0, highlightColor: 'red',
-  highlightPosition: 4, highlightImage: '', iconPickerOpen: false,
+  // TASK 149 (ex/dv-highlight hl-dogear-ok, official): the draft keeps NO position until the combo is
+  // touched — the trial stores dogear with position 0 and icon with its displayed default (4).
+  highlightImage: '', iconPickerOpen: false,
 };
 const dataValidationTemplate: IDialogTemplate = {
   templateName: TemplateNames.DataValidationDialogTemplate ?? 'dataValidationDialogTemplate', title: sr('dataValidation'), modal: true,
@@ -141,15 +157,15 @@ const dataValidationTemplate: IDialogTemplate = {
     { key: 'input', text: sr('inputMessage'), children: [
       check('showInputMessage', sr('showInputMessageWhenCellIsSelected')),
       text(sr('whenCellIsSelectedShowThisInputMessage')),
-      text(sr('title')), editor('inputTitle', 'gc-dv-input-title'),
-      text(sr('inputMessage2')), { type: 'TextArea', bindingPath: 'inputMessage', className: 'gc-dv-input-message' },
+      text(sr('title')), { type: 'TextEditor', bindingPath: 'inputTitle', className: 'gc-dv-input-title', placeholder: sr('title') },
+      text(sr('inputMessage2')), { type: 'TextArea', bindingPath: 'inputMessage', className: 'gc-dv-input-message', placeholder: sr('inputMessage2') },
     ] },
     { key: 'error', text: sr('errorAlert'), children: [
       check('showErrorMessage', sr('showErrorAlertAfterInvalidDataIsEntered')),
       text(sr('whenUserEntersInvalidDataShowThisErrorAlert')),
-      text(sr('style2')), select('errorStyle', ['Stop', 'Warning', 'Information'].map((text, value) => ({ text, value })), 'gc-dv-error-style'),
-      text(sr('title')), editor('errorTitle', 'gc-dv-error-title'),
-      text(sr('errorMessage')), { type: 'TextArea', bindingPath: 'errorMessage', className: 'gc-dv-error-message' },
+      text(sr('style2')), { type: 'ComboBox', bindingPath: 'errorStyle', items: ['Stop', 'Warning', 'Information'].map((text, value) => ({ text, value })), ariaLabel: sr('style2'), className: 'gc-dv-error-style' },
+      text(sr('title')), { type: 'TextEditor', bindingPath: 'errorTitle', className: 'gc-dv-error-title', placeholder: sr('title') },
+      text(sr('errorMessage')), { type: 'TextArea', bindingPath: 'errorMessage', className: 'gc-dv-error-message', placeholder: sr('errorMessage') },
     ] },
     { key: 'highlight', text: sr('highlightStyle'), children: [{ type: 'ValidationHighlight' }] },
   ] }],
@@ -252,7 +268,7 @@ const protectSheetTemplate: IDialogTemplate = {
   templateName: TemplateNames.ProtectSheetDialogTemplate ?? 'protectSheetDialogTemplate', title: sr('protectSheet'), modal: true,
   content: [
     text(sr('passwordToUnprotectSheetOptional'), 'gc-dialog-label gc-protect-password-label'),
-    { type: 'TextEditor', bindingPath: 'password', className: 'gc-protect-password' },
+    { type: 'TextEditor', bindingPath: 'password', className: 'gc-protect-password', placeholder: sr('passwordToUnprotectSheetOptional') },
     text(sr('allowAllUsersOfThisWorksheetTo'), 'gc-dialog-label gc-protect-allow-label'),
     check('allowSelectLockedCells', sr('selectLockedCells')), check('allowSelectUnlockedCells', sr('selectUnlockedCells')),
     check('formatCells', sr('formatCells2')), check('allowSort', sr('sort')), check('allowFilter', sr('useAutoFilter')),
@@ -391,7 +407,7 @@ const standardTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map((a
     : TemplateNames.DefaultColumnWidthDialogTemplate ?? 'defaultColumnWidthDialogTemplate',
   title: axis === 'Row' ? sr('standardHeight') : sr('standardWidth'), modal: true,
   content: [row([text(axis === 'Row' ? sr('standardRowHeightColon') : sr('standardColumnWidthColon'), 'gc-dialog-label'), {
-    type: 'TextEditor', bindingPath: 'size',
+    type: 'TextEditor', bindingPath: 'size', placeholder: axis === 'Row' ? sr('standardRowHeightColon') : sr('standardColumnWidthColon'),
   }])],
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 }));
@@ -586,7 +602,7 @@ const outlineColumnTemplate: IDialogTemplate = {
   buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
 };
 const pasteSpecialTemplate: IDialogTemplate = {
-  templateName: 'pasteSpecialDialogTemplate', title: sr('pasteSpecial'), modal: true,
+  templateName: 'pasteSpecialDialogTemplate', title: sr('pasteSpecial'), modal: true, chrome: 'sheet',
   content: [
     text(sr('paste')),
     row([
@@ -823,6 +839,30 @@ const ruleManagerTemplate: IDialogTemplate = {
   ],
 };
 
+/* TASK 144 (battery, 11 `*CellType` gallery keys): the trial opens the type's SETTING dialog
+ * when a Cell Types gallery item executes (titles transcribed from the running UI: "ButtonList
+ * CellType", "File Upload", "Range Template", …) and writes the type only on OK. One template
+ * per name; the body renders the settings `applySelectionCellType` puts into the dialog data
+ * (DialogHost prefers the runtime `dialogTitle` over the template title). */
+const cellTypeSettingTemplate = (templateName: string, title: string): IDialogTemplate => ({
+  templateName, title, modal: true,
+  content: [{ type: 'CellTypeSettingEditor' }],
+  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+});
+export const cellTypeSettingTemplates: IDialogTemplate[] = [
+  cellTypeSettingTemplate('buttonListCellTypeDialogTemplate', 'ButtonList CellType'),
+  cellTypeSettingTemplate('checkboxCellTypeDialogTemplate', 'CheckBox CellType'),
+  cellTypeSettingTemplate('checkboxListCellTypeDialogTemplate', 'Checkbox List CellType'),
+  cellTypeSettingTemplate('comboBoxCellTypeDialogTemplate', 'ComboBox CellType'),
+  cellTypeSettingTemplate('dataObjectCellTypeDialogTemplate', 'DataObject CellType'),
+  cellTypeSettingTemplate('diagonalCellTypeDialogTemplate', 'Diagonal CellType'),
+  cellTypeSettingTemplate('fileUploadCellTypeDialogTemplate', 'File Upload'),
+  cellTypeSettingTemplate('hyperlinkCellTypeDialogTemplate', 'HyperLink CellType'),
+  cellTypeSettingTemplate('radioListCellTypeDialogTemplate', 'Radio List CellType'),
+  cellTypeSettingTemplate('rangeTemplateCellTypeDialogTemplate', 'Range Template'),
+  cellTypeSettingTemplate('buttonCellTypeDialogTemplate', 'Button CellType'),
+];
+
 export const extraTemplates: IDialogTemplate[] = [
   renameSheetTemplate, sheetTagTemplate, unhideSheetTemplate, moveOrCopySheetTemplate, tabColorDialogTemplate, ...sizeTemplates, ...standardTemplates, insertSlicerTemplate,
   insertTableTemplate, hyperlinkTemplate, insertFunctionTemplate, functionArgumentsTemplate, nameManagerTemplate, newNameTemplate,
@@ -838,5 +878,5 @@ export const extraTemplates: IDialogTemplate[] = [
   pageSetupTemplate, spreadSettingTemplate, sheetSettingTemplate, builtInFileIconsTemplate, tabStyleSettingTemplate,
   gotoTemplate, gotoSpecialTemplate, fillSeriesTemplate,
   tableStyleTemplate, pivotTableStyleTemplate, cellStatesManagerTemplate, newCellStateTemplate, newFormattingRuleTemplate, cfQuickRuleTemplate, ruleManagerTemplate,
-  formulaSparklineTemplate,
+  formulaSparklineTemplate, ...cellTypeSettingTemplates,
 ];

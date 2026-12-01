@@ -363,7 +363,7 @@ export class PrintInfo {
   }
 
   /** Coerce `value` to the type of plain field `name` (by its default) and store it. */
-  private _plainStore(name: keyof PrintInfoPlain, value: boolean | number | string | WatermarkItem[]): void {
+  private _plainStore(name: keyof PrintInfoPlain, value: boolean | number | string | WatermarkItem[] | null): void {
     const def = PRINT_INFO_DEFAULTS[name];
     let stored: boolean | number | string | WatermarkItem[];
     if (typeof def === 'boolean') stored = !!value;
@@ -375,7 +375,15 @@ export class PrintInfo {
         width: Number(item.width) || 0, height: Number(item.height) || 0,
         imageSrc: String(item.imageSrc ?? ''), page: String(item.page ?? 'all'),
       }));
-    } else stored = Number(value);
+    } else if (name === 'firstPageNumber' && value === null) {
+      // TASK 146 battery (page-setup/__pageSetup ok, official probe): the trial stores `null` for an
+      // auto first page when Page Setup commits — the getter answers null and the JSON carries
+      // `"firstPageNumber":null` (page geometry falls back to sequential numbering in `_paginate`).
+      stored = null as unknown as number;
+    }
+    /* TASK 144 (battery `fitPageScale`: printInfo `zoomFactor: {}`): the reference keeps a payload it cannot read as a
+     * number VERBATIM (the gallery's `{}` lands in the JSON as `{}`, not as NaN or the default). */
+    else stored = Number.isFinite(Number(value)) ? Number(value) : (value as Exclude<typeof value, null>);
     // Official (TASK 117 probe): fitPagesWide(0)/fitPagesTall(0) mean "auto"
     // and are normalised to -1 — the getter answers -1 and the value leaves
     // the serialised JSON (it deep-equals the default again).

@@ -391,16 +391,21 @@ describe('built-in command behaviors (isolated trial values, probe `cmd:isolated
     expect(result(wb, { cmd: 'autoFitColumn', sheetName: 'Sheet1' })).toBe(false);
     expect(result(wb, { cmd: 'autoFitRow', sheetName: 'Sheet1' })).toBe(false);
   });
-  it('resize commands without rows/columns fail like the trial; with them our core applies the documented size (see STATUS trial note)', () => {
+  it('resize commands require the documented span form (TASK 139 battery `g2.resizeRow_rowForm`: the trial returns false for a `{row}` entry; `g2.resizeRow_cmd`: `{firstRow,lastRow}` resizes and undo restores the defaults)', () => {
     const { wb, sheet } = fresh();
     expect(result(wb, { cmd: 'resizeRow', sheetName: sheet.name() })).toBe(false);
     expect(result(wb, { cmd: 'resizeColumn', sheetName: sheet.name() })).toBe(false);
     expect(result(wb, { cmd: 'splitResizeColumn', sheetName: sheet.name() })).toBeUndefined(); // trial: null without options
-    expect(result(wb, { cmd: 'resizeRow', sheetName: sheet.name(), rows: [{ row: 1 }], size: 40 })).toBe(true);
-    expect(sheet.getRowHeight(1)).toBe(40);
-    expect(result(wb, { cmd: 'undo', sheetName: sheet.name() })).toBe(true);
+    expect(result(wb, { cmd: 'resizeRow', sheetName: sheet.name(), rows: [{ row: 1 }], size: 40 }), 'trial ignores the {row} form').toBe(false);
     expect(sheet.getRowHeight(1)).toBe(20);
-    expect(result(wb, { cmd: 'resizeColumn', sheetName: sheet.name(), columns: [{ col: 1 }], size: 70 })).toBe(true);
+    expect(result(wb, { cmd: 'resizeRow', sheetName: sheet.name(), rows: [{ firstRow: 1, lastRow: 2 }], size: 40 })).toBe(true);
+    expect([sheet.getRowHeight(1), sheet.getRowHeight(2)]).toEqual([40, 40]);
+    expect(result(wb, { cmd: 'undo', sheetName: sheet.name() })).toBe(true);
+    expect([sheet.getRowHeight(1), sheet.getRowHeight(2)]).toEqual([20, 20]);
+    // No materialised rows record survives the undo (official `u1.vb` diff-free).
+    expect((sheet.toJSON() as Record<string, unknown>).rows ?? []).toEqual([]);
+    expect(result(wb, { cmd: 'resizeColumn', sheetName: sheet.name(), columns: [{ col: 1 }], size: 70 }), 'trial ignores the {col} form').toBe(false);
+    expect(result(wb, { cmd: 'resizeColumn', sheetName: sheet.name(), columns: [{ firstCol: 1, lastCol: 1 }], size: 70 })).toBe(true);
     expect(sheet.getColumnWidth(1)).toBe(70);
   });
 });

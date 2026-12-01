@@ -23,3 +23,18 @@ The barcode encoders themselves (Code 39/93/128, GS1-128, Codabar, EAN, QR, Data
 high-level encoding, Reed-Solomon, symbol placement) are written in this repository from the public
 symbology specifications. During development ZXing (Apache-2.0), bwip-js (MIT) and JsBarcode (MIT)
 were consulted as references and a local ZXing-based reader was used to verify readability.
+
+## Carlito and Liberation Serif — SIL Open Font License 1.1
+
+- **What:** the letters and digits drawn inside some designer icons (for example "B", "I", "U", "A",
+  "fx", "Σ", "123", "%", "Aa") are glyph outlines of these fonts, converted to SVG path data on the
+  32-unit icon grid (`packages/spread-sheets-designer/src/icons.tsx`, the blocks that say so). No font
+  file is distributed; the icon frames, boards, brushes and other shapes are our own geometry.
+- **Carlito:** Copyright 2013 The Carlito Project Authors — https://github.com/googlefonts/carlito
+- **Liberation Serif:** Copyright (c) 2010 Google Corporation, Copyright (c) 2012 Red Hat, Inc. —
+  https://github.com/liberationfonts/liberation-fonts
+- **Licence:** SIL Open Font License, Version 1.1 — https://openfontlicense.org/open-font-license-official-text/
+
+  These fonts are licensed under the SIL Open Font License, Version 1.1. The outlines are used as
+  artwork inside icons; they are not offered as a font, and the fonts' names are not used for any
+  derived font.

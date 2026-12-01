@@ -36,6 +36,34 @@ export function styleOrUndefined(value: unknown): Style | undefined {
   return styleFromJSON(value) as Style;
 }
 
+/**
+ * TASK 134 (battery 2 `deleteCol.st.cf`, probe `delCol1`/`delOverlapStart`/`shrink13`): the trial
+ * moves a rule/validation range with an axis splice — it truncates only when the cut is INSIDE the
+ * range, keeps the size when the splice straddles the near edge, and drops a wholly covered range.
+ * `setRowCount`/`setColumnCount` shrink calls never reach here (the trial leaves the range intact).
+ */
+export function shiftRangeOnAxis(range: Range, axis: 'row' | 'col', index: number, amount: number, remove: boolean): Range | null {
+  const start = axis === 'row' ? range.row : range.col;
+  const size = axis === 'row' ? range.rowCount : range.colCount;
+  const cross = axis === 'row' ? range.colCount : range.rowCount;
+  const crossStart = axis === 'row' ? range.col : range.row;
+  const end = start + size;
+  const mk = (nextStart: number, nextSize: number): Range =>
+    axis === 'row' ? new Range(nextStart, crossStart, nextSize, cross) : new Range(crossStart, nextStart, cross, nextSize);
+  if (remove) {
+    if (end <= index) return range;
+    if (start >= index + amount) return mk(start - amount, size);
+    const overlap = Math.min(end, index + amount) - Math.max(start, index);
+    if (start >= index && end > index + amount) return mk(index, size - overlap);
+    const nextEnd = Math.min(end, index);
+    const nextSize = nextEnd - start;
+    return nextSize > 0 ? mk(start, nextSize) : null;
+  }
+  if (index <= start) return mk(start + amount, size);
+  if (index < end) return mk(start, size + amount);
+  return range;
+}
+
 export class ConditionRuleBase {
   protected ruleTypeValue: number;
   protected styleValue?: Style;
@@ -127,47 +155,23 @@ export class ConditionRuleBase {
     this.priorityExplicit = false;
   }
   _shiftRanges(axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
-    this.rangesValue = this.rangesValue.flatMap((range) => {
-      const start = axis === 'row' ? range.row : range.col;
-      const size = axis === 'row' ? range.rowCount : range.colCount;
-      const end = start + size;
-      if (remove) {
-        if (end <= index) return [range];
-        if (start >= index + amount) {
-          return axis === 'row'
-            ? [new Range(start - amount, range.col, size, range.colCount)]
-            : [new Range(range.row, start - amount, range.rowCount, size)];
-        }
-        const nextStart = start < index ? start : index;
-        const nextEnd = end >= index + amount ? end - amount : index;
-        const nextSize = nextEnd - nextStart;
-        if (nextSize <= 0) return [];
-        return axis === 'row'
-          ? [new Range(nextStart, range.col, nextSize, range.colCount)]
-          : [new Range(range.row, nextStart, range.rowCount, nextSize)];
-      }
-      if (index <= start) {
-        return axis === 'row'
-          ? [new Range(start + amount, range.col, size, range.colCount)]
-          : [new Range(range.row, start + amount, range.rowCount, size)];
-      }
-      if (index < end) {
-        return axis === 'row'
-          ? [new Range(start, range.col, size + amount, range.colCount)]
-          : [new Range(range.row, start, range.rowCount, size + amount)];
-      }
-      return [range];
-    });
+    this.rangesValue = this.rangesValue
+      .map((range) => shiftRangeOnAxis(range, axis, index, amount, remove))
+      .filter((range): range is Range => range !== null);
   }
   toJSON(): JsonRecord {
-    const result: JsonRecord = {
-      ruleType: this.ruleTypeValue,
-      ranges: rangesToJSON(this.rangesValue),
-    };
+    // TASK 134 (battery 5 `*.json`): the trial writes `ruleType`, then `style`. `priority`
+    // and `stopIfTrue` come AFTER the rule-specific keys, right before `ranges` (probe
+    // `stopIfTrue`: `{ruleType,style,type,rank,priority,stopIfTrue,ranges}`), so each concrete
+    // rule class places them with `writePriorityStop` in its own `toJSON`.
+    const result: JsonRecord = { ruleType: this.ruleTypeValue };
     if (this.styleValue) result.style = styleToJSON(this.styleValue);
+    return result;
+  }
+  /** Writes `priority` (only when it left its implicit 1) and `stopIfTrue` in trial order. */
+  protected writePriorityStop(result: JsonRecord): void {
     if (this.priorityValue !== undefined && this.priorityValue !== 1) result.priority = this._priority();
     if (this.stopValue) result.stopIfTrue = true;
-    return result;
   }
   readJSON(json: JsonRecord): void {
     if (json.priority !== undefined) {

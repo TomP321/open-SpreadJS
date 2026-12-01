@@ -56,7 +56,8 @@ describe('data engine', () => {
 
   it('sorts by cell color and keeps the header row', () => {
     sheet.setArray(0, 0, [['N', 'C'], ['a', 1], ['b', 2], ['c', 3]]);
-    sheet.setStyle(2, 1, { backColor: '#ff0000' });
+    // TASK 134 (`A.setStyle_plain`): `setStyle` now only takes `Style` instances, like the trial.
+    sheet.setStyle(2, 1, Object.assign(new GC.Spread.Sheets.Style(), { backColor: '#ff0000' }));
     applySortToSheet(sheet, {
       region: { row: 0, col: 0, rowCount: 4, colCount: 2 }, hasHeaders: true, byRows: true,
       levels: [{ column: 1, sortOn: 'Cell Color', order: 'On Top', color: '#ff0000' }],

@@ -127,7 +127,11 @@ describe('M5 nested binding', () => {
   });
   it('handles nested column fields and preserves the original source identity', () => {
     const s = new GC.Spread.Sheets.Worksheet(), records = [{ person: { name: 'Alice' } }];
-    s.bindColumns([{ name: 'person.name' }]); s.setDataSource(records); expect(s.getValue(0, 0)).toBe('Alice');
+    // Trial `t132-m1`: `setDataSource` (default reset) regenerates the bindings from
+    // the data keys, replacing an earlier `bindColumns` — so the nested binding is
+    // declared after the data, and it survives edits.
+    s.setDataSource(records);
+    s.bindColumns([{ name: 'person.name' }]); expect(s.getValue(0, 0)).toBe('Alice');
     s.setValue(0, 0, 'Bob'); expect(records[0].person.name).toBe('Bob'); expect(s.getDataSource()).toBe(records);
   });
 });

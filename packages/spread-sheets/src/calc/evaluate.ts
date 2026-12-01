@@ -714,17 +714,30 @@ export class Evaluator {
           else values.push(undefined);
         }
         const evaluate = fn.evaluate.bind(fn) as (...items: unknown[]) => unknown;
-        const result = fn.isContextSensitive?.() ? evaluate(this.contextObject(ctx), ...values) : evaluate(...values);
+        const result = this.runCustom(fn, evaluate, ctx, values);
         return this.fromCustomResult(result);
       }
       const values: unknown[] = [];
       for (let i = 0; i < node.args.length; i++) values.push(this.customArgument(fn, args, i, ctx));
       const evaluate = fn.evaluate.bind(fn) as (...items: unknown[]) => unknown;
-      const result = fn.isContextSensitive?.() ? evaluate(this.contextObject(ctx), ...values) : evaluate(...values);
+      const result = this.runCustom(fn, evaluate, ctx, values);
       return this.fromCustomResult(result);
     } catch (thrown) {
       if (thrown instanceof ErrorThrown) return thrown.value;
       throw thrown;
+    }
+  }
+
+  // TASK 140 (battery key customFn): an exception thrown by a custom function's USER code
+  // becomes a #VALUE! cell error on the trial (`=BOOM(1)` -> {_calcError:'#VALUE!',_code:15});
+  // it must never propagate out of the calculation flush (it poisoned every later write on
+  // the battery sheet — keys p.deletecontrol, p.arraydelete2, p.r1c1wb).
+  private runCustom(fn: CustomFunctionLike, evaluate: (...items: unknown[]) => unknown, ctx: EvalContext, values: unknown[]): unknown {
+    try {
+      return fn.isContextSensitive?.() ? evaluate(this.contextObject(ctx), ...values) : evaluate(...values);
+    } catch (thrown) {
+      if (thrown instanceof ErrorThrown) throw thrown;
+      return error(ErrorCode.value);
     }
   }
 

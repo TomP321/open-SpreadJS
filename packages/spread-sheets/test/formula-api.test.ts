@@ -192,7 +192,10 @@ describe('Worksheet.getDependents', () => {
     sheet.setFormula(9, 1, '=A1*2');
     wb.calculate();
     expect(rows(sheet.getDependents(0, 0))).toEqual([[9, 1, 1, 1, 'Sheet1'], [9, 0, 1, 1, 'Sheet1']]);
-    sheet.clear(9, 1, 1, 1);
+    // TASK 137 (TASK 134 fact `A.clear_default4`, probe `c_5arg`): a `clear` WITHOUT the storage
+    // mask clears NOTHING on the official trial, so the formula removal must pass the mask
+    // explicitly to actually drop the formula (and with it the dependent edge).
+    sheet.clear(9, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
     expect(rows(sheet.getDependents(0, 0))).toEqual([[9, 0, 1, 1, 'Sheet1']]);
   });
 
@@ -319,7 +322,10 @@ describe('Worksheet.getFormulaInformation', () => {
     sheet.setFormula(2, 2, '=1+1');
     wb.calculate();
     expect(sheet.getFormulaInformation(2, 2).hasFormula).toBe(true);
-    sheet.clear(2, 2, 1, 1);
+    // TASK 137 (TASK 134 fact `A.clear_default4`): `clear` without a storage mask clears NOTHING
+    // on the official trial; clearing the formula needs the explicit data mask. The trial then
+    // answers an empty object for the cleared cell.
+    sheet.clear(2, 2, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
     expect(sheet.getFormulaInformation(2, 2)).toEqual({});
   });
 });
@@ -517,7 +523,10 @@ describe('Workbook.getCircularReference', () => {
     sheet.setFormula(0, 1, '=A1');
     wb.calculate();
     expect(wb.getCircularReference().length).toBe(2);
-    sheet.clear(0, 0, 1, 1);
+    // TASK 137 (TASK 134 fact `A.clear_default4`): a `clear` without the storage mask does not
+    // remove anything on the official trial; the formula (and with it the cycle) needs the
+    // explicit data mask to be broken.
+    sheet.clear(0, 0, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
     wb.calculate();
     expect(wb.getCircularReference()).toEqual([]);
   });
@@ -561,7 +570,9 @@ describe('Workbook iterative circular calculation', () => {
     wb.calculate();
     expect(sheet.getValue(1, 1)).toBe(6);
     wb.options.iterativeCalculationMaximumIterations = 1;
-    sheet.clear(1, 1, 1, 1);
+    // TASK 137 (TASK 134 fact `A.clear_default4`): `clear` without a storage mask clears nothing
+    // on the official trial — pass the data mask to really drop the cycle and restart from 0.
+    sheet.clear(1, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
     sheet.setFormula(1, 1, '=B2+1');
     wb.calculate();
     expect(sheet.getValue(1, 1)).toBe(2);
@@ -571,7 +582,7 @@ describe('Workbook iterative circular calculation', () => {
     expect(sheet.getValue(1, 1)).toBe(16);
     wb.options.iterativeCalculationMaximumIterations = 1000;
     wb.options.iterativeCalculationMaximumChange = 0.001;
-    sheet.clear(1, 1, 1, 1);
+    sheet.clear(1, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
     sheet.setFormula(1, 1, '=B2+0.5');
     wb.calculate();
     expect(sheet.getValue(1, 1)).toBe(1000);

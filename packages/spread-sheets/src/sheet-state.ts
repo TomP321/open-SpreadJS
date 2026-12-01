@@ -8,6 +8,7 @@
  * official sources.
  */
 import { GC } from './generated/enums.js';
+import { getPath } from './features/binding.js';
 import { axisSlots, type AxisSlot } from './rendering-geometry.js';
 import type { AxisLayout } from './structures.js';
 import type { Worksheet } from './worksheet.js';
@@ -94,25 +95,75 @@ export class RowIndexList {
   }
 }
 
+/**
+ * The bound record of a row, viewed through the sheet's column bindings: a shallow
+ * copy of the record plus one flat entry per bound column named after its binding
+ * path (TASK 132 trial `t132-s4`: the official dirty-report item carries both the
+ * `customer` object and a flat `customer.name` entry).
+ */
+export function boundView(sheet: Worksheet, row: number): Record<string, unknown> {
+  const record = sheet.source?.[row];
+  const view: Record<string, unknown> = record && typeof record === 'object' ? { ...(record as Record<string, unknown>) } : {};
+  for (const [, column] of sheet.boundColumns)
+    view[column.name] = typeof column.value === 'function' ? column.value(record) ?? null : record === undefined ? null : getPath(record, column.name) ?? null;
+  return view;
+}
+
+/** True while the row is a pending insert (the trial keeps such rows out of the dirty list). */
+function isInsertedRow(sheet: Worksheet, row: number): boolean {
+  return sheet.insertedRows.values.includes(row);
+}
+
+/**
+ * Snapshot the row's bound view the first time it changes in the pending batch —
+ * `getDirtyRows()[i].originalItem` (trial `t132-s4`: nested sub-objects stay live
+ * references, the flat binding keys keep the values from before the edit).
+ */
+export function captureBoundOriginal(sheet: Worksheet, row: number): void {
+  if (sheet.dirtyDepth || !Array.isArray(sheet.source) || !sheet.boundColumns.size) return;
+  if (sheet.boundOriginals.has(row)) return;
+  sheet.boundOriginals.set(row, boundView(sheet, row));
+}
+
 /** `getDirtyRows`: one entry per row that holds dirty cells, ascending. */
 export function getDirtyRows(sheet: Worksheet): RowChangeInfo[] {
   const rows = new Set<number>();
-  for (const [row] of sheet.dirty.entries()) rows.add(row);
-  return [...rows].sort((a, b) => a - b).map((row) => ({ row, item: null }));
+  for (const [row] of sheet.dirty.entries()) if (!isInsertedRow(sheet, row)) rows.add(row);
+  const bound = Array.isArray(sheet.source) && sheet.boundColumns.size > 0;
+  return [...rows].sort((a, b) => a - b).map((row) =>
+    bound
+      ? { row, item: boundView(sheet, row), originalItem: sheet.boundOriginals.get(row) ?? boundView(sheet, row) }
+      : { row, item: null },
+  );
 }
 
 /** `getInsertRows`: rows added since the last `clearPendingChanges`. */
 export function getInsertRows(sheet: Worksheet): RowChangeInfo[] {
-  return sheet.insertedRows.values.map((row) => ({ row, item: null }));
+  const bound = Array.isArray(sheet.source) && sheet.boundColumns.size > 0;
+  return sheet.insertedRows.values.map((row) => ({ row, item: bound ? boundView(sheet, row) : null }));
 }
 
 /** `getDeletedRows`: rows removed since the last `clearPendingChanges`. */
 export function getDeletedRows(sheet: Worksheet): DeletedRowInfo[] {
-  return sheet.deletedRows.values.map((row) => ({ row, originalItem: null }));
+  return sheet.deletedRows.values.map((row) => ({ row, originalItem: sheet.deletedItems.get(row) ?? null }));
 }
 
 /** Structural row change bookkeeping, called by `sheet-shifts.ts`. */
 export function noteRowChange(sheet: Worksheet, index: number, count: number, removed: boolean): void {
+  const shiftKeys = (map: Map<number, unknown>) => {
+    const end = index + count;
+    const next = new Map<number, unknown>();
+    for (const [key, value] of map) {
+      if (removed) {
+        if (key >= index && key < end) continue;
+        next.set(key >= end ? key - count : key, value);
+      } else {
+        next.set(key >= index ? key + count : key, value);
+      }
+    }
+    map.clear();
+    for (const [key, value] of next) map.set(key, value);
+  };
   if (removed) {
     sheet.insertedRows.remove(index, count);
     sheet.deletedRows.add(index, count);
@@ -120,6 +171,7 @@ export function noteRowChange(sheet: Worksheet, index: number, count: number, re
     sheet.insertedRows.add(index, count);
     sheet.deletedRows.remove(index, count);
   }
+  shiftKeys(sheet.boundOriginals);
 }
 
 /** The bound records, whichever binding style the sheet uses. */
@@ -141,7 +193,14 @@ export function getDataItem(sheet: Worksheet, row: number): unknown {
   const items = boundItems(sheet);
   if (!items) return null;
   const item = items[row];
-  if (item !== undefined) return item;
+  // Trial `t132-c1/b5`: an item that lacks one of the registered data columns
+  // answers an augmented COPY carrying each column's value (a `value`-function
+  // column shows its computed result) — the live record is never written by the read.
+  if (item !== undefined && item !== null) {
+    const missing = [...sheet.boundColumns.values()].filter((column) => !(column.name in (item as object)));
+    return missing.length ? boundView(sheet, row) : item;
+  }
+  if (item === null) return item;
   const result: Record<string, unknown> = {};
   for (const [, column] of sheet.boundColumns) result[column.name] = null;
   return result;

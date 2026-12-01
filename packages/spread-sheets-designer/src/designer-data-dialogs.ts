@@ -55,16 +55,32 @@ export function showInsertTable(d: Designer): void {
     headers.push(typeof value === 'string' ? value : `Column${i + 1}`);
   }
   d.showDialog(TemplateNames.InsertTableDialogTemplate ?? 'insertTableDialogTemplate', { range: reference, hasHeaders, headers: headers.join(', '), tableStyle: 'medium2' },
-    (data) => d.runUndoable('applyTable', { data }), (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
+    (data) => {
+      d.runUndoable('applyTable', { data });
+      /* TASK 146 battery (table-chart/insertTable/ok, official probe): after creating the table the
+       * trial expands the selection to the whole table and moves the active cell to its top-left. */
+      const all = sheet.tables.all();
+      const created = all[all.length - 1] as { range(): { row: number; col: number; rowCount: number; colCount: number } } | undefined;
+      if (created) {
+        const area = created.range();
+        sheet.setActiveCell(area.row, area.col);
+        sheet.setSelection(area.row, area.col, area.rowCount, area.colCount);
+      }
+    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
 }
 export function showHyperlink(d: Designer): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
   const current = sheet.getHyperlink(row, col);
   const targets = ['blank', 'self', 'parent', 'top'];
+  /* TASK 146 (links-comments/insertHyperLink val "Text to display:"): the trial prefills the field
+   * EMPTY (the cell keeps its own text); an empty field on OK must not change the cell value. */
+  const prefillText = '';
   d.showDialog(TemplateNames.HyperlinkDialogTemplate ?? 'hyperlinkDialogTemplate', {
-    text: String(sheet.getText(row, col) ?? ''), address: String(current?.url ?? ''), tooltip: String(current?.tooltip ?? ''),
-    target: targets[Number(current?.target ?? 0)] ?? 'blank', linkColor: String(current?.linkColor ?? '#0563c1'), visitedLinkColor: String(current?.visitedLinkColor ?? '#954f72'),
+    text: prefillText, address: String(current?.url ?? ''), tooltip: String(current?.tooltip ?? ''),
+    // TASK 146 (links-comments/insertHyperLink struct + OK probes): the trial's color combos start EMPTY
+    // (the themed `hyperlink`/`followedHyperlink` colors are applied on OK).
+    target: targets[Number(current?.target ?? 0)] ?? 'blank', linkColor: String(current?.linkColor ?? ''), visitedLinkColor: String(current?.visitedLinkColor ?? ''),
     reference: '', email: '', subject: '', remove: false,
   },
     (data) => d.runUndoable('applyHyperlink', { data }), (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'hyperlink', 'Hyperlink'), 3); });
@@ -109,16 +125,39 @@ export function showGoTo(d: Designer): void {
     { names: gotoNameItems(d), reference: '' },
     (data) => {
       const reference = String(data.reference ?? '').trim();
-      if (!reference) return;
       const resolved = resolveReference(d, reference);
       if (!resolved) {
-        d.showMessageBox(messageText(d, 'invalidReference', 'The reference is not valid.'), messageText(d, 'goTo', 'Go To'), 3);
+        /* TASK 149b (live official probe, Go To + OK with nothing resolvable): the trial answers a
+         * 'SpreadJS Designer' box ("The text you entered is not a valid reference or defined
+         * name.") and keeps the dialog open. The preValidate hook below fires this in the live
+         * flow; the callback stays defensive so command/mouse-free paths behave the same. */
+        const text = reference
+          ? messageText(d, 'gotoMissingRange', 'This formula is missing a range reference or a defined name.')
+          : messageText(d, 'gotoTextNotValid', 'The text you entered is not a valid reference or defined name.');
+        d.showMessageBox(text, 'SpreadJS Designer', 1);
         return;
       }
+      // TASK 149 (ex/goto-ref-cross-ok, official): a `Sheet!ref` target ACTIVATES that sheet first.
+      const wb = d.getWorkbook();
+      const targetIndex = wb.getSheetIndex(resolved.sheet.name());
+      if (targetIndex >= 0 && wb.getActiveSheetIndex() !== targetIndex) wb.setActiveSheetIndex(targetIndex);
       resolved.sheet.setActiveCell(resolved.bounds.row, resolved.bounds.col);
       applySelection(d, resolved.sheet, [resolved.bounds], resolved.bounds);
       if (resolved.name) d.setNameBoxSelection(resolved.name, resolved.bounds.row, resolved.bounds.col);
       d.invalidate();
+    }, undefined, (data) => {
+      /* TASK 149 (ex/goto-ref-empty/bad-ok, official): the trial validates on OK — the dialog STAYS
+       * open and a 'SpreadJS Designer' message box names the exact failure. */
+      const reference = String(data.reference ?? '').trim();
+      if (!reference) {
+        d.showMessageBox(messageText(d, 'gotoTextNotValid', 'The text you entered is not a valid reference or defined name.'), 'SpreadJS Designer', 1);
+        return false;
+      }
+      if (!resolveReference(d, reference)) {
+        d.showMessageBox(messageText(d, 'gotoMissingRange', 'This formula is missing a range reference or a defined name.'), 'SpreadJS Designer', 1);
+        return false;
+      }
+      return true;
     });
 }
 /** Go To Special: the trial's `Select` groups; OK applies the computed selection. */
@@ -128,7 +167,10 @@ export function showGoToSpecial(d: Designer): void {
     (data) => {
       const result = computeSpecialSelection(d, data as never);
       if (!result) {
-        d.showMessageBox(messageText(d, 'noCellsFound', 'No cells were found.'), 'SpreadJS Designer', 2);
+        // TASK 149 (ex/gotospecial r-Objects-ok, official): the trial's "Objects" group answers with
+        // its own 'No objects found' box; every other group keeps 'No cells were found.'.
+        const empty = String((data as { option?: string }).option ?? '') === 'objects';
+        d.showMessageBox(messageText(d, empty ? 'noObjectsFound' : 'noCellsFound', empty ? 'No objects found' : 'No cells were found.'), 'SpreadJS Designer', 2);
         return;
       }
       const sheet = activeSheet(d);
@@ -175,18 +217,38 @@ export function showNewName(d: Designer, previousId?: string): void {
   // Opened from the Name Manager: the trial returns to that dialog afterwards.
   const returnToManager = d.dialog?.name === (TemplateNames.NameManagerDialogTemplate ?? 'nameManagerDialogTemplate');
   const previous = definedNames(wb).find((item) => item.id === previousId);
-  const scopes = [{ text: resolveText('${res.findDialog.workBook}', d.resources) || 'Workbook', value: 'Workbook' }, ...Array.from({ length: wb.getSheetCount() }, (_, i) => ({ text: wb.getSheet(i).name(), value: wb.getSheet(i).name() }))];
+  const scopes = [{ text: resolveText('${res.dialogs.workbook}', d.resources) || 'Workbook', value: 'Workbook' }, ...Array.from({ length: wb.getSheetCount() }, (_, i) => ({ text: wb.getSheet(i).name(), value: wb.getSheet(i).name() }))];
   const sheetReference = /^[A-Za-z_][\w.]*$/.test(sheet.name()) ? sheet.name() : `'${sheet.name().replace(/'/g, "''")}'`;
+  /* TASK 146 (functions/defineName val "New Name - Refer to:"): the trial prefills the whole
+   * selection ("=Data!$B$2:$C$5"), not just the active cell. */
+  const sel = (sheet.getSelections?.() ?? []).find((range: { row?: number; col?: number; rowCount?: number; colCount?: number } | null) => !!range && (range.rowCount ?? 0) > 0 && (range.colCount ?? 0) > 0);
+  const refers = sel
+    ? `=${sheetReference}!$${columnName(sel.col ?? col)}$${(sel.row ?? row) + 1}:$${columnName((sel.col ?? col) + (sel.colCount ?? 1) - 1)}$${(sel.row ?? row) + (sel.rowCount ?? 1)}`
+    : `=${sheetReference}!$${columnName(col)}$${row + 1}`;
   d.showDialog(TemplateNames.NewNameTemplate ?? 'newNameTemplate', {
-    // TASK 108 (trial probe): editing an existing name opens the same dialog titled "Edit Name".
-    name: previous?.name ?? '', refersTo: previous?.refersTo ?? `=${sheetReference}!$${columnName(col)}$${row + 1}`,
+    // TASK 108 (trial probe): editing an existing name opens the same dialog titled "Edit Name";
+    // a NEW name keeps the template's own title (TASK 146 struct battery: "New Name on both sides";
+    // the TASK 149 "New Name - Refer to:" label is covered by the DialogHost title seeding, F148).
+    name: previous?.name ?? '', refersTo: previous?.refersTo ?? refers,
     comment: previous?.comment ?? '', scope: previous?.scope ?? 'Workbook', scopes,
     dialogTitle: previous ? messageText(d, 'editNameTitle', 'Edit Name') : undefined,
-  }, (data) => { saveDefinedName(wb, data, previousId); if (returnToManager) showNameManager(d); else d.invalidate(); },
+  }, (data) => {
+    // TASK 149 (ex/new-name-bad-ref-ok, official): an unparseable Refer to closes the dialog and
+    // stores nothing — no message box.
+    try { saveDefinedName(wb, data, previousId, { row, col }); } catch { /* trial: silent */ }
+    if (returnToManager) showNameManager(d); else d.invalidate();
+  },
   (error) => { if ((error as Error)?.message === 'Cancelled') { if (returnToManager) showNameManager(d); } else d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
   (data) => {
     try { validateDefinedName(wb, data, previousId); return true; }
-    catch (error) { d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); return false; }
+    catch (error) {
+      // TASK 149 (ex/new-name dup-name/bad-name/empty-name-ok, official): 'SpreadJS Designer' box,
+      // OK only, the dialog stays open behind it.
+      const e = error as Error & { messageKey?: string };
+      const fallback = String(e?.message ?? error);
+      d.showMessageBox(e?.messageKey ? messageText(d, e.messageKey, fallback) : fallback, 'SpreadJS Designer', 1);
+      return false;
+    }
   });
 }
 export function deleteName(d: Designer, id: string): void {
@@ -208,6 +270,7 @@ export function showDataValidation(d: Designer): void {
   const sheet = activeSheet(d), { row, col } = topCell(sheet);
   const validator = sheet.getDataValidator(row, col);
   const data: Record<string, unknown> = { ...validationDefaults };
+  data.highlightColor = '#FF0000'; // TASK 146 battery (validation/dataValidation): the trial's dialog installs `#FF0000`, the raw API default stays `red`.
   if (validator) {
     const types = recordView(d.gc.Spread.Sheets.DataValidation.CriteriaType);
     const labels: Record<string, string> = { wholeNumber: 'Whole number', decimalValues: 'Decimal', list: 'List', date: 'Date', time: 'Time', textLength: 'Text length', custom: 'Custom' };
@@ -231,16 +294,114 @@ export function showDataValidation(d: Designer): void {
     }
   }
   d.showDialog(TemplateNames.DataValidationDialogTemplate ?? 'dataValidationDialogTemplate', data,
-    (data) => d.runUndoable('applyDataValidation', { data }), (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'dataValidation', 'Data Validation'), 3); });
+    (submitted) => {
+      /* TASK 146 battery (validation/dataValidation): the trial's dialog passes numeric bounds through to the
+       * validator (`expected: 1`, not `"1"`); a plain numeric string is coerced, formulas stay text.
+       * TASK 149 (ex/dv-settings-textlen-between-official): Text length bounds stay STRINGS ("2"/"5"). */
+      const coerceKind = String(submitted.validationType ?? '') !== 'Text length';
+      const coerce = (value: unknown): unknown => {
+        const text = String(value ?? '').trim();
+        return coerceKind && text !== '' && !text.startsWith('=') && isFinite(Number(text)) ? Number(text) : value;
+      };
+      /* TASK 149 (ex/dv-settings-date-pair-ok, official): a typed date is stored as the trial's OADate
+       * marker ("/OADate(46023)/" for 1/1/2026) — handing the core a Date serializes exactly that. */
+      const asDate = (value: unknown): unknown => {
+        const text = String(value ?? '').trim();
+        if (!text || text.startsWith('=')) return value;
+        const stamp = Date.parse(text);
+        return Number.isNaN(stamp) ? value : new Date(stamp);
+      };
+      const temporal = String(submitted.validationType ?? '') === 'Date';
+      const prepared: DialogData = {
+        ...submitted,
+        source: temporal ? asDate(coerce(submitted.source)) : coerce(submitted.source),
+        formula1: temporal ? asDate(coerce(submitted.formula1)) : coerce(submitted.formula1),
+        formula2: temporal ? asDate(coerce(submitted.formula2)) : coerce(submitted.formula2),
+      };
+      d.runUndoable('applyDataValidation', { data: prepared });
+    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'dataValidation', 'Data Validation'), 3); },
+    (submitted) => {
+      /* TASK 146 battery (validation/dataValidation, official probe): with a two-value criteria
+       * (`between`/`not between`) the trial refuses OK — message box "You must enter both a Maximum
+       * and a Minimum." — and keeps the Data Validation dialog open. */
+      const kind = String(submitted.validationType ?? 'Any value');
+      const operator = Number(submitted.operator ?? 0);
+      const twoValue = kind === 'Whole number' || kind === 'Decimal' || kind === 'Date' || kind === 'Time' || kind === 'Text length';
+      const empty = (v: unknown) => String(v ?? '').trim() === '';
+      /* TASK 149 (ex/dv-settings-allow-*-official): the trial validates every criteria on OK and
+       * keeps the dialog open — per-kind messages ("You must enter a Source." for List,
+       * "You must enter a Formula." for Custom, "You must enter both an End Date and a Start
+       * Date." for a half-filled Date pair, the Maximum/Minimum pair message otherwise). */
+      if (kind === 'List' && empty(submitted.source)) {
+        d.showMessageBox(messageText(d, 'youMustEnterASource', 'You must enter a Source.'), 'SpreadJS Designer', 1);
+        return false;
+      }
+      if (kind === 'Custom' && empty(submitted.source)) {
+        d.showMessageBox(messageText(d, 'youMustEnterAFormula', 'You must enter a Formula.'), 'SpreadJS Designer', 1);
+        return false;
+      }
+      if (twoValue && (operator === 6 || operator === 7) && (empty(submitted.source) || empty(submitted.formula2))) {
+        const pairMessage = kind === 'Date' ? messageText(d, 'youMustEnterBothAnEndDateAndAStartDate', 'You must enter both an End Date and a Start Date.')
+          : messageText(d, 'youMustEnterBothAMaximumAndAMinimum', 'You must enter both a Maximum and a Minimum.');
+        d.showMessageBox(pairMessage, 'SpreadJS Designer', 1);
+        return false;
+      }
+      return true;
+    });
 }
 /** Custom Sort dialog. The trial keeps the level list for the whole session. */
 export function showSort(d: Designer): void {
+  /* TASK 135 battery (customSortData/customSortEditing.after.sel): opening the Sort
+   * dialog moves the sheet selection down by one row (the trial treats the first
+   * row as the header: A1:C5 → A2:C5, active cell A2) — before computing the levels. */
+  const sortSheet = activeSheet(d);
+  const sortSel = sortSheet.getSelections()[0];
   const data = sortDataFromSelection(d, d._sortSettings);
+  /* TASK 146 battery (customSortData/cancel): the trial only moves the selection when it
+   * INCLUDES the region's header row (A1:C5 → A2:C5). A selection that already starts below
+   * the header (B2:C5 in the A1:C5 block) is left untouched, so a Cancel leaves the workbook
+   * unchanged. */
+  const sortRegion = data.region as Bounds;
+  if (sortSel && sortSel.row >= 0 && sortSel.col >= 0 && sortSel.rowCount > 1 && sortSel.colCount > 0 && data.hasHeaders === true && sortSel.row === sortRegion.row && sortRegion.rowCount > 1) {
+    // setActiveCell FIRST, then setSelection: our core (like the official) collapses an
+    // existing range to the active cell when setActiveCell runs after setSelection, which
+    // would leave the launcher showing only A2 instead of the A2:C5 data block.
+    sortSheet.setActiveCell(sortSel.row + 1, sortSel.col);
+    sortSheet.setSelection(sortSel.row + 1, sortSel.col, sortSel.rowCount - 1, sortSel.colCount);
+  }
   d.showDialog(TemplateNames.CustomSortDialogTemplate ?? 'customSortDialogTemplate', data,
     (submitted) => {
+      // TASK 146 battery (sort-filter/customSortData, official): OK with an incomplete level applies
+      // NOTHING — the dialog stays open (the preValidate hook below answers the trial's box in the
+      // live flow; this guard keeps direct/command commits equally inert for the same input).
+      if (!Array.isArray(submitted.levels) || !(submitted.levels as SortLevel[]).every((level) => (level.column ?? -1) >= 0)) return;
       d._sortSettings = { levels: submitted.levels as SortLevel[], hasHeaders: submitted.hasHeaders as boolean, byRows: submitted.byRows as boolean };
       d.runUndoable('applySort', { data: submitted });
-    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'sort', 'Sort'), 3); });
+      /* TASK 149 (ex/sort-headersel full-az-ok, official): after a successful sort the trial expands
+       * the selection to the whole sorted region (header row included) and clears the active cell
+       * (JSON `activeRow`/`activeCol` go missing); when the selection already equalled the region it
+       * stays untouched. */
+      const region = submitted.region as Bounds;
+      const sheet = activeSheet(d);
+      const current = sheet.getSelections()[0];
+      if (region && region.row >= 0 && current && (current.row !== region.row || current.col !== region.col || current.rowCount !== region.rowCount || current.colCount !== region.colCount)) {
+        sheet.setSelection(region.row, region.col, region.rowCount, region.colCount);
+        // The trial clears the active cell (its JSON then omits activeRow/activeCol as null) — in
+        // the core that is the internal active slot set to null (getActive*Index then reads 0).
+        const owner = sheet as unknown as { activeRow: number | null; activeCol: number | null };
+        owner.activeRow = null;
+        owner.activeCol = null;
+      }
+    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'sort', 'Sort'), 3); },
+    // TASK 146 battery (sort-filter/customSortData, official probe): OK with a level whose "Sort by"
+    // column was never chosen does NOT close the trial's dialog — it silently refuses to apply.
+    // TASK 149 (ex/sort by-empty/headers-off/add-level-ok, official): the refusal answers with the
+    // trial's message box 'All sort criteria must have a column or row specified…'.
+    (submitted) => {
+      const complete = !Array.isArray(submitted.levels) || (submitted.levels as SortLevel[]).every((level) => (level.column ?? -1) >= 0);
+      if (!complete) d.showMessageBox(messageText(d, 'sortCriteriaMissingColumn', 'All sort criteria must have a column or row specified. Check the selected sort criteria and try again.'), 'SpreadJS Designer', 1);
+      return complete;
+    });
 }
 /**
  * TASK 108 (trial probe): the Group.../Ungroup... dialogs — one card, Rows/Columns radios,

@@ -135,6 +135,21 @@ function serialDate(value: unknown): Date | null {
   if (typeof value === 'string' && value) {
     const match = /^\/OADate\((-?[\d.]+)\)\/$/.exec(value);
     if (match) return serialDate(Number(match[1]));
+    // TASK 134 (battery 5 `dvDate.ok`): the trial accepts a plain ISO date text as the expected
+    // value — `createDateValidator(greaterThan, '2024-01-01')` validates a later Date as true.
+    const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]([\d:.]+))?$/.exec(value);
+    if (iso) {
+      const d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      if (iso[4]) {
+        const [hh, mm = 0, ss = 0] = iso[4].split(':').map(Number);
+        d.setHours(hh, mm, ss);
+      }
+      return d;
+    }
+    if (/^\d{1,2}:\d{2}$/.test(value)) {
+      const [hh, mm] = value.split(':').map(Number);
+      return new Date(1970, 0, 1, hh, mm);
+    }
   }
   return null;
 }
@@ -324,12 +339,19 @@ export class Condition {
   toJSON(): JsonRecord {
     const json: JsonRecord = { conType: this.conType };
     if (this.cmp !== undefined) json.compareType = this.cmp;
-    if (this.one) { json.item1 = this.one.toJSON(); if (!this.ranges_.length || this.one.conType === 13) delete (json.item1 as JsonRecord).ignoreBlank; }
-    if (this.two) { json.item2 = this.two.toJSON(); if (!this.ranges_.length || this.two.conType === 13) delete (json.item2 as JsonRecord).ignoreBlank; }
+    // TASK 146 battery (validation/dataValidation, official probe): the trial keeps `ignoreBlank` on the
+    // outer condition only — the `item1`/`item2` halves of a composite never carry it.
+    if (this.one) { json.item1 = this.one.toJSON(); delete (json.item1 as JsonRecord).ignoreBlank; }
+    if (this.two) { json.item2 = this.two.toJSON(); delete (json.item2 as JsonRecord).ignoreBlank; }
+    const relation = !!(this.one || this.two);
+    // TASK 134 (battery 5 `dvFormula.json`, probe `num`): the trial writes `ignoreBlank` right
+    // after the compare/item keys and before `expected`/`formula`; only relation conditions carry
+    // it last, after both items.
+    if (!relation && this.args.ignoreBlank !== undefined) json.ignoreBlank = this.args.ignoreBlank;
     for (const key of ['expected', 'formula', 'expectTypeId', 'customValueType', 'integerValue', 'type', 'isPercent'])
       if (this.args[key] !== undefined && !(key === 'integerValue' && !this.args[key])) json[key] = serializeValue(this.args[key]);
     if (this.treatNullAsZero_) json.treatNullValueAsZero = true;
-    if (this.args.ignoreBlank !== undefined) json.ignoreBlank = this.args.ignoreBlank;
+    if (relation && this.args.ignoreBlank !== undefined) json.ignoreBlank = this.args.ignoreBlank;
     if (this.args.ignoreCase !== undefined) json.ignoreCase = this.args.ignoreCase;
     if (this.args.useWildCards !== undefined) json.useWildCards = this.args.useWildCards;
     if (this.ranges_.length)
@@ -439,6 +461,12 @@ export class Condition {
           if (!this.ignoreBlank_) return zero;
         }
         if (this.args.integerValue && !Number.isInteger(asNumber(actual))) return false;
+        // TASK 139 (battery `g1.filter_api`, official `Condition(1 /* numberCondition */,
+        // {compareType: 0, expected: 'odd'})` hides EVERY row, probe `evaluate -> false`): the
+        // trial's numberCondition compares NUMBERS — a non-numeric actual never matches, so text
+        // rows are filtered out even when the text equals the expected value. cellValueCondition
+        // keeps the loose comparison (the CF cellValue rules match text values on the trial).
+        if (this.conType === ConditionType.numberCondition) return compareNumbers(actualNumber, asNumber(expected), this.cmp ?? Compare.equalsTo);
         return compareValues(actual, expected, this.cmp ?? Compare.equalsTo);
       }
       case ConditionType.textCondition: {
@@ -496,6 +524,11 @@ export class Condition {
         const actualFraction = timeFraction(actual);
         const expectedFraction = timeFraction(expected);
         if (!Number.isFinite(actualFraction) || !Number.isFinite(expectedFraction)) return false;
+        // TASK 134 (battery 5 `createTimeValidator` JSON): the trial's own between form stores
+        // item1=5 / item2=3 (lower bound 5 = "at or after", upper bound 3 = "at or before");
+        // evaluated that way the trial's boundary results match. Known gap: the trial's
+        // single-comparison time forms store 4/2 (see battery 5 `timeCon`), whose boundary
+        // semantics could not be pinned down on the trial without ambiguity.
         const cmp = this.cmp ?? DateCompare.equalsTo;
         return cmp === DateCompare.equalsTo
           ? actualFraction === expectedFraction

@@ -3,7 +3,8 @@
 /**
  * TASK 121: keyboard-only operation of the Designer dialogs and menus on Windows.
  * The expectations were measured on the trial at apps/designer-compare `?side=official
- * &platform=win`: opening a dialog moves focus into its body and closing restores it;
+ * &platform=win`: opening a dialog moves focus into its body (TASK 148 re-measurement: closing
+ * does NOT restore focus — the trial leaves document.activeElement at BODY);
  * Enter activates the dialog's DEFAULT button (OK on Format Cells, the non-closing
  * "Find Next" on Find and Replace); Escape closes without applying; Space toggles
  * check boxes; arrow keys drive radio groups, combo-box popups, tab strips and the
@@ -50,7 +51,7 @@ function fakeDesigner(template: any, data: any = {}) {
 }
 
 describe('DialogHost keyboard model', () => {
-  it('focuses the first control of the dialog body on open and restores focus on close', () => {
+  it('focuses the first control of the dialog body on open (TASK 148: the trial leaves focus on BODY after close — no restore)', () => {
     const designer = fakeDesigner({ title: 'T', content: [{ type: 'TextEditor', bindingPath: 'value' }] });
     const trigger = document.createElement('button');
     document.body.append(trigger);
@@ -59,7 +60,10 @@ describe('DialogHost keyboard model', () => {
     act(() => root.render(React.createElement(DialogHost, { designer })));
     expect(document.activeElement).toBe(host.querySelector('.gc-dialog-content input'));
     act(() => root.unmount());
-    expect(document.activeElement).toBe(trigger);
+    // TASK 148 (real focus measurement on the trial: ribbon input focused, open Row Height, Escape):
+    // the trial does NOT return focus to the element that had it before the dialog opened —
+    // document.activeElement is BODY afterwards. We match the trial (it was our invention before).
+    expect(document.activeElement).toBe(document.body);
     trigger.remove();
   });
 
@@ -118,7 +122,7 @@ describe('DialogHost keyboard model', () => {
     act(() => root.unmount());
   });
 
-  it('arrow keys move between the tabs of a tabbed dialog (the active tab is the only Tab stop)', () => {
+  it('the tab strip contributes no Tab stops and arrows do not switch tabs (TASK 148 trial model)', () => {
     const designer = fakeDesigner({
       title: 'T',
       content: [{
@@ -131,14 +135,22 @@ describe('DialogHost keyboard model', () => {
     });
     const root = createRoot(host);
     act(() => root.render(React.createElement(DialogHost, { designer })));
+    // TASK 148 (real mouse/keyboard probe on the trial): every tab is tabIndex=-1 (the tab walk
+    // never visits a tab), the active tab is marked by the `selected` class (no aria-selected),
+    // and an ArrowRight on a focused (programmatically focused) tab does NOT switch tabs.
     const tabs = [...host.querySelectorAll('[role=tab]')] as HTMLElement[];
-    expect(tabs[0]!.tabIndex).toBe(0);
-    expect(tabs[1]!.tabIndex).toBe(-1);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([-1, -1]);
+    expect(tabs[0]!.getAttribute('aria-selected')).toBeNull();
+    expect(tabs[0]!.className).toContain('selected');
     act(() => tabs[0]!.focus());
     key(tabs[0]!, 'ArrowRight');
     const tabsAfter = [...host.querySelectorAll('[role=tab]')] as HTMLElement[];
-    expect(tabsAfter[1]!.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tabsAfter[1]);
+    expect(tabsAfter[0]!.className).toContain('selected');
+    expect(tabsAfter[1]!.className).not.toContain('selected');
+    // clicking the other tab still switches (the trial's mouse model)
+    act(() => tabsAfter[1]!.click());
+    const tabsClicked = [...host.querySelectorAll('[role=tab]')] as HTMLElement[];
+    expect(tabsClicked[1]!.className).toContain('selected');
     expect(designer.closeDialog).not.toHaveBeenCalled();
     act(() => root.unmount());
   });
@@ -203,8 +215,11 @@ describe('CustomRadio group keyboard model', () => {
       })));
     }
     act(() => root.render(React.createElement(Zoom)));
-    const radios = () => [...host.querySelectorAll<HTMLElement>('[role=radio]')];
+    // TASK 148 (real-event DOM probe on the trial): the radios are native inputs (no role attr),
+    // every one a Tab stop, class `gc-radio-button` like the trial.
+    const radios = () => [...host.querySelectorAll<HTMLInputElement>('input.gc-radio-button')];
     expect(radios().map((r) => r.tabIndex)).toEqual([0, 0, 0]);
+    expect(radios()[1]!.checked).toBe(true);
     act(() => radios()[1]!.focus());
     key(radios()[1]!, 'ArrowDown');
     expect(choice).toBe('75');
@@ -227,6 +242,9 @@ describe('CustomCheckbox keyboard model', () => {
     }
     act(() => root.render(React.createElement(Box)));
     const box = host.querySelector<HTMLElement>('[role=checkbox]')!;
+    // TASK 148 (real-event DOM probe on the trial): the role=checkbox box is tabIndex=-1 (the
+    // trial's `.check-box-container` is not a Tab stop); Space still works when it has focus.
+    expect(box.tabIndex).toBe(-1);
     key(box, ' ');
     expect(checked).toBe(true);
     expect(box.getAttribute('aria-checked')).toBe('true');
@@ -270,19 +288,23 @@ describe('Format Cells dialog (real body, TASK 121)', () => {
     const active = document.activeElement as HTMLElement;
     expect(active.getAttribute('role')).toBe('option');
     expect(active.textContent!.trim()).toBe('General');
-    // arrows move selection + caret
+    // TASK 148 (real keyboard on the trial): arrows drive the selection but the re-render moves
+    // focus to BODY (the trial blurs too — task148-dialog-frame.test.ts keeps the DOM probe).
     key(active, 'ArrowDown');
     const sel = host.querySelector('.gc-num-cat-item.selected')!;
     expect(sel.textContent!.trim()).toBe('Number');
-    expect(document.activeElement).toBe(sel);
-    // the tab strip contributes exactly one Tab stop and arrows switch it
+    expect(document.activeElement).toBe(document.body);
+    // TASK 148 (real keyboard on the trial): the tab strip contributes NO Tab stop (every tab is
+    // tabIndex=-1), has no aria-selected (the `selected` class marks the active tab) and an
+    // ArrowRight on a tab does NOT switch tabs.
     const tabs = [...host.querySelectorAll('[role=tab]')] as HTMLElement[];
-    expect(tabs.filter((t) => t.tabIndex === 0)).toHaveLength(1);
+    expect(tabs.filter((t) => t.tabIndex === 0)).toHaveLength(0);
+    expect(tabs.every((t) => t.getAttribute('aria-selected') === null)).toBe(true);
     act(() => tabs[0]!.focus());
     key(tabs[0]!, 'ArrowRight');
     const tabsAfter = [...host.querySelectorAll('[role=tab]')] as HTMLElement[];
-    expect(document.activeElement).toBe(tabsAfter[1]);
-    expect(tabsAfter[1]!.getAttribute('aria-selected')).toBe('true');
+    expect(tabsAfter[0]!.className).toContain('selected');
+    expect(tabsAfter[1]!.className).not.toContain('selected');
     expect(designer.closeDialog).not.toHaveBeenCalled();
     act(() => root.unmount());
   });

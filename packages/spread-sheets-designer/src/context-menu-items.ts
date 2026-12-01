@@ -130,7 +130,7 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
     if (clip === 'copy') items.push({ id: 'insertCopiedCells', label: cm('insertCopiedCells'), action: () => { select(); d.runUndoable('insertCopiedCellsDirection', { direction: isRow ? 'down' : 'right' }); } });
     if (clip === 'cut') items.push({ id: 'insertCutCells', label: cm('insertCutCells'), action: () => { select(); d.runUndoable('insertCutCellsDirection', { direction: isRow ? 'down' : 'right' }); } });
     items.push(
-      { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'ribbon-button-format', action: () => { select(); d.showFormatCells(); } },
+      { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'context-format-cells', action: () => { select(); d.showFormatCells(); } },
     );
     // The trial shows "Transform Cells..." on both header menus; a header fully inside a
     // table behaves like a table cell and the trial suppresses it there (.probe/t51 evidence:
@@ -162,10 +162,10 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
       // With a table on the sheet the trial swaps "Transform Cells..." for a Table submenu
       // placed before Format Cells (.probe/t51/out/official/m2-corner.png).
       items.push(tableItem(d, sheet, tableAt(sheet, 0, 0)?.table ?? cornerTable));
-      items.push({ id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'ribbon-button-format', action: () => d.showFormatCells() });
+      items.push({ id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'context-format-cells', action: () => d.showFormatCells() });
     } else {
       items.push(
-        { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'ribbon-button-format', action: () => d.showFormatCells() },
+        { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'context-format-cells', action: () => d.showFormatCells() },
         { id: 'transform', label: cm('transformCells'), icon: 'context-transform-cells', action: () => d.showTransformCells() },
       );
     }
@@ -178,7 +178,19 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
   }
 
   if (menu.kind === 'cell') {
-    const inTable = tableAt(sheet, menu.row, menu.col);
+    // TASK 147 (battery key menus.wholeSheetCell): the trial picks the table-style menu (plain
+    // Insert/Delete + Table submenu, no Transform Cells) when the SELECTION touches a table —
+    // not only when the right-clicked cell is inside one. Right-clicking an empty cell with the
+    // whole sheet selected gives the table menu; a plain multi-cell range outside a table keeps
+    // the dialog-style Insert.../Delete... + Transform Cells.
+    const touchesTable = (t: Table): boolean => sheet.getSelections().some((s) => {
+      const r = t.range();
+      const sr = s.row < 0 ? 0 : s.row, src = s.row < 0 || s.rowCount < 0 ? sheet.getRowCount() : s.rowCount;
+      const sc = s.col < 0 ? 0 : s.col, scc = s.col < 0 || s.colCount < 0 ? sheet.getColumnCount() : s.colCount;
+      return sr < r.row + r.rowCount && sr + src > r.row && sc < r.col + r.colCount && sc + scc > r.col;
+    });
+    const selectionTable = sheet.tables.all().find(touchesTable);
+    const inTable = tableAt(sheet, menu.row, menu.col) ?? (selectionTable ? { table: selectionTable, range: selectionTable.range() } : null);
     // Pivot-table range behaves like a menu-wise table: the trial suppresses
     // "Transform Cells..." there (.probe/t51/out/official/menu-pivot-sub7.png).
     // T55 pass 2 Custom Sort rule: the live trial keeps "Custom Sort..." ENABLED for plain,
@@ -226,17 +238,17 @@ export function buildContextItems(d: Designer, menu: ContextMenuState): ContextI
       );
     } else {
       items.push(
-        { id: 'newThreadedComment', label: cm('newThreadedComment'), icon: 'ribbon-button-review-newThreadedComment', action: run(() => d.commentUi().openThread()) },
+        { id: 'newThreadedComment', label: cm('newThreadedComment'), icon: 'context-new-threaded-comment', action: run(() => d.commentUi().openThread()) },
         { id: 'insertComment', label: cm('insertComment'), icon: 'context-insert-comment', action: run(() => d.commentUi().insertComment()) },
       );
     }
     items.push(
-      { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'ribbon-button-format', action: run(() => d.showFormatCells()) },
+      { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), icon: 'context-format-cells', action: run(() => d.showFormatCells()) },
     );
     if (!inTable && !inPivot) items.push({ id: 'transform', label: cm('transformCells'), icon: 'context-transform-cells', action: run(() => d.showTransformCells()) });
     items.push(
-      { id: 'link', label: cm('link'), icon: 'ribbon-button-hyperlink', action: run(() => d.showHyperlink()) },
-      { id: 'richText', label: cm('richText'), action: run(() => d.showRichTextDialog(menu.row, menu.col)) },
+      { id: 'link', label: cm('link'), icon: 'context-link', action: run(() => d.showHyperlink()) },
+      { id: 'richText', label: cm('richText'), icon: 'context-rich-text', action: run(() => d.showRichTextDialog(menu.row, menu.col)) },
       { id: 'defineName', label: cm('defineName'), action: run(() => d.showNewName()) },
       { id: 'tag', label: cm('tag'), action: run(() => d.showCellTagDialog(menu.row, menu.col)) },
       { id: 'defaultValue', label: cm('defaultValue'), action: run(() => d.showDefaultValueDialog(menu.row, menu.col)) },

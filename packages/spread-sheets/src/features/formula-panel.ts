@@ -96,7 +96,11 @@ export class FormulaEditor {
   attach(workbook: Workbook): void {
     this.detachEvents();
     this.wb = workbook;
-    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged]) workbook.bind(event, this.bound);
+    // TASK 137 (measured on the official trial): the panel follows the active cell — user
+    // selections come via `SelectionChanged`, a programmatic `setActiveCell` only announces the
+    // runtime-internal `EnterCellInternal`, and a programmatic `setSelection` announces neither,
+    // which is exactly what the official formula bar ignores.
+    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.EnterCellInternal]) workbook.bind(event, this.bound);
     this.refresh();
   }
 
@@ -106,7 +110,7 @@ export class FormulaEditor {
 
   private detachEvents(): void {
     if (!this.wb) return;
-    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged]) this.wb.unbind(event, this.bound);
+    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.EnterCellInternal]) this.wb.unbind(event, this.bound);
     this.wb = undefined;
   }
 
@@ -182,6 +186,7 @@ export class FormulaEditor {
     this.wb.commandManager().execute({
       cmd: 'editCell', row, col, sheetName: sheet.name(),
       newValue: value.startsWith('=') ? value : new GeneralFormatter().parse(value),
+      editText: value,
     });
   }
 

@@ -31,8 +31,10 @@ describe('commands and undo', () => {
     um.clear();
     expect(um.canUndo()).toBe(false);
     expect(um.canRedo()).toBe(false);
-    expect(um.undo()).toBe(false);
-    expect(um.redo()).toBe(false);
+    // TASK 139 (battery `g4.undo_on_empty`, official `u1.ret`/`u2.ret`): the trial's
+    // `undoManager().undo()/redo()` return `true` even with an empty stack.
+    expect(um.undo()).toBe(true);
+    expect(um.redo()).toBe(true);
   });
   it('undoes and redoes built-in edits including formula state', () => {
     const wb = new Workbook(),
@@ -68,7 +70,12 @@ describe('commands and undo', () => {
     um.clear();
     wb.options.allowUndo = false;
     cm.execute({ cmd: 'editCell', row: 0, col: 0, newValue: 4 });
-    expect(um.canUndo()).toBe(false);
+    // TASK 139 (battery `g4.allowUndo_off`, official cmds=['editCell'] + stack 1/1/1/1):
+    // the trial keeps recording with allowUndo=false, but undo()/redo() are blocked no-ops.
+    expect(um.canUndo()).toBe(true);
+    expect(um.undo()).toBe(true);
+    expect(wb.getSheet(0).getValue(0, 0)).toBe(4);
+    expect(um.getUndoStack()).toHaveLength(1);
     cm.register('fail', { canUndo: true, execute: () => false }, 65, true);
     expect(cm.execute({ cmd: 'fail' })).toBe(false);
     expect(cm.shortcuts.get('65:1:0:0:0')).toBe('fail');

@@ -40,6 +40,8 @@ describe('tables', () => {
     const json = table.toJSON();
     expect(json.name).toBe('T');
     expect(json.style).toBe('medium2');
+    // Supervisor probe 2026-11-30 (official, `tables.add` then `toJSON()`): the unset reserved element is an OWN member whose
+    // value is `undefined` (TASK 111 raw measurement, TASK 146); the TASK 144 battery had normalised it to null.
     expect(json.reservedElement).toBeUndefined();
     expect(Object.keys(json)).toContain('reservedElement');
   });
@@ -215,7 +217,10 @@ describe('filters', () => {
     const filter = new SS.Filter.HideRowFilter(new Range(0, 0, 4, 1));
     sheet.rowFilter(filter);
     expect(sheet.rowFilter()).toBe(filter);
-    expect(filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 'Beta' }))).toBeUndefined();
+    // TASK 139 (battery `g1.filter_api`, official `Condition(1 /* numberCondition */,
+    // {compareType: 0, expected: 'odd'})` hides EVERY row): the trial's numberCondition compares
+    // NUMBERS, so a text cell never matches it; the value-matching filter is a cellValueCondition.
+    expect(filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(SS.ConditionalFormatting.ConditionType.cellValueCondition, { compareType: 0, expected: 'Beta' }))).toBeUndefined();
     filter.filter(0);
     expect(filter.isRowFilteredOut(1)).toBe(true);
     expect(filter.isRowFilteredOut(2)).toBe(false);
@@ -224,6 +229,12 @@ describe('filters', () => {
     filter.filter(0);
     filter.reset();
     expect(filter.isFiltered(0)).toBe(false);
+    // The numberCondition half of the probe: a separate filter over the same text column.
+    const strict = new SS.Filter.HideRowFilter(new Range(0, 0, 4, 1));
+    sheet.rowFilter(strict);
+    strict.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 'Beta' }));
+    strict.filter(0);
+    expect([1, 2, 3].map((r) => strict.isRowFilteredOut(r))).toEqual([true, true, true]);
   });
 
   it('sorts values and styles but keeps formulas in place', () => {
@@ -369,7 +380,9 @@ describe('data validation', () => {
     const validator = SS.DataValidation.createListValidator('x,y');
     sheet.setDataValidator(1, 1, 3, 2, validator);
     expect(sheet.getDataValidator(2, 2)).toBe(validator);
-    expect(sheet.getDataValidator(0, 0)).toBeNull();
+    // TASK 134 (battery 5 `dvRemove.v0`, trial probe): a cell without a validator answers
+    // `undefined` on both sides, not null.
+    expect(sheet.getDataValidator(0, 0)).toBeUndefined();
   });
 });
 
@@ -508,13 +521,20 @@ describe('M4 events', () => {
   it('emits comment and validation events', () => {
     const workbook = new Workbook();
     const sheet = workbook.getActiveSheet();
+    // TASK 137 (measured on the official trial): `comments.add` fires `CellChanged` with
+    // propertyName 'comment' (never `CommentChanged`), `comment.text()` fires `CommentChanged`
+    // with propertyName 'text', and `comments.remove` fires `CommentRemoved` followed by
+    // `CellChanged('comment')` with NO `CommentRemoving` (UI-only). Same strength: the exact
+    // sequence (including the absence of 'removing') is asserted.
     const comments: string[] = [];
-    sheet.bind(SS.Events.CommentChanged, () => comments.push('changed'));
+    sheet.bind(SS.Events.CommentChanged, (_s: unknown, e: { propertyName?: string }) => comments.push('changed:' + String(e?.propertyName)));
     sheet.bind(SS.Events.CommentRemoving, () => comments.push('removing'));
     sheet.bind(SS.Events.CommentRemoved, () => comments.push('removed'));
-    sheet.comments.add(0, 0, 'x');
+    sheet.bind(SS.Events.CellChanged, (_s: unknown, e: { propertyName?: string }) => { if (e?.propertyName === 'comment') comments.push('cell:comment'); });
+    const comment = sheet.comments.add(0, 0, 'x');
+    comment.text('y');
     sheet.comments.remove(0, 0);
-    expect(comments).toEqual(['changed', 'removing', 'removed']);
+    expect(comments).toEqual(['cell:comment', 'changed:text', 'removed', 'cell:comment']);
 
     let validationError = 0;
     sheet.bind(SS.Events.ValidationError, () => validationError++);
@@ -554,7 +574,9 @@ describe('M3 gap fixes', () => {
     sheet.setValue(0, 0, 2);
     sheet.setFormula(0, 1, '=A1*2');
     expect(sheet.getValue(0, 1)).toBe(4);
-    sheet.moveTo(0, 0, 1, 0, 1, 1);
+    // TASK 136 (battery key moveTo-no-option): the official only transfers with an explicit
+    // CopyToOptions; this test is about reference re-pointing, so pass CopyToOptions.all.
+    sheet.moveTo(0, 0, 1, 0, 1, 1, GC.Spread.Sheets.CopyToOptions.all);
     expect(sheet.getFormula(0, 1)).toBe('A2*2');
     expect(sheet.getValue(0, 1)).toBe(4);
   });

@@ -158,7 +158,7 @@ export class FormulaTextBox {
       event.preventDefault(); if (!this.wb) return;
       const sheet = this.wb.getActiveSheet(), row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex(), text = this.text();
       if (sheet.isEditing()) sheet._view()?.interaction.commitFromFormulaBar();
-      else this.wb.commandManager().execute({ cmd: 'editCell', row, col, sheetName: sheet.name(), newValue: text.startsWith('=') ? text : new GeneralFormatter().parse(text) });
+      else this.wb.commandManager().execute({ cmd: 'editCell', row, col, sheetName: sheet.name(), newValue: text.startsWith('=') ? text : new GeneralFormatter().parse(text), editText: text });
       this.hints?.close(); this.wb.focus(); this.refresh(true);
     }
   }

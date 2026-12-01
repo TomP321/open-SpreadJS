@@ -31,7 +31,11 @@ describe('custom Sort dialog defaults (trial probe G)', () => {
     const data = sortDataFromSelection(d as never) as any;
     expect(data.hasHeaders).toBe(false);
     expect(data.region).toMatchObject({ row: 0, col: 0, rowCount: 5, colCount: 3 });
-    expect(data.levels[0].column).toBe(2);
+    // TASK 146 battery (sort-filter/customSortEditing + customSortData, official struct dumps
+    // `.probe/t146/struct-sort-filter-official.json` "Sort by" combo empty; behavior pair
+    // `beh-customSortData-ok`: OK with no column picked is refused and the dialog stays open):
+    // the trial opens the FIRST level with NO column preselected (TASK 107 probe G predated this).
+    expect(data.levels[0].column).toBe(-1);
     /* TASK 107: the trial's Sort dialog spells the column "Column C" (with a space) when the
      * headers box is off, while its Remove Duplicates dialog spells the same column "ColumnC". */
     expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, false, true)).toEqual(['Column A', 'Column B', 'Column C']);
@@ -51,15 +55,18 @@ describe('custom Sort dialog defaults (trial probe G)', () => {
     const { d } = makeDesigner([1, 1, 1, 1]);
     const data = sortDataFromSelection(d as never) as any;
     expect(data.hasHeaders, 'the line above the lone cell is the header candidate').toBe(true);
-    expect(data.levels[0].column, 'the active column is preselected').toBe(1);
-    expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, data.hasHeaders, true)[data.levels[0].column]).toBe('Q1');
+    expect(data.levels[0].column, 'the trial opens the level with an empty "Sort by" (TASK 146 struct dump)').toBe(-1);
+    expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, data.hasHeaders, true)[1]).toBe('Q1');
   });
 
-  it('a selection that starts below the header row is not header-stripped', () => {
+  it('a selection that starts below the header row still expands to the current region (headers on)', () => {
+    // TASK 146 battery (sort-filter/customSortEditing.checked, official struct dump: selection
+    // B2:C5 in the A1:C5 block opens "My data has headers" CHECKED; behavior pairs agree).
     const { d } = makeDesigner([1, 0, 4, 3]);
     const data = sortDataFromSelection(d as never) as any;
-    expect(data.hasHeaders).toBe(false);
-    expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, false, true)).toEqual(['Column A', 'Column B', 'Column C']);
+    expect(data.region).toMatchObject({ row: 0, col: 0, rowCount: 5, colCount: 3 });
+    expect(data.hasHeaders).toBe(true);
+    expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, true)).toEqual(['Region', 'Q1', 'Total']);
   });
 
   it("TASK 113 (re-probed): a single cell BELOW the block's first row keeps the headers box on", () => {
@@ -72,7 +79,7 @@ describe('custom Sort dialog defaults (trial probe G)', () => {
     d.getWorkbook().getActiveSheet().setActiveCell(1, 1);
     const data = sortDataFromSelection(d as never) as any;
     expect(data.hasHeaders).toBe(true);
-    expect(data.levels[0].column).toBe(1);
+    expect(data.levels[0].column).toBe(-1); // TASK 146 struct dump: the "Sort by" combo opens empty
     expect(columnLabels(d.getWorkbook().getActiveSheet(), data.region, true)).toEqual(['Region', 'Q1', 'Total']);
   });
 

@@ -119,20 +119,30 @@ export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactE
   const style = (data.style ?? CF_QUICK_STYLES[preset].style) as Record<string, unknown> | undefined;
   const percent = kind === 'top10Percent' || kind === 'bottom10Percent';
   const field = (name: string): string => String(data[name] ?? '');
+  /* TASK 146 (cf/highlightCellsRulesGreaterThan): the trial's value editor is a range-select
+   * (input + a small dropdown button carrying the same accessible name).
+   * TASK 149 (it enum, cf-greater control "input|Greater Than"): the accessible name follows the
+   * dialog caption, which is a resource — `?lang=it` must translate it with the title. */
+  const caption = T(spec.titleKey, spec.title);
   const valueInput = (name: string, label: string): React.ReactElement =>
-    <input className="gc-dialog-input gc-cf-quick-value" aria-label={label} value={field(name)} onChange={(event) => update(name, event.target.value)} />;
+    <span className="gc-cf-quick-value-wrap">
+      <input className="gc-dialog-input gc-cf-quick-value" aria-label={label} value={field(name)} onChange={(event) => update(name, event.target.value)} />
+      <span className="gc-cf-quick-value-button" role="button" aria-label={label}><i className="gc-cf-quick-value-glyph" /></span>
+    </span>;
   return (
     <div className={`gc-cf-quick gc-cf-quick-${kind}`}>
       <div className="gc-cf-quick-prompt">{T(spec.promptKey, spec.prompt)}</div>
       <div className="gc-cf-quick-line">
-        {(spec.editor === 'value' || spec.editor === 'text') && valueInput('value1', spec.title)}
+        {(spec.editor === 'value' || spec.editor === 'text') && valueInput('value1', caption)}
         {spec.editor === 'twoValues' && <>
-          {valueInput('value1', `${spec.title} ${T('firstValue', 'first value')}`)}
+          {/* TASK 149 (ex/cf-between pair, official DOM probe): the trial names BOTH value inputs
+           *  with the dialog caption ("Between"); the second one is only separated by the "and" text. */}
+          {valueInput('value1', caption)}
           <L className="gc-cf-quick-and">{T('and2', 'and')}</L>
-          {valueInput('value2', T('secondValue', 'second value'))}
+          {valueInput('value2', caption)}
         </>}
         {spec.editor === 'rank' && <>
-          <input type="number" min={1} className="gc-dialog-input gc-cf-quick-rank" aria-label={spec.title} value={field('rank') || '10'} onChange={(event) => update('rank', event.target.value)} />
+          <input type="number" min={1} className="gc-dialog-input gc-cf-quick-rank" aria-label={caption} value={field('rank') || '10'} onChange={(event) => update('rank', event.target.value)} />
           {percent && <L className="gc-cf-quick-percent">%</L>}
         </>}
         {spec.editor === 'date' && (
@@ -148,7 +158,9 @@ export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactE
         {spec.editor === 'average' && <L className="gc-cf-quick-range">{T('forTheSelectedRange', 'for the selected range')}</L>}
         {spec.editor !== 'average' && <span className="gc-cf-quick-preview" style={quickPreviewCss(style)} aria-hidden="true" />}
         <L className="gc-cf-quick-with">{T('withWord', 'with')}</L>
-        <Sel ariaLabel={T('withStyle', 'with style')} value={String(preset)}
+        {/* TASK 149 (enum/cf-greater, official): the trial's format-style combo carries NO accessible
+         * name (the word "with" is plain prompt text next to it); our combo was naming itself "with". */}
+        <Sel ariaLabel="" value={String(preset)}
           options={CF_QUICK_STYLES.map((item, index) => ({ text: T(item.key, item.label), value: String(index) }))}
           onChange={(next) => {
             const index = Number(next);

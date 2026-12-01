@@ -61,7 +61,9 @@ describe('TASK 110: Ctrl/Cmd+B/I/U format chords (trial-measured)', () => {
   it('Ctrl+U toggles only the underline bit and keeps lineThrough (2 -> 3 -> 2)', () => {
     const { sheet, chord, format } = host();
     sheet.setValue(0, 0, 'a');
-    sheet.setStyle(0, 0, { textDecoration: 2 } as never);
+    // TASK 134 (`A.setStyle_plain`): the trial (and now ours) ignores a plain record —
+    // pass a real `Style` instance like an app would.
+    sheet.setStyle(0, 0, Object.assign(new GC.Spread.Sheets.Style(), { textDecoration: 2 }));
     sheet.setActiveCell(0, 0);
     chord('u', 85, { ctrl: true }); expect(format()[2]).toBe(3);
     chord('u', 85, { ctrl: true }); expect(format()[2]).toBe(2);

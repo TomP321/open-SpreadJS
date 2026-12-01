@@ -4,6 +4,7 @@ import { mixColor } from '../colors.js';
  * unique/duplicate, average, two-/three-colour scales, data bars and icon sets.
  */
 import { Range, Style } from '../primitives.js';
+import { subtractRange } from '../sheet-common.js';
 import { GC } from '../generated/enums.js';
 import { instanceProperties } from '../not-implemented.js';
 import { serializeValue, type JsonRecord } from '../serialization.js';
@@ -13,8 +14,30 @@ import {
   ConditionRuleBase,
   RuleType,
   ScaleType,
+  rangesToJSON,
 } from './cf-base.js';
 export { Condition, ConditionRuleBase } from './cf-base.js';
+
+/**
+ * TASK 134 (battery 5): the trial keeps a cell-value rule's bound value in "expression form" —
+ * numbers stay numbers, anything else is the quoted text `="…"`. `value1()`/`value2()` and the
+ * JSON all report that form; `formula()` reports the same text without the leading `=`.
+ */
+function cellExpr(value: unknown): string | number {
+  if (typeof value === 'number') return value;
+  const text = value === undefined || value === null ? '' : String(value);
+  // TASK 146 battery (cf/highlightCellsRulesGreaterThan, official probe): a FORMULA operand is kept
+  // in expression form (`value1:"=100"`, `formula:"100"`) — only plain text gets quoted.
+  if (text.startsWith('=')) return text;
+  return '="' + text.replace(/"/g, '""') + '"';
+}
+/** Inverse of `cellExpr` for JSON that stores the expression form. */
+function cellValue(raw: unknown): unknown {
+  if (typeof raw !== 'string') return raw;
+  const m = /^"([\s\S]*)"$/.exec(raw.startsWith('=') ? raw.slice(1) : raw);
+  if (m) return m[1].replace(/""/g, '"');
+  return raw;
+}
 
 export class NormalConditionRule extends ConditionRuleBase {
   operatorValue?: number;
@@ -28,6 +51,13 @@ export class NormalConditionRule extends ConditionRuleBase {
   percentSpecified = false;
   value1Value: unknown = null;
   value2Value: unknown = null;
+  // TASK 134 (battery 5): the trial distinguishes "never given" from "given an empty string".
+  value1Specified = true;
+  value2Specified = true;
+  /** TASK 149b: set by the Designer's CF rule dialog when it commits the rule — the official
+   *  dialog path serializes an EMPTY operand as the bare `""` (probe ex/cf-greater val-empty),
+   *  where the public API quotes it to `"=\"\""` (TASK 134/149b probes). Default false = API. */
+  dialogEmptyOperand = false;
   constructor(
     ruleType: number,
     ranges?: Range[],
@@ -45,6 +75,8 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.operatorValue = operator;
     this.value1Value = value1;
     this.value2Value = value2;
+    this.value1Specified = value1 !== undefined;
+    this.value2Specified = value2 !== undefined;
     this.textValue = text ?? null;
     this.formulaValue = formula ?? '';
     this.typeValue = type ?? 0;
@@ -63,13 +95,81 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.conditionValue = this.createCondition();
   }
   operator(value?: number): number | this {
-    if (value === undefined) return this.operatorValue!;
+    if (value === undefined) return this.trialOperator() as number; // the trial answers null when no operator was set (contract: number)
     this.operatorValue = value;
     this.syncCondition();
     return this;
   }
+  /**
+   * TASK 134 (battery 5 `*.get`): the trial reports the cell-value comparison `equal`/`notEqual`
+   * as null (they are the implicit default of the stored condition), and rules that carry no
+   * operator at all (formula/top10/duplicate/unique/average/date) also answer null.
+   */
+  private trialOperator(): number | null {
+    const op = this.operatorValue;
+    if (op === undefined) return null;
+    // TASK 134 battery 5 (`text1.get`, battery 5b `text1`): specific-text rules answer their raw
+    // `TextComparisonOperators` value (`contains` = 0). Cell-value rules answer every explicit operator
+    // (supervisor trial probe: equalsTo 0, notEqualsTo 1, greaterThan 2, greaterThanOrEqualsTo 3 are all kept;
+    // only a rule created without an operator answers null).
+    if (this.ruleTypeValue === RuleType.specificTextRule) return op;
+    if (this.ruleTypeValue !== RuleType.cellValueRule) return null;
+    return op;
+  }
+  /** Battery 5: `type()`/`rank()` answer null on rules that do not carry them (not 0/1 defaults). */
+  private trialType(): number | null {
+    const type = this.ruleTypeValue;
+    if (type === RuleType.top10Rule || type === RuleType.averageRule || type === RuleType.dateOccurringRule) {
+      return this.typeValue;
+    }
+    return null;
+  }
+  private trialRank(): number | null {
+    if (this.ruleTypeValue === RuleType.top10Rule) return this.rankValue;
+    return null;
+  }
+  private trialValue1(): unknown {
+    const type = this.ruleTypeValue;
+    if (type === RuleType.cellValueRule) {
+      if (!this.value1Specified) return cellExpr(this.value1Value);
+      return cellExpr(this.value1Value);
+    }
+    if (type === RuleType.formulaRule) return '=' + this.formulaValue;
+    // Battery 5 `dup.get`/`uniq.get`: duplicate/unique rules carry no bound at all and answer
+    // `undefined`; the other rule kinds answer null.
+    if (type === RuleType.duplicateRule || type === RuleType.uniqueRule) return undefined;
+    return null;
+  }
+  private trialValue2(): unknown {
+    const type = this.ruleTypeValue;
+    if (type === RuleType.duplicateRule || type === RuleType.uniqueRule) return undefined; // batt5 `dup.get.value2`
+    if (type === RuleType.cellValueRule) {
+      if (!this.value1Specified) return undefined;
+      // Battery 5 `cellStr.get.value2`/`notEqStr.v2`: an empty (or never-given) value2 mirrors
+      // value1; a real bound (`gtNum.v2` with `''` under a numeric value1) stays its own text.
+      if (!this.value2Specified || (this.value2Value === '' && typeof this.value1Value !== 'number')) {
+        return cellExpr(this.value1Value);
+      }
+      return cellExpr(this.value2Value);
+    }
+    if (type === RuleType.formulaRule) return '=' + this.formulaValue;
+    return null;
+  }
+  private trialFormula(): unknown {
+    const type = this.ruleTypeValue;
+    if (type === RuleType.formulaRule) return this.formulaValue;
+    // TASK 146 probe (probe-cf-new, official New Formatting Rule): a between/notBetween cell-value
+    // rule answers formula() undefined — the mirror belongs to single-operand rules only.
+    const op = this.operatorValue;
+    if (type === RuleType.cellValueRule && this.value1Specified && typeof this.value1Value !== 'number' && op !== 6 && op !== 7) {
+      return String(cellExpr(this.value1Value)).slice(1);
+    }
+    return undefined;
+  }
   text(value?: string): string | null | this {
-    if (value === undefined) return this.textValue;
+    // TASK 134 battery 5 (`top10.get`, `avg.get`, `date1.get`, `formula1.get`, battery 5b):
+    // the trial answers `null` for `text()` on every rule kind except the specific-text rule.
+    if (value === undefined) return this.ruleTypeValue === RuleType.specificTextRule ? this.textValue ?? null : null;
     this.textValue = value;
     this.syncCondition();
     return this;
@@ -77,23 +177,25 @@ export class NormalConditionRule extends ConditionRuleBase {
   formula(formulaOrBaseRow?: string | number, baseColumn?: number): unknown {
     if (typeof formulaOrBaseRow === 'number') {
       this.value1Value = formulaOrBaseRow;
+      this.value1Specified = true;
       this.value2Value = baseColumn ?? 0;
+      this.value2Specified = true;
       this.syncCondition();
       return this;
     }
-    if (formulaOrBaseRow === undefined) return this.formulaValue;
+    if (formulaOrBaseRow === undefined) return this.trialFormula();
     this.formulaValue = formulaOrBaseRow;
     this.syncCondition();
     return this;
   }
   type(value?: number): number | this {
-    if (value === undefined) return this.typeValue;
+    if (value === undefined) return this.trialType() as number;
     this.typeValue = value;
     this.syncCondition();
     return this;
   }
   rank(value?: number): number | this {
-    if (value === undefined) return this.rankValue;
+    if (value === undefined) return this.trialRank() as number;
     this.rankValue = value;
     this.syncCondition();
     return this;
@@ -110,8 +212,9 @@ export class NormalConditionRule extends ConditionRuleBase {
       this.syncCondition();
       return this;
     }
-    if (valueOrBaseRow === undefined) return this.value1Value;
+    if (valueOrBaseRow === undefined) return this.trialValue1();
     this.value1Value = valueOrBaseRow;
+    this.value1Specified = true;
     this.syncCondition();
     return this;
   }
@@ -122,8 +225,9 @@ export class NormalConditionRule extends ConditionRuleBase {
       this.syncCondition();
       return this;
     }
-    if (valueOrBaseRow === undefined) return this.value2Value;
+    if (valueOrBaseRow === undefined) return this.trialValue2();
     this.value2Value = valueOrBaseRow;
+    this.value2Specified = true;
     this.syncCondition();
     return this;
   }
@@ -193,18 +297,40 @@ export class NormalConditionRule extends ConditionRuleBase {
   }
   override toJSON(): JsonRecord {
     const result = super.toJSON();
+    // TASK 134 battery 5 (`*.json` keys) + probe `stopIfTrue` trial order: after `style` come the
+    // rule-specific keys, then `priority`/`stopIfTrue`, then `ranges` (`isPercent` last).
     const type = this.ruleTypeValue;
     if (type === RuleType.cellValueRule) {
-      result.operator = this.operatorValue;
-      if (this.formulaValue) result.formula = this.formulaValue;
-      if (this.textValue) result.text = this.textValue;
-      result.value1 = this.value1Value;
-      if (this.operatorValue === 6 || this.operatorValue === 7) result.value2 = this.value2Value;
+      const op = this.operatorValue;
+      if (op !== undefined) result.operator = op; // the trial omits it only when no operator was given
+      // TASK 146 probe (.probe/t146/probe-cf-new.mjs, official New Formatting Rule OK): a
+      // between/notBetween cell-value rule carries `value1`/`value2` and NO `formula` key — the
+      // formula mirror lives only on single-operand rules (TASK 134 batt5 `cellStr.json`).
+      if (this.value1Specified && typeof this.value1Value !== 'number' && op !== 6 && op !== 7) result.formula = String(cellExpr(this.value1Value)).slice(1);
+      this.writePriorityStop(result);
+      result.ranges = rangesToJSON(this.rangesValue);
+      // TASK 149b (official probes on BOTH paths): the public API keeps the empty operand in its
+      // quoted expression form (`addCellValueRule(gt, "", …)` → `value1:"=\"\"", formula:"\"\""`),
+      // while the Designer's rule dialog commits an empty Value as the BARE empty string with no
+      // `formula` mirror (`value1:""`). The dialog marks its rule with `dialogEmptyOperand` (the
+      // flag the official dialog's construction path carries) so both values come out right.
+      const emptyCommitted = this.dialogEmptyOperand && (this.value1Value === '' || this.value1Value === undefined || this.value1Value === null);
+      if (emptyCommitted) delete result.formula;
+      if (this.value1Specified) result.value1 = emptyCommitted ? '' : cellExpr(this.value1Value);
+      // TASK 146 probe (official dialog OK): the dialog commits an empty second bound as the bare
+      // string `""` (JSON `"value2":""`); the API quotes it (TASK 149b probe: `value2:"=\"\""`).
+      if (this.value2Specified && (op === 6 || op === 7))
+        result.value2 = this.dialogEmptyOperand && this.value2Value === '' ? '' : cellExpr(this.value2Value);
     } else if (type === RuleType.specificTextRule) {
       result.operator = this.operatorValue;
       result.text = this.textValue;
+      this.writePriorityStop(result);
+      result.ranges = rangesToJSON(this.rangesValue);
     } else if (type === RuleType.formulaRule) {
       result.formula = this.formulaValue;
+      this.writePriorityStop(result);
+      result.ranges = rangesToJSON(this.rangesValue);
+      // Battery 5 `formula1.json`: the trial writes `formula`, then `ranges`, then `value1`.
       result.value1 = '=' + this.formulaValue;
     } else if (
       type === RuleType.dateOccurringRule ||
@@ -214,9 +340,18 @@ export class NormalConditionRule extends ConditionRuleBase {
       result.type = this.typeValue;
       if (type === RuleType.top10Rule) {
         result.rank = this.rankValue;
+        this.writePriorityStop(result);
+        result.ranges = rangesToJSON(this.rangesValue);
+        // Battery 5b `top10pct.json`: `isPercent` sits after `ranges`, and only when it is true.
         if (this.percentValue) result.isPercent = true;
         else if (this.percentSpecified) result.isPercent = false;
+      } else {
+        this.writePriorityStop(result);
+        result.ranges = rangesToJSON(this.rangesValue);
       }
+    } else {
+      this.writePriorityStop(result);
+      result.ranges = rangesToJSON(this.rangesValue);
     }
     return result;
   }
@@ -228,8 +363,12 @@ export class NormalConditionRule extends ConditionRuleBase {
     if (json.type !== undefined) this.typeValue = Number(json.type);
     if (json.rank !== undefined) this.rankValue = Number(json.rank);
     if (json.isPercent !== undefined) this.percentValue = !!json.isPercent;
-    if (json.value1 !== undefined) this.value1Value = json.value1;
-    if (json.value2 !== undefined) this.value2Value = json.value2;
+    if (json.value1 !== undefined) { this.value1Value = cellValue(json.value1); this.value1Specified = true; }
+    if (json.value2 !== undefined) { this.value2Value = cellValue(json.value2); this.value2Specified = true; }
+    // TASK 149b: a BARE empty operand string (`value1:""` / `value2:""`) is what the trial's DIALOG
+    // path writes (the API path quotes: `value1:"=\"\""`); reading such JSON back re-arms the flag
+    // so the rule re-serializes the dialog form.
+    if (json.value1 === '' || json.value2 === '') this.dialogEmptyOperand = true;
     this.conditionValue = this.createCondition();
   }
 }
@@ -288,7 +427,11 @@ export class ScaleRule extends ConditionRuleBase {
     if (minValue !== undefined) { this.minValueValue = minValue; this._minValueSet = true; }
     if (minColor !== undefined) this.minColorValue = minColor;
     if (midType !== undefined) this.midTypeValue = midType;
-    if (midValue !== undefined) { this.midValueValue = midValue; this._midValueSet = true; }
+    // TASK 149b (official probes both paths): the API `add3ScaleRule(…, 50, …)` STORES the midpoint
+    // (getter answers 50) but its toJSON never carries `midValue`; only an explicit later
+    // assignment (the `midValue()` setter or JSON read — the official dialog path, which commits
+    // the widget value "50") serializes it. So the constructor argument must not mark it as set.
+    if (midValue !== undefined) this.midValueValue = midValue;
     if (midColor !== undefined) this.midColorValue = midColor;
     if (maxType !== undefined) this.maxTypeValue = maxType;
     if (maxValue !== undefined) { this.maxValueValue = maxValue; this._maxValueSet = true; }
@@ -296,9 +439,9 @@ export class ScaleRule extends ConditionRuleBase {
   }
   /* Trial (TASK 75 sweep): the scale `*Value` fields serialize only when explicitly
    * assigned — a preset created with automatic types carries types + colours alone. */
-  private _minValueSet = false;
+  protected _minValueSet = false;
   private _midValueSet = false;
-  private _maxValueSet = false;
+  protected _maxValueSet = false;
   /** Read or write one of the nine scale values (typed instead of a dynamic `this[key]` poke). */
   private prop<K extends ScaleRuleField>(this: ScaleRule, key: K, value?: ScaleRule[K]): unknown {
     if (value === undefined) return this[key];
@@ -324,17 +467,27 @@ export class ScaleRule extends ConditionRuleBase {
   }
   override toJSON(): JsonRecord {
     const result = super.toJSON();
+    // TASK 134 (battery 5b `scale*.json`): scale rules write `ranges` first, then the min/max
+    // triplets, then the mid pair for 3-scale rules (`midValue` is never stored), then priority.
+    result.ranges = rangesToJSON(this.rangesValue);
     result.minType = this.minTypeValue;
+    // TASK 140 (battery key colorScaleGw + t135 colorScale*): the trial writes the scale
+    // `*Value` members ONLY when explicitly assigned — the ribbon color-scale presets carry
+    // types + colours alone, so an unset value must not serialize as 0.
     if (this._minValueSet) result.minValue = this.minValueValue;
-    result.minColor = this.minColorValue;
+    if (this.minColorValue !== null && this.minColorValue !== undefined) result.minColor = this.minColorValue;
     result.maxType = this.maxTypeValue;
     if (this._maxValueSet) result.maxValue = this.maxValueValue;
-    result.maxColor = this.maxColorValue;
+    if (this.maxColorValue !== null && this.maxColorValue !== undefined) result.maxColor = this.maxColorValue;
     if (this.ruleTypeValue === RuleType.threeScaleRule) {
       result.midType = this.midTypeValue;
+      // TASK 149 (ex/cf-new-scale-3color-ok, official): the dialog always assigns the midpoint value
+      // ("50"), so it serializes when set (the preset path leaves it unset, TASK 140).
       if (this._midValueSet) result.midValue = this.midValueValue;
-      result.midColor = this.midColorValue;
+      if (this.midColorValue !== null && this.midColorValue !== undefined) result.midColor = this.midColorValue;
     }
+    // Battery 5 `cfJSON`: scale rules carry `priority` at the END (after the color triplets).
+    this.writePriorityStop(result);
     delete result.style;
     return result;
   }
@@ -446,19 +599,45 @@ export class DataBarRule extends ScaleRule {
   }
   directionValue?: number;
   override toJSON(): JsonRecord {
-    const result = super.toJSON();
-    delete result.minColor;
-    delete result.maxColor;
-    if (this.minTypeValue !== ScaleType.automin && this.minTypeValue !== ScaleType.lowestValue) result.minType = this.minTypeValue;
-    else delete result.minType;
-    if (this.maxTypeValue !== ScaleType.automax && this.maxTypeValue !== ScaleType.highestValue) result.maxType = this.maxTypeValue;
-    else delete result.maxType;
+    // TASK 134 (battery 5 `bar1.json`/5b `barAuto.json`): the trial writes ranges, then `color`,
+    // then the min/max type+value pairs (the automatic types are not stored).
+    const base = super.toJSON();
+    const ranges = base.ranges;
+    delete base.ranges;
+    delete base.minType;
+    delete base.minValue;
+    delete base.minColor;
+    delete base.maxType;
+    delete base.maxValue;
+    delete base.maxColor;
+    const result: JsonRecord = { ruleType: base.ruleType };
+    if (base.style) result.style = base.style;
+    result.ranges = ranges;
     result.color = this.colorValue;
+    // TASK 149b (official probes BOTH paths): the API `addDataBarRule(automin, 0, automax, 0, …)`
+    // writes `minValue`/`maxValue` even for automatic bounds (they were given — TASK 134
+    // `barAuto.json`), while the DIALOG with untouched Min/Max Type/Value stores neither its type
+    // nor its value (probe ex/cf-new-scale databar-ok). So the VALUE follows the "explicitly
+    // assigned" flag (as in ScaleRule.toJSON, TASK 140) and the TYPE stays value-based: automatic
+    // spellings are not written.
+    if (this.minTypeValue !== ScaleType.automin && this.minTypeValue !== ScaleType.lowestValue) result.minType = this.minTypeValue;
+    if (this._minValueSet) result.minValue = this.minValueValue;
+    if (this.maxTypeValue !== ScaleType.automax && this.maxTypeValue !== ScaleType.highestValue) result.maxType = this.maxTypeValue;
+    if (this._maxValueSet) result.maxValue = this.maxValueValue;
+    if (this.priorityValue !== undefined && this.priorityValue !== 1) result.priority = this._priority();
+    if (this.stopValue) result.stopIfTrue = true;
+    if (this.minColorValue) result.minColor = this.minColorValue;
+    if (this.maxColorValue) result.maxColor = this.maxColorValue;
     if (this.gradientValue === false) result.gradient = false;
     if (this.showBarOnlyValue) result.showBarOnly = true;
-    if (this.showBorderValue) { result.showBorder = true; if (this.borderColorValue) result.borderColor = this.borderColorValue; }
+    // TASK 149 (ex/cf-new-scale-databar-ok, official): the trial stores borderColor and
+    // negativeBorderColor WITHOUT their enable flags, and useNegativeFillColor explicitly.
+    if (this.showBorderValue) result.showBorder = true;
+    if (this.borderColorValue) result.borderColor = this.borderColorValue;
     if (this.negativeFillColorValue) result.negativeFillColor = this.negativeFillColorValue;
-    if (this.useNegativeBorderColorValue) { result.useNegativeBorderColor = true; if (this.negativeBorderColorValue) result.negativeBorderColor = this.negativeBorderColorValue; }
+    if (this.useNegativeBorderColorValue) result.useNegativeBorderColor = true;
+    if (this.negativeBorderColorValue) result.negativeBorderColor = this.negativeBorderColorValue;
+    if (this.useNegativeFillColorValue !== undefined) result.useNegativeFillColor = this.useNegativeFillColorValue;
     if (this.axisColorValue) result.axisColor = this.axisColorValue;
     if (this.axisPositionValue) result.axisPosition = this.axisPositionValue;
     if (this.directionValue) result.dataBarDirection = this.directionValue;
@@ -523,6 +702,9 @@ export class IconSetRule extends ScaleRule {
   private resetCriteria(): void {
     const count = iconCount(this.iconSet);
     this.criteria = Array.from({ length: Math.max(0, count - 1) }, (_, index) => {
+      // TASK 134 (batt5b `icon_*.json`, TASK 149b re-probe): the API's default percentile
+      // boundaries are plain NUMBERS (33/67); the official DIALOG passes its widget text as
+      // formula strings ("=33"/"=67") — the Designer dialog sets those via `iconCriteria()`.
       const boundary = Math.round(((index + 1) * 100) / count);
       return new IconCriterion(true, 4, boundary);
     });
@@ -562,12 +744,27 @@ export class IconSetRule extends ScaleRule {
     this.resetCriteria();
   }
   override toJSON(): JsonRecord {
-    const result = super.toJSON();
-    delete result.minType; delete result.minValue; delete result.minColor;
-    delete result.maxType; delete result.maxValue; delete result.maxColor;
+    // TASK 134 (battery 5b `icon_*.json`): the trial writes ranges, then `iconSetType` (only when
+    // it is not the implicit 0), then `iconCriteria`, then `icons`.
+    const base = super.toJSON();
+    const ranges = base.ranges;
+    delete base.ranges;
+    delete base.minType;
+    delete base.minValue;
+    delete base.minColor;
+    delete base.maxType;
+    delete base.maxValue;
+    delete base.maxColor;
+    delete base.priority;
+    delete base.stopIfTrue;
+    const result: JsonRecord = { ruleType: base.ruleType };
+    if (base.style) result.style = base.style;
+    result.ranges = ranges;
+    if (this.iconSet) result.iconSetType = this.iconSet;
     result.iconCriteria = this.criteria.map((criterion) => criterion.toJSON());
     result.icons = this.iconInfos.map((info) => ({ iconSetType: info.iconSetType, iconIndex: info.iconIndex }));
-    if (this.iconSet) result.iconSetType = this.iconSet;
+    if (this.priorityValue !== undefined && this.priorityValue !== 1) result.priority = this._priority();
+    if (this.stopValue) result.stopIfTrue = true;
     if (this.reverse) result.reverseIconOrder = true;
     if (this.iconOnly) result.showIconOnly = true;
     return result;
@@ -605,6 +802,7 @@ function iconCount(iconSet: number | string): number {
   // TASK 115: a string icon-set name (`'3TrafficLights1'` — stored verbatim by the
   // reference when passed) carries its count in the leading digit.
   if (typeof iconSet === 'string') return Math.max(3, Math.min(5, Number(iconSet[0]) || 3));
+  if (iconSet === CF.IconSetType.noIcons) return 0; // battery 5b `icon_noIcons`: no criteria, no icons
   if (iconSet <= 9) return 3;
   if (iconSet <= 14) return 4;
   return 5;
@@ -824,6 +1022,57 @@ export class ConditionalFormats {
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
     return rule;
   }
+  /**
+   * TASK 136 / 136b (battery keys copyTo-cf-dv, ui-rich-copy, ui-cross-sheet-paste, official probes
+   * `.probe/t136/batt4-official.json` and `.probe/t136b/probe1.mjs` P3-P6): `copyTo`/`moveTo`
+   * transfer conditional formats only with the `CopyToOptions.conditionalFormat` bit (style/value
+   * only leaves every rule where it is). The transfer duplicates every rule PORTION that intersects
+   * the source block, shifted to the target; the duplicate is inserted as a NEW rule (priority 1 —
+   * bumps all others +1), a portion already covered by the rule's own ranges is skipped, and on a
+   * move the source portions are cut out of the original rule (subtractRange keeps the trial's
+   * remainder order; a rule left without ranges is dropped and only the shifted copy remains).
+   */
+  _transferRules(from: Range, deltaR: number, deltaC: number, move: boolean, into?: ConditionalFormats): void {
+    const host = into ?? this;
+    const hits: { rule: ConditionRuleBase; portions: Range[] }[] = [];
+    for (const rule of this.rules) {
+      const portions: Range[] = [];
+      for (const range of rule.ranges()) {
+        const r1 = Math.max(range.row, from.row), c1 = Math.max(range.col, from.col);
+        const r2 = Math.min(range.row + range.rowCount, from.row + from.rowCount), c2 = Math.min(range.col + range.colCount, from.col + from.colCount);
+        if (r1 >= r2 || c1 >= c2) continue;
+        const portion = new Range(r1, c1, r2 - r1, c2 - c1);
+        const shifted = new Range(portion.row + deltaR, portion.col + deltaC, portion.rowCount, portion.colCount);
+        if (!move && host === this && rule.ranges().some((existing) => existing.contains(shifted.row, shifted.col, shifted.rowCount, shifted.colCount))) continue;
+        portions.push(portion);
+      }
+      if (portions.length) hits.push({ rule, portions });
+    }
+    if (!hits.length) return;
+    if (move)
+      for (const { rule, portions } of hits) {
+        let rest = rule.ranges();
+        for (const portion of portions) rest = rest.flatMap((range) => subtractRange(range, portion));
+        if (rest.length) rule.ranges(rest);
+        else {
+          const index = this.rules.indexOf(rule);
+          if (index >= 0) this.rules.splice(index, 1);
+        }
+      }
+    for (const { rule, portions } of hits) {
+      const record = rule.toJSON();
+      record.ranges = portions.map((portion) => ({ row: portion.row + deltaR, col: portion.col + deltaC, rowCount: portion.rowCount, colCount: portion.colCount }));
+      delete record.priority;
+      const clone = ruleFromJSON(record);
+      if (clone) host.addRule(clone);
+    }
+    host._epochBump();
+    (host.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
+    if (host !== this) {
+      this._epochBump();
+      (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
+    }
+  }
   addCellValueRule(
     comparisonOperator: number,
     value1: unknown,
@@ -836,19 +1085,19 @@ export class ConditionalFormats {
     );
   }
   addSpecificTextRule(comparisonOperator: number, text: string, style: Style, ranges: Range[]): ConditionRuleBase {
-    return this.addRule(new NormalConditionRule(RuleType.specificTextRule, ranges, style, comparisonOperator, null, null, text));
+    return this.addRule(new NormalConditionRule(RuleType.specificTextRule, ranges, style, comparisonOperator, undefined, undefined, text));
   }
   addFormulaRule(formula: string, style: Style, ranges: Range[]): ConditionRuleBase {
     const normalized = formula.startsWith('=') ? formula.slice(1) : formula;
-    const rule = new NormalConditionRule(RuleType.formulaRule, ranges, style, undefined, null, null, '', normalized);
+    const rule = new NormalConditionRule(RuleType.formulaRule, ranges, style, undefined, undefined, undefined, '', normalized);
     this.addRule(rule);
     return rule;
   }
   addDateOccurringRule(type: number, style: Style, ranges: Range[]): ConditionRuleBase {
-    return this.addRule(new NormalConditionRule(RuleType.dateOccurringRule, ranges, style, undefined, null, null, '', '', type));
+    return this.addRule(new NormalConditionRule(RuleType.dateOccurringRule, ranges, style, undefined, undefined, undefined, '', '', type));
   }
   addTop10Rule(type: number, rank: number, style: Style, ranges: Range[], isPercent?: boolean): ConditionRuleBase {
-    const rule = new NormalConditionRule(RuleType.top10Rule, ranges, style, undefined, null, null, '', '', type, rank, isPercent);
+    const rule = new NormalConditionRule(RuleType.top10Rule, ranges, style, undefined, undefined, undefined, '', '', type, rank, isPercent);
     this.addRule(rule);
     return rule;
   }
@@ -859,7 +1108,7 @@ export class ConditionalFormats {
     return this.addRule(new NormalConditionRule(RuleType.duplicateRule, ranges, style));
   }
   addAverageRule(type: number, style: Style, ranges: Range[]): ConditionRuleBase {
-    return this.addRule(new NormalConditionRule(RuleType.averageRule, ranges, style, undefined, null, null, '', '', type));
+    return this.addRule(new NormalConditionRule(RuleType.averageRule, ranges, style, undefined, undefined, undefined, '', '', type));
   }
   add2ScaleRule(
     minType: number,
@@ -1073,9 +1322,12 @@ export class ConditionalFormats {
         let index = 0;
         for (const criterion of criteria) {
           let threshold: number;
-          if (criterion.iconValueType === 4) threshold = values[0]! + (Number(criterion.iconValue) / 100) * (values[values.length - 1]! - values[0]!);
-          else if (criterion.iconValueType === 5) threshold = percentile(values, Number(criterion.iconValue));
-          else threshold = Number(criterion.iconValue);
+          // TASK 149: the trial stores criterion values as "=33"-style strings — strip the formula
+          // prefix before numeric use.
+          const rawThreshold = Number(String(criterion.iconValue).replace(/^=/, ''));
+          if (criterion.iconValueType === 4) threshold = values[0]! + (rawThreshold / 100) * (values[values.length - 1]! - values[0]!);
+          else if (criterion.iconValueType === 5) threshold = percentile(values, rawThreshold);
+          else threshold = rawThreshold;
           if (criterion.isGreaterThanOrEqualTo ? value >= threshold : value > threshold) index++;
           else break;
         }

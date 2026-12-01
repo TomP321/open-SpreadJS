@@ -114,6 +114,9 @@ export function showSparklineDialog(d: Designer, sparklineFunction: string): voi
   if (spec) {
     const data = {
       sparklineFunction,
+      // TASK 144 (battery `sparkline*.<cmd>.postOverlays.titles[0]`): the trial titles the
+      // per-type dialogs by type — "BulletSparkline Setting", "MonthSparkline Dialog", ...
+      dialogTitle: spec.title,
       fields: Object.fromEntries(spec.fields.map((field) => [field.key, field.def])),
       locationRange: '',
     };

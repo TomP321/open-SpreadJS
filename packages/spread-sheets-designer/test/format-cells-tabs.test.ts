@@ -33,6 +33,8 @@ describe('Format Cells tabs (task 62)', () => {
         imageType: 5, visibility: 0, command: 'none', imageSrc: '', captionAlign: 1, imageSize: { width: 16, height: 16 },
       }],
     });
+    // TASK 149 (ex/fc-cellbutton-add-ok, official toJSON): an untouched Add stores the trial's full
+    // default record (command 'none', enabled true, useButtonStyle false).
     expect(sheet.getStyle(1, 1).cellButtons).toEqual([
       { imageType: 5, visibility: 0, position: 1, command: 'none', enabled: true, useButtonStyle: false },
     ]);
@@ -173,14 +175,17 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
 
   it('writes font longhand, foreColor and combined textDecoration like the trial', () => {
     applyFormatCells(d, { font: { family: 'Georgia', style: 'Bold', size: '16', underline: 1, strike: true, color: 'Accent 1' } });
-    let style = sheet.getActualStyle(1, 1);
     // TASK 105 trial probe: the stored style keeps the raw token while `getActualStyle` resolves theme slots to the current theme's colour.
     expect(sheet.getStyle(1, 1).foreColor).toBe('Accent 1');
+    // TASK 149 (ex/fc font-style-bold/italic/bolditalic-ok, official toJSON): the dialog stores the
+    // combo DISPLAY string verbatim in fontStyle ("Bold"/"Italic"/"Bold Italic") and writes no
+    // fontWeight; typed sizes always carry the unit (ex/fc-font-size-abc-ok: "abcpt").
+    let style = sheet.getStyle(1, 1);
     expect([style.fontFamily, style.fontWeight, style.fontStyle, style.fontSize, style.foreColor, style.textDecoration])
-      .toEqual(['Georgia', 'bold', 'normal', '16pt', '#5b9bd5', 3]);
+      .toEqual(['Georgia', undefined, 'Bold', '16pt', 'Accent 1', 3]);
     applyFormatCells(d, { font: { family: 'Calibri', style: 'Italic', size: '11', underline: 2, strike: false, color: '#FF0000' } });
-    style = sheet.getActualStyle(1, 1);
-    expect([style.fontWeight, style.fontStyle, style.textDecoration]).toEqual(['normal', 'italic', 8]);
+    style = sheet.getStyle(1, 1);
+    expect([style.fontWeight, style.fontStyle, style.textDecoration]).toEqual([undefined, 'Italic', 8]);
     applyFormatCells(d, { font: { family: 'Calibri', style: 'Normal', size: '11', underline: 4, strike: false, color: '#000000' } });
     expect(sheet.getActualStyle(1, 1).textDecoration).toBe(32);
   });
@@ -226,10 +231,12 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
     expect(sheet.getActualStyle(1, 1).backColor).toEqual({ type: 3, patternColor: 'Accent 2', backgroundColor: '#ffffff' });
   });
 
-  it('writes locked/hidden and ignores the dialog-only Allow Edit flag', () => {
+  it('writes locked/hidden and the Allow Edit in Cell member', () => {
     applyFormatCells(d, { locked: false, hidden: true, allowEdit: false });
-    const style = sheet.getActualStyle(1, 1);
+    const style = sheet.getStyle(1, 1);
     expect([style.locked, style.hidden]).toEqual([false, true]);
+    // TASK 149 (ex/fc-protection-allowedit-ok, official toJSON): the box stores `allowEditInCell`.
+    expect((style as any).allowEditInCell).toBe(false);
     expect((style as any).allowEdit).toBeUndefined();
   });
 
@@ -251,5 +258,43 @@ describe('Format Cells Number/Font/Border/Fill/Protection tabs (task 43)', () =>
     expect(data.border.edges.top).toEqual({ style: 2, color: '#000' });
     expect(data.border.style).toBe(2);
     expect(data.fill ?? data.backColor).toMatchObject({ type: 3 });
+  });
+
+  /* ---- TASK 149 (dialog battery `ex/fc-alignment/*`; expectations read from the trial's
+   * workbook.toJSON() change-sets on apps/designer-compare `?side=official&platform=win`) ---- */
+
+  it('commits an invalid indent as the trial quartet without a textIndent (ex/fc-alignment indent-abc)', () => {
+    applyFormatCells(d, { indent: 0 }); // the trial's spinner reverts junk input to 0 and still fires its commit
+    const json = JSON.stringify(sheet.toJSON());
+    expect(json).toContain('"textOrientation":0');
+    expect(json).toContain('"isVerticalText":false');
+    expect(json).not.toContain('textIndent');
+  });
+
+  it('clamps a below-range indent to 0 and writes only the quartet (ex/fc-alignment indent-1)', () => {
+    applyFormatCells(d, { indent: -1 }); // the trial spinner clamps to its minimum 0
+    const json = JSON.stringify(sheet.toJSON());
+    expect(json).toContain('"textOrientation":0');
+    expect(json).toContain('"isVerticalText":false');
+    expect(json).not.toContain('textIndent');
+    applyFormatCells(d, { indent: 2 });
+    expect(sheet.getStyle(1, 1).textIndent).toBe(2); // a valid indent is kept (ex/fc-alignment merge-indent)
+  });
+
+  it('stores the text direction on the cell style like the trial (ex/fc-alignment dir-ltr / dir-rtl)', () => {
+    applyFormatCells(d, { textDirection: 2 });
+    const json = JSON.stringify(sheet.toJSON());
+    expect(json).toContain('"textDirection":2');
+    applyFormatCells(d, { textDirection: 1 });
+    expect(JSON.stringify(sheet.toJSON())).toContain('"textDirection":1');
+  });
+
+  it('materialises word wrap and keeps a measurement-less sheet stable (ex/fc-alignment wrap, probe13-rows)', () => {
+    sheet.setText(1, 1, 'aaaaaa bbbbbb cccccc dddddd eeeeee ffffff');
+    sheet.setColumnWidth(1, 60);
+    const before = sheet.getRowHeight(1);
+    applyFormatCells(d, { wrapText: true });
+    expect(JSON.stringify(sheet.toJSON())).toContain('"wordWrap":true');
+    expect(sheet.getRowHeight(1)).toBe(before); // the trial's re-fit (20 -> 21 px) needs text measurement: verified on both sides in the battery
   });
 });

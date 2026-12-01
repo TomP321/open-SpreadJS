@@ -394,6 +394,8 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
     for (const slot of slots) {
       const i = indexes[slot.index], sheet = renderer.workbook.sheets[i];
       const w = slot.width, bx = slot.x, selected = i === active;
+      // TASK 133: the trial shows the label of a hovered non-active tab bold (measured on both sides).
+      const hovered = !selected && renderer.hoverTab === i;
       if (selected) { ctx.fillStyle = 'white'; ctx.fillRect(bx, bodyY, w, bodyHeight); }
       if (selected && sheet.options.sheetTabColor) {
         // The trial tints the whole active column with a faint blue gradient and rises the tab colour in below the text.
@@ -408,7 +410,7 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       if (!selected && sheet.options.sheetTabColor) { ctx.fillStyle = resolveColor(sheet.options.sheetTabColor); ctx.fillRect(bx + 1, 3, w - 4, 22); }
       if (selected) { ctx.fillStyle = '#217346'; ctx.fillRect(bx - 1, accentY, w + 2, 2); }
       ctx.fillStyle = selected ? '#217346' : sheet.options.sheetTabColor ? 'white' : '#444';
-      ctx.font = `${selected ? 'bold ' : ''}10pt "Segoe UI"`; ctx.textAlign = 'left';
+      ctx.font = `${selected || hovered ? 'bold ' : ''}10pt "Segoe UI"`; ctx.textAlign = 'left';
       ctx.fillText(sheet.name(), bx + 12, top ? 15 : 13);
       // TASK 110: a tab that overflows the clip is only hit-testable up to the clip edge (the trial
       // reports the right cluster there, never the hidden tab).
@@ -484,6 +486,7 @@ export function drawVerticalTabs(renderer: WorkbookRenderer, ctx: CanvasRenderin
     for (let i = start; i < sheets.length && drawn < slots.length; i++) {
       const sheet = sheets[i]; if (!sheet.visible()) continue;
       const u = slots[drawn++].y, selected = i === active;
+      const hovered = !selected && renderer.hoverTab === i;
       ctx.fillStyle = '#ababab'; ctx.fillRect(6, u - 1, width - (right ? 12 : 6), 1);
       if (selected) { ctx.fillRect(5, u - 1, 1, 1); ctx.fillRect(5, u + 21, 1, 1); }
       if (selected) { ctx.fillStyle = 'white'; ctx.fillRect(right ? 0 : 7, u, width - 7, 21); }
@@ -495,7 +498,7 @@ export function drawVerticalTabs(renderer: WorkbookRenderer, ctx: CanvasRenderin
       if (!selected && sheet.options.sheetTabColor) { ctx.fillStyle = resolveColor(sheet.options.sheetTabColor); ctx.fillRect(right ? 2 : 9, u + 2, width - 11, 17); }
       if (selected) { ctx.fillStyle = '#217346'; ctx.fillRect(right ? width - 7 : 5, u - 1, 2, 23); }
       ctx.fillStyle = selected ? '#217346' : sheet.options.sheetTabColor ? 'white' : '#444';
-      ctx.font = `${selected ? 'bold ' : ''}10pt "Segoe UI"`;
+      ctx.font = `${selected || hovered ? 'bold ' : ''}10pt "Segoe UI"`;
       ctx.fillText(sheet.name(), 11, u + 12);
       renderer.tabHits.push({ x: u, width: 21, index: i });
     }

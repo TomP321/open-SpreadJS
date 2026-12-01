@@ -58,6 +58,9 @@ describe('Worksheet', () => {
   it('accepts legacy A1-string overloads of setValue/getValue', () => {
     const wb = new Workbook(),
       s = wb.getSheet(0);
+    // TASK 137 (TASK 134 fact `A.outOfGridWrites`: writes beyond the sheet's row/column count are
+    // dropped), so widen the grid before the AA10 write (column 26 > default 20 columns).
+    s.setColumnCount(30);
     const setA1 = (a1: string, value: unknown): void => (s.setValue as (...args: unknown[]) => void)(a1, value);
     const getA1 = (a1: string): unknown => (s.getValue as (...args: unknown[]) => unknown)(a1);
     setA1('B2', 'x');
@@ -156,10 +159,12 @@ describe('Worksheet', () => {
   });
   it('inserts and deletes sparse values, styles, dimensions, comments, dirty cells and merged spans', () => {
     const s = new Worksheet('Shift');
+    // TASK 137 (TASK 134 fact `A.outOfGridWrites`: writes beyond the sheet's row/column count are
+    // dropped), so the sheet is sized up BEFORE the row-255 writes.
+    s.setRowCount(300);
     s.setValue(255, 2, 'shift');
     s.setStyle(255, -1, Object.assign(new Style(), { backColor: 'red' }));
     s.setStyle(-1, 2, Object.assign(new Style(), { foreColor: 'green' }));
-    s.setRowCount(300);
     s.setRowHeight(255, 30);
     s.comments.add(255, 2, 'note');
     s.addSpan(254, 1, 3, 3);
@@ -256,7 +261,8 @@ describe('Worksheet', () => {
     expect(s.getStyle(1, 1)?.backColor).toBe('red');
     s.clear(1, 1, 1, 1, SheetArea.viewport, StorageType.style | StorageType.tag | StorageType.comment);
     expect(s.getStyle(1, 1)).toBeNull();
-    expect(s.getTag(1, 1)).toBeUndefined();
+    // TASK 134 (batt5 `dvRemove.v0`, trial probe `clearTag`): cleared cell fields read as null.
+    expect(s.getTag(1, 1)).toBeNull();
     expect(s.comments.get(1, 1)).toBeNull();
     expect(events).toHaveBeenCalledTimes(2);
     expect(events.mock.calls[0][1]).toMatchObject({
@@ -265,7 +271,9 @@ describe('Worksheet', () => {
       rowCount: 1,
       colCount: 1,
       action: 2,
-      changedCells: [{ row: 1, col: 1, sheetArea: 3 }],
+      // TASK 137 (TASK 134 probe `batt6.clearData`): the trial's `changedCells` entries carry no
+      // per-cell `sheetArea` (the sheet area is announced once on the event itself).
+      changedCells: [{ row: 1, col: 1 }],
     });
   });
   it('copies and moves overlapping sparse ranges with storage flags', () => {
@@ -327,13 +335,18 @@ describe('Worksheet', () => {
     expect(engine.valueChanged).toHaveBeenCalledExactlyOnceWith(s, 1, 0, 42);
     expect(engine.recalculate).toHaveBeenCalledExactlyOnceWith(s, false);
     const handler = vi.fn();
-    s.bind(Events.ValueChanged, handler);
+    // TASK 137 (measured on the official trial): the calculation path never announces through
+    // `ValueChanged` — recalculated cells fire `RangeChanged` (action 6), queued with the
+    // calculation batch and delivered when that batch flushes. Same strength: exactly one
+    // notification, position checked, and the written value is asserted above.
+    s.bind(Events.RangeChanged, handler);
     s._setCalculatedValue(0, 0, 42);
     expect(s.getValue(0, 0)).toBe(42);
     expect(s.getFormula(0, 0)).toBe('A3');
-    expect(handler.mock.calls[0][1]).toMatchObject({ row: 0, col: 0, oldValue: null, newValue: 42 });
     s.resumeCalcService(true);
     expect(engine.recalculate).toHaveBeenLastCalledWith(s, true);
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][1]).toMatchObject({ row: 0, col: 0, rowCount: 1, colCount: 1 });
   });
   it('emits public cell and dimension event argument shapes', () => {
     const s = new Worksheet('Events'),
@@ -390,7 +403,7 @@ it('copies whole columns sparsely, adjusts copied formulas, tracks changes and s
   expect(s.getRowHeight(999999)).toBe(20);
   expect(s.getRowVisible(10)).toBe(true);
   expect([...s._rowLayout().entries()]).toEqual([]);
-});
+}, 20_000); // whole-column copy over the full grid: ~4.5 s alone, near the 5 s default under the coders' load (supervisor, 2026-11-30)
 it('clears destination formulas on value copies and invalidates replaced formula results', () => {
   const s = new Worksheet('Replace');
   s.setValue(0, 0, 5);

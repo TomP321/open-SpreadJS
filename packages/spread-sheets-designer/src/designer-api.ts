@@ -166,6 +166,11 @@ export interface DesignerApi extends IDesignerCommandContext {
 
   /* UI state (mutated by the shell components and the command dispatch) */
   dialog: DialogState | null;
+  /** TASK 146 (protectSheet confirm chain): every dialog currently rendered, bottom-first —
+   *  parked `_keepOpenOnOk` parents under the active top dialog. */
+  readonly stackedDialogs: DialogState[];
+  /** TASK 146: drop a parked parent dialog whose companion chain already applied the result. */
+  closeStackedDialog(templateName: string): void;
   messageBox: MessageBoxState | null;
   /** TASK 128: open backstage "Save File" dialog state (see SaveFileHost). */
   saveFileDialog: SaveFileDialogState | null;
@@ -210,6 +215,11 @@ export interface DesignerApi extends IDesignerCommandContext {
   _structureProtection: { protected: boolean; password: string };
   _focusCell: boolean;
   _focusAutoHighlight: boolean;
+  /* TASK 135: mirrors of official ribbon states measured by the command battery. */
+  _templateDesignChecked: boolean;
+  _scenarioPanelOpen: boolean;
+  _autoGenerateLabel: boolean;
+  _fitScaleDirty: boolean;
   /** Paper menu used at least once this session (TASK 55 checkbox behavior). */
   _paperTouched: boolean;
   _selectionPaneOpen: boolean;
@@ -462,7 +472,7 @@ export interface DesignerApi extends IDesignerCommandContext {
 
   /* view & print */
   getSelectionInfo(): { reference: string; formula: string; value: unknown; canUndo: boolean; canRedo: boolean };
-  commitFormula(text: string): void;
+  commitFormula(text: string, move?: 'down' | 'right'): void;
   commitReference(reference: string): boolean;
   toggleFocusCell(): void;
   clearSelectionCellType(): void;

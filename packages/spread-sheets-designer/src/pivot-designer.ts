@@ -270,7 +270,12 @@ export function withPivot(d: Designer, run: (pivot: PivotTable) => void): boolea
 export function executePivotCommand(d: Designer, name: string, value: unknown): boolean {
   switch (name) {
     case CommandNames.InsertPivotTable:
+      d.showInsertPivotTable();
+      return true;
     case CommandNames.InsertPivotTableFromDataTable:
+      /* TASK 135 battery: the official does nothing on a bare execute (no dialog);
+       * the ribbon menu item (no value argument) still opens Create PivotTable. */
+      if (value !== undefined) return true;
       d.showInsertPivotTable();
       return true;
     case CommandNames.PivotTableFieldList: {

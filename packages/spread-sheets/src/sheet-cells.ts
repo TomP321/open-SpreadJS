@@ -10,6 +10,7 @@
  * (`sheet.areas` / `CellStore`) are untouched.
  */
 import { CellBindingSource, getPath, setPath } from './features/binding.js';
+import { storedAutoFormatter } from './auto-format.js';
 import { CellStore } from './structures.js';
 import { assertCustomFunction } from './calc/functions-api.js';
 import { INVALID_CUSTOM_NAME, assertCustomName, assertNameFormula, normalizeNameFormula } from './calc/custom-names.js';
@@ -17,38 +18,51 @@ import { formulaToExpression } from './calc/api.js';
 import { CellRange, adjustFormula } from './range.js';
 
 import { GC } from './generated/enums.js';
-import { notImplemented } from './not-implemented.js';
 import { clone, NameInfo, Range, Style } from './primitives.js';
 import { Events, type EventInfo } from './events.js';
 import { applyFormatter, parseWithFormatter } from './formatter.js';
 import { list, object, type JsonRecord } from './serialization.js';
 import { RowFilterBase } from './features/filters.js';
+import { captureBoundOriginal } from './sheet-state.js';
+import { columnLabel } from './rendering-geometry.js';
 import { hashSheetPassword, isRealPasswordVerifier, verifySheetPassword } from './protection.js';
 import type { WorkbookHost, Worksheet } from './worksheet.js';
 import type { ICalcEngine } from './calc.js';
 import type { CellsInfo, FormulaInfo } from './calc/engine-introspect.js';
-import { type AreaData, type CellData, type DirtyCell, coordinate, count } from './sheet-common.js';
+import { type AreaData, type CellData, type DirtyCell, coordinate, count, outOfBounds, _deferWorksheetDataChanged } from './sheet-common.js';
 
-const { SheetArea, StorageType, ValueType } = GC.Spread.Sheets;
+const { SheetArea, ValueType } = GC.Spread.Sheets;
 const VIEW = SheetArea.viewport;
 
 export function getText(sheet: Worksheet, row: number, col: number, area = VIEW): string {
     if (sheet.options.showFormulas && sheet.getFormula(row, col, area))
       return '=' + sheet.getFormula(row, col, area);
     const value = sheet.getValue(row, col, area);
-    if (value == null) return '';
+    if (value == null) {
+      // TASK 132 (trial `t132-b1/b4b`): a header cell answers its default label —
+      // the column letters / row numbers, whatever the sheet's row/column counts.
+      if (area === SheetArea.colHeader) return columnLabel(Math.max(0, col));
+      // TASK 132 (trial `t132-q1/q5`): the row labels answer only in column 0 of the
+      // row-header area; the rest of the area reads as empty (getValue answers null).
+      if (area === SheetArea.rowHeader) return col === 0 ? String(Math.max(0, row) + 1) : '';
+      return '';
+    }
     if (value === 0 && !sheet.options.showZeros) return '';
     if (value && typeof value === 'object' && 'richText' in value)
       return list(value.richText)
         .map((x) => String(object(x).text ?? ''))
         .join('');
     const formatter = sheet.getFormatter(row, col, area);
-    return applyFormatter(formatter, value);
+    // TASK 138 (`e-type-*-commit`, Windows): a typed value's cached automatic format paints the cell
+    // (measured: `50%` -> `getText() === '50%'`) while `getFormatter()` keeps answering the plain
+    // cascade value — so the fallback lives in the text path, not in the formatter getter.
+    const auto = !formatter && area === VIEW ? storedAutoFormatter(sheet, row, col) : undefined;
+    return applyFormatter(auto ?? formatter, value);
 }
 
 export function setText(sheet: Worksheet, row: number, col: number, value: string, area = VIEW): void {
     const formatter = sheet.getFormatter(row, col, area);
-    const parsed = parseWithFormatter(formatter, value);
+    const parsed = parseWithFormatter(formatter, value, true); // TASK 134 `setText_date`: setText parses like the trial (number only on General)
     sheet.setValue(row, col, parsed ?? value, area);
 }
 
@@ -65,9 +79,8 @@ export function setFormula(
      */
     canonicalParse = false,
 ): void {
+    if (outOfBounds(sheet, row, col, area)) return; // TASK 134 `setFormula_oob`/`setFormula_neg`: trial does not throw, writes nothing
     if (sheet.options.isProtected && sheet.getActualStyle(row, col, area).locked !== false) return;
-    coordinate(row);
-    coordinate(col);
     let stored = value ? value.replace(/^=/, '') : null;
     let parsedAst: import('./calc/parser.js').AstNode | undefined;
     let parsedR1c1: boolean | undefined;
@@ -135,6 +148,9 @@ export function setArrayFormula(sheet: Worksheet,
       if (area === VIEW) {
         const cell = sheet.ensure(row, col, area);
         cell.arrayFormula = { rowCount, colCount };
+        // TASK 134 probe `p.arraydelete2`: the trial protects array-formula ranges from
+        // structural cuts (`_intersectsArray` in sheet-shifts).
+        sheet._hasArrayFormulas = true;
         sheet.calcEngine?.formulaChanged?.(sheet, row, col, cell.formula ?? null);
       }
     } finally {
@@ -156,17 +172,11 @@ export function _setCalculatedValue(sheet: Worksheet, row: number, col: number, 
     if (area === VIEW) sheet.dirty.update(row, col, value);
     if (!Object.is(oldValue, value)) {
       sheet.parent?._renderer()?.invalidateCell(row, col);
-      // Build the event object only when somebody can receive it.
-      if (sheet._hasAnyListener(Events.ValueChanged)) {
-        sheet._emit(Events.ValueChanged, {
-          sheet: sheet,
-          sheetName: sheet.sheetName,
-          row,
-          col,
-          oldValue,
-          newValue: value,
-        });
-      }
+      // TASK 134 battery 6 (`batt6.setFormula`, `batt6b.setArray`): recalculated cells announce
+      // themselves on the trial as `RangeChanged` with `evaluateFormula` (action 6), grouped
+      // per column run and flushed with the calculation batch — not as `ValueChanged`.
+      if (area === VIEW && (sheet._hasAnyListener(Events.RangeChanged) || sheet.parent?._hasEvent(Events.RangeChanged)))
+        (sheet._calcRangeChanges ??= []).push({ row, col });
       sheet.batch.invalidate();
     }
 }
@@ -231,13 +241,54 @@ export function flushCalc(sheet: Worksheet, all = false): void {
     // external-workbook value pushes cells straight into the engine queue - runs
     // on the resume, like the trial (probe item `ext-suspend`).
     if (queue.length || all || bulk || sheet.calcEngine.hasPendingWork?.()) sheet.calcEngine.recalculate(sheet, all || bulk);
+    _emitCalcRangeChanges(sheet);
+}
+
+/**
+ * TASK 134 battery 6 (`batt6b.setArray`, `batt6.setFormula`): the trial announces a
+ * recalculation burst as one `RangeChanged` per contiguous column run
+ * (`evaluateFormula` action), not per cell and not as `ValueChanged`.
+ */
+export function _emitCalcRangeChanges(sheet: Worksheet): void {
+    const changes = sheet._calcRangeChanges;
+    if (!changes || !changes.length) {
+      if (changes) changes.length = 0;
+      return;
+    }
+    sheet._calcRangeChanges = [];
+    changes.sort((a, b) => a.col - b.col || a.row - b.row);
+    const action = GC.Spread.Sheets.RangeChangedAction.evaluateFormula;
+    for (let i = 0; i < changes.length;) {
+      const col = changes[i].col;
+      let rowCount = 1;
+      while (i + rowCount < changes.length && changes[i + rowCount].col === col && changes[i + rowCount].row === changes[i].row + rowCount) rowCount++;
+      const changedCells = changes.slice(i, i + rowCount).map((c) => ({ row: c.row, col: c.col, sheetArea: VIEW }));
+      sheet._emit(Events.RangeChanged, {
+        sheet: sheet,
+        sheetName: sheet.sheetName,
+        row: changes[i].row,
+        col,
+        rowCount,
+        colCount: 1,
+        changedCells,
+        action,
+        isUndo: sheet.parent?._isUndoing() ?? false,
+      });
+      i += rowCount;
+    }
 }
 
 export function getArray(sheet: Worksheet, row: number, col: number, rowCount: number, colCount: number, getFormula = false): unknown[][] {
     count(rowCount);
     count(colCount);
-    return Array.from({ length: rowCount }, (_, r) =>
-      Array.from({ length: colCount }, (_, c) =>
+    // TASK 134 (`B.ga_neg`, `B.ga_oob_rows`, `B.ga_oob_cols`): the trial CLAMPS to the
+    // sheet's row/column count (never throws for out-of-sheet coordinates; a negative
+    // start answers an empty array).
+    if (!Number.isSafeInteger(row) || !Number.isSafeInteger(col) || row < 0 || col < 0) return [];
+    const rows = Math.max(0, Math.min(rowCount, sheet.getRowCount() - row));
+    const cols = Math.max(0, Math.min(colCount, sheet.getColumnCount() - col));
+    return Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) =>
         getFormula ? sheet.getFormula(row + r, col + c) : sheet.getValue(row + r, col + c),
       ),
     );
@@ -265,34 +316,124 @@ export function setArray(sheet: Worksheet, row: number, col: number, array: unkn
     }
 }
 
-export function setDataSource(sheet: Worksheet, data: Record<string, unknown>[] | CellBindingSource | null, reset = true): void {
+export function setDataSource(sheet: Worksheet, data: Record<string, unknown>[] | CellBindingSource | null, reset?: boolean): void {
+    // TASK 134 (`batt6.setDataSource`): the trial reports the composite rebind as one
+    // `WorksheetDataChanged` of type `count`; the internal row/column resizes are folded in.
+    _deferWorksheetDataChanged(sheet, true);
+    try {
+    setDataSourceInner(sheet, data, reset);
+    } finally {
+      _deferWorksheetDataChanged(sheet, false);
+    }
+}
+
+function setDataSourceInner(sheet: Worksheet, data: Record<string, unknown>[] | CellBindingSource | null, reset?: boolean): void {
     if (data) sheet.hasBoundValues = true;
     sheet.cellSource = data instanceof CellBindingSource ? data : undefined;
     if (sheet.cellSource) { sheet.source = null; sheet.tables.all().forEach(t => t._refreshBinding()); sheet.batch.invalidate(); sheet.recalcAll(); return; }
-    if (data !== null && !Array.isArray(data)) notImplemented('Worksheet.setDataSource(non-array)');
-    const previous = Array.isArray(sheet.source) ? sheet.source.length : 0;
+    if (data !== null && !Array.isArray(data) && !(data instanceof CellBindingSource)) {
+      // TASK 132 (trial `t132-q3`) + TASK 140 RE-MEASUREMENT (probe `.probe/t140/dsobj3.mjs`,
+      // matrix A1-A5/B1-B8/C1-C5/D1-D3 both sides; battery keys `t132-batt3.q3.badPath`,
+      // `t132-batt.cbErr2`): the trial's object-source state machine is purely identity based —
+      // the FIRST bind of a plain object STORES it and throws `The data source is not supported!`
+      // whatever the second argument is (unknown path, valid path, empty string, array);
+      // re-binding the SAME object afterwards is a silent no-op whatever the path (`A2_badPath`,
+      // `C3_obj2again` answer `ok`), and a bind that installs an ARRAY source or `null` drops the
+      // stored object, so the same object throws again (`B5_fifthSameObj`, `D3_objagain`).
+      // `getDataSource()` answers the object in every case; nothing is generated (values null,
+      // letter headers, rowCount untouched) and only cell-level setBindingPath resolves.
+      // Residual (not reproduced, `.probe/t140/dsobj4.mjs` A2): over an existing ARRAY source the
+      // trial keeps the bound column headers ('id','nm') while the values are dropped; ours falls
+      // back to 'A','B','C'. Error-path only, and the trial is inconsistent there (its row count
+      // resets to the 200 default only when an object was stored before the array bind).
+      if (sheet.objectSource === data) return;
+      sheet.objectSource = data as object;
+      // The trial's `B5_fifthSameObj`/`C4_ds`: a rejected object bind clears the array source that
+      // a previous bind had installed (getDataSource answers the object).
+      sheet.source = null;
+      throw new Error('The data source is not supported!');
+    }
+    // TASK 132 (trial probes `t132-x1/x2/y1/y3/y4`): the row count follows the data
+    // length whatever `reset` says. Default/`true` clears the bindings and regenerates
+    // them from the data keys when autoGenerateColumns is on; an explicit `true` forces
+    // regeneration even with the flag off and flips it back on. `false` keeps bindings.
     sheet.source = data as Record<string, unknown>[] | null;
-    if (reset && Array.isArray(data)) sheet.setRowCount(data.length);
-    if (data && sheet.autoGenerateColumns && !sheet.boundColumns.size) sheet.bindColumns(Object.keys(data[0] ?? {}).map(name => ({ name })));
-    // Removing the source takes the bound cells with it, like the trial.
-    if (!data && !sheet.cellSource && sheet.boundColumns.size)
-      for (const col of sheet.boundColumns.keys())
-        sheet.clear(0, col, Math.max(previous, sheet.getRowCount()), 1, VIEW, StorageType.data);
-    sheet.loadBinding();
+    // TASK 140 (probe `.probe/t140/dsobj3.mjs` B4→B5, D2→D3): a bind that installs an array
+    // source — or `null` — leaves the "already bound" state, so binding the previously rejected
+    // object again throws once more.
+    sheet.objectSource = undefined;
+    if (Array.isArray(data)) {
+      sheet.setRowCount(data.length);
+      const keys = Object.keys(data[0] ?? {}).map((name) => ({ name }));
+      if (reset === false) {
+        if (sheet.autoGenerateColumns && !sheet.boundColumns.size) sheet.bindColumns(keys);
+      } else if (sheet.autoGenerateColumns || reset === true) {
+        sheet.bindColumns(keys);
+        if (reset === true) sheet.autoGenerateColumns = true;
+      } else {
+        // autoGenerateColumns off and `reset` omitted: columns bound earlier with bindColumns are KEPT
+        // (supervisor probe on the trial: autoGenerateColumns = false; bindColumns([b, a]); setDataSource(data)
+        // shows [[2, 1], [5, 4]] under the headers "B!", "a" — the pattern most apps use).
+        sheet.loadBinding();
+      }
+    } else {
+      // Trial `t132-r3`: unbinding drops the bindings (headers fall back to their
+      // default labels) but keeps the row/column counts.
+      sheet.objectSource = undefined;
+      sheet.boundColumns.clear();
+      sheet.loadBinding();
+    }
+    // TASK 132: bound cell values are virtual (trial `t132-g4`: a bound sheet's
+    // toJSON carries no cell data, not even for edited cells), so unbinding has no
+    // stored cells to take with it.
 }
 
-export function bindColumns(sheet: Worksheet, columns: { name: string; displayName?: string; size?: number }[]): void {
+/** IColumn binding record (`IColumn`/`IColumnBindingInfo` in the contract). */
+export interface SheetColumnBinding {
+  name: string;
+  displayName?: string;
+  formatter?: string;
+  cellType?: unknown;
+  visible?: boolean;
+  size?: number | string;
+  value?: (item: unknown) => unknown;
+}
+
+/** The value a bound column shows for a record (TASK 132 trial `t132-b5`). */
+export function boundValue(sheet: Worksheet, row: number, column: SheetColumnBinding): unknown {
+    const record = sheet.source?.[row];
+    if (record === undefined) return null;
+    if (typeof column.value === 'function') return column.value(record) ?? null;
+    return getPath(record, column.name) ?? null;
+}
+
+export function bindColumns(sheet: Worksheet, columns: SheetColumnBinding[]): void {
     sheet.boundColumns.clear(); columns.forEach((column, index) => sheet.boundColumns.set(index, column));
     sheet.setColumnCount(columns.length); sheet.loadBinding();
 }
 
-export function loadBinding(sheet: Worksheet, ): void {
+export function loadBinding(sheet: Worksheet): void {
     sheet.suspendPaint(); sheet.suspendDirty();
-    try { for (const [col, column] of sheet.boundColumns) {
-      sheet.setValue(0, col, column.displayName ?? column.name, SheetArea.colHeader);
-      if (column.size !== undefined) sheet.setColumnWidth(col, column.size);
-      sheet.source?.forEach((item, row) => sheet.setValue(row, col, getPath(item, column.name)));
-    } } finally { sheet.resumeDirty(); sheet.resumePaint(); }
+    try {
+      for (const [col, column] of sheet.boundColumns) {
+        if (col >= sheet.getColumnCount()) continue;
+        // Trial `t132-s2b`: a hidden bound column takes width 0 (its binding `size`
+        // is kept for serialization); string sizes (`'1*'`, `'auto'`) are ignored.
+        if (column.visible === false) {
+          // The layout keeps the binding size; a hidden column only reports width 0
+          // (`AxisLayout.size`), like the trial (probe `t132-s1`: json `size: 150`, live width 0).
+          sheet.setColumnVisible(col, false);
+        } else {
+          if (typeof column.size === 'number') sheet.setColumnWidth(col, column.size);
+          if (column.visible === true) sheet.setColumnVisible(col, true);
+        }
+        // Trial `t132-j1`: the binding formatter materializes as the column's style
+        // (the trial serializes it as `data.columnDataArray`), so every row of the
+        // column — with or without data — resolves it (probe `t132-b8`).
+        if (column.formatter !== undefined) sheet._setStyleProperty(-1, col, 'formatter', column.formatter, VIEW);
+      }
+      sheet.batch.invalidate(true);
+    } finally { sheet.resumeDirty(); sheet.resumePaint(); }
 }
 
 export function getHyperlink(sheet: Worksheet, row: number, col: number, area = VIEW): unknown {
@@ -309,19 +450,27 @@ export function setHyperlink(sheet: Worksheet, row: number, col: number, value: 
     const cell = sheet.ensure(row, col, area);
     if (!value) delete cell.hyperlink;
     else {
+      // TASK 136 (battery key ui-rich-copy, `.probe/t136/batt3-official.json`): the trial keeps only
+      // the canonical IHyperlink members in the cell record — extra members of the input object are
+      // dropped (measured: `setHyperlink(0,1,{text:'hp',link:'…',tooltip:'tt'})` serialises as
+      // {url:"",tooltip:"tt",target:0,drawUnderline:true,command:""}).
       const stored = {
         command: '',
         drawUnderline: true,
         target: 0,
         tooltip: '',
         url: '',
-        ...clone(value),
       } as JsonRecord;
+      for (const key of ['url', 'tooltip', 'linkColor', 'visitedLinkColor', 'target', 'drawUnderline', 'command'])
+        if (value[key] !== undefined) stored[key] = clone(value[key]);
       Object.defineProperty(stored, '_fresh', { value: true, enumerable: false, configurable: true });
       cell.hyperlink = stored;
     }
     sheet.prune(row, col, area);
-    sheet.changed(row, col, area, 'hyperlink', undefined, value ?? undefined);
+    // TASK 134 battery 6 (`batt6.setHyperlink`/`batt6.removeHyperlink`, probe `hyperlink600`):
+    // the trial fires no event at all for hyperlink writes/removals.
+    sheet.parent?._renderer()?.invalidateCell(row, col);
+    sheet.batch.invalidate();
 }
 
 export function _autoExpandTables(sheet: Worksheet, row: number, col: number, previousValue?: unknown): void {
@@ -379,17 +528,23 @@ export function axisInfo(sheet: Worksheet,
     oldValue: unknown,
     newValue: unknown,
     amount?: number,
+    changing = false,
   ): EventInfo {
+    // TASK 134 battery 6 (`batt6.addRows`, `batt6.setRowVisible`): the trial's Changing args
+    // carry `newValue` before `oldValue`, then `cancel`, then `count` — and no `isUndo`; the
+    // Changed args carry `isUndo` (visibility: after `oldValue`; rows/columns: after `oldValue`,
+    // before `count`).
     const info: EventInfo = {
       sheet: sheet,
       sheetName: sheet.sheetName,
       [axis]: index,
       sheetArea,
       propertyName,
-      oldValue,
       newValue,
-      isUndo: sheet.parent?._isUndoing() ?? false,
+      oldValue,
     };
+    if (changing) info.cancel = false;
+    else info.isUndo = sheet.parent?._isUndoing() ?? false;
     if (amount !== undefined) info.count = amount;
     return info;
 }
@@ -419,13 +574,12 @@ export function name(sheet: Worksheet, value?: string): string | Worksheet {
     if (existing && existing !== sheet) throw new Error('Worksheet name already exists');
     const old = sheet.sheetName;
     if (old === value) return sheet;
-    const info = { sheet: sheet, oldValue: old, newValue: value, cancel: false };
-    sheet._emit(Events.SheetNameChanging, info);
-    if (info.cancel) return sheet;
+    // TASK 134 battery 6 (`batt6.renameSheet`, `batt6b.renameSheet`, probe `renamesheet600`):
+    // the trial fires NO event for a programmatic rename — `SheetNameChanging`/
+    // `SheetNameChanged` are only raised by its own UI paths (not modeled here).
     sheet.sheetName = value;
     sheet.calcEngine?.sheetRenamed?.(sheet, old, value);
     sheet.batch.invalidate();
-    sheet._emit(Events.SheetNameChanged, { sheet: sheet, oldValue: old, newValue: value });
     return sheet;
 }
 
@@ -489,7 +643,13 @@ export function addCustomName(sheet: Worksheet,
     // ignoring case: adding `MYA` and then `mya` throws `invalid custom name`.
     const taken = sheet.names.get(key);
     if (taken) throw new Error(INVALID_CUSTOM_NAME);
-    const info = new NameInfo(name, normalizeNameFormula(formula.replace(/^=/, ''), r1c1), baseRow, baseCol, comment, isReadOnly);
+    // TASK 134 (battery 2 `st.names`): the trial STORES the name's formula without its own sheet
+    // prefix but writes the prefix into JSON, so a `Sheet1!…` text coming back from `fromJSON`
+    // must not be prefixed twice.
+    let stored = formula.replace(/^=/, '');
+    const own = sheet.name();
+    if (own && stored.toLowerCase().startsWith(`${own.toLowerCase()}!`)) stored = stored.slice(own.length + 1);
+    const info = new NameInfo(name, normalizeNameFormula(stored, r1c1), baseRow, baseCol, comment, isReadOnly);
     // TASK 105 (trial probe): the name's expression object comes from the calc
     // engine, materialized on `getExpression()`.
     info._parse = (f: string) => formulaToExpression(sheet, f);
@@ -502,6 +662,9 @@ export function addCustomName(sheet: Worksheet,
     sheet.names.set(key, info);
     info._onChange = () => sheet.calcEngine?.namesChanged?.();
     sheet.calcEngine?.namesChanged?.();
+    // TASK 134 battery 6 (`batt6.addCustomName`): the trial announces sheet-scoped name changes
+    // through its internal `CustomNameChangedInternal` (workbook-scoped ones stay silent).
+    sheet._emit('CustomNameChangedInternal', { sheet: sheet });
 }
 
 export function getCustomName(sheet: Worksheet, name: string): NameInfo {
@@ -511,6 +674,7 @@ export function getCustomName(sheet: Worksheet, name: string): NameInfo {
 export function removeCustomName(sheet: Worksheet, name: string): void {
     sheet.names.delete(name.toLowerCase());
     sheet.calcEngine?.namesChanged?.();
+    sheet._emit('CustomNameChangedInternal', { sheet: sheet }); // TASK 134 `batt6.removeCustomName`
 }
 
 export function clearCustomNames(sheet: Worksheet, ): void {
@@ -521,17 +685,24 @@ export function clearCustomNames(sheet: Worksheet, ): void {
 export function clearPendingChanges(sheet: Worksheet,
     info: { row?: number; col?: number; rowCount?: number; colCount?: number; clearType?: number } = {},
   ): void {
-    if (info.clearType !== undefined && !(info.clearType & 1)) return;
+    // TASK 132 (trial `t132-cpc`, ClearPendingChangeType dirty=1/insert=2/delete=4):
+    // the mask selects which pending-change lists are cleared; default is dirty only,
+    // a no-argument call clears everything.
+    const mask = info.clearType ?? (info.row === undefined && info.col === undefined && info.rowCount === undefined && info.colCount === undefined ? 7 : 1);
     const range = new Range(
       info.row ?? 0,
       info.col ?? 0,
       info.rowCount ?? sheet.rows.count,
       info.colCount ?? sheet.cols.count,
     );
-    for (const [r, c] of sheet.dirty.entries()) if (range.contains(r, c)) sheet.dirty.set(r, c, undefined);
-    if (info.row === undefined && info.col === undefined && info.rowCount === undefined && info.colCount === undefined) {
-      sheet.insertedRows.clear();
-      sheet.deletedRows.clear();
+    if (mask & 1) {
+      for (const [r, c] of sheet.dirty.entries()) if (range.contains(r, c)) sheet.dirty.set(r, c, undefined);
+      if (info.row === undefined && info.col === undefined && info.rowCount === undefined && info.colCount === undefined) sheet.boundOriginals.clear();
+    }
+    if (mask & 2) sheet.insertedRows.remove(range.row, Math.max(1, range.rowCount));
+    if (mask & 4) {
+      sheet.deletedRows.remove(range.row, Math.max(1, range.rowCount));
+      for (let r = range.row; r < range.row + Math.max(1, range.rowCount); r++) sheet.deletedItems.delete(r);
     }
 }
 
@@ -563,33 +734,63 @@ export function removeNamedStyle(sheet: Worksheet, name: string): void {
 }
 
 export function _fastValue(sheet: Worksheet, row: number, col: number): unknown {
-    if (sheet.hasBoundValues) return sheet.getValue(row, col);
+    if (sheet.hasBoundValues || sheet.tables._hasAny()) return sheet.getValue(row, col);
     return sheet.viewCellStore ? (sheet.viewCellStore.getValue(row, col) ?? null) : null;
 }
 
 export function _getValue(sheet: Worksheet, row: number, col: number, area = VIEW, valueType = ValueType.normal): unknown {
     [row, col] = a1Cell(sheet, row, col, undefined);
-    coordinate(row);
-    coordinate(col);
-    if (valueType !== ValueType.normal) notImplemented('GC.Spread.Sheets.Worksheet.getValue(valueType)');
-    if (area === VIEW && sheet.hasBoundValues) {
-      if (sheet.cellSource) { const path = sheet.getBindingPath(row, col); if (path) return sheet.cellSource.getValue(path) ?? null; }
+    if (outOfBounds(sheet, row, col, area)) return null; // TASK 134 `B.getval_oob`
+    if (valueType !== ValueType.normal) return null; // TASK 134 probe `get_bad_4th`: the trial answers null for a value type it has no data for
+    if (area === SheetArea.rowHeader) {
+      // TASK 132 (trial `t132-q5` / `t132-q16`): an empty row-header cell answers its
+      // row number as a value — but only in column 0; every other cell answers null.
+      // A real empty-string cell stays empty (trial `storedEmpty`).
+      const stored = sheet.areas.get(area)?.cells.peek(row, col)?.value;
+      if (stored === undefined || stored === null) return col === 0 ? row + 1 : null;
+    }
+    if (area === SheetArea.colHeader && row === 0) {
+      // TASK 132 (trial `t132-b4b` / `t132-q11` / `t132-q11b` / `t132-q12` / `t132-q16`):
+      // the header row answers a VALUE: a sheet-bound column's display name (virtual,
+      // held even beyond the sheet's column count), otherwise the column letter —
+      // unsetting the cell does not suppress it; only a stored cell (even '') wins.
+      // A table's header labels live in the DATA area; the header area keeps letters.
+      const stored = sheet.areas.get(SheetArea.colHeader)?.cells.peek(0, col)?.value;
+      if (stored === undefined || stored === null) {
+        if (Array.isArray(sheet.source)) {
+          const binding = sheet.boundColumns.get(col);
+          if (binding) return binding.displayName ?? binding.name;
+        }
+        return columnLabel(Math.max(0, col));
+      }
+    }
+    if (area === VIEW) {
+      if (sheet.hasBoundValues && sheet.cellSource) { const path = sheet.getBindingPath(row, col); if (path) return sheet.cellSource.getValue(path) ?? null; }
+      // TASK 132 (trial `t132-q3`): a stored object source answers its cell binding paths.
+      if (sheet.hasBoundValues && sheet.objectSource && !sheet.cellSource) { const path = sheet.getBindingPath(row, col); if (path) return getPath(sheet.objectSource, path) ?? null; }
+      // Table cells resolve through the table even on a sheet without an array data
+      // source: the trial keeps headers virtual for every table (`t132-unbound`).
       const tableValue = sheet.tables._hasAny() ? sheet.tables.find(row, col)?._bindingValue(row, col) : undefined;
       if (tableValue) return tableValue.value ?? null;
-      const column = sheet.boundColumns.get(col);
-      if (sheet.source?.[row] && column) return getPath(sheet.source[row], column.name) ?? null;
+      if (sheet.hasBoundValues) {
+        // TASK 132 (trial `t132-b4b`): a bound column beyond the sheet's column count
+        // reads as null — bound values are virtual and gated by the column count.
+        const column = col < sheet.getColumnCount() ? sheet.boundColumns.get(col) : undefined;
+        if (sheet.source && row < sheet.source.length && column) return boundValue(sheet, row, column);
+      }
     }
     if (area === VIEW && (sheet._dataRangesActive || sheet.extraJSON.dataRanges)) {
       const shadow = sheet.dataRanges._valueAt(row, col);
       if (shadow.found) return shadow.value ?? null;
     }
-    return sheet.areas.get(area)?.cells.getValue(row, col) ?? null;
+    // TASK 134 (probes `get_bad_area`, `get_neg_area`): an unknown `area` crashes the trial
+    // exactly like its own missing area record lookup.
+    return sheet.area(area).cells.getValue(row, col) ?? null;
 }
 
 export function _setValue(sheet: Worksheet, row: number, col: number, value: unknown, area = VIEW, ignoreRecalc = false): void {
     [row, col, value] = a1Cell(sheet, row, col, value);
-    coordinate(row);
-    coordinate(col);
+    if (outOfBounds(sheet, row, col, area)) return; // TASK 134 `B.setval_oob`: the trial drops out-of-sheet writes
     if (area === VIEW && sheet._dataRangesActive && sheet.dataRanges._blocksWrite(row, col)) {
       // The trial drops direct model writes that land inside a data range and
       // re-reads the provider on the next access (probe f40dr1b-map).
@@ -597,20 +798,49 @@ export function _setValue(sheet: Worksheet, row: number, col: number, value: unk
       return;
     }
     const scenarioCapture = area === VIEW && sheet.parent?._scenariosCapturing === true && sheet._scenarioCaptureStart(row, col);
-    const data = sheet.area(area), oldValue = data.cells.getValue(row, col) ?? null;
+    const data = sheet.area(area);
+    // TASK 132 (trial `t132-g4`): bound cell values live in the data source, not in
+    // the cell store — the trial's toJSON of a bound (even edited) sheet stays empty.
+    let boundKind: false | 'table' | 'sheet' | 'header' = false;
+    let boundHeader: { _setHeaderColumn(index: number, value: unknown): void; col: number } | undefined;
+    if (area === VIEW && !sheet.cellSource) {
+      const table = sheet.tables._hasAny() ? sheet.tables.find(row, col) : undefined;
+      const headerColumn = table?.headerColumnAt(row, col);
+      if (headerColumn) {
+        boundKind = 'header';
+        boundHeader = table ?? undefined;
+      } else if (sheet.hasBoundValues && table && table._isBoundDataCell(row, col)) boundKind = 'table';
+      else if (sheet.hasBoundValues && sheet.source && row < sheet.source.length && col < sheet.getColumnCount() && sheet.boundColumns.has(col)) boundKind = 'sheet';
+    }
+    const oldValue = boundKind ? sheet.getValue(row, col) ?? null : data.cells.getValue(row, col) ?? null;
     if (area === VIEW) sheet.calcEngine?.cellWriting?.(sheet, row, col);
     const cell = data.cells.peek(row, col), oldFormula = cell?.formula;
-    data.cells.setValue(row, col, value);
+    if (boundKind === false) data.cells.setValue(row, col, value);
+    else if (boundKind === 'header') {
+      // The trial keeps the header cell in the store (it survives table removal —
+      // probe `t101-remove`) *and* renames the column (probe `t132-afterWrite`).
+      data.cells.setValue(row, col, value);
+      boundHeader?._setHeaderColumn(col - boundHeader.col, value);
+      sheet._tablesChanged();
+    }
     if (area === VIEW && sheet.hasBoundValues) {
-      if (sheet.source?.[row] && sheet.boundColumns.has(col)) setPath(sheet.source[row], sheet.boundColumns.get(col)!.name, value);
+      if (boundKind === 'sheet') {
+        captureBoundOriginal(sheet, row);
+        setPath(sheet.source![row], sheet.boundColumns.get(col)!.name, value);
+      }
       if (sheet.cellSource && sheet.getBindingPath(row, col)) sheet.cellSource.setValue(sheet.getBindingPath(row, col), value);
+      // TASK 132 (trial `t132-q3`): cell binding paths on a stored object source write
+      // through the object itself.
+      else if (sheet.objectSource && sheet.getBindingPath(row, col)) setPath(sheet.objectSource, sheet.getBindingPath(row, col)!, value);
       if (sheet.tables._hasAny()) sheet.tables.find(row, col)?._setBindingValue(row, col, value);
     }
     if (cell) sheet.prune(row, col, area);
     if (!Object.is(oldValue, value ?? null) || oldFormula !== undefined) {
       if (area === VIEW) markDirty(sheet, row, col, oldValue, value ?? null);
-      if (!ignoreRecalc && area === VIEW && sheet.calcEngine) queueCalc(sheet, { kind: 'value', row, col, value });
+      // TASK 134 battery 6 (`batt6b.setValue`): the trial reports the write (CellChanged)
+      // first and the dependent recalculation (RangeChanged) after it.
       changed(sheet, row, col, area, 'value', oldValue, value ?? null);
+      if (!ignoreRecalc && area === VIEW && sheet.calcEngine) queueCalc(sheet, { kind: 'value', row, col, value });
     }
     if (scenarioCapture) sheet._scenarioCaptureEnd(row, col);
 }
@@ -621,8 +851,7 @@ export function markDirty(sheet: Worksheet, row: number, col: number, oldValue: 
 }
 
 export function _getFormula(sheet: Worksheet, row: number, col: number, area = VIEW): string | null {
-    coordinate(row);
-    coordinate(col);
+    if (outOfBounds(sheet, row, col, area)) return null; // TASK 134 `getText_oob`: getFormula answers null outside the sheet
     return sheet.areas.get(area)?.cells.peek(row, col)?.formula ?? null;
 }
 
@@ -669,9 +898,14 @@ export function _invalidatingProxy<T extends object>(sheet: Worksheet, target: T
 
 /** `defaults` Proxy used by the `Worksheet` constructor: mirrors the size onto the axis. */
 export function _defaultsProxy(sheet: Worksheet, target: Worksheet['dimensions']): Worksheet['dimensions'] {
+    // TASK 134 (battery 3 `defaults`): the trial's `defaults` is a plain writable bag — a string
+    // like `defaults.font = '18px Arial'` is accepted (it does not throw), and reading an unset
+    // member answers undefined. Only the numeric *dimension* keys drive the layout.
+    const DIMENSIONS = new Set(['rowHeight', 'colWidth', 'colHeaderRowHeight', 'rowHeaderColumnWidth']);
     return new Proxy(target, {
       set: (t, key, value) => {
-        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+        if (typeof key !== 'string') return Reflect.set(t, key, value);
+        if (DIMENSIONS.has(key) && (typeof value !== 'number' || !Number.isFinite(value) || value < 0))
           throw new RangeError('Invalid default dimension');
         Reflect.set(t, key, value);
         const axis =
@@ -681,9 +915,13 @@ export function _defaultsProxy(sheet: Worksheet, target: Worksheet['dimensions']
               ? sheet.cols
               : key === 'colHeaderRowHeight'
                 ? sheet.headerRows
-                : sheet.headerCols;
-        axis.defaultSize = value;
-        sheet.invalidateLayout();
+                : key === 'rowHeaderColumnWidth'
+                  ? sheet.headerCols
+                  : undefined;
+        if (axis) {
+          axis.defaultSize = value;
+          sheet.invalidateLayout();
+        }
         return true;
       },
     });
@@ -706,6 +944,11 @@ export function _defaultSheetSettings(): JsonRecord {
 }
 
 export function area(sheet: Worksheet, area = VIEW): AreaData {
+    // TASK 134 (probes `set_bad_area`, `get_bad_area`, `gettext_bad_area`, `setstyle_bad_area`):
+    // the trial has exactly the four sheet areas; any other `area` argument crashes it with a
+    // TypeError on the missing internal area record.
+    if (!Number.isInteger(area) || area < 0 || area > 3)
+      throw new TypeError('Cannot read properties of undefined (reading cells)');
     let data = sheet.areas.get(area);
     if (area === VIEW && data) {
       sheet.viewCellStore = data.cells;

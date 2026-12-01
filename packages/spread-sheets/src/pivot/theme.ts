@@ -5,7 +5,8 @@
  * `toJSON()`); colours stay theme tokens ("Accent 1 80") and resolve against
  * the workbook palette when written to cells.
  */
-import type { Style, LineBorder } from '../primitives.js';
+import { Style } from '../primitives.js';
+import type { LineBorder } from '../primitives.js';
 import { instanceProperties } from '../not-implemented.js';
 import { asRecord } from '../object-access.js';
 import { CustomThemeManagerBase } from '../features/workbook-managers.js';
@@ -160,7 +161,9 @@ export class PivotTableStyle {
 
   /** Convert to a worksheet style; theme tokens resolve against the palette. */
   _toSheetStyle(scheme?: { getColor(name: string): string }): Style {
-    const style: Record<string, unknown> = {};
+    // TASK 134 (`A.setStyle_plain`): the public `Worksheet.setStyle` now only takes real
+    // `Style` instances (like the trial), so the pivot's style writer must produce one.
+    const style = Object.assign(new Style(), {}) as Record<string, unknown>;
     const color = (value: unknown): unknown =>
       typeof value === 'string' ? resolveThemeColor(value, scheme) : value;
     for (const key of ['backColor', 'foreColor'])

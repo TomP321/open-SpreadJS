@@ -236,7 +236,9 @@ export function drawButton(ctx: CanvasRenderingContext2D, item: ButtonRect, font
     ctx.lineWidth = zoom;
     ctx.stroke();
   } else if (hover) {
-    ctx.fillStyle = button.hoverBackColor ?? button.backColor ?? '#e5e7ea';
+    // TASK 133 (cell-button hover probe): the trial fills the hovered button with plain grey
+    // (#d3d3d3 measured), not the bluish #e5e7ea we had.
+    ctx.fillStyle = button.hoverBackColor ?? button.backColor ?? '#d3d3d3';
     ctx.fillRect(x, y, width, height);
   } else if (button.backColor) {
     ctx.fillStyle = button.backColor;

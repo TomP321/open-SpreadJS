@@ -53,15 +53,22 @@ describe('TASK 75 outline + autofit serialisation', () => {
     ]);
   });
 
-  it('AutoFit Row Height leaves rows at the default height unrecorded', () => {
-    // Trial (AutoFit Row Height probe): fitting default-height text rows writes no rows[].
+  it('AutoFit Row Height records the trial-fitted height for content rows (TASK 139 battery `g2.autoFitRow_cmd`: official dBase `rows [null,{size:21}]`, probe 21 px)', () => {
+    // TASK 139 re-measured on the trial: a content row at default height DOES record — the
+    // fitted 11 px-Calibri line is (fontBoundingBoxAscent+Descent)×lines+3 = 21 (probe calibration:
+    // 9pt→17, 11pt→21, 12pt→22, 16pt→29, 20pt→35, 11pt 3 lines→57, 6 lines→111).
     const sheet = new Worksheet('Data');
     // jsdom has no canvas 2D; supply the text-measuring context autoFit needs.
     (sheet as unknown as { measureContext: () => CanvasRenderingContext2D }).measureContext = () =>
       ({ font: '', measureText: (text: string) => ({ width: String(text).length * 6 }) }) as unknown as CanvasRenderingContext2D;
     sheet.setValue(1, 1, 'plain');
     sheet.autoFitRow(1);
-    expect(sheet.toJSON().rows).toBeUndefined();
+    const fitted = sheet.toJSON().rows as ({ size?: number } | null)[];
+    expect(Number(fitted[1]?.size)).toBe(21);
+    // A row without content keeps no explicit size (trial: an all-empty fit changes nothing).
+    sheet.autoFitRow(5);
+    const after = (sheet.toJSON().rows ?? []) as ({ size?: number } | null)[];
+    expect(after[5] ?? null).toBeNull();
     // A tall content still records its grown height.
     sheet.setValue(1, 1, 'a\nb\nc\nd\ne\nf\ng\nh');
     sheet.autoFitRow(1);
@@ -70,17 +77,21 @@ describe('TASK 75 outline + autofit serialisation', () => {
   });
 
   it('serialises a cached calculation error with the trial error identity', () => {
-    // Trial (Average probe): the stored value of an error cell is
-    // `{_calcError: '#!DIV/0!', _code: 7}`, not our internal `{error}` shape.
+    // TASK 144 (battery `average`/`deleteSheetRows`): the Designer-build trial answers the
+    // cached error cell as `{_code,_error,zYr:true}` — measured live, e.g.
+    // `official={"_code":7,"_error":"#DIV/0!","zYr":true}` for `=AVERAGE()` over empties.
+    // (The plain-build probe behind the old `{_calcError,_code}` expectation read a saved
+    // FILE, where the trial keeps its own internal spelling; the live `toJSON()` is the contract.)
     const sheet = new Workbook().getActiveSheet();
     sheet.setFormula(0, 0, '=1/0');
     const node = sheet.toJSON();
     const table = (node.data as { dataTable: Record<string, Record<string, JsonRecord>> }).dataTable;
     const value = table['0']['0'].value as JsonRecord;
     expect(table['0']['0'].formula).toBe('1/0');
-    expect(Object.keys(value).sort()).toEqual(['_calcError', '_code']);
-    expect(String(value._calcError)).toMatch(/DIV\/0!/);
+    expect(Object.keys(value).sort()).toEqual(['_code', '_error', 'zYr']);
+    expect(String(value._error)).toMatch(/DIV\/0!/);
     expect(value._code).toBe(7);
+    expect(value.zYr).toBe(true);
     // Round-trip: loading the trial's shape gives an error cell back.
     const copy = new Worksheet('Data');
     copy.fromJSON(JSON.parse(JSON.stringify(node)));

@@ -44,22 +44,16 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
     designer.openFind('find');
     return true;
   }
-  // TASK 112 (trial with `?platform=win`): the Windows Designer does NOT bind Ctrl+H (Ctrl+F opens the combined Find and
-  // Replace dialog); TASK 107 measured Cmd+H opening Replace on a Mac, so the chord stays Mac-only.
-  if (control && isMacHost() && !event.shiftKey && !event.altKey && (event.key === 'h' || event.key === 'H')) {
-    event.preventDefault();
-    designer.openFind('replace');
-    return true;
-  }
-  // TASK 111 measured Cmd+1 opening Format Cells on the Mac-simulated trial. TASK 112 measured
-  // (fresh trial with `?platform=win`, re-confirmed by the TASK 120 sweep): the Windows Designer
-  // does NOT bind Ctrl+1 — a click-focused grid opens no dialog — so the chord stays Mac-only,
-  // exactly like the Ctrl+H rule above.
-  if (control && isMacHost() && !event.shiftKey && !event.altKey && event.key === '1') {
-    event.preventDefault();
-    designer.showFormatCells();
-    return true;
-  }
+  // TASK 107 measured Cmd+H opening Replace on a Mac-simulated page; TASK 112 measured the
+  // Windows trial inert; TASK 143 re-measured the Mac build fresh (chord probes `meta-h`/
+  // `ctrl-h` in `.probe/t143/keys.mjs`, `?platform=mac`): the official answers Cmd+F with the
+  // combined Find and Replace dialog and is silent on Cmd+H on BOTH platforms — the chord is
+  // gone (Cmd+F above covers search).
+  // TASK 111 measured Cmd+1 opening Format Cells on the Mac-simulated trial; TASK 112 measured
+  // the Windows trial inert. TASK 143 re-measured the Mac build fresh (battery `f-ctrl-1` + the
+  // chord probes `meta-1`/`ctrl-1` in `.probe/t143/keys.mjs`): the official opens no dialog on
+  // Cmd+1 there either — the keyboard chord is gone on both platforms (Format Cells stays
+  // reachable through the ribbon and the context menu).
   // TASK 90 A/B: the B/I/U chords toggle the ribbon checkboxes through the same
   // command path as the checkbox click (`executeCommand(name, name, !checked)`), so
   // the chord and the button are one and the same command.

@@ -1,4 +1,5 @@
 import { instanceProperties } from './not-implemented.js';
+import { qualifyFormulaRefs } from './calc/parser.js';
 
 export function clone<T>(value: T): T {
   if (value instanceof Date) return new Date(value.getTime()) as T;
@@ -168,6 +169,7 @@ export const styleProperties = [
   'fontWeight',
   'foreColor',
   'formatter',
+  'autoFormatter',
   'hAlign',
   'hidden',
   'imeMode',
@@ -224,9 +226,16 @@ function internFontPart(value: string | undefined): string | undefined {
  * `font` value, which Chromium silently ignores and the cell is drawn in the previous font
  * (usually the 10px default) — the user's "the font falls back to a default" / "bold glitches". */
 const FONT_SIZE_TOKEN = /\d+(?:\.\d+)?(?:px|pt|pc|em|rem|%|ex)/;
-const ITALIC_KEYWORD = /^(?:italic|oblique)$/;
-const WEIGHT_KEYWORD = /^(?:bold|bolder|lighter|[1-9]00)$/;
-const FONT_KEYWORD = /^(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00)$/;
+/* TASK 149 (ex/fc font-style-* official probes): the trial's Format Cells dialog stores the combo
+ * DISPLAY strings verbatim (`fontStyle:'Italic'`, `'Bold Italic'`), so keyword classification must
+ * not be case-sensitive — the interned token keeps its original case for serialization parity. */
+const ITALIC_KEYWORD = /^(?:italic|oblique)$/i;
+const WEIGHT_KEYWORD = /^(?:bold|bolder|lighter|[1-9]00)$/i;
+const FONT_KEYWORD = /^(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00)$/i;
+/* TASK 144: name-only shorthands materialise as `fontFamily` only when every token can
+ * spell a font name (letters/digits/spaces/quotes/hyphens…); program garbage
+ * (`[object Object]pt`) stays an unparsable shorthand the trial keeps verbatim. */
+const FONT_FAMILY_TOKEN = /^[\p{L}\p{N}][\p{L}\p{N}\p{M} .,'"&()+\-_]*$/u;
 const QUOTED = /^['"](.*)['"]$/;
 // CSS-wide keywords are not a family name: the trial splinters them over every font member
 // (`inherit` -> six `inherit` slots); we keep such a value verbatim instead, which is what a
@@ -307,7 +316,13 @@ function parseFontPartsUncached(value: string): { parts: FontParts; residual: bo
       assignFontKeywords(parts, tokens);
       return { parts, residual: false };
     }
-    return { parts: { fontFamily: internFontPart(text) }, residual: false };
+    /* TASK 144 (battery `fontSize`: the trial wrote NO `fontFamily` for the garbage
+     * shorthand `[object Object]pt`): a name-only shorthand is only a family when its
+     * tokens can actually spell font names — `[`/`]`/`(`/`)` never occur in one, so an
+     * unparsable payload stays verbatim instead of materialising a bogus `fontFamily`. */
+    if (tokens.every((token) => FONT_FAMILY_TOKEN.test(token)))
+      return { parts: { fontFamily: internFontPart(text) }, residual: false };
+    return undefined;
   }
   const before = text.slice(0, size.index).trim();
   let after = text.slice(size.index + size[0].length).trim();
@@ -399,12 +414,18 @@ function fontPartsSnapshot(style: Style): FontParts {
 function setFont(style: Style, value: unknown): void {
   const parsed = parseFontParts(value);
   if (!parsed) {
-    // Nothing the four members can express (a non-string, `''`, a CSS-wide keyword): remembered
+    // Nothing the four members can express: a non-string, `''`, a CSS-wide keyword — or (TASK 144,
+    // battery `fontSize`) a garbage string the parser now rejects (`[object Object]pt`). Remembered
     // verbatim, `getFont` hands it back unchanged. TASK 90 (`clear-undefined` probe): the trial
-    // clears the font members such a value cannot carry, so parts a style holds must not survive
-    // it — the own slots go to `undefined`, which is what the trial reports for them.
-    for (const key of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const)
-      if (Object.hasOwn(style, key)) style[key] = undefined;
+    // clears the font members a MISSING/empty value cannot carry, so parts a style holds must not
+    // survive it — the own slots go to `undefined`, which is what the trial reports for them.
+    // A garbage string is different (TASK 144): the trial's battery record keeps BOTH the verbatim
+    // `font` and the existing members (official `{"font":"[object Object]pt","fontSize":…}`), so
+    // only the empty/absent spellings clear.
+    const isGarbageString = typeof value === 'string' && Boolean(value.trim());
+    if (!isGarbageString)
+      for (const key of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const)
+        if (Object.hasOwn(style, key)) style[key] = undefined;
     fonts.set(style, { value });
     return;
   }
@@ -480,6 +501,20 @@ const styleArguments: StyleProperty[] = [
   'textDirection',
   'borderRadius',
 ];
+// TASK 134 battery 3 (`batt3.borderInnerOuter`, `batt3.borderClear`; official probe
+// `styleAllKeys`): the trial's `Style.toJSON()` lists members in the trial's style-record slot
+// order — the same order as its constructor arguments — not alphabetically: e.g. borders come as
+// borderLeft, borderTop, borderRight, borderBottom, and the apply*/allowEditInCell flags trail.
+const styleJSONOrder: StyleProperty[] = [
+  ...styleArguments,
+  'allowEditInCell',
+  'applyFill',
+  'applyAlignment',
+  'applyBorder',
+  'applyFont',
+  'applyNumberFormat',
+  'applyProtection',
+];
 export class Style {
   [key: string]: unknown;
   get font(): unknown {
@@ -531,16 +566,18 @@ export class Style {
    *  returns `undefined` for a style without any assigned member (TASK 46 probe). */
   toJSON(): Record<string, unknown> | undefined {
     const out: Record<string, unknown> = {};
-    for (const key of styleProperties) {
-      if (key === 'font') continue; // represented through fontStyle/fontWeight/fontSize/fontFamily
+    for (const key of styleJSONOrder) {
+      if (key === 'font') {
+        const font = getFont(this);
+        if (font !== undefined) out.font = clone(font);
+        continue;
+      }
       const value = (this as Record<string, unknown>)[key];
       if (value === undefined) continue;
       out[key] = value && typeof value === 'object' && typeof (value as { toJSON?: unknown }).toJSON === 'function'
         ? (value as { toJSON: () => unknown }).toJSON()
         : clone(value);
     }
-    const font = getFont(this);
-    if (font !== undefined) out.font = clone(font);
     return Object.keys(out).length ? out : undefined;
   }
 }
@@ -550,6 +587,11 @@ export class Style {
 // (`instanceProperties`): a read without an assigned value still yields `undefined`, and an
 // assignment shadows the accessor with an own enumerable data property - the trial's shape.
 instanceProperties(Style, ...styleProperties, 'quotePrefix');
+
+/** TASK 134: the trial's JSON qualification of a custom name's references (see `qualifyFormulaRefs`). */
+function qualifyNameRefs(text: string, owner: string): string {
+  return qualifyFormulaRefs(text, owner);
+}
 
 export class NameInfo {
   _onRename?: (previous: string, next: string) => void;
@@ -616,10 +658,16 @@ export class NameInfo {
     if (comment !== undefined) this.comment = comment;
     this._onChange?.();
   }
-  toJSON(): Record<string, unknown> {
+  toJSON(qualify?: string | false): Record<string, unknown> {
+    // TASK 134 (battery 2 `st.names`, battery 4 `name.namesJSON`): the trial qualifies the
+    // SAME-SHEET references inside a custom name's formula — `qualify` is the owning sheet for a
+    // worksheet name and the empty string for a workbook name (the trial writes a bare `!` there).
+    // TASK 146 battery (functions/defineName): qualifyFormulaRefs cannot render a sheet token for
+    // the empty owner, so a workbook-scoped name's refs keep the trial's dangling `!` prefix here.
+    const formula = qualify === undefined || qualify === false ? this.text : qualifyNameRefs(this.text, qualify);
     return {
       name: this.n,
-      formula: this.text,
+      formula,
       row: this.r,
       col: this.c,
       ...(this.comment ? { comment: this.comment } : {}),

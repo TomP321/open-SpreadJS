@@ -74,7 +74,7 @@ export function _resize(table: Table, range: Range): void {
     if (table.sheet) table.writeHeaderValues();
 }
 
-export function _shift(table: Table, axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
+export function _shift(table: Table, axis: 'row' | 'col', index: number, amount: number, remove: boolean, resize = false): void {
     const range = table.range();
     const start = axis === 'row' ? range.row : table.col;
     const count = axis === 'row' ? range.rowCount : table.colCount;
@@ -82,12 +82,17 @@ export function _shift(table: Table, axis: 'row' | 'col', index: number, amount:
     const pos = axis === 'row' ? table.row : table.col;
     const dataEnd = pos + (axis === 'row' ? table.rowCount : table.colCount);
     if (remove) {
-      const removed = Math.max(0, Math.min(end, index + amount) - Math.max(start, index));
+      // TASK 134 (battery 2 `setRowCountShrink.st.tables`/`setColCountShrink.st.tables`): a
+      // `setRowCount`/`setColumnCount` shrink keeps the table's recorded size (it may overhang the
+      // new edge); only a real `deleteRows`/`deleteColumns` splice cuts it.
+      const removed = resize ? 0 : Math.max(0, Math.min(end, index + amount) - Math.max(start, index));
       if (axis === 'row')
-        table.rowCount = Math.max(
-          0,
-          table.rowCount - Math.max(0, Math.min(dataEnd, index + amount) - Math.max(pos, index)),
-        );
+        table.rowCount = resize
+          ? table.rowCount
+          : Math.max(
+              0,
+              table.rowCount - Math.max(0, Math.min(dataEnd, index + amount) - Math.max(pos, index)),
+            );
       else table.colCount = Math.max(1, table.colCount - removed);
       if (start >= index + amount) {
         if (axis === 'row') table.row -= amount;
@@ -181,6 +186,9 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
       const style = tableColumn.fields[kind];
       if (style instanceof Style) mergeStyle(result, style);
       else if (typeof style === 'object' && style) mergeStyle(result, styleFromProps(style));
+      // TASK 132 (trial `t132-d2`): the TableColumn `formatter` builds the data area.
+      if (row !== header && row !== footer && typeof tableColumn.fields.formatter === 'string' && result.formatter === undefined)
+        result.formatter = tableColumn.fields.formatter;
     }
     const borders = result as JsonRecord;
     delete borders.borderHorizontal;
@@ -222,9 +230,15 @@ export function toJSON(table: Table, ): JsonRecord {
           Object.fromEntries(Object.entries(style).map(([kind, value]) => [kind, styleToJSON(value as Style)])),
         ]),
       );
+    // TASK 146 battery (table-chart/insertTable) + TASK 111-era trial probe (data-features test):
+    // the trial ALWAYS carries the `reservedElement` member — an own key whose value stays
+    // `undefined` when unset (JSON.stringify drops it, an Object.keys reader sees it). The battery
+    // normalises undefined to null on BOTH sides, so the shapes agree.
     result.reservedElement = table.reservedElement;
     const styleName = table.getStyleName();
-    result.style = styleName;
+    // Supervisor probe 2026-11-30 (official, Format as Table without a style name): NO `style` key at all — unlike
+    // `reservedElement`, an unset style is not kept as a value-less member (this record skips the workbook tree pass).
+    if (styleName !== undefined) result.style = styleName;
     const dataRange = table.dataRange();
     table.filter.range = new Range(dataRange.row, dataRange.col, dataRange.rowCount, dataRange.colCount);
     const filterJSON = filterToJSON(table.filter, table.tableName);

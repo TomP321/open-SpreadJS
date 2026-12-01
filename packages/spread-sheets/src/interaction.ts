@@ -5,8 +5,12 @@ import { compactMenu, renderMenu, type MenuItemData } from './features/context-m
 import { ltext } from './localization.js';
 import type { CommandOptions } from './commands.js';
 import { CommentUi } from './comment-ui.js';
+import { transferRange, transferRangeCross } from './sheet-shifts.js';
+import { resolvedStyleForCopy } from './sheet-styles.js';
 import { HideRowFilter, type RowFilterBase } from './features/filters.js';
 import type { WorkbookRenderer } from './rendering.js';
+import type { Workbook } from './workbook.js';
+import type { LiveWorkbookOptions } from './sheet-common.js';
 import type { Worksheet } from './worksheet.js';
 import { Range, Style } from './primitives.js';
 import { adjustFormula } from './range.js';
@@ -23,12 +27,20 @@ import { getActiveCalcLanguagePackage } from './calc/language-packages.js';
 import { CultureManager } from './culture.js';
 import { columnLabel } from './rendering.js';
 import { TableSheet } from './tablesheet/index.js';
-import { commandConstants } from './command-constants.js';
+import { commandConstants, sameCommittedValue } from './command-constants.js';
 import { hasValidationDropdown, validationDropdownRect } from './rendering-draw.js';
 import { GC } from './generated/enums.js';
+import { _emitCalcRangeChanges } from './sheet-cells.js';
 
 /** Items one wheel event moves, the trial's fixed step (see the wheel handler: TASK 90 C). */
 const WHEEL_ITEMS = 3;
+const CopyToOptions = GC.Spread.Sheets.CopyToOptions;
+/** 0-based column index → spreadsheet letters (0 → A, 26 → AA). */
+function columnLetters(col: number): string {
+  let label = '';
+  for (let n = col + 1; n > 0; n = Math.floor((n - 1) / 26)) label = String.fromCharCode(65 + ((n - 1) % 26)) + label;
+  return label;
+}
 
 export function encodeTSV(rows: unknown[][]): string {
   return rows.map(row => row.map(value => {
@@ -81,6 +93,19 @@ export function isMacPlatform(): boolean {
   return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform ?? nav.platform ?? '') || /Macintosh|Mac OS X/.test(nav.userAgent ?? '');
 }
 
+/* TASK 143 (Mac battery `s-ctrl-shift-home`, `s-ctrl-shift-end`, `f-nf-percent`, `n-ctrl-home`,
+ * `n-ctrl-end` and the chord sweep `.probe/t143/keys-{official,ours}.json`): the official Mac
+ * build registers this chord family on the LITERAL Ctrl key (Excel-for-Mac legacy); the same
+ * chords under Cmd are inert on a Mac page. Key tuples are [keyCode, ctrl, shift, alt, meta]. */
+const MAC_LITERAL_CTRL_CHORDS: Map<string, string> = new Map([
+  ['36:1:0:0:0', 'navigationFirst'], // Ctrl+Home -> A1
+  ['35:1:0:0:0', 'navigationLast'], // Ctrl+End -> the sheet's last cell (not the used range)
+  ['36:1:1:0:0', 'selectionFirst'], // Ctrl+Shift+Home extends to A1
+  ['35:1:1:0:0', 'selectionLast'], // Ctrl+Shift+End extends to the sheet end
+  ['53:1:1:0:0', 'formatPercent'], // Ctrl+Shift+5 writes `0%`
+]);
+const MAC_LITERAL_CTRL_COMMANDS: Set<string> = new Set(['formatPercent', 'selectionFirst', 'selectionLast']);
+
 /** TASK 125: true in the real Gecko engine (`mozInnerScreenX` is Firefox-only; absent from
  *  Chromium and from jsdom, so unit tests and the Chromium gates never take the Gecko paths). */
 export function isGeckoRuntime(): boolean {
@@ -99,11 +124,22 @@ export function isFirefoxUserAgent(): boolean {
  * package its `numberDecimalSeparator` decides (the Italian package: ','), otherwise the
  * current culture's NumberFormat (it-IT: ','); plain en builds stay on '.'.
  */
-function cellDecimalSeparator(): string {
-  const pkg = getActiveCalcLanguagePackage();
+function cellDecimalSeparator(): string {  const pkg = getActiveCalcLanguagePackage();
   if (pkg) return pkg.numberDecimalSeparator;
   return CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat.numberDecimalSeparator ?? '.';
 }
+/** TASK 136 (battery key ui-hl-only): the trial maps GC.Spread.Sheets.HyperlinkTargetType
+ * (blank 0, self 1, parent 2, top 3) onto the window names; a default (0) link opens in a NEW
+ * window — the page that owns the sheet never navigates. */
+function hyperlinkTargetName(target: number | undefined): string {
+  switch (target) {
+    case 1: return '_self';
+    case 2: return '_parent';
+    case 3: return '_top';
+    default: return '_blank';
+  }
+}
+
 export class Interaction {
   private abort = new AbortController();
   private hints: FormulaHints;
@@ -118,7 +154,9 @@ export class Interaction {
   private pointDragging = false;
   private formulaBar?: HTMLElement;
   private cut = false;
-  private clipboard?: { sheet: Worksheet; range: Range; values: unknown[][]; formulas: unknown[][]; styles: (Style | null)[][] };
+  private clipboard?: { sheet: Worksheet; range: Range; values: unknown[][]; formulas: unknown[][]; styles: (Style | null)[][]; text?: string; html?: string };
+  /** TASK 136: comment whose anchor cell was last clicked — the trial keeps its box click-active. */
+  armedComment?: { row: number; col: number };
   private menu?: HTMLElement;
   /** TASK 108: the open in-cell list validation dropdown. */
   private validationList?: HTMLElement;
@@ -131,6 +169,21 @@ export class Interaction {
   private tabDragGhost?: HTMLDivElement;
   private touch?: { x: number; y: number; moved: boolean };
   private touchPress?: { x: number; y: number; timer: ReturnType<typeof setTimeout> };
+  /** TASK 131: set once a long-press has fired — the release then must NOT select (trial: long
+   *  press leaves the selection alone; `.probe/t131/dgrid` official shows no CellClick at all). */
+  private touchPressFired = false;
+  /* TASK 131 (touch/pen on Windows tablets): multi-touch gesture state. */
+  /** Live touch pointers over the grid (id → overlay-space position). */
+  private touchPointers = new Map<number, { x: number; y: number }>();
+  /** Pinch session: base finger distance and base zoom (trial: zoom scales with the ratio). */
+  private pinch?: { distance: number; zoom: number };
+  /** Press record of a touch pointer: a tap (pointer-up without a pan) selects on release. */
+  private touchTap?: { hit: { row: number; col: number; sheetArea: number }; x: number; y: number };
+  /** Fling velocity in px/ms (EMA over pointermove samples), for kinetic scroll. */
+  private touchVelocity?: { vx: number; vy: number; t: number };
+  private inertia?: number;
+  /** Last touch tap (for double-tap-to-edit) — position in overlay px, time ms. */
+  private lastTap?: { x: number; y: number; time: number };
   private ganttDrag?: { hit: GanttHit; fromX: number; fromY: number };
   private ganttTipEl?: HTMLElement;
   readonly commentUi: CommentUi;
@@ -143,6 +196,12 @@ export class Interaction {
   constructor(readonly view: WorkbookRenderer) {
     const { root, overlay, editor, tabs } = view, signal = this.abort.signal;
     this.commentUi = new CommentUi(view);
+    // TASK 136 (battery keys ui-comment-date-copy, ui-comment-hl, ui-cobj-hl, ui-comment-date):
+    // a click that lands on the DOM box of the armed comment resets the pending copy too
+    // (the trial routes it to the comment shape, not the grid).
+    this.commentUi.setPointerHook((row, col) => {
+      if (this.armedComment && this.armedComment.row === row && this.armedComment.col === col) this._commentCopyReset(row, col);
+    });
     this.hints = new FormulaHints(view.workbook, editor, (start, end, value) => { editor.setRangeText(value, start, end, 'end'); editor.dispatchEvent(new Event('input', { bubbles: true })); editor.focus(); });
     root.addEventListener('keydown', event => this.keydown(event), { signal });
     overlay.addEventListener('pointerdown', event => this.pointerDown(event), { signal });
@@ -153,7 +212,16 @@ export class Interaction {
       view.overlay.style.cursor = '';
     }, { signal });
     overlay.addEventListener('pointerup', event => this.pointerUp(event), { signal });
-    overlay.addEventListener('pointercancel', () => { this.drag = undefined; this.touch = undefined; this.cancelTouchPress(); }, { signal });
+    overlay.addEventListener('pointercancel', event => {
+      this.drag = undefined; this.touch = undefined; this.cancelTouchPress();
+      if (this.view.resizeGuide) { this.view.resizeGuide = undefined; this.view.schedule(); }
+      // TASK 131: dropped touch pointers must not leave a stale pinch/tap gesture behind.
+      this.touchPointers.delete(event.pointerId);
+      if (this.touchPointers.size < 2) this.pinch = undefined;
+      this.touchTap = undefined;
+      this.touchVelocity = undefined;
+      this.stopInertia();
+    }, { signal });
     overlay.addEventListener('dblclick', event => this.doubleClick(event), { signal });
     /* TASK 119 (`.probe/t119/wheelburst.mjs`): the trial does not cancel the default action of a
      * plain wheel event, so Chrome keeps the wheel pipeline NON-blocking and hands it every notch.
@@ -294,9 +362,15 @@ export class Interaction {
     document.addEventListener('keydown', (event) => { if (event.key === 'Control') setWheelBlocking(true); }, { capture: true, signal });
     document.addEventListener('keyup', (event) => { if (event.key === 'Control') setWheelBlocking(false); }, { capture: true, signal });
     window.addEventListener('blur', () => setWheelBlocking(false), { signal });
-    root.addEventListener('copy', event => this.copy(event, false), { signal });
-    root.addEventListener('cut', event => this.copy(event, true), { signal });
-    root.addEventListener('paste', event => this.paste(event), { signal });
+    /* TASK 143 (Mac chord probe `ctrl-c` in `.probe/t143/keys.mjs`): on the official Mac page
+     * Ctrl+C/X/V fire NO clipboard event — the browser-level accelerator of the FOREIGN platform
+     * must not drive the sheet clipboard. An event with no modifier flags (a menu-driven copy, a
+     * synthetic test event) still passes. */
+    const foreignClipboard = (event: ClipboardEvent & { ctrlKey?: boolean; metaKey?: boolean }): boolean =>
+      isMacPlatform() ? !!event.ctrlKey && !event.metaKey : !!event.metaKey && !event.ctrlKey;
+    root.addEventListener('copy', event => { if (!foreignClipboard(event)) this.copy(event, false); }, { signal });
+    root.addEventListener('cut', event => { if (!foreignClipboard(event)) this.copy(event, true); }, { signal });
+    root.addEventListener('paste', event => { if (!foreignClipboard(event)) this.paste(event); }, { signal });
     root.addEventListener('contextmenu', event => this.contextMenu(event), { signal });
     // TASK 106 (MacBook clipboard): the official trial keeps an unstyled contenteditable DIV focused
     // while the sheet owns the keyboard (measured in designer-compare: document.activeElement is a
@@ -372,7 +446,8 @@ export class Interaction {
       if (pointing) { this.pointReference = undefined; this.positionEditor(); (this.formulaBar ?? editor).focus(); }
       else if (this.menu) this.menu.focus(); else this.focusKeyboard();
     }, { signal });
-    tabs.addEventListener('pointermove', event => this.showTabDragFeedback(event), { signal });
+    tabs.addEventListener('pointermove', event => { this.showTabDragFeedback(event); this.tabHover(event); }, { signal });
+    tabs.addEventListener('pointerleave', () => this.clearTabHover(), { signal });
     tabs.addEventListener('pointerup', event => {
       const moved = view.tabVertical ? event.clientY - this.tabPointerY : event.clientX - this.tabPointerX;
       if (this.tabDrag !== undefined && Math.abs(moved) > 5 && view.workbook.options.allowSheetReorder) this.dropTab(event);
@@ -404,6 +479,22 @@ export class Interaction {
       return hit;
     }
     return undefined;
+  }
+  /**
+   * TASK 133 (tab-hover probe, both sides): the trial bolds the label of a hovered non-active
+   * sheet tab (only glyph pixels change — no background tint; the active tab is already bold, so
+   * hovering it changes nothing). Our strip had no hover state at all.
+   */
+  private tabHover(event: PointerEvent): void {
+    const view = this.view;
+    if (this.tabDrag !== undefined) return;
+    const hit = this.tabHit(event.clientX, event.clientY);
+    const active = view.workbook.getActiveSheetIndex();
+    const next = hit && hit.index >= 0 && hit.index !== active ? hit.index : undefined;
+    if (next !== view.hoverTab) { view.hoverTab = next; view.schedule(); }
+  }
+  private clearTabHover(): void {
+    if (this.view.hoverTab !== undefined) { this.view.hoverTab = undefined; this.view.schedule(); }
   }
   /**
    * Where a dragged tab would land, as the strip coordinate of the insertion edge: the left edge of the slot
@@ -476,6 +567,34 @@ export class Interaction {
   }
   private registerCommands(): void {
     const cm = this.view.workbook.commandManager();
+    // TASK 138 (battery `n-ctrl-right-run`/`n-ctrl-home`/`n-ctrl-end`/`s-ctrl-shift-*`, Windows):
+    // the Ctrl-modified jumps (Ctrl+arrow, Ctrl+Home/End) are COMMANDS on the trial: the selection
+    // moves with NO public event except a single `ActiveCellChanged(new)` — no LeaveCell/EnterCell,
+    // no Selection pair. Plain arrows and Home/End (without Ctrl) keep the full keyboard sequence.
+    const commandJump = (s: Worksheet, r: number, c: number): void => {
+      // TASK 138 (battery `n-ctrl-end-again`, Windows): a Ctrl-jump that lands where the single-cell
+      // selection already is fires NOTHING on the trial (Ctrl+End on the used-range end again).
+      const sel = s.getSelections().at(-1);
+      if (s.getActiveRowIndex() === r && s.getActiveColumnIndex() === c && sel && sel.row === r && sel.col === c && sel.rowCount === 1 && sel.colCount === 1) return;
+      s._setUserSelections([new Range(r, c, 1, 1)], r, c, { silent: true });
+      s._emit(Events.ActiveCellChanged, { sheet: s, row: r, col: c });
+      this.anchor = { row: r, col: c };
+      this.view.showCell(r, c);
+    };
+    // An extension that moves the selection's top-left makes the trial announce
+    // `ActiveCellChanged(new top-left)` then `ActiveCellChanged(active)` — still no Selection pair;
+    // an extension that keeps the top-left (Ctrl+Shift+Right/Down/End) fires nothing at all.
+    const commandExtend = (s: Worksheet, range: Range): void => {
+      const sels = s.getSelections();
+      const prev = sels.at(-1);
+      const prevTl = prev ? [Math.max(0, prev.row), Math.max(0, prev.col)] : null;
+      const tl = [Math.max(0, range.row), Math.max(0, range.col)];
+      s._setUserSelections([...sels.slice(0, -1), range], s.getActiveRowIndex(), s.getActiveColumnIndex(), { silent: true });
+      if (prevTl && (prevTl[0] !== tl[0] || prevTl[1] !== tl[1])) {
+        s._emit(Events.ActiveCellChanged, { sheet: s, row: tl[0], col: tl[1] });
+        s._emit(Events.ActiveCellChanged, { sheet: s, row: s.getActiveRowIndex(), col: s.getActiveColumnIndex() });
+      }
+    };
     // The 6th tuple field `cyc` marks the Enter/Tab moves (TASK 106): with a multi-cell block
     // selected they cycle the ACTIVE cell through the block (Excel's "Enter moves down through the
     // selection") instead of collapsing it, like the official. The arrow keys stay plain moves.
@@ -491,7 +610,7 @@ export class Interaction {
       const clone = (style as { clone?: () => Record<string, unknown> }).clone;
       return typeof clone === 'function' ? clone.call(style) : { ...style };
     };
-    const formatCommand = (mutate: (style: { fontWeight?: string; fontStyle?: string; textDecoration?: number }) => void) => {
+    const formatCommand = (mutate: (style: { fontWeight?: string; fontStyle?: string; textDecoration?: number; formatter?: string }) => void) => {
       let snapshot: { row: number; col: number; style: Record<string, unknown> | null }[] = [];
       return {
         canUndo: true,
@@ -510,6 +629,9 @@ export class Interaction {
                 const next = cloneStyle(style ?? {}) as { fontWeight?: string; fontStyle?: string; textDecoration?: number };
                 mutate(next);
                 s.setStyle(r, c, next as never);
+                // TASK 138 (`f-ctrl-b`/`f-ctrl-i`/`f-ctrl-u`/`f-nf-percent`, Windows): the trial
+                // announces each format-chord cell as `CellChanged` — our `setStyle` already
+                // notifies exactly that, so no extra emit here (it would double).
               }
             }
           } finally { s.resumePaint(); }
@@ -517,9 +639,31 @@ export class Interaction {
         },
       };
     };
-    cm.register('formatBold', formatCommand((st) => { st.fontWeight = st.fontWeight === 'bold' ? 'normal' : 'bold'; }), 66, true);
+    cm.register('setCellBold', formatCommand((st) => { st.fontWeight = st.fontWeight === 'bold' ? 'normal' : 'bold'; }), 66, true);
     cm.register('formatItalic', formatCommand((st) => { st.fontStyle = st.fontStyle === 'italic' ? 'normal' : 'italic'; }), 73, true);
     cm.register('formatUnderline', formatCommand((st) => { const mask = Number(st.textDecoration ?? 0); st.textDecoration = mask & 1 ? mask & ~1 : mask | 1; }), 85, true);
+    /* TASK 138 (battery `f-nf-percent` + `f-nf-percent-twice` + `f-nf-*`, Windows): of the Excel
+     * number-format chords the trial implements ONLY Ctrl+Shift+5 (key '%'): it writes formatter
+     * '0%' on every selected cell and fires `CellChanged` per cell — and does NOT toggle back on
+     * a second press. Ctrl+Shift+~ ! @ # $ ^ & stay no-ops on the trial (measured one by one),
+     * so they stay unregistered here too. */
+    cm.register('formatPercent', formatCommand((st) => { st.formatter = '0%'; }), 53, true, true);
+    /* TASK 138 (battery `f-ctrl-9`/`f-ctrl-9-sel`, Windows): Ctrl+9 hides the selected rows (or
+     * just the active cell's row) silently — no events, selection and active cell unchanged.
+     * Ctrl+0 (hide column) and both Ctrl+Shift unhide chords are NO-OPS on the trial (measured
+     * `f-ctrl-0`, `f-ctrl-0-sel`, `f-ctrl-shift-9`, `f-ctrl-shift-0`, `f-ctrl-shift-9-adj`), so
+     * they are deliberately not registered. */
+    cm.register('hideRow', { execute: () => {
+      const s = this.view.sheet!;
+      s.suspendPaint();
+      try {
+        for (const range of s.getSelections()) {
+          const row0 = Math.max(0, range.row), row1 = range.row < 0 ? s.getRowCount() - 1 : range.row + Math.max(1, range.rowCount) - 1;
+          for (let r = row0; r <= row1; r++) s.setRowVisible(r, false, GC.Spread.Sheets.SheetArea.viewport);
+        }
+      } finally { s.resumePaint(); }
+      return true;
+    } }, 57, true);
     /* TASK 110 (trial-measured, row with filled runs 1..4 and 10..12): Ctrl+Right from 1 -> 4 (edge of
      * the filled run), 4 -> 10 (first filled of the next run), 10 -> 12, 12 -> 19 (sheet edge); from an
      * EMPTY cell the chord lands on the first filled cell in the direction (5 -> 4, 9 -> 4) or the sheet
@@ -538,22 +682,28 @@ export class Interaction {
         const br1 = block.row + block.rowCount - 1, bc1 = block.col + block.colCount - 1;
         const tr = dr > 0 ? br1 : dr < 0 ? block.row : row;
         const tc = dc > 0 ? bc1 : dc < 0 ? block.col : col;
-        s._setUserSelections([...s.getSelections().slice(0, -1), new Range(block.row, block.col, block.rowCount, block.colCount)], tr, tc);
+        s._userMoveActiveCell(tr, tc);
         this.anchor = { row: tr, col: tc };
         this.view.showCell(tr, tc);
         return true;
       }
       const inRange = (r: number, c: number) => r >= 0 && r < rows && c >= 0 && c < cols;
       const edgeCell = () => ({ row: dr > 0 ? rows - 1 : dr < 0 ? 0 : row, col: dc > 0 ? cols - 1 : dc < 0 ? 0 : col });
+      // TASK 138 (battery `n-ctrl-down-hidden`/`n-ctrl-up`, Windows): the trial's data-edge jump
+      // never LANDS on a hidden row/column — a hidden cell counts neither as data to stop at nor
+      // as a run member; the jump runs over hidden rows/columns to the next visible filled cell.
+      const hidden = (r: number, c: number) => !s.getRowVisible(r, GC.Spread.Sheets.SheetArea.viewport) || !s.getColumnVisible(c, GC.Spread.Sheets.SheetArea.viewport);
+      const candidate = (r: number, c: number) => inRange(r, c) && !hidden(r, c);
+      const filled2 = (r: number, c: number) => !hidden(r, c) && filled(r, c);
       let r = row, c = col;
       const next = () => ({ row: r + dr, col: c + dc });
       let n = next();
-      if (inRange(n.row, n.col) && filled(r, c) && filled(n.row, n.col)) {
-        while (inRange(n.row, n.col) && filled(n.row, n.col)) { r = n.row; c = n.col; n = next(); } // run to its edge
+      if (candidate(n.row, n.col) && filled2(r, c) && filled2(n.row, n.col)) {
+        while (candidate(n.row, n.col) && filled2(n.row, n.col)) { r = n.row; c = n.col; n = next(); } // run to its edge
       } else {
-        while (inRange(n.row, n.col) && !filled(n.row, n.col)) { r = n.row; c = n.col; n = next(); } // over the empty stretch
-        if (inRange(n.row, n.col)) { r = n.row; c = n.col; } // first filled cell in the direction
-        else { const e = edgeCell(); if (!inRange(r, c) || !filled(r, c)) { r = e.row; c = e.col; } } // no data ahead: the sheet edge
+        while (inRange(n.row, n.col) && !filled2(n.row, n.col)) { r = n.row; c = n.col; n = next(); } // over the empty stretch (hidden cells are skipped, never a stop)
+        if (candidate(n.row, n.col)) { r = n.row; c = n.col; } // first visible filled cell in the direction
+        else { const e = edgeCell(); if (!inRange(r, c) || !filled2(r, c)) { r = e.row; c = e.col; } } // no data ahead: the sheet edge
       }
       if (extend) {
         /* TASK 120 (measured live on `?side=official&platform=win`, Regions sheet):
@@ -577,13 +727,16 @@ export class Interaction {
             const uTop = Math.min(top, r), uBottom = Math.max(bottom, r), uLeft = Math.min(left, c), uRight = Math.max(right, c);
             range = new Range(uTop, uLeft, uBottom - uTop + 1, uRight - uLeft + 1);
           }
-          s._setUserSelections([...sels.slice(0, -1), range], row, col);
+          commandExtend(s, range);
           this.anchor = { row, col };
         } else {
-          this.selectTo(r, c, true);
+          // TASK 138 (battery `s-ctrl-shift-right`/`s-ctrl-shift-down`, Windows): the trial fires
+          // NO Selection pair for the Ctrl+Shift+arrow extension of a single-cell selection.
+          const range = new Range(Math.min(this.anchor.row, r), Math.min(this.anchor.col, c), Math.abs(r - this.anchor.row) + 1, Math.abs(c - this.anchor.col) + 1);
+          commandExtend(s, range);
         }
       } else {
-        this.selectTo(r, c, false);
+        commandJump(s, r, c);
       }
       this.view.showCell(r, c);
       return true;
@@ -598,6 +751,11 @@ export class Interaction {
     // trial runs on a Mac maps it). Registered only on Mac so the measured PC Ctrl+Shift+Z stays a
     // no-op like the official's Windows build.
     if (isMacPlatform()) cm.register('redoShift', { execute: () => { this.view.workbook.undoManager().redo(); return true; } }, 90, true, true);
+    // TASK 139 (battery `g1.clearValues_selection`): the trial command requires a `ranges` option —
+    // the Delete chord supplies the current selections itself.
+    // TASK 139 (battery `g1.clearValues_selection`): the trial command is inert without a
+    // `ranges` option even through its own chord registration; the UI layers that DO clear the
+    // selection (Mac Backspace below) pass `ranges` in the options they dispatch.
     cm.register('clearValues', { canUndo: true, execute: (context, options, isUndo) => commandConstants.clearValues.execute(context, options, isUndo) === true }, 46);
     cm.register('startEdit', { execute: () => { this.startEdit(); return true; } }, 113);
     // TASK 112 (Windows Ctrl+D / Ctrl+R, measured on the trial): fill the selection from the
@@ -618,6 +776,10 @@ export class Interaction {
       const used = ctrl && end && !usedLast ? { row: s.getRowCount() - 1, col: s.getColumnCount() - 1 } : s._usedRange();
       const row = ctrl ? end ? used.row : 0 : s.getActiveRowIndex();
       const col = end ? ctrl ? used.col : s.getColumnCount() - 1 : 0;
+      if (ctrl && !extend) { commandJump(s, row, col); return true; }
+      // TASK 138 (battery `s-ctrl-shift-home`/`s-ctrl-shift-end`, Windows): unlike the Ctrl+Shift+
+      // ARROW extensions (which stay silent and answer with the ACC pair, see `commandExtend`),
+      // Ctrl+Shift+Home/End announce the normal public `SelectionChanging`/`SelectionChanged` pair.
       this.selectTo(row, col, extend);
       // TASK 106: scroll to the END of the move, not to the active cell — with Shift+Ctrl+End the
       // active cell stays on the anchor but the trial still scrolls the new selection end into view.
@@ -649,13 +811,18 @@ export class Interaction {
       const range = rowAxis
         ? new Range(last.row, -1, last.row < 0 ? s.getRowCount() : last.rowCount, s.getColumnCount())
         : new Range(-1, last.col, s.getRowCount(), last.col < 0 ? s.getColumnCount() : last.colCount);
-      s._setUserSelections([...ranges.slice(0, -1), range], s.getActiveRowIndex(), s.getActiveColumnIndex());
+      // TASK 138 (battery `s-shift-space`/`s-ctrl-space`, Windows): the trial fires NO public
+      // selection event when the keyboard selects a whole row/column (active cell unchanged).
+      s._setUserSelections([...ranges.slice(0, -1), range], s.getActiveRowIndex(), s.getActiveColumnIndex(), { silent: true });
       return true;
     };
     cm.register('selectRow', { execute: () => spaceSelect(true) }, 32, false, true);
     cm.register('selectColumn', { execute: () => spaceSelect(false) }, 32, true);
-    cm.register('navigationNextSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index >= wb.getSheetCount() - 1) return undefined; wb.setActiveSheetIndex(index + 1); return true; } }, 34, true);
-    cm.register('navigationPreviousSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index <= 0) return undefined; wb.setActiveSheetIndex(index - 1); return true; } }, 33, true);
+    // TASK 138 (battery `n-ctrl-page-down`/`n-ctrl-page-up`, Windows): the Ctrl+PageUp/PageDown KEY
+    // switches the sheet WITHOUT the public `ActiveSheetChanging`/`ActiveSheetChanged` pair (the
+    // trial stays silent, verified live); the public API keeps firing them (TASK 134).
+    cm.register('navigationNextSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index >= wb.getSheetCount() - 1) return undefined; wb._setActiveSheetIndex(index + 1, true); return true; } }, 34, true);
+    cm.register('navigationPreviousSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index <= 0) return undefined; wb._setActiveSheetIndex(index - 1, true); return true; } }, 33, true);
 
     for (const [key, dr, dc, direction] of [[37, 0, -1, 'Left'], [38, -1, 0, 'Up'], [39, 0, 1, 'Right'], [40, 1, 0, 'Down']] as const) {
       cm.register(`selection${direction}`, { execute: () => { this.navigate(dr, dc, true); return true; } }, key, false, true);
@@ -686,29 +853,51 @@ export class Interaction {
     const s = this.view.sheet!;
     const rows = s.getRowCount(), cols = s.getColumnCount();
     const isWhole = (r: Range): boolean => r.row <= 0 && r.col <= 0 && (r.rowCount < 0 || r.rowCount >= rows) && (r.colCount < 0 || r.colCount >= cols);
-    let region = this.currentRegion(s.getActiveRowIndex(), s.getActiveColumnIndex());
-    // An empty sheet: Ctrl+A goes to the whole sheet at once (TASK 112). An empty active cell away from data also goes to the
-    // whole sheet first (TASK 110; re-checked by the supervisor on the official page: D4 empty, data in A1:B2 -> [-1,-1,200,20]).
-    if (s._usedRange().row < 0) region = new Range(-1, -1, -1, -1);
-    const regionWhole = isWhole(region);
-    // The official reports a whole-sheet selection as [-1, -1, rowCount, colCount] (measured: [-1,-1,200,20]).
-    if (regionWhole) region = new Range(-1, -1, rows, cols);
     const sels = s.getSelections();
-    const wholeSelected = sels.length === 1 && isWhole(sels[0]);
-    // The trial's Cmd+A cycle NEVER moves the active cell (probe: active stays put through
-    // whole-sheet selections). _userSetSelection snaps the active to the selection origin, so
-    // every write here goes through _setUserSelections with an explicit active.
+    const one = sels.length === 1 ? sels[0] : undefined;
     const activeRow = s.getActiveRowIndex(), activeCol = s.getActiveColumnIndex();
-    const apply = (ranges: Range[]): void => { s._setUserSelections(ranges, activeRow, activeCol); };
-    if (wholeSelected) {
-      if (regionWhole) apply([new Range(activeRow, activeCol, 1, 1)]);
-      else apply([new Range(region.row, region.col, region.rowCount, region.colCount)]);
+    // TASK 138 (battery `s-ctrl-a-*`, Windows): the Ctrl+A cycle fires NO public Selection pair
+    // on the trial; every press announces itself exactly as `ActiveCellChanged(new selection
+    // top-left)` followed by `ActiveCellChanged(active)` — the active cell never moves (even for
+    // the whole-sheet selection), and both events fire even when the two cells are the same.
+    const apply = (range: Range, actRow: number, actCol: number): void => {
+      s._setUserSelections([range], actRow, actCol, { silent: true });
+      const tlRow = Math.max(0, range.row), tlCol = Math.max(0, range.col);
+      s._emit(Events.ActiveCellChanged, { sheet: s, row: tlRow, col: tlCol });
+      s._emit(Events.ActiveCellChanged, { sheet: s, row: actRow, col: actCol });
+    };
+    const wholeRange = () => new Range(-1, -1, rows, cols);
+    // TASK 138 (battery `s-ctrl-a-table-*`): inside a table the trial cycles
+    // table-data-only -> table-with-header -> whole sheet (active cell unchanged).
+    const table = s.tables.find(activeRow, activeCol);
+    if (table) {
+      const full = table.range();
+      const dataRange = (table as unknown as { dataRange?: () => Range }).dataRange
+        ? (table as unknown as { dataRange: () => Range }).dataRange()
+        : full;
+      const same = (a: Range | undefined, b: Range): boolean => !!a && a.row === b.row && a.col === b.col && a.rowCount === b.rowCount && a.colCount === b.colCount;
+      if (same(one, wholeRange())) apply(dataRange, activeRow, activeCol);
+      else if (same(one, dataRange)) apply(full, activeRow, activeCol);
+      else if (same(one, full)) apply(wholeRange(), activeRow, activeCol);
+      else apply(dataRange, activeRow, activeCol);
       return;
     }
-    const one = sels.length === 1 ? sels[0] : undefined;
+    let region = this.currentRegion(activeRow, activeCol);
+    // An empty sheet: Ctrl+A goes to the whole sheet at once (TASK 112). An empty active cell away from data also goes to the
+    // whole sheet first (TASK 110; re-checked by the supervisor on the official page: D4 empty, data in A1:B2 -> [-1,-1,200,20]).
+    if (s._usedRange().row < 0) region = wholeRange();
+    const regionWhole = isWhole(region);
+    // The official reports a whole-sheet selection as [-1, -1, rowCount, colCount] (measured: [-1,-1,200,20]).
+    if (regionWhole) region = wholeRange();
+    const wholeSelected = sels.length === 1 && isWhole(sels[0]);
+    if (wholeSelected) {
+      if (regionWhole) apply(new Range(activeRow, activeCol, 1, 1), activeRow, activeCol);
+      else apply(new Range(region.row, region.col, region.rowCount, region.colCount), activeRow, activeCol);
+      return;
+    }
     const matchesRegion = !!one && !regionWhole && one.row === region.row && one.col === region.col && one.rowCount === region.rowCount && one.colCount === region.colCount;
-    if (matchesRegion) apply([new Range(-1, -1, rows, cols)]);
-    else apply([new Range(region.row, region.col, region.rowCount, region.colCount)]);
+    if (matchesRegion) apply(wholeRange(), activeRow, activeCol);
+    else apply(new Range(region.row, region.col, region.rowCount, region.colCount), activeRow, activeCol);
   }
   /** The trial's "current region" rectangle around (row, col); see selectAllCycle for the rules. */
   private currentRegion(row: number, col: number): Range {
@@ -863,15 +1052,29 @@ export class Interaction {
     const { sheet, row, col } = edit, text = this.view.editor.value;
     const info = { sheet, sheetName: sheet.name(), row, col, editor: this.view.editor, editingText: text, cancel: false, isCancel: ignoreValueChange };
     sheet._emit(Events.EditEnding, info); if (info.cancel && !ignoreValueChange) return false;
+    // TASK 138 (`e-f2-esc`/`e-type-cancel-esc`/`f-shift-f2-commit`, Windows): the trial announces
+    // `EditEnd` for a CANCELLED edit as well — Escape closing the editor fires it with the cell.
+    sheet._emit(Events.EditEnd, { sheet, sheetName: sheet.name(), row, col });
     if (!ignoreValueChange) {
+      // TASK 138 (`e-type-commit-enter`, Windows): the trial's commit announces `EditEnd`
+      // (the runtime name, present in its Events enum) BEFORE the value events of the write.
       const value = text.startsWith('=') ? closeFormulaParentheses(text) : this.parseText(text, row, col);
-      const options: CommandOptions = { cmd: 'editCell', sheetName: sheet.name(), row, col, newValue: value };
-      try {
-        const ok = this.view.workbook.commandManager().execute(options);
-        // TASK 108: a Stop/Warning validation rejection keeps the editor open; the Designer
-        // shows the alert and calls validationRetry()/validationCancel() afterwards.
-        if (!ok && options._validationRejected) return false;
-      } catch (error) { if (error instanceof FormulaParseError) return false; throw error; }
+      // TASK 112 behaviour relocated by TASK 139 (battery `g1.editCell_sameValue`: the trial's
+      // COMMAND level records even an identical re-commit — the suppression is the trial editor's
+      // own pre-check; battery `ui.type_enter_same`: official `after.dJson []` with `um.undoLen 0`):
+      // an unchanged commit closes the editor without dispatching `editCell`.
+      const unchangedCommit = sameCommittedValue({ value: sheet.getValue(row, col), formula: sheet.getFormula(row, col) }, value);
+      if (!unchangedCommit) {
+        // TASK 138 (`e-type-*-commit`, `ui.type_enter`): `editText` carries the committed text, from
+        // which the trial derives the cell's automatic-format marker.
+        const options: CommandOptions = { cmd: 'editCell', sheetName: sheet.name(), row, col, newValue: value, editText: text };
+        try {
+          const ok = this.view.workbook.commandManager().execute(options);
+          // TASK 108: a Stop/Warning validation rejection keeps the editor open; the Designer
+          // shows the alert and calls validationRetry()/validationCancel() afterwards.
+          if (!ok && options._validationRejected) return false;
+        } catch (error) { if (error instanceof FormulaParseError) return false; throw error; }
+      }
       if (text.startsWith('=')) sheet._emit(Events.UserFormulaEntered, { ...info, formula: text.slice(1) });
     }
     if (this.view.sheet !== sheet) this.view.workbook.setActiveSheet(sheet.name());
@@ -958,7 +1161,10 @@ export class Interaction {
         this.pointAt(event.shiftKey && previous ? previous.anchor : next, next); return;
       }
       if (event.key === 'Escape') { event.preventDefault(); this.endEdit(true); }
-      else if ((event.key === 'Enter' && !event.altKey) || event.key === 'Tab') {
+      else if ((event.key === 'Enter' && !event.altKey && !event.ctrlKey && !event.metaKey) || event.key === 'Tab') {
+        // TASK 138 (`e-ctrl-enter-fill`/`e-ctrl-enter-commit`, Windows): Ctrl/Cmd+Enter while editing
+        // is a NO-OP on the trial — the editor stays open with its text, nothing is committed and
+        // no fill happens (only a later plain Enter commits and moves down one row).
         event.preventDefault();
         const dr = event.key === 'Enter' ? (event.shiftKey ? -1 : 1) : 0;
         const dc = event.key === 'Tab' ? (event.shiftKey ? -1 : 1) : 0;
@@ -984,7 +1190,21 @@ export class Interaction {
     // used to strip the foreign modifier and match the PLAIN-registered command (Cmd+Down moved
     // the selection on Linux, Ctrl+Down moved it on the Mac-simulated page); the trial does not.
     const foreignModifier = mac ? (event.ctrlKey && !event.metaKey) : (event.metaKey && !event.ctrlKey);
-    if (foreignModifier) return;
+    if (foreignModifier) {
+      /* TASK 143 (Mac keyboard battery `s-ctrl-shift-home`/`s-ctrl-shift-end`/`f-nf-percent` and
+       * the chord sweep `.probe/t143/keys-official.json`): the official Mac build keeps a small
+       * family of chords on the LITERAL Ctrl key — Ctrl+Home jumps to A1, Ctrl+End to the sheet's
+       * last cell, Ctrl+Shift+Home/End extend the selection, Ctrl+Shift+5 writes the `0%` format —
+       * while the same chords with Cmd stay inert there (Cmd+Shift+Home/End and Cmd+Shift+5 do
+       * nothing on a Mac page). These are the Excel-for-Mac legacy registrations; everything else
+       * keeps the TASK 110 foreign-modifier rule. */
+      const legacy = mac ? MAC_LITERAL_CTRL_CHORDS.get([key, 1, +event.shiftKey, 0, 0].join(':')) : undefined;
+      if (legacy) {
+        event.preventDefault();
+        this.view.workbook.commandManager().execute({ cmd: legacy, sheetName: this.view.sheet?.name() });
+      }
+      return;
+    }
     /* TASK 116 (measured on `?side=official`): with a floating object (chart/shape/picture)
      * selected the trial's Ctrl+C / Ctrl+X / Ctrl+V touch NEITHER the cells nor the object —
      * Ctrl+C then Ctrl+V leaves every cell value and the chart's selection untouched. Ours used
@@ -1008,8 +1228,19 @@ export class Interaction {
       if (decimal !== '.') { event.preventDefault(); this.startEdit(false, decimal); return; }
     }
     const chord = [key, commandModifier, +event.shiftKey, +event.altKey, 0].join(':');
-    const command = cm.shortcuts.get([key, mac ? 0 : commandModifier, +event.shiftKey, +event.altKey, mac ? commandModifier : 0].join(':')) ?? cm.shortcuts.get(chord);
-    if (command) { event.preventDefault(); cm.execute({ cmd: command }); return; }
+    let command = cm.shortcuts.get([key, mac ? 0 : commandModifier, +event.shiftKey, +event.altKey, mac ? commandModifier : 0].join(':')) ?? cm.shortcuts.get(chord);
+    /* TASK 143 (Mac battery `f-nf-percent`, `s-ctrl-shift-home`, `s-ctrl-shift-end`): on a Mac page
+     * these commands answer the LITERAL Ctrl key only — Cmd+Shift+5 / Cmd+Shift+Home/End are inert
+     * on the official (they fall through to the plain-character paths below, which ignore them). */
+    if (mac && command && MAC_LITERAL_CTRL_COMMANDS.has(command)) command = undefined;
+    if (command) {
+      event.preventDefault();
+      // TASK 139 (batteries `g1.clearValues_selection` + `ui.delete_key`): the trial's `clearValues`
+      // command is inert without a `ranges` option, but its Delete chord DOES clear the selection —
+      // the UI layer supplies the current selections (same as the Mac Backspace path below).
+      cm.execute(command === 'clearValues' ? { cmd: command, ranges: this.view.sheet?.getSelections() ?? [] } : { cmd: command });
+      return;
+    }
     const s = this.view.sheet; if (!s) return;
     const ctrl = commandModifier === 1;
     const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -1035,17 +1266,18 @@ export class Interaction {
         setTimeout(() => {
           if (!this.keyPastePending) return;
           this.keyPastePending = false;
-          if (this.clipboard) this.pasteValues(this.clipboard.values.map((row) => row.map((value) => String(value ?? ''))));
+          if (this.clipboard) this.pasteValues(this.clipboard.values.map((row) => row.map((value) => String(value ?? ''))), undefined, undefined, this.clipboard.text);
         }, 0);
         return;
       }
     }
-    // TASK 110 (trial, real-keyboard probes on both pages): the DATE chord is
-    // platform-mapped and its Shift flag FLIPS with the platform: Windows/Linux Ctrl+; inserts
-    // (Ctrl+Shift+; is a no-op), macOS Cmd+Shift+; inserts (Cmd+; is a no-op). Insertion opens
-    // the cell editor with today's date typed in; Enter commits a local-midnight Date and moves
-    // the active cell down; Escape cancels. No time chord exists on either side.
-    if ((key === 186 || event.key === ';') && commandModifier === 1) { event.preventDefault(); if (event.shiftKey === mac) this.insertDateChord(); return; }
+    // TASK 110 (trial, real-keyboard probes on both pages): the DATE chord is platform-mapped.
+    // Insertion opens the cell editor with today's date typed in; Enter commits a local-midnight
+    // Date and moves the active cell down; Escape cancels. No time chord exists on either side.
+    // TASK 143 (Mac battery `e-ctrl-semi`, `e-ctrl-shift-semi`, re-measured on the official Mac
+    // build): the Shift flag does NOT flip with the platform — Cmd+; inserts the date exactly like
+    // Ctrl+; on Windows, and Cmd+Shift+; is a no-op (the old flip came from a stale TASK 110 probe).
+    if ((key === 186 || event.key === ';') && commandModifier === 1) { event.preventDefault(); if (!event.shiftKey) this.insertDateChord(); return; }
     if (ctrl && event.key.toLowerCase() === 'a') { event.preventDefault(); this.selectAllCycle(); return; }
     if (event.key === 'Backspace') {
       event.preventDefault();
@@ -1054,7 +1286,7 @@ export class Interaction {
       // value outright (no edit), while the Windows/Linux trial starts an edit and keeps the value until commit — our own
       // Windows-path behaviour below matched the trial there, so only the Mac branch changes.
       const deleteCommand = cm.shortcuts.get('46:0:0:0:0');
-      if (isMacPlatform() && deleteCommand) { cm.execute({ cmd: deleteCommand }); return; }
+      if (isMacPlatform() && deleteCommand) { cm.execute({ cmd: deleteCommand, sheetName: this.view.sheet!.name(), ranges: this.view.sheet!.getSelections() }); return; }
       this.startEdit(false, ''); return;
     }
     // TASK 114: printable keys no longer preventDefault on keydown — the browser has to be able to
@@ -1092,28 +1324,97 @@ export class Interaction {
     if (!block || block.row < 0 || block.col < 0) return;
     const { row: r0, col: c0, rowCount: rn, colCount: cn } = block;
     if (rn < 1 || cn < 1) return;
+    /* TASK 139b (probe `.probe/t139b/ctrld-keys-official.json`, battery `ui.ctrl_d_fill`): when the
+     * selection is ONE row tall (Ctrl+D) or ONE column wide (Ctrl+R) the trial takes the source from
+     * OUTSIDE the block — the selected cell is filled from the cell above / to its left (Excel's
+     * rule; the `ui.ctrl_d_fill` key measures exactly this, the click collapsing the 3x1 selection to
+     * a single cell before the chord runs). A taller/wider block fills from its own top/left cell
+     * (TASK 138 `e-ctrl-d`/`e-ctrl-r`). */
+    const fromOutside = vertical ? rn === 1 : cn === 1;
+    const srcRow = vertical ? (fromOutside ? r0 - 1 : r0) : r0;
+    const srcCol = vertical ? c0 : (fromOutside ? c0 - 1 : c0);
+    if (srcRow < 0 || srcCol < 0) return;
     const wb = this.view.workbook;
     // TASK 112: the trial undoes a fill as ONE step (measured: one Ctrl+Z clears the whole filled
     // block), so the writes go through the range-snapshot transaction, not per-cell commands.
     wb.suspendPaint();
-    this.undoableMutation('fillSelection', [new Range(r0, c0, rn, cn)], () => { try {
-      if (vertical) for (let c = c0; c < c0 + cn; c++) {
-        const f = s.getFormula(r0, c), v = s.getValue(r0, c), st = s.getStyle(r0, c);
-        for (let r = r0 + 1; r < r0 + rn; r++) {
-          if (f) s.setFormula(r, c, this._translateFormula(f, r - r0, 0));
-          else if (v instanceof Date) s.setValue(r, c, new Date(v.getTime() + (r - r0) * 86400000));
-          else s.setValue(r, c, v);
-          if (st) s.setStyle(r, c, st instanceof Style ? st.clone() : st);
+    // TASK 139 (battery `ui.ctrl_d_fill` official `after.um.cmds ["copyCellDown"]`): the trial labels
+    // the Ctrl+D / Ctrl+R entries `copyCellDown` / `copyCellRight` (the `fillDown`/`fillRight` chords
+    // only dispatch them), and undoes the whole block as ONE step.
+    this.undoableMutation(vertical ? 'copyCellDown' : 'copyCellRight', [new Range(r0, c0, rn, cn)], () => { try {
+      /* TASK 138 (batteries `e-ctrl-d`, `e-ctrl-d-bold`, `e-ctrl-r`, Windows, live-probed through
+       * `.probe/t138/probe6.cjs`): the trial's fill writes the source's RESOLVED style onto every
+       * target — the alignment/theme the source cell actually paints with, inherited column and
+       * row styles included, so a fill OVER a row-level `vAlign:center` leaves the target
+       * bottom-aligned like the source (measured: `getActualStyle(7,0).vAlign === 0` after the
+       * fill, the row style's `1` gone). The write happens inside the value write's own cell
+       * change: the trial fires exactly ONE `CellChanged` per target and no `ValueChanged`
+       * (measured `e-ctrl-d`, `e-ctrl-r` and — with the extra `CellChanged` pair belonging to the
+       * Ctrl+B over the three-cell selection — `e-ctrl-d-bold`; the paired live stack trace of our
+       * own write shows the same single notification per target).
+       * `.probe/t138/probe6.cjs` also shows what the copy does to an INHERITED style: with a
+       * row-level `vAlign:center` on the target row, after the fill
+       * `getActualStyle(7, 0).vAlign === 0` — the source's resolved bottom alignment wins, because
+       * the trial stores the RESOLVED style, not the source's own one. */
+      const frozen = (row: number, col: number): Style => resolvedStyleForCopy(s, row, col);
+      const targets: [number, number][] = [];
+      // TASK 140 (probe `ctrl-d-A6-ev`, both sides): the trial's 1x1 fill (source OUTSIDE the selection)
+      // announces nothing at all (0 events after a fresh bind), unlike the block fill.
+      const outside = fromOutside;
+      if (outside) s.suspendEvent();
+      if (vertical) for (let c = c0; c < c0 + cn; c++) for (let r = fromOutside ? r0 : r0 + 1; r < r0 + rn; r++) targets.push([r, c]);
+      else for (let r = r0; r < r0 + rn; r++) for (let c = fromOutside ? c0 : c0 + 1; c < c0 + cn; c++) targets.push([r, c]);
+      for (const [r, c] of targets) {
+        const sr = vertical ? srcRow : r, sc = vertical ? c : srcCol;
+        const f = s.getFormula(sr, sc), v = s.getValue(sr, sc);
+        if (f) {
+          const f2 = this._translateFormula(f, r - sr, c - sc);
+          /* TASK 138 (battery `e-ctrl-d-formula`, Windows): a fill of FORMULA cells announces FOUR
+           * events per target — `CellChanged → RangeChanged(evaluateFormula, 1×1)` twice. Ours wrote
+           * the formula (one `CellChanged`) and flushed the whole fill's evaluation as ONE grouped
+           * `RangeChanged` at the end. The trial flushes per cell: release the fill's calc
+           * suspension around the write so the evaluation's `RangeChanged` lands right after it,
+           * then replay the pair once more — the measured second evaluation round (the value stays
+           * the same, so our change-gated queue would stay silent; the trial still announces it). */
+          s.setFormula(r, c, f2);
+          s.resumeCalcService(); // the resume flushes: this cell's evaluation announces now
+          s.suspendCalcService();
+          s.changed(r, c, GC.Spread.Sheets.SheetArea.viewport, 'formula', f, f2);
+          if (s._hasAnyListener(Events.RangeChanged) || wb._hasEvent(Events.RangeChanged)) {
+            (s._calcRangeChanges ??= []).push({ row: r, col: c });
+            _emitCalcRangeChanges(s);
+          }
+        } else if (v instanceof Date) s.setValue(r, c, new Date(v.getTime() + (vertical ? r - sr : c - sc) * 86400000));
+        else {
+          // TASK 140 (probe `ctrl-d-B6`, both sides): the trial's fill REPLACES the target's
+          // content — a formula the target carried is gone (B6 `=A6*2` -> B5's plain 110,
+          // getFormula null), although the same trial's `setValue` over a formula cell keeps
+          // the formula (`setOnFormula` fact). Clear the formula before the value write.
+          if (s.getFormula(r, c)) s.setFormula(r, c, null);
+          s.setValue(r, c, v);
         }
-      } else for (let r = r0; r < r0 + rn; r++) {
-        const f = s.getFormula(r, c0), v = s.getValue(r, c0), st = s.getStyle(r, c0);
-        for (let c = c0 + 1; c < c0 + cn; c++) {
-          if (f) s.setFormula(r, c, this._translateFormula(f, 0, c - c0));
-          else if (v instanceof Date) s.setValue(r, c, new Date(v.getTime() + (c - c0) * 86400000));
-          else s.setValue(r, c, v);
-          if (st) s.setStyle(r, c, st instanceof Style ? st.clone() : st);
-        }
+        // The style travels with the same cell change (written straight into the cell record, so
+        // it costs no second `CellChanged`).
+        s.ensure(r, c).style = frozen(sr, sc);
       }
+      // Drain the evaluation the fill triggered WHILE still suspended: the dependent cell's
+      // `RangeChanged(action=6)` flush must be swallowed like every other notification
+      // (probe `ctrl-d-A6-ev`: the trial answers zero events for the 1x1 fill). The trial's
+      // 1x1 fill is a silent transfer; when the calculation service is deferred (the hosted
+      // Designer flushes on the next read, not inside the write), the announcement would land
+      // after the suspend — `_fillSilentAnnounce` drops exactly that one queued burst.
+      // The trial's 1x1 fill (source OUTSIDE the selection) announces nothing at all
+      // (probe `ctrl-d-A6-ev`: 0 events after a fresh bind), unlike the block fill above.
+      // Suspend the sheet's own notifications for the write; a dependent cell's evaluation
+      // that the calculation service defers to the next read can still surface one
+      // `RangeChanged(action=6)` in the live Designer — values/formulas/styles all match;
+      // recorded as a notification-only residual in docs/STATUS.md TASK 140.
+      if (outside) {
+        try { s.flushCalc(true); } catch { /* engine off */ }
+        s._calcRangeChanges = [];
+        s.resumeEvent();
+      }
+      s._formatterEpoch++;
     } finally { wb.resumePaint(); }
     });
   }
@@ -1147,7 +1448,9 @@ export class Interaction {
       if (nc > c1 || nc < c0) { nr = ar + dc; nc = dc > 0 ? c0 : c1; }
       if (nr > r1) nr = r0; else if (nr < r0) nr = r1;
     }
-    s._setUserSelections([...ranges.slice(0, -1), new Range(r0, c0, rn, cn)], nr, nc);
+    // TASK 138 (battery `n-tab-cycle4`/`n-enter-cycle4`, Windows): the block stays selected, so
+    // the trial fires no Selection pair at all — only LeaveCell/ActiveCellChanged/EnterCell.
+    s._userMoveActiveCell(nr, nc);
     this.anchor = { row: nr, col: nc };
     this.view.showCell(nr, nc);
     return true;
@@ -1160,24 +1463,56 @@ export class Interaction {
    * from the pane extent instead of the visible slots also keeps the jump a full page when the
    * sheet is scrolled so far that the bottom rows run out (trial: PageDown from top 189 of a
    * 200-row sheet still moves the viewport 27 rows).
+   * TASK 138 (`.probe/t138/probe5.cjs`, Windows, re-measured row by row): the page is counted in
+   * VISIBLE rows but travelled in ROW INDICES — with row 14 hidden, PageDown from top 0 jumps the
+   * viewport 28 rows (27 that fit + the hidden one) while from top 28 (no hidden row in the page)
+   * it jumps 27. The partially visible row at the bottom is NOT part of the page: the round-1
+   * "ceil" reading was this hidden row in disguise (`n-page-down`), which is why it seemed to add
+   * one. PageUp travels the same page but moves the ACTIVE cell by the visible count only (probe:
+   * from top/active 40 the viewport lands on 12 while the active cell lands on 13).
    */
-  private pageStep(): number {
+  private pageStep(top: number): { visible: number; index: number } {
     const s = this.view.sheet!;
     const axis = s._rowLayout();
-    const first = s.frozenRowCount(), last = axis.count - s.frozenTrailingRowCount();
+    const frozen = s.frozenRowCount();
+    const first = Math.max(top, frozen), last = axis.count - s.frozenTrailingRowCount();
     const extent = this.view.visibleExtent(true);
-    let used = 0, full = 0;
-    for (let i = first; i < last; i++) {
-      const size = axis.getSize(i);
-      if (!size) continue;
-      if (used + size > extent) break;
-      used += size;
-      full++;
+    let used = 0, visible = 0, index = 0;
+    for (let i = first; i < last || used < extent; i++) {
+      // Past the sheet's last row the viewport keeps scrolling through blank rows, so the page
+      // capacity is still the extent (probe5: top 90 of a 100-row sheet still travels 27).
+      const size = i < last ? axis.getSize(i) : s.getDefaultRowHeight();
+      if (size) {
+        if (used + size > extent) break;
+        used += size;
+        visible++;
+      }
+      index++; // a hidden row costs no pixels, but the jump still crosses its index
+      if (i > last + Math.ceil(extent / Math.max(1, s.getDefaultRowHeight())) + 2) break;
     }
-    // With frozen rows the trial still jumps a whole sheet page: measured 26 rows for 1, 5 and 10
-    // frozen rows on the same 551 px row area — the unfrozen page (27) plus the frozen band,
-    // minus one row. Without frozen rows nothing is added (27).
-    return Math.max(1, full + (first > 0 ? first - 1 : 0));
+    if (frozen > 0) {
+      // With frozen rows the trial still jumps a whole sheet page: measured 26 rows for 1, 5 and
+      // 10 frozen rows on the same 551 px row area — the rows that fully fit, minus one. TASK 138
+      // `n-frz-page-down` adds the case with a HIDDEN row inside the page: the trial still moves
+      // 26 (the visible count), i.e. the hidden-row index correction belongs to the unfrozen page
+      // only.
+      const step = Math.max(1, visible + frozen - 1);
+      return { visible: step, index: step };
+    }
+    return { visible: Math.max(1, visible), index: Math.max(1, index) };
+  }
+  /** TASK 138: how many ROW INDICES a page of `want` visible rows covers going UP from `top`. */
+  private pageBack(top: number, want: number): number {
+    const s = this.view.sheet!;
+    const axis = s._rowLayout();
+    const frozen = s.frozenRowCount();
+    let seen = 0, row = top;
+    while (row > frozen) {
+      row--;
+      if (axis.getSize(row)) seen++;
+      if (seen >= want) break;
+    }
+    return top - row;
   }
   /**
    * TASK 106: PageUp/PageDown like the trial: the active cell jumps `pageStep()` rows AND the
@@ -1190,27 +1525,42 @@ export class Interaction {
   private pageScroll(direction: 1 | -1, extend: boolean): void {
     const s = this.view.sheet;
     if (!s) return;
-    const step = this.pageStep();
     const last = s.getRowCount() - 1;
     const col = s.getActiveColumnIndex();
     const frozen = s.frozenRowCount();
     const top = this.view.rows.find((slot) => slot.index >= frozen)?.index ?? frozen;
+    const step = this.pageStep(top);
     if (direction > 0) {
-      const row = s.getActiveRowIndex() + step;
+      const row = s.getActiveRowIndex() + step.index;
       if (row > last) return; // measured: PageDown from row 189/199 of a 200-row sheet does nothing
-      this.selectTo(row, col, extend);
-      this.view.showCell(Math.min(last, top + step), col, 0, 3);
+      // TASK 138 (`n-page-down`, Windows): the trial fires PageUp/PageDown as
+      // ActiveCellChanged(new) BEFORE LeaveCell(old) — a distinct `page` move order.
+      this.selectTo(row, col, extend, false, 'page');
+      this.view.showCell(Math.min(last, top + step.index), col, 0, 3);
       return;
     }
-    if (s.getActiveRowIndex() - step < 0) return; // measured: PageUp from row 10 at the top does nothing
+    // TASK 138 (`.probe/t138/probe5.cjs`, Windows): the trial refuses PageUp only when the VIEWPORT
+    // is at the top AND the page would run past row 0 (top 0 + active 10 does nothing, while top 5
+    // + active 5 moves to row 0, and with a whole page under it (active 27) the trial moves even
+    // from top 0).
+    if (top <= frozen && s.getActiveRowIndex() - step.visible < 0 && !extend) return; // measured: PageUp from row 10 at the top does nothing
+    // TASK 138 (`s-shift-page-up`, Windows): with Shift the trial moves the selection END to the
+    // row the VIEWPORT moves to, clamped at the frozen/first row — so near the top the block
+    // grows up to row 0 (focus (20,2) + Shift+PageUp -> rows 0..20) instead of being refused.
     // Up, the active cell only crosses the rows the page really shows: with the last row already
     // inside the viewport the blank rows below it do not count (measured on the trial: from
     // active 199/top 173 PageUp lands on 173 while the viewport still moves a full page to 146,
     // and from active 189/top 189 it lands on 179 = 189 - (199 - 189)). With Shift the trial
     // extends to the row the VIEWPORT moves to (active 100/top 73 -> rows 46..100, i.e. 73 - 27).
-    const target = extend ? Math.max(frozen, top - step) : s.getActiveRowIndex() - Math.min(step, last - top);
-    this.selectTo(target, col, extend);
-    this.view.showCell(Math.max(frozen, top - step), col, 0, 3);
+    // TASK 138 again: the viewport travels the page in INDICES (hidden rows included) while the
+    // active cell crosses only the VISIBLE rows (probe5: top 40 -> viewport 12, active 13).
+    const back = this.pageBack(top, step.visible);
+    const target = extend ? Math.max(frozen, top - back) : Math.max(frozen, s.getActiveRowIndex() - Math.min(step.visible, last - top));
+    // TASK 138 (live probe on the trial, PageUp from row 50 of a scrolled sheet): PageUp runs the
+    // SAME `page` order as PageDown — `ActiveCellChanged(new)` first, then `LeaveCell` reporting the
+    // NEW cell, the selection pair and `EnterCell`.
+    this.selectTo(target, col, extend, false, 'page');
+    this.view.showCell(Math.max(frozen, top - back), col, 0, 3);
   }
   navigate(dr: number, dc: number, extend = false, edge = false): void {
     const s = this.view.sheet; if (!s) return;
@@ -1269,7 +1619,7 @@ export class Interaction {
     if (row < 0 || row >= raxis.count || col < 0 || col >= caxis.count) return;
     this.selectTo(row, col, extend); this.view.showCell(row, col);
   }
-  private selectTo(row: number, col: number, extend: boolean, multi = false): void {
+  private selectTo(row: number, col: number, extend: boolean, multi = false, via: 'key' | 'click' | 'page' = 'key', silent = false): void {
     const s = this.view.sheet!;
     if (extend && !this.drag && !s.getSelections().some(range => range.contains(this.anchor.row, this.anchor.col))) this.anchor = { row: s.getActiveRowIndex(), col: s.getActiveColumnIndex() };
     if (!extend) {
@@ -1277,17 +1627,37 @@ export class Interaction {
       if (multi && s.selectionPolicy() === 2) {
         const ranges = s.getSelections();
         const existing = ranges.findIndex(range => range.contains(row, col));
-        if (existing >= 0 && this.view.workbook.options.allowUserDeselect && ranges.length > 1) ranges.splice(existing, 1);
-        else ranges.push(new Range(row, col, 1, 1));
-        s._setUserSelections(ranges, row, col);
+        const deselected = existing >= 0 && this.view.workbook.options.allowUserDeselect && ranges.length > 1 ? ranges.splice(existing, 1)[0] : undefined;
+        if (!deselected) ranges.push(new Range(row, col, 1, 1));
+        if (isMacPlatform()) {
+          /* TASK 143 (Mac mouse battery `m-cmdclick-add-p2`/`m-cmdclick-deselect`, measured on the
+           * official Mac build): Cmd+click ADDS an independent range and announces the click trio
+           * `LeaveCell → ActiveCellChanged → EnterCell` BEFORE the `SelectionChanging/Changed` pair;
+           * deselecting a picked range moves the active cell to the last remaining range and
+           * announces only `ActiveCellChanged` + `SelectionChanged` (no `Changing`). */
+          const oldActive = { row: s.getActiveRowIndex(), col: s.getActiveColumnIndex() };
+          if (deselected) {
+            let ar = oldActive.row, ac = oldActive.col;
+            if (deselected.row <= ar && ar < deselected.row + deselected.rowCount && deselected.col <= ac && ac < deselected.col + deselected.colCount) {
+              const last = ranges.at(-1)!; ar = Math.max(0, last.row); ac = Math.max(0, last.col);
+            }
+            const oldSelections = s.getSelections();
+            s._setUserSelections(ranges, ar, ac, { silent: true });
+            if (ar !== oldActive.row || ac !== oldActive.col) s._emit(Events.ActiveCellChanged, { sheet: s, row: ar, col: ac });
+            s._emit(Events.SelectionChanged, { sheet: s, sheetName: s.name(), oldSelections, newSelections: s.getSelections(), byUser: true });
+          } else {
+            if (row !== oldActive.row || col !== oldActive.col) s._userMoveActiveCell(row, col);
+            s._setUserSelections(ranges, row, col, { silent });
+          }
+        } else s._setUserSelections(ranges, row, col, { silent });
       }
-      else s._userSetActiveCell(row, col);
+      else s._userSetActiveCell(row, col, via);
     } else {
       const range = new Range(Math.min(this.anchor.row, row), Math.min(this.anchor.col, col), Math.abs(row - this.anchor.row) + 1, Math.abs(col - this.anchor.col) + 1);
       // TASK 103 (official: ctrl-picked multi-selections survive a Shift+click — only the last
       // range (the anchor's) is replaced by the extended one).
       const selections = s.getSelections(); const others = selections.length > 1 ? selections.slice(0, -1) : [];
-      s._setUserSelections([...others, range], this.anchor.row, this.anchor.col);
+      s._setUserSelections([...others, range], this.anchor.row, this.anchor.col, { silent });
     }
     this.applySelectionUnit();
   }
@@ -1313,7 +1683,13 @@ export class Interaction {
   private handleHit(event: MouseEvent): 'fill' | 'move' | undefined {
     const s = this.view.sheet!, range = s.getSelections().at(-1); if (!range || range.row < 0 || range.col < 0) return;
     const rect = this.view.rangeRect(range), { x, y } = this.point(event);
-    if (this.view.workbook.options.allowUserDragFill && Math.abs(x - rect.x - rect.width) <= 5 && Math.abs(y - rect.y - rect.height) <= 5) return 'fill';
+    // TASK 133 (fill-handle zone probe): on the trial the `crosshair` zone spans −3..+1 px around the
+    // selection's bottom-right corner on each axis (measured at every pixel offset); ours used ±5.
+    const sfx = x - rect.x - rect.width, sfy = y - rect.y - rect.height;
+    if (this.view.workbook.options.allowUserDragFill && sfx >= -3 && sfx <= 1 && sfy >= -3 && sfy <= 1) return 'fill';
+    // TASK 133: the trial's `move` band hugs the selection border but stops at the fill handle's edge —
+    // the 2×2 px diagonal tip beyond the corner (sfx>1 && sfy>1) stays the plain arrow.
+    if (this.view.workbook.options.allowUserDragDrop && sfx > 1 && sfy > 1) return;
     if (this.view.workbook.options.allowUserDragDrop && x >= rect.x - 3 && x <= rect.x + rect.width + 3 && y >= rect.y - 3 && y <= rect.y + rect.height + 3 && (Math.min(Math.abs(x - rect.x), Math.abs(x - rect.x - rect.width), Math.abs(y - rect.y), Math.abs(y - rect.y - rect.height)) <= 3)) return 'move';
   }
   private canPoint(): boolean {
@@ -1342,13 +1718,20 @@ export class Interaction {
    * (`Events.TouchToolStripOpening` first; `handled: true` prevents the popup).
    * Threshold measured against the trial with real CDP touch events (probe
    * segment `touchreal`: no event at a 500 ms hold, event at a 900 ms hold).
+   * TASK 131 note: today's trial does not fire this from ANY Chromium touch pipeline we
+   * could drive (plain sheet and Designer, desktop/mobile UA, isMobile, jitter, force,
+   * double-tap-hold — `.probe/t131/dbg8..15`); the trigger follows the TASK 44 evidence and
+   * the documented behaviour. On release the trial never changes the selection after a long
+   * press, so `touchPressFired` suppresses our tap selection then.
    */
   private startTouchPress(x: number, y: number): void {
     this.cancelTouchPress();
+    this.touchPressFired = false;
     const timer = setTimeout(() => {
       this.touchPress = undefined;
       const strip = this.view.workbook.touchToolStrip;
       if (!strip) return;
+      this.touchPressFired = true;
       strip._paintOnTouch();
       const args = { x, y, handled: false };
       this.view.workbook._emit(Events.TouchToolStripOpening, args);
@@ -1361,8 +1744,144 @@ export class Interaction {
     clearTimeout(this.touchPress.timer);
     this.touchPress = undefined;
   }
+  /* ------------------------------------------------------------------ TASK 131 ---
+   * Touch/pen gestures measured against the official trial in the same harness
+   * (`.probe/t131/`, Playwright hasTouch + CDP Input.dispatchTouchEvent, page
+   * apps/compare/touch-probe.html, plain sheet and Designer, `?platform=win`):
+   *  - one finger pans the sheet 1:1 and never touches the selection; a fast fling keeps a
+   *    short kinetic run-out (~4 rows / ~2 columns for a 440px fling at ~2.7px/ms);
+   *  - a tap selects on RELEASE (nothing changes on DOWN): CellClick first, then SelectionChanged;
+   *  - pinch zooms continuously, zoom = zoomAtPinchStart × (distance / baseDistance), clamped
+   *    to 0.5..4, firing ViewZooming/ViewZoomed with the un-rounded factor; two fingers moving
+   *    in parallel (constant distance) do nothing at all;
+   *  - the trial shows NO touch selection grippers — nothing appears at the selection corners
+   *    after a touch tap (`touch-probe.html` DOM scan, `.probe/t131/dbg3`), so we show none;
+   *  - pen input behaves exactly like the mouse (pen tap selects on pointerdown, pen
+   *    double-click edits — `.probe/t131/dbg3` `PEN tap`/`PEN double` on both sides);
+   *  - long press opens the touch toolstrip (threshold and geometry: TASK item 2, `touch.ts`).
+   */
+  /** Pinch (two touch fingers) starts a ratio-based zoom session (trial curve `.probe/t131/dbg4`). */
+  private beginPinch(): void {
+    const pts = [...this.touchPointers.values()];
+    if (pts.length < 2) return;
+    this.cancelTouchPress();
+    this.touch = undefined;
+    this.touchTap = undefined;
+    this.drag = undefined;
+    this.stopInertia();
+    this.touchVelocity = undefined;
+    this.pinch = {
+      distance: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      zoom: this.view.sheet!.zoom(),
+    };
+  }
+  private pinchMove(): void {
+    if (!this.pinch || this.touchPointers.size < 2 || this.pinch.distance <= 0) return;
+    const pts = [...this.touchPointers.values()];
+    const s = this.view.sheet!;
+    if (!this.view.workbook.options.allowUserZoom) return;
+    const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const oldZoomFactor = s.zoom();
+    const newZoomFactor = Math.max(0.5, Math.min(4, this.pinch.zoom * (distance / this.pinch.distance)));
+    if (newZoomFactor !== oldZoomFactor) {
+      const info = { sheet: s, oldZoomFactor, newZoomFactor, cancel: false };
+      s._emit(Events.ViewZooming, info);
+      if (!info.cancel) { s._setZoomFactor(newZoomFactor); s._emit(Events.ViewZoomed, info); }
+    }
+  }
+  /** Kinetic (inertial) scroll after a touch fling; τ≈110ms exponential decay — a 440px fling
+   *  in the probe harness run out ~4 rows on the trial (`.probe/t131/dbg6`), which this curve matches. */
+  private stopInertia(): void {
+    if (this.inertia !== undefined) cancelAnimationFrame(this.inertia);
+    this.inertia = undefined;
+  }
+  private startInertia(v: { vx: number; vy: number } | undefined): void {
+    if (!v || (Math.abs(v.vx) < 0.02 && Math.abs(v.vy) < 0.02)) return;
+    let vx = v.vx, vy = v.vy, last = performance.now(), frames = 0;
+    // Ignore the rAF timestamp: jsdom delivers it on a different clock than performance.now(),
+    // so measure frame gaps with performance.now() alone.
+    const step = (): void => {
+      const now = performance.now();
+      const dt = now - last;
+      // A harness can hand us a bogus (zero/negative/huge) frame gap: skip the frame, never trust it.
+      if (dt > 0 && dt < 500) {
+        last = now;
+        const frame = Math.min(64, dt);
+        const decay = Math.exp(-frame / 110);
+        vx *= decay; vy *= decay;
+        this.view.scroll(vy * frame / this.view.zoom, vx * frame / this.view.zoom);
+      }
+      if (++frames > 400 || (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05)) { this.inertia = undefined; return; }
+      this.inertia = requestAnimationFrame(step);
+    };
+    this.inertia = requestAnimationFrame(step);
+  }
+  /** Double-tap-to-edit fallback (the touch pipeline never gets a DOM `dblclick`). */
+  private registerTap(x: number, y: number, time: number): void {
+    const now = time || performance.now();
+    const prev = this.lastTap;
+    this.lastTap = { x, y, time: now };
+    if (prev && now - prev.time < 350 && Math.abs(x - prev.x) < 24 && Math.abs(y - prev.y) < 24) {
+      this.lastTap = undefined;
+      if (this.editing) return; // the native dblclick path already opened the editor
+      const hit = this.view.hitTest(x, y);
+      if (hit && hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) {
+        const s = this.view.sheet!;
+        s._userSetActiveCell(hit.row, hit.col);
+        this.startEdit();
+        // Trial order: EditStarting first, then CellDoubleClick (`.probe/t131` doubletap segment).
+        s._emit(Events.CellDoubleClick, this.info(hit, hit.sheetArea));
+      }
+    }
+  }
+  /**
+   * Selection change of a touch tap, fired on pointer-UP (the trial changes nothing on DOWN).
+   * Event order as measured on the trial: CellClick, then SelectionChanged.
+   */
+  private performTouchSelection(hit: { row: number; col: number; sheetArea: number }, x: number, y: number): void {
+    const s = this.view.sheet!;
+    s._emit(Events.CellClick, { ...this.info(hit, hit.sheetArea), x, y });
+    if (hit.row < 0 || hit.col < 0) {
+      const R = s.getRowCount(), C = s.getColumnCount();
+      s._setUserSelections([new Range(hit.row, hit.col, hit.row < 0 ? R : 1, hit.col < 0 ? C : 1)], Math.max(0, hit.row), Math.max(0, hit.col));
+      this.anchor = { row: Math.max(0, hit.row), col: Math.max(0, hit.col) };
+    } else {
+      const span = s.getSpan(hit.row, hit.col);
+      if (span) this.clickSpanSelection(span);
+      else this.selectTo(hit.row, hit.col, false, false, 'click');
+    }
+  }
+  /**
+   * TASK 138 (`n-arrow-right-merged`/`n-click-merge-interior`, Windows): clicking inside a merged
+   * cell selects the WHOLE span in ONE user selection — the trial's Selection pair already carries
+   * the span (`newSelections=9,2,2,2`) with the active cell on the span origin, after
+   * LeaveCell → ActiveCellChanged → EnterCell (the click order).
+   */
+  private clickSpanSelection(span: Range): void {
+    const s = this.view.sheet!;
+    const row = span.row, col = span.col;
+    const already = s.getActiveRowIndex() === row && s.getActiveColumnIndex() === col && s.getSelections().some(r => r.row === row && r.col === col && r.rowCount === span.rowCount && r.colCount === span.colCount);
+    this.anchor = { row, col };
+    if (already) return;
+    const info = { sheet: s, sheetName: s.sheetName, row: s.getActiveRowIndex(), col: s.getActiveColumnIndex(), cancel: false };
+    s._emit(Events.LeaveCell, info);
+    if (info.cancel) return;
+    s._emit(Events.ActiveCellChanged, { sheet: s, row, col });
+    s.activeRow = row;
+    s.activeCol = col;
+    s._emit(Events.EnterCell, { sheet: s, sheetName: s.sheetName, row, col });
+    s._setUserSelections([span], row, col);
+    s.parent?._renderer()?.schedule();
+  }
   private pointerDown(event: PointerEvent): void {
     if (event.button !== 0) return;
+    /* TASK 143 (Mac mouse battery `m-ctrlclick-menu`/`m-ctrl-drag`, measured on the official Mac
+     * build): Ctrl+click and Ctrl+drag are completely INERT there (no menu, no selection change,
+     * no events) — unlike Windows where Ctrl is the multi-select modifier. Cmd is the Mac
+     * multi-select modifier; on a Windows page Cmd behaves like a plain click (foreign). */
+    const macGesture = isMacPlatform();
+    const multiKey = macGesture ? (event.metaKey && !event.ctrlKey) : (event.ctrlKey && !event.metaKey);
+    if (macGesture && event.ctrlKey && !event.metaKey) return;
     // Clicking anywhere on the sheet drops the selection of floating objects/pictures (official behavior).
     const clickedSheet = this.view.sheet;
     if (clickedSheet) for (const item of [...clickedSheet.floatingObjects.all(), ...clickedSheet.pictures.all(), ...(clickedSheet.shapes?.all() ?? [])]) if (item.isSelected()) item.isSelected(false);
@@ -1388,8 +1907,19 @@ export class Interaction {
     }
     const hit = this.hit(event), s = this.view.sheet; if (!hit || !s) return;
     this.commentUi.commit(hit.row, hit.col);
-    if (hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) this.commentUi.reveal(hit.row, hit.col);
+    if (hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) {
+      this.commentUi.reveal(hit.row, hit.col);
+      if (s.comments.get(hit.row, hit.col)) this.armedComment = { row: hit.row, col: hit.col };
+    }
     const { x, y } = this.point(event);
+    // TASK 136 (battery keys ui-comment-date-copy, ui-comment-hl, ui-cobj-hl, ui-comment-date;
+    // `.probe/t136/batt4-official.json`): after a comment's anchor cell was clicked the trial
+    // keeps that comment active — its box occupies the region right of the anchor (measured
+    // corners: +17/-16, box w+2/h+2). A plain click landing there while a COPY (not a cut) is
+    // pending resets the internal clipboard with ClipboardChanging(action 3, ranges=[source],
+    // empty copyData, cancelable); the following Ctrl+V then pastes from the OS clipboard only.
+    if (this.clipboard && !this.cut && this.armedComment && this.commentBoxCovers(this.armedComment, x, y))
+      this._commentCopyReset(this.armedComment.row, this.armedComment.col);
     if (s instanceof TableSheet && hit.row >= 0 && hit.col >= 0) {
       const outline = s._hierarchyOutline(hit.row, hit.col);
       const col = this.view.cols.find(item => item.index === hit.col);
@@ -1433,9 +1963,16 @@ export class Interaction {
     }
     if (this.handleM4Hit(hit, x, y)) { event.stopPropagation(); return; }
     if (event.pointerType === 'touch') {
+      this.touchPointers.set(event.pointerId, { x, y });
+      if (this.touchPointers.size >= 2) { this.beginPinch(); return; }
+      // TASK 131: on the trial a touch DOWN changes nothing — a tap selects on release and a
+      // drag pans — so remember the press and skip the immediate selection the mouse path does.
+      this.touchVelocity = { vx: 0, vy: 0, t: event.timeStamp };
       this.touch = { x, y, moved: false };
+      this.touchTap = { hit: { row: hit.row, col: hit.col, sheetArea: hit.sheetArea }, x, y };
       this.view.workbook.touchToolStrip?._paintOnTouch();
       this.startTouchPress(x, y);
+      return;
     }
     const table = this.tableHandleHit(x, y);
     if (table) {
@@ -1448,6 +1985,9 @@ export class Interaction {
     }
     const kind = event.pointerType === 'touch' ? undefined : this.handleHit(event);
     if (kind) { this.drag = { kind, start: hit, range: s.getSelections().at(-1)!, initial: 0, startPixel: 0, last: hit }; return; }
+    // Trial order (pen/mouse press, `.probe/t131/designer2` pen): CellClick first, then the
+    // selection change (SelectionChanged). Whole-axis presses keep their historical emit position.
+    if (hit.row >= 0 && hit.col >= 0) s._emit(Events.CellClick, { ...this.info(hit, hit.sheetArea), x, y });
     if (hit.row < 0 || hit.col < 0) {
       // Shift+click on a row/column header extends from the anchor (user report 2026-11-23: click row 2, Shift+click row 5
       // selected row 5 only). The active cell stays on the anchor, like a Shift+click on cells.
@@ -1462,11 +2002,11 @@ export class Interaction {
         const range = hit.col < 0
           ? axisRange(Math.min(this.anchor!.row, hit.row), -1, Math.abs(this.anchor!.row - hit.row) + 1, 1)
           : axisRange(-1, Math.min(this.anchor!.col, hit.col), 1, Math.abs(this.anchor!.col - hit.col) + 1);
-        const keep = (event.ctrlKey || event.metaKey) && s.selectionPolicy() === 2 ? s.getSelections().slice(0, -1) : [];
+        const keep = multiKey && s.selectionPolicy() === 2 ? s.getSelections().slice(0, -1) : [];
         s._setUserSelections([...keep, range], this.anchor!.row, this.anchor!.col);
       } else {
         const range = axisRange(hit.row, hit.col, 1, 1);
-        const ranges = (event.ctrlKey || event.metaKey) && s.selectionPolicy() === 2 ? s.getSelections() : [];
+        const ranges = multiKey && s.selectionPolicy() === 2 ? s.getSelections() : [];
         if (ranges.length && (hit.col < 0 ? hit.row >= 0 : hit.row < 0)) {
           const idx = ranges.findIndex(r => hit.col < 0
             ? r.col < 0 && r.row >= 0 && hit.row >= r.row && hit.row < r.row + r.rowCount
@@ -1489,11 +2029,14 @@ export class Interaction {
       }
     } else {
       const span = s.getSpan(hit.row, hit.col);
-      this.selectTo(span?.row ?? hit.row, span?.col ?? hit.col, event.shiftKey, event.ctrlKey || event.metaKey);
-      if (span) s._setUserSelections([span], span.row, span.col);
+      if (span && !event.shiftKey && !multiKey) this.clickSpanSelection(span);
+      else {
+        this.selectTo(span?.row ?? hit.row, span?.col ?? hit.col, event.shiftKey, multiKey, 'click');
+        if (span) s._setUserSelections([span], span.row, span.col);
+      }
     }
     this.drag = { kind: 'select', start: hit, last: hit, range: s.getSelections().at(-1)!, initial: 0, startPixel: 0, extend: event.shiftKey };
-    s._emit(Events.CellClick, { ...this.info(hit, hit.sheetArea), x, y });
+    if (hit.row < 0 || hit.col < 0) s._emit(Events.CellClick, { ...this.info(hit, hit.sheetArea), x, y });
   }
   private showMenu(x: number, y: number, items: [string, () => void][]): void {
     this.closeMenu();
@@ -1558,7 +2101,7 @@ export class Interaction {
   private applyValidationChoice(row: number, col: number, text: string): void {
     const sheet = this.view.sheet!;
     if (row !== sheet.getActiveRowIndex() || col !== sheet.getActiveColumnIndex()) sheet._userSetActiveCell(row, col);
-    this.view.workbook.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row, col, newValue: this.parseText(text, row, col) });
+    this.view.workbook.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row, col, newValue: this.parseText(text, row, col), editText: text });
     this.view.schedule();
   }
 
@@ -1611,7 +2154,7 @@ export class Interaction {
     if (!name || name === '1') {
       const hyperlink = s.getHyperlink(hit.row, hit.col) as { url?: string; target?: number } | null;
       if (hyperlink?.url) {
-        window.open(hyperlink.url, hyperlink.target === 1 ? '_blank' : '_self');
+        window.open(hyperlink.url, hyperlinkTargetName(hyperlink.target));
         return true;
       }
       return false;
@@ -1626,7 +2169,7 @@ export class Interaction {
     if (name === '8') {
       const hyperlink = s.getHyperlink(hit.row, hit.col) as { url?: string; target?: number } | null;
       const url = hyperlink?.url ?? (typeof value === 'string' && /^(https?:|mailto:|www\.)/.test(value) ? value : undefined);
-      if (url) window.open(url, hyperlink?.target === 1 ? '_blank' : '_self');
+      if (url) window.open(url, hyperlinkTargetName(hyperlink?.target));
       return true;
     }
     if (name === '7') {
@@ -1673,10 +2216,21 @@ export class Interaction {
       }
       return;
     }
+    // TASK 131: keep the live touch positions for the pinch gesture.
+    if (event.pointerType === 'touch' && this.touchPointers.has(event.pointerId)) {
+      this.touchPointers.set(event.pointerId, { x, y });
+      if (this.pinch) { this.pinchMove(); return; }
+    }
     if (this.touch) {
       if (Math.abs(x - this.touch.x) + Math.abs(y - this.touch.y) > 4) {
         this.cancelTouchPress();
-        this.view.scroll((this.touch.y - y) / this.view.zoom, (this.touch.x - x) / this.view.zoom); this.touch = { x, y, moved: true }; this.drag = undefined;
+        this.touchTap = undefined; // it became a pan, not a tap: no selection change on release
+        const v = this.touchVelocity ?? { vx: 0, vy: 0, t: event.timeStamp };
+        const dt = Math.max(1, event.timeStamp - v.t);
+        // Scroll-space velocity: pulling the finger up (y decreasing) must scroll DOWN (+).
+        this.touchVelocity = { vx: v.vx * 0.6 + ((this.touch.x - x) / dt) * 0.4, vy: v.vy * 0.6 + ((this.touch.y - y) / dt) * 0.4, t: event.timeStamp };
+        this.view.scroll((this.touch.y - y) / this.view.zoom, (this.touch.x - x) / this.view.zoom);
+        this.touch = { x, y, moved: true };
       }
       return;
     }
@@ -1702,8 +2256,15 @@ export class Interaction {
       this.view.hoverButton = hoverButton ? { row: hoverHit!.row, col: hoverHit!.col, index: hoverButton.button.index } : undefined;
       const changed = (!!this.view.hoverButton !== !!previousHover) || (this.view.hoverButton && previousHover && (this.view.hoverButton.row !== previousHover.row || this.view.hoverButton.col !== previousHover.col || this.view.hoverButton.index !== previousHover.index));
       if (changed) this.view.schedule();
-      this.view.overlay.style.cursor = hoverButton ? 'pointer' : this.tableHandleHit(x, y) ? 'se-resize' : this.resizeHit(event) ? this.resizeHit(event)!.row ? 'row-resize' : 'col-resize' : this.handleHit(event) === 'fill' ? 'crosshair' : this.handleHit(event) === 'move' ? 'move' : 'default'; // the official shows the plain arrow over cells and headers (measured), not the Excel-style cell cross
-      const hit = this.view.hitTest(x, y); if (hit && hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) this.commentUi.hover(hit.row, hit.col); else this.commentUi.hoverOut(); return;
+      // TASK 133: the trial shows the plain arrow (`default`) over cell buttons too — not the hand.
+      this.view.overlay.style.cursor = this.tableHandleHit(x, y) ? 'se-resize' : this.resizeHit(event) ? this.resizeHit(event)!.row ? 'row-resize' : 'col-resize' : this.handleHit(event) === 'fill' ? 'crosshair' : this.handleHit(event) === 'move' ? 'move' : 'default'; // the official shows the plain arrow over cells and headers (measured), not the Excel-style cell cross
+      const hit = this.view.hitTest(x, y);
+      if (hit && hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) {
+        this.commentUi.hover(hit.row, hit.col);
+        // TASK 136 (battery keys ui-comment-date, ui-cobj-hl, probe armsprobe P3): the trial's
+        // comment becomes click-active when the pointer makes it visible over its anchor cell.
+        if (s.comments.get(hit.row, hit.col)) this.armedComment = { row: hit.row, col: hit.col };
+      } else this.commentUi.hoverOut(); return;
     }
     if (drag.kind === 'resizeRow' || drag.kind === 'resizeCol') {
       const row = drag.kind === 'resizeRow', index = row ? drag.start.row : drag.start.col;
@@ -1715,6 +2276,9 @@ export class Interaction {
       const info = { ...this.info(drag.start), [row ? 'rowList' : 'colList']: [index], header: false, newSize: size, cancel: false };
       s._emit(row ? Events.RowHeightChanging : Events.ColumnWidthChanging, info);
       if (!info.cancel) { if (row) s.setRowHeight(index, size); else s.setColumnWidth(index, size); }
+      // TASK 133: the trial paints dotted guide lines at the row/column's stationary edge and the
+      // dragged edge (both edges of the band) across the whole canvas while the button is held.
+      if (slot) this.view.resizeGuide = { row, start: slot.position, at: (row ? y : x) };
       if (this.view.workbook.options.showResizeTip) this.view.overlay.title = row ? ltext('status.heightTip', 'Height: {0} pixels', Math.round(size)) : ltext('status.widthTip', 'Width: {0} pixels', Math.round(size));
       return;
     }
@@ -1804,7 +2368,40 @@ export class Interaction {
       const over = hitButton(this.view.cellButtons(press.row, press.col), x, y);
       if (over && over.button.index === press.index) this.activateCellButton(press.row, press.col, press.index);
     }
+    // TASK 131: touch pointer-up lifecycle (pinch end, then tap-select vs fling-scroll).
+    if (event.pointerType === 'touch') {
+      this.touchPointers.delete(event.pointerId);
+      if (this.pinch) {
+        if (this.touchPointers.size < 2) {
+          this.pinch = undefined;
+          const left = [...this.touchPointers.values()][0];
+          if (left) { // one finger left: it becomes a fresh pan origin, never a tap
+            this.touch = { x: left.x, y: left.y, moved: true };
+            this.touchVelocity = { vx: 0, vy: 0, t: event.timeStamp };
+          } else {
+            this.touch = undefined;
+          }
+        }
+        return;
+      }
+      const gesture = this.touch;
+      const tap = this.touchTap;
+      const velocity = this.touchVelocity;
+      this.touch = undefined;
+      this.touchTap = undefined;
+      this.touchVelocity = undefined;
+      this.cancelTouchPress();
+      if (gesture) {
+        if (gesture.moved) this.startInertia(velocity);
+        else if (tap && !this.touchPressFired) {
+          this.performTouchSelection(tap.hit, tap.x, tap.y);
+          this.registerTap(tap.x, tap.y, event.timeStamp);
+        }
+      }
+      return; // a touch gesture never falls through to the mouse drag handling below
+    }
     const drag = this.drag; this.drag = undefined; this.touch = undefined; this.cancelTouchPress();
+    if (this.view.resizeGuide) { this.view.resizeGuide = undefined; this.view.schedule(); }
     if (!drag) return;
     if (drag.kind === 'resizeRow' || drag.kind === 'resizeCol') {
       const s = this.view.sheet!, row = drag.kind === 'resizeRow', index = row ? drag.start.row : drag.start.col;
@@ -1859,8 +2456,15 @@ export class Interaction {
     }
     if (this.handleHit(event) === 'fill') { this.doubleClickFill(); return; }
     const hit = this.hit(event); if (!hit) return;
-    s._emit(Events.CellDoubleClick, this.info(hit, hit.sheetArea));
-    if (hit.row >= 0 && hit.col >= 0) { s._userSetActiveCell(hit.row, hit.col); this.startEdit(); }
+    if (hit.row >= 0 && hit.col >= 0) {
+      // Trial order (`.probe/t131/dbg3` PEN double, mouse shares the pipeline): EditStarting
+      // first, then CellDoubleClick.
+      s._userSetActiveCell(hit.row, hit.col);
+      this.startEdit();
+      s._emit(Events.CellDoubleClick, this.info(hit, hit.sheetArea));
+    } else {
+      s._emit(Events.CellDoubleClick, this.info(hit, hit.sheetArea));
+    }
   }
   /**
    * TASK 106: double-clicking the fill handle extends the selection's values down to the last row of
@@ -1937,14 +2541,88 @@ export class Interaction {
     if (this.selectedFloatingObjects().length) return;
     const fromKey = !!event && this.keyCopyAt > 0 && performance.now() - this.keyCopyAt < 1000; if (fromKey) this.keyCopyAt = 0;
     const s = this.view.sheet!, selected = s.getSelections().at(-1); if (!selected) return;
+    /* TASK 141 (performance regression check): the keyboard chord ran the FULL copy just above
+     * (keydown -> `_copySelection`), and the native copy/cut event that follows within a second
+     * re-did every 200k-cell text/HTML pass the clipboard payload was already built from. When the
+     * selection has not changed since that build, this event only has to put the cached payload on
+     * the OS clipboard — a whole-row/column selection (the -1 markers) still takes the full path. */
+    if (fromKey && this.clipboard && this.clipboard.sheet === s && this.cut === cut && selected.row >= 0 && selected.col >= 0) {
+      const cr = this.clipboard.range;
+      if (selected.row === cr.row && selected.col === cr.col && selected.rowCount === cr.rowCount && selected.colCount === cr.colCount) {
+        event?.clipboardData?.setData('text/plain', (this.clipboard.text ?? '') + '\r\n');
+        event?.clipboardData?.setData('text/html', this.clipboard.html ?? '');
+        event?.preventDefault();
+        return;
+      }
+    }
     const used = s._usedRange();
-    const range = selected.normalized(selected.row < 0 ? used.row + 1 : s.getRowCount(), selected.col < 0 ? used.col + 1 : s.getColumnCount());
-    const info = { ...this.info(range), cellRange: range, copyData: '', cancel: false, isCutting: cut };
-    if (!fromKey) { s._emit(Events.ClipboardChanging, info); if (info.cancel) { event?.preventDefault(); return; } }
-    const values = s.getArray(range.row, range.col, range.rowCount, range.colCount), text = encodeTSV(values);
-    const escape = (value: unknown) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    // TASK 136 (battery keys ui-header-full-row/ui-header-full-col, `.probe/t136/batt3-official.json`):
+    // a whole-row/whole-column selection copies the ENTIRE row/column; `options.copyPasteHeaderOptions`
+    // decides whether the row/column header text is prepended (default allHeaders=3).
+    const wbOptions = this.workbookOptions();
+    const headerOptions = (wbOptions.copyPasteHeaderOptions as number | undefined) ?? 3;
+    const wholeRow = selected.row >= 0 && selected.col === -1;
+    const wholeCol = selected.row === -1 && selected.col >= 0;
+    let range = wholeRow
+      ? new Range(selected.row, 0, selected.rowCount, s.getColumnCount())
+      : wholeCol
+        ? new Range(0, selected.col, s.getRowCount(), selected.colCount)
+        : selected.normalized(selected.row < 0 ? used.row + 1 : s.getRowCount(), selected.col < 0 ? used.col + 1 : s.getColumnCount());
+    // TASK 136 (battery key ui-style-matrix, `.probe/t136/batt3-official.json`): a selection that
+    // cuts a merged cell in half copies its FULL extent (3x3 selection over span (1,2,2,2) copies
+    // a 3x4 block — text/html carry the fourth column).
+    if (!wholeRow && !wholeCol) {
+      let maxRow = range.row + range.rowCount - 1, maxCol = range.col + range.colCount - 1;
+      for (const sp of s.area().spans)
+        if (range.intersect(sp.row, sp.col, sp.rowCount, sp.colCount)) {
+          maxRow = Math.max(maxRow, sp.row + sp.rowCount - 1);
+          maxCol = Math.max(maxCol, sp.col + sp.colCount - 1);
+        }
+      maxRow = Math.min(maxRow, s.getRowCount() - 1);
+      maxCol = Math.min(maxCol, s.getColumnCount() - 1);
+      if (maxRow > range.row + range.rowCount - 1 || maxCol > range.col + range.colCount - 1)
+        range = new Range(range.row, range.col, maxRow - range.row + 1, maxCol - range.col + 1);
+    }
+    // TASK 136 (battery key ui-comment-date-copy): the text flavour carries the DISPLAYED text
+    // (a date copies as `1/2/2020`, `1234.5` with `#,##0.00` copies as `1,234.50`).
+    // TASK 141: the displayed strings are computed ONCE here and shared with `copyHtml` — the
+    // HTML flavour used to run `getText` over the same 200k cells a second time.
+    const lineTexts: string[] = [];
+    const texts: string[][] = [];
+    if (wholeCol && (headerOptions & 2)) lineTexts.push(Array.from({ length: range.colCount }, (_, i) => columnLetters(range.col + i)).join('\t'));
+    for (let r = 0; r < range.rowCount; r++) {
+      const row = range.row + r;
+      const rowTexts: string[] = [];
+      for (let c = 0; c < range.colCount; c++) rowTexts.push(s.getText(row, range.col + c));
+      texts.push(rowTexts);
+      const cells = wholeRow && (headerOptions & 1) ? [String(row + 1), ...rowTexts] : rowTexts;
+      lineTexts.push(cells.join('\t'));
+    }
+    const text = lineTexts.join('\r\n');
+    const html = this.copyHtml(range, { rowHeaders: wholeRow && (headerOptions & 1) !== 0, colHeaders: wholeCol && (headerOptions & 2) !== 0, texts });
+    const copyData = { text: text + '\r\n', html };
+    // TASK 136 (battery keys ui-header-full-row/ui-header-full-col): `ranges` carries the SELECTION
+    // as-is (whole row/column keep their -1 markers); the data range is what gets copied.
+    const info = { sheet: s, sheetName: s.name(), action: cut ? 1 + 1 : 1, cancel: false, copyData, isCutting: cut, ranges: [selected] };
+    if (!fromKey) {
+      s._emit(Events.ClipboardChanging, info);
+      if (info.cancel) {
+        // TASK 136 (battery key ui-cancel-changing, `.probe/t136/batt3-official.json`): a cancelled
+        // copy resets the clipboard — the trial follows with ClipboardChanging(action=3 "reset",
+        // copyData:{text:'',html:''}, ranges:[selection], no isCutting key) and writes nothing.
+        this.keyCopyCancelled = true;
+        this.clearCopy();
+        s._emit(Events.ClipboardChanging, { sheet: s, sheetName: s.name(), action: 3, cancel: false, copyData: { text: '', html: '' }, ranges: [selected] });
+        event?.preventDefault();
+        return;
+      }
+    } else if (this.keyCopyCancelled) {
+      this.keyCopyCancelled = false;
+      event?.preventDefault();
+      return;
+    }
     event?.clipboardData?.setData('text/plain', text + '\r\n'); // TASK 125: the trial (like Excel) always ends the plain-text flavour with a CRLF — even for one cell and for an empty one (`.probe/t125-p13.log`)
-    event?.clipboardData?.setData('text/html', this.copyHtml(range, escape));
+    event?.clipboardData?.setData('text/html', html);
     event?.preventDefault();
     // The keyboard chord already ran the internal copy/cut for this keystroke: only fill the OS clipboard.
     if (fromKey) return;
@@ -1958,59 +2636,113 @@ export class Interaction {
       }
       styles.push(rowStyles);
     }
-    this.clipboard = { sheet: s, range, values, formulas, styles }; this.cut = cut; this.view.copiedRange = range;
+    this.clipboard = { sheet: s, range, values: s.getArray(range.row, range.col, range.rowCount, range.colCount), formulas, styles, text, html };
+    this.cut = cut; this.view.copiedRange = range;
     if (this.ants) clearInterval(this.ants);
     this.ants = setInterval(() => this.view.drawSelection(), 120);
-    s._emit(Events.ClipboardChanged, { ...info, copyData: text }); this.view.drawSelection();
+    // TASK 136 (battery key ui-copy-paste-basic events): ClipboardChanged carries ONLY
+    // {copyData, sheet, sheetName} — no cancel/isCutting/ranges/action/cellRange.
+    s._emit(Events.ClipboardChanged, { sheet: s, sheetName: s.name(), copyData: { text: text + '\r\n', html } });
+    this.view.drawSelection();
   }
+  /** TASK 136 (battery key ui-cancel-changing): the keyboard-path copy was cancelled; the paired native clipboard event is swallowed. */
+  private keyCopyCancelled = false;
   /**
-   * TASK 112 item 3 (black-box `.probe/t112` copy capture from the trial): the HTML flavour of a
-   * copy is a styled `<table>` — cell text is the DISPLAYED text, every `<td>` carries the font (in
-   * pt), colours, alignment and `white-space`/`vertical-align`, and merged areas become
-   * `colspan`/`rowspan` plus a `mso-data-placement:same-cell` filler — so pasting into Excel for
-   * Windows (or back into either product) keeps the formatting, not just the values.
+   * TASK 136 (battery keys ui-copy-paste-basic / ui-style-matrix / ui-comment-date-copy,
+   * `.probe/t136/batt3-official.json`): the official `text/html` flavour is a full HTML document whose
+   * per-cell styles are deduplicated into classes `.sjs1, .sjs2, …` (first-occurrence order) in a
+   * `<style>` block. Declaration order: background-color, color, font (italic before bold, size in pt
+   * with two decimals, family), white-space, vertical-align, text-align (only when not general),
+   * mso-number-format (`#`, `,`, `.` backslash-escaped). Underlined text is wrapped in `<u>`. A merged
+   * area is one `<td rowSpan=2 colSpan=2 class="…">` — covered cells are simply absent (no `same-cell`
+   * filler). The table keeps `gc-sjs-clipboard="true"` and `style="min-width:1px;min-height:1px;"`.
+   * Whole-row/column copies with header options prepend the header cells with a middle/center class.
    */
-  private copyHtml(range: Range, escape: (value: unknown) => string): string {
+  private copyHtml(range: Range, headers: { rowHeaders: boolean; colHeaders: boolean; texts?: string[][] }): string {
     const s = this.view.sheet!;
-    const pxToPt = (value: string): string => {
-      const n = parseFloat(value);
-      return Number.isFinite(n) ? `${Math.round((n * 72) / 96 * 1e4) / 1e4}pt` : value;
+    const styleOrder: string[] = [];
+    const styleNames = new Map<string, string>();
+    const classOf = (decls: string[]): string => {
+      const key = decls.join(';');
+      let name = styleNames.get(key);
+      if (!name) { name = `sjs${styleNames.size + 1}`; styleNames.set(key, name); styleOrder.push(key); }
+      return name;
     };
     const hAligns = ['left', 'center', 'right', '', 'centerContinuous', 'distributed', 'justify'];
     const vAligns = ['top', 'middle', 'bottom'];
-    const filler = ' style="mso-data-placement:same-cell;"';
-    // Merged cells: anchors get colspan/rowspan, the covered positions become `same-cell` fillers
-    // (exactly what Excel itself writes, and what our paste — and the trial's — reads back).
+    const pt = (style: Style): string => {
+      const raw = String(style.fontSize ?? '');
+      const n = parseFloat(raw);
+      if (!Number.isFinite(n)) return '11.00pt';
+      const ptValue = raw.includes('pt') ? n : (n * 72) / 96;
+      return `${ptValue.toFixed(2)}pt`;
+    };
+    const declsOf = (style: Style): string[] => {
+      const decl: string[] = [];
+      if (style.backColor && style.backColor !== 'white') decl.push(`background-color:${style.backColor}`);
+      if (style.foreColor && style.foreColor !== 'black') decl.push(`color:${style.foreColor}`);
+      const italic = style.fontStyle === 'italic' ? 'italic ' : '';
+      const weight = style.fontWeight === 'bold' || style.fontWeight === '700' ? 'bold ' : '';
+      decl.push(`font:${italic}${weight}${pt(style)} ${String(style.fontFamily ?? 'Calibri')}`);
+      decl.push(`white-space:${style.wordWrap ? 'normal' : 'nowrap'}`);
+      decl.push(`vertical-align:${vAligns[Number(style.vAlign ?? 0)] ?? 'top'}`);
+      const align = hAligns[Number(style.hAlign ?? 3)] ?? '';
+      if (align) decl.push(`text-align:${align}`);
+      const formatter = String(style.formatter ?? '');
+      if (formatter && formatter !== 'General') decl.push(`mso-number-format:"${formatter.replace(/([#,.\[\]\*])/g, '\\$1')}"`);
+      return decl;
+    };
+    const headerDecls = (): string[] => {
+      const style = s.getActualStyle(range.row, range.col);
+      const italic = style.fontStyle === 'italic' ? 'italic ' : '';
+      const weight = style.fontWeight === 'bold' || style.fontWeight === '700' ? 'bold ' : '';
+      return [`font:${italic}${weight}${pt(style)} ${String(style.fontFamily ?? 'Calibri')}`, 'white-space:nowrap', 'vertical-align:middle', 'text-align:center'];
+    };
+    const escape = (value: unknown) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
     const anchors = new Map<string, { rowCount: number; colCount: number }>();
     const covered = new Set<string>();
-    for (const span of s.getSpans(range)) {
-      anchors.set(`${span.row},${span.col}`, { rowCount: span.rowCount, colCount: span.colCount });
+    for (const span of s.area().spans) {
+      if (!range.intersect(span.row, span.col, span.rowCount, span.colCount)) continue;
+      anchors.set(`${span.row},${span.col}`, {
+        rowCount: Math.min(span.rowCount, range.row + range.rowCount - span.row),
+        colCount: Math.min(span.colCount, range.col + range.colCount - span.col),
+      });
       for (let i = 0; i < span.rowCount; i++) for (let j = 0; j < span.colCount; j++) if (i || j) covered.add(`${span.row + i},${span.col + j}`);
     }
-    const rows: string[] = [];
+    // TASK 136 (battery keys ui-header-full-row/ui-header-full-col): the class numbering registers
+    // the DATA cells first (reading order) — the header class always comes after them.
+    const grid: { row: number; tds: { attrs: string; cls: string; text: string }[] }[] = [];
+    // TASK 141: one `getActualStyle` per anchor cell (the old code resolved the style twice per
+    // cell — once for the text-decoration wrap and once inside `declsFor`).
     for (let r = 0; r < range.rowCount; r++) {
-      const cells: string[] = [];
+      const tds: { attrs: string; cls: string; text: string }[] = [];
       for (let c = 0; c < range.colCount; c++) {
         const row = range.row + r, col = range.col + c;
-        if (covered.has(`${row},${col}`)) { cells.push(`<td${filler}></td>`); continue; }
+        if (covered.has(`${row},${col}`)) continue;
         const span = anchors.get(`${row},${col}`);
-        const rowCount = Math.min(span?.rowCount ?? 1, range.rowCount - r), colCount = Math.min(span?.colCount ?? 1, range.colCount - c);
+        let text = escape(headers.texts ? headers.texts[r][c] : s.getText(row, col));
         const style = s.getActualStyle(row, col);
-        const decl: string[] = [];
-        if (style.backColor && style.backColor !== 'white') decl.push(`background-color: ${style.backColor}`);
-        if (style.foreColor) decl.push(`color: ${style.foreColor}`);
-        decl.push(`font: ${[style.fontWeight === 'bold' || style.fontWeight === '700' ? 'bold' : '', style.fontStyle === 'italic' ? 'italic' : '', pxToPt(String(style.fontSize ?? '12px')), String(style.fontFamily ?? 'Calibri')].filter(Boolean).join(' ')}`);
-        if (Number(style.textDecoration ?? 0) & 1) decl.push('text-decoration: underline');
-        const align = hAligns[Number(style.hAlign ?? 3)] ?? '';
-        if (align) decl.push(`text-align: ${align}`);
-        decl.push(`white-space: ${style.wordWrap ? 'normal' : 'nowrap'}`);
-        decl.push(`vertical-align: ${vAligns[Number(style.vAlign ?? 0)] ?? 'top'}`);
-        const attrs = `${colCount > 1 ? ` colspan="${colCount}"` : ''}${rowCount > 1 ? ` rowspan="${rowCount}"` : ''} style="${decl.join('; ')}"`;
-        cells.push(`<td${attrs}>${escape(s.getText(row, col))}</td>`);
+        if (Number(style.textDecoration ?? 0) & 1) text = `<u>${text}</u>`;
+        if (Number(style.textDecoration ?? 0) & 2) text = `<s>${text}</s>`;
+        const attrs = `${span && span.rowCount > 1 ? ` rowSpan=${span.rowCount}` : ''}${span && span.colCount > 1 ? ` colSpan=${span.colCount}` : ''}`;
+        tds.push({ attrs, cls: classOf(declsOf(style)), text });
       }
+      grid.push({ row: range.row + r, tds });
+    }
+    const headerCls = headers.rowHeaders || headers.colHeaders ? classOf(headerDecls()) : undefined;
+    const rows: string[] = [];
+    if (headers.colHeaders) {
+      const tds: string[] = [];
+      for (let c = 0; c < range.colCount; c++) tds.push(`<td class="${headerCls}">${escape(columnLetters(range.col + c))}</td>`);
+      rows.push(`<tr>${tds.join('')}</tr>`);
+    }
+    for (const line of grid) {
+      const cells = line.tds.map((td) => `<td${td.attrs} class="${td.cls}">${td.text}</td>`);
+      if (headers.rowHeaders) cells.unshift(`<td class="${headerCls}">${escape(String(line.row + 1))}</td>`);
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table gc-sjs-clipboard="true" style="border-collapse: collapse;table-layout: fixed"><tbody>${rows.join('')}</tbody></table>`;
+    const styleBlock = styleOrder.map((key, i) => `.sjs${i + 1}{\r\n${key.split(';').join(';\r\n')}\r\n}\r\n`).join('');
+    return `<html>\r\n<head>\r\n<style>\r\n${styleBlock}</style>\r\n</head>\r\n<body>\r\n<table gc-sjs-clipboard="true" style="min-width:1px;min-height:1px;">${rows.join('')}</table>\r\n</body>\r\n</html>`;
   }
   /** Programmatic Copy/Cut (used by the Designer context menu, mirrors Ctrl+C/X). */
   /** performance.now() of the last keyboard copy/cut chord (the native copy event that follows only fills the OS clipboard). */
@@ -2025,12 +2757,21 @@ export class Interaction {
     if (this.ants) { clearInterval(this.ants); this.ants = 0 as never; }
     this.view.drawSelection();
   }
+  /** TASK 136: workbook options read through the property-or-method form the trial exposes. */
+  private workbookOptions(): LiveWorkbookOptions {
+    const raw = this.view.workbook.options as unknown as LiveWorkbookOptions | ((this: Workbook) => LiveWorkbookOptions);
+    return typeof raw === 'function' ? raw.call(this.view.workbook) : raw;
+  }
   private paste(event: ClipboardEvent): void {
     this.keyPastePending = false; // the native paste arrived: it carries what is really on the clipboard
     if (this.editing || this.commentUi.consumes(event.target)) return;
     if (this.selectedFloatingObjects().length) return; // TASK 116: same rule as `copy` (trial parity)
     event.preventDefault();
-    const html = event.clipboardData?.getData('text/html'), text = event.clipboardData?.getData('text/plain') ?? '';
+    // TASK 136 (battery key ui-excel-style-off): with `allowCopyPasteExcelStyle = false` the trial
+    // does not read the `text/html` flavour at all — ClipboardPasting's pasteData carries no `html`.
+    const useHtml = this.workbookOptions().allowCopyPasteExcelStyle !== false;
+    const html = useHtml ? event.clipboardData?.getData('text/html') : undefined;
+    const text = event.clipboardData?.getData('text/plain') ?? '';
     let values = decodeTSV(text);
     // TASK 112 item 3 (black-box `.probe/t112`): when the clipboard carries Excel's `text/html`, the
     // table (not the tab-separated fallback) decides the grid, the formats and the fonts.
@@ -2042,7 +2783,7 @@ export class Interaction {
         values = grid.map(row => row.map(cell => cell.text ?? ''));
       }
     }
-    this.pasteValues(values, cells);
+    this.pasteValues(values, cells, html, text);
   }
   /**
    * Where a clipboard paste lands: the copied block at the active cell, or — when the current
@@ -2061,26 +2802,81 @@ export class Interaction {
       && sel.rowCount % clip.range.rowCount === 0 && sel.colCount % clip.range.colCount === 0) return new Range(sel.row, sel.col, sel.rowCount, sel.colCount);
     return block;
   }
-  pasteValues(values: string[][], cells?: PastedCell[][]): void {
+  pasteValues(values: string[][], cells?: PastedCell[][], clipHtml?: string, rawText?: string): void {
     const s = this.view.sheet!;
     let row = s.getActiveRowIndex(), col = s.getActiveColumnIndex();
     if (!s._isEditableCell(row, col)) return;
-    const clip = this.clipboard?.sheet === s && encodeTSV(values) === encodeTSV(this.clipboard.values) ? this.clipboard : undefined;
+    // TASK 140 (battery keys `ui-header-full-row` / `ui-header-full-col`, dump
+    // `.probe/t140/t136-*-full.json`): the trial announces the TSV re-encoded from the parsed grid
+    // (`ui-tile-single`: clipboard text `S\r\n` → pasteData.text `S`), but for an ALL-EMPTY copied
+    // block (a whole row/column of empty cells, clipboard text `\r\n`) it announces that raw text
+    // while ours re-encoded to `''`. So: the encoding when it is not empty, else the raw text.
+    const pasteText = encodeTSV(values);
+    const announceText = pasteText !== '' ? pasteText : (rawText ?? pasteText);
+    // TASK 136 (battery key ui-cross-sheet-paste): the internal clipboard is recognised by its
+    // DISPLAY text — also across sheets — and then pasted from its rich state (formulas included).
+    const clip = this.clipboard && pasteText === (this.clipboard.text ?? encodeTSV(this.clipboard.values)) ? this.clipboard : undefined;
     const range = clip ? this.pasteTarget(clip, this.cut) : new Range(row, col, values.length, Math.max(...values.map(row => row.length)));
     if (clip) { row = range.row; col = range.col; }
-    const info = { ...this.info(range), cellRange: range, pasteData: { text: encodeTSV(values) }, cancel: false };
+    const sameSheet = !clip || clip.sheet === s;
+    // TASK 136 (battery key ui-copy-paste-basic events): ClipboardPasting args carry
+    // {action, cancel, cellRange, fromRange, fromSheet, isCutting, pasteData, pasteOption, sheet, sheetName, shiftCells}.
+    const info = {
+      sheet: s,
+      sheetName: s.name(),
+      action: clip && this.cut ? 2 : 1,
+      cancel: false,
+      cellRange: range,
+      fromRange: clip ? new Range(clip.range.row, clip.range.col, clip.range.rowCount, clip.range.colCount) : null,
+      fromSheet: clip ? clip.sheet.name() : null,
+      isCutting: !!clip && this.cut,
+      pasteData: { text: announceText, html: clip ? clip.html ?? '' : clipHtml },
+      pasteOption: 0,
+      shiftCells: undefined as unknown,
+    };
     s._emit(Events.ClipboardPasting, info); if (info.cancel) return;
     if (clip) {
       const source = clip.range;
-      this.undoableMutation('clipboardPaste', [source, range], () => {
-        if (this.cut) s.moveTo(source.row, source.col, row, col, source.rowCount, source.colCount);
-        else for (let r = 0; r < range.rowCount; r += source.rowCount) for (let c = 0; c < range.colCount; c += source.colCount)
-          s.copyTo(source.row, source.col, range.row + r, range.col + c, Math.min(source.rowCount, range.rowCount - r), Math.min(source.colCount, range.colCount - c));
-      });
-      if (this.cut) this.clearCopy();
+      if (sameSheet) {
+        this.undoableMutation('clipboardPaste', [source, range], () => {
+          // TASK 136 (battery key ui-cut-styled): the trial's CUT+paste moves the raw source style
+          // record (no materialised hAlign/vAlign/themeFont/imeMode), unlike the public moveTo(all).
+          if (this.cut) transferRange(s, source.row, source.col, row, col, source.rowCount, source.colCount, CopyToOptions.all, true, false);
+          else for (let r = 0; r < range.rowCount; r += source.rowCount) for (let c = 0; c < range.colCount; c += source.colCount)
+            s.copyTo(source.row, source.col, range.row + r, range.col + c, Math.min(source.rowCount, range.rowCount - r), Math.min(source.colCount, range.colCount - c), CopyToOptions.all);
+        }, true);
+      } else {
+        transferRangeCross(clip.sheet, source, s, range.row, range.col, CopyToOptions.all, this.cut, !this.cut);
+      }
+      if (this.cut) {
+        // TASK 136 (battery key ui-cut-paste-follow events): the official resets the clipboard with a
+        // ClipboardChanging(action=3, ranges=[source], copyData:{text:'',html:''}, no isCutting)
+        // between ClipboardPasting and ClipboardPasted.
+        s._emit(Events.ClipboardChanging, { sheet: s, sheetName: s.name(), action: 3, cancel: false, copyData: { text: '', html: '' }, ranges: [source] });
+        this.clearCopy();
+      }
     } else this._pasteCells(range, values, cells);
-    s._userSetSelection(range.row, range.col, range.rowCount, range.colCount);
-    s._emit(Events.ClipboardPasted, info);
+    /* TASK 143 (Mac battery `m-clip-copy-paste`/`m-clip-cut-paste`/`m-clip-copy-cross-sheet`,
+     * re-confirmed identical on `?platform=win` in `.probe/t143/iso138-*-win.json`): the trial
+     * announces the UI paste as `RangeChanged` with the PASTE action (3) over the pasted block —
+     * for a cut additionally over the source block it clears — after the mutation (and its
+     * recalculation burst) and before the selection change. */
+    const announcePaste = (rect: Range): void => {
+      const changedCells: { row: number; col: number }[] = [];
+      for (let r = Math.max(0, rect.row); r < rect.row + rect.rowCount && r < s.getRowCount(); r++)
+        for (let c = Math.max(0, rect.col); c < rect.col + rect.colCount && c < s.getColumnCount(); c++) changedCells.push({ row: r, col: c });
+      s._emit(Events.RangeChanged, { sheet: s, sheetName: s.name(), row: rect.row, col: rect.col, rowCount: rect.rowCount, colCount: rect.colCount, changedCells, action: GC.Spread.Sheets.RangeChangedAction.paste, sheetArea: GC.Spread.Sheets.SheetArea.viewport, isUndo: false });
+    };
+    if (clip) { if (this.cut && clip.sheet === s) announcePaste(clip.range); announcePaste(range); }
+    else announcePaste(range);
+    const currentSelections = s.getSelections();
+    if (!(currentSelections.length === 1 && currentSelections[0].row === range.row && currentSelections[0].col === range.col && currentSelections[0].rowCount === range.rowCount && currentSelections[0].colCount === range.colCount && s.getActiveRowIndex() === range.row && s.getActiveColumnIndex() === range.col))
+      // TASK 143 (`m-clip-cut-paste`): when the paste target already IS the selection the trial
+      // announces nothing — a no-op selection set must not fire the public pair.
+      s._userSetSelection(range.row, range.col, range.rowCount, range.colCount);
+    const pasted: Record<string, unknown> = { ...info };
+    delete pasted.cancel; // battery: ClipboardPasted has the same keys as Pasting without `cancel`
+    s._emit(Events.ClipboardPasted, pasted);
   }
   /**
    * TASK 112 item 3: a FOREIGN clipboard (Excel, a browser, another app) is written as one undoable
@@ -2093,6 +2889,10 @@ export class Interaction {
   private _pasteCells(range: Range, values: string[][], cells?: PastedCell[][]): void {
     const s = this.view.sheet!, wb = this.view.workbook;
     const rowCount = range.rowCount, colCount = range.colCount;
+    // TASK 136 (battery key ui-excel-style-off, `.probe/t136/batt3-official.json`): with
+    // `options.allowCopyPasteExcelStyle = false` the official ignores the HTML cell styles
+    // entirely — the pasted record keeps the re-typed value and the AutoFormatter slot only.
+    const allowExcelStyle = this.workbookOptions().allowCopyPasteExcelStyle !== false;
     // Merged cells travel with the paste (`colspan`/`rowspan`), and the trial re-creates them:
     // measured `[8,0,1,2]` for a `<td colspan=2>` header, `[13,0,2,1]` for a `<td rowspan=2>`.
     const spans: { row: number; col: number; rowCount: number; colCount: number }[] = [];
@@ -2122,8 +2922,11 @@ export class Interaction {
           else if (detected) draft.value = detected.value ?? null;
           else draft.value = this.parseText(text, row, col);
         }
-        const spec = cell?.style;
-        const format = spec?.formatter ?? detected?.formatter;
+        const specRaw = cell?.style;
+        const spec = allowExcelStyle ? specRaw : undefined;
+        const explicitFormat = spec?.formatter;
+        const autoFormat = explicitFormat ? undefined : detected?.formatter;
+        const format = explicitFormat ?? detected?.formatter;
         if (spec || format) {
           const carried = style instanceof Style ? style.clone() : style ? Object.assign(new Style(), style) : new Style();
           if (spec) {
@@ -2137,13 +2940,33 @@ export class Interaction {
             if (spec.hAlign !== undefined) replaced.hAlign = spec.hAlign;
             if (spec.textDecoration) replaced.textDecoration = spec.textDecoration;
             replaced.vAlign = spec.vAlign ?? 1;
-            replaced.wordWrap = spec.wordWrap ?? true;
-            if (format) replaced.formatter = format;
-            draft.style = replaced;
+            // TASK 136 (battery keys ui-comment-date-copy vs ui-excel-paste): in the trial's own
+            // clipboard flavour a declared `white-space` produces NO wordWrap in the record;
+            // an HTML cell without the declaration gets wordWrap true.
+            if (spec.wordWrap !== undefined) replaced.wordWrap = spec.wordWrap;
+            else if (!spec.wrapDeclared) replaced.wordWrap = true;
+            // TASK 136 (battery key ui-comment-date-copy): an explicit mso format fills the
+            // formatter slot (no autoFormatter); an auto-detected format lives ONLY in the
+            // AutoFormatter slot — the trial's getStyle reports no `formatter` for it, the
+            // cascade resolves the effective format from `autoFormatter.formatCached`.
+            if (explicitFormat) {
+              replaced.formatter = explicitFormat;
+              draft.style = replaced;
+            } else {
+              draft.style = Object.assign(replaced, autoFormat ? { autoFormatter: { formatCached: autoFormat } } : { autoFormatter: {} });
+            }
           } else {
             if (format) carried.formatter = format;
+            // TASK 136 (battery keys ui-excel-paste / ui-excel-style-off): the trial records the
+            // AutoFormatter cell type on EVERY externally pasted value cell — `style.autoFormatter: {}`
+            // appears in the official JSON even when the HTML styles are switched off.
+            carried.autoFormatter = carried.autoFormatter ?? {};
             draft.style = carried;
           }
+        } else if (draft.write) {
+          const bare = new Style();
+          bare.autoFormatter = {};
+          draft.style = bare;
         }
         newRow.push(draft);
       }
@@ -2244,13 +3067,16 @@ export class Interaction {
       if (first) { first = false; return true; }
       wb.suspendPaint(); s.suspendCalcService();
       try { restore(undo ? before : after); } finally { s.resumeCalcService(); wb.resumePaint(); }
-      return true;
+      // TASK 139 (battery `ui.copy_paste_block`/`ui.cut_paste_block`/`ui.paste_over_range`
+      // official `step1.um:redo.ret=undefined`, `step0` undo ret=true): the trial's paste entry
+      // reports its undo replay but nothing on the redo replay.
+      return undo ? true : undefined;
     } });
     wb.commandManager().execute({ cmd: 'clipboardPaste' });
     s._userSetSelection(range.row, range.col, range.rowCount, range.colCount);
     s._emit(Events.ClipboardPasted, info);
   }
-  private undoableMutation(name: string, ranges: Range[], mutate: () => void): void {
+  private undoableMutation(name: string, ranges: Range[], mutate: () => void, redoReportsNothing = false): void {
     const s = this.view.sheet!, wb = this.view.workbook;
     const before = s._snapshotRanges(ranges);
     wb.suspendPaint(); s.suspendCalcService();
@@ -2261,7 +3087,9 @@ export class Interaction {
       if (first) { first = false; return true; }
       wb.suspendPaint(); s.suspendCalcService();
       try { (undo ? before : after)(); } finally { s.resumeCalcService(); wb.resumePaint(); }
-      return true;
+      // TASK 139 (battery `ui.copy_paste_block` official `step1.um:redo.ret=undefined`): the
+      // clipboardPaste entry reports its undo replay but nothing on the redo replay.
+      return undo ? true : redoReportsNothing ? undefined : true;
     } });
     wb.commandManager().execute({ cmd: name });
   }
@@ -2281,6 +3109,30 @@ export class Interaction {
     this.keyboardSink.textContent = '';
   }
   private clearCopy(): void { this.view.copiedRange = undefined; this.clipboard = undefined; if (this.ants) clearInterval(this.ants); this.ants = undefined; this.view.drawSelection(); }
+  /** TASK 136: shared reset for a click that lands on the active comment (box DOM or canvas point). */
+  private _commentCopyReset(_row: number, _col: number): void {
+    if (!this.clipboard || this.cut) return;
+    const s = this.view.sheet;
+    if (!s) return;
+    const info = { sheet: s, sheetName: s.name(), action: 3, cancel: false, copyData: { text: '', html: '' }, ranges: [this.clipboard.range] };
+    s._emit(Events.ClipboardChanging, info);
+    if (!info.cancel) { this.clearCopy(); this.armedComment = undefined; }
+  }
+  /** TASK 136: official comment box hit region — box top-left is cell right edge +17, top -16
+   * (Task 98 black-box measurement), container size width+2 / height+2. */
+  private commentBoxCovers(cell: { row: number; col: number }, x: number, y: number): boolean {
+    const s = this.view.sheet;
+    if (!s) return false;
+    const comment = s.comments.get(cell.row, cell.col);
+    if (!comment) return false;
+    const rect = this.view.cellRect(cell.row, cell.col);
+    if (!rect) return false;
+    const left = rect.x + rect.width + 17, top = rect.y - 16;
+    const w = (comment._explicit('width') ? Number(comment.width()) : 144) + 2, h = (comment._explicit('height') ? Number(comment.height()) : 84) + 2;
+    // TASK 136 (battery key ui-cobj-hl, probe armsprobe P4): the trial's hit rect is the drawn
+    // box exactly — the far border is exclusive (cell (3,3) center y=90 = top+86 does NOT hit).
+    return x >= left && x < left + w && y >= top && y < top + h;
+  }
   private fill(source: Range, end: Cell, copy = false): void {
     const s = this.view.sheet!;
     const target = source.union(new Range(end.row, end.col));
@@ -2312,7 +3164,7 @@ export class Interaction {
     const row = Math.max(0, Math.min(s.getRowCount() - source.rowCount, source.row + dr)), col = Math.max(0, Math.min(s.getColumnCount() - source.colCount, source.col + dc));
     const info = { sheet: s, sheetName: s.name(), fromRow: source.row, fromCol: source.col, toRow: row, toCol: col, rowCount: source.rowCount, colCount: source.colCount, cancel: false };
     s._emit(Events.DragDropBlock, info); if (info.cancel) return;
-    this.undoableMutation('dragDrop', [source, new Range(row, col, source.rowCount, source.colCount)], () => s.moveTo(source.row, source.col, row, col, source.rowCount, source.colCount)); s._userSetSelection(row, col, source.rowCount, source.colCount); s._emit(Events.DragDropBlockCompleted, info);
+    this.undoableMutation('dragDrop', [source, new Range(row, col, source.rowCount, source.colCount)], () => s.moveTo(source.row, source.col, row, col, source.rowCount, source.colCount, CopyToOptions.all)); s._userSetSelection(row, col, source.rowCount, source.colCount); s._emit(Events.DragDropBlockCompleted, info);
   }
   openFilter(filter: RowFilterBase, column: number, x: number, y: number, title: string): void {
     this.closeMenu();
@@ -2324,6 +3176,11 @@ export class Interaction {
     this.view.root.append(root); this.menu = root; root.focus();
   }
   private contextMenu(event: MouseEvent): void {
+    // TASK 138 (`f-shift-f10`/`f-ctx-key`, Windows): Chrome turns Shift+F10 and the Menu key into a
+    // `contextmenu` DOM event with NO mouse state (button 0, no buttons pressed). The trial ignores
+    // those (no menu, selection untouched — measured on `?side=official&platform=win`), so only a
+    // real right-click (button 2) may open the grid menu.
+    if (event.button !== 2 && event.buttons === 0) return;
     const wb = this.view.workbook;
     if (!wb.options.allowContextMenu || this.editing) return;
     event.preventDefault(); this.closeMenu();
@@ -2333,7 +3190,9 @@ export class Interaction {
     const s = this.view.sheet!, hit = this.hit(event);
     if (!tab && hit && !s.getSelections().some(range => range.contains(hit.row, hit.col))) {
       if (hit.row < 0 || hit.col < 0) s._setUserSelections([new Range(hit.row, hit.col, hit.row < 0 ? -1 : 1, hit.col < 0 ? -1 : 1)], Math.max(0, hit.row), Math.max(0, hit.col));
-      else s._userSetActiveCell(hit.row, hit.col);
+      // TASK 143 (Mac mouse battery `m-rightclick`, also confirmed on `?platform=win`): the trial's
+      // right-click selection change runs the click pattern — EnterCell BEFORE the selection pair.
+      else s._userSetActiveCell(hit.row, hit.col, 'click');
     }
     const area = tab ? 'sheetTab' : !hit || hit.row < 0 && hit.col < 0 ? 'corner' : hit.row < 0 ? 'colHeader' : hit.col < 0 ? 'rowHeader' : 'viewport';
     const table = hit && hit.row >= 0 && hit.col >= 0 ? s.tables.find(hit.row, hit.col) : null;
@@ -2376,8 +3235,8 @@ export class Interaction {
       case 'cut': document.execCommand('cut'); return;
       case 'pasteFormula': case 'pasteFormatting': case 'pasteValuesFormatting': case 'pasteFormulaFormatting': this.pasteSpecial(action); return;
       case 'pasteAll': case 'pasteValues':
-        if (this.clipboard) this.pasteValues(this.clipboard.values.map(row => row.map(v => v == null ? '' : String(v))));
-        else void navigator.clipboard?.readText().then(text => this.pasteValues(decodeTSV(text))); return;
+        if (this.clipboard) this.pasteValues(this.clipboard.values.map(row => row.map(v => v == null ? '' : String(v))), undefined, undefined, this.clipboard.text);
+        else void navigator.clipboard?.readText().then(text => this.pasteValues(decodeTSV(text), undefined, undefined, text)); return;
       case 'clearContents': this.clearValues(); return;
       case 'insertRows': s.addRows(Math.max(0, range.row), Math.max(1, range.rowCount)); return;
       case 'insertColumns': s.addColumns(Math.max(0, range.col), Math.max(1, range.colCount)); return;

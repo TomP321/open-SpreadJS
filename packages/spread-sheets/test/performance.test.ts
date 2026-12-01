@@ -5,6 +5,9 @@ import { CellStore, ValueGrid } from '../src/structures.js';
 it('keeps 200k numeric writes and reads within generous regression budgets', () => {
   const before = process.memoryUsage();
   const sheet = new Worksheet();
+  // TASK 134 (batt1 `B.setval_oob`, trial probe `beyond`): writes past the sheet's row count are
+  // dropped by the official, so the sparse benchmark sizes the sheet first (default stays 200).
+  sheet.setRowCount(200_000);
   const start = performance.now();
   for (let r = 0; r < 200_000; r++) sheet.setValue(r, 0, r);
   const elapsed = performance.now() - start;
@@ -44,6 +47,7 @@ it.each([false, true])('guards retained CJS heap and buffers (scattered rows: %s
     const GC = require('./dist/gc.spread.sheets.cjs');
     global.gc(); const before = process.memoryUsage();
     const sheet = new GC.Spread.Sheets.Worksheet();
+    sheet.setRowCount(200000); sheet.setColumnCount(${scattered ? 50 : 1}); // TASK 134: the official drops writes beyond the sheet bounds
     const start = performance.now();
     for (let row = 0; row < 200000; row++) sheet.setValue(row, ${scattered ? 'row % 50' : '0'}, row);
     const elapsed = performance.now() - start;

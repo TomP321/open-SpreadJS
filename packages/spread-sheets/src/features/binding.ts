@@ -17,6 +17,10 @@ export class CellBindingSource {
   constructor(private source: object, activeRecordIndex = 0) { this.index = activeRecordIndex; }
   getSource(): object { return this.source; }
   activeRecordIndex(index?: number): number { if (index !== undefined) this.index = index; return this.index; }
-  getValue(path: string): unknown { return getPath(Array.isArray(this.source) ? this.source[this.index] : this.source, path); }
-  setValue(path: string, value: unknown): void { const source = Array.isArray(this.source) ? this.source[this.index] : this.source; if (source) setPath(source, path, value); }
+  // TASK 132 (trial `t132-e4b`): the documented sources are objects (or Data Manager
+  // tables). A plain array answers nothing through cell binding — getValue/setValue
+  // are inert for it, like the trial.
+  private cellSource(): object | undefined { return Array.isArray(this.source) ? undefined : this.source; }
+  getValue(path: string): unknown { const source = this.cellSource(); return source === undefined ? undefined : getPath(source, path); }
+  setValue(path: string, value: unknown): void { const source = this.cellSource(); if (source) setPath(source, path, value); }
 }

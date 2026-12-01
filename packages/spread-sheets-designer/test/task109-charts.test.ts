@@ -53,8 +53,10 @@ describe('TASK 109 insertChart dialog', () => {
      * selection (qualified refs, like the change-type dialog). */
     expect(opened[0].data.series.length).toBeGreaterThan(1);
     expect(String(opened[0].data.series[0].name)).toContain('Sheet1!');
-    /* One default chart exists while the dialog is open. */
-    expect(sheet.charts.all().length).toBe(1);
+    /* TASK 144 (battery `insertChart`: `shapes` official=(missing)): the trial inserts
+     * NOTHING while the dialog is open — the chart appears on OK only (the dialog's series
+     * preview comes from a throw-away chart space, added + removed synchronously). */
+    expect(sheet.charts.all().length).toBe(0);
   });
 
   it('OK with a category/tile re-shapes the chart to that type at the trial anchor', () => {
@@ -75,7 +77,7 @@ describe('TASK 109 insertChart dialog', () => {
     expect((CHART_TYPE_TILES.Line[1].typeName)).toBe('lineStacked');
   });
 
-  it('OK with a Combo preset splits the plot groups; Cancel removes the pre-created chart', () => {
+  it('OK with a Combo preset splits the plot groups; an open dialog inserts nothing', () => {
     const { d, sheet, opened } = makeDesigner();
     applyBuiltin(d as never, 'insertChart', {});
     opened[0].ok({ category: 'Combo', tile: 0, comboBase: { first: 'columnClustered', second: 'line', axisGroup: 0 } });
@@ -92,9 +94,11 @@ describe('TASK 109 insertChart dialog', () => {
     expect(groups[0].ser.length).toBe(2);
     expect(groups[1].ser.length).toBe(2);
 
+    /* TASK 144 (battery `insertChart`): no chart is pre-created, so leaving the dialog
+     * open (no OK) inserts nothing — the shape the trial shows while the dialog is up. */
     const second = makeDesigner();
     applyBuiltin(second.d as never, 'insertChart', {});
-    second.opened[0].cancel();
+    expect(second.opened[0].template).toBe('insertChartDialogTemplate');
     expect(second.sheet.charts.all().length).toBe(0);
   });
 });

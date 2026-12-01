@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import './style.css';
 import { applyWorkbookContract } from './workbook-script';
+// TASK 147 dev battery: context menus, status bar, name box / formula bar, side panels.
+// Registers window.__t147; every function is lazy so load order does not matter.
+import './t147-batt';
 
 const params = new URLSearchParams(location.search);
 const side = params.get('side');
@@ -9,7 +12,8 @@ const embed = params.get('embed') === '1';
 // TASK 107 probe switch: `?mac=1` makes the side page look like a MacBook to the
 // code it loads (navigator.platform/userAgent before any package is imported), so
 // Cmd-style shortcuts can be compared with the official behaviour on macOS.
-const mac = params.get('mac') === '1';
+// TASK 143: `?platform=mac` is the symmetric switch to `?platform=win` (same emulation).
+const mac = params.get('mac') === '1' || params.get('platform') === 'mac';
 // TASK 112 probe switch: `?platform=win` makes the side page look like Windows to the
 // code it loads (navigator.platform/userAgent before any package is imported) so the
 // Windows shortcut/mouse behaviour can be compared with the official on real Windows.

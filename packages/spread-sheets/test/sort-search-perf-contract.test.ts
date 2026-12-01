@@ -172,16 +172,23 @@ describe('bulk calculation coalescing (TASK 78)', () => {
   it('keeps precise incremental recalculation below the threshold', () => {
     const workbook = new GC.Spread.Sheets.Workbook();
     const sheet = workbook.getActiveSheet();
+    // TASK 137 (TASK 134 fact `A.outOfGridWrites`: writes beyond the row count are dropped) —
+    // size the sheet so all 500 writes below are real changes.
+    sheet.setRowCount(600);
     sheet.setFormula(0, 5, '=A1*2');
-    let valueChanges = 0;
-    sheet.bind(SS.Events.ValueChanged, (_e, info) => {
-      if ((info as { row?: number }).row === 0 && (info as { col?: number }).col === 5) valueChanges++;
+    // TASK 137 (measured on the official trial): the recalculation never announces through
+    // `ValueChanged`; a recalculated formula cell fires `RangeChanged`. Still position-checked
+    // at (0,5) and still required > 0.
+    let recalcNotices = 0;
+    sheet.bind(SS.Events.RangeChanged, (_e, info) => {
+      const cells = (info as { changedCells?: { row?: number; col?: number }[] }).changedCells;
+      if (cells?.some((c) => c.row === 0 && c.col === 5)) recalcNotices++;
     });
     sheet.suspendCalcService();
     for (let r = 0; r < 500; r++) sheet.setValue(r, 0, r + 1);
     sheet.resumeCalcService();
     expect(sheet.getValue(0, 5)).toBe(2);
-    expect(valueChanges).toBeGreaterThan(0);
+    expect(recalcNotices).toBeGreaterThan(0);
   });
 });
 

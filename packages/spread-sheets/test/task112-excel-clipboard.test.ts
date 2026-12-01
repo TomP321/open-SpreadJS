@@ -223,19 +223,24 @@ describe('TASK 112 Excel clipboard through the real paste path', () => {
     // TASK 125: measured on the trial (Chromium AND Firefox, `.probe/t125-p13.log`), the payload
     // ends with a CRLF after the LAST row too — "like Excel" literally, so the final CRLF is part
     // of the contract this test asserts.
-    expect(data.getData('text/plain'), 'tab separated, CRLF lines, like Excel')
-      .toBe('Region\t120\r\nNorth\t1234.5\r\n');
+    // TASK 136 (battery key ui-comment-date-copy, `.probe/t136/batt3-official.json`): the text
+    // flavour carries the DISPLAYED text — `1234.5` with `#,##0.00` copies as `1,234.50`.
+    expect(data.getData('text/plain'), 'tab separated, CRLF lines, displayed text, like Excel')
+      .toBe('Region\t120\r\nNorth\t1,234.50\r\n');
     const html = data.getData('text/html');
-    expect(html, 'an HTML table so Excel keeps the shape').toContain('<table');
+    expect(html, 'an HTML table so Excel keeps the shape').toContain('<table gc-sjs-clipboard="true" style="min-width:1px;min-height:1px;">');
     expect(html.match(/<td/g)?.length, 'one cell per grid position').toBe(4);
-    expect(html, 'the cell style travels with the cell, in pt like the trial').toContain('background-color: rgb(220, 230, 241)');
-    expect(html).toContain('font: bold 11pt Calibri');
-    expect(html, 'the HTML carries the DISPLAYED text so the format survives a round trip').toContain('1,234.50');
-    expect(html).toContain('white-space: nowrap');
-    expect(html).toContain('vertical-align: top');
+    // TASK 136 (battery key ui-copy-paste-basic): the official flavour is a full HTML document with
+    // deduplicated class styles `.sjs1{…}` — see the exact measured string in
+    // test/task136-clipboard.test.ts.
+    expect(html, 'the cell style travels with the cell, in pt like the trial').toContain('background-color:rgb(220, 230, 241)');
+    expect(html).toContain('font:bold 11.00pt Calibri');
+    expect(html).toContain('1,234.50');
+    expect(html).toContain('white-space:nowrap');
+    expect(html).toContain('vertical-align:top');
   });
 
-  it('copies merged cells as Excel does (colspan/rowspan plus same-cell fillers)', () => {
+  it('copies merged cells like the trial does (rowSpan/colSpan attrs, covered cells absent)', () => {
     const { sheet, interaction } = attached();
     sheet.setValue(0, 0, 'wide');
     sheet.addSpan(0, 0, 1, 2);
@@ -243,8 +248,11 @@ describe('TASK 112 Excel clipboard through the real paste path', () => {
     const event = clipboardEvent('copy');
     interaction.keyboardSink.dispatchEvent(event);
     const html = (event as unknown as { clipboardData: { getData: (t: string) => string } }).clipboardData.getData('text/html');
-    expect(html).toContain('colspan="2"');
-    expect(html.match(/mso-data-placement:same-cell/g)?.length).toBe(1);
+    // TASK 136 (battery key ui-style-matrix): the trial writes `<td rowSpan=2 colSpan=2 class="…">`
+    // (camelCase, unquoted) and NO tds for the covered positions — no `same-cell` filler.
+    expect(html).toContain('colSpan=2 class=');
+    expect(html.match(/<td/g)?.length).toBe(1);
+    expect(html.match(/mso-data-placement/g)?.length ?? 0).toBe(0);
   });
 
   it('round-trips the trial\'s own copy payload (inline styles, pt fonts, nowrap cells)', () => {

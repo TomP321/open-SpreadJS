@@ -31,6 +31,10 @@ describe('M0 model', () => {
   });
   it('stores arbitrary values sparsely and isolates areas', () => {
     const sheet = new Worksheet('Sparse');
+    // TASK 134 (trial probe `deep`/`beyond`, battery 1 `B.setval_oob`): the official drops writes
+    // outside the sheet's row/column count (default 200x20), so the 1M x 16384 grid is sized first.
+    sheet.setRowCount(1_000_000);
+    sheet.setColumnCount(16_384);
     const object = { value: 'reference' };
     for (const value of [0, false, '', 123, 'text', object]) {
       sheet.setValue(999_999, 16_383, value);
@@ -43,15 +47,26 @@ describe('M0 model', () => {
     sheet.setValue(999_999, 16_383, null);
     expect(sheet.getValue(999_999, 16_383)).toBeNull();
     sheet.setValue(0, 0, undefined, SheetArea.colHeader);
-    expect(sheet.getValue(0, 0, SheetArea.colHeader)).toBeNull();
+    // TASK 132 (trial `t132-q16`): unsetting a header cell falls back to the synthesized
+    // column letter — the trial answers 'A' again.
+    expect(sheet.getValue(0, 0, SheetArea.colHeader)).toBe('A');
+    sheet.setValue(0, 0, '', SheetArea.colHeader);
+    expect(sheet.getValue(0, 0, SheetArea.colHeader)).toBe('');
   });
   it('rejects invalid coordinates and unsupported value formats', () => {
     const sheet = new Worksheet('Errors');
+    // TASK 134 (trial probes `neg`/`frac`/`nan`/`vBadArea`): out-of-grid numeric coordinates do NOT
+    // throw on the official - the write is simply dropped; only a value it cannot classify
+    // (an area/type argument that is not a SheetArea) throws.
     for (const value of [-1, 0.2, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
-      expect(() => sheet.setValue(value, 0, 'bad')).toThrow(RangeError);
-      expect(() => sheet.getValue(0, value)).toThrow(RangeError);
+      expect(() => sheet.setValue(value, 0, 'bad')).not.toThrow();
+      expect(sheet.getValue(value as number, 0)).toBeNull();
+      expect(() => sheet.getValue(0, value)).not.toThrow();
+      expect(sheet.getValue(0, value)).toBeNull();
     }
-    expect(() => sheet.getValue(0, 0, SheetArea.viewport, ValueType.richText)).toThrow('NotImplemented');
+    expect(() => (sheet.setValue as (...args: unknown[]) => void)(0, 0, 'v', 'bad')).toThrow(TypeError);
+    expect(() => (sheet.getValue as (...args: unknown[]) => unknown)(0, 0, 'bad')).toThrow(TypeError);
+    expect(sheet.getValue(0, 0, SheetArea.viewport, ValueType.richText)).toBeNull();
   });
   it('destroys idempotently and answers reads the way the reference does', () => {
     const workbook = new Workbook();

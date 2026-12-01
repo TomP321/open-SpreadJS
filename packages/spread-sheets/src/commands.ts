@@ -1,3 +1,5 @@
+import { lenientStyleWriteScope } from './sheet-styles.js';
+
 export interface CommandOptions {
   cmd: string;
   [key: string]: unknown;
@@ -10,14 +12,24 @@ export interface Command {
 }
 interface HistoryEntry {
   options: CommandOptions;
-  undo(): boolean;
-  redo(): boolean;
+  // TASK 139 (battery `dsn.*` official stepRets): the trial passes the recorded command's own
+  // undo/redo result through — core built-ins return `true`, trial-registered designer commands
+  // return `undefined` (see `UndoManager.run`).
+  undo(): unknown;
+  redo(): unknown;
 }
 export class UndoManager {
   private undos: HistoryEntry[] = [];
   private redos: HistoryEntry[] = [];
   private limit = 2147483647;
   recording = true;
+  /**
+   * TASK 139 (battery `g4.allowUndo_off`, official stackLens 1/1/1/1): with
+   * `options.allowUndo = false` the trial keeps RECORDING undo entries (getUndoStack grows)
+   * but its `undo()/redo()` become no-ops (still returning true, see `undo()` below).
+   * The CommandManager installs this gate from the workbook options.
+   */
+  operationGate?: () => boolean;
   canRedo(): boolean {
     return this.redos.length > 0;
   }
@@ -48,21 +60,27 @@ export class UndoManager {
     this.redos = [];
     if (this.undos.length > this.limit) this.undos.shift();
   }
+  // The trial types these as `boolean`; at runtime it reports `true` when nothing was popped
+  // (empty stack or `allowUndo=false` gate) and otherwise the recorded command's own result —
+  // `true` for the core built-ins, `undefined` for commands the Designer registers itself
+  // (TASK 139 batteries `g2.addRows_api`, `g4.undo_on_empty`, `g4.allowUndo_off`, `dsn.*`).
   undo(): boolean {
-    return this.run(this.undos, this.redos, 'undo');
+    return this.run(this.undos, this.redos, 'undo') as unknown as boolean;
   }
   redo(): boolean {
-    return this.run(this.redos, this.undos, 'redo');
+    return this.run(this.redos, this.undos, 'redo') as unknown as boolean;
   }
-  private run(from: HistoryEntry[], to: HistoryEntry[], operation: 'undo' | 'redo'): boolean {
+  private run(from: HistoryEntry[], to: HistoryEntry[], operation: 'undo' | 'redo'): unknown {
+    if (this.operationGate && !this.operationGate()) return true; // TASK 139 `g4.allowUndo_off` (official u1/u2 ret=true)
     const entry = from.at(-1);
-    if (!entry) return false;
+    if (!entry) return true; // TASK 139 `g4.undo_on_empty` (official ret=true on an empty stack)
     this.recording = false;
     try {
-      if (!entry[operation]()) return false;
+      const result = entry[operation]();
+      if (result === false) return false;
       from.pop();
       to.push(entry);
-      return true;
+      return result;
     } finally {
       this.recording = true;
     }
@@ -78,6 +96,7 @@ export class CommandManager {
   private history: UndoManager;
   constructor(private context: CommandContext = {}) {
     this.history = context.undoManager?.() ?? new UndoManager();
+    this.history.operationGate = () => this.context.options?.allowUndo !== false;
   }
   register(
     name: string,
@@ -98,17 +117,30 @@ export class CommandManager {
     // The trial passes the built-in command's raw return through: some
     // commands return `undefined` (JSON `null`), one returns an options
     // object; only an explicit `false` marks failure (TASK 44 probes).
-    const result = command.execute(this.context, options, false);
+    // TASK 134 (`A.setStyle_plain`): the public API rejects non-`Style` values like the
+    // trial, but OUR command implementations (interaction's format chords, clipboard
+    // layers) legitimately merge plain style records — dispatching inside this scope
+    // keeps those internal writes working.
+    const result = lenientStyleWriteScope(() => command.execute(this.context, options, false));
     if (result === false) return false;
-    // TASK 112: a command may report `options._noChange` (editCell on identical content — the
-    // trial records nothing for such a commit), so the undo stack must not receive an entry.
-    if (command.canUndo && this.context.options?.allowUndo !== false && (options as { _noChange?: boolean })._noChange !== true)
+    // TASK 112: a command may report `options._noChange` to keep the undo stack free.
+    // TASK 139 (battery `g1.editCell_sameValue`, official cmds=['editCell'] + stack 1) moved the
+    // "identical commit records nothing" case out of `editCell`: it is the trial EDITOR's own
+    // pre-check (`interaction.endEdit`), so no core command reports `_noChange` any more — the hook
+    // stays for custom commands.
+    // TASK 139 (battery `g4.allowUndo_off`): the trial records undoable commands even with
+    // `options.allowUndo = false` — the option blocks the OPERATIONS (see UndoManager.operationGate).
+    if (command.canUndo && (options as { _noChange?: boolean })._noChange !== true)
       this.history.add({
         // Shallow copy only: options may legitimately carry live objects
         // (sheet instances, Range arrays), which a deep clone would recurse into.
-        options: { ...options },
-        undo: () => command.execute(this.context, options, true) !== false,
-        redo: () => command.execute(this.context, options, false) !== false,
+        // TASK 139 (battery `dsn.insertRows` official cmds=['gc.spread.contextMenu.insertRows']):
+        // the trial's getUndoStack labels the entry with the command name the ACTION was recorded
+        // under; `_historyCmd` lets a delegating command (e.g. the Designer's `__designerUndoable`
+        // bridge) store the trial's name instead of its own.
+        options: { ...options, cmd: typeof (options as { _historyCmd?: unknown })._historyCmd === 'string' ? (options as unknown as { _historyCmd: string })._historyCmd : options.cmd },
+        undo: () => lenientStyleWriteScope(() => command.execute(this.context, options, true)),
+        redo: () => lenientStyleWriteScope(() => command.execute(this.context, options, false)),
       });
     return result as boolean;
   }

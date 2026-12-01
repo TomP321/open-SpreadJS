@@ -72,6 +72,9 @@ export interface RefNode {
   wholeCol?: boolean;
   /** True when written with an explicit colon (`A1:A1`). */
   range?: boolean;
+  /** TASK 146 (`qualifyFormulaRefs` for a workbook-scoped name): render the reference with the
+   *  trial's dangling `!` (no sheet token can be emitted for the empty owner). */
+  bare?: boolean;
   /**
    * The reference addresses another workbook (`[Book1.xlsx]Sheet1!A1`).
    * `name` is the workbook file name, `path` its path prefix (`''` for the bare

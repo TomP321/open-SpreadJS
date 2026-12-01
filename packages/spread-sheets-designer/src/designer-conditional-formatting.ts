@@ -146,16 +146,42 @@ export function applyConditionalRule(designer: Designer, data: DialogData, editi
   };
   if (editing !== undefined) deleteConditionalRule(designer, editing, false);
   const type = num('type', 0);
+  /* TASK 149 (ex/cf-new-scale min-number/max-formula/3color/databar/icons-ok, official): the trial
+   * stores typed scale values as STRINGS ("10", "=MAX(B2:B5)") and its dialog installs the classic
+   * red/yellow/green defaults (#F00/#FF0/#080) plus the Data Bar option set below (all read back
+   * from the trial's toJSON). The midpoint defaults to Percentile(4) with value "50". */
+  const scaleValue = (text: unknown): unknown => {
+    const raw = String(text ?? '').trim();
+    return raw || undefined;
+  };
   if (type === 0) {
     const kind = String(data.valueFormat ?? '2-Color Scale');
     if (kind === 'Data Bar') {
-      formats.addDataBarRule?.(num('minType', 1), value(data.minValue), num('maxType', 2), value(data.maxValue), String(data.barColor ?? '#638ec6'), ranges);
+      const bar = formats.addDataBarRule?.(num('minType', 5), scaleValue(data.minValue), num('maxType', 7), scaleValue(data.maxValue), String(data.barColor ?? 'rgb(99, 142, 198)'), ranges) as unknown as Record<string, ((v?: unknown) => unknown) | undefined> | undefined;
+      bar?.gradient?.(data.barGradient === undefined ? false : !!data.barGradient);
+      bar?.borderColor?.(String(data.barBorderColor ?? 'rgb(0, 0, 0)'));
+      bar?.axisColor?.(String(data.barAxisColor ?? '#000'));
+      bar?.negativeBorderColor?.(String(data.barNegativeBorderColor ?? '#000'));
+      bar?.negativeFillColor?.(String(data.barNegativeFillColor ?? '#F00'));
+      bar?.useNegativeFillColor?.(data.barUseNegativeFillColor === undefined ? false : !!data.barUseNegativeFillColor);
     } else if (kind === '3-Color Scale') {
-      formats.add3ScaleRule?.(num('minType', 1), undefined, String(data.minColor ?? '#f8696b'), num('midType', 3), value(data.midValue), String(data.midColor ?? '#ffeb84'), num('maxType', 2), undefined, String(data.maxColor ?? '#63be7b'), ranges);
+      const scale = formats.add3ScaleRule?.(num('minType', 1), scaleValue(data.minValue), String(data.minColor ?? '#F00'), num('midType', 4), scaleValue(data.midValue ?? '50'), String(data.midColor ?? '#FF0'), num('maxType', 2), scaleValue(data.maxValue), String(data.maxColor ?? '#080'), ranges) as { midValue?: (v?: unknown) => unknown } | undefined;
+      /* TASK 149b (official probe cf-new-scale/3color, both paths): the trial's dialog ASSIGNS the
+       * midpoint value through the setter, so it serializes (`midValue:"50"`); the API
+       * `add3ScaleRule(…, 50, …)` constructor argument stays un-serialized (TASK 134). */
+      scale?.midValue?.(scaleValue(data.midValue ?? '50'));
     } else if (kind === '2-Color Scale' || kind === 'Color Scale') {
-      formats.add2ScaleRule?.(num('minType', 1), undefined, String(data.minColor ?? '#f8696b'), num('maxType', 2), undefined, String(data.maxColor ?? '#63be7b'), ranges);
+      formats.add2ScaleRule?.(num('minType', 1), scaleValue(data.minValue), String(data.minColor ?? '#F00'), num('maxType', 2), scaleValue(data.maxValue), String(data.maxColor ?? '#080'), ranges);
     } else if (kind === 'Icon Sets' || kind === 'Icon Set') {
-      formats.addIconSetRule?.(num('iconSetType', 0), ranges);
+      const icons = formats.addIconSetRule?.(num('iconSetType', 0), ranges) as { iconCriteria?: (v?: unknown) => unknown[] } | undefined;
+      /* TASK 149b (official probe cf-new-scale/icons + TASK 134 batt5, both paths): the API keeps
+       * numeric default criteria (33/67); the trial's dialog passes its widget values as FORMULA
+       * strings (`iconValue:"=33"`). Re-commit the rule's own defaults in that form. */
+      if (icons?.iconCriteria) {
+        const criterionCtor = cfEnums(designer).IconCriterion as new (gte: boolean, valueType: number, value: unknown) => unknown;
+        const current = icons.iconCriteria();
+        icons.iconCriteria(current.map((c) => new criterionCtor((c as { isGreaterThanOrEqualTo: boolean }).isGreaterThanOrEqualTo, (c as { iconValueType: number }).iconValueType, `=${String((c as { iconValue: unknown }).iconValue)}`)));
+      }
     } else if (kind === 'Sparkline') {
       throw new Error('Sparkline formatting rules need the extended sparkline add-on.');
     } else {
@@ -166,8 +192,28 @@ export function applyConditionalRule(designer: Designer, data: DialogData, editi
   } else if (type === 1) {
     const operator = num('operator', 6);
     const between = operator === 6 || operator === 7; // ComparisonOperators.between / notBetween
-    if (between) formats.addCellValueRule?.(operator, value(data.value1), value(data.value2), style, ranges);
-    else formats.addCellValueRule?.(operator, value(data.value1), undefined, style, ranges);
+    /* TASK 146 battery (cf/highlightCellsRulesGreaterThan, official probe): the trial's dialogs hand
+     * the cell-value bounds to the core as FORMULA strings — `addCellValueRule(gt, "=100")` — so the
+     * rule answers `value1()==="=100"`, `formula()==="100"` and the JSON carries both keys.
+     * TASK 146 probe (probe-cf-new, official New Formatting Rule OK): for between/notBetween the
+     * trial passes an EMPTY second bound as `""` (JSON `"value2":""`, no `formula` key). */
+    /* TASK 149 (ex/cf-greater-val-empty-ok, official): an empty Value is committed as the empty
+     * string (`value1:""`, no `formula` key) — the trial does not omit it. */
+    const formulaValue = (text: unknown): unknown => {
+      const raw = String(text ?? '').trim();
+      if (!raw) return '';
+      return raw.startsWith('=') ? raw : `=${raw}`;
+    };
+    if (between) {
+      const rule = formats.addCellValueRule?.(operator, formulaValue(data.value1), String(data.value2 ?? ''), style, ranges) as { dialogEmptyOperand?: boolean } | undefined;
+      /* TASK 149b (official probe both paths): the API quotes an empty operand (`value1:"=\"\""`),
+       * the trial's DIALOG commits it as the bare `""` (also the empty SECOND bound, TASK 146
+       * probe) — mark the rule for the dialog form. */
+      if (rule && (!String(data.value1 ?? '').trim() || !String(data.value2 ?? '').trim())) rule.dialogEmptyOperand = true;
+    } else {
+      const rule = formats.addCellValueRule?.(operator, formulaValue(data.value1), undefined, style, ranges) as { dialogEmptyOperand?: boolean } | undefined;
+      if (rule && !String(data.value1 ?? '').trim()) rule.dialogEmptyOperand = true;
+    }
   } else if (type === 2) {
     const direction = Number((enums.Top10RuleDirection as Record<string, unknown> | undefined)?.top ?? 0);
     const rankType = Number((enums.RuleDirection as Record<string, unknown> | undefined)?.top ?? 0);
@@ -230,13 +276,30 @@ export function applyQuickConditionalRule(designer: Designer, data: DialogData):
     const asNumber = Number(text);
     return text !== '' && Number.isFinite(asNumber) ? asNumber : text;
   };
+  /* TASK 146 battery (cf/highlightCellsRulesGreaterThan/ok, official probe): the trial's quick dialog
+   * hands numeric bounds to the core as formula strings, so the rule serialises
+   * `value1:"=100"` plus `formula:"100"`. */
+  const formulaOrText = (raw: unknown): unknown => {
+    const value = numberOrText(raw);
+    return typeof value === 'number' ? `=${value}` : value;
+  };
   const top10 = Number((cfEnums(designer).Top10RuleDirection as Record<string, unknown> | undefined)?.bottom ?? 1);
   const isPercent = kind === 'top10Percent' || kind === 'bottom10Percent';
+  /* TASK 149b (official probe cf-greater/val-empty, both quick dialogs): an EMPTY value box commits
+   * the bare `""` operand (no `formula`) — unlike the API `addCellValueRule(gt, "", …)` form. */
+  const markEmpty = (rule: unknown): unknown => {
+    if (rule && !String(record.value1 ?? '').trim()) (rule as { dialogEmptyOperand?: boolean }).dialogEmptyOperand = true;
+    return rule;
+  };
   switch (kind) {
-    case 'greaterThan': formats.addCellValueRule?.(ops.greaterThan, numberOrText(record.value1), undefined, style, ranges); break;
-    case 'lessThan': formats.addCellValueRule?.(ops.lessThan, numberOrText(record.value1), undefined, style, ranges); break;
-    case 'between': formats.addCellValueRule?.(ops.between, numberOrText(record.value1), numberOrText(record.value2), style, ranges); break;
-    case 'equalTo': formats.addCellValueRule?.(ops.equalsTo, numberOrText(record.value1), undefined, style, ranges); break;
+    case 'greaterThan': markEmpty(formats.addCellValueRule?.(ops.greaterThan, formulaOrText(record.value1), undefined, style, ranges)); break;
+    case 'lessThan': markEmpty(formats.addCellValueRule?.(ops.lessThan, formulaOrText(record.value1), undefined, style, ranges)); break;
+    case 'between': {
+      const rule = formats.addCellValueRule?.(ops.between, formulaOrText(record.value1), formulaOrText(record.value2), style, ranges) as { dialogEmptyOperand?: boolean } | undefined;
+      if (rule && (!String(record.value1 ?? '').trim() || !String(record.value2 ?? '').trim())) rule.dialogEmptyOperand = true;
+      break;
+    }
+    case 'equalTo': markEmpty(formats.addCellValueRule?.(ops.equalsTo, formulaOrText(record.value1), undefined, style, ranges)); break;
     case 'textContains': formats.addSpecificTextRule?.(ops.contains, String(record.value1 ?? ''), style, ranges); break;
     case 'dateOccurring': formats.addDateOccurringRule?.(Number(record.dateType ?? 1), style, ranges); break;
     case 'duplicate':
@@ -339,7 +402,12 @@ export function conditionalRuleDescription(rule: unknown, ruleTypes: Record<stri
 
 /** The manager's rows, read through the public `getRules()`/rule accessors. */
 export function conditionalRuleRows(designer: Designer, scope?: string): unknown[] {
-  const sheet = activeSheet(designer);
+  const wanted = String(scope ?? 'selection');
+  const wb = designer.getWorkbook();
+  /* TASK 149 (enum/cf-manage combo "Show formatting rules for:"): the trial lists every other
+   * sheet as "Sheet: <name>"; picking one shows that sheet's rules. */
+  const byName = wanted.startsWith('sheet:') ? (() => { for (let i = 0; i < wb.getSheetCount(); i++) if (wb.getSheet(i).name() === wanted.slice(6)) return wb.getSheet(i); return null; })() : null;
+  const sheet = byName ?? activeSheet(designer);
   const formats = conditionFormatsOf(sheet);
   const ruleTypes = cfRuleTypes(designer);
   let rows = formats.getRules().map((rule, index) => {
@@ -352,7 +420,7 @@ export function conditionalRuleRows(designer: Designer, scope?: string): unknown
       bounds: ranges,
     };
   });
-  if (scope === 'selection') {
+  if (wanted === 'selection') {
     const selection = selectionBounds(sheet);
     const intersects = rows.filter((row) => ((row as { bounds?: { row: number; col: number; rowCount: number; colCount: number }[] }).bounds ?? [])
       .some((range) => range.row < selection.row + Math.max(1, selection.rowCount) && selection.row < range.row + Math.max(1, range.rowCount)

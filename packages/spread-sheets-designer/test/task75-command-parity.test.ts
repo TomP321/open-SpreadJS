@@ -32,6 +32,10 @@ describe('TASK 75 command parity (trial sweep)', () => {
       runUndoable: (name: string, args: any) => applyBuiltin(d, name, args ?? {}),
       applyUndoableAction: (name: string, args: any) => { applyBuiltin(d, name, args ?? {}); },
       showMessageBox: () => undefined,
+      // TASK 135: the dropdown-editor gallery types now open the Format Cells dialog on
+      // execute (measured official) — the stub counts the calls so the assertion below
+      // proves it, while the JSON-unchanged assertion keeps the no-side-effect guarantee.
+      showFormatCells: () => { d._formatCells = (d._formatCells || 0) + 1; },
     });
   });
 
@@ -93,15 +97,21 @@ describe('TASK 75 command parity (trial sweep)', () => {
     expect(node.columns?.[0]?.pageBreak).toBe(true);
   });
 
-  it('treats bare Cell Types gallery executes as no-ops and applies types on the ribbon path', () => {
+  it('treats bare Cell Types gallery executes as data no-ops and applies types on the ribbon path', () => {
     sheet.setSelection(1, 1, 2, 2);
     const snapshot = json();
     for (const name of ['checkboxCellType', 'comboBoxCellType', 'hyperlinkCellType', 'sliderCellType', 'diagonalCellType']) exec(name);
     expect(json()).toBe(snapshot);
-    // Ribbon path (the controls pass the command name as propertyName): CheckBox inserts.
+    // TASK 135 battery: `sliderCellType` (a dropdown-editor type) opens the Format Cells
+    // dialog on the official; the dedicated-type gallery items change no data either.
+    expect(d._formatCells).toBe(1);
+    // TASK 135 battery (checkboxCellType/comboBoxCellType/… .postOverlays + wb): the official
+    // gallery item does NOT stamp the type on execute — it opens its settings dialog
+    // (add-in) and writes the type only on OK. The bare and the ribbon (propertyName) path
+    // therefore both change no data; the earlier "ribbon path applies immediately" was our
+    // old behaviour, not the trial's.
     exec('checkboxCellType', 'checkboxCellType');
-    expect(sheet.getActualStyle(1, 1).cellType).toBeTruthy();
-    expect(String((sheet.getActualStyle(1, 1).cellType as { ctorName?: string }).ctorName ?? (sheet.getActualStyle(1, 1).cellType as { typeName?: string }).typeName)).toMatch(/heck|^5$/);
+    expect(json()).toBe(snapshot);
   });
 
   it('computes Zoom to Selection like the trial: min((vw+40)/(W+40), (vh+20)/(H+20))', () => {
@@ -131,15 +141,19 @@ describe('TASK 75 command parity (trial sweep)', () => {
     expect(json()).toBe(snapshot);
   });
 
-  it('unhide only shows the hidden part of the selection (Unhide Columns/Rows)', () => {
-    // Trial (TASK 75 r5 unhide probe): the selection A7:A8 with only column H hidden leaves the
-    // workbook untouched; ours used to materialise `columns[0].visible: true`.
+  it('unhide records visible:true for every selected column; the rest stays as it was (Unhide Columns/Rows)', () => {
+    // TASK 144 (battery `unHideColumns`/`unHideRows`, r8, both sides SAME): the command records
+    // `visible: true` for EVERY column/row of the selection — including already-visible ones
+    // (the old TASK 75 r5 probe read "no change" from the hidden state alone). Columns outside
+    // the selection and still-hidden ones keep their record.
     sheet.setColumnVisible(7, false);
     sheet.setRowVisible(6, false);
     sheet.setSelection(6, 0, 2, 1);
-    const hidden = json();
     exec('unHideColumns');
-    expect(json()).toBe(hidden);
+    const cols = JSON.parse(json()).columns as ({ visible?: boolean } | null | undefined)[];
+    expect(cols[0]).toEqual({ visible: true });
+    expect(cols[7]).toMatchObject({ visible: false });
+    expect((JSON.parse(json()).rows as ({ visible?: boolean } | null | undefined)[])[6]).toMatchObject({ visible: false });
     // The columns/rows that ARE hidden still get their explicit `visible: true` record.
     sheet.setSelection(0, 7, 1, 1);
     exec('unHideColumns');

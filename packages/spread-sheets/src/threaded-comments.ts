@@ -364,7 +364,9 @@ export class ThreadedCommentManager {
       if (!byCol) this.threads.set(row, (byCol = new Map()));
       byCol.set(col, thread);
     }
-    if (replies) for (const reply of replies) thread.add(reply);
+    // TASK 147 (battery panels.comments): the trial also accepts a single IReply object (or a
+    // plain string) here, not only an array — `add(row, col, { text: 'note' })` must not throw.
+    if (replies) for (const reply of Array.isArray(replies) ? replies : [replies as unknown as IReply]) thread.add(reply);
     this._invalidate();
     return thread;
   }
@@ -554,7 +556,9 @@ let defaultUserId: string | undefined;
 
 /** The stable anonymous user used when no user was configured. */
 export function defaultCurrentUserId(): string {
-  if (!defaultUserId) defaultUserId = '{00000000-0000-4000-8000-000000000001}';
+  // TASK 146 battery (NewThreadedComment/ok + /cancel, official probe): the trial's anonymous
+  // poster id is a random v4 GUID in braces, minted once per session — not a fixed constant.
+  if (!defaultUserId) defaultUserId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
   return defaultUserId;
 }
 

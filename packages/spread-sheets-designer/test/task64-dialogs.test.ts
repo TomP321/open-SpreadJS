@@ -139,7 +139,9 @@ describe('Go To dialog', () => {
     expect(sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 3, 2, 2]]);
     showGoTo(d);
     d.opened[1].ok({ reference: '???' });
-    expect(d.boxes[0]).toMatchObject({ title: 'Go To' });
+    // TASK 149b (live official probe, ?side=official Go To + `???` + OK): the trial answers a
+    // 'SpreadJS Designer' box (the old 'Go To' title was a pre-probe guess), dialog stays open.
+    expect(d.boxes[0]).toMatchObject({ title: 'SpreadJS Designer' });
   });
 });
 

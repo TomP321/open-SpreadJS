@@ -15,9 +15,54 @@ export function coordinate(value: number, sentinel = false): void {
   if (!Number.isSafeInteger(value) || value < (sentinel ? -1 : 0))
     throw new RangeError('Cell coordinates must be non-negative safe integers');
 }
+/** TASK 134 (trial probes `B.getval_oob`, `B.setval_oob`, `B.sa_oob_*`, `getText_oob`):
+ *  the trial's viewport cell accessors do not throw for coordinates outside the sheet —
+ *  readers answer null/'' and writes are silently dropped. Only the viewport is gated
+ *  (header areas keep their virtual labels, TASK 132 `t132-q11`). */
+export function outOfBounds(sheet: import('./worksheet.js').Worksheet, row: number, col: number, area = 3): boolean {
+  if (!Number.isSafeInteger(row) || !Number.isSafeInteger(col) || row < 0 || col < 0) return true;
+  return area === 3 && (row >= sheet.getRowCount() || col >= sheet.getColumnCount());
+}
 export function count(value: number): void {
   if (!Number.isSafeInteger(value) || value < 0)
     throw new RangeError('Count must be a non-negative safe integer');
+}
+/**
+ * TASK 134 battery 6 (probes `clear_style`, `span_add`, `setcolcount`, `batt6.setStyle`):
+ * the trial announces structural model changes (clear masks, spans, row/column count,
+ * style writes, binding) with a `WorksheetDataChanged` event carrying the storage `type`
+ * name; span changes additionally carry `isClear`/`isAdd`/`range` and the `sheet`.
+ */
+export function _worksheetDataChanged(
+  sheet: import('./worksheet.js').Worksheet,
+  type: string | undefined,
+  extra?: Record<string, unknown>,
+): void {
+  // TASK 134 (`batt6.setDataSource`): a composite call (setDataSource resizing rows and
+  // columns) announces itself as ONE `WorksheetDataChanged` on the trial — internal resizes
+  // are deferred while the outer call is active.
+  if (sheet._wdcDefer) {
+    (sheet._wdcDeferred ??= []).push({ type, extra });
+    return;
+  }
+  sheet._emit('WorksheetDataChanged', { type, ...extra });
+}
+
+/** Open/close a `WorksheetDataChanged` deferral window (see `_worksheetDataChanged`). */
+export function _deferWorksheetDataChanged(sheet: import('./worksheet.js').Worksheet, open: boolean): void {
+  sheet._wdcDefer = (sheet._wdcDefer ?? 0) + (open ? 1 : -1);
+  if (sheet._wdcDefer > 0) return;
+  sheet._wdcDefer = 0;
+  const deferred = sheet._wdcDeferred;
+  sheet._wdcDeferred = undefined;
+  if (!deferred || !deferred.length) return;
+  const seen = new Set<string>();
+  for (const entry of deferred) {
+    const key = `${entry.type ?? ''}`;
+    if (seen.has(key)) continue; // the trial reports one event per type per composite call
+    seen.add(key);
+    sheet._emit('WorksheetDataChanged', { type: entry.type, ...entry.extra });
+  }
 }
 /** Subtracts a rectangle from another, returning up to four remaining rectangles. */
 export function subtractRange(source: Range, cut: Range): Range[] {
@@ -53,6 +98,10 @@ export interface AreaData {
   defaultStyle: Style;
   spans: Range[];
   tag?: unknown;
+  /** TASK 139: set by `fromJSON` when the input data block omits `defaultDataNode` (see worksheetFromJSON). */
+  omitDefaultNode?: boolean;
+  /** TASK 139: trial-visible per-row default-data nodes created by the `fill` command (serializes as `defaultData[row]`). */
+  rowDefaults?: Map<number, Record<string, unknown>>;
 }
 export interface DirtyCell {
   row: number;

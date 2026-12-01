@@ -24,6 +24,8 @@ export interface SparkField {
 }
 
 export interface SparkDialogSpec {
+  /** Trial dialog title for this type, transcribed from the running UI (TASK 93/144). */
+  title: string;
   /** Dialog fields in trial order (the Location Range row is appended by the body). */
   fields: SparkField[];
   /** Builds the formula body (without `=FN(`) from the raw field values. */
@@ -35,6 +37,7 @@ const raw = (values: Record<string, string>, key: string): string => String(valu
 /** The custom dialog specs (the generic ones are not listed). */
 export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
   HBARSPARKLINE: {
+    title: 'HbarSparkline Setting',
     fields: [
       { key: 'value', label: 'Value:', kind: 'text', def: '"0"' },
       { key: 'colorScheme', label: 'ColorScheme:', kind: 'text', def: '"0"' },
@@ -42,6 +45,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'value'), raw(v, 'colorScheme')],
   },
   VBARSPARKLINE: {
+    title: 'VbarSparkline Setting',
     fields: [
       { key: 'value', label: 'Value:', kind: 'text', def: '"0"' },
       { key: 'colorScheme', label: 'ColorScheme:', kind: 'text', def: '"0"' },
@@ -49,6 +53,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'value'), raw(v, 'colorScheme')],
   },
   MONTHSPARKLINE: {
+    title: 'MonthSparkline Dialog',
     // Trial: MONTHSPARKLINE(,1,L2,"lightgray","lightgreen","green","darkgreen").
     fields: [
       { key: 'year', label: 'Year:', kind: 'text', def: '' },
@@ -58,6 +63,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'year'), raw(v, 'month') || '1', raw(v, 'data'), '"lightgray"', '"lightgreen"', '"green"', '"darkgreen"'],
   },
   YEARSPARKLINE: {
+    title: 'YearSparkline Dialog',
     fields: [
       { key: 'year', label: 'Year:', kind: 'text', def: '' },
       { key: 'data', label: 'Data Range:', kind: 'range', def: '' },
@@ -65,6 +71,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'year'), raw(v, 'data')],
   },
   BULLETSPARKLINE: {
+    title: 'BulletSparkline Setting',
     // Trial dialog: 7 inputs (measure, target, maxi, good, bad, forecast, tick unit).
     fields: [
       { key: 'measure', label: 'Measure:', kind: 'text', def: '0' },
@@ -78,6 +85,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => ['measure', 'target', 'maxi', 'good', 'bad', 'forecast', 'tickUnit'].map((key) => raw(v, key)),
   },
   GAUGEKPISPARKLINE: {
+    title: 'GaugeKPISparkline Setting',
     // Trial dialog sections Value / Show / Style; inputs 0,0,0,0 (the four value
     // slots), -90, 90 (min/max angle) and 0% (radius ratio).
     fields: [
@@ -94,6 +102,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'targetValue'), raw(v, 'currentValue'), raw(v, 'minValue'), raw(v, 'maxValue'), raw(v, 'showLabel'), '', '', '', '', '', raw(v, 'minAngle'), raw(v, 'maxAngle'), raw(v, 'radiusRatio')],
   },
   PROGRESSSPARKLINE: {
+    title: 'ProgressSparkline Setting',
     fields: [
       { key: 'value', label: 'Value:', kind: 'text', def: '"0"' },
       { key: 'mode', label: 'Mode:', kind: 'number', def: '0' },
@@ -101,6 +110,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'value'), raw(v, 'mode') || '0'],
   },
   RANGEBLOCKSPARKLINE: {
+    title: 'RangeBlockSparkline Dialog',
     fields: [
       { key: 'data', label: 'Data Range:', kind: 'range', def: '' },
       { key: 'binding', label: 'BindingObject:', kind: 'text', def: '' },
@@ -108,6 +118,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => [raw(v, 'data'), raw(v, 'binding')],
   },
   VARISPARKLINE: {
+    title: 'VariSparkline Setting',
     fields: [
       { key: 'variance', label: 'Variance:', kind: 'text', def: '"0"' },
       { key: 'reference', label: 'Reference:', kind: 'text', def: '""' },
@@ -121,6 +132,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => ['variance', 'reference', 'mini', 'maxi', 'mark', 'tickUnit', 'colorPositive', 'colorNegative'].map((key) => raw(v, key)),
   },
   LOLLIPOPVARISPARKLINE: {
+    title: 'Lollipop Variance Sparkline Setting',
     fields: [
       { key: 'plannedValue', label: 'PlannedValue:', kind: 'text', def: '"0"' },
       { key: 'actualValue', label: 'ActualValue:', kind: 'text', def: '""' },
@@ -136,6 +148,7 @@ export const SPARK_DIALOG_SPECS: Record<string, SparkDialogSpec> = {
     args: (v) => ['plannedValue', 'actualValue', 'index', 'absolute', 'mini', 'maxi', 'reference', 'tickUnit', 'colorPositive', 'colorNegative'].map((key) => raw(v, key)),
   },
   IMAGE: {
+    title: 'ImageSparkline Setting',
     // "Insert Image Function": the trial prefills the first slot quoted ("0").
     fields: [
       { key: 'source', label: 'Source:', kind: 'text', def: '"0"' },

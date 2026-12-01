@@ -4,7 +4,7 @@
  * outline helpers they delegate to (data-engine). */
 import type { DesignerApi as Designer } from '../designer-api.js';
 import type { DataValidator, SheetArea, Worksheet } from '../core-internals.js';
-import { dataValidationFactory, hyperlinkWriter, recordView } from '../core-internals.js';
+import { dataValidationFactory, hyperlinkWriter, newStyle, recordView } from '../core-internals.js';
 import type GC from '@mescius/spread-sheets';
 import {
   applyAutoOutline, applySortToSheet, applySubtotalToSheet, removeDuplicateRows as removeDuplicateRowsIn, removeSubtotalRows,
@@ -23,7 +23,12 @@ export function applyTable(d: Designer, styleName: string): void {
   const cc = range.colCount < 0 ? sheet.getColumnCount() - c : range.colCount;
   let name = 'Table1', i = 1;
   while (sheet.tables.findByName(name)) name = `Table${++i}`;
-  const table = sheet.tables.add(name, r, c, rc, cc, styleName) as unknown as { showResizeHandle?: (v: boolean) => void };
+  /* TASK 144 (battery `formatTableListContent` with the `{}` payload): the gallery's "None"
+   * entry creates the table WITHOUT a style (the serialized table carries no `style` key);
+   * an empty style name reaches the core as an empty TableTheme, which `getStyleName()`
+   * answers undefined for. */
+  const style = styleName === '' ? new d.gc.Spread.Sheets.Tables.TableTheme() : styleName;
+  const table = sheet.tables.add(name, r, c, rc, cc, style) as unknown as { showResizeHandle?: (v: boolean) => void };
   // TASK 111 (trial probe): a table applied from the Format as Table gallery serializes with
   // `showResizeHandle: true` (the core default stays false — API-added tables do not carry it).
   table?.showResizeHandle?.(true);
@@ -39,11 +44,30 @@ export function applyHyperlink(d: Designer, data: Record<string, unknown>): void
   const reference = String(data.reference ?? '').trim();
   const address = String(data.address ?? data.url ?? (email ? `mailto:${email}${String(data.subject ?? '').trim() ? `?subject=${String(data.subject).trim()}` : ''}` : reference ? `#${reference}` : ''));
   if (!address) return;
-  const text = String(data.text ?? address);
+  /* TASK 146 battery (links-comments/insertHyperLink/ok, official probe): with an empty
+   * "Text to display:" the trial writes the ADDRESS into the cell (value 120 -> url). */
+  const text = String(data.text ?? '').trim() !== '' ? String(data.text) : address;
   sheet.setValue(row, col, text);
+  /* TASK 146 (official probe): the trial's dialog stores the themed link colors and drawUnderline
+   * false — the visible blue/underline comes from the `Hyperlink` named style it applies to the cell. */
   sheet.setHyperlink(row, col, {
-    url: address, tooltip: String(data.tooltip ?? ''), target: Math.max(0, targetIndex), linkColor: String(data.linkColor ?? '#0563c1'), visitedLinkColor: String(data.visitedLinkColor ?? '#954f72'),
+    url: address, tooltip: String(data.tooltip ?? ''), target: Math.max(0, targetIndex), drawUnderline: false,
+    linkColor: String(data.linkColor ?? '') || 'hyperlink', visitedLinkColor: String(data.visitedLinkColor ?? '') || 'followedHyperlink',
   });
+  // Official applies the built-in `Hyperlink` cell style: named style on the workbook + parentName on the cell.
+  const wb = d.getWorkbook();
+  if (!wb.getNamedStyle('Hyperlink')) {
+    const hyperlinkStyle = newStyle(d.gc);
+    Object.assign(hyperlinkStyle, { foreColor: 'hyperlink', font: '14.6667px Calibri', themeFont: 'Body', textDecoration: 1 });
+    recordView(hyperlinkStyle).builtInId = 8;
+    hyperlinkStyle.name = 'Hyperlink';
+    wb.addNamedStyle(hyperlinkStyle);
+  }
+  // TASK 146 (links-comments/insertHyperLink): the trial stamps the DEFAULT-cell quartet
+  // (hAlign 3 / vAlign 0 / imeMode auto / themeFont Body) plus parentName — no inherited font merges in.
+  const linkStyle = newStyle(d.gc);
+  Object.assign(linkStyle, { hAlign: 3, vAlign: 0, imeMode: 1, themeFont: 'Body', parentName: 'Hyperlink' });
+  sheet.setStyle(row, col, linkStyle);
 }
 /** Header Cells dialog: writes the header-area style of one row/column header cell. */
 const HEADER_H_ALIGN: Record<string, number> = { left: 0, center: 1, right: 2, general: 3 };
@@ -112,7 +136,14 @@ export function applyDataValidation(d: Designer, data: Record<string, unknown>):
   else if (kind === 'Time') validator = V.createTimeValidator(Number(data.operator ?? 0), data.source ?? data.formula1 ?? '', data.formula2 ?? '');
   else if (kind === 'Text length') validator = V.createTextLengthValidator(Number(data.operator ?? 0), data.source ?? data.formula1 ?? 0, data.formula2 ?? 0);
   else if (kind === 'Custom') validator = V.createFormulaValidator(String(data.source ?? ''));
-  else if (data.inputTitle || data.inputMessage || data.errorTitle || data.errorMessage) validator = new V.DefaultDataValidator();
+  /* TASK 149 (ex/dv-error error-toggle/style-Warning/style-Information, ex/dv-message-input-toggle,
+   * official): with Allow = Any value the trial still commits a bare validator when an Error Alert /
+   * Input Message / Highlight option was changed (probed: a toggle-off writes showErrorMessage:false);
+   * an untouched Any-value OK removes the validation (TASK 146 probe). */
+  else if (data.showErrorMessage === false || data.showInputMessage === false
+    || Number(data.errorStyle ?? 0) !== 0
+    || Number(data.highlightType ?? 0) !== 0
+    || !!(data.errorTitle || data.errorMessage || data.inputTitle || data.inputMessage)) validator = new V.DefaultDataValidator();
   validator?.ignoreBlank?.(data.ignoreBlank === true);
   validator?.inCellDropdown?.(data.inCellDropdown !== false);
   validator?.showErrorMessage?.(data.showErrorMessage !== false);
@@ -125,7 +156,9 @@ export function applyDataValidation(d: Designer, data: Record<string, unknown>):
   if (data.highlightType !== undefined || data.highlightColor !== undefined || data.highlightPosition !== undefined || data.highlightImage) {
     const highlightType = Number(data.highlightType ?? 0);
     const style: GC.Spread.Sheets.DataValidation.IHighLightStyle = { type: highlightType as GC.Spread.Sheets.DataValidation.HighlightType, color: String(data.highlightColor ?? 'red') };
-    // The trial stores position/image only for the icon highlight type.
+    /* TASK 149 (ex/dv-highlight hl-dogear/hl-icon-ok, official): the dog-ear highlight stores a
+     * `position` (trial default 0), the icon highlight stores position (default 4) AND image. */
+    if (highlightType === 1) style.position = Number(data.highlightPosition ?? 0) as GC.Spread.Sheets.DataValidation.HighlightPosition;
     if (highlightType === 2) {
       style.position = Number(data.highlightPosition ?? 4) as GC.Spread.Sheets.DataValidation.HighlightPosition;
       style.image = String(data.highlightImage ?? '');
@@ -133,7 +166,10 @@ export function applyDataValidation(d: Designer, data: Record<string, unknown>):
     validator?.highlightStyle?.(style);
   }
   const { row, col, rowCount, colCount } = selectionBounds(sheet);
-  for (let r = row; r < row + rowCount; r++) for (let c = col; c < col + colCount; c++) sheet.setDataValidator(r, c, validator as DataValidator);
+  /* TASK 146 battery (validation/dataValidation, official probe): the trial installs the validator as
+   * ONE range assignment over the selection — the JSON then carries a single merged range
+   * (`"ranges": "B2:C5"`, `ranges:[{row:1,col:1,rowCount:4,colCount:2}]`), not one entry per cell. */
+  sheet.setDataValidator(row, col, rowCount, colCount, validator as DataValidator);
 }
 export function applySort(d: Designer, data: Record<string, unknown>): void {
   applySortToSheet(activeSheet(d), data as SortData);

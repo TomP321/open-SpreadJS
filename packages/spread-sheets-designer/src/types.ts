@@ -1,22 +1,22 @@
 /** Public designer configuration types (compatible subset of the v19 designer contract). */
-import type { Workbook } from './core-internals.js';
+import type { Workbook } from "./core-internals.js";
 
 export type CommandType =
-  | 'button'
-  | 'dropdown'
-  | 'separator'
-  | 'checkbox'
-  | 'comboBox'
-  | 'text'
-  | 'spinner'
-  | 'list-preview'
-  | 'colorPicker'
-  | 'groupHeader'
-  | 'chartFormat'
-  | 'tableFooter'
-  | 'SparklineColorPicker'
-  | 'textBox'
-  | 'listContent'
+  | "button"
+  | "dropdown"
+  | "separator"
+  | "checkbox"
+  | "comboBox"
+  | "text"
+  | "spinner"
+  | "list-preview"
+  | "colorPicker"
+  | "groupHeader"
+  | "chartFormat"
+  | "tableFooter"
+  | "SparklineColorPicker"
+  | "textBox"
+  | "listContent"
   | string;
 
 export interface IActivationKey {
@@ -35,6 +35,11 @@ export interface ICommand {
   bigButton?: boolean | string;
   direction?: string;
   commandName: string;
+  tip?: string;
+  showNoColor?: boolean;
+  showMoreColor?: boolean;
+  renderPaletteOnly?: boolean;
+  height?: number;
   keyTip?: string;
   commandOptions?: unknown;
   showDropdownButton?: boolean;
@@ -59,7 +64,11 @@ export interface ICommand {
   visibleContext?: string;
   enableContext?: string;
   getState?: (context: IDesignerCommandContext) => CommandState | undefined;
-  execute?: (context: IDesignerCommandContext, propertyName?: string, value?: unknown) => void;
+  execute?: (
+    context: IDesignerCommandContext,
+    propertyName?: string,
+    value?: unknown,
+  ) => void;
   init?: (context: IDesignerCommandContext) => void;
   dropdownList?: IListGroupItemData[];
   subCommands?: string[];
@@ -79,6 +88,10 @@ export interface CommandState {
   checked?: boolean;
   enabled?: boolean;
   visible?: boolean;
+  /** TASK 135: the official greys some controls (e.g. the Background checkboxes
+   * without a background) while its public `getState().enabled` stays true —
+   * `uiDisabled` carries that renderer-only signal. Not part of getState output. */
+  uiDisabled?: boolean;
   iconClass?: string;
   color?: string;
 }
@@ -86,7 +99,7 @@ export interface CommandState {
 export interface ICommandGroup {
   commands?: (string | ICommandGroup)[];
   children?: (ICommandGroup | string)[];
-  type?: 'group' | 'separator' | 'dropdown' | string;
+  type?: "group" | "separator" | "dropdown" | string;
   direction?: string;
   command?: string | Partial<ICommand>;
   keyTip?: string;
@@ -96,6 +109,9 @@ export interface ICommandGroup {
   visiblePriority?: number;
   hidden?: boolean;
   className?: string;
+  /** TASK 135: the official default config carries ribbon-context expressions on
+   * command nodes too (data; our renderer evaluates the few that matter). */
+  visibleWhen?: string;
 }
 
 export interface IButtonGroup {
@@ -131,7 +147,7 @@ export interface IRibbonPanelConfig {
 }
 
 export interface ISidePanel {
-  position: 'left' | 'right' | 'top' | 'bottom' | 'full' | 'floating' | 'popup';
+  position: "left" | "right" | "top" | "bottom" | "full" | "floating" | "popup";
   width?: string;
   height?: string;
   minWidth?: string;
@@ -158,7 +174,14 @@ export interface IDesignerConfig {
   fileMenu?: string;
   templatesConfig?: string;
   keyboard?: {
-    commands?: { commandName: string; key: string; altKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; metaKey?: boolean }[];
+    commands?: {
+      commandName: string;
+      key: string;
+      altKey?: boolean;
+      ctrlKey?: boolean;
+      shiftKey?: boolean;
+      metaKey?: boolean;
+    }[];
     [key: string]: unknown;
   };
 }
@@ -230,7 +253,7 @@ export interface IBindingComponentBaseOption extends IComponentBaseOption {
 
 export interface IComponentDialogButtonOption {
   text: string;
-  buttonType?: 'Ok' | 'Cancel';
+  buttonType?: "Ok" | "Cancel";
   click?: (context?: unknown) => unknown;
   closeAfterClick?: boolean;
   className?: string;
@@ -250,6 +273,9 @@ export interface IDialogTemplate {
   buttons?: IComponentDialogButtonOption[];
   /** The body renders its own footer (wizards with dynamic buttons). */
   hideFooter?: boolean;
+  /** TASK 146 (paste/openPasteSpecialDialog): the trial's Paste Special is a sheet-level dialog
+   *  (`gc-sjs-*` chrome): text spans instead of buttons for close/OK/Cancel/Paste Link. */
+  chrome?: 'designer' | 'sheet';
   resizable?: boolean;
 }
 
@@ -257,6 +283,8 @@ export interface IComponentRenderType extends IComponentBaseOption {
   type: string;
   bindingPath?: string;
   placeholder?: string;
+  /** TASK 146: explicit accessible name (the trial labels its combos with the row label). */
+  ariaLabel?: string;
   command?: string;
   items?: unknown[];
   text?: string;
@@ -275,8 +303,8 @@ export interface ITemplateConfig {
   thumbnail?: string;
 }
 
-export type IconType = 'foreColor' | 'backColor' | 'sparklineColor';
-export type RuleType = 'Defaults' | 'Float' | 'Currency' | 'Percent';
+export type IconType = "foreColor" | "backColor" | "sparklineColor";
+export type RuleType = "Defaults" | "Float" | "Currency" | "Percent";
 
 export enum FileType {
   Json = 1,
@@ -310,28 +338,28 @@ export enum MessageBoxResult {
 }
 
 export enum ThemeTokens {
-  colorForeground = '--sjs-color-foreground',
-  colorForegroundDisabled = '--sjs-color-foreground-disabled',
-  colorBackground = '--sjs-color-background',
-  colorBackgroundHover = '--sjs-color-background-hover',
-  colorBackgroundSelected = '--sjs-color-background-selected',
-  colorBackgroundDisabled = '--sjs-color-background-disabled',
-  colorBackground2 = '--sjs-color-background-2',
-  colorBackground2Hover = '--sjs-color-background-2-hover',
-  colorBackground2Selected = '--sjs-color-background-2-selected',
-  colorBrandForeground = '--sjs-color-brand-foreground',
-  colorBrandBackground = '--sjs-color-brand-background',
-  colorBrandBackgroundHover = '--sjs-color-brand-background-hover',
-  colorBrandBackgroundSelected = '--sjs-color-brand-background-selected',
-  colorStroke = '--sjs-color-stroke',
-  colorStrokeHover = '--sjs-color-stroke-hover',
-  colorStrokeSelected = '--sjs-color-stroke-selected',
-  colorStrokeDisabled = '--sjs-color-stroke-disabled',
-  borderRadiusM = '--sjs-border-radius-m',
-  borderRadiusL = '--sjs-border-radius-l',
-  borderRadiusXL = '--sjs-border-radius-xl',
-  shadow4 = '--sjs-shadow-4',
-  shadow8 = '--sjs-shadow-8',
+  colorForeground = "--sjs-color-foreground",
+  colorForegroundDisabled = "--sjs-color-foreground-disabled",
+  colorBackground = "--sjs-color-background",
+  colorBackgroundHover = "--sjs-color-background-hover",
+  colorBackgroundSelected = "--sjs-color-background-selected",
+  colorBackgroundDisabled = "--sjs-color-background-disabled",
+  colorBackground2 = "--sjs-color-background-2",
+  colorBackground2Hover = "--sjs-color-background-2-hover",
+  colorBackground2Selected = "--sjs-color-background-2-selected",
+  colorBrandForeground = "--sjs-color-brand-foreground",
+  colorBrandBackground = "--sjs-color-brand-background",
+  colorBrandBackgroundHover = "--sjs-color-brand-background-hover",
+  colorBrandBackgroundSelected = "--sjs-color-brand-background-selected",
+  colorStroke = "--sjs-color-stroke",
+  colorStrokeHover = "--sjs-color-stroke-hover",
+  colorStrokeSelected = "--sjs-color-stroke-selected",
+  colorStrokeDisabled = "--sjs-color-stroke-disabled",
+  borderRadiusM = "--sjs-border-radius-m",
+  borderRadiusL = "--sjs-border-radius-l",
+  borderRadiusXL = "--sjs-border-radius-xl",
+  shadow4 = "--sjs-shadow-4",
+  shadow8 = "--sjs-shadow-8",
 }
 
 export interface IRegistry {
@@ -356,21 +384,39 @@ export interface IDesignerCommandContext {
   invalidate(): void;
   bind(type: string, fn?: (...args: never[]) => unknown): void;
   unbind(type: string, fn?: (...args: never[]) => unknown): void;
-  getCommand(commandName?: string): ICommand | Record<string, ICommand> | undefined;
-  executeCommand(commandName: string, propertyName?: string, value?: unknown): boolean;
-  executeBuiltin(commandName: string, propertyName?: string, value?: unknown): void;
+  getCommand(
+    commandName?: string,
+  ): ICommand | Record<string, ICommand> | undefined;
+  executeCommand(
+    commandName: string,
+    propertyName?: string,
+    value?: unknown,
+  ): boolean;
+  executeBuiltin(
+    commandName: string,
+    propertyName?: string,
+    value?: unknown,
+  ): void;
   executeSpecial(name: string, value: unknown, propertyName?: string): boolean;
   runUndoable(commandName: string, args: Record<string, unknown>): void;
   getCommandState(commandName: string): CommandState;
   setCommandState(commandName: string, state: CommandState): void;
   showDialog(
-    templateName: string, bindingData: Record<string, unknown>, successCallback: (data: Record<string, unknown>) => void,
-    errCallback?: (error: unknown) => void, validCallback?: (data: Record<string, unknown>) => boolean | void, popupElement?: HTMLElement,
+    templateName: string,
+    bindingData: Record<string, unknown>,
+    successCallback: (data: Record<string, unknown>) => void,
+    errCallback?: (error: unknown) => void,
+    validCallback?: (data: Record<string, unknown>) => boolean | void,
+    popupElement?: HTMLElement,
   ): void;
   closeDialog(templateName: string, submitValue: boolean): void;
   showMessageBox(
-    text: string, title: string, icon: MessageBoxIcon, successCallback?: (result: number) => void,
-    errCallback?: () => void, buttons?: MessageBoxButtons,
+    text: string,
+    title: string,
+    icon: MessageBoxIcon,
+    successCallback?: (result: number) => void,
+    errCallback?: () => void,
+    buttons?: MessageBoxButtons,
   ): void;
   closeMessageBox(result: number): void;
   getTheme(): ITheme;

@@ -5,6 +5,14 @@ import { hostElementsOf, type HostableObject } from './app-helpers.js';
 
 /* Sheet + status --------------------------------------------------------- */
 
+/** TASK 147 (battery menus.tabStripEmpty): a right-click below the grid opens the tab menu ONLY
+ * when it lands on a sheet tab — empty strip, nav buttons and scrollbar get no menu. Exported for tests. */
+export function tabStripMenuTarget(workbook: unknown, x: number, y: number): number | null {
+  const info = (workbook as { hitTest?: (x: number, y: number) => { tabStripHitInfo?: { sheetTab?: { sheetIndex?: number } } } }).hitTest?.(x, y);
+  const idx = info?.tabStripHitInfo?.sheetTab?.sheetIndex;
+  return typeof idx === 'number' && idx >= 0 ? idx : null;
+}
+
 export function SheetArea(): React.ReactElement {
   const d = useDesigner();
   const ref = useRef<HTMLDivElement>(null);
@@ -15,6 +23,10 @@ export function SheetArea(): React.ReactElement {
   }, [d]);
   const onContextMenu = (event: React.MouseEvent): void => {
     if (!d.getWorkbook().options.allowContextMenu) return;
+    // TASK 138 (`f-shift-f10`/`f-ctx-key`, Windows): Chrome turns Shift+F10 and the Menu key into a
+    // `contextmenu` DOM event with NO mouse state (button -1, buttons 0). The trial opens no grid
+    // menu for those (measured on `?side=official&platform=win`), so only real right-clicks pass.
+    if ((event as unknown as { button: number }).button !== 2 && (event.nativeEvent as MouseEvent).buttons === 0) return;
     // Right-click directly on a shape/picture opens the object menu (like the trial).
     const target = event.target as HTMLElement;
     const objectElement = target.closest('.opensheets-floating-object');
@@ -40,27 +52,30 @@ export function SheetArea(): React.ReactElement {
     let kind: 'cell' | 'row' | 'col' | 'corner' | 'tab' = 'cell';
     let row = sheet.getActiveRowIndex();
     let col = sheet.getActiveColumnIndex();
-    if (view && typeof view.hitTest === 'function') {
-      const hit = view.hitTest(x, y);
-      if (hit) {
-        row = hit.row;
-        col = hit.col;
-        if (y >= (view.viewHeight as number)) kind = 'tab';
-        else if (row < 0 && col < 0) kind = 'corner';
-        else if (row < 0) kind = 'col';
-        else if (col < 0) kind = 'row';
-      } else if (y >= (view.viewHeight ?? 0)) kind = 'tab';
-    }
-    // TASK 110: right-click anywhere on the tab strip (even on empty strip area, like the trial)
-    // resolves which TAB was clicked through the core's public workbook `hitTest`; the returned
-    // sheet index targets every tab-menu action (Insert lands BEFORE that tab, Hide/Rename/Delete
-    // act on it — measured on the official with clicked tab ≠ active sheet).
     let tabIndex: number | undefined;
-    if (kind === 'tab') {
-      const info = (d.getWorkbook() as unknown as { hitTest?: (x: number, y: number) => { tabStripHitInfo?: { sheetTab?: { sheetIndex?: number } } } }).hitTest?.(x, y);
-      const idx = info?.tabStripHitInfo?.sheetTab?.sheetIndex;
-      if (typeof idx === 'number' && idx >= 0) tabIndex = idx;
+    if (view && typeof view.hitTest === 'function') {
+      // TASK 147 (official battery q7): a right-click BELOW the grid opens the tab menu ONLY on a
+      // sheet tab — the empty strip area, the nav buttons and the scrollbar get no menu at all.
+      if (y >= (view.viewHeight as number)) {
+        const idx = tabStripMenuTarget(d.getWorkbook(), x, y);
+        if (idx === null) return;
+        kind = 'tab';
+        tabIndex = idx;
+      } else {
+        const hit = view.hitTest(x, y);
+        if (hit) {
+          row = hit.row;
+          col = hit.col;
+          if (row < 0 && col < 0) kind = 'corner';
+          else if (row < 0) kind = 'col';
+          else if (col < 0) kind = 'row';
+        }
+      }
+    } else if (y >= (view?.viewHeight ?? 0)) {
+      return;
     }
+    // TASK 110: the clicked tab (not necessarily the active one) targets every tab-menu action
+    // (Insert lands BEFORE that tab, Hide/Rename/Delete act on it — measured on the official).
     // Only re-anchor to the single right-clicked row/column/cell when the hit is NOT already inside
     // the current selection. Right-clicking a header/cell inside a multi-row / multi-column /
     // multi-cell selection must keep the whole selection so Insert/Delete/Hide/Copy act on all of

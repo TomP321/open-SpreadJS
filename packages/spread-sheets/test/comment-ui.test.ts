@@ -295,3 +295,22 @@ describe('TASK 107: New Threaded Comment creates the empty thread right away', (
     wb.destroy();
   });
 });
+
+/**
+ * TASK 146 (battery key links-comments/NewThreadedComment): the trial's new-comment card shows the
+ * author header (avatar, user name, cell reference) even before any reply, inside a
+ * `gc-popup-gc-dialog1 ui-widget` container.
+ */
+describe('TASK 146: new thread card carries the author header', () => {
+  it('renders avatar + Guest + cell ref and the trial container classes', () => {
+    const { wb, host } = openCard(1, 1);
+    const cardEl = host.querySelector<HTMLElement>('.os-thread-card')!;
+    expect(cardEl.classList.contains('gc-popup-gc-dialog1')).toBe(true);
+    expect(cardEl.classList.contains('ui-widget')).toBe(true);
+    const header = cardEl.querySelector<HTMLElement>('.os-thread-new-header');
+    expect(header).toBeTruthy();
+    expect(header!.textContent).toContain('Guest');
+    expect(header!.textContent).toContain('B2');
+    wb.destroy();
+  });
+});

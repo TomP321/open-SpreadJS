@@ -264,7 +264,9 @@ describe('TableSheet', () => {
     expect(sheet.conditionalFormats.getRules(0, 0)).toHaveLength(1);
     expect(sheet.conditionalFormats.getRules(0, 1)).toHaveLength(0);
     expect(sheet.getDataValidator(0, 0)).not.toBeNull();
-    expect(sheet.getDataValidator(0, 1)).toBeNull();
+    // TASK 137 (TASK 134 trial probe `dvRemove.v0`): an unset validator reads back as `undefined`
+    // (a bare property read), not null — same as the official for any untouched cell.
+    expect(sheet.getDataValidator(0, 1)).toBeUndefined();
     workbook.destroy();
   });
   it('extends template rules and validation to rows added after application', async () => {

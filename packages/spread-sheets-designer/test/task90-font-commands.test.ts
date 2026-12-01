@@ -151,9 +151,14 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     applyFormatCells(d as never, { font: { family: 'Segoe UI', style: 'Italic', size: '18', underline: 0, strike: false, color: '', touched: ['size'] } });
     expect(snapshot()).toMatchObject({ actualFont: "italic 18pt 'Segoe UI'", weight: null, style: 'italic', size: '18pt' });
     applyFormatCells(d as never, { font: { family: 'Segoe UI', style: 'Bold Italic', size: '18', underline: 0, strike: false, color: '', touched: ['style'] } });
-    expect(snapshot()).toMatchObject({ actualFont: "italic bold 18pt 'Segoe UI'", cellFont: "italic bold 18pt 'Segoe UI'", weight: 'bold' });
+    /* TASK 149b (live official probe, apps/designer-compare ?side=official, Format Cells > Font
+     * style `Bold Italic` OK — matches the ex/fc font-style-bolditalic-ok store probe AND the
+     * direct-API probe `Object.assign(style,{fontStyle:'Bold Italic',…})`): the trial keeps the
+     * combo DISPLAY string in `fontStyle`, writes NO `fontWeight` member, and its actual style
+     * reports the shorthand with the string verbatim — it never splits it into italic+bold. */
+    expect(snapshot()).toMatchObject({ actualFont: "Bold Italic 18pt 'Segoe UI'", cellFont: "Bold Italic 18pt 'Segoe UI'", style: 'Bold Italic', weight: null });
     applyFormatCells(d as never, { font: { family: 'Verdana', style: 'Bold Italic', size: '18', underline: 1, strike: false, color: '#FF0000', touched: ['family', 'underline', 'color'] } });
-    expect(snapshot()).toMatchObject({ actualFont: "italic bold 18pt Verdana", cellFont: "italic bold 18pt Verdana", decoration: 1 });
+    expect(snapshot()).toMatchObject({ actualFont: "Bold Italic 18pt Verdana", cellFont: "Bold Italic 18pt Verdana", decoration: 1 });
     // the untouched size/weight members carried over from the cell's own style, not re-parsed
     // from the dialog's widget state (the dialog echoes what it showed; only `touched` writes)
     expect(sheet.getActualStyle(1, 1).fontSize).toBe('18pt');

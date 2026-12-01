@@ -14,6 +14,7 @@ import { dockPaneVisible, setDockPane } from './dock-panes.js';
 import { placeMenu } from './menu-placement.js';
 import { pivotNamespace } from './core-internals.js';
 import { resolveText, localizedText } from './resolve.js';
+import { PanelFrame } from './panel-frame.js';
 
 interface PivotPanelLike {
   attach(pivotTable: PivotTable): void;
@@ -137,13 +138,20 @@ export function PivotFieldListPanel(): React.ReactElement {
   }, [d]);
   // Trial behaviour: after the first open the panel stays mounted and is only hidden (TASK 77:
   // it is also hidden while another pane of the dock stack is the visible one).
+  // TASK 147: the field list uses the shared panel frame (resize-container > panel-dialog-container,
+  // close button inside it), the `gc-designer-pivot-table-fields` class moves to the content element
+  // (that is how the official nests it: `pivot-table-panel > ... > panel-dialog-container > pivot-table-fields`).
   return (
-    <div className="gc-designer-pivot-table-fields gc-designer-panel gc-designer-dock-panel" style={d.pivotFieldListOpen && dockPaneVisible(d, 'pivot') ? undefined : { display: 'none' }}>
-      <div className="gc-designer-pivot-table-fields-host" ref={hostRef} />
-      <button className="gc-designer-panel-dialog-close-button-container" aria-label={resolveText('${res.panels.close}', d.resources) || 'Close'} onClick={close}>
-        <span className="gc-designer-panel-dialog-close-button-image">×</span>
-      </button>
-    </div>
+    <PanelFrame
+      pane="gc-designer-pivot-table-panel"
+      closeLabel={resolveText('${res.panels.close}', d.resources) || 'Close'}
+      onClose={close}
+      style={d.pivotFieldListOpen && dockPaneVisible(d, 'pivot') ? undefined : { display: 'none' }}
+    >
+      <div className="gc-designer-pivot-table-fields">
+        <div className="gc-designer-pivot-table-fields-host" ref={hostRef} />
+      </div>
+    </PanelFrame>
   );
 }
 

@@ -10,6 +10,7 @@ import type { Worksheet } from '../worksheet.js';
 import type { CellData } from '../sheet-common.js';
 import { Comment } from '../comments.js';
 import { Condition } from './conditions.js';
+import { CalcError, dateToSerial } from '../calc/values.js';
 import { serializeValue, deserializeValue, type JsonRecord } from '../serialization.js';
 
 const SortState = GC.Spread.Sheets.SortState;
@@ -20,24 +21,38 @@ export interface SortInfo {
   ascending: boolean;
 }
 
+/**
+ * Sort rank of a cell value (19.2.5 trial probe, supervisor 2026-12-01): ascending order is
+ * numbers (dates by their serial), then errors, then text, then booleans (false before true).
+ * Blank cells (null, undefined, '') are not ranked here: they always go last, in both directions.
+ */
+function sortRank(value: unknown): number {
+  if (typeof value === 'number' || value instanceof Date) return 0;
+  if (value instanceof CalcError) return 1;
+  if (typeof value === 'boolean') return 3;
+  return 2;
+}
+
+/** True for the cells the trial keeps at the bottom of every sort. */
+function isBlankSortValue(value: unknown): boolean {
+  return value === null || value === undefined || value === '';
+}
+
 function compareValues(a: unknown, b: unknown): number {
-  if (a instanceof Date || b instanceof Date) {
-    const av = a instanceof Date ? a.getTime() : Number(a);
-    const bv = b instanceof Date ? b.getTime() : Number(b);
-    return Number.isNaN(av) || Number.isNaN(bv) ? 0 : av - bv;
+  const rankA = sortRank(a);
+  const rankB = sortRank(b);
+  if (rankA !== rankB) return rankA - rankB;
+  if (rankA === 0) {
+    const numberA = a instanceof Date ? dateToSerial(a) : (a as number);
+    const numberB = b instanceof Date ? dateToSerial(b) : (b as number);
+    return numberA === numberB ? 0 : numberA < numberB ? -1 : 1;
   }
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  if (typeof a === 'number') return -1;
-  if (typeof b === 'number') return 1;
-  const at = a == null ? '' : String(a);
-  const bt = b == null ? '' : String(b);
-  const al = at.toLowerCase();
-  const bl = bt.toLowerCase();
-  if (al === bl) {
-    // Empty values sort last for ascending comparisons in the trial.
-    return at === '' ? 1 : bt === '' ? -1 : 0;
-  }
-  return al < bl ? -1 : 1;
+  if (rankA === 3) return Number(a) - Number(b);
+  // Text and errors: case-insensitive, by UTF-16 code unit like the trial ("Zulu" < "Éclair",
+  // "10" < "9"); equal keys keep their original order (stable sort).
+  const textA = String(a).toLowerCase();
+  const textB = String(b).toLowerCase();
+  return textA === textB ? 0 : textA < textB ? -1 : 1;
 }
 
 interface SortRangeOptions {
@@ -73,6 +88,10 @@ export function sortRange(
     sheet.getColumnCount(),
   );
   if (range.rowCount <= 0 || range.colCount <= 0 || !sortInfo?.length) return false;
+  // TASK 132 (trial `t132-d3`): `sortRange` on a data-bound TABLE's range is a no-op
+  // (the trial reports success but reorders nothing).
+  const hitTable = sheet.tables._hasAny() ? sheet.tables.find(range.row, range.col) : undefined;
+  if (hitTable && hitTable.boundRecords()) return true;
   // byRows=true reorders rows using the values of the columns named by
   // sortInfo.index; byRows=false reorders columns using the rows.
   const count = byRows ? range.rowCount : range.colCount;
@@ -87,15 +106,17 @@ export function sortRange(
     const nested = (item as { sortBy?: { index: number; ascending?: boolean }[] }).sortBy;
     return nested?.length ? nested : [{ index: item.index, ascending: item.ascending }];
   };
+  // sortInfo.index is a SHEET column (byRows) or SHEET row (by columns), not an offset into
+  // the range: the trial sorts sortRange(0, 10, n, 1, true, [{ index: 10 }]) by column K.
   const valueFor = (position: number, item: { index: number }): unknown =>
     byRows
-      ? sheet.getValue(range.row + position, range.col + item.index)
-      : sheet.getValue(range.row + item.index, range.col + position);
+      ? sheet.getValue(range.row + position, item.index)
+      : sheet.getValue(item.index, range.col + position);
   const colorFor = (position: number, kind: 'backColor' | 'foreColor', item: { index: number }): string | undefined => {
     // Rows carry their color in the sorted column, columns in the sorted row.
     const style = byRows
-      ? sheet.getStyle(range.row + position, range.col + item.index)
-      : sheet.getStyle(range.row + item.index, range.col + position);
+      ? sheet.getStyle(range.row + position, item.index)
+      : sheet.getStyle(item.index, range.col + position);
     const value = style ? style[kind] : undefined;
     return typeof value === 'string' ? value : undefined;
   };
@@ -130,12 +151,33 @@ export function sortRange(
         const matches = (color: string | undefined): boolean => color === wanted || (color === undefined && (wanted === '' || wanted === undefined));
         result = matches(colorA) ? (matches(colorB) ? 0 : -1) : matches(colorB) ? 1 : 0;
         if (item.order === 'bottom') result = -result;
-      } else result = compareValues(keyCache[ki]![a], keyCache[ki]![b]);
+      } else {
+        // Blank cells stay at the bottom whatever the direction (trial probe).
+        const blankA = isBlankSortValue(keyCache[ki]![a]);
+        const blankB = isBlankSortValue(keyCache[ki]![b]);
+        if (blankA || blankB) {
+          if (blankA !== blankB) return blankA ? 1 : -1;
+          continue;
+        }
+        result = compareValues(keyCache[ki]![a], keyCache[ki]![b]);
+      }
       if (result) return (spec.key.ascending ?? item.ascending) === false ? -result : result;
     }
     return 0;
   };
   order.sort(compare);
+
+  // TASK 132 (trial `t132-f1`/`t132-g3`): sorting a sheet-bound array reorders the
+  // source records themselves — the grid follows because bound values are virtual.
+  if (byRows && Array.isArray(sheet.source) && sheet.boundColumns.size) {
+    const start = Math.max(0, range.row);
+    const end = Math.min(sheet.source.length, range.row + range.rowCount);
+    if (end > start) {
+      const slice = sheet.source.slice(start, end);
+      const moved = order.filter((position) => range.row + position < end);
+      sheet.source.splice(start, end - start, ...moved.map((position) => slice[position - (range.row - start)]));
+    }
+  }
 
   // Move whole cell records through the store. The 19.2.5 probe (`.probe/t78/
   // dbg-sort-events.mjs`) shows the trial carries formulas with their cells and
@@ -367,9 +409,16 @@ export class RowFilterBase {
   }
   private setRowVisible(row: number, visible: boolean): void {
     /* Trial (TASK 75 sweep): a filter shows/hides rows behind the scenes — the restore path
-     * leaves no `visible: true` record in the workbook, unlike the public setter. */
-    if (visible) this.sheet?._restoreRowVisibility(row);
-    else this.sheet?.setRowVisible(row, false);
+     * leaves no `visible: true` record in the workbook, unlike the public setter.
+     * TASK 139 (battery `g1.filter_api`, official rows `[{visible:false, isFilter:true}]`):
+     * filter-hidden rows carry the `isFilter` marker; the restore path drops it. */
+    if (visible) {
+      this.sheet?._restoreRowVisibility(row);
+      this.sheet?.rows.clearFilterHidden(row);
+    } else {
+      this.sheet?.setRowVisible(row, false);
+      this.sheet?.rows.markFilterHidden(row);
+    }
   }
   filter(col?: number): void {
     const sheet = this.sheet;
@@ -405,6 +454,16 @@ export class RowFilterBase {
     // the filtered-out rows; the standard hook applies row visibility, and a user
     // subclass that replaces `onFilter` stops the hiding just like in the trial.
     this.onFilter(filteringArgs);
+    // TASK 139 (batteries `g1.filter_api`/probe `textCondition equalsTo 'odd'`: topCellIndex 5 /
+    // 1 after hiding rows 0..4 / 0,2,4): the trial scrolls the viewport to the first visible row
+    // when the filter hides the row the viewport was anchored on.
+    if (this.range) {
+      const layout = sheet.rows;
+      let top = Number(sheet.settings.topCellIndex ?? 0);
+      const startTop = top;
+      while (top < layout.count && !layout.isVisible(top)) top++;
+      if (top !== startTop) sheet.settings.topCellIndex = top;
+    }
     sheet._emit(this.tableName ? Events.TableFiltered : Events.RangeFiltered, filteringArgs);
   }
   private eventArgs(columns: number[], action: number): JsonRecord {
@@ -434,6 +493,12 @@ export class RowFilterBase {
     // args (empty filtered-out list for the released rows) and restores visibility; a
     // subclass that replaces `onFilter` opts out of the visibility handling, like the trial.
     this.onFilter(this.eventArgs(columns, Filter.FilterActionType.unfilter));
+    // TASK 139 (battery `g1.filter_remove_api`, official `topCellIndex 5 -> 0`): releasing the
+    // filter brings the filter range back into view — the viewport anchor moves up to its start.
+    if (this.range) {
+      const top = Number(sheet.settings.topCellIndex ?? 0);
+      if (top > this.range.row) sheet.settings.topCellIndex = this.range.row;
+    }
     sheet._emit(this.tableName ? Events.TableFilterCleared : Events.RangeFilterCleared, info);
   }
   reset(): void {

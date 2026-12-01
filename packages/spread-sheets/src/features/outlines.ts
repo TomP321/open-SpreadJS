@@ -400,9 +400,11 @@ export class Outline {
   toJSON(): JsonRecord {
     const result: JsonRecord = this.directionValue === 1 ? {} : { direction: this.directionValue };
     if (!this.items.length) return { ...result, items: [] };
-    const items = this.items.map((item) =>
-      item ? { level: item.level, collapsed: item.collapsed, viewCollapsed: item.viewCollapsed } : null,
-    );
+    // TASK 139 (battery `g2.outlineRow_cmd`, official items `[, , item, item, item]`): the trial's
+    // items array is SPARSE — unoutlined cells stay holes (normalized comparisons see no entry for
+    // them), not explicit `null` members.
+    const items: unknown[] = [];
+    for (let i = 0; i < this.items.length; i++) if (this.items[i]) items[i] = { level: this.items[i]!.level, collapsed: this.items[i]!.collapsed, viewCollapsed: this.items[i]!.viewCollapsed };
     result.items = items;
     const runs = this.groups();
     if (runs.length) result.itemsData = runs.map((run) => ({ index: run.index, count: run.count, info: run.info }));

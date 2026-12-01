@@ -168,15 +168,20 @@ describe('TASK 110: the date chord (trial: Ctrl+; on Windows/Linux, Cmd+Shift+; 
     expect(sheet.getValue(16, 7)).toBe(null);
   });
 
-  it('macOS: Cmd+Shift+; inserts the date; Cmd+; and Ctrl+; do nothing', () => {
+  it('macOS: Cmd+; inserts the date; Cmd+Shift+; and Ctrl+; do nothing (TASK 143 re-measurement)', () => {
+    // TASK 110 pinned the Shift flag as flipped on macOS; TASK 143 re-measured the official Mac
+    // build fresh (battery `e-ctrl-semi`, `e-ctrl-shift-semi`, `e-ctrl-semi-enter` on
+    // `?platform=mac`, dumps `.probe/t143/iso138-{official,ours}.json`): the official inserts the
+    // date on Cmd+; (editor opens, Enter commits a Date, the active cell moves down) and is a
+    // no-op on Cmd+Shift+; — the same mapping as Ctrl+; / Ctrl+Shift+; on Windows.
     setPlatform('MacIntel');
     const { sheet, root } = host();
     sheet.setActiveCell(16, 7); sheet.setSelection(16, 7, 1, 1);
-    press(root, { key: ';', code: 'Semicolon', keyCode: 186, metaKey: true });
-    expect(sheet.isEditing()).toBe(false);
     press(root, { key: ';', code: 'Semicolon', keyCode: 186, ctrlKey: true });
     expect(sheet.isEditing()).toBe(false);
     press(root, { key: ';', code: 'Semicolon', keyCode: 186, metaKey: true, shiftKey: true });
+    expect(sheet.isEditing()).toBe(false);
+    press(root, { key: ';', code: 'Semicolon', keyCode: 186, metaKey: true });
     expect(sheet.isEditing()).toBe(true);
     pressEditor(root, { key: 'Enter', keyCode: 13 });
     expect(sheet.getValue(16, 7) instanceof Date).toBe(true);

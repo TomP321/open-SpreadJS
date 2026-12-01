@@ -6,9 +6,11 @@
  */
 import { GC } from './generated/enums.js';
 import { notImplemented } from './not-implemented.js';
+import { designerSerializationMode } from './serialization-mode.js';
 import { Range, canvasFont } from './primitives.js';
 import type { JsonRecord } from './serialization.js';
-import { coordinate, count } from './sheet-common.js';
+import { coordinate, count, _worksheetDataChanged } from './sheet-common.js';
+import { Events } from './events.js';
 import { _expandSelectionToSpans } from './sheet-selection.js';
 import type { Worksheet } from './worksheet.js';
 
@@ -57,6 +59,11 @@ export function addSpan(sheet: Worksheet, row: number, col: number, rowCount: nu
     count(rowCount);
     count(colCount);
     if (!rowCount || !colCount) return;
+    // TASK 134 (`span_oob2`, `B.addspan_past`): the trial CLAMPS the span to the sheet's
+    // row/column count when storing it (addSpan(9,6,3,4) on a 10x8 sheet answers 1x2).
+    rowCount = Math.min(rowCount, sheet.getRowCount(area) - row);
+    colCount = Math.min(colCount, sheet.getColumnCount(area) - col);
+    if (rowCount < 1 || colCount < 1) return;
     const span = new Range(row, col, rowCount, colCount),
       spans = sheet.area(area).spans;
     // Trial (TASK 117 probe): re-adding the EXACT span that already exists is a
@@ -64,6 +71,11 @@ export function addSpan(sheet: Worksheet, row: number, col: number, rowCount: nu
     if (spans.some((s) => s.row === row && s.col === col && s.rowCount === rowCount && s.colCount === colCount)) return;
     if (spans.some((s) => s.intersect(row, col, rowCount, colCount))) throw new Error('Overlapping spans');
     spans.push(span);
+    // TASK 134 battery 6 (`batt6.addSpan`, probe `span_add`): the trial announces a span change
+    // as two `WorksheetDataChanged` events — first the clear of the covered area, then the add
+    // with the new range.
+    _worksheetDataChanged(sheet, 'span', { isClear: true, sheet });
+    _worksheetDataChanged(sheet, 'span', { isAdd: true, range: span, sheet });
     // TASK 56 (`t56-sel` probe): the trial re-normalizes stored selections when a span is added
     // (default A1 selection + span at A1 => getSelections reports the whole span).
     sheet.selections = _expandSelectionToSpans(sheet, sheet.selections);
@@ -72,7 +84,9 @@ export function addSpan(sheet: Worksheet, row: number, col: number, rowCount: nu
 
 export function removeSpan(sheet: Worksheet, row: number, col: number, area = VIEW): void {
     const data = sheet.area(area);
+    const had = data.spans.some((span) => span.row === row && span.col === col);
     data.spans = data.spans.filter((span) => span.row !== row || span.col !== col);
+    if (had) _worksheetDataChanged(sheet, 'span', { isClear: true }); // TASK 134 `batt6.removeSpan`, probe `span_remove`
     sheet.batch.invalidate(true);
 }
 
@@ -110,17 +124,40 @@ export function frozenTrailingColumnCount(sheet: Worksheet, value?: number, stic
 
 export function autoFitRow(sheet: Worksheet, row: number): void {
     coordinate(row);
-    const ctx = sheet.measureContext(); let height = 20;
+    const ctx = sheet.measureContext(); let height = 0;
     for (const [r, col] of sheet.area().cells.entries()) if (r === row && !sheet.getSpan(row, col)) {
       const style = sheet.getActualStyle(row, col); ctx.font = canvasFont(style);
       const size = Number((ctx.font.match(/([\d.]+)px/) ?? [0, 14.6667])[1]);
-      const text = sheet.getText(row, col), width = Math.max(1, sheet.cols.getSize(col) - 6);
-      const lines = style.wordWrap ? text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(ctx.measureText(line).width / width)), 0) : text.split('\n').length;
-      height = Math.max(height, Math.ceil(lines * size * 1.2 + 2));
+      const text = sheet.getText(row, col), cap = Math.max(1, sheet.cols.getSize(col) - 4);
+      // TASK 139 (trial probes: 20 words at column 62 -> 10 lines, at 80 -> 7, at 120 -> 5; a
+      // 5-word line in a 8 px column -> 15 lines): word-wrapped lines are packed greedily with
+      // spaces into (columnWidth - 4) px, and a word wider than the column splits per character.
+      let lines = 0;
+      if (style.wordWrap) {
+        for (const para of text.split('\n')) {
+          let cur = '';
+          for (const word of para.split(' ')) {
+            const pieces = word && ctx.measureText(word).width > cap ? Array.from(word) : [word];
+            for (const piece of pieces) {
+              const cand = cur ? `${cur} ${piece}` : piece;
+              if (cur && ctx.measureText(cand).width > cap) { lines++; cur = piece; } else cur = cand;
+            }
+          }
+          lines++;
+        }
+      } else lines = text.split('\n').length;
+      // TASK 139 (battery `g2.autoFit_calib`, calibrated on the trial: 9pt→17, 11pt→21,
+      // 20pt→35, 11pt 3 lines→57, 6 lines→111): the fitted height is
+      // lines × (fontBoundingBoxAscent + fontBoundingBoxDescent) + 3 — no 20 px floor.
+      const box = ctx.measureText('Agxy');
+      const lineHeight = box.fontBoundingBoxAscent !== undefined && box.fontBoundingBoxDescent !== undefined
+        ? box.fontBoundingBoxAscent + box.fontBoundingBoxDescent
+        : Math.ceil(size * 1.2); // jsdom fallback (no fontBoundingBox metrics)
+      height = Math.max(height, lineHeight * lines + 3);
     }
     // Trial (TASK 75 r3): a fitted height equal to the current one is not recorded —
-    // a default-height row keeps no explicit size after AutoFit Row Height.
-    if (sheet.getRowHeight(row) !== height) sheet.setRowHeight(row, height);
+    // a row without measurable content keeps no explicit size after AutoFit Row Height.
+    if (height && sheet.getRowHeight(row) !== height) sheet.setRowHeight(row, height);
 }
 
 export function autoFitColumn(sheet: Worksheet, col: number): void {
@@ -149,14 +186,47 @@ export function measureContext(sheet: Worksheet, ): CanvasRenderingContext2D {
 export function _setRowVisible(sheet: Worksheet, row: number, value: boolean, area = VIEW, record = true): void {
     const layout = sheet._rowLayout(area),
       old = layout.isVisible(row);
+    if (old !== value) {
+      // TASK 134 battery 6 (`batt6.setRowVisible`/`setRowHidden`): the trial offers the
+      // cancellable `RowChanging` before a visibility change, then the `RowChanged`.
+      const changing = sheet.axisInfo('row', row, area, 'isVisible', old, value);
+      changing.cancel = false;
+      sheet._emit(Events.RowChanging, changing);
+      if (changing.cancel) return;
+    }
     layout.setVisible(row, value, record);
+    // TASK 140 (t135 keys `hideRows`/`unHideRows`, probe `.probe/t140/idx-probe.mjs`):
+    // hiding rows walks the serialized `topCellIndex` down past the hidden band
+    // (hide 0..4 -> 5); unhiding never walks it back (`hider1`: hide 0 then show 0
+    // keeps 1 — the trial's value is sticky). Only the viewport area tracks it.
+    if (!value && area === VIEW) {
+      let top = Number(sheet.settings.topCellIndex ?? 0);
+      while (top < sheet.getRowCount(VIEW) - 1 && !layout.isVisible(top)) top++;
+      sheet.settings.topCellIndex = top;
+    }
     sheet.axisChanged('row', row, area, 'isVisible', old, value);
 }
 
 export function _setColumnVisible(sheet: Worksheet, col: number, value: boolean, area = VIEW, record = true): void {
     const layout = sheet._columnLayout(area),
       old = layout.isVisible(col);
+    if (old !== value) {
+      const changing = sheet.axisInfo('col', col, area, 'isVisible', old, value);
+      changing.cancel = false;
+      sheet._emit(Events.ColumnChanging, changing);
+      if (changing.cancel) return;
+    }
     layout.setVisible(col, value, record);
+    /* TASK 144 (battery `hideColumns`: hide 0..2 -> leftCellIndex 3): like the rows'
+     * `topCellIndex` walk (TASK 140), hiding columns walks the serialized `leftCellIndex`
+     * past the hidden band. Unhiding never walks it back. Only the viewport area tracks it,
+     * and ONLY the Designer build does it for columns at all — the plain build's API answers
+     * `leftCellIndex: 0` after the same hides (TASK 140 probe `hideC3`). */
+    if (!value && area === VIEW && designerSerializationMode()) {
+      let left = Number(sheet.settings.leftCellIndex ?? 0);
+      while (left < sheet.getColumnCount(VIEW) - 1 && !layout.isVisible(left)) left++;
+      sheet.settings.leftCellIndex = left;
+    }
     sheet.axisChanged('col', col, area, 'isVisible', old, value);
 }
 

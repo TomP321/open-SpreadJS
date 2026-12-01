@@ -1,6 +1,6 @@
 import type { DesignerApi as Designer, FindSearchOptions as SearchOptions, FindSearchResult as SearchResult } from './designer-api.js';
 import { TemplateNames } from './names-generated.js';
-import { resolveText , messageText} from './resolve.js';
+import { resolveText } from './resolve.js';
 
 /** TASK 87: message texts go through the resource tree; `{0}` carries the count. */
 function msg(designer: Designer, key: string, fallback: string, ...args: (string | number)[]): string {
@@ -8,7 +8,8 @@ function msg(designer: Designer, key: string, fallback: string, ...args: (string
   args.forEach((value, index) => { text = text.split(`{${index}}`).join(String(value)); });
   return text;
 }
-import type { Workbook } from './core-internals.js';
+import { internals } from './core-internals.js';
+import type { Workbook, Worksheet } from './core-internals.js';
 
 function regexFor(text: string, options: SearchOptions): RegExp {
   let pattern = options.useWildcards ? text.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') : text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -39,7 +40,56 @@ export class FindReplaceController {
     this.designer.invalidate();
   }
 
-  private collected(data: SearchOptions): SearchResult[] {
+  private inSelection(sheet: { getSelections?(): { row: number; col: number; rowCount: number; colCount: number }[] | null; getActiveRowIndex(): number; getActiveColumnIndex(): number }, row: number, col: number): boolean {
+    /* TASK 146 (find-go/replace OK): the trial's Replace actions search only inside the current
+     * selection (searchWithinSelection), while Find scans the whole sheet/workbook. */
+    const selections = ((sheet.getSelections?.() ?? []) as { row: number; col: number; rowCount: number; colCount: number }[]).filter((range) => range && range.rowCount > 0 && range.colCount > 0);
+    if (!selections.length) return row === sheet.getActiveRowIndex() && col === sheet.getActiveColumnIndex();
+    return selections.some((range) => row >= range.row && row < range.row + range.rowCount && col >= range.col && col < range.col + range.colCount);
+  }
+
+  /** The searchable string of one cell for the dialog's `Look in:` target (TASK 146). */
+  private targetText(data: SearchOptions, sheet: Worksheet, row: number, col: number): string | null {
+    switch (data.lookIn) {
+      case 'values': return sheet.getText(row, col) ?? null;
+      case 'comments': { const comment = sheet.comments?.get?.(row, col) as { text?(): string } | undefined; return comment ? String(comment.text?.() ?? '') : null; }
+      case 'threadedComments': {
+        const thread = sheet.threadedComments?.get?.(row, col) as { all?(): { message?: { value?: string; text?: string; href?: string }[] }[] } | undefined;
+        if (!thread) return null;
+        return (thread.all?.() ?? []).map((reply) => (reply.message ?? []).map((block) => String(block.value ?? block.text ?? block.href ?? '')).join('')).join('\n');
+      }
+      case 'cellTags': return null;
+      default: return sheet.getFormula(row, col) ?? sheet.getText(row, col);
+    }
+  }
+
+  /** Write a replaced match back to the target the `Look in:` mode searched (TASK 146). */
+  private writeTarget(data: SearchOptions, sheet: Worksheet, row: number, col: number, re: RegExp, next: string, replacement: string): void {
+    if (data.lookIn === 'comments') { const comment = sheet.comments?.get?.(row, col) as { text?(v: string): unknown } | undefined; comment?.text?.(next); return; }
+    if (data.lookIn === 'threadedComments') {
+      const thread = sheet.threadedComments?.get?.(row, col) as { all?(): { message?: { value?: string; text?: string }[] }[] } | undefined;
+      for (const reply of thread?.all?.() ?? []) {
+        for (const block of reply.message ?? []) {
+          if (block.value != null) block.value = String(block.value).replace(re, replacement);
+          else if (block.text != null) block.text = String(block.text).replace(re, replacement);
+        }
+      }
+      return;
+    }
+    const formula = data.lookIn === 'formulas' ? sheet.getFormula?.(row, col) : null;
+    if (formula != null && String(formula).startsWith('=')) { sheet.setFormula(row, col, next); return; }
+    /* TASK 149 (ex/replace replace-empty-with-ok, official): replacing the whole value with an
+     * EMPTY "Replace with" CLEARS the cell — the trial's JSON drops it entirely (getValue → null),
+     * it does not store the empty string. */
+    sheet.setValue(row, col, next === '' ? null : next);
+    /* TASK 146 battery (replace/ok + replace/cancel, official probe): the trial's Replace writes the
+     * cell's value like a UI edit commit — the cell record gains the auto-format marker style
+     * `{"autoFormatter":{},"fontForColumnWidth":null,"name":null}` (an empty marker for plain text).
+     * A CLEARED cell carries no such record (ex/replace-empty-with-ok: the JSON drops it entirely). */
+    if (next !== '') (internals(sheet))._setStyleProperty(row, col, 'autoFormatter', {});
+  }
+
+  private collected(data: SearchOptions, scopeSelection = false): SearchResult[] {
     const text = String(data.searchText ?? '');
     if (!text) return [];
     const wb: Workbook = this.designer.getWorkbook();
@@ -56,10 +106,12 @@ export class FindReplaceController {
         : Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => [row, col] as const)).flat();
       for (const [row, col] of order) {
         if (data.ignoreHidden && !(sheet.getRowVisible?.(row) && sheet.getColumnVisible?.(col))) continue;
-        // TASK 70 (measured on the trial): "Look in: Formulas" — the trial's default since TASK 68 —
-        // matches FORMULA TEXT and plain contents alike (a value cell's "formula" IS its value), so
-        // the trial finds "North" in a value cell. Only formula cells differ between the two modes.
-        const value = data.lookIn === 'formulas' ? (sheet.getFormula(row, col) ?? sheet.getText(row, col)) : sheet.getText(row, col);
+        if (scopeSelection && !this.inSelection(sheet, row, col)) continue;
+        // TASK 70 (measured on the trial): "Look in: Formulas" — the trial's default — matches
+        // FORMULA TEXT and plain contents alike (a value cell's "formula" IS its value).
+        // TASK 146 (find-go look-in dropdown): the trial also searches Comments and Threaded
+        // Comments (Cell Tags storage is not modeled by our core, so that target finds nothing).
+        const value = this.targetText(data, sheet, row, col);
         if (value == null || value === '') continue;
         if (re.test(String(value))) results.push({
           book: wb.name || 'Book1', sheet: sheet.name(), cell: cellReference(row, col), value: String(value),
@@ -103,6 +155,17 @@ export class FindReplaceController {
     }
     (data as Record<string, unknown>).resultsShown = true;
     (data as Record<string, unknown>).resultsLabel = msg(this.designer, 'cellsFound', '{0} cell(s) found', results.length);
+    /* TASK 149 (ex/find-findall-ok/cancel, official): the trial lands a 1x1 selection AND the active
+     * cell on the first found cell (even when the dialog is cancelled afterwards — the move already
+     * happened), in the match's sheet. */
+    const first = results[0]!;
+    const wb: Workbook = this.designer.getWorkbook();
+    wb.setActiveSheetIndex(first.sheetIndex);
+    const sheet = wb.getSheet(first.sheetIndex);
+    if (sheet) {
+      sheet.setActiveCell(first.row, first.col);
+      sheet.setSelection(first.row, first.col, 1, 1);
+    }
     this.designer.invalidate();
     return results;
   }
@@ -116,11 +179,13 @@ export class FindReplaceController {
     if (!text) return false;
     const re = regexFor(text, data);
     const started = `${row}:${col}`;
+    // TASK 149 (ex/replace replace-all/empty-with/wildcards, official): Replace searches the whole
+    // sheet like Find Next does — the current selection is only the starting point.
     for (let guard = 0; guard < sheet.getRowCount() * 2; guard++) {
-      const value = data.lookIn === 'formulas' ? (sheet.getFormula(row, col) ?? sheet.getText(row, col)) : sheet.getText(row, col);
+      const value = this.targetText(data, sheet, row, col);
       if (value != null && re.test(String(value))) {
         const next = String(value).replace(re, replacement);
-        if (String(value).startsWith('=')) sheet.setFormula(row, col, next); else sheet.setValue(row, col, next);
+        this.writeTarget(data, sheet, row, col, re, next, replacement);
         this.designer.invalidate();
         return true;
       }
@@ -129,11 +194,14 @@ export class FindReplaceController {
       if (row >= sheet.getRowCount()) row = 0;
       if (`${row}:${col}` === started) break;
     }
-    this.designer.showMessageBox(messageText(this.designer, 'noMatch', 'Spread cannot find a match.'), messageText(this.designer, 'replace', 'Replace'), 1);
+    // TASK 146 (find-go/replace): the trial's Replace reports "not found" with the same box as Find.
+    this.designer.showMessageBox(msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 1);
     return false;
   }
 
   replaceAll(data: SearchOptions): number {
+    // TASK 149 (ex/replace-replace-all-ok etc., official): Replace All is not selection-scoped —
+    // it scans the same scope as Find (active sheet or the whole workbook).
     const results = this.collected(data);
     const wb: Workbook = this.designer.getWorkbook();
     const replacement = String(data.replaceText ?? '');
@@ -142,16 +210,21 @@ export class FindReplaceController {
     for (const result of results) {
       const sheet = wb.getSheet(result.sheetIndex);
       if (!sheet) continue;
-      // TASK 70: same semantics as `collected()` — a value cell matches "Formulas" too, and its
-      // content (not the null formula) is what gets replaced.
-      const value = data.lookIn === 'formulas' ? (sheet.getFormula(result.row, result.col) ?? sheet.getText(result.row, result.col)) : sheet.getText(result.row, result.col);
+      // TASK 70 / TASK 146: same target semantics as `collected()` — a value cell matches
+      // "Formulas" too, and the write goes back to the target the Look-in mode searched.
+      const value = this.targetText(data, sheet, result.row, result.col);
       if (value == null) continue;
       const next = String(value).replace(re, replacement);
-      if (data.lookIn === 'formulas' && String(value).startsWith('=')) sheet.setFormula(result.row, result.col, next); else sheet.setValue(result.row, result.col, next);
+      this.writeTarget(data, sheet, result.row, result.col, re, next, replacement);
       count++;
     }
     data.results = [];
-    data.resultsLabel = msg(this.designer, 'replacementsMade', 'All done, We made {0} replacements.', count);
+    // TASK 146 (find-go/replace OK): the trial reports Replace All through a message box —
+    // "All done, We made N replacements." on success, the cannot-find text when nothing matched —
+    // and leaves the Find and Replace dialog open.
+    this.designer.showMessageBox(count
+      ? msg(this.designer, 'replacementsMade', 'All done, We made {0} replacements.', count)
+      : msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 1);
     this.designer.invalidate();
     return count;
   }

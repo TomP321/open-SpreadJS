@@ -109,7 +109,10 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     const rule = sheet.conditionalFormats.getRules()[0];
     expect(rule.ruleType()).toBe(GC.Spread.Sheets.ConditionalFormatting.RuleType.cellValueRule);
     expect(rule.operator()).toBe(GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.greaterThan);
-    expect(Number(rule.value1())).toBe(100);
+    // TASK 146 battery (cf/highlightCellsRulesGreaterThan, official probe): the trial's quick rule
+    // answers `value1()==="=100"` and `formula()==="100"` — the dialog bound is a formula string.
+    expect(rule.value1()).toBe('=100');
+    expect(rule.formula()).toBe('100');
     const json = ruleJson(d.getWorkbook());
     expect(json.ruleType).toBe(1);
     expect(json.operator).toBe(2);

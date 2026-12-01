@@ -105,10 +105,10 @@ export class Table {
     return !!this.sheet;
   }
   writeHeaderValues(): void {
-    const header = this.headerIndex();
-    if (header < 0) return;
-    for (let c = 0; c < this.colCount; c++)
-      this.sheet.setValue(header, this.col + c, this.getColumnName(c));
+    // TASK 132 (trial `t132-unbound/boundAfter/fds`): a table header is never a stored
+    // cell — the trial answers the column name virtually (json `data` stays empty and
+    // no dirty rows appear). Only the display needs a repaint.
+    this.sheet?.invalidateLayout();
   }
   resetColumns(): void {
     this.columns = Array.from({ length: this.colCount }, (_, index) => {
@@ -389,10 +389,85 @@ export class Table {
   getBindingSource(): object | null {
     return (this.dataSource as object) ?? null;
   }
-  getDirtyRows(): unknown[] {
-    return [];
+  /** TASK 132: pending `getDirtyRows` snapshots keyed by data-row index. */
+  _dirtyOriginals = new Map<number, object>();
+  /** True when the cell is a data cell of this table and the table is data-bound. */
+  _isBoundDataCell(row: number, col: number): boolean {
+    if (!this.sheet || !this.boundRecords()) return false;
+    const data = this.dataRange();
+    return data.col <= col && col < data.col + data.colCount && data.row <= row && row < data.row + data.rowCount;
   }
-  clearPendingChanges(): void {}
+  /**
+   * TASK 132 (trial `t132-f40ba-live`): writing a header cell renames the column; a
+   * name collision renames the WRITTEN column to `value + 1-based position`
+   * (`10,10,10` -> `10,102,103`), and blanking a header renames it to `Column<id>`.
+   */
+  _setHeaderColumn(index: number, value: unknown): void {
+    const column = this.columns[index];
+    if (!column) return;
+    if (value === null || value === undefined || String(value) === '') {
+      column.name(`Column${column.id()}`);
+      return;
+    }
+    const suggested = String(value);
+    const taken = new Set(
+      this.columns
+        .filter((other) => other !== column)
+        .map((other) => String(other.name() ?? '').toLowerCase())
+        .filter((n) => n !== ''),
+    );
+    let name = suggested;
+    if (taken.has(name.toLowerCase())) {
+      name = `${suggested}${index + 1}`;
+      for (let bump = 2; taken.has(name.toLowerCase()); bump++) name = `${suggested}${index + 1}${bump}`;
+    }
+    column.name(name);
+    this._blankColumns.delete(index);
+  }
+  /**
+   * TASK 132 (trial `t132-unbound`): the header row IS the column name — a cell write
+   * to a table header renames the column instead of touching the cell store.
+   */
+  headerColumnAt(row: number, col: number): TableColumn | undefined {
+    const header = this.headerIndex();
+    if (header < 0 || row !== header || col < this.col || col >= this.col + this.colCount) return undefined;
+    return this.columns[col - this.col];
+  }
+  getDirtyRows(): { row: number; originalItem: unknown; item: unknown }[] {
+    const records = this.boundRecords();
+    if (!records || !this.sheet) return [];
+    // TASK 132 (trial `t132-q`): the dirty entries follow their RECORDS through
+    // table row inserts/deletes — enumerate the snapshots, not the sheet grid.
+    return [...this._dirtyOriginals.keys()]
+      .filter((index) => index < records.length)
+      .sort((a, b) => a - b)
+      .map((index) => {
+        const record = records[index];
+        return { row: index, originalItem: this._dirtyOriginals.get(index) ?? record ?? null, item: record ?? null };
+      });
+  }
+  /** Shift the dirty-record keys when data rows are inserted/removed. */
+  private _shiftDirtyRows(index: number, amount: number, remove: boolean): void {
+    if (!amount) return;
+    const end = index + amount;
+    const next = new Map<number, object>();
+    for (const [key, value] of this._dirtyOriginals) {
+      if (remove) {
+        if (key >= index && key < end) continue;
+        next.set(key >= end ? key - amount : key, value);
+      } else {
+        next.set(key >= index ? key + amount : key, value);
+      }
+    }
+    this._dirtyOriginals.clear();
+    for (const [key, value] of next) this._dirtyOriginals.set(key, value);
+  }
+  clearPendingChanges(): void {
+    this._dirtyOriginals.clear();
+    if (!this.sheet) return;
+    const data = this.dataRange();
+    for (const [r, c] of this.sheet.dirty.entries()) if (data.contains(r, c)) this.sheet.dirty.set(r, c, undefined);
+  }
   isTableLayoutDirty(): boolean {
     return false;
   }
@@ -415,23 +490,67 @@ export class Table {
     this.colCount = Math.max(1, this.columns.length);
     this.rowCount = records.length;
     this.sheet.suspendPaint(); this.sheet.suspendDirty();
-    try { this.writeHeaderValues(); const range = this.dataRange(); for (let r = 0; r < records.length; r++) for (let c = 0; c < this.columns.length; c++) { const path = String(this.columns[c].dataField() ?? this.columns[c].name() ?? ''); this.sheet.setValue(range.row + r, range.col + c, getPath(records[r], path)); } }
+    try {
+      // TASK 132 (trial `t132-d8`): bound data and header cells stay out of the cell
+      // store — the trial's sheet JSON of a bound table carries no values.
+      const data = this.dataRange();
+      this.filter.range = new Range(data.row, data.col, data.rowCount, data.colCount);
+      this.filter.extendedRange = this.filter.range;
+    }
     finally { this.sheet.resumeDirty(); this.sheet.resumePaint(); }
     this.sheet._tablesChanged();
   }
-  _bindingValue(row: number, col: number): { value: unknown } | undefined { const records = this.boundRecords(), range = this.dataRange(); if (!records || !range.contains(row, col)) return undefined; const record = records[row - range.row], column = this.columns[col - range.col]; return { value: record && column ? getPath(record, String(column.dataField() ?? column.name())) : null }; }
-  _setBindingValue(row: number, col: number, value: unknown): void { const records = this.boundRecords(), range = this.dataRange(); if (!records || !range.contains(row, col)) return; const record = records[row - range.row], column = this.columns[col - range.col]; if (record && column) setPath(record, String(column.dataField() ?? column.name()), value); }
+  _bindingValue(row: number, col: number): { value: unknown } | undefined {
+    const header = this.headerIndex();
+    if (header >= 0 && row === header && col >= this.col && col < this.col + this.colCount)
+      return { value: this.getColumnName(col - this.col) };
+    const records = this.boundRecords(), range = this.dataRange();
+    if (!records) return undefined;
+    if (!range.contains(row, col)) return undefined;
+    const record = records[row - range.row], column = this.columns[col - range.col];
+    if (!record || !column) return { value: null };
+    return { value: getPath(record, String(column.dataField() ?? column.name())) ?? null };
+  }
+  _setBindingValue(row: number, col: number, value: unknown): void {
+    const records = this.boundRecords(), range = this.dataRange(); if (!records || !range.contains(row, col)) return;
+    const index = row - range.row, record = records[index], column = this.columns[col - range.col];
+    if (record && column) {
+      // First pending change of the data row snapshots it for `getDirtyRows` (trial `t132-d4`).
+      if (!this._dirtyOriginals.has(index)) this._dirtyOriginals.set(index, { ...record });
+      setPath(record, String(column.dataField() ?? column.name()), value);
+    }
+  }
   bind(columns: TableColumn[], path?: string, dataSource?: object | string): this {
-    this.bindColumns(columns);
     if (path !== undefined) this.options.bindingPath = path;
-    if (dataSource !== undefined) this.dataSource = dataSource;
+    if (dataSource !== undefined) {
+      this.dataSource = dataSource;
+      // Trial `t132-boundAfter`: binding a fresh dataSource with autoGenerateColumns on
+      // rebuilds the columns from the data keys; the passed columns only survive when
+      // generation is switched off.
+      if (this.options.autoGenerateColumns) this.columns = [];
+      else this.columns = columns;
+    } else {
+      this.columns = columns;
+    }
     this._refreshBinding();
     return this;
   }
   bindColumns(columns: TableColumn[]): void {
-    this.columns = columns;
+    // TASK 132 (trial `t132-q7/q7b/q8`): a rebind replaces the column matched by
+    // column id in place; columns the call does not mention keep their binding at
+    // their position (they stay serialized, and an untouched auto column keeps its
+    // dataField as the header name).
+    this.columns = this.columns.map((column) => columns.find((c) => c.id() === column.id()) ?? column);
+    for (const column of columns) if (!this.columns.some((c) => c.id() === column.id())) this.columns.push(column);
     if (this.sheet) this.writeHeaderValues();
   }
+  /**
+   * TASK 132 (trial `t132-q4b/p2/p3`): the trial carries a `sort` method on Table; it
+   * answers `undefined` and reorders neither a bound table's records nor an unbound
+   * table's cells (the documented sorting entry points are `sheet.sortRange` and the
+   * row filter's `sortColumn`).
+   */
+  sort(_fields: unknown): void {}
 
   /* ---- table-scoped structural changes (trial-observed, probes f40c..f40e) ---- */
 
@@ -601,7 +720,9 @@ export class Table {
     if (header < 0) return;
     const used = new Set<string>();
     for (let c = 0; c < this.columns.length; c++) {
-      const value = this.sheet.getValue(header, this.col + c);
+      // TASK 132: read the STORED header cell (raw store), not the virtual display —
+      // the display mirrors the column names themselves.
+      const value = this.sheet.areas.get(0)?.cells.getValue(header, this.col + c);
       const name = value !== null && value !== undefined && String(value) !== '' ? String(value) : undefined;
       if (name === undefined) continue;
       const final = used.has(name) ? `${name}${c + 1}` : name;
@@ -639,7 +760,7 @@ export class Table {
     const usedNames = new Set(originalHeaders);
     for (let offset = 0; offset < amount; offset++) {
       const at = pos + offset;
-      const headerValue = header >= 0 ? sheet.getValue(header, this.col + at) : undefined;
+      const headerValue = header >= 0 ? (sheet.areas.get(0)?.cells.getValue(header, this.col + at) ?? null) : undefined;
       const leftName = at > 0 ? String(this.columns[at - 1].name() ?? '') : undefined;
       const name = headerValue !== null && headerValue !== undefined && String(headerValue) !== ''
         ? String(headerValue)
@@ -704,6 +825,10 @@ export class Table {
     if (pos + amount > this.rowCount && pos + amount > sheet.getRowCount() - this.row)
       throw this._rangeError('row');
     this._checkMoveConflict('row', this.row + pos, this.row + this.rowCount - 1, amount, this.col, this.col + this.colCount - 1);
+    // TASK 132 (trial `t132-d5`): a data-bound table keeps its records in step — an
+    // inserted data row splices an empty item into the source array.
+    { const records = this.boundRecords(); if (records) records.splice(pos, 0, ...Array.from({ length: amount }, () => ({} as Record<string, unknown>))); }
+    this._shiftDirtyRows(pos, amount, false);
     sheet._shiftRowsInColumns(this.row + pos, amount, this.col, this.col + this.colCount - 1, false);
     this._growRowCount(amount);
     if (this.options.showFooter && this.dataSource) this.writeFooterValues();
@@ -719,6 +844,9 @@ export class Table {
     // remaining data rows — the table keeps its header row, no "empty table" error.
     const amount = Math.min(requested, this.rowCount - start);
     this._checkMoveConflict('row', this.row + start + amount, this.row + this.rowCount - 1, -amount, this.col, this.col + this.colCount - 1);
+    // TASK 132 (trial `t132-d6`): deleting table data rows removes the bound records.
+    { const records = this.boundRecords(); if (records) records.splice(start, amount); }
+    this._shiftDirtyRows(start, amount, true);
     sheet._shiftRowsInColumns(this.row + start, amount, this.col, this.col + this.colCount - 1, true);
     this._growRowCount(-amount);
     sheet._tablesChanged();
@@ -749,8 +877,8 @@ export class Table {
     if (this.sheet) this.writeHeaderValues();
   }
   /** Internal: shifts table bounds after a row/column structural change. */
-  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
-    _shift(this, axis, index, amount, remove);
+  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean, resize = false): void {
+    _shift(this, axis, index, amount, remove, resize);
   }
 
   /** Resolved role style for a sheet cell; null when the cell is outside this table. */
@@ -889,6 +1017,10 @@ export class TableManager {
     const table = new Table(tableName, r, c, rc, cc, theme, options);
     table._attach(this.sheet);
     this.tables.push(table);
+    // TASK 134 battery 6b (`tableAdd`): the trial announces the header row of the new table —
+    // one `CellChanged` per header cell (value null).
+    if (table.options.showHeader !== false)
+      for (let ccIndex = 0; ccIndex < cc; ccIndex++) this.sheet.changed(r, c + ccIndex, 3, 'value', null, null);
     this.sheet._tablesChanged();
     return table;
   }
@@ -908,10 +1040,8 @@ export class TableManager {
       undefined,
       dataSource as object,
     );
-    rows.forEach((item, index) => {
-      for (let c = 0; c < columns.length; c++)
-        this.sheet.setValue(row + 1 + index, column + c, (item as JsonRecord)[columns[c]!]);
-    });
+    // TASK 132 (trial `t132-fds`): the records are never materialized into the cell
+    // store — header and data cells resolve through the binding.
     return table;
   }
   nextName(): string {
@@ -919,6 +1049,7 @@ export class TableManager {
     while (this.findByName(`Table${index}`)) index++;
     return `Table${index}`;
   }
+  private static readonly ViewArea = 3;
   all(): Table[] {
     return [...this.tables];
   }
@@ -939,8 +1070,19 @@ export class TableManager {
     const range = target.range();
     this.tables.splice(index, 1);
     if (!(options & 1)) {
-      for (const [row, col] of rangeCells(range))
-        if (row >= 0 && col >= 0) this.sheet.setValue(row, col, null);
+      // TASK 134 battery 6b (`tableRemove`): the trial reports EVERY cell of the table range
+      // as a `CellChanged` with value null — even cells that were already empty. `setValue`
+      // fires when a real value leaves the store (headers included); empty cells are announced
+      // explicitly so the trial's full range sweep is reproduced.
+      for (const [row, col] of rangeCells(range)) {
+        if (row < 0 || col < 0) continue;
+        const cell = this.sheet.area(3).cells.peek(row, col);
+        // the table is already detached here, so `setValue` fires exactly for cells that
+        // carry a stored value or formula; everything else is announced explicitly.
+        const willFire = (cell?.value !== undefined && cell.value !== null) || cell?.formula !== undefined;
+        this.sheet.setValue(row, col, null);
+        if (!willFire) this.sheet.changed(row, col, 3, 'value', cell?.value ?? null, null);
+      }
     }
     if (!(options & 2))
       for (const [row, col] of rangeCells(range))
@@ -994,8 +1136,8 @@ export class TableManager {
   _clear(): void {
     this.tables = [];
   }
-  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
-    for (const table of this.tables) table._shift(axis, index, amount, remove);
+  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean, resize = false): void {
+    for (const table of this.tables) table._shift(axis, index, amount, remove, resize);
   }
 }
 function* rangeCells(range: Range): Generator<[number, number]> {

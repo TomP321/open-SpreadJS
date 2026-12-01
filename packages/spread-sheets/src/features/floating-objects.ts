@@ -18,7 +18,10 @@ export class FloatingObject {
   }
   protected property(key: string, value?: unknown): unknown {
     if (value === undefined) return this.props[key];
-    if (['x', 'y', 'width', 'height'].includes(key) && (!Number.isFinite(value) || Number(value) < 0)) throw new RangeError(`Invalid floating object ${key}`);
+    // TASK 139 (battery `g3.shape_resize_cmd`, official `width`/`height` NaN after a resize
+    // dispatched without the documented `offsetWidth`/`offsetHeight`): the trial stores NaN
+    // sizes instead of rejecting them; only finite negatives stay invalid.
+    if (['x', 'y', 'width', 'height'].includes(key) && Number.isFinite(value) && Number(value) < 0) throw new RangeError(`Invalid floating object ${key}`);
     this.props[key] = value;
     if (['x', 'y', 'width', 'height'].includes(key)) this.origin = undefined;
     this._sheet?._view()?.schedule(); return this;
@@ -71,8 +74,20 @@ export class FloatingObject {
     const rows = this._sheet?._rowLayout(), cols = this._sheet?._columnLayout();
     if (!this.origin) {
       const x = Number(this.x()), y = Number(this.y()), endX = x + Number(this.width()), endY = y + Number(this.height());
-      const row = rows?.indexAtOffset(y) ?? Math.floor(y / 20), col = cols?.indexAtOffset(x) ?? Math.floor(x / 62), endRow = rows?.indexAtOffset(endY) ?? Math.floor(endY / 20), endCol = cols?.indexAtOffset(endX) ?? Math.floor(endX / 62);
-      this.origin = { row, col, dx: x - (cols?.prefixSum(col) ?? col * 62), dy: y - (rows?.prefixSum(row) ?? row * 20), endRow, endCol, endDx: endX - (cols?.prefixSum(endCol) ?? endCol * 62), endDy: endY - (rows?.prefixSum(endRow) ?? endRow * 20) };
+      // TASK 139 (battery `g3.shape_resize_cmd`, official `endRow 199/endRowOffset 20`,
+      // `endColumn 19/endColumnOffset 62`): with a NaN extent the trial clamps the end anchor to
+      // the LAST cell of the layout carrying the full size of that cell as offset.
+      const endAnchor = (v: number, layout: { indexAtOffset(v: number): number; prefixSum(end: number): number; count: number } | undefined, step: number): [number, number] => {
+        if (Number.isFinite(v)) {
+          const index = layout?.indexAtOffset(v) ?? Math.floor(v / step);
+          return [index, v - (layout?.prefixSum(index) ?? index * step)];
+        }
+        const last = Math.max(0, (layout?.count ?? 1) - 1);
+        return [last, (layout?.prefixSum(last + 1) ?? last * step + step) - (layout?.prefixSum(last) ?? last * step)];
+      };
+      const row = rows?.indexAtOffset(y) ?? Math.floor(y / 20), col = cols?.indexAtOffset(x) ?? Math.floor(x / 62);
+      const [endRow, endDy] = endAnchor(endY, rows, 20), [endCol, endDx] = endAnchor(endX, cols, 62);
+      this.origin = { row, col, dx: x - (cols?.prefixSum(col) ?? col * 62), dy: y - (rows?.prefixSum(row) ?? row * 20), endRow, endCol, endDx, endDy };
     }
     return this.origin;
   }

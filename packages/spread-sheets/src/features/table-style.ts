@@ -381,7 +381,7 @@ export class TableColumn {
   footerStyle(value?: string | Style): unknown { return this.prop('footerStyle', value); }
   toJSON(): JsonRecord {
     const result: JsonRecord = { id: this._id };
-    for (const key of ['dataField', 'name', 'value', 'formatter', 'cellType', 'headerStyle', 'dataStyle', 'footerStyle', 'dataAreaFormula', 'footerFormula']) {
+    for (const key of ['name', 'dataField', 'value', 'cellType', 'headerStyle', 'dataStyle', 'footerStyle', 'dataAreaFormula', 'footerFormula']) {
       const value = this.fields[key];
       if (value === undefined) continue;
       if (typeof value === 'function') continue;
@@ -390,13 +390,22 @@ export class TableColumn {
         result[jsonKey] = (value as { toJSON(): unknown }).toJSON();
       else result[jsonKey] = serializeValue(value);
     }
+    // TASK 132 (trial `t132-d7`): the trial serializes a column `formatter` inside
+    // `dataStyle` — merged so a hand-set dataStyle keeps its other properties.
+    const formatter = this.fields.formatter;
+    if (typeof formatter === 'string') {
+      const base = (result.dataStyle as JsonRecord | undefined) ?? {};
+      result.dataStyle = { ...base, formatter };
+    }
     return result;
   }
   fromJSON(data: object): void {
     const json = deserializeValue(data) as JsonRecord;
     if (json.id !== undefined) this._id = Number(json.id);
-    for (const key of ['dataField', 'name', 'formatter', 'cellType', 'headerStyle', 'dataStyle', 'footerStyle', 'dataAreaFormula', 'footerFormula'])
+    for (const key of ['name', 'dataField', 'formatter', 'cellType', 'headerStyle', 'dataStyle', 'footerStyle', 'dataAreaFormula', 'footerFormula'])
       if (json[key] !== undefined) this.fields[key] = json[key];
+    const dataStyle = json.dataStyle as JsonRecord | undefined;
+    if (dataStyle && typeof dataStyle.formatter === 'string' && this.fields.formatter === undefined) this.fields.formatter = dataStyle.formatter;
     if (json.footerValue !== undefined) this.fields.value = json.footerValue;
     if (json.value !== undefined && this.fields.value === undefined) this.fields.value = json.value;
   }

@@ -1,0 +1,487 @@
+// @vitest-environment jsdom
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * TASK 148 — how the Designer dialogs LOOK and RESPOND (frame geometry, visual states,
+ * keyboard, mouse). All expectations were measured black-box on the trial at apps/designer-compare
+ * `?side=official&platform=win` with real Playwright mouse/keyboard at 1400x900/1920x1080, light
+ * and dark (probe `.probe/t148/frame.spec.ts`, diff `.probe/t148/diff-*.txt`).
+ * This file pins the fixes jsdom can express (rules, DOM structure, focus behaviour); the pixel
+ * geometry itself is covered by that battery.
+ */
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import fs from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Designer } from '../src/index.js';
+import { stubCanvas2d } from './canvas-stub.js';
+import { DialogHost } from '../src/dialogs/DialogHost.js';
+import { RemoveDuplicatesBody, SortDialogBody } from '../src/dialogs/DataDialogs.js';
+import { SpecialRadio } from '../src/dialogs/GoToDialogs.js';
+import { CustomRadio } from '../src/dialogs/custom-widgets.js';
+import { FindOptionsToggle } from '../src/dialogs/FindDialog.js';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+// jsdom has no RangeClientRect — the Format Cells text-overflow probe needs an empty list (as in task121).
+if (!(Range.prototype as unknown as { getClientRects?: unknown }).getClientRects) {
+  (Range.prototype as unknown as { getClientRects: () => DOMRect[] }).getClientRects = () => [];
+}
+
+const css = fs.readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+const one = css.replace(/\s+/g, ' ');
+const ruleFor = (selector: string): string => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  // a rule may be written twice (base + a later TASK-148 override): merge all bodies.
+  const all = [...one.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'g'))];
+  return all.map((m) => m[1]).join(' ');
+};
+
+let host: HTMLElement;
+const roots: any[] = [];
+beforeEach(() => {
+  host = document.createElement('div');
+  document.body.append(host);
+});
+afterEach(() => {
+  act(() => roots.splice(0).forEach((r) => r.unmount()));
+  host.remove();
+});
+
+function mount(designer: any): void {
+  const root = createRoot(host);
+  roots.push(root);
+  act(() => root.render(React.createElement(DialogHost, { designer })));
+}
+
+function fakeDesigner(template: any, data: any = {}, name = 't148Dialog'): any {
+  return {
+    dialog: { name, template, data },
+    resources: {},
+    closeDialog: vi.fn(),
+    invalidate: vi.fn(),
+    refreshConditionalRuleManager: vi.fn(),
+  };
+}
+
+describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
+  it('renders the overlay as an EMPTY element before a modal dialog (opaque colour + opacity .3)', () => {
+    mount(fakeDesigner({ templateName: 't148', title: 'T', content: [{ type: 'TextEditor', bindingPath: 'v' }] }));
+    const overlay = host.querySelector('.gc-designer-dialog-overlay');
+    const dialog = host.querySelector('.gc-designer-dialog');
+    expect(overlay).not.toBeNull();
+    expect(dialog).not.toBeNull();
+    expect(overlay!.parentElement).toBe(dialog!.parentElement); // siblings, not nested
+    expect(overlay!.compareDocumentPosition(dialog!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // overlay first
+    expect(overlay!.children.length).toBe(0); // :empty — the dialog is NOT inside it
+    const rule = ruleFor('.gc-designer-dialog-overlay:empty');
+    expect(rule).toContain('background: #f0f0f0');
+    expect(rule).toContain('opacity: .3');
+    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay:empty { background: #141414; opacity: .3; }');
+  });
+
+  it('mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open)', () => {
+    mount(fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] }, {}, 'findDialogTemplate'));
+    expect(host.querySelector('.gc-designer-dialog-overlay')).toBeNull();
+    expect(host.querySelector('.gc-designer-dialog[data-template="findDialogTemplate"]')).not.toBeNull();
+  });
+
+  it('the real Find template is modeless', () => {
+    const src = fs.readFileSync(resolve(process.cwd(), 'src/dialogs/templates.ts'), 'utf8');
+    expect(src).toMatch(/const findTemplate: IDialogTemplate = \{[\s\S]{0,600}?modal: false/);
+  });
+
+  it('keeps the sheet-chrome dialog (Paste Special) nested in the centring overlay', () => {
+    mount(fakeDesigner({ templateName: 'pasteSpecialDialogTemplate', title: 'P', chrome: 'sheet', content: [] }));
+    const dialog = host.querySelector('.gc-dialog-sheet');
+    expect(dialog?.parentElement?.className).toContain('gc-designer-dialog-overlay');
+  });
+});
+
+describe('dialog frame: header, close, content, tabs paint the trial chrome', () => {
+  it('the header element itself carries the 14.5px/500 title font (trial computed style)', () => {
+    const rule = ruleFor('.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-header');
+    expect(rule).toContain('font-size: 14.5px');
+    expect(rule).toContain('font-weight: 500');
+  });
+  it('content and tabs paint the dialog surface (trial #fff / #292929), not transparent', () => {
+    expect(ruleFor('.gc-dialog-content')).toContain('background: var(--sjs-color-background)');
+    expect(ruleFor('.gc-designer-dialog .gc-dialog-tab')).toContain('background: var(--sjs-color-background)');
+  });
+  it('the close button keeps the default button font-size (the X is a 20px SVG), surface background, #000 colour', () => {
+    expect(one).toMatch(/\.gc-dialog-close \{ position: absolute;[^}]*background: var\(--sjs-color-background\); cursor: pointer; color: #000; \}/);
+    expect(one).not.toMatch(/\.gc-dialog-close \{[^}]*font-size: 20px/);
+  });
+  it('dark theme: the close BUTTON computes #000 and the SVG gets an explicit #d6d6d6 stroke (trial dark X stays light)', () => {
+    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; }');
+    expect(one).toMatch(/\.gc-designer-container\[data-theme="dark"\] \.gc-designer-dialog \.gc-dialog-close svg path[^{]*\{ stroke: #d6d6d6; \}/);
+  });
+  it('the trial shows NO pressed transform on dialog buttons (the old sub-pixel translate is gone)', () => {
+    expect(one).not.toMatch(/formatDialogTemplate"\] \.gc-dialog-button[^{]*\{[^}]*translate\(/);
+  });
+});
+
+describe('visual states: cursors and check-box colours (measured with real mouse moves)', () => {
+  it('combo field cursor is auto, the 19px dropdown button and the range picker are pointer', () => {
+    expect(ruleFor('.gc-custom-select-field')).toContain('cursor: auto');
+    expect(ruleFor('.gc-custom-select-arrow')).toContain('width: 19px');
+    expect(ruleFor('.gc-custom-select-arrow')).toContain('cursor: pointer');
+    expect(ruleFor('.gc-range-pick-button')).toContain('cursor: pointer');
+  });
+  it('the 16x19 check-box box is NOT pointer-cursor and keeps the #242424 foreground colour', () => {
+    expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
+    expect(one).toContain('.gc-custom-checkbox .gc-custom-checkbox-box, .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: var(--sjs-color-foreground); }');
+    // the trial's own rows compute `default` where the widget is a plain row (Go To Special) — ours matches per template:
+    expect(one).toContain('.gc-goto-check { cursor: default; }');
+  });
+});
+
+describe('dialog toolbar buttons: transparent, trial metrics, focus on open', () => {
+  it('CSS: no background/padding of its own, svg margin 5 + caption padding 3, 5px row gap, measured widths', () => {
+    const r = ruleFor('.gc-designer-dialog .gc-image-button');
+    expect(r).toContain('background: var(--sjs-color-background)');
+    expect(one).toContain('.gc-designer-dialog .gc-image-button:focus, .gc-designer-dialog .gc-image-button:focus-visible { outline: none; }');
+    expect(one).toContain('.gc-name-toolbar > button, .gc-name-toolbar > [role=button] { background: transparent; }');
+    expect(r).toContain('border-color: var(--sjs-color-stroke)');
+    expect(r).toContain('padding: 0');
+    expect(one).toContain('.gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }');
+    expect(one).toContain('.gc-designer-dialog .gc-image-button > span { padding: 3px; }');
+    expect(one).toContain('.gc-custom-sort-toolbar { gap: 5px; }');
+    for (const w of ['87.4px', '100.7px', '94px', '102px', '97px', '122px']) expect(one).toContain(`min-width: ${w}`);
+  });
+  it('Sort toolbar buttons are div[role=button][tabindex=-1] like the trial (never Tab stops, focus() on open yes)', () => {
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
+    const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const html = renderToStaticMarkup(React.createElement(SortDialogBody, { designer, data, update: () => undefined } as any));
+    expect(html).toContain('Add Level');
+    expect(html).toContain('Options...');
+    const tiCount = [...html.matchAll(/gc-image-button[^>]*tabindex="-1"/g)].length + [...html.matchAll(/tabindex="-1"[^>]*gc-image-button/g)].length;
+    expect(tiCount).toBeGreaterThanOrEqual(6);
+  });
+  it('opening the Sort dialog focuses "Add Level" (trial firstActive), not the header check box', () => {
+    const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const designer = fakeDesigner({ templateName: 'customSortDialogTemplate', title: 'S', content: [{ type: 'CustomSortBody' }] }, data);
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    (designer as any).getWorkbook = () => ({ getActiveSheet: () => sheet });
+    (designer as any).gc = {};
+    mount(designer);
+    const active = document.activeElement as HTMLElement;
+    expect(active.classList.contains('gc-image-button')).toBe(true);
+    expect(active.textContent).toContain('Add Level');
+  });
+  it('Sort combos: the CustomSelect field stretches to its fixed wrapper (trial 180/210/207px) in the 281/231/231 grid', () => {
+    expect(one).toContain('.gc-custom-sort-row { grid-template-columns: 281px 231px 231px; }');
+    expect(one).toContain('.gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }');
+  });
+});
+
+describe('keyboard: trial focus model', () => {
+  it('ArrowDown on a Format Cells category row moves the selection and BLURS (the trial re-renders; focus lands on BODY)', async () => {
+    const { FormatDialogContent } = await import('../src/dialogs/FormatDialog.js');
+    const designer: any = { resources: {}, getWorkbook: () => null, spreadsheet: null, invalidate: () => undefined };
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    let data: any = { category: 'General' };
+    const rerender = (): void => act(() => root.render(React.createElement(FormatDialogContent, { designer, data, update: (path: string, value: unknown) => { data = { ...data, [path]: value }; rerender(); } } as any)));
+    rerender();
+    const items = [...container.querySelectorAll('.gc-num-cat-item')] as HTMLElement[];
+    expect(items.length).toBeGreaterThan(1);
+    act(() => items[0]!.focus());
+    expect(document.activeElement).toBe(items[0]);
+    act(() => {
+      items[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    });
+    // the trial (measured afterArrow): the selection moved to Number AND document.activeElement is BODY;
+    // Enter/Escape must then NOT touch the dialog (its key handling is dialog-scoped).
+    expect(items[1]!.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(document.body);
+    act(() => root.unmount());
+    container.remove();
+  });
+  it('Escape with focus outside the dialog does not close it (trial behaviour, both dialog kinds)', () => {
+    const designer = fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] });
+    mount(designer);
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+  });
+});
+
+describe('widget parity', () => {
+  it('the Find Option toggle is named "Option" (trial aria-label); the arrows stay in the text', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    act(() => root.render(React.createElement(FindOptionsToggle, { data: {}, update: vi.fn(), designer: undefined as any })));
+    const btn = container.querySelector('.gc-find-options-button')!;
+    expect(btn.getAttribute('aria-label')).toBe('Option');
+    expect(btn.textContent).toBe('Option >>');
+    act(() => root.unmount());
+    container.remove();
+  });
+  it('Remove Duplicates rows: the trial role=checkbox boxes with the column names as aria-labels', () => {
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
+    const data = { hasHeaders: false, checked: [true, true, true], region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const html = renderToStaticMarkup(React.createElement(RemoveDuplicatesBody, { designer, data, update: () => undefined } as any));
+    // TASK 148 (real-event DOM probe on the trial): every row is the shared 16x19 `div[role=checkbox]`
+    // (tabIndex -1) with the label OUTSIDE the role element, keyed `checkbox:ColumnA` by the battery.
+    expect(html).toContain('role="checkbox"');
+    expect(html).toContain('aria-label="ColumnA"');
+    expect(html).toContain('aria-label="My data has headers"');
+    expect(html).toContain('tabindex="-1"');
+    expect(html).not.toContain('<input type="checkbox"');
+  });
+  it('New Name: 72px label column, 254px Refer-to input, 96px Comment (beats the generic 120px textarea min-height)', () => {
+    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
+    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-refers { width: 254px; }');
+    expect(one).toMatch(/\.gc-name-comment \{ height: 96px; min-height: 96px; max-height: 96px; \}/);
+  });
+});
+
+describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role boxes, hidden footer buttons)', () => {
+  it('CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling)', () => {
+    const html = renderToStaticMarkup(React.createElement(CustomRadio, { label: 'Entire row', checked: false, onChange: () => undefined }));
+    expect(html).toMatch(/<input type="radio" class="gc-radio-button" aria-label="Entire row"[^>]*>/);
+    expect(html).toContain('gc-custom-radio-label');
+    expect(html).not.toContain('role="radio"');
+    // the trial-measured computed styles of the input itself (border 0, transparent, cursor default)
+    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('width: 16px; height: 14px');
+    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('background: transparent');
+    expect(ruleFor('.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-goto-radio, .gc-designer-dialog input.gc-radio-button')).toContain('cursor: default');
+  });
+  it('Go To Special radios delegate to the same native input (trial input:radio keys)', () => {
+    const html = renderToStaticMarkup(React.createElement(SpecialRadio, { label: 'Notes', checked: true, onClick: () => undefined }));
+    expect(html).toContain('<input type="radio" class="gc-radio-button" aria-label="Notes"');
+    expect(html).toContain('gc-goto-radio');
+    expect(html).not.toContain('role="radio"');
+  });
+  it('a disabled check box computes cursor default, an enabled one auto (trial dataValidation vs the rest)', () => {
+    expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
+    expect(ruleFor('.gc-designer-dialog [role=checkbox][aria-disabled="true"]')).toContain('cursor: default');
+  });
+  it('the Find tab footer keeps the Replace buttons mounted-but-hidden (trial DOM: 5 buttons, first two 0x0)', () => {
+    const template = {
+      templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'what' }],
+      buttons: [
+        { text: 'Replace All', visibleWhen: 'replace' },
+        { text: 'Replace', visibleWhen: 'replace' },
+        { text: 'Find All' },
+        { text: 'Find Next', primaryWhenTab: ['find', 'replace'] },
+        { text: 'Close', buttonType: 'Cancel' },
+      ],
+    };
+    mount(fakeDesigner(template, { activeTab: 'find' }, 'findDialogTemplate'));
+    const buttons = [...host.querySelectorAll('.gc-dialog-footer button')] as HTMLButtonElement[];
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Replace All', 'Replace', 'Find All', 'Find Next', 'Close']);
+    expect(buttons[0]!.style.display).toBe('none');
+    expect(buttons[1]!.style.display).toBe('none');
+    expect(buttons[2]!.style.display).toBe('');
+    expect(buttons[0]!.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('Name Manager toolbar buttons are div[role=button] with the caption as aria-label (trial firstActive)', () => {
+    const designer = fakeDesigner({ templateName: 'nameManagerDialogTemplate', title: 'N', content: [{ type: 'NameManager' }] }, { names: [] }, 'nameManagerDialogTemplate');
+    designer.gc = {};
+    designer.getWorkbook = () => ({ getDefinedNameInfo: () => undefined, getActiveSheet: () => ({ name: 'Sheet1' }) });
+    designer.showNewName = vi.fn();
+    designer.confirmDeleteName = vi.fn();
+    mount(designer);
+    const newBtn = host.querySelector('.gc-name-toolbar [role=button]') as HTMLElement;
+    expect(newBtn.tagName).toBe('DIV');
+    expect(newBtn.getAttribute('aria-label')).toBe('New...');
+    expect(newBtn.tabIndex).toBe(0);
+    expect((host.querySelector('.gc-name-toolbar [role=button]:nth-child(2)') as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    // the trial focuses "New..." on open
+    expect(document.activeElement).toBe(newBtn);
+  });
+  it('CSS pins: Create Table range container, New Name 280x26 editor, Insert Function 510x30 row, dialog-root outline, dark disabled combo', () => {
+    expect(ruleFor('.gc-create-table-range-row')).toContain('width: 185px; height: 28px');
+    expect(ruleFor('.gc-create-table-range-row')).toContain('border: 1px solid var(--sjs-color-stroke)');
+    expect(ruleFor('.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor')).toContain('width: 280px; height: 26px');
+    expect(ruleFor('.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor .gc-name-refers')).toContain('height: 16px');
+    expect(ruleFor('.gc-function-search')).toContain('width: 510px; height: 30px');
+    expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
+    expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
+    expect(ruleFor('.gc-goto-check')).toContain('height: 20px');
+    expect(one).toContain('.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-custom-radio, .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-custom-radio { padding-left: 7px; }');
+    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }');
+    expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
+  });
+  it('the Create Table range input and picker carry the dialog title as accessible name (trial)', () => {
+    const src = fs.readFileSync(resolve(process.cwd(), 'src/dialogs/extra-templates.ts'), 'utf8');
+    expect(src).toMatch(/type: 'TextEditor', bindingPath: 'range', placeholder: sr\('createTable'\)/);
+    expect(src).toMatch(/type: 'RangePickButton', target: 'range', placeholder: sr\('createTable'\)/);
+  });
+});
+
+describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filter editor, option names', () => {
+  const mountedDesigners: any[] = [];
+  afterEach(() => { while (mountedDesigners.length) { try { mountedDesigners.pop()!.destroy?.(); } catch { /* stubbed jsdom */ } } });
+  const realDesigner = (): any => {
+    stubCanvas2d();
+    (globalThis as any).ResizeObserver ??= class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    };
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const d = new Designer(host) as any;
+    mountedDesigners.push(d);
+    return d;
+  };
+
+  it('opening a dialog while one is open STACKS it (trial: 2 .gc-designer-dialog + 2 overlays; Esc closes only the top)', () => {
+    const d = realDesigner();
+    d.showDialog('rowHeightDialogTemplate', { value: 20 }, () => undefined);
+    const first = d.dialog;
+    d.showDialog('columnWidthDialogTemplate', { value: 30 }, () => undefined);
+    const stack = d.stackedDialogs;
+    expect(stack.length).toBe(2); // bottom-first: the open rowHeight parks below the new columnWidth
+    expect(stack[0]).toBe(first);
+    expect(stack[1]).toBe(d.dialog);
+    expect(stack[1].name).toBe('columnWidthDialogTemplate');
+    // Escape on the top leaves the bottom one (the battery escClosed=false measurement)
+    d.closeDialog('columnWidthDialogTemplate', false);
+    expect(d.stackedDialogs.length).toBe(1);
+    expect(d.stackedDialogs[0]!.name).toBe('rowHeightDialogTemplate');
+    // and the parked bottom keeps its state object (no remount)
+    expect(d.stackedDialogs[0]!.data.value).toBe(20);
+  });
+
+  it('the SAME template re-executed while open stacks a second instance (trial: formatCells twice → 2 dialogs)', () => {
+    const d = realDesigner();
+    d.showDialog('formatDialogTemplate', {}, () => undefined);
+    const first = d.dialog;
+    d.showDialog('formatDialogTemplate', {}, () => undefined);
+    expect(d.stackedDialogs.length).toBe(2);
+    expect(d.stackedDialogs[0]).toBe(first);
+    expect(d.dialog).not.toBe(first); // fresh instance on top, the old one stays below
+  });
+
+  it('the modeless Find re-showed while open is raised in place (trial: `find` twice → ONE dialog)', () => {
+    const d = realDesigner();
+    d.openFind('find');
+    const first = d.dialog;
+    d.openFind('replace');
+    expect(d.stackedDialogs.length).toBe(1);
+    expect(d.dialog!.name).toBe('findDialogTemplate');
+    // the raised dialog keeps its identity (same nonce → the mounted DialogHost is NOT remounted…
+    expect(d.dialog!.nonce).toBe(first!.nonce);
+    // …but carries the NEW data (mode replace) so the body switches tabs
+    expect(d.dialog!.data.activeTab).toBe('replace');
+  });
+
+  it('a dialog parked below closes by its own name without touching the top (bottom close button)', () => {
+    const d = realDesigner();
+    d.showDialog('rowHeightDialogTemplate', {}, () => undefined);
+    d.showDialog('columnWidthDialogTemplate', {}, () => undefined);
+    d.closeDialog('rowHeightDialogTemplate', false);
+    expect(d.stackedDialogs.map((s: any) => s.name)).toEqual(['columnWidthDialogTemplate']);
+    expect(d.dialog!.name).toBe('columnWidthDialogTemplate');
+  });
+
+  it('Go To Special pitches (CSS pin, battery-measured trial y-values): levels rows 18.75/14.85 with margins 4.2/0, filters bottom 3.9', () => {
+    expect(ruleFor('.gc-goto-levels')).toContain('margin-top: 4.2px');
+    expect(ruleFor('.gc-goto-levels')).toContain('margin-bottom: 0');
+    expect(one).toMatch(/\.gc-goto-levels \.gc-goto-radio:first-child \{ height: 18\.75px; \}/);
+    expect(one).toMatch(/\.gc-goto-filters \{ margin-top: 6px; margin-bottom: 3\.9px; \}/);
+    // the radio row centres the 16px input margin-box at (h-16)/2+1 → pitches 21.0 / 16.8 / 14.9
+  });
+
+  it('the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes)', () => {
+    const r = ruleFor('.gc-name-filter-editor');
+    expect(r).toContain('position: fixed');
+    expect(r).toContain('left: 0');
+    expect(r).toContain('top: 0');
+    expect(r).toContain('width: 166px; height: 36px');
+    expect(r).toContain('color: #000'); // the trial computes black text/outline even in dark
+    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-name-filter-editor { color: #000; }');
+  });
+
+  it('Format Cells category options carry the visible caption as aria-label (trial firstActive aria "General")', async () => {    const { FormatDialogContent } = await import('../src/dialogs/FormatDialog.js');
+    const designer: any = { resources: {}, getWorkbook: () => null, spreadsheet: null, invalidate: () => undefined };
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    act(() => root.render(React.createElement(FormatDialogContent, { designer, data: { category: 'General' }, update: () => undefined } as any)));
+    const first = container.querySelector('.gc-num-cat-item') as HTMLElement;
+    expect(first.getAttribute('role')).toBe('option');
+    expect(first.getAttribute('aria-label')).toBe('General');
+    const number = container.querySelectorAll('.gc-num-cat-item')[1] as HTMLElement;
+    expect(number.getAttribute('aria-label')).toBe(number.textContent);
+    act(() => root.unmount());
+    container.remove();
+  });
+});
+
+describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport clamp (trial)', () => {
+  const pointer = (el: HTMLElement, type: string, x: number, y: number): void => {
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }));
+  };
+  const dragDesigner = (chrome?: string): any =>
+    fakeDesigner({ templateName: 't148Drag', title: 'D', chrome, content: [{ type: 'TextEditor', bindingPath: 'v' }] });
+
+  it('pointerdown+move on the header switches the dialog to explicit left/top and follows 1:1', () => {
+    mount(dragDesigner());
+    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
+    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
+    Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
+    act(() => {
+      pointer(header, 'pointerdown', 100, 100);
+      pointer(header, 'pointermove', 160, 140);
+    });
+    expect(dialog.style.getPropertyPriority('left')).toBe('important'); // beats the centreing !important rules
+    expect(dialog.style.getPropertyValue('margin')).toBe('0px');
+    expect(dialog.style.getPropertyValue('right')).toBe('auto');
+    expect(dialog.style.left).toBe('60px'); // jsdom rect is 0,0 — 160-100 follows the pointer exactly
+    expect(dialog.style.top).toBe('40px');
+    // release: a further move does NOT drag anymore
+    act(() => pointer(header, 'pointerup', 160, 140));
+    act(() => pointer(header, 'pointermove', 300, 300));
+    expect(dialog.style.left).toBe('60px');
+    // the header carries the trial `cursor: move` handle styling
+    expect(one).toMatch(/\.gc-designer-dialog:not\(\.gc-dialog-sheet\) > \.gc-dialog-header \{ cursor: move; user-select: none; touch-action: none; \}/);
+  });
+
+  it('the drag clamps the dialog fully inside the viewport at a 10px margin (trial edges 10,10 / vw-10, vh-10)', () => {
+    mount(dragDesigner());
+    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
+    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
+    Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
+    act(() => {
+      pointer(header, 'pointerdown', 100, 100);
+      pointer(header, 'pointermove', 5, 5); // hard towards the top-left
+    });
+    expect([dialog.style.left, dialog.style.top]).toEqual(['10px', '10px']);
+    act(() => pointer(header, 'pointermove', 950, 800)); // hard towards the bottom-right
+    expect([dialog.style.left, dialog.style.top]).toEqual([`${window.innerWidth - 200 - 10}px`, `${window.innerHeight - 150 - 10}px`]);
+  });
+
+  it('sheet-chrome dialogs never drag', () => {
+    mount(dragDesigner('sheet'));
+    const dialog = host.querySelector<HTMLElement>('.gc-dialog-sheet')!;
+    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    act(() => {
+      pointer(header, 'pointerdown', 100, 100);
+      pointer(header, 'pointermove', 200, 200);
+    });
+    expect(dialog.style.left).toBe('');
+  });
+  it('pointerdown on the close button does not start a drag', () => {
+    mount(dragDesigner());
+    const normal = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
+    const close = normal.querySelector<HTMLElement>('.gc-dialog-close')!;
+    act(() => {
+      pointer(close, 'pointerdown', 100, 100);
+      pointer(close, 'pointermove', 200, 200);
+    });
+    expect(normal.style.left).toBe('');
+  });
+});

@@ -16,7 +16,11 @@ import {
 /** Official Protect Sheet dialog: 18 permission checkboxes plus an optional password. */
 export function showProtectSheet(d: Designer, sheetArg?: Worksheet): void {
   const targetSheet = sheetArg ?? activeSheet(d);
-  d.showDialog(TemplateNames.ProtectSheetDialogTemplate ?? 'protectSheetDialogTemplate', {
+  const protectTemplate = TemplateNames.ProtectSheetDialogTemplate ?? 'protectSheetDialogTemplate';
+  d.showDialog(protectTemplate, {
+    // TASK 146 (protectSheet/ok, official probe): OK with a password does NOT close the dialog —
+    // the trial keeps Protect Sheet open (values intact) under the Confirm Password companion.
+    _keepOpenOnOk: true,
     password: '',
     allowSelectLockedCells: true, allowSelectUnlockedCells: true,
     formatCells: false, allowSort: false, allowFilter: false,
@@ -30,12 +34,14 @@ export function showProtectSheet(d: Designer, sheetArg?: Worksheet): void {
     const password = String(data.password ?? '');
     if (password) {
       d.showConfirmPassword((confirmed) => {
-        if (confirmed === null) return;
+        if (confirmed === null) return; // companion Cancel: Protect Sheet stays open (probe pw4).
         if (confirmed !== password) {
+          // probe pw4: the companion closes, an OK-only message box appears, Protect stays open.
           d.showMessageBox(messageText(d, 'confirmPasswordMismatch', 'Confirmation password is not identical.'), 'SpreadJS Designer', 3);
           return;
         }
         applySheetProtection(d, data, password, targetSheet);
+        if (typeof (d as { closeStackedDialog?: (name: string) => void }).closeStackedDialog === 'function') (d as { closeStackedDialog: (name: string) => void }).closeStackedDialog(protectTemplate);
       });
       return;
     }
@@ -100,35 +106,104 @@ export function clearSelectionCellType(d: Designer): void {
   d.invalidate();
 }
 /** Gallery names of the Cell Types dropdown that map to a core cell type.
- *  TASK 93: the d.ts contract lists CheckBoxList/RadioButtonList/ButtonList/
- *  Diagonal/DataObject/RangeTemplate as core `CellTypes` classes (implemented in
- *  the core long ago), so the whole "Cell Types" gallery applies real types now.
- *  Only the "Cell Dropdowns" gallery (calculator/color picker/date-time picker/
- *  list/month picker/slider/time picker/workflow/multi-column) lives in the
- *  cell-editors add-in package, which no drop-in app loads. */
-const GALLERY_CELL_TYPES: Record<string, string> = {
-  checkboxCellType: 'CheckBox', ribbonButtonButtonCellType: 'Button', comboBoxCellType: 'ComboBox',
-  hyperlinkCellType: 'HyperLink', fileUploadCellType: 'FileUpload',
-  rangeTemplateCellType: 'RangeTemplate', dataObjectCellType: 'DataObject',
-  diagonalCellType: 'Diagonal', checkboxListCellType: 'CheckBoxList',
-  radioListCellType: 'RadioButtonList', buttonListCellType: 'ButtonList',
+ *  TASK 135 battery (`.probe/t135/run-official-fixed2.json` keys `<cmd>.postOverlays`/`<cmd>.after.diff`):
+ *  measured on the official, the whole Cell Types gallery opens the type's SETTING dialog
+ *  on execute and touches no workbook cell (`after.diff` empty, `postOverlays` +1 dialog):
+ *  buttonListCellType -> "ButtonList CellType", checkboxCellType -> "CheckBox CellType",
+ *  checkboxListCellType -> "Checkbox List CellType", comboBoxCellType -> "ComboBox CellType",
+ *  dataObjectCellType -> "DataObject CellType", diagonalCellType -> "Diagonal CellType",
+ *  fileUploadCellType -> "File Upload", hyperlinkCellType -> "HyperLink CellType",
+ *  radioListCellType -> "Radio List CellType", rangeTemplateCellType -> "Range Template",
+ *  ribbonButtonButtonCellType -> "Button CellType";
+ *  dateTimePickerCellType/monthPickerCellType/timePickerCellType/sliderCellType/colorPickerCellType/
+ *  listCellType/calculatorCellType -> the shared "Format Cells" editor (cell dropdowns).
+ *  OK in the setting dialog applies the type over the selection; Cancel/Escape is the official's
+ *  no-op. The old TASK 93 note ("gallery applies real types" / "add-in notice") measured OUR side. */
+const GALLERY_CELL_TYPE_DIALOGS: Record<string, { template: string; title: string }> = {
+  buttonListCellType: { template: 'buttonListCellTypeDialogTemplate', title: 'ButtonList CellType' },
+  checkboxCellType: { template: 'checkboxCellTypeDialogTemplate', title: 'CheckBox CellType' },
+  checkboxListCellType: { template: 'checkboxListCellTypeDialogTemplate', title: 'Checkbox List CellType' },
+  comboBoxCellType: { template: 'comboBoxCellTypeDialogTemplate', title: 'ComboBox CellType' },
+  dataObjectCellType: { template: 'dataObjectCellTypeDialogTemplate', title: 'DataObject CellType' },
+  diagonalCellType: { template: 'diagonalCellTypeDialogTemplate', title: 'Diagonal CellType' },
+  fileUploadCellType: { template: 'fileUploadCellTypeDialogTemplate', title: 'File Upload' },
+  hyperlinkCellType: { template: 'hyperlinkCellTypeDialogTemplate', title: 'HyperLink CellType' },
+  radioListCellType: { template: 'radioListCellTypeDialogTemplate', title: 'Radio List CellType' },
+  rangeTemplateCellType: { template: 'rangeTemplateCellTypeDialogTemplate', title: 'Range Template' },
+  ribbonButtonButtonCellType: { template: 'buttonCellTypeDialogTemplate', title: 'Button CellType' },
 };
-/** Ribbon path of the Cell Types gallery (TASK 75): inserts the type over the selection;
- * types from the cell-editors add-in keep the M6b notice. */
+const GALLERY_FORMAT_EDITOR_TYPES = new Set([
+  'calculatorCellType', 'colorPickerCellType', 'dateTimePickerCellType', 'listCellType',
+  'monthPickerCellType', 'sliderCellType', 'timePickerCellType',
+]);
+/** Cell Types class name per gallery command (the dialog OK writes this type over the selection). */
+const GALLERY_CELL_TYPE_CLASS: Record<string, string> = {
+  buttonListCellType: 'ButtonList', checkboxCellType: 'CheckBox', checkboxListCellType: 'CheckBoxList',
+  comboBoxCellType: 'ComboBox', dataObjectCellType: 'DataObject', diagonalCellType: 'Diagonal',
+  fileUploadCellType: 'FileUpload', hyperlinkCellType: 'HyperLink', radioListCellType: 'RadioButtonList',
+  rangeTemplateCellType: 'RangeTemplate', ribbonButtonButtonCellType: 'Button',
+};
+/** Ribbon path of the Cell Types gallery (TASK 135): opens the type's setting dialog like
+ *  the official; OK applies the editor's result, Cancel/Escape leaves the sheet untouched. */
 export function applySelectionCellType(d: Designer, commandName: string): void {
-  const className = GALLERY_CELL_TYPES[commandName];
+  if (GALLERY_FORMAT_EDITOR_TYPES.has(commandName)) {
+    d.showFormatCells();
+    return;
+  }
+  const dialog = GALLERY_CELL_TYPE_DIALOGS[commandName];
   const cellTypes = cellTypesNamespace(d.gc);
-  const CellTypeCtor = className ? cellTypes[className] : undefined;
-  if (typeof CellTypeCtor !== 'function') {
+  const className = GALLERY_CELL_TYPE_CLASS[commandName];
+  const Ctor = className ? cellTypes[className] : undefined;
+  if (!dialog || typeof Ctor !== 'function') {
     d.showMessageBox(messageText(d, 'cellEditorsAddin', `NotImplemented: {0} requires the cell editors add-in.`, [commandName]), 'SpreadJS Designer', 1);
     return;
   }
+  // Prefill from the cell's current type of the same class, else from a fresh instance.
   const sheet = activeSheet(d);
-  for (const range of activeRanges(sheet))
-    for (let row = range.row; row < range.row + Math.max(1, range.rowCount); row++)
-      for (let col = range.col; col < range.col + Math.max(1, range.colCount); col++)
-        internals(sheet)._setStyleProperty(row, col, 'cellType', new CellTypeCtor());
-  d.invalidate();
+  const { row, col } = topCell(sheet);
+  const current = (() => {
+    const si = internals(sheet) as unknown as {
+      _getStyleProperty?: (row: number, col: number, prop: string) => unknown;
+    };
+    return typeof si._getStyleProperty === 'function'
+      ? (si._getStyleProperty(row, col, 'cellType') as Record<string, unknown> | null)
+      : null;
+  })();
+  const instance = new (Ctor as new () => Record<string, unknown>)();
+  /* TASK 144: the editable settings live on the instance itself (Diagonal, DataObject,
+   * RangeTemplate) or inside its `props` record (Button, CheckBox, ComboBox, the list
+   * types); show every plain setting except the identity/layout keys. */
+  const SETTING_SKIP = new Set(['typeName', 'props', 'sheet', 'row', 'col', 'rowCount', 'colCount', 'extra']);
+  const propsOf = (v: Record<string, unknown>): Record<string, unknown> =>
+    v.props && typeof v.props === 'object' ? (v.props as Record<string, unknown>) : {};
+  const fields = Array.from(new Set([
+    ...Object.keys(instance).filter((key) => !SETTING_SKIP.has(key) && ['string', 'number', 'boolean'].includes(typeof instance[key])),
+    ...Object.keys(propsOf(instance)).filter((key) => ['string', 'number', 'boolean'].includes(typeof propsOf(instance)[key])),
+  ]));
+  const data: Record<string, unknown> = { dialogTitle: dialog.title, cellTypeCommand: commandName };
+  for (const key of fields) {
+    const same = current && current.constructor === instance.constructor;
+    const fromCurrent = same ? (key in propsOf(current as Record<string, unknown>) ? propsOf(current as Record<string, unknown>)[key] : (current as Record<string, unknown>)[key]) : undefined;
+    const own = key in propsOf(instance) ? propsOf(instance)[key] : instance[key];
+    data[key] = same && fromCurrent !== undefined ? fromCurrent : own;
+    data[key] = typeof data[key] === 'string' || typeof data[key] === 'number' ? data[key] : String(data[key] ?? '');
+  }
+  d.showDialog(dialog.template, data, (submit: Record<string, unknown>) => {
+    const next = new (Ctor as new () => Record<string, unknown>)();
+    for (const key of fields) {
+      const raw = (submit as Record<string, unknown>)[key];
+      if (raw === undefined || raw === '') continue;
+      const target: Record<string, unknown> =
+        key in propsOf(next) ? propsOf(next) : (next as Record<string, unknown>);
+      const previous = target[key];
+      target[key] = typeof previous === 'number' ? Number(raw) : typeof previous === 'boolean' ? raw === true || raw === 'true' : raw;
+    }
+    for (const range of activeRanges(sheet))
+      for (let r = range.row; r < range.row + Math.max(1, range.rowCount); r++)
+        for (let c = range.col; c < range.col + Math.max(1, range.colCount); c++)
+          internals(sheet)._setStyleProperty(r, c, 'cellType', next);
+    d.invalidate();
+  });
 }
 export function clearSelectionCellDropdown(d: Designer): void {
   const sheet = activeSheet(d);
@@ -239,6 +314,15 @@ export function showDimensionDialog(d: Designer, axis: 'row' | 'column'): void {
   d.showDialog(template, { size }, (data) => {
     const value = Number(data.size);
     if (String(data.size).trim() && Number.isFinite(value) && value >= 0) d.runUndoable('setDimensionSize', { axis, value });
+  }, undefined, (data) => {
+    /* TASK 149 (ex/rowcol rh-neg/rh-abc/rh-empty, colwidth cw-abc, official): invalid input keeps
+     * the dialog open and shows the trial's message box (title 'SpreadJS Designer', OK only). */
+    const value = Number(data.size);
+    if (!String(data.size).trim() || !Number.isFinite(value) || value < 0) {
+      d.showMessageBox(messageText(d, 'dimensionValueInvalid', 'The value must be a number or dynamic size (number with star like 3*).'), 'SpreadJS Designer', 1);
+      return false;
+    }
+    return true;
   });
 }
 /**

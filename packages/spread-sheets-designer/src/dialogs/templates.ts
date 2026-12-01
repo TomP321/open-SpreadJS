@@ -213,7 +213,10 @@ const formatTemplate: IDialogTemplate = {
 const findTemplate: IDialogTemplate = {
   templateName: FIND_REPLACE_TEMPLATE,
   title: '${res.findDialog.title}',
-  modal: true,
+  // TASK 148 (trial DOM + real grid click with the dialog open): the trial's Find and Replace
+  // window is modeless — no overlay, the grid keeps working — so Esc/Enter only act while focus
+  // is inside it (measured: with focus on the body, Escape does NOT close it).
+  modal: false,
   content: [
     {
       type: 'TabControl',

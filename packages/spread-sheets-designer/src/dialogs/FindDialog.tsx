@@ -16,7 +16,9 @@ export function FindOptionsToggle({ data, update, designer }: { data: DialogData
   const option = (designer ? resolveText('${res.findDialog.option}', designer.resources) : '') || 'Option';
   return (
     <div className="gc-find-options-row">
-      <button type="button" className="gc-dialog-secondary gc-find-options-button" onClick={() => update('optionsOpen', !open)}>{open ? `${option} <<` : `${option} >>`}</button>
+      {/* TASK 148 (trial accessibility): the toggle button's accessible name is just "Option"
+        * (the `>>`/`<<` arrow is decoration in the text content). */}
+      <button type="button" className="gc-dialog-secondary gc-find-options-button" aria-label={option} onClick={() => update('optionsOpen', !open)}>{open ? `${option} <<` : `${option} >>`}</button>
     </div>
   );
 }
@@ -33,8 +35,10 @@ export function FindOptions({ data, update, designer }: { data: DialogData; upda
       <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={t(labelKey, labelFallback)} value={String(data[path] ?? items[0][1])} options={items.map(([text, value]) => ({ text, value }))} onChange={(next) => update(path, String(next))} />
     </div>
   );
+  // TASK 149 (ex/find matchcase/matchexactly/wildcards, official battery): the trial's option boxes
+  // carry the caption as the checkbox's accessible name (the earlier ours run could not click them).
   const box = (path: string, label: string): React.ReactElement => (
-    <label className="gc-dialog-checkbox" key={path}><input type="checkbox" checked={!!data[path]} onChange={(event) => update(path, event.target.checked)} /><span>{label}</span></label>
+    <label className="gc-dialog-checkbox" key={path}><input type="checkbox" aria-label={label} checked={!!data[path]} onChange={(event) => update(path, event.target.checked)} /><span>{label}</span></label>
   );
   return <div className="gc-find-options">
     <div className="gc-find-options-col">
@@ -43,7 +47,7 @@ export function FindOptions({ data, update, designer }: { data: DialogData; upda
       <div className="gc-find-option-checks">{box('matchCase', t('matchcase', 'Match case'))}{box('matchExactly', t('matchexactly', 'Match exactly'))}</div>
     </div>
     <div className="gc-find-options-col">
-      {field('lookIn', 'lookin', 'Look in:', [[t('values', 'Values'), 'values'], [t('formula', 'Formulas'), 'formulas']])}
+      {field('lookIn', 'lookin', 'Look in:', [[t('values', 'Values'), 'values'], [t('formula', 'Formulas'), 'formulas'], [t('cellTags', 'Cell Tags'), 'cellTags'], [t('comments', 'Comments'), 'comments'], [t('threadedComments', 'Threaded Comments'), 'threadedComments']])}
       <div className="gc-find-option-checks">{box('useWildcards', t('usewildcards', 'Use wildcards'))}{box('ignoreHidden', t('ignoreHidden', 'Ignore Hidden'))}</div>
     </div>
   </div>;
