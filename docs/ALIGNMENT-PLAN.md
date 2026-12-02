@@ -1,0 +1,909 @@
+# Piano di rientro – OpenSheets
+
+- Data audit: 2026-12-02
+- Branch base: main, rilascio 0.1.1 pubblicato (commit f4a74b1cfc79edc91bea5aa04fa3e8575e806d76)
+- Branch di lavoro: chore/allineamento-standard (già attivo; working tree iniziale pulito; niente fetch/push/nuovi branch).
+- Versione Sensei: non installata / ultima non verificabile sul registry aziendale; copia locale 0.2.0.
+
+## Sintesi
+Audit fasi 1–4, non esecuzione. 38 item: AGT 2, CFG 7, DEP 14, SEC 2, SENSEI 1, STD 12; P0 1, P1 33, P2 4. Il rischio principale è il cambio del contratto: **vince Sensei** rispetto alla compatibilità SpreadJS, con breaking e bump major esplicitamente accettati. Nomi @opensheets/* invariati, nessun GitHub Packages. Migrazione pnpm → npm workspaces obbligatoria. Nessuna modifica ai gate o al codice nella presente fase. Tutti gli item sono da fare (incluso SENSEI-01, oggi bloccato dal registry).
+
+## Baseline
+Ambiente: Node 20.20.2, pnpm 10.34.7, npm 10.8.2. Comandi consecutivi: pnpm run build, pnpm run lint, pnpm run typecheck, pnpm -r --no-bail test -- --maxWorkers=4, pnpm coverage:api. Nessun visual server avviato.
+
+- build=0 (exit code)
+- lint=0 (exit code)
+- typecheck=0 (exit code)
+- test=1 (exit code)
+- coverage=0 (exit code)
+- designer-retry=0 (exit code)
+
+**Esito consolidato:** build, lint, typecheck e coverage API verdi. Test ricorsivo: 8.377 test passati su 416 file, 1 test/file saltato, 22 workspace riusciti e uno fallito per il flake noto; retry del solo Designer riuscito (125 file, 1.106 test), quindi tutte le suite effettive verificate senza modifiche. Non si considera verde il primo comando ricorsivo in sé. I test visuali Playwright non sono stati avviati (porte riservate).
+
+**build** – estratto finale:
+~~~text
+apps/designer-compare build: dist/assets/index-26Ygcdh5.js                             6,427.81 kB │ gzip: 1,957.91 kB
+apps/designer-compare build: dist/assets/index-BUcPiJv-.js                             6,778.70 kB │ gzip: 1,950.22 kB
+apps/designer-compare build: ✓ built in 1m 47s
+apps/designer-compare build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/designer-compare build: - Using dynamic import() to code-split the application
+apps/designer-compare build: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+apps/designer-compare build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/designer-compare build: Done
+~~~
+
+**lint** – estratto finale:
+~~~text
+
+> opensheets@0.1.1 lint /home/ubuntu/HDD/spreadjs-refactor
+> eslint .
+
+~~~
+
+**typecheck** – estratto finale:
+~~~text
+.../spread-sheets-designer-resources-en typecheck: Done
+packages/compat typecheck: Done
+.../spread-sheets-designer-resources-it typecheck: Done
+apps/compare typecheck: Done
+apps/designer-compare typecheck$ tsc -p tsconfig.json
+examples/vite-designer typecheck$ tsc --noEmit
+examples/vite-designer typecheck: Done
+apps/designer-compare typecheck: Done
+~~~
+
+**test** – estratto finale:
+~~~text
+packages/compat test:    Duration  5.78s (transform 762ms, setup 0ms, collect 4.35s, tests 5.50s, environment 1ms, prepare 877ms)
+apps/compare test:  Test Files  2 passed (2)
+apps/compare test:       Tests  4 passed (4)
+apps/compare test:    Duration  6.03s (transform 4.56s, setup 0ms, collect 5.36s, tests 876ms, environment 1ms, prepare 369ms)
+.../spread-sheets-designer-resources-en test:  Test Files  1 passed (1)
+.../spread-sheets-designer-resources-en test:       Tests  2 passed (2)
+.../spread-sheets-designer-resources-en test:    Duration  8.19s (transform 5.86s, setup 0ms, collect 7.49s, tests 4ms, environment 0ms, prepare 329ms)
+.../spread-sheets-designer-resources-it test:  ✓ test/task122-coverage.test.ts (112 tests) 48ms
+.../spread-sheets-designer-resources-it test:  Test Files  3 passed (3)
+.../spread-sheets-designer-resources-it test:       Tests  125 passed (125)
+.../spread-sheets-designer-resources-it test:    Duration  8.75s (transform 6.41s, setup 0ms, collect 23.28s, tests 378ms, environment 1ms, prepare 621ms)
+apps/designer-compare test$ vitest run --passWithNoTests -- --maxWorkers=4
+apps/designer-compare test: No test files found, exiting with code 0
+ ERR_PNPM_RECURSIVE_FAIL  
+ ERROR  @opensheets/spread-sheets-designer@0.1.1 test: `vitest run -- --maxWorkers=4`
+Summary: 1 fails, 22 passes
+
+/home/ubuntu/HDD/spreadjs-refactor/packages/spread-sheets-designer:
+ ERROR  @opensheets/spread-sheets-designer@0.1.1 test: `vitest run -- --maxWorkers=4`
+Exit status 1
+~~~
+
+**coverage** – estratto finale:
+~~~text
+> opensheets@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor
+> pnpm --filter @opensheets/compat coverage:api
+> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor/packages/compat
+> tsx scripts/coverage.ts
+
+> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor/packages/compat
+> tsx scripts/coverage.ts
+
+Classes 207/207 (100.0%); methods 1796/1796 (100.0%); enums 252/252 (100.0%); declarations 1369/1369 (100.0%).
+~~~
+
+**designer-retry** – estratto finale:
+~~~text
+ ✓ test/task120-vfs-subtotals.test.ts (2 tests) 4ms
+ Test Files  125 passed (125)
+      Tests  1106 passed (1106)
+   Duration  63.52s (transform 16.10s, setup 0ms, collect 166.20s, tests 14.81s, environment 33.38s, prepare 11.44s)
+ Test Files  125 passed (125)
+      Tests  1106 passed (1106)
+   Start at  22:53:43
+   Duration  63.52s (transform 16.10s, setup 0ms, collect 166.20s, tests 14.81s, environment 33.38s, prepare 11.44s)
+
+~~~
+
+### Esito test per workspace
+~~~text
+packages/spread-sheets test:  Test Files  256 passed | 1 skipped (257)
+packages/spread-sheets test:       Tests  6768 passed | 1 skipped (6769)
+packages/spread-sheets-barcode test:  Test Files  2 passed (2)
+packages/spread-sheets-barcode test:       Tests  6 passed (6)
+packages/spread-sheets-charts test:  Test Files  1 passed (1)
+packages/spread-sheets-charts test:       Tests  4 passed (4)
+packages/spread-sheets-ganttsheet test:  Test Files  1 passed (1)
+packages/spread-sheets-ganttsheet test:       Tests  4 passed (4)
+packages/spread-sheets-pdf test:  Test Files  1 passed (1)
+packages/spread-sheets-pdf test:       Tests  4 passed (4)
+packages/spread-sheets-languagepackages test:  Test Files  1 passed (1)
+packages/spread-sheets-languagepackages test:       Tests  4 passed (4)
+packages/spread-sheets-pivot-addon test:  Test Files  1 passed (1)
+packages/spread-sheets-pivot-addon test:       Tests  4 passed (4)
+packages/spread-sheets-print test:  Test Files  1 passed (1)
+packages/spread-sheets-print test:       Tests  4 passed (4)
+packages/spread-sheets-io test:  Test Files  10 passed (10)
+packages/spread-sheets-io test:       Tests  55 passed (55)
+packages/spread-sheets-designer test:  Test Files  125 passed (125)
+packages/spread-sheets-designer test:       Tests  1106 passed (1106)
+packages/spread-sheets-react test:  Test Files  2 passed (2)
+packages/spread-sheets-react test:       Tests  10 passed (10)
+packages/spread-sheets-reportsheet-addon test:  Test Files  1 passed (1)
+packages/spread-sheets-reportsheet-addon test:       Tests  4 passed (4)
+packages/spread-sheets-resources-it test:  Test Files  1 passed (1)
+packages/spread-sheets-resources-it test:       Tests  6 passed (6)
+packages/spread-sheets-shapes test:  Test Files  1 passed (1)
+packages/spread-sheets-shapes test:       Tests  4 passed (4)
+packages/spread-sheets-slicers test:  Test Files  1 passed (1)
+packages/spread-sheets-slicers test:       Tests  4 passed (4)
+packages/spread-sheets-tablesheet test:  Test Files  1 passed (1)
+packages/spread-sheets-tablesheet test:       Tests  4 passed (4)
+apps/playground test: No test files found, exiting with code 0
+packages/spread-sheets-designer-react test: No test files found, exiting with code 0
+packages/compat test:  Test Files  4 passed (4)
+packages/compat test:       Tests  255 passed (255)
+apps/compare test:  Test Files  2 passed (2)
+apps/compare test:       Tests  4 passed (4)
+.../spread-sheets-designer-resources-en test:  Test Files  1 passed (1)
+.../spread-sheets-designer-resources-en test:       Tests  2 passed (2)
+.../spread-sheets-designer-resources-it test:  Test Files  3 passed (3)
+.../spread-sheets-designer-resources-it test:       Tests  125 passed (125)
+apps/designer-compare test: No test files found, exiting with code 0
+Summary: 1 fails, 22 passes
+~~~
+Prima esecuzione: tutti i test effettivamente eseguiti passano (core 6768, designer 1106). Il ricorsivo esce 1 per il flake noto del Designer: ReferenceError: window is not defined dopo teardown in test/task157-sheet-tabs.test.ts. Core calc/performance.test.ts passato (3/3), nessun retry necessario. Retry isolato del designer con pnpm --filter @opensheets/spread-sheets-designer test --maxWorkers=4: exit 0, 125 file e 1.106 test passati. Nessuna modifica ai test. Coverage API misura presenza delle dichiarazioni, non completezza comportamentale.
+
+### Artefatti pubblicabili (byte)
+Solo metadati da pack, nessuna lettura di bundle. Per evitare che prepack/postpack modifichino temporaneamente package.json, usare npm pack --dry-run --json --ignore-scripts con cache in /tmp. Il pack misura file, non valida riscrittura workspace dei manifesti. Nessuna app dist ispezionata. 19 pacchetti pubblicabili; compat è private, build di inventario non produce dist.
+
+| Pacchetto | dist byte | tarball byte | unpacked byte | file | skills | target export mancanti |
+|---|---:|---:|---:|---:|---|---|
+| @opensheets/spread-sheets-barcode | 5256 | 3482 | 10060 | 9 | no | — |
+| @opensheets/spread-sheets-charts | 5042 | 3554 | 10775 | 9 | no | — |
+| @opensheets/spread-sheets-designer-react | 11609 | 4646 | 16548 | 9 | no | — |
+| @opensheets/spread-sheets-designer-resources-en | 371844 | 79496 | 374896 | 8 | no | — |
+| @opensheets/spread-sheets-designer-resources-it | 1255088 | 291270 | 1259422 | 8 | no | — |
+| @opensheets/spread-sheets-designer | 12173243 | 3040176 | 13641123 | 11 | no | — |
+| @opensheets/spread-sheets-ganttsheet | 5102 | 3519 | 10872 | 9 | no | — |
+| @opensheets/spread-sheets-io | 846829 | 238550 | 852932 | 10 | no | — |
+| @opensheets/spread-sheets-languagepackages | 5234 | 3542 | 11381 | 9 | no | — |
+| @opensheets/spread-sheets-pdf | 5036 | 3531 | 10671 | 9 | no | — |
+| @opensheets/spread-sheets-pivot-addon | 5120 | 3573 | 10955 | 9 | no | — |
+| @opensheets/spread-sheets-print | 5044 | 3529 | 10764 | 9 | no | — |
+| @opensheets/spread-sheets-react | 48068 | 10968 | 52733 | 8 | no | — |
+| @opensheets/spread-sheets-reportsheet-addon | 5212 | 3528 | 11045 | 9 | no | — |
+| @opensheets/spread-sheets-resources-it | 70676 | 18041 | 76223 | 8 | no | — |
+| @opensheets/spread-sheets-shapes | 5062 | 3559 | 10803 | 9 | no | — |
+| @opensheets/spread-sheets-slicers | 5092 | 3551 | 10843 | 9 | no | — |
+| @opensheets/spread-sheets-tablesheet | 5102 | 3534 | 10928 | 9 | no | — |
+| @opensheets/spread-sheets | 12927938 | 3124225 | 12990001 | 23 | no | — |
+
+#### Elenco completo file e byte (pack)
+
+**@opensheets/spread-sheets-barcode**: `LICENSE.md` (1080); `README.md` (2160); `dist/gc.spread.sheets.barcode.cjs` (1955); `dist/gc.spread.sheets.barcode.d.cts` (44); `dist/gc.spread.sheets.barcode.d.ts` (44); `dist/gc.spread.sheets.barcode.esm.js` (565); `dist/gc.spread.sheets.barcode.min.js` (1324); `dist/gc.spread.sheets.barcode.umd.js` (1324); `package.json` (1564).
+
+**@opensheets/spread-sheets-charts**: `LICENSE.md` (1080); `README.md` (3118); `dist/gc.spread.sheets.charts.cjs` (1903); `dist/gc.spread.sheets.charts.d.cts` (44); `dist/gc.spread.sheets.charts.d.ts` (44); `dist/gc.spread.sheets.charts.esm.js` (513); `dist/gc.spread.sheets.charts.min.js` (1269); `dist/gc.spread.sheets.charts.umd.js` (1269); `package.json` (1535).
+
+**@opensheets/spread-sheets-designer-react**: `LICENSE.md` (1080); `README.md` (2008); `dist/gc.spread.sheets.designer.react.cjs` (2668); `dist/gc.spread.sheets.designer.react.d.cts` (695); `dist/gc.spread.sheets.designer.react.d.ts` (695); `dist/gc.spread.sheets.designer.react.esm.js` (1003); `dist/gc.spread.sheets.designer.react.js` (4253); `dist/gc.spread.sheets.designer.react.min.js` (2295); `package.json` (1851).
+
+**@opensheets/spread-sheets-designer-resources-en**: `LICENSE.md` (1080); `README.md` (534); `dist/gc.spread.sheets.designer.resource.en.min.js` (145); `dist/index.cjs` (1525); `dist/index.d.cts` (184859); `dist/index.d.ts` (184859); `dist/index.js` (456); `package.json` (1438).
+
+**@opensheets/spread-sheets-designer-resources-it**: `LICENSE.md` (1080); `README.md` (1816); `dist/gc.spread.sheets.designer.resource.it.min.js` (130717); `dist/index.cjs` (159611); `dist/index.d.cts` (403125); `dist/index.d.ts` (403125); `dist/index.js` (158510); `package.json` (1438).
+
+**@opensheets/spread-sheets-designer**: `LICENSE.md` (1080); `README.md` (1456); `dist/gc.spread.sheets.designer.all.min.js` (4429794); `dist/gc.spread.sheets.designer.cjs` (3553815); `dist/gc.spread.sheets.designer.d.cts` (318947); `dist/gc.spread.sheets.designer.d.ts` (318947); `dist/gc.spread.sheets.designer.esm.js` (3551740); `package.json` (1812); `styles/gc.spread.sheets.designer.dark.min.css` (487844); `styles/gc.spread.sheets.designer.light.min.css` (487844); `styles/gc.spread.sheets.designer.min.css` (487844).
+
+**@opensheets/spread-sheets-ganttsheet**: `LICENSE.md` (1080); `README.md` (3105); `dist/gc.spread.sheets.ganttsheet.cjs` (1916); `dist/gc.spread.sheets.ganttsheet.d.cts` (44); `dist/gc.spread.sheets.ganttsheet.d.ts` (44); `dist/gc.spread.sheets.ganttsheet.esm.js` (526); `dist/gc.spread.sheets.ganttsheet.min.js` (1286); `dist/gc.spread.sheets.ganttsheet.umd.js` (1286); `package.json` (1585).
+
+**@opensheets/spread-sheets-io**: `LICENSE.md` (1080); `README.md` (2156); `THIRD_PARTY_NOTICES.md` (1134); `dist/gc.spread.sheets.io.cjs` (176885); `dist/gc.spread.sheets.io.d.cts` (44); `dist/gc.spread.sheets.io.d.ts` (44); `dist/gc.spread.sheets.io.esm.js` (175140); `dist/gc.spread.sheets.io.min.js` (247358); `dist/gc.spread.sheets.io.umd.js` (247358); `package.json` (1733).
+
+**@opensheets/spread-sheets-languagepackages**: `LICENSE.md` (1080); `README.md` (3344); `dist/gc.spread.calcengine.languagepackages.cjs` (1946); `dist/gc.spread.calcengine.languagepackages.d.cts` (44); `dist/gc.spread.calcengine.languagepackages.d.ts` (44); `dist/gc.spread.calcengine.languagepackages.esm.js` (556); `dist/gc.spread.calcengine.languagepackages.min.js` (1322); `dist/gc.spread.calcengine.languagepackages.umd.js` (1322); `package.json` (1723).
+
+**@opensheets/spread-sheets-pdf**: `LICENSE.md` (1080); `README.md` (3051); `dist/gc.spread.sheets.pdf.cjs` (1903); `dist/gc.spread.sheets.pdf.d.cts` (44); `dist/gc.spread.sheets.pdf.d.ts` (44); `dist/gc.spread.sheets.pdf.esm.js` (513); `dist/gc.spread.sheets.pdf.min.js` (1266); `dist/gc.spread.sheets.pdf.umd.js` (1266); `package.json` (1504).
+
+**@opensheets/spread-sheets-pivot-addon**: `LICENSE.md` (1080); `README.md` (3161); `dist/gc.spread.pivot.pivottables.cjs` (1920); `dist/gc.spread.pivot.pivottables.d.cts` (44); `dist/gc.spread.pivot.pivottables.d.ts` (44); `dist/gc.spread.pivot.pivottables.esm.js` (530); `dist/gc.spread.pivot.pivottables.min.js` (1291); `dist/gc.spread.pivot.pivottables.umd.js` (1291); `package.json` (1594).
+
+**@opensheets/spread-sheets-print**: `LICENSE.md` (1080); `README.md` (3117); `dist/gc.spread.sheets.print.cjs` (1904); `dist/gc.spread.sheets.print.d.cts` (44); `dist/gc.spread.sheets.print.d.ts` (44); `dist/gc.spread.sheets.print.esm.js` (514); `dist/gc.spread.sheets.print.min.js` (1269); `dist/gc.spread.sheets.print.umd.js` (1269); `package.json` (1523).
+
+**@opensheets/spread-sheets-react**: `LICENSE.md` (1080); `README.md` (2080); `dist/gc.spread.sheets.react.min.js` (7216); `dist/index.cjs` (10630); `dist/index.d.cts` (10721); `dist/index.d.ts` (10721); `dist/index.js` (8780); `package.json` (1505).
+
+**@opensheets/spread-sheets-reportsheet-addon**: `LICENSE.md` (1080); `README.md` (3127); `dist/gc.spread.report.reportsheet.cjs` (1940); `dist/gc.spread.report.reportsheet.d.cts` (44); `dist/gc.spread.report.reportsheet.d.ts` (44); `dist/gc.spread.report.reportsheet.esm.js` (550); `dist/gc.spread.report.reportsheet.min.js` (1317); `dist/gc.spread.report.reportsheet.umd.js` (1317); `package.json` (1626).
+
+**@opensheets/spread-sheets-resources-it**: `LICENSE.md` (1080); `README.md` (2956); `dist/gc.spread.sheets.resources.it.min.js` (19618); `dist/index.cjs` (25597); `dist/index.d.cts` (836); `dist/index.d.ts` (836); `dist/index.js` (23789); `package.json` (1511).
+
+**@opensheets/spread-sheets-shapes**: `LICENSE.md` (1080); `README.md` (3116); `dist/gc.spread.sheets.shapes.cjs` (1908); `dist/gc.spread.sheets.shapes.d.cts` (44); `dist/gc.spread.sheets.shapes.d.ts` (44); `dist/gc.spread.sheets.shapes.esm.js` (518); `dist/gc.spread.sheets.shapes.min.js` (1274); `dist/gc.spread.sheets.shapes.umd.js` (1274); `package.json` (1545).
+
+**@opensheets/spread-sheets-slicers**: `LICENSE.md` (1080); `README.md` (3120); `dist/gc.spread.sheets.slicers.cjs` (1915); `dist/gc.spread.sheets.slicers.d.cts` (44); `dist/gc.spread.sheets.slicers.d.ts` (44); `dist/gc.spread.sheets.slicers.esm.js` (525); `dist/gc.spread.sheets.slicers.min.js` (1282); `dist/gc.spread.sheets.slicers.umd.js` (1282); `package.json` (1551).
+
+**@opensheets/spread-sheets-tablesheet**: `LICENSE.md` (1080); `README.md` (3154); `dist/gc.spread.sheets.tablesheet.cjs` (1916); `dist/gc.spread.sheets.tablesheet.d.cts` (44); `dist/gc.spread.sheets.tablesheet.d.ts` (44); `dist/gc.spread.sheets.tablesheet.esm.js` (526); `dist/gc.spread.sheets.tablesheet.min.js` (1286); `dist/gc.spread.sheets.tablesheet.umd.js` (1286); `package.json` (1592).
+
+**@opensheets/spread-sheets**: `CARLITO-OFL.txt` (4424); `LICENSE.md` (1080); `README.md` (1525); `THIRD_PARTY_NOTICES.md` (2643); `dist/chunk-BKJ7CGTG.esm.js` (191); `dist/gc.spread.sheets.all.min.js` (2617530); `dist/gc.spread.sheets.cjs` (4464125); `dist/gc.spread.sheets.d.cts` (548970); `dist/gc.spread.sheets.d.ts` (549079); `dist/gc.spread.sheets.esm.js` (4238309); `dist/gc.spread.sheets.internals.cjs` (137923); `dist/gc.spread.sheets.internals.d.cts` (5775); `dist/gc.spread.sheets.internals.d.ts` (5775); `dist/gc.spread.sheets.internals.js` (136917); `dist/web-fonts-data-OXRH74Q3.esm.js` (223344); `package.json` (2076); `styles/gc.spread.sheets.css` (49793); `styles/gc.spread.sheets.excel2013darkGray.css` (87); `styles/gc.spread.sheets.excel2013lightGray.css` (87); `styles/gc.spread.sheets.excel2013white.css` (87); `styles/gc.spread.sheets.excel2016black.css` (87); `styles/gc.spread.sheets.excel2016colorful.css` (87); `styles/gc.spread.sheets.excel2016darkGray.css` (87).
+
+## Esito audit
+| Area | Esito | Nota |
+|---|---|---|
+| 2.1 Sensei | KO | Non installato, fonte locale 0.2.0, latest privato non verificato |
+| 2.2 dipendenze | KO | Tabelle sotto; upgrade major separati |
+| 2.2 sicurezza prod | OK | Zero High/Critical; un moderate |
+| 2.3 agentico | KO | AGENTS presente, CLAUDE creato in fase 4, skill aziendali/consumer mancanti |
+| 2.4 standard | KO | Conflitti strutturali e contrattuali, vedi matrice |
+| 2.5 config | parziale | Tooling proprio, baseline e inventario; template aziendale non disponibile |
+
+### Fonte effettiva degli standard
+Letti README, AGENTS del repo, guidelines/_common e guidelines/lib (nove skill: workflow, commits, code-style, components, structure, theme, lib-docs, lib-release, task-types; quattro comuni più cinque lib). CLI copia _common poi lib, sovrascrive AGENTS e .claude/skills; CLAUDE non toccato, importa @AGENTS.md. Il package.json esporta bin e files bin/guidelines/CHANGELOG, nessun preset tsconfig/eslint/vite: tooling appartiene a create-riskapp-app. Non inventare extends. Scope aziendale e pubblicazione GitHub Packages sono eccezioni esplicitamente decise.
+
+### Dipendenze – evidenza registry
+pnpm outdated -r --format json (exit 1: aggiornamenti disponibili); npm view <pkg> version con cache /tmp per ogni voce. Dopo migrazione: npm outdated --json e npm audit --omit=dev --json.
+| Pacchetto | Current | Wanted | Latest | Salto |
+|---|---|---|---|---|
+| @mescius/spread-sheets | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-barcode | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-charts | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-datacharts-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-designer | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-designer-react | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-designer-resources-en | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-ganttsheet | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-io | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-languagepackages | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-pdf | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-pivot-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-print | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-react | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-reportsheet-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-shapes | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-slicers | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @mescius/spread-sheets-tablesheet | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| @noble/ciphers | 1.3.0 | 1.3.0 | 2.4.0 | major |
+| @noble/hashes | 1.8.0 | 1.8.0 | 2.4.0 | major |
+| @playwright/test | 1.65.0 | 1.65.0 | 1.65.2 | patch/minor |
+| @types/node | 22.20.5 | 22.20.5 | 26.6.11 | major |
+| @types/react | 18.3.31 | 18.3.31 | 19.3.3 | major |
+| @types/react-dom | 18.3.7 | 18.3.7 | 19.3.0 | major |
+| eslint | 10.14.0 | 10.14.0 | 10.16.0 | patch/minor |
+| fflate | 0.8.2 | 0.8.2 | 0.8.3 | patch/minor |
+| jsdom | 26.1.0 | 26.1.0 | 31.0.1 | major |
+| react | 18.3.1 | 18.3.1 | 19.3.1 | major |
+| react-dom | 18.3.1 | 18.3.1 | 19.3.1 | major |
+| tsup | 8.5.1 | 8.5.1 | 9.0.0 | major |
+| typescript | 5.9.3 | 5.9.3 | 7.0.2 | major |
+| typescript-eslint | 8.72.1 | 8.72.1 | 8.74.0 | patch/minor |
+| vite | 6.4.5 | 6.4.5 | 8.4.1 | major |
+| vitest | 3.2.7 | 3.2.7 | 5.1.2 | major |
+
+Peer: @mescius/* = * nei plugin (troppo permissivo, da restringere a range testato); React/DOM >=16.8 nei wrapper ma dev 18.3.1, designer e designer-react dependencies ^18.3.1 (duplicazione); antd/dayjs mancanti. Compat e compare pin 19.2.5 intenzionale.
+
+### Sicurezza
+pnpm audit --prod --json exit 1: 50 dipendenze, 1 moderate, 0 high, 0 critical, 0 low. pnpm audit --json: 408, 1 low, 6 moderate, 1 high, 3 critical. Catene in JSON e pnpm why -r; fflate e vitest diretti, gli altri advisory sono transitivi (il primo nodo dopo il workspace identifica la dipendenza diretta); advisories dev non bloccanti; nessun test di exploit.
+| Pacchetto | Severità | Advisory | Catena | Fix indicato |
+|---|---|---|---|---|
+| esbuild | low | GHSA-g7r4-m6w7-qqqr | .>tsup>esbuild | >=0.28.1 |
+| fflate | moderate | GHSA-px8p-9vwx-vf98 | packages__spread-sheets-io>fflate | >=0.8.3 |
+| vitest | moderate | GHSA-82fw-gwwq-j7x9 | .>vitest | >=4.1.11 |
+| @vitest/mocker | moderate | GHSA-82fw-gwwq-j7x9 | .>vitest>@vitest/mocker | >=4.1.11 |
+| tinypool | critical | GHSA-5gmw-xhrv-c9v3 | .>vitest>tinypool | >=2.1.1 |
+| tinypool | critical | GHSA-85c8-ppgw-ccpr | .>vitest>tinypool | >=2.1.2 |
+| @vitest/mocker | moderate | GHSA-qxg6-89mg-rqv8 | .>vitest>@vitest/mocker | >=4.1.12 |
+| minimatch | moderate | GHSA-g3hv-75wg-m249 | .>eslint>minimatch | >=11.0.1 |
+| cross-spawn | critical | GHSA-ghv9-86vm-4v8m | .>eslint>cross-spawn | >=7.1.0 |
+| ws | high | GHSA-37g9-w4hg-h9qr | .>jsdom>ws | >=8.23.0 |
+| minimatch | moderate | GHSA-c859-jr93-m5j4 | .>eslint>minimatch | >=11.0.8 |
+
+### Matrice standard (guide lib + common)
+| Regola | Esito | Evidenza / item |
+|---|---|---|
+| Stack Vite/React/TS/vite-plugin-dts e peer | violata in parte | TS presente; tsup e peer mancanti: CFG-04, STD-04 |
+| lib / src, barrel, named export, estensioni, export type | violata | src/index, default GC, STD-02/03 |
+| Tema ereditato, token, slot/render | violata | designer theme-default.ts, STD-05 |
+| FC e props, Ant Design, responsabilità singola, map, composizione, prop drilling, compound per necessità | violata | wrapper classi e designer app.tsx:25/33 funzioni con props inline, markup div a :51/54, STD-04/08 |
+| Layout scalabile, tabelle useXxxTableColumns, modali/drawer destroyOnHidden | parziale / da verificare per UI | STD-05/08; canvas non è tabella antd equivalente |
+| Context + hook + provider, hook pubblico ristretto, privato completo, generics e IoC ove applicabile | violata in parte | API imperativa GC, Designer store.ts già parzialmente conforme ma interno, STD-08 |
+| any/as, interface/type, 100 righe, ternari, switch, naming, memo | violata in parte | props.ts, file monolitici; resto review per modulo STD-07/09 |
+| useEffect | violata | Designer ribbon e app STD-06 |
+| Date/valute dayjs/Intl/antd/taco | parziale / conflitto | motore Excel calc/values.ts:231 serialToDate(): Date; STD-10 |
+| Vitest logica pura, hook, playground/StrictMode | parziale | test diffusi, wrapper designer passWithNoTests, CFG-02/STD-11 |
+| JSDoc ogni export, README esempi, Failure Modes, AGENTS locali | parziale | README e AGENTS root presenti, AGT-01/02, STD-11 |
+| CHANGELOG Unreleased, prima/dopo, semver e release developer | parziale | changelog presente senza Unreleased, STD-12 |
+| Workflow un task, impact prima CR, DoD lint/build, CLAUDE; commit inglesi | parziale | AGENTS test/typecheck, CLAUDE mancante prima audit; STD-12 |
+| Scope @riskapp-it e GitHub packages | non applicabile per decisione | @opensheets/* invariato |
+| Peer altre lib @riskapp-it | non applicabile attualmente | nessuna dipendenza runtime RiskApp |
+| Flat vs feature-based | convenzione | preservare sotto-domini complessi, STD-02 |
+
+## Inventario configurazioni
+| File | Stato | Item |
+|---|---|---|
+| `.editorconfig` | OK | — |
+| `.gitignore` | OK | — |
+| `.npmrc` | da migrare | STD-01 |
+| `apps/compare/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/compare/playwright.config.ts` | ottimizzabile | CFG-01 |
+| `apps/compare/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/compare/vite.config.ts` | OK / alias intenzionali | DEP-12 |
+| `apps/compare/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `apps/designer-compare/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/designer-compare/playwright.config.ts` | ottimizzabile | CFG-01 |
+| `apps/designer-compare/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/designer-compare/vite.config.ts` | OK / alias intenzionali | DEP-12 |
+| `apps/designer-compare/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `apps/dropin-check/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/a-vite-core/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/a-vite-core/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/b-vite-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/b-vite-react/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/c-vite-designer/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/c-vite-designer/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/d-cjs-node/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/d-cjs-node/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/e-umd-script/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/f-umd-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/g-vite-barcode/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/g-vite-barcode/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/h-vite-addons/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/h-vite-addons/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/z-official-addons/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/z-official-addons/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/z-official-barcode/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/z-official-barcode/tsconfig.json` | ottimizzabile | CFG-03 |
+| `apps/dropin-check/templates/z-official-designer/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/z-official-react-umd/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/dropin-check/templates/z-official-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/playground/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `apps/playground/tsconfig.json` | ottimizzabile | CFG-03 |
+| `eslint.config.mjs` | flat OK, esclusioni da riesaminare | CFG-02/03 |
+| `examples/script-tag-umd/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `examples/vite-core/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `examples/vite-core/tsconfig.json` | ottimizzabile | CFG-03 |
+| `examples/vite-designer/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `examples/vite-designer/tsconfig.json` | ottimizzabile | CFG-03 |
+| `examples/vite-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `examples/vite-react/tsconfig.json` | ottimizzabile | CFG-03 |
+| `package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/compat/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/compat/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-barcode/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-barcode/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-barcode/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-charts/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-charts/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-charts/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-designer-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-designer-react/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-designer-react/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-designer-resources-en/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-designer-resources-en/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-designer-resources-en/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-designer-resources-en/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `packages/spread-sheets-designer-resources-it/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-designer-resources-it/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-designer-resources-it/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-designer-resources-it/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `packages/spread-sheets-designer/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-designer/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-designer/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-designer/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `packages/spread-sheets-ganttsheet/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-ganttsheet/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-ganttsheet/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-io/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-io/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-io/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-languagepackages/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-languagepackages/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-languagepackages/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-pdf/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-pdf/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-pdf/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-pivot-addon/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-pivot-addon/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-pivot-addon/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-print/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-print/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-print/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-react/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-react/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-react/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-reportsheet-addon/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-reportsheet-addon/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-reportsheet-addon/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-resources-it/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-resources-it/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-resources-it/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-resources-it/vitest.config.ts` | OK / aggiornare major | DEP-05 |
+| `packages/spread-sheets-shapes/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-shapes/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-shapes/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-slicers/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-slicers/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-slicers/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets-tablesheet/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets-tablesheet/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets-tablesheet/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `packages/spread-sheets/package.json` | ottimizzabile | STD-01, CFG-05/06 |
+| `packages/spread-sheets/tsconfig.json` | ottimizzabile | CFG-03 |
+| `packages/spread-sheets/tsup.config.ts` | obsoleta rispetto stack | CFG-04 |
+| `pnpm-lock.yaml` | da migrare | STD-01 |
+| `pnpm-workspace.yaml` | da migrare | STD-01 |
+| `tsconfig.base.json` | ottimizzabile | CFG-03 |
+| package-lock.json | manca | STD-01 |
+| .nvmrc / engines | manca | CFG-01 |
+| CI/CD, publish workflow | manca | CFG-07 |
+| Prettier, stylelint, babel, postcss/tailwind, browserslist, storybook, hook, renovate/dependabot, .npmignore | manca / applicabilità da valutare | CFG-07 |
+
+Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed eslint --print-config packages/spread-sheets/src/index.ts; build eseguita con config correnti. TypeScript strict e ES2022 moderni; CJS/UMD motivati dal drop-in originario, no clean per race documentata; CSS/font e entry internals nel core. Ostacoli monorepo: risoluzione alias, dipendenze fissate, bundling React, wildcard export, registrazione globale e finalize specifici. Non assumere che ogni sideEffects:true sia errore.
+
+## Item
+
+### SENSEI-01 – Acquisire e sincronizzare Sensei
+- Categoria: SENSEI
+- Priorità: P0 (bloccante)
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: Assente nei manifesti e nel lock; copia locale 0.2.0; npm view @riskapp-it/frontend-sensei version sul registry pubblico restituisce E404, CLI bin/index.js e guide _common/lib; registry privato non configurato.
+- Azione: Ottenere accesso autorizzato; verificare latest, installare come devDependency nel root; salvaguardare le regole clean-room e gate in CLAUDE.md/AGENTS locali prima di npx frontend-sensei lib; rivedere diff.
+- Criterio di accettazione: Versione verificata, lock aggiornato, nove skill riskapp-* e AGENTS generato, vincoli OpenSheets preservati.
+- Dipende da: —
+- Rischi/note: Non sovrascrivere alla cieca AGENTS.md; coordinare il bootstrap con STD-01.
+
+### SEC-01 – Aggiornare fflate
+- Categoria: SEC
+- Priorità: P2
+- Sforzo: S
+- Stato: [ ] da fare
+- Evidenza: Audit prod: moderate GHSA-px8p-9vwx-vf98, IO → fflate 0.8.2, fix >=0.8.3; pnpm why conferma diretto.
+- Azione: Aggiornare a 0.8.3 o successiva compatibile e testare import/export ZIP/XLSX.
+- Criterio di accettazione: Audit prod senza advisory fflate; test IO verdi.
+- Dipende da: SENSEI-01
+- Rischi/note: Nessuna modifica contrattuale prevista.
+
+### SEC-02 – Bonificare advisory tooling
+- Categoria: SEC
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: Audit completo: 3 critical (due tinypool, uno cross-spawn), 1 high ws; vedi tabella sicurezza.
+- Azione: Aggiornare i diretti Vitest, ESLint, jsdom/tsup; usare override solo se compatibile e motivato, ricontrollare catene.
+- Criterio di accettazione: Audit completo ripetuto; critical/high dev risolti oppure eccezione documentata.
+- Dipende da: DEP-01, DEP-04, DEP-05, DEP-10
+- Rischi/note: Non sono P0 produzione.
+
+### DEP-01 – Upgrade patch/minor tooling
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: S
+- Stato: [ ] da fare
+- Evidenza: Outdated: Playwright, ESLint, typescript-eslint; tabella sotto.
+- Azione: Aggiornare singolarmente o in gruppo compatibile; mantenere fixture e soglie.
+- Criterio di accettazione: Build/lint/typecheck/test e raccolta test Playwright verdi. Audit cross-spawn/minimatch dopo upgrade.
+- Dipende da: SENSEI-01
+- Rischi/note: Nessuna modifica contrattuale prevista.
+
+### DEP-02 – Valutare patch del riferimento ufficiale
+- Categoria: DEP
+- Priorità: P2
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 18 pacchetti Mescius 19.2.5 → 19.2.6; pin contrattuale.
+- Azione: Con supervisore decidere se aggiornare insieme oracle e d.ts; altrimenti mantenere pin motivato.
+- Criterio di accettazione: Inventario API e confronto black-box coerenti, nessuna modifica ai gate.
+- Dipende da: SENSEI-01
+- Rischi/note: Il riferimento attuale è deliberatamente fisso: non aggiornare automaticamente.
+
+### DEP-03 – Major @noble/ciphers
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 1.3.0 → 2.4.0 (IO)
+- Azione: Verificare API e runtime ESM/crypto, aggiornare isolatamente.
+- Criterio di accettazione: Test cifratura e round-trip IO, confronto artefatti.
+- Dipende da: SENSEI-01
+- Rischi/note: Potenziale breaking, bump major se cambia API.
+
+### DEP-04 – Major jsdom
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 26.1.0 → 31.0.1
+- Azione: Verificare requisiti Node e teardown, aggiornare ambienti test.
+- Criterio di accettazione: Test DOM/Designer verdi e audit.
+- Dipende da: SENSEI-01
+- Rischi/note: Solo dev; attenzione flake.
+
+### DEP-05 – Major Vitest
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 3.2.7 → 5.1.2
+- Azione: Leggere migrazione major, aggiornare config/worker.
+- Criterio di accettazione: Tutte le suite e performance verdi; audit tinypool.
+- Dipende da: SENSEI-01
+- Rischi/note: Solo dev; non toccare gate.
+
+### DEP-06 – Major React
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 18.3.1 → 19.3.1
+- Azione: Migrare React e tipi in modo coordinato con React DOM.
+- Criterio di accettazione: Test StrictMode, wrapper, cleanup e pack consumer.
+- Dipende da: SENSEI-01
+- Rischi/note: breaking, bump major
+
+### DEP-07 – Major React DOM
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 18.3.1 → 19.3.1
+- Azione: Migrare createRoot, mount/unmount e tipi insieme alla coppia React.
+- Criterio di accettazione: Test mount/unmount e assenza runtime duplicati.
+- Dipende da: SENSEI-01
+- Rischi/note: breaking, bump major
+
+### DEP-08 – Major @noble/hashes
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 1.8.0 → 2.4.0 (core e IO)
+- Azione: Migrare import e requisiti ESM/Node, isolare aggiornamento.
+- Criterio di accettazione: Test hash e IO, verifica formati pubblicati.
+- Dipende da: SENSEI-01
+- Rischi/note: Potenziale breaking, bump major se cambia contratto.
+
+### DEP-09 – Major @types/node
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 22.20.5 → 26.6.11
+- Azione: Allineare ai runtime deliberati, verificare API delle versioni supportate.
+- Criterio di accettazione: Typecheck su runtime supportato.
+- Dipende da: SENSEI-01
+- Rischi/note: Solo dev; latest non implica runtime supportato.
+
+### DEP-10 – Major tsup
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 8.5.1 → 9.0.0
+- Azione: Valutare transizione diretta a Vite con CFG-04 invece di doppia migrazione; verificare audit esbuild.
+- Criterio di accettazione: Build e pack equivalenti oppure differenze deliberate.
+- Dipende da: SENSEI-01
+- Rischi/note: Potenziale breaking, bump major per output incompatibile.
+
+### DEP-11 – Major TypeScript
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 5.9.3 → 7.0.2
+- Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
+- Criterio di accettazione: Typecheck e test consumer ESM/CJS.
+- Dipende da: SENSEI-01
+- Rischi/note: Potenziale breaking, bump major per tipi incompatibili.
+
+### DEP-12 – Major Vite
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 6.4.5 → 8.4.1
+- Azione: Verificare runtime, plugin alias e migrazione bundler.
+- Criterio di accettazione: Build app e librerie, confronto oracle senza cambiare soglie.
+- Dipende da: SENSEI-01
+- Rischi/note: Solo dev oggi, attenzione output futuro.
+
+### DEP-13 – Major @types/react
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 18.3.31 → 19.3.3
+- Azione: Migrare tipi JSX e ref, coordinare con runtime React; verificare regressioni isolatamente.
+- Criterio di accettazione: Typecheck e fixture React consumer.
+- Dipende da: DEP-06
+- Rischi/note: breaking, bump major se cambiano props/ref pubblici
+
+### DEP-14 – Major @types/react-dom
+- Categoria: DEP
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: 18.3.7 → 19.3.0
+- Azione: Migrare tipi mount/portal e allinearli con runtime.
+- Criterio di accettazione: Typecheck e fixture React DOM.
+- Dipende da: DEP-07, DEP-13
+- Rischi/note: breaking, bump major se cambiano tipi pubblici
+
+### STD-01 – Migrare a npm workspaces
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Tipo: errore (anche configurazione)
+- Evidenza: Root packageManager pnpm@10.34.7; pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc store-dir; manca package-lock.json; workspace:* e workspace alias, link: negli esempi nei manifesti.
+- Azione: Migrare workspace, lock e script; risolvere alias locali e ordine topologico senza confondere riferimento ufficiale e nostro; coordinare installazione Sensei; eliminare hook riscrittura quando non necessario.
+- Criterio di accettazione: npm ci, npm run build/lint/typecheck/test e baseline prima/dopo, npm pack e consumer smoke; npm outdated e npm audit --omit=dev.
+- Dipende da: SENSEI-01
+- Rischi/note: Nomi @opensheets/* invariati, niente GitHub Packages; potenziale breaking per risoluzione peer.
+
+### CFG-01 – Normalizzare runtime e script
+- Categoria: CFG
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: errore
+- Evidenza: Node 20.20.2, npm 10.8.2; engines e .nvmrc assenti; app Playwright usa pnpm dev, Firefox path assoluto.
+- Azione: Dichiarare runtime comune compatibile con major finali; rendere path configurabile, sostituire comandi pnpm e verificare script dichiarati.
+- Criterio di accettazione: npm ci e script su ambiente pulito; playwright --list senza avviare porte.
+- Dipende da: STD-01, DEP-09, DEP-12
+- Rischi/note: Nessun cambio API; possibile cambio Node minimo.
+
+### CFG-02 – Correggere baseline e copertura dei controlli
+- Categoria: CFG
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: errore
+- Evidenza: Lint esclude props.ts/generated/oracle; designer-compare tsconfig include src e vite.config ma non test; wrapper designer e risorse usano passWithNoTests; test ricorsivo: flake noto dopo teardown Designer, tutte le asserzioni passano.
+- Azione: Verificare esclusioni motivate e cleanup asincrono nei test Designer; aggiungere controlli dove mancanti senza toccare oracle supervisor-authored né indebolire gate; correggere errori preesistenti verificati.
+- Criterio di accettazione: Lint/typecheck/test completi, nessuna esclusione nuova per mascherare errori.
+- Dipende da: STD-01
+- Rischi/note: Solo controlli; non modificare gate.
+
+### CFG-03 – Rendere configurazioni TS e lint condivisibili
+- Categoria: CFG
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: obsolescenza
+- Evidenza: tsconfig.base strict ES2022 Bundler skipLibCheck false; esempi duplicano opzioni, CJS fixture node10, resources-it usa baseUrl e paths al core; flat ESLint già presente; nessun preset sensei esportato.
+- Azione: Dopo upgrade consolidare base compatibili, mantenere fixture indipendenti, rivalutare node10/baseUrl e import estesi; allineare regole lint e tooling approvato.
+- Criterio di accettazione: tsc --showConfig e eslint --print-config; typecheck su tutti i workspace e fixture.
+- Dipende da: DEP-11, STD-01
+- Rischi/note: Possibile modifica dei tipi pubblicati; bump major se incompatibili.
+
+### CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts
+- Categoria: CFG
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Tipo: obsolescenza
+- Evidenza: 19 tsup.config.ts e finalize custom; Sensei lib prescrive Vite + vite-plugin-dts.
+- Azione: Con tooling owner migrare un pacchetto pilota poi gli altri; gestire entry lib/main.ts, externals, generazione tipi e output versionati; non copiare configurazioni inesistenti.
+- Criterio di accettazione: Build/lint/test/typecheck; pack ed export map confrontati per ogni pacchetto.
+- Dipende da: DEP-10, DEP-12, STD-02
+- Rischi/note: breaking, bump major; formati, tipi e script-tag possono cambiare.
+
+### CFG-05 – Ottimizzare output, sideEffects e tree shaking
+- Categoria: CFG
+- Priorità: P2
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: ottimizzazione
+- Evidenza: Quasi tutti sideEffects:true, wrapper React false; designer noExternal React/scheduler; ESM+CJS+IIFE; wildcard dist.
+- Azione: Misurare tree shaking con consumer minimo; distinguere registrazioni globali da moduli puri; minificare coerentemente, valutare entry modulari e sourcemap; non rimuovere side effect necessari.
+- Criterio di accettazione: Misure prima/dopo e test registrazioni, import/require e script-tag; nessun aumento non motivato.
+- Dipende da: CFG-04, STD-03, STD-04
+- Rischi/note: breaking, bump major se elimina formati/subpath; non impostare false indiscriminatamente.
+
+### CFG-06 – Ripulire confezionamento e build stale
+- Categoria: CFG
+- Priorità: P2
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: ottimizzazione
+- Evidenza: prepack/postpack riscrivono manifesti workspace; tsup clean:false per race documentata, wrapper config commenta workaround tipi tsup.
+- Azione: Rendere clean unico e deterministico, eliminare workaround solo dopo verifica; validare tutti i target exports e whitelist files.
+- Criterio di accettazione: Due build consecutive identiche, pack senza artefatti stale o sorgenti involontarie.
+- Dipende da: CFG-04, STD-01
+- Rischi/note: Possibile change artefatto, bump major se subpath scompare.
+
+### CFG-07 – Integrare tooling e CI standard
+- Categoria: CFG
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Tipo: errore
+- Evidenza: Nessun workflow .github tracciato, Prettier, hook o bot; .editorconfig presente. Sensei delega config a create-riskapp-app.
+- Azione: Ottenere template aziendale approvato e introdurre CI npm ci, lint, build, test e pack; valutare formatter e bot senza imporre standard non presenti.
+- Criterio di accettazione: CI riproducibile, niente pubblicazione automatica non autorizzata.
+- Dipende da: STD-01
+- Rischi/note: Nessun rename o GitHub Packages; workflow di release da concordare.
+
+### STD-02 – Riorganizzare lib/main.ts e import locali
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Tutti i pacchetti usano src/index.ts(x), playground apps/playground; import locali spesso .js (src/index.ts core) anziché .ts/.tsx come esempi Sensei; barrel aggregati.
+- Azione: Separare lib e playground src per pacchetto o soluzione workspace approvata; named barrel esplicito con tipi separati, import estesi, spostare test/entry preservando confini.
+- Criterio di accettazione: Inventario export e compilazione; nessun import lib → src; test verdi.
+- Dipende da: STD-01
+- Rischi/note: breaking, bump major
+
+### STD-03 – Eliminare default export pubblico
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Core src/index.ts:404 e designer src/index.ts:13 export default GC; designer-react src/index.tsx:42 export default Designer; API GC aggregata.
+- Azione: Esporre named GC e simboli pubblici espliciti, migrare consumer ed esempi; rivalutare CJS/globali.
+- Criterio di accettazione: Nessun default export pubblico, esempi prima/dopo, conformance aggiornata solo su autorizzazione supervisore.
+- Dipende da: STD-02
+- Rischi/note: breaking, bump major
+
+### STD-04 – Allineare stack React, Ant Design e peer
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Core framework-agnostico; Designer usa React proprio; wrapper classi React.Component, antd/dayjs assenti e React duplicata in dependencies designer/designer-react.
+- Azione: Definire confine motore puro/UI React; adottare antd e dayjs peer, React/DOM peer esternalizzati; allineare range testati, niente duplicati. Usare FC<XxxProps>, composizione, props antd estese.
+- Criterio di accettazione: Consumer con una sola istanza React; peer installabili e test UI/API; canvas resta solo dove antd non ha equivalente.
+- Dipende da: DEP-06, DEP-07, DEP-13, DEP-14, STD-02
+- Rischi/note: breaking, bump major
+
+### STD-05 – Tema e layout da ConfigProvider
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Designer src/theme-default.ts, styles.css e markup custom; core styles/* e temi propri sono parte del contratto drop-in.
+- Azione: Adottare token, style slot e render prop; sostituire UI con Ant Design, verificare responsive, troncamento e dialog destroyOnHidden.
+- Criterio di accettazione: Verifica tema consumer, resize, dialog e performance; prerequisito approvazione per cambi visuali incompatibili.
+- Dipende da: STD-04
+- Rischi/note: breaking, bump major
+
+### STD-06 – Rimuovere useEffect
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Designer app.tsx:40, ribbon/controls.tsx:719, ribbon/ribbon.tsx:31/59 e pivot-panel.tsx.
+- Azione: Derivare valori nel render, handler o useSyncExternalStore; lifecycle con ref callback/store, cleanup esplicito.
+- Criterio di accettazione: Nessun useEffect non conforme, StrictMode e test cleanup.
+- Dipende da: STD-04
+- Rischi/note: breaking, bump major
+
+### STD-07 – Suddividere file monolitici
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Core interaction.ts 3669 righe, workbook.ts 1654, worksheet.ts 1467; designer ribbon/menus.tsx 3469, designer.ts 1793; soglia ~100.
+- Azione: Spezzare per responsabilità in tranche, motivare eccezioni generate/dati indivisibili; mantenere comportamento, test e benchmark ad ogni tranche.
+- Criterio di accettazione: Inventario file >100 righe con motivazione o estrazione, performance e API verificate.
+- Dipende da: STD-02
+- Rischi/note: breaking, bump major per conflitti con API/namespace drop-in
+
+### STD-08 – Adottare context + hook + componenti
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Wrapper src/index.tsx classi SpreadSheets/Worksheet/Column; Designer src/store.ts ha già DesignerContext/useDesigner/useDesignerVersion con useSyncExternalStore e throw, ma non esportati dal barrel; nessun lib/main.ts.
+- Azione: Esporre provider/context e hook pubblici, hook privati mutabili separati, throw fuori provider, provider estendibile; spostare stato trasversale, map complessi e colonne in componenti/hook.
+- Criterio di accettazione: Test hook, provider, accessi programmatici e assenza prop drilling; benchmark no rerender su celle.
+- Dipende da: STD-04, STD-06
+- Rischi/note: breaking, bump major
+
+### STD-09 – Adeguare stile TypeScript e naming
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: props.ts:85/143/150 any; designer dialogs/number-format.ts:164 gc:any; lint esclude props e generated.
+- Azione: Sostituire any con unknown/generics, motivare as, interface oggetti/type union, nomi parlanti, niente ternari annidati e switch oltre 3 rami; callback onX/handleX; memo solo motivato.
+- Criterio di accettazione: Lint e typecheck, review campionata ed inventario residui; test comportamenti.
+- Dipende da: STD-02
+- Rischi/note: breaking, bump major per restrizioni dei tipi pubblici
+
+### STD-10 – Allineare date e formattazione
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Core motore calc e formati Excel usa Date/seriali e ssf; date sono parte di I/O e API Workbook.
+- Azione: Usare dayjs e locale nella UI, Intl.NumberFormat per lettura; valutare InputCurrency/Percent taco per input UI, distinguere artefatti Excel e semantica seriali.
+- Criterio di accettazione: Test date, timezone, locale, valute, round-trip Excel.
+- Dipende da: STD-04
+- Rischi/note: breaking, bump major se contratto date/valute cambia
+
+### STD-11 – Documentare e testare export pubblici
+- Categoria: STD
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: README e CHANGELOG esistono, inventario API ampio; mancano barrel Sensei e documentazione sistematica per tutti export.
+- Azione: JSDoc originale per ogni export, README TSX/peer, esempi prima/dopo; test logica pura e hook e verifica playground.
+- Criterio di accettazione: Ogni export documentato e testato, coverage API e STATUS aggiornati.
+- Dipende da: STD-03, STD-08
+- Rischi/note: Non copiare JSDoc ufficiale.
+
+### STD-12 – Adeguare workflow/release
+- Categoria: STD
+- Priorità: P1
+- Sforzo: S
+- Stato: [ ] da fare
+- Evidenza: CHANGELOG segue Keep a Changelog ma parte da 0.1.1, non [Unreleased]; commit richiesti oggi in italiano con prefisso, Sensei prevede inglese senza prefisso.
+- Azione: Creare Unreleased e categorie; migrazioni prima/dopo; workflow un sotto-task alla volta, analisi CR prima di modifiche, bump/tag/release solo sviluppatore.
+- Criterio di accettazione: Changelog e CLAUDE coerenti, npm lint/build e test come DoD.
+- Dipende da: SENSEI-01
+- Rischi/note: Questi due commit seguono richiesta esplicita utente; nomi pacchetti e registry invariati.
+
+### AGT-01 – Predisporre istruzioni agentiche
+- Categoria: AGT
+- Priorità: P1
+- Sforzo: M
+- Stato: [ ] da fare
+- Evidenza: AGENTS.md unico e specifico; manca CLAUDE.md pre-audit e .claude/skills/riskapp-*; sync sovrascrive AGENTS.
+- Azione: Dopo sync preservare vincoli in CLAUDE e AGENTS locali per core, calc, designer e IO; usare @AGENTS.md e check versione skill.
+- Criterio di accettazione: Nove skill aziendali aggiornate e AGENTS locali per moduli complessi; checklist riprendibile.
+- Dipende da: SENSEI-01, STD-12
+- Rischi/note: Non perdere clean-room e test integrity.
+
+### AGT-02 – Pubblicare skill dei consumatori
+- Categoria: AGT
+- Priorità: P1
+- Sforzo: L
+- Stato: [ ] da fare
+- Evidenza: Nessuna skills/ nei manifesti files o tarball; guide Sensei lib-docs prescrivono skills/<dominio>/SKILL.md.
+- Azione: Scrivere setup, API, React/provider, add-on, I/O, failure mode Wrong/Correct; in ogni package skills/ con frontmatter name/description, includere files: skills (pubblicazione diretta, non copia dist necessaria).
+- Criterio di accettazione: npm pack --dry-run --json per tutti i pacchetti: skills presenti, esempi testati e coerenti con API finali.
+- Dipende da: STD-11, CFG-06, AGT-01
+- Rischi/note: Solo documentazione.
+
+## Ordine di esecuzione consigliato
+Sensei per primo (installazione da coordinare con npm workspaces: evitare un secondo lock concorrente; se necessario anticipare STD-01 come prerequisito tecnico della sola installazione); nessuna sicurezza P0, moderate fflate fix piccolo anticipato. Upgrade isolati, React e React DOM accoppiati. STD-01 e STD-02 anticipati rispetto alle config che ne dipendono, STD-03/04 prerequisiti al bundling. Per ogni item eseguire baseline pertinente più build/lint/typecheck/test prima di chiudere; non modificare soglie né test per farli passare.
+
+1. SENSEI-01 – Acquisire e sincronizzare Sensei
+2. SEC-01 – Aggiornare fflate
+3. DEP-01 – Upgrade patch/minor tooling
+4. DEP-02 – Valutare patch del riferimento ufficiale
+5. DEP-03 – Major @noble/ciphers
+6. DEP-08 – Major @noble/hashes
+7. DEP-09 – Major @types/node
+8. DEP-04 – Major jsdom
+9. DEP-05 – Major Vitest
+10. DEP-06 – Major React
+11. DEP-07 – Major React DOM
+12. DEP-13 – Major @types/react
+13. DEP-14 – Major @types/react-dom
+14. DEP-10 – Major tsup
+15. DEP-11 – Major TypeScript
+16. DEP-12 – Major Vite
+17. SEC-02 – Bonificare advisory tooling
+18. STD-01 – Migrare a npm workspaces
+19. CFG-01 – Normalizzare runtime e script
+20. CFG-02 – Correggere baseline e copertura dei controlli
+21. CFG-03 – Rendere configurazioni TS e lint condivisibili
+22. CFG-07 – Integrare tooling e CI standard
+23. STD-02 – Riorganizzare lib/main.ts e import locali
+24. STD-03 – Eliminare default export pubblico
+25. STD-04 – Allineare stack React, Ant Design e peer
+26. CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts
+27. CFG-05 – Ottimizzare output, sideEffects e tree shaking
+28. CFG-06 – Ripulire confezionamento e build stale
+29. STD-05 – Tema e layout da ConfigProvider
+30. STD-06 – Rimuovere useEffect
+31. STD-07 – Suddividere file monolitici
+32. STD-08 – Adottare context + hook + componenti
+33. STD-09 – Adeguare stile TypeScript e naming
+34. STD-10 – Allineare date e formattazione
+35. STD-11 – Documentare e testare export pubblici
+36. STD-12 – Adeguare workflow/release
+37. AGT-01 – Predisporre istruzioni agentiche
+38. AGT-02 – Pubblicare skill dei consumatori
+
+## Domande aperte
+- Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
+- Quale template/versione create-riskapp-app e configurazione condivisa è autorizzata per il workspace multipacchetto? Sensei non esporta preset.
+- Quale matrice Node/browser, React peer e quali output CJS/UMD/subpath devono sopravvivere al major?
+- Dove tracciare il nuovo contratto e come governare i gate drop-in quando Sensei impone breaking? Solo il supervisore può cambiare gate; nessun indebolimento durante refactor.
+- Confermare se 19.2.5 resta riferimento congelato o se aggiornare a 19.2.6.
+- Come conciliare skill root generate con guide AGENTS locali, e policy release npm pubblica/CI (niente GitHub Packages)?
+- Confermare applicabilità dayjs/taco al motore puro e layout lib/src per workspace con playground comune, senza alterare semantica Excel oltre al contratto dichiarato.
+- Verificare baseline eventualmente non verde prima di modifiche e decidere gestione dei difetti preesistenti.
