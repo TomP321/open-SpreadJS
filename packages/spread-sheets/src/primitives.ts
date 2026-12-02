@@ -1,5 +1,6 @@
 import { instanceProperties } from './not-implemented.js';
 import { qualifyFormulaRefs } from './calc/parser.js';
+import { normalizeNameFormula } from './calc/custom-names.js';
 
 export function clone<T>(value: T): T {
   if (value instanceof Date) return new Date(value.getTime()) as T;
@@ -130,13 +131,31 @@ export class LineBorder {
   constructor(
     public color = 'black',
     public style = 0,
-  ) {}
+  ) {
+    // TASK 157 (`.probe/t157/k1l-tojson.mjs`, measured on the 19.2.5 trial): the constructor
+    // leaves no empty colour behind — `new LineBorder('', 1)` reports `color() === 'black'`,
+    // the same value the default `new LineBorder()` gives.
+    if (!color) this.color = 'black';
+  }
   /**
    * Internal hint recorded by table theme cloning (Excel border level); not part
    * of the documented public LineBorder contract and never read by the core.
    * @internal
    */
   level?: number;
+  /**
+   * Workbook-JSON form (TASK 157, `.probe/t157/k1l-tojson.mjs` + `k1k-import.mjs`): the trial
+   * writes the default colour away — a border created or loaded as `{style:1}` serializes as
+   * `{"style":1}` while its live `color` still reads `'black'`, and any explicit colour
+   * (`'red'`, `'#000000'`, `'#000'`, a theme name) is written verbatim, colour first.
+   */
+  toJSON(): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    if (this.color !== undefined && this.color !== 'black') out.color = this.color;
+    out.style = this.style;
+    if (this.level !== undefined) out.level = this.level;
+    return out;
+  }
 }
 
 export const styleProperties = [
@@ -611,6 +630,8 @@ export class NameInfo {
   ) {
     this.text = typeof expr === 'string' ? expr : '';
   }
+  /** @internal Names of the workbook's sheets (sheet-qualifier spelling in `set`). */
+  _sheetNames?: () => string[];
   /** @internal Formula text (A1 style, no `=`) currently held by the name. */
   _formulaText(): string {
     return this.text;
@@ -650,7 +671,8 @@ export class NameInfo {
       this.n = name;
     }
     if (formula !== undefined) {
-      this.text = typeof formula === 'string' ? formula.replace(/^=/, '') : this.text;
+      // TASK 159 (trial probe): like `addCustomName`, `set` stores the canonical form.
+      this.text = typeof formula === 'string' ? normalizeNameFormula(formula.replace(/^=/, ''), false, this._sheetNames) : this.text;
       this.expr = formula;
     }
     if (baseRow !== undefined) this.r = baseRow;

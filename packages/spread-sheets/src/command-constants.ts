@@ -22,6 +22,8 @@
  */
 import { Range, Style } from './primitives.js';
 import { autoFormatOfText } from './auto-format.js';
+import { Comment } from './comments.js';
+import { parseEditText } from './sheet-cells.js';
 import { GC } from './generated/enums.js';
 import type { CommandOptions } from './commands.js';
 import type { CellData } from './sheet-common.js';
@@ -356,10 +358,154 @@ export const commandConstants: Record<string, SweepCommand> = {
   changeFormulaReference: {
     canUndo: false,
     execute(context, options) {
+      /* TASK 157 item 3 (`.probe/t157/k23-f4.mjs` + the headless option probe): the 19.2.5 trial
+       * answers `changeFormulaReference` with null (no change) for every option shape, headless
+       * AND while a cell is being edited; its F4 key does nothing either. Excel's $-toggle is not
+       * implemented by the trial, so the command stays an observable no-op here too. */
       const sheet = sheetAt(context as Workbook, options);
       if (!sheet?.isEditing()) return undefined; // trial: null unless a cell is being edited (F4)
-      const view = sheet._view() as { interaction?: { cycleFormulaReferences?: () => boolean } } | undefined;
-      return view?.interaction?.cycleFormulaReferences?.() ?? undefined;
+      return undefined;
+    },
+  },
+  /* TASK 157 item 5 (`.probe/t157/k44-comment-link.mjs`, `k45-link-api.mjs`, `k47-comment-commands.mjs`
+   * on the 19.2.5 trial): the classic-comment commands. Headless the trial's `changeComment` answers
+   * `false` with no comment at the cell and `true` with one (its option carries the new text);
+   * `deleteComment` answers `true` when it removed a comment (`k45` C: comment present → true,
+   * `k47` D: none → undefined); `insertComment` answers undefined and changes nothing headless — the
+   * Designer drives it through its own recording bridge. In the trial's UI every one of them lands in
+   * `undoManager().getUndoStack()`: `["gc.spread.contextMenu.insertComment", "changeComment", …]`
+   * (`.probe/t157/k53-ribbon-comments.mjs`), and one Ctrl+Z walks back exactly one step
+   * (`k44` C_undo1/2/3: text "hello note v2" → "hello note" → "" → comment gone). */
+  changeComment: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      if (!sheet || row === undefined || col === undefined) return false;
+      const comment = sheet.comments.get(row, col);
+      if (!comment) return false; // trial: false when the cell has no comment
+      const next = options.text;
+      if (typeof next !== 'string') return false;
+      // The Designer recorder passes the pre-commit state (`previous`); a plain command call reads
+      // it off the live comment and stores it in `options` so the shared entry replays correctly
+      // (the CommandManager hands the SAME options object to undo and redo).
+      const previous = typeof options.previous === 'string' ? new Comment(options.previous) : comment.clone();
+      if (isUndo === true) {
+        if (typeof options.previous !== 'string') return false;
+        sheet.comments.set(row, col, new Comment(options.previous));
+        return true;
+      }
+      if (previous.text() === next) return false;
+      const after = comment.clone();
+      after.text(next); // the clone carries no owner yet: the command path announces nothing itself
+      options.previous = previous.text();
+      options.text = next;
+      sheet.comments.set(row, col, after);
+      return true;
+    },
+  },
+  insertComment: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      // Headless (no UI session): the trial's `insertComment` changes nothing and records NOTHING
+      // (`.probe/t157/k47-comment-commands.mjs` D_insertComment, `k56` A_plain: the trial's undo
+      // stack stays empty). `false` is our CommandManager's "no change" answer. The Designer's
+      // comment menu runs the same command through its own recording path (`viaDesigner`).
+      if (!sheet || row === undefined || col === undefined || options.viaDesigner !== true) return false;
+      if (isUndo === true) { sheet.comments.remove(row, col); return true; }
+      if (sheet.comments.get(row, col)) return false;
+      sheet.comments.add(row, col, '');
+      return true;
+    },
+  },
+  deleteComment: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      if (!sheet || row === undefined || col === undefined) return false;
+      const comment = sheet.comments.get(row, col);
+      if (isUndo === true) {
+        const snapshot = typeof options.text === 'string' ? new Comment(options.text) : null;
+        if (snapshot) sheet.comments.set(row, col, snapshot);
+        return true;
+      }
+      // Trial: nothing to remove answers null and records nothing (k47 D_deleteComment, k56
+      // A_deleteCmd: the trial's stack stays empty); removing a real comment answers true (k45 C).
+      if (!comment) return false;
+      options.text = comment.text(); // the replay restores the note the delete removed
+      sheet.comments.remove(row, col);
+      return true;
+    },
+  },
+  /* TASK 157 item 5 (`.probe/t157/k45-link-api.mjs`, `k47-comment-commands.mjs`,
+   * `k63-threaded.mjs`): the trial registers the threaded-comment commands `addThreadedComment`
+   * (headless: answers `true`, creates an empty thread and records itself) and
+   * `removeThreadedComment` (headless: `true` when a thread existed, `undefined` when not).
+   * Its cell menu records the insert as `gc.spread.contextMenu.insertThreadedComment` and the
+   * menu delete as `removeThreadedComment`. */
+  addThreadedComment: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      if (!sheet || row === undefined || col === undefined) return false;
+      if (isUndo === true) { sheet.threadedComments.remove(row, col); return true; }
+      if (sheet.threadedComments.get(row, col)) return true; // trial: the thread already exists, still answers true
+      sheet.threadedComments.add(row, col);
+      return true;
+    },
+  },
+  removeThreadedComment: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      if (!sheet || row === undefined || col === undefined) return false;
+      if (isUndo === true) {
+        const replies = Array.isArray(options.replies) ? options.replies as never : undefined;
+        sheet.threadedComments.add(row, col, replies);
+        return true;
+      }
+      const thread = sheet.threadedComments.get(row, col);
+      if (!thread) return undefined; // trial k47 D_removeThreadedComment: nothing there, nothing recorded
+      options.replies = thread.all().map((reply) => ({ ...reply }));
+      sheet.threadedComments.remove(row, col);
+      return true;
+    },
+  },
+  /* TASK 157 item 4 (`.probe/t157/k100-altsum.mjs`, `k101-autosum-undo.mjs`, 19.2.5 trial, real
+   * Alt+= keyboard): the AutoSum chord records the CORE command `insertSumFunction` the moment it
+   * types the summed range into the cell editor (the stack is `["insertSumFunction"]` while the
+   * editor is still open), the Enter commit adds the usual `editCell` on top, and:
+   *  * undo #1 pops `editCell` (the cell is empty again, the editor closed);
+   *  * undo #2 pops `insertSumFunction` (the cell was already empty — the replay changes nothing);
+   *  * redo of `insertSumFunction` RE-OPENS the cell editor with the typed formula
+   *    (`isEditing()` true, the cell still empty). */
+  insertSumFunction: {
+    canUndo: true,
+    execute(context, options, isUndo) {
+      const sheet = sheetAt(context as Workbook, options);
+      const row = num(options.row), col = num(options.col);
+      if (!sheet || row === undefined || col === undefined) return undefined;
+      const interaction = (sheet._view() as { interaction?: {
+        runSumFunctionChord?: (redo: boolean) => boolean;
+        insertSumFormula?: (row: number, col: number, formula: string) => boolean;
+        insertAutoSumChord?: (fnName?: string, allowLeftRun?: boolean) => void;
+        isEditing?: boolean;
+      } } | undefined)?.interaction;
+      if (isUndo === true) return interaction?.runSumFunctionChord?.(false) === true ? true : undefined;
+      const formula = typeof options.formula === 'string' ? options.formula : undefined;
+      options.previousValue = sheet.getValue(row, col) ?? null;
+      options.previousFormula = sheet.getFormula(row, col) ?? null;
+      if (options._typedOnly === true) return true; // the replay: redo re-types the formula
+      // Supervisor completion (2026-12-02): without an explicit formula (the Alt+= chord and the two
+      // AutoSum command names) the command types the summed range into the editor like the trial.
+      if (formula) return interaction?.insertSumFormula?.(row, col, formula) === true;
+      interaction?.insertAutoSumChord?.('SUM');
+      return interaction?.isEditing === true;
     },
   },
   clear: {
@@ -412,6 +558,14 @@ export const commandConstants: Record<string, SweepCommand> = {
       // command changes nothing — no selection fallback — yet still records a `clearValues`
       // undo step): succeed as a recorded no-op.
       if (!ranges.length) { options._undoAreas = []; return true; }
+      // TASK 158 (battery `locked_delete`, both sides): Delete on a PROTECTED sheet changes
+      // nothing when the selection holds no editable cell (`clearCell` skips the locked ones
+      // through the guarded setters, so a mixed selection keeps them too).
+      if (sheet.options.isProtected && !ranges.some((range) => {
+        for (let r = range.row; r < range.row + Math.max(1, range.rowCount); r++)
+          for (let c = range.col; c < range.col + Math.max(1, range.colCount); c++) if (sheet._isEditableCell(r, c)) return true;
+        return false;
+      })) return true;
       const rects: [number, number, number, number][] = expandRects(sheet, ranges.map((r) => [r.row, r.col, r.rowCount, r.colCount]));
       return withUndoSnapshot(wb, options, isUndo, [sheet], rects, () => {
         // TASK 138 (`e-delete`/`e-delete-range`, Windows): the trial's Delete runs a QUIET clear
@@ -734,9 +888,12 @@ export const commandConstants: Record<string, SweepCommand> = {
           activeCol: sheet.activeCol,
         };
       }
-      // TASK 108 (official probe): a Stop/Warning alert on a UI edit keeps the editor open and
-      // nothing is committed — the sheet layer (Designer) raises the dialog and retries or cancels.
-      // Information alerts (errorStyle 2) commit the value; formulas validate on their result, skipped here.
+      // TASK 108 (official probe): a Stop/Warning alert blocks the COMMAND write — the sheet
+      // layer (Designer) raises the dialog and retries or cancels. TASK 160 (both-sides probe):
+      // the UI editor path (interaction.endEdit) previews the parsed value silently around this
+      // rejection (model + recalc, no announcements, no undo entry) exactly like the trial does
+      // while its alert is open. Information alerts (errorStyle 2) commit the value; formulas
+      // validate on their result, skipped here.
       const validator = sheet.getDataValidator(row, col) as { showErrorMessage?: () => boolean; errorStyle?: () => number } | null;
       if (!isUndo && validator && validator.showErrorMessage?.() && (validator.errorStyle?.() ?? 0) !== 2
         && !(typeof options.newValue === 'string' && options.newValue.startsWith('='))
@@ -754,6 +911,16 @@ export const commandConstants: Record<string, SweepCommand> = {
       // "unchanged commit records nothing" behaviour (TASK 112) lives in the UI editor, which
       // skips dispatching `editCell` when the committed text is unchanged (interaction.endEdit).
       const before = object(options._before);
+      /* TASK 155 item 1 (probe `.probe/t155/b-trial.json` + `c-trial.json`, measured on the trial):
+       * a `newValue` that is TEXT is read back through the cell's formatter exactly like the editor
+       * path does — `1,234`→1234, `50%`→0.5, `1/2/2024`→Date, `0012`→12, `$5`→5, `10:30`→time,
+       * `TRUE`→true, `3/4`→Date(current year) — and the trial caches the recognised pattern as the
+       * cell's `autoFormatter` marker (`50%` stores `{"value":0.5,"style":{"autoFormatter":{"formatCached":"0%"}}}`).
+       * `autoFormat: false` is the documented switch OFF: the raw text is stored and no marker is
+       * written (`{"value":"50%"}`, no style). A non-string value (number, Date) is stored verbatim
+       * with no marker (battery `g1.editCell_number`). */
+      const editAsText = typeof options.newValue === 'string' && (options.newValue as string).length > 0 && options.autoFormat !== false;
+      const textForFormat = editAsText ? options.newValue : undefined;
       /* TASK 138 (battery `e-type-formula-commit`, Windows): a FORMULA commit announces the cell's
        * evaluation (`RangeChanged` action=6) BEFORE the write's `CellChanged` (measured live:
        * `EditEnd → RangeChanged → CellChanged`). Keeping the calc service RUNNING around the
@@ -779,7 +946,7 @@ export const commandConstants: Record<string, SweepCommand> = {
         } else if (formulaCommit) sheet.setFormula(row, col, options.newValue as string);
         else {
           if (sheet.getFormula(row, col) !== null) sheet.setFormula(row, col, null);
-          sheet.setValue(row, col, options.newValue);
+          sheet.setValue(row, col, editAsText ? parseEditText(sheet, row, col, options.newValue as string) : options.newValue);
           sheet._autoExpandTables(row, col, previousValue);
         }
         if (!isUndo && replayed) restoreEditState(); // TASK 139 (`g1.editCell_value` official `r1`): the redo replay re-applies the recorded selection
@@ -789,12 +956,13 @@ export const commandConstants: Record<string, SweepCommand> = {
         // trial fires no `ValueChanged` for it (the user set a formula, not a value).
         if (!formulaCommit && !Object.is(previousValue, newValue)) sheet._emit(Events.ValueChanged, { sheet, sheetName: sheet.name(), row, col, oldValue: previousValue, newValue });
         sheet.resumeCalcService();
-        if (!isUndo && !formulaCommit) {
+        if (!isUndo && !formulaCommit && options.autoFormat !== false) {
           // TASK 138 (`e-type-*-commit`): the trial's second write — the cell's automatic number
           // format taken from the committed text — announced as a further `CellChanged`.
           // TASK 139 (`g1.editCell_number` vs `g1.editCell_value`/`ui.type_enter`): the trial writes
           // that marker only for a TEXT commit, so a command-level number leaves the cell style-free.
-          options._autoFormatted = writeAutoFormatter(sheet, row, col, options.editText, newValue);
+          // TASK 155 item 1 (`c-trial` probe): `autoFormat:false` writes no marker either.
+          options._autoFormatted = writeAutoFormatter(sheet, row, col, typeof options.editText === 'string' ? options.editText : textForFormat, newValue);
         }
         if (!isUndo && sheet.getDataValidator(row, col) && !sheet.isValid(row, col, newValue))
           sheet._emit(Events.ValidationError, { sheet, sheetName: sheet.name(), row, col, validator: sheet.getDataValidator(row, col), value: newValue });

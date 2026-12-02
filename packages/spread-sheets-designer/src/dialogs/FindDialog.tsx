@@ -23,33 +23,47 @@ export function FindOptionsToggle({ data, update, designer }: { data: DialogData
   );
 }
 
+export function FindOptionsRow({ data, update, designer }: { data: DialogData; update: (path: string | undefined, value: unknown) => void; designer?: Designer }): React.ReactElement {
+  const res = designer?.resources;
+  const t = (key: string, fallback: string): string => (res ? resolveText(`\${res.findDialog.${key}}`, res) : '') || fallback;
+  return (
+    <div className="gc-find-options-row" style={{ display: 'flex', alignItems: 'flex-end' }}>
+      {!!data.optionsOpen && (
+        <div className="gc-dialog-column-set gc-find-option-row" style={{ flex: '0 0 auto' }}>
+          <span className="gc-dialog-label">{t('within', 'Within:')}</span>
+          <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={t('within', 'Within:')} style={{ width: 102 }} value={String(data.within ?? 'sheet')} options={[[t('workSheet', 'WorkSheet'), 'sheet'], [t('workBook', 'Workbook'), 'workbook']].map(([text, value]) => ({ text, value }))} onChange={(next) => update('within', String(next))} />
+        </div>
+      )}
+      <FindOptionsToggle data={data} update={update} designer={designer} />
+    </div>
+  );
+}
+
 /** The options block; rendered only while open. Defaults match the trial:
- *  Within = WorkSheet, Search = By Rows, Look in = Formulas. */
+ *  Search = By Rows, Look in = Formulas (Within lives on the `FindOptionsRow`). */
 export function FindOptions({ data, update, designer }: { data: DialogData; update: (path: string | undefined, value: unknown) => void; designer?: Designer }): React.ReactElement | null {
   if (!data.optionsOpen) return null;
   const res = designer?.resources;
   const t = (key: string, fallback: string): string => (res ? resolveText(`\${res.findDialog.${key}}`, res) : '') || fallback;
-  const field = (path: string, labelKey: string, labelFallback: string, items: [string, string][]): React.ReactElement => (
-    <div className="gc-dialog-column-set gc-find-option-row" key={path}>
-      <span className="gc-dialog-label">{t(labelKey, labelFallback)}</span>
-      <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={t(labelKey, labelFallback)} value={String(data[path] ?? items[0][1])} options={items.map(([text, value]) => ({ text, value }))} onChange={(next) => update(path, String(next))} />
-    </div>
-  );
+  const cell = { display: 'flex', alignItems: 'center' } as const;
   // TASK 149 (ex/find matchcase/matchexactly/wildcards, official battery): the trial's option boxes
   // carry the caption as the checkbox's accessible name (the earlier ours run could not click them).
   const box = (path: string, label: string): React.ReactElement => (
-    <label className="gc-dialog-checkbox" key={path}><input type="checkbox" aria-label={label} checked={!!data[path]} onChange={(event) => update(path, event.target.checked)} /><span>{label}</span></label>
+    <label className="gc-dialog-checkbox" key={path} style={cell}><input type="checkbox" aria-label={label} checked={!!data[path]} onChange={(event) => update(path, event.target.checked)} /><span>{label}</span></label>
   );
-  return <div className="gc-find-options">
-    <div className="gc-find-options-col">
-      {field('within', 'within', 'Within:', [[t('workSheet', 'WorkSheet'), 'sheet'], [t('workBook', 'Workbook'), 'workbook']])}
-      {field('searchOrder', 'search', 'Search:', [[t('byRows', 'By Rows'), 'rows'], [t('byColumns', 'By Columns'), 'columns']])}
-      <div className="gc-find-option-checks">{box('matchCase', t('matchcase', 'Match case'))}{box('matchExactly', t('matchexactly', 'Match exactly'))}</div>
-    </div>
-    <div className="gc-find-options-col">
-      {field('lookIn', 'lookin', 'Look in:', [[t('values', 'Values'), 'values'], [t('formula', 'Formulas'), 'formulas'], [t('cellTags', 'Cell Tags'), 'cellTags'], [t('comments', 'Comments'), 'comments'], [t('threadedComments', 'Threaded Comments'), 'threadedComments']])}
-      <div className="gc-find-option-checks">{box('useWildcards', t('usewildcards', 'Use wildcards'))}{box('ignoreHidden', t('ignoreHidden', 'Ignore Hidden'))}</div>
-    </div>
+  const label = (text: string): React.ReactElement => <span className="gc-dialog-label gc-find-option-row" style={{ ...cell, height: 22 }}>{text}</span>;
+  const select = (path: string, ariaText: string, items: [string, string][], onChange: (next: string) => void): React.ReactElement => (
+    <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={ariaText} style={{ width: 102 }} value={String(data[path] ?? items[0][1])} options={items.map(([text, value]) => ({ text, value }))} onChange={(next) => onChange(String(next))} />
+  );
+  return <div className="gc-find-options" style={{ display: 'grid', gridTemplateColumns: '81px 150px 120px auto', columnGap: 0, rowGap: 8, gap: 0, padding: '7px 0 0', margin: 0, border: 'none' }}>
+    {label(t('search', 'Search:'))}
+    {select('searchOrder', t('search', 'Search:'), [[t('byRows', 'By Rows'), 'rows'], [t('byColumns', 'By Columns'), 'columns']], (next) => update('searchOrder', next))}
+    {box('matchCase', t('matchcase', 'Match case'))}
+    {box('matchExactly', t('matchexactly', 'Match exactly'))}
+    {label(t('lookin', 'Look in:'))}
+    {select('lookIn', t('lookin', 'Look in:'), [[t('values', 'Values'), 'values'], [t('formula', 'Formulas'), 'formulas'], [t('cellTags', 'Cell Tags'), 'cellTags'], [t('comments', 'Comments'), 'comments'], [t('threadedComments', 'Threaded Comments'), 'threadedComments']], (next) => update('lookIn', next))}
+    {box('useWildcards', t('usewildcards', 'Use wildcards'))}
+    {box('ignoreHidden', t('ignoreHidden', 'Ignore Hidden'))}
   </div>;
 }
 

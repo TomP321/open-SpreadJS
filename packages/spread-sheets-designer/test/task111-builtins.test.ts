@@ -64,7 +64,9 @@ describe('TASK 111: built-in Cell Styles gallery apply', () => {
     loaded.fromJSON({ namedStyles: [note], sheets: [] } as any);
     const re = loaded.getNamedStyle('Note');
     expect((re as unknown as { builtInId?: number }).builtInId).toBe(10);
-    expect(re!.borderTop!.color).toBeUndefined();
+    // TASK 157 (`.probe/t157/k1m-namedstyle.mjs`): the trial materialises the colourless gallery
+    // border as a LineBorder whose colour reads back `black`; the JSON still omits it.
+    expect(re!.borderTop!.color).toBe('black');
     expect(re!.borderTop!.style).toBe(1);
   });
 

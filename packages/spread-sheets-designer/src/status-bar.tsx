@@ -116,13 +116,45 @@ export function statusBarAggregates(sheet: {
 }
 
 /** The status-bar context menu (TASK 147): item list with check + live value per row. */
-/** TASK 147 (battery status.zoom.controls / status.menu): exported for unit tests. */
+/** TASK 147 (battery status.zoom / status.menu): exported for unit tests. */
 export function zoomSliderX(value: number): number {
-  // TASK 147: the trial slider spans 25%..400% on a LOG scale, 100% at the track centre
-  // (middle line x=61 of the 125px track, measured on the running trial). This must stay the
-  // exact inverse of the track click (zoom = ZOOM_MIN * (ZOOM_MAX/ZOOM_MIN)^ratio).
-  const ratio = Math.log(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) / ZOOM_MIN) / Math.log(ZOOM_MAX / ZOOM_MIN);
-  return Math.round(ratio * 125 - 2);
+  // TASK 160 re-probe (`.probe/t160/knob-{official,ours}.json`, 14+23 settled points on the
+  // trial): the knob sits at the SUB-PIXEL position of the same `k/248` grid used by the click
+  // mapping — `left = (k−65)/3 − 2` below 100 % and `left = (k−248)/12 + 59` above — but the
+  // trial quantizes the ZOOM to a 0.01 grid first (0.354839 renders at 0.35's position) and
+  // carries two end plateaus: for zoom ≤ 0.27 the knob drops the −2 inset (`(k−65)/3`, so 25 %
+  // → −1, 0.26 → −0.172, 0.27 → 0.656) and for zoom ≥ 3.71 a −2 lower intercept
+  // (`(k−248)/12 + 57`, so 3.71 → 113.016 … 4 → 119). Measured lag of the trial's own render is
+  // ≤ 0.014 px — the old integer rounding was up to 2 px off near the track ends (TASK 158's
+  // recorded residual, closed here).
+  const q = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 100) / 100;
+  const k = q * 248;
+  let left: number;
+  if (q <= 0.27) left = (k - 65) / 3;
+  else if (q <= 1) left = (k - 65) / 3 - 2;
+  else if (q <= 3.7) left = (k - 248) / 12 + 59;
+  else left = (k - 248) / 12 + 57;
+  return Math.max(-1, Math.min(119, left));
+}
+
+/**
+ * TASK 158 (probes `.probe/t158/v15/v16/v17.json`, 49 click + 13 knob measurements on the
+ * trial): the status-bar slider maps the pointer to zoom on an exact `k/248` grid after
+ * quantizing x to integer pixels of the 125px track. Upper half (≥100%): `g = 248 + 12·(px−63)`
+ * — it passes every measured point, the battery's right-end drag included (`px 123` →
+ * `968/248` → `3.90322580645`). Lower half: `g = 65 + 3·px` (verified px 5..58) with a 25%
+ * plateau below px 5 and a ±2px 100% plateau around px 60..62. The trial stores the value
+ * rounded to 12 significant digits (`0.322580645161`, `3.90322580645`), so the result is
+ * formatted the same way.
+ */
+export function zoomSliderValueAt(clientX: number, trackLeft: number, trackWidth: number): number {
+  const px = Math.round(((clientX - trackLeft) / trackWidth) * 125);
+  let grid: number;
+  if (px < 5) grid = 62;
+  else if (px <= 58) grid = 65 + 3 * px;
+  else if (px <= 62) grid = 248;
+  else grid = Math.min(992, 248 + 12 * (px - 63));
+  return parseFloat((grid / 248).toPrecision(12));
 }
 
 export function menuRows(d: ReturnType<typeof useDesigner>, toggles: StatusBarToggles, agg: ReturnType<typeof statusBarAggregates>): { key: keyof StatusBarToggles; label: string; value: string | null }[] {
@@ -166,7 +198,9 @@ export function StatusBar(): React.ReactElement {
   const zoom = Math.round((sheet.zoom?.() ?? 1) * 100);
   // TASK 87: stats labels and zoom tooltips follow the loaded language package.
   const st = (key: string, en: string): string => resolveText(`\${res.statusBar.${key}}`, d.resources) || en;
-  const setZoom = (value: number): void => { sheet.zoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value))); d.invalidate(); };
+  // TASK 158 (battery `zoom_in_btn`): the trial reports clean values (2 clicks of ▸ from 100%
+  // read back `1.2`, not `1.2000000000000002`) — quantize to a 0.1 % grid after every step.
+  const setZoom = (value: number): void => { sheet.zoom(Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 1000) / 1000); d.invalidate(); };
   // TASK 147 (official battery): the edit-mode text — the bar reads "Edit" while the cell
   // editor (or the formula bar) is open.
   const editing = (() => { try { return !!(sheet as { isEditing?(): boolean }).isEditing?.(); } catch { return false; } })();
@@ -211,12 +245,34 @@ export function StatusBar(): React.ReactElement {
                   <div className="gc-statusbar-slider-btn-container" title={st('zoomOut', 'Zoom Out')} onClick={() => setZoom((sheet.zoom?.() ?? 1) - ZOOM_STEP)}>
                     <div className="gc-statusbar-slider-btn gc-statusbar-slider-out" title={st('zoomOut', 'Zoom Out')} />
                   </div>
-                  <div className="gc-statusbar-slider-back" title={zoomText} onClick={(event) => {
-                    const rect = event.currentTarget.getBoundingClientRect();
-                    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-                    // TASK 147: the trial track maps 25%..400% logarithmically (click at a
-                    // quarter of the track -> ~60%, not the old 0.1+ratio*0.9 line).
-                    setZoom(ZOOM_MIN * Math.pow(ZOOM_MAX / ZOOM_MIN, ratio));
+                  <div className="gc-statusbar-slider-back" title={zoomText} onMouseDown={(event) => {
+                    // TASK 158 (probe `.probe/t158/v14.json`, `v15.json`): the trial track is a
+                    // plain CLICK target (nothing happens while the button is held, the release
+                    // applies the value at the release point); only pressing the KNOB starts a
+                    // live drag. Both paths go through the measured grid mapping.
+                    const track = event.currentTarget.getBoundingClientRect();
+                    const onKnob = (event.target as HTMLElement).classList.contains('gc-statusbar-slider-drag-bar');
+                    const apply = (clientX: number): void => {
+                      sheet.zoom(zoomSliderValueAt(clientX, track.left, track.width));
+                      d.invalidate();
+                    };
+                    if (!onKnob) {
+                      const up = (upEvent: MouseEvent): void => {
+                        document.removeEventListener('mouseup', up, true);
+                        apply(upEvent.clientX);
+                      };
+                      document.addEventListener('mouseup', up, true);
+                      event.preventDefault();
+                      return;
+                    }
+                    apply(event.clientX);
+                    const move = (moveEvent: MouseEvent): void => apply(moveEvent.clientX);
+                    const up = (): void => {
+                      document.removeEventListener('mousemove', move);
+                      document.removeEventListener('mouseup', up);
+                    };
+                    document.addEventListener('mousemove', move);
+                    document.addEventListener('mouseup', up);
                   }}>
                     <div className="gc-statusbar-slider-middle-line" style={{ top: 8, left: 61 }} />
                     <div className="gc-statusbar-slider-progress gc-statusbar-slider-back-progress" />

@@ -17,7 +17,7 @@ import {
   topCell,
 } from "./commands/actions.js";
 import { pivotCommandState } from "./pivot-designer.js";
-import { applySelection, isDefinedNameToken, resolveReference } from "./dialogs/GoToDialogs.js";
+import { applySelection, isDefinedNameToken, parseNameBoxEntry, resolveReference } from "./dialogs/GoToDialogs.js";
 import { definedNames, validDefinedName } from "./defined-names.js";
 import { contextualCommandState } from "./contextual-actions.js";
 import { selectedShapes as insertSelectedShapes } from "./commands/insert.js";
@@ -594,16 +594,40 @@ export function commitDesignerReference(
   d: Designer,
   reference: string,
 ): boolean {
-  const text = reference.trim();
-  if (!text) return false;
+  // TASK 159 (name box battery `.probe/f159/nb7.json`): the trial does not trim — blanks around the entry or a
+  // leading `=` make it invalid; an EMPTY entry is a silent no-op (no alert).
+  if (!reference) return true;
+  if (reference !== reference.trim() || reference.startsWith('=')) return false;
+  const text = reference;
+  const list = parseNameBoxEntry(d, text);
+  if (list) {
+    const workbook = d.getWorkbook();
+    if (workbook.getActiveSheet() !== list.sheet) workbook.setActiveSheet(list.sheet.name());
+    // TASK 161 (`.probe/t161/nb3.mjs`, both sides): a reference beyond the sheet clamps its START to the last
+    // row/column (`Z99` on a 20-column sheet lands on T99, `AA:AB` selects [-1,19,-1,2]); the extent is kept
+    // (`B2:Z300` stays 299x25). Bands keep their -1 marker.
+    const R = list.sheet.getRowCount(), C = list.sheet.getColumnCount();
+    const ranges = list.ranges.map((b) => ({ ...b, row: b.row < 0 ? b.row : Math.min(b.row, R - 1), col: b.col < 0 ? b.col : Math.min(b.col, C - 1) }));
+    const first = ranges[0]!;
+    applySelection(d, list.sheet, ranges, { row: Math.max(0, first.row), col: Math.max(0, first.col) });
+    d.invalidate();
+    return true;
+  }
   const target = resolveReference(d, text);
+  if (target && !target.name) {
+    const R = target.sheet.getRowCount(), C = target.sheet.getColumnCount(), b = target.bounds;
+    const row = Math.min(b.row, R - 1), col = Math.min(b.col, C - 1);
+    // (`B2:Z300` keeps its 299x25 extent on the trial; only the START is clamped — a single cell therefore lands on the last cell)
+    target.bounds = { row, col, rowCount: b.rowCount, colCount: b.colCount };
+  }
   if (!target) {
     // TASK 147 (official battery nameBox + `.probe` define-via-namebox probe): typing a valid
     // defined-NAME token that is neither an existing name nor a cell reference DEFINES it for the
     // current selection on the trial (workbook scope, absolute `Sheet!$A$1` formula) — it does NOT
     // alert and does NOT move the selection. A genuinely invalid entry still falls through to the
     // caller's "You must enter a valid reference…" alert.
-    if (isDefinedNameToken(text) && validDefinedName(text)) {
+    // `A1048577` (row past the sheet) is an invalid reference there, `XFE1` (column past XFD) a legal name.
+    if (isDefinedNameToken(text) && validDefinedName(text) && !/^[A-Za-z]{1,3}\d{7,}$/.test(text)) {
       const workbook = d.getWorkbook();
       const sheet = workbook.getActiveSheet();
       const already = definedNames(workbook).some((entry) => entry.name.toLowerCase() === text.toLowerCase() && (entry.scope === 'Workbook' || entry.scope === sheet.name()));

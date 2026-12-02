@@ -113,11 +113,16 @@ export function newWorkbook(d: Designer): void {
   d._fileOperation = true;
   try {
     const wb = d.getWorkbook();
-    while (wb.getSheetCount() > 1) wb.removeSheet(wb.getSheetCount() - 1);
-    if (wb.getSheetCount() === 0) wb.setSheetCount(1);
-    const sheet = wb.getSheet(0);
-    // 0xff: the core's "every stored kind" clear mask (the enum lists single bits; the mask combines them).
-    sheet.clear(0, 0, sheet.getRowCount(), sheet.getColumnCount(), 3 as GC.Spread.Sheets.SheetArea, 255 as GC.Spread.Sheets.StorageType);
+    // TASK 159 (`.probe/t159/w3-new.mjs`, screenshot `.probe/t159/w3-new-official.png`): the
+    // trial's New discards the current workbook and shows a fresh DEFAULT one — a single
+    // empty sheet named `Sheet1` with default widths/heights, no spans, no formats. We reach
+    // the same VISIBLE result in place (the trial destroys the old Workbook object and builds
+    // a new one; keeping the instance alive is safer for apps holding the reference).
+    // Add first, then drop the old sheets, so the workbook never sits at zero sheets.
+    wb.addSheet(wb.getSheetCount());
+    const sheet = wb.getSheet(wb.getSheetCount() - 1);
+    while (wb.getSheetCount() > 1) wb.removeSheet(0);
+    try { sheet.name('Sheet1'); } catch { /* keep the auto name on a clash */ }
     sheet.setActiveCell(0, 0);
   } finally {
     d._fileOperation = false;

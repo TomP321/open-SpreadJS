@@ -1031,16 +1031,32 @@ export function drawFilterButtons(renderer: WorkbookRenderer, ctx: CanvasRenderi
       }
     }
     const filter = sheet.rowFilter();
-    if (filter && filter.range && renderer.headerHeight > 0) {
+    if (filter && filter.range) {
       const range = filter.range;
+      /* TASK 155 item 6 (probe `.probe/t155/shots/probeB-before-official.png` /
+       * `probeB-menu-official.png`, Designer-compare `?side=official`): a HideRowFilter created by
+       * the API whose range starts at row r > 0 paints its buttons in SHEET row r-1, exactly like a
+       * table header row — the trial's row-3 filter puts the glyph in row 2 ("Two"). Only a filter
+       * that starts at row 0 keeps the buttons in the column header band. */
+      const headerRow = range.row === 0;
+      const rowSlot = headerRow ? undefined : renderer.rows.find((slot) => slot.index === range.row - 1);
+      if (!headerRow && !rowSlot) return;
       for (const col of renderer.cols) {
         const index = col.index - range.col;
         if (index < 0 || index >= range.colCount) continue;
         if (filter.filterButtonVisible(col.index) === false) continue;
-        draw(col.position, 0, col.size, renderer.headerHeight, {
-          filtered: filter.isFiltered(index),
-          sort: filter.getSortState(col.index),
-        });
+        if (headerRow) {
+          if (renderer.headerHeight <= 0) continue;
+          draw(col.position, 0, col.size, renderer.headerHeight, {
+            filtered: filter.isFiltered(index),
+            sort: filter.getSortState(col.index),
+          });
+        } else {
+          draw(col.position, rowSlot!.position, col.size, rowSlot!.size, {
+            filtered: filter.isFiltered(index),
+            sort: filter.getSortState(col.index),
+          });
+        }
       }
     }
 }

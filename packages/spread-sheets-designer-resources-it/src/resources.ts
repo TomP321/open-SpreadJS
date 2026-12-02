@@ -51,6 +51,8 @@ export const italianResources = {
     browse: 'Sfoglia',
     fileName: 'Nome file',
   },
+  /* TASK 152 (shape2.json): `threadedCommentPanel.title` template on the trial. */
+  selectionPanel: { selection: 'Selezione' },
   ribbon: {
     groups: {
       tables: 'Tabelle',
@@ -953,6 +955,13 @@ export const italianResources = {
       indicatorFonts: 'indicatorFonts', indicatorAlignment: 'indicatorAlignment', indicatorNumbers: 'indicatorNumbers',
       indicatorPage: 'indicatorPage', indicatorSheet: 'indicatorSheet', indicatorOutline: 'indicatorOutline',
     },
+    /* TASK 152: the group-launcher `tip` template keys (shape2.json); the values are never
+     * painted (the trial shows no DOM tooltip), they only make the placeholders resolve. */
+    pageLayout: {
+      scaleToFit: { indicator: 'Imposta pagina...' },
+      sheetOptions: { indicator: 'Imposta pagina...' },
+    },
+    data: { outlineIndicator: 'Struttura...' },
     home: {
       file: 'File',
       home: 'Home',
@@ -1657,6 +1666,9 @@ export const italianResources = {
     rowHeight: 'Altezza riga...', columnWidth: 'Larghezza colonna...',
     filter: 'Filtro',
     removeHyperlinks: 'Rimuovi collegamenti ipertestuali',
+    editHyperlink: 'Modifica collegamento ipertestuale',
+    openHyperlink: 'Apri collegamento ipertestuale',
+    removeHyperlink: 'Rimuovi collegamento ipertestuale',
     defineName: 'Definisci nome...',
     insert2: 'Inserisci...',
     delete2: 'Elimina...',
@@ -2408,6 +2420,8 @@ export const italianResources = {
     toMOVEABreakLineClickAndDragIt: 'Per SPOSTARE una linea di divisione, fare clic e trascinarla.',
     thisScreenLetsYouSelectEachColumnAndSetTheDataFormat: 'Questa schermata consente di selezionare ogni colonna e impostare il formato dei dati.',
     originalDataType: 'Tipo di dati originale',
+    /* TASK 152: chiave aggiunta insieme all'albero inglese. */
+    chooseTheFileTypeThatMatchesYourData: 'Scegliere il tipo di dati corrispondente ai dati.',
     delimited: 'Delimitato',
     fixedWidth: 'Larghezza fissa',
     previewOfSelectedData: 'Anteprima dei dati selezionati:',

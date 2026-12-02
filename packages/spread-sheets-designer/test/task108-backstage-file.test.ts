@@ -31,6 +31,8 @@ interface FakeWb {
   toJSON: any;
   getSheetCount: any;
   getSheet: any;
+  addSheet?: any;
+  removeSheet?: any;
 }
 
 let wb: FakeWb;
@@ -221,9 +223,18 @@ describe('backstage Save', () => {
 });
 
 describe('backstage New + download plumbing', () => {
-  it('New clears the workbook and closes the backstage', () => {
+  it('New resets to ONE fresh default sheet named "Sheet1" (TASK 159 trial probe) and closes the backstage', () => {
+    const fresh = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() };
+    const sheets: any[] = [sheetStub];
+    wb.addSheet = vi.fn((i: number) => { sheets.splice(i, 0, fresh); return wb; });
+    wb.removeSheet = vi.fn((i: number) => { sheets.splice(i, 1); return wb; });
+    wb.getSheetCount = vi.fn(() => sheets.length);
+    wb.getSheet = vi.fn((i: number) => sheets[i]);
     newWorkbook(d);
-    expect(wb.getSheet(0).clear).toHaveBeenCalledOnce();
+    expect(wb.addSheet).toHaveBeenCalledOnce();
+    expect(wb.removeSheet).toHaveBeenCalledTimes(1); // the old sheet is dropped, never the only one left
+    expect(sheets[0]).toBe(fresh);
+    expect(fresh.name).toHaveBeenCalledWith('Sheet1');
     expect(d.fileMenuOpen).toBe(false);
   });
   it('downloadBlob revokes the object URL after the click', () => {

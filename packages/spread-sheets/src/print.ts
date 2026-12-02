@@ -12,6 +12,7 @@ import type { Workbook } from './workbook.js';
 import { instanceProperties } from './not-implemented.js';
 import { canvasFont } from './primitives.js';
 import { measureContext } from './sheet-layout.js';
+import { needsSheetQuotes } from './calc/sheet-name.js';
 
 const Print = GC.Spread.Sheets.Print;
 
@@ -29,9 +30,10 @@ export function colLetters(index: number): string {
   return letters;
 }
 
-/** Quote a sheet name for use inside a formula reference. */
+/** Quote a sheet name for use inside a formula reference (TASK 157: the trial quotes exactly
+ *  when the name could be read as a reference token — see calc/sheet-name.ts). */
 export function quoteSheetName(name: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`;
+  return needsSheetQuotes(name) ? `'${name.replaceAll("'", "''")}'` : name;
 }
 
 /** Build the `Sheet!$A$1:$B$2` formula string for an inclusive 0-based range. */

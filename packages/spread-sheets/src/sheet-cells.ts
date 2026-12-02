@@ -10,6 +10,7 @@
  * (`sheet.areas` / `CellStore`) are untouched.
  */
 import { CellBindingSource, getPath, setPath } from './features/binding.js';
+import { applyMask, type MaskOptions } from './features/input-mask.js';
 import { storedAutoFormatter } from './auto-format.js';
 import { CellStore } from './structures.js';
 import { assertCustomFunction } from './calc/functions-api.js';
@@ -64,6 +65,21 @@ export function setText(sheet: Worksheet, row: number, col: number, value: strin
     const formatter = sheet.getFormatter(row, col, area);
     const parsed = parseWithFormatter(formatter, value, true); // TASK 134 `setText_date`: setText parses like the trial (number only on General)
     sheet.setValue(row, col, parsed ?? value, area);
+}
+
+/**
+ * TASK 155 item 1: read a committed cell TEXT the way the trial's editor does — mask first, then
+ * the cell's formatter (a General cell parses dates, percent/currency/grouped numbers, booleans),
+ * falling back to the raw text when nothing parses. Shared by the interactive editor
+ * (`interaction.parseText`) and the `editCell` command's `autoFormat` path; `setText` is the
+ * deliberately stricter API path (TASK 134: percent/currency/paren text stays a string there).
+ */
+export function parseEditText(sheet: Worksheet, row: number, col: number, text: string, area = VIEW): unknown {
+    const mask = sheet.getActualStyle(row, col, area).mask as MaskOptions | undefined;
+    if (mask?.pattern) return applyMask(text, mask);
+    if (!text) return null;
+    const format = sheet.getFormatter(row, col, area);
+    return parseWithFormatter(format, text, false) ?? text;
 }
 
 export function setFormula(
@@ -649,7 +665,8 @@ export function addCustomName(sheet: Worksheet,
     let stored = formula.replace(/^=/, '');
     const own = sheet.name();
     if (own && stored.toLowerCase().startsWith(`${own.toLowerCase()}!`)) stored = stored.slice(own.length + 1);
-    const info = new NameInfo(name, normalizeNameFormula(stored, r1c1), baseRow, baseCol, comment, isReadOnly);
+    const info = new NameInfo(name, normalizeNameFormula(stored, r1c1, () => sheet.parent?.sheets.map((x) => x.name()) ?? []), baseRow, baseCol, comment, isReadOnly);
+    info._sheetNames = () => sheet.parent?.sheets.map((x) => x.name()) ?? [];
     // TASK 105 (trial probe): the name's expression object comes from the calc
     // engine, materialized on `getExpression()`.
     info._parse = (f: string) => formulaToExpression(sheet, f);
@@ -790,6 +807,11 @@ export function _getValue(sheet: Worksheet, row: number, col: number, area = VIE
 
 export function _setValue(sheet: Worksheet, row: number, col: number, value: unknown, area = VIEW, ignoreRecalc = false): void {
     [row, col, value] = a1Cell(sheet, row, col, value);
+    // TASK 155 (`battery-u.invalid_values`): an Invalid Date has no OADate serial, so the trial
+    // stores the same `/OADate(NaN)/` marker its formula engine produces for DATE() overflow and
+    // answers it as TEXT from getValue/getText, whatever the formatter says. A valid Date is kept
+    // as a Date (both sides return D:2024-1-2 for `new Date(2024,0,2)`).
+    if (value instanceof Date && Number.isNaN(value.getTime())) value = '/OADate(NaN)/';
     if (outOfBounds(sheet, row, col, area)) return; // TASK 134 `B.setval_oob`: the trial drops out-of-sheet writes
     if (area === VIEW && sheet._dataRangesActive && sheet.dataRanges._blocksWrite(row, col)) {
       // The trial drops direct model writes that land inside a data range and

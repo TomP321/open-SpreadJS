@@ -19,6 +19,9 @@ export function serializeValue(value: unknown): unknown {
   // _code}` identity belongs to `toJSON()` on the live object — `JSON.stringify(getValue())`),
   // not with our internal `{error}` property.
   if (value instanceof CalcError) return trialErrorJSON(value);
+  // TASK 157: a `LineBorder` serializes through its own toJSON (the trial drops the default
+  // `'black'` colour there, so `{style:1}` round-trips; see LineBorder in primitives.ts).
+  if (value instanceof LineBorder) return value.toJSON();
   if (Array.isArray(value))
     return Array.from(value, (item) => serializeValue(item === undefined ? null : item));
   if (value && typeof value === 'object')
@@ -51,6 +54,11 @@ export function serializeValueShared(root: unknown, skip?: Set<object>): unknown
     if (t === 'string' || t === 'number' || t === 'boolean') return value;
     if (value instanceof Date) return `/OADate(${dateToSerial(value)})/`;
     if (value instanceof CalcError) return trialErrorJSON(value);
+    if (value instanceof LineBorder) {
+      const json = value.toJSON();
+      seen.set(value as object, json);
+      return json;
+    }
     if (t !== 'object') return value;
     const node = value as object;
     if (skip?.has(node)) return node;
@@ -436,11 +444,13 @@ export function styleFromJSON(value: unknown): Style | string {
   for (const key of ['borderLeft', 'borderRight', 'borderTop', 'borderBottom', 'diagonalDown', 'diagonalUp'])
     if (style[key]) {
       const border = object(style[key]);
-      const line = new LineBorder(String(border.color ?? 'black'), Number(border.style ?? 0));
-      // TASK 111: the trial stores gallery-style borders without a color ({style:1}); keep the
-      // absence so the style round-trips unchanged (the renderer draws missing color as black).
-      if (border.color === undefined) (line as unknown as { color?: string }).color = undefined;
-      style[key] = line;
+      // TASK 157 (`.probe/t157/k1k-import.mjs`): the trial materialises every loaded border as a
+      // `LineBorder` whose colour is the constructor default `'black'` — reading
+      // `getStyle(r, c).borderBottom.color` on a `{"style":1}` record gives `'black'` on the trial.
+      // The colour is not written back out: `LineBorder.toJSON` drops the default colour, which is
+      // what keeps a gallery border (`{style:1}`) round-tripping unchanged (TASK 111).
+      style[key] = new LineBorder(String(border.color ?? 'black'), Number(border.style ?? 0));
+      if (border.level !== undefined) (style[key] as LineBorder).level = Number(border.level);
     }
   return style;
 }

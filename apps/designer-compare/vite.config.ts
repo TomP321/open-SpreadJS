@@ -40,3 +40,4 @@ export default defineConfig({
     ],
   },
 });
+// TASK 152 r5: force dep re-optimization so linked dist/ rebuilds are picked up (marker 2).

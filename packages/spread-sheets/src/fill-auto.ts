@@ -8,8 +8,10 @@
  *  - `direction` must be 0..3 (left/right/up/down); an invalid direction fills nothing.
  *  - `series` defaults to column when missing/invalid (trial: series "both" filled as column).
  *  - The whole range must overlap the start range; disjoint ranges fill nothing.
- *  - Fill cells are the whole range minus the start cells, extended in the chosen
- *    direction only; geometric extension is anchored at the start block's first cell.
+ *  - Fill cells = whole-range length minus the overlap with the start block, laid out on the
+ *    chosen side next to the start block; they spill past the whole range's edge when they do not
+ *    fit in it, and a side with no room inside the range makes the trial fill the opposite side
+ *    instead (TASK 155 item 4, see `fillLine` below).
  *  - Plain number lines extend arithmetically (step from the first two values, +1 for a
  *    single value, step 0 constant); growth mode uses a geometric ratio; date lines
  *    extend by their day delta (+1 day for a single date); the direction/date fill types
@@ -33,8 +35,26 @@ interface FillOptions {
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// TASK 155 item 4 (probe `.probe/t155/a-before.json`, trial `fill_mon`/`fill_sat`/`fill_tue3`):
+// the trial also cycles ABBREVIATED weekday names: `Mon` fills Mon, Tue, Wed, Thu, Fri, Sat, Sun,
+// Mon; `Sat` continues to Sun, Mon, Tue; `Tue,Wed` continues Thu, Fri, Sat.
+const WEEK_DAYS_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const mod = (n: number, count: number): number => ((n % count) + count) % count;
+
+/**
+ * TASK 155 item 4: the calendar-name cycle shared by the `fillAuto` API detector and the UI
+ * drag-fill series (`interaction.seriesValue`): month names (full and abbreviated) and weekday
+ * names (full and abbreviated) continue along the calendar list in both directions.
+ * Returns the list containing ALL the line values, or null.
+ */
+export function calendarCycle(values: unknown[]): string[] | null {
+  if (!values.length || !values.every((v) => typeof v === 'string')) return null;
+  const strings = values as string[];
+  for (const list of [MONTH_NAMES, MONTHS_FULL, WEEK_DAYS, WEEK_DAYS_ABBR])
+    if (strings.every((v) => list.includes(v))) return list;
+  return null;
+}
 
 export interface Series {
   /** Value at the start-anchored index k (negative for fills above/left of the block). */
@@ -71,13 +91,11 @@ function detectSeries(values: unknown[], fillType: number): Series | null {
   }
   if (allString) {
     const strings = values as string[];
-    const cycle = (list: string[]): Series | null => {
-      if (!strings.every(v => list.includes(v))) return null;
+    const list = calendarCycle(strings);
+    if (list) {
       const pos = list.indexOf(strings[0]!);
       return { at: (k) => list[mod(pos + k, list.length)] };
-    };
-    const calendar = cycle(MONTH_NAMES) ?? cycle(MONTHS_FULL) ?? cycle(WEEK_DAYS);
-    if (calendar) return calendar;
+    }
     const parts = strings.map(v => /^(.*?)(\d+)(\D*)$/.exec(v));
     if (parts.every(m => !!m) && parts.every(m => m![1] === parts[0]![1] && m![3] === parts[0]![3])) {
       const base = parts[0]!;
@@ -115,6 +133,12 @@ export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range,
   const overlapRow = wholeRange.row < startRange.row + startRange.rowCount && startRange.row < wholeRange.row + wholeRange.rowCount;
   const overlapCol = wholeRange.col < startRange.col + startRange.colCount && startRange.col < wholeRange.col + wholeRange.colCount;
   if (!overlapRow || !overlapCol) return; // trial: a disjoint whole range fills nothing
+  /* TASK 155 item 4 (probe `.probe/t155/p-round4.json`): the start block must sit INSIDE the whole
+   * range. `p10` (start rows 5..6, whole range rows 0..5 — the block pokes out of the range's far
+   * edge) fills nothing on the trial even though the ranges overlap, while `p7`/`g3` (block inside)
+   * fill. Containment, not mere overlap, is the trial's gate. */
+  if (wholeRange.row > startRange.row || startRange.row + startRange.rowCount > wholeRange.row + wholeRange.rowCount) return;
+  if (wholeRange.col > startRange.col || startRange.col + startRange.colCount > wholeRange.col + wholeRange.colCount) return;
 
   // fillType 0 (direction) and 3 (date): the trial copies the first start cell across
   // the entire whole range, including the start cells themselves (fa46c dateFill probe:
@@ -139,18 +163,16 @@ export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range,
   if (columnSeries ? direction === 0 || direction === 1 : direction === 2 || direction === 3) return; // axis mismatch
 
   if (rowSeries) {
-    const positive = direction === 1; // right
     const rowLo = Math.max(wholeRange.row, startRange.row);
     const rowHi = Math.min(wholeRange.row + wholeRange.rowCount - 1, startRange.row + startRange.rowCount - 1);
     for (let row = rowLo; row <= rowHi; row++)
-      fillLine(sheet, row, startRange.col, 1, startRange.colCount, positive,
+      fillLine(sheet, row, startRange.col, 1, startRange.colCount,
         wholeRange.col, wholeRange.col + wholeRange.colCount - 1, fillType);
   } else {
-    const positive = direction === 3; // down
     const colLo = Math.max(wholeRange.col, startRange.col);
     const colHi = Math.min(wholeRange.col + wholeRange.colCount - 1, startRange.col + startRange.colCount - 1);
     for (let col = colLo; col <= colHi; col++)
-      fillLine(sheet, col, startRange.row, 0, startRange.rowCount, positive,
+      fillLine(sheet, col, startRange.row, 0, startRange.rowCount,
         wholeRange.row, wholeRange.row + wholeRange.rowCount - 1, fillType);
   }
 }
@@ -158,7 +180,23 @@ export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range,
 /**
  * Fills one start line (a column when axis is 0, a row when axis is 1) along the axis.
  * `lineIndex` is the fixed coordinate (column or row), `startEdge` the axis position of
- * the first start cell; `wholeLo`/`wholeHi` bound the fill along the axis.
+ * the first start cell; `wholeLo`/`wholeHi` bound the fill range along the axis.
+ *
+ * TASK 155 item 4 — the trial's destination geometry (probes `.probe/t155/g-trial.json` `g1..g9`,
+ * `d-trial.json` `mon_start*`/`jan_col_start2`, `f-trial.json` `d1..d13`, `p-round4.json` `p1..p13`):
+ *  - the number of cells to fill is `whole range length − overlap with the start block`, and they
+ *    are laid out next to the start block, SPILLING past the whole range when they do not fit in
+ *    it: `g3` (start row 5, whole rows 3..7) fills FOUR cells upward — rows 4,3,2,1 — leaving
+ *    rows 6,7 of the range empty;
+ *  - the side is GEOMETRY, not the `direction` option: the line runs backwards (up / left) whenever
+ *    the whole range pokes past the start block on that side, and forwards otherwise. `d1`
+ *    (start row 1, whole rows 1..5, direction up) and `d2` (the same with direction down) both fill
+ *    DOWNWARD, `d3` (start row 2, whole rows 0..4, up) and `d4` (the same, down) both run upward and
+ *    both throw — `direction` only picks the axis (see the axis check above);
+ *  - walking past the sheet throws with the trial's wording, while the header slot (-1) is walked
+ *    over without writing: `g5` (6 cells up from row 5) fills rows 4..0 and stops at -1, `g4`
+ *    (8 cells up from row 5) throws `Invalid to row index: -2 (must be between -1 and 199)`,
+ *    `jan_col_start2` throws `Invalid to column index: -2 (must be between -1 and 19)`.
  */
 function fillLine(
   sheet: Worksheet,
@@ -166,7 +204,6 @@ function fillLine(
   startEdge: number,
   axis: 0 | 1,
   lineLength: number,
-  positive: boolean,
   wholeLo: number,
   wholeHi: number,
   fillType: number,
@@ -185,14 +222,22 @@ function fillLine(
   const detected = detectSeries(hasFormula ? plain : values, fillType);
   const bottomExclusive = startEdge + lineLength;
 
+  const overlap = Math.min(wholeHi, bottomExclusive - 1) - Math.max(wholeLo, startEdge) + 1;
+  const count = wholeHi - wholeLo + 1 - Math.max(0, overlap);
+  if (count <= 0) return;
+  // The side is geometry, not the `direction` option (see the probe list above): the line runs
+  // backwards whenever the whole range pokes past the start block on the backwards side.
+  const forward = startEdge - wholeLo <= 0;
+  const limit = axis === 0 ? sheet.getRowCount() : sheet.getColumnCount();
+
   const put = (pos: number): void => {
     const [r, c] = at(pos);
     if (hasFormula && fillType !== 0 && fillType !== 3) {
       // Formula lines: replicate formula cells with relative shifts (trial-verified);
       // plain cells advance by (lineLength - 1) per full repeat of the block.
-      const d = positive ? pos - bottomExclusive : startEdge - 1 - pos;
+      const d = forward ? pos - bottomExclusive : startEdge - 1 - pos;
       if (d < 0) return;
-      const offset = positive ? mod(d, lineLength) : lineLength - 1 - mod(d, lineLength);
+      const offset = forward ? mod(d, lineLength) : lineLength - 1 - mod(d, lineLength);
       const repeat = Math.floor(d / lineLength) + 1;
       const formula = formulas[offset];
       if (formula !== undefined) {
@@ -201,7 +246,7 @@ function fillLine(
         return;
       }
       const base = values[offset];
-      if (typeof base === 'number') sheet.setValue(r, c, base + (positive ? 1 : -1) * (lineLength - 1) * repeat);
+      if (typeof base === 'number') sheet.setValue(r, c, base + (forward ? 1 : -1) * (lineLength - 1) * repeat);
       else sheet.setValue(r, c, base);
       return;
     }
@@ -210,10 +255,12 @@ function fillLine(
     if (value !== undefined) sheet.setValue(r, c, value);
   };
 
-  if (positive) {
-    for (let pos = Math.max(bottomExclusive, wholeLo); pos <= wholeHi; pos++) put(pos);
-  } else {
-    for (let pos = Math.min(startEdge - 1, wholeHi); pos >= wholeLo; pos--) put(pos);
+  for (let i = 0; i < count; i++) {
+    const pos = forward ? bottomExclusive + i : startEdge - 1 - i;
+    if (pos > limit - 1 || pos < -1)
+      throw new Error(`Invalid to ${axis === 0 ? 'row' : 'column'} index: ${pos} (must be between -1 and ${limit - 1}).`);
+    if (pos < 0) continue; // the header slot (-1): the trial walks over it without writing
+    put(pos);
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/compat",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "inventory": "tsx scripts/inventory.ts",

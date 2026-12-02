@@ -57,12 +57,35 @@ export function colorXml(value: unknown, theme: string[]=defaultTheme, name='col
 const borderStyles=['','thin','medium','dashed','dotted','thick','double','hair','mediumDashed','dashDot','mediumDashDot','dashDotDot','mediumDashDotDot','slantDashDot'];
 const hAligns=['left','center','right','general','centerContinuous','distributed','justify'];
 const vAligns=['top','center','bottom','justify','distributed'];
+/* TASK 155 item 10 (probe `.probe/t155/o2.json`, battery `__runO2`, export→import round trip read
+ * through the public API): the trial resolves an imported font into its four long-hands and reports
+ * THOSE — `bold 11pt Calibri` becomes `fontSize()="14.6667px"`, `fontWeight()="bold"`,
+ * `fontStyle()="normal"`, `fontFamily()="Calibri"`, `font()="normal bold 14.6667px Calibri"`;
+ * `20px Arial` -> `normal normal 20px Arial`, `italic 12pt "Times New Roman"` ->
+ * `italic normal 16px 'Times New Roman'`, a bare `bold` -> `normal bold 14.6667px Calibri` and a
+ * bare `14pt` -> `normal normal 18.6667px Calibri`. Sizes are reported in CSS pixels (points are
+ * multiplied by 4/3), anything the file leaves out is filled from the workbook's Normal font
+ * (11pt Calibri = 14.6667px, weight and style `normal`), and a multi-word family is quoted. */
+const IMPORT_NORMAL_PX = Number(((11 * 4) / 3).toFixed(4)); // 14.6667px, the trial's Normal font size
+function importedFontSize(value: string): string {
+  const n = parseFloat(value);
+  if (!Number.isFinite(n) || n <= 0) return `${IMPORT_NORMAL_PX}px`;
+  // XLSX `<sz val>` is in points; a unit already carried by the value is respected.
+  const px = /px$/i.test(value) ? n : /pc$/i.test(value) ? n * 16 : n * (4 / 3);
+  return `${Number(px.toFixed(4))}px`;
+}
+function importedFamily(name: string): string {
+  const quoted = /^['"].*['"]$/.test(name) ? name : /\s/.test(name) ? `'${name}'` : name;
+  return quoted;
+}
 function readFont(n: XmlNode|undefined,theme:string[]):RecordValue {
   if(!n)return {};const s:RecordValue={};const name=child(n,'name')?.attrs.val,size=child(n,'sz')?.attrs.val;
   const bold=child(n,'b'),italic=child(n,'i');
-  if(name)s.fontFamily=name;if(size)s.fontSize=size+'pt';
-  if(bold)s.fontWeight=bool(bold.attrs.val,true)?'bold':'normal';if(italic)s.fontStyle=bool(italic.attrs.val,true)?'italic':'normal';
-  if(name||size||bold||italic)s.font=`${italic&&bool(italic.attrs.val,true)?'italic ':''}${bold&&bool(bold.attrs.val,true)?'bold ':''}${size??11}pt ${name??'Calibri'}`;
+  if(name)s.fontFamily=importedFamily(name);
+  s.fontSize=importedFontSize(size??'11');
+  s.fontWeight=bold&&bool(bold.attrs.val,true)?'bold':'normal';
+  s.fontStyle=italic&&bool(italic.attrs.val,true)?'italic':'normal';
+  s.font=`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily??'Calibri'}`;
   const c=readColor(child(n,'color'),theme);if(c)s.foreColor=c;
   if(child(n,'u'))s.textDecoration=child(n,'u')?.attrs.val==='double'?2:1;if(child(n,'strike'))s.textDecoration=Number(s.textDecoration??0)|4;
   const scheme=child(n,'scheme')?.attrs.val;if(scheme)s.themeFont=scheme==='major'?'Headings':'Body';

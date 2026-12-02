@@ -53,16 +53,21 @@ describe('Workbook', () => {
     expect(() => wb.setSheetCount(-1)).toThrow(RangeError);
     expect(() => new Workbook(undefined, { sheetCount: 0.5 })).toThrow(RangeError);
   });
-  it('activates by Worksheet object or index and keeps Sheet<N> naming on a growing counter', () => {
+  it('activates by NAME only (the trial ignores an object or index) and keeps Sheet<N> naming', () => {
+    // TASK 158 (`.probe/t158/v11-sas.mjs`, official 19.2.5): with three sheets the trial answers
+    // `setActiveSheet(s.getSheet(1))` and `setActiveSheet(1)` with NO change (index stays 0) and
+    // activates only the NAME form. Ours used to accept every form.
     const wb = new Workbook(undefined, { sheetCount: 1 });
     expect(wb.getSheet(0).name()).toBe('Sheet1');
-    wb.setActiveSheet(0);
+    wb.setActiveSheet(0 as unknown as string);
     expect(wb.getActiveSheetIndex()).toBe(0);
     wb.setSheetCount(2);
-    wb.setActiveSheet(wb.getSheet(1));
+    wb.setActiveSheet(wb.getSheet(1) as unknown as string);
+    expect(wb.getActiveSheetIndex()).toBe(0);
+    wb.setActiveSheetIndex(1);
     expect(wb.getActiveSheetIndex()).toBe(1);
     wb.setActiveSheetIndex(0);
-    wb.setActiveSheet(wb.getSheet(1));
+    wb.setActiveSheet(wb.getSheet(1).name());
     expect(wb.getActiveSheetIndex()).toBe(1);
     // Auto names keep counting past existing and removed sheets, like the trial's Sheet6 after five sheets.
     wb.addSheet(wb.getSheetCount());

@@ -59,6 +59,27 @@ export function dateSerialForSSF(serial: number, formatCode?: string): number {
   if (formatCode !== undefined && !hasDateToken(formatCode)) return serial;
   return serial < 61 ? serial - 1 : serial;
 }
+/**
+ * TASK 156 item 6: `General` text of a Date the `ssf` engine cannot render (serials < 1, the
+ * epoch day 1899-12-30 carrying a pure time). Only the numeric pattern tokens the built-in
+ * cultures use (`M/d/yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd`, `yyyy-MM-dd`) are expanded; the time is
+ * the `h:mm:ss` form `ssf` prints (unpadded 24-hour hour, padded minutes/seconds).
+ */
+function generalDateText(date: Date, pattern: string, hasTime: boolean): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const tokens: Record<string, string> = {
+    yyyy: String(date.getFullYear()), MM: pad(date.getMonth() + 1), dd: pad(date.getDate()),
+    M: String(date.getMonth() + 1), d: String(date.getDate()),
+  };
+  let text = '';
+  for (let i = 0; i < pattern.length;) {
+    const key = ['yyyy', 'MM', 'dd', 'M', 'd'].find((k) => pattern.startsWith(k, i));
+    if (key) { text += tokens[key]; i += key.length; }
+    else { text += pattern[i]; i++; }
+  }
+  if (hasTime) text += ` ${date.getHours()}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return text;
+}
 /** `true` when a format section carries a year/day date token (quote/bracket aware). */
 function hasDateToken(section: string): boolean {
   let quoted = false,
@@ -108,6 +129,242 @@ export function splitSections(format: string): string[] {
  *  - a non-canonical grouping group (`#,###0.00`) still groups normally -> "1,234.50".
  * Sections the rules do not cover (percent/`?`/exponent hybrids) pass through untouched.
  */
+/** TASK 155 item 5: the run of bare scale commas directly touching the last placeholder
+ *  (`#,##0,"K"` -> 1, `#,##0,,,"M"` -> 3, `#,##0,"K,"` -> 1: the quoted comma is a literal). */
+function scaleCommasAfter(lastDig: number, toks: { k: string }[]): number {
+  let run = 0;
+  for (let i = lastDig + 1; i < toks.length; i++) if (toks[i].k === 'comma') run++; else break;
+  return run;
+}
+/**
+ * The K/M scale divisor of a numeric section (TASK 155 item 5): 1000 per bare comma that directly
+ * follows the last digit placeholder (`#,##0,"K"` -> 1000, `#,##0,,,"M"` -> 1e9, `#,##0,"K,"` ->
+ * 1000). Quoted text, `[...]` tags, `\x` escapes and `_.` spacing runs are single literal tokens;
+ * percent and exponent sections are never scaled.
+ */
+export function sectionScaleDivisor(section: string): number {
+  if (/%|[eE][+-]/.test(section.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*[^\s]?/g, ''))) return 1;
+  const last = lastDigitAt(section);
+  if (last < 0) return 1;
+  let run = 0;
+  for (let i = last; i < section.length; ) {
+    if (section[i] !== ',') break;
+    run++;
+    i++;
+  }
+  return Math.pow(1000, run);
+}
+/** True when the section's scale commas run to the END of the code (SSF scales those itself). */
+function sectionKeepsNativeScale(section: string): boolean {
+  const last = lastDigitAt(section);
+  return last >= 0 && /^,+$/.test(section.slice(last));
+}
+/** Index just past the last `#`/`0` placeholder of the section (quote/bracket/escape aware). */
+function lastDigitAt(section: string): number {
+  let last = -1;
+  for (let i = 0; i < section.length; i++) {
+    const ch = section[i];
+    if (ch === '#') { last = i + 1; continue; }
+    if (ch === '0') { last = i + 1; continue; }
+    if (ch === '"') {
+      let k = i + 1;
+      while (k < section.length) {
+        if (section[k] === '"' && section[k + 1] === '"') { k += 2; continue; }
+        if (section[k] === '"') break;
+        k++;
+      }
+      i = k;
+      continue;
+    }
+    if (ch === '\\') { i++; continue; }
+    if (ch === '[') {
+      const end = section.indexOf(']', i);
+      i = end < 0 ? section.length : end;
+      continue;
+    }
+    if (ch === '_') { i++; continue; }
+  }
+  return last;
+}
+/** Split a format section into quote/bracket/escape-aware tokens (TASK 155 item 5). */
+export interface FormatToken {
+  k: 'q' | 'dig' | 'sp' | 'slash' | 'lit' | 'comma';
+  n: number;
+  s: string;
+}
+export function sectionTokens(section: string): FormatToken[] {
+  const toks: FormatToken[] = [];
+  let i = 0;
+  while (i < section.length) {
+    const ch = section[i];
+    if (ch === '"') {
+      let k = i + 1;
+      let s = '';
+      while (k < section.length) {
+        if (section[k] === '"' && section[k + 1] === '"') { s += '"'; k += 2; continue; }
+        if (section[k] === '"') break;
+        s += section[k];
+        k++;
+      }
+      toks.push({ k: 'lit', n: 1, s });
+      i = k + 1;
+      continue;
+    }
+    if (ch === '\\') { toks.push({ k: 'lit', n: 1, s: section[i + 1] ?? '' }); i += 2; continue; }
+    if (ch === '[') {
+      const end = section.indexOf(']', i);
+      toks.push({ k: 'lit', n: 1, s: section.slice(i, end < 0 ? section.length : end + 1) });
+      i = end < 0 ? section.length : end + 1;
+      continue;
+    }
+    if (ch === '_') { toks.push({ k: 'lit', n: 1, s: ' ' }); i += 2; continue; }
+    if (ch === '?') {
+      let j = i;
+      while (section[j] === '?') j++;
+      toks.push({ k: 'q', n: j - i, s: section.slice(i, j) });
+      i = j;
+      continue;
+    }
+    if (ch === '#' || ch === '0') { toks.push({ k: 'dig', n: 1, s: ch }); i++; continue; }
+    if (ch === ' ') { toks.push({ k: 'sp', n: 1, s: ' ' }); i++; continue; }
+    if (ch === '/') { toks.push({ k: 'slash', n: 1, s: '/' }); i++; continue; }
+    if (ch === ',') { toks.push({ k: 'comma', n: 1, s: ',' }); i++; continue; }
+    toks.push({ k: 'lit', n: 1, s: ch });
+    i++;
+  }
+  return toks;
+}
+
+/** The `?`-fraction structure of a section, or null when the section is not a pure fraction code. */
+export function fractionParts(
+  section: string,
+): { groups: number[]; placeholder: boolean; numDigits: number; denDigits: number; fixedDen: number; tail: string } | null {
+  if (/,/.test(section)) return null;
+  const toks = sectionTokens(section);
+  const slash = toks.findIndex((t) => t.k === 'slash');
+  if (slash < 0 || !toks.some((t) => t.k === 'q')) return null;
+  let a = slash - 1;
+  const numToks: FormatToken[] = [];
+  while (a >= 0 && (toks[a].k === 'q' || toks[a].k === 'dig')) { numToks.unshift(toks[a]); a--; }
+  if (!numToks.length) return null;
+  const intRaw = toks.slice(0, a + 1);
+  if (intRaw.some((t) => t.k === 'lit' || t.k === 'comma')) return null;
+  const groups: number[] = [];
+  const groupKinds: string[] = [];
+  let cur = 0;
+  let curKind = 'dig';
+  for (const t of intRaw) {
+    if (t.k === 'sp') {
+      if (cur) { groups.push(cur); groupKinds.push(curKind); }
+      cur = 0;
+      curKind = 'dig';
+    } else {
+      if (t.k === 'q') curKind = 'q';
+      cur += t.k === 'q' ? t.n : 1;
+    }
+  }
+  if (cur) { groups.push(cur); groupKinds.push(curKind); }
+  let c = slash + 1;
+  while (toks[c] && toks[c].k === 'sp') c++;
+  const denToks: FormatToken[] = [];
+  while (c < toks.length && (toks[c].k === 'q' || toks[c].k === 'dig')) { denToks.push(toks[c]); c++; }
+  // A denominator written as plain digits (`# ?/8`, `# ?/4`) is FIXED: the literal digits belong to
+  // the field, not to the trailing text, and the trial keeps such a fraction unreduced
+  // (`# ?/4` on 1.5 renders "1 2/4", on 2.5 "2 2/4" — TASK 155 item 5).
+  let fixedDigits = '';
+  if (!denToks.some((t) => t.k === 'q')) {
+    while (c < toks.length && toks[c].k === 'lit' && /^[0-9]+$/.test(toks[c].s)) { fixedDigits += toks[c].s; c++; }
+  }
+  if (!denToks.length && !fixedDigits) return null;
+  const tailToks = toks.slice(c);
+  if (tailToks.some((t) => t.k !== 'lit')) return null;
+  return {
+    groups,
+    placeholder: groupKinds[0] === 'q',
+    numDigits: numToks.reduce((n, t) => n + (t.k === 'q' ? t.n : 1), 0),
+    denDigits: denToks.length ? denToks.reduce((n, t) => n + (t.k === 'q' ? t.n : 1), 0) : fixedDigits.length,
+    fixedDen: denToks.length ? 0 : Number(fixedDigits),
+    tail: tailToks.map((t) => t.s).join(''),
+  };
+}
+
+/**
+/**
+ * The trial's `?`-fraction candidate search (TASK 155 item 5, probes `.probe/t155/{e,f,g,h,i,j,k,l}-trial.json`):
+ * among the denominators the `?` slots allow (`den <= 10^denDigits - 1`, or the fixed denominator of
+ * `# ?/8`) the closest `num/den` to `target` wins (`num = round(target * den)`); an exact match stops
+ * the scan, so 0.2 renders 1/5 rather than 2/10, and ties fall back to the SMALLEST denominator
+ * (`?/?` on 0.99999 -> 1/1). A one-`?` denominator field limits the scan to 9: 0.1 -> 1/9,
+ * 0.0625 -> 1/9, 0.7 -> 5/7 (the SSF engine's own search answers 2/3 — measured on the trial).
+ */
+export function fractionCandidate(target: number, denLimit: number): { num: number; den: number } {
+  let bestNum = 0, bestDen = 1, bestErr = Math.abs(target);
+  for (let den = 1; den <= denLimit; den++) {
+    const num = Math.round(target * den);
+    const err = Math.abs(target - num / den);
+    if (err < bestErr - 1e-15) {
+      bestNum = num;
+      bestDen = den;
+      bestErr = err;
+      if (err <= 1e-15) break;
+    }
+  }
+  return { num: bestNum, den: bestDen };
+}
+
+/**
+ * TASK 155 item 5 (probes `.probe/t155/{e,f,g,h,i,j,k,l,m}-trial.json`, trial `fractions`/
+ * `fractions2`/`fraction_matrix`/`frac_probe`/`frac_tiny`/`frac_bounds`/`frac_cut`/`frac_pad`):
+ * render a `?`-fraction section the way the trial does. The two families differ:
+ *  - an INTEGER CELL exists (`# ?/?`, `0 ?/?`, `## ?/?`, `?? ?/?`, `# ??/??`, `# ?/??`, `# ?/8`):
+ *    the value renders as `int` + `num/den`; the numerator field is padded LEFT and the
+ *    denominator field RIGHT to their `?` slots (`# ??/??` 1.5 -> "1  1/2 "), the integer cell and
+ *    its separating space are DROPPED when the integer part is zero (`# ?/?` 0.333333 -> "1/3",
+ *    SSF pads " 1/3"), except in a `?` integer group whose slots stay blank (`?? ?/?` 0.333333 ->
+ *    "   1/3"). A candidate that vanishes (`num = 0`: `# ?/?` 0.03) or reaches the whole unit
+ *    (`# ?/?` 0.99999, 1.03) renders the integer — `0` when there is none — followed by blank
+ *    fields with the slash blanked too (`"1    "`, `"0    "`).
+ *  - NO integer cell (`?/?`, `??/??`): the whole value rides in the merged numerator field
+ *    (`?/?` 1.5 -> "3/2", 12.5 -> "25/2", `??/??` 1.03 -> "69/67", 1.01 -> "100/99"), padded
+ *    left/right as above (`??/??` 0.5 -> " 1/2 "), and the sign of a value below one is DROPPED
+ *    (`??/??` -0.6875 -> "11/16"); for a negative value with an integer part the trial merges
+ *    `int*den - num` (`?/?` -2.5 -> "-3/2", -1.5 -> "-1/2", `??/??` -3.25 -> "-11/4 ").
+ * `showSign` is false when the value was routed to a dedicated negative section
+ * (`# ?/?;[Red]# ?/?` -0.333333 -> "1/3"). Returns null for sections this does not cover.
+ */
+export function fractionText(section: string, value: number, showSign = true): string | null {
+  const part = fractionParts(section.replace(/\[(?:Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/gi, ''));
+  if (!part) return null;
+  const { groups, placeholder, numDigits, denDigits, fixedDen, tail } = part;
+  const slotLess = groups.length === 0;
+  const denLimit = fixedDen > 0 ? fixedDen : Math.pow(10, denDigits) - 1;
+  const abs = Math.abs(value);
+  const mag = Math.abs(Math.trunc(value));
+  const sign = value < 0 && showSign ? '-' : '';
+  const frac = abs - mag;
+  /* A fixed denominator (`# ?/4`, `# ?/8`) is never reduced: the numerator is simply the fraction
+   * rounded to that denominator, and it may round over the whole unit (`# ?/4` on 1.99). */
+  const cand = fixedDen > 0 ? { num: Math.round(frac * fixedDen), den: fixedDen } : fractionCandidate(frac, denLimit);
+  let num = cand.num;
+  let den = cand.den;
+
+  if (slotLess) {
+    if (num >= den) { num = mag > 0 ? mag * den + num : 1; den = 1; }
+    else if (mag > 0) num = Math.abs(mag * den + (sign ? -num : num));
+    if (num === 0) return '0';
+    const out = `${String(num).padStart(numDigits, ' ')}/${String(den).padEnd(denDigits, ' ')}`;
+    return `${mag > 0 ? sign : ''}${out}${tail}`;
+  }
+
+  let intVal = mag;
+  if (num >= den) { intVal = mag + 1; num = 0; }
+  const intText = intVal > 0 ? String(intVal).padStart(placeholder ? groups[0] : 1, ' ') : '0';
+  if (num === 0)
+    return `${sign}${intText} ${' '.repeat(numDigits)} ${' '.repeat(denDigits)}${tail}`;
+  const fraction = `${String(num).padStart(numDigits, ' ')}/${String(den).padEnd(denDigits, ' ')}`;
+  if (intVal === 0) return `${placeholder ? ' '.repeat(groups[0]) + ' ' : ''}${sign}${fraction}${tail}`;
+  return `${sign}${intText} ${fraction}${tail}`;
+}
 export function officialNumberSection(section: string, absValue: number): string {
   // A locale tag without a language (`[$-410]`) is IGNORED by the trial (no separator or
   // currency change); SSF would render its currency part, so strip it before SSF.
@@ -187,16 +444,37 @@ export function officialNumberSection(section: string, absValue: number): string
   const commas = toks.filter((t) => t.k === 'comma');
   if (commas.length === 0 && dot < 0) return section;
   if (commas.length === 0) return section; // dot without commas: SSF parses this canonically
-  // A comma trailing all placeholders is the K/M scaling modifier (`#,##0,`, `0.0,,`) —
-  // untouched (both engines scale it).
-  if (toks[toks.length - 1]?.k === 'comma') return section;
-  // Hybrids we do not touch: percent scaling, `?` slots (accounting TEXT sections),
-  // scientific `E+` codes — the official quirks there are not locale-relevant.
-  const bare = section.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*[^\s]?|_?[*?]/g, '');
-  if (/%|[eE][+-]/.test(bare)) return section;
-
+  /* TASK 155 item 5 (probes `.probe/t155/a-before.json`/`d-trial.json`/`f-trial.json`, trial
+   * `formats`/`formats2`/`scaling_rewrite`): the K/M scaling is the BARE-comma run that touches
+   * the last placeholder — `#,##0,"K"` (1234 -> "1K"), `#,"K"` -> "1K", `#,##0,"K,"` (the quoted
+   * comma is literal, "1K,"), `#,##0,,,"M"` on 12345678901234 -> "12,346M", `#,##0.0,"K"` on
+   * 1234567 -> "1,234.6K". The SSF engine scales such sections itself when they are handed to it
+   * unmodified; the old "last token is a comma -> literal-render" rule destroyed the scaling.
+   * New rule: count the scale run, and when it is > 0 hand SSF the SCALED value with the scale
+   * commas stripped (`#,##0,"K"` -> SSF `#,##0"K"` of 1.234), keeping every literal. */
+  const scaleRun = scaleCommasAfter(lastDig, toks);
+  const scaledAbs = scaleRun > 0 ? Math.abs(absValue) / Math.pow(1000, scaleRun) : Math.abs(absValue);
+  // The section with its scale-comma tokens removed, tail literals kept (`#,##0,"K"` -> `#,##0"K"`).
+  const stripScale = () => toks.filter((t, i) => !(t.k === 'comma' && i > lastDig)).map((t) => t.s).join('');
+  const intEnd = Math.min(lastDig, dot >= 0 ? dot : toks.length - 1);
+  const groupingValid = (() => {
+    const middle = toks.slice(firstDig, lastDig + 1);
+    if (dot < 0 && middle.some((t) => t.k === 'lit')) return false;
+    let run = 0;
+    let seen = false;
+    for (const t of toks.slice(0, intEnd + 1)) {
+      if (t.k === 'dig') run++;
+      else if (t.k === 'comma') {
+        if (seen && run !== 3) return false;
+        seen = true;
+        run = 0;
+      }
+    }
+    if (seen && run !== 3) return false;
+    return true;
+  })();
   const manualRender = (intReq: number, grouped: boolean, decLen: number): string => {
-    const fixed = Math.abs(absValue).toFixed(decLen);
+    const fixed = scaledAbs.toFixed(decLen);
     const [intStr, decStr = ''] = fixed.split('.');
     let intOut = intStr.length < intReq ? intStr.padStart(intReq, '0') : intStr;
     if (grouped) intOut = intOut.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -205,24 +483,40 @@ export function officialNumberSection(section: string, absValue: number): string
   const asLiteral = (text: string) => '"' + text.replace(/"/g, '""') + '"';
   const lits = (from: number, to: number) => toks.slice(from, to).filter((t) => t.k === 'lit').map((t) => t.s).join('');
 
-  if (dot < 0) {
-    // Comma-only section: the trial merges ALL placeholders into one grouped integer
-    // template — but only when nothing but placeholders and commas sits between the
-    // first and the last placeholder. With a literal between them (e.g. `# "txt.",##0`)
-    // both engines agree the literal splits the pattern, and SSF already matches there.
+  /* Hybrids we do not touch: percent scaling, scientific `E+` codes — the official quirks there
+   * are not locale-relevant, and SSF parses them (TASK 116 measured `0,00%` 0.1899 -> "019%"
+   * through SSF's own percent path, so the comma-merge rewrite must not pre-empt it). */
+  const bare = section.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*[^\s]?|_?[*?]/g, '');
+  const hybrid = /%|[eE][+-]/.test(bare);
+
+  if (dot < 0 && !hybrid) {
+    // TASK 155 item 5: a canonical section (SSF parses it) only loses its scale commas when a
+    // literal follows them — SSF scales `#,##0,` itself, but `#,##0,"K"` must be handed to it
+    // pre-scaled as `#,##0"K"`.
+    if (groupingValid) return scaleRun > 0 && toks.length > lastDig + 1 + scaleRun ? stripScale() : section;
+    // Comma-only section with broken grouping: the trial merges ALL placeholders into one grouped
+    // integer template — but only when nothing but placeholders and commas sits between the first
+    // and the last placeholder. With a literal between them (e.g. `# "txt.",##0`) both engines
+    // agree the literal splits the pattern, and SSF already matches there.
     const middle = toks.slice(firstDig, lastDig + 1);
     if (middle.some((t) => t.k === 'lit')) return section;
     const all = middle.filter((t) => t.k === 'dig');
     const required = all.filter((t) => t.d === '0').length;
-    return asLiteral(lits(0, firstDig) + manualRender(required, true, 0) + lits(lastDig + 1, toks.length));
+    return asLiteral(lits(0, firstDig) + manualRender(required, true, 0) + lits(lastDig + 1 + scaleRun, toks.length));
   }
+
+  if (hybrid) return section; // percent / exponent codes keep their own engine path
 
   // --- Section with a decimal point ---
   const decDigits = toks.slice(dot + 1).filter((t) => t.k === 'dig');
-  if (decDigits.length === 0) return section; // comma only in the integer part: SSF handles it
+  if (decDigits.length === 0) {
+    // comma only in the integer part: SSF handles it (scaled natively when the commas trail the section)
+    if (scaleRun > 0 && toks.length > lastDig + 1 + scaleRun) return stripScale();
+    return section;
+  }
   const S = decDigits.length;
   const R = decDigits.filter((t) => t.d === '0').length;
-  const frac = Math.abs(absValue).toFixed(Math.min(S, 20)).split('.')[1] ?? '';
+  const frac = scaledAbs.toFixed(Math.min(S, 20)).split('.')[1] ?? '';
   const sig = frac.replace(/0+$/, '').length;
   const L = Math.min(S, sig + R);
   const dotTok = toks[dot];
@@ -246,11 +540,16 @@ export function officialNumberSection(section: string, absValue: number): string
   }
   const commaInDec = toks.slice(dot + 1).some((t) => t.k === 'comma');
   const decCanonical = !commaInDec && (R === S || L !== S); // '#' decimals are fine for SSF as written
-  if (groupsValid && decCanonical) return section;
+  if (groupsValid && decCanonical) {
+    // TASK 155 item 5: keep SSF's own scaling when the section ends with the scale commas; strip
+    // them (and pre-scale) when a literal follows — SSF does not scale `#,##0.00,"K"`.
+    if (scaleRun > 0 && toks.length > lastDig + 1 + scaleRun) return stripScale();
+    return section;
+  }
   if (groupsValid) {
     // only the decimal run needs the official rewrite
     const tailLits = toks.slice(dot + 1).filter((t) => t.k === 'lit').map((t) => t.s).join('');
-    return section.slice(0, dotTok.at + 1) + '0'.repeat(L) + tailLits;
+    return stripScale().slice(0, dotTok.at + 1) + '0'.repeat(L) + tailLits;
   }
   // Broken integer grouping: render the whole number manually, keep surrounding literals.
   const req = intToks.filter((t) => t.k === 'dig' && t.d === '0').length;
@@ -378,7 +677,93 @@ function matchesCondition(value: number, op: string, rhs: number): boolean {
       return false;
   }
 }
-function sectionFor(format: string, value: unknown): string {
+/**
+ * Blank out the quoted, escaped and bracketed runs of a format code (every masked character keeps
+ * its slot), so a token search only ever sees real format tokens.
+ */
+function tokenMask(code: string): string {
+  let out = '';
+  let quoted = false,
+    escaped = false,
+    bracket = false;
+  for (const char of code) {
+    if (escaped) {
+      escaped = false;
+      out += '!';
+      continue;
+    }
+    if (char === '\\') {
+      escaped = true;
+      out += '\\';
+      continue;
+    }
+    if (quoted) {
+      if (char === '"') quoted = false;
+      out += '!';
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+      out += '!';
+      continue;
+    }
+    if (bracket) {
+      if (char === ']') bracket = false;
+      out += '!';
+      continue;
+    }
+    if (char === '[') {
+      bracket = true;
+      out += '!';
+      continue;
+    }
+    out += char;
+  }
+  return out;
+}
+
+const MERIDIEM_TOKEN = /(?<![a-zA-Z])(?:tt|t)(?![a-zA-Z])/g;
+const TIME_TOKEN = /(?<![a-zA-Z])(?:AM\/PM|A\/P|yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|hh|h|HH|H|mm|m|ss|s)(?![a-zA-Z])/;
+const HOUR_24 = /(?<![a-zA-Z])(?:HH|H)(?![a-zA-Z])/;
+const HOUR_12 = /(?<![a-zA-Z])(?:hh|h)(?![a-zA-Z])/;
+
+/**
+ * TASK 155 item 1 (probe `.probe/t155/so4.json` `time_formats`, measured on the trial): `tt` and `t`
+ * are the trial's meridiem tokens and they follow the HOUR token they sit next to — `h:mm tt` on
+ * 22:30 is "10:30 PM", `hh:mm tt` is "10:30 PM", `h:mm t` is "10:30 P", while the 24-hour tokens
+ * keep their clock beside the designator: `H:mm tt` and `HH:mm tt` give "22:30 PM". A lone `tt`/`t`
+ * (no other date or time placeholder in the section) is plain text ("tt").
+ *
+ * The bundled `ssf` engine has no `tt`/`t` token — it echoed them literally, which is why our cells
+ * showed "22:30 tt" — and its `AM/PM`/`A/P` tokens force the 12-hour clock on EVERY hour token, so
+ * it cannot express "24-hour clock + designator" either. The tokens are therefore rewritten before
+ * the engine sees them: `tt` → `AM/PM`, `t` → `A/P` for a 12-hour section, and for a 24-hour section
+ * the designator is written as ENGINE-ESCAPED literals (each character behind a backslash), which
+ * `ssf` copies verbatim without switching the clock. `localizeDate` below turns the English
+ * designators into the culture's own.
+ */
+function meridiemDateCode(code: string, date: Date | null, culture: CultureInfo): string | null {
+  const mask = tokenMask(code);
+  const hits = [...mask.matchAll(MERIDIEM_TOKEN)];
+  if (!hits.length) return null;
+  if (!TIME_TOKEN.test(mask.replace(MERIDIEM_TOKEN, '!'))) return null;
+  const clock24 = HOUR_24.test(mask) && !HOUR_12.test(mask);
+  const designator = (date ? (date.getHours() >= 12 ? culture.DateTimeFormat.pmDesignator : culture.DateTimeFormat.amDesignator) : 'PM')
+    || 'PM';
+  let out = '';
+  let at = 0;
+  for (const hit of hits) {
+    out += code.slice(at, hit.index);
+    if (clock24) {
+      const text = hit[0] === 'tt' ? designator : designator.slice(0, 1);
+      out += [...text].map((char) => `\\${char}`).join('');
+    } else out += hit[0] === 'tt' ? 'AM/PM' : 'A/P';
+    at = hit.index + hit[0].length;
+  }
+  return out + code.slice(at);
+}
+
+function sectionFor(format: string, value: unknown): string | null {
   const sections = splitSections(format);
   if (typeof value === 'string') return sections[3] ?? (sections.length === 1 ? sections[0] : '@');
   const num = value instanceof Date ? dateToSerial(value) : Number(value);
@@ -387,7 +772,12 @@ function sectionFor(format: string, value: unknown): string {
       const condition = section.match(/\[(<=|>=|<>|<|>|=)(-?[\d.]+)\]/);
       if (!condition || matchesCondition(num, condition[1], Number(condition[2]))) return section;
     }
-    return '';
+    /* TASK 155 item 5 (probe `.probe/t155/so4.json` `condition_sections`): when NO conditional
+     * section matches, a one-section code still applies its only section (`6` with `[=5]"five"`
+     * -> "five", `-1234.5` with `[>1000]-#,##0.00` -> "--1,234.50"), while a multi-section code
+     * answers with the value the General way (`5` with `[>1000]0;[<0]0` -> "5", `5` with
+     * `[>1000]"A";[<0]"B"` -> "5"). */
+    return sections.length === 1 ? sections[0] : null;
   }
   return sections[num < 0 ? Math.min(1, sections.length - 1) : num === 0 && sections.length > 2 ? 2 : 0];
 }
@@ -552,7 +942,11 @@ export class GeneralFormatter extends FormatterBase {
     const culture = this.culture();
     // TASK 116: a swapped-separator culture (it-IT) reads its own code punctuation.
     const format = cultureLocalFormat(this.pattern, culture);
-    const section = sectionFor(format, value);
+    const chosen = sectionFor(format, value);
+    // TASK 155 item 5 (`so4` `condition_sections`): no conditional section matched — the trial shows
+    // the value the General way (`5` with `[>1000]0;[<0]0` -> "5").
+    if (chosen === null) return new GeneralFormatter('General', this.cultureName).format(value, data);
+    const section = chosen;
     const color = section.match(colors)?.[1];
     if (color && data) {
       data.value = color;
@@ -581,30 +975,83 @@ export class GeneralFormatter extends FormatterBase {
        * (measured `2026-11-25`, NOT its `yyyy/MM/dd` short pattern). */
       let datePattern = culture.DateTimeFormat.shortDatePattern ?? 'M/d/yyyy';
       if (culture.name().toLowerCase() === 'ja-jp') datePattern = 'yyyy-MM-dd';
-      text = SSF.format(hasTime ? `${datePattern} h:mm:ss` : datePattern, dateSerialForSSF(raw as number));
+      text = (raw as number) < 1
+        // TASK 156 item 6 (`.probe/t156/gen.mjs`): an epoch-day instant (serial < 1 — what an
+        // Excel `15:30` paste stores) leaves nothing for `ssf` after the TASK 124 shift, and the
+        // trial renders `12/30/1899 15:30:00`. The bundled short patterns are numeric, so render
+        // the tokens from the Date components directly for those serials.
+        ? generalDateText(date, datePattern, !!hasTime)
+        : SSF.format(hasTime ? `${datePattern} h:mm:ss` : datePattern, dateSerialForSSF(raw as number));
     }
     else {
       try {
         if (typeof raw === 'number' && !SSF.is_date(section)) {
           const sections = splitSections(format);
           const conditional = sections.slice(0, 2).some((s) => /\[(?:[<>]=?|=|<>)/.test(s));
+          /* TASK 155 item 5 (probes `.probe/t155/d-trial.json`/`f-trial.json`, trial `formats2`/
+           * `scaling_rewrite`): a bare comma touching the section's last placeholder scales the
+           * value down (`#,##0,"K"` 1234 -> "1K", `#,##0.0,"K"` 1234567 -> "1,234.6K", `#,"K"` ->
+           * "1K", `#,##0,,,"M"` 12345678901234 -> "12,346M"). `officialNumberSection` hands SSF the
+           * scale-stripped canonical section; the rewrite branches render the SCALED value. */
+          const divisor = sectionScaleDivisor(section);
+          /* TASK 155 item 5 (trial `formats`: `[Red]-#,##0.00` -> "--1,234.50" on -1234.5,
+           * "-1,234.50" on +1234.5): a literal minus at the head of a section is TEXT, not the sign
+           * marker — the trial shows it for BOTH signs and adds the value's own sign; SSF does
+           * exactly that when it receives the signed value. */
+          const headDash = /^\s*(?:\[[^\]]*\]\s*)*-/.test(section) && /[#0]/.test(section);
+          /* TASK 155 item 5 (probes `.probe/t155/{e,f,g,h,i,j,k,l}-trial.json`, trial `fractions`/
+           * `fractions2`/`fraction_matrix`/`frac_probe`/`frac_tiny`/`frac_bounds`/`frac_cut`/
+           * `frac_pad`): the `?/?` fraction family follows the trial's own rendering — candidate
+           * search, field padding, integer-cell and sign rules all live in `fractionText`. A
+           * fraction section carries no scale commas, so this branch is divisor-free. */
+          /* TASK 155 item 5: the sign rule of a fraction section — a dedicated negative section
+           * (`# ?/?;[Red]# ?/?`) carries the magnitude only (-0.333333 -> "1/3"), while a
+           * one-section or conditional code keeps the minus. A slotless form (`?/?`, `??/??`) drops
+           * the minus whenever the value has no integer part (`??/??` -0.5 -> " 1/2 ") — that rule
+           * lives inside `fractionText`, which is why the generic sign prefill below is skipped
+           * for a fraction render. */
+          const negativeSection = sections.length >= 2 && (raw as number) < 0 && !conditional;
+          const fractionRender = fractionText(section, raw as number, !negativeSection);
           const numericFormat = officialNumberSection(section.replace(/\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/g, ''), Math.abs(raw as number));
+          // SSF's own scaling only applies when the section code still ENDS with the scale commas;
+          // every rewritten form receives the pre-scaled value.
+          const engineValue = divisor === 1 || sectionKeepsNativeScale(numericFormat) ? (raw as number) : (raw as number) / divisor;
           try {
-            text = SSF.format(numericFormat, Math.abs(raw));
+            text = fractionRender !== null
+              ? fractionRender
+              : SSF.format(numericFormat, Math.abs(engineValue));
           } catch {
             // TASK 116: group placeholders SSF rejects are rendered with the trial's rule.
-            const loose = looseNumberText(numericFormat, raw as number);
+            const loose = looseNumberText(numericFormat, engineValue);
             if (loose === null) throw new Error(`unsupported format |${numericFormat}|`);
             text = loose;
           }
-          if (raw < 0 && (sections.length === 1 || conditional) && !/^-/.test(text)) text = '-' + text;
+          /* TASK 155 item 5 (probe `.probe/t155/so4.json` `condition_sections`): the sign is a
+           * SEPARATE write — the engine always receives the magnitude (that is how the trial rounds
+           * `-1234.5` with `0` to "1235"), and the minus is prefixed here, in front of whatever the
+           * section's own literal dash printed: `-5` with `[Red]-0` -> "--5", `-1234.5` with
+           * `[>1000]0;[Red]-0` (the unconditional else slot of a conditional code) -> "--1235".
+           * A section the code picked as its NEGATIVE slot carries the sign itself: `-1234.5` with
+           * `#,##0.00;[Red]-#,##0.00` -> "-1,234.50" (TASK 116), `-5` with `[>1000]0;[<0]0` -> "5". */
+          const sectionIndex = sections.indexOf(section);
+          const selectedConditional = /\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/.test(section);
+          const negativeSlot = (raw as number) < 0 && sectionIndex === 1 && (selectedConditional || !conditional);
+          if (fractionRender === null && engineValue < 0 && !negativeSlot
+            && (headDash || !/^-/.test(text)))
+            text = '-' + text;
           const exponent = section.match(/[eE][+-](0+)/)?.[1].length;
           if (exponent)
             text = text.replace(
               /([eE][+-]?)(\d+)/,
               (_match, prefix: string, digits: string) => prefix + digits.padStart(exponent, '0'),
             );
-        } else text = SSF.format(format, SSF.is_date(section) && typeof raw === 'number' ? dateSerialForSSF(raw, section) : (raw as number | string));
+        } else {
+          // TASK 155 item 1: `tt`/`t` are rewritten into tokens the engine understands (see
+          // `meridiemDateCode`); every other date code goes to SSF unchanged.
+          const date = value instanceof Date ? value : typeof raw === 'number' ? serialToDate(raw) : null;
+          const code = meridiemDateCode(format, date, culture);
+          text = SSF.format(code ?? format, SSF.is_date(section) && typeof raw === 'number' ? dateSerialForSSF(raw, section) : (raw as number | string));
+        }
       } catch {
         // TASK 116 (measured on the trial): a code the engine cannot parse still renders the
         // value the `General` way (`#]##0[00` -> "1234.5"), the cell is never left broken. The
@@ -643,7 +1090,7 @@ export class GeneralFormatter extends FormatterBase {
       const date = this.parseDate(text, culture);
       if (date) return date;
     }
-    const num = this.parseNumber(text, culture);
+    const num = this.parseNumber(text, culture, !fromSetText);
     if (num !== null) return num;
     return general ? input : null;
   }
@@ -700,9 +1147,29 @@ export class GeneralFormatter extends FormatterBase {
     }
     return tokens;
   }
-  private parseNumber(input: string, culture: CultureInfo): number | null {
+  private parseNumber(input: string, culture: CultureInfo, editorMode = true): number | null {
     const nf = culture.NumberFormat;
     let text = input;
+    /* TASK 155 item 8 (probe `.probe/t155/a-before.json`, trial `settext_parse`): the trial's
+     * `setText` on a General cell keeps percent, currency-prefixed and parenthesised text as
+     * STRINGS (`50%`, `$5`, `(5)`, `€ 5`, `£5`, `¥5`, `$ 5`, `50 %`, `(5%)` all stay text), while
+     * `1,234`, `1e3`, ` 12 `, `0012`, `-5`, `.5`, `1,234.5` parse on both paths. The coercion of
+     * currency/percent/parentheses belongs to the editor path (typing and `editCell`'s autoFormat,
+     * TASK 138), not to the API `setText` path. */
+    const trimmed0 = text.trim();
+    /* The setText block is pattern-aware (TASK 134 `setText_pct`/`setText_fmtdate` and
+     * `worksheet.test`'s `0.00%` + `12.5%` -> 0.125): the trial only refuses the Excel-flavoured
+     * spellings when the cell's OWN pattern cannot express them — a General cell keeps `50%`,
+     * `$5` and `(5)` as text, a cell that carries a percent / currency / parenthesis pattern parses
+     * them. TASK 155 item 8 measured the General side (`a-before.json` `settext_parse`). */
+    if (!editorMode) {
+      const pattern = this.pattern;
+      const symbols = new Set([nf.currencySymbol, '$', '€', '£', '¥', '¤']);
+      if (/%$/.test(trimmed0) && !/%/.test(pattern)) return null;
+      if (/^\(.*\)$/.test(trimmed0) && !/\(/.test(pattern)) return null;
+      if ([...symbols].some((symbol) => symbol && trimmed0.includes(symbol))
+        && ![...symbols].some((symbol) => symbol && pattern.includes(symbol))) return null;
+    }
     const literals = [...this.pattern.matchAll(/"([^"]*)"|\\(.)/g)]
       .map((match) => match[1] ?? match[2])
       .filter(Boolean);
@@ -713,8 +1180,12 @@ export class GeneralFormatter extends FormatterBase {
     text = text.trim();
     const negative = /^\(.*\)$/.test(text);
     if (negative) text = text.slice(1, -1);
-    for (const currency of new Set([nf.currencySymbol, '$', '€', '£', '¥', '¤']))
-      if (currency) text = text.split(currency).join('');
+    if (editorMode) {
+      /* TASK 155 item 1 (probe `q-trial` `ec_13`/`ec_14`): the trial strips only the CULTURE's
+       * currency symbol — typing `$5` gives 5, while `€5` and `¥ 5` stay strings under en-US. */
+      const symbol = nf.currencySymbol;
+      if (symbol) text = text.split(symbol).join('');
+    }
     const group = nf.numberGroupSeparator ?? ',',
       decimal = nf.numberDecimalSeparator ?? '.';
     /* TASK 125 (measured on the trial, en-US and it-IT, `.probe/t125-p12.log`): the trial only

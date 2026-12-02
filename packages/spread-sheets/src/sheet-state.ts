@@ -45,6 +45,8 @@ export interface HitTestInformation {
   row?: number;
   col?: number;
   hitTestType: number;
+  /** TASK 158: present (like the trial) for every point of the outline strip. */
+  outlineHitInfo?: { what: string; info?: Record<string, number | boolean> };
 }
 
 /**
@@ -372,6 +374,13 @@ export function hitTest(sheet: Worksheet, x: number, y: number): HitTestInformat
   const viewHeight = displayed ? view!.viewHeight : Number.POSITIVE_INFINITY;
   const columns = hitAxis(sheet._columnLayout(SheetArea.viewport), x, headerWidth, viewWidth, displayed ? view!.scrollX : 0, zoom, sheet.frozenColumnCount(), sheet.frozenTrailingColumnCount(), displayed);
   const rows = hitAxis(sheet._rowLayout(SheetArea.viewport), y, headerHeight, viewHeight, displayed ? view!.scrollY : 0, zoom, sheet.frozenRowCount(), sheet.frozenTrailingRowCount(), displayed);
+  // TASK 158 (`.probe/t158/v5-strip4.json`): inside the outline strip the trial's result has
+  // EXACTLY the keys `x`, `y`, `outlineHitInfo` — no row/column band fields at all — and the
+  // info is `null` (not absent) for the strip's background (`what: 'empty'`).
+  const outline = displayed ? view!.outlineHit(x, y) : null;
+  if (outline) {
+    return { x, y, outlineHitInfo: { what: outline.what, info: outline.info ?? null } } as unknown as HitTestInformation;
+  }
   // The trial always creates the `row`/`col` own properties in this key order
   // (they stay `undefined` when the point is not inside a row/column band, which
   // is what `Object.keys` and `JSON.stringify` of the trial's result show).
@@ -390,5 +399,6 @@ export function hitTest(sheet: Worksheet, x: number, y: number): HitTestInformat
           : columns.band === -1
             ? SheetArea.rowHeader
             : SheetArea.viewport,
+    ...(outline ? { outlineHitInfo: outline as unknown as HitTestInformation['outlineHitInfo'] } : {}),
   };
 }

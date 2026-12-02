@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.js';
 import { resolveText } from '../resolve.js';
 
-type Kind = 'excel' | 'csv' | 'json' | 'javascript';
+type Kind = 'excel' | 'csv' | 'json' | 'javascript' | 'pdf';
 
 interface FileTypeOption {
   ext: string;
@@ -27,6 +27,7 @@ const TYPES: Record<Kind, FileTypeOption[]> = {
   csv: [{ ext: 'csv', key: 'saveTypeCsv', fallback: '.csv' }],
   json: [{ ext: 'ssjson', key: 'saveTypeSsjson', fallback: '.ssjson' }],
   javascript: [{ ext: 'js', key: 'saveTypeJs', fallback: '.js' }],
+  pdf: [{ ext: 'pdf', key: 'saveTypePdf', fallback: 'PDF File (*.pdf)' }],
 };
 
 export function SaveFileHost({ designer }: { designer: Designer }): React.ReactElement {
@@ -57,6 +58,9 @@ export function SaveFileHost({ designer }: { designer: Designer }): React.ReactE
     };
   }, [designer, name, ext]);
   const label = (entry: FileTypeOption): string => resolveText(`\${res.${entry.key}}`, designer.resources) || entry.fallback;
+  // TASK 159 (live probe on the trial, `.probe/t159/w1-file.json` `_savedlg_csv`/`_savedlg_pdf`):
+  // with a single file type the trial's dialog shows only the File Name row — no File Type combo.
+  const showType = options.length > 1;
   return (
     <div
       className="gc-designer-messagebox-overlay"
@@ -78,12 +82,12 @@ export function SaveFileHost({ designer }: { designer: Designer }): React.ReactE
               <span>.{ext}</span>
             </span>
           </label>
-          <label className="gc-designer-backstage-field">
+          {showType && <label className="gc-designer-backstage-field">
             <span>{resolveText('${res.fileTypeColon}', designer.resources) || 'File Type:'}</span>
             <select aria-label="File Type:" value={ext} onChange={(event) => setExt(event.target.value)}>
               {options.map((entry) => <option key={entry.ext} value={entry.ext}>{label(entry)}</option>)}
             </select>
-          </label>
+          </label>}
         </div>
         <div className="gc-dialog-footer">
           <button

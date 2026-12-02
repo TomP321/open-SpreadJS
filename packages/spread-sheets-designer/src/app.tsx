@@ -20,7 +20,7 @@ import { Backstage } from './backstage.js';
 import { PivotItemMenu } from './pivot-panel.js';
 import { CommandPalette } from './command-palette.js';
 import { FormulaEditorPanel } from './formula-editor-panel.js';
-import { designerKeyChord, designerRibbonAccessKey } from './app-helpers.js';
+import { designerKeyChord, designerOutlineChord, designerRibbonAccessKey } from './app-helpers.js';
 
 export function DesignerApp({ designer }: { designer: Designer }): React.ReactElement {
   return (
@@ -41,7 +41,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
     const onKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
     // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
     // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
-    const onCapture = (event: KeyboardEvent): void => { designerRibbonAccessKey(designer, event); };
+    const onCapture = (event: KeyboardEvent): void => { if (!designerOutlineChord(designer, event)) designerRibbonAccessKey(designer, event); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('keydown', onCapture, true);
     document.addEventListener('keypress', onCapture, true);

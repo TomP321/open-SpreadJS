@@ -39,7 +39,10 @@ export function drawHeaders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
       const text = s.getValue(0, col.index, 1);
       const headerFilter = s.rowFilter();
       let headerLabelWidth = col.size;
-      if (headerFilter && headerFilter.range) {
+      if (headerFilter && headerFilter.range && headerFilter.range.row === 0) {
+        // TASK 155 item 6: only a filter starting at row 0 lives in the column header (and only then
+        // does the header text make room for its button); a filter starting lower paints its buttons
+        // in the sheet rows, so the header keeps its full width.
         const index = col.index - headerFilter.range.col;
         if (index >= 0 && index < headerFilter.range.colCount && headerFilter.filterButtonVisible(col.index) !== false)
           headerLabelWidth -= Math.min(18, col.size - 4) + 2;
@@ -115,6 +118,76 @@ export function drawOutlineButton(renderer: WorkbookRenderer, ctx: CanvasRenderi
     ctx.restore();
 }
 
+/** `hitTest().outlineHitInfo` (`IHitTestOutlineHitInfo`) as the trial reports it. */
+export interface OutlineHit {
+  what: 'empty' | 'rgh' | 'cgh' | 'rg' | 'cg';
+  /** The trial sends `info: null` for the strip background (`what: 'empty'`). */
+  info?: { index?: number; isExpanded?: boolean; level?: number; lineDirection?: number; paintLine?: boolean } | null;
+}
+
+/**
+ * TASK 158 (`outlineHitInfo` trial parity, `.probe/t158/v5-strip3.json`): the trial's
+ * `Worksheet.hitTest(x, y)` answers with an `outlineHitInfo` for EVERY point of the
+ * outline strip — the L-shaped band left of the row headers (`x < rowGutter`) plus the
+ * band above the column headers (`y < colGutter`). `what` names what sits under the
+ * point: `rgh`/`cgh` the level buttons (`info.index` = the level), `rg`/`cg` a group's
+ * expand/collapse button (`info.index` = the summary row/column, plus `level`,
+ * `isExpanded`, `paintLine: true` and `lineDirection: 1` — the trial reports `forward`
+ * for both axes), and `empty` for the strip itself. The boxes follow `drawOutlines`
+ * one-for-one, so what is painted is what is hit.
+ */
+export function outlineHit(renderer: WorkbookRenderer, x: number, y: number): OutlineHit | null {
+  const s = renderer.sheet;
+  if (!s || (!renderer.rowGutter && !renderer.colGutter)) return null;
+  if (!(x >= 0 && y >= 0)) return null;
+  const inStrip = x < renderer.rowGutter || y < renderer.colGutter;
+  if (!inStrip) return null;
+  const z = renderer.zoom || 1;
+  const rowMax = s.rowOutlines.getMaxLevel();
+  const colMax = s.columnOutlines.getMaxLevel();
+  const info = (group: { start: number; end: number; level: number; summary: number }, model: { _collapsedAt(index: number): boolean }) => ({
+    isExpanded: !model._collapsedAt(group.start),
+    level: group.level,
+    paintLine: true,
+    index: group.summary,
+    lineDirection: 1,
+  });
+  // Level buttons first (they sit in the corner where both bands overlap).
+  if (renderer.rowGutter && x >= 2) {
+    for (let level = 0; level <= rowMax + 1; level++) {
+      const left = 2 + level * 17, top = renderer.colGutter + 1;
+      if (x >= left && x < left + 17 && y >= top && y < top + 17) return { what: 'rgh', info: { index: level } };
+    }
+  }
+  if (renderer.colGutter && y >= 2) {
+    for (let level = 0; level <= colMax + 1; level++) {
+      const left = renderer.rowGutter + 11, top = 2 + level * 17;
+      if (x >= left && x < left + 17 && y >= top && y < top + 17) return { what: 'cgh', info: { index: level } };
+    }
+  }
+  // The trial's group-button zone is the painted 18 px box inset by 2 (probe boxes `[4,142,18,156]`).
+  const size = 16 * z;
+  for (const group of s.rowOutlines._groups()) {
+    const summary = renderer.rows.find((slot) => slot.index === group.summary);
+    if (!summary) continue;
+    const top = summary.position + summary.size / 2 - 9 * z + 2;
+    const left = 2 * z + 2;
+    if (x >= left && x < left + size && y >= top && y < top + size) {
+      return { what: 'rg', info: info(group, s.rowOutlines) };
+    }
+  }
+  for (const group of s.columnOutlines._groups()) {
+    const summary = renderer.cols.find((slot) => slot.index === group.summary);
+    if (!summary) continue;
+    const left = summary.position + summary.size / 2 - 9 * z + 2;
+    const top = 2 * z + 2;
+    if (y >= top && y < top + size && x >= left && x < left + size) {
+      return { what: 'cg', info: info(group, s.columnOutlines) };
+    }
+  }
+  return { what: 'empty', info: null };
+}
+
 export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D): void {
     const s = renderer.sheet!;
     const rowRuns = s.rowOutlines._runs();
@@ -147,13 +220,12 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
       }
       ctx.restore();
     }
-    // Row group brackets and expand/collapse buttons.
+    // Row group brackets and detail dots (one run per level), then the collapse buttons.
     for (const run of rowRuns) {
       const startSlot = renderer.rows.find((slot) => slot.index === run.index);
       const summary = renderer.rows.find((slot) => slot.index === run.index + run.count);
       if (!startSlot && !summary) continue;
       const x = 11 + run.info.level * 17;
-      const collapsed = s.rowOutlines._collapsedAt(run.index);
       ctx.save();
       // TASK 56 (`t56-outline-buttons` raw scan): a fully collapsed group paints its button only —
       // no bracket elbow/stub in the trial.
@@ -165,7 +237,6 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
         ctx.moveTo(x + 5, top); ctx.lineTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       }
       if (summary) {
-        renderer.drawOutlineButton(ctx, 2, summary.position + summary.size / 2 - 9, collapsed);
         ctx.fillStyle = '#ababab';
         for (const slot of renderer.rows)
           if (slot.index >= run.index && slot.index < run.index + run.count)
@@ -173,13 +244,19 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
       }
       ctx.restore();
     }
+    // TASK 158: the trial paints ONE button per summary row, owned by the shallowest group
+    // that ends there (nested groups share it), and its sign follows that group.
+    for (const group of s.rowOutlines._groups()) {
+      const summary = renderer.rows.find((slot) => slot.index === group.summary);
+      if (!summary) continue;
+      renderer.drawOutlineButton(ctx, 2, summary.position + summary.size / 2 - 9, s.rowOutlines._collapsedAt(group.start));
+    }
     // Column group brackets and buttons.
     for (const run of colRuns) {
       const startSlot = renderer.cols.find((slot) => slot.index === run.index);
       const summary = renderer.cols.find((slot) => slot.index === run.index + run.count);
       if (!startSlot && !summary) continue;
       const y = 11 + run.info.level * 17;
-      const collapsed = s.columnOutlines._collapsedAt(run.index);
       ctx.save();
       if (startSlot) {
         ctx.strokeStyle = '#ababab'; ctx.lineWidth = 2;
@@ -189,13 +266,18 @@ export function drawOutlines(renderer: WorkbookRenderer, ctx: CanvasRenderingCon
         ctx.moveTo(left, y + 5); ctx.lineTo(left, y); ctx.lineTo(right, y); ctx.stroke();
       }
       if (summary) {
-        renderer.drawOutlineButton(ctx, summary.position + summary.size / 2 - 9, 2, collapsed);
         ctx.fillStyle = '#ababab';
         for (const slot of renderer.cols)
           if (slot.index >= run.index && slot.index < run.index + run.count)
             ctx.fillRect(slot.position + slot.size / 2 - 1, y + 16, 2, 2);
       }
       ctx.restore();
+    }
+    // TASK 158: one column button per summary row, owned by the shallowest group (row axis above).
+    for (const group of s.columnOutlines._groups()) {
+      const summary = renderer.cols.find((slot) => slot.index === group.summary);
+      if (!summary) continue;
+      renderer.drawOutlineButton(ctx, summary.position + summary.size / 2 - 9, 2, s.columnOutlines._collapsedAt(group.start));
     }
 }
 
@@ -360,16 +442,6 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       edge.addColorStop(0, '#f6f6f6'); edge.addColorStop(1, '#ababab');
       ctx.fillStyle = edge; ctx.fillRect(0, 0.5, width, 0.5);
     }
-    if (options.tabNavigationVisible) {
-      for (const [x, reverse] of [[28, true], [57, false]] as const) {
-        const start = renderer.workbook.startSheetIndex();
-        const available = renderer.workbook.sheets.some((sheet, index) => !!sheet.visible() && (reverse ? index < start : index > start));
-        ctx.fillStyle = resolveColor(available ? '#0a6332' : '#c6c6c6');
-        ctx.beginPath(); ctx.moveTo(x + dx + (reverse ? 2 : -2), 11); ctx.lineTo(x + dx + (reverse ? -2 : 2), 14); ctx.lineTo(x + dx + (reverse ? 2 : -2), 17); ctx.fill();
-        // TASK 110 trial hit map (bottom strip, canvas 629px): prevArrow 18..44, nextArrow 46..72.
-        renderer.tabHits.push({ x: x + dx - (reverse ? 10 : 11), width: 26, index: reverse ? -2 : -3 });
-      }
-    }
     ctx.font = 'bold 10pt "Segoe UI"';
     const overflow = renderer.workbook.sheets.reduce((sum, sheet) => sum + Math.ceil(ctx.measureText(sheet.name()).width + 26), 0) > width - (options.tabNavigationVisible ? top ? 99 : 114 : 0) - (top ? 55 : 81);
     const list = options.tabNavigationVisible && (options.allSheetsListVisible === 1 || (options.allSheetsListVisible === 2 && overflow));
@@ -425,6 +497,18 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       if (fits) boundary(end, active === indexes[slots.length - 1]);
     }
     ctx.restore();
+    if (options.tabNavigationVisible) {
+      for (const [x, reverse] of [[28, true], [57, false]] as const) {
+        const start = renderer.workbook.startSheetIndex();
+        // TASK 161 (`.probe/t161/tabs3.mjs`, 4..10 sheets on both sides at DPR 1): the trial greys the next arrow while every tab
+        // fits the strip and enables it only when tabs are cut off on the right; the previous arrow follows startSheetIndex.
+        const available = reverse ? renderer.workbook.sheets.some((sheet, index) => !!sheet.visible() && index < start) : !fits && renderer.workbook.sheets.some((sheet, index) => !!sheet.visible() && index > start);
+        ctx.fillStyle = resolveColor(available ? '#0a6332' : '#c6c6c6');
+        ctx.beginPath(); ctx.moveTo(x + dx + (reverse ? 2 : -2), 11); ctx.lineTo(x + dx + (reverse ? -2 : 2), 14); ctx.lineTo(x + dx + (reverse ? 2 : -2), 17); ctx.fill();
+        // TASK 110 trial hit map (bottom strip, canvas 629px): prevArrow 18..44, nextArrow 46..72.
+        renderer.tabHits.push({ x: x + dx - (reverse ? 10 : 11), width: 26, index: reverse ? -2 : -3 });
+      }
+    }
     // TASK 110 trial map: a left-cluster `prevButton` («) appears right after the list button
     // whenever startSheetIndex > 0 (86..112 with the list, 74..100 without).
     if (options.tabNavigationVisible && renderer.workbook.startSheetIndex() > 0) {
@@ -438,10 +522,11 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       if (!fits) {
         // TASK 110 trial map: the right cluster is a `nextButton` (») at 546..572 (width-83..width-57)
         // followed by the '+' new-tab button at 574..600 (width-55..width-31); there is no '...' glyph.
+        // TASK 161 (`.probe/t161/dots.mjs`, DPR 4 capture of the trial): the cut-off tab strip ends in THREE 2x2 dots (#0a6332, 4 px
+        // apart, 14..16 px below the strip top), not a chevron; the hit box (nextButton) is unchanged.
         const nx = width - 70;
-        ctx.strokeStyle = resolveColor('#0a6332'); ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(nx - 3, 10); ctx.lineTo(nx + 3, 14); ctx.lineTo(nx - 3, 18); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(nx - 8, 10); ctx.lineTo(nx - 2, 14); ctx.lineTo(nx - 8, 18); ctx.stroke();
+        ctx.fillStyle = resolveColor('#0a6332');
+        for (const dotX of [width - 76, width - 72, width - 68]) ctx.fillRect(dotX, 14, 2, 2);
         renderer.tabHits.push({ x: nx - 13, width: 26, index: -6 });
       }
       const cx = fits ? Math.min(width - 20, end + (top ? 42 : 41)) : width - (top ? 14 : 43);
@@ -534,30 +619,60 @@ export function filterButtonHit(renderer: WorkbookRenderer, x: number, y: number
       }
     }
     const filter = s.rowFilter();
-    if (filter && filter.range && renderer.headerHeight > 0) {
+    const filterRange = filter?.range;
+    if (filter && filterRange) {
+      // TASK 155 item 6: the hit box follows the paint — row r-1 of the sheet area for a filter
+      // that starts below row 0, the column-header band for one that starts at row 0.
+      const headerRow = filterRange.row === 0;
+      const rowSlot = headerRow ? undefined : renderer.rows.find((slot) => slot.index === filterRange.row - 1);
+      if (!headerRow && !rowSlot) return null;
+      if (headerRow && renderer.headerHeight <= 0) return null;
       for (const col of renderer.cols) {
-        const index = col.index - filter.range.col;
-        if (index < 0 || index >= filter.range.colCount || filter.filterButtonVisible(col.index) === false) continue;
-        if (geometry(col.position, 0, col.size, renderer.headerHeight)) return { kind: 'sheet', col: col.index };
+        const index = col.index - filterRange.col;
+        if (index < 0 || index >= filterRange.colCount || filter.filterButtonVisible(col.index) === false) continue;
+        if (geometry(col.position, headerRow ? 0 : rowSlot!.position, col.size, headerRow ? renderer.headerHeight : rowSlot!.size))
+          return { kind: 'sheet', col: col.index };
       }
     }
     return null;
 }
 
-export function outlineButtonHit(renderer: WorkbookRenderer, x: number, y: number): { axis: 'row' | 'col'; index: number } | null {
+export function outlineButtonHit(renderer: WorkbookRenderer, x: number, y: number): { axis: 'row' | 'col'; index: number; level?: number } | null {
     const s = renderer.sheet;
     if (!s) return null;
-    for (const run of s.rowOutlines._runs()) {
-      const summary = renderer.rows.find((slot) => slot.index === run.index + run.count);
-      if (!summary) continue;
-      const top = summary.position + summary.size / 2 - 9;
-      if (x >= 2 && x < 20 && y >= top && y < top + 18) return { axis: 'row', index: run.index };
+    // TASK 158: the strip's clickable areas are the level buttons (`level` set → show that
+    // outline level) and one expand/collapse button per group (`_groups()`, so nested groups
+    // that share a summary row answer with the shallowest one, like the trial).
+    const z = renderer.zoom || 1;
+    if (renderer.rowGutter && x >= 2 * z) {
+      for (let level = 0; level <= s.rowOutlines.getMaxLevel() + 1; level++) {
+        const left = (2 + level * 17) * z, top = renderer.colGutter + z;
+        if (x >= left && x < left + 17 * z && y >= top && y < top + 17 * z) return { axis: 'row', index: -1, level };
+      }
     }
-    for (const run of s.columnOutlines._runs()) {
-      const summary = renderer.cols.find((slot) => slot.index === run.index + run.count);
+    if (renderer.colGutter && y >= 2 * z) {
+      for (let level = 0; level <= s.columnOutlines.getMaxLevel() + 1; level++) {
+        const left = renderer.rowGutter + 11 * z, top = (2 + level * 17) * z;
+        if (x >= left && x < left + 17 * z && y >= top && y < top + 17 * z) return { axis: 'col', index: -1, level };
+      }
+    }
+    for (const group of s.rowOutlines._groups()) {
+      const summary = renderer.rows.find((slot) => slot.index === group.summary);
       if (!summary) continue;
-      const left = summary.position + summary.size / 2 - 9;
-      if (y >= 2 && y < 20 && x >= left && x < left + 18) return { axis: 'col', index: run.index };
+      const top = summary.position + summary.size / 2 - 9 * z;
+      if (x >= 2 * z && x < 20 * z && y >= top && y < top + 18 * z) return { axis: 'row', index: group.start };
+    }
+    for (const group of s.columnOutlines._groups()) {
+      const summary = renderer.cols.find((slot) => slot.index === group.summary);
+      if (!summary) continue;
+      const left = summary.position + summary.size / 2 - 9 * z;
+      if (y >= 2 * z && y < 20 * z && x >= left && x < left + 18 * z) return { axis: 'col', index: group.start };
     }
     return null;
 }
+
+/**
+ * TASK 158: the strip's level buttons and group buttons for the trial's
+ * `hitTest().outlineHitInfo` contract (`{what, info}`), painted and hit-tested off the
+ * same geometry as `drawOutlines`.
+ */

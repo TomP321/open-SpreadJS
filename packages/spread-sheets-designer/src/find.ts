@@ -31,10 +31,14 @@ export class FindReplaceController {
     const data: SearchOptions & Record<string, unknown> = {
       // TASK 68: the trial's defaults, measured from the running dialog.
       searchText: searchText ?? '', replaceText: '', within: 'sheet', searchOrder: 'rows', lookIn: 'formulas',
-      matchCase: false, matchExactly: false, useWildcards: false, ignoreHidden: false, results: [],
+      matchCase: false, matchExactly: false, useWildcards: false, ignoreHidden: true, results: [],
       resultsLabel: '', resultsShown: false, optionsOpen: false, initialTab: mode, activeTab: mode,
     };
     const templateName = TemplateNames.FindDialogTemplate ?? 'findDialogTemplate';
+    // TASK 156 item 7 (`.probe/t157/sweepH.mjs`, both sides): opening the dialog starts a NEW
+    // search session — the trial's first `Find Next` after reopening begins again from the top of
+    // the sheet (case run ended on A3; reopen + `North` landed A1 then A2, not the successor of A3).
+    this.lastIndex = 0;
     this.designer.showDialog(templateName, data, () => { /* keep the workbook selection */ });
     if (this.designer.dialog) this.designer.dialog.initialTab = mode;
     this.designer.invalidate();
@@ -126,8 +130,11 @@ export class FindReplaceController {
     const results = this.collected(data);
     data.results = results;
     if (!results.length) {
+      /* TASK 160 (live trial probe, both sides): empty input on `Find Next` DOES answer the
+       * cannot-find box, and every trial cannot-find box carries the WARNING icon (yellow
+       * triangle — DOM class `alert-icon icon-warning`), not the info circle. */
       data.resultsLabel = msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.');
-      this.designer.showMessageBox(data.resultsLabel, 'SpreadJS Designer', 1);
+      this.designer.showMessageBox(data.resultsLabel, 'SpreadJS Designer', 2);
       return false;
     }
     const wb: Workbook = this.designer.getWorkbook();
@@ -148,9 +155,13 @@ export class FindReplaceController {
     const results = this.collected(data);
     data.results = results;
     if (!results.length) {
-      // Like the trial: a message box, the dialog keeps its current size.
-      this.designer.showMessageBox(msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 1);
-      this.designer.invalidate();
+      /* TASK 160 (live trial probe): an EMPTY `Find what` + `Find All` is a no-op — no box,
+       * the dialog stays open (unlike Find Next). With text and no matches the trial answers
+       * the cannot-find box (warning icon). */
+      if (String(data.searchText ?? '').trim()) {
+        this.designer.showMessageBox(msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 2);
+        this.designer.invalidate();
+      }
       return results;
     }
     (data as Record<string, unknown>).resultsShown = true;
@@ -195,11 +206,16 @@ export class FindReplaceController {
       if (`${row}:${col}` === started) break;
     }
     // TASK 146 (find-go/replace): the trial's Replace reports "not found" with the same box as Find.
-    this.designer.showMessageBox(msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 1);
+    this.designer.showMessageBox(msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 2);
     return false;
   }
 
   replaceAll(data: SearchOptions): number {
+    /* TASK 160 (live trial probe): with an EMPTY `Find what` the trial DISABLES the Replace
+     * and Replace All buttons (see the template's disabledWhen) — the command path stays
+     * silent too. Non-empty with 0 matches answers the cannot-find box; success answers
+     * "All done, We made N replacements." — both with the WARNING icon. */
+    if (!String(data.searchText ?? '').trim()) return 0;
     // TASK 149 (ex/replace-replace-all-ok etc., official): Replace All is not selection-scoped —
     // it scans the same scope as Find (active sheet or the whole workbook).
     const results = this.collected(data);
@@ -224,7 +240,7 @@ export class FindReplaceController {
     // and leaves the Find and Replace dialog open.
     this.designer.showMessageBox(count
       ? msg(this.designer, 'replacementsMade', 'All done, We made {0} replacements.', count)
-      : msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 1);
+      : msg(this.designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 2);
     this.designer.invalidate();
     return count;
   }

@@ -44,6 +44,8 @@ export const englishResources = {
     browse: "Browse",
     fileName: "File Name",
   },
+  /* TASK 152 (shape2.json): `threadedCommentPanel.title` template on the trial. */
+  selectionPanel: { selection: "Selection" },
   ribbon: {
     /* ---- TASK 87 (round 2): command/menu/gallery captions, resolved through the same
      * lazy `${res.…}` mechanism. English values are byte-identical to the pre-localization
@@ -964,6 +966,16 @@ export const englishResources = {
       indicatorSheet: "indicatorSheet",
       indicatorOutline: "indicatorOutline",
     },
+    /* TASK 152 (`.probe/t152/shape2.json`): the trial's command descriptors for the group
+     * dialog-launchers carry these raw `${res.…}` templates as `tip` — `getCommand(name).tip`
+     * must return them verbatim — so the referenced keys must exist in every language tree.
+     * The launchers open the Page Setup dialog (Page / Sheet tabs, probed); Outline tip follows
+     * the group caption; the values are never painted (the trial shows no DOM tooltip). */
+    pageLayout: {
+      scaleToFit: { indicator: "Page Setup..." },
+      sheetOptions: { indicator: "Page Setup..." },
+    },
+    data: { outlineIndicator: "Outline..." },
     home: {
       file: "File",
       home: "Home",
@@ -1682,6 +1694,11 @@ export const englishResources = {
     columnWidth: "Column Width...",
     filter: "Filter",
     removeHyperlinks: "Remove Hyperlinks",
+    /* TASK 157 item 6 (`.probe/t157/k46-link-comment.mjs`): the three rows the trial's cell menu
+     * shows over a cell that carries a hyperlink (labels transcribed from the running UI). */
+    editHyperlink: "Edit Hyperlink",
+    openHyperlink: "Open Hyperlink",
+    removeHyperlink: "Remove Hyperlink",
     defineName: "Define Name...",
     insert2: "Insert...",
     delete2: "Delete...",
@@ -2479,6 +2496,10 @@ export const englishResources = {
     thisScreenLetsYouSelectEachColumnAndSetTheDataFormat:
       "This screen lets you select each column and set the Data Format.",
     originalDataType: "Original data type",
+    /* TASK 152 (trial text transcribed from `?side=official`): the trial's step-1 group box
+     * carries a description line above the radio/hint columns. */
+    chooseTheFileTypeThatMatchesYourData:
+      "Choose the file type that matches your data.",
     delimited: "Delimited",
     fixedWidth: "Fixed width",
     previewOfSelectedData: "Preview of selected data:",

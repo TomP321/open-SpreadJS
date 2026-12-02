@@ -162,7 +162,9 @@ export class Events {
   static InternalSelectionChanging = 'InternalSelectionChanging';
   static ScenarioChangedInternal = 'ScenarioChangedInternal';
   static SelectionChangedForPresenceInternal = 'SelectionChangedForPresenceInternal';
+  static ShapeDoubleClickInternal = 'ShapeDoubleClickInternal';
   static SheetBackgroundChangedInternal = 'SheetBackgroundChangedInternal';
+  static ZoomChangedInternal = 'ZoomChangedInternal';
   static SheetOptionsChangedInternal = 'SheetOptionsChangedInternal';
   static ShapeDragEndedInternal = 'ShapeDragEndedInternal';
   static ShapeDragStartedInternal = 'ShapeDragStartedInternal';

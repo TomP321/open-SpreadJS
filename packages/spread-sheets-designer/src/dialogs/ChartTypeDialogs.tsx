@@ -267,6 +267,18 @@ export const CHART_CATEGORY_ICONS: Record<string, ChartTileKind> = {
   Waterfall: 'columnStacked', Combo: 'comboColumnLine',
 };
 
+/* TASK 152 (`.probe/t152/dom.json`, the trial's Insert Chart DOM): every category row carries
+ * `chart-category-<slug>` and its tile menu is labelled `<slug>ChartType`; the tile icons carry
+ * `<label-slug>-icon` ("clustered-column-icon", "stacked100-column-icon", …). Slugs are ours —
+ * the classes only name the glyph box, the art inside is our own drawing. */
+export const CHART_CATEGORY_ICON_SLUG: Record<string, string> = {
+  Column: 'column', Line: 'line', Pie: 'pie', Bar: 'bar', Area: 'area', 'X Y(Scatter)': 'scatter',
+  Stock: 'stock', Radar: 'radar', Sunburst: 'sunburst', TreeMap: 'treemap', Funnel: 'funnel',
+  Waterfall: 'waterfall', Combo: 'combo',
+};
+const chartTileIconSlug = (label: string): string =>
+  label.toLowerCase().replace(/^100% stacked /, 'stacked100 ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 /* ----------------------------------------------------------------- body --- */
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
@@ -382,8 +394,8 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
     const canvas = ref.current;
     const ctx2d = canvas?.getContext('2d');
     if (!ctx2d) return;
-    const w = 195, h = 125;
-    const plot = { x: 30, y: 22, width: 152, height: 72 };
+    const w = 190, h = 114;
+    const plot = { x: 29, y: 20, width: 148, height: 66 };
     const bottom = plot.y + plot.height;
     const axis = '#7f7f7f';
     ctx2d.clearRect(0, 0, w, h);
@@ -430,7 +442,7 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
       });
     }
   }, [kind]);
-  return <canvas ref={ref} className="gc-insert-chart-preview-canvas" width={195} height={125} aria-hidden="true" />;
+  return <canvas ref={ref} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true" />;
 }
 
 export function InsertChartBody({ designer, data, update }: Props): React.ReactElement {
@@ -446,46 +458,84 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
     ? comboSeriesRows(category, tileIndex, series, data, (name) => Number(enums[name] ?? 12))
     : series;
   return (
-    <div className="gc-chart-type-dialog gc-insert-chart-dialog">
-      <div className="gc-chart-type-categories gc-insert-chart-categories" role="listbox" aria-label={T('chartCategory', 'Chart category')}>
-        {CHART_TYPE_CATEGORIES.map((name) => (
-          <div key={name} role="option" aria-selected={name === category}
-            className={`gc-chart-type-category gc-insert-chart-category${name === category ? ' selected' : ''}`}
-            onClick={() => update('category', name)}>
-            <span className="gc-insert-chart-category-icon"><ChartTileArt kind={CHART_CATEGORY_ICONS[name] ?? 'column'} sm /></span>
-            <span>{name}</span>
-          </div>
-        ))}
-      </div>
-      <div className="gc-chart-type-right">
-        {/* TASK 146 (table-chart/insertChart controls): the trial paints its type tiles on the canvas
-         * (no accessibility controls for the tiles); the two preview boxes are the only extra
-         * controls — role=radio named by the selected public ChartType member. Our tiles are plain
-         * divs (still clickable), the preview boxes reproduce the trial's radios. */}
-        <div className="gc-chart-type-tiles">
-          {tiles.map((item, index) => (
-            <div key={item.label} tabIndex={0} title={T(uiKey(item.label), item.label)}
-              className={`gc-chart-type-tile${index === tileIndex ? ' selected' : ''}`}
-              onClick={() => {
-                update('tile', index);
-                /* Trial: a Combo preset seeds the series table (see comboSeriesRows). */
-                if (category === 'Combo' && item.plan) update('comboBase', item.plan);
-              }}
-              onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); update('tile', index); if (category === 'Combo' && item.plan) update('comboBase', item.plan); } }}>
-              <ChartTileArt kind={item.kind} />
+    /* TASK 152 (`.probe/t152/dom.json` + `batt-official-*` dumps): the trial builds this dialog
+     * from its list-control widgets — a vertical `role=menu` (aria-label "category") of
+     * 150x28 `role=menuitemradio` rows (18x18 icon + 24px text line, 30px pitch) for the
+     * categories, a horizontal menu of 61x54 tiles (50x50 icon, aria-label = the type name)
+     * above a 1px rule with the 14px caption under it, and a `role=radiogroup` of two 202x126
+     * preview boxes (190x114 icon) — every one of them a real Tab stop. Ours had plain
+     * role=option rows, button-less tiles and 195x125 previews at the wrong offsets. */
+    <div className="gc-chart-type-dialog gc-insert-chart-dialog gc-chart-container gc-designer-component-container">
+      <div className="gc-column-set gc-insert-chart-cols">
+        <div className="gc-flex-component gc-insert-chart-col-left">
+          <div className="gc-container">
+            <div className="gc-designer-list-control gc-list-control-allSelection">
+              <div className="gc-list-control-container gc-list-alignment-vertical" role="menu" aria-label="category">
+                {CHART_TYPE_CATEGORIES.map((name) => (
+                  <div key={name} role="menuitemradio" tabIndex={0} aria-checked={name === category} aria-label={name}
+                    className={`gc-list-control-item gc-chart-type-category gc-insert-chart-category${name === category ? ' gc-list-control-selected-item selected' : ''}`}
+                    onClick={() => update('category', name)}
+                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); update('category', name); } }}>
+                    <div className={`chart-category-${CHART_CATEGORY_ICON_SLUG[name] ?? 'column'} gc-list-control-item-icon gc-insert-chart-category-icon`}>
+                      <ChartTileArt kind={CHART_CATEGORY_ICONS[name] ?? 'column'} sm />
+                    </div>
+                    <div className="gc-list-control-item-text">{name}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          ))}
+          </div>
         </div>
-        <div className="gc-chart-type-caption">{tile ? T(uiKey(tile.label), tile.label) : ''}</div>
-        <div className="gc-chart-type-separator" />
-        <div className="gc-insert-chart-previews">
-          {/* TASK 146 (table-chart/insertChart lines): the trial's preview charts are drawn on a
-           * canvas — the "Chart Title"/axis/legend lettering is pixels, not DOM text — and they show
-           * fixed DEMO series (not the sheet selection). Ours: a canvas with our own drawing. */}
-          {tile && <div className="gc-insert-chart-preview selected" role="radio" aria-label={tile.typeName}><ChartPreviewCanvas kind={tile.kind} /></div>}
-          {tiles[tileIndex + 1] && <div className="gc-insert-chart-preview" role="radio" aria-label={tile.typeName}><ChartPreviewCanvas kind={tiles[tileIndex + 1].kind} /></div>}
+        <div className="gc-flex-component gc-vertical-left-line gc-insert-chart-col-right">
+          <div className="gc-container gc-insert-chart-tiles-box">
+            <div className="gc-container">
+              <div className="gc-container gc-horizontal-bottom-line">
+                <div className="gc-designer-list-control gc-list-control-allSelection">
+                  <div className="gc-list-control-container gc-list-alignment-horizontal" role="menu" aria-label={`${CHART_CATEGORY_ICON_SLUG[category] ?? 'column'}ChartType`}>
+                    {tiles.map((item, index) => (
+                      <div key={item.label} role="menuitemradio" tabIndex={0} aria-checked={index === tileIndex}
+                        aria-label={T(uiKey(item.label), item.label)} title={T(uiKey(item.label), item.label)}
+                        className={`gc-list-control-item gc-chart-type-tile${index === tileIndex ? ' gc-list-control-selected-item selected' : ''}`}
+                        onClick={() => {
+                          update('tile', index);
+                          /* Trial: a Combo preset seeds the series table (see comboSeriesRows). */
+                          if (category === 'Combo' && item.plan) update('comboBase', item.plan);
+                        }}
+                        onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); update('tile', index); if (category === 'Combo' && item.plan) update('comboBase', item.plan); } }}>
+                        <div className={`${chartTileIconSlug(item.label)}-icon gc-list-control-item-icon`}>
+                          <ChartTileArt kind={item.kind} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="gc-container"><div className="gc-chart-type-caption">{tile ? T(uiKey(tile.label), tile.label) : ''}</div></div>
+            </div>
+          </div>
+          <div className="gc-container gc-insert-chart-previews-box">
+            <div className="preview_container">
+              {/* TASK 146 (table-chart/insertChart controls): the trial paints its type tiles on the canvas
+               * (no accessibility controls for the tiles); the two preview boxes are the only extra
+               * controls — role=radio named by the selected public ChartType member. Our tiles are plain
+               * divs (still clickable), the preview boxes reproduce the trial's radios. */}
+              <div className="select-chart-type-description" />
+              <div className="preview_images" role="radiogroup">
+                {tile && (
+                  <div className="select-chart-type-preview-item gc-insert-chart-preview chart-selected" role="radio" tabIndex={0} aria-checked="true" aria-label={tile.typeName}>
+                    <span className="chart-type-preview-icon"><ChartPreviewCanvas kind={tile.kind} /></span>
+                  </div>
+                )}
+                {tiles[tileIndex + 1] && (
+                  <div className="select-chart-type-preview-item gc-insert-chart-preview" role="radio" tabIndex={0} aria-checked="false" aria-label={tile.typeName}>
+                    <span className="chart-type-preview-icon"><ChartPreviewCanvas kind={tiles[tileIndex + 1].kind} /></span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          {category === 'Combo' && <SeriesPlanTable designer={designer} series={comboRows} update={update} typeNameOf={typeNameOf} />}
         </div>
-        {category === 'Combo' && <SeriesPlanTable designer={designer} series={comboRows} update={update} typeNameOf={typeNameOf} />}
       </div>
     </div>
   );

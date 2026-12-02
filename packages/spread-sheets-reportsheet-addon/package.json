@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-reportsheet-addon",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenSheets report sheet add-in for the spreadsheet workbook, drop-in for the SpreadJS reportsheet-addon add-in.",
   "type": "module",
   "main": "./dist/gc.spread.report.reportsheet.cjs",

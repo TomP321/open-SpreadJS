@@ -171,7 +171,13 @@ describe("Page Layout commands write through printInfo", () => {
     applyBuiltin(d, "resetAllPageBreaks");
     expect(sheet.getRowPageBreak(5)).toBe(false);
     expect(sheet.getColumnPageBreak(7)).toBe(false);
-    expect(commandEnabled(d, "resetAllPageBreaks")).toBe(false);
+    // TASK 160 (live trial probe): the trial keeps Remove/Reset enabled even with NO breaks
+    // (running them is a no-op); only Insert is gated at the origin.
+    expect(commandEnabled(d, "resetAllPageBreaks")).toBe(true);
+    expect(commandEnabled(d, "removePageBreak")).toBe(true);
+    applyBuiltin(d, "removePageBreak"); // no-op without a break, like the trial
+    applyBuiltin(d, "resetAllPageBreaks");
+    expect(sheet.getRowPageBreak(2)).toBe(false);
     // At the origin there is nothing to break before (the trial disables Insert).
     sheet.setSelection(0, 0, 1, 1);
     expect(commandEnabled(d, "insertPageBreak")).toBe(false);

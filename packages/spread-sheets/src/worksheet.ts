@@ -1045,7 +1045,13 @@ export class Worksheet {
   _outlineGutters(): { row: number; col: number } {
     return _outlineGutters(this);
   }
-  getCellRect(row: number, col: number): Rect {
+  getCellRect(row: number, col: number, rowViewportIndex?: number, colViewportIndex?: number): Rect {
+    // TASK 158: the trial accepts 1-based viewport indexes; anything other than the
+    // implicit/`1,1` main viewport answers with an all-undefined rectangle.
+    if ((rowViewportIndex !== undefined || colViewportIndex !== undefined)
+      && !(rowViewportIndex === 1 && colViewportIndex === 1)) {
+      return { x: undefined as unknown as number, y: undefined as unknown as number, width: undefined as unknown as number, height: undefined as unknown as number };
+    }
     return getCellRect(this, row, col);
   }
   /** Internal: clipboard state used by the Designer context menu (paste options, marquee). */

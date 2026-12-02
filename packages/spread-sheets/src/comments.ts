@@ -65,14 +65,16 @@ export class Comment {
   }
   text(): string;
   text(value: string): this;
-  text(value?: string): string | this {
+  text(value?: string, options?: JsonRecord): string | this {
     if (value === undefined) return this.content;
     const oldValue = this.content;
     this.content = value;
     // TASK 137 (measured on the official trial): setting the text of a stored comment fires
     // `CommentChanged` with propertyName 'text' (UI commit and API share this single source).
+    // TASK 157 item 5: the `changeComment` command replay passes `viaCommand` so the host UI can
+    // tell a command-driven write from a user commit (the trial records one undo entry per commit).
     if (this.owner && oldValue !== value)
-      this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue });
+      this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue, viaCommand: options?.viaCommand === true ? true : undefined });
     return this;
   }
   rowIndex(): number { return this.row; }

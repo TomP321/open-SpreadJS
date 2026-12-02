@@ -62,10 +62,15 @@ export function setSelection(sheet: Worksheet, row: number, col: number, rowCoun
     // TASK 138 (battery `e-undo`): an UNDO restoring the selection fires no `ActiveCellChanged`.
     if (!byUser && sheet.parent?._renderer() && !sheet.parent?._isUndoing?.() && (previousActive.row !== sheet.activeRow || previousActive.col !== sheet.activeCol))
       sheet._emit(Events.ActiveCellChanged, { sheet: sheet, row: sheet.activeRow, col: sheet.activeCol });
+    sheet.parent?._renderer()?.requestFullPaint();
     sheet.parent?._renderer()?.schedule();
 }
 
 export function updateSelections(sheet: Worksheet, selections: Range[], byUser: boolean | 'silent' = false): boolean {
+    // TASK 161 (`.probe/t161/hdr5.mjs`): a selection move repaints the row/column HEADERS (their highlight), which the
+    // incremental dirty-row paint skips — `setValue(...)` followed by `setSelection(...)` in the same frame left the old
+    // header highlight on screen. Selection changes always repaint the whole viewport.
+    sheet.parent?._renderer()?.requestFullPaint();
     const expanded = _expandSelectionToSpans(sheet, selections);
     const oldSelections = sheet.getSelections();
     // TASK 134 battery 6 (`batt6.setSelection`, `batt6b.setSelection`, probes `setselection600`/
@@ -234,6 +239,7 @@ export function moveUserActiveCell(sheet: Worksheet, row: number, col: number): 
     sheet.activeCol = col;
     sheet._emit(Events.EnterCell, { sheet: sheet, sheetName: sheet.sheetName, row, col });
     sheet._view()?.a11yAnnounce(sheet);
+    sheet.parent?._renderer()?.requestFullPaint();
     sheet.parent?._renderer()?.schedule();
 }
 

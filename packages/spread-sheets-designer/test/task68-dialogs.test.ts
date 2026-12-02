@@ -104,7 +104,7 @@ function makeAll() {
 
 describe('TASK 68 executeCommand routing (official commandMap names)', () => {
   it('opens the trial dialogs for the formerly dead command names', () => {
-    const { d } = makeAll();
+    const { d, sheet } = makeAll();
     const expectations: [string, string][] = [
       ['insertCells', 'insertCellsDialogTemplate'],
       ['deleteCells', 'deleteCellsDialogTemplate'],
@@ -125,6 +125,12 @@ describe('TASK 68 executeCommand routing (official commandMap names)', () => {
     ];
     for (const [command, template] of expectations) {
       d.opened.length = 0;
+      // TASK 158: `Subtotal` refuses a single-row selection with the trial's message box BEFORE
+      // opening the dialog (`.probe/t158/v3-official.json` `sub_guard`, identical on both sides),
+      // so the dialog case needs the multi-row selection the trial's own flow starts from.
+      // The selection is set explicitly every round so no case inherits the previous one's.
+      const wide = command === 'subtotal';
+      sheet.setSelection(0, 0, wide ? 5 : 1, wide ? 2 : 1);
       expect(d.executeCommand(command), command).toBe(true);
       expect(d.opened.map((o: Opened) => o.name), command).toContain(template);
     }
@@ -148,10 +154,14 @@ describe('TASK 68 executeCommand routing (official commandMap names)', () => {
 
 describe('TASK 68 no error box on Cancel', () => {
   it('closing a dialog does not show an "Error: Cancelled" message box', () => {
-    const { d } = makeAll();
+    const { d, sheet } = makeAll();
     for (const command of ['insertTable', 'goalSeek', 'subtotal', 'textToColumn']) {
       d.opened.length = 0;
       d.boxes.length = 0;
+      // TASK 158: the Subtotal guard needs a multi-row selection (see the case above); every
+      // other command runs from the plain single-cell selection, as before.
+      const wide = command === 'subtotal';
+      sheet.setSelection(0, 0, wide ? 5 : 1, wide ? 2 : 1);
       d.executeCommand(command);
       expect(d.opened.length, command).toBeGreaterThan(0);
       d.closeDialog(d.opened[0]!.name, false);

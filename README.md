@@ -124,7 +124,7 @@ Unsupported declared API members exist for type compatibility and throw/warn
 
 ## Packages
 
-All packages are version `0.1.0` and alias one-to-one (see
+All packages are version `0.1.1` and alias one-to-one (see
 [docs/MIGRATION.md](docs/MIGRATION.md) § 1 for the full alias block):
 
 | npm name (`@opensheets/…`) | aliased official name | contents |

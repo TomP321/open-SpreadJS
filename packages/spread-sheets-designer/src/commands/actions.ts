@@ -10,7 +10,8 @@ import type { DesignerApi as Designer } from '../designer-api.js';
 import { applyInsertAction, chartCommandsEnabled, showInsertChartDialog } from './insert.js';
 import { pivotCommandEnabled } from '../pivot-designer.js';
 import { contextualCommandEnabled, setTableFlag } from '../contextual-actions.js';
-import { hyperlinkWriter, internals, outlinesOf, printInfoOf, tableInternals } from '../core-internals.js';
+import { designerCore, GCRoot, hyperlinkWriter, internals, newStyle, outlinesOf, printInfoOf, recordView, tableInternals } from '../core-internals.js';
+import type { Worksheet } from '../core-internals.js';
 import type GC from '@mescius/spread-sheets';
 import { fitPagesValue, MARGIN_PRESETS, PAPER_ITEMS } from '../page-setup.js';
 import { ribbonFunctions } from '../function-library.js';
@@ -23,6 +24,7 @@ import {
   setFontFamily, setFontSizePt, effectiveFontSizePt,
 } from './style-actions.js';
 import { applyCellStyle } from './cell-styles.js';
+import { placePicture } from '../designer-shapes.js';
 import { insertLinkedPicture, pasteClipboard } from './clipboard-actions.js';
 import {
   applyColorScale, applyDataBar, applyIconSet, autoFitColumn, autoFitRow,
@@ -51,8 +53,11 @@ export { clearConditional } from './sheet-actions.js';
 const nonUndoable = new Set([
   'undo', 'redo', 'copy', 'cut', 'formatPainter', 'find', 'replace', 'goto', 'gotoSpecial',
   'formatMore', 'moreBorder', 'conditionFormat', 'formatTable2', 'cellStyles', 'editingFind',
-  'editingSortFilter', 'ribbonNumberFormat', 'border', 'orientationList', 'formatCellAlignment',
-  'mergeCenter', 'cellsInsert', 'cellsDelete', 'cellsFormat', 'editingAutoSum', 'editingFillDown',
+  'editingSortFilter', 'ribbonNumberFormat', 'orientationList', 'formatCellAlignment',
+  // TASK 157 item 8 (`.probe/t157/k34-undo-labels.mjs`): the trial DOES record the Border main
+  // button and Merge & Center in the undo stack (`Designer.setBorder`, `Designer.mergeCenter`),
+  // so these two run through the Designer's undo bridge instead of the raw apply path.
+  'cellsInsert', 'cellsDelete', 'cellsFormat', 'editingAutoSum', 'editingFillDown',
   'clear', 'conditionFormatNewRule', 'conditionFormatManageRule', 'moreDataBarRules',
   'moreColorScaleRules', 'moreIconSetRules', 'newTableStyle', 'clearTableStyle', 'newCellStyle',
   'manageCellState', 'insertCells', 'deleteCells', 'goto', 'replace', 'findCommand', 'replaceCommand',
@@ -215,19 +220,39 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     }
     case 'insertCopiedCellsDirection': pasteShift(d, String(args.direction ?? 'down'), false); return;
     case 'insertCutCellsDirection': pasteShift(d, String(args.direction ?? 'down'), true); return;
+    case 'removeHyperlink': {
+      // TASK 157 item 6 (`.probe/t157/k46-link-comment.mjs`, `k55-comment-undo.mjs`, 19.2.5 trial):
+      // the cell menu's "Remove Hyperlink" clears ONE cell's link and is undoable
+      // (`Designer.removeHyperlink`). The trial's computed style afterwards carries NO link color
+      // (`getActualStyle(5,5).foreColor === null` in k55, undo restores `#0563c1` with the link),
+      // so the cell's own style must stop inheriting the `Hyperlink` named style: materialise what
+      // the cell itself already carries and drop the parent link.
+      const sheet = activeSheet(d);
+      const row = Number(args.row), col = Number(args.col);
+      if (Number.isFinite(row) && Number.isFinite(col)) clearHyperlinkCell(d, sheet, row, col);
+      return;
+    }
     case 'removeHyperlinks': {
       const sheet = activeSheet(d);
       // Trial (TASK 75 r4, Remove Hyperlink probe): the command materialises the cell's
       // computed style with `textDecoration: 0` — on every cell of the range, even one
-      // that never had a hyperlink.
+      // that never had a hyperlink. TASK 157 item 6 (`.probe/t157/k55-comment-undo.mjs`) adds the
+      // link-style side of the same materialisation: after the removal the computed style carries
+      // no link color (`getActualStyle().foreColor === null`).
       for (const range of activeRanges(sheet))
         for (let row = Math.max(0, range.row); row < range.row + Math.max(1, range.rowCount); row++)
-          for (let col = Math.max(0, range.col); col < range.col + Math.max(1, range.colCount); col++) {
-            hyperlinkWriter(sheet).setHyperlink(row, col, null);
-            const record = internals(sheet)._fillStyleRecord(row, col);
-            record.textDecoration = 0;
-            sheet.setStyle(row, col, Object.assign(new d.gc.Spread.Sheets.Style(), record));
-          }
+          for (let col = Math.max(0, range.col); col < range.col + Math.max(1, range.colCount); col++)
+            clearHyperlinkCell(d, sheet, row, col);
+      return;
+    }
+    case 'setSheetTabColor': {
+      /* TASK 157 item 2 (`.probe/t157/k65-tabcolor-single.mjs`, 19.2.5 trial): picking a swatch in
+       * the sheet-tab menu's Tab Color gallery stores the THEME NAME (`"Accent 1"`, a tinted cell
+       * stores the tinted name) in the sheet option `sheetTabColor`, serializes it into the sheet
+       * JSON under the same key, and records `Designer.setSheetTabColor` in the undo stack. */
+      const wb = d.getWorkbook();
+      const sheet = (typeof args.sheetName === 'string' ? wb.getSheetFromName(args.sheetName) : undefined) ?? activeSheet(d);
+      (sheet as unknown as { tabColor(value?: string): unknown }).tabColor(args.color === null || args.color === undefined || args.color === '' ? undefined : String(args.color));
       return;
     }
     case 'tableInsert': {
@@ -294,7 +319,26 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
     }
     case 'convertTableToRange': {
       // Trial keeps the cells (values and styles) and only drops the table object.
+      // TASK 157 item 7 (`.probe/t157/dbg17.mjs`): the trial's conversion also makes the table
+      // theme's look PERMANENT — after Convert to Range the header cell's own style carries the
+      // theme's bold (`getStyle(1,1).fontWeight === 'bold'` on the trial), so materialise the
+      // resolved style of every table cell into the cell's own style before detaching the table.
       const sheet = activeSheet(d);
+      const table = sheet.tables.findByName(String(args.table ?? '')) ?? sheet.tables.find(sheet.getActiveRowIndex(), sheet.getActiveColumnIndex());
+      if (table) {
+        const range = table.range();
+        const gc = (d as unknown as { gc?: GCRoot }).gc ?? designerCore();
+        for (let r = range.row; r < range.row + range.rowCount; r++) {
+          for (let c = range.col; c < range.col + range.colCount; c++) {
+            if (r < 0 || c < 0 || !gc) continue;
+            const resolved = recordView(sheet.getActualStyle(r, c)) as Record<string, unknown> | null;
+            if (!resolved) continue;
+            const style = newStyle(gc) as unknown as Record<string, unknown>;
+            Object.assign(style, resolved);
+            sheet.setStyle(r, c, style as never);
+          }
+        }
+      }
       sheet.tables.remove(String(args.table ?? ''), 3 as GC.Spread.Sheets.Tables.TableRemoveOptions);
       return;
     }
@@ -348,6 +392,11 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
        * sums in the row below (corner last, summing the new sums). A single-cell or
        * data-inside selection inserts nothing, and the selection is never collapsed. */
       const fn = name === 'average' ? 'AVERAGE' : name === 'max' ? 'MAX' : name === 'min' ? 'MIN' : name === 'countNumbers' ? 'COUNT' : 'SUM';
+      /* TASK 157 item 4 (`.probe/t157/k25-autosum.mjs`): the trial types the TITLE-cased function
+       * into the cell editor/bar (`=Sum(B1:B12)`, `=Average(...)`, `=Max(...)`, `=Min(...)`) while
+       * the committed formula stores the canonical upper case (`SUM(B1:B12)`). Alt+= is the
+       * exception: the trial types `=SUM(B1:B12)` there (`.probe/t157/k13-altsum.mjs`). */
+      const fnLabel = name === 'average' ? 'Average' : name === 'max' ? 'Max' : name === 'min' ? 'Min' : name === 'countNumbers' ? 'Count' : 'Sum';
       const bounds = selectionBounds(sheet);
       const letters = (index: number): string => {
         let out = '';
@@ -373,6 +422,13 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
       // TASK 75 probe's "single-cell or data-inside selection inserts nothing").
       if (rowCount === 1 && colCount === 1) {
         if (!isEmpty(row, col)) return;
+        /* TASK 157 item 4 (`.probe/t157/k12-autosum.mjs`, `.probe/t157/k13-altsum.mjs`): the trial's
+         * ribbon AutoSum on a single EMPTY cell does not commit either - it types the function into
+         * the cell editor (bar `=Sum(B1:B12)`, the cell stays empty until Enter). Route the live-UI
+         * case through the core chord (which reproduces that); the headless command path keeps
+         * writing the formula (TASK 75/108 measurements). */
+        const view = (sheet as unknown as { _view?: () => { interaction?: { insertAutoSumChord?: (fn: string, allowLeftRun?: boolean) => void } } | undefined })._view?.();
+        if (view?.interaction?.insertAutoSumChord) { view.interaction.insertAutoSumChord(fnLabel, true); return; }
         const isNumber = (r: number, c: number): boolean => typeof sheet.getValue(r, c) === 'number';
         let up = 0;
         while (row - 1 - up >= 0 && isNumber(row - 1 - up, col)) up++;
@@ -521,6 +577,24 @@ export function applyBuiltin(d: Designer, name: string, args: Record<string, unk
   }
 }
 
+/** TASK 157 item 6: clear one cell's hyperlink and its link-style inheritance — see the
+ *  `removeHyperlink` / `removeHyperlinks` cases: the trial's computed style after a removal carries
+ *  no link color (`k55`: `getActualStyle(5,5).foreColor === null`), so the cell keeps only its OWN
+ *  style fields and drops the `Hyperlink` named-style parent. */
+function clearHyperlinkCell(d: Designer, sheet: Worksheet, row: number, col: number): void {
+  hyperlinkWriter(sheet).setHyperlink(row, col, null);
+  const style = new d.gc.Spread.Sheets.Style() as unknown as Record<string, unknown>;
+  const own = sheet.getStyle(row, col) as unknown as Record<string, unknown> | null;
+  if (own) {
+    for (const [key, value] of Object.entries(own)) {
+      if (value === undefined || key === 'name' || key === 'parentName' || typeof value === 'function') continue;
+      style[key] = value;
+    }
+  }
+  style.textDecoration = 0;
+  sheet.setStyle(row, col, style as never);
+}
+
 
 function applyExtra(d: Designer, name: string, args: Record<string, unknown>): boolean | void {
   // Dialog-backed and file commands are handled in designer.ts; here we cover
@@ -665,8 +739,8 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
     case 'calculationOptionAutomatic': d.setCalculationMode('automatic'); return;
     case 'calculationOptionPartial': d.setCalculationMode('partial'); return;
     case 'calculationOptionManual': d.setCalculationMode('manual'); return;
-    case 'calculateNow': d.getWorkbook().calculate(0); return;
-    case 'calculateSheet': d.getWorkbook().calculate(1); return;
+    case 'calculateNow': d.calculate(true); return;
+    case 'calculateSheet': d.calculate(false); return;
     case 'insertCheckbox': {
       /* Trial (TASK 75 probe): the CheckBox ribbon button does not write a boolean value —
        * it stamps the modern checkbox cell type (plus centring) onto the selection. */
@@ -762,6 +836,12 @@ function applyExtra(d: Designer, name: string, args: Record<string, unknown>): b
     case 'applySubtotal': applySubtotal(d, (args.data ?? {}) as Record<string, unknown>); return;
     case 'removeSubtotals': removeSubtotals(d); return;
     case 'circleInvalidData': case 'circleInvalidDataCommand': applyCircleInvalid(d); return;
+    /* TASK 158 (probe-official3): Picture ▸ Place over Cells / Place in Cells run the
+     * file picker and insert through the same applyPicture paths; the trial inserts a
+     * PICTURE SHAPE ("Picture N", top-left cell + 20 px, native pixel size), not a
+     * legacy floating picture — `sheet.pictures` stays empty on both sides. */
+    case 'placeOverCells': void placePicture(d, 'over'); return;
+    case 'placeInCells': void placePicture(d, 'in'); return;
     case 'clearInvalidCircles': applyClearCircles(d); return;
     case 'autoOutlineApply': applyAutoOutlineCommand(d, (args.data ?? {}) as Record<string, unknown>); return;
     case 'freezePanes': case 'freezeTopRow': case 'freezeFirstColumn': case 'freezeBottomRow': case 'freezeLastColumn': freezePanes(d, name); return;
@@ -852,14 +932,10 @@ export function commandEnabled(d: Designer, name: string): boolean {
   // clipboard is empty (verified live: aria-disabled=true with no copy, clean class with one).
   if (name === 'openPasteSpecialDialog') return internals(activeSheet(d))._clipboardMode() !== 'none';
   if (name === 'insertPageBreak') { const p = topCell(pageLayoutSheet); return Math.max(0, p.row) > 0 || Math.max(0, p.col) > 0; }
-  if (name === 'removePageBreak') {
-    const p = topCell(pageLayoutSheet);
-    return pageLayoutSheet.getRowPageBreak(Math.max(0, p.row)) || pageLayoutSheet.getColumnPageBreak(Math.max(0, p.col));
-  }
-  if (name === 'resetAllPageBreaks') {
-    const breaks = internals(pageLayoutSheet)._manualPageBreaks();
-    return breaks.rows.length + breaks.cols.length > 0;
-  }
+  /* TASK 160 (live probe both sides, fresh sheet no breaks): the trial keeps Remove Page
+   * Break and Reset All Page Breaks ALWAYS enabled (running them without breaks is a no-op);
+   * only Insert Page Break is gated (at the origin). Our old break-count gating was removed. */
+  if (name === 'removePageBreak' || name === 'resetAllPageBreaks') return true;
   // The trial keeps "Unmerge Cells" always enabled (it is a no-op without spans),
   // so we do not grey it out.
   // Task 55 pair check (official/menu-Home__ribbon.pasteAll.png): the trial renders these

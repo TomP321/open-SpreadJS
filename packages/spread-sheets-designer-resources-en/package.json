@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-designer-resources-en",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "English resource strings (ribbon labels, dialog text) for the OpenSheets Designer component.",
   "type": "module",
   "main": "./dist/index.cjs",

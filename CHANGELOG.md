@@ -4,6 +4,76 @@ All notable changes to the OpenSheets packages. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.1 — 2026-12-02
+
+Corrections release. Nothing in the public API was added or removed; every item below was
+measured against the official 19.2.5 trial through the public API and the running UI only
+(black-box, both sides driven by the same script) and is pinned by its own unit test
+(TASK 152c, 155–161). Switching from 0.1.0 is a version bump.
+
+Basic Excel behaviour (TASK 155, 157, 158, 159)
+
+- `editCell` with a text `newValue` parses it like typing does (`1,234`, `50%`, `1/2/2024`,
+  `$5`, `10:30`, `TRUE`) and keeps the recognised pattern as the cell's auto format;
+  `autoFormat: false` stores the raw text.
+- Formula building by pointing: clicking and Shift+clicking cells while typing a formula
+  writes the reference into the editor and the formula bar.
+- Manual calculation: `options.calculationMode = manual` now really stops recalculation
+  until `calculate()`; a formula written while Manual still evaluates itself; Calculate
+  Sheet and Shift+F9 recalculate the active sheet only; `calculate(type, '<sheet name>')`
+  recalculates that sheet only.
+- Custom names are stored in their canonical form (function names upper-cased, sheet
+  qualifiers in the real sheet's spelling).
+- Sheet tabs: rename, hide, insert/delete and Move or Copy follow the official's undo
+  entries, copy names and quoting of sheet names in references.
+- Alt+= and the AutoSum family type `=SUM(...)` (Average/Max/Min) into the editor without
+  committing; comments, hyperlinks, Format as Table and Convert to Range record the
+  official's undo labels.
+- Data tab: Group/Ungroup with the outline level strip, Subtotal guard, Remove Duplicates,
+  Text to Columns; View tab: the zoom slider follows the official's click/drag contract
+  and zoom grid.
+- A ribbon-set line border reports colour `black`; the Border button's main part applies
+  the bottom border, Merge & Center's main part merges at once.
+
+Designer (TASK 152c, 156, 159, 160)
+
+- Name box: accepts whole rows (`2:3`), whole columns (`B:C`), lists (`A1:B2,D4`) and a
+  sheet prefix; a reference beyond the sheet clamps to its last cell; the box shows the
+  active cell after a plain reference, selects its text on focus and follows programmatic
+  selection changes.
+- File → New leaves one fresh `Sheet1`; the Save File dialog shows no file-type combo for
+  single-type exports (CSV, SSJSON, JS, PDF).
+- More Functions categories carry their glyphs (own drawings); Increase/Decrease Decimal
+  works on percent, currency and accounting formats; the formula bar mirrors the cell
+  editor while typing; ribbon drop-downs close after a command is chosen.
+- Dialogs: dark theme for every dialog, the official's keyboard model (Escape/Enter rules,
+  initial focus, radio groups as one Tab stop), and the remaining dialogs rebuilt to the
+  official's geometry (Insert Chart, Page Setup, conditional-formatting rule dialogs,
+  Go To Special, Text to Columns previews and the Margins gallery painted on canvas).
+- Recorded "known gap" differences from TASK 130–158 closed or classified one by one
+  (TASK 160): editor abandon on `fromJSON`, data-validation invalid-entry sequence, zoom
+  knob position near the track ends.
+
+Windows-first QA at 100 %, 125 % and 150 % display scaling (TASK 161)
+
+- Ctrl+Enter in the cell editor inserts a line break and the editor grows by the font's
+  natural line height; Ctrl+Shift+Enter commits the entry into every selected cell as one
+  undo step; Cmd+Enter stays inert, like the official.
+- Ctrl+A on an empty cell selects the touching data region or the whole sheet; Tab/Enter
+  inside a whole-sheet selection walk the active cell and keep the selection.
+- Pointer hit-testing floors to the integer pixel (resize zones, move band strips) so
+  fractional device-pixel ratios hit the same targets as the official.
+- Sheet-tab scroller: the next arrow is inert while every tab fits and stops at the
+  official's last start index; the cut-off marker is the three-dot mark.
+- Row/column header highlight no longer stays stale when a value and the selection change
+  in the same frame.
+
+Known differences recorded in `docs/STATUS.md` (not fixed in 0.1.1): Alt key tips on the
+ribbon (the official overlays Excel-style key-tip badges; ours has none), gridline ink at
+125 %/150 % (ours is a snapped 1-device-pixel line, 10–14 levels lighter), the 1 px white
+line between selection fill and border, Function Arguments description texts (ours come
+from our own catalog).
+
 ## 0.1.0 (stable) — 2026-12-01
 
 Stable release. Same drop-in story as the RCs: every package replaces its

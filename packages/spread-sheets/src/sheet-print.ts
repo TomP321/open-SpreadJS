@@ -185,6 +185,29 @@ export function visible(sheet: Worksheet, value?: number | boolean): number | Wo
     if (!info.cancel) {
       sheet.settings.visible = next;
       sheet.invalidateLayout();
+      // TASK 157 (`.probe/t157/k2f-hide-rule.mjs`, measured on the 19.2.5 trial): hiding the
+      // ACTIVE sheet moves the activation — the first VISIBLE sheet after the hidden index,
+      // else the last visible one before it; when no sheet stays visible the trial leaves the
+      // workbook with `getActiveSheetIndex() === -1` and `getActiveSheet()` without a result.
+      const wb = sheet.parent as unknown as {
+        getActiveSheetIndex?: () => number;
+        getSheet?: (i: number) => Worksheet | undefined;
+        getSheetCount?: () => number;
+        getSheetIndex?: (name: string) => number;
+        _setActiveSheetIndex?: (index: number, silent: boolean) => void;
+        active?: number;
+      };
+      if (!next && wb && typeof wb.getActiveSheetIndex === 'function' && typeof wb.getSheetCount === 'function') {
+        const index = wb.getSheetCount() > 0 ? wb.getSheetIndex?.(sheet.sheetName) ?? -1 : -1;
+        if (index >= 0 && wb.getActiveSheetIndex() === index) {
+          const count = wb.getSheetCount();
+          let target = -1;
+          for (let i = index + 1; i < count; i++) if (wb.getSheet?.(i)?.settings.visible) { target = i; break; }
+          if (target < 0) for (let i = index - 1; i >= 0; i--) if (wb.getSheet?.(i)?.settings.visible) { target = i; break; }
+          if (target >= 0) wb._setActiveSheetIndex?.(target, false);
+          else wb.active = -1;
+        }
+      }
       sheet._emit(Events.SheetChanged, info);
     }
     return sheet;
@@ -204,7 +227,12 @@ export function zoom(sheet: Worksheet, value?: number): number | Worksheet {
 
 /** Internal zoom setter: stores any finite factor (wheel gesture range 0.1..4, TASK 90). */
 export function _setZoomFactor(sheet: Worksheet, factor: number): void {
+    if (Number(sheet.settings.zoomFactor) === factor) return;
     sheet.settings.zoomFactor = factor;
+    // TASK 158 (battery `zoom_label`): the trial's status bar follows EVERY zoom change,
+    // including the ones that come from the grid's own Ctrl+wheel gesture or the public API,
+    // so the setter announces it (internal event — the trial's Designer does the same).
+    sheet._emit(Events.ZoomChangedInternal, { sheet: sheet, sheetName: sheet.sheetName, zoomFactor: factor });
     sheet.invalidateLayout();
 }
 

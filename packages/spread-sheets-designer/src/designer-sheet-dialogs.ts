@@ -65,9 +65,20 @@ export function showConfirmPassword(d: Designer, done: (password: string | null)
     (data) => done(String(data.password ?? '')),
     (error) => { if ((error as Error)?.message === 'Cancelled') done(null); });
 }
+/**
+ * TASK 158 (battery `unprotect_dialog`, both sides): the trial asks for a password ONLY when the
+ * protection was started with one. A sheet protected without a password unprotecteds straight from
+ * the tab menu — no dialog at all — which ours used to show anyway. `sheet.unprotect('')` answers
+ * `true` exactly in that password-less case, so it doubles as the probe.
+ */
+export function unprotectSheetWithoutPrompt(sheet: Worksheet): boolean {
+  try { return sheet.unprotect('') === true; } catch { return false; }
+}
+
 /** Official Unprotect Sheet dialog: prompts for the password and reports mismatches. */
 export function showUnprotectSheet(d: Designer, sheetArg?: Worksheet): void {
   const sheet = sheetArg ?? activeSheet(d);
+  if (unprotectSheetWithoutPrompt(sheet)) { d.invalidate(); return; }
   d.showDialog(TemplateNames.UnprotectSheetDialogTemplate ?? 'unprotectSheetDialogTemplate', { password: '' }, (data) => {
     if (sheet.unprotect(String(data.password ?? ''))) { d.invalidate(); return; }
     d.showMessageBox(messageText(d, 'wrongPassword', 'The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.'), 'SpreadJS Designer', 3);
@@ -260,11 +271,17 @@ export function zoomToSelection(d: Designer): void {
 export function showMoveOrCopySheet(d: Designer, sheetArg?: Worksheet): void {
   if (!d.ensureStructureEditable()) return;
   const workbook = d.getWorkbook();
+  /* TASK 157 item 2 (`.probe/t157/k69-tabs-full.mjs`, 19.2.5 trial): a Move-or-Copy (move as well
+   * as copy) wipes the workbook undo stack — a `renameSheet` recorded before it is gone. */
+  const commit = (): void => { workbook.undoManager().clear(); d.invalidate(); };
   // TASK 110: the dialog moves/copies the sheet whose TAB opened the menu (the trial targets the
   // clicked tab, not the active sheet), and its "Before sheet" combo pre-selects the FIRST option
   // of the list (measured: moving a middle tab with the untouched combo lands before sheet 0).
   const sheet = sheetArg ?? workbook.getActiveSheet();
-  const names = workbook.sheets.map((candidate) => candidate.name());
+  // TASK 157 (`.probe/t157/k3a-tabs2.json`, Move or Copy over Base/Calc/Tail with Tail hidden):
+  // the trial's "Before sheet" list offers the VISIBLE sheets only — a hidden sheet is not a drop
+  // target — followed by "(move to end)".
+  const names = workbook.sheets.filter((candidate) => candidate.visible()).map((candidate) => candidate.name());
   d.showDialog('moveOrCopySheetDialog', { names, before: names[0], copy: false }, (data) => {
     const source = workbook.getSheetIndex(sheet.name());
     let target = data.before === '(move to end)' ? workbook.getSheetCount() : workbook.getSheetIndex(String(data.before));
@@ -284,7 +301,7 @@ export function showMoveOrCopySheet(d: Designer, sheetArg?: Worksheet): void {
       workbook.addSheet(target, sheet);
       workbook.setActiveSheetIndex(target);
     }
-    d.invalidate();
+    commit();
   });
 }
 
@@ -301,6 +318,8 @@ export function showUnhideSheet(d: Designer): void {
     }
     // TASK 110 (trial): after OK the workbook jumps to the sheet it just revealed.
     if (lastRevealed) workbook.setActiveSheetIndex(workbook.sheets.indexOf(lastRevealed));
+    /* TASK 157 item 2 (k69/k70): like Hide, the Unhide dialog's OK clears the workbook history. */
+    workbook.undoManager().clear();
     d.invalidate();
   });
 }
@@ -448,6 +467,30 @@ export function ensureStructureEditable(d: Designer): boolean {
  * editor and the Designer shows a "SpreadJS Designer" alert. The core renderer reports the failed
  * commit through the `tabRenameError` hook set here (the core itself has no dialog UI).
  */
+/**
+ * TASK 158 (battery `protect_locked`): typing into a locked cell of a protected sheet answers
+ * with the trial's box — "The cell or chart you're trying to change is on a protected sheet. To
+ * make a change, unprotect the sheet." (title "SpreadJS Designer", OK only). The core blocks the
+ * edit itself and only announces it, so the text/resources stay on the Designer side.
+ */
+export function installProtectedCellAlert(d: Designer): void {
+  // TASK 158 (battery `protect_locked`, v6 re-run): the hook is consulted by the core at the
+  // moment of the blocked edit; installing it once at bind time misses sheets whose view appears
+  // later (addSheet/rename), so it is installed on the current sheet AND announced through the
+  // workbook for the core to re-consult per view.
+  const view = internals(d.getWorkbook().getActiveSheet())._view?.() as { protectedCellAlert?: () => void } | undefined;
+  const alert = (): void => {
+    d.showMessageBox(messageText(d, 'protectedSheetEdit', "The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet."), 'SpreadJS Designer', 2);
+  };
+  if (view) view.protectedCellAlert = alert;
+  const workbook = d.getWorkbook() as unknown as { _hooks?: { protectedCellAlert?: () => void; workbookReloaded?: () => void } };
+  (workbook._hooks ??= {}).protectedCellAlert = alert;
+  // TASK 160: an app-driven `wb.fromJSON` replaces the sheets (and silently abandons an open
+  // cell editor — interaction._abandonEditing); the trial refreshes its chrome right away, so
+  // the Designer re-renders when the core announces the reload through this hook.
+  (workbook._hooks ??= {}).workbookReloaded = (): void => { d.invalidate(); };
+}
+
 export function installTabRenameAlert(d: Designer): void {
   const view = internals(d.getWorkbook().getActiveSheet())._view?.() as { tabRenameError?: (error: Error) => void } | undefined;
   if (!view) return;

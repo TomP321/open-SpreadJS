@@ -5,7 +5,7 @@ import type { DesignerApi as Designer } from '../designer-api.js';
 import type { GCRoot } from '../core-internals.js';
 import { getResources, resolveText, uiKey } from '../resolve.js';
 import { CUSTOM_CODES, DATE_TYPES, FRACTION_TYPES, LOCALE_ITEMS, NUMBER_CATEGORIES, SPECIAL_TYPES, SYMBOL_ITEMS, TIME_TYPES, numberFormatterFor } from './number-format.js';
-import { CustomRadio, CustomSelect } from './custom-widgets.js';
+import { CustomCheckbox, CustomRadio, CustomSelect } from './custom-widgets.js';
 import { ColorCombo } from './ColorCombo.js';
 import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState, type GradientState } from './fill-effect.js';
 import { T } from './t.js';
@@ -88,7 +88,10 @@ function Select({ value, onChange, items, className, 'aria-label': ariaLabel }: 
   return <CustomSelect className={`gc-dialog-select${className ? ` ${className}` : ''}`} ariaLabel={ariaLabel ?? ''} value={value} options={items} onChange={(next) => onChange(String(next))} />;
 }
 function Check({ text, checked, onChange, className }: { text: string; checked: boolean; onChange: (v: boolean) => void; className?: string }): React.ReactElement {
-  return <label className={`gc-dialog-checkbox${className ? ` ${className}` : ''}`}><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} /><span>{text}</span></label>;
+  // TASK 152 (fcTabs sweep): the trial's Cell Button / Decoration / Mask check rows are the same
+  // `div[role=checkbox]` 16x19 box + outside caption as the rest of the Designer, with the ROW
+  // wrapper as the Tab stop — delegate to the shared widget.
+  return <CustomCheckbox label={text} checked={checked} onChange={onChange} className={className} tabStop />;
 }
 
 /* Number tab, positioned like the trial (dialog-px minus the (12,85) tab-content origin):
@@ -117,11 +120,17 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
     try { return String(new designer.gc.Spread.Formatter.GeneralFormatter(pattern).format(value as never)); } catch { return String(value ?? ''); }
   };
   const sampleValue = data.sampleValue ?? '';
+  /* TASK 156 item 7 (`.probe/t157/k12.mjs`, `k13.mjs`, `k13b.mjs`, real dialog on both sides):
+   * for an EMPTY cell the trial previews the placeholder value 12345 in EVERY category —
+   * General/Text → `12345`, Number → `12345.00`, Currency/Accounting → `$12,345.00`,
+   * Percentage → `1234500.00%`, Scientific → `1.23E+04`, Date → `10/18/1933` (12345 as a date
+   * serial), Time → `12:00:00 AM`, Fraction/Special/Custom → `12345`. */
+  const previewValue = sampleValue === '' || sampleValue === null || sampleValue === undefined ? 12345 : sampleValue;
   // TASK 122: General/Text show the plain number text with the DECIMAL separator of the
   // active culture (like the official dialog under it-IT: `1234567,891`).
   const sampleText = category === 'General' || category === 'Text'
-    ? plainNumberText(sampleValue, cultureDecimalSeparator(designer))
-    : formatPreview(formatter, sampleValue);
+    ? plainNumberText(previewValue, cultureDecimalSeparator(designer))
+    : formatPreview(formatter, previewValue);
 
   const choose = (value: string): void => {
     // Entering Custom keeps the code currently displayed; every other category resets
@@ -270,14 +279,13 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
   );
 }
 
-/* Checkbox of the Alignment tab as the trial draws it: a 16px box with our own check path. */
+/* Checkbox of the Alignment tab as the trial draws it (TASK 152 `domp-official`/`batt` sweep): the
+ * role=checkbox element is the 16x19 BOX (cursor auto, transparent, borderless — it computes
+ * color:currentColor in both themes), the caption is a sibling OUTSIDE the role element, and the
+ * ROW wrapper is the Tab stop (the trial's `div.gc-check-box-container[tabindex=0]`; the battery's
+ * Tab walk reports `div|<caption>` for it). Same widget as the shared CustomCheckbox, so delegate. */
 function BoxCheck({ text, checked, onChange, className }: { text: string; checked: boolean; onChange: (v: boolean) => void; className?: string }): React.ReactElement {
-  return (
-    <div className={`gc-align-check${checked ? ' checked' : ''}${className ? ` ${className}` : ''}`} role="checkbox" aria-checked={checked} aria-label={text /* TASK 111: the trial's check box exposes its caption as aria-label */} tabIndex={0} onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onChange(!checked); } }} onClick={() => onChange(!checked)}>
-      <span className="gc-align-check-box">{checked && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.5 11.5 12.6 4.7" fill="none" stroke="#444444" strokeWidth="1.4" /></svg>}</span>
-      <span className="gc-align-check-label">{text}</span>
-    </div>
-  );
+  return <CustomCheckbox label={text} checked={checked} onChange={onChange} className={className} tabStop />;
 }
 
 const H_ALIGN_ITEMS = [
@@ -459,19 +467,19 @@ function FontTab({ data, update, designer }: Props): React.ReactElement {
     <div className="gc-format-font-layout">
       <div className="gc-font-lbl gc-font-lbl-family">{fmt(designer, 'font', 'Font')}:</div>
       <input className="gc-dialog-input gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
-      <div className="gc-font-list gc-font-family-list" role="listbox" aria-label={`${fmt(designer, 'font', 'Font')}:`}>
+      <div className="gc-font-list gc-font-family-list" aria-label={`${fmt(designer, 'font', 'Font')}:`}>
         {FONT_LISTS.map((name) => <div key={name} role="option" aria-selected={state.family === name} title={name} className={`gc-font-list-item${state.family === name ? ' selected' : ''}`} style={{ fontFamily: name }} onClick={() => edit({ family: name })}>{name}</div>)}
       </div>
       <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>
       {/* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial's Font style is a
        *  list-EDITOR — typing a style is accepted and committed (probed "Italic"/"Bold Italic"). */}
       <input className="gc-dialog-input gc-font-input gc-font-style-input" aria-label={fmt(designer, 'fontStyle', 'Font style:')} value={state.style} onChange={(event) => edit({ style: event.target.value })} />
-      <div className="gc-font-list gc-font-style-list" role="listbox" aria-label={fmt(designer, 'fontStyle', 'Font style:')}>
+      <div className="gc-font-list gc-font-style-list" aria-label={fmt(designer, 'fontStyle', 'Font style:')}>
         {FONT_STYLES.map((name) => <div key={name} role="option" aria-selected={state.style === name} title={displayName(designer, name)} className={`gc-font-list-item${state.style === name ? ' selected' : ''}`} onClick={() => edit({ style: name })}>{displayName(designer, name)}</div>)}
       </div>
       <div className="gc-font-lbl gc-font-lbl-size">{fmt(designer, 'size', 'Size:')}</div>
       <input className="gc-dialog-input gc-font-input gc-font-size-input" aria-label={fmt(designer, 'size', 'Size:')} value={state.size} onChange={(event) => edit({ size: event.target.value.trim() })} />
-      <div className="gc-font-list gc-font-size-list" role="listbox" aria-label={fmt(designer, 'size', 'Size:')}>
+      <div className="gc-font-list gc-font-size-list" aria-label={fmt(designer, 'size', 'Size:')}>
         {FONT_SIZES.map((name) => <div key={name} role="option" aria-selected={state.size === name} title={name} className={`gc-font-list-item${state.size === name ? ' selected' : ''}`} onClick={() => edit({ size: name })}>{name}</div>)}
       </div>
       <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
@@ -1083,14 +1091,14 @@ function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
   return (
     <div className="gc-format-buttons-layout">
       <div className="gc-format-buttons-toolbar">
-        <button className="gc-format-button-add" onClick={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}>{T('add', 'Add')}</button>
+        <div role="button" tabIndex={0} className="gc-format-button-add" onClick={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}>{T('add', 'Add')}</div>
         {/* TASK 146 (format-cells tab "Cell Button" disabled Delete/Move): the trial keeps these
          * toolbar buttons plain enabled <button>s (dimming is styling only); the click is a no-op without a button. */}
         <button className={`gc-format-button-delete${button ? '' : ' disable'}`} onClick={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}>{T('delete', 'Delete')}</button>
         <button className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="#5f5f5f" /></svg></button>
         <button className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="#5f5f5f" /></svg></button>
       </div>
-      <div className="gc-dialog-list gc-format-buttons-list" role="listbox">
+      <div className="gc-dialog-list gc-format-buttons-list">
         {buttons.map((_, i) => <div key={i} role="option" aria-selected={i === index} className={`gc-dialog-list-item${i === index ? ' selected' : ''}`} onClick={() => setSelected(i)}>Cell Button {i}</div>)}
       </div>
       <div className="gc-format-buttons-detail">
@@ -1316,7 +1324,7 @@ function MaskTab({ data, update }: Props): React.ReactElement {
            * right after the Pattern field and another in the Keyword List panel. */}
           <textarea className="gc-format-hidden-editor" tabIndex={-1} readOnly value="" />
           <Label text={T('patternExample', 'Pattern Example')} />
-          <div className="gc-format-mask-examples" role="listbox" aria-label={T('patternExample', 'Pattern Example')}>
+          <div className="gc-format-mask-examples" aria-label={T('patternExample', 'Pattern Example')}>
             {pattern && MASK_EXAMPLES.filter(([name]) => String(name).toLowerCase().includes(pattern.toLowerCase())).map(([name, example]) => <div key={name} role="option" className="gc-dialog-list-item"><span>{resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name}</span><span>{example}</span></div>)}
           </div>
         </fieldset>

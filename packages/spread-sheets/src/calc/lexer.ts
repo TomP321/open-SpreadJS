@@ -7,6 +7,7 @@
 
 /** FormulaParseError is re-exported for callers that want position details. */
 import { FormulaParseError } from './errors.js';
+import { needsSheetQuotes } from './sheet-name.js';
 import { looksExternal, splitExternalReference } from '../external-refs.js';
 import type { LanguagePackage } from './language-packages.js';
 export { FormulaParseError };
@@ -67,7 +68,7 @@ export function columnLabel(col: number): string {
   return label;
 }
 export function formatSheetName(name: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+  return needsSheetQuotes(name) ? `'${name.replace(/'/g, "''")}'` : name;
 }
 
 const ERROR_LITERALS = [

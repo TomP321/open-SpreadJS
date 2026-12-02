@@ -327,7 +327,7 @@ export const Spread = {
       const value = globalThis_[typeString];
       return typeof value === 'function' ? value : undefined;
     },
-    productInfo: { name: 'OpenSheets', version: '0.1.0' },
+    productInfo: { name: 'OpenSheets', version: '0.1.1' },
   },
 };
 export const Pivot = PivotNamespace;

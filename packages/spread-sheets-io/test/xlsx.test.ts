@@ -59,8 +59,11 @@ it('writes macro-enabled XLSM/XLTM content types that the importer reads back',(
 it('keeps sheet defaults under row/column/cell overrides and exposes print defined names',()=>{
   const json={sheets:{Data:{name:'Data',data:{defaultDataNode:{style:{font:'bold 12pt Arial',backColor:'#ffff00'}},rowDataArray:{1:{style:{foreColor:'#ff0000'}}},columnDataArray:{1:{style:{formatter:'0.000'}}},dataTable:{0:{0:{value:1}},1:{1:{value:2,style:{backColor:'#00ff00'}}}}},printInfo:{printArea:"'Data'!$A$1:$B$2",pageSetup:{orientation:'landscape'}}}}};
   const {json:read}=readXlsx(writeXlsx(json).bytes);const sheet=obj(obj(read.sheets).Data),cells=obj(obj(sheet.data).dataTable);
-  expect(obj(obj(cells[0])[0]).style).toMatchObject({font:'bold 12pt Arial',backColor:'#ffff00'});
-  expect(obj(obj(cells[1])[1]).style).toMatchObject({font:'bold 12pt Arial',backColor:'#00ff00',foreColor:'#ff0000',formatter:'0.000'});
+  // TASK 155 item 10 (probe `.probe/t155/o2.json`): the trial's XLSX import reports the resolved
+  // long-hands — the size in CSS pixels (12pt -> 16px) and `normal` for the style/weight the file
+  // leaves open — so `bold 12pt Arial` comes back as `normal bold 16px Arial`.
+  expect(obj(obj(cells[0])[0]).style).toMatchObject({ font: 'normal bold 16px Arial', backColor: '#ffff00' });
+  expect(obj(obj(cells[1])[1]).style).toMatchObject({ font: 'normal bold 16px Arial', backColor: '#00ff00', foreColor: '#ff0000', formatter: '0.000' });
   expect(sheet.names).toEqual([{name:'Print_Area',formula:'Data!$A$1:$B$2',row:0,col:0}]);
   expect(sheet.printInfo).toEqual(json.sheets.Data.printInfo);
   const xml=xmlFile(readZip(writeXlsx(read).bytes),'xl/workbook.xml');

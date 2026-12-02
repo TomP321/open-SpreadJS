@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-designer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenSheets Designer component: a spreadsheet UI control that embeds a ribbon, property panels and a workbook host.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.designer.cjs",

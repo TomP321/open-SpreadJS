@@ -474,11 +474,12 @@ export function removeFormula(engine: CalcEngine, key: string): void {
     if (cell.spill) engine.clearSpill(cell);
 }
 
-export function collectDirty(engine: CalcEngine, all: boolean, changes: Change[] = []): Set<string> {
+export function collectDirty(engine: CalcEngine, all: boolean, changes: Change[] = [], onlySheet?: Worksheet): Set<string> {
     const dirty = new Set<string>();
     const token = ++engine.dirtyToken;
     if (all) {
       for (const cell of engine.formulas.values()) {
+        if (onlySheet && cell.sheet !== onlySheet) continue;
         cell.dirtyAt = token;
         dirty.add(cell.key);
       }

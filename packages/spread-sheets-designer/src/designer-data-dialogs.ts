@@ -7,13 +7,16 @@ import type { DesignerApi as Designer, DialogData } from './designer-api.js';
 import { pivotTablesOf, recordView, slicerWriter } from './core-internals.js';
 import { TemplateNames } from './names-generated.js';
 import { activeRanges, activeSheet, topCell } from './commands/actions.js';
+import { selectionBounds } from './commands/base.js';
 import { duplicateDataFromSelection, sortDataFromSelection, subtotalDataFromSelection, textToColumnsDataFromSelection } from './dialogs/DataDialogs.js';
 import { currentRegion, sheetHasOutlines, type Bounds, type SortLevel } from './data-engine.js';
-import { definedNames, deleteDefinedName, saveDefinedName, validateDefinedName } from './defined-names.js';
+import { definedNames, deleteDefinedName, quoteSheetRef, saveDefinedName, validateDefinedName } from './defined-names.js';
 import { allCategory, formulaFromArguments, functionParameters } from './function-library.js';
 import { applySelection, applySeriesFill, computeSpecialSelection, gotoNameItems, resolveReference } from './dialogs/GoToDialogs.js';
 import { validationDefaults } from './dialogs/extra-templates.js';
 import { messageText , resolveText} from './resolve.js';
+// TASK 159: the delete-name confirmation uses the warning icon + OK/Cancel buttons (trial probe).
+import { MessageBoxIcon, MessageBoxButtons } from './types.js';
 
 function columnName(col: number): string {
   let out = '';
@@ -134,7 +137,7 @@ export function showGoTo(d: Designer): void {
         const text = reference
           ? messageText(d, 'gotoMissingRange', 'This formula is missing a range reference or a defined name.')
           : messageText(d, 'gotoTextNotValid', 'The text you entered is not a valid reference or defined name.');
-        d.showMessageBox(text, 'SpreadJS Designer', 1);
+        d.showMessageBox(text, 'SpreadJS Designer', 2);
         return;
       }
       // TASK 149 (ex/goto-ref-cross-ok, official): a `Sheet!ref` target ACTIVATES that sheet first.
@@ -150,11 +153,11 @@ export function showGoTo(d: Designer): void {
        * open and a 'SpreadJS Designer' message box names the exact failure. */
       const reference = String(data.reference ?? '').trim();
       if (!reference) {
-        d.showMessageBox(messageText(d, 'gotoTextNotValid', 'The text you entered is not a valid reference or defined name.'), 'SpreadJS Designer', 1);
+        d.showMessageBox(messageText(d, 'gotoTextNotValid', 'The text you entered is not a valid reference or defined name.'), 'SpreadJS Designer', 2);
         return false;
       }
       if (!resolveReference(d, reference)) {
-        d.showMessageBox(messageText(d, 'gotoMissingRange', 'This formula is missing a range reference or a defined name.'), 'SpreadJS Designer', 1);
+        d.showMessageBox(messageText(d, 'gotoMissingRange', 'This formula is missing a range reference or a defined name.'), 'SpreadJS Designer', 2);
         return false;
       }
       return true;
@@ -214,17 +217,16 @@ export function showSeries(d: Designer): void {
 }
 export function showNewName(d: Designer, previousId?: string): void {
   const wb = d.getWorkbook(), sheet = activeSheet(d), { row, col } = topCell(sheet);
-  // Opened from the Name Manager: the trial returns to that dialog afterwards.
-  const returnToManager = d.dialog?.name === (TemplateNames.NameManagerDialogTemplate ?? 'nameManagerDialogTemplate');
   const previous = definedNames(wb).find((item) => item.id === previousId);
   const scopes = [{ text: resolveText('${res.dialogs.workbook}', d.resources) || 'Workbook', value: 'Workbook' }, ...Array.from({ length: wb.getSheetCount() }, (_, i) => ({ text: wb.getSheet(i).name(), value: wb.getSheet(i).name() }))];
-  const sheetReference = /^[A-Za-z_][\w.]*$/.test(sheet.name()) ? sheet.name() : `'${sheet.name().replace(/'/g, "''")}'`;
+  const sheetReference = quoteSheetRef(sheet.name());
   /* TASK 146 (functions/defineName val "New Name - Refer to:"): the trial prefills the whole
-   * selection ("=Data!$B$2:$C$5"), not just the active cell. */
+   * selection ("=Data!$B$2:$C$5"), not just the active cell. TASK 159 (live both-sides probe):
+   * a 1x1 selection the trial shows COLLAPSED — `=Data!$B$2`, never `=Data!$B$2:$B$2`. */
   const sel = (sheet.getSelections?.() ?? []).find((range: { row?: number; col?: number; rowCount?: number; colCount?: number } | null) => !!range && (range.rowCount ?? 0) > 0 && (range.colCount ?? 0) > 0);
-  const refers = sel
+  const refers = sel && ((sel.rowCount ?? 0) > 1 || (sel.colCount ?? 0) > 1)
     ? `=${sheetReference}!$${columnName(sel.col ?? col)}$${(sel.row ?? row) + 1}:$${columnName((sel.col ?? col) + (sel.colCount ?? 1) - 1)}$${(sel.row ?? row) + (sel.rowCount ?? 1)}`
-    : `=${sheetReference}!$${columnName(col)}$${row + 1}`;
+    : `=${sheetReference}!$${columnName(sel?.col ?? col)}$${(sel?.row ?? row) + 1}`;
   d.showDialog(TemplateNames.NewNameTemplate ?? 'newNameTemplate', {
     // TASK 108 (trial probe): editing an existing name opens the same dialog titled "Edit Name";
     // a NEW name keeps the template's own title (TASK 146 struct battery: "New Name on both sides";
@@ -235,10 +237,13 @@ export function showNewName(d: Designer, previousId?: string): void {
   }, (data) => {
     // TASK 149 (ex/new-name-bad-ref-ok, official): an unparseable Refer to closes the dialog and
     // stores nothing — no message box.
+    // TASK 159 (`.probe/t159/w11-dialogstack.json`, both sides): the trial closes New/Edit Name and
+    // the SAME Name Manager underneath stays (parked dialog restored). Re-showing the template
+    // stacked a second one; the live NameManager re-renders its rows, so invalidate is enough.
     try { saveDefinedName(wb, data, previousId, { row, col }); } catch { /* trial: silent */ }
-    if (returnToManager) showNameManager(d); else d.invalidate();
+    d.invalidate();
   },
-  (error) => { if ((error as Error)?.message === 'Cancelled') { if (returnToManager) showNameManager(d); } else d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
+  (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
   (data) => {
     try { validateDefinedName(wb, data, previousId); return true; }
     catch (error) {
@@ -253,7 +258,12 @@ export function showNewName(d: Designer, previousId?: string): void {
 }
 export function deleteName(d: Designer, id: string): void {
   deleteDefinedName(d.getWorkbook(), id);
-  showNameManager(d);
+  // TASK 159 (both-sides probe): the trial updates the open Name Manager in place — re-showing the
+  // template stacked a second dialog (the rows are live now, so a repaint is enough). Called while
+  // no manager is open (API path), nothing is shown, like the trial.
+  const nmName = TemplateNames.NameManagerDialogTemplate ?? 'nameManagerDialogTemplate';
+  const managerOpen = d.dialog?.name === nmName || (d as unknown as { _dialogBelow?: { name: string }[] })._dialogBelow?.some((entry) => entry.name === nmName);
+  if (managerOpen) d.invalidateNow(); else showNameManager(d);
 }
 /**
  * The trial confirms before removing a name: a message box with the name in
@@ -262,9 +272,11 @@ export function deleteName(d: Designer, id: string): void {
 export function confirmDeleteName(d: Designer, id: string): void {
   const entry = definedNames(d.getWorkbook()).find((item) => item.id === id);
   if (!entry) return;
-  d.showMessageBox(messageText(d, 'deleteNameConfirm', 'Are you sure you want to delete the name {0}?', [entry.name]), 'SpreadJS Designer', 1, (result: number) => {
+  // TASK 159 (`.probe/t159/w4b-formulas.json` nm_del_confirm, both sides + screenshot
+  // w4b-official-calcmenu.png): the trial's box is the WARNING icon with OK *and* Cancel.
+  d.showMessageBox(messageText(d, 'deleteNameConfirm', 'Are you sure you want to delete the name {0}?', [entry.name]), 'SpreadJS Designer', MessageBoxIcon.warning, (result: number) => {
     if (result === 1 || result === 2) deleteName(d, id);
-  });
+  }, undefined, MessageBoxButtons.okCancel);
 }
 export function showDataValidation(d: Designer): void {
   const sheet = activeSheet(d), { row, col } = topCell(sheet);
@@ -459,6 +471,14 @@ export function showTextToColumns(d: Designer): void {
     run, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'textToColumns', 'Text to Columns'), 3); });
 }
 export function showSubtotal(d: Designer): void {
+  /* TASK 158 (`.probe/t158/probe-official4.mjs`): the trial refuses with a message box
+   * BEFORE opening the dialog when the selection covers a single row:
+   * "This can't be applied to the selected range. Select more than one row for range and
+   * try again." (title "SpreadJS Designer", OK button only). */
+  if (selectionBounds(activeSheet(d)).rowCount < 2) {
+    d.showMessageBox(messageText(d, 'subtotalInvalidRange', "This can't be applied to the selected range. Select more than one row for range and try again."), 'SpreadJS Designer', 2);
+    return;
+  }
   const data = subtotalDataFromSelection(d);
   d.showDialog(TemplateNames.SubTotalDialogTemplate ?? 'subTotalDialogTemplate', data,
     (submitted) => d.runUndoable('applySubtotal', { data: submitted }),

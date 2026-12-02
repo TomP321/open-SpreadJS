@@ -80,6 +80,7 @@ import { type SettingValue } from "./settings-model.js";
 import { FindReplaceController } from "./find.js";
 import { DialogHost } from "./dialogs/DialogHost.js";
 import { takeContextMenu } from "./context-menu-owner.js";
+import { installDesignerMenuData } from "./context-menu-registry.js";
 import {
   clearActiveDesigner,
   emitDesignerEvent,
@@ -321,6 +322,8 @@ export class Designer implements DesignerApi {
   _undoTarget?: string;
   _undoSheets = new Map<number, Worksheet>();
   _undoSheetIds = new WeakMap<object, number>();
+  /** TASK 157 item 5: set while the undo bridge applies a command (see `designer-undo.ts`). */
+  _undoBridgeBusy = false;
   dialog: DialogState | null = null;
   /* TASK 146 (protectSheet/ok, official probe): the trial keeps a dialog open UNDER a companion
    * it opens from its own OK (Protect Sheet stays open beneath the Confirm Password dialog, and
@@ -424,6 +427,7 @@ export class Designer implements DesignerApi {
     }
 
     this.releaseContextMenu = takeContextMenu(this.workbook.contextMenu);
+    installDesignerMenuData(this.workbook.contextMenu as unknown as { menuData: import('./context-menu-registry.js').DesignerMenuItemData[] });
     installUndoBridge(this);
     installFormulaCommit(this);
     installTabRenameAlert(this);
@@ -457,6 +461,7 @@ export class Designer implements DesignerApi {
     this.releaseContextMenu?.();
     this.workbook = spread;
     this.releaseContextMenu = takeContextMenu(spread.contextMenu);
+    installDesignerMenuData(spread.contextMenu as unknown as { menuData: import('./context-menu-registry.js').DesignerMenuItemData[] });
     const existingHost =
       typeof spread.getHost === "function" ? spread.getHost() : null;
     if (existingHost) {
@@ -1439,7 +1444,6 @@ export class Designer implements DesignerApi {
    * implements the manual mode.
    */
   setCalculationMode(mode: "automatic" | "partial" | "manual"): void {
-    const previous = this.calculationMode;
     const wb = this.getWorkbook();
     const modes = this.gc.Spread.Sheets.CalculationMode;
     const value =
@@ -1449,9 +1453,9 @@ export class Designer implements DesignerApi {
           ? modes.partial
           : modes.auto;
     if (wb.options) wb.options.calculationMode = value;
-    if (mode === "manual" && previous !== "manual") wb.suspendCalcService(true);
-    else if (previous === "manual" && mode !== "manual")
-      wb.resumeCalcService(true);
+    // TASK 159 (trial probe `.probe/f159/cm.mjs`): the CORE honours `options.calculationMode` itself
+    // (Manual = no recalculation on edits until `calculate()`, switching back does not recalculate),
+    // exactly like the trial — no extra suspend/resume here (it would count the suspension twice).
     this.invalidate();
   }
   /** Calculation mode as the workbook reports it. */
@@ -1462,10 +1466,12 @@ export class Designer implements DesignerApi {
     if (value === modes.partial) return "partial";
     return "automatic";
   }
-  /** Recalculates everything (F9 / Calculate Now) or the active sheet (Shift+F9). */
+  /** Recalculates everything (F9 / Calculate Now) or the active sheet only (Shift+F9 / Calculate Sheet).
+   *  TASK 159 (trial probe `.probe/f159/w20-calc.json`): formulas on OTHER sheets keep their old values. */
   calculate(all: boolean): void {
     const wb = this.getWorkbook();
-    wb.calculate(all ? 0 : 1);
+    if (all) wb.calculate(0);
+    else wb.calculate(0, wb.getActiveSheet().name());
     this.invalidate();
   }
 
@@ -1648,7 +1654,11 @@ export class Designer implements DesignerApi {
     if (!box) return;
     this.messageBox = null;
     this.invalidateNow();
-    if (result === 0) box.error?.();
+    // TASK 160 (both-sides DV probe): the Cancel BUTTON (result 4) is a cancel, not a success —
+    // it must reach the error callback like the × and Escape (0), or a Cancelled data-validation
+    // alert would run the Retry path (the editor reopens instead of the preview rolling back).
+    // Every former success(4) consumer already treated 4 as a no-op/abort.
+    if (result === 0 || result === 4 /* MessageBoxResult.cancel */) box.error?.();
     else box.success?.(result);
   }
   /** TASK 128: open the backstage "Save File" dialog (File ▸ Export and the modified-file

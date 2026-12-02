@@ -54,10 +54,11 @@ export interface DialogState {
 
 /**
  * TASK 128: state of the backstage "Save File" dialog the official shows before every
- * File ▸ Export action (File Name input + File Type combo + OK/Cancel).
+ * File ▸ Export action (File Name input + File Type combo + OK/Cancel). TASK 159: PDF too —
+ * the trial's Export PDF button opens the same dialog (probe `.probe/t159/w1-file.json`).
  */
 export interface SaveFileDialogState {
-  kind: 'excel' | 'csv' | 'json' | 'javascript';
+  kind: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf';
   nonce: number;
 }
 /** Result the Save File dialog hands back on OK (null on Cancel). */
@@ -90,12 +91,15 @@ export interface ContextMenuState {
   tabIndex?: number;
 }
 
-/** Payload of an open ribbon dropdown, anchored at the control's client rect. */
+/** Payload of an open ribbon dropdown, anchored at the control's client rect.
+ *  TASK 156: `parent` keeps the popup that opened THIS one (a split button inside an open
+ *  group flyout) — the trial shows both popups at once, so the renderer draws the whole chain. */
 export interface RibbonMenuState {
   command: string;
   anchor: DOMRect;
   level: number;
   nonce: number;
+  parent?: RibbonMenuState;
 }
 
 /** Set while a ribbon/gallery command waits for the user to drag a rectangle on the sheet. */
@@ -253,6 +257,9 @@ export interface DesignerApi extends IDesignerCommandContext {
   _undoTarget?: string;
   _undoSheets: Map<number, Worksheet>;
   _undoSheetIds: WeakMap<object, number>;
+  /** TASK 157 item 5: true while the undo bridge is applying/replaying one of its commands; the
+   *  CommentChanged recorder skips events raised by the bridge itself (no double entries). */
+  _undoBridgeBusy: boolean;
   /** Workbook event subscriptions (re-bound on setWorkbook, released on destroy). */
   _workbookHandlers: [string, DesignerEventHandler][];
 
@@ -295,7 +302,7 @@ export interface DesignerApi extends IDesignerCommandContext {
   /** TASK 128: the backstage "Save File" dialog (File ▸ Export and the modified-file
    *  save-first confirmation). Resolves with the typed name + chosen Excel file type on OK,
    *  null on Cancel. @internal-ish: the official keeps this dialog internal to the designer. */
-  openSaveFileDialog(kind: 'excel' | 'csv' | 'json' | 'javascript'): Promise<SaveFileResult | null>;
+  openSaveFileDialog(kind: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf'): Promise<SaveFileResult | null>;
   closeSaveFileDialog(result: SaveFileResult | null): void;
   showPasteSpecial(): void;
   showFormatCells(tab?: string): void;

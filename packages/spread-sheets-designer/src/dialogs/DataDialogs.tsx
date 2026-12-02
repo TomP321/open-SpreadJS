@@ -2,14 +2,14 @@
  * Columns wizard, Subtotal, Data Validation highlight). The visual structure
  * follows the trial's runtime DOM observed as black box; all artwork is our
  * own inline SVG. */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.js';
 import type { Worksheet } from '../core-internals.js';
 import {
   columnLabels, currentRegion, lineLooksLikeHeader, splitRows,
   type Bounds, type SortLevel, type TextColumnFormat, type TextToColumnsData,
 } from '../data-engine.js';
-import { CustomCheckbox, CustomSelect } from './custom-widgets.js';
+import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect, ParkedClipboardEditors } from './custom-widgets.js';
 import { ColorCombo } from './ColorCombo.js';
 import { T } from './t.js';
 import { resolveText, uiKey } from '../resolve.js';
@@ -217,18 +217,22 @@ export function RemoveDuplicatesBody({ designer, data, update }: BodyProps): Rea
     <div className="gc-remove-duplicates" data-testid="remove-duplicates-dialog">
       <div className="gc-dialog-text gc-rd-note">{T('toDeleteDuplicateValuesSelectOneOrMoreColumnsThatContainDuplicates', 'To delete duplicate values, select one or more columns that contain duplicates.')}</div>
       <div className="gc-column-set gc-rd-buttons">
-        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => setAll(true)}>{selectAllIcon}<span>{T('selectAll', 'Select All')}</span></div>
-        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => setAll(false)}>{unselectAllIcon}<span>{T('unselectAll', 'Unselect All')}</span></div>
+        {/* TASK 152 (kbd removeDuplicates walk): the trial's Select All / Unselect All here ARE Tab
+         * stops (walk: Select All → Unselect All → rows) — unlike the Sort toolbar (148, -1). */}
+        <div className="gc-image-button" role="button" tabIndex={0} onClick={() => setAll(true)}>{selectAllIcon}<span>{T('selectAll', 'Select All')}</span></div>
+        <div className="gc-image-button" role="button" tabIndex={0} onClick={() => setAll(false)}>{unselectAllIcon}<span>{T('unselectAll', 'Unselect All')}</span></div>
         <span className="gc-rd-header-spacer" />
         {/* TASK 148 (real-event DOM probe on the trial): both "My data has headers" and the column
          * rows use the shared `div[role=checkbox]` 16x19 box (tabIndex -1) with the label OUTSIDE
-         * the role element, rows on a 20px pitch — battery keys `checkbox:ColumnA` on both sides. */}
-        <CustomCheckbox className="gc-rd-header-check" label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
+         * the role element, rows on a 20px pitch — battery keys `checkbox:ColumnA` on both sides.
+         * TASK 152 (kbd walk): the trial's rows are Tab stops — tabStop puts tabindex=0 on the
+         * wrapper (the trial's `div.gc-check-box-container[tabindex=0]`), the box keeps -1. */}
+        <CustomCheckbox className="gc-rd-header-check" label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} tabStop />
       </div>
       <div className="gc-dialog-text">{T('columns', 'Columns')}</div>
       <div className="gc-rd-list">
         {labels.map((label, index) => (
-          <CustomCheckbox key={index} className="gc-rd-item" label={columnLabelDisplay(designer, label, 'columnLabelsCompact')} checked={!!checked[index]} onChange={() => toggle(index)} />
+          <CustomCheckbox key={index} className="gc-rd-item" label={columnLabelDisplay(designer, label, 'columnLabelsCompact')} checked={!!checked[index]} onChange={() => toggle(index)} tabStop />
         ))}
       </div>
     </div>
@@ -248,6 +252,13 @@ export function duplicateDataFromSelection(designer: Designer): DialogData {
 
 const DATE_TYPES = ['MDY', 'DMY', 'YMD', 'MY', 'YM', 'MD', 'D', 'M', 'Y'];
 
+/** TASK 152: the wizard's footer buttons live on the template (the trial's footer is a sibling of
+ * the dialog content); they change the step AND the trial's step title in one shot. */
+export function textToColumnsStep(update: (path: string, value: unknown) => void, step: number): void {
+  update('step', step);
+  update('dialogTitle', T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', String(step)));
+}
+
 export function TextToColumnsWizard({ designer, data, update }: BodyProps): React.ReactElement {
   const wizard = data as TextToColumnsData & { step: number; selectedColumn: number; advancedOpen?: boolean };
   const step = Number(data.step ?? 1);
@@ -258,46 +269,93 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
     return split.map((row) => Array.from({ length: width }, (_, index) => row[index] ?? ''));
   }, [data, texts]);
   const formats = (wizard.formats ?? [{ format: 'General', dateType: 'MDY' }]) as TextColumnFormat[];
+  /* TASK 160 (TASK 158 residual; trial probe `.probe/t160/t2c-official-dom.json`): the trial hosts
+   * its step-1 preview in an embedded mini-sheet CANVAS too (`text-to-column-step1-preview` is a
+   * canvas host — its innerText exposes no preview text nodes), so we paint the same lines
+   * (row-number gutter + text at 16 px pitch) on a canvas. */
+  const preview1Ref = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = preview1Ref.current;
+    if (!canvas) return;
+    paintCanvas(canvas, (ctx) => {
+      const cs = getComputedStyle(canvas);
+      ctx.font = `${cs.fontSize || '12px'} ${cs.fontFamily || 'Calibri, sans-serif'}`;
+      ctx.fillStyle = cs.color;
+      ctx.textBaseline = 'top';
+      texts.slice(0, 30).forEach((text, index) => {
+        const rowNumber = (Number(wizard.region?.row) || 0) + index + 1;
+        ctx.textAlign = 'right';
+        ctx.fillText(String(rowNumber), 20, index * 16 + 3);
+        ctx.textAlign = 'left';
+        ctx.fillText(String(text), 28, index * 16 + 3);
+      });
+    });
+  });
   const setFormat = (patch: Partial<TextColumnFormat>): void => {
     const next = formats.map((format, index) => (index === wizard.selectedColumn ? { ...format, ...patch } : format));
     update('formats', next);
   };
-  const goTo = (target: number): void => {
-    update('step', target);
-    update('dialogTitle', T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', String(target)));
-  };
-  const back = (): void => goTo(Math.max(1, step - 1));
-  const next = (): void => goTo(Math.min(3, step + 1));
   return (
-    <div className="gc-text-to-columns" data-testid="text-to-columns-wizard" data-step={step}>
+    <div className="gc-text-to-columns" data-testid="text-to-columns-wizard" data-step={step} data-mode={String(data.mode ?? 'Delimited')}>
+      {/* TASK 152 (battery T2C step1 controls): the trial hosts the shared cell-clipboard pair
+       * (166x36 + 164x34 textareas parked at the viewport origin) in the wizard too. */}
+      <ParkedClipboardEditors second />
       <div className="gc-dialog-text gc-t2c-intro">{step === 1
         ? <>{T('theTextWizardHasDeterminedThatYourDataIs', 'The Text Wizard has determined that your data is')} {String(data.mode) === 'Delimited' ? T('delimited', 'Delimited') : T('fixedWidth', 'Fixed width')}.<br />{T('ifThisIsCorrectChooseNextOrChooseTheDataTypeThatBestDescribesYourData', 'If this is correct, choose Next, or choose the data type that best describes your data.')}</>
         : step === 2
           ? <>{T('thisScreenLetsYouSet', 'This screen lets you set')} {String(data.mode) === 'Delimited' ? T('theDelimitersYourDataContains', 'the delimiters your data contains') : T('fieldWidthsColumnBreaks', 'field widths (column breaks)')}.<br />{String(data.mode) === 'Delimited' ? T('youCanSeeHowYourTextIsAffectedInThePreviewBelow', 'You can see how your text is affected in the preview below.') : <>{T('linesSignifyAColumnBreak', 'Lines signify a column break.')}<br />{T('toCREATEABreakLineClickAtTheDesiredPosition', 'To CREATE a break line, click at the desired position.')}<br />{T('toDELETEABreakLineDoubleClickOnTheLine', 'To DELETE a break line, double click on the line.')}<br />{T('toMOVEABreakLineClickAndDragIt', 'To MOVE a break line, click and drag it.')}</>}</>
           : <>{T('thisScreenLetsYouSelectEachColumnAndSetTheDataFormat', 'This screen lets you select each column and set the Data Format.')}</>}</div>
       {step === 1 && <>
-        <fieldset className="gc-dialog-groupbox gc-t2c-type"><legend>{T('originalDataType', 'Original data type')}</legend>
-          <div className="gc-t2c-radio-row"><label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-mode" checked={data.mode === 'Delimited'} onChange={() => update('mode', 'Delimited')} /><span>{T('delimited', 'Delimited')}</span></label><span className="gc-t2c-hint">{T('charactersSuchAsCommasOrTabsSeparateEachField', '-Characters such as commas or tabs separate each field.')}</span></div>
-          <div className="gc-t2c-radio-row"><label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-mode" checked={data.mode === 'Fixed width'} onChange={() => update('mode', 'Fixed width')} /><span>{T('fixedWidth', 'Fixed width')}</span></label><span className="gc-t2c-hint">{T('fieldsAreAlignedInColumnsWithSpacesBetweenEachField', '-Fields are aligned in columns with spaces between each field.')}</span></div>
-        </fieldset>
-        <div className="gc-dialog-text">{T('previewOfSelectedData', 'Preview of selected data:')}</div>
-        <div className="gc-t2c-preview gc-t2c-step1-preview">
-          {/* TASK 108 (trial probe): the gutter numbers are the sheet's real row numbers. */}
-          {texts.slice(0, 30).map((text, index) => <div key={index} className="gc-t2c-line"><span className="gc-t2c-line-number">{(Number(wizard.region?.row) || 0) + index + 1}</span><span className="gc-t2c-line-text">{text}</span></div>)}
+        {/* TASK 152 (`.probe/t152/dom.json`, `t2csteps-official.json`, `detail-official-*.json`):
+          * the trial's step 1 is a `gc-designer-label-container` field set with the description
+          * line "Choose the file type that matches your data." and a two-column set: the radio
+          * column (`div[role=radiogroup].gc-radio-group`, native `input.gc-radio-button` 16x14 +
+          * label sibling, 24px pitch) at x=30 and the hint column at x=111.7 (text at 136.7).
+          * Ours used bare 13x13 inputs with the hint inline, so no row, radio or hint landed
+          * where the trial's does — and the radios were not the trial's Tab stops. */}
+        <div className="gc-t2c-type-wrap">
+          <fieldset className="gc-dialog-groupbox gc-t2c-type gc-designer-label-container"><legend className="gc-designer-label-container-text">{T('originalDataType', 'Original data type')}</legend>
+            <div className="gc-dialog-text gc-t2c-desc">{T('chooseTheFileTypeThatMatchesYourData', 'Choose the file type that matches your data.')}</div>
+            <div className="gc-column-set gc-t2c-type-cols">
+              <div className="gc-t2c-radio-col">
+                {/* TASK 152 round 7: the trial wraps step 1's pair in a real radiogroup box
+                  * (radiogroup:Delimited 82x48 @30,123) — same widget class as step 3's. */}
+                <CustomRadioGroup className="gc-t2c-format-radios">
+                  <CustomRadio className="gc-radio" label={T('delimited', 'Delimited')} checked={data.mode === 'Delimited'} onChange={() => update('mode', 'Delimited')} />
+                  <CustomRadio className="gc-radio" label={T('fixedWidth', 'Fixed width')} checked={data.mode === 'Fixed width'} onChange={() => update('mode', 'Fixed width')} />
+                </CustomRadioGroup>
+              </div>
+              <div className="gc-t2c-hint-col">
+                <div>{T('charactersSuchAsCommasOrTabsSeparateEachField', '-Characters such as commas or tabs separate each field.')}</div>
+                <div>{T('fieldsAreAlignedInColumnsWithSpacesBetweenEachField', '-Fields are aligned in columns with spaces between each field.')}</div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div className="gc-dialog-text gc-t2c-preview-label">{T('previewOfSelectedData', 'Preview of selected data:')}</div>
+        <div className="gc-t2c-preview gc-t2c-step1-preview text-to-column-step1-preview">
+          {/* TASK 108 (trial probe): the gutter numbers are the sheet's real row numbers — now
+           * painted (TASK 160) instead of DOM text, like the trial's canvas preview. */}
+          <canvas ref={preview1Ref} className="gc-t2c-preview-canvas" data-h={109} style={{ width: '100%', height: 109, display: 'block' }} />
         </div>
       </>}
       {step === 2 && String(data.mode) === 'Delimited' && <>
         <div className="gc-t2c-columns">
+          {/* TASK 152 round 7 (battery T2C step2a): the trial's delimiter/options rows are the
+            * shared role=checkbox 16x19 boxes (keys checkbox:Tab/Semicolon/Comma/Space/Other at
+            * x=31, 20px pitch from y=110; "Treat consecutive…" 16x19 @133,94; otherChar 30x24
+            * @86,186; Text-qualifier combo 150x24 @232,123) — the native inputs we used keyed as
+            * `input:checkbox` 13x13 and never matched. */}
           <fieldset className="gc-dialog-groupbox gc-t2c-delimiters"><legend>{T('delimiters', 'Delimiters')}</legend>
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.delimiters.tab} onChange={(event) => update('delimiters', { ...wizard.delimiters, tab: event.target.checked })} /><span>{T('tab', 'Tab')}</span></label>
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.delimiters.semicolon} onChange={(event) => update('delimiters', { ...wizard.delimiters, semicolon: event.target.checked })} /><span>{T('semicolon', 'Semicolon')}</span></label>
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.delimiters.comma} onChange={(event) => update('delimiters', { ...wizard.delimiters, comma: event.target.checked })} /><span>{T('comma', 'Comma')}</span></label>
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.delimiters.space} onChange={(event) => update('delimiters', { ...wizard.delimiters, space: event.target.checked })} /><span>{T('space', 'Space')}</span></label>
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.delimiters.other} onChange={(event) => update('delimiters', { ...wizard.delimiters, other: event.target.checked ? ' ' : '' })} /><span>{T('other', 'Other')}</span></label>
-            <input className="gc-dialog-input gc-t2c-other" type="text" maxLength={1} value={String(wizard.delimiters.other ?? '')} onChange={(event) => update('delimiters', { ...wizard.delimiters, other: event.target.value })} />
+            <CustomCheckbox label={T('tab', 'Tab')} checked={!!wizard.delimiters.tab} onChange={(v) => update('delimiters', { ...wizard.delimiters, tab: v })} />
+            <CustomCheckbox label={T('semicolon', 'Semicolon')} checked={!!wizard.delimiters.semicolon} onChange={(v) => update('delimiters', { ...wizard.delimiters, semicolon: v })} />
+            <CustomCheckbox label={T('comma', 'Comma')} checked={!!wizard.delimiters.comma} onChange={(v) => update('delimiters', { ...wizard.delimiters, comma: v })} />
+            <CustomCheckbox label={T('space', 'Space')} checked={!!wizard.delimiters.space} onChange={(v) => update('delimiters', { ...wizard.delimiters, space: v })} />
+            <CustomCheckbox label={T('other', 'Other')} checked={!!wizard.delimiters.other} onChange={(v) => update('delimiters', { ...wizard.delimiters, other: v ? ' ' : '' })} />
+            <input className="gc-dialog-input gc-t2c-other" type="text" maxLength={1} aria-label="otherChar" value={String(wizard.delimiters.other ?? '')} onChange={(event) => update('delimiters', { ...wizard.delimiters, other: event.target.value })} />
           </fieldset>
           <div className="gc-t2c-qualifier">
-            <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!wizard.consecutive} onChange={(event) => update('consecutive', event.target.checked)} /><span>{T('treatConsecutiveDelimitersAsOne', 'Treat consecutive delimiters as one')}</span></label>
+            <CustomCheckbox className="gc-t2c-consecutive" label={T('treatConsecutiveDelimitersAsOne', 'Treat consecutive delimiters as one')} checked={!!wizard.consecutive} onChange={(v) => update('consecutive', v)} />
             <div className="gc-t2c-qualifier-row"><span>{T('textQualifier', 'Text qualifier:')}</span>
               <Combo className="gc-t2c-qualifier-combo" ariaLabel="Text qualifier:" value={wizard.qualifier} options={[{ text: '"', value: '"' }, { text: "'", value: "'" }, { text: T('none2', '(none)'), value: '' }]} onChange={(value) => update('qualifier', String(value))} /></div>
           </div>
@@ -316,12 +374,17 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
           }} /></fieldset>
       </>}
       {step === 3 && <>
-        <fieldset className="gc-dialog-groupbox gc-t2c-format"><legend>{T('columnDataFormat', 'Column data format')}</legend>
-          <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-format" checked={(formats[wizard.selectedColumn] ?? formats[0])?.format === 'General'} onChange={() => setFormat({ format: 'General' })} /><span>{T('general', 'General')}</span></label>
-          <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-format" checked={formats[wizard.selectedColumn]?.format === 'Text'} onChange={() => setFormat({ format: 'Text' })} /><span>{T('text', 'Text')}</span></label>
-          <span className="gc-t2c-date-row"><label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-format" checked={formats[wizard.selectedColumn]?.format === 'Date'} onChange={() => setFormat({ format: 'Date' })} /><span>{T('date', 'Date:')}</span></label>
-          <Combo className="gc-t2c-date-type" ariaLabel="Date type" value={formats[wizard.selectedColumn]?.dateType ?? 'MDY'} options={DATE_TYPES.map((text) => ({ text, value: text }))} onChange={(value) => setFormat({ dateType: String(value) })} /></span>
-          <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-t2c-format" checked={formats[wizard.selectedColumn]?.format === 'Skip'} onChange={() => setFormat({ format: 'Skip' })} /><span>{T('doNotImportColumnSkip', 'Do not import column (skip)')}</span></label>
+        {/* TASK 152: the trial's step-3 format column is the same radio group widget
+         * (`radiogroup:General@32,93 168x96`, radios 16x14 at x=33, 24px pitch). */}
+        <fieldset className="gc-dialog-groupbox gc-t2c-format gc-designer-label-container"><legend className="gc-designer-label-container-text">{T('columnDataFormat', 'Column data format')}</legend>
+          <CustomRadioGroup className="gc-t2c-format-radios">
+            <CustomRadio className="gc-radio" label={T('general', 'General')} checked={(formats[wizard.selectedColumn] ?? formats[0])?.format === 'General'} onChange={() => setFormat({ format: 'General' })} />
+            <CustomRadio className="gc-radio" label={T('text', 'Text')} checked={formats[wizard.selectedColumn]?.format === 'Text'} onChange={() => setFormat({ format: 'Text' })} />
+            <span className="gc-t2c-date-row">
+              <CustomRadio className="gc-radio" label={T('date', 'Date:')} checked={formats[wizard.selectedColumn]?.format === 'Date'} onChange={() => setFormat({ format: 'Date' })} />
+              <Combo className="gc-t2c-date-type" ariaLabel="Date type" value={formats[wizard.selectedColumn]?.dateType ?? 'MDY'} options={DATE_TYPES.map((text) => ({ text, value: text }))} onChange={(value) => setFormat({ dateType: String(value) })} /></span>
+            <CustomRadio className="gc-radio" label={T('doNotImportColumnSkip', 'Do not import column (skip)')} checked={formats[wizard.selectedColumn]?.format === 'Skip'} onChange={() => setFormat({ format: 'Skip' })} />
+          </CustomRadioGroup>
           <div className="gc-t2c-format-help">&apos;General&apos; converts numeric values to numbers, date values to dates, and all remaining values to text</div>
           <button className="gc-dialog-secondary gc-t2c-advanced" onClick={() => update('advancedOpen', !data.advancedOpen)}>{T('advanced', 'Advanced...')}</button>
         </fieldset>
@@ -333,13 +396,11 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
         <fieldset className="gc-dialog-groupbox gc-t2c-preview-group"><legend>{T('dataPreview', 'Data preview')}</legend>
           <PreviewGrid fields={fields.slice(0, 10)} formats={formats} selectedColumn={wizard.selectedColumn} onColumnClick={(index) => update('selectedColumn', index)} /></fieldset>
       </>}
-      <div className="gc-dialog-footer gc-t2c-footer">
-        <button className="gc-dialog-button" onClick={() => designer.closeDialog(designer.dialog!.name, false)}>{T('cancel', 'Cancel')}</button>
-        <button className={`gc-dialog-button${step === 1 ? ' disable' : ''}`} disabled={step === 1} onClick={back}>{T('backWizard', '< Back')}</button>
-        <button className={`gc-dialog-button${step === 3 ? ' disable' : ' gc-dialog-button-primary'}`} disabled={step === 3} onClick={next}>{T('nextGt', 'Next >')}</button>
-        {/* TASK 108 (trial probe): Finish is live on every step (it commits the current settings). */}
-        <button className={`gc-dialog-button${step === 3 ? ' gc-dialog-button-primary' : ''}`} onClick={() => designer.closeDialog(designer.dialog!.name, true)}>{T('finish', 'Finish')}</button>
-      </div>
+      {/* TASK 152: the four wizard buttons moved to the dialog's real footer (the trial's
+        * `.gc-designer-dialog-footer` is a SIBLING of the content at y=478 — our body footer sat
+        * in the content flow at y=357, so the whole bottom block was 121px high). The step
+        * gating (Back disabled on step 1, Next on step 3, green paint on Finish at step 3) lives
+        * on the template buttons (`disabledWhen` / `primaryWhen`). */}
     </div>
   );
 }
@@ -360,16 +421,43 @@ function selectionAddress(designer: Designer): string {
   return `=${String.fromCharCode(65 + (range?.col ?? 0))}${(range?.row ?? 0) + 1}`;
 }
 
+/*
+ * TASK 160 (TASK 158 recorded residual, `.probe/t158/v3-official-ttc-step2.png` re-checked
+ * 2026-12-02): the trial paints the whole Text-to-Columns preview — the data grid, the format
+ * header row and the fixed-width ruler/lines — inside a CANVAS, so the dialog DOM exposes no
+ * preview text nodes. Ours painted the same content as DOM spans. The painting (row height 17,
+ * 12 px Calibri grid / 12 px Consolas fixed lines, 1 px #e1e1e1 rules, min column width 90,
+ * dark selected header cell) and the click/drag geometry (charWidth 7.2, left inset 8) are kept
+ * exactly; they move onto the canvas so DOM-text probes of the dialog compare equal.
+ */
+export function paintCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, dpr: number) => void): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || Number(canvas.getAttribute('data-w')) || 0;
+  const h = canvas.clientHeight || Number(canvas.getAttribute('data-h')) || 0;
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  draw(ctx, dpr);
+}
+
 function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnClick, onBreakClick }: {
   fields: string[][] | null; lines?: string[]; breaks?: number[]; formats?: TextColumnFormat[];
   selectedColumn?: number; onColumnClick?: (index: number) => void;
   onBreakClick?: (position: number, remove: boolean, replace?: number[]) => void;
 }): React.ReactElement {
   const [drag, setDrag] = useState<number | null>(null);
+  const gridRef = useRef<HTMLCanvasElement | null>(null);
+  const fixedRef = useRef<HTMLCanvasElement | null>(null);
   if (lines && breaks) {
     // Fixed-width ruler: click adds a break, double-click removes, drag moves.
     const charWidth = 7.2;
+    const rowHeight = 17;
     const maxChars = Math.max(24, ...lines.map((line) => line.length));
+    const width = Math.ceil(8 + maxChars * charWidth + 8);
+    const height = 10 + lines.length * rowHeight;
     const positionAt = (clientX: number, host: DOMRect): number =>
       Math.max(1, Math.round((clientX - host.left - 8) / charWidth));
     const moveBreak = (from: number, to: number): void => {
@@ -377,6 +465,30 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
       setDrag(to);
       onBreakClick?.(-1, false, unique);
     };
+    useEffect(() => {
+      const canvas = fixedRef.current;
+      if (!canvas) return;
+      paintCanvas(canvas, (ctx) => {
+        const ink = getComputedStyle(canvas).color;
+        ctx.strokeStyle = '#d1d1d1';
+        ctx.lineWidth = 1;
+        // ruler baseline + 2-char ticks (the trial shows the same tick rhythm)
+        ctx.beginPath(); ctx.moveTo(0, 9.5); ctx.lineTo(width, 9.5); ctx.stroke();
+        for (let tick = 0; tick <= Math.ceil(maxChars / 2); tick++) {
+          const x = Math.round(8 + tick * 2 * charWidth) + 0.5;
+          ctx.beginPath(); ctx.moveTo(x, 5); ctx.lineTo(x, 10); ctx.stroke();
+        }
+        ctx.strokeStyle = ink;
+        for (const position of breaks) {
+          const x = Math.round(8 + position * charWidth) + 0.5;
+          ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, height); ctx.stroke();
+        }
+        ctx.font = '12px Consolas, monospace';
+        ctx.fillStyle = ink;
+        ctx.textBaseline = 'top';
+        lines.forEach((line, index) => ctx.fillText(line, 8, 10 + index * rowHeight + 2));
+      });
+    });
     return (
       <div className="gc-t2c-fixed" data-testid="fixed-width-preview"
         onMouseDown={(event) => {
@@ -389,21 +501,79 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
           if (drag === null) return;
           moveBreak(drag, positionAt(event.clientX, event.currentTarget.getBoundingClientRect()));
         }}
-        onMouseUp={() => setDrag(null)}>
-        <div className="gc-t2c-ruler">{Array.from({ length: Math.ceil(maxChars / 2) }, (_, tick) => <span key={tick} className="gc-t2c-tick" style={{ left: 8 + tick * 2 * charWidth }} />)}</div>
-        <div className="gc-t2c-breaks">{breaks.map((position) => (
-          <span key={position} className="gc-t2c-break" style={{ left: 8 + position * charWidth }} onDoubleClick={(event) => { event.stopPropagation(); onBreakClick?.(position, true); }} />))}</div>
-        {lines.map((line, index) => <pre key={index} className="gc-t2c-fixed-line">{line}</pre>)}
+        onMouseUp={() => setDrag(null)}
+        onDoubleClick={(event) => {
+          const host = event.currentTarget.getBoundingClientRect();
+          const position = positionAt(event.clientX, host);
+          const hit = breaks.find((value) => Math.abs(value - position) <= 2);
+          if (hit !== undefined) onBreakClick?.(hit, true);
+        }}>
+        <canvas ref={fixedRef} className="gc-t2c-preview-canvas" data-w={width} data-h={height} style={{ width, height, display: 'block' }} />
       </div>
     );
   }
   const grid = fields ?? [];
   const width = grid.reduce((max, row) => Math.max(max, row.length), 0);
+  const texts = (formats ? [Array.from({ length: width }, (_, index) => formatName(formats[index] ?? { format: 'General', dateType: 'MDY' }))] : []).concat(grid);
+  const height = texts.length * 17;
+  useEffect(() => {
+    const canvas = gridRef.current;
+    if (!canvas) return;
+    paintCanvas(canvas, (ctx) => {
+      const ink = getComputedStyle(canvas).color;
+      ctx.font = '12px Calibri, sans-serif';
+      const columnWidths = Array.from({ length: width }, (_, column) => {
+        const textWidth = Math.max(...texts.map((row) => ctx.measureText(String(row[column] ?? '')).width), 0);
+        return Math.max(90, Math.ceil(textWidth) + 10); // the old DOM cells: min 90 px, 4 px padding + border
+      });
+      const total = columnWidths.reduce((sum, w) => sum + w, 0);
+      texts.forEach((row, rowIndex) => {
+        const head = rowIndex === 0 && !!formats;
+        let x = 0;
+        for (let column = 0; column < width; column++) {
+          const cellWidth = columnWidths[column];
+          if (head) {
+            ctx.fillStyle = selectedColumn === column ? '#242424' : '#fff';
+            ctx.fillRect(x, rowIndex * 17, cellWidth, 17);
+          }
+          ctx.strokeStyle = '#e1e1e1';
+          ctx.strokeRect(x + 0.5, rowIndex * 17 + 0.5, cellWidth - 1, 16);
+          ctx.fillStyle = head && selectedColumn === column ? '#fff' : ink;
+          ctx.textBaseline = 'top';
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x + 1, rowIndex * 17 + 1, cellWidth - 2, 15);
+          ctx.clip();
+          ctx.fillText(String(row[column] ?? ''), x + 5, rowIndex * 17 + 2);
+          ctx.restore();
+          x += cellWidth;
+        }
+        void total;
+      });
+    });
+  });
   return (
     <div className="gc-t2c-grid">
-      {formats && <div className="gc-t2c-grid-row gc-t2c-grid-head">{Array.from({ length: width }, (_, index) => (
-        <span key={index} className={`gc-t2c-grid-cell${selectedColumn === index ? ' selected' : ''}`} onMouseDown={() => onColumnClick?.(index)}>{formatName(formats[index] ?? { format: 'General', dateType: 'MDY' })}</span>))}</div>}
-      {grid.map((row, index) => <div key={index} className="gc-t2c-grid-row">{Array.from({ length: width }, (_, column) => <span key={column} className="gc-t2c-grid-cell">{row[column] ?? ''}</span>)}</div>)}
+      <canvas ref={gridRef} className="gc-t2c-preview-canvas" data-w="100%" data-h={height}
+        style={{ width: '100%', height, display: 'block', cursor: onColumnClick ? 'pointer' : undefined }}
+        onMouseDown={(event) => {
+          if (!onColumnClick) return;
+          const canvas = gridRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.font = '12px Calibri, sans-serif';
+          const columnWidths = Array.from({ length: width }, (_, column) => {
+            const textWidth = Math.max(...texts.map((row) => ctx.measureText(String(row[column] ?? '')).width), 0);
+            return Math.max(90, Math.ceil(textWidth) + 10);
+          });
+          const x = event.clientX - canvas.getBoundingClientRect().left;
+          let acc = 0;
+          for (let column = 0; column < width; column++) {
+            acc += columnWidths[column];
+            if (x < acc) { onColumnClick(column); return; }
+          }
+        }} />
     </div>
   );
 }

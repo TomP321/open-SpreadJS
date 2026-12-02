@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-barcode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenSheets barcode (BC_*) formula add-in for the spreadsheet workbook, drop-in for the SpreadJS barcode plugin.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.barcode.cjs",

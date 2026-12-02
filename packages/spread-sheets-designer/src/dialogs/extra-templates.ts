@@ -6,6 +6,8 @@
 import type { IDialogTemplate, IComponentRenderType } from '../types.js';
 import { TemplateNames } from '../names-generated.js';
 import { buttonCtx, check, col, editor, number, row, select, text } from './template-helpers.js';
+/* TASK 152: the Text to Columns footer buttons (declared here) drive the wizard step. */
+import { textToColumnsStep } from './DataDialogs.js';
 
 /** TASK 87: dialog captions are placeholders under res.dialogs, resolved by the dialog host. */
 const sr = (key: string): string => `\${res.dialogs.${key}}`;
@@ -98,12 +100,14 @@ const nameManagerTemplate: IDialogTemplate = {
   buttons: [{ text: '${res.close}', buttonType: 'Cancel', closeAfterClick: true }],
 };
 
+// TASK 159 (w10 probe, both sides): the Edit Name dialog's refer-to field keeps the accessibility name
+// "New Name - Refer to:" on the trial (title "Edit Name", label of the field unchanged).
 const newNameTemplate: IDialogTemplate = {
   templateName: TemplateNames.NewNameTemplate ?? 'newNameTemplate', title: sr('newName'), modal: true,
   content: [
     row([text(sr('name2'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'name', placeholder: sr('name2'), className: 'gc-name-editor' }]),
     row([text(sr('scope2'), 'gc-dialog-label'), { type: 'ComboBox', bindingPath: 'scope', itemsPath: 'scopes', ariaLabel: sr('scope2'), className: 'gc-name-scope' }]),
-    row([text(sr('referTo'), 'gc-dialog-label'), { type: 'RangePickerEditor', bindingPath: 'refersTo', className: 'gc-name-refers', placeholder: '{dialogTitle} - ${res.dialogs.referToSuffix}' }]),
+    row([text(sr('referTo'), 'gc-dialog-label'), { type: 'RangePickerEditor', bindingPath: 'refersTo', className: 'gc-name-refers', placeholder: '${res.dialogs.newName} - ${res.dialogs.referToSuffix}' }]),
 
     row([text(sr('comment2'), 'gc-dialog-label'), { type: 'TextArea', bindingPath: 'comment', placeholder: sr('comment2'), className: 'gc-name-comment' }]),
   ],
@@ -189,9 +193,31 @@ const removeDuplicatesTemplate: IDialogTemplate = {
 
 const textToColumnsTemplate: IDialogTemplate = {
   templateName: TemplateNames.TextToColumnDialogWizardStep1Template ?? 'textToColumnDialogWizardStep1Template',
-  title: sr('convertTextToColumnsWizard'), modal: true, hideFooter: true,
+  title: sr('convertTextToColumnsWizard'), modal: true,
   content: [{ type: 'TextToColumnsWizard' }],
-  buttons: [],
+  /* TASK 152 (`.probe/t152/t2csteps-official.json`): the trial's wizard footer is the dialog's
+   * own footer (`(1,478) 546x45.7`, buttons Cancel 82 @180, "< Back" 82 @272, "Next >" 80 @364,
+   * "Finish" 80 @454) and it keeps ALL FOUR buttons mounted on every step: "< Back" is disabled
+   * on step 1 (measured bg #f0f0f0 / color #bdbdbd / cursor not-allowed), "Next >" on step 3, and
+   * the green paint sits on "Next >" for steps 1-2 and on "Finish" for step 3. */
+  buttons: [
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+    {
+      text: sr('backWizard'), closeAfterClick: false,
+      /* TASK 152 (battery T2C step1): the trial's "< Back" on step 1 has the disabled PAINT but
+       * el.disabled/aria-disabled are ABSENT (battery disabled false; cursor not-allowed measured). */
+      styledDisabledWhen: (data) => Number(data.step ?? 1) <= 1,
+      click: (context) => { const ctx = buttonCtx(context); textToColumnsStep(ctx.update, Math.max(1, Number(ctx.data.step ?? 1) - 1)); return false; },
+    },
+    {
+      text: sr('nextGt'), closeAfterClick: false,
+      disabledWhen: (data) => Number(data.step ?? 1) >= 3,
+      primaryWhen: (data) => Number(data.step ?? 1) < 3,
+      click: (context) => { const ctx = buttonCtx(context); textToColumnsStep(ctx.update, Math.min(3, Number(ctx.data.step ?? 1) + 1)); return false; },
+    },
+    /* TASK 108 (trial probe, kept): Finish is live on every step and commits the wizard. */
+    { text: sr('finish'), buttonType: 'Ok', closeAfterClick: true, primaryWhen: (data) => Number(data.step ?? 1) >= 3 },
+  ],
 };
 
 const subtotalTemplate: IDialogTemplate = {

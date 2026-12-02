@@ -16,7 +16,6 @@ import { Range, Style } from './primitives.js';
 import { adjustFormula } from './range.js';
 import { Events } from './events.js';
 import { notImplemented } from './not-implemented.js';
-import { GeneralFormatter } from './formatter.js';
 import { FormulaHints } from './features/formula-hints.js';
 import { referenceAllowed, insertReference, closeFormulaParentheses } from './features/formula-point.js';
 import { colorFormula, parseReference } from './features/formula-color.js';
@@ -30,7 +29,8 @@ import { TableSheet } from './tablesheet/index.js';
 import { commandConstants, sameCommittedValue } from './command-constants.js';
 import { hasValidationDropdown, validationDropdownRect } from './rendering-draw.js';
 import { GC } from './generated/enums.js';
-import { _emitCalcRangeChanges } from './sheet-cells.js';
+import { _emitCalcRangeChanges, parseEditText } from './sheet-cells.js';
+import { calendarCycle } from './fill-auto.js';
 
 /** Items one wheel event moves, the trial's fixed step (see the wheel handler: TASK 90 C). */
 const WHEEL_ITEMS = 3;
@@ -70,6 +70,10 @@ export function seriesValue(values: unknown[], index: number): unknown {
     const first = (values[0] as Date).getTime();
     return new Date(first + index * (values.length > 1 ? (values[1] as Date).getTime() - first : 86400000));
   }
+  // TASK 155 item 4 (trial `ui.fill_mon_*` probes, `.probe/t155`): a dragged line of month or
+  // weekday names (full or abbreviated) continues along the calendar list in both directions.
+  const list = calendarCycle(values);
+  if (list) return list[(((list.indexOf(values[0] as string) + index) % list.length) + list.length) % list.length];
   return values[((index % values.length) + values.length) % values.length];
 }
 interface Cell { row: number; col: number }
@@ -145,10 +149,20 @@ export class Interaction {
   private hints: FormulaHints;
   private formulaLayer?: HTMLElement;
   private editorContainer?: HTMLElement;
+  /** Hidden 1-character SPAN used to read the natural line-box height of the editor font (TASK 159). */
+  private lineBoxMeter?: HTMLElement;
   private referenceLayers: HTMLElement[] = [];
   private drag?: Drag;
   private anchor: Cell = { row: 0, col: 0 };
   private editing?: { sheet: Worksheet; row: number; col: number; oldValue: unknown; enter: boolean };
+  /* TASK 160 (both-sides probe `t160-dv-*.json`): the trial's commit-then-validate pipeline for a
+   * UI edit rejected by a Stop/Warning data validation — the editor COMMITTED the parsed value to
+   * the model while the alert is open (getValue/getText return the rejected text; dependent
+   * formulas recompute; NO `CellChanged`/`ValueChanged`/`RangeChanged` is announced, no undo entry
+   * is recorded), the editor closes and the status goes back to Ready. Alert OK restores the cell
+   * silently and reopens the editor with the text; Cancel restores silently. `endEdit` parks the
+   * rollback state here; `validationRetry`/`validationCancel` consume it. */
+  private _dvPending?: { sheet: Worksheet; row: number; col: number; text: string; previous: { value: unknown; formula: string | null } };
   private buttonPress?: { row: number; col: number; index: number };
   private pointReference?: { start: number; end: number; anchor: Cell; last: Cell };
   private pointDragging = false;
@@ -434,7 +448,9 @@ export class Interaction {
       // TASK 110 trial: every cluster button moves startSheetIndex by one sheet (clamped); the left
       // arrows work even when nothing is hidden (the clamp turns them into a no-op, like the trial).
       else if (hit.index === -2 || hit.index === -5) { wb.startSheetIndex(Math.max(0, wb.startSheetIndex() - 1)); wb.repaint(); }
-      else if (hit.index === -3 || hit.index === -6) { wb.startSheetIndex(Math.min(wb.getSheetCount() - 1, wb.startSheetIndex() + 1)); wb.repaint(); }
+      // TASK 161 (`.probe/t161/tabs4.mjs`, 10 sheets, 12 clicks on the next arrow, both sides): the trial stops scrolling as soon as every
+      // remaining tab fits the strip (startSheetIndex 4, the arrow turns grey); ours walked on until the last tab stood alone (9).
+      else if (hit.index === -3 || hit.index === -6) { if (view.tabStripOverflow) { wb.startSheetIndex(Math.min(wb.getSheetCount() - 1, wb.startSheetIndex() + 1)); wb.repaint(); } }
       else {
         wb._emit(Events.SheetTabClick, { sheet: wb.getSheet(hit.index), sheetName: wb.getSheet(hit.index).name(), sheetTabIndex: hit.index });
         wb.setActiveSheetIndex(hit.index);
@@ -463,7 +479,10 @@ export class Interaction {
   }
   get isEditing(): boolean { return !!this.editing; }
   private info(cell: Cell, sheetArea = 3) { const sheet = this.view.sheet!; return { sheet, sheetName: sheet.name(), row: cell.row, col: cell.col, sheetArea }; }
-  private point(event: MouseEvent): { x: number; y: number } { const rect = this.view.overlay.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; }
+  /* TASK 161 (probe `.probe/t161/cursor.mjs`/`fill2.mjs`, Windows page at DPR 1.25/1.5 where pointer positions are fractional CSS px): the
+   * trial hit-tests on the integer pixel the pointer is in — its column-resize zone ends before x = colEnd+5 (so 278.875 still
+   * shows `col-resize` for a column ending at 274) and the `move` band reaches 3.99 px past the border. Floor the pointer. */
+  private point(event: MouseEvent): { x: number; y: number } { const rect = this.view.overlay.getBoundingClientRect(); return { x: Math.floor(event.clientX - rect.left), y: Math.floor(event.clientY - rect.top) }; }
   private rootPoint(event: MouseEvent): { x: number; y: number } { const rect = this.view.root.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; }
   private hit(event: MouseEvent) { const { x, y } = this.point(event); return this.view.hitTest(x, y); }
   private tabHit(clientX: number, clientY: number) {
@@ -758,6 +777,9 @@ export class Interaction {
     // selection (Mac Backspace below) pass `ranges` in the options they dispatch.
     cm.register('clearValues', { canUndo: true, execute: (context, options, isUndo) => commandConstants.clearValues.execute(context, options, isUndo) === true }, 46);
     cm.register('startEdit', { execute: () => { this.startEdit(); return true; } }, 113);
+    // TASK 157 item 3: F4 has NO chord registration — measured inert on the 19.2.5 trial
+    // (`.probe/t157/k23-f4.mjs`); `changeFormulaReference` stays the headless no-op its constant
+    // implements, exactly like the trial's.
     // TASK 112 (Windows Ctrl+D / Ctrl+R, measured on the trial): fill the selection from the
     // top (D) or left (R) cell of the block; formulas move relatively; undoable as one step.
     for (const [name, key, vertical] of [['fillDown', 68, true], ['fillRight', 82, false]] as const) {
@@ -803,6 +825,14 @@ export class Interaction {
     // CURRENT REGION ([0,0,5,6]), the second the WHOLE SHEET ([-1,-1,200,20]) and the third the
     // region again — Excel's Ctrl+A cycle. Ours used to jump straight to the whole sheet.
     cm.register('selectAll', { execute: () => { this.selectAllCycle(); return true; } }, 65, true);
+    /* TASK 157 item 4 (`.probe/t157/k13-altsum.mjs`): Alt+= is the trial's AutoSum chord; both
+     * official command names exist (`editingAutoSum` on Home, `formulaAutoSum` on Formulas) and the
+     * chord types the summed range into the cell editor instead of committing it. The chord runs
+     * through the core `insertSumFunction` command, which is what the trial's undo stack shows
+     * (`.probe/t157/k101-autosum-undo.mjs`), and the trial ALSO binds Ctrl+Shift+Enter to it. */
+    cm.register('formulaAutoSum', { execute: () => commandConstants.insertSumFunction.execute(this.view.workbook, { cmd: 'insertSumFunction', sheetName: this.view.sheet?.name(), row: this.view.sheet?.getActiveRowIndex(), col: this.view.sheet?.getActiveColumnIndex() }, false) === true }, 187, false, false, true);
+    cm.register('editingAutoSum', { execute: () => commandConstants.insertSumFunction.execute(this.view.workbook, { cmd: 'insertSumFunction', sheetName: this.view.sheet?.name(), row: this.view.sheet?.getActiveRowIndex(), col: this.view.sheet?.getActiveColumnIndex() }, false) === true });
+    cm.register('insertSumFunction', { canUndo: true, execute: (context, options, isUndo) => commandConstants.insertSumFunction.execute(context, options, isUndo) }, 13, true, true);
     // TASK 103 (official keyboard battery): Shift+Space makes the last selection whole-row and
     // Ctrl+Space whole-column, keeping the active cell. If the other axis is already whole the
     // selection becomes the whole sheet (Ctrl+Space on a whole row, Shift+Space on a whole column).
@@ -923,17 +953,12 @@ export class Interaction {
       return [r0, r1, c0, c1];
     };
     if (filled(row, col)) { const [r0, r1, c0, c1] = grow(row, col); return new Range(r0, c0, r1 - r0 + 1, c1 - c0 + 1); }
-    const anchors: [number, number][] = [];
-    for (let r = row - 1; r >= 0; r--) if (filled(r, col)) { anchors.push([r, col]); break; }
-    for (let r = row + 1; r < rows; r++) if (filled(r, col)) { anchors.push([r, col]); break; }
-    for (let c = col - 1; c >= 0; c--) if (filled(row, c)) { anchors.push([row, c]); break; }
-    for (let c = col + 1; c < cols; c++) if (filled(row, c)) { anchors.push([row, c]); break; }
-    if (!anchors.length) return new Range(0, 0, rows, cols);
-    let r0 = row, r1 = row, c0 = col, c1 = col;
-    for (const [ar, ac] of anchors) {
-      const [a0, a1, b0, b1] = grow(ar, ac);
-      r0 = Math.min(r0, a0); r1 = Math.max(r1, a1); c0 = Math.min(c0, b0); c1 = Math.max(c1, b1);
-    }
+    // TASK 161 (`.probe/t161/ca3.mjs`/`ca4.mjs`, Windows, both sides over isolated cells at 1..4 cells away): an EMPTY
+    // active cell grows its region from ITSELF through the filled cells that touch it (8-neighbourhood, repeatedly) —
+    // `10,4` next to a block gives the block plus its own column, `10,5` (one empty cell away) and `10,6` (the same row as
+    // data far to the left) give the whole sheet. Ours used to search the row/column for the nearest filled cell.
+    const [r0, r1, c0, c1] = grow(row, col);
+    if (r0 === r1 && c0 === c1) return new Range(0, 0, rows, cols);
     return new Range(r0, c0, r1 - r0 + 1, c1 - c0 + 1);
   }
   /** TASK 110 trial behaviour of the date chord: type today's m/d/yyyy into the cell editor. */
@@ -941,11 +966,76 @@ export class Interaction {
     const now = new Date();
     this.startEdit(false, `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`);
   }
+  /**
+   * TASK 157 item 4 (`.probe/t157/k13-altsum.mjs`, measured on the 19.2.5 trial): Alt+= is the
+   * AutoSum chord. The trial does NOT commit — it opens the cell editor with the summed range
+   * typed in (B13 under B1:B12 → the bar/editor shows `=SUM(B1:B12)`, the cell stays empty until
+   * Enter, which commits and moves down like any other edit). The keyboard chord sums the numeric
+   * run directly ABOVE the active cell only: H4 (empty column H, numbers A4:G4 in its row) stays
+   * untouched and nothing opens (`.probe/t157/k44-comment-link.mjs` F-stage, 19.2.5 trial: the bar
+   * keeps the cell text, `isEditing()` false, no formula). The RIBBON AutoSum family additionally
+   * accepts the run to the LEFT (TASK 75/108 trial command measurements) — callers that want it
+   * pass `allowLeftRun`.
+   */
+  /** Supervisor completion (2026-12-02): `insertSumFunction` with an explicit formula types it into
+   *  the active cell's editor (the replay path of the AutoSum chord). */
+  insertSumFormula(row: number, col: number, formula: string): boolean {
+    const s = this.view.sheet;
+    if (!s) return false;
+    if (s.getActiveRowIndex() !== row || s.getActiveColumnIndex() !== col) s.setActiveCell(row, col);
+    this.startEdit(false, formula);
+    return !!this.editing;
+  }
+  insertAutoSumChord(fnName = 'SUM', allowLeftRun = false): void {
+    const s = this.view.sheet;
+    if (!s) return;
+    const row = s.getActiveRowIndex(), col = s.getActiveColumnIndex();
+    if (row < 0 || col < 0) return;
+    const isNumber = (r: number, c: number): boolean => typeof s.getValue(r, c) === 'number';
+    const target = s.getValue(row, col);
+    if (!(target === null || target === undefined || target === '')) return;
+    let from: [number, number] | undefined, to: [number, number] | undefined;
+    let up = 0;
+    while (row - 1 - up >= 0 && isNumber(row - 1 - up, col)) up++;
+    if (up > 0) { from = [row - up, col]; to = [row - 1, col]; }
+    else if (allowLeftRun) {
+      let left = 0;
+      while (col - 1 - left >= 0 && isNumber(row, col - 1 - left)) left++;
+      if (left > 0) { from = [row, col - left]; to = [row, col - 1]; }
+    }
+    if (!from || !to) return;
+    const label = (index: number): string => {
+      let out = '';
+      for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) out = String.fromCharCode(65 + ((n - 1) % 26)) + out;
+      return out;
+    };
+    const address = (r: number, c: number): string => `${label(c)}${r + 1}`;
+    this.startEdit(false, `=${fnName}(${address(from[0], from[1])}:${address(to[0], to[1])})`);
+  }
+  /**
+   * TASK 158 (battery `protect_locked`): the hook the Designer installs for the trial's
+   * protected-sheet box. The per-view hook is tried first, then the Designer's workbook-level
+   * one — sheets added or renamed after the last event binding have a fresh view that carries
+   * no hook, and the trial alerts on those too (v6 re-run: `addSheet` + protect → silent ours).
+   */
+  private _protectedCellAlert(): void {
+    const viewHook = (this.view as { protectedCellAlert?: () => void }).protectedCellAlert;
+    if (viewHook) { viewHook(); return; }
+    const hooks = (this.view.workbook as unknown as { _hooks?: { protectedCellAlert?: () => void } })._hooks;
+    hooks?.protectedCellAlert?.();
+  }
   startEdit(selectAll = false, defaultText?: string): void {
     const s = this.view.sheet;
     this.closeValidationDropdown();
     const editRow = s?.getActiveRowIndex() ?? 0, editCol = s?.getActiveColumnIndex() ?? 0;
-    if (!s || this.editing || !s._isEditableCell(editRow, editCol)) return;
+    if (!s || this.editing) return;
+    if (!s._isEditableCell(editRow, editCol)) {
+      // TASK 158 (battery `protect_locked`): the trial answers a blocked edit on a protected
+      // sheet with its "…cell or chart you're trying to change is on a protected sheet…" box;
+      // the Designer installs the hook (same pattern as the tab-rename alert).
+      this._protectedCellAlert();
+      return;
+    }
     const row = editRow, col = editCol, info = { ...this.info({ row, col }), cancel: false };
     s._emit(Events.EditStarting, info); if (info.cancel) return;
     const editor = this.view.editor;
@@ -973,7 +1063,7 @@ export class Interaction {
     // Style.cellPadding insets the editor exactly like the painted text (task 62).
     const insets = parseInsets(style.cellPadding);
     const box = applyInsets(rect, insets, this.view.zoom);
-    const ctx = this.view.context; ctx.save(); ctx.font = this.view.font(style);
+    const ctx = this.view.context; ctx.save(); const editorFont = this.view.font(style); ctx.font = editorFont;
     const softLines = editor.value.split('\n');
     const measured = Math.max(...softLines.map(line => ctx.measureText(line).width));
     // Trial editor sizing (task 56 probe `.probe/t56/probe-t56-editor.json`, cell 62x20):
@@ -995,12 +1085,31 @@ export class Interaction {
     } else wrapped.push(...softLines);
     ctx.restore();
     const width = boxWidth;
-    const height = Math.max(box.height - this.view.zoom, wrapped.length * 17 * this.view.zoom);
+    // TASK 159 (`.probe/t159/w51-lines.mjs`, both sides): the trial editor grows with the font's
+    // NATURAL line box (line-height:normal): at the compare page's editor font (12px @ zoom .82)
+    // 1/2/3 lines measure 19/28/42 inside 23/32/46 — a 14px step, not a fixed 17px. Our textarea
+    // already lays its lines out with line-height:normal; only the box formula was fixed at 17px,
+    // which grew 3px/line too tall for small fonts (and matched only 11pt Calibri, where the
+    // natural box is 17px — the task 56 constant). Measure the real line box instead.
+    const lineBox = this.editorLineBox(editorFont);
+    const height = Math.max(box.height - this.view.zoom, wrapped.length * lineBox);
     if (!this.editorContainer) { this.editorContainer = document.createElement('div'); this.editorContainer.className = 'gc-cell-editor-container'; this.view.root.append(this.editorContainer); }
     Object.assign(this.editorContainer.style, { display: editor.style.display, left: `${rect.x - 2 + this.view.viewportX}px`, top: `${rect.y - 2 + this.view.viewportY}px`, width: `${width + 4}px`, height: `${height + 4}px`, background: String(style.backColor ?? 'white') });
     Object.assign(editor.style, { left: `${box.x + this.view.viewportX}px`, top: `${box.y + this.view.viewportY}px`, width: `${width}px`, height: `${height}px`, font: this.view.font(style), color: String(style.foreColor ?? '#243148'), caretColor: String(style.foreColor ?? '#243148'), background: 'transparent', textAlign: style.hAlign === 2 ? 'right' : style.hAlign === 1 ? 'center' : 'left', padding: '0px' });
     editor.scrollLeft = 0;
     this.renderFormulaOverlay();
+  }
+  /** Height of one line box for the editor's current font (line-height:normal, like the trial). */
+  private editorLineBox(font: string): number {
+    let m = this.lineBoxMeter;
+    if (!m) {
+      m = this.lineBoxMeter = document.createElement('span');
+      m.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;line-height:normal;';
+      m.textContent = 'X';
+      this.view.root.append(m);
+    }
+    m.style.font = font;
+    return m.getBoundingClientRect().height || 17 * this.view.zoom;
   }
   private renderFormulaOverlay(): void {
     this.formulaLayer?.remove(); this.formulaLayer = undefined;
@@ -1072,7 +1181,36 @@ export class Interaction {
           const ok = this.view.workbook.commandManager().execute(options);
           // TASK 108: a Stop/Warning validation rejection keeps the editor open; the Designer
           // shows the alert and calls validationRetry()/validationCancel() afterwards.
-          if (!ok && options._validationRejected) return false;
+          if (!ok && options._validationRejected) {
+            // TASK 160 (both-sides probe): the trial instead COMMITS the parsed value first — the
+            // cell shows it, getValue/getText answer it, dependents recompute — but the write is
+            // silent (no CellChanged/ValueChanged/RangeChanged, no undo entry), then the editor
+            // closes (status Ready, no EditEnded — matching the trial's [EditEnd, ValidationError]
+            // sequence) and the Designer raises the alert. validationRetry/validationCancel undo
+            // the preview.
+            const previous = { value: sheet.getValue(row, col), formula: sheet.getFormula(row, col) };
+            this._dvPending = { sheet, row, col, text, previous };
+            sheet.suspendEvent();
+            try {
+              if (previous.formula !== null) sheet.setFormula(row, col, null);
+              sheet.setValue(row, col, value);
+            } finally {
+              sheet.resumeEvent();
+            }
+            this.hints.close();
+            this.formulaLayer?.remove();
+            this.formulaLayer = undefined;
+            for (const layer of this.referenceLayers) layer.remove();
+            this.referenceLayers = [];
+            this.editing = undefined;
+            this.pointReference = undefined;
+            this.formulaBar = undefined;
+            this.view.editor.style.display = 'none';
+            if (this.editorContainer) this.editorContainer.style.display = 'none';
+            sheet.editorStatusValue = GC.Spread.Sheets.EditorStatus.ready;
+            this.view.schedule();
+            return false;
+          }
         } catch (error) { if (error instanceof FormulaParseError) return false; throw error; }
       }
       if (text.startsWith('=')) sheet._emit(Events.UserFormulaEntered, { ...info, formula: text.slice(1) });
@@ -1089,14 +1227,70 @@ export class Interaction {
     this.view.a11yAnnounce(sheet); // TASK 130: after commit the official re-announces "cell X has value …, "
     this.view.schedule(); return true;
   }
+  /** TASK 161: Ctrl+Shift+Enter — commit the edit and copy the entry to the whole selection (one undo step). */
+  private commitFillSelection(): void {
+    const edit = this.editing; if (!edit) return;
+    const { sheet: s, row, col } = edit;
+    const ranges = s.getSelections().filter(r => r.row >= 0 && r.col >= 0).map(r => new Range(r.row, r.col, r.rowCount, r.colCount));
+    const wb = this.view.workbook, um = wb.undoManager();
+    const before = s._snapshotRanges(ranges);
+    const wasRecording = um.recording; um.recording = false;
+    let committed = false;
+    wb.suspendPaint(); s.suspendCalcService();
+    try {
+      committed = this.endEdit();
+      if (committed && this.view.sheet === s) {
+        const formula = s.getFormula(row, col), value = s.getValue(row, col), auto = (s.ensure(row, col).style as { autoFormatter?: unknown } | undefined)?.autoFormatter;
+        for (const range of ranges) for (let r = range.row; r < range.row + range.rowCount; r++) for (let c = range.col; c < range.col + range.colCount; c++) {
+          if (r === row && c === col) continue;
+          if (formula) s.setFormula(r, c, formula); else { if (s.getFormula(r, c)) s.setFormula(r, c, null); s.setValue(r, c, value); }
+          if (auto) { const cell = s.ensure(r, c); cell.style = Object.assign(cell.style ?? new Style(), { autoFormatter: auto }); }
+        }
+      }
+    } finally { s.resumeCalcService(); wb.resumePaint(); um.recording = wasRecording; }
+    if (!committed) return;
+    const after = s._snapshotRanges(ranges);
+    let first = true;
+    // Private command name (re-registering `editCell` would replace the built-in); the undo stack still
+    // reports the trial's `editCell` label through `_historyCmd`.
+    wb.commandManager().register('editCellFillSelection', { canUndo: true, execute: (_ctx, _opts, undo) => {
+      if (first) { first = false; return true; }
+      wb.suspendPaint(); s.suspendCalcService();
+      try { (undo ? before : after)(); } finally { s.resumeCalcService(); wb.resumePaint(); }
+      return true;
+    } });
+    wb.commandManager().execute({ cmd: 'editCellFillSelection', _historyCmd: 'editCell' } as never);
+    this.view.schedule();
+  }
   commitFromFormulaBar(): void { if (this.endEdit()) this.navigate(1, 0); }
+  /**
+   * TASK 160 (measured on both sides, designer-compare 5197 probe `t160-editor.json`): a
+   * workbook reseed (`fromJSON`) WHILE the cell editor is open DISCARDS the pending edit on
+   * the trial — the editor closes with NO `EditEnd`/`CellChanged`/`ValueChanged` and the new
+   * sheet keeps its serialised value. Ours used to keep the editor open, so the next action
+   * committed the stale text into the NEW sheet (the TASK 138/140 battery leak: case N's
+   * pending write landed in case N+1's event log). `Workbook.fromJSON` calls this before the
+   * sheet teardown; like `endEdit(true)` it closes the editor, but announces nothing.
+   */
+  _abandonEditing(): void {
+    this._dvPending = undefined; // TASK 160: a reseed also drops a pending data-validation preview
+    if (!this.editing) return;
+    const sheet = this.editing.sheet;
+    this.hints.close();
+    this.formulaLayer?.remove();
+    this.formulaLayer = undefined;
+    for (const layer of this.referenceLayers) layer.remove();
+    this.referenceLayers = [];
+    this.editing = undefined;
+    this.pointReference = undefined;
+    this.formulaBar = undefined;
+    this.view.editor.style.display = 'none';
+    if (this.editorContainer) this.editorContainer.style.display = 'none';
+    sheet.editorStatusValue = GC.Spread.Sheets.EditorStatus.ready;
+    this.focusKeyboard();
+  }
   private parseText(text: string, row: number, col: number): unknown {
-    const mask = this.view.sheet!.getActualStyle(row, col).mask as MaskOptions | undefined;
-    if (mask?.pattern) return applyMask(text, mask);
-    if (!text) return null;
-    const format = this.view.sheet!.getFormatter(row, col);
-    const formatter = format instanceof GeneralFormatter ? format : new GeneralFormatter(typeof format === 'string' ? format : 'General');
-    return formatter.parse(text) ?? text;
+    return parseEditText(this.view.sheet!, row, col, text);
   }
   /** The floating objects (chart/shape/picture/…) whose selection flag is set, with their owner. */
   private selectedFloatingObjects(): Array<{ owner: { all?: () => unknown[]; remove?: (name: string) => unknown }; object: { name?: () => unknown } }> {
@@ -1143,6 +1337,12 @@ export class Interaction {
       if (event.key === 'Escape') { event.preventDefault(); this.endEdit(true); return; }
       if (this.hints.key(event)) return;
       if (event.key === 'F2') { event.preventDefault(); this.editing.enter = !this.editing.enter; this.pointReference = undefined; return; }
+      /* TASK 157 item 3 (`.probe/t157/k23-f4.mjs`, 19.2.5 trial, real keyboard, both the
+       * double-click editor and the API `startEdit` route): F4 while editing does NOT cycle the
+       * reference — the editor keeps `=B2` through four presses and the commit stores `B2`
+       * relative. F4 on an idle cell is inert too. Excel's $-toggle is not implemented by the
+       * trial, so neither do we; the official command `changeFormulaReference` stays a no-op
+       * (its constant already answers `undefined` for every option shape, matching the trial). */
       /* TASK 114 (it-IT): the numeric keypad's point key (key 'Decimal', code 'NumpadDecimal')
        * inserts the culture's decimal separator — ',' like Excel with an Italian locale — instead
        * of the '.' the layout would produce. */
@@ -1170,14 +1370,30 @@ export class Interaction {
         const dc = event.key === 'Tab' ? (event.shiftKey ? -1 : 1) : 0;
         if (this.endEdit() && !this.moveActiveInBlock(dr, dc)) this.navigate(dr, dc);
       } else if (event.key === 'Enter' && event.altKey) {
+        // The trial editor grows with the newline (its DIV reflows; a click on the cell below then lands
+        // INSIDE the editor — ui.mjs s12, TASK 159). Re-run the TASK 56 sizing after the insert.
         event.preventDefault(); const editor = this.view.editor; editor.setRangeText('\n', editor.selectionStart, editor.selectionEnd, 'end');
+        this.positionEditor();
+      } else if (event.key === 'Enter' && event.ctrlKey && !event.metaKey && event.shiftKey) {
+        // TASK 161 (probe `.probe/t161/s11*.mjs`, trial with navigator.platform Win32 AND MacIntel): the
+        // literal Ctrl+Shift+Enter commits the editor, keeps the active cell and writes the same entry
+        // into every cell of the selection as ONE undo step (`editCell`); formulas are copied verbatim.
+        event.preventDefault(); this.commitFillSelection();
+      } else if (event.key === 'Enter' && event.ctrlKey && !event.metaKey) {
+        // TASK 159/161 (probes `.probe/t159/w19-enterkeys.mjs`, `.probe/t161/s11*.mjs`; supervisor re-probe
+        // 2026-12-02): the trial's editor handles the LITERAL Ctrl+Enter like Alt+Enter — the line break
+        // lands in the text ('abc' Ctrl+Enter 'def' Enter commits "abc\ndef"), it neither commits nor
+        // fills, and the editor grows by one line. Cmd+Enter stays inert ('abc' Cmd+Enter 'def' -> "abcdef").
+        event.preventDefault(); const editor = this.view.editor; editor.setRangeText('\n', editor.selectionStart, editor.selectionEnd, 'end');
+        editor.dispatchEvent(new Event('input', { bubbles: true }));
+        this.positionEditor();
       }
       return;
     }
     // TASK 116: a selected floating object owns the Delete key (the trial removes the object,
     // not the cells). Must run before the shortcut table, which maps Delete to clearing cells.
     if (event.key === 'Delete' && !event.ctrlKey && !event.metaKey && this.removeSelectedFloatingObjects()) { event.preventDefault(); return; }
-    const cm = this.view.workbook.commandManager(), key = event.keyCode || ({ ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F2: 113, Delete: 46, Tab: 9, Enter: 13 }[event.key] ?? event.key.toUpperCase().charCodeAt(0));
+    const cm = this.view.workbook.commandManager(), key = event.keyCode || ({ ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117, F7: 118, F8: 119, F9: 120, F10: 121, F11: 122, F12: 123, Delete: 46, Tab: 9, Enter: 13 }[event.key] ?? event.key.toUpperCase().charCodeAt(0));
     /* TASK 107 (measured on the trial with navigator.platform='MacIntel', `.probe/t107`): the
      * trial maps the COMMAND modifier to the platform. On a Mac only Cmd fires — Ctrl+A leaves
      * the selection untouched and Ctrl+B is ignored; on Windows/Linux only Ctrl fires — Cmd+A
@@ -1238,6 +1454,16 @@ export class Interaction {
       // TASK 139 (batteries `g1.clearValues_selection` + `ui.delete_key`): the trial's `clearValues`
       // command is inert without a `ranges` option, but its Delete chord DOES clear the selection —
       // the UI layer supplies the current selections (same as the Mac Backspace path below).
+      if (command === 'clearValues') {
+        // TASK 158 (`locked_delete`): the trial's Delete on a locked cell of a protected sheet
+        // answers with the same protection alert as a typed edit and clears nothing.
+        const sheet = this.view.sheet;
+        if (sheet?.options.isProtected && !sheet.getSelections().some((range) => sheet._isEditableCell(range.row, range.col))) {
+          event.preventDefault();
+          this._protectedCellAlert();
+          return;
+        }
+      }
       cm.execute(command === 'clearValues' ? { cmd: command, ranges: this.view.sheet?.getSelections() ?? [] } : { cmd: command });
       return;
     }
@@ -1433,8 +1659,52 @@ export class Interaction {
     if (this.drag || (!!dr && !!dc)) return false;
     const ranges = s.getSelections(), block = ranges.at(-1);
     if (!block) return false;
+    const rows = s.getRowCount(), cols = s.getColumnCount();
     const r0 = block.row, c0 = block.col, rn = block.rowCount, cn = block.colCount;
-    if (r0 < 0 || c0 < 0 || rn < 0 || cn < 0 || (rn <= 1 && cn <= 1)) return false;
+    if ((rn <= 1 && cn <= 1) || rn < 0 && cn < 0) return false;
+    /* TASK 157 item 4 (`.probe/t157/k27-enter-idle.mjs`, live trial): Enter on an IDLE cell with a
+     * WHOLE-COLUMN selection (Ctrl+Space) moves the active cell DOWN and keeps the whole column
+     * selected; with a WHOLE-ROW selection (Shift+Space) Enter moves the active cell RIGHT and
+     * keeps the row. Ours collapsed the strip to a single cell. The trial measures the strips as
+     * [-1, col, 200, 1] / [row, -1, 1, 20]: the axis the strip runs along is open-ended, so the
+     * commit-move walks along it (Excel's "Enter moves down the selected strip"). */
+    const spansRows = block.row < 0 || rn >= rows; // a WHOLE-COLUMN selection: it spans every row
+    const spansCols = block.col < 0 || cn >= cols; // a WHOLE-ROW selection: it spans every column
+    // TASK 161 (`.probe/t161/kb.mjs`, Windows, both sides): the WHOLE-SHEET selection (Ctrl+A) keeps the selection on Tab/Enter
+    // and walks the active cell through it like any block (Tab -> next column, Enter -> next row).
+    if (spansRows && spansCols) return this.cycleInBlock(0, 0, rows, cols, dr, dc);
+    if (spansRows && cn <= 1) {
+      // whole column: Enter/Shift+Enter walk the column; Tab has no column to walk -> plain move
+      if (!dc) {
+        const column = s.getActiveColumnIndex();
+        const nr = s.getActiveRowIndex() + dr;
+        if (nr < 0 || nr >= rows) return false;
+        s._userMoveActiveCell(nr, column);
+        this.anchor = { row: nr, col: column };
+        this.view.showCell(nr, column);
+        return true;
+      }
+      return false;
+    }
+    if (spansCols && rn <= 1) {
+      // whole row: Tab/Shift+Tab walk the row, and the trial's Enter moves the active cell RIGHT
+      const dcWalk = dr ? 1 : dc;
+      if (dcWalk) {
+        const row = s.getActiveRowIndex();
+        const nc = s.getActiveColumnIndex() + dcWalk;
+        if (nc < 0 || nc >= cols) return false;
+        s._userMoveActiveCell(row, nc);
+        this.anchor = { row, col: nc };
+        this.view.showCell(row, nc);
+        return true;
+      }
+      return false;
+    }
+    if (r0 < 0 || c0 < 0 || rn < 0 || cn < 0) return false;
+    return this.cycleInBlock(r0, c0, rn, cn, dr, dc);
+  }
+  private cycleInBlock(r0: number, c0: number, rn: number, cn: number, dr: number, dc: number): boolean {
+    const s = this.view.sheet!;
     const r1 = r0 + rn - 1, c1 = c0 + cn - 1;
     const ar = s.getActiveRowIndex(), ac = s.getActiveColumnIndex();
     if (ar < r0 || ar > r1 || ac < c0 || ac > c1) return false;
@@ -1668,16 +1938,31 @@ export class Interaction {
   private resizeHit(event: MouseEvent): { row: boolean; index: number; pixel: number } | undefined {
     if (!this.view.workbook.options.allowUserResize) return;
     const { x, y } = this.point(event), s = this.view.sheet!;
+    // TASK 156 item 7 (`.probe/t157/find8.mjs`, both sides): when two boundary zones overlap
+    // (a row/column THINNER than the 10px zone), the trial grabs the CLOSEST boundary — at the
+    // exact bottom pixel of a 4px row it auto-fits that row, while a first-match scan would pick
+    // the previous (wider) row's bottom border, which also reaches 4.5px up into the thin row.
+    const nearest = <T extends { index: number; position: number; size: number }>(
+      slots: Iterable<T>, at: number, resizable: (index: number) => boolean,
+    ): T | undefined => {
+      let best: T | undefined;
+      let bestDist = 4.5;
+      for (const slot of slots) {
+        const dist = Math.abs(at - slot.position - slot.size + 0.5);
+        if (dist <= bestDist && resizable(slot.index)) { best = slot; bestDist = dist; }
+      }
+      return best;
+    };
     if (y < this.view.headerHeight && x >= this.view.headerWidth) {
       // TASK 123 (grab-zone probe): the trial's column-header resize zone spans 10 CSS px around
       // the painted grid-line centre (boundary pixel e = colEnd−1 → centre e+0.5, ±4.5), and it
       // is identical at dpr 1 / 1.25 / 2 — a CSS-space rule, not device. Ours used ±3 around e.
-      const col = this.view.cols.find(c => Math.abs(x - c.position - c.size + 0.5) <= 4.5);
-      if (col && s.getColumnResizable(col.index)) return { row: false, index: col.index, pixel: x };
+      const col = nearest(this.view.cols, x, i => s.getColumnResizable(i));
+      if (col) return { row: false, index: col.index, pixel: x };
     }
     if (x < this.view.headerWidth && y >= this.view.headerHeight) {
-      const row = this.view.rows.find(r => Math.abs(y - r.position - r.size + 0.5) <= 4.5);
-      if (row && s.getRowResizable(row.index)) return { row: true, index: row.index, pixel: y };
+      const row = nearest(this.view.rows, y, i => s.getRowResizable(i));
+      if (row) return { row: true, index: row.index, pixel: y };
     }
   }
   private handleHit(event: MouseEvent): 'fill' | 'move' | undefined {
@@ -1687,10 +1972,11 @@ export class Interaction {
     // selection's bottom-right corner on each axis (measured at every pixel offset); ours used ±5.
     const sfx = x - rect.x - rect.width, sfy = y - rect.y - rect.height;
     if (this.view.workbook.options.allowUserDragFill && sfx >= -3 && sfx <= 1 && sfy >= -3 && sfy <= 1) return 'fill';
-    // TASK 133: the trial's `move` band hugs the selection border but stops at the fill handle's edge —
-    // the 2×2 px diagonal tip beyond the corner (sfx>1 && sfy>1) stays the plain arrow.
-    if (this.view.workbook.options.allowUserDragDrop && sfx > 1 && sfy > 1) return;
-    if (this.view.workbook.options.allowUserDragDrop && x >= rect.x - 3 && x <= rect.x + rect.width + 3 && y >= rect.y - 3 && y <= rect.y + rect.height + 3 && (Math.min(Math.abs(x - rect.x), Math.abs(x - rect.x - rect.width), Math.abs(y - rect.y), Math.abs(y - rect.y - rect.height)) <= 3)) return 'move';
+    // TASK 161 (`.probe/t161/fill3.mjs`, 0.5-px sweeps of all four corners, both sides): the `move` band is two strips — a vertical
+    // one (±3 px of the left/right border) over the selection's own HEIGHT and a horizontal one over its own WIDTH — so the
+    // four outer corner quadrants are the plain arrow (ours used a bounding box and painted `move` there too).
+    const insideX = x >= rect.x && x < rect.x + rect.width, insideY = y >= rect.y && y < rect.y + rect.height;
+    if (this.view.workbook.options.allowUserDragDrop && ((insideY && (Math.abs(x - rect.x) <= 3 || Math.abs(x - rect.x - rect.width) <= 3)) || (insideX && (Math.abs(y - rect.y) <= 3 || Math.abs(y - rect.y - rect.height) <= 3)))) return 'move';
   }
   private canPoint(): boolean {
     const editor = this.view.editor, point = this.pointReference;
@@ -1889,7 +2175,17 @@ export class Interaction {
       const hit = this.hit(event);
       if (hit && (hit.row >= 0 || hit.col >= 0)) {
         event.preventDefault(); this.view.overlay.setPointerCapture(event.pointerId);
-        this.pointAt(hit, hit, event.ctrlKey || event.metaKey); this.pointDragging = true; return;
+        /* TASK 155 item 2 (probe `.probe/t155/point-trial.json`, trial `point_shift`): while a
+         * formula reference is being pointed, SHIFT+click does not start a NEW single reference —
+         * it EXTENDS the one just pointed, from its anchor to the clicked cell: typing `=SUM(` in
+         * J4, clicking C2 and SHIFT+clicking C4 edits the text to `=SUM(C2:C4` (a plain second
+         * click replaces it with `C4`; click+drag already extended). The arrow-key pointing path
+         * already used this anchor rule (`keydown` above). */
+        if (event.shiftKey && this.pointReference) {
+          const anchor = this.pointReference.anchor;
+          this.pointAt(anchor, hit);
+        } else this.pointAt(hit, hit, event.ctrlKey || event.metaKey);
+        this.pointDragging = true; return;
       }
     }
     if (!this.endEdit()) return;
@@ -2109,6 +2405,25 @@ export class Interaction {
 
   /** Alert dialog answer from the sheet layer (Designer): OK = stay in edit with the text selected. */
   validationRetry(): void {
+    const pending = this._dvPending;
+    if (pending) {
+      // TASK 160 (trial probe, alert OK): the previewed value is RESTORED silently (no events)
+      // and the editor reopens with the rejected text selected.
+      this._dvPending = undefined;
+      this._dvRestore(pending);
+      if (!this.editing) {
+        const { sheet, row, col, text } = pending;
+        this.editing = { sheet, row, col, oldValue: sheet.getValue(row, col), enter: false };
+        const editor = this.view.editor;
+        editor.value = text;
+        editor.style.display = 'block';
+        this.positionEditor();
+        editor.select();
+        editor.focus();
+        this.view.schedule();
+      }
+      return;
+    }
     const edit = this.editing;
     if (!edit) return;
     this.view.editor.select(); this.view.editor.focus();
@@ -2117,7 +2432,34 @@ export class Interaction {
   }
 
   /** Alert dialog answer: Cancel = discard the typed text and close the editor (old value kept). */
-  validationCancel(): void { if (this.editing) this.endEdit(true); }
+  validationCancel(): void {
+    const pending = this._dvPending;
+    if (pending) {
+      // TASK 160 (trial probe, alert Cancel): the previewed value is rolled back with NO event.
+      this._dvPending = undefined;
+      this._dvRestore(pending);
+      return;
+    }
+    if (this.editing) this.endEdit(true);
+  }
+
+  /** TASK 160: undo a data-validation preview write silently (suspendEvent DROPS, never queues). */
+  private _dvRestore(pending: { sheet: Worksheet; row: number; col: number; previous: { value: unknown; formula: string | null } }): void {
+    const { sheet, row, col, previous } = pending;
+    sheet.suspendEvent();
+    try {
+      sheet.setFormula(row, col, null);
+      if (previous.formula !== null && previous.formula !== undefined) {
+        sheet.setFormula(row, col, previous.formula);
+        sheet._setCalculatedValue(row, col, previous.value);
+      } else {
+        sheet.setValue(row, col, previous.value ?? null);
+      }
+    } finally {
+      sheet.resumeEvent();
+    }
+    this.view.schedule();
+  }
 
   private itemIndexAt(rect: { x: number; width: number }, x: number, count: number): number {
     if (count <= 0) return 0;
@@ -2128,19 +2470,36 @@ export class Interaction {
     const outline = view.outlineButtonHit(x, y);
     if (outline) {
       const model = outline.axis === 'row' ? s.rowOutlines : s.columnOutlines;
-      model.setCollapsed(outline.index, !model.isCollapsed(outline.index));
+      // TASK 158 (trial strip clicks): a LEVEL button shows that outline level (deeper groups
+      // collapse, shallower ones expand); a GROUP button toggles its own group.
+      if (outline.level !== undefined) model._showLevel(outline.level);
+      else model.setCollapsed(outline.index, !model.isCollapsed(outline.index));
       view.schedule();
       return true;
     }
     const filterHit = view.filterButtonHit(x, y);
     if (filterHit) {
       const filter = filterHit.kind === 'table'
-        ? (filterHit.table as { rowFilter(): { sortColumn(c: number, asc: boolean): void; unfilter(c?: number): void; range: { col: number } | null } }).rowFilter()
+        ? (filterHit.table as { rowFilter(): { sortColumn(c: number, asc: boolean): void; unfilter(c?: number): void; range: { row: number; col: number } | null } }).rowFilter()
         : s.rowFilter();
-      if (filter && filter.range) {
-        const relative = filterHit.col - filter.range.col;
-        const cell = filterHit.kind === 'table' ? view.cellRect((filterHit.table as { headerIndex(): number }).headerIndex(), filterHit.col) : { x: view.cellRect(0, filterHit.col).x, y: 0, width: 0, height: view.headerHeight };
-        this.openFilter(filter as RowFilterBase, relative, cell.x, cell.y + cell.height, filterHit.kind === 'table' ? s.getText((filterHit.table as { headerIndex(): number }).headerIndex(), filterHit.col) : String.fromCharCode(65 + filterHit.col));
+      const filterRange = filter?.range as { row: number; col: number } | null | undefined;
+      if (filter && filterRange) {
+        const relative = filterHit.col - filterRange.col;
+        const header = filterHit.kind === 'table' ? (filterHit.table as { headerIndex(): number }).headerIndex() : -1;
+        /* TASK 155 item 6 (probe `.probe/t155/shots/probeB-menu-official.png`, trial
+         * `Clear Filter From "Two"`): a sheet filter that starts at row r > 0 hangs its menu under
+         * the BUTTON row r-1 and titles it with that row's text; the column letter is only the
+         * title of a filter that starts at row 0 (its buttons are in the column header). */
+        const buttonRow = Math.max(0, filterRange.row - 1);
+        const cell = filterHit.kind === 'table'
+          ? view.cellRect(header, filterHit.col)
+          : filterRange.row > 0
+            ? view.cellRect(buttonRow, filterHit.col)
+            : { x: view.cellRect(0, filterHit.col).x, y: 0, width: 0, height: view.headerHeight };
+        const title = filterHit.kind === 'table'
+          ? s.getText(header, filterHit.col)
+          : filterRange.row > 0 ? s.getText(buttonRow, filterHit.col) : String.fromCharCode(65 + filterHit.col);
+        this.openFilter(filter as RowFilterBase, relative, cell.x, cell.y + cell.height, title);
       }
       return true;
     }
@@ -2455,6 +2814,18 @@ export class Interaction {
       this.recordResize(resize.row, resize.index, before, (resize.row ? s.getRowHeight(resize.index) : s.getColumnWidth(resize.index)) ?? 0); return;
     }
     if (this.handleHit(event) === 'fill') { this.doubleClickFill(); return; }
+    /* TASK 158 (battery `shape_text`): double-clicking a SHAPE on the trial enters its inline
+     * text editor instead of the cell editor under it — the shape becomes the selection and the
+     * Designer (which owns the contentEditable overlay) opens it from this internal event. */
+    const shapePoint = this.point(event);
+    const shape = s.shapes?.hitTest?.(shapePoint.x, shapePoint.y) as { isSelected(value?: boolean): unknown } | undefined;
+    if (shape) {
+      for (const item of [...s.floatingObjects.all(), ...s.pictures.all(), ...(s.shapes?.all() ?? [])]) (item as { isSelected(value?: boolean): unknown }).isSelected(false);
+      shape.isSelected(true);
+      s._emit(Events.ShapeDoubleClickInternal, { sheet: s, sheetName: s.sheetName });
+      this.view.schedule();
+      return;
+    }
     const hit = this.hit(event); if (!hit) return;
     if (hit.row >= 0 && hit.col >= 0) {
       // Trial order (`.probe/t131/dbg3` PEN double, mouse shares the pipeline): EditStarting
@@ -2522,8 +2893,17 @@ export class Interaction {
       // TASK 110 (trial): an invalid name CLOSES the editor and shows a message — the editor is
       // not kept open with the bad text. The host (Designer) renders the alert through the
       // renderer-level `tabRenameError` hook; a bare workbook just closes silently.
+      // TASK 157 item 2 (`.probe/t157/k69-tabs-full.mjs`, 19.2.5 trial): the tab rename runs the
+      // core `renameSheet` command — after a double-click rename the trial's undo stack carries
+      // exactly `["renameSheet"]` and Ctrl+Z walks the name back.
       if (!cancel && input.value !== s.name()) {
-        try { s.name(input.value); } catch (error) {
+        try {
+          const oldName = s.name();
+          s.name(input.value); // validate the same way the trial's setter does (invalid names throw)
+          s.name(oldName);
+          // the trial records the tab rename as the core `renameSheet` command (k69)
+          this.view.workbook.commandManager().execute({ cmd: 'renameSheet', sheetName: oldName, name: input.value });
+        } catch (error) {
           input.remove(); this.view.schedule();
           (this.view as { tabRenameError?: (error: Error) => void }).tabRenameError?.(error as Error);
           return;
@@ -3095,7 +3475,8 @@ export class Interaction {
   }
   private clearValues(): void {
     const s = this.view.sheet!;
-    if (s.options.isProtected && !s.getSelections().some(range => s._isEditableCell(range.row, range.col))) return;
+    // TASK 158: the protected case answers the trial's alert instead of staying silent.
+    if (s.options.isProtected && !s.getSelections().some(range => s._isEditableCell(range.row, range.col))) { this._protectedCellAlert(); return; }
     const ranges = s.getSelections();
     this.undoableMutation('clearRange', ranges, () => {
       for (const [row, col, oldValue, formula] of s._storedCells()) if ((oldValue != null || formula) && ranges.some(range => range.contains(row, col)) && s._isEditableCell(row, col)) {

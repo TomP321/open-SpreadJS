@@ -25,6 +25,7 @@ import {
 } from "../app-helpers.js";
 import { localizedText } from "../resolve.js";
 import { ribbonGroupLabelResources } from "./label-resources.js";
+import { isChartPreviewGallery } from "./chart-galleries.js";
 
 /** TASK 87: group caption shown under a classic group / inside a collapsed group.
  * The English label stays the config identity (thresholds, metrics, command ids);
@@ -288,6 +289,8 @@ export function CollapsedGroup({
           role="button"
           className="gc-designer-ribbon-list-hover-item dropdown-btn"
           aria-haspopup="true"
+          // TASK 157: the trial names this caret after the group (Styles/Cells/Editing).
+          aria-label={shown}
           aria-disabled="false"
           tabIndex={-1}
           onKeyDown={(event) => {
@@ -1101,6 +1104,9 @@ export function ComboBoxControl({
       value={display}
       title={title}
       aria-label={title}
+      /* TASK 156 (`.probe/t156/menuclose.mjs`, both sides): the trial opens the Number format
+       * gallery on a click anywhere on the combo — the body, not only the caret. */
+      onClick={name === "ribbonNumberFormat" ? open : undefined}
       onFocus={() => {
         setEditing(true);
         setLocal(String(value ?? ""));
@@ -1332,7 +1338,8 @@ export function DropdownControl({
       target.closest(".gc-designer-ribbon-comboBox") ??
       target) as HTMLElement;
     const rect = control.getBoundingClientRect();
-    openRibbonMenu(d, name, rect, control);
+    // TASK 156: inside an open group flyout the trial STACKS the popup (flyout stays visible).
+    openRibbonMenu(d, name, rect, control, inGroupFlyout);
   };
   const main = (event: React.MouseEvent): void => {
     event.stopPropagation();
@@ -1355,6 +1362,14 @@ export function DropdownControl({
       // Formulas tab = `formulaAutoSum` — both are the same split button.)
       d.executeCommand(name, name);
       d.invalidate();
+    } else if (name === "border" || name === "mergeCenter" || name === "dataValidation" || name === "templateDesignMode" || name === "editingFillDown" || name === "clear") {
+      /* TASK 156 (`.probe/t156/splitall.mjs` + `flyprobe.mjs`, both sides, real mouse on the MAIN
+       * half): the trial runs the default command instead of opening the list — Border applies
+       * the thin BOTTOM border, Merge & Center merges the selection and centers it, Data
+       * Validation opens its dialog, Template Design Mode enters design, Fill applies Fill
+       * Down and Clear applies Clear All. Only the caret half opens the menu. */
+      d.executeCommand(name === "border" ? "bottomBorder" : name === "mergeCenter" ? "mergeCenterButton" : name === "clear" ? "clearAll" : name, name);
+      d.invalidate();
     } else if (
       command?.type === "dropdown" ||
       big ||
@@ -1362,11 +1377,7 @@ export function DropdownControl({
       node?.commands ||
       name === "editingSortFilter" ||
       name === "editingFind" ||
-      name === "border" ||
-      name === "mergeCenter" ||
-      name === "orientationList" ||
-      name === "clear" ||
-      name === "editingFillDown"
+      name === "orientationList"
     ) {
       // TASK 135: the official registers most dropdown PARENTS without an `execute`; the
       // main half of such a button opens the menu, it never dispatches the parent command.
@@ -1432,6 +1443,9 @@ export function DropdownControl({
           role="button"
           className="gc-designer-ribbon-list-hover-item dropdown-btn"
           aria-haspopup="true"
+          // TASK 157 (`.probe/t157/k10-ribbon3.mjs`): the trial's large split-button caret carries the
+          // group/command accessible name (AutoSum/Styles/Cells/Editing), ours left it unlabeled.
+          aria-label={title}
           onClick={openMenu}
         >
           <div className="gc-designer-ribbon-text">{text}</div>
@@ -1458,7 +1472,7 @@ export function DropdownControl({
   return (
     <div
       onClick={openMenu}
-      className={`gc-designer-ribbon-list gc-designer-ribbon-list-horizontal${showText ? " gc-designer-ribbon-list-split" : ""}${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
+      className={`gc-designer-ribbon-list gc-designer-ribbon-list-horizontal${showText || name === "border" ? " gc-designer-ribbon-list-split" : ""}${isChartPreviewGallery(name) ? " gc-designer-large-icon" : ""}${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
       data-buttontype="dropdown"
       data-command={`ribbon.${name}`}
       aria-label={title}

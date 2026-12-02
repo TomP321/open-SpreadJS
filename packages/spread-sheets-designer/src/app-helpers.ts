@@ -69,12 +69,75 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
       designer.invalidate();
       return true;
     }
+    /* TASK 156 (`.probe/t156/dbg-undo.mjs`, both sides): Ctrl+Z / Ctrl+Y are DESIGNER-level chords —
+     * the trial undoes ribbon commands (Border, Merge & Center, ...) even when focus sits on a
+     * ribbon button, i.e. outside the grid whose own keydown would consume them. The grid path
+     * still wins: when the core already handled the chord (`defaultPrevented`) do not act twice. */
+    const key = event.key.toLowerCase();
+    if (key === 'z' || key === 'y') {
+      if (event.defaultPrevented) return true;
+      event.preventDefault();
+      designer.executeCommand(key === 'z' ? 'undo' : 'redo', key === 'z' ? 'undo' : 'redo');
+      designer.invalidate();
+      return true;
+    }
   }
   if (event.key !== 'F9') return false;
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return false;
+  // TASK 159 (`.probe/t159/w5-f9g.mjs`/`w5-f9h.mjs`, both sides): F9 on the trial recalculates
+  // while the GRID has the keyboard. Our grid keeps focus in the invisible contenteditable
+  // "keyboard sink" of the core (TASK 106, `aria-hidden` + empty), which is NOT a text editor —
+  // only real editor inputs (the inline cell editor, the formula bar, dialogs) keep the keystroke.
+  const inEditor = (el: HTMLElement | null): boolean => {
+    if (!el || typeof el.getAttribute !== 'function') return false;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return true;
+    const ce = el.closest('[contenteditable="true"]');
+    if (!ce) return false;
+    return ce.getAttribute('aria-hidden') !== 'true';
+  };
+  if (inEditor(target)) return false;
   event.preventDefault();
   designer.calculate(!event.shiftKey);
   return true;
+}
+
+/**
+ * TASK 158 (trial probe `.probe/t158/p8.json`, both sides): Shift+Alt+Right groups the
+ * selected FULL rows (or columns), Shift+Alt+Left ungroups them — the trial answers the
+ * same way no matter where the focus sits (grid included), so the chord runs in the
+ * CAPTURE phase before the core grid can treat the arrows as selection moves. A plain
+ * cell selection stays untouched (the trial's Group button and chord are inert there —
+ * `.probe/t158/probe-official5.mjs` `group_cellsel`).
+ */
+export function designerOutlineChord(designer: Designer, event: KeyboardEvent): boolean {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  if (!event.shiftKey || !event.altKey || commandModifier(event)) return false;
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return false;
+  const workbook = designer.getWorkbook() as { getActiveSheet?: () => WorksheetLike } | undefined;
+  const sheet = workbook?.getActiveSheet?.();
+  if (!sheet) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  const group = event.key === 'ArrowRight';
+  for (const sel of sheet.getSelections?.() ?? []) {
+    if (sel.col === -1 && sel.rowCount > 0) {
+      const outline = sheet.rowOutlines;
+      if (group) outline.group(sel.row, sel.rowCount);
+      else outline.ungroupRange(sel.row, sel.rowCount);
+    } else if (sel.row === -1 && sel.colCount > 0) {
+      const outline = sheet.columnOutlines;
+      if (group) outline.group(sel.col, sel.colCount);
+      else outline.ungroupRange(sel.col, sel.colCount);
+    }
+  }
+  designer.invalidate?.();
+  return true;
+}
+
+interface WorksheetLike {
+  rowOutlines: { group(index: number, count: number): void; ungroupRange(index: number, count: number): void };
+  columnOutlines: { group(index: number, count: number): void; ungroupRange(index: number, count: number): void };
+  getSelections?(): { row: number; col: number; rowCount: number; colCount: number }[];
 }
 
 /**
@@ -242,13 +305,15 @@ export function useRibbonWidth(): number {
  * the click that would re-open the menu, so the open path must consume the toggle marker the
  * dismissal handler left behind.
  */
-export function openRibbonMenu(d: Designer, command: string, anchor: DOMRect, owner: HTMLElement | null): void {
+export function openRibbonMenu(d: Designer, command: string, anchor: DOMRect, owner: HTMLElement | null, keepParent = false): void {
   d._menuOwner = owner;
   if (d._menuToggleClosedByPress) {
     d._menuToggleClosedByPress = false;
     return;
   }
-  d.openMenu = { command, anchor, level: 0, nonce: Date.now() + Math.random() };
+  /* TASK 156 (`.probe/t156/dbg-cf.mjs`, both sides): a split button INSIDE an open group flyout
+   * opens its own popup next to the flyout — the trial keeps BOTH open (`keepParent`). */
+  d.openMenu = { command, anchor, level: 0, nonce: Date.now() + Math.random(), ...(keepParent && d.openMenu ? { parent: d.openMenu } : {}) };
   d.invalidate();
 }
 

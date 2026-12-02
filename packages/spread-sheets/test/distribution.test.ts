@@ -41,5 +41,5 @@ it('sets window.GC when our standalone IIFE is executed without a module loader'
   const workbook = new context.window.GC.Spread.Sheets.Workbook();
   workbook.getActiveSheet().setValue(0, 0, 'browser');
   expect(workbook.getSheet(0).getValue(0, 0)).toBe('browser');
-  expect(context.window.GC.Spread.Sheets.productInfo.version).toBe('0.1.0');
+  expect(context.window.GC.Spread.Sheets.productInfo.version).toBe('0.1.1');
 });

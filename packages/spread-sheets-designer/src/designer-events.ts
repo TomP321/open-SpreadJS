@@ -6,10 +6,11 @@ import type { DesignerApi as Designer } from './designer-api.js';
 import { setDockPane } from './dock-panes.js';
 import { invalidateChartLauncherState, toA1 } from './commands/insert.js';
 import { activeSheet } from './commands/base.js';
-import { installTabRenameAlert } from './designer-sheet-dialogs.js';
+import { installProtectedCellAlert, installTabRenameAlert } from './designer-sheet-dialogs.js';
 import { consumeFormatPainter } from './commands/format-painter.js';
 import { activePivot } from './pivot-designer.js';
 import { chartsOf, internals } from './core-internals.js';
+import { beginShapeTextEdit } from './designer-shapes.js';
 import { messageText } from './resolve.js';
 import { MessageBoxIcon, MessageBoxButtons } from './types.js';
 import type GC from '@mescius/spread-sheets';
@@ -64,6 +65,9 @@ type SelectionChangedArgs = GC.Spread.Sheets.ISelectionChangedEventArgs & {
 
 export function bindDesignerWorkbookEvents(d: Designer): void {
   const schedule = (): void => { d.invalidate(); };
+  // TASK 158 (battery `protect_locked`): the core asks the Designer to show the trial's
+  // protected-sheet alert when an edit lands on a locked cell.
+  installProtectedCellAlert(d);
   for (const [type, handler] of d._workbookHandlers) {
     try { d.getWorkbook().unbind(type, handler); } catch { /* ignore */ }
   }
@@ -85,6 +89,13 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
     // re-reads the name box + formula bar from it. Without this listener ours kept showing a stale
     // "B2" after the sheet moved the active cell programmatically (the trial showed the new "E4").
     (events as unknown as { EnterCellInternal?: string }).EnterCellInternal,
+    // TASK 159 (name box probe `.probe/f159/nb9o.mjs` vs `nb9.mjs`): a programmatic `setSelection` that moves the
+    // active cell announces only `ActiveCellChanged` — the trial's name box follows it at once, ours kept the old text.
+    (events as unknown as { ActiveCellChanged?: string }).ActiveCellChanged,
+    // TASK 158 (battery `zoom_label`/`zoom_wheel`): the trial's status bar (value + slider knob)
+    // follows EVERY zoom change — the grid's Ctrl+wheel gesture and the public `sheet.zoom()`
+    // included — so the internal zoom announcement has to invalidate the Designer too.
+    (events as unknown as { ZoomChangedInternal?: string }).ZoomChangedInternal,
   ].filter((name): name is string => Boolean(name));
   for (const type of types) {
     const handler = (): void => schedule();
@@ -103,7 +114,28 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
     try { d.getWorkbook().bind(type as string, markFileModified); d._workbookHandlers.push([type as string, markFileModified]); } catch { /* ignore */ }
   }
   // TASK 70: an active-sheet switch always takes the new sheet's selection into the chart rule.
-  try { d.getWorkbook().bind(events.ActiveSheetChanged, () => { invalidateChartLauncherState(d); }); } catch { /* ignore */ }
+  try { d.getWorkbook().bind(events.ActiveSheetChanged, () => { invalidateChartLauncherState(d); installProtectedCellAlert(d); }); } catch { /* ignore */ }
+  /* TASK 157 item 5 (`.probe/t157/k44-comment-link.mjs`, `k49-undo-semantics.mjs`, `k53-ribbon-comments.mjs`
+   * on the 19.2.5 trial): every comment-text commit — the classic comment editor closing on Escape
+   * or on a click elsewhere — records `changeComment` in the workbook's undo stack
+   * (`[…, "changeComment"]` after Insert Comment + typing + Escape). A bridge replay
+   * (`d._undoBridgeBusy`) must not re-record itself, and only TEXT changes are recorded: the trial's
+   * state/display-mode announcements carry no undo entry. */
+  const recordCommentChange = (_event: unknown, args?: { propertyName?: string; sheetName?: string; row?: number; col?: number; newValue?: unknown; oldValue?: unknown; viaCommand?: boolean }): void => {
+    if (d._undoBridgeBusy || args?.propertyName !== 'text' || args.viaCommand === true) return;
+    /* TASK 157 (k44/k53): the trial records the commit as the CORE `changeComment` command, whose
+     * replay restores the previous text; recording it through the command manager (not the
+     * Designer's JSON bridge) keeps the trial's stack entry and its `undo()` answer identical. */
+    try {
+      d._undoBridgeBusy = true;
+      d.getWorkbook().commandManager().execute({
+        cmd: 'changeComment', sheetName: args.sheetName ?? d.getWorkbook().getActiveSheet().name(),
+        row: args.row, col: args.col, text: String(args.newValue ?? ''), previous: String(args.oldValue ?? ''),
+        viaDesigner: true, _historyCmd: 'changeComment',
+      });
+    } catch { /* ignore */ } finally { d._undoBridgeBusy = false; }
+  };
+  try { d.getWorkbook().bind(events.CommentChanged, recordCommentChange); d._workbookHandlers.push([events.CommentChanged, recordCommentChange]); } catch { /* ignore */ }
   // TASK 110: when the core's inline sheet-tab rename editor opens (double-click or the
   // context-menu Rename), make sure the renderer carries the alert hook — an invalid commit must
   // show the "SpreadJS Designer" message. The view may not exist yet at Designer construction,
@@ -118,6 +150,13 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
   // SelectionChanged), so the auto-show must listen to it too.
   for (const type of [events.SelectionChanged, events.ActiveSheetChanged, (events as unknown as { EnterCellInternal?: string }).EnterCellInternal].filter((name): name is string => Boolean(name))) {
     try { d.getWorkbook().bind(type, pivotFieldListAutoShow); d._workbookHandlers.push([type, pivotFieldListAutoShow]); } catch { /* ignore */ }
+  }
+  // TASK 158 (battery `shape_text`): double-clicking a shape enters its inline text editor,
+  // like the trial's; the core owns the hit test and announces the gesture here.
+  const shapeDoubleClick = (): void => { beginShapeTextEdit(d); };
+  const shapeDoubleClickType = (events as unknown as { ShapeDoubleClickInternal?: string }).ShapeDoubleClickInternal;
+  if (shapeDoubleClickType) {
+    try { d.getWorkbook().bind(shapeDoubleClickType, shapeDoubleClick); d._workbookHandlers.push([shapeDoubleClickType, shapeDoubleClick]); } catch { /* ignore */ }
   }
   // A cell button (style.cellButtons) command that names a designer command runs through the designer.
   const buttonClicked = (_event: unknown, args: ButtonClickedArgs): void => {

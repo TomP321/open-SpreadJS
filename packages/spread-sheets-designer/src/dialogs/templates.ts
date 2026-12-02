@@ -226,7 +226,8 @@ const findTemplate: IDialogTemplate = {
           key: 'find', text: '${res.findDialog.findTitle}', children: [{
             type: 'Container', children: [
               row([text('${res.findDialog.findwhat}', 'gc-dialog-label'), editor('searchText', 'gc-find-input')]),
-              row([col([{ type: 'FindOptionsToggle' }])], 'gc-find-options-row'),
+              { type: 'FindOptionsRow' },
+              { type: 'FindOptions' },
             ],
           }],
         },
@@ -235,18 +236,20 @@ const findTemplate: IDialogTemplate = {
             type: 'Container', children: [
               row([text('${res.findDialog.findwhat}', 'gc-dialog-label'), editor('searchText', 'gc-find-input')]),
               row([text('${res.findDialog.replaceWith}', 'gc-dialog-label'), editor('replaceText', 'gc-find-input')]),
-              row([col([{ type: 'FindOptionsToggle' }])], 'gc-find-options-row'),
+              { type: 'FindOptionsRow' },
+              { type: 'FindOptions' },
             ],
           }],
         },
       ],
     },
-    { type: 'FindOptions' },
     { type: 'FindResultsSection' },
   ],
   buttons: [
-    { text: '${res.findDialog.replaceAll}', className: 'gc-find-button', visibleWhen: 'replace', click: (context) => buttonCtx(context).designer.findController.replaceAll(findArgs(buttonCtx(context))) },
-    { text: '${res.findDialog.replaceNext}', className: 'gc-find-button', visibleWhen: 'replace', click: (context) => buttonCtx(context).designer.findController.replaceNext(findArgs(buttonCtx(context))) },
+    /* TASK 160 (live trial probe): on the Replace tab the trial GREYS OUT Replace All and
+     * Replace while `Find what` is empty (Find All / Find Next stay enabled). */
+    { text: '${res.findDialog.replaceAll}', className: 'gc-find-button', visibleWhen: 'replace', disabledWhen: (data) => !String(data.searchText ?? '').trim(), click: (context) => buttonCtx(context).designer.findController.replaceAll(findArgs(buttonCtx(context))) },
+    { text: '${res.findDialog.replaceNext}', className: 'gc-find-button', visibleWhen: 'replace', disabledWhen: (data) => !String(data.searchText ?? '').trim(), click: (context) => buttonCtx(context).designer.findController.replaceNext(findArgs(buttonCtx(context))) },
     { text: '${res.findDialog.findall}', className: 'gc-find-button', click: (context) => buttonCtx(context).designer.findController.findAll(findArgs(buttonCtx(context))) },
     { text: '${res.findDialog.findnext}', className: 'gc-find-button', primaryWhenTab: ['find', 'replace'], click: (context) => buttonCtx(context).designer.findController.findNext(findArgs(buttonCtx(context))) },
     { text: '${res.close}', buttonType: 'Cancel', closeAfterClick: true },

@@ -45,12 +45,17 @@ beforeEach(() => {
     const last = downloads[downloads.length - 1];
     if (last && !last.name) last.name = this.download;
   } as any);
-  const sheetStub = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn() };
+  const sheetStub = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() };
+  const sheets: any[] = [sheetStub];
   wb = {
     fromJSON: vi.fn(),
     toJSON: vi.fn(() => ({ version: '19.2.5', sheetCount: 1 })),
-    getSheetCount: vi.fn(() => 1),
-    getSheet: vi.fn(() => sheetStub),
+    getSheetCount: () => sheets.length,
+    getSheet: (i: number) => sheets[i],
+    // TASK 159: newWorkbook adds one fresh default sheet and drops the old ones
+    // (the trial's New shows a brand-new blank `Sheet1`).
+    addSheet: vi.fn((i: number) => { sheets.splice(i, 0, { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() }); return wb; }),
+    removeSheet: vi.fn((i: number) => { sheets.splice(i, 1); return wb; }),
   };
   d = {
     getWorkbook: () => wb,
@@ -130,14 +135,15 @@ describe('backstage modified-file confirmation (probe 21/26)', () => {
     expect(d.showMessageBox).not.toHaveBeenCalled();
     expect(wb.open).toHaveBeenCalledOnce();
   });
-  it('New asks the same warning; Cancel keeps the workbook contents', async () => {
+  it('New asks the same warning; Cancel keeps the workbook, No performs the reset (TASK 159: fresh Sheet1)', async () => {
     d._fileModified = true;
     answerWarning('cancel');
     await confirmNewWorkbook(d);
-    expect(wb.getSheet(0).clear).not.toHaveBeenCalled();
+    expect(wb.addSheet).not.toHaveBeenCalled();
     answerWarning('no');
     await confirmNewWorkbook(d);
-    expect(wb.getSheet(0).clear).toHaveBeenCalledOnce();
+    expect(wb.addSheet).toHaveBeenCalledOnce();
+    expect(wb.getSheet(0).name).toHaveBeenCalledWith('Sheet1');
     expect(d._fileModified).toBe(false);
   });
 });
@@ -210,7 +216,11 @@ describe('modified-file detection through workbook events (probe 26)', () => {
     dw._fileOperation = false;
     newWorkbook(dw);
     expect(dw._fileModified).toBe(false);
-    expect(sheet.getValue(1, 1)).toBe(null);
+    // TASK 159 (`w3-new.mjs`): the trial's New leaves ONE fresh default sheet `Sheet1`
+    // with the old content gone (widths/spans/formats included — a blank workbook).
+    expect(workbook.getSheetCount()).toBe(1);
+    expect(workbook.getActiveSheet().name()).toBe('Sheet1');
+    expect(workbook.getActiveSheet().getValue(1, 1)).toBe(null);
   });
 });
 
@@ -258,10 +268,18 @@ describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host
     expect(host.textContent).toContain('Salva file');
     expect(host.textContent).toContain('Cartella di lavoro (*.xlsx)');
   });
-  it('CSV/JSON/JS kinds show their single file type; Cancel (Escape) resolves null', () => {
-    render({ kind: 'json', nonce: 3 });
-    expect([...host.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['.ssjson']);
-    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  it('single-type kinds show NO File Type combo (trial: only the name row + extension suffix), Cancel (Escape) resolves null', async () => {
+    // TASK 159 (`.probe/t159/w1-file.json` `_savedlg_csv`/`_savedlg_ssjson`/`_savedlg_pdf` +
+    // screenshot `.probe/t159/w1-savefile-csv-official.png`): for CSV, SSJSON and PDF the
+    // trial dialog has just "File Name: <input> .<ext>" + OK/Cancel — no File Type row.
+    for (const [kind, ext] of [['json', '.ssjson'], ['csv', '.csv'], ['javascript', '.js'], ['pdf', '.pdf']] as const) {
+      const un = render({ kind, nonce: 3 });
+      expect(host.querySelector('select[aria-label="File Type:"]')).toBeNull();
+      expect(host.querySelector('input[aria-label="File Name:"]')).toBeTruthy();
+      expect(host.textContent).toContain(ext);
+      act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      un();
+    }
     expect(d.closeSaveFileDialog).toHaveBeenCalledWith(null);
   });
 });

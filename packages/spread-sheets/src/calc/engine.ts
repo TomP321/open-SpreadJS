@@ -687,15 +687,42 @@ export class CalcEngine implements EvalHost {
     return this.pending.length > 0 || this.cycleCells.size > 0;
   }
 
-  recalculate(_sheet?: Worksheet, all = false, type?: number): void {
+  /**
+   * Manual calculation mode (`Workbook.options.calculationMode = manual`). Edits only mark cells dirty
+   * (`manualDirty`); a formula cell that was just written is still evaluated on its own. The marked
+   * cells are recalculated by `calculate()` (all / minimal), never by an edit or `recalcAll()`.
+   */
+  manual = false;
+  private manualDirty = new Map<string, Change>();
+  /** Leaves manual mode: the trial keeps the stale values and does not recalculate by itself. */
+  setManual(on: boolean): void {
+    if (this.manual === on) return;
+    this.manual = on;
+    this.manualDirty.clear();
+  }
+
+  recalculate(_sheet?: Worksheet, all = false, type?: number, onlySheet?: Worksheet): void {
     if (this.recalculating) return;
+    if (this.manual && type === undefined) {
+      // Edits/loads while Manual: remember what changed, evaluate only formula cells written now.
+      for (const change of this.pending.splice(0)) {
+        const key = change.key ?? this.key(change.sheet, change.row, change.col);
+        this.manualDirty.set(key, change);
+        const cell = this.formulas.get(key);
+        if (cell) this.computeFormula(cell);
+      }
+      return;
+    }
+    if (this.manual && all && !onlySheet) this.manualDirty.clear();
+    if (this.manual && type === 2) for (const [key, change] of this.manualDirty) this.pending.push(change.key ? change : { ...change, key });
+    if (this.manual && type === 2) this.manualDirty.clear();
     if (!this.pending.length && !all && type === undefined && !this.cycleCells.size && !this.volatileCells.size)
       return;
     this.recalculating = true;
     try {
       this.minimal = type === 2;
       const changes = this.pending.splice(0);
-      const dirty = this.collectDirty(all, changes);
+      const dirty = this.collectDirty(all, changes, onlySheet);
       if (!dirty.size) return;
       this.findCycles(dirty);
       const topoRun = this.evaluateTopologicalRun(dirty, type);
@@ -789,8 +816,8 @@ export class CalcEngine implements EvalHost {
     return true;
   }
 
-  collectDirty(all: boolean, changes: Change[] = []): Set<string> {
-    return collectDirty(this, all, changes);
+  collectDirty(all: boolean, changes: Change[] = [], onlySheet?: Worksheet): Set<string> {
+    return collectDirty(this, all, changes, onlySheet);
   }
 
   dependentsOf(key: string): string[] {
@@ -868,6 +895,7 @@ export class CalcEngine implements EvalHost {
   }
 
   recalcAll(type?: number): void {
+    if (this.manual) return; // trial: `Worksheet.recalcAll()` is inert in Manual mode
     this.pending.length = 0;
     this.recalculate(undefined, true, type ?? 0);
   }

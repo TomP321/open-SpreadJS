@@ -4,21 +4,22 @@
  * galleries and the theme galleries. */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDesigner, useDesignerVersion } from "../store.js";
-import type { DesignerApi as Designer } from "../designer-api.js";
+import type { DesignerApi as Designer, RibbonMenuState } from "../designer-api.js";
 import type {
   IButtonGroup,
   ICommand,
   ICommandGroup,
   IListGroupItemData,
 } from "../types.js";
-import { shapesOf } from "../core-internals.js";
+import { printInfoInternals, printInfoOf, shapesOf } from "../core-internals.js";
 import { DesignerIcon } from "../icons.js";
 import {
   cellStyleGroups,
   customCellStyles,
   formatList,
 } from "../commands/actions.js";
-import { currentPaperName } from "../designer-state.js";
+import { currentMarginPreset, currentPaperName } from "../designer-state.js";
+import { paintCanvas } from "../dialogs/DataDialogs.js";
 import { MARGIN_PRESETS, PAPER_ITEMS } from "../page-setup.js";
 import {
   functionCategoryDisplay,
@@ -122,7 +123,6 @@ export function RibbonMenu(): React.ReactElement | null {
   const d = useDesigner();
   useDesignerVersion();
   const menu = d.openMenu;
-  const hostRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Trial behaviour (TASK 60 item 1): ANY pointer press outside the open dropdown dismisses it —
     // including presses on the sheet grid and on other ribbon controls. It must run in the capture
@@ -143,9 +143,97 @@ export function RibbonMenu(): React.ReactElement | null {
       document.removeEventListener("keydown", key);
     };
   }, [d, menu]);
-  // Trial rule (TASK 51): open the dropdown at the button; only when the *rendered* menu would
-  // cross the host's right edge, slide it left so it ends 6px inside (menus with a known width
-  // already did this in the pre-render flip above, so this is a no-op for them).
+  if (!menu) return null;
+  // TASK 156 (`.probe/t156/dbg-cf.mjs`): the trial keeps a group flyout open when a control
+  // inside it opens its own popup — render the whole open chain, parent first.
+  const stack: RibbonMenuState[] = [];
+  for (let m: RibbonMenuState | undefined = menu; m; m = m.parent) stack.unshift(m);
+  return (
+    <>
+      {stack.map((m) => (
+        <MenuPopup key={m.nonce} menu={m} />
+      ))}
+    </>
+  );
+}
+
+export const HISTORY_LABELS: Record<string, string> = {
+  'Designer.setFontWeight': 'Bold',
+  'Designer.setFontStyle': 'Italic',
+  'Designer.setUnderline': 'Underline',
+  'Designer.mergeCenter': 'Merge Cells',
+  'Designer.setFormatter': 'Format Cells',
+  // TASK 157 item 8 (`.probe/t157/k87-undo-index.mjs`, 19.2.5 trial): the trial's list rows carry
+  // ONE label for the whole Number group — Increase/Decrease Decimal rows read "Format Cells".
+  'Designer.increaseDecimal': 'Format Cells',
+  'Designer.decreaseDecimal': 'Format Cells',
+  'Designer.setBorder': 'Borders',
+  'Designer.setWordWrap': 'Wrap Text',
+  'Designer.setHAlign': 'Alignment',
+  'Designer.setIndent': 'Increase Indent',
+  'Designer.formatAsTable': 'Format as Table',
+  'Designer.addAndSetStyleByName': 'Cell Styles',
+  tableToRange: 'Convert to Range',
+  'gc.spread.contextMenu.insertRows': 'Insert Sheet Rows',
+  'gc.spread.contextMenu.deleteRows': 'Delete Sheet Rows',
+  'gc.spread.contextMenu.insertColumns': 'Insert Sheet Columns',
+  'gc.spread.contextMenu.deleteColumns': 'Delete Sheet Columns',
+  'Designer.hideRows': 'Hide Rows',
+  editCell: 'Edit Cell',
+};
+
+/**
+ * TASK 157 item 8 (`.probe/t157/k98-undo-final.mjs`, `k99-undo-distinct.mjs`, clicks dispatched on
+ * the trial's row elements): the Undo/Redo list shows one row PER stack entry — newest entry on
+ * top — labelled with the trial's own caption for that command (the whole Number group reads
+ * "Format Cells"), and clicking the row at display depth d walks `d + 1` undo steps.
+ */
+export function historyLabels(entries: { cmd: string }[]): string[] {
+  return entries.map((entry) => HISTORY_LABELS[entry.cmd] ?? entry.cmd);
+}
+export function historyUndoSteps(entries: unknown[], entryIndex: number): number {
+  return entries.length - entryIndex; // display depth d = length-1-index -> d+1 steps
+}
+
+function HistoryListMenu({ menu }: { menu: RibbonMenuState }): React.ReactElement {
+  const d = useDesigner();
+  const undo = menu.command === "undoList";
+  const entries = (undo ? d.getWorkbook().undoManager().getUndoStack() : d.getWorkbook().undoManager().getRedoStack()) as { cmd: string }[];
+  const manager = d.getWorkbook().undoManager();
+  /* Trial order + semantics (`.probe/t157/k98-undo-final.mjs`, `k99-undo-distinct.mjs`, clicks
+   * dispatched straight on the row element, 19.2.5 trial): the newest entry is the TOP row and a
+   * row shows ITS OWN command's label (the Number group — Percent/Comma/Increase/Decrease — all
+   * read "Format Cells"); clicking the row at display depth d walks exactly `d + 1` undo steps
+   * (top row: 1, bottom/oldest row: the whole stack). */
+  const labelOf = (entry: { cmd: string }): string => HISTORY_LABELS[entry.cmd] ?? entry.cmd;
+  const rows = entries.map((entry, index) => ({ entry, index, depth: historyUndoSteps(entries, index) - 1 })).reverse();
+  return (
+    <div className="gc-designer-ribbon-menu gc-designer-ribbon-menu-list" style={{ width: 102 }}>
+      {rows.map(({ entry, depth }) => (
+        <div
+          key={`${depth}:${entry.cmd}`}
+          className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-undo-list-item"
+          role="menuitem"
+          style={{ width: 92, height: 28, padding: "2px 5px", boxSizing: "border-box" }}
+          aria-label={labelOf(entry)}
+          onClick={() => {
+            const steps = depth + 1;
+            for (let i = 0; i < steps; i++) if (undo) manager.undo(); else manager.redo();
+            d.openMenu = null;
+            d.invalidate();
+          }}
+        >
+          <div className="gc-list-control-item-text">{labelOf(entry)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One ribbon dropdown popup (the leaf or one link of the open chain above). */
+function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
+  const d = useDesigner();
+  const hostRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = hostRef.current;
     if (!el) return;
@@ -154,8 +242,7 @@ export function RibbonMenu(): React.ReactElement | null {
     const overflow = rect.right - (host.right - 6);
     if (overflow > 0.5)
       el.style.left = `${parseFloat(el.style.left) - overflow}px`;
-  }, [menu?.command, menu?.anchor.left, menu?.anchor.top, d]);
-  if (!menu) return null;
+  }, [menu.command, menu.anchor.left, menu.anchor.top, d]);
   const command = commandOf(d, menu.command);
   const node = findNode(d, menu.command);
   const hostRect = d.host.getBoundingClientRect();
@@ -175,8 +262,8 @@ export function RibbonMenu(): React.ReactElement | null {
   // Widths/heights of the Insert-tab galleries as measured in the trial's DOM.
   const insertGalleries: Record<string, { width: number; maxHeight?: number }> =
     {
-      insertShape: { width: 350, maxHeight: 576 },
-      shapeFormatInsertShapes: { width: 350, maxHeight: 576 },
+      insertShape: { width: 350, maxHeight: undefined },
+      shapeFormatInsertShapes: { width: 350, maxHeight: undefined },
       shapeSize: { width: 132 },
       insertFormControlShape: { width: 200 },
       sparklineGallery: { width: 490 },
@@ -207,6 +294,17 @@ export function RibbonMenu(): React.ReactElement | null {
     menu.command in functionGalleryCategories;
   if (isFunctionGallery)
     return <FunctionGalleryMenu command={menu.command} left={left} top={top} />;
+  // TASK 157 item 8 (`.probe/t157/k41-undolist-labels.mjs`): the Undo/Redo list leaves open a
+  // history list built from the workbook's undo manager (rows 92x28 at the leaf's left).
+  if (menu.command === "undoList" || menu.command === "redoList")
+    return (
+      <div
+        className="gc-designer-ribbon-menu-host"
+        style={{ position: "absolute", left, top, zIndex: 30, width: 92 }}
+      >
+        <HistoryListMenu menu={menu} />
+      </div>
+    );
   const maxWidth = command?.dropdownMaxWidth ?? 500;
   const galleryWidth = gallery ? gallery.width : 0;
   const galleryHeight = gallery?.maxHeight;
@@ -236,6 +334,14 @@ export function RibbonMenu(): React.ReactElement | null {
   if (!isGroupMenu && flipWidth && left + flipWidth > hostRect.width - 6)
     left = Math.max(6, hostRect.width - flipWidth - (isGallery ? 10 : 6));
   const formatTableMaxHeight = galleryMaxHeightFor(hostRect.height, top);
+  /* TASK 158 (`.probe/t158/v26.json`, both sides at a 956px host): the trial Shapes gallery is a
+   * fixed-height scroll box — natural 610 px, and the TASK 113 clamp (`host − top − 26`) only
+   * kicks in when the host is shorter than that. Ours capped it at the 576 px measured on the
+   * 720 px host, which shrank the popup 34 px on a tall host. */
+  const insertGalleryMaxHeight =
+    menu.command === "insertShape" || menu.command === "shapeFormatInsertShapes"
+      ? Math.min(610, formatTableMaxHeight)
+      : undefined;
   if (panelRect) {
     /* element rendered; no-op keeps tests deterministic */
   }
@@ -268,7 +374,7 @@ export function RibbonMenu(): React.ReactElement | null {
   return (
     <div
       ref={hostRef}
-      className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "cellEditors" ? " gc-designer-cell-editors-menu" : ""}${menu.command === "mergeCenter" ? " gc-designer-merge-menu" : ""}${menu.command === "border" ? " sd-border-menu" : ""}${menu.command === "orientation" ? " sd-orientation-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
+      className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "cellEditors" ? " gc-designer-cell-editors-menu" : ""}${menu.command === "mergeCenter" ? " gc-designer-merge-menu" : ""}${menu.command === "border" ? " sd-border-menu" : ""}${menu.command === "orientation" ? " sd-orientation-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${menu.command === "margins" ? " gc-designer-ribbon-margins" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
       // TASK 113: the trial clamps the Format Table gallery to the space left under the
       // ribbon (see `galleryMaxHeightFor`) and scrolls inside when clamped. The fixed 512 px
       // cap from TASK 111 was a regression against the 0.5 % gate at 800 px height.
@@ -285,8 +391,8 @@ export function RibbonMenu(): React.ReactElement | null {
           ? menu.command === "formatTable2"
             ? formatTableMaxHeight
             : "none"
-          : galleryHeight,
-        overflowY: menu.command === "formatTable2" ? "auto" : undefined,
+          : (insertGalleryMaxHeight ?? galleryHeight),
+        overflowY: menu.command === "formatTable2" || insertGalleryMaxHeight ? "auto" : undefined,
         width: isGallery
           ? menu.command === "cellStyles"
             ? 644
@@ -527,6 +633,55 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
  * lists categories that fly out to their own function list. Choosing a function
  * opens the Function Arguments dialog instead of typing into the cell.
  */
+/**
+ * TASK 159: the More Functions flyout's category glyphs (`.probe/t159/w14-official-morefn.png`
+ * measures an 18x18 slot per row: line chart / calipers / clock / cylinder / globe). Every path
+ * here is our own drawing (clean-room), sized 18px to match the trial's rows.
+ */
+function categoryGlyph(category: string): React.ReactElement | null {
+  const frame = { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': true } as const;
+  switch (category) {
+    case 'Statistical':
+      return (
+        <svg {...frame}>
+          <path d="M3 2.5v12h12.5" fill="none" stroke="#5a6f86" strokeWidth="1.2" />
+          <path d="M4.5 12 7 8.5l2.5 2L14 4.5" fill="none" stroke="#c3372b" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'Engineering':
+      return (
+        <svg {...frame}>
+          <path d="M9 2.5 4.5 15M9 2.5 13.5 15" fill="none" stroke="#c3372b" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M6.4 10.2h5.2" fill="none" stroke="#c3372b" strokeWidth="1.1" />
+          <circle cx="9" cy="3.1" r="1.5" fill="#3b5f8a" />
+        </svg>
+      );
+    case 'Information':
+      return (
+        <svg {...frame}>
+          <circle cx="9" cy="9" r="6.2" fill="#eef3fa" stroke="#2f6fb5" strokeWidth="1.4" />
+          <path d="M9 5.6V9l2.4 1.7" fill="none" stroke="#2f6fb5" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'Database':
+      return (
+        <svg {...frame}>
+          <path d="M4 4.6c0-1.2 2.2-2.1 5-2.1s5 .9 5 2.1v8.8c0 1.2-2.2 2.1-5 2.1s-5-.9-5-2.1z" fill="#dfeaf7" stroke="#2f6fb5" strokeWidth="1.2" />
+          <path d="M4 7.9c0 1.2 2.2 2.1 5 2.1s5-.9 5-2.1M4 11.4c0 1.2 2.2 2.1 5 2.1s5-.9 5-2.1" fill="none" stroke="#2f6fb5" strokeWidth="1" />
+        </svg>
+      );
+    case 'Web':
+      return (
+        <svg {...frame}>
+          <circle cx="9" cy="9" r="6.2" fill="#e8f1fb" stroke="#2f6fb5" strokeWidth="1.3" />
+          <path d="M9 2.8c-2.1 1.7-3.1 4-3.1 6.2S6.9 13.5 9 15.2c2.1-1.7 3.1-4 3.1-6.2S11.1 4.5 9 2.8zM3 9h12" fill="none" stroke="#2f6fb5" strokeWidth="1" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
 function FunctionGalleryMenu({
   command,
   left,
@@ -571,9 +726,10 @@ function FunctionGalleryMenu({
             }
           >
             <div className="gc-designer-ribbon-list-item-left">
-              {/* TASK 153 (DPR3 pair): the trial's More Functions category rows show NO leading
-                glyph — blank icon slot only (the fx icon belongs to the Insert Function button). */}
-              <div className="gc-designer-ribbon-icon" />
+              {/* TASK 159 (`.probe/t159/w14-official-morefn.png`): the trial draws an 18px glyph per
+                *  category (line chart, calipers, clock, cylinder, globe). Our own SVGs, same size
+                *  and meaning; the old "no glyph" reading (TASK 153) was a text-probe blind spot. */}
+              <div className="gc-designer-ribbon-icon">{categoryGlyph(entry.category)}</div>
             </div>
             <div className="gc-designer-ribbon-list-item-center">
               <div className="gc-designer-ribbon-text">
@@ -839,111 +995,189 @@ function PasteGalleryMenu({
 }
 
 /**
- * Page Setup "Margins" gallery (trial layout): one row per preset with a page
- * thumbnail showing the margin rules, the preset name and the six values in a
- * two-column grid; separator + "Custom Margins..." row at the bottom.
+ * Page Setup "Margins" gallery. TASK 160 (`.probe/t160` re-probe, both sides): the trial
+ * paints the WHOLE card list — thumbnails, preset names, the six-value grids and the two
+ * separator rules — into ONE canvas spread-template row (260x255, three 85 px cards), so
+ * the gallery carries no DOM text except the "Custom Margins..." row; the old DOM rows were
+ * the "visually equal, DOM-text probes differ" gap recorded by TASK 158.
+ * Measured law (light/dark): page frame x 19..56, y rel 13..68, 1 px #666666, white interior;
+ * blue margin rules #81BEFC at round(inches x 11.43) px inside the frame edges; the ACTIVE
+ * preset carries a selection box x 9..65, y 12..68, fill #ebebeb (dark #383838) + #969696
+ * border; hover paints a full-card band #f5f5f5 (dark #3d3d3d); canvas separators #d1d1d1
+ * (dark #666666) at y 84 and 169; name at x 75 (11 px semibold #242424, dark #ffffff), value
+ * grid columns x 75/125/171/221 with baselines rel 32/47/62 (15 px pitch).
  */
-function MarginsMenu(): React.ReactElement {
+export const MARGIN_CANVAS_W = 260;
+export const MARGIN_CANVAS_H = 255;
+export const MARGIN_CARD_H = 85;
+
+/** The trial's card law: rule offsets inside the page frame, centi-inch -> CSS px. */
+export function marginCardGeometry(values: { top: number; bottom: number; left: number; right: number; header?: number; footer?: number }): {
+  x0: number; x1: number; y0: number; y1: number; left: number; right: number; top: number; bottom: number;
+} {
+  const x0 = 19, x1 = 56, y0 = 13, y1 = 68;
+  const px = (centiInch: number): number => Math.round((centiInch / 100) * 11.43);
+  return { x0, x1, y0, y1, left: x0 + px(values.left), right: x1 - px(values.right), top: y0 + px(values.top), bottom: y1 - px(values.bottom) };
+}
+
+type MarginPalette = { bg: string; hover: string; selFill: string; selLine: string; sep: string; frame: string; page: string; ink: string; rule: string };
+
+export function paintMarginsCards(
+  canvas: HTMLCanvasElement,
+  presets: Array<{ name: string; values: { top: number; bottom: number; left: number; right: number; header: number; footer: number } }>,
+  labels: string[][][],
+  activeIndex: number,
+  hoveredIndex: number,
+  dark: boolean,
+): void {
+  const pal: MarginPalette = dark
+    ? { bg: '#292929', hover: '#3d3d3d', selFill: '#383838', selLine: '#969696', sep: '#666666', frame: '#666666', page: '#ffffff', ink: '#ffffff', rule: '#81befc' }
+    : { bg: '#ffffff', hover: '#f5f5f5', selFill: '#ebebeb', selLine: '#969696', sep: '#d1d1d1', frame: '#666666', page: '#ffffff', ink: '#242424', rule: '#81befc' };
+  const height = presets.length * MARGIN_CARD_H;
+  paintCanvas(canvas, (ctx) => {
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, MARGIN_CANVAS_W, height);
+    presets.forEach((preset, index) => {
+      const top = index * MARGIN_CARD_H;
+      if (hoveredIndex === index) {
+        ctx.fillStyle = pal.hover;
+        ctx.fillRect(0, top, MARGIN_CANVAS_W, MARGIN_CARD_H);
+      }
+      if (activeIndex === index) {
+        ctx.fillStyle = pal.selFill;
+        ctx.fillRect(9, top + 12, 57, 57);
+        ctx.fillStyle = pal.selLine;
+        ctx.fillRect(9, top + 12, 57, 1);
+        ctx.fillRect(9, top + 68, 57, 1);
+        ctx.fillRect(9, top + 12, 1, 57);
+        ctx.fillRect(65, top + 12, 1, 57);
+      }
+      const g = marginCardGeometry(preset.values);
+      ctx.fillStyle = pal.page;
+      ctx.fillRect(g.x0, top + g.y0, g.x1 - g.x0 + 1, g.y1 - g.y0 + 1);
+      ctx.fillStyle = pal.frame;
+      ctx.fillRect(g.x0, top + g.y0, g.x1 - g.x0 + 1, 1);
+      ctx.fillRect(g.x0, top + g.y1, g.x1 - g.x0 + 1, 1);
+      ctx.fillRect(g.x0, top + g.y0, 1, g.y1 - g.y0 + 1);
+      ctx.fillRect(g.x1, top + g.y0, 1, g.y1 - g.y0 + 1);
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(g.left, top + g.y0 + 1, 1, g.y1 - g.y0 - 1);
+      ctx.fillRect(g.right, top + g.y0 + 1, 1, g.y1 - g.y0 - 1);
+      ctx.fillRect(g.x0 + 1, top + g.top, g.x1 - g.x0 - 1, 1);
+      ctx.fillRect(g.x0 + 1, top + g.bottom, g.x1 - g.x0 - 1, 1);
+      if (/Custom/.test(preset.name)) {
+        /* The trial's Custom card: a 5-point star outline drawn on the page centre
+           (measured: 14x16 px, centre rel (38, 36.5)) — our own star path. */
+        ctx.strokeStyle = pal.frame;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let point = 0; point < 10; point++) {
+          const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+          const radius = point % 2 === 0 ? 8 : 3.4;
+          const x = 38 + Math.cos(angle) * radius;
+          const y = top + 36.5 + Math.sin(angle) * radius;
+          if (point === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = pal.ink;
+      ctx.font = '600 11px Calibri, Carlito, sans-serif';
+      ctx.fillText(preset.name, 75, top + 14);
+      ctx.font = '11px Calibri, Carlito, sans-serif';
+      const rows = labels[index] ?? [];
+      rows.forEach((pair, rowIndex) => {
+        const baseline = top + 32 + rowIndex * 15;
+        ctx.fillText(pair[0], 75, baseline);
+        ctx.fillText(pair[1], 125, baseline);
+        ctx.fillText(pair[2], 171, baseline);
+        ctx.fillText(pair[3], 221, baseline);
+      });
+    });
+    ctx.fillStyle = pal.sep;
+    for (let line = 1; line < presets.length; line++) ctx.fillRect(0, line * MARGIN_CARD_H - 1, MARGIN_CANVAS_W, 1);
+  });
+}
+
+export function MarginsMenu(): React.ReactElement {
   const d = useDesigner();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [hovered, setHovered] = useState(-1);
+  const sheet = d.getWorkbook().getActiveSheet() as never;
+  const presetName = currentMarginPreset(sheet);
   const presets = (["Normal", "Wide", "Narrow"] as const).map((name) => ({
     name,
-    command: `margin${name}`,
+    command: name,
     values: MARGIN_PRESETS[name],
   }));
-  const inch = (value: number): string => `${(value / 100).toString()}"`;
+  /* TASK 160 (`.probe/t160` trial probe): when the sheet's margins match no preset the trial
+   * appends a 4th "Custom Margins" card (canvas 260x340) — the star-icon page, the sheet's own
+   * values, and the selection box (it IS the active state). Clicking it closes the menu and
+   * changes nothing (measured: margins unchanged, no dialog). The trial's NaN value spellings
+   * after a partial `margin({left})` set are a trial data quirk, not copied. */
+  const customValues = presetName === "Custom" ? printInfoInternals(printInfoOf(sheet))._marginEffective() as { top: number; bottom: number; left: number; right: number; header: number; footer: number } : null;
+  const cards = customValues
+    ? [...presets, { name: "Custom Margins", command: "", values: customValues }]
+    : presets;
+  const activeIndex = cards.findIndex((card) => card.name === (presetName === "Custom" ? "Custom Margins" : presetName));
+  const canvasHeight = cards.length * MARGIN_CARD_H;
+  const inch = (value: number): string => `${(Number(value) / 100).toString()}"`;
   const run = (preset: string): void => {
-    d.executeCommand("marginSelector", "marginSelector", preset);
+    if (preset) d.executeCommand("marginSelector", "marginSelector", preset);
     d.openMenu = null;
     d.invalidate();
   };
+  const cardAt = (event: React.MouseEvent): number => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const index = Math.floor((event.clientY - rect.top) / MARGIN_CARD_H);
+    return index >= 0 && index < cards.length ? index : -1;
+  };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dark = !!canvas.closest('[data-theme="dark"]');
+    const labelRows = cards.map((card) => [
+      [mt(d, "top", "Top:"), inch(card.values.top), mt(d, "bottom", "Bottom:"), inch(card.values.bottom)],
+      [mt(d, "left", "Left:"), inch(card.values.left), mt(d, "right", "Right:"), inch(card.values.right)],
+      [mt(d, "header", "Header:"), inch(card.values.header), mt(d, "footer", "Footer:"), inch(card.values.footer)],
+    ]);
+    paintMarginsCards(canvas, cards, labelRows, activeIndex, hovered, dark);
+  });
   return (
-    <div className="gc-designer-ribbon-menu-list sd-margins-menu">
-      {presets.map((preset) => (
-        <div
-          key={preset.name}
-          className="sd-margins-item"
-          role="menuitem"
-          aria-label={mt(d, `margin${preset.name}`, preset.name)}
-          title={mt(d, `margin${preset.name}`, preset.name)}
-          data-command={`menu.${preset.command}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            run(preset.name);
-          }}
-        >
-          <div className="sd-margins-thumb" aria-hidden="true">
-            {/* TASK 69: the trial draws a page frame with the margin rules crossing the page. */}
-            <svg
-              className="sd-margins-svg"
-              width="34"
-              height="46"
-              viewBox="0 0 34 46"
-              role="presentation"
-            >
-              <rect
-                x={2}
-                y={2}
-                width={30}
-                height={42}
-                fill="#ffffff"
-                stroke="#8a8a8a"
-                strokeWidth={1.44}
-              />
-              <path
-                d={`M${2 + (preset.values.left / 100) * (30 / 8.5)} 2V44`}
-                stroke="#7fa9de"
-                strokeWidth={1.01}
-                fill="none"
-              />
-              <path
-                d={`M${2 + 30 - (preset.values.right / 100) * (30 / 8.5)} 2V44`}
-                stroke="#7fa9de"
-                strokeWidth={1.01}
-                fill="none"
-              />
-              <path
-                d={`M2 ${2 + (preset.values.top / 100) * (42 / 11)}H32`}
-                stroke="#7fa9de"
-                strokeWidth={1.01}
-                fill="none"
-              />
-              <path
-                d={`M2 ${2 + 42 - (preset.values.bottom / 100) * (42 / 11)}H32`}
-                stroke="#7fa9de"
-                strokeWidth={1.01}
-                fill="none"
-              />
-            </svg>
-          </div>
-          {/* 1px label hit-target (TASK 51): a real clickable element carrying the preset name so
-              tests/users can address the card by caption, like the trial addresses its canvas rows. */}
-          <span
-            className="gc-designer-ribbon-list-item-container sd-gallery-hit"
-            aria-hidden="true"
-          >
-            {mt(d, `margin${preset.name}`, preset.name)}
-          </span>
-          <div className="sd-margins-info">
-            <div className="sd-margins-name">
-              {mt(d, `margin${preset.name}`, preset.name)}
-            </div>
-            <div className="sd-margins-grid">
-              <span>{mt(d, "top", "Top:")}</span>
-              <span>{inch(preset.values.top)}</span>
-              <span>{mt(d, "bottom", "Bottom:")}</span>
-              <span>{inch(preset.values.bottom)}</span>
-              <span>{mt(d, "left", "Left:")}</span>
-              <span>{inch(preset.values.left)}</span>
-              <span>{mt(d, "right", "Right:")}</span>
-              <span>{inch(preset.values.right)}</span>
-              <span>{mt(d, "header", "Header:")}</span>
-              <span>{inch(preset.values.header)}</span>
-              <span>{mt(d, "footer", "Footer:")}</span>
-              <span>{inch(preset.values.footer)}</span>
-            </div>
-          </div>
-        </div>
-      ))}
+    /* TASK 160 (`.probe/t160` geometry, both sides): trial stack inside the 270x302 popup is
+     * canvas 260x255 + 1 px gap + 3 px separator + 1 px gap + 30 px Custom Margins row. The
+     * shared menu-list CSS carries a 2 px block padding; zero it for this gallery so the
+     * popup's own 5/7 px insets produce the trial's exact 302 px height. */
+    <div className="gc-designer-ribbon-menu-list sd-margins-menu sd-margins-gallery" role="menu" style={{ padding: 0 }}>
+      {/* Trial scaffolding (probed live): the cards live in a spread-template container whose
+          canvas sits in a TABLE/TR/TD row; DOM-text probes of the gallery therefore see no
+          preset captions on EITHER side. */}
+      <div className="gc-designer-component-spread-template-container gc-designer-list-content-item-focusable gc">
+        <table style={{ borderCollapse: "collapse", borderSpacing: 0, lineHeight: 0 }}>
+          <tbody>
+            <tr>
+              <td style={{ padding: 0 }}>
+                <canvas
+                  ref={canvasRef}
+                  className="gc-designer-margins-canvas"
+                  data-w={MARGIN_CANVAS_W}
+                  data-h={canvasHeight}
+                  style={{ width: MARGIN_CANVAS_W, height: canvasHeight, display: "block" }}
+                  onMouseMove={(event) => setHovered(cardAt(event))}
+                  onMouseLeave={() => setHovered(-1)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const index = cardAt(event);
+                    if (index >= 0) run(cards[index].command);
+                  }}
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div className="gc-designer-ribbon-separator-horizontal" />
       <div
         className="gc-designer-ribbon-list-item-container gc-designer-combo-icon-item gc-designer-list-content-item-focusable"
@@ -1742,7 +1976,8 @@ function CustomTableThemeTile({
   const d = useDesigner();
   return (
     <div
-      className="gc-designer-gallery-tile gc-designer-table-tile gc-designer-custom-table-tile"
+      className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-gallery-tile gc-designer-table-tile gc-designer-custom-table-tile"
+      role="menuitemradio"
       title={name}
       data-value={name}
       onClick={() => {
@@ -1771,7 +2006,12 @@ function TableThemeTile({ theme }: { theme: string }): React.ReactElement {
   const classes = `gc-designer-table-preview ${theme}${solidHeader ? " sd-solid-header" : ""}${n % 3 === 1 ? " sd-col-bands" : ""}`;
   return (
     <div
-      className="gc-designer-gallery-tile gc-designer-table-tile"
+      /* TASK 156 item 4 (`.probe/t156/dbg-tt.mjs`, official DOM): the trial's style-gallery tiles
+       * are focusable `gc-list-control-item gc-designer-list-content-item-focusable` rows with
+       * role=menuitemradio; our own tile classes keep the measured look (sizes re-pinned in
+       * styles.css so the shared list-item rule cannot shrink them). */
+      className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-gallery-tile gc-designer-table-tile"
+      role="menuitemradio"
       title={display}
       data-value={theme}
       onClick={() => {
@@ -1980,7 +2220,7 @@ function CellStylesGallery(): React.ReactElement {
   const cs = (en: string): string =>
     localizedText(d.resources, en, "ribbon.cellStyles");
   return (
-    <div className="gc-designer-gallery gc-designer-cell-styles-gallery">
+    <div className="gc-designer-gallery gc-designer-cell-styles-gallery gc-designer-list">
       {custom.length > 0 && (
         <div key="Custom" className="gc-designer-gallery-section">
           <div className="gc-designer-gallery-title">
@@ -2043,7 +2283,7 @@ function CellStylesGallery(): React.ReactElement {
               return (
                 <div
                   key={style.name}
-                  className={`gc-designer-cell-style-tile${style.kind === "cellType" ? " gc-designer-cell-type-tile" : ""}`}
+                  className={`gc-list-control-item gc-cell-style-symbol gc-designer-list-content-item-focusable gc-designer-cell-style-tile${["Title", "Heading 1"].includes(style.name) ? " gc-cell-style-symbol-tall" : ""}${style.kind === "cellType" ? " gc-designer-cell-type-tile" : ""}`}
                   title={cs(style.display ?? style.name)}
                   data-value={payload}
                   onClick={() => apply(payload)}
@@ -2406,6 +2646,7 @@ export function ConditionalFormattingFlyout({
     name: string,
     key: React.Key,
     preview: React.ReactNode,
+    command = name,
   ): React.ReactElement => (
     <div
       key={key}
@@ -2413,10 +2654,10 @@ export function ConditionalFormattingFlyout({
       role="menuitem"
       aria-label={name}
       title={name}
-      data-command={`menu.${name}`}
+      data-command={`menu.${command}`}
       onClick={(event) => {
         event.stopPropagation();
-        run(name);
+        run(command);
       }}
     >
       {preview}
@@ -2515,7 +2756,15 @@ export function ConditionalFormattingFlyout({
                 ))}
               </svg>
             );
-            return tile(`${label} Data Bar`, label, preview);
+            return tile(
+              `${label} Data Bar`,
+              label,
+              preview,
+              // TASK 156 item 7 (`.probe/t157/sweepH.mjs`): the trial applies the data bar at once
+              // (`ruleType 12`, color `blue` for the first tile); the accessible name follows the
+              // trial (`Blue Data Bar`) while the command is our `applyDataBar` action.
+              `${kind === 'gradientFill' ? 'gradientFill' : 'solidFill'}${label.replace(/ /g, '')}DataBar`,
+            );
           })}
         </div>
       </div>

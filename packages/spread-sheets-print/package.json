@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-print",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenSheets Print add-in for the spreadsheet workbook, drop-in for the SpreadJS print add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.print.cjs",

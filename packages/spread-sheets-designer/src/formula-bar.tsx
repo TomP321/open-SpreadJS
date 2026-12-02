@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import core from '@mescius/spread-sheets';
 import { useDesigner, useDesignerVersion } from './store.js';
-import { extendView, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.js';
+import { extendView, internals, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.js';
 import { columnName } from './app-helpers.js';
 import { definedNames } from './defined-names.js';
-import { applySelection, isDefinedNameToken, resolveReference } from './dialogs/GoToDialogs.js';
+import { applySelection, parseNameBoxEntry, resolveReference } from './dialogs/GoToDialogs.js';
 
 import { resolveText, messageText } from './resolve.js';
 
@@ -40,7 +40,7 @@ const P = (designer: { resources: Record<string, unknown> }, key: string, en: st
 
 export function FormulaBar(): React.ReactElement {
   const d = useDesigner();
-  useDesignerVersion();
+  const version = useDesignerVersion();
   // TASK 147 (official battery q7/q8-official): the bar's bottom handle drags the formula area
   // taller (free height, the text box fills it and wraps). The height lives on the Designer so
   // it survives re-renders, like the trial's.
@@ -80,6 +80,94 @@ export function FormulaBar(): React.ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const insertionNonce = useRef(0);
+  const nameBoxJustFocused = useRef(false);
+  const sheetRef = useRef(sheet);
+  sheetRef.current = sheet;
+  // Supervisor fix (2026-12-02): the event refresh below may set the SAME formula text (e.g. two
+  // empty cells of one column), which React skips — the name box then kept the previous cell
+  // (C13 -> C16 still showed "C13"). Bump a tick so every refresh re-reads the active cell.
+  const [, setRefreshTick] = useState(0);
+  /* TASK 160 (both-sides probe `t160-editor.json`): an app-driven workbook reseed (`wb.fromJSON`)
+   * discards an open cell editor silently (core `interaction._abandonEditing`) and the Designer
+   * re-renders through the `workbookReloaded` hook — no public event refreshes the bar, so on every
+   * Designer version bump the bar re-reads the active cell unless the user is mid-edit (bar focused
+   * or a cell editor open). The trial shows the NEW workbook's cell text right after the reseed. */
+  useEffect(() => {
+    if (document.activeElement === inputRef.current) return;
+    const s = sheetRef.current;
+    if (s.isEditing?.()) return;
+    setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+    setRefreshTick((tick) => tick + 1);
+  }, [version]);
+  /* TASK 156 item 3 (`.probe/t156/bar.mjs`, both sides): while the user types in a CELL, the
+   * trial's formula bar mirrors the editor text live (`=SUM(C2:C4`, `abc`), and typing in the
+   * formula bar opens/feeds the cell editor (`hello-bar` appeared in the editor while the bar
+   * kept focus). The core emits `EditChange` per keystroke and owns the bridge both ways —
+   * `startEdit` + the interaction's `updateFromFormulaBar`, exactly like the core FormulaTextBox. */
+  useEffect(() => {
+    const wb = d.getWorkbook();
+    const events = (core as unknown as { Spread: { Sheets: { Events: Record<string, string> } } }).Spread.Sheets.Events;
+    const onEditChange = (_sender: unknown, info: { editingText?: string }): void => {
+      if (typeof info?.editingText === 'string') setFormulaValue(info.editingText);
+    };
+    const refreshFromCell = (): void => {
+      const s = sheetRef.current;
+      setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+    };
+    /* The core FormulaTextBox listens to exactly this event set (a move of the active cell never
+     * reaches the Designer's render loop; the grid's Enter-move announces the NEW active cell
+     * last, via `EnterCellInternal`, after `SelectionChanged` — same event list as the core box);
+     * a focused bar is never overwritten (its own guard). */
+    const refreshEvents = [events.SelectionChanged, events.ActiveSheetChanged, events.ValueChanged, events.EnterCell, (events as Record<string, string>).EnterCellInternal, (events as Record<string, string>).ActiveSheetChangedInternal].filter(Boolean);
+    const onRefresh = (): void => {
+      if (document.activeElement === inputRef.current) return;
+      // While a cell editor is open the text belongs to the editor (mirrored via EditChange);
+      // pointing moves the selection but must not replace it with the cell underneath.
+      if (sheetRef.current.isEditing?.()) return;
+      refreshFromCell();
+      setEditing(false);
+      setRefreshTick((tick) => tick + 1);
+    };
+    wb.bind(events.EditChange, onEditChange);
+    wb.bind(events.EditEnded, onRefresh);
+    for (const event of refreshEvents) wb.bind(event, onRefresh);
+    return () => {
+      wb.unbind(events.EditChange, onEditChange);
+      wb.unbind(events.EditEnded, onRefresh);
+      for (const event of refreshEvents) wb.unbind(event, onRefresh);
+    };
+  }, [d]);
+  const mirrorToEditor = (value: string, el: HTMLInputElement | HTMLTextAreaElement): void => {
+    const s = sheetRef.current;
+    if (s.isEditing?.()) {
+      internals(s)._view()?.interaction?.updateFromFormulaBar?.(value, el, el.selectionStart ?? value.length);
+      el.focus();
+    } else {
+      s.startEdit?.(false, value);
+      internals(s)._view()?.interaction?.updateFromFormulaBar?.(value, el, el.selectionStart ?? value.length);
+      el.focus();
+    }
+  };
+  const commitFromBar = (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, move: 'down' | 'right'): void => {
+    const s = sheetRef.current;
+    if (s.isEditing?.()) {
+      // The editor is open (mirrored): commit through it (Enter in the bar commits + moves, trial t6).
+      s.endEdit(false);
+      const r = Math.max(0, s.getActiveRowIndex()), c = Math.max(0, s.getActiveColumnIndex());
+      const targetRow = move === 'down' ? Math.min(r + 1, s.getRowCount() - 1) : r;
+      const targetCol = move === 'right' ? Math.min(c + 1, s.getColumnCount() - 1) : c;
+      const view = internals(s);
+      if (view._userSetActiveCell) view._userSetActiveCell(targetRow, targetCol);
+      else s.setActiveCell(targetRow, targetCol);
+      d.invalidate();
+    } else {
+      d.commitFormula(formulaValue, move);
+    }
+    // A focused bar is skipped by the event refresh (core FormulaTextBox rule) — re-read now.
+    setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+    setEditing(false);
+    event.currentTarget.blur();
+  };
   // TASK 147 (battery nameBox.typedInvalid): the trial restores the box to the text it SHOWED
   // before the invalid edit (which can be a defined NAME like "MyName", not the cell reference),
   // so the last committed box text is tracked separately from the recomputed display name.
@@ -135,6 +223,11 @@ export function FormulaBar(): React.ReactElement {
                 aria-expanded={namesOpen}
                 aria-autocomplete="list"
                 onChange={(event) => setNameValue(event.target.value)}
+                /* TASK 159 (name box probe `.probe/f159/nb9o.mjs`): clicking into the trial's name box selects its whole
+                   text (selection 0..len right after the click), so typing replaces the reference. */
+                onFocus={(event) => { nameBoxJustFocused.current = true; event.currentTarget.select(); }}
+                onBlur={() => { nameBoxJustFocused.current = false; }}
+                onMouseUp={(event) => { if (nameBoxJustFocused.current) { nameBoxJustFocused.current = false; event.preventDefault(); } }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     // TASK 147 (official battery nameBox): an entry that resolves to a reference or
@@ -143,9 +236,19 @@ export function FormulaBar(): React.ReactElement {
                     // genuinely invalid entry ("nope!!") alerts "You must enter a valid reference…"
                     // and restores the box to the text it showed before the edit.
                     event.preventDefault(); // the alert's auto-focused OK must not eat this Enter
-                    if (!d.commitReference(nameValue) && !isDefinedNameToken(nameValue)) {
+                    // TASK 161 (`.probe/t161/nb3.mjs`): after a plain reference (`b2:c4`, `$B$2`, `C:E`) the trial's box shows the
+                    // ACTIVE CELL address (B2 / B2 / C1), not the typed text; a defined name keeps its text.
+                    const plainReference = !!parseNameBoxEntry(d, nameValue) || (() => { const target = resolveReference(d, nameValue); return !!target && !target.name; })();
+                    if (!d.commitReference(nameValue)) {
                       d.showMessageBox(messageText(d, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(d, 'designerDialogTitle', 'SpreadJS Designer'), 3);
                       setNameValue(committedName.current);
+                    } else if (nameValue === '') {
+                      // TASK 159: an empty entry (silent no-op) never becomes the restore text
+                    } else if (plainReference) {
+                      const now = d.getWorkbook().getActiveSheet();
+                      const address = `${columnName(Math.max(0, now.getActiveColumnIndex()))}${Math.max(0, now.getActiveRowIndex()) + 1}`;
+                      committedName.current = address;
+                      setNameValue(address);
                     } else {
                       committedName.current = nameValue;
                     }
@@ -182,8 +285,8 @@ export function FormulaBar(): React.ReactElement {
             <div className="gc-designer-formula-bar-button-group">
               {/* TASK 130 (official AX): trial fx buttons announce "Cancel Edit" / "Commit Edit" /
                   "Insert Function" (aria-label), while their tooltips keep the short strings. */}
-              <button className="gc-designer-formula-button cancel" aria-label={P(d, 'cancelEdit', 'Cancel Edit')} title={resolveText('${res.cancel}', d.resources) || 'Cancel'} onClick={() => { setFormulaValue(formula); setEditing(false); }}>×</button>
-              <button className="gc-designer-formula-button commit" aria-label={P(d, 'commitEdit', 'Commit Edit')} title={P(d, 'enter', 'Enter')} onClick={() => { d.commitFormula(formulaValue); setEditing(false); }}>✓</button>
+              <button className="gc-designer-formula-button cancel" aria-label={P(d, 'cancelEdit', 'Cancel Edit')} title={resolveText('${res.cancel}', d.resources) || 'Cancel'} onClick={() => { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }}>×</button>
+              <button className="gc-designer-formula-button commit" aria-label={P(d, 'commitEdit', 'Commit Edit')} title={P(d, 'enter', 'Enter')} onClick={() => { if (sheet.isEditing?.()) sheet.endEdit(false); else d.commitFormula(formulaValue); setEditing(false); }}>✓</button>
               <button className="gc-designer-formula-button fx" aria-label={P(d, 'insertFunction', 'Insert Function')} title={P(d, 'insertFunction', 'Insert Function')} onClick={() => d.showInsertFunction()}>fx</button>
             </div>
             <div className="gc-designer-formula-bar-text-box" data-expanded={expanded || undefined}>
@@ -199,14 +302,14 @@ export function FormulaBar(): React.ReactElement {
                   value={formulaValue}
                   tabIndex={-1}
                   onFocus={() => setEditing(true)}
-                  onChange={(event) => setFormulaValue(event.target.value)}
+                  onChange={(event) => { setFormulaValue(event.target.value); mirrorToEditor(event.target.value, event.currentTarget); }}
                   onScroll={(event) => { if (layerRef.current) { layerRef.current.scrollLeft = event.currentTarget.scrollLeft; layerRef.current.scrollTop = event.currentTarget.scrollTop; } }}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') { d.commitFormula(formulaValue, 'down'); setEditing(false); event.currentTarget.blur(); }
-                    if (event.key === 'Tab') { event.preventDefault(); d.commitFormula(formulaValue, 'right'); setEditing(false); event.currentTarget.blur(); }
+                    if (event.key === 'Enter') { event.preventDefault(); commitFromBar(event, 'down'); return; }
+                    if (event.key === 'Tab') { event.preventDefault(); commitFromBar(event, 'right'); return; }
                     // TASK 147 (battery formula.afterEsc): Escape reverts the bar to the cell's real
                     // content (the trial re-reads the empty cell → ""), canceling the edit.
-                    if (event.key === 'Escape') { setFormulaValue(formula); setEditing(false); }
+                    if (event.key === 'Escape') { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }
                   }}
                   onBlur={() => { if (editing) setEditing(false); }}
                 />
@@ -219,15 +322,15 @@ export function FormulaBar(): React.ReactElement {
                      that is NOT part of the Tab order (focus arrives by click/script only). */
                   tabIndex={-1}
                   onFocus={() => setEditing(true)}
-                  onChange={(event) => setFormulaValue(event.target.value)}
+                  onChange={(event) => { setFormulaValue(event.target.value); mirrorToEditor(event.target.value, event.currentTarget); }}
                   onScroll={(event) => { if (layerRef.current) layerRef.current.scrollLeft = event.currentTarget.scrollLeft; }}
                   onKeyDown={(event) => {
                     // TASK 147 (official battery q6-official): Enter commits and moves the active
                     // cell DOWN (A21 -> A22, focus back to the grid), Tab commits and moves it
                     // RIGHT (A22 -> B22); Escape cancels the edit and reverts the bar to the cell.
-                    if (event.key === 'Enter') { d.commitFormula(formulaValue, 'down'); setEditing(false); event.currentTarget.blur(); }
-                    if (event.key === 'Tab') { event.preventDefault(); d.commitFormula(formulaValue, 'right'); setEditing(false); event.currentTarget.blur(); }
-                    if (event.key === 'Escape') { setFormulaValue(formula); setEditing(false); }
+                    if (event.key === 'Enter') { event.preventDefault(); commitFromBar(event, 'down'); return; }
+                    if (event.key === 'Tab') { event.preventDefault(); commitFromBar(event, 'right'); return; }
+                    if (event.key === 'Escape') { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }
                   }}
                   onBlur={() => { if (editing) setEditing(false); }}
                 />

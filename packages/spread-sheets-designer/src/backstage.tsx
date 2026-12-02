@@ -316,8 +316,9 @@ export function Backstage(): React.ReactElement {
   };
 
   /** TASK 128 (probes 16/25): like the trial, every File ▸ Export action first opens the
-   *  "Save File" dialog (name + file type) and only then downloads. */
-  const runExport = async (kind: 'excel' | 'csv' | 'json' | 'javascript', flags: Record<string, unknown> = {}): Promise<void> => {
+   *  "Save File" dialog (name + file type) and only then downloads. TASK 159: the trial's
+   *  PDF button goes through the same dialog (probe `.probe/t159/w1-file.json`). */
+  const runExport = async (kind: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf', flags: Record<string, unknown> = {}): Promise<void> => {
     const saved = await d.openSaveFileDialog(kind);
     if (!saved) return;
     await exportWorkbook(d, kind, { ...flags, fileName: saved.fileName, excelFileType: saved.excelFileType });
@@ -516,7 +517,7 @@ export function Backstage(): React.ReactElement {
                   </select>
                 </label>
                 <div className="gc-designer-backstage-actions">
-                  <BigAction icon="file-menu-export" label={bs('exportPdfButton', 'Export PDF File')} onClick={() => void exportWorkbook(d, 'pdf', { ...pdfMeta, sheet: pdfSheet })} />
+                  <BigAction icon="file-menu-export" label={bs('exportPdfButton', 'Export PDF File')} onClick={() => void runExport('pdf', { ...pdfMeta, sheet: pdfSheet })} />
                 </div>
               </>}
               {exportKind === 'json' && <>

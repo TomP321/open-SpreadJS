@@ -374,6 +374,46 @@ export class Outline {
     this.items = next;
     this.invalidateTree();
   }
+  /**
+   * TASK 158 (trial `.probe/t158/v5-strip4.json`): the groups that own a strip button.
+   * The trial does NOT hang a button on every equal-level run — a run whose following
+   * row is DEEPER is only part of a larger group. A level's group starts at a row whose
+   * level is exactly that level and runs while the rows are at least that deep; its
+   * summary row is the first shallower row after it. Several levels can share one
+   * summary row (nested groups), and then the trial paints/hits/clicks a SINGLE button
+   * for the shallowest of them (`rg` at summary 4 reported `level: 0`, and clicking it
+   * collapsed rows 1-3, not just the inner 2-3).
+   */
+  _groups(): { start: number; end: number; level: number; summary: number }[] {
+    const max = this.getMaxLevel();
+    const all: { start: number; end: number; level: number; summary: number }[] = [];
+    for (let level = 0; level <= max; level++) {
+      let index = 0;
+      while (index < this.items.length) {
+        const item = this.items[index];
+        if (!item || item.level !== level) { index++; continue; }
+        let end = index;
+        while (end + 1 < this.items.length && (this.items[end + 1]?.level ?? -1) >= level) end++;
+        all.push({ start: index, end, level, summary: end + 1 });
+        index = end + 1;
+      }
+    }
+    const bySummary = new Map<number, { start: number; end: number; level: number; summary: number }>();
+    for (const group of all.sort((a, b) => a.summary - b.summary || a.level - b.level)) {
+      if (!bySummary.has(group.summary)) bySummary.set(group.summary, group);
+    }
+    return [...bySummary.values()].sort((a, b) => a.summary - b.summary);
+  }
+  /**
+   * TASK 158 (trial outline strip level buttons, `.probe/t158/v5-strip4.json`): the strip's
+   * `1`, `2`, … buttons show that outline level — groups deeper than or at the button are
+   * collapsed, shallower ones expanded ("1" collapses everything, "2" keeps the level-1
+   * group hidden but the level-0 groups open, exactly like the trial's clicks).
+   */
+  _showLevel(level: number): void {
+    const max = this.getMaxLevel();
+    for (let value = 0; value <= max; value++) this.expand(value, value < level);
+  }
   /** Group runs used for rendering; collapse state does not split a group. */
   _runs(): GroupRun[] {
     const runs: GroupRun[] = [];

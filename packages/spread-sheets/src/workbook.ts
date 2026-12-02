@@ -183,6 +183,7 @@ export class Workbook {
       set: (target, key, value) => {
         Reflect.set(target, key, value);
         if (key === 'referenceStyle' || key === 'allowDynamicArray') this.calc?.optionsChanged();
+        if (key === 'calculationMode') this.applyCalculationMode();
         this.invalidateLayout();
         return true;
       },
@@ -204,6 +205,7 @@ export class Workbook {
       registerWorkbookHost(this.host, this);
     }
     this.calc = new CalcEngine(this);
+    this.applyCalculationMode();
     this.manager = new CommandManager(this);
     // Built-in `GC.Spread.Sheets.Commands` constants (TASK 44): registered at
     // workbook level so `commandManager().execute({ cmd })` works headless;
@@ -741,9 +743,10 @@ export class Workbook {
   getActiveSheetIndex(): number {
     return this.active;
   }
-  setActiveSheet(sheet: string | number | Worksheet): void {
-    // Official accepts a name, an index or a Worksheet instance at runtime.
-    const index = typeof sheet === 'number' ? sheet : typeof sheet === 'string' ? this.getSheetIndex(sheet) : this.sheets.indexOf(sheet);
+  setActiveSheet(sheet: string): void {
+    // TASK 158 trial parity: the trial activates by sheet NAME only — a Worksheet
+    // object or an index is silently ignored (`.probe/t158/probe-sas.js`).
+    const index = typeof sheet === 'string' ? this.getSheetIndex(sheet) : -1;
     if (index >= 0) this.setActiveSheetIndex(index);
   }
   setActiveSheetIndex(index: number): void {
@@ -758,6 +761,9 @@ export class Workbook {
   _setActiveSheetIndex(index: number, silent: boolean): void {
     if (this.destroyed) return; // TASK 127: a no-op after destroy in the reference, not a throw.
     if (!Number.isInteger(index) || index < 0 || index >= this.sheets.length || index === this.active) return;
+    // TASK 157 (`.probe/t157/k2f-hide-rule.mjs`): the trial ignores an activation of a HIDDEN
+    // sheet — `setActiveSheetIndex(hiddenIndex)` leaves the previous active sheet in place.
+    if (!this.sheets[index].settings.visible) return;
     const oldSheet = this.getActiveSheet(),
       newSheet = this.getSheet(index);
     if (!silent) {
@@ -776,6 +782,11 @@ export class Workbook {
     if (oldSheet) oldSheet._openDefaultNodes();
     this._syncSheetSelection();
     if (!silent) this._emit(Events.ActiveSheetChanged, { oldSheet, newSheet });
+    /* TASK 157 (`.probe/t157/k6c-namebox.mjs`): the trial's Ctrl+PgUp/PgDn switch is silent on the
+     * PUBLIC events (TASK 138) yet the Designer chrome — name box and formula bar — still follows
+     * the new sheet's active cell, so the notification travels on the internal event the hosted
+     * UI listens to (the core's own `EnterCellInternal` plays the same role for a cell move). */
+    this._emit(Events.ActiveSheetChangedInternal, { oldSheet, newSheet });
     this.renderer?.a11ySync(); // TASK 130: announce the new sheet's active cell for screen readers
     this.repaint();
   }
@@ -909,7 +920,8 @@ export class Workbook {
     // Workbook scope enforces the same rules as the sheet scope, including case-insensitive uniqueness.
     const taken = this.names.get(key);
     if (taken) throw new Error(INVALID_CUSTOM_NAME);
-    const info = new NameInfo(name, normalizeNameFormula(formula.replace(/^=/, ''), nameR1c1), baseRow, baseCol, comment, isReadOnly);
+    const info = new NameInfo(name, normalizeNameFormula(formula.replace(/^=/, ''), nameR1c1, () => this.sheets.map((x) => x.name())), baseRow, baseCol, comment, isReadOnly);
+    info._sheetNames = () => this.sheets.map((x) => x.name());
     info._parse = (f: string) => formulaToExpression(this, f);
     info._onRename = (previous, next) => {
       const existing = this.names.get(next.toLowerCase());
@@ -971,6 +983,14 @@ export class Workbook {
   }
   isPaintSuspended(): boolean {
     return this.batch.paint > 0;
+  }
+  /**
+   * TASK 159 (trial probe `.probe/f159/cm.mjs`, both sides): `options.calculationMode = manual (1)`
+   * stops edits from recalculating until `calculate()` (the engine keeps the dirty marks); Partial (2)
+   * behaves like Automatic; leaving Manual does not recalculate by itself.
+   */
+  private applyCalculationMode(): void {
+    this.calc?.setManual((this.options as JsonRecord).calculationMode === 1);
   }
   suspendCalcService(_ignoreDirty = false): void {
     this.batch.calc++;
@@ -1257,6 +1277,8 @@ export class Workbook {
      * the (persistent) view interaction, so the load must drop it explicitly — BEFORE
      * the teardown below (a repaint triggered while the sheets are already detached
      * reads `getActiveRowIndex` off the dead active sheet). */
+    (this as unknown as { _renderer?: () => { interaction?: { _clearClipboard?: () => void; _abandonEditing?: () => void } } | undefined })
+      ._renderer?.()?.interaction?._abandonEditing?.();
     (this as unknown as { _renderer?: () => { interaction?: { _clearClipboard?: () => void } } | undefined })
       ._renderer?.()?.interaction?._clearClipboard?.();
     try {
@@ -1545,6 +1567,11 @@ export class Workbook {
       this._jsonLoading = false;
       this.resumeEvent();
       this.resumePaint();
+      // TASK 160 (both-sides probe `t160-editor.json`): after a workbook reseed the trial's
+      // formula bar / status bar immediately show the NEW sheet state (bar text 'old', status
+      // Ready). The load announces no public events, so the host UI learns through this hook —
+      // the Designer installs `workbookReloaded` and re-renders.
+      (this as unknown as { _hooks?: { workbookReloaded?: () => void } })._hooks?.workbookReloaded?.();
     }
   }
   /** Rebuild `sheet.pivotTables` from the serialized trial-shape entries. */

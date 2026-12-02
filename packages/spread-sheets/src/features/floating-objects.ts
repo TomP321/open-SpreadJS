@@ -133,6 +133,17 @@ export class FloatingObject {
         const up = () => { element.removeEventListener('pointermove', move); element.removeEventListener('pointerup', up); this._sheet?._emit(dir ? Events.FloatingObjectChanged : Events.FloatingObjectChanged, { sheet: this._sheet, floatingObject: this, propertyName: dir ? 'size' : 'position' }); };
         element.addEventListener('pointermove', move); element.addEventListener('pointerup', up);
       });
+      // TASK 158 (battery `shape_text`): double-clicking a text-bearing shape opens the trial's
+      // inline shape editor. The host lives in the floating layer — a sibling branch of the grid
+      // canvas — so the overlay's own `dblclick` listener can never see the gesture; the host
+      // announces it. The Designer owns the editor and guards `text`/`lockText` itself, pictures
+      // and charts simply carry no text accessors and stay inert here.
+      this.element.addEventListener('dblclick', event => {
+        if (event.button !== 0) return;
+        if (typeof (this as { text?: unknown }).text !== 'function') return;
+        if ((this as { lockText?: () => boolean }).lockText?.()) return;
+        this._sheet?._emit(Events.ShapeDoubleClickInternal, { sheet: this._sheet, sheetName: this._sheet.sheetName });
+      });
       // TASK 116: the object owns the key (stopPropagation) so the sheet's own Delete path
       // (clear the selected cells) does not also run for it.
       this.element.addEventListener('keydown', e => {

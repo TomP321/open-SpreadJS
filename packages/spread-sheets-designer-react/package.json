@@ -1,6 +1,6 @@
 {
   "name": "@opensheets/spread-sheets-designer-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React wrapper component for the OpenSheets Designer control.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.designer.react.cjs",

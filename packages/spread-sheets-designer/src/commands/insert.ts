@@ -359,10 +359,11 @@ export const COMBO_CHART_PLAN: Record<string, { first: string; second: string; a
 export const chartPreviewCommands = [...Object.keys(CHART_PREVIEW_TYPE), ...Object.keys(COMBO_CHART_PLAN)];
 
 /**
- * Trial rule (TASK 60 item 2, measured through the grid selection path): the seven
- * chart-preview split buttons are enabled when the selection covers more than one cell —
- * even a fully empty block — or when its single cell holds a value. A single empty cell
- * greys all of them out. The main "Charts" launcher (`insertChart`) follows the same rule
+ * Trial rule (TASK 60 item 2 + TASK 156 `.probe/t156/dbg-chart4.mjs`, real mouse per cell):
+ * the seven chart-preview split buttons are enabled when the selection covers more than one
+ * cell — even a fully empty block — or when its single cell holds ANY stored value: a cell
+ * carrying the empty STRING counts as having a value (trial ON at a `''` cell, OFF at a truly
+ * untouched cell). The main "Charts" launcher (`insertChart`) follows the same rule
  * plus the feature-presence half in `chartsFeatureAvailable` below.
  */
 export function chartPreviewEnabled(sheet: Worksheet): boolean {
@@ -370,7 +371,7 @@ export function chartPreviewEnabled(sheet: Worksheet): boolean {
     const rowCount = Math.max(1, range.rowCount), colCount = Math.max(1, range.colCount);
     if (rowCount * colCount > 1) return true;
     const value = sheet.getValue(Math.max(0, range.row), Math.max(0, range.col));
-    if (value !== null && value !== undefined && value !== '') return true;
+    if (value !== null && value !== undefined) return true;
   }
   return false;
 }

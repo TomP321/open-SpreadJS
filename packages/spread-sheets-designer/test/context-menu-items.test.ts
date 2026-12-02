@@ -269,7 +269,17 @@ describe('cell context menu and the Paste Options row (TASK 106)', () => {
     const sheet = fakeSheet({ getSelections: () => block });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('cell', 3, 11));
-    entry(items, 'Clear Contents').action();
+    entry(items, 'Filter').action();
     expect(sheet.setSelection).toHaveBeenCalledWith(3, 11, 1, 1);
+  });
+
+  it('Clear Contents INSIDE a multi-cell selection keeps it and acts on all of it (TASK 156, trial k8)', () => {
+    const sheet = fakeSheet({ getSelections: () => block });
+    const d = fakeDesigner(sheet);
+    const items = buildContextItems(d, state('cell', 3, 11)); // right-click L4, inside J4:M4
+    entry(items, 'Clear Contents').action();
+    expect(d.executeBuiltin).toHaveBeenCalledWith('clearContent');
+    expect(sheet.setSelection).not.toHaveBeenCalled();
+    expect(sheet.setActiveCell).not.toHaveBeenCalled();
   });
 });

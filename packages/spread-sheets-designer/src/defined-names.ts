@@ -30,6 +30,14 @@ export function definedNames(workbook: Workbook): DefinedNameEntry[] {
   return entries.sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0));
 }
 
+/** Excel-style sheet-reference quoting for formula text. TASK 159 trial probe
+ *  (`.probe/t159/w6-fnbattery.json` `prefill`, both sides): a plain identifier stays bare
+ *  (`Sheet1!$A$1`, `Data2!$A$1`), but a name that looks like a CELL REFERENCE (`F159`) or
+ *  contains other characters (`My Data`) is single-quoted (`'F159'!$A$1`). */
+export function quoteSheetRef(name: string): string {
+  const bare = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) && !/^[A-Za-z]{1,3}[1-9][0-9]*$/.test(name);
+  return bare ? name : `'${name.replace(/'/g, "''")}'`;
+}
 /** The trial's `Filter with:` list, in menu order, as `[stable value, label]`. */
 export const nameFilters: [value: string, label: string][] = [
   ['Clear', 'Clear Filter'], ['Workbook', 'Name Scoped to Workbook'], ['Worksheet', 'Name Scoped to Worksheet'],

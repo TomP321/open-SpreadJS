@@ -7,7 +7,7 @@ import type { DesignerApi as Designer } from './designer-api.js';
 import type GC from '@mescius/spread-sheets';
 import type { DesignerShape } from './core-internals.js';
 import { chartInternals, chartsOf, chartsNamespace, internals, shapesOf } from './core-internals.js';
-import { toA1, selectedShapes as insertSelectedShapes, applySeriesPlans } from './commands/insert.js';
+import { toA1, selectedShapes as insertSelectedShapes, applySeriesPlans, rangeToPixels } from './commands/insert.js';
 import { CHART_TYPE_CATEGORIES, CHART_TYPE_TILES, type ChartSeriesPlan } from './dialogs/ChartTypeDialogs.js';
 import { applySelectData, selectDataDraft } from './dialogs/SelectDataDialogs.js';
 import { activeRanges, activeSheet, topCell } from './commands/actions.js';
@@ -39,8 +39,27 @@ export async function placePicture(d: Designer, mode: 'in' | 'over'): Promise<vo
   const file = await pickImageFile(d);
   if (!file) return;
   if (mode === 'in') d.runUndoable('applyPictureInCell', { data: { src: file.src } });
-  else d.runUndoable('applyPicture', { data: { src: file.src } });
+  else {
+    /* TASK 158 (`.probe/t158/off3.json`): the trial inserts a PICTURE SHAPE named
+     * "Picture N" at the top-left cell + 20 px with the image's NATIVE pixel size
+     * (an 8x8 png stayed 8x8 at (20,20) — same anchoring law the paste-linked
+     * picture uses, TASK 77). `sheet.pictures` stays empty on both sides. */
+    const at = topCell(activeSheet(d));
+    const origin = rangeToPixels(activeSheet(d), { row: at.row, col: at.col, rowCount: 1, colCount: 1 });
+    const size = await naturalImageSize(file.src);
+    d.runUndoable('applyPicture', { data: { src: file.src, box: { x: origin.x + 20, y: origin.y + 20, width: size.width, height: size.height } } });
+  }
   d.invalidate();
+}
+
+/** Natural pixel size of a data-URL image; falls back to the trial's dialog default 180x140-ish box. */
+function naturalImageSize(src: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth || 100, height: img.naturalHeight || 100 });
+    img.onerror = () => resolve({ width: 100, height: 100 });
+    img.src = src;
+  });
 }
 
 /** Opens the native file picker for picture insertion; resolves with a data URL. */
@@ -408,10 +427,13 @@ export function beginShapeTextEdit(d: Designer): void {
   // accessor, and a group handle carries none either).
   if (!shape || typeof shape.text !== 'function' || typeof shape.lockText !== 'function' || shape.lockText()) return;
   const host = d.sheetHost;
+  // TASK 158 (battery `shape_text`): the floating host element is the editor's frame — it already
+  // carries the header offset, scroll and zoom (the trial opens its editor over the shape).
   const objectElement = shape.getHost()[0];
-  if (!objectElement) return;
-  const box = objectElement.getBoundingClientRect();
   const hostBox = host.getBoundingClientRect();
+  const box = objectElement
+    ? objectElement.getBoundingClientRect()
+    : { left: hostBox.left + Number(shape.x?.() ?? 0), top: hostBox.top + Number(shape.y?.() ?? 0), width: Number(shape.width?.() ?? 120), height: Number(shape.height?.() ?? 60) };
   const editor = document.createElement('div');
   editor.className = 'opensheets-shape-text-editor';
   editor.contentEditable = 'true';
@@ -429,7 +451,9 @@ export function beginShapeTextEdit(d: Designer): void {
   };
   editor.addEventListener('blur', commit);
   editor.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { editor.removeEventListener('blur', commit); editor.remove(); d._editingShapeName = null; }
+    // TASK 158 (`shape_text`): the trial KEEPS the typed text when the editor is closed with
+    // Escape, so the commit has to run there too (only the editor node is removed by hand).
+    if (event.key === 'Escape') { event.preventDefault(); editor.removeEventListener('blur', commit); commit(); }
     if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); editor.blur(); }
   });
   d.invalidate();

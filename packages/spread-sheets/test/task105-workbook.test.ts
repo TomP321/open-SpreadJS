@@ -537,9 +537,12 @@ describe('Workbook methods: remove*/repaint/resume*/save*/search/set*/startSheet
     expect(result.searchFoundFlag).toBe(GC.Spread.Sheets.Search.SearchFoundFlags.cellText);
     expect([result.foundRowIndex, result.foundColumnIndex]).toEqual([0, 0]);
   });
-  it('setActiveSheet activates a sheet object (or name)', () => {
+  it('setActiveSheet activates by name; the trial ignores a sheet object (TASK 158)', () => {
+    // Trial 19.2.5 (`.probe/t158/v11-sas.mjs`): the object form leaves the active sheet untouched.
     const wb = new Workbook(undefined, { sheetCount: 2 });
-    wb.setActiveSheet(wb.getSheet(1));
+    wb.setActiveSheet(wb.getSheet(1) as unknown as string);
+    expect(wb.getActiveSheetIndex()).toBe(0);
+    wb.setActiveSheet(wb.getSheet(1).name());
     expect(wb.getActiveSheetIndex()).toBe(1);
   });
   it('setActiveSheetIndex activates a model sheet by index (also used above)', () => {

@@ -68,4 +68,25 @@ describe('name box', () => {
     act(() => { a.isSelected(true); b.isSelected(true); designer.invalidate(); });
     expect(nameBox().value).toBe('2 Shapes');
   });
+
+  it('follows a selection move inside one column without a designer re-render (supervisor fix 2026-12-02)', () => {
+    const sheet = workbook.getActiveSheet();
+    // Only the core event fires (no designer.invalidate): C13 -> C16 are both empty cells, so the
+    // formula text does not change and the name box must still follow (it kept "C13" before).
+    act(() => { sheet.setActiveCell(12, 2); sheet.setSelection(12, 2, 1, 1); designer.invalidate(); });
+    expect(nameBox().value).toBe('C13');
+    // No designer.invalidate(): only what the core raises for the move reaches the formula bar.
+    act(() => { sheet.setActiveCell(15, 2); sheet.setSelection(15, 2, 1, 1); });
+    expect(nameBox().value).toBe('C16');
+  });
+
+  it('focusing the name box selects its whole text (trial `.probe/f159/nb9o.mjs`: selection 0..len right after the click)', () => {
+    const sheet = workbook.getActiveSheet();
+    act(() => { sheet.setActiveCell(7, 5); designer.invalidate(); }); // F8
+    const input = nameBox();
+    document.body.append(host);
+    act(() => { input.focus(); });
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 2]);
+    host.remove();
+  });
 });

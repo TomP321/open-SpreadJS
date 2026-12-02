@@ -53,6 +53,8 @@ import {
   drawVerticalTabs,
   filterButtonHit,
   outlineButtonHit,
+  outlineHit,
+  type OutlineHit,
 } from './rendering-tabs.js';
 
 export { sheetTabLabelWidth } from './rendering-tabs.js';
@@ -119,6 +121,10 @@ export class WorkbookRenderer {
   tabHits: { x: number; width: number; index: number; cross?: [number, number] }[] = [];
   copiedRange?: Range;
   currentSheet?: Worksheet;
+  /** TASK 158: sheet the current `scrollX/Y` (and `offsets` pending entry) belong to. */
+  _scrollOwner?: Worksheet;
+  /** TASK 158: the Designer installs this to show the trial's protected-cell alert. */
+  protectedCellAlert?: () => void;
   /** TASK 130: polite live region created only while `options.enableAccessibility` is on. */
   private live?: HTMLDivElement;
   offsets = new WeakMap<Worksheet, [number, number]>();
@@ -228,6 +234,8 @@ export class WorkbookRenderer {
     this.styleCache.delete(`${row}:${col}`);
     if (this.dirtyCells.length < 100) this.dirtyCells.push([row, col]); else this.fullDirty = true;
   }
+  /** The next paint redraws the whole viewport (not only the rows of `dirtyCells`): selection moves change the headers. */
+  requestFullPaint(): void { this.fullDirty = true; }
   schedule(layout = false): void {
     if (this.destroyed) return;
     this.layoutDirty ||= layout;
@@ -249,8 +257,10 @@ export class WorkbookRenderer {
     const s = this.sheet;
     if (!s) return;
     if (s !== this.currentSheet) {
-      if (this.currentSheet) this.offsets.set(this.currentSheet, [this.scrollX, this.scrollY]);
+      const owner = this._scrollOwner ?? this.currentSheet;
+      if (owner) this.offsets.set(owner, [this.scrollX, this.scrollY]);
       [this.scrollX, this.scrollY] = this.offsets.get(s) ?? [0, 0];
+      this._scrollOwner = s;
       this.currentSheet = s; this.styleCache.clear(); this.fullDirty = true;
       // TASK 138 (battery `n-ctrl-page-down`): first render of a sheet materializes its area
       // default styles in `toJSON()` — exactly where the trial creates the sheet view.
@@ -312,8 +322,12 @@ export class WorkbookRenderer {
     return filterButtonHit(this, x, y);
   }
   /** Hit-test expand/collapse buttons in the outline gutter. */
-  outlineButtonHit(x: number, y: number): { axis: 'row' | 'col'; index: number } | null {
+  outlineButtonHit(x: number, y: number): { axis: 'row' | 'col'; index: number; level?: number } | null {
     return outlineButtonHit(this, x, y);
+  }
+  /** TASK 158: the trial's `hitTest().outlineHitInfo` for a point in the outline strip. */
+  outlineHit(x: number, y: number): OutlineHit | null {
+    return outlineHit(this, x, y);
   }
   /** Outline gutter sizes (CSS pixels) for the current sheet. */
   outlineGutters(): { row: number; col: number } {
@@ -677,6 +691,11 @@ export class WorkbookRenderer {
     const oldLeft = this.cols.find(c => c.index >= s.frozenColumnCount())?.index ?? 0;
     this.scrollX = Math.max(0, Math.min(Number.isFinite(x) ? x : 0, this.maxScroll(false)));
     this.scrollY = Math.max(0, Math.min(Number.isFinite(y) ? y : 0, this.maxScroll(true)));
+    // TASK 158: the pending coordinates belong to the LIVE active sheet, not to the
+    // last painted one — persist them under `s` and remember the owner so `layout()`
+    // does not restore stale offsets over them when it adopts the sheet.
+    this.offsets.set(s, [this.scrollX, this.scrollY]);
+    this._scrollOwner = s;
     this.computeSlots(); this.updateScrollbars();
     const newTop = this.rows.find(r => r.index >= s.frozenRowCount())?.index ?? 0;
     const newLeft = this.cols.find(c => c.index >= s.frozenColumnCount())?.index ?? 0;

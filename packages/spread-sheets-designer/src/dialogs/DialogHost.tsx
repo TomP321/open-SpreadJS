@@ -16,14 +16,14 @@ import { FormulaSparklineBody } from './FormulaSparklineDialogs.js';
 import { CellTypeSettingBody } from './CellTypeSettingDialogs.js';
 import { BarcodeBody, HyperlinkPlaceBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, RangePickButton, SlicerFieldList } from './InsertDialogs.js';
 import { ColorCombo } from './ColorCombo.js';
-import { FindOptions, FindOptionsToggle, FindResultsSection } from './FindDialog.js';
+import { FindOptions, FindOptionsRow, FindResultsSection } from './FindDialog.js';
 import { SettingsBody } from './SettingsDialog.js';
 import { BuiltInFileIconsEditor, TabStyleEditor } from './IconStyleEditors.js';
 import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumnsWizard, ValidationHighlightBody } from './DataDialogs.js';
 import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTableOptionsBody, PivotGroupingBody, ValueFieldSettingsBody, CalculatedFieldBody, CalculatedItemBody, ReportFilterPagesBody, SolveOrderBody } from '../pivot-dialogs.js';
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.js';
-import { definedNameValue, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.js';
-import { CustomCheckbox, CustomRadio, CustomSelect } from './custom-widgets.js';
+import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.js';
+import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.js';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -74,6 +74,10 @@ const DIALOG_FOCUSABLE_SELECTOR = [
   '.gc-dialog-content [role=button][tabindex="-1"]',
 ].join(', ');
 
+/** TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
+ * Function do not close on Escape even with focus inside — Cancel/Close are the only way out. */
+const DIALOGS_IGNORING_ESCAPE = ['gotoDialogTemplate', 'gotoSpecialDialogTemplate', 'insertFunctionDialogTemplate'];
+
 export function DialogHost({ designer, entry }: { designer: Designer; entry?: DialogState }): React.ReactElement {
   const dialog = entry ?? designer.dialog!;
   const template = dialog.template;
@@ -105,7 +109,10 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
       const root = dialogRef.current;
       const target = event.target;
       if (root && target instanceof Node && target !== document && !root.contains(target)) return;
-      if (event.key === 'Escape') designer.closeDialog(dialog.name, false);
+      // TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
+      // Function never close on Escape — not even with focus INSIDE (battery escClosed false on all
+      // three while Find/Format Cells/… close); they close via Cancel/Close only.
+      if (event.key === 'Escape' && !DIALOGS_IGNORING_ESCAPE.includes(dialog.name)) designer.closeDialog(dialog.name, false);
       // TASK 121: Enter activates the dialog's DEFAULT button — OK on most dialogs, but
       // "Find Next" on Find (which stays open), so Enter must CLICK the primary footer
       // button instead of always submitting with OK. Enter on a focused button belongs to
@@ -115,6 +122,10 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
         const enterTarget = event.target;
         if (enterTarget instanceof HTMLElement
           && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) return;
+        // TASK 152 (kbd battery, enterClosed): the trial's Go To, Go To Special and Remove Duplicates
+        // have NO working default button — Enter with the caret on their editors/radios/toolbar cells
+        // does nothing (measured false on all three), while every other dialog submits its primary.
+        if (dialog.name === 'gotoDialogTemplate' || dialog.name === 'gotoSpecialDialogTemplate' || dialog.name === 'removeDuplicatesTemplate') return;
         const dialogRoot = dialogRef.current;
         const primary = dialogRoot?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary:not([disabled])');
         if (primary) primary.click();
@@ -149,7 +160,20 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
     // Selected-item preference removed: it put the caret on the wrong radio in Insert Cells.
     const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab]')) : [];
     const first = stops[0] ?? (root ? root.querySelector<HTMLElement>('[role=tab]') : null);
-    (first ?? root?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary'))?.focus();
+    // TASK 152 (kbd battery initialFocus): two trial dialogs ignore the first-stop rule. The CF
+    // Rules Manager opens on its first TOOLBAR cell ("New Rule...", measured div|New Rule), and the
+    // Text to Columns wizard opens on the DIALOG ELEMENT ITSELF (its role=dialog root takes the
+    // caret, so the first Tab goes to the close button).
+    if (dialog.name === 'ruleManagerDialogTemplate') (root?.querySelector<HTMLElement>('.gc-cf-tool') ?? stops[0] ?? root)?.focus();
+    else if (dialog.name.startsWith('textToColumnDialogWizardStep')) root?.focus();
+    else if (dialog.name === 'pageSetupDialog') {
+      // TASK 152 (battery pageSetup tabs[0..3].initialFocus): the trial opens Page Setup with the
+      // CANCEL footer button focused (and keeps it focused through tab clicks, whose tab divs are
+      // not focusable).
+      const cancels = [...(root?.querySelectorAll<HTMLElement>('.gc-dialog-footer .gc-dialog-button') ?? [])];
+      (cancels.find((b) => !b.classList.contains('gc-dialog-button-primary')) ?? cancels[0] ?? root)?.focus();
+    }
+    else (first ?? root?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary'))?.focus();
   }, [dialog.name]);
   // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
   // the caret (and the selection, as in the trial's single-selection lists), Space activates.
@@ -296,8 +320,8 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
               aria-label={resolveText(button.text, designer.resources)}
               aria-hidden={hidden || undefined}
               style={hidden ? { display: 'none' } : undefined}
-              className={`gc-dialog-button${button.buttonType === 'Ok' || (button.primaryWhenTab !== undefined && (Array.isArray(button.primaryWhenTab) ? button.primaryWhenTab.includes(activeTab ?? '') : button.primaryWhenTab === activeTab)) ? ' gc-dialog-button-primary' : ''}${button.className ? ` ${button.className}` : ''}`}
-              disabled={button.disabled}
+              className={`gc-dialog-button${(button.primaryWhen !== undefined ? !!button.primaryWhen(data) : button.buttonType === 'Ok' || (button.primaryWhenTab !== undefined && (Array.isArray(button.primaryWhenTab) ? button.primaryWhenTab.includes(activeTab ?? '') : button.primaryWhenTab === activeTab))) ? ' gc-dialog-button-primary' : ''}${button.styledDisabledWhen && button.styledDisabledWhen(data) ? ' gc-dialog-button-styled-disabled' : ''}${button.className ? ` ${button.className}` : ''}`}
+              disabled={!!button.disabled || (button.disabledWhen ? !!button.disabledWhen(data) : false)}
               onClick={() => footerClick(button)}
             >
               {/* TASK 148: the trial wraps the footer-button caption in a span with `padding: 0 1em`
@@ -344,8 +368,15 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'FlexContainer':
     case 'Container':
       return <div className={`gc-dialog-container${cls}`}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />) : interpolate(component.text, data, resources)}</div>;
-    case 'GroupBox':
-      return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{interpolate(component.text, data, resources)}</legend>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</fieldset>;
+    case 'GroupBox': {
+      // TASK 152 (`.probe/t152/radios-official.json` insertCells/deleteCells): the trial wraps a
+      // radio GroupBox' options in `div[role=radiogroup].gc-radio-group` with a shared generated
+      // `name` on every input — that is what makes the radio group one Chromium Tab stop.
+      const kids = component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />);
+      return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{interpolate(component.text, data, resources)}</legend>{
+        component.children?.some((child) => child.type === 'Radio') ? <CustomRadioGroup>{kids}</CustomRadioGroup> : kids
+      }</fieldset>;
+    }
     case 'Column':
       return <div className={`gc-dialog-column${cls}`} style={component.width ? { width: String(component.width) } : undefined}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</div>;
     case 'TextEditor':
@@ -365,7 +396,9 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <CustomSelect className={`gc-dialog-select${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
     }
     case 'CheckBox':
-      return <CustomCheckbox className={cls.trim()} checked={!!value} onChange={(next) => set(next)} label={interpolate(component.text, data, resources)} />;
+      // TASK 152 (batt kbd protectSheet/removeDuplicates walks): the trial's template check-box
+      // rows are Tab stops (`div.gc-check-box-container[tabindex=0]`) — ours were click-only.
+      return <CustomCheckbox className={cls.trim()} tabStop checked={!!value} onChange={(next) => set(next)} label={interpolate(component.text, data, resources)} />;
     case 'Radio':
       // With `value` the whole group shares one bindingPath, so the options are mutually exclusive.
       return <CustomRadio className={cls.trim()} checked={component.value === undefined ? !!value : String(value) === String(component.value)} onChange={() => set(component.value === undefined ? true : component.value)} label={interpolate(component.text, data, resources)} />;
@@ -411,7 +444,9 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return (
         <span className="gc-range-picker-editor">
           <input className={`gc-dialog-input${cls}`} type="text" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />
-          <button type="button" className="gc-range-pick-button" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} onClick={() => {
+          {/* TASK 152 (kbd defineName/cfNewRule walks): the trial's RangePickerEditor picker is NOT a
+           * Tab stop (focus goes input → textarea/combo), unlike the Insert Table picker. */}
+          <button type="button" tabIndex={-1} className="gc-range-pick-button" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} onClick={() => {
             const range = ctx.designer.getWorkbook().getActiveSheet().getSelections?.()?.find(Boolean);
             if (range) set(`${String.fromCharCode(65 + Math.max(0, range.col))}${Math.max(0, range.row) + 1}:${String.fromCharCode(65 + Math.max(0, range.col + Math.max(1, range.colCount) - 1))}${Math.max(0, range.row + Math.max(1, range.rowCount) - 1)}`);
           }}>
@@ -436,10 +471,10 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <PageHeaderFooter data={data} ctx={ctx} update={update} />;
     case 'PageSheetTab':
       return <PageSheetTab data={data} ctx={ctx} update={update} />;
-    case 'FindOptionsToggle':
-      return <FindOptionsToggle data={data} update={update} designer={ctx.designer} />;
     case 'FindOptions':
       return <FindOptions data={data} update={update} designer={ctx.designer} />;
+    case 'FindOptionsRow':
+      return <FindOptionsRow data={data} update={update} designer={ctx.designer} />;
     case 'FindResultsSection':
       return <FindResultsSection data={data} />;
     case 'ValidationCriteria':
@@ -611,7 +646,13 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
 }
 
 function NameManager({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
-  const entries = (data.names ?? []) as DefinedNameEntry[];
+  // TASK 159 (live both-sides probe `.probe/t159/w11-dialogstack.json`): the trial returns to the
+  // SAME Name Manager after a New/Edit dialog closes (the parked dialog is restored) and its grid
+  // reflects the workbook live. We used to re-show the template with a fresh snapshot, which under
+  // TASK 148's dialog parking stacked a second Name Manager — so read the entries every render and
+  // fall back to the snapshot only when there is no workbook (unit-test harnesses).
+  let entries = (data.names ?? []) as DefinedNameEntry[];
+  try { const wb = designer.getWorkbook?.(); if (wb) entries = definedNames(wb); } catch { /* harness */ }
   const filter = String(data.filter ?? '');
   const sort = data.sort as { key: string; direction: number } | undefined;
   const valueOf = (entry: DefinedNameEntry): string => definedNameValue(designer.gc, designer.getWorkbook(), entry);
@@ -721,17 +762,49 @@ export function ValidationCriteria({ designer, data, update }: { designer: Desig
     operator === 2 || operator === 3 ? dh('minimum', 'Minimum:')
       : operator === 4 || operator === 5 ? dh('maximum', 'Maximum:')
         : dh('dvValue', 'Value:');
-  const field = (label: string, path: string): React.ReactElement => <label className="gc-dv-field">{label}<input className="gc-dialog-input" aria-label={label} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} /></label>;
+  /* TASK 160 (`.probe/t160/dv-official-fields.json`, both sides): every DV value field (List
+   * Source, Custom Formula, the between/single Minimum/Maximum/Value pairs) is the trial's
+   * RANGE-SELECT widget family — `div.gc-range-select (400x28) > span.range-select-container >
+   * input.range-input (374x16, aria-label = the DIALOG TITLE) + div.range-select-button (22x22,
+   * same aria)` — not a plain `gc-dialog-input` (the TASK 156 recorded gap, and wider than the
+   * combo row: the trial's boxes are 400 px against the 250 px combos). Same widget the Insert
+   * Function arguments use; picker-button sheet-picking is not wired (measured parity: the trial
+   * button is a plain mounted control; DV geometry/typing parity is what the probes cover). */
+  const dialogTitle = (): string => String(data.dialogTitle ?? dh(designer, 'dataValidation', 'Data Validation'));
+  const field = (label: string, path: string): React.ReactElement => (
+    // The trial row: combo bottom 295.4 -> label 300.4 (+5) -> field top 317.4 — the label row
+    // carries 2 px more headroom than the column's 3 px gap (probe `t160/dv-official-fields.json`).
+    <label className="gc-dv-field" style={{ width: 400, marginTop: 2 }}>
+      {label}
+      <div className="gc-range-select" style={{ width: 400, height: 28 }}>
+        <span className="range-select-container">
+          <input className="range-input" style={{ height: 16 }} aria-label={dialogTitle()} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} />
+        </span>
+        <div role="button" tabIndex={0} className="range-select-button" aria-label={dialogTitle()}><span /></div>
+      </div>
+    </label>
+  );
+  /* TASK 156 item 7 (`.probe/t157/k15.mjs`, innerText of the live dialog on both sides, every
+   * Allow kind): the trial's DV Settings DOM order is `Allow → Data → Ignore Blank [+ In-cell
+   * dropdown] → (value fields) → Clear All` — the checkbox column comes BEFORE the fields, and it
+   * paints at dialog px (284,136) via absolute position (a round's earlier note had it the other
+   * way around; k15 re-measured all five kinds and the checkboxes lead the fields everywhere).
+   * The block is absolutely positioned (inline styles, so the geometry stays pixel-identical). */
   return <div className="gc-validation-criteria">
     <fieldset><legend>{dh(designer, 'validationCriteria', "Validation Criteria")}</legend></fieldset>
-    <div className="gc-dv-allow-row"><label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
-      <div><CustomCheckbox checked={data.ignoreBlank === true} disabled={any} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
-      {list && <CustomCheckbox checked={data.inCellDropdown !== false} onChange={(next) => update('inCellDropdown', next)} label={dh(designer, 'inCellDropdown', "In-cell dropdown")} />}</div>
+    <div className="gc-dv-allow-row" style={{ display: 'block', position: 'relative' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 0 }}>
+        <label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
+        {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
+         * combo visible for List and Custom too (showing "between"); it is only inert there. */}
+        <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>
+        <div style={{ position: 'absolute', left: 260, top: 23 }}>
+          <CustomCheckbox checked={data.ignoreBlank === true} disabled={any} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
+          {list && <CustomCheckbox checked={data.inCellDropdown !== false} onChange={(next) => update('inCellDropdown', next)} label={dh(designer, 'inCellDropdown', "In-cell dropdown")} />}
+        </div>
+        {!any && <>{field(list ? dh(designer, 'source', 'Source:') : custom ? dh(designer, 'formula', 'Formula:') : between ? (kind === 'Date' ? dh(designer, 'startDate', 'Start date:') : kind === 'Time' ? dh(designer, 'startTime', 'Start time:') : dh(designer, 'minimum', 'Minimum:')) : singleValueLabel(Number(data.operator), (key, fallback) => dh(designer, key, fallback)), 'source')}{between && !list && !custom && field(kind === 'Date' ? dh(designer, 'endDate', 'End date:') : kind === 'Time' ? dh(designer, 'endTime', 'End time:') : dh(designer, 'maximum', 'Maximum:'), 'formula2')}</>}
+      </div>
     </div>
-    {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
-     * combo visible for List and Custom too (showing "between"); it is only inert there. */}
-    <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>
-    {!any && <>{field(list ? dh(designer, 'source', 'Source:') : custom ? dh(designer, 'formula', 'Formula:') : between ? (kind === 'Date' ? dh(designer, 'startDate', 'Start date:') : kind === 'Time' ? dh(designer, 'startTime', 'Start time:') : dh(designer, 'minimum', 'Minimum:')) : singleValueLabel(Number(data.operator), (key, fallback) => dh(designer, key, fallback)), 'source')}{between && !list && !custom && field(kind === 'Date' ? dh(designer, 'endDate', 'End date:') : kind === 'Time' ? dh(designer, 'endTime', 'End time:') : dh(designer, 'maximum', 'Maximum:'), 'formula2')}</>}
   </div>;
 }
 

@@ -24,7 +24,7 @@ import { internals, recordView, type Worksheet } from '../core-internals.js';
 import type { Bounds } from '../data-engine.js';
 import { currentRegion } from '../data-engine.js';
 import { definedNames } from '../defined-names.js';
-import { CustomCheckbox, CustomRadio } from './custom-widgets.js';
+import { CustomCheckbox, CustomRadio , CustomRadioGroup } from './custom-widgets.js';
 import { T } from './t.js';
 
 /* ------------------------------------------------------- shared helpers -- */
@@ -133,6 +133,8 @@ export function isDefinedNameToken(text: string): boolean {
   return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(text.trim());
 }
 
+const MAX_COLUMNS = 16384, MAX_ROWS = 1048576;
+
 function columnIndexOf(label: string): number {
   let col = 0;
   for (const ch of label.toUpperCase()) col = col * 26 + ch.charCodeAt(0) - 64;
@@ -146,6 +148,8 @@ export function parseReference(text: string): Bounds | null {
   const left = columnIndexOf(match[3]!), top = Number(match[4]) - 1;
   const right = match[5] ? columnIndexOf(match[5]) : left;
   const bottom = match[6] ? Number(match[6]) - 1 : top;
+  // TASK 159 (name box probe `.probe/f159/nb8.json`): columns past XFD / rows past 1048576 are no cell reference.
+  if (Math.max(left, right) >= MAX_COLUMNS || Math.max(top, bottom) >= MAX_ROWS) return null;
   return { row: Math.min(top, bottom), col: Math.min(left, right), rowCount: Math.abs(bottom - top) + 1, colCount: Math.abs(right - left) + 1 };
 }
 
@@ -224,6 +228,8 @@ export function applySelection(designer: Designer, sheet: Worksheet, ranges: Bou
     else sheet.setActiveCell(active.row, active.col);
     return;
   }
+  // TASK 161: header-style bands carry -1 in `row`/`col`; the cursor goes on the first cell of the band.
+  active = { row: Math.max(0, active.row), col: Math.max(0, active.col) };
   const RangeCtor = designer.gc.Spread.Sheets.Range;
   const sheetView = internals(sheet);
   if (sheetView._setUserSelections) {
@@ -509,7 +515,7 @@ export function SpecialRadio({ checked, disabled, label, onClick }: {
 function SpecialCheck({ checked, disabled, label, onChange }: {
   checked: boolean; disabled?: boolean; label: string; onChange: (value: boolean) => void;
 }): React.ReactElement {
-  return <CustomCheckbox label={label} checked={checked} disabled={disabled} onChange={onChange} className="gc-goto-check" />;
+  return <CustomCheckbox label={label} checked={checked} disabled={disabled} onChange={onChange} className="gc-goto-check" tabStop />;
 }
 
 /** Go To: the names list (click fills the reference editor) plus the editor. */
@@ -521,11 +527,15 @@ export function GoToBody({ data, update }: {
   return (
     <div className="gc-goto-dialog">
       <div className="gc-dialog-label">{T('goTo2', 'Go to:')}</div>
-      <div className="gc-dialog-list gc-goto-list" role="listbox" aria-label={T('goTo2', 'Go to:')}>
-        {names.map((name, index) => (
-          <div key={name} role="option" aria-selected={index === selected} className={`gc-dialog-list-item${index === selected ? ' selected' : ''}`}
-            onClick={() => { setSelected(index); update('reference', name); }}>{name}</div>
-        ))}
+      <div className="gc-goto-list-box">
+        {/* TASK 152 (battery goto): the trial exposes NO listbox control here (the empty names list
+         * computes 302x0) — the rows keep role=option, the container is a plain div. */}
+        <div className="gc-dialog-list gc-goto-list" aria-label={T('goTo2', 'Go to:')}>
+          {names.map((name, index) => (
+            <div key={name} role="option" aria-selected={index === selected} className={`gc-dialog-list-item${index === selected ? ' selected' : ''}`}
+              onClick={() => { setSelected(index); update('reference', name); }}>{name}</div>
+          ))}
+        </div>
       </div>
       <div className="gc-dialog-label">{T('reference', 'Reference:')}</div>
       <input className="gc-dialog-input gc-goto-reference" aria-label={T('reference', 'Reference:')} value={String(data.reference ?? '')} onChange={(event) => update('reference', event.target.value)} autoFocus />
@@ -549,8 +559,10 @@ export function GoToSpecialBody({ data, update }: {
     const value = String(data[`${owner}Level`] ?? 'direct');
     return (
       <div className={`gc-goto-levels${disabled ? ' disabled' : ''}`}>
-        <SpecialRadio label={T('directOnly', 'Direct only')} checked={value === 'direct'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'direct')} />
-        <SpecialRadio label={T('allLevels', 'All levels')} checked={value === 'all'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'all')} />
+        <CustomRadioGroup className="gc-gs-g4">
+          <SpecialRadio label={T('directOnly', 'Direct only')} checked={value === 'direct'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'direct')} />
+          <SpecialRadio label={T('allLevels', 'All levels')} checked={value === 'all'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'all')} />
+        </CustomRadioGroup>
       </div>
     );
   };
@@ -560,35 +572,49 @@ export function GoToSpecialBody({ data, update }: {
         <legend>{T('select', 'Select')}</legend>
         <div className="gc-goto-columns">
           <div className="gc-goto-column">
+            {/* TASK 152 (`radios-official.json` gotoSpecial): the trial's six option sets are six
+              * separately NAMED radio groups (Notes/Constants/Formulas, Blanks..Objects, Row..Dependents,
+              * Direct/All, Last..Data validation, All/Same) — one Tab stop each, which is what the
+              * battery walk input,4xdiv,input,input,input shows. */}
+            <CustomRadioGroup className="gc-gs-g1">
             {radio('notes', T('notes', 'Notes'))}
             {radio('constants', T('constants', 'Constants'))}
             {radio('formulas', T('formulas', 'Formulas'))}
+            </CustomRadioGroup>
             <div className={`gc-goto-filters${filtersOn ? '' : ' disabled'}`}>
               <SpecialCheck label={T('numbers', 'Numbers')} checked={data.numbers !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('numbers', value)} />
               <SpecialCheck label={T('text', 'Text')} checked={data.text !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('text', value)} />
               <SpecialCheck label={T('logicals', 'Logicals')} checked={data.logicals !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('logicals', value)} />
               <SpecialCheck label={T('errors', 'Errors')} checked={data.errors !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('errors', value)} />
             </div>
+            <CustomRadioGroup className="gc-gs-g2">
             {radio('blanks', T('blanks', 'Blanks'))}
             {radio('currentRegion', T('currentRegion', 'Current region'))}
             {radio('currentArray', T('currentArray', 'Current array'))}
             {radio('objects', T('objects', 'Objects'))}
+            </CustomRadioGroup>
           </div>
           <div className="gc-goto-column">
+            <CustomRadioGroup className="gc-gs-g3">
             {radio('rowDifferences', T('rowDifferences', 'Row differences'))}
             {radio('columnDifferences', T('columnDifferences', 'Column differences'))}
             {radio('precedents', T('precedents', 'Precedents'))}
             {radio('dependents', T('dependents', 'Dependents'))}
+            </CustomRadioGroup>
             {/* TASK 148 (battery y values): the trial draws the level pair ONCE, indented AFTER
              * Dependents (Dependents y=120, Direct only y=141, All levels y=157.8). */}
             {levelGroup('dependents')}
+            <CustomRadioGroup className="gc-gs-g5">
             {radio('lastCell', T('lastCell', 'Last cell'))}
             {radio('visibleCells', T('visibleCells', 'Visible cells only'))}
             {radio('conditionalFormats', T('conditionalFormats', 'Conditional formats'))}
             {radio('dataValidation', T('gotoDataValidation', 'Data validation'))}
+            </CustomRadioGroup>
             <div className={`gc-goto-levels${option === 'conditionalFormats' || option === 'dataValidation' ? '' : ' disabled'}`}>
-              <SpecialRadio label={T('all', 'All')} checked={String(data.formatLevel ?? 'all') === 'all'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'all')} />
-              <SpecialRadio label={T('same', 'Same')} checked={String(data.formatLevel ?? 'all') === 'same'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'same')} />
+              <CustomRadioGroup className="gc-gs-g6">
+                <SpecialRadio label={T('all', 'All')} checked={String(data.formatLevel ?? 'all') === 'all'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'all')} />
+                <SpecialRadio label={T('same', 'Same')} checked={String(data.formatLevel ?? 'all') === 'same'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'same')} />
+              </CustomRadioGroup>
             </div>
           </div>
         </div>
@@ -730,4 +756,86 @@ export function SeriesBody({ data, update }: {
       </div>
     </div>
   );
+}
+
+
+/* ------------------------------------------------- name box entry grammar -- */
+
+type RefPiece = { kind: 'cell'; row: number; col: number } | { kind: 'col'; col: number } | { kind: 'row'; row: number };
+
+function refPiece(text: string): RefPiece | null {
+  const cell = /^\$?([A-Za-z]{1,3})\$?(\d{1,7})$/.exec(text);
+  if (cell) {
+    const col = columnIndexOf(cell[1]!), row = Number(cell[2]) - 1;
+    return col < MAX_COLUMNS && row >= 0 && row < MAX_ROWS ? { kind: 'cell', row, col } : null;
+  }
+  const col = /^\$?([A-Za-z]{1,3})$/.exec(text);
+  if (col) { const index = columnIndexOf(col[1]!); return index < MAX_COLUMNS ? { kind: 'col', col: index } : null; }
+  const row = /^\$?(\d{1,7})$/.exec(text);
+  if (row) { const index = Number(row[1]) - 1; return index >= 0 && index < MAX_ROWS ? { kind: 'row', row: index } : null; }
+  return null;
+}
+
+/** One `A1`, `A1:B2`, `B:C` or `2:3` piece pair as a selection range (bands use -1 like the core). */
+function pieceRange(first: RefPiece, second?: RefPiece): Bounds | null {
+  if (!second) return first.kind === 'cell' ? { row: first.row, col: first.col, rowCount: 1, colCount: 1 } : null;
+  if (first.kind === 'cell' && second.kind === 'cell') {
+    const row = Math.min(first.row, second.row), col = Math.min(first.col, second.col);
+    const rowCount = Math.abs(first.row - second.row) + 1, colCount = Math.abs(first.col - second.col) + 1;
+    // trial: a rectangle spanning every column is a ROW band, one spanning every row a COLUMN band
+    const allCols = col === 0 && colCount === MAX_COLUMNS, allRows = row === 0 && rowCount === MAX_ROWS;
+    if (allCols && allRows) return { row: -1, col: -1, rowCount: -1, colCount: -1 };
+    if (allCols) return { row, col: -1, rowCount, colCount: -1 };
+    if (allRows) return { row: -1, col, rowCount: -1, colCount };
+    return { row, col, rowCount, colCount };
+  }
+  if (first.kind === 'col' && second.kind === 'col') {
+    const col = Math.min(first.col, second.col), colCount = Math.abs(first.col - second.col) + 1;
+    return col === 0 && colCount === MAX_COLUMNS ? { row: -1, col: -1, rowCount: -1, colCount: -1 } : { row: -1, col, rowCount: -1, colCount };
+  }
+  if (first.kind === 'row' && second.kind === 'row') {
+    const row = Math.min(first.row, second.row), rowCount = Math.abs(first.row - second.row) + 1;
+    return row === 0 && rowCount === MAX_ROWS ? { row: -1, col: -1, rowCount: -1, colCount: -1 } : { row, col: -1, rowCount, colCount: -1 };
+  }
+  return null;
+}
+
+/**
+ * TASK 159 (live name-box battery `.probe/f159/nb8.json`/`nb7.json`): what the 19.2.5 trial's Name Box accepts
+ * besides defined names — cell ranges, whole rows `2:3`, whole columns `B:C` (reversed and `$` forms too), several
+ * ranges separated by `,` (a space after the comma is fine; leading/trailing commas are not), a leading `X!`
+ * sheet prefix on a single range, and a half-open `B2:` / `:B2` (taken as `B2`). Text with leading/trailing
+ * blanks or a leading `=` is NOT a reference. More than two `:` pieces are read in pairs (`A1:B2:C3` selects
+ * `A1:B2` and `C3`). Rows/columns beyond 1048576/XFD are no reference.
+ */
+export function parseNameBoxEntry(designer: Designer, text: string): { sheet: Worksheet; ranges: Bounds[] } | null {
+  if (!text || text !== text.trim() || text.startsWith('=')) return null;
+  const workbook = designer.getWorkbook();
+  let sheet: Worksheet = workbook.getActiveSheet();
+  let body = text;
+  const prefix = /^(?:'((?:[^']|'')+)'|([A-Za-z_][A-Za-z0-9_.]*))!(.+)$/.exec(text);
+  if (prefix) {
+    if (text.includes(',')) return null;
+    const wanted = (prefix[1] !== undefined ? prefix[1].replace(/''/g, "'") : prefix[2]!).toLowerCase();
+    let found: Worksheet | null = null;
+    for (let index = 0; index < workbook.getSheetCount(); index++) if (workbook.getSheet(index).name().toLowerCase() === wanted) found = workbook.getSheet(index);
+    if (!found) return null;
+    sheet = found;
+    body = prefix[3]!;
+  }
+  const ranges: Bounds[] = [];
+  for (const part of body.split(',').map((item) => (item.startsWith(' ') ? item.slice(1) : item))) {
+    const pieces = part.split(':').filter((item) => item !== '');
+    if (!pieces.length) return null;
+    while (pieces.length) {
+      const first = refPiece(pieces.shift()!);
+      const secondText = pieces.length ? pieces.shift() : undefined;
+      const second = secondText === undefined ? undefined : refPiece(secondText);
+      if (!first || (secondText !== undefined && !second)) return null;
+      const range = pieceRange(first, second ?? undefined);
+      if (!range) return null;
+      ranges.push(range);
+    }
+  }
+  return ranges.length ? { sheet, ranges } : null;
 }

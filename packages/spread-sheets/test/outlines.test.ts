@@ -342,7 +342,7 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     sheet.rowOutlines.setCollapsed(4, true);
     const json = sheet.toJSON();
     const workbook = new Workbook(undefined, { sheetCount: 1 });
-    workbook.setActiveSheet(workbook.getActiveSheet());
+    workbook.setActiveSheet(workbook.getActiveSheet().name());
     workbook.getActiveSheet().rowOutlines.fromJSON(json.rowOutlines);
     const outline = workbook.getActiveSheet().rowOutlines;
     expect([2, 4, 5, 6, 11, 12].map((index) => outline.getCollapsed(index))).toEqual([false, true, false, true, false, false]);

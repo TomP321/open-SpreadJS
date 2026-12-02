@@ -20,6 +20,26 @@ import {
 import { executePivotCommand, isPivotCommand } from "./pivot-designer.js";
 import { messageText } from "./resolve.js";
 
+/**
+ * TASK 157 item 4 (`.probe/t157/k26-autosum-block.mjs`, live trial): after a RIBBON command the
+ * trial's `document.activeElement` is still the core grid's keyboard sink — the ribbon click never
+ * parks the focus on the button — so the keys typed next (Enter after AutoSum) act on the grid:
+ * the trial's AutoSum over a filled block leaves the selection and the active cell (B2) and its
+ * Enter moves the active cell down (B3, then B4). Ours used to keep the focus on the ribbon leaf,
+ * which swallowed the following keystroke. Restored after every command that opens no dialog /
+ * menu / backstage; overlays keep their own focus.
+ */
+export function refocusGridAfterCommand(d: Designer): void {
+  // Supervisor (merge of TASK 157): defensive — light designer stubs (tests, embedders) may lack the
+  // overlay fields; a focus helper must never turn a successful command into a failure.
+  try {
+    if (d.stackedDialogs?.length || d.messageBox || d.openMenu || d.fileMenuOpen || d.contextMenu || d.commandPaletteOpen) return;
+    const sheet = d.getWorkbook?.()?.getActiveSheet();
+    if (!sheet) return;
+    internals(sheet)._view()?.interaction?.focusKeyboard?.();
+  } catch { /* ignore */ }
+}
+
 export function executeDesignerCommand(
   d: Designer,
   commandName: string,
@@ -82,6 +102,7 @@ export function executeDesignerCommand(
         toggled ? commandName : propertyName,
         toggled ? nextFontToggle(d, commandName) : value,
       );
+    refocusGridAfterCommand(d);
     // The palette button itself is a UI toggle, not an "action" worth remembering.
     if (
       commandName !== "commandPaletteButton" &&
@@ -270,6 +291,21 @@ export function executeDesignerSpecial(
           ? (value as "page" | "margins" | "header" | "print")
           : "page",
       );
+      return true;
+    /* TASK 152 (`.probe/t152/cmdshape.json`: the trial executes these; each opens its dialog
+     * on the tab its group owns — the Page Layout "Sheet Options" indicator lands on the
+     * dialog's last tab, the Home group indicators land on their Format Cells tab). */
+    case "indicatorSheet":
+      d.showPageSetup("print");
+      return true;
+    case "indicatorAlignment":
+      d.showFormatCells("alignment");
+      return true;
+    case "indicatorFonts":
+      d.showFormatCells("font");
+      return true;
+    case "indicatorNumbers":
+      d.showFormatCells("number");
       return true;
     case "defineName":
       d.showNewName();

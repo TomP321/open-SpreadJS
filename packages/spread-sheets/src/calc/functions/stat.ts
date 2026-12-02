@@ -982,16 +982,32 @@ function stdev(
   return numeric(squared ? result : Math.sqrt(result));
 }
 
+/** The RANK target: a number, a date (as its serial), a boolean (as 0/1) or a numeric TEXT. */
+function numericScalar(value: unknown): number | undefined {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (value instanceof Date) return dateToSerial(value);
+  if (typeof value === 'string') return parseNumberText(value);
+  return undefined;
+}
+
 function rankArgs(args: Args, ctx: EvalContext, average: boolean): Value {
-  const target = args.number(0);
-  const values = numbers(args, ctx, NUMBER_MODES.average, 1, 2);
+  /* TASK 155 item 9 (probes `.probe/t155/e-trial.json` `rank_semantics`, `d-trial.json`
+   * `rank_follow`, `a-before.json` `rank_text`): the trial coerces a TEXT target too —
+   * `RANK("5",A1:A10)` = 4 while `RANK("abc",…)` = #VALUE!. Inside the reference a numeric TEXT
+   * joins the ranking (`RANK(A3,A1:A10)` = 8 with a numeric-text "5" in A1:A10) and an unparseable
+   * text counts as 0 (`RANK(3,A1:A12)` = 5 with the "abc" cell in the range, i.e. the zeros rank
+   * first ascending). Booleans take no part — exactly like the pre-fix behaviour. */
+  const rawTarget = args.scalar(0);
+  if (rawTarget === null || rawTarget === undefined) return error(ErrorCode.na); // `RANK(D1,…)` with an empty D1
+  const target = numericScalar(rawTarget);
+  if (target === undefined) return error(ErrorCode.value);
+  const values = numbers(args, ctx, { ...NUMBER_MODES.average, refText: 'zero' }, 1, 2);
   const order = args.isMissing(2) ? 0 : Math.trunc(args.number(2));
   const result = rankOf(values, target, order !== 0, average);
   return isError(result) ? result : result;
 }
 
-/** TASK 124 (measured): direct scalar text arguments must parse as numbers for the
- * pair-collecting statistics (otherwise #VALUE!). */
 function strictTextPair(args: Args): CalcError | undefined {
   for (const index of [0, 1]) {
     const raw = args.value(index);

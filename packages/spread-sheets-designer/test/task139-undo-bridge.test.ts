@@ -119,7 +119,11 @@ describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
     const { wb, sh } = mounted;
     wb.commandManager().execute({ cmd: 'editCell', sheetName: sh.name(), row: 5, col: 5, newValue: '123' });
     expect(cmds(wb)).toEqual(['editCell']);
-    expect(sh.getValue(5, 5)).toBe('123');
+    // TASK 155 item 1 (probe `.probe/t155/battery-z.js`, `final15.json` `undo_redo_text`, official
+    // side): a TEXT `newValue` without the `autoFormat` option is parsed like typing — the trial
+    // answers the NUMBER 123 ("123"). The recorded value here used to be our own pre-155 string.
+    expect(sh.getValue(5, 5)).toBe(123);
+    expect(sh.getText(5, 5)).toBe('123');
     wb.undoManager().undo();
     expect(sh.getValue(5, 5)).toBeNull();
   });
@@ -130,6 +134,8 @@ describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
     expect(run(d, 'undo')).toEqual({});
     expect(sh.getValue(6, 6)).toBeNull();
     expect(run(d, 'redo')).toEqual({});
-    expect(sh.getValue(6, 6)).toBe('45');
+    // TASK 155 item 1: the redo replays the PARSED value (trial `undo_redo_text`: 123 -> null -> 123).
+    expect(sh.getValue(6, 6)).toBe(45);
+    expect(sh.getText(6, 6)).toBe('45');
   });
 });

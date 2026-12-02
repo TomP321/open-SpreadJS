@@ -24,7 +24,14 @@ import { CultureManager } from './culture.js';
  * stays independent.
  */
 const PERCENT = /^-?\d+(?:[.,]\d+)?%$/;
-const CURRENCY = /^\(?[$]\s?\d+(?:[.,]\d{3})*(?:[.,]\d+)?\)?$/;
+/* TASK 155 item 1 (probe `.probe/t155/q-trial.json`, battery `ec_*`): the trial recognises a
+ * currency text by the CULTURE symbol only — `$5`, `$1,234`, `$0.5`, `$-5`, `($5)` cache a currency
+ * pattern, while `€5`, `¥ 5`, `£5` stay plain STRINGS with an empty marker. A sign may sit after the
+ * symbol (`$-5` -> -5, shown `($5)` by the format's red/parenthesis section). */
+/** A currency text checked against the culture's own currency symbol (`$5`, `$-5`, `($5)`,
+ *  `$1,234.56`; NOT `€5` under en-US — probe `q-trial` `ec_13`/`ec_14`). */
+const CURRENCY_TEST = (text: string, symbol: string): boolean =>
+  new RegExp(`^\\(?${escape(symbol)}\\s?-?\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?\\)?$`).test(text);
 const SCIENTIFIC = /^-?\d+(?:[.,]\d+)?[eE][+-]?\d+$/;
 const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?$/i;
 const DATE_YMD = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/;
@@ -64,6 +71,12 @@ function timePattern(text: string): string {
   return `h:mm${seconds ? ':ss' : ''}${clock?.[4] ? ' tt' : ''}`;
 }
 
+/** The culture's currency symbol (en-US `$`); the trial only recognises ITS own symbol. */
+function currencySymbol(): string {
+  const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as { CurrencySymbol?: string } | undefined;
+  return format?.CurrencySymbol ?? '$';
+}
+
 /**
  * The automatic-format pattern the trial caches for the committed `text`, or `undefined` when the
  * text carries no recognisable format (the trial then stores an empty `autoFormatter`). Only
@@ -79,10 +92,13 @@ export function autoFormatOfText(text: string, value: unknown): string | undefin
     return digits > 0 ? `0.${'0'.repeat(digits)}%` : '0%';
   }
   if (SCIENTIFIC.test(typed)) return '0.00E+00';
-  if (CURRENCY.test(typed)) {
-    const digits = decimals(typed);
-    const cents = digits > 0 ? `.${'0'.repeat(digits)}` : '.00';
-    return `$#,##0${cents};[Red]($#,##0${cents})`;
+  const symbol = currencySymbol();
+  if (typed.includes(symbol) && CURRENCY_TEST(typed, symbol)) {
+    /* TASK 155 item 1 (`q-trial` `ec_2`/`ec_11`/`ec_27`): the cached pattern carries TWO decimal
+     * places whenever the text carries any fraction (`$1,234.56` and `$0.5` both -> `$#,##0.00`),
+     * and NONE when it is a whole amount (`$5` -> `$#,##0`, `($5)` shown for -5). */
+    const cents = decimals(typed) > 0 ? '.00' : '';
+    return `${symbol}#,##0${cents};[Red](${symbol}#,##0${cents})`;
   }
   if (isGrouped(typed)) return decimals(typed) > 0 ? '#,##0.00' : '#,##0';
   if (!(value instanceof Date)) return undefined;

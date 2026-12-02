@@ -445,6 +445,13 @@ export function calculate(engine: CalcEngine, type = 0, address?: string): void 
       engine.recalculate(undefined, true, type);
       return;
     }
+    // TASK 159 (trial probe `.probe/f159/cm.mjs`): an address that is just a SHEET NAME recalculates the
+    // formulas of that sheet only — other sheets keep their values, even when they read from it.
+    const namedSheet = address ? engine.sheetFromName(address) : undefined;
+    if (namedSheet) {
+      engine.recalculate(undefined, true, type, namedSheet);
+      return;
+    }
     if (address) {
       const match = /(?:([^!]+)!)?([A-Za-z]+)(\d+)(?::([A-Za-z]+)(\d+))?/.exec(address.replace(/\$/g, ''));
       if (match) {

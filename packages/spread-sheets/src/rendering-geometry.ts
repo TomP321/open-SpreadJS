@@ -116,6 +116,28 @@ export function axisSlots(axis: AxisLayout, origin: number, extent: number, offs
   append(axis.count - trailing, axis.count, trailStart, trailStart, extent);
   return slots;
 }
+/**
+ * TASK 158: single-index placement mirroring `axisSlots` exactly (same band
+ * maths and extent clipping) but computed on demand, so public geometry like
+ * `getCellRect` answers with the CURRENT sheet zoom/scroll/frozen state instead
+ * of the last painted slot cache. `null` when the index is not laid out in any
+ * visible band (scrolled past or outside the viewport) — matching the trial,
+ * which answers with an all-undefined rectangle for such cells.
+ */
+export function axisPlacement(axis: AxisLayout, origin: number, extent: number, offset: number, zoom: number, leading: number, trailing: number, index: number): { position: number; size: number } | null {
+  leading = Math.min(leading, axis.count); trailing = Math.min(trailing, axis.count - leading);
+  const leadEnd = origin + axis.prefixSum(leading) * zoom;
+  const trailStart = Math.max(leadEnd, extent - axis.sum(axis.count - trailing, trailing) * zoom);
+  let position: number;
+  if (index < leading) position = origin + axis.prefixSum(index) * zoom;
+  else if (index >= axis.count - trailing) position = trailStart + (axis.prefixSum(index) - axis.prefixSum(axis.count - trailing)) * zoom;
+  else position = leadEnd + (axis.prefixSum(index) - axis.prefixSum(leading) - offset) * zoom;
+  const size = axis.getSize(index) * zoom;
+  if (position >= extent) return null;
+  if (index >= leading && index < axis.count - trailing && position + size <= leadEnd) return null;
+  return { position, size };
+}
+
 export function columnLabel(index: number): string {
   let name = '';
   for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + (n - 1) % 26) + name;

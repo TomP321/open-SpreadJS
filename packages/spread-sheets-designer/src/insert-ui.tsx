@@ -347,7 +347,7 @@ export function ShapeGalleryMenu(): React.ReactElement {
                 <div key={item.id} className="gc-list-control-item gc-designer-list-content-item-focusable" role="menuitem" title={label} aria-label={label}
                   onClick={() => run(item.id)}>
                   <div className={`shape-insert-item insert-shape-item-${item.id} gc-list-control-item-icon`}>
-                    <ThumbCanvas paint={shapePainter(item.id, item.preset, { start: item.startArrow, end: item.endArrow })} size={size} title={label} />
+                    <ThumbCanvas paint={shapePainter(item.id, item.preset, { start: item.startArrow, end: item.endArrow })} size={size} />
                   </div>
                 </div>
                 );

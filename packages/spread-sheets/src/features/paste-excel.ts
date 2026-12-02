@@ -152,6 +152,25 @@ function unescapeFormat(value: string): string {
   return (quoted ? quoted[1] : text).replace(/\\(.)/g, '$1');
 }
 
+/**
+ * TASK 156 item 6 (`.probe/t156/mso.mjs`, real-clipboard paste into the trial): Excel writes
+ * some number formats by NAME into `mso-number-format`. The trial maps exactly this set to the
+ * en-US patterns shown; every other name (`General`, `Number`, `Currency`, `Accounting`, `Date`,
+ * `Long Date`) is stored VERBATIM as the formatter string — the trial shows that literal quirk
+ * too, so we keep it instead of inventing our own mapping.
+ */
+const MSO_NAMED_FORMATS: Record<string, string> = {
+  'Medium Date': 'd-mmm-yy',
+  'Short Date': 'm/d/yyyy',
+  'Long Time': 'h:mm:ss AM/PM',
+  'Medium Time': 'h:mm AM/PM',
+  'Short Time': 'hh:mm',
+  'Percent': '0.00%',
+  'Fixed': '0.00',
+  'Standard': '#,##0.00',
+  'Scientific': '0.00E+00',
+};
+
 /** Apply one `a:b;c:d` declaration list onto a style object. */
 function applyDeclarations(style: DraftStyle, declarations: string, flavor = false): void {
   for (const part of declarations.split(';')) {
@@ -161,7 +180,11 @@ function applyDeclarations(style: DraftStyle, declarations: string, flavor = fal
     const value = part.slice(at + 1).trim();
     if (!value) continue;
     switch (name) {
-      case 'mso-number-format': style.formatter = unescapeFormat(value); break;
+      case 'mso-number-format': {
+        const format = unescapeFormat(value);
+        style.formatter = MSO_NAMED_FORMATS[format] ?? format;
+        break;
+      }
       case 'font': {
         // The trial writes its own copy as `font: bold 9pt Calibri` — the shorthand has to come
         // apart into the same pieces a long-hand declaration fills.
@@ -204,23 +227,35 @@ function applyDeclarations(style: DraftStyle, declarations: string, flavor = fal
   }
 }
 
-/** CSS of the pasted document → class selector rules (only the properties we can carry). */
-function classRules(doc: Document, flavor: boolean): RuleMap {
+/** CSS of the pasted document → class rules (`.xl66 { … }`) and element rules (`td { … }`). */
+function styleRules(doc: Document, flavor: boolean): { classes: RuleMap; elements: Map<string, DraftStyle> } {
   const rules: RuleMap = new Map();
+  const elements = new Map<string, DraftStyle>();
   for (const style of doc.querySelectorAll('style')) {
     const css = style.textContent ?? '';
     for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const declarations = match[2];
       for (const selector of match[1].split(',')) {
-        const name = selector.trim().replace(/^\./, '');
-        if (!/^[\w-]+$/.test(name)) continue; // element/pseudo selectors carry nothing we support
+        const trimmed = selector.trim();
+        const name = trimmed.replace(/^\./, '');
+        if (!/^[\w-]+$/.test(name)) continue; // composite/pseudo selectors carry nothing we support
         const draft = {} as DraftStyle;
         applyDeclarations(draft, declarations, flavor);
-        rules.set(name, Object.assign(rules.get(name) ?? {}, draft));
+        if (trimmed.startsWith('.')) {
+          rules.set(name, Object.assign(rules.get(name) ?? {}, draft));
+        } else {
+          // TASK 156 item 6 (`.probe/t156/ui-paste.mjs`): the trial applies the document's `td {}`
+          // element rule to every cell — the font (11pt Calibri) arrives from there, while its
+          // unquoted `mso-number-format:General` does NOT become a formatter (measured: a td-rule
+          // cell keeps an empty formatter).
+          delete draft.formatter;
+          const key = name.toLowerCase();
+          elements.set(key, Object.assign(elements.get(key) ?? {}, draft));
+        }
       }
     }
   }
-  return rules;
+  return { classes: rules, elements };
 }
 
 /** Text of a `<td>` with `<br>` line breaks kept (Excel writes them for wrapped text). */
@@ -260,7 +295,7 @@ export function parseExcelHtml(html: string): PastedCell[][] | null {
   // TASK 136 (battery key ui-comment-date-copy): the trial recognises its OWN clipboard payload
   // (`gc-sjs-clipboard="true"`) — for it the `white-space` declarations are not carried as wordWrap.
   const flavor = !!doc.querySelector('table[gc-sjs-clipboard]');
-  const rules = classRules(doc, flavor);
+  const { classes: rules, elements: elementRules } = styleRules(doc, flavor);
   // TASK 136 (battery key ui-excel-paste, `.probe/t136/batt3-official.json`): when the pasted HTML
   // carries NO `<style>` block at all, the trial reads the cells' font from the browser default —
   // 16 px 'Times New Roman' — not from its own 12 px 'Segoe UI' default (which applies when the
@@ -291,6 +326,10 @@ export function parseExcelHtml(html: string): PastedCell[][] | null {
       const span = Math.max(1, Math.min(16384, Number(td.getAttribute('colspan') ?? 1) || 1));
       const spanRows = Math.max(1, Math.min(1048576, Number(td.getAttribute('rowspan') ?? 1) || 1));
       const draft = {} as DraftStyle;
+      // Element rule first (the trial merges the `td {}` font under everything), then the cell's
+      // classes, then the inline `style` attribute.
+      const base = elementRules.get(td.tagName === 'TH' ? 'th' : 'td');
+      if (base) Object.assign(draft, base);
       for (const name of String(td.getAttribute('class') ?? '').split(/\s+/)) {
         const rule = rules.get(name);
         if (rule) Object.assign(draft, rule);

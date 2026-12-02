@@ -9,20 +9,31 @@ import { zoomSliderX, ZOOM_MIN, ZOOM_MAX } from '../src/status-bar.js';
 import { tabStripMenuTarget } from '../src/sheet-area.js';
 
 describe('zoomSliderX (battery status.zoom)', () => {
-  it('is logarithmic over 25%..400% with 100% at the track centre', () => {
+  it('sits on the measured knob positions with 100% at the track centre', () => {
     expect(ZOOM_MIN).toBe(0.25);
     expect(ZOOM_MAX).toBe(4);
-    expect(zoomSliderX(0.25)).toBe(-2); // left end of the track (the 4px drag bar overhangs by 2)
-    expect(zoomSliderX(1)).toBe(61); // the trial's middle line sits at x=61
-    expect(zoomSliderX(4)).toBe(123); // right end
-    // a quarter of the track is ~60%, not the old linear 47.5%:
+    // TASK 158 (`.probe/t158/v16.json`, trial knob rect over the 125px track): 25 % → left −1,
+    // 100 % → left 59 (centre 61 — the trial's middle line), 400 % → left 119.
+    expect(zoomSliderX(0.25)).toBe(-1); // left end (the 4px drag bar overhangs by 1)
+    expect(zoomSliderX(1)).toBe(59); // the trial's middle line sits at centre x=61
+    expect(zoomSliderX(4)).toBe(119); // right end
+    // TASK 147: a quarter of the track is ~60%, not linear 47.5% — the knob keeps the same
+    // two-segment shape (3 grid steps per px below 100 %, 12 per px above).
     expect(zoomSliderX(0.6)).toBeLessThan(50);
-    expect(Math.abs(zoomSliderX(0.6) - (Math.log(0.6 / 0.25) / Math.log(16) * 125 - 2))).toBeLessThan(0.5);
+    // TASK 160 re-probe (`.probe/t160/knob-official.json`): the trial renders the knob at the
+    // SUB-PIXEL grid position (25.938 px at 0.6) — no integer rounding (expecting 26 was the
+    // ±2 px "not 1:1 near the track ends" residual recorded by TASK 158).
+    expect(zoomSliderX(0.6)).toBeCloseTo(25.938, 1);
+    expect(zoomSliderX(2)).toBeCloseTo(79.672, 1);
+    // `.probe/t158/v16.json` measured knob lefts (trial rounds them with its own sub-pixel lag):
+    expect(zoomSliderX(0.41935483870967744)).toBeCloseTo(11.063, 0);
+    expect(zoomSliderX(1.5806451612903225)).toBeCloseTo(71, 0);
+    expect(zoomSliderX(2.7903225806451615)).toBeCloseTo(96, 0);
   });
 
   it('clamps out-of-range zoom levels to the track ends', () => {
-    expect(zoomSliderX(0.1)).toBe(-2);
-    expect(zoomSliderX(10)).toBe(123);
+    expect(zoomSliderX(0.1)).toBe(-1);
+    expect(zoomSliderX(10)).toBe(119);
   });
 });
 
