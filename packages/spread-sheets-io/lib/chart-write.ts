@@ -1,0 +1,56 @@
+import { arr, obj, type RecordValue } from './common.ts';
+import { declaration, tag } from './xml.ts';
+import { REL } from './zip.ts';
+import { C, A, GROUP_ELEMENT, BAR_GROUPING, LINE_GROUPING, escape } from './drawing-common.ts';
+import { refValues, serXml, axisXml, hasAxes } from './chart-series.ts';
+/**
+ * Write one chart part (xl/charts/chartN.xml) from a chart shape's internal chartSpace JSON.
+ * Returns undefined when no group family is serializable (the caller keeps a warning).
+ */
+export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnings: string[]): { xml: string } | undefined {
+  const chart = obj(chartSpace.chart);
+  const plotArea = obj(chart.plotArea);
+  const allGroups = arr(plotArea.chartGroups).map(obj);
+  const groups = allGroups.filter(g => GROUP_ELEMENT[Number(g.chartType)]);
+  if (!groups.length) return undefined;
+  if (groups.length !== allGroups.length) warnings.push('Chart contains a group type that is not mapped on export');
+  const titleText = (() => {
+    const p = arr(obj(obj(chart.title).txPr).p)[0];
+    return p ? arr(obj(p).elements).map(obj).map(e => String(e.t ?? '')).join('') : '';
+  })();
+  // (TASK 115 trial probe off-obj chart1.xml): an auto-titled chart exports the DERIVED title
+  // (the single series' name), never `autoTitleDeleted` — reproduce that so the official
+  // re-import shows the same chart title.
+  const sers0 = arr(obj(groups[0]).ser);
+  const firstTx = String(obj(obj(obj(sers0[0]).tx).strRef).f ?? '');
+  const derivedTitle = titleText || (sers0.length === 1 && firstTx
+    ? String(refValues(firstTx, cells)?.values[0] ?? firstTx.replace(/^.*!/, '').replace(/\$/g, '')) : '');
+  const axes = arr(plotArea.axes).map(obj);
+  const catId = Number(axes.find(a => Number(a.axisType) === 0)?.axId ?? 11000011);
+  const valId = Number(axes.find(a => Number(a.axisType) === 3)?.axId ?? catId + 1);
+  const body = groups.map(g => {
+    const gt = Number(g.chartType);
+    const sers = arr(g.ser).map(s => serXml(obj(s), cells, gt === 1)).filter(Boolean).join('');
+    const grouping = gt === 6 ? (BAR_GROUPING[Number(g.grouping ?? 1)] ?? 'clustered') : (LINE_GROUPING[Number(g.grouping ?? 1)] ?? 'standard');
+    const head = gt === 6 ? tag('c:barDir', { val: Number(g.barDir ?? 1) === 1 ? 'col' : 'bar' }) : gt === 1 ? tag('c:scatterStyle', { val: 'marker' }) : '';
+    const tail = gt === 6 ? tag('c:gapWidth', { val: Number(g.gapWidth ?? 150) }) + tag('c:overlap', { val: Number(g.overlap ?? -27) }) : '';
+    const ids = hasAxes(gt) ? tag('c:axId', { val: catId }) + tag('c:axId', { val: valId }) : '';
+    return `<c:${GROUP_ELEMENT[gt]}>${head}${tag('c:grouping', { val: grouping })}${tag('c:varyColors', { val: Number(g.varyColors) ? 1 : 0 })}${sers}${tail}${ids}</c:${GROUP_ELEMENT[gt]}>`;
+  }).join('');
+  const legend = obj(chart.legend);
+  const inner =
+    (derivedTitle
+      // (TASK 115 probe off-obj chart1.xml): the trial writes the title run with sz 1400,
+      // schemeClr tx1 lumMod 65%/lumOff 35% and +mn-lt — reproduce it so the official's
+      // re-imported chart reports the same `title()` object (color 'text 1 35', 18.67px).
+      ? (() => {
+          const props = `<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/>`;
+          return tag('c:title', {}, tag('c:tx', {}, tag('c:rich', {}, tag('a:bodyPr') + tag('a:lstStyle') + `<a:p><a:pPr><a:defRPr sz="1400" b="0">${props}</a:defRPr></a:pPr><a:r><a:rPr sz="1400" b="0">${props}</a:rPr><a:t>${escape(derivedTitle)}</a:t></a:r></a:p>`)) + tag('c:overlay', { val: 0 }));
+        })()
+      : tag('c:autoTitleDeleted', { val: 1 })) +
+    tag('c:plotArea', {}, tag('c:layout') + body + (groups.some(g => hasAxes(Number(g.chartType))) ? axisXml(catId, valId, 'cat') + axisXml(valId, catId, 'val') : '') + tag('c:spPr', {}, tag('a:noFill') + tag('a:ln', {}, tag('a:noFill')))) +
+    (Object.keys(legend).length ? tag('c:legend', {}, tag('c:legendPos', { val: ({ 0: 'b', 1: 'tr', 3: 't', 5: 'l' } as Record<string, string>)[String(legend.legendPos)] ?? 'r' }) + tag('c:overlay', { val: 0 })) : '') +
+    tag('c:plotVisOnly', { val: 1 }) +
+    tag('c:dispBlanksAs', { val: Number(chart.dispBlanksAs) === 2 ? 'zero' : Number(chart.dispBlanksAs) === 3 ? 'span' : 'gap' });
+  return { xml: declaration + tag('c:chartSpace', { 'xmlns:c': C, 'xmlns:a': A, 'xmlns:r': REL }, tag('c:date1904', { val: 0 }) + tag('c:lang', { val: 'en-US' }) + tag('c:chart', {}, inner)) };
+}

@@ -1,48 +1,13 @@
 /** SJS is a ZIP of JSON workbook/sheet parts. The public save/open protocol
  * and black-box public API output establish this schema; no vendor code is used. */
 import { address, arr, obj, relsPath, type IoOptions, type IoState, type RecordValue } from './common.ts';
-import { child, children, declaration, escapeXml, parseXml, tag, textOf, type XmlNode } from './xml.ts';
+import { child, children, declaration, escapeXml, parseXml, tag, textOf } from './xml.ts';
 import { MAIN, REL, readZip, writeZip, xmlFile, relationships, relationshipXml } from './zip.ts';
 import { defaultTheme, readStyles, StyleWriter, themeXml } from './styles.ts';
 import { readXlsx, writeXlsx, type XlsxResult } from './xlsx.ts';
+import { SjsStyles } from './sjs-styles.ts';
+import { toNode, fromNode, nodeChildren, numbers, jsonPath, xmlPath } from './sjs-nodes.ts';
 export const sjsVersion={fileVer:'1.1',proName:'sjs',proVer:'19.2.5'};
-function toNode(n:XmlNode):RecordValue {return {n_:n.name,...n.attrs,...(n.children.length||n.text?{c_:[...(n.text?[n.text]:[]),...n.children.map(toNode)]}:{})};}
-function fromNode(value:unknown):string {if(value===null||value===undefined)return '';if(typeof value!=='object')return escapeXml(value);const n=obj(value);if(!n.n_)throw new Error('Invalid SJS XML node');return tag(String(n.n_),Object.fromEntries(Object.entries(n).filter(([k,v])=>!['n_','c_','r_','lossless','rels','order'].includes(k)&&typeof v!=='object')),arr(n.c_).map(fromNode).join(''));}
-function nodeChildren(n:unknown,name:string):RecordValue[] {return arr(obj(n).c_).map(obj).filter(n=>n.n_===name);}
-function numbers(n:RecordValue):[string,RecordValue][] {return Object.entries(n).filter(([k,v])=>/^\d+$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,obj(v)]);}
-const styleFields:Record<string,string>={h:'hAlign',v:'vAlign',l:'locked',d:'hidden',w:'wordWrap',i:'textIndent',x:'textOrientation',q:'shrinkToFit'};
-const fontLists:Record<string,string>={font:'htmlFonts',fontStyle:'fontStyles',fontWeight:'fontWeights',fontSize:'fontSizes',fontFamily:'fontFamilies'};
-function decodePairs(value:unknown):RecordValue {if(typeof value==='object')return obj(value);return Object.fromEntries(String(value??'').split(',').filter(Boolean).map(p=>{const i=p.indexOf(':');return [p.slice(0,i),+p.slice(i+1)];}));}
-/** Interned style components keep repeated cell formatting out of the cell data. */
-class SjsStyles {
-  data:RecordValue={sharedColors:[],commonSharedStrings:[],cellXfs:[],cellStyleXfs:[],sharedObjects:[],namedStylesMap:{},defaultStyleNames:{defaultTableStyle:'TableStyleMedium2'},originCellXfs:[],originNamedStylesXfs:[],numFmts:[],formatStrings:[],fonts:[],htmlFonts:[],fontStyles:[],fontWeights:[],fontSizes:[],fontFamilies:[],fills:['{"t":0}','{"t":5}'],borderItems:[],borders:[],dxfs:{},tableStyles:{n_:'tableStyles',count:0,defaultTableStyle:'TableStyleMedium2',defaultPivotStyle:'PivotStyleLight16'}};
-  constructor(data?:RecordValue){if(data)this.data=data;}
-  private add(key:string,value:unknown):number {const list=this.data[key] as unknown[];const k=JSON.stringify(value),old=list.findIndex(v=>JSON.stringify(v)===k);if(old>=0)return old;list.push(value);return list.length-1;}
-  encode(s:RecordValue):number {
-    const out:RecordValue={};
-    if(s.backColor)out.c=this.add('fills',this.add('sharedColors',s.backColor));
-    const font:RecordValue={};for(const [field,key]of Object.entries({f:'font',i:'fontStyle',b:'fontWeight',s:'fontSize',n:'fontFamily'})){if(s[key]!==undefined)font[field]=this.add(fontLists[key],s[key]);}
-    if(s.foreColor)font.c=this.add('sharedColors',s.foreColor);if(s.textDecoration!==undefined)font.u=s.textDecoration;if(s.themeFont)font.t=s.themeFont==='Headings'?1:0;
-    const pairs=(o:RecordValue)=>Object.entries(o).map(([k,v])=>k+':'+v).join(',');
-    if(Object.keys(font).length)out.f=this.add('fonts',pairs(font));
-    const borders:RecordValue={};for(const [k,name]of Object.entries({l:'borderLeft',r:'borderRight',t:'borderTop',b:'borderBottom',d:'diagonalDown',u:'diagonalUp'})){const b=obj(s[name]);if(b.style)borders[k]=this.add('borderItems',JSON.stringify({s:b.style,c:this.add('sharedColors',b.color??'#000000')}));}if(Object.keys(borders).length)out.b=this.add('borders',pairs(borders));
-    for(const [k,name]of Object.entries(styleFields))if(s[name]!==undefined)out[k]=typeof s[name]==='boolean'?+s[name]:s[name];
-    if(s.formatter){const id=this.add('formatStrings',JSON.stringify({n:164+arr(this.data.formatStrings).length,c:s.formatter}));out.j=this.add('numFmts','f:'+id);}
-    return this.add('originCellXfs',pairs(out));
-  }
-  decode(index:number,origin=true):RecordValue {
-    const at=(key:string,i:unknown)=>arr(this.data[key])[Number(i)],fields=decodePairs(at(origin?'originCellXfs':'cellXfs',index)),out:RecordValue={};
-    const json=(value:unknown)=>typeof value==='string'?obj(JSON.parse(value)):obj(value);
-    if(fields.c!==undefined){const fill=at('fills',fields.c);if(typeof fill==='number')out.backColor=at('sharedColors',fill);}
-    if(fields.f!==undefined){const font=decodePairs(at('fonts',fields.f));for(const [k,name]of Object.entries({f:'font',i:'fontStyle',b:'fontWeight',s:'fontSize',n:'fontFamily'}))if(font[k]!==undefined)out[name]=at(fontLists[name],font[k]);if(font.c!==undefined)out.foreColor=at('sharedColors',font.c);if(font.u!==undefined)out.textDecoration=font.u;if(font.t!==undefined)out.themeFont=font.t?'Headings':'Body';}
-    if(fields.b!==undefined){const borders=decodePairs(at('borders',fields.b));for(const [k,name]of Object.entries({l:'borderLeft',r:'borderRight',t:'borderTop',b:'borderBottom',d:'diagonalDown',u:'diagonalUp'}))if(borders[k]!==undefined){const b=json(at('borderItems',borders[k]));out[name]={style:b.s,color:at('sharedColors',b.c)};}}
-    for(const [k,name]of Object.entries(styleFields))if(fields[k]!==undefined)out[name]=['locked','hidden','wordWrap','shrinkToFit'].includes(name)?!!fields[k]:fields[k];
-    if(fields.j!==undefined){const fmt=decodePairs(at('numFmts',fields.j)),data=json(at('formatStrings',fmt.f));out.formatter=data.c;}
-    return out;
-  }
-}
-function jsonPath(path:string):string {if(path==='xl/workbook.xml')return 'workbook.json';if(/\/theme\/theme\d+\.xml$/.test(path))return 'theme.json';if(path==='xl/styles.xml')return 'styles.json';if(path==='xl/sharedStrings.xml')return 'sharedStrings.json';return path.replace(/^xl\//,'').replace(/^worksheets\//,'sheets/').replace(/\.(?:xml|vml)$/,'.json');}
-function xmlPath(path:string):string {if(path==='workbook.json')return 'xl/workbook.xml';if(path==='theme.json')return 'xl/theme/theme1.xml';return (path.startsWith('docProps/')?'':'xl/')+path.replace(/^sheets\//,'worksheets/').replace(/\.json$/,'.xml');}
 export function writeSjs(json:RecordValue,options:IoOptions={},state?:IoState):{bytes:Uint8Array;warnings:string[]} {
   const xlsx=writeXlsx(json,{...options,password:undefined,exportSharedFormula:false},state),xml=readZip(xlsx.bytes),files:Record<string,string|Uint8Array>={},styles=new SjsStyles();
   const sheets=Object.values(obj(json.sheets)).map(obj).sort((a,b)=>Number(a.index??0)-Number(b.index??0));

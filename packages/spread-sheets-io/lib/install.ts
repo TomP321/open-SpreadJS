@@ -3,8 +3,10 @@ import { isCompound } from './compound.ts';
 import { csvSheet, writeCsv } from './csv.ts';
 import { arr, obj, type IoOptions, type IoState, type RecordValue } from './common.ts';
 import { readXlsx, writeXlsx } from './xlsx.ts';
-import { defaultTheme, tintColor } from './styles.ts';
+import { defaultTheme } from './styles.ts';
 import { readSjs, writeSjs } from './sjs.ts';
+import { applyImportedMetadata } from './import-metadata.ts';
+import { partialValuesParser, IO_PARSER_HOOK } from './partial-values.ts';
 export interface IoWorkbook {
   toJSON(options?:RecordValue):RecordValue;
   fromJSON(data:object,options?:RecordValue):void|Promise<void>;
@@ -16,48 +18,6 @@ export interface IoGC { Spread:{Sheets:{Workbook:{prototype:object};IO?:Record<s
 export type IoCallback=(...args:unknown[])=>void;
 const formatError=()=>({errorCode:1,errorMessage:'Incorrect file format.'});
 const state=new WeakMap<object,IoState>();
-// Core's GC.Spread.Sheets.IO.getPartialValues delegates binary XLSX decoding to
-// this package through the hidden hook the core exposes (TASK 44 item 3; trial
-// behaviour probed in `.probe/api-sweep-probe.mjs` segment `io2`).
-const IO_PARSER_HOOK=Symbol.for('@opensheets/io-file-parser');
-interface PartialRef{items?:{source?:unknown}[]}
-async function partialValuesParser(file:Blob|File,refs:PartialRef[]):Promise<Record<string,Record<string,Record<string,unknown>>>>{
-  const bytes=new Uint8Array(await file.arrayBuffer());
-  const {json}=readXlsx(bytes,{});
-  const needed=new Set<string>();
-  for(const ref of refs)for(const item of ref.items??[])for(const source of Array.isArray(item.source)?item.source:[item.source]){const name=(source as{sheetName?:string}|undefined)?.sheetName;if(name)needed.add(name);}
-  const out:Record<string,Record<string,Record<string,unknown>>>={};
-  const sheets=obj((json as RecordValue).sheets);
-  for(const key of Object.keys(sheets)){
-    const sheet=obj(sheets[key]);
-    const name=String(sheet.name??'');
-    if(!needed.has(name))continue;
-    const rows:Record<string,Record<string,unknown>>={};
-    const table=obj(obj(sheet.data).dataTable);
-    for(const r of Object.keys(table)){
-      const rowObj=obj(table[r]);
-      for(const c of Object.keys(rowObj)){
-        const cell=obj(rowObj[c]);
-        if(cell.value!==undefined)(rows[r]??= {})[c]=cell.value;
-      }
-    }
-    out[name]=rows;
-  }
-  return out;
-}
-function applyImportedMetadata(book:IoWorkbook,json:RecordValue,theme:string[]):void {
-  const palette:Record<string,string>={};
-  const names=['Background 1','Text 1','Background 2','Text 2','Accent 1','Accent 2','Accent 3','Accent 4','Accent 5','Accent 6','Hyperlink','Followed Hyperlink'];
-  names.forEach((name,i)=>{palette[name]='#'+theme[i];for(let t=-100;t<=100;t++)palette[name+' '+t]='#'+tintColor(theme[i],t/100);});
-  Object.values(obj(json.sheets)).map(obj).forEach((raw,i)=>{
-    const s=book.getSheet(i) as ReturnType<IoWorkbook['getSheet']>&{_ioThemeColors?:Record<string,string>;conditionalFormats?:{_xlsxImported:boolean};getFormula(row:number,col:number,area?:number):string|null};
-    s._ioThemeColors=palette;
-    if(s.conditionalFormats)s.conditionalFormats._xlsxImported=true;
-    const anchors:{row:number;col:number;rows:number;cols:number}[]=[];
-    for(const [rk,row]of Object.entries(obj(obj(raw.data).dataTable)))for(const [ck,cell]of Object.entries(obj(row))){const a=obj(obj(cell).arrayFormula);if(a.rowCount)anchors.push({row:+rk,col:+ck,rows:Number(a.rowCount),cols:Number(a.colCount)});}
-    if(anchors.length){const get=s.getFormula.bind(s);Object.defineProperty(s,'getFormula',{configurable:true,value:(r:number,c:number,area?:number)=>{const own=get(r,c,area);if(own||(area!==undefined&&area!==3))return own;const a=anchors.find(a=>r>=a.row&&r<a.row+a.rows&&c>=a.col&&c<a.col+a.cols);return a?get(a.row,a.col,area):null;}});}
-  });
-}
 function report(messages:string[]):void {for(const message of new Set(messages))console.warn('NotImplemented: XLSX '+message);}
 function validateOptions(o:IoOptions):void {
   // TASK 93: saveAsView / rowHeadersAsFrozenColumns / columnHeadersAsFrozenRows /
