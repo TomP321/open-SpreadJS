@@ -1,7 +1,7 @@
 # OpenSheets
 
 Una reimplementatione clean-room della API pubblica di
-[SpreadJS](https://developer.mescius.com/spreadjs) 19.2.5 (`GC.Spread.Sheets.*`),
+[SpreadJS](https://developer.mescius.com/spreadjs) 19.2.6 (`GC.Spread.Sheets.*`),
 compatibile "drop-in" — codice TypeScript nostro, rendering su canvas, licenza MIT.
 
 Un'applicazione scritta contro `@mescius/spread-sheets` passa a OpenSheets cambiando

@@ -18,7 +18,7 @@ Apps switch to us without code changes via npm aliases:
 ```
 
 ## Clean-room rules (MANDATORY)
-- The API contract is the **public type definitions** of `@mescius/spread-sheets@19.2.5`
+- The API contract is the **public type definitions** of `@mescius/spread-sheets@19.2.6`
   (installed as devDependency in `packages/compat`, file
   `node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.d.ts`) and the public online
   documentation (https://developer.mescius.com/spreadjs/api/ and /docs/).
@@ -73,7 +73,7 @@ Apps switch to us without code changes via npm aliases:
   and throw/warn `NotImplemented` in dev, recorded in the coverage report.
 
 ## Designer-specific clean-room rules
-- Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.5` and `-designer-react` (devDependencies of apps/designer-compare)
+- Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.6` and `-designer-react` (devDependencies of apps/designer-compare)
   plus the public docs (https://developer.mescius.com/spreadjs/docs/spreadjs-designer-component/ and the API reference).
 - Reading runtime STRUCTURE through the public API is allowed and required for compatibility: config/ribbon ids, nesting, command names,
   template names (users customise the designer through these). Do NOT serialise official dialog templates or the default config wholesale
@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 3/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 4/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -104,7 +104,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] SENSEI-01 – Acquisire e sincronizzare Sensei (P0)
 - [x] SEC-01 – Aggiornare fflate (P2; retry Designer verde, flake noto)
 - [x] DEP-01 – Upgrade patch/minor tooling (P1; drop-in verde con cache Chromium locale)
-- [ ] DEP-02 – Valutare patch del riferimento ufficiale (P2)
+- [x] DEP-02 – Valutare patch del riferimento ufficiale (P2; riferimento 19.2.6, gate verdi)
 - [ ] DEP-03 – Major @noble/ciphers (P1)
 - [ ] DEP-08 – Major @noble/hashes (P1)
 - [ ] DEP-09 – Major @types/node (P1)

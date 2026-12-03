@@ -77,7 +77,7 @@ export function extract(file = officialDeclaration): Inventory {
     return entry;
   }
   source.statements.forEach(n => record(n, []));
-  return { version: '19.2.5', entries: [...entries.values()].sort((a, b) => a.path.localeCompare(b.path) || a.kind.localeCompare(b.kind)) };
+  return { version: '19.2.6', entries: [...entries.values()].sort((a, b) => a.path.localeCompare(b.path) || a.kind.localeCompare(b.kind)) };
 }
 export function writeInventory() {
   const inventory = extract();

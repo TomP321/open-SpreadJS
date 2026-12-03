@@ -489,12 +489,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P2
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 18 pacchetti Mescius 19.2.5 → 19.2.6; pin contrattuale.
 - Azione: Con supervisore decidere se aggiornare insieme oracle e d.ts; altrimenti mantenere pin motivato.
 - Criterio di accettazione: Inventario API e confronto black-box coerenti, nessuna modifica ai gate.
 - Dipende da: SENSEI-01
 - Rischi/note: Il riferimento attuale è deliberatamente fisso: non aggiornare automaticamente.
+- Esito (2026-12-03): come da decisione 5, aggiornati insieme i 18 pacchetti ufficiali da 19.2.5 a 19.2.6 nei manifest di compat, compare e designer-compare e nel lockfile, con pin esatti. `pnpm install --store-dir .pnpm-store --no-frozen-lockfile` exit 0. Aggiornati i riferimenti hardcoded agli asset del laboratorio e i metadati di versione del contratto; nessuna modifica alle API OpenSheets, ai test, alle fixture, alle asserzioni o alle soglie. Le misure storiche restano attribuite alla 19.2.5.
+- Verifiche consecutive: `pnpm inventory` exit 0 (1.369 dichiarazioni; inventario identico salvo il metadato versione dopo la build); `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0. `pnpm --filter @opensheets/compat test` exit 0 (4 file, 255 test); `pnpm --filter @opensheets/compare test` exit 0 (2 file, 4 test); `pnpm --filter @opensheets/designer-compare test` exit 0 (nessun test unitario, come da baseline). `pnpm coverage:api` exit 0: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369, tutti 100%.
+- Drop-in: `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm run dropin:check -- --pack` exit 0: 9 gated runs green, 0 gated failures, 0 gap, 7 reference runs (timeout non bloccante di 90 s su `c-umd-official`, già presente in DEP-01). Nessun server di sviluppo avviato.
+- Nota per il rilancio: il selettore preesistente del drop-in usa il primo nome di cartella nel virtual store pnpm. L'installazione incrementale conserva anche le vecchie 18 cartelle 19.2.5; per verificare davvero la 19.2.6, sono state spostate (senza leggerne i contenuti) nella directory ignorata `.pnpm-store/dep02-old-virtual/`. Sul clone corrente restano solo le 18 cartelle 19.2.6 nel virtual store; su altri cloni usare un'installazione pulita o rimuovere prima le sole cartelle obsolete. Nessuna modifica al runner o ai gate.
 
 ### DEP-03 – Major @noble/ciphers
 - Categoria: DEP

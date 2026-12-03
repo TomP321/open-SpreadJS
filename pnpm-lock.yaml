@@ -39,11 +39,11 @@ importers:
   apps/compare:
     dependencies:
       '@mescius/spread-sheets':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-io':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@opensheets/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
@@ -52,29 +52,29 @@ importers:
         version: link:../../packages/spread-sheets-io
     devDependencies:
       '@mescius/spread-sheets-charts':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-datacharts-addon':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-ganttsheet':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-pivot-addon':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-print':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-reportsheet-addon':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-slicers':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-tablesheet':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@types/pngjs':
         specifier: ^6.0.5
         version: 6.0.5
@@ -91,38 +91,38 @@ importers:
   apps/designer-compare:
     dependencies:
       '@mescius/spread-sheets':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-barcode':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-charts':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-designer':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-designer-react':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-designer-resources-en':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-io':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-languagepackages':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-pdf':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-print':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-shapes':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@opensheets/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
@@ -146,8 +146,8 @@ importers:
         version: 18.3.1(react@18.3.1)
     devDependencies:
       '@mescius/spread-sheets-pivot-addon':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
@@ -300,14 +300,14 @@ importers:
   packages/compat:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-io':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@mescius/spread-sheets-react':
-        specifier: 19.2.5
-        version: 19.2.5
+        specifier: 19.2.6
+        version: 19.2.6
       '@opensheets/spread-sheets':
         specifier: workspace:*
         version: link:../spread-sheets
@@ -1068,59 +1068,59 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@mescius/spread-sheets-barcode@19.2.5':
-    resolution: {integrity: sha512-Mfi9Rh+9/HEaEIVdJ0p51LQ4+CZpK4LF+ZXu9cZP+kg/a3BxlIS8+hY6NDrBrOG7mgYOAJp5rB1SPB5A7OnfPA==}
+  '@mescius/spread-sheets-barcode@19.2.6':
+    resolution: {integrity: sha512-04sU3jtHJuK78VoU5hXNRdEOJMxj1hWIX8dyU/oNd5MnwK/oAfUG+xJL2SsqdbgJX1WuLpAdOi8s9gMLQ2GdNg==}
 
-  '@mescius/spread-sheets-charts@19.2.5':
-    resolution: {integrity: sha512-OGgVZF/Ya0jP7ldYhUJsWgs0g3jLYzglE0jFGZDGvhlqYD3etmVwe8JH8zVWKljZV1fibwbDBhTIVUtEkNjmUw==}
+  '@mescius/spread-sheets-charts@19.2.6':
+    resolution: {integrity: sha512-+nlc6riKxcK2mLv5Cr39aWpZKltj0fZfx/YBonStDi7mSLSQk4qd6eanf9+sw4oszkokk5uL/nzqIzR2NMY9HA==}
 
-  '@mescius/spread-sheets-datacharts-addon@19.2.5':
-    resolution: {integrity: sha512-cU9wqaNXaSDCoQHKvQsFdIwxvvWqJsYv2tIqykGclHtzxSeVlf78pZbWBJLmcXt7LLsQZ6AP3rwIi5Mx5XO3IA==}
+  '@mescius/spread-sheets-datacharts-addon@19.2.6':
+    resolution: {integrity: sha512-sVwQaw+hir55gFRAPnM5eMglPnVZC36xOQ5ADyEkm1SASSsqcTLaKFURMUYSllMY95OgW9cuVoKEbk8Sr73u4Q==}
 
-  '@mescius/spread-sheets-designer-react@19.2.5':
-    resolution: {integrity: sha512-5xFBtb+YjccGEujhY4+pRm6+5Y5CguK8Q/yRmY4uuPkayEqfgzwB9NKk62+i5xtcq1DuZj0r3WwzUCFSUX0Q+Q==}
+  '@mescius/spread-sheets-designer-react@19.2.6':
+    resolution: {integrity: sha512-04vBT/Tm2XDAmIerQQ0q7Avi8gZyhKipgMYgQW9ZWFAvrLimS6cx7wL1ZSyfjRlpuzLij+IiTdQj+X8vaFa1KA==}
 
-  '@mescius/spread-sheets-designer-resources-en@19.2.5':
-    resolution: {integrity: sha512-P+QmFVtlkXuDbIOFVZofeLz2I9kOt9VOU0SdcbW8Tc1i8CLvu/q/tB9Aq2ygtDsk77BUfBYEEeawsn1RKtsmHg==}
+  '@mescius/spread-sheets-designer-resources-en@19.2.6':
+    resolution: {integrity: sha512-8uERWUWu7hSKgzvg4LUUh81Nfenth+EONVj68NpUFKrnHFoOPQp4ZFxZgwreAgveXHVrq6I5qC0pNjc1HliUig==}
 
-  '@mescius/spread-sheets-designer@19.2.5':
-    resolution: {integrity: sha512-ZoHAwlasvmk+n56EfpIuDqynXxuYLsO5m2GocMvnd0Gj5nKs8WI5WQCjklMZjCDnSlHWizhKh0QPHg/mYZMHCw==}
+  '@mescius/spread-sheets-designer@19.2.6':
+    resolution: {integrity: sha512-gM52yT5uGmBcHsrCF+BdZsuq/Z4+wZky5IphjNbmO1gDfIftA6YGDeNdTSmGnsCPIPvsnBoXe/rXdAwIP9xJ9w==}
 
-  '@mescius/spread-sheets-ganttsheet@19.2.5':
-    resolution: {integrity: sha512-Dx2jPGpng/u1SVe6EpYZpte7UaO/dJ3BuPs+Lr8zZZblhYaWwVEL5+TC7qWTEZjSUD21VyOjM2ok5Epp145a1Q==}
+  '@mescius/spread-sheets-ganttsheet@19.2.6':
+    resolution: {integrity: sha512-fia70EHuAsau/CjUpq7dqCNVqBEtpE9VcUK2NHbKcZL0gP3kVq56FqVHaf2Fqk4owWM++NbuhNNxKOOj3vvluQ==}
 
-  '@mescius/spread-sheets-io@19.2.5':
-    resolution: {integrity: sha512-1KSMwZY+26YdAymzGfkIqaC0h5pYwKkQkaRuCqQnjUprvOirYV8lPFaRgDWHsmoBlI7hZk+dtbMNJUVqhSL4DQ==}
+  '@mescius/spread-sheets-io@19.2.6':
+    resolution: {integrity: sha512-HKEex5LDYWaGqGNiDXPs1jt7J5QcJqHgNvUG8k4070PBL3K/VZ5N4IYHSCqfFe9EpUcXXcIuYn0ztsVqDcpx+A==}
 
-  '@mescius/spread-sheets-languagepackages@19.2.5':
-    resolution: {integrity: sha512-vso4jWlCfytv33TCcSuBneMrVzvCBWm8kk9EqdcF/CzAqjn0V+emIOWD2efTs3zIIKW0jqSUs4q+bhE8QENyfA==}
+  '@mescius/spread-sheets-languagepackages@19.2.6':
+    resolution: {integrity: sha512-HzC/8xdR8nzfpbT5fhuRAtfK0RMYD3l3RTQn0Xf+K1OU6Wa7IhyZyU3JafM6YM54SY6VkI2qJylyWIrUCiU85A==}
 
-  '@mescius/spread-sheets-pdf@19.2.5':
-    resolution: {integrity: sha512-33BmhLUHMYPGLXXkucVJCABOyPIwxDjimthnFtu+Tq7g+sakB5GQ6L8fe1vgrkujI9IKI8x3BMKVugVGfDD+8A==}
+  '@mescius/spread-sheets-pdf@19.2.6':
+    resolution: {integrity: sha512-rHm5Ourn9kJQwNzLi3cya5msFqGjKRfyjR7YGQOHZOFbbpm/fwh5PIOM+O9Lp1/zCW3fAw36iCLKAZGXCmjVYQ==}
 
-  '@mescius/spread-sheets-pivot-addon@19.2.5':
-    resolution: {integrity: sha512-HYkWhLlw27YIAW2vsnfaBH3CIsTsOzXOV/3K2uOHMCPCO63qSR9pft9fNR7qD+k0okBMRAxEW7sQ0bl64gePfQ==}
+  '@mescius/spread-sheets-pivot-addon@19.2.6':
+    resolution: {integrity: sha512-gg/sUHRDjZ9XSADPOPE+C/R+b1mb9yiuAedkXA8bj9a0JlVzEgwbg7XKSnzdM3sK465HFG6QYWxaxHe9doNUfg==}
 
-  '@mescius/spread-sheets-print@19.2.5':
-    resolution: {integrity: sha512-0hugcJoBj3xbJkjr+zhSnZvk2HxxIf8+bVnYWzrhhB98WPshNuL1sdlnHYXI+JRxqPtWeN41rtBsB2YSHdziig==}
+  '@mescius/spread-sheets-print@19.2.6':
+    resolution: {integrity: sha512-DyEqC1jInN7KBWfsaOsnNkwiRmcokeNlExbNGtRpRIVrZgrXcPiYpK9/CpkZTIwMPVp5AeIAc/nP+VkVr3RZww==}
 
-  '@mescius/spread-sheets-react@19.2.5':
-    resolution: {integrity: sha512-M5awmQoF6d5v4bderYAL79gsT68TaipFMFj2RnHJMouhlLHlv1q+nWh+x3Krpwsh2OoOrh85m3g68vdJtO/Twg==}
+  '@mescius/spread-sheets-react@19.2.6':
+    resolution: {integrity: sha512-ezgQuz5zFvOsEBzbuqCwZImHHLmylBk1oDk/lJDGej49DIBwLiZ3YWWlYv59DYuxZOEbmzjYBgxOGUuZITvPMQ==}
 
-  '@mescius/spread-sheets-reportsheet-addon@19.2.5':
-    resolution: {integrity: sha512-l6h04z6xrsCbo4Jnmz59zmYFlg5uht3hGQEcKUlU9QXcvJbvdktAW6BDFcfRehMJ1zaHB8pWZqz2dJAI6/9aag==}
+  '@mescius/spread-sheets-reportsheet-addon@19.2.6':
+    resolution: {integrity: sha512-3IrSxZV3GJeOUSpUoRmXqP2ly6JPCgnSqX1Pc7lEgZBXUEmbSYLSn8qG3tJ/mspBomIQwN9iKATV7peL2PYWHw==}
 
-  '@mescius/spread-sheets-shapes@19.2.5':
-    resolution: {integrity: sha512-YuXEvSuPxMnMe3H2j74U/Hpr5owuQEVi566CSuR4uaLuR55fxz7xgpAl5jLQbvkHXJkuQM8sM6v+s8Xi8eNZsQ==}
+  '@mescius/spread-sheets-shapes@19.2.6':
+    resolution: {integrity: sha512-s2UoVfQkIFMqJ1qE7AZOJhA+YkxtypfI8U7aXbrW5nPK8x05H+/f354hB4UBg193zpJ0fixYJoLcZCUXamONeQ==}
 
-  '@mescius/spread-sheets-slicers@19.2.5':
-    resolution: {integrity: sha512-gi+NDTk2BoBjOcq48XBBuV/VdEYHvl0mmMDfoUPBOfdXhXu22hCgyFbyDVhddA+AZAq7spkxjezgJiM+HdmZEw==}
+  '@mescius/spread-sheets-slicers@19.2.6':
+    resolution: {integrity: sha512-JZXtyMg7JMz/yAfXpFXbaM0HuD80FoKIS5qyMyKD14jjxDamOPCMxuCpcqqo0E7OR8k1cwegP7rjKel8Mf8CuQ==}
 
-  '@mescius/spread-sheets-tablesheet@19.2.5':
-    resolution: {integrity: sha512-QYnX/YoOR6Hb0RAwkKPqwT+we1e/c4VhUkGHSZt5+RUgGQ5BnarpqOj+q0ZImU0yzc8B9iXtIMqFVKstRzAJiQ==}
+  '@mescius/spread-sheets-tablesheet@19.2.6':
+    resolution: {integrity: sha512-uQW7YzLAnH6uR+QGj3mYJywX+8K5yCMymH2hB5cTxHCnatsTGlRKrBUxi8mLfLMjSKWxpjLieFyt3yIACeVT+g==}
 
-  '@mescius/spread-sheets@19.2.5':
-    resolution: {integrity: sha512-dREcCcE+eBkzkpnbZT523ijX0XTDWRIZLfg4wwWXdBw+AK5MRoP8q1qbebxUDtOvGj67iMG3xtpGCFEuxfRdDg==}
+  '@mescius/spread-sheets@19.2.6':
+    resolution: {integrity: sha512-Ihl+D0ugzsJTrQn56RaRlR7KqcVKWFGyo1qcr8zzquIL3t/MwWzKFttJMfV3NCiTupf4HGFS4dr0ubMboMoOBg==}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
@@ -2684,76 +2684,76 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@mescius/spread-sheets-barcode@19.2.5':
+  '@mescius/spread-sheets-barcode@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-charts@19.2.5':
+  '@mescius/spread-sheets-charts@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-shapes': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-shapes': 19.2.6
 
-  '@mescius/spread-sheets-datacharts-addon@19.2.5':
+  '@mescius/spread-sheets-datacharts-addon@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-shapes': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-shapes': 19.2.6
 
-  '@mescius/spread-sheets-designer-react@19.2.5': {}
+  '@mescius/spread-sheets-designer-react@19.2.6': {}
 
-  '@mescius/spread-sheets-designer-resources-en@19.2.5': {}
+  '@mescius/spread-sheets-designer-resources-en@19.2.6': {}
 
-  '@mescius/spread-sheets-designer@19.2.5': {}
+  '@mescius/spread-sheets-designer@19.2.6': {}
 
-  '@mescius/spread-sheets-ganttsheet@19.2.5':
+  '@mescius/spread-sheets-ganttsheet@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-tablesheet': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-tablesheet': 19.2.6
 
-  '@mescius/spread-sheets-io@19.2.5':
+  '@mescius/spread-sheets-io@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-languagepackages@19.2.5':
+  '@mescius/spread-sheets-languagepackages@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-pdf@19.2.5':
+  '@mescius/spread-sheets-pdf@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-print': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-print': 19.2.6
 
-  '@mescius/spread-sheets-pivot-addon@19.2.5':
+  '@mescius/spread-sheets-pivot-addon@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-shapes': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-shapes': 19.2.6
 
-  '@mescius/spread-sheets-print@19.2.5':
+  '@mescius/spread-sheets-print@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-react@19.2.5':
+  '@mescius/spread-sheets-react@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-reportsheet-addon@19.2.5':
+  '@mescius/spread-sheets-reportsheet-addon@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-print': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-print': 19.2.6
 
-  '@mescius/spread-sheets-shapes@19.2.5':
+  '@mescius/spread-sheets-shapes@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets-slicers@19.2.5':
+  '@mescius/spread-sheets-slicers@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
-      '@mescius/spread-sheets-shapes': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
+      '@mescius/spread-sheets-shapes': 19.2.6
 
-  '@mescius/spread-sheets-tablesheet@19.2.5':
+  '@mescius/spread-sheets-tablesheet@19.2.6':
     dependencies:
-      '@mescius/spread-sheets': 19.2.5
+      '@mescius/spread-sheets': 19.2.6
 
-  '@mescius/spread-sheets@19.2.5': {}
+  '@mescius/spread-sheets@19.2.6': {}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
