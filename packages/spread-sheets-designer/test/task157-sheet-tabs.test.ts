@@ -20,7 +20,7 @@
  *  * Tab Color picks store the theme name (`"Accent 1"`, tinted cells `"<name> <tint>"`, standard
  *    colors their hex) in the sheet JSON `sheetTabColor` and record `Designer.setSheetTabColor`.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
 import { applyBuiltin } from '../src/commands/actions.js';
 import { deleteSheetAt, hideSheetOfTab, insertSheetAt } from '../src/context-menu-items.js';
@@ -133,6 +133,15 @@ describe('TASK 157: the Designer sheet-structure ops clear the undo stack (k69/k
 });
 
 describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
+  // Every mounted designer is destroyed after its test: a live React root would otherwise keep
+  // scheduling work after jsdom is torn down ("window is not defined" after the run ended).
+  const live: { d: any; host: HTMLElement }[] = [];
+  afterEach(() => {
+    for (const { d, host } of live.splice(0)) {
+      d.destroy();
+      host.remove();
+    }
+  });
   function mounted(): { d: any; wb: any } {
     stubCanvas2d();
     (globalThis as any).ResizeObserver ??= class {
@@ -144,6 +153,7 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     Object.defineProperties(host, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
     document.body.appendChild(host);
     const d = new Designer(host) as any;
+    live.push({ d, host });
     const wb = d.getWorkbook();
     while (wb.getSheetCount() < 3) wb.addSheet(wb.getSheetCount());
     wb.getSheet(0).name('Base'); wb.getSheet(1).name('Calc'); wb.getSheet(2).name('Tail');
