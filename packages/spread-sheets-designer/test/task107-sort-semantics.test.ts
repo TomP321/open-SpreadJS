@@ -8,7 +8,7 @@
  * absolute active column, not a range-relative one.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 
 const DATA = [

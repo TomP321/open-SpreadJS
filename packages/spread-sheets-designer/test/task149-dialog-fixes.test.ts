@@ -5,7 +5,7 @@
  * the same paths are then driven on our side.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { computeSpecialSelection, type GoToSpecialData } from '../lib/dialogs/GoToDialogs.tsx';
 import { showGoToSpecial } from '../lib/designer-data-dialogs.ts';

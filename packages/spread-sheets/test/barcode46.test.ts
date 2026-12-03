@@ -9,7 +9,7 @@
  * flagged `isBarcode`, and answers `#VALUE!` for arguments it cannot use.
  */
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../lib/main.ts';
+import { GC, Spread } from '../lib/main.ts';
 import type { Args } from '../lib/calc/evaluate.ts';
 import { barcodePaintSpec, barcodeSpec, registerBarcodeFunctions } from '../lib/calc/functions/barcodes.ts';
 import type { Worksheet } from '../lib/worksheet.ts';

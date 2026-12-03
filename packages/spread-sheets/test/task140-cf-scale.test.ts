@@ -6,7 +6,7 @@
 // The explicit-value side (task134-cf-dv `scale3num.json` / `bar1.json` / `barAuto.json`)
 // stays pinned there — an ASSIGNED value (even 0) serializes.
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 const CF = S.ConditionalFormatting;

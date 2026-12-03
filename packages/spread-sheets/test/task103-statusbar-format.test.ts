@@ -10,7 +10,7 @@
  * statistics group hides when Count < 2.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { statusNumber } from '../lib/features/controls.ts';
 import type { StatusBar } from '../lib/features/controls.ts';
 import type { Worksheet } from '../lib/worksheet.ts';

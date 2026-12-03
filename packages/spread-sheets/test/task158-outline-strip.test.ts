@@ -7,7 +7,7 @@
  * `v5-extent.json` (both sides of `apps/designer-compare` driven with real mouse clicks).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

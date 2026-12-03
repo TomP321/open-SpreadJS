@@ -11,7 +11,7 @@
  * dialog and routes the answers to the interaction's retry/cancel hooks.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { bindDesignerWorkbookEvents } from '../lib/designer-events.ts';
 import { MessageBoxIcon, MessageBoxButtons } from '../lib/types.ts';
 

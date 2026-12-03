@@ -12,7 +12,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { executeDesignerBuiltin, executeDesignerSpecial } from '../lib/designer-commands.ts';
 import { pivotFieldListFollowSelection } from '../lib/designer-events.ts';
 import {

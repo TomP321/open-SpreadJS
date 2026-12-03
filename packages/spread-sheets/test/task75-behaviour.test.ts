@@ -2,7 +2,7 @@
  * (apps/designer-compare, `?side=official` vs `?side=ours`, `.probe/t75r5/`).
  * Each test pins one workbook-JSON difference the sweep reported. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const SS = GC.Spread.Sheets;
 const { Workbook, Range } = SS;

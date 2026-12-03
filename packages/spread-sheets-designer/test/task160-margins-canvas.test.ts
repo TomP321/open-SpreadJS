@@ -15,7 +15,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { DesignerContext } from '../lib/store.ts';
 import { MarginsMenu, marginCardGeometry, MARGIN_CANVAS_H, MARGIN_CANVAS_W, MARGIN_CARD_H } from '../lib/ribbon/menus.tsx';
 

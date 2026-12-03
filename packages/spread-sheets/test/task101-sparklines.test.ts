@@ -6,7 +6,7 @@
  * test (constructor + inherited `name()`), matching their stubs.json entries.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Sparkline, SparklineGroup, SparklineSetting } from '../lib/features/sparklines.ts';
 import { SparklineEx } from '../lib/features/sparkline-ex.ts';
 

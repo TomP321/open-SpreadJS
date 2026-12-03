@@ -10,7 +10,7 @@
  *    when the manager's OK commits them, through the public `cellStates.clear` +
  *    `cellStates.add` API (`GC.Spread.Sheets.Range`/`Style`/`SheetArea.viewport`). */
 import React from 'react';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { CustomSelect } from './custom-widgets.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView, type Worksheet } from '../core-internals.ts';

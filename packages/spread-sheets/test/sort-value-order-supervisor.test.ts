@@ -6,7 +6,7 @@
  *   booleans (false < true); blank cells are always last, in both directions; ties keep their order.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const SS = GC.Spread.Sheets;
 const C = 10;

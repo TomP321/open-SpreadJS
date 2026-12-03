@@ -10,7 +10,7 @@
  * Every expectation is the trial's recorded behaviour.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 
 import { designerKeyChord, openRibbonMenu } from '../lib/app-helpers.ts';
 import { chartPreviewEnabled } from '../lib/commands/insert.ts';

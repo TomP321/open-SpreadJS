@@ -7,7 +7,7 @@
  * by the existing floating-object tests.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { FloatingObject, Picture } from '../lib/features/floating-objects.ts';
 import type { Worksheet } from '../lib/model.ts';
 

@@ -5,4 +5,4 @@
  */
 var g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : {};
 if (!g.GC) throw new Error('OpenSheets React UMD: the page must load the SpreadJS core (window.GC) before this script.');
-module.exports = g.GC;
+module.exports = { GC: g.GC };

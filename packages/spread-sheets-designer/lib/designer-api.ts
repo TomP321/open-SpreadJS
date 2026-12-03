@@ -10,7 +10,7 @@
  */
 import type { IDesignerCommandContext, IDialogTemplate, MessageBoxIcon, MessageBoxButtons } from './types.ts';
 import type { DesignerShape, GCRoot, SelectionRange, Style, Worksheet } from './core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { SortLevel } from './data-engine.ts';
 import type { SettingValue } from './settings-model.ts';
 

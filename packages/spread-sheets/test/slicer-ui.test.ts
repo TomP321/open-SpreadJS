@@ -3,7 +3,7 @@
  * hit-testing, click-to-filter, ctrl multi-select, clear button, and the
  * DOM-hosted ItemSlicer / DOMTableSlicer flavours. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { hitTest } from '../lib/features/slicers/view.ts';
 import { slicerLayout } from '../lib/features/slicers/paint.ts';
 import { DOMTableSlicer, ItemSlicer, TableSlicerData } from '../lib/features/slicers/index.ts';

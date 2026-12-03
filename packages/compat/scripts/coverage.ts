@@ -12,9 +12,9 @@ const inventory = JSON.parse(fs.readFileSync(path.join(compatRoot, 'api-inventor
 };
 const declarations = extract(path.join(repoRoot, 'packages/spread-sheets/dist/gc.spread.sheets.d.ts'));
 const declared = new Map(declarations.entries.map((e) => [`${e.kind}:${e.path}`, e]));
-const { default: GC } = (await import(
+const { GC } = (await import(
   pathToFileURL(path.join(repoRoot, 'packages/spread-sheets/dist/gc.spread.sheets.esm.js')).href
-)) as { default: object };
+)) as { GC: object };
 // IO is a separately installed add-on, just as in the reference. Reflect it
 // after loading its side effects; core-only absence has distribution tests.
 await import(pathToFileURL(path.join(repoRoot, 'packages/spread-sheets-io/dist/gc.spread.sheets.io.esm.js')).href);

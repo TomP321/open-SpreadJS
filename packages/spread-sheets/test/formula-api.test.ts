@@ -6,7 +6,7 @@
  * `.probe/report-item4*.json` / `.probe/item4[ef].log`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook, Worksheet } = GC.Spread.Sheets;
 

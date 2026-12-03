@@ -4,7 +4,7 @@
  * invariant-English storage contract (`toJSON`, internal machinery).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../../lib/main.ts';
+import { GC } from '../../lib/main.ts';
 import { Workbook } from '../../lib/model.ts';
 import { functionCatalog } from '../../lib/calc/function-catalog.ts';
 import { astToText, localizeFormulaText, parseFormula } from '../../lib/calc/parser.ts';

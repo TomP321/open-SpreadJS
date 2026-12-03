@@ -8,7 +8,7 @@
  * the workbook JSON keeps writing the bare `{style: n}` (the default colour is not serialized).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBorder } from '../lib/commands/style-actions.ts';
 import { Designer } from '../lib/designer.ts';
 

@@ -3,7 +3,6 @@ import { italianResources } from './resources.ts';
 
 export const resources = italianResources;
 export { italianResources };
-export default resources;
 
 setResources(resources as Record<string, unknown>);
 /** Minimal view of the global GC namespace this package registers its labels onto. */

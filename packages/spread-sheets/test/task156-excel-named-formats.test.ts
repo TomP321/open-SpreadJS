@@ -10,7 +10,7 @@
  * (`15:30` → serial 0.6458) with the `General` formatter shows `12/30/1899 15:30:00` on the trial.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { parseExcelHtml } from '../lib/features/paste-excel.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 

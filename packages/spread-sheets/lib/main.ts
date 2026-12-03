@@ -4,4 +4,4 @@ export { Data } from './namespace.ts';
 export { designerSerializationMode } from './namespace.ts';
 export { userColor } from './namespace.ts';
 export { blocksToText } from './namespace.ts';
-export { default } from './namespace.ts';
+export { GC } from './namespace.ts';

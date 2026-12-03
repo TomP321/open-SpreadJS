@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { registerBarcodeFunctions } from '../lib/calc/functions/barcodes.ts';
 import { parseColor, mixColor, resolveColor } from '../lib/colors.ts';
 

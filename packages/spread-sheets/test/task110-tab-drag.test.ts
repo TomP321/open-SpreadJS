@@ -7,7 +7,7 @@
  * the trial DOES expose to automation, plus the trial's visible drop marker. Our own pointer pipeline is
  * exercised here. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

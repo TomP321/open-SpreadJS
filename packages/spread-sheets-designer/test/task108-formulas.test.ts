@@ -11,7 +11,7 @@
  *   `#VALUE!` that implicit-intersection evaluation produces.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { definedNameValue, saveDefinedName, type DefinedNameEntry } from '../lib/defined-names.ts';
 import { functionArgumentRows, searchFunctions } from '../lib/function-library.ts';
 

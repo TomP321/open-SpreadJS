@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '../dist/gc.spread.sheets.io.esm.js';
 const start=performance.now(),w=new GC.Spread.Sheets.Workbook(),s=w.getActiveSheet();s.setRowCount(100000);s.setColumnCount(10);w.suspendPaint();w.suspendCalcService();
 for(let r=0;r<100000;r++)for(let c=0;c<10;c++)s.setValue(r,c,c===8?'label '+(r%100):c===9?r%2===0:r*10+c);

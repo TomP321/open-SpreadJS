@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import { expect, it, vi } from 'vitest';
 import { SpreadSheets, Worksheet } from '../lib/main.tsx';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 it('StrictMode double-mount leaves one live workbook, no duplicate canvases, init once per mount', () => {

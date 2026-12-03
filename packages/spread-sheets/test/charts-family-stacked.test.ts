@@ -6,7 +6,7 @@
  * public getters in the apps/compare dual-runtime harness.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { groupStacking } from '../lib/features/charts/types.ts';
 import { buildPaintModel } from '../lib/features/charts/paint-model.ts';
 import { valueLabelStrings } from '../lib/features/charts/paint.ts';

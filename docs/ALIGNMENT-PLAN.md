@@ -886,12 +886,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: Core src/index.ts:404 e designer src/index.ts:13 export default GC; designer-react src/index.tsx:42 export default Designer; API GC aggregata.
 - Azione: Esporre named GC e simboli pubblici espliciti, migrare consumer ed esempi; rivalutare CJS/globali.
 - Criterio di accettazione: Nessun default export pubblico, esempi prima/dopo, conformance aggiornata solo su autorizzazione supervisore.
 - Dipende da: STD-02
 - Rischi/note: breaking, bump major
+- Esecuzione B3: rimossi i 6 default pubblici (core, Designer, Designer React, risorse core IT e Designer EN/IT). Core e Designer espongono `GC`, `Spread`, `Data`, `Pivot` per nome; i tre membri sono gli stessi oggetti di `GC`. Eliminati i finalize di interop che sostituivano `module.exports` col default, aggiornate le dichiarazioni ESM/CJS e lo shim script-tag React. Gli altri export, i subpath, i file CSS e `window.GC` sono conservati. Nessun manifest, lockfile, configurazione o versione cambiati.
+- Migrazione B3: consumer, esempi, generatori, fixture e test aggiornati meccanicamente al named/namespace import; la conformità confronta ancora il default ufficiale con il nostro `GC` nominato e il coverage continua a riflettere lo stesso oggetto GC. Nei drop-in cambiate solo le righe di import default in namespace. Nessuna asserzione, scenario, soglia o misura dei gate modificata. Documentati prima/dopo in `CHANGELOG.md` [Unreleased], `docs/MIGRATION.md` e README; breaking major, nessun bump effettuato.
+- Verifica: ricerca sui sorgenti lib e script di confezionamento, zero default export pubblici. Smoke Node diretto sui 6 entry ESM/CJS: zero proprietà default, chiavi dei due formati identiche, identità `GC.Spread/Data/Pivot` con i corrispondenti export e `Workbook`, `Designer`, `resources` disponibili.
+- Verifiche finali: `npm run build`, `npm run typecheck`, `npm run lint` tutti exit 0. Il primo typecheck segnalava TS2694 sulla type query del test `apps/compare/test/m7-io.spec.ts` (default rimosso): migrata solo la query a `GC`. Prima suite sequenziale `npm test --workspaces --if-present -- --maxWorkers=4`: core 6768, Designer 1106, compat 255 e gli altri workspace non interessati dal retry verdi. Dieci add-on fallivano `warns instead of breaking when the host core is missing` (atteso un warning, ottenuto TypeError su `undefined.GC`): corretto il codice degli add-on importando il namespace, così il controllo di host mancante resta nell'installer; nessuna modifica alle asserzioni. Dopo rebuild, typecheck e lint verdi, rilanciati sequenzialmente `npm test -w @opensheets/spread-sheets-<addon> -- --maxWorkers=4` per barcode, charts, ganttsheet, languagepackages, pdf, pivot-addon, print, reportsheet-addon, resources-it, shapes, slicers e tablesheet: 12/12 verdi. Esiti aggregati sui 23 workspace (21 con test): 417 file, 8378 test passati, 1 file/test già skip in baseline; zero fallimenti residui. Coverage API e drop-in completi riservati al supervisore.
 
 ### STD-04 – Allineare stack React, Ant Design e peer
 - Categoria: STD

@@ -13,7 +13,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { executeShapeCommand } from '../lib/designer-shapes.ts';
 import { applyInsertAction } from '../lib/commands/insert.ts';
 import { insertLinkedPicture } from '../lib/commands/clipboard-actions.ts';

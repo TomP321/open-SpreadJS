@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { performance } from 'node:perf_hooks';
-import GC from '../../lib/main.ts';
+import { GC } from '../../lib/main.ts';
 import { parseFormula } from '../../lib/calc/parser.ts';
 
 function median(values: number[]): number {

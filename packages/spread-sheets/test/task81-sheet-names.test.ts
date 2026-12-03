@@ -11,7 +11,7 @@
  * The LIVE monotonic rule (names continue after deletions, no reuse) is unchanged.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Workbook } from '../lib/model.ts';
 
 type SheetSettings = { index: number; name: string };

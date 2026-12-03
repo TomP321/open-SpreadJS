@@ -1,6 +1,6 @@
 import * as Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-io';
-import Ours from '@opensheets/spread-sheets';
+import { GC as Ours } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets-io';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';

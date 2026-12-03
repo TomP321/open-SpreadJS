@@ -5,7 +5,7 @@
  * reset the active cell to A1. Paired UI gate: `apps/designer-compare/test/task112-shortcuts.spec.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 

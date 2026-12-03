@@ -8,7 +8,7 @@
  * culture, language)` model.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { ltext } from '../lib/localization.ts';
 import { filterMenu } from '../lib/features/filter-menu.ts';
 import { menuText } from '../lib/features/context-menu.ts';

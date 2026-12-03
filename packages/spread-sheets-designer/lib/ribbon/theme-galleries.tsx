@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDesigner } from '../store.ts';
 import { resource } from '../app-helpers.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { pivotTableThemes, themeColors } from '../core-internals.ts';
 import { customPivotThemeTiles, TablePreview } from '../dialogs/TableStyleDialogs.tsx';
 

@@ -10,7 +10,7 @@
  *    `ReportSheet` (and report `false` for every other sheet).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { filterMenu } from '../lib/features/filter-menu.ts';
 import type { HideRowFilter } from '../lib/features/filters.ts';
 import type { ReportSheet } from '../lib/report/index.ts';

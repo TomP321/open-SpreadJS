@@ -9,7 +9,7 @@
  * is inert, leaving Manual does not recalculate. Partial (2) behaves like Automatic.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 function setup(mode: number) {
   const wb = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 2 });

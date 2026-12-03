@@ -6,7 +6,7 @@
  * f40g-footer, f40h-name-decide2, f40af-*, f40yd-*, f40-tablestyle-shape).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Worksheet } from '../lib/worksheet.ts';
 import { TableStyle, TableThemes } from '../lib/features/tables.ts';
 

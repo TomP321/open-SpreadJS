@@ -8,7 +8,7 @@
  * reports .probe/report-item5{b..j}.json).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { ScenarioManager } from '../lib/features/scenarios.ts';
 import { DataRange, DataRangeManager } from '../lib/features/data-ranges.ts';
 import { OutlineColumn } from '../lib/features/outline-column.ts';

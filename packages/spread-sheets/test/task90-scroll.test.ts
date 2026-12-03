@@ -7,7 +7,7 @@
  * pointer has left the 15px bar, scrolling live on every move). The real pointer behaviour is
  * paired against the trial in `apps/designer-compare/test/task90-scroll.spec.ts`. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

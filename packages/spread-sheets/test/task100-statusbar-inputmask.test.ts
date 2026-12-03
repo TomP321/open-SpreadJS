@@ -6,7 +6,7 @@
  * 48 compared cases).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Workbook } from '../lib/workbook.ts';
 
 const StatusBarNs = GC.Spread.Sheets.StatusBar;

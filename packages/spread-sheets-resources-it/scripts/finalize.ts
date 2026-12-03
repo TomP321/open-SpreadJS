@@ -15,8 +15,6 @@ export declare const culture: Record<string, unknown>;
 export declare const resources: Record<string, unknown>;
 /** Registers the culture and the strings on the given core namespace; false when no core was found. */
 export declare function registerItalian(gc: unknown): boolean;
-declare const _default: Record<string, unknown>;
-export default _default;
 `;
 fs.writeFileSync('dist/index.d.ts', declarations);
 fs.writeFileSync('dist/index.d.cts', declarations);

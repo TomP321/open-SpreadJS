@@ -38,5 +38,3 @@ export class Designer extends React.Component<DesignerProp> {
     }, this.props.children);
   }
 }
-
-export default Designer;

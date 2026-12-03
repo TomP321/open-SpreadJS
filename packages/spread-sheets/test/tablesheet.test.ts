@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { drawTableSheetHeaders } from '../lib/tablesheet/rendering.ts';
 import { WorkbookRenderer } from '../lib/rendering.ts';
 

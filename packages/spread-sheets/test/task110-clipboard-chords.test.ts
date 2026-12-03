@@ -4,7 +4,7 @@
  * dispatches a native ClipboardEvent (the official trial's behaviour on a Linux host with Cmd chords).
  * Trial reference: t110-kb3mac-official (Cmd+C at B2, Cmd+V at D8 -> value 120 pasted, Cmd+Z undoes). */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 

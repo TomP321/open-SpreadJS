@@ -9,7 +9,7 @@
  * comparable to the battery's `official` dumps.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyDataValidation, applyHyperlink, applyTableCell } from '../lib/commands/data-actions.ts';
 import { showDataValidation, showInsertTable, showNewName, showSort } from '../lib/designer-data-dialogs.ts';
 import { showConfirmPassword, showProtectSheet } from '../lib/designer-sheet-dialogs.ts';

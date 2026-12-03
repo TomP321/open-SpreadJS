@@ -9,7 +9,7 @@
  * the Refer-to prefill quotes a cell-reference-like sheet name (`='F159'!$A$1`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { confirmDeleteName, deleteName, showNameManager, showNewName } from '../lib/designer-data-dialogs.ts';
 import { definedNames } from '../lib/defined-names.ts';
 

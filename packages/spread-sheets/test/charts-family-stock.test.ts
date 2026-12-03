@@ -7,7 +7,7 @@
  * harness (apps/compare/scripts/chart-comparison.mjs, out dirs f3/f3c/f3e).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { buildPaintModel } from '../lib/features/charts/paint-model.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;

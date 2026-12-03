@@ -12,7 +12,7 @@ import { pivotCommandEnabled } from '../pivot-designer.ts';
 import { contextualCommandEnabled, setTableFlag } from '../contextual-actions.ts';
 import { designerCore, GCRoot, hyperlinkWriter, internals, newStyle, outlinesOf, printInfoOf, recordView, tableInternals } from '../core-internals.ts';
 import type { Worksheet } from '../core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { fitPagesValue, MARGIN_PRESETS, PAPER_ITEMS } from '../page-setup.ts';
 import { ribbonFunctions } from '../function-library.ts';
 import { activeRanges, activeSheet, currentStyle, selectionBounds, topCell } from './base.ts';

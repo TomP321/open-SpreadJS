@@ -5,7 +5,7 @@
  * `.probe/t54/tmp-check.mjs` / `.probe/t54/probe-t54-chart.json` (case `remove`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 

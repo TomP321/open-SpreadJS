@@ -7,7 +7,7 @@
  * shows the "You must enter a valid reference..." alert.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { commitDesignerReference } from '../lib/designer-state.ts';
 
 function setup(): { d: any; wb: any } {

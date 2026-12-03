@@ -8,7 +8,7 @@
  * clipboard-on-load) are covered by `packages/spread-sheets/test/task144-battery.test.ts`.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { executeDesignerBuiltin, executeDesignerSpecial } from '../lib/designer-commands.ts';
 import { cellTypeSettingTemplates } from '../lib/dialogs/extra-templates.ts';

@@ -16,7 +16,7 @@
  *
  *   "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
  */
-import core from '@mescius/spread-sheets';
+import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';
 
 install(core);

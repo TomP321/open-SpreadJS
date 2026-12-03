@@ -8,7 +8,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { insertLinkedPicture, pasteClipboard } from '../lib/commands/clipboard-actions.ts';
 import { clearTableStyleOfSelection } from '../lib/designer-custom-styles.ts';
 import { sheetsNamespace } from '../lib/core-internals.ts';

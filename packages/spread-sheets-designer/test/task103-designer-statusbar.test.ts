@@ -11,7 +11,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { DesignerContext } from '../lib/store.ts';
 import { StatusBar, statusNumber } from '../lib/status-bar.tsx';
 

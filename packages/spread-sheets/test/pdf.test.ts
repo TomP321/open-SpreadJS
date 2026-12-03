@@ -6,7 +6,7 @@
  * rendering lives in apps/compare/scripts/pdf-oracle.mjs. */
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import { collectPrintPages } from '../lib/print-doc.ts';
 import { PdfErrorCode, exportWorkbookPdf, warnPdfReport } from '../lib/pdf/export.ts';

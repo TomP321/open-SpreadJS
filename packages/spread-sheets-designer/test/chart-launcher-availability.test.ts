@@ -17,7 +17,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { commandEnabled } from '../lib/commands/actions.ts';
 import { invalidateChartLauncherState, snapshotChartLauncherState } from '../lib/commands/insert.ts';
 

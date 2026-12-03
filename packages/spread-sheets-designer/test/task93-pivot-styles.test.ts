@@ -11,7 +11,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { executeDesignerSpecial } from '../lib/designer-commands.ts';
 import {
   deletePivotTheme, duplicatePivotTheme, pivotThemeDraft,

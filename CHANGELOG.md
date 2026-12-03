@@ -8,6 +8,8 @@ All notable changes to the OpenSheets packages. The format follows
 
 ### Changed
 
+- **BREAKING (STD-03)**: public default exports are removed. Core and Designer: `import GC from '…'` → `import { GC } from '…'` (or `import * as GC from '…'`); Designer React: `import Designer from '…'` → `import { Designer } from '…'`; core Italian resources and Designer EN/IT resources: `import resources from '…'` → `import { resources } from '…'`. CommonJS returns the named exports rather than replacing the module object with GC: `require('…').Spread` still works, and `require('…').GC` accesses the shared root. Script-tag globals, package subpaths and side-effect registration stay unchanged.
+
 - Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import GC from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import { SpreadSheets } from '@opensheets/spread-sheets-react'`, `import '@opensheets/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
 
 - **BREAKING**: React wrapper peer minimum changes from `react/react-dom >=16.8` to `>=18.3.1`; the workspace uses React and React DOM 19.3.1 and React 19 types. Migration: install at least React and React DOM 18.3.1 together (or 19.3.1 with matching 19.x types). Existing wrapper props and JSX usage are unchanged; script-tag consumers keep React 18.3.1 UMD assets. Both wrappers use the consumer’s React runtime; the standalone Designer keeps its existing isolated bundle without installing another React dependency.

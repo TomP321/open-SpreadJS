@@ -6,7 +6,7 @@
  * `?side=ours`, dumps in `.probe/t146/beh-*.json`); the battery key is cited per test.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 

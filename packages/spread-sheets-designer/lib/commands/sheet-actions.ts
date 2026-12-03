@@ -4,7 +4,7 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { StorageType, Workbook, Worksheet } from '../core-internals.ts';
 import { conditionFormatsOf, conditionRulesOf, internals, rowFilterWriter, workbookDefaultFont } from '../core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { activeRanges, activeSheet, selectionBounds, topCell } from './base.ts';
 
 export function clearContent(d: Designer): void {

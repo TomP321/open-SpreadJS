@@ -6,7 +6,7 @@
  * .probe/t146/struct-*.json). Each test cites its battery key.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { extraTemplates, validationDefaults } from '../lib/dialogs/extra-templates.ts';
 import { englishResources as resources } from '../lib/resources.ts';
 

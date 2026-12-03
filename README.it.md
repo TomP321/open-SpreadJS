@@ -5,7 +5,7 @@ Una reimplementatione clean-room della API pubblica di
 compatibile "drop-in" — codice TypeScript nostro, rendering su canvas, licenza MIT.
 
 Un'applicazione scritta contro `@mescius/spread-sheets` passa a OpenSheets cambiando
-**solo gli alias di installazione** — nessun cambiamento di codice:
+gli alias di installazione e migrando gli import default (vedi la guida alla migrazione):
 
 ```json
 {
@@ -21,7 +21,7 @@ Un'applicazione scritta contro `@mescius/spread-sheets` passa a OpenSheets cambi
 ```
 
 Ogni pacchetto si installa con il nome ufficiale tramite l'alias `npm:`, mantiene lo
-stesso namespace `GC` (export ESM default/named, CommonJS `module.exports = GC`, globale
+stesso namespace `GC` (export nominati ESM e CommonJS, globale
 UMD `window.GC`), gli stessi nomi dei file di stile e lo stesso comportamento runtime dove
 è implementato (vedi la tabella di stato qui sotto). Questa ricetta è verificata end-to-end
 a partire dai tarball impaccati da `npm run dropin:check` (apps/dropin-check).
@@ -40,7 +40,7 @@ Richiede Node.js 20.19+ e npm 10.
 ## Uso del core
 
 ```ts
-import GC from '@opensheets/spread-sheets';
+import { GC } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
@@ -78,7 +78,7 @@ overlay DOM; le modifiche alle celle non causano mai re-render di React.
 Con gli alias qui sopra, il codice dell'applicazione continua a importare i nomi `@mescius/...`:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import { Designer } from '@mescius/spread-sheets-designer';
@@ -104,7 +104,7 @@ Non esiste un pacchetto italiano ufficiale; OpenSheets lo fornisce lui. Il pacch
 ufficiale) registra la cultura `it-it` e la grammatica di calcolo italiana:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-resources-it';         // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');

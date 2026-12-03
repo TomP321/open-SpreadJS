@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { setResources } from '../lib/resolve.ts';
 import {
   activeCalcLanguage, allCategory, allFunctions, categoryFunctions, categoryList, categoryOf, formulaFromArguments,

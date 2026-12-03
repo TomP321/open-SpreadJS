@@ -4,7 +4,7 @@
  * own state after the same clicks, recorded black-box in `.probe/t90/fonts-r1.json` (cell shorthand
  * from `getStyle().toJSON()`, resolved state from `getActualStyle()`). */
 import { describe, expect, it, beforeEach } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { applyFormatCells } from '../lib/commands/style-actions.ts';
 

@@ -2,7 +2,7 @@
  * barcode formula parity with the trial, and undoable Insert commands. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { applyInsertAction, barcodeFormula, formControls, parseA1, shapeGalleryGroups, sparklineFormulas, sparklineGroups, toA1 } from '../lib/commands/insert.ts';
 import { resolveText } from '../lib/resolve.ts';

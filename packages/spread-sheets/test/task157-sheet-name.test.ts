@@ -9,7 +9,7 @@
  * the spelling are pinned. 345 quoted + 301 unquoted names.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { needsSheetQuotes } from '../lib/calc/sheet-name.ts';
 
 const QUOTED = [

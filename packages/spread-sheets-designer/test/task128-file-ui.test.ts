@@ -20,7 +20,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { bindDesignerWorkbookEvents } from '../lib/designer-events.ts';
 import { confirmNewWorkbook, exportWorkbook, importWorkbook, newWorkbook, saveWorkbookFile } from '../lib/designer-file.ts';
 import { SaveFileHost } from '../lib/dialogs/SaveFileHost.tsx';

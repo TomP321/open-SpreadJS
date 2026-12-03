@@ -7,7 +7,7 @@
  * (.probe/api-sweep-probe.mjs segments style46/style2/style3); no official internals were read.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Style, Workbook, ImageLayout, HorizontalAlign, VerticalAlign } = GC.Spread.Sheets;
 

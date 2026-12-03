@@ -12,7 +12,7 @@
  * The "Go To" invalid-reference boxes (TASK 149b trigger) answer the same warning icon.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { FindReplaceController } from '../lib/find.ts';
 import { FIND_REPLACE_TEMPLATE, registerBuiltinTemplates } from '../lib/dialogs/templates.ts';
 import { getTemplate } from '../lib/designer-registry.ts';

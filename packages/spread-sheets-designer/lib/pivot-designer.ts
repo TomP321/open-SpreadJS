@@ -13,7 +13,7 @@ import type { DesignerApi as Designer } from './designer-api.ts';
 import { pivotInternals, rangeWriter, recordView } from './core-internals.ts';
 import { setDockPane } from './dock-panes.ts';
 import type { Worksheet } from './core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { activeSheet, selectionBounds, topCell } from './commands/base.ts';
 import { CommandNames, TemplateNames } from './names-generated.ts';
 import { messageText } from './resolve.ts';

@@ -6,7 +6,7 @@
  * and B17). Ours threw `values?.forEach is not a function` on that input.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Worksheet } = GC.Spread.Sheets;
 

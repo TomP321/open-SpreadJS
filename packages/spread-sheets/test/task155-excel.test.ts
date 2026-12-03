@@ -26,7 +26,7 @@
  */
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook, Range, Fill } = GC.Spread.Sheets;
 type Work = InstanceType<typeof Workbook>;

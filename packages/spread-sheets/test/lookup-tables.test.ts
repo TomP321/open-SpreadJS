@@ -9,7 +9,7 @@
  * the graph version).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Workbook } from '../lib/model.ts';
 import { CalcError } from '../lib/calc/values.ts';
 

@@ -3,7 +3,7 @@
  * observed against the trial through its public API (paired browser tests
  * cover the UI paths). */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin, commandEnabled } from '../lib/commands/actions.ts';
 import { Designer } from '../lib/designer.ts';
 import {

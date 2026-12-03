@@ -7,7 +7,7 @@
  * (official side, Firefox 159, trusted wheel events). These tests fake the Firefox environment
  * exactly like the TASK 111/120 shortcut tests fake Windows vs macOS. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

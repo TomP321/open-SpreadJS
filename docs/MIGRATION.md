@@ -1,8 +1,8 @@
 # Migrating a SpreadJS 19.x application to OpenSheets
 
 This guide switches an existing application written against
-`@mescius/spread-sheets` (+ add-ons, + Designer) **19.2.5** to OpenSheets with
-**no application-code changes** — only the install lines change. The contract we
+`@mescius/spread-sheets` (+ add-ons, + Designer) **19.2.6** to OpenSheets by
+changing the install aliases and migrating default imports. The contract we
 target is the official public type declarations (`gc.spread.sheets.d.ts`,
 `gc.spread.sheets.react.d.ts`, the designer d.ts files) and the public
 documentation at <https://developer.mescius.com/spreadjs/api/> and `/docs/`.
@@ -45,10 +45,10 @@ through npm's `npm:` alias. All 17 published packages alias one-to-one:
 
 You only need the entries for the packages your application actually imports —
 copy the lines you use, keep the official names on the left, and reinstall
-(`npm install` / `pnpm install` / `yarn`). Nothing else changes:
+(`npm install` / `pnpm install` / `yarn`). Apart from the import migration:
 
-- every package exports the same `GC` namespace (ESM default + named exports,
-  CommonJS `module.exports = GC`, UMD global `window.GC`);
+- the core and Designer expose `GC`, `Spread`, `Data` and `Pivot` by name (ESM and
+  CommonJS); the script-tag global `window.GC` is unchanged;
 - import paths inside your code (`'@mescius/spread-sheets/...'` subpaths,
   `styles/...` files, `dist/...` bundles) keep working — the packages ship the
   same file names behind an equivalent `exports` map;
@@ -69,13 +69,29 @@ specs replace the `npm:` right-hand side only).
 
 ## 2. Bundler / module-format notes
 
-**Vite (and esbuild/Rollup/webpack 5 with ESM):** nothing to do. The packages
+**Breaking change (STD-03): named exports only.** Migrate existing default imports
+as follows (the same replacements apply when using the `@opensheets/` names):
+
+| Package | Before | After |
+| --- | --- | --- |
+| `spread-sheets` | `import GC from '@mescius/spread-sheets'` | `import { GC } from '@mescius/spread-sheets'` |
+| `spread-sheets-designer` | `import GC from '@mescius/spread-sheets-designer'` | `import { GC } from '@mescius/spread-sheets-designer'` |
+| `spread-sheets-designer-react` | `import Designer from '@mescius/spread-sheets-designer-react'` | `import { Designer } from '@mescius/spread-sheets-designer-react'` |
+| `spread-sheets-resources-it`, `spread-sheets-designer-resources-en/it` | `import resources from '…'` | `import { resources } from '…'` |
+
+`import * as GC from '@mescius/spread-sheets'` remains supported, including for
+code shared with the reference package. For a direct reference to the mutable GC
+root, use the named `GC`; its `Spread`, `Data` and `Pivot` objects are the same
+objects exposed as module exports. Side-effect imports of add-ons/resources and
+script-tag usage do not change.
+
+**Vite (and esbuild/Rollup/webpack 5 with ESM):** no bundler changes needed. The packages
 ship `"type": "module"` with an `exports` map (`import` →
 `dist/gc.spread.sheets.esm.js`, `require` → `dist/gc.spread.sheets.cjs`, types
 next to each). Import CSS by file name like before:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 ```
@@ -86,7 +102,7 @@ has no global side effects (see script tags below for the one bundle that
 deliberately does).
 
 **CommonJS / Node (headless data work, import/export jobs):**
-`require('@mescius/spread-sheets')` returns the `GC` namespace; the workbook
+`require('@mescius/spread-sheets')` returns the named exports (`GC`, `Spread`, `Data`, `Pivot`, …); the workbook
 runs headless (no DOM needed for model/formula/JSON work — attach a host element
 only to paint). Verified by the `d-cjs-node` drop-in run. `GC.Spread.Sheets`
 workbooks are usable in SSR as long as you do not construct the interactive
@@ -191,7 +207,7 @@ resources once at construction, and labels measured at startup (ribbon widths,
 adaptive layout) then use the Italian strings.
 
 ```ts
-import GC from '@opensheets/spread-sheets';
+import { GC } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets-designer'; // installs GC.Spread.Sheets.Designer
 import '@opensheets/spread-sheets-designer-resources-it'; // after the designer, before construction
 
@@ -337,7 +353,7 @@ the strings are already built into `@opensheets/spread-sheets`):
 Then load it after the core and switch the culture before creating workbooks/controls:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-resources-it';         // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');

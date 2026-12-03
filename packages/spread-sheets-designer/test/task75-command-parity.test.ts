@@ -2,7 +2,7 @@
 /* TASK 75 r3: ribbon-command behaviour parity with the official Designer, proven by the
  * both-sides `getCommand(name).execute(designer)` sweep on apps/designer-compare. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { builtinCommandSpecs } from '../lib/commands/index.ts';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { insertChartPreview, insertComboChart } from '../lib/commands/insert.ts';

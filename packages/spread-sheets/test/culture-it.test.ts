@@ -6,7 +6,7 @@
  * while `it-it` is the current culture.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { GeneralFormatter } = GC.Spread.Formatter;
 const { CultureInfo, CultureManager } = GC.Spread.Common;

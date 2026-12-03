@@ -1,5 +1,5 @@
 import { bench, describe } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { parseFormula } from '../lib/calc/parser.ts';
 
 /** Builds a chain of `size` formulas, each depending on the previous cell. */

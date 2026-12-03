@@ -4,7 +4,7 @@
  * z-order, Save-as-Picture and chart dialog commands. The class methods are
  * thin wrappers around these functions. */
 import type { DesignerApi as Designer } from './designer-api.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { DesignerShape } from './core-internals.ts';
 import { chartInternals, chartsOf, chartsNamespace, internals, shapesOf } from './core-internals.ts';
 import { toA1, selectedShapes as insertSelectedShapes, applySeriesPlans, rangeToPixels } from './commands/insert.ts';

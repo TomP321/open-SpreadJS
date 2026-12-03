@@ -12,7 +12,7 @@
  *  - Convert to Range keeps values and styles (TableRemoveOptions.keepAll).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 
 function makeDesigner(): { d: any; sheet: any } {

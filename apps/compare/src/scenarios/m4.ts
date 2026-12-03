@@ -1,4 +1,4 @@
-import GC from '@opensheets/spread-sheets';
+import { GC } from '@opensheets/spread-sheets';
 import type { Scenario } from './index.js';
 
 type Sheet = GC.Spread.Sheets.Worksheet;

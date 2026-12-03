@@ -6,7 +6,7 @@
  * the public d.ts contract and trial-observed behaviour from the earlier CF tasks.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { IconCriterion, NormalConditionRule, StateRule } from '../lib/features/conditional-formatting.ts';
 
 const CF = GC.Spread.Sheets.ConditionalFormatting;

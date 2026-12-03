@@ -4,7 +4,7 @@
 // (`?side=official` vs `?side=ours`, same script), dumps in `.probe/t139/batt0-{official,ours}.json`;
 // the battery key is cited per assertion.
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook, Range, Style, Fill, Filter, ConditionalFormatting } = GC.Spread.Sheets;
 type SheetJson = Record<string, unknown>;

@@ -10,7 +10,7 @@
  *    cell of the selection (formulas verbatim, not translated) and a single Ctrl+Z restores them all.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

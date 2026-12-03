@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import { exportWorkbookPdf } from '../lib/pdf/export.ts';
 import { PdfCanvasContext, PdfResourcePool, createPdfReport } from '../lib/pdf/pdf-context.ts';

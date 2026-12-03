@@ -17,7 +17,7 @@ declare module '*/gc.spread.sheets.io.esm.js';
 interface Window {
   __designerCompare: {
     designer: import('@opensheets/spread-sheets-designer').Designer;
-    spread: import('@opensheets/spread-sheets').default.Spread.Sheets.Workbook;
+    spread: import('@opensheets/spread-sheets').GC.Spread.Sheets.Workbook;
     ready: boolean;
   };
 }

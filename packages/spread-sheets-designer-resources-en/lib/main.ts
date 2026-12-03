@@ -1,7 +1,6 @@
 import { englishResources, setResources } from '@mescius/spread-sheets-designer';
 
 export const resources = englishResources;
-export default resources;
 
 setResources(resources as Record<string, unknown>);
 /** Minimal view of the global GC namespace this package registers its labels onto. */

@@ -10,7 +10,7 @@
  * worksheet grid over the report, which cost the report compare sweep 8.1% of every screenshot.
  */
 import { expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { sheetChrome } from '../lib/sheet-chrome.ts';
 import { ReportSheet } from '../lib/report/index.ts';
 import type { WorkbookRenderer } from '../lib/rendering.ts';

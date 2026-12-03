@@ -4,7 +4,7 @@ import { englishResources } from '../lib/resources.ts';
 
 // TASK 87: model captions are `${res.settings.*}` placeholders; resolve before comparing.
 const r = (value: unknown): string => resolveText(value, englishResources);
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import {
   applySettings, readSettings, settingsTabForCommand, sheetSettingTabs, spreadSettingTabs,
   workbookSettingsOwner, worksheetSettingsOwner,

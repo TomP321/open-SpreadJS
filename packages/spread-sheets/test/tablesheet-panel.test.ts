@@ -9,7 +9,7 @@
  *  - group list role=listbox with selected item, remove buttons, rename editor,
  *    summary editor (Formula/Caption/Slice) for the selected group. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook, Events } = GC.Spread.Sheets;
 const { TableSheetPanel } = GC.Spread.Sheets.TableSheet;

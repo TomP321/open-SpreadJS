@@ -3,7 +3,7 @@
  * testing + collapse, the "Select field" dropdown DOM and its label filter,
  * `getRangePivotAreas` shapes and double-click drill-down sheets. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { pivotHit, openPivotFilterDropdown } from '../lib/pivot/interaction.ts';
 import { Range } from '../lib/primitives.ts';
 import type { Worksheet } from '../lib/worksheet.ts';

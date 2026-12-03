@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { columnLabels } from '../lib/data-engine.ts';
 import type { SortLevel } from '../lib/data-engine.ts';
 import { SortDialogBody, sortDataFromSelection } from '../lib/dialogs/DataDialogs.tsx';

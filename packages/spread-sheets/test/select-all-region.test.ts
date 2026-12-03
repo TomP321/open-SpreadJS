@@ -4,7 +4,7 @@
  * measurements from the Mac-simulated AND plain pages (snapshots t110-region2-official-meta,
  * t110-kb3mac-*, `.probe/t110`); the trial sheet default is 200 rows x 20 cols. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { isMacPlatform } from '../lib/interaction.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';

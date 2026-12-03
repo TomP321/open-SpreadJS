@@ -5,7 +5,7 @@
  * getColor). Charts are created through the real feature path (`worksheet.charts.add`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 // jsdom has no 2D backend: stub canvas painting the way task95-image.test.ts does so
 // `toImageSrc` exercises the real offscreen painting path.

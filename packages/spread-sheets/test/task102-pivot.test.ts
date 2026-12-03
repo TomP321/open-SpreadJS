@@ -6,7 +6,7 @@
  * CustomPivotTableThemeManager (5), PivotPanel (6) and GC.Spread.Sheets.PivotTableManager (7).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { PivotTable } from '../lib/pivot/pivot-table.ts';
 import { PivotTableStyle, PivotTableTheme } from '../lib/pivot/theme.ts';
 import { PivotTableViewManager } from '../lib/pivot/views.ts';

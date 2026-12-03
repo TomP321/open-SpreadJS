@@ -24,7 +24,7 @@
  *    probe and put it last but one).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis, CHART_ELEMENT_ROWS, chartDesignGroups } from '../lib/contextual-ribbon.ts';
 import { pruneAddChartElementMenu } from '../lib/ribbon/menus.tsx';
 import { isTrialLargeSplit } from '../lib/ribbon/controls.tsx';

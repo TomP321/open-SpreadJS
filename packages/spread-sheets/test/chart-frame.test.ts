@@ -13,7 +13,7 @@
  *    series names become $B$1..$D$1 after one switch, $A$2..$A$4 after the switch back).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import type { WorkbookRenderer } from '../lib/rendering.ts';
 import { computeLayout, RIGHT_GUTTER } from '../lib/features/charts/layout.ts';

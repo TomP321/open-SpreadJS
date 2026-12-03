@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { differences } from '../lib/serialization.ts';
 import blank from './fixtures/official-blank.json';
 import model from './fixtures/official-model.json';

@@ -1,7 +1,7 @@
 // Differential calc oracle. The official trial is used strictly as a black box:
 // we only call its public API (setValue/setFormula/getValue) and observe results.
 import * as Official from '@mescius/spread-sheets';
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 
 type CellInput = string | number | boolean | null | { date: string } | { error: string };
 type SheetCells = Record<string, CellInput>;

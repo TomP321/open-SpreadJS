@@ -4,7 +4,7 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { SelectionRange, Worksheet } from '../core-internals.ts';
 import { internals, recordView, styleWriter } from '../core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { activeRanges, activeSheet, currentStyle } from './base.ts';
 import { localizeFormatInput, numberFormatterFor, UNDERLINE_DECORATION } from '../dialogs/number-format.ts';
 

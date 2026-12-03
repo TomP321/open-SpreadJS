@@ -5,7 +5,7 @@
  * `workbook.toJSON()` in the dev battery (apps/designer-compare `?side=official`, battery key cited).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { showNewName } from '../lib/designer-data-dialogs.ts';
 import { applyDataValidation } from '../lib/commands/data-actions.ts';

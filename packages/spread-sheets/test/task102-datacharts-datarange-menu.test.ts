@@ -6,7 +6,7 @@
  * and GC.Spread.Sheets.ContextMenu (ContextMenu 3, MenuView 4).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { MenuView } from '../lib/features/context-menu.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;

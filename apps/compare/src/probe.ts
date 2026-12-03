@@ -7,7 +7,7 @@ import slicersUrl from '@mescius/spread-sheets-slicers/dist/gc.spread.sheets.sli
 import pivotUrl from '@mescius/spread-sheets-pivot-addon/dist/gc.spread.pivot.pivottables.min.js?url';
 import printUrl from '@mescius/spread-sheets-print/dist/gc.spread.sheets.print.min.js?url';
 import barcodeUrl from '@mescius/spread-sheets-barcode/dist/gc.spread.sheets.barcode.min.js?url';
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 // No IO plugin here: /probe.html must show the core WITHOUT the plugin (the m7-core
 // drop-in spec probes for absent wb.import/export/open/save); IO scenarios live in
 // /io-probe.html and /m7-io.html, which import the plugin themselves.

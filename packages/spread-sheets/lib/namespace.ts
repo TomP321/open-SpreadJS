@@ -331,7 +331,8 @@ export const Spread = {
   },
 };
 export const Pivot = PivotNamespace;
-const GC = { ...Enums, Spread, Pivot: PivotNamespace, Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView } };
+/** Shared spreadsheet namespace containing the public Spread, Data and Pivot APIs. */
+export const GC = { ...Enums, Spread, Pivot: PivotNamespace, Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView } };
 bindSlicerHosts(Workbook, WorkbookRenderer);
 bindPivotHooks(WorkbookRenderer);
 installPivotInteraction(Interaction as unknown as { prototype: Record<string, unknown> });
@@ -401,4 +402,3 @@ Object.defineProperty(Spread.Sheets, '_setDesignerSerialization', {
   configurable: true,
   writable: true,
 });
-export default GC;

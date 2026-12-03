@@ -72,7 +72,7 @@ import {
   type Workbook,
   type Worksheet,
 } from "./core-internals.ts";
-import type GC from "@mescius/spread-sheets";
+import type { GC } from "@mescius/spread-sheets";
 import { DesignerApp } from "./app.tsx";
 import { registerBuiltinTemplates } from "./dialogs/templates.ts";
 import { type SortLevel } from "./data-engine.ts";

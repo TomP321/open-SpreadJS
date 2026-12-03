@@ -6,7 +6,7 @@
  * four Page Setup dialog tabs).
  */
 
-import type Core from '@mescius/spread-sheets';
+import type { GC as Core } from '@mescius/spread-sheets';
 import type { PrintInfo, Worksheet } from './core-internals.ts';
 import { printInfoInternals, printInfoOf } from './core-internals.ts';
 

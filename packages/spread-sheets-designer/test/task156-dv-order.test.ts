@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { ValidationCriteria } from '../lib/dialogs/DialogHost.tsx';
 import { englishResources } from '../lib/resources.ts';
 

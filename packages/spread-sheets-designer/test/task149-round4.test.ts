@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import React from 'react';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { applyDataValidation } from '../lib/commands/data-actions.ts';
 import { validationDefaults } from '../lib/dialogs/extra-templates.ts';

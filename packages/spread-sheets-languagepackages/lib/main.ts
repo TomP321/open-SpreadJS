@@ -24,7 +24,7 @@
  * language data sets (fr/de/es/... non-enumerable in the trial's minified bundle) stay a
  * tracked content gap.
  */
-import core from '@mescius/spread-sheets';
+import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';
 
 install(core);

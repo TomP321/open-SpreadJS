@@ -1,4 +1,4 @@
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer, DefaultConfig, ToolBarModeConfig, CommandNames, TemplateNames, findControl, getActiveDesigner } from './designer.ts';
 import { installDesigner, DesignerEventsClass } from './install.ts';
 import { sheetsNamespace, type GCRoot } from './core-internals.ts';
@@ -10,8 +10,10 @@ if (globalGC && globalGC !== GC) installDesigner(globalGC);
 const sheets = sheetsNamespace(GC);
 if (!sheets.DesignerResources) sheets.DesignerResources = englishResources;
 
-export default GC;
 export { GC };
+export { Spread } from '@mescius/spread-sheets';
+export { Data } from '@mescius/spread-sheets';
+export { Pivot } from '@mescius/spread-sheets';
 export { Designer };
 export { DefaultConfig };
 export { ToolBarModeConfig };

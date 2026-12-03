@@ -14,7 +14,7 @@
  * `switchDataOrientation`, `displayBlanksAs`, `displayNaAsBlank`, `ignoreHidden`).
  */
 import React from 'react';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { chartsOf } from '../core-internals.ts';
 import { T } from './t.ts';

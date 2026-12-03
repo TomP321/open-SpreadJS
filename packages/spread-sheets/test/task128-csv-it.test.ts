@@ -6,7 +6,7 @@
  * both sides of apps/designer-compare with `?lang=it&platform=win`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Worksheet, Workbook } = GC.Spread.Sheets;
 const { CultureManager } = GC.Spread.Common;

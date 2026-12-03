@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import cases from './format-cases.json';
 import { dateToSerial, serialToDate, splitSections } from '../lib/formatter.ts';
 const { GeneralFormatter } = GC.Spread.Formatter;

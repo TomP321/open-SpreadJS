@@ -15,7 +15,7 @@ it('supports npm alias names through real Node ESM and CommonJS resolution', () 
     fs.symlinkSync(packageRoot, path.join(scope, 'spread-sheets'), 'dir');
     fs.writeFileSync(path.join(consumer, 'consumer.mjs'), `
       import assert from 'node:assert/strict';
-      import GC from '@mescius/spread-sheets';
+      import { GC } from '@mescius/spread-sheets';
       import * as Namespace from '@mescius/spread-sheets';
       import { createRequire } from 'node:module';
       const cjs = createRequire(import.meta.url)('@mescius/spread-sheets');

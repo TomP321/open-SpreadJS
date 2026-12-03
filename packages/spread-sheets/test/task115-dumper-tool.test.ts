@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { install } from '../../spread-sheets-io/lib/install.ts';
 
 const dir = path.resolve(__dirname, '../../../.probe/t115');

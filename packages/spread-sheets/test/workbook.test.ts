@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import defaults from '../lib/workbook-defaults.json';
 const { Workbook, Worksheet, Events } = GC.Spread.Sheets;
 describe('Workbook', () => {

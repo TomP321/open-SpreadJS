@@ -11,7 +11,7 @@ Goal: a spreadsheet component that is a **drop-in replacement** for
 same public API (`GC.Spread.Sheets.*`), same install/usage, same runtime behaviour
 and same look & feel — but our own code, written in TypeScript, very fast.
 
-Apps switch to us without code changes via npm aliases:
+Apps switch to us via npm aliases (migrating default imports to named imports):
 ```json
 "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
 "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0"
@@ -44,7 +44,7 @@ Apps switch to us without code changes via npm aliases:
 
 ## Architecture
 - `packages/spread-sheets` — core, framework-agnostic TypeScript. Canvas rendering.
-  Exposes `GC` namespace: ESM default/named, CommonJS `module.exports = GC`, and UMD
+  Exposes `GC`, `Spread`, `Data`, `Pivot` as named ESM/CommonJS exports, and UMD
   global `window.GC`. Also `styles/gc.spread.sheets.css` + theme CSS files with the same
   file names as the official ones (our own CSS).
 - `packages/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with the
@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 23/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 24/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -124,7 +124,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] CFG-03 – Rendere configurazioni TS e lint condivisibili (P1; base TS e regole ESLint riusabili, fixture indipendenti e 19 pack identici)
 - [x] CFG-07 – Integrare tooling e CI standard (P1; CI verifiche npm sequenziali, 19 pack identici, nessuna pubblicazione)
 - [x] STD-02 – Riorganizzare lib/main.ts e import locali (P1; 19 pacchetti, export invariati, conteggi test identici)
-- [ ] STD-03 – Eliminare default export pubblico (P1)
+- [x] STD-03 – Eliminare default export pubblico (P1; 6 default rimossi, ESM/CJS named, namespace e script-tag preservati; suite verdi)
 - [ ] STD-04 – Allineare stack React, Ant Design e peer (P1)
 - [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
 - [ ] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2)

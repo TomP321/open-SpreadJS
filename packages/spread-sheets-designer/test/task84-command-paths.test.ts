@@ -12,7 +12,7 @@
  *    so the fit-pages labels keep the paint the paired pixel gate measures (see docs/STATUS.md).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { executeDesignerBuiltin, executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { builtinCommandSpecs } from '../lib/commands/index.ts';

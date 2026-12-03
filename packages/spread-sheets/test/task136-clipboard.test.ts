@@ -6,7 +6,7 @@
  * `.probe/t136/batt2-official.json` / `batt3-official.json`; keys cited per test).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Interaction } from '../lib/interaction.ts';
 import { parseExcelHtml } from '../lib/features/paste-excel.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';

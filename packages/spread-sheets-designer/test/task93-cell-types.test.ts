@@ -12,7 +12,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { applySelectionCellType } from '../lib/designer-sheet-dialogs.ts';
 import { englishResources } from '../lib/resources.ts';

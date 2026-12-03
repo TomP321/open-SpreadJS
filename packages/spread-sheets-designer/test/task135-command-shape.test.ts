@@ -8,7 +8,7 @@
  * `getState` exists per command. Battery keys used below: `<cmd>.type`,
  * `<cmd>.hasExec`, `<cmd>.hasGetState`.
  */
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { afterEach, describe, expect, it } from "vitest";
 import { Designer } from "../lib/main.ts";
 import {

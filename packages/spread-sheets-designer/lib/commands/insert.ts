@@ -3,7 +3,7 @@
  * the workbook JSON (and the paired browser specs) observe the same state as the trial. */
 import type { DesignerApi as Designer } from '../designer-api.ts';
 const g = (key: string): string => `\${res.ribbon.galleries.${key}}`;
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { DesignerShape, GCRoot, SelectionRange, Worksheet } from '../core-internals.ts';
 import { chartsOf, extendView, recordView, shapesOf } from '../core-internals.ts';
 import { formulaSparklineText } from '../dialogs/FormulaSparklineDialogs.tsx';

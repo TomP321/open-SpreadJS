@@ -9,7 +9,7 @@
  * repaint and no live observer may survive.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { CommandOptions } from '../lib/commands.ts';
 import { cachedImage, _cachedImageCount } from '../lib/features/image-cache.ts';
 import { fontMetrics, _fontMetricsCacheSize } from '../lib/rendering-geometry.ts';

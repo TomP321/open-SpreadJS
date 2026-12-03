@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { GanttSheet } from '../lib/gantt/sheet/index.ts';
 import { TableSheet } from '../lib/tablesheet/index.ts';
 import { Project } from '../lib/gantt/project.ts';

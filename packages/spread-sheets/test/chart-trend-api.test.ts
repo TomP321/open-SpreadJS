@@ -5,7 +5,7 @@
  * model, and (c) actually painted (trendline polyline + error-bar segments).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { buildPaintModel } from '../lib/features/charts/paint-model.ts';
 import { paintChart } from '../lib/features/charts/paint.ts';
 import { drawSeriesDecorations } from '../lib/features/charts/paint-decorations.ts';

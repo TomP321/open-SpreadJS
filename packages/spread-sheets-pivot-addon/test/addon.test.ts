@@ -48,7 +48,7 @@ it('a CJS require of the add-in loads twice without touching a healthy core', ()
 });
 
 it('an ESM import of the add-in loads twice on the core the app itself imported', async () => {
-  const { default: gc } = await import('@mescius/spread-sheets');
+  const { GC: gc } = await import('@mescius/spread-sheets');
   // Dynamic import of our side-effect dist file (no typings by design; the variable
   // specifier keeps tsc from demanding a declaration for the built artifact).
   const addonEntry = '../dist/gc.spread.pivot.pivottables.esm.js';

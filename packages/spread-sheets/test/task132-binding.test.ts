@@ -7,7 +7,7 @@
  * official sources.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const SheetArea = GC.Spread.Sheets.SheetArea;

@@ -10,7 +10,7 @@ export async function bootOurs(host: HTMLElement): Promise<any> {
     ? '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css'
     : '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
   const core: any = await import('@opensheets/spread-sheets');
-  const GC = core.default ?? core;
+  const GC = core.GC;
   (globalThis as any).GC = GC;
   // TASK 108: the compare page loads the same add-ins the official side loads that OUR
   // packages implement (print/pdf machinery lives in the core, the IO add-in installs

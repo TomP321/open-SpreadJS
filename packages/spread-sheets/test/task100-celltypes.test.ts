@@ -7,7 +7,7 @@
  * public d.ts contract and the trial-observed answers recorded in cell-types-api.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const CellTypes = GC.Spread.Sheets.CellTypes;
 

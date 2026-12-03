@@ -15,7 +15,7 @@
  *                            a non-empty identity map makes the trial drop filters.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 type TableSheetInstance = InstanceType<typeof GC.Spread.Sheets.TableSheet.TableSheet>;
 

@@ -15,7 +15,7 @@
  * same point the trial add-in occupies. Registration is idempotent, so bundling this package
  * next to another bundle that already registered the layer stays harmless.
  */
-import core from '@mescius/spread-sheets';
+import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';
 
 install(core);

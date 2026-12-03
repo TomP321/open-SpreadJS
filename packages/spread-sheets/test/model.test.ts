@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../lib/main.ts';
+import { GC, Spread } from '../lib/main.ts';
 
 const { Workbook, Worksheet, SheetArea, ValueType } = Spread.Sheets;
 describe('M0 model', () => {

@@ -41,7 +41,7 @@ it('a CJS require of the add-in registers BC_* on the same core, exactly once an
 });
 
 it('an ESM import of the add-in registers BC_* on the core the app itself imported', async () => {
-  const { default: gc } = await import('@mescius/spread-sheets');
+  const { GC: gc } = await import('@mescius/spread-sheets');
   const sheet = gc.Spread.Sheets.Workbook ? new gc.Spread.Sheets.Workbook().getActiveSheet() : null;
   if (!sheet) throw new Error('the core ESM entry did not expose the GC namespace');
   expect(readBarcode(sheet, 0, 'BC_QRCODE("x")').text, 'before the add-in').toBe('#NAME?');

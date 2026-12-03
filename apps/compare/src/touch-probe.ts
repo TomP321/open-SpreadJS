@@ -2,7 +2,7 @@
 // same size, so the driver can dispatch identical CDP touch gestures (offset by the host origin)
 // and read back the public-API state from both sides.
 import Official from '@mescius/spread-sheets';
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';

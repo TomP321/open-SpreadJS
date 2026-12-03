@@ -5,7 +5,7 @@
  * entry). Defaults are the trial values pinned by the existing comment tests.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Comment, Padding } from '../lib/comments.ts';
 
 const Comments = GC.Spread.Sheets.Comments;

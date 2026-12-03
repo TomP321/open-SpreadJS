@@ -14,7 +14,7 @@ it('typechecks aliased ESM and export= CommonJS consumers with NodeNext resoluti
     for (const name of ['spread-sheets', 'spread-sheets-react']) fs.symlinkSync(path.join(packages, name), path.join(scope, name), 'dir');
     const esm = path.join(consumer, 'consumer.mts');
     fs.writeFileSync(esm, `
-      import GC from '@mescius/spread-sheets';
+      import { GC } from '@mescius/spread-sheets';
       import * as Namespace from '@mescius/spread-sheets';
       import { SpreadSheets, Worksheet, Column, type SpreadSheetsProp } from '@mescius/spread-sheets-react';
       const workbook: GC.Spread.Sheets.Workbook = new Namespace.Spread.Sheets.Workbook();

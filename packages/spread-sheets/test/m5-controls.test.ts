@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { applyMask } from '../lib/features/input-mask.ts';
 
 describe('M5 external controls', () => {

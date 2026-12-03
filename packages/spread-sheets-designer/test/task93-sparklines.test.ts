@@ -14,7 +14,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { executeDesignerSpecial } from '../lib/designer-commands.ts';
 import { applyInsertAction } from '../lib/commands/insert.ts';

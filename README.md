@@ -5,7 +5,7 @@ A clean-room, drop-in compatible reimplementation of the
 (`GC.Spread.Sheets.*`) — our own TypeScript code, canvas rendering, MIT-licensed.
 
 An application written against `@mescius/spread-sheets` switches to OpenSheets by
-changing **only its install aliases** — no code changes:
+changing its install aliases and migrating any default imports (see the migration guide):
 
 ```json
 {
@@ -21,7 +21,7 @@ changing **only its install aliases** — no code changes:
 ```
 
 Every package installs under the official name through the `npm:` alias, keeps the same
-`GC` namespace (ESM default/named exports, CommonJS `module.exports = GC`, UMD global
+`GC` namespace (ESM and CommonJS named exports, UMD global
 `window.GC`), the same stylesheet file names, and the same runtime behaviour wherever it is
 implemented (see the status table below). This recipe is verified end-to-end from packed
 tarballs by `npm run dropin:check` (apps/dropin-check).
@@ -39,7 +39,7 @@ Requires Node.js 20.19+ and npm 10.
 ## Using the core
 
 ```ts
-import GC from '@opensheets/spread-sheets';
+import { GC } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
@@ -76,7 +76,7 @@ overlays; cell edits never re-render React.
 With the aliases above, application code keeps importing the `@mescius/...` names:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import { Designer } from '@mescius/spread-sheets-designer';

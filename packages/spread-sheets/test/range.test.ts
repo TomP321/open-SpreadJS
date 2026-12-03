@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { styleProperties } from '../lib/primitives.ts';
 const { Worksheet, Style, LineBorder, Range, CellRange, StorageType } = GC.Spread.Sheets;
 describe('Style and CellRange', () => {

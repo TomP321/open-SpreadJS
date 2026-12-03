@@ -6,7 +6,7 @@
  * above), Ctrl+Shift+;. Measured ACTIVE: Alt+= (AutoSum into the editor), Ctrl+; (date), the Enter
  * commit-move over a whole-row / whole-column / block selection (the selection is KEPT). */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 

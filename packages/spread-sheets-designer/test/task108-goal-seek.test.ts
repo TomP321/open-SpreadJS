@@ -15,7 +15,7 @@
  *  - a failed search is rolled back when the status dialog closes.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { showGoalSeek } from '../lib/designer-data-dialogs.ts';
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {

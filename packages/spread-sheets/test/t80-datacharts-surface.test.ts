@@ -9,7 +9,7 @@
  * scatter marks) and nothing throws on unbound charts.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { paintDataChartSurface } from '../lib/datacharts/paint.ts';
 import { paintChart } from '../lib/features/charts/paint.ts';
 

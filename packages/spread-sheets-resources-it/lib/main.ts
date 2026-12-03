@@ -20,7 +20,7 @@
  * script-tag build (`dist/gc.spread.sheets.resources.it.min.js`) attaches to the
  * `window.GC` the core set.
  */
-import core from '@mescius/spread-sheets';
+import * as core from '@mescius/spread-sheets';
 import { culture, cultureDisplayName, cultureName, registerItalian, resources } from './register.ts';
 
 export { culture };
@@ -30,5 +30,3 @@ export { registerItalian };
 export { resources };
 
 registerItalian(core);
-
-export default resources;

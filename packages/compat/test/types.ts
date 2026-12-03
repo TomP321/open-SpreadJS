@@ -1,5 +1,5 @@
 import Official from '@mescius/spread-sheets';
-import Ours from '@opensheets/spread-sheets';
+import { GC as Ours } from '@opensheets/spread-sheets';
 import * as Namespace from '@opensheets/spread-sheets';
 import type { SpreadSheetsProp, WorksheetProp, ColumnProp } from '@opensheets/spread-sheets-react';
 import type { SpreadSheetsProp as OfficialSpreadProps, WorksheetProp as OfficialWorksheetProps, ColumnProp as OfficialColumnProps } from '@mescius/spread-sheets-react';

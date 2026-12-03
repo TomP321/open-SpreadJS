@@ -10,8 +10,8 @@
  * - Reach every non-contract member through these interfaces and helpers —
  *   never via the `any` escape hatch.
  */
-import core from '@mescius/spread-sheets';
-import type GC from '@mescius/spread-sheets';
+import { GC as core } from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { CommentUiFacade } from './designer-api.ts';
 
 // TASK 72: the trial registers the `BC_*` barcode formulas when the barcode add-in package

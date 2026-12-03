@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { columnName, globalGC } from './app-helpers.ts';
 import { userManager } from './core-internals.ts';
 

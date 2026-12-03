@@ -6,7 +6,7 @@
  * (segments `touch*`) and already implemented in `src/touch.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { TouchToolStrip, TouchToolStripItem, TouchToolStripSeparator } from '../lib/touch.ts';
 const Touch = GC.Spread.Sheets.Touch;
 function strip(): TouchToolStrip {

@@ -8,7 +8,7 @@
  *  - the unlocked painter paints exactly one target and then disarms itself.
  */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { armFormatPainter, consumeFormatPainter, formatPainterRepeats } from '../lib/commands/format-painter.ts';
 

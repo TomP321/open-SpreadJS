@@ -6,7 +6,7 @@
  * just the descriptor; a `NotImplemented` fallback could never pass them.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import {
   Slicer, SlicerBorder, SlicerStyle, SlicerStyleInfo, TimelineStyle, ItemSlicer, DOMTableSlicer,
   TableSlicerData, GeneralSlicerData, CustomSlicerThemeManager, CustomTimelineThemeManager,

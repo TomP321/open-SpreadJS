@@ -6,7 +6,7 @@
  * `worksheet.slicers.add(..., SlicerType.pivotTable|pivotTimeline)`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { PivotTableItemSlicer, PivotTableTimelineSlicer } from '../lib/features/slicers/pivot-slicer.ts';
 
 const { Workbook, Point, SortState } = GC.Spread.Sheets;

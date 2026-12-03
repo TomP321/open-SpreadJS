@@ -22,7 +22,7 @@
  * semantics are asserted without comparing pixel payloads.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const ChartType = GC.Spread.Sheets.Charts.ChartType as unknown as Record<string, number>;

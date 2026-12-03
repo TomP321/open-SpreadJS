@@ -3,7 +3,7 @@
  * background images, page breaks and the print document builder. Default and
  * paper-size values were verified against the trial through its public API. */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import { PaperSize, PrintInfo, parsePageRange, expandHeaderFooter } from '../lib/print.ts';
 import { printWorkbookAsync, collectPrintPages, cultureDateTimeText, paintPrintPage, collectPrintImages, pdfGeneralNumber } from '../lib/print-doc.ts';

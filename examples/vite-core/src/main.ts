@@ -1,5 +1,5 @@
 // Plain (non-React) SpreadJS application — unchanged official import names.
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 

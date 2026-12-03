@@ -5,7 +5,7 @@
 // 19.2.5 trial through its public API (probe .probe/api-sweep-probe.mjs, segments `cmd:*`,
 // `txn:*`, `comments:*`, `cf:*`, `tc:*`, `ts:*`, 2026-11-16) and is recorded per probe name.
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { CommandOptions } from '../lib/commands.ts';
 
 const { Workbook, Worksheet, Range } = GC.Spread.Sheets;

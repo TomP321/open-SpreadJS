@@ -5,7 +5,7 @@
  * selection it writes nothing at all (probed live on the trial 2026-11: applying Merge cells
  * to one cell leaves the style JSON without hAlign). Un-checking removes the spans. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyFormatCells } from '../lib/commands/style-actions.ts';
 
 interface DesignerStub {

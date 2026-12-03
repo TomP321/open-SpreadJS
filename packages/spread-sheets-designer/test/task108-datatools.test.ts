@@ -10,7 +10,7 @@
  *  - editing a defined name reuses the dialog titled "Edit Name".
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applySubtotalToSheet } from '../lib/data-engine.ts';
 import { subtotalDataFromSelection } from '../lib/dialogs/DataDialogs.tsx';
 import { functionCategoryDisplay } from '../lib/function-library.ts';

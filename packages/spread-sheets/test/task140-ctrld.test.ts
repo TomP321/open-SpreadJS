@@ -13,7 +13,7 @@
  * `e-ctrl-d`/`e-ctrl-r` family and unchanged here.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook, Events } = GC.Spread.Sheets as any;

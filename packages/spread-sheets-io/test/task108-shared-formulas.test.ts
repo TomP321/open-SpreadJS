@@ -9,7 +9,7 @@
  * export), then fixed here.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { install } from '../lib/install.ts';
 
 install(GC as unknown as Parameters<typeof install>[0]);

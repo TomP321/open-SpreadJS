@@ -4,7 +4,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { internals, shapesOf } from './core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { DesignerIcon } from './icons.tsx';
 import { buildContextItems, applyMenuData, deleteSheetAt, hideSheetOfTab, insertSheetAt } from './context-menu-items.ts';
 import { placeMenu, placeSubmenu } from './menu-placement.ts';

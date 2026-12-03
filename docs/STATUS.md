@@ -5,6 +5,11 @@ Current library source layout: all publishable packages use `lib/main.ts` (or
 playground remains in `apps/playground`. Older task notes below refer to the
 pre-STD-02 paths (`src/`).
 
+Current module contract (STD-03): the public entries export only named symbols.
+The core and Designer expose `GC`, `Spread`, `Data` and `Pivot` in both ESM and
+CommonJS; the existing script-tag `window.GC` remains. Historical default-export
+examples below predate this change; see [MIGRATION.md](MIGRATION.md#2-bundler--module-format-notes).
+
 ## Charts — TASK 39 part 2 (in progress, 2026-11-15)
 
 Family 1 (stacked / 100%-stacked: columnStacked100, barStacked, barStacked100,

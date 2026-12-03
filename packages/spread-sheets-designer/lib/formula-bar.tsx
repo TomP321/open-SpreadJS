@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import core from '@mescius/spread-sheets';
+import { GC as core } from '@mescius/spread-sheets';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { extendView, internals, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.ts';
 import { columnName } from './app-helpers.ts';

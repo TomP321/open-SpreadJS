@@ -13,7 +13,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/main.ts';
 import { MessageBoxButtons } from '../lib/types.ts';
 import { stubCanvas2d } from './canvas-stub.js';

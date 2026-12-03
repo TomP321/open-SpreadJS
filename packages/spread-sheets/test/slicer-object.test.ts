@@ -1,7 +1,7 @@
 /* Unit tests for the in-sheet slicer object model (TASK 29 part 1):
  * SlicerCollection, Slicer property surface, SlicerChanged event and JSON (de)serialisation. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Slicer, SlicerStyle, SlicerStyleInfo, TableSlicerData } from '../lib/features/slicers/index.ts';
 
 const { Workbook, Events, SortState, Point } = GC.Spread.Sheets;

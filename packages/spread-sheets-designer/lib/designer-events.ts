@@ -13,7 +13,7 @@ import { chartsOf, internals } from './core-internals.ts';
 import { beginShapeTextEdit } from './designer-shapes.ts';
 import { messageText } from './resolve.ts';
 import { MessageBoxIcon, MessageBoxButtons } from './types.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 
 /** Core `EditValidationFailed` / contract `ValidationError` args as the alert handlers read them. */
 type ValidationEditArgs = {

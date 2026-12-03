@@ -1,5 +1,5 @@
 import * as React from 'react';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import type { SpreadSheetsProp, WorksheetProp, ColumnProp } from './props.ts';
 export type { SpreadSheetsProp, WorksheetProp, ColumnProp, IEventTypeObj } from './props.ts';
 

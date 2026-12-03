@@ -8,7 +8,7 @@
  *  - footer shown  → the footer row carries it, last data row has none.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 function tableSheet(): any {
   const workbook = new GC.Spread.Sheets.Workbook();

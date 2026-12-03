@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { CommentUi } from '../lib/comment-ui.ts';
 
 const { Workbook } = GC.Spread.Sheets;

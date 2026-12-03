@@ -11,7 +11,7 @@
  * `Workbook.savePDF` from the core. Without those methods the pages answer a
  * message box instead of failing silently. */
 import type { DesignerApi as Designer } from './designer-api.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { emitDesignerEvent } from './designer-registry.ts';
 import { messageText } from './resolve.ts';
 import { MessageBoxIcon, MessageBoxButtons, MessageBoxResult } from './types.ts';

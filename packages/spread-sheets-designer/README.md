@@ -4,7 +4,7 @@ The OpenSheets Designer component: a ribbon, property panels and a hosted workbo
 through `GC.Spread.Sheets.Designer.Designer`.
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import '@mescius/spread-sheets-designer';
 import '@mescius/spread-sheets-designer-resources-en';

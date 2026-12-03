@@ -3,7 +3,7 @@
  * GanttSheet, GanttGridlines, Timescale and TimescaleTier in GC.Spread.Sheets.GanttSheet.
  */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { GanttSheet } from '../lib/gantt/sheet/index.ts';
 import { GanttGridlines, NonWorkingTimeStyle, TimescaleTier } from '../lib/gantt/appearance.ts';
 

@@ -1,7 +1,7 @@
 // Black-box probe for the official io plugin. Public API only.
 import * as Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-io';
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets-io';
 
 function normalise(value: unknown, depth = 0): unknown {

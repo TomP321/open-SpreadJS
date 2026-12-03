@@ -1,4 +1,4 @@
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import { Designer, findControl } from '@mescius/spread-sheets-designer';

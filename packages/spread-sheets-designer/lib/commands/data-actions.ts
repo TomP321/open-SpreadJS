@@ -5,7 +5,7 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { DataValidator, SheetArea, Worksheet } from '../core-internals.ts';
 import { dataValidationFactory, hyperlinkWriter, newStyle, recordView } from '../core-internals.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import {
   applyAutoOutline, applySortToSheet, applySubtotalToSheet, removeDuplicateRows as removeDuplicateRowsIn, removeSubtotalRows,
   sheetHasOutlines, splitRows, writeSplitColumns, parseDestinationAddress,

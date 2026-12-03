@@ -7,7 +7,7 @@
  * between the panel controls and the selected data chart's config.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { DataChartConfigPanel } from '../lib/datacharts/config-panel.ts';
 
 const { Workbook } = GC.Spread.Sheets;

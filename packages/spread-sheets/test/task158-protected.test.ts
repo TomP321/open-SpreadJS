@@ -18,7 +18,7 @@
  *    (battery `shape_text`), while a chart/picture host (no `text` accessor) stays inert.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 

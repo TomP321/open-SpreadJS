@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { statusNumber, cultureDecimalSeparator } from '../lib/status-bar.tsx';
 import { plainNumberText } from '../lib/dialogs/FormatDialog.tsx';
 

@@ -21,7 +21,7 @@ Import it after the core and before creating the workbook (ESM/CJS), or load the
 script-tag file after the core script:
 
 ```ts
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-resources-it';
 
 GC.Spread.Common.CultureManager.culture('it-it');

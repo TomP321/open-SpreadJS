@@ -4,7 +4,7 @@
  * through the public API by the black-box probe (.probe/api-sweep-probe.mjs).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import type { Workbook } from '../lib/workbook.ts';
 import type { Function as SparklineFunctionObject } from '../lib/calc/functions-api.ts';

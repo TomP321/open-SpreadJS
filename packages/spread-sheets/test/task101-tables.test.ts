@@ -7,7 +7,7 @@
  * `all`/`get`/`update` instead of inheriting the base copies).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { CustomTableThemeManager, Table, TableStyle, TableTheme, TableThemes, TableColumn } from '../lib/features/tables.ts';
 import { Style } from '../lib/primitives.ts';
 import type { Worksheet } from '../lib/model.ts';

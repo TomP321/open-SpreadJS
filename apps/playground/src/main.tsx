@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import GC from '@opensheets/spread-sheets';
+import { GC } from '@opensheets/spread-sheets';
 import { SpreadSheets, Worksheet } from '@opensheets/spread-sheets-react';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';

@@ -13,7 +13,7 @@
  * docs/STATUS.md (TASK 46 item 2/5 sections).
  */
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../lib/main.ts';
+import { GC, Spread } from '../lib/main.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
 import { PivotTableStyle, PivotTableTheme } from '../lib/pivot/theme.ts';
 

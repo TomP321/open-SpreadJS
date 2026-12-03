@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 for (const kind of ['workbook', 'worksheet'])
   it(`${kind} stores, reads and removes custom names`, () => {
     const owner =

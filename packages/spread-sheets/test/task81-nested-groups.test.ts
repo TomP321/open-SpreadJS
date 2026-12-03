@@ -15,7 +15,7 @@
  * - the JSON round-trip keeps the nesting byte-stable.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { CameraShape, GroupShape, Shape } from '../lib/features/shapes.ts';
 import type { Worksheet } from '../lib/model.ts';
 

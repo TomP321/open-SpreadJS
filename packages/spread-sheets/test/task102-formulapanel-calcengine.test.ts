@@ -7,7 +7,7 @@
  * Functions.Function 16, Functions.AsyncFunction 4, the global function registry, LanguagePackages).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Commands, FormulaEditor, findControl } from '../lib/features/formula-panel.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;

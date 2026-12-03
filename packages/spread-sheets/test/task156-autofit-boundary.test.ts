@@ -6,7 +6,7 @@
  * (it iterates top-down and both zones contained the pixel); the fix selects the CLOSEST boundary.
  * Columns behave the same way on the vertical boundary (`dx 0` -> 89 px on both sides). */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

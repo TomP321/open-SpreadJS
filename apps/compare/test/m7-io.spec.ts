@@ -77,7 +77,7 @@ test('m7-browser-distribution: global GC side effects preserve the host construc
   await page.evaluate(()=>{const GC=Reflect.get(window,'GC');Reflect.set(window,'__m7Constructor',GC.Spread.Sheets.Workbook);});
   await page.addScriptTag({path:path.resolve('../../packages/spread-sheets-io/dist/gc.spread.sheets.io.umd.js')});
   const result=await page.evaluate(async()=>{
-    const GC=Reflect.get(window,'GC') as typeof import('@opensheets/spread-sheets').default;
+    const GC=Reflect.get(window,'GC') as typeof import('@opensheets/spread-sheets').GC;
     const wb=new GC.Spread.Sheets.Workbook(),target=new GC.Spread.Sheets.Workbook();
     wb.getActiveSheet().setValue(0,0,'Global GC 日本語');wb.getActiveSheet().setFormula(0,1,'1+2');
     const blob=await new Promise<Blob>((resolve,reject)=>wb.export(resolve,reject,{fileType:0}));

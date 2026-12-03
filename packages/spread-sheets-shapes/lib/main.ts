@@ -17,7 +17,7 @@
  *
  *   "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0"
  */
-import core from '@mescius/spread-sheets';
+import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';
 
 install(core);

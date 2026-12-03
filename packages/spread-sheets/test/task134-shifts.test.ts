@@ -7,7 +7,7 @@
  * `t134-batt3.ts` (`?side=official` vs `?side=ours`, JSON-diffed); the battery key is cited.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 type StyleT = InstanceType<typeof S.Style>;

@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Column, SpreadSheets, Worksheet } from '@mescius/spread-sheets-react';
-import GCModule from '@mescius/spread-sheets';
+import * as GCModule from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-charts';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 

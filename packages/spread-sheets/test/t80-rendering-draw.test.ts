@@ -8,7 +8,7 @@
  * paint pipeline on a real renderer.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Worksheet } from '../lib/model.ts';
 import type { WorkbookRenderer } from '../lib/rendering.ts';
 import { cellButtons, clipCell, drawBorders, drawCommentIndicator, drawDataBar, drawText, drawValidationHighlight, paint, text } from '../lib/rendering-draw.ts';

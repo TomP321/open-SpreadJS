@@ -7,7 +7,7 @@
  * the text with the trailing newline trimmed by the number parse (value `5`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { Interaction } from '../lib/interaction.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 

@@ -6,7 +6,7 @@
  * which a `NotImplemented` fallback could never pass.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Workbook, Range, Style, SheetArea } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

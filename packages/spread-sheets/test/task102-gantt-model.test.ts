@@ -6,7 +6,7 @@
  * trial-measured semantics, not just descriptors.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { GanttSheet } from '../lib/gantt/sheet/index.ts';
 import { Calendar, CalendarSettings, CustomWorkWeek, WorkWeek } from '../lib/gantt/calendar.ts';
 import { Collection } from '../lib/gantt/collection.ts';

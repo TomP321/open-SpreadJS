@@ -16,7 +16,7 @@
  * aria-label mutations on the editor are not reliably announced by the screen readers.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { CultureManager } = GC.Spread.Common;
 

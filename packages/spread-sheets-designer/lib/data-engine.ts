@@ -2,7 +2,7 @@
  * work (no UI): range detection, duplicate compaction, the text-to-columns
  * parser, the subtotal transformer and the auto-outline analyzer. Behaviour
  * mirrors the trial as observed through the public API. */
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import type { GCRoot, Worksheet } from './core-internals.ts';
 import { internals, styleWriter } from './core-internals.ts';
 

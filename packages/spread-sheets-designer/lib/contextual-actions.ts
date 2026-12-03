@@ -12,7 +12,7 @@
  */
 import type { DesignerApi as Designer } from './designer-api.ts';
 import type { CommandState } from './types.ts';
-import type GC from '@mescius/spread-sheets';
+import type { GC } from '@mescius/spread-sheets';
 import { activeSheet, activeRanges } from './commands/base.ts';
 import { parseA1, selectedShapes, toA1 } from './commands/insert.ts';
 import { chartInternals, chartsOf, internals } from './core-internals.ts';

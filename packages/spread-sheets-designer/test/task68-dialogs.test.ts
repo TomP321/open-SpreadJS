@@ -15,7 +15,7 @@
  *  - Create Sparklines defaults the data range to the current region.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { showInsertCellsDialog, showDeleteCellsDialog } from '../lib/designer-dialogs.ts';

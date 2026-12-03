@@ -7,7 +7,7 @@
  * readback at dpr 1.25/1.5/1.75 × zoom 0.75/1/1.5); this unit mirrors the fill geometry.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { WorkbookRenderer } from '../lib/rendering.ts';
 import type { Worksheet } from '../lib/model.ts';
 import { paint } from '../lib/rendering-draw.ts';

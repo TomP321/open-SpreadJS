@@ -1,7 +1,7 @@
 /* Unit tests for the slicer style objects (TASK 29 part 1): SlicerBorder, SlicerStyleInfo,
  * SlicerStyle, the built-in SlicerStyles/TimelineStyles catalogues and the workbook theme managers. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import {
   CustomSlicerThemeManager, CustomTimelineThemeManager, SlicerBorder, SlicerStyle, SlicerStyleInfo,
   SlicerStyles, TimelineStyle, TimelineStyles,

@@ -12,7 +12,7 @@
  *     undo/redo and used-range behaviour of font-carrying styles.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Style } from '../lib/primitives.ts';
 
 const { Workbook } = GC.Spread.Sheets;

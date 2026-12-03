@@ -11,7 +11,7 @@
  * re-measures the same rules against both products in the browser.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import {
   activeFormulaSparkline, hasActiveFormulaSparkline, hasActiveSparkline, hasActiveTable,
   hasSelectedChart, hasSelectedObject, weightDisplayText, weightPoints, isDataTable,

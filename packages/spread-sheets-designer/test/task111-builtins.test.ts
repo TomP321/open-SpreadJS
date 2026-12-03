@@ -4,7 +4,7 @@
 // Arial/Century fonts, Excel accounting formats, colorless box borders, the trial's `builtInId`)
 // and pointing the cell's own style at it through `parentName`.
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyCellStyle } from '../lib/commands/actions.ts';
 import { applyTable } from '../lib/commands/data-actions.ts';
 import { Designer } from '../lib/designer.ts';

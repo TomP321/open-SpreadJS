@@ -7,7 +7,7 @@
  * cited per assertion.
  */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
 import { resolveText } from '../lib/resolve.ts';
 import { englishResources } from '../lib/resources.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const SS = GC.Spread.Sheets;
 const { Worksheet, Workbook, Style, Range } = SS;

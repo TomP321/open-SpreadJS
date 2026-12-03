@@ -11,7 +11,7 @@
  *    for range and try again." (title "SpreadJS Designer").
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 
 import { designerOutlineChord } from '../lib/app-helpers.ts';
 

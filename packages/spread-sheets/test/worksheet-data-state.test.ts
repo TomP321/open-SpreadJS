@@ -7,7 +7,7 @@
  * the trial value is used and the difference is recorded in docs/STATUS.md.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 
 const { Worksheet, Workbook, Range, Style, UsedRangeType, SheetArea, EditorStatus, StorageType } = GC.Spread.Sheets;
 type Sheet = InstanceType<typeof Worksheet>;

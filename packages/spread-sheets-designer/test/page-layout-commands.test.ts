@@ -5,7 +5,7 @@
  * must read it back — nothing may live in a Designer-local store.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import GC from "@mescius/spread-sheets";
+import { GC } from "@mescius/spread-sheets";
 import { applyBuiltin, commandEnabled } from "../lib/commands/actions.ts";
 import { Designer } from "../lib/designer.ts";
 import { applyPageSetupDraft, pageSetupDraft } from "../lib/page-setup.ts";

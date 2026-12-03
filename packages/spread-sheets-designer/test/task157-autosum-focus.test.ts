@@ -13,7 +13,7 @@
  * `document.activeElement` stays the core grid's sink, ours now matches through
  * `refocusGridAfterCommand`.)
  */
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';

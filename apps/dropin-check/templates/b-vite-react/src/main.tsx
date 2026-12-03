@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Column, SpreadSheets, Worksheet } from '@mescius/spread-sheets-react';
-import GC from '@mescius/spread-sheets';
+import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 declare global {

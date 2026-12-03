@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyCellStyle, cellTypeStyleTemplate, customCellStyles, cellTypeStyleTemplateNames } from '../lib/commands/actions.ts';
 import { Designer } from '../lib/designer.ts';
 

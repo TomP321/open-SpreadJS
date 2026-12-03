@@ -15,7 +15,7 @@
  *  - structured references (`=SUM(Table1[Q1])`) evaluate inside the designer flow.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { showInsertTable } from '../lib/designer-data-dialogs.ts';
 import { applyTableCell } from '../lib/commands/data-actions.ts';
 

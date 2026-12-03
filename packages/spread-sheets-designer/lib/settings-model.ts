@@ -8,7 +8,7 @@
  * values were read from the running v19 trial's open dialogs.
  */
 
-import type Core from '@mescius/spread-sheets';
+import type { GC as Core } from '@mescius/spread-sheets';
 import type { Workbook, Worksheet } from './core-internals.ts';
 import { internals, recordView } from './core-internals.ts';
 

@@ -4,7 +4,7 @@
  * the same pages with `Workbook.savePDF`; `scripts/pdf-oracle.mjs` rasterises
  * the PDF with pymupdf and diffs the two rasters.
  */
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 // The oracle renders exactly the print pipeline's own code: `collectPrintPages`
 // and `paintPrintPage` are internal (not part of the GC namespace), so the page
 // imports them from the core's sources — the same modules the built bundle uses.

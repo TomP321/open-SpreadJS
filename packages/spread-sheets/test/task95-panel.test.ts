@@ -32,7 +32,7 @@
  *    threadedComments.size() stayed 2).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { ContentType, type IReply } from '../lib/threaded-comments.ts';
 import { UserManager } from '../lib/user-manager.ts';
 

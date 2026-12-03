@@ -10,7 +10,7 @@
  * events. These tests pin the cleanup invariant.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { globalEvents } from '../lib/designer-registry.ts';
 import { stubCanvas2d } from './canvas-stub.js';

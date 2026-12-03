@@ -8,7 +8,7 @@
  * cancels the event is Ctrl+wheel (it must stop the browser's own page zoom), whose blocking
  * listener is attached while a Control key is held. */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

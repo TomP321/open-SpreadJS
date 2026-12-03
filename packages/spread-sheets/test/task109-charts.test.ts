@@ -9,7 +9,7 @@
  * `_rebuildSpace()` keep the qualification on rebuild.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { parseRanges } from '../lib/features/charts/refs.ts';
 import { resolveRefValues, resolveRefCategories } from '../lib/features/charts/data.ts';
 

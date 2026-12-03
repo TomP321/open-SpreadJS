@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, beforeEach } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin, commandEnabled, isUndoableAction } from '../lib/commands/actions.ts';
 
 function makeDesigner(): { gc: any; getWorkbook: () => any; spreadsheet: any; invalidate: () => void } {

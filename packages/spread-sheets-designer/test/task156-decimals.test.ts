@@ -10,7 +10,7 @@
  * Every expectation below is the trial's recorded format code.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '@mescius/spread-sheets';
+import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 
 const S = GC.Spread.Sheets as any;

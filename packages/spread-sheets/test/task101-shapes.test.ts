@@ -9,7 +9,7 @@
  * `Shape` too — our subclasses now own them as delegating methods).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { Shape, ShapeBase, ShapeStyle } from '../lib/features/shapes.ts';
 import { GroupShape } from '../lib/features/shapes.ts';
 import type { Worksheet } from '../lib/model.ts';

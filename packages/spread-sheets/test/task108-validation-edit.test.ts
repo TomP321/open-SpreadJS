@@ -11,7 +11,7 @@
  *    editing), so `hasValidationDropdown` gates arrow paint and click hit-testing.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { hasValidationDropdown, validationDropdownRect } from '../lib/rendering-draw.ts';
 
 const { Workbook } = GC.Spread.Sheets;

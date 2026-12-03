@@ -13,7 +13,7 @@
  *  - pen (`pointerType: 'pen'`) behaves like the mouse: the DOWN selects immediately;
  *  - long press (~700ms) opens the touch toolstrip after TouchToolStripOpening (TASK item 2). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook, Events } = GC.Spread.Sheets;

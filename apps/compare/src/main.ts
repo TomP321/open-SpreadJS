@@ -1,6 +1,6 @@
 // The official trial is executed as an opaque black box in this app only.
 import * as Official from '@mescius/spread-sheets';
-import OpenSheets from '@opensheets/spread-sheets';
+import { GC as OpenSheets } from '@opensheets/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';

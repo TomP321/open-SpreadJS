@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import type { CommandOptions } from '../lib/commands.ts';
 const { Workbook } = GC.Spread.Sheets;
 describe('commands and undo', () => {

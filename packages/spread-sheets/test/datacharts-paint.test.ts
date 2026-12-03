@@ -7,7 +7,7 @@
  * layout and the polar ring order are all read off the trial's pixels.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../lib/main.ts';
+import { GC } from '../lib/main.ts';
 import { niceScale, stackedValues, radarLayout } from '../lib/datacharts/paint.ts';
 import { bindPlot } from '../lib/datacharts/binding.ts';
 
