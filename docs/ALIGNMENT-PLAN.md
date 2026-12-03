@@ -455,6 +455,8 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Rischi/note: Nessuna modifica contrattuale prevista.
 - Esito (2026-12-03): aggiornato `fflate` da 0.8.2 a 0.8.3 (versione esatta, solo manifest IO e lockfile); API invariata, voce in [Unreleased].
 - Verifiche: `pnpm --filter @opensheets/spread-sheets-io list fflate --depth 0` conferma 0.8.3; `pnpm audit --prod --json` exit 0, 50 dipendenze e 0 vulnerabilità (nessun advisory); `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0; `pnpm --filter @opensheets/spread-sheets-io test` exit 0 (10 file, 55 test passati, inclusi ZIP/XLSX). Nessuna modifica ai test o alle soglie.
+- Ripresa gate (2026-12-03, dopo `6b34365`): il supervisore ha riportato `test=1`, `designer-retry=1` per due errori non gestiti dopo il teardown di `test/task157-sheet-tabs.test.ts` (`window is not defined`, `Should not already be working`); install/build/coverage/typecheck/lint/drop-in e 9 gate verdi. Il problema era già presente nella baseline, indipendentemente dall'aggiornamento IO. Applicato il retry isolato previsto per il flake noto: `pnpm --filter @opensheets/spread-sheets-designer test --maxWorkers=4` exit 0 (125 file, 1106 test, inclusi i 9 di `task157-sheet-tabs.test.ts`, nessun errore non gestito). Nessuna modifica al codice, ai test o ai gate; confermato `fflate` 0.8.3.
+- Verifiche ripetute in sequenza: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint`, `pnpm --filter @opensheets/spread-sheets-io test` (10 file, 55 test), `pnpm audit --prod --json` (0 vulnerabilità, 50 dipendenze): tutti exit 0. Il gate ricorsivo originale resta registrato come fallito; la nuova verifica isolata è verde.
 
 ### SEC-02 – Bonificare advisory tooling
 - Categoria: SEC
