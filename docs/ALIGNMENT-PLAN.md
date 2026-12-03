@@ -629,12 +629,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 6.4.5 → 8.4.1
 - Azione: Verificare runtime, plugin alias e migrazione bundler.
 - Criterio di accettazione: Build app e librerie, confronto oracle senza cambiare soglie.
 - Dipende da: SENSEI-01
 - Rischi/note: Solo dev oggi, attenzione output futuro.
+- Decisione di applicazione (2026-12-03): `npm view vite@latest version engines peerDependencies --json` conferma 8.4.1, runtime `^20.19.0 || >=22.12.0` compatibile con Node 20.20.2; Vitest 4.1.12 accetta Vite 8 e i tipi Node 20.19.43 soddisfano il peer. Il minimo di Node della toolchain sarà formalizzato in CFG-01. Aggiornati i sei manifest workspace (compare, designer-compare, playground, tre esempi Vite) e lockfile. I template indipendenti del gate drop-in restano invariati, per preservare la matrice consumer di riferimento; la migrazione delle librerie al bundler Rolldown/Vite resta in CFG-04.
+- Risoluzione peer: primo `pnpm run typecheck` exit 2 in apps/compare (TS2320/TS2416: `PluginContextExtension.environment` incompatibile tra due istanze Vite, con esbuild 0.27.7 e 0.28.2). Esplicitato esbuild ^0.28.2 come devDependency di radice (già transitivo di tsx e compatibile con Vite), ottenendo una sola risoluzione Vite 8.4.1 anche per Vitest; tsup mantiene la propria esbuild 0.27.7. Nessun override forzato, modifica alle configurazioni o skipLibCheck. PostCSS 8.5.34 è richiesto dal nuovo Vite. `pnpm --store-dir .pnpm-store install --frozen-lockfile --config.strict-peer-dependencies=true` e typecheck mirato di compare exit 0.
+- Verifiche finali consecutive: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` exit 0; le build di app, esempi e librerie passano (warning chunk size già noti, nessuna modifica ai plugin alias). `pnpm --filter @opensheets/compare test` exit 0 (2 file, 4 test); `pnpm --filter @opensheets/designer-compare test` e `pnpm --filter @opensheets/playground test` exit 0 (nessun file unitario, passWithNoTests preesistente); i tre esempi non dichiarano test, verificati con build e typecheck. Confronto oracle registrato offline: `pnpm --filter @opensheets/spread-sheets test calc-oracle --maxWorkers=4` exit 0 (10 file, 515 test), senza modificare fixture, soglie o asserzioni. Oracle live non eseguito perché lo script avvia un dev server, vietato in questa sessione; gate completi a carico del supervisore. Nessuna modifica API, versione o dipendenza di produzione.
+
 
 ### DEP-13 – Major @types/react
 - Categoria: DEP
