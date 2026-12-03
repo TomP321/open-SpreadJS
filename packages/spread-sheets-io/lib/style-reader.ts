@@ -17,11 +17,13 @@ function importedFontSize(value: string): string {
   const n = parseFloat(value);
   if (!Number.isFinite(n) || n <= 0) return `${IMPORT_NORMAL_PX}px`;
   // XLSX `<sz val>` is in points; a unit already carried by the value is respected.
-  const px = /px$/i.test(value) ? n : /pc$/i.test(value) ? n * 16 : n * (4 / 3);
+  let px = n;
+  if (!/px$/i.test(value)) px = /pc$/i.test(value) ? n * 16 : n * (4 / 3);
   return `${Number(px.toFixed(4))}px`;
 }
 function importedFamily(name: string): string {
-  const quoted = /^['"].*['"]$/.test(name) ? name : /\s/.test(name) ? `'${name}'` : name;
+  let quoted = name;
+  if (!/^['"].*['"]$/.test(name) && /\s/.test(name)) quoted = `'${name}'`;
   return quoted;
 }
 function readFont(n: XmlNode|undefined,theme:string[]):RecordValue {
@@ -39,7 +41,7 @@ function readFont(n: XmlNode|undefined,theme:string[]):RecordValue {
 }
 function readFill(n:XmlNode|undefined,theme:string[]):RecordValue {const p=child(n,'patternFill');const c=readColor(child(p,'fgColor'),theme);return p?.attrs.patternType==='solid'&&c?{backColor:c}:{};}
 function readBorder(n:XmlNode|undefined,theme:string[]):RecordValue {
-  const s:RecordValue={};for(const [xml,key] of [['left','borderLeft'],['right','borderRight'],['top','borderTop'],['bottom','borderBottom'],['diagonal','diagonalDown']] as const){const b=child(n,xml);if(!b?.attrs.style)continue;const style=borderStyles.indexOf(b.attrs.style);s[key]={color:readColor(child(b,'color'),theme)??'#000000',style:Math.max(0,style)};if(xml==='diagonal'){if(bool(n?.attrs.diagonalUp))s.diagonalUp=s[key];if(!bool(n?.attrs.diagonalDown))delete s[key];}}return s;
+  const s:RecordValue={};for(const [xml,key] of [['left','borderLeft'],['right','borderRight'],['top','borderTop'],['bottom','borderBottom'],['diagonal','diagonalDown']]){const b=child(n,xml);if(!b?.attrs.style)continue;const style=borderStyles.indexOf(b.attrs.style);s[key]={color:readColor(child(b,'color'),theme)??'#000000',style:Math.max(0,style)};if(xml==='diagonal'){if(bool(n?.attrs.diagonalUp))s.diagonalUp=s[key];if(!bool(n?.attrs.diagonalDown))delete s[key];}}return s;
 }
 export interface ReadStyles { styles: RecordValue[]; formats:string[]; dxfs:RecordValue[]; theme:string[] }
 export function readStyles(xml:string,theme:string[]=defaultTheme): ReadStyles {
@@ -54,7 +56,7 @@ export function readStyles(xml:string,theme:string[]=defaultTheme): ReadStyles {
     // cells without any own xf do. Mark those styles with `foreColor: null` to reproduce both.
     const fi=+(a.fontId??0);if(fontNodes[fi]&&readColor(child(fontNodes[fi],'color'),theme)===undefined)s.foreColor=null;
     const format=formats[+(a.numFmtId??0)]??'General';effectiveFormats.push(format);if(format!=='General')s.formatter=format;
-    const al=child(n,'alignment');if(al){const a=al.attrs;if(a.horizontal)s.hAlign=Math.max(0,hAligns.indexOf(a.horizontal));if(a.vertical)s.vAlign=Math.max(0,vAligns.indexOf(a.vertical));if(a.wrapText!==undefined)s.wordWrap=bool(a.wrapText);if(a.shrinkToFit!==undefined)s.shrinkToFit=bool(a.shrinkToFit);if(a.indent)s.textIndent=+a.indent;if(a.textRotation)s.textOrientation=+a.textRotation===255?255:+a.textRotation>90?90-(+a.textRotation):+a.textRotation;}
+    const al=child(n,'alignment');if(al){const a=al.attrs;if(a.horizontal)s.hAlign=Math.max(0,hAligns.indexOf(a.horizontal));if(a.vertical)s.vAlign=Math.max(0,vAligns.indexOf(a.vertical));if(a.wrapText!==undefined)s.wordWrap=bool(a.wrapText);if(a.shrinkToFit!==undefined)s.shrinkToFit=bool(a.shrinkToFit);if(a.indent)s.textIndent=+a.indent;if(a.textRotation){const rotation=+a.textRotation;if(rotation===255)s.textOrientation=255;else s.textOrientation=rotation>90?90-rotation:rotation;}}
     const protection=child(n,'protection');if(protection?.attrs.locked!==undefined)s.locked=bool(protection.attrs.locked);if(protection?.attrs.hidden!==undefined)s.hidden=bool(protection.attrs.hidden);if(bool(a.quotePrefix))s.quotePrefix=true;
     return s;});
   // TASK 115 (excf probe): Excel CF dxf fills carry the colour in <bgColor> with NO patternType

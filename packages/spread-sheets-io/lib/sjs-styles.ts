@@ -6,6 +6,7 @@ function decodePairs(value:unknown):RecordValue {if(typeof value==='object')retu
 export class SjsStyles {
   data:RecordValue={sharedColors:[],commonSharedStrings:[],cellXfs:[],cellStyleXfs:[],sharedObjects:[],namedStylesMap:{},defaultStyleNames:{defaultTableStyle:'TableStyleMedium2'},originCellXfs:[],originNamedStylesXfs:[],numFmts:[],formatStrings:[],fonts:[],htmlFonts:[],fontStyles:[],fontWeights:[],fontSizes:[],fontFamilies:[],fills:['{"t":0}','{"t":5}'],borderItems:[],borders:[],dxfs:{},tableStyles:{n_:'tableStyles',count:0,defaultTableStyle:'TableStyleMedium2',defaultPivotStyle:'PivotStyleLight16'}};
   constructor(data?:RecordValue){if(data)this.data=data;}
+  // Supported SJS style keys identify existing mutable arrays in the style table.
   private add(key:string,value:unknown):number {const list=this.data[key] as unknown[];const k=JSON.stringify(value),old=list.findIndex(v=>JSON.stringify(v)===k);if(old>=0)return old;list.push(value);return list.length-1;}
   encode(s:RecordValue):number {
     const out:RecordValue={};

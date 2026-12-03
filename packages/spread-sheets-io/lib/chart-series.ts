@@ -26,8 +26,15 @@ const refXml = (wrapper: string, kind: 'str' | 'num', f: string, values: unknown
 };
 
 /** One `c:ser` element from the internal chart-space series record. */
-type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- chart-space JSON is dynamically shaped
-export function serXml(ser: J, cells: RecordValue, scatter: boolean): string {
+interface ChartReference { f?: unknown }
+interface ChartSeries extends RecordValue {
+  tx?: { strRef?: ChartReference; txData?: { f?: { formula?: unknown } } };
+  cat?: { strRef?: ChartReference; numRef?: ChartReference };
+  xVal?: { strRef?: ChartReference; numRef?: ChartReference };
+  val?: { strRef?: ChartReference; numRef?: ChartReference };
+  yVal?: { numRef?: ChartReference };
+}
+export function serXml(ser: ChartSeries, cells: RecordValue, scatter: boolean): string {
   const tx = String(ser.tx?.strRef?.f ?? ser.tx?.txData?.f?.formula ?? '');
   const catF = String((ser.cat?.strRef ?? ser.cat?.numRef ?? ser.xVal?.numRef ?? ser.xVal?.strRef ?? {}).f ?? '');
   const valF = String((ser.val?.numRef ?? ser.val?.strRef ?? ser.yVal?.numRef ?? {}).f ?? '');
@@ -35,12 +42,15 @@ export function serXml(ser: J, cells: RecordValue, scatter: boolean): string {
   const catRef = catF ? refValues(catF, cells) : undefined;
   const catNum = !!catRef && catRef.values.length > 0 && catRef.values.every(v => v === undefined || typeof v === 'number');
   const valRef = refValues(valF, cells);
+  const categoryWrapper = scatter ? 'xVal' : 'cat';
+  const categoryKind = catNum ? 'num' : 'str';
+  const smoothXml = () => tag('c:smooth', { val: ser.smooth ? 1 : 0 });
   const parts = [
     tag('c:idx', { val: Number(ser.idx ?? 0) }), tag('c:order', { val: Number(ser.order ?? 0) }),
     tx ? `<c:tx><c:strRef><c:f>${escape(tx)}</c:f>${cacheXml('str', [(refValues(tx, cells)?.values[0]) ?? tx.replace(/^.*!/, '').replace(/\$/g, '')])}</c:strRef></c:tx>` : '',
-    catF ? refXml(scatter ? 'xVal' : 'cat', catNum ? 'num' : 'str', catF, catRef?.values ?? []) : '',
+    catF ? refXml(categoryWrapper, categoryKind, catF, catRef?.values ?? []) : '',
     refXml(scatter ? 'yVal' : 'val', 'num', valF, valRef?.values ?? []),
-    Number(ser.seriesType) === 2 ? tag('c:smooth', { val: ser.smooth ? 1 : 0 }) : '',
+    Number(ser.seriesType) === 2 ? smoothXml() : '',
   ];
   return tag('c:ser', {}, parts.join(''));
 }

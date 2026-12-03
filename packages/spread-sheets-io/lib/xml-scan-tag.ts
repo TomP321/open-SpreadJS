@@ -1,6 +1,7 @@
 import { unescapeXml } from './xml-text.ts';
 /** Attribute records of the tag text between `from` and `to` (no fragment copy). */
 export function attrsLite(text: string, from = 0, to = text.length): Record<string, string> | undefined {
+  // Object.create(null) has no precise dictionary return type in the standard library.
   const result: Record<string, string> = Object.create(null) as Record<string, string>;
   let i = from;
   const n = to;

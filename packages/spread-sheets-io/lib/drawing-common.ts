@@ -38,6 +38,7 @@ export function anchorOf(node: XmlNode): Anchor | undefined {
 export function prefix(sizes: unknown, count: number, fallback: number): number {
   let sum = 0;
   for (let i = 0; i < count; i++) {
+    // Sheet JSON sizes are sparse index-keyed records.
     const info = obj((sizes as RecordValue | undefined)?.[String(i)]);
     sum += info.visible === false ? 0 : Number(info.size ?? fallback);
   }

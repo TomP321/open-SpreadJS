@@ -10,6 +10,7 @@ import { attrsLite, shortName } from './xml-scan-tag.ts';
  * import time.
  */
 export function parseXmlFast(xml: string): XmlNode | undefined {
+  // Object.create(null) returns an untyped dictionary; XML attribute values are strings.
   const root: XmlNode = { name: '', attrs: Object.create(null) as Record<string, string>, children: [], text: '' };
   const stack: XmlNode[] = [root];
   let i = 0;

@@ -23,7 +23,7 @@ export function parseXml(xml: string): XmlNode {
 }
 export function child(node: XmlNode | undefined, name: string): XmlNode | undefined { return node?.children.find(n => n.name === name); }
 export function children(node: XmlNode | undefined, name: string): XmlNode[] { return node?.children.filter(n => n.name === name) ?? []; }
-export function descendants(node: XmlNode | undefined, name: string): XmlNode[] { return node ? node.children.flatMap(n => [...(n.name === name ? [n] : []), ...descendants(n,name)]) : []; }
+export function descendants(node: XmlNode | undefined, name: string): XmlNode[] { if(!node)return []; return node.children.flatMap(n => [...(n.name === name ? [n] : []), ...descendants(n,name)]); }
 export function textOf(node: XmlNode | undefined): string { return node ? node.text + node.children.map(textOf).join('') : ''; }
 export function tag(name: string, attributes: Record<string, unknown> = {}, body?: string): string {
   const a = Object.entries(attributes).filter(([,v]) => v !== undefined && v !== null).map(([k,v]) => ` ${k}="${escapeXml(typeof v === 'boolean' ? +v : v)}"`).join('');

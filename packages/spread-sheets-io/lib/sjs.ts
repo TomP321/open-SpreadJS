@@ -25,7 +25,7 @@ export function writeSjs(json:RecordValue,options:IoOptions={},state?:IoState):{
       for(const row of children(child(root,'sheetData'),'row')){
         const r=+(row.attrs.r??1)-1,pr:RecordValue={r:r+1};for(const [a,k]of [['ht','h'],['hidden','hd'],['outlineLevel','ol'],['collapsed','cl']])if(row.attrs[a]!==undefined)pr[k]=+row.attrs[a];if(row.attrs.s!==undefined)pr.e=styleMap[+row.attrs.s];
         for(const c of children(row,'c')){const col=/^([A-Z]+)/.exec(c.attrs.r)?.[1]??'A';let ci=0;for(const ch of col)ci=ci*26+ch.charCodeAt(0)-64;const pc:RecordValue={},v=child(c,'v'),raw=textOf(v),f=child(c,'f');
-          if(v){if(c.attrs.t==='s')pc.v=+raw;else if(c.attrs.t==='b')pc.b=+raw;else if(c.attrs.t==='e')pc.v={error:raw};else if(c.attrs.t==='str'){pc.v=strings.push(raw)-1;}else pc.n=+raw;}
+          if(v){switch(c.attrs.t){case 's':pc.v=+raw;break;case 'b':pc.b=+raw;break;case 'e':pc.v={error:raw};break;case 'str':pc.v=strings.push(raw)-1;break;default:pc.n=+raw;}}
           if(c.attrs.s!==undefined)pc.e=styleMap[+c.attrs.s];if(f){pc.f=textOf(f);pc.c=1;if(f.attrs.t==='array')pc.a={...f.attrs};}pr[ci-1]=pc;
         }packed[r]=pr;
       }
@@ -55,9 +55,10 @@ export function readSjs(bytes:Uint8Array,options:IoOptions={}):XlsxResult {
       if(!packed)throw new Error('Missing SJS sheet data');
       for(const [rk,row]of numbers(packed)){
         const cells:string[]=[];for(const [ck,cell]of numbers(row)){
-          const attrs:RecordValue={r:address(+rk,+ck),s:cell.e===undefined?(cell.s===undefined?undefined:cellMap[+String(cell.s)]):styleMap[+String(cell.e)]};let value='';
-          if(cell.n!==undefined)value=tag('v',{},escapeXml(cell.n));else if(cell.o!==undefined){value=tag('v',{},escapeXml(cell.o));const s=styles.decode(Number(cell.e??0));attrs.s=writer.add({...s,formatter:s.formatter??'M/d/yyyy'});}else if(cell.b!==undefined){attrs.t='b';value=tag('v',{},String(cell.b));}else if(cell.v!==undefined){if(obj(cell.v).error){attrs.t='e';value=tag('v',{},escapeXml(obj(cell.v).error));}else{attrs.t='s';value=tag('v',{},escapeXml(cell.v));}}
-          const formula=cell.f===undefined?'':tag('f',cell.a?{...obj(cell.a),t:'array'}:{},escapeXml(cell.f));cells.push(tag('c',attrs,formula+value));
+          let styleIndex;if(cell.e!==undefined)styleIndex=styleMap[+String(cell.e)];else if(cell.s!==undefined)styleIndex=cellMap[+String(cell.s)];
+          const attrs:RecordValue={r:address(+rk,+ck),s:styleIndex};let value='';
+          switch(true){case cell.n!==undefined:value=tag('v',{},escapeXml(cell.n));break;case cell.o!==undefined:{value=tag('v',{},escapeXml(cell.o));const s=styles.decode(Number(cell.e??0));attrs.s=writer.add({...s,formatter:s.formatter??'M/d/yyyy'});break;}case cell.b!==undefined:attrs.t='b';value=tag('v',{},String(cell.b));break;case cell.v!==undefined:if(obj(cell.v).error){attrs.t='e';value=tag('v',{},escapeXml(obj(cell.v).error));}else{attrs.t='s';value=tag('v',{},escapeXml(cell.v));}break;}
+          let formula='';if(cell.f!==undefined)formula=tag('f',cell.a?{...obj(cell.a),t:'array'}:{},escapeXml(cell.f));cells.push(tag('c',attrs,formula+value));
         }
         rows.push(tag('row',{r:+rk+1,ht:row.h,hidden:row.hd,outlineLevel:row.ol,collapsed:row.cl,s:row.e===undefined?undefined:styleMap[+String(row.e)]},cells.join('')));
       }

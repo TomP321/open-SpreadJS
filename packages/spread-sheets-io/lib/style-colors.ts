@@ -15,14 +15,14 @@ export function readTheme(xml: string): string[] {
 export function tintColor(rgb: string, tint: number): string {
   const parts=rgb.match(/.{2}/g)!.map(x=>parseInt(x,16)/255),max=Math.max(...parts),min=Math.min(...parts),d=max-min;
   let l=(max+min)/2, h=0, s=0;
-  if(d){s=d/(1-Math.abs(2*l-1));h=max===parts[0]?((parts[1]-parts[2])/d)%6:max===parts[1]?(parts[2]-parts[0])/d+2:(parts[0]-parts[1])/d+4;h=(h/6+1)%1;}
+  if(d){s=d/(1-Math.abs(2*l-1));if(max===parts[0])h=((parts[1]-parts[2])/d)%6;else if(max===parts[1])h=(parts[2]-parts[0])/d+2;else h=(parts[0]-parts[1])/d+4;h=(h/6+1)%1;}
   l=tint<0?l*(1+tint):l+(1-l)*tint;
   const a=s*Math.min(l,1-l),f=(n:number)=>{const k=(n+h*12)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1));};
   return [f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase();
 }
 export function readColor(n: XmlNode | undefined, theme: string[] = defaultTheme): string | undefined {
   if(!n)return undefined;const a=n.attrs;
-  let rgb=a.rgb?.slice(-6)??(a.theme!==undefined?theme[+a.theme]:a.indexed!==undefined?indexed[+a.indexed]:undefined);
+  let rgb=a.rgb?.slice(-6);if(rgb===undefined){if(a.theme!==undefined)rgb=theme[+a.theme];else if(a.indexed!==undefined)rgb=indexed[+a.indexed];}
   if(!rgb)return undefined;if(a.tint)rgb=tintColor(rgb,+a.tint);return '#'+rgb.toLowerCase();
 }
 export function colorXml(value: unknown, theme: string[]=defaultTheme, name='color'): string {

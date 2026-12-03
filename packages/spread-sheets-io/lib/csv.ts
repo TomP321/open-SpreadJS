@@ -15,7 +15,7 @@ export function parseCsv(text:string,columnDelimiter=',',rowDelimiter='\r\n'):st
     if(atStart&&text[i]==='"'){quoted=true;lineStartQuote=row.length===0&&!field;atStart=false;i++;continue;}
     if(text.startsWith(columnDelimiter,i)){row.push(field);field='';atStart=true;i+=columnDelimiter.length;continue;}
     // With the default CRLF option the trial accepts LF files as well.
-    const length=text.startsWith(rowDelimiter,i)?rowDelimiter.length:rowDelimiter==='\r\n'&&text[i]==='\n'?1:0;
+    let length=0;if(text.startsWith(rowDelimiter,i))length=rowDelimiter.length;else if(rowDelimiter==='\r\n'&&text[i]==='\n')length=1;
     if(length){row.push(field);out.push(row);row=[];field='';atStart=true;i+=length;continue;}
     field+=text[i++];atStart=false;
   }

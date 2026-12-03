@@ -10,23 +10,23 @@ export function writeRows(s:RecordValue,i:number,options:IoOptions,styles:StyleW
     const sharedDefs=obj(s.sharedFormulas);
     const rowStyles=obj(data.rowDataArray),colStyles=obj(data.columnDataArray),defaultStyle=ownStyle(obj(data.defaultDataNode).style,sheetNames),rows=obj(s.rows),cols=obj(s.columns),rowOutlines=arr(obj(s.rowOutlines).items),colOutlines=arr(obj(s.columnOutlines).items),defaults=obj(s.defaults);
     const colIndices=new Set([...Object.keys(cols),...Object.keys(colStyles),...Object.keys(colOutlines)]);
-    const colXml=[...colIndices].sort((a,b)=>+a-+b).map(k=>{const c=obj(cols[k]),o=obj(colOutlines[+k]),st=options.includeStyles===false?undefined:colStyles[k]?styles.add({...defaultStyle,...ownStyle(obj(colStyles[k]).style,sheetNames)}):undefined;return tag('col',{min:+k+1,max:+k+1,width:c.size===undefined?undefined:Math.floor(Number(c.size)/7*256)/256,customWidth:c.size===undefined?undefined:1,hidden:c.visible===false?1:undefined,style:st,outlineLevel:o.level===undefined?undefined:Math.max(0,Number(o.level)+1),collapsed:o.collapsed?1:undefined});}).join('');
+    const colXml=[...colIndices].sort((a,b)=>+a-+b).map(k=>{const c=obj(cols[k]),o=obj(colOutlines[+k]);let st:number|undefined;if(options.includeStyles!==false&&colStyles[k])st=styles.add({...defaultStyle,...ownStyle(obj(colStyles[k]).style,sheetNames)});return tag('col',{min:+k+1,max:+k+1,width:c.size===undefined?undefined:Math.floor(Number(c.size)/7*256)/256,customWidth:c.size===undefined?undefined:1,hidden:c.visible===false?1:undefined,style:st,outlineLevel:o.level===undefined?undefined:Math.max(0,Number(o.level)+1),collapsed:o.collapsed?1:undefined});}).join('');
     const rowIndices=new Set([...Object.keys(cells),...Object.keys(rows),...Object.keys(rowStyles),...Object.keys(rowOutlines)]);
     const xmlRows:string[]=[];
     const sharedMasters=new Map<string,{id:number;row:number;col:number;lastRow:number}>(),sharedRanges:{id:number;row:number;col:number;lastRow:number}[]=[];
     // TASK 119: style merge + xf lookup caches. Cell JSON from our own toJSON shares one style
     // record object per distinct format, so (cellStyle, rowOwn, colOwn) identity uniquely keys the
     // merged base style and its xf id — the same result the per-cell spread + key() produced.
-    const EMPTY_STYLE:RecordValue=Object.freeze({}) as never;
+    const EMPTY_STYLE:RecordValue=Object.freeze({});
     const ownMemo=new WeakMap<object,RecordValue>(),colOwnMemo=new Map<string,RecordValue>();
     const ownCached=(v:unknown):RecordValue=>{
       if(v===undefined||v===null)return EMPTY_STYLE;
       if(typeof v!=='object')return ownStyle(v,sheetNames);
-      const o=v as RecordValue;let hit=ownMemo.get(o);if(hit===undefined){hit=ownStyle(o,sheetNames);ownMemo.set(o,hit);}
+      const o=v;let hit=ownMemo.get(o);if(hit===undefined){hit=ownStyle(o,sheetNames);ownMemo.set(o,hit);}
       return hit;
     };
     const inherited=Object.keys(defaultStyle).some(k=>k!=='themeFont')?defaultStyle:{};
-    const mergedCache=new Map<RecordValue,Map<RecordValue,Map<RecordValue,RecordValue>>>();
+    const mergedCache=new Map<object,Map<RecordValue,Map<RecordValue,RecordValue>>>();
     const undefinedLink=new WeakMap<object,RecordValue>(),definedLink=new WeakMap<object,RecordValue>();
     for(const rk of [...rowIndices].sort((a,b)=>+a-+b)){
       const r=+rk,info=obj(rows[rk]),o=obj(rowOutlines[r]),rowStyle=ownCached(obj(rowStyles[rk]).style),xmlCells:string[]=[];
@@ -38,7 +38,7 @@ export function writeRows(s:RecordValue,i:number,options:IoOptions,styles:StyleW
         if(options.includeStyles===false){style={};explicit={};}
         else{
           const colOwn=colOwnMemo.get(ck)??(colOwnMemo.set(ck,ownCached(obj(colStyles[ck]).style)),colOwnMemo.get(ck)!);
-          const cellStyle=cell.style!==undefined&&cell.style!==null&&typeof cell.style==='object'?cell.style as RecordValue:undefined;
+          const cellStyle=cell.style!==undefined&&cell.style!==null&&typeof cell.style==='object'?cell.style:undefined;
           let base:RecordValue|undefined;
           if(cellStyle!==undefined){
             base=mergedCache.get(cellStyle)?.get(rowStyle)?.get(colOwn);
@@ -61,9 +61,9 @@ export function writeRows(s:RecordValue,i:number,options:IoOptions,styles:StyleW
         // rendered text replaces the raw value (measured on the official export).
         if(options.saveAsView&&value!==undefined&&typeof options.displayText==='function'&&/^=|\{\{[^}]*=/.test(String(style.formatter??'')))value=options.displayText(i,r,c);
         const d=typeof value==='string'?/^\/OADate\(([-\d.]+)\)\/$/.exec(value):null;if(d){value=+d[1];if(!style.formatter){if(styleShared){style={...style};styleShared=false;}style.formatter='M/d/yyyy';}}
+        // Workbook JSON stores formula text or a shared-formula reference object.
         let formula: string | RecordValue | undefined = options.includeFormulas === false ? undefined : cell.formula as string | RecordValue | undefined;
         if (typeof formula === 'object' && formula !== null) { const group = obj(sharedDefs[String(formula.si)]); formula = group.formula === undefined ? undefined : shiftFormula(String(group.formula), r - Number(group.baseRow ?? r), c - Number(group.baseColumn ?? c)); }
-        formula = formula as string | undefined;
         // TASK 115: a hyperlink-only cell (no value) still needs its `s` so the reader can resolve
         // the Hyperlink colour — do not skip it as empty (off-obj hyperlink cell font = theme 10).
         if(value===undefined&&!formula&&!Object.keys(style).length&&!obj(cell.hyperlink).url&&options.includeEmptyRegionCells!==true)continue;
@@ -82,13 +82,15 @@ export function writeRows(s:RecordValue,i:number,options:IoOptions,styles:StyleW
           else if(options.exportSharedFormula!==false){const translated=c+':'+shiftFormula(formula,-r,-c,true),master=sharedMasters.get(translated);if(master&&master.lastRow===r-1){master.lastRow=r;f=tag('f',{t:'shared',si:master.id});}else {const id=sharedRanges.length,next={id,row:r,col:c,lastRow:r};sharedMasters.set(translated,next);sharedRanges.push(next);f=tag('f',{t:'shared',si:id,ref:`__opensheets_shared_${id}__`},escapeXml(formula));}}
           else f=tag('f',{},escapeXml(formula));
         }
-        let v='';if(typeof value==='number'){if(Number.isFinite(value))v=tag('v',{},String(value));else{a.t='e';v=tag('v',{},'#NUM!');}}
-        else if(typeof value==='boolean'){a.t='b';v=tag('v',{},value?'1':'0');}
-        else if(value&&typeof value==='object'&&typeof obj(value).error==='string'){a.t='e';v=tag('v',{},escapeXml(obj(value).error));}
-        else if(value!==undefined&&value!==null){if(formula){a.t='str';v=tag('v',{},escapeXml(spreadsheetText(value)));}else{a.t='s';v=tag('v',{},String(shared(spreadsheetText(value))));}}
+        let v='';switch(true){
+        case typeof value==='number':if(Number.isFinite(value))v=tag('v',{},String(value));else{a.t='e';v=tag('v',{},'#NUM!');}break;
+        case typeof value==='boolean':a.t='b';v=tag('v',{},value?'1':'0');break;
+        case !!value&&typeof value==='object'&&typeof obj(value).error==='string':a.t='e';v=tag('v',{},escapeXml(obj(value).error));break;
+        case value!==undefined&&value!==null:if(formula){a.t='str';v=tag('v',{},escapeXml(spreadsheetText(value)));}else{a.t='s';v=tag('v',{},String(shared(spreadsheetText(value))));}break;
+        }
         xmlCells.push(tag('c',a,f+v));
       }
-      const st=options.includeStyles===false?undefined:Object.keys(rowStyle).length?styles.add({...defaultStyle,...rowStyle}):undefined;
+      let st:number|undefined;if(options.includeStyles!==false&&Object.keys(rowStyle).length)st=styles.add({...defaultStyle,...rowStyle});
       xmlRows.push(tag('row',{r:r+1,ht:info.size===undefined?undefined:Number(info.size)*0.75,customHeight:info.size===undefined?undefined:1,hidden:info.visible===false?1:undefined,s:st,customFormat:st===undefined?undefined:1,outlineLevel:o.level===undefined?undefined:Math.max(0,Number(o.level)+1),collapsed:o.collapsed?1:undefined},xmlCells.join('')));
     }
     return {colXml,xmlRows,sharedRanges,defaults};

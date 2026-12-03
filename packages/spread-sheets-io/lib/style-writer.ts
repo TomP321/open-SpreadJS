@@ -7,11 +7,16 @@ import { defaultTheme, colorXml } from './style-colors.ts';
 import { borderStyles, hAligns, vAligns } from './style-enums.ts';
 function fontXml(s:RecordValue,theme:string[],dxf=false):string {
   const f=String(s.font??'').match(/^(.*?)\s*(\d+(?:\.\d+)?)(px|pt)\s+(.+)$/);
-  const family=s.fontFamily??f?.[4],size=s.fontSize?parseFloat(String(s.fontSize))*(String(s.fontSize).endsWith('px')?0.75:1):f?+f[2]*(f[3]==='px'?0.75:1):undefined;
-  const bold=s.fontWeight!==undefined?/bold|[6-9]00/.test(String(s.fontWeight)):f?/bold|[6-9]00/.test(f[1]):undefined;
-  const italic=s.fontStyle!==undefined?/italic|oblique/.test(String(s.fontStyle)):f?/italic|oblique/.test(f[1]):undefined;
+  const family=s.fontFamily??f?.[4];
+  let size:number|undefined;if(s.fontSize)size=parseFloat(String(s.fontSize))*(String(s.fontSize).endsWith('px')?0.75:1);else if(f)size=+f[2]*(f[3]==='px'?0.75:1);
+  let bold:boolean|undefined;if(s.fontWeight!==undefined)bold=/bold|[6-9]00/.test(String(s.fontWeight));else if(f)bold=/bold|[6-9]00/.test(f[1]);
+  let italic:boolean|undefined;if(s.fontStyle!==undefined)italic=/italic|oblique/.test(String(s.fontStyle));else if(f)italic=/italic|oblique/.test(f[1]);
   const t=Number(s.textDecoration??0);
-  return tag('font',{},(bold===undefined?'':tag('b',{val:+bold}))+(italic===undefined?'':tag('i',{val:+italic}))+(size===undefined?(dxf?'':tag('sz',{val:11})):tag('sz',{val:size}))+(family===undefined?(dxf?'':tag('name',{val:'Calibri'})):tag('name',{val:family}))+(s.foreColor?colorXml(s.foreColor,theme):'')+(t&3?tag('u',{val:t&2?'double':'single'}):'')+(t&4?tag('strike'):'')+(s.themeFont?tag('scheme',{val:s.themeFont==='Headings'?'major':'minor'}):''));
+  let sizeXml='',familyXml='';
+  if(size!==undefined)sizeXml=tag('sz',{val:size});else if(!dxf)sizeXml=tag('sz',{val:11});
+  if(family!==undefined)familyXml=tag('name',{val:family});else if(!dxf)familyXml=tag('name',{val:'Calibri'});
+  const underline=t&2?'double':'single',scheme=s.themeFont==='Headings'?'major':'minor';
+  return tag('font',{},(bold===undefined?'':tag('b',{val:+bold}))+(italic===undefined?'':tag('i',{val:+italic}))+sizeXml+familyXml+(s.foreColor?colorXml(s.foreColor,theme):'')+(t&3?tag('u',{val:underline}):'')+(t&4?tag('strike'):'')+(s.themeFont?tag('scheme',{val:scheme}):''));
 }
 function fillXml(s:RecordValue,theme:string[]):string {return tag('fill',{},tag('patternFill',{patternType:s.backColor?'solid':'none'},s.backColor?colorXml(s.backColor,theme,'fgColor')+tag('bgColor',{indexed:64}):''));}
 function borderXml(s:RecordValue,theme:string[],dxf=false):string {
@@ -23,6 +28,7 @@ export class StyleWriter {
   private original='';private byObject=new WeakMap<object,number>();
   constructor(private theme:string[]=defaultTheme,xml=''){
     this.original=xml;
+    // Const assertion retains the section/item/target tuple types.
     for(const [sectionName,item,target]of [['fonts','font',this.fonts],['fills','fill',this.fills],['borders','border',this.borders],['cellXfs','xf',this.xfs],['dxfs','dxf',this.dxfs]]as const)target.push(...elements(section(xml,sectionName),item));
     if(xml){const r=readStyles(xml,theme);r.styles.forEach((s,i)=>this.styles.set(key(s),i));for(const n of children(child(parseXml(xml),'numFmts'),'numFmt'))this.formats[+n.attrs.numFmtId]=n.attrs.formatCode;}
     // TASK 115 (off-fmt styles.xml): the trial's Normal font (index 0) is `<sz 11/><color theme="1"/>`+Calibri+minor;
@@ -37,7 +43,8 @@ export class StyleWriter {
     const byObj=this.byObject.get(s);if(byObj!==undefined)return byObj;
     const k=key(s),old=this.styles.get(k);if(old!==undefined){this.byObject.set(s,old);return old;}
     const fontId=this.intern(this.fonts,fontXml(s,this.theme)),fillId=this.intern(this.fills,fillXml(s,this.theme)),borderId=this.intern(this.borders,borderXml(s,this.theme)),numFmtId=this.formatId(s.formatter);
-    const alignment:RecordValue={horizontal:s.hAlign===undefined?undefined:hAligns[Number(s.hAlign)],vertical:vAligns[Number(s.vAlign??0)],wrapText:s.wordWrap,shrinkToFit:s.shrinkToFit,indent:s.textIndent,textRotation:s.textOrientation===undefined?undefined:Number(s.textOrientation)<0?90-Number(s.textOrientation):s.textOrientation};
+    let rotation=s.textOrientation;if(rotation!==undefined&&Number(rotation)<0)rotation=90-Number(rotation);
+    const alignment:RecordValue={horizontal:s.hAlign===undefined?undefined:hAligns[Number(s.hAlign)],vertical:vAligns[Number(s.vAlign??0)],wrapText:s.wordWrap,shrinkToFit:s.shrinkToFit,indent:s.textIndent,textRotation:rotation};
     const hasAl=Object.values(alignment).some(v=>v!==undefined),hasPr=s.locked!==undefined||s.hidden!==undefined;
     const xml=tag('xf',{numFmtId,fontId,fillId,borderId,xfId:0,applyFont:1,applyFill:1,applyBorder:1,applyNumberFormat:1,applyAlignment:hasAl?1:undefined,applyProtection:hasPr?1:undefined,quotePrefix:s.quotePrefix?1:undefined},(hasAl?tag('alignment',alignment):'')+(hasPr?tag('protection',{locked:s.locked,hidden:s.hidden}):''));
     const id=this.intern(this.xfs,xml);this.styles.set(k,id);return id;

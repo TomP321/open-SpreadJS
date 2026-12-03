@@ -32,12 +32,18 @@ export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnin
     const gt = Number(g.chartType);
     const sers = arr(g.ser).map(s => serXml(obj(s), cells, gt === 1)).filter(Boolean).join('');
     const grouping = gt === 6 ? (BAR_GROUPING[Number(g.grouping ?? 1)] ?? 'clustered') : (LINE_GROUPING[Number(g.grouping ?? 1)] ?? 'standard');
-    const head = gt === 6 ? tag('c:barDir', { val: Number(g.barDir ?? 1) === 1 ? 'col' : 'bar' }) : gt === 1 ? tag('c:scatterStyle', { val: 'marker' }) : '';
+    let head = '';
+    if (gt === 6) head = tag('c:barDir', { val: Number(g.barDir ?? 1) === 1 ? 'col' : 'bar' });
+    else if (gt === 1) head = tag('c:scatterStyle', { val: 'marker' });
     const tail = gt === 6 ? tag('c:gapWidth', { val: Number(g.gapWidth ?? 150) }) + tag('c:overlap', { val: Number(g.overlap ?? -27) }) : '';
     const ids = hasAxes(gt) ? tag('c:axId', { val: catId }) + tag('c:axId', { val: valId }) : '';
     return `<c:${GROUP_ELEMENT[gt]}>${head}${tag('c:grouping', { val: grouping })}${tag('c:varyColors', { val: Number(g.varyColors) ? 1 : 0 })}${sers}${tail}${ids}</c:${GROUP_ELEMENT[gt]}>`;
   }).join('');
   const legend = obj(chart.legend);
+  const legendPositions: Record<string, string> = { 0: 'b', 1: 'tr', 3: 't', 5: 'l' };
+  let blankDisplay = 'gap';
+  if (Number(chart.dispBlanksAs) === 2) blankDisplay = 'zero';
+  else if (Number(chart.dispBlanksAs) === 3) blankDisplay = 'span';
   const inner =
     (derivedTitle
       // (TASK 115 probe off-obj chart1.xml): the trial writes the title run with sz 1400,
@@ -49,8 +55,8 @@ export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnin
         })()
       : tag('c:autoTitleDeleted', { val: 1 })) +
     tag('c:plotArea', {}, tag('c:layout') + body + (groups.some(g => hasAxes(Number(g.chartType))) ? axisXml(catId, valId, 'cat') + axisXml(valId, catId, 'val') : '') + tag('c:spPr', {}, tag('a:noFill') + tag('a:ln', {}, tag('a:noFill')))) +
-    (Object.keys(legend).length ? tag('c:legend', {}, tag('c:legendPos', { val: ({ 0: 'b', 1: 'tr', 3: 't', 5: 'l' } as Record<string, string>)[String(legend.legendPos)] ?? 'r' }) + tag('c:overlay', { val: 0 })) : '') +
+    (Object.keys(legend).length ? tag('c:legend', {}, tag('c:legendPos', { val: legendPositions[String(legend.legendPos)] ?? 'r' }) + tag('c:overlay', { val: 0 })) : '') +
     tag('c:plotVisOnly', { val: 1 }) +
-    tag('c:dispBlanksAs', { val: Number(chart.dispBlanksAs) === 2 ? 'zero' : Number(chart.dispBlanksAs) === 3 ? 'span' : 'gap' });
+    tag('c:dispBlanksAs', { val: blankDisplay });
   return { xml: declaration + tag('c:chartSpace', { 'xmlns:c': C, 'xmlns:a': A, 'xmlns:r': REL }, tag('c:date1904', { val: 0 }) + tag('c:lang', { val: 'en-US' }) + tag('c:chart', {}, inner)) };
 }

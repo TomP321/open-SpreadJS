@@ -65,7 +65,7 @@ I file di test non sono oggetto di suddivisione (B7: solo percorsi import modifi
 | `packages/compat/api-inventory.json` | 71132 | eccezione motivata (soli dati) |
 | `packages/compat/test/enum-facts.json` | 3163 | eccezione motivata (soli dati) |
 
-## STD-09 — Stile TypeScript [~]
+## STD-09 — Stile TypeScript [x]
 
 - [x] Tranche 1 — add-on (escluso I/O), risorse italiane e compat: 1.491 righe iniziali tra sorgenti e script, 13 workspace.
   - Esplicitate le asserzioni necessarie ai confini host/script-tag e alla riflessione del bundle; tolte quelle ridondanti nel registro cultura e nelle fixture. Eliminati i ternari annidati delle fixture e dell'inventario mediante ritorni anticipati e helper interni; switch per i tipi di dichiarazione nel contatore. Import locali degli script con estensione reale. Nessuna modifica a API pubblica, test, configurazioni, misure del gate o comportamento. Nessuna voce di changelog (refactor interno, Sensei).
@@ -82,8 +82,19 @@ I file di test non sono oggetto di suddivisione (B7: solo percorsi import modifi
   - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` — OK: 4 file / 39 test, core non modificato.
   - `npm run lint` — OK. File maggiori (`wc -l`): risorse `register.ts` 99, compat `inventory.ts` 96, I/O `xlsx-write-rows.ts` 95, `xlsx-read.ts` 91, `install.ts` 89. Nessun nuovo sorgente sopra 100 righe.
   - Prossima sessione: STD-09 I/O, unico gruppo non trattato.
-- [ ] Tranche 2 — I/O: restano da trattare tipi, asserzioni e condizioni nei moduli I/O; rivalutare la dimensione in base alle responsabilità.
+- [x] Tranche 2 — I/O: 1.972 righe iniziali in 47 moduli, oltre a benchmark e script di finalizzazione (49 file esaminati).
+  - Tipizzata la struttura interna delle serie dei grafici senza `any`; eliminati i cast ridondanti, motivate in loco le asserzioni residue ai confini JSON, XML e host. Sostituite le condizioni annidate e le catene lunghe con guardie e switch, preservando le precedenze. Il benchmark mantiene esattamente dati, dimensioni, metriche e controllo finale; nessuna modifica ai test o ai gate, al barrel pubblico o alla semantica Excel. Nessuna nuova allocazione per cella, identity cache preservate. Nessuna voce di changelog: refactor interno.
+  - Audit AST I/O (49 file): 0 keyword `any`, 0 ternari annidati, 0 catene if/else oltre tre rami, 29 asserzioni `as` motivate in loco. Audit finale dell'intero perimetro (106 file lib/scripts/bench): 0 keyword `any`, 0 ternari annidati, 65 asserzioni motivate, unica catena oltre tre rami già motivata in `altri-exceptions.md` (type guard AST di compat).
+  - `npm run build -w @opensheets/spread-sheets-io` — OK (ESM, CJS, UMD e tipi).
+  - `npm run typecheck -w @opensheets/spread-sheets-io` — OK.
+  - `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4` — OK: 10 file / 55 test prima e dopo; nessun test toccato.
+  - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` — OK: 4 file / 39 test; core non modificato.
+  - `npm run lint` — OK. Tutti i gate eseguiti in sequenza.
+  - Inventario aggiornato con `wc -l`: nessun sorgente non-test sopra 100 righe. Maggiori rimasti: `spread-sheets-resources-it/lib/register.ts` e `spread-sheets-io/lib/install.ts` 99, `spread-sheets-io/lib/xlsx-write.ts` 98, `spread-sheets-io/lib/xlsx-write-rows.ts` 97, `compat/scripts/inventory.ts` 96, `spread-sheets-io/lib/xlsx-read.ts` 93.
+  - STD-09 concluso; nessun item residuo di questa traccia nel perimetro autorizzato. Le verifiche globali e l'integrazione restano al supervisore.
 
 ## Richieste al supervisore
 
 Nessuna.
+
+STATO: TRACCIA COMPLETATA

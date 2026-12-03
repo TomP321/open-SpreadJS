@@ -3,6 +3,7 @@ import { child, children, declaration, parseXml, tag, textOf, type XmlNode } fro
 import { MAIN } from './zip.ts';
 import { comparison, escapeFormula } from './feature-formulas.ts';
 export function writeAutoFilter(raw:unknown,override?:Rect):string {
+  // The core's serialized filter includes a rectangular range.
   const f=obj(raw),rect=override??f.range as Rect|undefined;if(!rect)return '';
   const conditions=arr(f.filterItemMap).map(item=>{const it=obj(item);const cs=arr(it.conditions).map(obj);const allEquals=cs.every(c=>Number(c.compareType??0)===0);return tag('filterColumn',{colId:it.index},allEquals?tag('filters',{},cs.map(c=>tag('filter',{val:c.expected})).join('')):tag('customFilters',{and:0},cs.slice(0,2).map(c=>tag('customFilter',{operator:comparison[Number(c.compareType??0)],val:c.expected})).join('')));}).join('');
   return tag('autoFilter',{ref:rangeAddress(rect)},conditions);
@@ -13,10 +14,12 @@ export function readAutoFilter(n:XmlNode|undefined,table=false):RecordValue|unde
   const items=children(n,'filterColumn').map(c=>{const filters=child(c,'filters');const vals=filters?children(filters,'filter'):children(child(c,'customFilters'),'customFilter');return {index:+c.attrs.colId,conditions:vals.map(v=>({conType:2,compareType:Math.max(0,comparison.indexOf(v.attrs.operator??'equal')),expected:v.attrs.val}))};});if(items.length){result.filterItemMap=items;result.filteredColumns=items.map(x=>x.index);}return result;
 }
 export function writeTable(raw:unknown,id:number,warnings:string[]):string {
+  // Table JSON stores the four Rect fields at its top level.
   const t=obj(raw),rect=t as unknown as Rect,cols=arr(t.columns),style=String(t.style??'medium2'),hasHeader=t.showHeader!==false,hasFooter=t.showFooter===true;
   if(t.layoutStyle)warnings.push(`Table ${t.name}: per-column layout styles are not mapped`);
   const cs=cols.map((v,i)=>{const c=obj(v);return tag('tableColumn',{id:c.id??i+1,name:c.name??'Column'+(i+1),totalsRowLabel:c.footerValue},(c.dataAreaFormula?tag('calculatedColumnFormula',{},escapeFormula(normalFormula(String(c.dataAreaFormula)))):'')+(c.footerFormula?tag('totalsRowFormula',{},escapeFormula(normalFormula(String(c.footerFormula)))):''));}).join('');
-  return declaration+tag('table',{xmlns:MAIN,id,name:t.name,displayName:t.name,ref:rangeAddress(rect),headerRowCount:hasHeader?1:0,totalsRowCount:hasFooter?1:undefined,totalsRowShown:hasFooter?1:0},(hasHeader?writeAutoFilter(t.rowFilter,{...rect,rowCount:rect.rowCount-(hasFooter?1:0)}):'')+tag('tableColumns',{count:cols.length},cs)+tag('tableStyleInfo',{name:'TableStyle'+style[0].toUpperCase()+style.slice(1),showFirstColumn:t.highlightFirstColumn===true,showLastColumn:t.highlightLastColumn===true,showRowStripes:t.bandRows!==false,showColumnStripes:t.bandColumns===true}));
+  const footerRows=hasFooter?1:0;
+  return declaration+tag('table',{xmlns:MAIN,id,name:t.name,displayName:t.name,ref:rangeAddress(rect),headerRowCount:hasHeader?1:0,totalsRowCount:hasFooter?1:undefined,totalsRowShown:hasFooter?1:0},(hasHeader?writeAutoFilter(t.rowFilter,{...rect,rowCount:rect.rowCount-footerRows}):'')+tag('tableColumns',{count:cols.length},cs)+tag('tableStyleInfo',{name:'TableStyle'+style[0].toUpperCase()+style.slice(1),showFirstColumn:t.highlightFirstColumn===true,showLastColumn:t.highlightLastColumn===true,showRowStripes:t.bandRows!==false,showColumnStripes:t.bandColumns===true}));
 }
 export function readTable(xml:string,warnings:string[]):RecordValue {
   const n=parseXml(xml),a=n.attrs,rect=range(a.ref),style=child(n,'tableStyleInfo')?.attrs??{},showFooter=+(a.totalsRowCount??0)>0;

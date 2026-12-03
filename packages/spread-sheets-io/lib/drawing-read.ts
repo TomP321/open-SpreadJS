@@ -12,7 +12,7 @@ export function readSheetDrawing(drawingXml: string, drawingPath: string, drawin
   const root = parseXml(drawingXml);
   const defCol = Math.round(Number(obj(s.defaults).colWidth ?? 62));
   const defRow = Math.round(Number(obj(s.defaults).rowHeight ?? 20));
-  const abs = (col: number, colOff: number, row: number, rowOff: number) => [prefix(s.columns, col, defCol) + toPx(colOff), prefix(s.rows, row, defRow) + toPx(rowOff)] as const;
+  const abs = (col: number, colOff: number, row: number, rowOff: number): readonly [number, number] => [prefix(s.columns, col, defCol) + toPx(colOff), prefix(s.rows, row, defRow) + toPx(rowOff)];
   for (const anchorNode of root.children) {
     if (!anchorNode.name.endsWith('Anchor')) continue;
     const a = anchorOf(anchorNode);

@@ -6,7 +6,8 @@ export function bytesToBase64(bytes: Uint8Array): string {
     const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
     out += B64[a >> 2] + B64[((a & 3) << 4) | ((b ?? 0) >> 4)] + (b === undefined ? '' : B64[((b & 15) << 2) | ((c ?? 0) >> 6)]) + (c === undefined ? '' : B64[c & 63]);
   }
-  return out + (bytes.length % 3 === 1 ? '==' : bytes.length % 3 === 2 ? '=' : '');
+  if (bytes.length % 3 === 1) return out + '==';
+  return out + (bytes.length % 3 === 2 ? '=' : '');
 }
 export function base64ToBytes(b64: string): Uint8Array {
   const clean = b64.replace(/[^A-Za-z0-9+/]/g, '');

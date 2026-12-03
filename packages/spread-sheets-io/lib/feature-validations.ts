@@ -7,7 +7,8 @@ export function writeValidations(values:unknown):string {
     let f1=c.item1?conditionValue(obj(c.item1)):conditionValue(c); const f2=c.item2?conditionValue(obj(c.item2)):undefined;
     if(type===3&&c.formula!==undefined)f1='='+c.formula;
     if((type===4||type===5)&&!c.item1) { /* dates use their own comparison enum */ }
-    return {xml:tag('dataValidation',{type:validationTypes[type],operator:type!==3&&type!==7&&type!==0?comparison[op]:undefined,sqref:String(d.ranges??'A1').replace(/,\s*/g,' '),allowBlank:d.ignoreBlank!==false,showDropDown:d.inCellDropdown===false?1:undefined,showErrorMessage:d.showErrorMessage!==false,showInputMessage:d.showInputMessage!==false,errorStyle:['stop','warning','information'][Number(d.errorStyle??0)],errorTitle:d.errorTitle,error:d.errorMessage,promptTitle:d.inputTitle,prompt:d.inputMessage},(f1===undefined?'':tag('formula1',{},escapeFormula(type===3&&typeof f1==='string'&&!f1.startsWith('=')?'"'+f1.replace(/"/g,'""')+'"':formulaValue(f1))))+(f2===undefined?'':tag('formula2',{},escapeFormula(formulaValue(f2))))),attrs:String(d.ranges??'A1')};
+    const firstFormula = () => type===3&&typeof f1==='string'&&!f1.startsWith('=')?'"'+f1.replace(/"/g,'""')+'"':formulaValue(f1);
+    return {xml:tag('dataValidation',{type:validationTypes[type],operator:type!==3&&type!==7&&type!==0?comparison[op]:undefined,sqref:String(d.ranges??'A1').replace(/,\s*/g,' '),allowBlank:d.ignoreBlank!==false,showDropDown:d.inCellDropdown===false?1:undefined,showErrorMessage:d.showErrorMessage!==false,showInputMessage:d.showInputMessage!==false,errorStyle:['stop','warning','information'][Number(d.errorStyle??0)],errorTitle:d.errorTitle,error:d.errorMessage,promptTitle:d.inputTitle,prompt:d.inputMessage},(f1===undefined?'':tag('formula1',{},escapeFormula(firstFormula())))+(f2===undefined?'':tag('formula2',{},escapeFormula(formulaValue(f2))))),attrs:String(d.ranges??'A1')};
   });
   // TASK 115: the official writes ONE `<dataValidation>` per validator with a merged sqref
   // (`J1:J5`), while the core serialises one record per cell. Group identical validations and
@@ -28,10 +29,10 @@ export function readValidations(node:XmlNode|undefined):RecordValue[] {
     const rects=(a.sqref??'A1').split(/\s+/).map(range);let c:RecordValue;
     if(type===3)c=f1.startsWith('"')?{conType:12,expected:readFormulaValue(f1)}:{conType:4,formula:normalFormula(f1)};
     else if(type===7)c={conType:4,formula:normalFormula(f1),customValueType:4};
-    else {const ct=type===4?5:type===5?13:type===6?7:1;const expected=(f:string)=>{const v=readFormulaValue(f);return (type===4||type===5)&&typeof v==='number'?`/OADate(${v})/`:v;};
+    else {let ct=1;switch(type){case 4:ct=5;break;case 5:ct=13;break;case 6:ct=7;break;}const expected=(f:string)=>{const v=readFormulaValue(f);return (type===4||type===5)&&typeof v==='number'?`/OADate(${v})/`:v;};
       const part=(f:string,cmp:number):RecordValue=>({conType:ct,compareType:cmp,expected:expected(f),...(type===1?{integerValue:true}:{})});
       const dateOp:Record<number,number>={0:0,1:1,2:4,3:5,4:2,5:3};
-      if(op===6||op===7)c={conType:0,compareType:op===6?1:0,item1:part(f1,type===4?5:op===6?3:4),item2:part(f2,type===4?3:op===6?5:2)};
+      if(op===6||op===7){let firstComparison=op===6?3:4,secondComparison=op===6?5:2;if(type===4){firstComparison=5;secondComparison=3;}c={conType:0,compareType:op===6?1:0,item1:part(f1,firstComparison),item2:part(f2,secondComparison)};}
       else c=part(f1,type===4||type===5?dateOp[op]:op);
     }
     c.ignoreBlank=bool(a.allowBlank);c.ranges=rects;
