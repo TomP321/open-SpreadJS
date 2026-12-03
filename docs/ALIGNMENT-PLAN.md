@@ -576,12 +576,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 22.20.5 → 26.6.11
 - Azione: Allineare ai runtime deliberati, verificare API delle versioni supportate.
 - Criterio di accettazione: Typecheck su runtime supportato.
 - Dipende da: SENSEI-01
 - Rischi/note: Solo dev; latest non implica runtime supportato.
+- Decisione di applicazione: usare la major dei tipi corrispondente al runtime minimo (Node 20.19+ nel README), non la latest assoluta 26.6.11. La versione più recente della linea 20 è 20.19.43; compilare contro questa baseline evita di accettare per errore API esclusive di Node 22/24/26. Le fixture drop-in conservano i propri manifesti indipendenti e invariati.
+- Esito (2026-12-03): `npm view @types/node@20 version --json` e `npm view @types/node version` confermano rispettivamente 20.19.43 e 26.6.11. `pnpm --store-dir .pnpm-store update -w @types/node@^20.19.43` exit 0: pnpm ha inizialmente risolto la 26.6.11 per i peer di Vite/Vitest e per @types/pngjs. Aggiunto nel solo manifest root un override mirato a @types/node, riferito alla devDependency root (da preservare nella migrazione STD-01); `pnpm install --store-dir .pnpm-store --no-frozen-lockfile` e `pnpm why -r @types/node` exit 0, una sola versione 20.19.43 nel workspace, accettata dai range peer precedenti (Vite/Vitest: ^18.0.0 || ^20.0.0 || >=22.0.0; @types/pngjs: *). Nessun cambio API, runtime, dipendenza di produzione, configurazione TS, fixture o test; nessuna migrazione consumer.
+- Verifiche consecutive su Node 20.20.2: `pnpm run typecheck`, `pnpm run build`, `pnpm run lint` tutti exit 0. `pnpm --filter @opensheets/compare test` exit 0 (2 file, 4 test); `pnpm --filter @opensheets/designer-compare test` exit 0 (nessun test unitario, come da baseline); `pnpm --filter @opensheets/compat test` exit 0 (4 file, 255 test); `pnpm --filter @opensheets/spread-sheets test` exit 0 (256 file, 6.768 test, 1 file/test saltato come da baseline); `pnpm --filter @opensheets/spread-sheets-io test` exit 0 (10 file, 55 test); `pnpm --filter @opensheets/spread-sheets-designer test` exit 0 (125 file, 1.106 test). Gate completi demandati al supervisore.
 
 ### DEP-10 – Major tsup
 - Categoria: DEP

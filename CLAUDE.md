@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 6/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 7/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -107,7 +107,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-02 – Valutare patch del riferimento ufficiale (P2; riferimento 19.2.6, gate verdi)
 - [x] DEP-03 – Major @noble/ciphers (P1; cifratura e round-trip IO verdi)
 - [x] DEP-08 – Major @noble/hashes (P1; protezione, IO e formati verificati)
-- [ ] DEP-09 – Major @types/node (P1)
+- [x] DEP-09 – Major @types/node (P1; tipi 20.19.43 allineati al runtime minimo)
 - [ ] DEP-04 – Major jsdom (P1)
 - [ ] DEP-05 – Major Vitest (P1)
 - [ ] DEP-06 – Major React (P1)

@@ -17,9 +17,14 @@
     "setup:compare": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium",
     "generate:enums": "pnpm --filter @opensheets/compat generate"
   },
+  "pnpm": {
+    "overrides": {
+      "@types/node": "$@types/node"
+    }
+  },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@types/node": "^22.0.0",
+    "@types/node": "^20.19.43",
     "eslint": "^10.16.0",
     "jsdom": "^26.1.0",
     "tsup": "^8.5.0",
