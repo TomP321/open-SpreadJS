@@ -3,6 +3,14 @@
 The OpenSheets Designer component: a ribbon, property panels and a hosted workbook, created
 through `GC.Spread.Sheets.Designer.Designer`.
 
+Install the UI peer dependencies alongside the package:
+
+```sh
+npm install react react-dom antd dayjs
+```
+
+React and ReactDOM require >= 18.3.1, Ant Design ^6.7.2 and dayjs ^1.11.23.
+
 ```ts
 import { GC } from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';

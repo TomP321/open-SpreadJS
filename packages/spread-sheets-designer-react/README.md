@@ -10,7 +10,8 @@ import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.
 export default () => <Designer styleInfo={{ width: '100%', height: '100%' }} />;
 ```
 
-Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1).
+Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1),
+Ant Design (^6.7.2), dayjs (^1.11.23), and the Designer package.
 Drop-in alias: `{ "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0" }`.
 
 ## Script tags (no bundler)

@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": { "build": "vite build" },
   "dependencies": {
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "@mescius/spread-sheets": "file:{{TARBALLS}}/opensheets-spread-sheets-{{VERSION}}.tgz",
     "@mescius/spread-sheets-designer": "file:{{TARBALLS}}/opensheets-spread-sheets-designer-{{VERSION}}.tgz",
     "@mescius/spread-sheets-designer-resources-en": "file:{{TARBALLS}}/opensheets-spread-sheets-designer-resources-en-{{VERSION}}.tgz"
