@@ -13,8 +13,11 @@ interface LibraryOptions {
   browserAliases?: Record<string, string>;
   browserDebugFile?: string;
   browserExternal?: string[];
-  bundledReact?: boolean;
+  browserBundledReact?: boolean;
 }
+
+// Keep the consumer's UI peers (including deep imports) outside npm library bundles.
+export const reactPeerExternal = /^(?:react|react-dom|antd|dayjs)(?:\/|$)/;
 
 export function libraryConfig(options: LibraryOptions) {
   return defineConfig(({ mode }): UserConfig => {
@@ -32,9 +35,9 @@ export function libraryConfig(options: LibraryOptions) {
           ],
         }),
       ],
-      // Preserve the Designer's existing bundled React mode until STD-04.
-      define: options.bundledReact ? {
-        'process.env.NODE_ENV': JSON.stringify(browser ? 'production' : 'development'),
+      // The standalone Designer script-tag still includes its own production React.
+      define: browser && options.browserBundledReact ? {
+        'process.env.NODE_ENV': JSON.stringify('production'),
       } : undefined,
       resolve: { alias: browser ? options.browserAliases : undefined },
       build: {

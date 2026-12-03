@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { libraryConfig } from '../../vite.library.mts';
+import { libraryConfig, reactPeerExternal } from '../../vite.library.mts';
 
 const shim = (name: string) => fileURLToPath(new URL(`./lib/umd-shims/${name}`, import.meta.url));
 
@@ -7,7 +7,7 @@ export default libraryConfig({
   entry: 'lib/main.tsx',
   name: 'index',
   esmFile: 'index.js',
-  external: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime', '@mescius/spread-sheets'],
+  external: [reactPeerExternal, '@mescius/spread-sheets'],
   browserEntry: 'lib/main.tsx',
   browserFile: 'gc.spread.sheets.react.min.js',
   browserName: '__openSheetsReactUMD',
