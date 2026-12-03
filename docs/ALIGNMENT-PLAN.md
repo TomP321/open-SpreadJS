@@ -518,12 +518,17 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [!] bloccato
 - Evidenza: 26.1.0 → 31.0.1
 - Azione: Verificare requisiti Node e teardown, aggiornare ambienti test.
 - Criterio di accettazione: Test DOM/Designer verdi e audit.
 - Dipende da: SENSEI-01
 - Rischi/note: Solo dev; attenzione flake.
+- Decisione di applicazione: la latest 31.0.1 (come tutta la major 30) richiede Node `^22.22.2 || ^24.15.0 || >=26.0.0`, incompatibile con la matrice Node 20.19+ (decisione 6). Provata la più recente linea compatibile, jsdom 29.1.1 (Node `^20.19.0 || ^22.13.0 || >=24.0.0`, confermato da `npm view jsdom@29.1.1 engines`); Vitest 3.2.7 dichiara peer jsdom `*`. `pnpm --store-dir .pnpm-store update -w jsdom@^29.1.1` exit 0, solo devDependency di root e lockfile.
+- Verifiche (2026-12-03, Node 20.20.2): `pnpm --filter @opensheets/spread-sheets-designer test` exit 0 (125 file, 1.106 test); `pnpm --filter @opensheets/spread-sheets test` exit 1 (255 file passati, 1 fallito, 1 saltato; 6.767 test passati, 1 fallito, 1 saltato).
+- Evidenza bloccante: `test/task136-clipboard.test.ts:395`, test «an external HTML paste carries the AutoFormatter slot and the browser default font (ui-excel-paste)»: `style.fontFamily` atteso `"'Times New Roman'"`, ottenuto `"'depends on user agent'"`. Il diverso valore di default dell'ambiente DOM altera un'asserzione del contratto; nessuna modifica alle asserzioni, alla logica consumer o alle soglie autorizzata.
+- Audit sulla 29.1.1: `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità); `pnpm audit --json` exit 1 (6 advisory tooling residui: 1 low, 3 moderate, 2 critical; esbuild, Vitest, @vitest/mocker, tinypool; SEC-02). Nessun advisory jsdom.
+- Rollback: ripristinati integralmente package.json e pnpm-lock.yaml; `pnpm install --store-dir .pnpm-store --frozen-lockfile` exit 0, jsdom 26.1.0; `pnpm --filter @opensheets/spread-sheets test test/task136-clipboard.test.ts` exit 0 (40/40 test), confermando la regressione. Build, typecheck, lint e altre suite non eseguiti sulla versione candidata: interrotto l'item per il gate fallito, come da regole di integrità. Nessun cambio di codice o test; resta necessaria una decisione del supervisore sulla compatibilità dell'ambiente DOM.
 
 ### DEP-05 – Major Vitest
 - Categoria: DEP

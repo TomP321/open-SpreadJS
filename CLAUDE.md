@@ -108,7 +108,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-03 – Major @noble/ciphers (P1; cifratura e round-trip IO verdi)
 - [x] DEP-08 – Major @noble/hashes (P1; protezione, IO e formati verificati)
 - [x] DEP-09 – Major @types/node (P1; tipi 20.19.43 allineati al runtime minimo)
-- [ ] DEP-04 – Major jsdom (P1)
+- [!] DEP-04 – Major jsdom (P1; latest incompatibile con Node 20, jsdom 29 regressione font incolla HTML; ripristinato 26.1.0)
 - [ ] DEP-05 – Major Vitest (P1)
 - [ ] DEP-06 – Major React (P1)
 - [ ] DEP-07 – Major React DOM (P1)
