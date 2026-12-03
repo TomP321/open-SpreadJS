@@ -3,3 +3,6 @@
 | File | Regola | Motivo |
 | --- | --- | --- |
 | `packages/spread-sheets/lib/calc/functions/engineering-unit-data.ts` | STD-07 / B7 (171 righe) | Solo dati: cataloghi statici dei prefissi e dei fattori delle unità di misura (con tipo locale UnitDef); nessuna logica eseguibile di conversione, separata in `engineering-unit-functions.ts`. Il catalogo rimane unitario per conservare chiavi, valori e struttura. |
+| `packages/spread-sheets/lib/calc/function-catalog.ts` | STD-07 / B7 (613 righe) | Catalogo statico unitario di metadati dei suggerimenti formula (descrizioni, parametri e indice dei gruppi ripetuti), con relativo tipo; nessuna logica eseguibile. |
+| `packages/spread-sheets/lib/calc/functions/common-number-modes.ts` | STD-07 / B7 (120 righe) | Solo tabella statica delle modalità di coercizione delle funzioni; separata da raccolta numeri e opzioni, resta unitaria per mantenere struttura e chiavi. |
+| `packages/spread-sheets/lib/calc/italian-language-data.ts` | STD-07 / B7 (451 righe) | Solo dati statici di localizzazione (separatori, letterali e tabella dei nomi di funzione); registrazione idempotente separata nel modulo originario. |

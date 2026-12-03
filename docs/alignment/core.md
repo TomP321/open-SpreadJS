@@ -53,26 +53,42 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 2, dopo dalle suite di questa tranche.
   - Prossima sessione: continuare STD-07 sui gruppi rimanenti (ad esempio motore calc: lexer/parser, cataloghi e valori), senza anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 4 – modello valori, AST, helper comuni e riferimenti strutturati del motore calc, cataloghi e localizzazione (`calc/{ast,values,engine-ast,engine-structured,function-catalog,italian-language-package,language-packages,sheet-name}.ts`, `calc/functions/common.ts`; 2.903 righe iniziali). Estrarre dichiarazioni contigue per responsabilità con ri-export dai punti di ingresso originali; isolare dati statici secondo B7, lasciare lexer/parser (classi) alla prossima tranche. Baseline tranche 3: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 8 moduli originari mantenuti come punti di ingresso, 37 moduli interni estratti (45 file sorgente, 2.393 righe finali, massimo 88 righe di codice per modulo); catalogo funzioni (613 righe) già composto da soli dati, lasciato invariato. Isolati i dati italiani (451 righe) e le modalità statiche di coercizione numerica (120 righe) dalle funzioni che li usano: tre nuove eccezioni B7 documentate. Raggruppati tipi AST e valori, errori e sentinelle, seriali data, numeri/testo, trasformazioni AST e conversione espressioni, riferimenti strutturati/validazione/dipendenze, criteri e coercizione, registrazione e costruzione dei package di lingua, quoting A1.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, tutte le 139 dichiarazioni dei moduli estratti identiche (eccetto aggiunta di `export` interno); nomi degli export degli otto punti di ingresso immutati. Invariate identità delle classi, singleton e registry, nessun nuovo export nel barrel pubblico, nessun cambio visibile al consumer o voce di changelog; nessuna modifica ai test, soglie, configurazioni.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 al secondo tentativo. Il primo tentativo non risolveva il relativo `./language-package-types.ts` nel bundling dei tipi di internals; mantenuti i due tipi in `language-packages.ts` (file già incluso nella configurazione) ed estratti costruttore e registro senza modificare la configurazione.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 3, dopo dalle suite di questa tranche. Nessun server avviato.
+  - Prossima sessione: continuare STD-07 dai moduli rimanenti del calc (lexer/parser, motore e valutatore); conservare identità delle classi e firma pubblica. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 15 divisi, 179 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 1 eccezione motivata. I file di codice estratti sono tutti sotto soglia salvo il catalogo statico delle unità, esentato in B7. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 23 divisi, 170 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 4 eccezioni motivate B7. Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
 | `auto-format.ts` | 135 | da fare |
 | `calc/api.ts` | 469 | da fare |
-| `calc/ast.ts` | 150 | da fare |
+| `calc/ast.ts` | 10 | diviso |
 | `calc/custom-names.ts` | 110 | da fare |
-| `calc/engine-ast.ts` | 258 | da fare |
+| `calc/engine-ast.ts` | 11 | diviso |
 | `calc/engine-deps.ts` | 769 | da fare |
 | `calc/engine-eval.ts` | 480 | da fare |
 | `calc/engine-introspect.ts` | 329 | da fare |
-| `calc/engine-structured.ts` | 312 | da fare |
+| `calc/engine-structured.ts` | 13 | diviso |
 | `calc/engine.ts` | 1126 | da fare |
 | `calc/evaluate.ts` | 1048 | da fare |
-| `calc/function-catalog.ts` | 613 | da fare |
+| `calc/function-catalog.ts` | 613 | eccezione motivata |
 | `calc/functions-api.ts` | 179 | da fare |
-| `calc/functions/common.ts` | 514 | da fare |
+| `calc/functions/common-number-modes.ts` | 120 | eccezione motivata |
+| `calc/functions/common.ts` | 13 | diviso |
 | `calc/functions/database.ts` | 20 | diviso |
 | `calc/functions/date.ts` | 26 | diviso |
 | `calc/functions/dynamic.ts` | 38 | diviso |
@@ -89,12 +105,13 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/functions/table-internal.ts` | 30 | diviso |
 | `calc/functions/text-extra.ts` | 18 | diviso |
 | `calc/functions/text.ts` | 26 | diviso |
-| `calc/italian-language-package.ts` | 463 | da fare |
-| `calc/language-packages.ts` | 179 | da fare |
+| `calc/italian-language-data.ts` | 451 | eccezione motivata |
+| `calc/italian-language-package.ts` | 18 | diviso |
+| `calc/language-packages.ts` | 75 | diviso |
 | `calc/lexer.ts` | 629 | da fare |
 | `calc/parser.ts` | 977 | da fare |
-| `calc/sheet-name.ts` | 103 | da fare |
-| `calc/values.ts` | 311 | da fare |
+| `calc/sheet-name.ts` | 58 | diviso |
+| `calc/values.ts` | 23 | diviso |
 | `collaboration.ts` | 167 | da fare |
 | `command-constants.ts` | 2062 | da fare |
 | `commands.ts` | 163 | da fare |
