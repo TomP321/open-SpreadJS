@@ -38,9 +38,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 1, dopo dalle suite di questa tranche.
   - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09. Nessuna richiesta nuova al supervisore.
 
+- [x] 3 – funzioni calc ad array dinamici, ingegneristiche, logiche, di ricerca, database, testo extra e tabelle interne (`calc/functions/{dynamic,engineering,logical,lookup,database,text-extra,table-internal}.ts`, 3.524 righe iniziali). Estrarre gruppi contigui per responsabilità e helper, mantenendo ordine, corpi delle definizioni, import originari ed export pubblici. Isolare il catalogo statico delle unità di misura come eccezione B7. Baseline dalla tranche 2: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 7 moduli originari mantenuti come punti di ingresso e 71 nuovi moduli interni (78 file sorgente, 3.921 righe finali; massimo 90 righe di codice per modulo). Raggruppati ordinamento, selezione e trasformazioni di array, lambda, conversioni e numeri complessi, predicati e controllo logico, riferimenti e ricerca, criteri di database, testo/locale e funzioni report/table. Il catalogo statico `engineering-unit-data.ts` (171 righe) è isolato e motivato nel registro delle eccezioni B7.
+  - Evidenza meccanica: AST confrontato con HEAD prima della tranche: 24/51/37/15/12/17/69 definizioni (225) identiche nello stesso ordine, 95 dichiarazioni helper identiche salvo `export` interno, nomi degli export dei sette moduli originari invariati. Nessun ciclo tra moduli estratti. Nessun nuovo export nel barrel, nessun cambio visibile al consumer, nessuna voce di changelog; test (anche percorsi di import), soglie e configurazioni invariati.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 2, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti (ad esempio motore calc: lexer/parser, cataloghi e valori), senza anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 8 divisi, 186 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 0 eccezioni motivate. I file estratti sono tutti sotto soglia. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 15 divisi, 179 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 1 eccezione motivata. I file di codice estratti sono tutti sotto soglia salvo il catalogo statico delle unità, esentato in B7. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -58,20 +73,21 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/function-catalog.ts` | 613 | da fare |
 | `calc/functions-api.ts` | 179 | da fare |
 | `calc/functions/common.ts` | 514 | da fare |
-| `calc/functions/database.ts` | 177 | da fare |
+| `calc/functions/database.ts` | 20 | diviso |
 | `calc/functions/date.ts` | 26 | diviso |
-| `calc/functions/dynamic.ts` | 639 | da fare |
-| `calc/functions/engineering.ts` | 781 | da fare |
+| `calc/functions/dynamic.ts` | 38 | diviso |
+| `calc/functions/engineering-unit-data.ts` | 171 | eccezione motivata |
+| `calc/functions/engineering.ts` | 31 | diviso |
 | `calc/functions/financial-extra.ts` | 26 | diviso |
 | `calc/functions/financial.ts` | 32 | diviso |
-| `calc/functions/logical.ts` | 501 | da fare |
-| `calc/functions/lookup.ts` | 659 | da fare |
+| `calc/functions/logical.ts` | 24 | diviso |
+| `calc/functions/lookup.ts` | 22 | diviso |
 | `calc/functions/math.ts` | 37 | diviso |
 | `calc/functions/special.ts` | 26 | diviso |
 | `calc/functions/stat-extra.ts` | 32 | diviso |
 | `calc/functions/stat.ts` | 46 | diviso |
-| `calc/functions/table-internal.ts` | 466 | da fare |
-| `calc/functions/text-extra.ts` | 301 | da fare |
+| `calc/functions/table-internal.ts` | 30 | diviso |
+| `calc/functions/text-extra.ts` | 18 | diviso |
 | `calc/functions/text.ts` | 26 | diviso |
 | `calc/italian-language-package.ts` | 463 | da fare |
 | `calc/language-packages.ts` | 179 | da fare |
