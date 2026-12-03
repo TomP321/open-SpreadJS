@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 
-// The ESM/CJS entries import the core peer, so tsup generates no typings for
-// this package (its own d.ts would drag the whole core namespace in). The
-// published surface is small and stable, so the declarations are written here.
+// Preserve the deliberately narrow public declaration contract instead of exposing
+// the inferred literal types of the culture and string tables.
 const declarations = `/**
  * Italian (it-IT) resources for the OpenSheets spreadsheet core.
  * Importing the package (or loading \`dist/gc.spread.sheets.resources.it.min.js\`

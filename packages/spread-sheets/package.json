@@ -57,7 +57,7 @@
     "CARLITO-OFL.txt"
   ],
   "scripts": {
-    "build": "tsx scripts/contract.ts && tsx scripts/clean.ts && tsup && tsx scripts/finalize.ts",
+    "build": "tsx scripts/contract.ts && tsx scripts/clean.ts && vite build --mode internals && vite build && vite build --mode script-tag && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "TZ=UTC vitest run --testTimeout=30000",
     "bench": "vitest bench --run",

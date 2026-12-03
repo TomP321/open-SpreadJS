@@ -43,7 +43,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsx scripts/clean.ts && tsup && tsx scripts/finalize.ts",
+    "build": "tsx scripts/clean.ts && vite build && vite build --mode script-tag && vite build --mode script-tag-debug && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

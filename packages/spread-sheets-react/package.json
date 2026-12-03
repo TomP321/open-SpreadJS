@@ -40,7 +40,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "vite build && vite build --mode script-tag",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

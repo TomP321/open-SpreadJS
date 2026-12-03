@@ -608,13 +608,14 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [~] in corso (assorbito da CFG-04; tranche 1)
+- Stato: [x] fatto e verificato (chiuso insieme a CFG-04)
 - Evidenza: 8.5.1 → 9.0.0
 - Azione: Valutare transizione diretta a Vite con CFG-04 invece di doppia migrazione; verificare audit esbuild.
 - Criterio di accettazione: Build e pack equivalenti oppure differenze deliberate.
 - Dipende da: SENSEI-01
 - Rischi/note: Potenziale breaking, bump major per output incompatibile.
 - Avanzamento tranche 1 (2026-12-03): Vite 8.4.1 e vite-plugin-dts 5.1.2 ora sono devDependency di radice; 12 pacchetti su 19 usano Vite. tsup rimane necessario per i 7 pacchetti ancora da migrare. Rimuoverlo e ripetere audit completo e produzione nella tranche conclusiva, come da B4.
+- Tranche 2 (2026-12-03): tutti i 19 pacchetti migrati, tsup rimosso da package.json e lockfile, nessuna config residua; unica esbuild 0.28.2 e advisory Low di SEC-02 eliminato. Audit completo e produzione rifatti (2 Moderate solo dev per api-extractor/minimatch, 0 vulnerabilità prod, nessun High/Critical). Pack ed export map verificati, gate verdi: dettagli in CFG-04.
 
 ### DEP-11 – Major TypeScript
 - Categoria: DEP
@@ -741,7 +742,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: L
-- Stato: [~] in corso (tranche 1: 12/19 pacchetti)
+- Stato: [x] fatto e verificato (19/19 pacchetti, DEP-10 chiuso insieme)
 - Tipo: obsolescenza
 - Evidenza: 19 tsup.config.ts e finalize custom; Sensei lib prescrive Vite + vite-plugin-dts.
 - Azione: Con tooling owner migrare un pacchetto pilota poi gli altri; gestire entry lib/main.ts, externals, generazione tipi e output versionati; non copiare configurazioni inesistenti.
@@ -769,7 +770,28 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 | spread-sheets-tablesheet | 9 | 3490 → 3842 | 10754 → 13443 |
 
 - Gate tranche 1 (sequenziali): `npm run build` exit 0 (tutti i workspace); `npm run typecheck` exit 0; `npm run lint` exit 0. Prima build della config condivisa interrotta dopo l'errore Vite (`build.lib.name` obbligatorio per IIFE); ripetuta integralmente verde dopo aver ripristinato il nome richiesto e usato `.mts` per il modulo ESM della config. `npm test -w @opensheets/spread-sheets-<suffix> -- --maxWorkers=4` exit 0 per ciascuno dei 12 pacchetti: IO 10 file/55 test, barcode 2 file/6 test, gli altri dieci 1 file/4 test ciascuno. Totale 22 file, 101 test, stessi conteggi della baseline; incluse registrazioni CJS, ESM e script-tag. Tutti i controlli pack sopra exit 0. Gate completi e drop-in dal supervisore come da B1.
-- Resta: migrare core (entry principale e internals, mantenere le dichiarazioni contrattuali e la conversione CJS; browser globale GC), React e Designer React (preservare shims/globali e script-tag), Designer (mantenere core esterno in ESM/CJS e build script-tag autonoma; peer React rinviati a STD-04), risorse IT core e risorse Designer EN/IT (mantenere registrazione e tipi). Verificare l'emissione d.ts con vite-plugin-dts per ciascuno, senza alterare il contratto; pack/export map prima/dopo e gate dei 7 rimanenti. Rimuovere tsup e ripetere npm audit, chiudere insieme CFG-04 e DEP-10 soltanto dopo i gate verdi. Non anticipare STD-03, CFG-06 o CFG-05.
+- Resto dopo tranche 1 (completato sotto): migrare core (entry principale e internals, mantenere le dichiarazioni contrattuali e la conversione CJS; browser globale GC), React e Designer React (preservare shims/globali e script-tag), Designer (mantenere core esterno in ESM/CJS e build script-tag autonoma; peer React rinviati a STD-04), risorse IT core e risorse Designer EN/IT (mantenere registrazione e tipi). Verificare l'emissione d.ts con vite-plugin-dts per ciascuno, senza alterare il contratto; pack/export map prima/dopo e gate dei 7 rimanenti. Rimuovere tsup e ripetere npm audit, chiudere insieme CFG-04 e DEP-10 soltanto dopo i gate verdi. Non anticipare STD-03, CFG-06 o CFG-05.
+
+
+- Tranche 2 (2026-12-03): completati core, Designer, entrambi i wrapper React, risorse IT core e risorse Designer EN/IT. `vite.library.mts` con configurazioni locali, peer esterni, entry IIFE separate, shims e footer invariati. Modalità debug e minificata del wrapper Designer preservate. Il Designer conserva React/React DOM interni fino a STD-04 (development in ES/CJS, production in script-tag) e include il core soltanto nello script-tag autonomo. Core: entry principale e internals indipendenti, dipendenze runtime esterne in ES/CJS, IIFE autonoma; conservata l'interoperabilità CJS del finalize. Vite genera il chunk lazy dei font in entrambi i formati (prima CJS inlined), sostituendo il chunk esbuild e il chunk ESM interni: nessuna destinazione esplicita della mappa exports cambia.
+- Dichiarazioni: `vite-plugin-dts` con `bundleTypes` e peer opzionale `@microsoft/api-extractor@7.60.2` (solo dev, necessario per mantenere una dichiarazione aggregata per entry); emissione ESM .d.ts e CJS .d.cts. Il core continua a usare il contratto pubblico già generato per l'entry principale (identico byte per byte); il plugin genera le dichiarazioni di internals, spostate da finalize sul subpath esistente prima di scrivere il contratto. Per le risorse IT core si mantengono le dichiarazioni intenzionalmente ampie del finalize (identiche byte per byte); il plugin risolve il peer pubblico anziché il path sorgente usato dal typecheck. Nessun cambio ai sorgenti lib, alle asserzioni, ai gate o alle soglie.
+- Tooling: rimosso `tsup` (7 config obsolete eliminate) dal manifest e lock. `npm ls vite vite-plugin-dts @microsoft/api-extractor esbuild --all` exit 0: Vite 8.4.1, plugin 5.1.2, extractor 7.60.2, unica esbuild 0.28.2; nessuna versione di una dipendenza già presente cambia. `npm audit --json` exit 1: advisory esbuild Low eliminato (DEP-10/SEC-02), 2 Moderate esclusivamente dev (api-extractor tramite minimatch 10.2.3, dipendenza esatta dell'extractor; GHSA-g3hv-75wg-m249 e GHSA-c859-jr93-m5j4). Nessun High/Critical. Il fix automatico suggerisce downgrade dell'extractor a 7.52.9; niente override fuori range o downgrade non autorizzato. `npm audit --omit=dev --json` exit 0, 0 vulnerabilità.
+- Pack tranche 2: `npm pack --dry-run --json --ignore-scripts -w @opensheets/<pacchetto>` prima/dopo, dopo build integrale. Identici conteggi file, main/module/types, mappa exports e dipendenze di produzione/peer; esistono tutti i target espliciti. Confronto dei nomi degli export delle .d.ts tramite TypeScript checker e diagnostiche semantiche delle nuove dichiarazioni: exit 0; .d.cts identiche alle rispettive .d.ts tranne l'entry core, già distinta. Cambiano solo nomi dei chunk interni del core. Byte (prima → dopo):
+
+| Pacchetto | File prima = dopo | Tarball prima → dopo | Unpacked prima → dopo |
+| --- | ---: | ---: | ---: |
+| spread-sheets | 23 | 3124569 → 3268109 | 12991105 → 13109144 |
+| spread-sheets-react | 8 | 10997 → 10878 | 52729 → 53225 |
+| spread-sheets-designer | 11 | 3145993 → 3133550 | 14009643 → 13576313 |
+| spread-sheets-designer-react | 9 | 4651 → 4687 | 16558 → 15967 |
+| spread-sheets-resources-it | 8 | 17986 → 21154 | 76054 → 80177 |
+| spread-sheets-designer-resources-en | 8 | 79438 → 79302 | 374711 → 380783 |
+| spread-sheets-designer-resources-it | 8 | 291210 → 287712 | 1259235 → 1249182 |
+
+- Gate tranche 2: `npm run build`, `npm run typecheck`, `npm run lint` exit 0; build e typecheck app ed esempi inclusi, warning bundle-size preesistenti, nessun server avviato.
+- `npm test -w @opensheets/<pacchetto> -- --maxWorkers=4` exit 0 in sequenza per tutti i 7 workspace: core 256 file/6768 test + 1 skip già in baseline, Designer 125/1106, React 2/10, Designer React 1/1, risorse IT core 1/6, Designer EN 1/2, Designer IT 3/125 (totale 389 file, 8018 test, +1 skip; conteggi invariati). Nessun retry per flake necessario. Gate completi, coverage API e drop-in riservati al supervisore.
+- Controllo supplementare Node/jsdom sui soli artefatti propri: default ESM e namespace CJS del core/Designer, import ESM dei wrapper e risorse, script-tag core + Designer oppure Designer standalone, entrambi i wrapper (incl. Designer non minificato) e registrazione risorse: exit 0. Primo probe CJS diretto delle risorse Designer EN segnala `TypeError: ...setResources is not a function`: limite preesistente, già il finalize tsup in HEAD sostituiva `module.exports` con `module.exports.default` (GC), mentre le risorse importano il named export `setResources`, presente sotto `GC.Spread.Sheets.Designer` e non alla radice. Il finalize Designer e gli import non sono stati modificati; non si estende la correzione a CFG-04 né si modifica un test/gate. Il probe successivo verifica le forme di accesso esistenti e i percorsi ESM/script-tag.
+- Non anticipati STD-03, CFG-06, CFG-05 o STD-04. [Unreleased] aggiornato (interfaccia consumer invariata; variazioni byte e chunk interni).
 
 ### CFG-05 – Ottimizzare output, sideEffects e tree shaking
 - Categoria: CFG

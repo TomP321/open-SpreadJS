@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 20/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 22/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -114,10 +114,10 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-07 – Major React DOM (P1; 19.3.1, nessuna dipendenza React duplicata nei consumer; bundle interno Designer rinviato a STD-04)
 - [x] DEP-13 – Major @types/react (P1; 19.3.3, fixture JSX/ref verde)
 - [x] DEP-14 – Major @types/react-dom (P1; 19.3.0, fixture mount/portal verde)
-- [~] DEP-10 – Major tsup (P1; rimozione dopo la migrazione dei 7 pacchetti rimanenti)
+- [x] DEP-10 – Major tsup (P1; rimosso con CFG-04, esbuild 0.28.2, audit produzione 0 vulnerabilità)
 - [!] DEP-11 – Major TypeScript (P1; 7.0.2 fuori dal peer range ESLint, ripristinato 5.9.3)
 - [x] DEP-12 – Major Vite (P1; 8.4.1, peer esbuild deduplicato e fixture oracle offline verdi)
-- [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, 0 High/Critical, esbuild Low residuo rinviato a CFG-04)
+- [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, esbuild Low eliminato da CFG-04, 0 High/Critical; 2 Moderate solo dev documentati in DEP-10)
 - [x] STD-01 – Migrare a npm workspaces (P1; npm 10.8.2, lock v3, 28 workspace, gate e pack/consumer verdi)
 - [x] CFG-01 – Normalizzare runtime e script (P1; Node 20.19+/22.13+/24+, .nvmrc 20.20.2, cache Firefox configurabile, gate e pack invariati)
 - [x] CFG-02 – Correggere baseline e copertura dei controlli (P1; typecheck spec e risorse, test wrapper, teardown Designer e gate verdi)
@@ -126,7 +126,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] STD-02 – Riorganizzare lib/main.ts e import locali (P1; 19 pacchetti, export invariati, conteggi test identici)
 - [ ] STD-03 – Eliminare default export pubblico (P1)
 - [ ] STD-04 – Allineare stack React, Ant Design e peer (P1)
-- [~] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; tranche 1: 12/19 pacchetti, build/typecheck/lint e 101 test verdi; 7 rimanenti nel piano)
+- [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
 - [ ] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2)
 - [ ] CFG-06 – Ripulire confezionamento e build stale (P2)
 - [ ] STD-05 – Tema e layout da ConfigProvider (P1)
