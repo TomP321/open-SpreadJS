@@ -1,0 +1,229 @@
+# Allineamento – traccia core
+
+Branch: `align/core` (base ec36e81, working tree iniziale pulito).
+Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di registrazione invariati.
+
+- [~] STD-07 – Suddivisione file monolitici
+- [ ] STD-09 – Stile TypeScript (dopo STD-07)
+
+## Tranche STD-07
+
+- [x] 1 – funzioni calc date, testo e finanza (`calc/functions/{date,text,financial,financial-extra}.ts`, 2.098 righe iniziali). Estrarre helper per responsabilità e gruppi contigui di definizioni; mantenere i moduli originali come punti di import, ordine e identità delle definizioni registrate. Nessun cambio API, test o configurazione. La baseline verificata del supervisore (STD-03, base ec36e81) è core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 4 moduli originali mantenuti come aggregatori e 46 moduli interni estratti (50 file sorgente, 2.343 righe finali, massimo 89 righe). Le funzioni sono raggruppate per conversioni, calendario e giorni lavorativi, operazioni e formati testo, rendite, flussi, interessi, ammortamenti, cedole, obbligazioni e sconti. Nessun nuovo export nel barrel pubblico, nessun cambio di firma.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 25/30/27/28 definizioni rispettivamente di date/testo/finanza/finanza extra (110 in totale) identiche e nello stesso ordine; 70 dichiarazioni helper identiche salvo l'aggiunta di `export` interno. Nessuna asserzione di test, soglia o percorso di import dei test modificato, nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry di test necessario; nessun server avviato. Conteggi prima da STD-03, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09.
+
+## Inventario STD-07
+
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 4 divisi, 190 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 0 eccezioni motivate. I file estratti sono tutti sotto soglia. Non anticipare STD-09.
+
+| File | Righe (wc -l) | Stato |
+| --- | ---: | --- |
+| `auto-format.ts` | 135 | da fare |
+| `calc/api.ts` | 469 | da fare |
+| `calc/ast.ts` | 150 | da fare |
+| `calc/custom-names.ts` | 110 | da fare |
+| `calc/engine-ast.ts` | 258 | da fare |
+| `calc/engine-deps.ts` | 769 | da fare |
+| `calc/engine-eval.ts` | 480 | da fare |
+| `calc/engine-introspect.ts` | 329 | da fare |
+| `calc/engine-structured.ts` | 312 | da fare |
+| `calc/engine.ts` | 1126 | da fare |
+| `calc/evaluate.ts` | 1048 | da fare |
+| `calc/function-catalog.ts` | 613 | da fare |
+| `calc/functions-api.ts` | 179 | da fare |
+| `calc/functions/common.ts` | 514 | da fare |
+| `calc/functions/database.ts` | 177 | da fare |
+| `calc/functions/date.ts` | 26 | diviso |
+| `calc/functions/dynamic.ts` | 639 | da fare |
+| `calc/functions/engineering.ts` | 781 | da fare |
+| `calc/functions/financial-extra.ts` | 26 | diviso |
+| `calc/functions/financial.ts` | 32 | diviso |
+| `calc/functions/logical.ts` | 501 | da fare |
+| `calc/functions/lookup.ts` | 659 | da fare |
+| `calc/functions/math.ts` | 1067 | da fare |
+| `calc/functions/special.ts` | 327 | da fare |
+| `calc/functions/stat-extra.ts` | 627 | da fare |
+| `calc/functions/stat.ts` | 1084 | da fare |
+| `calc/functions/table-internal.ts` | 466 | da fare |
+| `calc/functions/text-extra.ts` | 301 | da fare |
+| `calc/functions/text.ts` | 26 | diviso |
+| `calc/italian-language-package.ts` | 463 | da fare |
+| `calc/language-packages.ts` | 179 | da fare |
+| `calc/lexer.ts` | 629 | da fare |
+| `calc/parser.ts` | 977 | da fare |
+| `calc/sheet-name.ts` | 103 | da fare |
+| `calc/values.ts` | 311 | da fare |
+| `collaboration.ts` | 167 | da fare |
+| `command-constants.ts` | 2062 | da fare |
+| `commands.ts` | 163 | da fare |
+| `comment-ui.ts` | 869 | da fare |
+| `comments.ts` | 448 | da fare |
+| `csv.ts` | 284 | da fare |
+| `culture.ts` | 225 | da fare |
+| `data/index.ts` | 1221 | da fare |
+| `datacharts/binding.ts` | 436 | da fare |
+| `datacharts/config-panel.ts` | 193 | da fare |
+| `datacharts/data-chart.ts` | 512 | da fare |
+| `datacharts/manager.ts` | 127 | da fare |
+| `datacharts/paint-extra.ts` | 471 | da fare |
+| `datacharts/paint.ts` | 1128 | da fare |
+| `datacharts/types.ts` | 465 | da fare |
+| `events.ts` | 253 | da fare |
+| `external-refs.ts` | 250 | da fare |
+| `features/barcode-args.ts` | 324 | da fare |
+| `features/barcode-datamatrix.ts` | 400 | da fare |
+| `features/barcode-ex.ts` | 166 | da fare |
+| `features/barcode-linear.ts` | 437 | da fare |
+| `features/barcode-pdf417.ts` | 328 | da fare |
+| `features/barcode.ts` | 625 | da fare |
+| `features/cell-extras.ts` | 375 | da fare |
+| `features/cell-types.ts` | 1191 | da fare |
+| `features/cf-base.ts` | 185 | da fare |
+| `features/charts/accessors.ts` | 293 | da fare |
+| `features/charts/chart-space.ts` | 446 | da fare |
+| `features/charts/chart.ts` | 685 | da fare |
+| `features/charts/color-schemes.ts` | 107 | da fare |
+| `features/charts/data-charts.ts` | 238 | da fare |
+| `features/charts/defaults.ts` | 122 | da fare |
+| `features/charts/dlabels.ts` | 141 | da fare |
+| `features/charts/paint-data-charts.ts` | 322 | da fare |
+| `features/charts/paint-decorations.ts` | 383 | da fare |
+| `features/charts/paint-model.ts` | 284 | da fare |
+| `features/charts/paint-series.ts` | 559 | da fare |
+| `features/charts/paint.ts` | 470 | da fare |
+| `features/charts/series.ts` | 572 | da fare |
+| `features/charts/trendlines.ts` | 334 | da fare |
+| `features/conditional-formatting.ts` | 1466 | da fare |
+| `features/conditions.ts` | 658 | da fare |
+| `features/context-menu.ts` | 101 | da fare |
+| `features/controls.ts` | 263 | da fare |
+| `features/data-ranges.ts` | 274 | da fare |
+| `features/data-validation.ts` | 368 | da fare |
+| `features/filter-menu.ts` | 384 | da fare |
+| `features/filters.ts` | 631 | da fare |
+| `features/floating-objects.ts` | 217 | da fare |
+| `features/formula-color.ts` | 106 | da fare |
+| `features/formula-hints.ts` | 113 | da fare |
+| `features/formula-panel.ts` | 266 | da fare |
+| `features/glyphs.ts` | 742 | da fare |
+| `features/input-mask.ts` | 189 | da fare |
+| `features/menu-icons.ts` | 382 | da fare |
+| `features/outline-column.ts` | 213 | da fare |
+| `features/outlines.ts` | 501 | da fare |
+| `features/paste-excel.ts` | 475 | da fare |
+| `features/scenario-panel.ts` | 305 | da fare |
+| `features/scenarios.ts` | 394 | da fare |
+| `features/shape-geometry.ts` | 1431 | da fare |
+| `features/shapes.ts` | 1827 | da fare |
+| `features/slicers/collection.ts` | 224 | da fare |
+| `features/slicers/dom-slicer.ts` | 164 | da fare |
+| `features/slicers/general-data.ts` | 438 | da fare |
+| `features/slicers/install.ts` | 192 | da fare |
+| `features/slicers/paint.ts` | 475 | da fare |
+| `features/slicers/pivot-slicer.ts` | 666 | da fare |
+| `features/slicers/slicer.ts` | 264 | da fare |
+| `features/slicers/state.ts` | 176 | da fare |
+| `features/slicers/styles.ts` | 243 | da fare |
+| `features/slicers/table-data.ts` | 186 | da fare |
+| `features/slicers/timeline-view.ts` | 658 | da fare |
+| `features/slicers/view.ts` | 425 | da fare |
+| `features/sparkline-draw.ts` | 712 | da fare |
+| `features/sparkline-ex.ts` | 780 | da fare |
+| `features/sparklines.ts` | 222 | da fare |
+| `features/table-ops.ts` | 294 | da fare |
+| `features/table-style.ts` | 422 | da fare |
+| `features/table-theme-dark.ts` | 585 | da fare |
+| `features/table-theme-data.ts` | 160 | da fare |
+| `features/table-theme-light.ts` | 1392 | da fare |
+| `features/table-theme-medium.ts` | 2155 | da fare |
+| `features/table-theme-professional.ts` | 604 | da fare |
+| `features/tables.ts` | 1146 | da fare |
+| `features/threaded-comment-panel.ts` | 735 | da fare |
+| `features/used-range.ts` | 101 | da fare |
+| `features/workbook-managers.ts` | 318 | da fare |
+| `fill-auto.ts` | 273 | da fare |
+| `fill-objects.ts` | 106 | da fare |
+| `formatter.ts` | 1295 | da fare |
+| `gantt/appearance.ts` | 234 | da fare |
+| `gantt/mapping.ts` | 109 | da fare |
+| `gantt/project.ts` | 804 | da fare |
+| `gantt/sheet/index.ts` | 919 | da fare |
+| `gantt/view/arrows.ts` | 226 | da fare |
+| `gantt/view/chart.ts` | 617 | da fare |
+| `gantt/view/tiers.ts` | 199 | da fare |
+| `gantt/work-time.ts` | 130 | da fare |
+| `general-fit.ts` | 153 | da fare |
+| `generated/enums.ts` | 3678 | da fare |
+| `interaction.ts` | 3669 | da fare |
+| `io-core.ts` | 136 | da fare |
+| `named-cell-templates.ts` | 145 | da fare |
+| `namespace.ts` | 404 | da fare |
+| `not-implemented.ts` | 125 | da fare |
+| `pdf/export.ts` | 209 | da fare |
+| `pdf/fonts-manager.ts` | 319 | da fare |
+| `pdf/pdf-context.ts` | 690 | da fare |
+| `pdf/pdf-embedded.ts` | 243 | da fare |
+| `pdf/pdf-fonts.ts` | 232 | da fare |
+| `pdf/pdf-resources.ts` | 329 | da fare |
+| `pdf/pdf-writer.ts` | 299 | da fare |
+| `pdf/truetype-subset.ts` | 465 | da fare |
+| `pdf/truetype.ts` | 422 | da fare |
+| `pivot/calc.ts` | 324 | da fare |
+| `pivot/engine.ts` | 428 | da fare |
+| `pivot/grouping.ts` | 235 | da fare |
+| `pivot/hooks.ts` | 121 | da fare |
+| `pivot/interaction.ts` | 408 | da fare |
+| `pivot/manager.ts` | 195 | da fare |
+| `pivot/panel.ts` | 517 | da fare |
+| `pivot/pivot-table.ts` | 3146 | da fare |
+| `pivot/source.ts` | 109 | da fare |
+| `pivot/theme.ts` | 427 | da fare |
+| `pivot/types.ts` | 196 | da fare |
+| `primitives.ts` | 710 | da fare |
+| `print-doc.ts` | 892 | da fare |
+| `print.ts` | 1079 | da fare |
+| `range.ts` | 563 | da fare |
+| `rendering-draw.ts` | 1062 | da fare |
+| `rendering-geometry.ts` | 210 | da fare |
+| `rendering-tabs.ts` | 678 | da fare |
+| `rendering.ts` | 747 | da fare |
+| `report/axes.ts` | 359 | da fare |
+| `report/changes.ts` | 279 | da fare |
+| `report/report.ts` | 1031 | da fare |
+| `search.ts` | 277 | da fare |
+| `serialization.ts` | 498 | da fare |
+| `sheet-cells.ts` | 1177 | da fare |
+| `sheet-common.ts` | 167 | da fare |
+| `sheet-layout.ts` | 307 | da fare |
+| `sheet-print.ts` | 256 | da fare |
+| `sheet-selection.ts` | 287 | da fare |
+| `sheet-serialization.ts` | 793 | da fare |
+| `sheet-shared-formulas.ts` | 101 | da fare |
+| `sheet-shifts.ts` | 868 | da fare |
+| `sheet-state.ts` | 404 | da fare |
+| `sheet-styles.ts` | 679 | da fare |
+| `structures.ts` | 654 | da fare |
+| `tablesheet/index.ts` | 834 | da fare |
+| `tablesheet/panel.ts` | 684 | da fare |
+| `tablesheet/rendering.ts` | 269 | da fare |
+| `themes.ts` | 706 | da fare |
+| `threaded-comments.ts` | 658 | da fare |
+| `touch.ts` | 402 | da fare |
+| `transactions.ts` | 158 | da fare |
+| `workbook.ts` | 1654 | da fare |
+| `worksheet.ts` | 1467 | da fare |
+
+## Richieste al supervisore
+
+Nessuna.
