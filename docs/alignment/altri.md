@@ -2,7 +2,7 @@
 
 Branch: `align/altri` (base `ec36e81`); working tree iniziale pulito.
 
-## STD-07 — Suddividere file monolitici
+## STD-07 — Suddividere file monolitici [x]
 
 - [x] Tranche 1 — I/O: separare lettura/scrittura XLSX e SJS, scanner XML, disegni, feature e stili, installazione. 1.558 righe iniziali nei sette file sopra soglia; API e test immutati. Baseline storica e locale: 10 file, 55 test.
 
@@ -17,11 +17,22 @@ Branch: `align/altri` (base `ec36e81`); working tree iniziale pulito.
   - File I/O più grandi dopo la tranche (`wc -l`): `xlsx-write-rows.ts` 95, `xlsx-read.ts` 91, `install.ts` 89, `drawing-write.ts` 87, `xlsx-write.ts` 86. Nessun sorgente I/O sopra 100.
   - Prossima tranche STD-07: `packages/compat/scripts/coverage.ts` (257 righe), unico sorgente ancora da fare; attenzione a non cambiare la misura di coverage. Tranche ridotta perché il resto del perimetro è già sotto soglia.
 
+- [x] Tranche 2 — compat: suddiviso `scripts/coverage.ts` (257 righe, unico sorgente residuo sopra soglia).
+  - Entry point (24 righe) conserva inizializzazione JSDOM, caricamento inventario e add-on; estratti riflessione runtime (27), fixture costruttori (50), conteggio classe/membri (47), conteggio per namespace (66) e report (79). Nessuna riscrittura delle misure, delle fixture, delle condizioni di errore o del testo del report. Nessuna modifica a API pubblica, test o gate.
+  - `npm run build -w @opensheets/compat` — OK (1369 dichiarazioni inventariate; inventario invariato).
+  - `npm run typecheck -w @opensheets/compat` — OK.
+  - `npm test -w @opensheets/compat -- --maxWorkers=4` — OK: 4 file / 255 test prima e dopo.
+  - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` — OK: 4 file / 39 test.
+  - `npm run lint` — OK.
+  - `npm run coverage:api -w @opensheets/compat` prima/dopo — OK: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369. Per rispettare il perimetro, solo la destinazione di scrittura del report è stata rediretta con un preload temporaneo Node verso due file in `/tmp`; confronto `cmp` identico byte per byte, SHA-256 `9f59cd2597059ae68c966b7c35c4c8b6f46215de399184074c14b6da6fd99651`. Il gate compilato/eseguito conserva il criterio originale; nessun file di report di root modificato.
+  - Inventario aggiornato con `wc -l`: nessun sorgente non-test oltre 100 righe. I maggiori rimasti: `spread-sheets-resources-it/lib/register.ts` 96, `spread-sheets-io/lib/xlsx-write-rows.ts` 95, `spread-sheets-io/lib/xlsx-read.ts` 91, `compat/scripts/inventory.ts` 91, `spread-sheets-io/lib/install.ts` 89.
+  - STD-07 concluso; la prossima sessione inizia STD-09.
+
 ### Inventario STD-07 (wc -l, iniziale → attuale)
 
 | File | Righe (prima → dopo) | Stato |
 |---|---:|---|
-| `packages/compat/scripts/coverage.ts` | 257 | da fare |
+| `packages/compat/scripts/coverage.ts` | 257 → 24 | diviso |
 | `packages/spread-sheets-io/lib/drawings.ts` | 386 → 12 | diviso |
 | `packages/spread-sheets-io/lib/features.ts` | 179 → 5 | diviso |
 | `packages/spread-sheets-io/lib/install.ts` | 129 → 89 | diviso |
