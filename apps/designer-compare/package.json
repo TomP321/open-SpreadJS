@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@mescius/spread-sheets-pivot-addon": "19.2.5",
-    "@playwright/test": "^1.56.0",
+    "@playwright/test": "^1.65.2",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

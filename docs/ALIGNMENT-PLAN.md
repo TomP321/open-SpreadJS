@@ -473,12 +473,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: S
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: Outdated: Playwright, ESLint, typescript-eslint; tabella sotto.
 - Azione: Aggiornare singolarmente o in gruppo compatibile; mantenere fixture e soglie.
 - Criterio di accettazione: Build/lint/typecheck/test e raccolta test Playwright verdi. Audit cross-spawn/minimatch dopo upgrade.
 - Dipende da: SENSEI-01
 - Rischi/note: Nessuna modifica contrattuale prevista.
+- Esito (2026-12-03): verificate tramite `pnpm view` le ultime versioni compatibili con Node 20.20.2 e TypeScript 5.9.3. Aggiornati in gruppo `@playwright/test` 1.65.0 → 1.65.2 (root e designer-compare), `eslint` 10.14.0 → 10.16.0, `typescript-eslint` 8.72.1 → 8.74.0 con `pnpm --store-dir .pnpm-store update -r @playwright/test@1.65.2 eslint@10.16.0 typescript-eslint@8.74.0` (exit 0). Solo manifest dev e lockfile; nessun cambio API, config, test o soglie.
+- Verifiche consecutive: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0; `pnpm --filter @opensheets/compare test` exit 0 (2 file, 4 test); `pnpm --filter @opensheets/designer-compare test` exit 0 (nessun test unitario, come da baseline). `pnpm --filter @opensheets/compare exec playwright test --list` exit 0 (246 test, 14 file) e `pnpm --filter @opensheets/designer-compare exec playwright test --list` exit 0 (371 test, 59 file); nessun server o browser avviato. Gate completi demandati al supervisore.
+- Audit: `pnpm why -r cross-spawn` conferma 7.1.2 e `pnpm why -r minimatch` 11.0.10 (una versione ciascuno). `pnpm audit --json` exit 1 per 7 advisory residui dev (1 low, 3 moderate, 1 high, 2 critical), nessun advisory cross-spawn/minimatch; bonifica residua in SEC-02. `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità).
 
 ### DEP-02 – Valutare patch del riferimento ufficiale
 - Categoria: DEP
