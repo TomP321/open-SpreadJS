@@ -562,12 +562,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 1.8.0 → 2.4.0 (core e IO)
 - Azione: Migrare import e requisiti ESM/Node, isolare aggiornamento.
 - Criterio di accettazione: Test hash e IO, verifica formati pubblicati.
 - Dipende da: SENSEI-01
 - Rischi/note: Potenziale breaking, bump major se cambia contratto.
+- Esito (2026-12-03): `pnpm view @noble/hashes version engines exports --json` conferma 2.4.0 come latest; `pnpm --store-dir .pnpm-store --filter @opensheets/spread-sheets --filter @opensheets/spread-sheets-io update @noble/hashes@2.4.0` exit 0. Aggiornati soltanto i due manifesti, il lockfile e gli import in `protection.ts` e `encryption.ts`: secondo il README di noble v2, ESM-only con subpath `.js`, SHA-2 in `sha2.js`, SHA-1 in `legacy.js`; gli input sono già Uint8Array. Nessun cambio degli algoritmi, API o opzioni consumer; Node >=20.19.0 già dichiarato nel README (verificato su 20.20.2). Patch per OpenSheets, voce in [Unreleased]; nessuna migrazione consumer.
+- Verifiche consecutive: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint`, `pnpm --filter @opensheets/spread-sheets test` (256 file e 6.768 test passati, 1 file/test saltato come in baseline; test protezione e performance verdi), `pnpm --filter @opensheets/spread-sheets-io test` (10 file, 55 test, incluse cifratura, integrità, round-trip XLSX e plugin CJS/browser): tutti exit 0. Smoke su entry pubblici CJS (`require`) ed ESM (`import`): hash PBKDF2-SHA512 di un foglio protetto uguale a quello di `node:crypto`, sblocco con la stessa password e round-trip XLSX cifrato; entrambi exit 0. `pnpm list` filtrato sui due pacchetti conferma 2.4.0; `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità).
+- Confronto artefatti prima/dopo con `npm pack --dry-run --json --ignore-scripts` (solo metadati): core stessi 23 file, dist 12.927.938 → 12.929.165 byte (+0,01%), tarball 3.124.225 → 3.124.595 byte; IO stessi 10 file, dist 852.207 → 856.087 byte (+0,46%), tarball 239.733 → 240.803 byte. Dichiarazioni .d.ts/.d.cts, nomi dei file e mappe export invariati; output ESM, CJS e script-tag mantenuti. Nessuna modifica a configurazioni, test o soglie; gate completi demandati al supervisore.
 
 ### DEP-09 – Major @types/node
 - Categoria: DEP

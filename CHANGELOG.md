@@ -9,6 +9,7 @@ All notable changes to the OpenSheets packages. The format follows
 ### Changed
 
 - Update the IO encryption dependency `@noble/ciphers` from 1.3.0 to 2.4.0. XLSX password options, public API, and Node.js 20.19+ prerequisite are unchanged.
+- Update the core and IO hashing dependency `@noble/hashes` from 1.8.0 to 2.4.0. Sheet password protection, encrypted XLSX options, public API, and Node.js 20.19+ prerequisite are unchanged.
 
 ### Fixed
 

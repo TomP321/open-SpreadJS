@@ -11,9 +11,9 @@
  * password verifiers written by the other product cannot be verified here and
  * vice versa (documented limitation in docs/DESIGNER.md).
  */
-import { pbkdf2 } from '@noble/hashes/pbkdf2';
-import { sha512 } from '@noble/hashes/sha512';
-import { randomBytes } from '@noble/hashes/utils';
+import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
+import { sha512 } from '@noble/hashes/sha2.js';
+import { randomBytes } from '@noble/hashes/utils.js';
 
 /** Iteration count mirrored from the interop field `spinCount`. */
 export const PROTECTION_SPIN_COUNT = 100000;

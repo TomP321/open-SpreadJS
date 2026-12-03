@@ -1,11 +1,10 @@
 /** OOXML password protection, independently implemented from MS-OFFCRYPTO
  * sections 2.3.4.7 and 2.3.4.11–15. Cryptographic primitives are MIT noble. */
 import { cbc, ecb } from '@noble/ciphers/aes.js';
-import { sha1 } from '@noble/hashes/sha1';
-import { sha256 } from '@noble/hashes/sha256';
-import { sha384, sha512 } from '@noble/hashes/sha512';
-import { hmac } from '@noble/hashes/hmac';
-import { concatBytes, randomBytes } from '@noble/hashes/utils';
+import { sha1 } from '@noble/hashes/legacy.js';
+import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js';
+import { hmac } from '@noble/hashes/hmac.js';
+import { concatBytes, randomBytes } from '@noble/hashes/utils.js';
 import { equalBytes } from '@noble/ciphers/utils.js';
 import { readCompound, writeCompound } from './compound.js';
 import { child, declaration, descendants, parseXml, tag } from './xml.js';
