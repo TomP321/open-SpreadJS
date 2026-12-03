@@ -13,7 +13,7 @@
 //  probe core46r: prototype splitText/wholeText); every other name — lowercase
 //  variants, cell-type names not on that list, '' and 'garbage' — answers undefined.
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, findControl, getTypeFromString } = GC.Spread.Sheets;
 

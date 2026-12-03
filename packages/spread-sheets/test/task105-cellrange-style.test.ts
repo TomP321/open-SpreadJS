@@ -6,7 +6,7 @@
  * (range.test.ts); this file covers every declared member individually.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Range, Rect, Point, LineBorder, Style, Theme } = GC.Spread.Sheets;
 

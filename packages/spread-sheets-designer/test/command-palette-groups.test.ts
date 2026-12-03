@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildPaletteGroups, PALETTE_GROUPS, type PaletteItem } from '../src/command-palette.js';
-import { builtinCommandSpecs } from '../src/commands/index.js';
-import { englishResources } from '../src/resources.js';
-import { searchDesignerCommands } from '../src/designer-state.js';
+import { buildPaletteGroups, PALETTE_GROUPS, type PaletteItem } from '../lib/command-palette.tsx';
+import { builtinCommandSpecs } from '../lib/commands/index.ts';
+import { englishResources } from '../lib/resources.ts';
+import { searchDesignerCommands } from '../lib/designer-state.ts';
 
 const item = (name: string, title = name): PaletteItem => ({ name, title });
 

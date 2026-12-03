@@ -16,7 +16,7 @@
  *    keeps the sheet's last row/column (row 199) and Shift+Ctrl+End extends to the sheet end.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

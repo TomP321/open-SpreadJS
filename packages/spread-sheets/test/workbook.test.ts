@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import defaults from '../src/workbook-defaults.json';
+import GC from '../lib/main.ts';
+import defaults from '../lib/workbook-defaults.json';
 const { Workbook, Worksheet, Events } = GC.Spread.Sheets;
 describe('Workbook', () => {
   for (const key of Object.keys(defaults))

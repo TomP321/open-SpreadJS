@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../src/index.js';
-import type { Worksheet } from '../src/worksheet.js';
-import { evaluateCalcFormula, calcFormulaFieldNames, parseCalcFormula } from '../src/pivot/calc.js';
-import type { CalcValue } from '../src/pivot/calc.js';
+import GC, { Spread } from '../lib/main.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
+import { evaluateCalcFormula, calcFormulaFieldNames, parseCalcFormula } from '../lib/pivot/calc.ts';
+import type { CalcValue } from '../lib/pivot/calc.ts';
 
 const { Workbook } = Spread.Sheets;
 type SheetT = Worksheet;
-const Pivot = GC.Spread.Pivot as unknown as typeof import('../src/pivot/types.js');
+const Pivot = GC.Spread.Pivot as unknown as typeof import('../lib/pivot/types.ts');
 
 /* Same fixture as the TASK 41 pivot tests (the trial docs sample). */
 const SALES = [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { registerBarcodeFunctions } from '../src/calc/functions/barcodes.js';
-import { parseColor, mixColor, resolveColor } from '../src/colors.js';
+import GC from '../lib/main.ts';
+import { registerBarcodeFunctions } from '../lib/calc/functions/barcodes.ts';
+import { parseColor, mixColor, resolveColor } from '../lib/colors.ts';
 
 // TASK 72: `BC_*` formulas come from the barcode add-in layer (trial: registered when
 // `@mescius/spread-sheets-barcode` loads); the Designer registers them for its apps, and

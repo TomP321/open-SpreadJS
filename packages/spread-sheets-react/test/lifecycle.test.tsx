@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import { expect, it, vi } from 'vitest';
-import { SpreadSheets, Worksheet, Column } from '../src/index.js';
+import { SpreadSheets, Worksheet, Column } from '../lib/main.tsx';
 import GC from '@mescius/spread-sheets';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 it('creates a workbook, configures children, calls the initializer, and destroys on unmount', () => {

@@ -3,9 +3,9 @@ import {
   DefaultConfig,
   ToolBarModeConfig,
   resolveRibbon,
-} from "../src/config.js";
-import { mergeConfig, deepClone } from "../src/config-merge.js";
-import type { ICommandGroup } from "../src/types.js";
+} from "../lib/config.ts";
+import { mergeConfig, deepClone } from "../lib/config-merge.ts";
+import type { ICommandGroup } from "../lib/types.ts";
 
 /** Node predicate: an object command-group node (narrows away the string form). */
 const isGroupNode = (n: string | ICommandGroup): n is ICommandGroup =>

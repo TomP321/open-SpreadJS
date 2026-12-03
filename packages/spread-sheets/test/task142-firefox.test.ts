@@ -9,7 +9,7 @@
  * trial's quoting rule (quotes only for names with spaces) is reproduced.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { parseExcelHtml } from '../src/features/paste-excel.js';
+import { parseExcelHtml } from '../lib/features/paste-excel.ts';
 
 const NO_STYLE_HTML = '<html><body><table><tr><td>pp1</td><td>pp2</td></tr><tr><td>pp3</td><td>pp4</td></tr></table></body></html>';
 

@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { DesignerIcon, hasIcon } from '../src/icons.js';
+import { DesignerIcon, hasIcon } from '../lib/icons.tsx';
 
 const redrawn = ['ribbon-button-increaseFontSize', 'ribbon-button-decreaseFontSize', 'ribbon-button-bold', 'ribbon-button-italic',
   'ribbon-button-underline', 'ribbon-button-double-underline', 'fore-color-icon', 'ribbon-button-orientation', 'ribbon-button-wraptext',
@@ -29,10 +29,10 @@ describe('supervisor Home icon redraw', () => {
     expect(or).toContain('#fa7541');
   });
   it('records the font licence and draws the font-size caret like the font-name caret', () => {
-    const src = fs.readFileSync(resolve(process.cwd(), 'src/icons.tsx'), 'utf8');
+    const src = fs.readFileSync(resolve(process.cwd(), 'lib/icons.tsx'), 'utf8');
     expect(src).toContain('Copyright 2013 The Carlito Project Authors');
     expect(src).toContain('SIL Open Font License 1.1');
-    const css = fs.readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+    const css = fs.readFileSync(resolve(process.cwd(), 'lib/styles.css'), 'utf8');
     expect(css).toContain('.gc-designer-fontsize-arrow::after { border-left-width: 3px; border-right-width: 3px; border-top: 4px solid #888888; }');
   });
 });
@@ -46,7 +46,7 @@ describe('supervisor serif glyph redraw (Insert Function, AutoSum, Themes)', () 
     }
     const themes = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-thumbnail-themes', size: 32 }));
     for (const c of ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47']) expect(themes).toContain(c);
-    const src = fs.readFileSync(resolve(process.cwd(), 'src/icons.tsx'), 'utf8');
+    const src = fs.readFileSync(resolve(process.cwd(), 'lib/icons.tsx'), 'utf8');
     expect(src).toContain('Liberation Serif outlines');
     expect(src).toContain('Copyright (c) 2012 Red Hat, Inc.; SIL Open Font License 1.1');
   });

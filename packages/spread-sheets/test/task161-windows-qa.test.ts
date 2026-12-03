@@ -14,8 +14,8 @@
  *  - the whole-sheet selection stays selected on Tab/Enter while the active cell walks it.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/worksheet.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

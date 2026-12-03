@@ -5,9 +5,9 @@
  * API by the black-box probe (.probe/api-sweep-probe.mjs; probes f40sh2-*, f40sh3-*, f40sh4-*).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ShapeBase } from '../src/features/shapes.js';
-import type { Worksheet } from '../src/model.js';
+import GC from '../lib/main.ts';
+import { ShapeBase } from '../lib/features/shapes.ts';
+import type { Worksheet } from '../lib/model.ts';
 
 const Shapes = GC.Spread.Sheets.Shapes;
 

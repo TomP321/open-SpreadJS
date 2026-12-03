@@ -4,7 +4,7 @@
  * would overflow; clamp the flipped top to the grid-host top so tall menus stay visible.
  */
 import { describe, expect, it } from 'vitest';
-import { FLIP_RIGHT_OFFSET, placeMenu, placeSubmenu } from '../src/menu-placement.js';
+import { FLIP_RIGHT_OFFSET, placeMenu, placeSubmenu } from '../lib/menu-placement.ts';
 
 const bounds = { innerWidth: 1280, innerHeight: 720, minTop: 179 };
 

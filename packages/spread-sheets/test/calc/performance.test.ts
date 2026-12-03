@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { performance } from 'node:perf_hooks';
-import GC from '../../src/index.js';
-import { parseFormula } from '../../src/calc/parser.js';
+import GC from '../../lib/main.ts';
+import { parseFormula } from '../../lib/calc/parser.ts';
 
 function median(values: number[]): number {
   return [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;

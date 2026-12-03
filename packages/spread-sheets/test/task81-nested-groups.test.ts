@@ -15,9 +15,9 @@
  * - the JSON round-trip keeps the nesting byte-stable.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { CameraShape, GroupShape, Shape } from '../src/features/shapes.js';
-import type { Worksheet } from '../src/model.js';
+import GC from '../lib/main.ts';
+import type { CameraShape, GroupShape, Shape } from '../lib/features/shapes.ts';
+import type { Worksheet } from '../lib/model.ts';
 
 const Shapes = GC.Spread.Sheets.Shapes;
 const RECT = Shapes.AutoShapeType.rectangle;

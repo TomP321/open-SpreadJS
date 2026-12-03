@@ -7,7 +7,7 @@ export default defineConfig(
       '**/node_modules/**',
       '**/dist/**',
       // Generated public compatibility props: preserve the contract until STD-09.
-      'packages/spread-sheets-react/src/props.ts',
+      'packages/spread-sheets-react/lib/props.ts',
       '.pnpm-store/**',
       '.playwright-browsers/**',
       'test-results/**',

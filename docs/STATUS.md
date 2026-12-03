@@ -1,5 +1,10 @@
 # Status
 
+Current library source layout: all publishable packages use `lib/main.ts` (or
+`lib/main.tsx`) as their public entry, with internal modules in `lib/`. The shared
+playground remains in `apps/playground`. Older task notes below refer to the
+pre-STD-02 paths (`src/`).
+
 ## Charts — TASK 39 part 2 (in progress, 2026-11-15)
 
 Family 1 (stacked / 100%-stacked: columnStacked100, barStacked, barStacked100,

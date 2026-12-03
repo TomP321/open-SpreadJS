@@ -9,7 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { CustomCheckbox, CustomRadio, CustomSelect } from '../src/dialogs/custom-widgets.js';
+import { CustomCheckbox, CustomRadio, CustomSelect } from '../lib/dialogs/custom-widgets.tsx';
 
 // act() needs this flag set before React is rendered into.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

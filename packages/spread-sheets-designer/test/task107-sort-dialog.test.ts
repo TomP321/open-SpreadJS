@@ -11,9 +11,9 @@ import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import GC from '@mescius/spread-sheets';
-import { columnLabels } from '../src/data-engine.js';
-import type { SortLevel } from '../src/data-engine.js';
-import { SortDialogBody, sortDataFromSelection } from '../src/dialogs/DataDialogs.js';
+import { columnLabels } from '../lib/data-engine.ts';
+import type { SortLevel } from '../lib/data-engine.ts';
+import { SortDialogBody, sortDataFromSelection } from '../lib/dialogs/DataDialogs.tsx';
 
 const DATA = [['Region', 'Q1', 'Total'], ['North', 10, 100], ['South', 20, 100], ['East', 30, 100], ['West', 5, 100]];
 

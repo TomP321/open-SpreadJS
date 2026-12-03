@@ -10,8 +10,8 @@
  * `features/barcode-ex.ts`; this test locks them per class.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { SparklineEx } from '../src/features/sparkline-ex.js';
+import GC from '../lib/main.ts';
+import { SparklineEx } from '../lib/features/sparkline-ex.ts';
 
 const BARCODE = GC.Spread.Sheets.Barcode as unknown as Record<string, new () => {
   typeName: string;

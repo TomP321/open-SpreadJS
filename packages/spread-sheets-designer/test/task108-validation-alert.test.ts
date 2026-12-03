@@ -12,8 +12,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { bindDesignerWorkbookEvents } from '../src/designer-events.js';
-import { MessageBoxIcon, MessageBoxButtons } from '../src/types.js';
+import { bindDesignerWorkbookEvents } from '../lib/designer-events.ts';
+import { MessageBoxIcon, MessageBoxButtons } from '../lib/types.ts';
 
 const DV = GC.Spread.Sheets.DataValidation;
 

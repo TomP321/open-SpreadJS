@@ -11,7 +11,7 @@
  * suppressed). Same for switching back from Manual: resume WITHOUT recalculating.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): any {

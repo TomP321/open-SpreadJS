@@ -7,8 +7,8 @@
  * draws a distinguishable picture, and nothing throws on out-of-range indices.
  */
 import { describe, expect, it } from 'vitest';
-import { drawFilterGlyph, drawIconGlyph, drawIconSet } from '../src/features/glyphs.js';
-import { menuIcon } from '../src/features/menu-icons.js';
+import { drawFilterGlyph, drawIconGlyph, drawIconSet } from '../lib/features/glyphs.ts';
+import { menuIcon } from '../lib/features/menu-icons.ts';
 
 interface Logged { calls: { name: string; args: unknown[] }[] }
 

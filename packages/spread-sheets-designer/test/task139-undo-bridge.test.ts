@@ -9,7 +9,7 @@
  * `workbook.undoManager().undo()/redo()` while the JSON + stack are compared.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): any {

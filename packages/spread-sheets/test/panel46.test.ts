@@ -24,9 +24,9 @@
  *    rendered (probe panels46i/46j: 16 threads, 16 cards; footer hidden when nothing more
  *    scrolls). Adding a comment updates the panel automatically (probe panels46e). */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ContentType, textToBlocks, type IContentBlock } from '../src/threaded-comments.js';
-import { UserManager } from '../src/user-manager.js';
+import GC from '../lib/main.ts';
+import { ContentType, textToBlocks, type IContentBlock } from '../lib/threaded-comments.ts';
+import { UserManager } from '../lib/user-manager.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { ScenarioPanel } = GC.Spread.Sheets.Scenarios;

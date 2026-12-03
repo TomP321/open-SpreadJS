@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Data } from '../src/index.js';
+import { Data } from '../lib/main.ts';
 
 describe('Data manager foundation', () => {
   it('evaluates relative and absolute row references', async () => {

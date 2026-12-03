@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { Workbook } from '../src/workbook.js';
-import { ReportSheet } from '../src/report/index.js';
-import type { Worksheet } from '../src/worksheet.js';
+import { Workbook } from '../lib/workbook.ts';
+import { ReportSheet } from '../lib/report/index.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
 
 describe('ReportSheet parameter UI trial observations', () => {
   it('initializes the bound sheet and applies the callback value after an edit', () => {

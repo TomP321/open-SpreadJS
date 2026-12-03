@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { italianResources } from '../src/index.js';
+import { italianResources } from '../lib/main.ts';
 import { englishResources } from '@mescius/spread-sheets-designer';
 
 type Tree = Record<string, unknown>;
@@ -38,7 +38,7 @@ const enTree = englishResources as Tree;
 /* ------------------------------------------------------------------ scan ---- */
 
 function designerSources(): string[] {
-  const root = fileURLToPath(new URL('../../spread-sheets-designer/src', import.meta.url));
+  const root = fileURLToPath(new URL('../../spread-sheets-designer/lib', import.meta.url));
   const out: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir)) {

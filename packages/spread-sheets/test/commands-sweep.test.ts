@@ -5,8 +5,8 @@
 // 19.2.5 trial through its public API (probe .probe/api-sweep-probe.mjs, segments `cmd:*`,
 // `txn:*`, `comments:*`, `cf:*`, `tc:*`, `ts:*`, 2026-11-16) and is recorded per probe name.
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { CommandOptions } from '../src/commands.js';
+import GC from '../lib/main.ts';
+import type { CommandOptions } from '../lib/commands.ts';
 
 const { Workbook, Worksheet, Range } = GC.Spread.Sheets;
 const Commands = GC.Spread.Sheets.Commands;
@@ -175,7 +175,7 @@ describe('GC.Spread.Sheets.Commands transactions (trial probes txn:*)', () => {
     const sheet = wb.getActiveSheet();
     const command = {
       canUndo: true,
-      execute: (context: import('../src/workbook.js').Workbook, options: CommandOptions, isUndo: boolean) => {
+      execute: (context: import('../lib/workbook.ts').Workbook, options: CommandOptions, isUndo: boolean) => {
         if (isUndo) { Commands.undoTransaction(context, options); return true; }
         Commands.startTransaction(context, options);
         context.getSheetFromName(String(options.sheetName)).setValue(Number(options.row), Number(options.col), options.value);

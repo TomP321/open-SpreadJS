@@ -6,8 +6,8 @@
  * not move, and a multi-cell selection keeps the block (measured on `?side=official` `platform=win`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
-import { commitFormula } from '../src/designer-undo.js';
+import { Designer } from '../lib/main.ts';
+import { commitFormula } from '../lib/designer-undo.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): any {

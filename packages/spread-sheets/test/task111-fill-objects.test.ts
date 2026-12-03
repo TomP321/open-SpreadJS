@@ -6,7 +6,7 @@
  * semantics (90 = left→right, 0 = bottom→top, probed) and type 'path' is radial from the
  * focal point (From corner 0/0, From center 0.5/0.5). */
 import { describe, expect, it } from 'vitest';
-import { isFillObject, paintFillObject } from '../src/fill-objects.js';
+import { isFillObject, paintFillObject } from '../lib/fill-objects.ts';
 
 interface Call { op: string; args: unknown[] }
 

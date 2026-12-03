@@ -6,7 +6,7 @@
  * only ZZZ.) Right-clicking OUTSIDE the selection still re-anchors (TASK 106 evidence). */
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildContextItems, type ContextMenuState } from '../src/context-menu-items.js';
+import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
 
 /** Minimal stand-in for a core Worksheet (same shape as task156-context-menu-data.test.ts). */
 function fakeSheet(selections: { row: number; col: number; rowCount: number; colCount: number }[]): any {

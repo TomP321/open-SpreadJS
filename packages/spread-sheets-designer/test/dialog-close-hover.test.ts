@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = fs.readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+const css = fs.readFileSync(resolve(process.cwd(), 'lib/styles.css'), 'utf8');
 const minified = fs.readFileSync(resolve(process.cwd(), 'styles/gc.spread.sheets.designer.min.css'), 'utf8');
 
 describe('dialog close button hover (official: red with a white X)', () => {

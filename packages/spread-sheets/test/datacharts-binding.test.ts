@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilter, bindHierarchy, bindPlot, categoryKey, toNumber } from '../src/datacharts/binding.js';
+import { applyFilter, bindHierarchy, bindPlot, categoryKey, toNumber } from '../lib/datacharts/binding.ts';
 
 const ROWS: Record<string, unknown>[] = [
     { Region: 'East', Product: 'Juice', Category: 'Drinks', Sales: 140 },

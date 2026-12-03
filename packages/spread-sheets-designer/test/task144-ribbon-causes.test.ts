@@ -9,13 +9,13 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { executeDesignerBuiltin, executeDesignerSpecial } from '../src/designer-commands.js';
-import { cellTypeSettingTemplates } from '../src/dialogs/extra-templates.js';
-import { showSparklineDialog } from '../src/designer-shapes.js';
-import { SPARK_DIALOG_SPECS } from '../src/sparkline-dialog-specs.js';
-import { clearTableStyleOfSelection } from '../src/designer-custom-styles.js';
-import { showInsertChartDialog } from '../src/commands/insert.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { executeDesignerBuiltin, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { cellTypeSettingTemplates } from '../lib/dialogs/extra-templates.ts';
+import { showSparklineDialog } from '../lib/designer-shapes.ts';
+import { SPARK_DIALOG_SPECS } from '../lib/sparkline-dialog-specs.ts';
+import { clearTableStyleOfSelection } from '../lib/designer-custom-styles.ts';
+import { showInsertChartDialog } from '../lib/commands/insert.ts';
 
 const S = GC.Spread.Sheets as any;
 type Json = Record<string, any>;

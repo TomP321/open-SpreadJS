@@ -7,8 +7,8 @@
  * `.probe/t128-probe9.json`, `.probe/t128-probe10.json`, `.probe/t128-probe11.json`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../../spread-sheets/src/index.js';
-import { install } from '../src/install.js';
+import GC from '../../spread-sheets/lib/main.ts';
+import { install } from '../lib/install.ts';
 
 install(GC as never);
 

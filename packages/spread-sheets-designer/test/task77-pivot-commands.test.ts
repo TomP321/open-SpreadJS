@@ -13,13 +13,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerBuiltin, executeDesignerSpecial } from '../src/designer-commands.js';
-import { pivotFieldListFollowSelection } from '../src/designer-events.js';
+import { executeDesignerBuiltin, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { pivotFieldListFollowSelection } from '../lib/designer-events.ts';
 import {
   activatePivotAtPanelDrop, applyCalcFieldAdd, applyCalcFieldDelete, applyCalcFieldModify, applyCalcItemAdd, applyCalcItemDelete,
   calcFieldEntries, listPivotFormulas, moveCalcItem, showCalcItemSolveOrder, showCalculatedField,
   showCalculatedItem, showPivotTableOptions, showReportFilterPages, solveOrderEntries,
-} from '../src/pivot-designer.js';
+} from '../lib/pivot-designer.ts';
 
 // jsdom ships no 2D canvas backend; the List Formulas report auto-fits its formula column, so
 // the measurement path needs a stub (shared helper, TASK 95).

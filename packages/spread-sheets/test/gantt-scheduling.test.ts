@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Project, Task } from '../src/gantt/project';
-import type { Duration } from '../src/gantt/mapping';
-import { TaskDependency } from '../src/gantt/dependency';
-import { TaskbarStyleRule } from '../src/gantt/appearance';
-import { Calendar, CustomWorkWeek, WorkWeek } from '../src/gantt/calendar';
+import { Project, Task } from '../lib/gantt/project.ts';
+import type { Duration } from '../lib/gantt/mapping.ts';
+import { TaskDependency } from '../lib/gantt/dependency.ts';
+import { TaskbarStyleRule } from '../lib/gantt/appearance.ts';
+import { Calendar, CustomWorkWeek, WorkWeek } from '../lib/gantt/calendar.ts';
 
 // All expected values were observed through the public API of the 19.2.5 official trial
 // (apps/compare black-box runs) unless noted as an OpenSheets engine extension.

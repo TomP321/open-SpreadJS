@@ -13,7 +13,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
 
 function makeDesigner(): { d: any; sheet: any } {
   const workbook = new GC.Spread.Sheets.Workbook();

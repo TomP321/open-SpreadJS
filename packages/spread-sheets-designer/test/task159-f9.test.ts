@@ -10,7 +10,7 @@
  * ours stayed stale at 107).
  */
 import { describe, expect, it, vi } from 'vitest';
-import { designerKeyChord } from '../src/app-helpers.js';
+import { designerKeyChord } from '../lib/app-helpers.ts';
 
 function fakeEvent(key: string, target: any, shift = false): any {
   return { key, shiftKey: shift, ctrlKey: false, metaKey: false, altKey: false, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };

@@ -59,10 +59,10 @@ test('Excel format table matches both engines', async ({ page }) => {
 
 test('all public option defaults and event constants match the trial', async ({ page }) => {
   const workbook = JSON.parse(
-    await fs.readFile(path.resolve('../../packages/spread-sheets/src/workbook-defaults.json'), 'utf8'),
+    await fs.readFile(path.resolve('../../packages/spread-sheets/lib/workbook-defaults.json'), 'utf8'),
   );
   const worksheet = JSON.parse(
-    await fs.readFile(path.resolve('../../packages/spread-sheets/src/worksheet-defaults.json'), 'utf8'),
+    await fs.readFile(path.resolve('../../packages/spread-sheets/lib/worksheet-defaults.json'), 'utf8'),
   );
   await page.goto('/?scenario=empty');
   await page.waitForFunction(() => window.__compare?.ready);

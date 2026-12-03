@@ -8,11 +8,11 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { buildContextItems, type ContextMenuState } from '../src/context-menu-items.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
-import { commitDesignerReference, absoluteNameReference } from '../src/designer-state.js';
-import { isDefinedNameToken } from '../src/dialogs/GoToDialogs.js';
+import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
+import { commitDesignerReference, absoluteNameReference } from '../lib/designer-state.ts';
+import { isDefinedNameToken } from '../lib/dialogs/GoToDialogs.tsx';
 
 const r = (value: unknown): string => resolveText(value, englishResources);
 

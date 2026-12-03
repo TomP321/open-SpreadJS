@@ -10,8 +10,8 @@
  *  - the undo stack labels are `Designer.formatAsTable` (apply) and `tableToRange` (convert).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
-import { applyBuiltin } from '../src/commands/actions.js';
+import { Designer } from '../lib/main.ts';
+import { applyBuiltin } from '../lib/commands/actions.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): { d: any; sheet: any } {

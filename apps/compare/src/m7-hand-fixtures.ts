@@ -1,6 +1,6 @@
 /** Independently authored files. No reference-export bytes are used here. */
-import { readZip, writeZip } from '../../../packages/spread-sheets-io/src/zip.js';
-import { writeXlsx } from '../../../packages/spread-sheets-io/src/xlsx.js';
+import { readZip, writeZip } from '../../../packages/spread-sheets-io/lib/zip.ts';
+import { writeXlsx } from '../../../packages/spread-sheets-io/lib/xlsx.ts';
 export const handFixtureNames=['m7-hand-cell-types','m7-hand-shared-arrays','m7-hand-print-filter'] as const;
 export function handFixture(name:string):Uint8Array {
   if(name==='m7-hand-print-filter')return writeXlsx({names:[{name:'Total',formula:'Data!$B$2:$B$4'}],sheets:{Data:{name:'Data',rowCount:30,columnCount:8,data:{dataTable:{0:{0:{value:'Item'},1:{value:'Total'}},1:{0:{value:'A'},1:{value:10}},2:{0:{value:'B'},1:{value:20}},3:{0:{value:'C'},1:{value:30}}}},rowFilter:{range:{row:1,col:0,rowCount:3,colCount:2}},isProtected:true,protectionOptions:{allowEditObjects:false,allowEditScenarios:false,allowSelectLockedCells:true},printInfo:{printArea:"'Data'!$A$1:$B$4",printOptions:{horizontalCentered:'1',headings:'1'},pageMargins:{left:'0.5',right:'0.5',top:'0.75',bottom:'0.75',header:'0.3',footer:'0.3'},pageSetup:{orientation:'landscape',paperSize:'9',fitToWidth:'1',fitToHeight:'0'},headerFooter:{oddHeader:'&CReport',oddFooter:'&R&P'}}}}}).bytes;

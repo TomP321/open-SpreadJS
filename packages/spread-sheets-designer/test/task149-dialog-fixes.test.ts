@@ -6,12 +6,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { computeSpecialSelection, type GoToSpecialData } from '../src/dialogs/GoToDialogs.js';
-import { showGoToSpecial } from '../src/designer-data-dialogs.js';
-import { showDimensionDialog } from '../src/designer-sheet-dialogs.js';
-import { applyFormatCells } from '../src/commands/style-actions.js';
-import { applyPageSetupDraft, pageSetupDraft } from '../src/page-setup.js';
+import { Designer } from '../lib/designer.ts';
+import { computeSpecialSelection, type GoToSpecialData } from '../lib/dialogs/GoToDialogs.tsx';
+import { showGoToSpecial } from '../lib/designer-data-dialogs.ts';
+import { showDimensionDialog } from '../lib/designer-sheet-dialogs.ts';
+import { applyFormatCells } from '../lib/commands/style-actions.ts';
+import { applyPageSetupDraft, pageSetupDraft } from '../lib/page-setup.ts';
 
 /** The battery seed sheet: A1:C5 with the battery's `Data` sheet content. */
 function batterySheet(): { sheet: any; wb: any } {

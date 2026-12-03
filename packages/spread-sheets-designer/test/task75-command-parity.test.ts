@@ -3,10 +3,10 @@
  * both-sides `getCommand(name).execute(designer)` sweep on apps/designer-compare. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { builtinCommandSpecs } from '../src/commands/index.js';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { insertChartPreview, insertComboChart } from '../src/commands/insert.js';
-import { Designer } from '../src/designer.js';
+import { builtinCommandSpecs } from '../lib/commands/index.ts';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { insertChartPreview, insertComboChart } from '../lib/commands/insert.ts';
+import { Designer } from '../lib/designer.ts';
 
 describe('TASK 75 command parity (trial sweep)', () => {
   let sheet: any, d: any, workbook: any;

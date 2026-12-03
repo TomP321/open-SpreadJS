@@ -16,9 +16,9 @@
  */
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
-import { filterMenu } from '../src/features/filter-menu.js';
+import { filterMenu } from '../lib/features/filter-menu.ts';
 
 const { Workbook, Range, Style } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

@@ -9,8 +9,8 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createCommandMap } from '../src/commands/index.js';
-import { DesignerIcon, hasIcon } from '../src/icons.js';
+import { createCommandMap } from '../lib/commands/index.ts';
+import { DesignerIcon, hasIcon } from '../lib/icons.tsx';
 
 const map = createCommandMap() as Record<string, any>;
 

@@ -5,8 +5,8 @@ import {
   collectRefs,
   parseFormula,
   translateRefs,
-} from '../../src/calc/parser.js';
-import { numberToText, parseNumberText, CalcError } from '../../src/calc/values.js';
+} from '../../lib/calc/parser.ts';
+import { numberToText, parseNumberText, CalcError } from '../../lib/calc/values.ts';
 
 describe('formula parser', () => {
   it('applies Excel operator precedence', () => {

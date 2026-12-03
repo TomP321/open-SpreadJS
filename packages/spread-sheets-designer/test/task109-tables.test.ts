@@ -16,8 +16,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { showInsertTable } from '../src/designer-data-dialogs.js';
-import { applyTableCell } from '../src/commands/data-actions.js';
+import { showInsertTable } from '../lib/designer-data-dialogs.ts';
+import { applyTableCell } from '../lib/commands/data-actions.ts';
 
 const ROWS = [
   ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],

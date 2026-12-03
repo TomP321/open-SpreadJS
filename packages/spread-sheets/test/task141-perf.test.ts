@@ -11,7 +11,7 @@
  *    already built — a 10k x 20 block copy on the page went 33 s -> 8.4 s (TASK 119: 9.0 s).
  */
 import { expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const SS = GC.Spread.Sheets;
 

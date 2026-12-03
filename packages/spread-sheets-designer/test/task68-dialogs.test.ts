@@ -16,16 +16,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerCommand, executeDesignerSpecial } from '../src/designer-commands.js';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { showInsertCellsDialog, showDeleteCellsDialog } from '../src/designer-dialogs.js';
-import { showDefaultDimensionDialog, showDimensionDialog, showProtectSheet } from '../src/designer-sheet-dialogs.js';
+import { executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { showInsertCellsDialog, showDeleteCellsDialog } from '../lib/designer-dialogs.ts';
+import { showDefaultDimensionDialog, showDimensionDialog, showProtectSheet } from '../lib/designer-sheet-dialogs.ts';
 import {
   showGoalSeek, showInsertSlicerDialog, showInsertTable, showNewName, showSubtotal, showTextToColumns,
-} from '../src/designer-data-dialogs.js';
-import { showBarcodeDialog, showChartCommandDialog } from '../src/designer-shapes.js';
-import { addCellState, showManageCellStatesDialog } from '../src/designer-custom-styles.js';
-import { showPageSetup } from '../src/designer-print.js';
+} from '../lib/designer-data-dialogs.ts';
+import { showBarcodeDialog, showChartCommandDialog } from '../lib/designer-shapes.ts';
+import { addCellState, showManageCellStatesDialog } from '../lib/designer-custom-styles.ts';
+import { showPageSetup } from '../lib/designer-print.ts';
 
 function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
   const sheet = workbook.getActiveSheet();

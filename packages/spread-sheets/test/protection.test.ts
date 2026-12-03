@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Worksheet } = GC.Spread.Sheets;
 
@@ -114,7 +114,7 @@ describe('worksheet password protection', () => {
   });
 
   it('empty-password verifier pair verifies instantly for the empty password', async () => {
-    const { hashSheetPassword, verifySheetPassword } = await import('../src/protection.js');
+    const { hashSheetPassword, verifySheetPassword } = await import('../lib/protection.ts');
     const pair = hashSheetPassword('');
     expect(verifySheetPassword('', pair.saltValue, pair.hashValue)).toBe(true);
     expect(verifySheetPassword('x', pair.saltValue, pair.hashValue)).toBe(false);

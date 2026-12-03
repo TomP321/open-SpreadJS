@@ -7,8 +7,8 @@
  * Paired UI gate: `apps/designer-compare/test/task112-shortcuts.spec.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Interaction } from '../src/interaction.js';
+import GC from '../lib/main.ts';
+import type { Interaction } from '../lib/interaction.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

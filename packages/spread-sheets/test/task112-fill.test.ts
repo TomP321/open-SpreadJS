@@ -5,7 +5,7 @@
  * `apps/designer-compare/test/task112-shortcuts.spec.ts` ("Ctrl+D fills down and Ctrl+R fills right").
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 

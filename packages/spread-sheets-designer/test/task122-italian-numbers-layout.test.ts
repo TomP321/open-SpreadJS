@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { statusNumber, cultureDecimalSeparator } from '../src/status-bar.js';
-import { plainNumberText } from '../src/dialogs/FormatDialog.js';
+import { statusNumber, cultureDecimalSeparator } from '../lib/status-bar.tsx';
+import { plainNumberText } from '../lib/dialogs/FormatDialog.tsx';
 
 describe('culture-aware number text (TASK 122)', () => {
   it('statusNumber keeps the plain 10-significant-digit format without a separator', () => {
@@ -42,7 +42,7 @@ describe('culture-aware number text (TASK 122)', () => {
 });
 
 describe('Italian label-fit layout (TASK 122)', () => {
-  const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8');
+  const css = readFileSync(fileURLToPath(new URL('../lib/styles.css', import.meta.url)), 'utf8');
   it.each([
     'ribbon.orientation',
     'ribbon.formulaMathTrig',

@@ -10,9 +10,9 @@
  *    Remove Hyperlink (the trial's exact rows, at the same place, in that order).
  */
 import { describe, expect, it, vi } from 'vitest';
-import { buildContextItems, type ContextMenuState } from '../src/context-menu-items.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 const r = (value: unknown): string => resolveText(value, englishResources);
 

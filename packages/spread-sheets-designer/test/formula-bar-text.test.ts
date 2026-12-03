@@ -7,10 +7,10 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { DesignerContext } from '../src/store.js';
-import { FormulaBar } from '../src/app.js';
-import { installFormulaCommit, commitFormula } from '../src/designer-undo.js';
-import { extendView, type SheetInternals } from '../src/core-internals.js';
+import { DesignerContext } from '../lib/store.ts';
+import { FormulaBar } from '../lib/app.tsx';
+import { installFormulaCommit, commitFormula } from '../lib/designer-undo.ts';
+import { extendView, type SheetInternals } from '../lib/core-internals.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });

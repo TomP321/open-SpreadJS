@@ -5,7 +5,7 @@
 // Every expected value below was measured on the official 19.2.5 Designer build by that battery;
 // the battery key is cited per assertion.
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './helpers/canvas-stub.js';
 
 const { Workbook, Style } = GC.Spread.Sheets;

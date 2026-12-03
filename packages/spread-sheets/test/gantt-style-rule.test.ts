@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TaskbarStyleRule } from '../src/gantt/appearance.js';
+import { TaskbarStyleRule } from '../lib/gantt/appearance.ts';
 
 describe('Gantt taskbar style rules', () => {
   it('uses the trial base rule behavior and serializes its settings', () => {

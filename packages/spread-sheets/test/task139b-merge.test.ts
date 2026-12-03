@@ -17,7 +17,7 @@
  *    every target, and a one-row / one-column selection takes its source from OUTSIDE the block.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook, Range, Style, Events, Fill } = GC.Spread.Sheets;

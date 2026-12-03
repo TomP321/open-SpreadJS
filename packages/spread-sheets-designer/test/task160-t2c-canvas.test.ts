@@ -10,8 +10,8 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { DesignerContext } from '../src/store.js';
-import { TextToColumnsWizard, textToColumnsDataFromSelection } from '../src/dialogs/DataDialogs.js';
+import { DesignerContext } from '../lib/store.ts';
+import { TextToColumnsWizard, textToColumnsDataFromSelection } from '../lib/dialogs/DataDialogs.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });

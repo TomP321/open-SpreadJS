@@ -7,8 +7,8 @@
 // add-on only); its expected behaviour is derived from the public core d.ts
 // contract, recorded in docs/STATUS.md.
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { registerFileParser, type IoFileParser } from '../src/io-core.js';
+import GC from '../lib/main.ts';
+import { registerFileParser, type IoFileParser } from '../lib/io-core.ts';
 
 // jsdom ships no 2D canvas backend; the autoFit measurement path needs one.
 function stubCanvas2d(): void {

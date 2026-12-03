@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { attrs, children, escapeXml, parseXml, textOf, unescapeXml } from '../src/xml.js';
-import { readZip, writeZip, xmlFile } from '../src/zip.js';
-import { cellPosition, resolvePart, shiftFormula } from '../src/common.js';
-import { builtinFormats, colorXml, isDateFormat, readColor, readStyles, readTheme, StyleWriter, themeXml, tintColor } from '../src/styles.js';
+import { attrs, children, escapeXml, parseXml, textOf, unescapeXml } from '../lib/xml.ts';
+import { readZip, writeZip, xmlFile } from '../lib/zip.ts';
+import { cellPosition, resolvePart, shiftFormula } from '../lib/common.ts';
+import { builtinFormats, colorXml, isDateFormat, readColor, readStyles, readTheme, StyleWriter, themeXml, tintColor } from '../lib/styles.ts';
 describe('independent XML and OPC layer',()=>{
   it('round-trips Unicode, XML entities, literal entity strings and carriage returns',()=>{const value='😀 <&> "\'\r &amp;';expect(unescapeXml(escapeXml(value))).toBe(value);expect(textOf(parseXml('<a:x xmlns:a="u">a<![CDATA[<&]]><a:t>&#x1f600;</a:t></a:x>'))).toBe('a<&😀');expect(attrs(' a="x&amp;y" b=\'a"b\'')).toEqual({a:'x&y',b:'a"b'});});
   it('rejects DTDs and unbalanced XML',()=>{expect(()=>parseXml('<!DOCTYPE a [<!ENTITY e SYSTEM "x">]><a/>')).toThrow();expect(()=>parseXml('<a><b></a>')).toThrow();expect(()=>parseXml('<a>')).toThrow();});

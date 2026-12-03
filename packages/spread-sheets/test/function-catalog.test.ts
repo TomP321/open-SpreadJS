@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import '../src/calc/engine.js';
-import { functionCatalog } from '../src/calc/function-catalog.js';
-import { FormulaHints, builtinHintNames } from '../src/features/formula-hints.js';
-import type { Workbook } from '../src/model.js';
+import '../lib/calc/engine.ts';
+import { functionCatalog } from '../lib/calc/function-catalog.ts';
+import { FormulaHints, builtinHintNames } from '../lib/features/formula-hints.ts';
+import type { Workbook } from '../lib/model.ts';
 
 describe('function catalog', () => {
   it.each([

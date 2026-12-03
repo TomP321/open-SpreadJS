@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { pasteClipboard, type PasteOptions } from '../src/commands/actions.js';
+import { pasteClipboard, type PasteOptions } from '../lib/commands/actions.ts';
 
 /** A sheet with a formula cell, a styled cell and a comment; the clipboard points at A1:C1. */
 function setup(): { designer: any; sheet: any } {

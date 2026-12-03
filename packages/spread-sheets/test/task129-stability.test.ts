@@ -9,11 +9,11 @@
  * repaint and no live observer may survive.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import type { CommandOptions } from '../src/commands.js';
-import { cachedImage, _cachedImageCount } from '../src/features/image-cache.js';
-import { fontMetrics, _fontMetricsCacheSize } from '../src/rendering-geometry.js';
-import { ModelShape } from '../src/features/shapes.js';
+import GC from '../lib/main.ts';
+import type { CommandOptions } from '../lib/commands.ts';
+import { cachedImage, _cachedImageCount } from '../lib/features/image-cache.ts';
+import { fontMetrics, _fontMetricsCacheSize } from '../lib/rendering-geometry.ts';
+import { ModelShape } from '../lib/features/shapes.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 stubCanvas2d();

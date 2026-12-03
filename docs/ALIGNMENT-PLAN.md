@@ -793,12 +793,44 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Evidenza: Tutti i pacchetti usano src/index.ts(x), playground apps/playground; import locali spesso .js (src/index.ts core) anziché .ts/.tsx come esempi Sensei; barrel aggregati.
 - Azione: Separare lib e playground src per pacchetto o soluzione workspace approvata; named barrel esplicito con tipi separati, import estesi, spostare test/entry preservando confini.
 - Criterio di accettazione: Inventario export e compilazione; nessun import lib → src; test verdi.
 - Dipende da: STD-01
 - Rischi/note: breaking, bump major
+
+- Esecuzione: applicata B2 ai 19 workspace pubblicabili mediante `git mv` dei 443 file tracciati da `src/` a `lib/`. Tutti gli entry sono `lib/main.ts` o `lib/main.tsx`; i barrel di core e wrapper ri-esportano esplicitamente i moduli implementativi, il Designer enumera separatamente tutti i valori e tipi di `types.ts`. I 12 add-on di sola registrazione rimangono entry con side effect, senza introdurre export. I default esistenti restano fino a STD-03, come da B1/B3; nessuna modifica dell'interfaccia consumer, del manifest o del lockfile. JSDoc sistematico e suddivisione delle implementazioni restano a STD-11/STD-07.
+- Aggiornati meccanicamente import/export relativi con estensioni reali `.ts`/`.tsx`, riferimenti alle sorgenti nei generatori, benchmark, fixture, app e configurazioni (solo path, conservando output ESM/CJS/IIFE e nomi dei file, incluso `index.*` del wrapper React). Negli stessi test caricati gli stessi moduli, fixture JSON, CSS e sorgenti con i nuovi percorsi; anche le scansioni sorgente conservano il medesimo albero e le stesse asserzioni, soglie e scenari. Registrata l'eccezione del playground condiviso in `docs/ALIGNMENT-EXCEPTIONS.md`.
+- Inventario: confronto AST degli export dei 19 entry prima/dopo identico (78 voci fra valori, tipi e default); zero `export *` nei barrel pubblici. Controllo AST su 428 file TS/TSX: 1.993 import/re-export locali con target reale, zero non risolti e zero dipendenze da `src/`. Tutti 178 i riferimenti a target e prefissi degli export map, main/module/types dei 19 manifest risultano presenti dopo build. Nessun manifest, subpath o versione cambiati.
+- Verifica build: `npm run build` exit 0, inclusi i workspace app/example; avvisi preesistenti di bundling, nessun server avviato. Coverage API e drop-in riservati al supervisore.
+- Verifiche finali: `npm run typecheck`, `npm run lint` exit 0. Prima e dopo la migrazione, `npm test --workspaces --if-present -- --maxWorkers=4` exit 0, nessun retry; 23 workspace, 417 file/8.378 test passati, 1 file/test saltato già in baseline. Conteggi identici per workspace (B2):
+
+| Workspace | File prima → dopo | Test prima → dopo |
+|---|---:|---:|
+| @opensheets/spread-sheets | 256 + 1 skip → 256 + 1 skip | 6768 + 1 skip → 6768 + 1 skip |
+| @opensheets/spread-sheets-react | 2 → 2 | 10 → 10 |
+| @opensheets/compat | 4 → 4 | 255 → 255 |
+| @opensheets/spread-sheets-barcode | 2 → 2 | 6 → 6 |
+| @opensheets/spread-sheets-charts | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-designer | 125 → 125 | 1106 → 1106 |
+| @opensheets/spread-sheets-designer-react | 1 → 1 | 1 → 1 |
+| @opensheets/spread-sheets-designer-resources-en | 1 → 1 | 2 → 2 |
+| @opensheets/spread-sheets-designer-resources-it | 3 → 3 | 125 → 125 |
+| @opensheets/spread-sheets-ganttsheet | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-io | 10 → 10 | 55 → 55 |
+| @opensheets/spread-sheets-languagepackages | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-pdf | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-pivot-addon | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-print | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-reportsheet-addon | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-resources-it | 1 → 1 | 6 → 6 |
+| @opensheets/spread-sheets-shapes | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-slicers | 1 → 1 | 4 → 4 |
+| @opensheets/spread-sheets-tablesheet | 1 → 1 | 4 → 4 |
+| @opensheets/compare | 2 → 2 | 4 → 4 |
+| @opensheets/designer-compare | 0 → 0 | 0 → 0 |
+| @opensheets/playground | 0 → 0 | 0 → 0 |
 
 ### STD-03 – Eliminare default export pubblico
 - Categoria: STD

@@ -6,7 +6,7 @@
  * dropped the rest — pinned here so the full list never gets truncated again.
  */
 import { describe, expect, it } from 'vitest';
-import { SUBTOTAL_ITEMS } from '../src/pivot-designer.js';
+import { SUBTOTAL_ITEMS } from '../lib/pivot-designer.ts';
 
 describe('TASK 120: Value Field Settings subtotal list keeps every trial entry', () => {
   it("has the trial's 11 items, in the trial's order", () => {

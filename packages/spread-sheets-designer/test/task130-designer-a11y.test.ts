@@ -15,9 +15,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { DesignerContext } from '../src/store.js';
-import { FormulaBar } from '../src/app.js';
-import { DropdownControl, ComboBoxControl, ColorPickerControl } from '../src/ribbon/controls.js';
+import { DesignerContext } from '../lib/store.ts';
+import { FormulaBar } from '../lib/app.tsx';
+import { DropdownControl, ComboBoxControl, ColorPickerControl } from '../lib/ribbon/controls.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
@@ -140,7 +140,7 @@ describe('TASK 130 dialog ARIA', () => {
   it('dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official)', async () => {
     const { readFile } = await import('node:fs/promises');
     const path = await import('node:path');
-    const base = path.join(process.cwd(), 'src', 'dialogs');
+    const base = path.join(process.cwd(), 'lib', 'dialogs');
     const dialog = await readFile(path.join(base, 'DialogHost.tsx'), 'utf8');
     // The rendered attributes are checked behaviourally in the browser probes; here we lock
     // the source contract so a future edit cannot re-introduce the extra aria-modal.

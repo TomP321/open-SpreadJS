@@ -4,13 +4,13 @@
  * key cited per expectation). These are the option sets every dialog combo must offer.
  */
 import { describe, expect, it } from 'vitest';
-import { BUTTON_COMMANDS, IMAGE_TYPES } from '../src/dialogs/FormatDialog.js';
-import { CF_SCALE_TYPE_OPTIONS, CF_SCALE_TYPES } from '../src/dialogs/ConditionalFormattingDialogs.js';
-import { hfPresets } from '../src/dialogs/InsertDialogs.js';
-import { PAPER_ITEMS } from '../src/page-setup.js';
-import { cultureDateLabel } from '../src/dialogs/InsertDialogs.js';
-import { nameFilters } from '../src/defined-names.js';
-import { fontSizes } from '../src/commands/style-actions.js';
+import { BUTTON_COMMANDS, IMAGE_TYPES } from '../lib/dialogs/FormatDialog.tsx';
+import { CF_SCALE_TYPE_OPTIONS, CF_SCALE_TYPES } from '../lib/dialogs/ConditionalFormattingDialogs.tsx';
+import { hfPresets } from '../lib/dialogs/InsertDialogs.tsx';
+import { PAPER_ITEMS } from '../lib/page-setup.ts';
+import { cultureDateLabel } from '../lib/dialogs/InsertDialogs.tsx';
+import { nameFilters } from '../lib/defined-names.ts';
+import { fontSizes } from '../lib/commands/style-actions.ts';
 
 describe('Format Cells / Cell Button combos (enum/format-cells Cell Button)', () => {
   it('Image Type offers the trial 16 entries with trial spellings', () => {

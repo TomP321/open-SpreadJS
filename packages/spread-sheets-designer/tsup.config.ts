@@ -1,6 +1,6 @@
 export default [
   {
-    entry: { 'gc.spread.sheets.designer': 'src/index.ts' },
+    entry: { 'gc.spread.sheets.designer': 'lib/main.ts' },
     format: ['esm', 'cjs'],
     outExtension: ({ format }: { format: string }) => ({ js: format === 'esm' ? '.esm.js' : '.cjs' }),
     clean: false,
@@ -13,7 +13,7 @@ export default [
     noExternal: ['react', 'react-dom', 'scheduler'],
   },
   {
-    entry: { 'gc.spread.sheets.designer.all': 'src/browser.ts' },
+    entry: { 'gc.spread.sheets.designer.all': 'lib/browser.ts' },
     format: ['iife'],
     outExtension: () => ({ js: '.min.js' }),
     minify: true,

@@ -23,9 +23,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { deleteSheetAt, hideSheetOfTab, insertSheetAt } from '../src/context-menu-items.js';
-import { Designer } from '../src/designer.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { deleteSheetAt, hideSheetOfTab, insertSheetAt } from '../lib/context-menu-items.ts';
+import { Designer } from '../lib/designer.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function book(): { wb: any } {

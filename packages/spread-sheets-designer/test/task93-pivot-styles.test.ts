@@ -12,12 +12,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerSpecial } from '../src/designer-commands.js';
+import { executeDesignerSpecial } from '../lib/designer-commands.ts';
 import {
   deletePivotTheme, duplicatePivotTheme, pivotThemeDraft,
   PIVOT_STYLE_TEMPLATE, setDefaultPivotTheme, showNewPivotTableStyleDialog,
-} from '../src/designer-custom-styles.js';
-import { buildPivotTheme, customPivotThemeTiles, emptyTableElementStyle } from '../src/dialogs/TableStyleDialogs.js';
+} from '../lib/designer-custom-styles.ts';
+import { buildPivotTheme, customPivotThemeTiles, emptyTableElementStyle } from '../lib/dialogs/TableStyleDialogs.tsx';
 import { stubCanvas2d } from './canvas-stub.js';
 
 stubCanvas2d();

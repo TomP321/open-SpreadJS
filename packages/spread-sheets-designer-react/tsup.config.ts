@@ -8,14 +8,14 @@
 import path from 'node:path';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const shims = (name: string) => path.join(HERE, 'src', 'umd-shims', name);
+const shims = (name: string) => path.join(HERE, 'lib', 'umd-shims', name);
 
 const scriptTag = (entryName: string, minify: boolean) => ({
   // Script-tag build: React and the Designer are page globals
   // (`window.React`, `window.GC.Spread.Sheets.Designer`); the bundle installs
   // the components on `GC.Spread.Sheets.Designer.React` (the v19 docs no
   // longer name a global; see docs/STATUS.md GAP-52-3).
-  entry: { [entryName]: 'src/index.tsx' },
+  entry: { [entryName]: 'lib/main.tsx' },
   format: ['iife'],
   globalName: '__openSheetsDesignerReactUMD',
   target: 'es2022',
@@ -40,7 +40,7 @@ const scriptTag = (entryName: string, minify: boolean) => ({
 
 export default [
   {
-    entry: { 'gc.spread.sheets.designer.react': 'src/index.tsx' },
+    entry: { 'gc.spread.sheets.designer.react': 'lib/main.tsx' },
     format: ['esm', 'cjs'],
     outExtension: ({ format }: { format: string }) => ({ js: format === 'esm' ? '.esm.js' : '.cjs' }),
     dts: true,

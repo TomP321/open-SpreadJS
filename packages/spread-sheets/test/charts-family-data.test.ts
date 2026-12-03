@@ -8,7 +8,7 @@
  * .probe/chart-comparison/f3).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 

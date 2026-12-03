@@ -11,7 +11,7 @@
  * The Designer renders the alerts through the renderer-level `tabRenameError` hook; the bare core
  * just closes the editor — the hook is asserted here. */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

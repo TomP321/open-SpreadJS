@@ -8,7 +8,7 @@
  * (out of range, scrolled past the band start, or below/right of the viewport).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

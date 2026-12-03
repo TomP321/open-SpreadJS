@@ -10,11 +10,11 @@
  * statistics group hides when Count < 2.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { statusNumber } from '../src/features/controls.js';
-import type { StatusBar } from '../src/features/controls.js';
-import type { Worksheet } from '../src/worksheet.js';
-import { _resetResourceCache } from '../src/localization.js';
+import GC from '../lib/main.ts';
+import { statusNumber } from '../lib/features/controls.ts';
+import type { StatusBar } from '../lib/features/controls.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
+import { _resetResourceCache } from '../lib/localization.ts';
 
 const StatusBarNs = GC.Spread.Sheets.StatusBar;
 

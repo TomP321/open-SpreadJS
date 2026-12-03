@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TaskDependency } from '../src/gantt/dependency.js';
-import { Collection } from '../src/gantt/collection.js';
+import { TaskDependency } from '../lib/gantt/dependency.ts';
+import { Collection } from '../lib/gantt/collection.ts';
 
 describe('Gantt collection', () => {
   it('keeps the ordered live array and supports rule lookup and edits', () => {

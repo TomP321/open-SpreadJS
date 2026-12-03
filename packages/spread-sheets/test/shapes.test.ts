@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /* Shapes: collection API, naming, camera/form controls, JSON round-trip and grouping. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Shape, ShapeControl, ShapeFill, ShapeLine } from '../src/features/shapes.js';
-import { autoShapeTypeName } from '../src/features/shapes.js';
-import type { Worksheet } from '../src/model.js';
+import GC from '../lib/main.ts';
+import type { Shape, ShapeControl, ShapeFill, ShapeLine } from '../lib/features/shapes.ts';
+import { autoShapeTypeName } from '../lib/features/shapes.ts';
+import type { Worksheet } from '../lib/model.ts';
 
 const Shapes = GC.Spread.Sheets.Shapes;
 

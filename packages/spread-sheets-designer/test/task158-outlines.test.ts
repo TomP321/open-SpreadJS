@@ -13,7 +13,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
 
-import { designerOutlineChord } from '../src/app-helpers.js';
+import { designerOutlineChord } from '../lib/app-helpers.ts';
 
 const S = GC.Spread.Sheets as any;
 
@@ -91,7 +91,7 @@ describe('TASK 158: Subtotal guard (trial parity)', () => {
   it('answers the trial message box for a single-row selection and opens no dialog', async () => {
     const { d, sheet } = makeDesigner();
     sheet.setSelection(0, 0, 1, 1, S.SheetArea.viewport);
-    const { showSubtotal } = await import('../src/designer-data-dialogs.js');
+    const { showSubtotal } = await import('../lib/designer-data-dialogs.ts');
     showSubtotal(d);
     expect(d.dialogs).toBe(0);
     expect(d.messages).toHaveLength(1);
@@ -102,7 +102,7 @@ describe('TASK 158: Subtotal guard (trial parity)', () => {
   it('opens the dialog when the selection spans more than one row', async () => {
     const { d, sheet } = makeDesigner();
     sheet.setSelection(0, 0, 5, 2, S.SheetArea.viewport);
-    const { showSubtotal } = await import('../src/designer-data-dialogs.js');
+    const { showSubtotal } = await import('../lib/designer-data-dialogs.ts');
     showSubtotal(d);
     expect(d.messages).toHaveLength(0);
     expect(d.dialogs).toBe(1);

@@ -5,7 +5,7 @@
  * Ctrl chord on the same physical key still fires on a Windows page. */
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { designerKeyChord } from '../src/app-helpers.js';
+import { designerKeyChord } from '../lib/app-helpers.ts';
 
 interface ChordRecorder {
   calls: string[];

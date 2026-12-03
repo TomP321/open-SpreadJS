@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { computeCommandState } from '../src/designer-state.js';
+import { computeCommandState } from '../lib/designer-state.ts';
 
 /** Minimal Designer stub; computeCommandState only reads these members (TASK 51). */
 function makeDesigner(): any {

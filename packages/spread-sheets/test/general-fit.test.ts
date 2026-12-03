@@ -5,8 +5,8 @@
  * are compared with the trial in `apps/designer-compare/test/general-fit-t91.spec.ts`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { generalFitText, generalNumberText } from '../src/general-fit.js';
+import GC from '../lib/main.ts';
+import { generalFitText, generalNumberText } from '../lib/general-fit.ts';
 
 const { CultureManager } = GC.Spread.Common;
 const { GeneralFormatter } = GC.Spread.Formatter;

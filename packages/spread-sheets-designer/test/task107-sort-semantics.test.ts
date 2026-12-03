@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
 
 const DATA = [
   ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],

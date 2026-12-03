@@ -3,10 +3,10 @@
  * hit-testing, click-to-filter, ctrl multi-select, clear button, and the
  * DOM-hosted ItemSlicer / DOMTableSlicer flavours. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { hitTest } from '../src/features/slicers/view.js';
-import { slicerLayout } from '../src/features/slicers/paint.js';
-import { DOMTableSlicer, ItemSlicer, TableSlicerData } from '../src/features/slicers/index.js';
+import GC from '../lib/main.ts';
+import { hitTest } from '../lib/features/slicers/view.ts';
+import { slicerLayout } from '../lib/features/slicers/paint.ts';
+import { DOMTableSlicer, ItemSlicer, TableSlicerData } from '../lib/features/slicers/index.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<string, string>;
@@ -249,7 +249,7 @@ describe('slicer painting', () => {
 
   it('item text is ellipsised against the trial right reserve', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer } = await import('../src/features/slicers/paint.js');
+    const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
     const { ctx, texts } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
       items: [{ text: 'Washington', value: 'Washington', selected: true, noData: false }],
@@ -264,7 +264,7 @@ describe('slicer painting', () => {
 
   it('text centre follows the trial formula per row', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer } = await import('../src/features/slicers/paint.js');
+    const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
     const { ctx, texts } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
       items: [
@@ -285,8 +285,8 @@ describe('slicer painting', () => {
     // Trial hover scan: amber item top inner ring #c9be7f (border mixed with the
     // FIRST stop) and bottom inner ring #cac7c5 (border mixed with the LAST stop).
     const { wb, slicer } = makeHarness();
-    const { paintSlicer } = await import('../src/features/slicers/paint.js');
-    const { mixHex } = await import('../src/features/slicers/paint.js');
+    const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
+    const { mixHex } = await import('../lib/features/slicers/paint.ts');
     const style = slicer.resolvedStyle();
     style.selectedItemWithDataStyle({
       backColor: { degree: 90, stops: [{ position: 0, color: '#f8e26b' }, { position: 1, color: '#fcf6eb' }] },
@@ -313,8 +313,8 @@ describe('slicer painting', () => {
 
   it('the header separator follows headerStyle.borderBottom mixed 50% with white', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer, mixHex } = await import('../src/features/slicers/paint.js');
-    const { resolveSlicerColor } = await import('../src/features/slicers/styles.js');
+    const { paintSlicer, mixHex } = await import('../lib/features/slicers/paint.ts');
+    const { resolveSlicerColor } = await import('../lib/features/slicers/styles.ts');
     const { ctx, rects } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
       items: [], hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
@@ -322,7 +322,7 @@ describe('slicer painting', () => {
     });
     // Light1: borderBottom "Accent 1" → #adcdea in the browser 2013 palette
     // (mix 50%), token-driven so other styles follow their own accent.
-    const { SLICER_HEADER_HEIGHT } = await import('../src/features/slicers/types.js');
+    const { SLICER_HEADER_HEIGHT } = await import('../lib/features/slicers/types.ts');
     const accent1 = String(resolveSlicerColor('Accent 1'));
     const line = rects.find(r => r.y === SLICER_HEADER_HEIGHT - 1 && r.h === 2 && r.x === 9);
     expect(line?.color).toBe(mixHex(accent1, '#ffffff', 0.5));
@@ -331,7 +331,7 @@ describe('slicer painting', () => {
 
   it('items are clipped to the list area ending at height-12 (trial)', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer } = await import('../src/features/slicers/paint.js');
+    const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
     const { ctx, clips } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
       items: [{ text: 'A', value: 'A', selected: true, noData: false }],
@@ -350,7 +350,7 @@ describe('slicer painting', () => {
 
   it('paints item buttons with the resolved built-in style colours (slot keys must match)', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer } = await import('../src/features/slicers/paint.js');
+    const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
     const fills: string[] = [];
     const strokes: string[] = [];
     const recorder = {

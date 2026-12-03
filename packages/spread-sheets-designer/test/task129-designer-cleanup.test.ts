@@ -11,8 +11,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { globalEvents } from '../src/designer-registry.js';
+import { Designer } from '../lib/designer.ts';
+import { globalEvents } from '../lib/designer-registry.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 // The Designer builds a Workbook with its canvas renderer; jsdom has no 2D backend.

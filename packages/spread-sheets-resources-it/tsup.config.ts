@@ -1,6 +1,6 @@
 export default [
   {
-    entry: { index: 'src/index.ts' },
+    entry: { index: 'lib/main.ts' },
     format: ['esm', 'cjs'],
     external: ['@mescius/spread-sheets'],
     target: 'es2022',
@@ -8,7 +8,7 @@ export default [
   },
   {
     // Script-tag bundle under the official resources-package file name.
-    entry: { 'gc.spread.sheets.resources.it': 'src/browser.ts' },
+    entry: { 'gc.spread.sheets.resources.it': 'lib/browser.ts' },
     format: ['iife'],
     esbuildOptions(options: { external?: string[] }) { options.external = ['@mescius/spread-sheets']; },
     outExtension: () => ({ js: '.min.js' }),

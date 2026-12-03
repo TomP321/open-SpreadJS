@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AxisLayout, SparseGrid } from '../src/structures.js';
+import { AxisLayout, SparseGrid } from '../lib/structures.ts';
 describe('sparse structures', () => {
   it('allocates cells only, reclaims empty chunks and shifts across chunk boundaries', () => {
     const grid = new SparseGrid<string>();

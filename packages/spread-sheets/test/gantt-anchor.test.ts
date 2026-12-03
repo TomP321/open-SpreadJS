@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Project, Task } from '../src/gantt/project';
-import { TaskDependency } from '../src/gantt/dependency';
-import type { Duration } from '../src/gantt/mapping';
+import { Project, Task } from '../lib/gantt/project.ts';
+import { TaskDependency } from '../lib/gantt/dependency.ts';
+import type { Duration } from '../lib/gantt/mapping.ts';
 
 /**
  * Scheduling behaviour transcribed from black-box runs of the 19.2.5 official trial

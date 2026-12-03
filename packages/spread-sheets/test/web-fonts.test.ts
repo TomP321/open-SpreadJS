@@ -2,8 +2,8 @@
 // User request 2026-11-24: on a Mac without Office the cells drew a serif face. Where Calibri is missing the core adds a
 // metric-compatible "Calibri" FontFace (renamed Carlito subset) and repaints when it has loaded.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { _resetCalibriFallback, DEFAULT_CELL_FACES, ensureCalibriFallback, hasCalibri, watchWebFonts } from '../src/features/web-fonts.js';
-import { CALIBRI_FALLBACK_BOLD, CALIBRI_FALLBACK_REGULAR } from '../src/features/web-fonts-data.js';
+import { _resetCalibriFallback, DEFAULT_CELL_FACES, ensureCalibriFallback, hasCalibri, watchWebFonts } from '../lib/features/web-fonts.ts';
+import { CALIBRI_FALLBACK_BOLD, CALIBRI_FALLBACK_REGULAR } from '../lib/features/web-fonts-data.ts';
 
 /** A canvas whose text width depends on the family only when `calibri` is installed. */
 function fakeCanvas(calibri: boolean) {

@@ -4,10 +4,10 @@
  * through the public API by the black-box probe (.probe/api-sweep-probe.mjs).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import type { Workbook } from '../src/workbook.js';
-import type { Function as SparklineFunctionObject } from '../src/calc/functions-api.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import type { Workbook } from '../lib/workbook.ts';
+import type { Function as SparklineFunctionObject } from '../lib/calc/functions-api.ts';
 
 function SparklineNamespace(): Record<string, unknown> {
   return GC.Spread.Sheets.Sparklines as unknown as Record<string, unknown>;
@@ -509,8 +509,8 @@ describe('sparkline formula functions (trial evaluation)', () => {
   });
 
   it('draws each formula sparkline into the cell (own canvas painters)', async () => {
-    const { paintFormulaSparkline } = await import('../src/features/sparklines.js');
-    const { drawSparklineRecord } = await import('../src/features/sparkline-draw.js');
+    const { paintFormulaSparkline } = await import('../lib/features/sparklines.ts');
+    const { drawSparklineRecord } = await import('../lib/features/sparkline-draw.ts');
     // Trial records (above) plus the number of marks the trial paints for them:
     // one bar/mark per value or bin; a line series connects its points with a
     // polyline (its own primitive) plus one marker per value when `showMarkers`.

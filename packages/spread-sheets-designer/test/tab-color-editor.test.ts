@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it } from 'vitest';
-import { TabColorEditor } from '../src/dialogs/DialogHost.js';
+import { TabColorEditor } from '../lib/dialogs/DialogHost.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

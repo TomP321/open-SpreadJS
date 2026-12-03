@@ -4,7 +4,7 @@
  * (the seven create*Validator factories and the 19 DefaultDataValidator members).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const DV = GC.Spread.Sheets.DataValidation;
 const CF = GC.Spread.Sheets.ConditionalFormatting;

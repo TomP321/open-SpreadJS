@@ -1,7 +1,7 @@
 export default [
   {
-    // Standalone paint helpers for our designer galleries (see src/internals.ts).
-    entry: { 'gc.spread.sheets.internals': 'src/internals.ts' },
+    // Standalone paint helpers for our designer galleries (see lib/internals.ts).
+    entry: { 'gc.spread.sheets.internals': 'lib/internals.ts' },
     format: ['esm', 'cjs'],
     outExtension: ({ format }: { format: string }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
     clean: false,
@@ -10,14 +10,14 @@ export default [
     platform: 'browser',
   },
   {
-    entry: { 'gc.spread.sheets': 'src/index.ts' },
+    entry: { 'gc.spread.sheets': 'lib/main.ts' },
     format: ['esm', 'cjs'],
     outExtension: ({ format }: { format: string }) => ({ js: format === 'esm' ? '.esm.js' : '.cjs' }),
     clean: false,
     target: 'es2022',
   },
   {
-    entry: { 'gc.spread.sheets.all': 'src/browser.ts' },
+    entry: { 'gc.spread.sheets.all': 'lib/browser.ts' },
     format: ['iife'],
     outExtension: () => ({ js: '.min.js' }),
     minify: true,

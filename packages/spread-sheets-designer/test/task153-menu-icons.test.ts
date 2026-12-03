@@ -7,9 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DesignerIcon, hasIcon } from '../src/icons.js';
-import { ConditionalFormattingFlyout, MENU_ONLY_ICON } from '../src/ribbon/menus.js';
-import { DesignerContext } from '../src/store.js';
+import { DesignerIcon, hasIcon } from '../lib/icons.tsx';
+import { ConditionalFormattingFlyout, MENU_ONLY_ICON } from '../lib/ribbon/menus.tsx';
+import { DesignerContext } from '../lib/store.ts';
 
 const svgOf = (className: string, size = 16): string => renderToStaticMarkup(React.createElement(DesignerIcon, { className, size }));
 

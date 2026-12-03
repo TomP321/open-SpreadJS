@@ -5,7 +5,7 @@
  * add-on loaded in apps/compare/data-manager-comparison.html, port 5189).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 type TableSheetInstance = InstanceType<typeof GC.Spread.Sheets.TableSheet.TableSheet>;
 
@@ -31,7 +31,7 @@ async function fixture(rows: number, widths: number[]) {
   return { workbook, sheet, view };
 }
 
-const pages = (workbook: import('../src/workbook.js').Workbook) =>
+const pages = (workbook: import('../lib/workbook.ts').Workbook) =>
   JSON.parse(JSON.stringify(workbook.pageInfo() as object)) as { pages: Record<string, number>[] }[];
 
 describe('TableSheet print pagination', () => {

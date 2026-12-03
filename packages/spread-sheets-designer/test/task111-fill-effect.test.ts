@@ -4,7 +4,7 @@
  * right, bottom}` for From corner (0) / From center (0.5). The dialog model and
  * the style writer must produce these objects exactly. */
 import { describe, expect, it } from 'vitest';
-import { buildGradientObject, readGradientState } from '../src/dialogs/fill-effect.js';
+import { buildGradientObject, readGradientState } from '../lib/dialogs/fill-effect.ts';
 
 const resolve = (name: string): string => (name === 'Accent 1' ? '#5b9bd5' : name);
 

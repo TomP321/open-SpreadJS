@@ -13,9 +13,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { DesignerContext } from '../src/store.js';
-import { DockStack } from '../src/dock-stack.js';
-import { englishResources } from '../src/resources.js';
+import { DesignerContext } from '../lib/store.ts';
+import { DockStack } from '../lib/dock-stack.tsx';
+import { englishResources } from '../lib/resources.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 (globalThis as { GC?: unknown }).GC = GC;

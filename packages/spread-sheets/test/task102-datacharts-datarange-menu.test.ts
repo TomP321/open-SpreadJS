@@ -6,8 +6,8 @@
  * and GC.Spread.Sheets.ContextMenu (ContextMenu 3, MenuView 4).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { MenuView } from '../src/features/context-menu.js';
+import GC from '../lib/main.ts';
+import { MenuView } from '../lib/features/context-menu.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 const DC = GC.Spread.Sheets.DataCharts as unknown as {

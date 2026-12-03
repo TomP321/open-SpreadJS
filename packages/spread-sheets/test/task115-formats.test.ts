@@ -5,8 +5,8 @@
  * probe transcripts live in `.probe/t115` (dumps `dump-official-*.json`, `probe-fmt*.xlsx`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { dateToSerial, GeneralFormatter, serialToDate } from '../src/formatter.js';
+import GC from '../lib/main.ts';
+import { dateToSerial, GeneralFormatter, serialToDate } from '../lib/formatter.ts';
 
 const { Workbook, Style, Range } = GC.Spread.Sheets;
 const VIEW = GC.Spread.Sheets.SheetArea.viewport;

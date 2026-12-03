@@ -7,8 +7,8 @@
  * trial name (`_historyCmd`). Every entry count, label and the undo/redo replay stay identical.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
-import { historyLabels, historyUndoSteps } from '../src/ribbon/menus.js';
+import { Designer } from '../lib/main.ts';
+import { historyLabels, historyUndoSteps } from '../lib/ribbon/menus.tsx';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): { d: any; sheet: any } {

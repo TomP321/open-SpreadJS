@@ -1,11 +1,11 @@
 /* Unit tests for the slicer style objects (TASK 29 part 1): SlicerBorder, SlicerStyleInfo,
  * SlicerStyle, the built-in SlicerStyles/TimelineStyles catalogues and the workbook theme managers. */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import {
   CustomSlicerThemeManager, CustomTimelineThemeManager, SlicerBorder, SlicerStyle, SlicerStyleInfo,
   SlicerStyles, TimelineStyle, TimelineStyles,
-} from '../src/features/slicers/index.js';
+} from '../lib/features/slicers/index.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<string, string>;

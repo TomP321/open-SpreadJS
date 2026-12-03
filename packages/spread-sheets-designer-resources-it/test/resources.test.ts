@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import { englishResources, getResources } from '@mescius/spread-sheets-designer';
-import { italianResources, resources } from '../src/index.js';
+import { italianResources, resources } from '../lib/main.ts';
 
 type Tree = Record<string, unknown>;
 

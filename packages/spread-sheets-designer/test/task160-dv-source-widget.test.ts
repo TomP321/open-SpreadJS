@@ -13,9 +13,9 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import React from 'react';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { ValidationCriteria } from '../src/dialogs/DialogHost.js';
-import { englishResources } from '../src/resources.js';
+import { Designer } from '../lib/designer.ts';
+import { ValidationCriteria } from '../lib/dialogs/DialogHost.tsx';
+import { englishResources } from '../lib/resources.ts';
 
 function designer(): Designer {
   const wb = new GC.Spread.Sheets.Workbook();

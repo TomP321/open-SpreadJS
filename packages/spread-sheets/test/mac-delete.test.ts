@@ -5,8 +5,8 @@
  * that this includes a SINGLE filled cell (no edit); Windows/Linux Backspace keeps
  * the SpreadJS behaviour (edit the active cell from an empty text). Cmd+click on headers adds ranges like Ctrl+click. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { isMacPlatform } from '../src/interaction.js';
+import GC from '../lib/main.ts';
+import { isMacPlatform } from '../lib/interaction.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

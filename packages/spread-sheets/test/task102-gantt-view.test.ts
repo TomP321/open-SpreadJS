@@ -3,9 +3,9 @@
  * GanttSheet, GanttGridlines, Timescale and TimescaleTier in GC.Spread.Sheets.GanttSheet.
  */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import { GanttSheet } from '../src/gantt/sheet/index.js';
-import { GanttGridlines, NonWorkingTimeStyle, TimescaleTier } from '../src/gantt/appearance.js';
+import GC from '../lib/main.ts';
+import { GanttSheet } from '../lib/gantt/sheet/index.ts';
+import { GanttGridlines, NonWorkingTimeStyle, TimescaleTier } from '../lib/gantt/appearance.ts';
 
 const day = (month: number, date: number, hour = 8) => new Date(2025, month - 1, date, hour);
 

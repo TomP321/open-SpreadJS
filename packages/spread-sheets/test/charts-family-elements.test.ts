@@ -7,8 +7,8 @@
  * runtime in the apps/compare dual-runtime harness (out dirs f5..f5d).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { normalizeLabelPosition, typeDefaultLabelPosition } from '../src/features/charts/dlabels.js';
+import GC from '../lib/main.ts';
+import { normalizeLabelPosition, typeDefaultLabelPosition } from '../lib/features/charts/dlabels.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 

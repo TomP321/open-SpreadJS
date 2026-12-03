@@ -9,8 +9,8 @@
  * the spelling are pinned. 345 quoted + 301 unquoted names.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { needsSheetQuotes } from '../src/calc/sheet-name.js';
+import GC from '../lib/main.ts';
+import { needsSheetQuotes } from '../lib/calc/sheet-name.ts';
 
 const QUOTED = [
   "1","7","9","9999","123456","999999","1000002","1000010","1048576","1048577","1048578","1234567",

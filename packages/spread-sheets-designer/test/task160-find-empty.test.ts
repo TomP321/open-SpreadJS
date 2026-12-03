@@ -13,9 +13,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { FindReplaceController } from '../src/find.js';
-import { FIND_REPLACE_TEMPLATE, registerBuiltinTemplates } from '../src/dialogs/templates.js';
-import { getTemplate } from '../src/designer-registry.js';
+import { FindReplaceController } from '../lib/find.ts';
+import { FIND_REPLACE_TEMPLATE, registerBuiltinTemplates } from '../lib/dialogs/templates.ts';
+import { getTemplate } from '../lib/designer-registry.ts';
 
 type Box = { text: string; title: string; icon: number };
 

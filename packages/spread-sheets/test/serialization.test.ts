@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { differences } from '../src/serialization.js';
+import GC from '../lib/main.ts';
+import { differences } from '../lib/serialization.ts';
 import blank from './fixtures/official-blank.json';
 import model from './fixtures/official-model.json';
 import formulas from './fixtures/official-formulas.json';

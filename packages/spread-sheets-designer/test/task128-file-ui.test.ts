@@ -21,9 +21,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { bindDesignerWorkbookEvents } from '../src/designer-events.js';
-import { confirmNewWorkbook, exportWorkbook, importWorkbook, newWorkbook, saveWorkbookFile } from '../src/designer-file.js';
-import { SaveFileHost } from '../src/dialogs/SaveFileHost.js';
+import { bindDesignerWorkbookEvents } from '../lib/designer-events.ts';
+import { confirmNewWorkbook, exportWorkbook, importWorkbook, newWorkbook, saveWorkbookFile } from '../lib/designer-file.ts';
+import { SaveFileHost } from '../lib/dialogs/SaveFileHost.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -130,7 +130,7 @@ describe('backstage modified-file confirmation (probe 21/26)', () => {
     wb.open = vi.fn((_f: unknown, success: () => void) => success());
     d._fileModified = false;
     nextPick(new File(['sjs'], 'book.sjs'));
-    const { openSpreadJsFile } = await import('../src/designer-file.js');
+    const { openSpreadJsFile } = await import('../lib/designer-file.ts');
     await openSpreadJsFile(d, {});
     expect(d.showMessageBox).not.toHaveBeenCalled();
     expect(wb.open).toHaveBeenCalledOnce();

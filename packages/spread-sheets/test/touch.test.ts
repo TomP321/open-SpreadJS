@@ -5,8 +5,8 @@
 // .probe/api-sweep-probe.mjs segments `touch`, `touch2`..`touch6`, `touchreal`
 // (black-box public API; DOM class structure observed via element inspection).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import type { TouchToolStrip } from '../src/touch.js';
+import GC from '../lib/main.ts';
+import type { TouchToolStrip } from '../lib/touch.ts';
 
 // jsdom ships no 2D canvas backend; the Workbook only builds its renderer (and
 // with it the Interaction under test) when CanvasRenderingContext2D exists.

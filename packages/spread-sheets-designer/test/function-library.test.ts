@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { setResources } from '../src/resolve.js';
+import { setResources } from '../lib/resolve.ts';
 import {
   activeCalcLanguage, allCategory, allFunctions, categoryFunctions, categoryList, categoryOf, formulaFromArguments,
   functionCategories, functionArgumentRows, functionDescription, functionDescriptionLocalized, functionDisplayName,
   functionListSeparator, functionParameters, functionSignature, dialogCategories,
   moreFunctionCategories, recommendedCategory, ribbonCategories, ribbonFunctions, ribbonHiddenFunctions, searchFunctions,
-} from '../src/function-library.js';
+} from '../lib/function-library.ts';
 
 describe('Designer function library', () => {
   it('lists every function of the trial galleries, per category', () => {

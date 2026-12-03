@@ -13,9 +13,9 @@
  * docs/STATUS.md (TASK 46 item 2/5 sections).
  */
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../src/index.js';
-import type { Worksheet } from '../src/worksheet.js';
-import { PivotTableStyle, PivotTableTheme } from '../src/pivot/theme.js';
+import GC, { Spread } from '../lib/main.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
+import { PivotTableStyle, PivotTableTheme } from '../lib/pivot/theme.ts';
 
 const { Workbook, Worksheet: WorksheetCtor, Range, Style, LineBorder } = Spread.Sheets;
 const AutoMerge = Spread.Sheets.AutoMerge as unknown as {

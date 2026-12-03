@@ -12,8 +12,8 @@
  *     undo/redo and used-range behaviour of font-carrying styles.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { Style } from '../src/primitives.js';
+import GC from '../lib/main.ts';
+import { Style } from '../lib/primitives.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const UsedRangeType = GC.Spread.Sheets.UsedRangeType;

@@ -11,11 +11,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applySubtotalToSheet } from '../src/data-engine.js';
-import { subtotalDataFromSelection } from '../src/dialogs/DataDialogs.js';
-import { functionCategoryDisplay } from '../src/function-library.js';
-import { englishResources as resources } from '../src/resources.js';
-import { showNewName } from '../src/designer-data-dialogs.js';
+import { applySubtotalToSheet } from '../lib/data-engine.ts';
+import { subtotalDataFromSelection } from '../lib/dialogs/DataDialogs.tsx';
+import { functionCategoryDisplay } from '../lib/function-library.ts';
+import { englishResources as resources } from '../lib/resources.ts';
+import { showNewName } from '../lib/designer-data-dialogs.ts';
 
 describe('Subtotal defaults (TASK 108)', () => {
   function designerWith(values: (string | number)[][]) {

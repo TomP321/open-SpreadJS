@@ -12,9 +12,9 @@
  * workbook's Normal font (11pt Calibri = 14.6667px, weight and style `normal`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../../spread-sheets/src/index.js';
-import { readXlsx, writeXlsx } from '../src/xlsx.js';
-import { Workbook } from '../../spread-sheets/src/model.js';
+import GC from '../../spread-sheets/lib/main.ts';
+import { readXlsx, writeXlsx } from '../lib/xlsx.ts';
+import { Workbook } from '../../spread-sheets/lib/model.ts';
 
 const { Style } = GC.Spread.Sheets;
 

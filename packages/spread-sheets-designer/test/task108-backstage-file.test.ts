@@ -19,7 +19,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   downloadBlob, exportWorkbook, importWorkbook, newWorkbook, openFile, openSpreadJsFile, saveFile, saveWorkbookFile,
-} from '../src/designer-file.js';
+} from '../lib/designer-file.ts';
 
 interface FakeWb {
   open?: any;

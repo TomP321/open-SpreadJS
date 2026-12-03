@@ -32,9 +32,9 @@
  *    threadedComments.size() stayed 2).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ContentType, type IReply } from '../src/threaded-comments.js';
-import { UserManager } from '../src/user-manager.js';
+import GC from '../lib/main.ts';
+import { ContentType, type IReply } from '../lib/threaded-comments.ts';
+import { UserManager } from '../lib/user-manager.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { ThreadedCommentPanel } = GC.Spread.Sheets.ThreadedComments;

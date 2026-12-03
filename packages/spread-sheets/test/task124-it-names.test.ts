@@ -11,7 +11,7 @@
  * Grid: A1:A3 = 1,2,3; B1:C3 = 4|abc / 5|null / TRUE|0; D1 = formula `=1/0` (#DIV/0!).
  */
 import { afterEach, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const LP = GC.Spread.CalcEngine.LanguagePackages;
 

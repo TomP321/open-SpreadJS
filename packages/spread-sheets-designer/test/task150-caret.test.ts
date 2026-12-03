@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('ribbon caret geometry (TASK 150)', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../lib/styles.css', import.meta.url), 'utf8');
   const rules = [...css.matchAll(/\.gc-designer-ribbon-list-triangle::after\s*\{[^}]*\}/g)].map((m) => m[0]);
   const base = rules.find((r) => r.includes('border-top:')) ?? '';
   const task150 = rules.find((r) => r.includes('3.25px')) ?? '';

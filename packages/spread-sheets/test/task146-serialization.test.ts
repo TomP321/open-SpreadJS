@@ -6,7 +6,7 @@
  * `?side=ours`, dumps in `.probe/t146/beh-*.json`); the battery key is cited per test.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 
@@ -138,7 +138,7 @@ describe('TASK 146 workbook-scoped names (battery functions/defineName/ok)', () 
 
 describe('TASK 146 anonymous comment author (battery NewThreadedComment/ok + cancel)', () => {
   it('the guest poster id is a braced v4 GUID like the trial mints, stable for the session', async () => {
-    const { defaultCurrentUserId } = await import('../src/threaded-comments.js');
+    const { defaultCurrentUserId } = await import('../lib/threaded-comments.ts');
     const id = defaultCurrentUserId();
     expect(id).toMatch(/^\{[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\}$/i);
     expect(defaultCurrentUserId()).toBe(id);

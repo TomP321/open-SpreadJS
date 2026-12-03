@@ -1,6 +1,6 @@
 import { bench, describe } from 'vitest';
-import GC from '../src/index.js';
-import { parseFormula } from '../src/calc/parser.js';
+import GC from '../lib/main.ts';
+import { parseFormula } from '../lib/calc/parser.ts';
 
 /** Builds a chain of `size` formulas, each depending on the previous cell. */
 function buildChain(size: number) {

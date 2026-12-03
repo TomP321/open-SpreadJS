@@ -13,7 +13,7 @@
  * slider click mapping's output) renders at 0.35's position — the 0.01 quantization measured.
  */
 import { describe, expect, it } from 'vitest';
-import { zoomSliderX } from '../src/status-bar.js';
+import { zoomSliderX } from '../lib/status-bar.tsx';
 
 // [zoom, measured trial knob left over the 125 px track]
 const measured: [number, number][] = [

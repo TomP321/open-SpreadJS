@@ -13,8 +13,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { CHART_TYPE_TILES } from '../src/dialogs/ChartTypeDialogs.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { CHART_TYPE_TILES } from '../lib/dialogs/ChartTypeDialogs.tsx';
 
 function makeDesigner(): { d: any; sheet: any; opened: { template: string; data: any; ok: any; cancel: any }[] } {
   const workbook = new GC.Spread.Sheets.Workbook();

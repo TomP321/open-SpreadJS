@@ -1,9 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { isCompound, readCompound, writeCompound } from '../src/compound.js';
-import { decryptXlsx, encryptXlsx } from '../src/encryption.js';
-import { readXlsx, writeXlsx } from '../src/xlsx.js';
-import { obj } from '../src/common.js';
+import { isCompound, readCompound, writeCompound } from '../lib/compound.ts';
+import { decryptXlsx, encryptXlsx } from '../lib/encryption.ts';
+import { readXlsx, writeXlsx } from '../lib/xlsx.ts';
+import { obj } from '../lib/common.ts';
 it('round trips mini streams, regular streams and multi-sector DIFAT',()=>{
   const source=new Map([['empty',new Uint8Array()],['small',new Uint8Array([1,2,3])],['large',Uint8Array.from({length:8*1024*1024},(_,i)=>i%251)]]);
   const bytes=writeCompound(source);expect(isCompound(bytes)).toBe(true);const result=readCompound(bytes);expect([...result.keys()]).toEqual([...source.keys()]);for(const [name,data]of source)expect(timingSafeEqual(result.get(name)!,data)).toBe(true);

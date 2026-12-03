@@ -9,7 +9,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { FormatDialogContent } from '../src/dialogs/FormatDialog.js';
+import { FormatDialogContent } from '../lib/dialogs/FormatDialog.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
@@ -126,13 +126,13 @@ describe('TASK 146 Format Cells Mask + Decoration tabs (battery tabs "Mask"/"Dec
   });
 });
 
-import { PageSetupPage } from '../src/dialogs/InsertDialogs.js';
-import { InsertChartBody } from '../src/dialogs/ChartTypeDialogs.js';
-import { RuleManagerBody } from '../src/dialogs/ConditionalFormattingDialogs.js';
-import { FindOptions } from '../src/dialogs/FindDialog.js';
-import { extraTemplates } from '../src/dialogs/extra-templates.js';
-import { showNewName } from '../src/designer-data-dialogs.js';
-import { FindReplaceController } from '../src/find.js';
+import { PageSetupPage } from '../lib/dialogs/InsertDialogs.tsx';
+import { InsertChartBody } from '../lib/dialogs/ChartTypeDialogs.tsx';
+import { RuleManagerBody } from '../lib/dialogs/ConditionalFormattingDialogs.tsx';
+import { FindOptions } from '../lib/dialogs/FindDialog.tsx';
+import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
+import { showNewName } from '../lib/designer-data-dialogs.ts';
+import { FindReplaceController } from '../lib/find.ts';
 
 function renderNode(node: React.ReactElement): { host: HTMLElement; cleanup: () => void } {
   const host = document.createElement('div');
@@ -212,7 +212,7 @@ describe('TASK 146 Find dialog Look-in options + WorkBook label (battery find-go
     cleanup();
   });
   it('the Within option reads "WorkBook" like the trial', async () => {
-    const { englishResources } = await import('../src/resources.js');
+    const { englishResources } = await import('../lib/resources.ts');
     expect(englishResources.findDialog.workBook).toBe('WorkBook');
   });
 });

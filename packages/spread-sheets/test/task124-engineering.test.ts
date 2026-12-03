@@ -12,7 +12,7 @@
  * D1 = formula `=1/0` (#DIV/0!).
  */
 import { expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 type Rec = { t: string; v?: unknown };
 

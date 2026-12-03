@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorFormula, parseReference, referencePalette } from '../src/features/formula-color.js';
+import { colorFormula, parseReference, referencePalette } from '../lib/features/formula-color.ts';
 
 describe('formula colouring', () => {
   it('keeps strings, errors, functions, booleans and numeric exponents plain', () => {

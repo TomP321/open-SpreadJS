@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../src/index.js';
-import type { Worksheet } from '../src/worksheet.js';
+import GC, { Spread } from '../lib/main.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
 
 const { Workbook } = Spread.Sheets;
 type SheetT = Worksheet;
-type ThemesT = Record<string, import('../src/pivot/theme.js').PivotTableTheme>;
+type ThemesT = Record<string, import('../lib/pivot/theme.ts').PivotTableTheme>;
 const Pivot = GC.Spread.Pivot as unknown as
-  typeof import('../src/pivot/types.js')
-  & typeof import('../src/pivot/theme.js')
-  & { PivotTableThemes: typeof import('../src/pivot/theme-statics.js').PivotTableThemes };
+  typeof import('../lib/pivot/types.ts')
+  & typeof import('../lib/pivot/theme.ts')
+  & { PivotTableThemes: typeof import('../lib/pivot/theme-statics.ts').PivotTableThemes };
 
 /* Fixture shaped like the trial docs (Buyer/Type/Amount/Region). */
 const SALES = [

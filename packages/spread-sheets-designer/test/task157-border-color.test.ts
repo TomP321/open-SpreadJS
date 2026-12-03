@@ -9,8 +9,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBorder } from '../src/commands/style-actions.js';
-import { Designer } from '../src/designer.js';
+import { applyBorder } from '../lib/commands/style-actions.ts';
+import { Designer } from '../lib/designer.ts';
 
 type Expect = Record<string, Record<string, [number, string]>>;
 

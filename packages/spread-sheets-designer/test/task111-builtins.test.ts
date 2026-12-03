@@ -5,9 +5,9 @@
 // and pointing the cell's own style at it through `parentName`.
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyCellStyle } from '../src/commands/actions.js';
-import { applyTable } from '../src/commands/data-actions.js';
-import { Designer } from '../src/designer.js';
+import { applyCellStyle } from '../lib/commands/actions.ts';
+import { applyTable } from '../lib/commands/data-actions.ts';
+import { Designer } from '../lib/designer.ts';
 
 describe('TASK 111: built-in Cell Styles gallery apply', () => {
   let workbook: any, sheet: any, d: any;
@@ -101,7 +101,7 @@ describe('TASK 111: built-in Cell Styles gallery apply', () => {
 });
 
 // New Cell Style... snapshot + Format... round-trip (TASK 111).
-import { createCustomCellStyle, startNewCellStyleFormat } from '../src/designer-dialogs.js';
+import { createCustomCellStyle, startNewCellStyleFormat } from '../lib/designer-dialogs.ts';
 
 describe('TASK 111: New Cell Style snapshot + Format round-trip', () => {
   let workbook: any, sheet: any, d: any;

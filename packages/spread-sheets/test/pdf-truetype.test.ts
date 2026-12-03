@@ -7,14 +7,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import { exportWorkbookPdf } from '../src/pdf/export.js';
-import { PdfCanvasContext, PdfResourcePool, createPdfReport } from '../src/pdf/pdf-context.js';
-import { PdfWriter } from '../src/pdf/pdf-writer.js';
-import { resetPdfFontsForTesting } from '../src/pdf/fonts-manager.js';
-import { parseTrueTypeFont } from '../src/pdf/truetype.js';
-import { subsetFontTag, subsetTrueTypeFont } from '../src/pdf/truetype-subset.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import { exportWorkbookPdf } from '../lib/pdf/export.ts';
+import { PdfCanvasContext, PdfResourcePool, createPdfReport } from '../lib/pdf/pdf-context.ts';
+import { PdfWriter } from '../lib/pdf/pdf-writer.ts';
+import { resetPdfFontsForTesting } from '../lib/pdf/fonts-manager.ts';
+import { parseTrueTypeFont } from '../lib/pdf/truetype.ts';
+import { subsetFontTag, subsetTrueTypeFont } from '../lib/pdf/truetype-subset.ts';
 
 const { PDF } = GC.Spread.Sheets as unknown as {
   PDF: { PDFFontsManager: {
@@ -334,8 +334,8 @@ function sheetWithFont(font: string, text: string): ReturnType<typeof makeBook> 
   });
 }
 
-function makeBook(setup: (sheet: Worksheet) => void): import('../src/workbook.js').Workbook {
-  const workbook = new GC.Spread.Sheets.Workbook() as unknown as import('../src/workbook.js').Workbook;
+function makeBook(setup: (sheet: Worksheet) => void): import('../lib/workbook.ts').Workbook {
+  const workbook = new GC.Spread.Sheets.Workbook() as unknown as import('../lib/workbook.ts').Workbook;
   setup(workbook.getSheet(0) as unknown as Worksheet);
   return workbook;
 }
@@ -550,12 +550,12 @@ describe('subsetTrueTypeFont', () => {
 
   it('returns null for programs it cannot rebuild', () => {
     const notAFont = new Uint8Array(64).fill(7);
-    expect(subsetTrueTypeFont({ bytes: notAFont } as unknown as import('../src/pdf/truetype.js').TrueTypeFont, [])).toBeNull();
+    expect(subsetTrueTypeFont({ bytes: notAFont } as unknown as import('../lib/pdf/truetype.ts').TrueTypeFont, [])).toBeNull();
     // A font without glyf/loca cannot be subset either.
     const stripped = new Uint8Array(REGULAR);
     // Break the sfnt version so the directory cannot be read.
     stripped[0] = 0x4f; stripped[1] = 0x54; stripped[2] = 0x54; stripped[3] = 0x4f; // 'OTTO'
-    expect(subsetTrueTypeFont({ ...REGULAR_FONT, bytes: stripped } as import('../src/pdf/truetype.js').TrueTypeFont, [1])).toBeNull();
+    expect(subsetTrueTypeFont({ ...REGULAR_FONT, bytes: stripped } as import('../lib/pdf/truetype.ts').TrueTypeFont, [1])).toBeNull();
   });
 
   it('names a subset deterministically from the glyph set', () => {

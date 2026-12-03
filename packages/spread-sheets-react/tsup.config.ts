@@ -9,11 +9,11 @@
 import path from 'node:path';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const shims = (name: string) => path.join(HERE, 'src', 'umd-shims', name);
+const shims = (name: string) => path.join(HERE, 'lib', 'umd-shims', name);
 
 export default [
   {
-    entry: ['src/index.tsx'],
+    entry: { index: 'lib/main.tsx' },
     format: ['esm', 'cjs'],
     dts: true,
     // No `clean`: the configs run concurrently and it deleted the script-tag build's
@@ -25,7 +25,7 @@ export default [
     // (`window.React`, `window.GC`); the bundle installs the components on
     // `GC.Spread.Sheets.React`, the namespace the official script-tag samples
     // use (the v19 docs no longer name a global; see docs/STATUS.md GAP-52-3).
-    entry: { 'gc.spread.sheets.react.min': 'src/index.tsx' },
+    entry: { 'gc.spread.sheets.react.min': 'lib/main.tsx' },
     format: ['iife'],
     globalName: '__openSheetsReactUMD',
     target: 'es2022',

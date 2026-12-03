@@ -3,7 +3,7 @@
 // 19.2.5 trial by `apps/designer-compare/src/t139-batt.ts` (`?side=official` vs `?side=ours`),
 // dumps `.probe/t139/batt1-{official,ours}.json`; each assertion cites its battery key.
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Worksheet } = GC.Spread.Sheets;
 type Work = InstanceType<typeof Workbook>;

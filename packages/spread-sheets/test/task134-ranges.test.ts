@@ -3,7 +3,7 @@
  * `?side=ours` of apps/designer-compare (dev-only battery `apps/designer-compare/src/
  * t134-batt1.ts`; probe keys quoted per test). */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 const CO = S.CopyToOptions;

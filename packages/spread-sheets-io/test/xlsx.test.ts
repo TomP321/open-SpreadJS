@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import { readXlsx, writeXlsx } from '../src/xlsx.js';
-import { readZip, validatePackage, writeZip, xmlFile } from '../src/zip.js';
-import { parseCsv, csvSheet } from '../src/csv.js';
-import { obj } from '../src/common.js';
-import { decryptXlsx } from '../src/encryption.js';
-import { Workbook } from '../../spread-sheets/src/model.js';
+import { readXlsx, writeXlsx } from '../lib/xlsx.ts';
+import { readZip, validatePackage, writeZip, xmlFile } from '../lib/zip.ts';
+import { parseCsv, csvSheet } from '../lib/csv.ts';
+import { obj } from '../lib/common.ts';
+import { decryptXlsx } from '../lib/encryption.ts';
+import { Workbook } from '../../spread-sheets/lib/model.ts';
 function book(){return {sheets:{Data:{name:'Data',rowCount:1000000,columnCount:16384,data:{dataTable:{0:{0:{value:' <&😀 '},1:{value:42.5},2:{value:true},3:{value:{error:'#DIV/0!'}},4:{value:'/OADate(45293)/'}},2:{0:{formula:'B1*2',value:85}},999999:{16383:{value:'edge'}}}},spans:[{row:3,col:0,rowCount:2,colCount:2}],rows:{1:{size:33,visible:false}},columns:{2:{size:111,visible:false}},frozenRowCount:1,frozenColCount:2,names:[{name:'local',formula:'Data!$A$1'}],comments:[{rowIndex:0,colIndex:0,text:'Hello <&'}],sheetTabColor:'#ff00ff'},Hidden:{name:'Hidden',index:1,visible:0,data:{}}},names:[{name:'Global',formula:'Data!$B$1'}]};}
 it('keeps the implicit Body font below table fonts and explicit cell fonts',async()=>{
   const source={sheets:{Data:{name:'Data',data:{defaultDataNode:{style:{themeFont:'Body'}},dataTable:{0:{0:{value:'Header'}},1:{0:{value:'Arial',style:{font:'bold 12pt Arial',fontFamily:'Arial'}}}}},tables:[{name:'T',row:0,col:0,rowCount:2,colCount:1,style:'medium2',columns:[{id:1,name:'Header'}]}]}}};

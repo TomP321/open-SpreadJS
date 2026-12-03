@@ -13,10 +13,10 @@
  *    series names become $B$1..$D$1 after one switch, $A$2..$A$4 after the switch back).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import type { WorkbookRenderer } from '../src/rendering.js';
-import { computeLayout, RIGHT_GUTTER } from '../src/features/charts/layout.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import type { WorkbookRenderer } from '../lib/rendering.ts';
+import { computeLayout, RIGHT_GUTTER } from '../lib/features/charts/layout.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const ChartType = GC.Spread.Sheets.Charts.ChartType as unknown as Record<string, number>;

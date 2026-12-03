@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createCommandMap } from '../src/commands/index.js';
-import { DefaultConfig, resolveRibbon } from '../src/config.js';
-import { DesignerIcon, hasIcon, iconColourCount } from '../src/icons.js';
+import { createCommandMap } from '../lib/commands/index.ts';
+import { DefaultConfig, resolveRibbon } from '../lib/config.ts';
+import { DesignerIcon, hasIcon, iconColourCount } from '../lib/icons.tsx';
 
 describe('independently authored ribbon artwork', () => {
   const classes = new Set<string>();

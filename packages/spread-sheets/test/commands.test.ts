@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import type { CommandOptions } from '../src/commands.js';
+import GC from '../lib/main.ts';
+import type { CommandOptions } from '../lib/commands.ts';
 const { Workbook } = GC.Spread.Sheets;
 describe('commands and undo', () => {
   it('registers and executes custom undoable commands with the workbook context', () => {

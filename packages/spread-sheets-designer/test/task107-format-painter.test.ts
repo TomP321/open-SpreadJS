@@ -9,8 +9,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { armFormatPainter, consumeFormatPainter, formatPainterRepeats } from '../src/commands/format-painter.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { armFormatPainter, consumeFormatPainter, formatPainterRepeats } from '../lib/commands/format-painter.ts';
 
 function makeDesigner(): { d: any; sheet: any } {
   const workbook = new GC.Spread.Sheets.Workbook();

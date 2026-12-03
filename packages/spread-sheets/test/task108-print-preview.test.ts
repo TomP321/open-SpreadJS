@@ -8,7 +8,7 @@
  * renders its live preview through this hook.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const HOOK = Symbol.for('@opensheets/print-preview-api');
 

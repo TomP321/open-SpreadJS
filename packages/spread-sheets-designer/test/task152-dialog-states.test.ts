@@ -15,14 +15,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DialogHost } from '../src/dialogs/DialogHost.js';
-import { CustomRadio, CustomRadioGroup, ParkedClipboardEditors, TrialSpinner } from '../src/dialogs/custom-widgets.js';
-import { NewFormattingRuleBody, RuleManagerBody } from '../src/dialogs/ConditionalFormattingDialogs.js';
-import { PageMargins, PageSetupPage, PageSheetTab } from '../src/dialogs/InsertDialogs.js';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
+import { CustomRadio, CustomRadioGroup, ParkedClipboardEditors, TrialSpinner } from '../lib/dialogs/custom-widgets.tsx';
+import { NewFormattingRuleBody, RuleManagerBody } from '../lib/dialogs/ConditionalFormattingDialogs.tsx';
+import { PageMargins, PageSetupPage, PageSheetTab } from '../lib/dialogs/InsertDialogs.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const css = fs.readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+const css = fs.readFileSync(resolve(process.cwd(), 'lib/styles.css'), 'utf8');
 const one = css.replace(/\s+/g, ' ');
 const ruleFor = (selector: string): string => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
@@ -151,7 +151,7 @@ describe('dark theme + hover states (batt dark dumps; the light close-hover fix 
 describe('Alt accelerators: the official dialog react to NONE', () => {
   it('no dialog label is underlined and Alt+letter matches (batt alt group: official underlined=[] reactions={} everywhere; ours equals it — pin: we add no accessKey anywhere)', () => {
     for (const file of ['DialogHost.tsx', 'extra-templates.ts', 'templates.ts', 'ConditionalFormattingDialogs.tsx', 'InsertDialogs.tsx', 'DataDialogs.tsx', 'FindDialog.tsx']) {
-      const src = fs.readFileSync(resolve(process.cwd(), 'src/dialogs', file), 'utf8');
+      const src = fs.readFileSync(resolve(process.cwd(), 'lib/dialogs', file), 'utf8');
       expect(src, file).not.toMatch(/accessKey/);
     }
     expect(one).not.toMatch(/text-decoration[^};]*underline[^}]*label/);

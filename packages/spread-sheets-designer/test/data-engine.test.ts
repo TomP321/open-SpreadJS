@@ -4,13 +4,13 @@
  * cover the UI paths). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin, commandEnabled } from '../src/commands/actions.js';
-import { Designer } from '../src/designer.js';
+import { applyBuiltin, commandEnabled } from '../lib/commands/actions.ts';
+import { Designer } from '../lib/designer.ts';
 import {
   applyAutoOutline, applySortToSheet, applySubtotalToSheet, columnLabels, currentRegion, lineLooksLikeHeader,
   parseDelimited, parseDestinationAddress, parseFixedWidth, removeSubtotalRows, sheetHasOutlines, splitRows,
   subtotalWord, writeSplitColumns,
-} from '../src/data-engine.js';
+} from '../lib/data-engine.ts';
 
 describe('data engine', () => {
   let sheet: any, d: any;

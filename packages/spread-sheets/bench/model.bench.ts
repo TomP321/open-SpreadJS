@@ -1,5 +1,5 @@
 import { bench, describe } from 'vitest';
-import { Worksheet } from '../src/model.js';
+import { Worksheet } from '../lib/model.ts';
 
 const numeric = new Worksheet();
 numeric.setRowCount(1_000_000);

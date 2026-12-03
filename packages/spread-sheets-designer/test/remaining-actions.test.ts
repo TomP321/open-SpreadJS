@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin, applyFormatCells } from '../src/commands/actions.js';
-import { Designer } from '../src/designer.js';
+import { applyBuiltin, applyFormatCells } from '../lib/commands/actions.ts';
+import { Designer } from '../lib/designer.ts';
 
 describe('M6b command regressions', () => {
   let sheet: any, d: any;

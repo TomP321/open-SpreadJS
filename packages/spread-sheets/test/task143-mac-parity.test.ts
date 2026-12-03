@@ -5,7 +5,7 @@
  * fix below has one test citing its battery key. Windows behavior stays pinned in the
  * TASK 121/138 suites — the guard tests here re-confirm the unchanged Windows answers. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

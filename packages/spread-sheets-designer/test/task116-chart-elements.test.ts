@@ -25,9 +25,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis, CHART_ELEMENT_ROWS, chartDesignGroups } from '../src/contextual-ribbon.js';
-import { pruneAddChartElementMenu } from '../src/ribbon/menus.js';
-import { isTrialLargeSplit } from '../src/ribbon/controls.js';
+import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis, CHART_ELEMENT_ROWS, chartDesignGroups } from '../lib/contextual-ribbon.ts';
+import { pruneAddChartElementMenu } from '../lib/ribbon/menus.tsx';
+import { isTrialLargeSplit } from '../lib/ribbon/controls.tsx';
 
 const CT = GC.Spread.Sheets.Charts.ChartType as unknown as Record<string, number>;
 

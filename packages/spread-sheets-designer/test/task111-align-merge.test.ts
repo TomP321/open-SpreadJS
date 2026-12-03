@@ -6,7 +6,7 @@
  * to one cell leaves the style JSON without hAlign). Un-checking removes the spans. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyFormatCells } from '../src/commands/style-actions.js';
+import { applyFormatCells } from '../lib/commands/style-actions.ts';
 
 interface DesignerStub {
   getWorkbook(): unknown;

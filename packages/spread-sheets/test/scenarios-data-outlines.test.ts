@@ -8,13 +8,13 @@
  * reports .probe/report-item5{b..j}.json).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ScenarioManager } from '../src/features/scenarios.js';
-import { DataRange, DataRangeManager } from '../src/features/data-ranges.js';
-import { OutlineColumn } from '../src/features/outline-column.js';
-import type { EventInfo } from '../src/events.js';
-import type { Workbook } from '../src/workbook.js';
-import type { Worksheet } from '../src/worksheet.js';
+import GC from '../lib/main.ts';
+import { ScenarioManager } from '../lib/features/scenarios.ts';
+import { DataRange, DataRangeManager } from '../lib/features/data-ranges.ts';
+import { OutlineColumn } from '../lib/features/outline-column.ts';
+import type { EventInfo } from '../lib/events.ts';
+import type { Workbook } from '../lib/workbook.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
 
 const GUID = /^\{[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}\}$/;
 

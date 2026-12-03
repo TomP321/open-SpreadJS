@@ -5,8 +5,8 @@
  * entry). Defaults are the trial values pinned by the existing comment tests.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { Comment, Padding } from '../src/comments.js';
+import GC from '../lib/main.ts';
+import { Comment, Padding } from '../lib/comments.ts';
 
 const Comments = GC.Spread.Sheets.Comments;
 const workbook = new GC.Spread.Sheets.Workbook();

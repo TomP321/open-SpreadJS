@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 

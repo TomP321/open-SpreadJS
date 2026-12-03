@@ -14,9 +14,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { DesignerContext } from '../src/store.js';
-import { FormulaBar } from '../src/app.js';
-import { commitDesignerReference } from '../src/designer-state.js';
+import { DesignerContext } from '../lib/store.ts';
+import { FormulaBar } from '../lib/app.tsx';
+import { commitDesignerReference } from '../lib/designer-state.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });

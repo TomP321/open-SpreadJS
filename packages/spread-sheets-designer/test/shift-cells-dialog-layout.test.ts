@@ -1,7 +1,7 @@
 /* User bug 2026-11-24 (MacBook): Home > Cells > Delete > Delete Cells... showed the four radio buttons glued in two rows
  * ("Shift cells left○Shift cells up"). The official dialog frames them in a group box titled like the dialog, one per line. */
 import { describe, expect, it } from 'vitest';
-import { extraTemplates } from '../src/dialogs/extra-templates.js';
+import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
 
 type Node = { type?: string; text?: string; className?: string; value?: string; children?: Node[] };
 

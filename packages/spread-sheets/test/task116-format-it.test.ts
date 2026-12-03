@@ -18,8 +18,8 @@
  */
  
 import { afterEach, describe, expect, it } from 'vitest';
-import { GeneralFormatter } from '../src/formatter.js';
-import { CultureManager } from '../src/culture.js';
+import { GeneralFormatter } from '../lib/formatter.ts';
+import { CultureManager } from '../lib/culture.ts';
 
 afterEach(() => CultureManager.culture('en-US'));
 

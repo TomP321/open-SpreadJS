@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GanttMapping } from '../src/gantt/mapping';
+import { GanttMapping } from '../lib/gantt/mapping.ts';
 
 describe('GanttMapping trial duration conversions', () => {
   const mapping = new GanttMapping();

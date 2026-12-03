@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { repoRoot, officialDeclaration, writeInventory } from './inventory.js';
 
 const inventory = writeInventory();
-const generated = path.join(repoRoot, 'packages/spread-sheets/src/generated');
+const generated = path.join(repoRoot, 'packages/spread-sheets/lib/generated');
 fs.mkdirSync(generated, { recursive: true });
 const enums = inventory.entries.filter(e => e.kind === 'enum');
 const lines = ['// Generated from public API enum facts; no vendor implementation or comments.', 'export namespace GC {'];
@@ -32,4 +32,4 @@ console.log(`Generated ${enums.length} enums, declaration contract, and explicit
 const reactFile = path.join(path.dirname(createRequire(import.meta.url).resolve('@mescius/spread-sheets-react/package.json')), 'dist/gc.spread.sheets.react.d.ts');
 const reactSource = ts.createSourceFile(reactFile, fs.readFileSync(reactFile, 'utf8'), ts.ScriptTarget.Latest, true);
 const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => printer.printNode(ts.EmitHint.Unspecified, node, reactSource)).join('\n');
-fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/src/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type GC from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');
+fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/lib/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type GC from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');

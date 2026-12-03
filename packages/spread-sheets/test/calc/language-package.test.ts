@@ -4,12 +4,12 @@
  * invariant-English storage contract (`toJSON`, internal machinery).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../../src/index.js';
-import { Workbook } from '../../src/model.js';
-import { functionCatalog } from '../../src/calc/function-catalog.js';
-import { astToText, localizeFormulaText, parseFormula } from '../../src/calc/parser.js';
-import { addCalcLanguagePackageDescriptions, getActiveCalcLanguagePackage, getCalcLanguagePackage, registerCalcLanguagePackage, registeredCalcLanguagePackageNames } from '../../src/calc/language-packages.js';
-import { italianLanguagePackage } from '../../src/calc/italian-language-package.js';
+import GC from '../../lib/main.ts';
+import { Workbook } from '../../lib/model.ts';
+import { functionCatalog } from '../../lib/calc/function-catalog.ts';
+import { astToText, localizeFormulaText, parseFormula } from '../../lib/calc/parser.ts';
+import { addCalcLanguagePackageDescriptions, getActiveCalcLanguagePackage, getCalcLanguagePackage, registerCalcLanguagePackage, registeredCalcLanguagePackageNames } from '../../lib/calc/language-packages.ts';
+import { italianLanguagePackage } from '../../lib/calc/italian-language-package.ts';
 
 const LP = GC.Spread.CalcEngine.LanguagePackages;
 
@@ -327,7 +327,7 @@ describe('parsing and display with the Italian package', () => {
   });
   it('conditional-formatting rule formulas typed in Italian store the canonical text', async () => {
     useItalian();
-    const { Condition } = await import('../../src/features/conditions.js');
+    const { Condition } = await import('../../lib/features/conditions.ts');
     const condition = Condition.fromFormula('=SOMMA(A1;A2)>1');
     expect((condition as unknown as { formula(): string }).formula()).toBe('SUM(A1,A2)>1');
   });

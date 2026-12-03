@@ -7,7 +7,7 @@
  * per test.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const S = GC.Spread.Sheets;
 const CF = S.ConditionalFormatting;

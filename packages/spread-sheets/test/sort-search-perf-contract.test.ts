@@ -9,8 +9,8 @@
  * store-level move (and the streaming search) rely on.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { SparseGrid, CellStore } from '../src/structures.js';
+import GC from '../lib/main.ts';
+import { SparseGrid, CellStore } from '../lib/structures.ts';
 
 const SS = GC.Spread.Sheets;
 

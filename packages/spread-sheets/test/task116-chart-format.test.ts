@@ -11,8 +11,8 @@
  */
  
 import { afterEach, describe, expect, it } from 'vitest';
-import { CultureManager } from '../src/culture.js';
-import { formatAxisNumber, formatValue } from '../src/features/charts/scale.js';
+import { CultureManager } from '../lib/culture.ts';
+import { formatAxisNumber, formatValue } from '../lib/features/charts/scale.ts';
 
 afterEach(() => CultureManager.culture('en-US'));
 

@@ -6,10 +6,10 @@
  * public getters in the apps/compare dual-runtime harness.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { groupStacking } from '../src/features/charts/types.js';
-import { buildPaintModel } from '../src/features/charts/paint-model.js';
-import { valueLabelStrings } from '../src/features/charts/paint.js';
+import GC from '../lib/main.ts';
+import { groupStacking } from '../lib/features/charts/types.ts';
+import { buildPaintModel } from '../lib/features/charts/paint-model.ts';
+import { valueLabelStrings } from '../lib/features/charts/paint.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 

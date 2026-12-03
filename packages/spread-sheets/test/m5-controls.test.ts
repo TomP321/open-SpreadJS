@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import { applyMask } from '../src/features/input-mask.js';
+import GC from '../lib/main.ts';
+import { applyMask } from '../lib/features/input-mask.ts';
 
 describe('M5 external controls', () => {
   it('binds the formula box, commits formulas with undo, refreshes and cleans up', () => {

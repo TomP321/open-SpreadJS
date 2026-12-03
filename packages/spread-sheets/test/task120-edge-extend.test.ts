@@ -5,7 +5,7 @@
  * sheet): from F5 with selection F1:F5, Ctrl+Shift+Left gives selection A1:F5 (rows kept!), active
  * stays on F5. Ours collapsed the extension to the anchor row (A5:F5 only). */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

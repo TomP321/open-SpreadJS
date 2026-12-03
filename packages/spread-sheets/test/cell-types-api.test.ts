@@ -7,10 +7,10 @@
  * f40ct3-*, f40ct4-*, f40ct6-registry).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { Padding } from '../src/comments.js';
-import { ScaleValue } from '../src/features/conditional-formatting.js';
-import { Base, Button, CheckBoxList, ComboBox, HyperLink, RadioButtonList, RangeTemplate, cellTypeFromJSON } from '../src/features/cell-types.js';
+import GC from '../lib/main.ts';
+import { Padding } from '../lib/comments.ts';
+import { ScaleValue } from '../lib/features/conditional-formatting.ts';
+import { Base, Button, CheckBoxList, ComboBox, HyperLink, RadioButtonList, RangeTemplate, cellTypeFromJSON } from '../lib/features/cell-types.ts';
 
 const CellTypes = GC.Spread.Sheets.CellTypes;
 const ConditionalFormatting = GC.Spread.Sheets.ConditionalFormatting;

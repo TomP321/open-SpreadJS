@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 // TASK 87: model captions are `${res.settings.*}` placeholders; resolve before comparing.
 const r = (value: unknown): string => resolveText(value, englishResources);
@@ -8,7 +8,7 @@ import GC from '@mescius/spread-sheets';
 import {
   applySettings, readSettings, settingsTabForCommand, sheetSettingTabs, spreadSettingTabs,
   workbookSettingsOwner, worksheetSettingsOwner,
-} from '../src/settings-model.js';
+} from '../lib/settings-model.ts';
 
 const tabKeys = (tabs: typeof spreadSettingTabs) => tabs.map((tab) => tab.key);
 
@@ -144,7 +144,7 @@ describe('Spread Settings full-width group rows (TASK 111)', () => {
   });
   it('the wide-group styles are shipped', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../lib/styles.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.gc-setting-group-wide\s*\{\s*width:\s*100%/);
     expect(css).toMatch(/\.gc-setting-group-cols\s*\{\s*display:\s*flex/);
   });

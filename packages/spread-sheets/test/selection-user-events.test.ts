@@ -10,7 +10,7 @@
  * state — see `packages/spread-sheets-designer/src/commands/insert.ts` chartCommandsEnabled.)
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Events } = GC.Spread.Sheets;
 

@@ -6,10 +6,10 @@
  * CustomPivotTableThemeManager (5), PivotPanel (6) and GC.Spread.Sheets.PivotTableManager (7).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { PivotTable } from '../src/pivot/pivot-table.js';
-import { PivotTableStyle, PivotTableTheme } from '../src/pivot/theme.js';
-import { PivotTableViewManager } from '../src/pivot/views.js';
+import GC from '../lib/main.ts';
+import { PivotTable } from '../lib/pivot/pivot-table.ts';
+import { PivotTableStyle, PivotTableTheme } from '../lib/pivot/theme.ts';
+import { PivotTableViewManager } from '../lib/pivot/views.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 const P = GC.Spread.Pivot as unknown as {

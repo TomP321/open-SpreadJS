@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { activeFormulaCall, builtinHintNames, filterFormulaNames, functionCanonicalName, functionDisplayName, functionListSeparator } from '../src/features/formula-hints.js';
-import { languagePackages } from '../src/calc/language-packages.js';
-import { registerItalianCalcLanguagePackage } from '../src/calc/italian-language-package.js';
+import { activeFormulaCall, builtinHintNames, filterFormulaNames, functionCanonicalName, functionDisplayName, functionListSeparator } from '../lib/features/formula-hints.ts';
+import { languagePackages } from '../lib/calc/language-packages.ts';
+import { registerItalianCalcLanguagePackage } from '../lib/calc/italian-language-package.ts';
 
 describe('formula suggestion filtering', () => {
   it('includes UI-only functions and excludes builtins absent from the popup', () => {

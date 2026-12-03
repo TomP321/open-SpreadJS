@@ -3,7 +3,7 @@
  * Official-side references are the screenshots under .probe/t150/ (not committed). */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { DesignerIcon } from '../../../packages/spread-sheets-designer/src/icons';
+import { DesignerIcon } from '../../../packages/spread-sheets-designer/lib/icons.tsx';
 
 const TABS: Record<string, Array<[string, string]>> = {
   home: [

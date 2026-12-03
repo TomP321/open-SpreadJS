@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { Workbook } from '../src/workbook.js';
-import { Worksheet } from '../src/worksheet.js';
+import GC from '../lib/main.ts';
+import { Workbook } from '../lib/workbook.ts';
+import { Worksheet } from '../lib/worksheet.ts';
 
 const { SheetType } = GC.Spread.Sheets;
 

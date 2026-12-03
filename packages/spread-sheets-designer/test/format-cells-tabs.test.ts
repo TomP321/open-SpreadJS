@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyFormatCells } from '../src/commands/actions.js';
-import { Designer } from '../src/designer.js';
+import { applyFormatCells } from '../lib/commands/actions.ts';
+import { Designer } from '../lib/designer.ts';
 
 describe('Format Cells tabs (task 62)', () => {
   let sheet: any, d: any, workbook: any;

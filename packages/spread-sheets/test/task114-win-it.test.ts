@@ -10,7 +10,7 @@
  * runs arrive as a text composition and must produce exactly ONE composed character.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

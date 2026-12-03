@@ -9,9 +9,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DialogHost } from '../src/dialogs/DialogHost.js';
-import { extraTemplates } from '../src/dialogs/extra-templates.js';
-import { englishResources } from '../src/resources.js';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
+import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
+import { englishResources } from '../lib/resources.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

@@ -7,7 +7,7 @@
  * `CalculationType`, cross-sheet edges and repeated calculations.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../../src/index.js';
+import GC from '../../lib/main.ts';
 
 const { CalculationType } = GC.Spread.Sheets;
 

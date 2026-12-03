@@ -12,7 +12,7 @@
  * The trial's page probe: (2,0) with data in C..G2 -> Ctrl+Right -> (2,5); again -> (2,19) (edge);
  * Ctrl+Shift+Left from (2,19) -> selection [2,5,1,15]. */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

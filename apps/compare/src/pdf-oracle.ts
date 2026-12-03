@@ -8,8 +8,8 @@ import OpenSheets from '@opensheets/spread-sheets';
 // The oracle renders exactly the print pipeline's own code: `collectPrintPages`
 // and `paintPrintPage` are internal (not part of the GC namespace), so the page
 // imports them from the core's sources — the same modules the built bundle uses.
-import { collectPrintImages, collectPrintPages, loadPrintImages, paintPrintPage } from '../../../packages/spread-sheets/src/print-doc.js';
-import type { PageModel } from '../../../packages/spread-sheets/src/print.js';
+import { collectPrintImages, collectPrintPages, loadPrintImages, paintPrintPage } from '../../../packages/spread-sheets/lib/print-doc.ts';
+import type { PageModel } from '../../../packages/spread-sheets/lib/print.ts';
 
 type PrintPage = PageModel;
 type PrintSheet = Parameters<typeof paintPrintPage>[1];

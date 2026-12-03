@@ -6,8 +6,8 @@
  * that every preview item has its own glyph.
  */
 import { describe, expect, it } from 'vitest';
-import { chartPreviewGalleries, chartPreviewGlyph } from '../src/ribbon/chart-galleries.js';
-import { englishResources } from '../src/resources.js';
+import { chartPreviewGalleries, chartPreviewGlyph } from '../lib/ribbon/chart-galleries.tsx';
+import { englishResources } from '../lib/resources.ts';
 
 const res = englishResources as unknown as {
   ribbon: { insert: { chartGroups: Record<string, string>; chartTypes: Record<string, string> } };

@@ -5,8 +5,8 @@
  * from `getStyle().toJSON()`, resolved state from `getActualStyle()`). */
 import { describe, expect, it, beforeEach } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { applyFormatCells } from '../src/commands/style-actions.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { applyFormatCells } from '../lib/commands/style-actions.ts';
 
 function makeDesigner(): { gc: typeof GC; getWorkbook: () => GC.Spread.Sheets.Workbook; spreadsheet: GC.Spread.Sheets.Workbook; invalidate: () => void } {
   const workbook = new GC.Spread.Sheets.Workbook();

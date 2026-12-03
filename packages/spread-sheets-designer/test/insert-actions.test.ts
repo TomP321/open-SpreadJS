@@ -3,10 +3,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { applyInsertAction, barcodeFormula, formControls, parseA1, shapeGalleryGroups, sparklineFormulas, sparklineGroups, toA1 } from '../src/commands/insert.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { Designer } from '../lib/designer.ts';
+import { applyInsertAction, barcodeFormula, formControls, parseA1, shapeGalleryGroups, sparklineFormulas, sparklineGroups, toA1 } from '../lib/commands/insert.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 describe('A1 helpers', () => {
   it('round-trips relative and absolute references', () => {

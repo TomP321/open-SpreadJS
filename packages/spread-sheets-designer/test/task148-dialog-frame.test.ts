@@ -14,13 +14,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
-import { DialogHost } from '../src/dialogs/DialogHost.js';
-import { RemoveDuplicatesBody, SortDialogBody } from '../src/dialogs/DataDialogs.js';
-import { SpecialRadio } from '../src/dialogs/GoToDialogs.js';
-import { CustomRadio } from '../src/dialogs/custom-widgets.js';
-import { FindOptionsToggle } from '../src/dialogs/FindDialog.js';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
+import { RemoveDuplicatesBody, SortDialogBody } from '../lib/dialogs/DataDialogs.tsx';
+import { SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
+import { CustomRadio } from '../lib/dialogs/custom-widgets.tsx';
+import { FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -29,7 +29,7 @@ if (!(Range.prototype as unknown as { getClientRects?: unknown }).getClientRects
   (Range.prototype as unknown as { getClientRects: () => DOMRect[] }).getClientRects = () => [];
 }
 
-const css = fs.readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+const css = fs.readFileSync(resolve(process.cwd(), 'lib/styles.css'), 'utf8');
 const one = css.replace(/\s+/g, ' ');
 const ruleFor = (selector: string): string => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
@@ -88,7 +88,7 @@ describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
   });
 
   it('the real Find template is modeless', () => {
-    const src = fs.readFileSync(resolve(process.cwd(), 'src/dialogs/templates.ts'), 'utf8');
+    const src = fs.readFileSync(resolve(process.cwd(), 'lib/dialogs/templates.ts'), 'utf8');
     expect(src).toMatch(/const findTemplate: IDialogTemplate = \{[\s\S]{0,600}?modal: false/);
   });
 
@@ -179,7 +179,7 @@ describe('dialog toolbar buttons: transparent, trial metrics, focus on open', ()
 
 describe('keyboard: trial focus model', () => {
   it('ArrowDown on a Format Cells category row moves the selection and BLURS (the trial re-renders; focus lands on BODY)', async () => {
-    const { FormatDialogContent } = await import('../src/dialogs/FormatDialog.js');
+    const { FormatDialogContent } = await import('../lib/dialogs/FormatDialog.tsx');
     const designer: any = { resources: {}, getWorkbook: () => null, spreadsheet: null, invalidate: () => undefined };
     const container = document.createElement('div');
     document.body.append(container);
@@ -312,7 +312,7 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
   });
   it('the Create Table range input and picker carry the dialog title as accessible name (trial)', () => {
-    const src = fs.readFileSync(resolve(process.cwd(), 'src/dialogs/extra-templates.ts'), 'utf8');
+    const src = fs.readFileSync(resolve(process.cwd(), 'lib/dialogs/extra-templates.ts'), 'utf8');
     expect(src).toMatch(/type: 'TextEditor', bindingPath: 'range', placeholder: sr\('createTable'\)/);
     expect(src).toMatch(/type: 'RangePickButton', target: 'range', placeholder: sr\('createTable'\)/);
   });
@@ -403,7 +403,7 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-name-filter-editor { color: #000; }');
   });
 
-  it('Format Cells category options carry the visible caption as aria-label (trial firstActive aria "General")', async () => {    const { FormatDialogContent } = await import('../src/dialogs/FormatDialog.js');
+  it('Format Cells category options carry the visible caption as aria-label (trial firstActive aria "General")', async () => {    const { FormatDialogContent } = await import('../lib/dialogs/FormatDialog.tsx');
     const designer: any = { resources: {}, getWorkbook: () => null, spreadsheet: null, invalidate: () => undefined };
     const container = document.createElement('div');
     document.body.append(container);

@@ -12,8 +12,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
 
-import { designerKeyChord, openRibbonMenu } from '../src/app-helpers.js';
-import { chartPreviewEnabled } from '../src/commands/insert.js';
+import { designerKeyChord, openRibbonMenu } from '../lib/app-helpers.ts';
+import { chartPreviewEnabled } from '../lib/commands/insert.ts';
 
 const S = GC.Spread.Sheets as any;
 
@@ -40,7 +40,7 @@ function makeDesigner(): any {
 
 /** Run a command exactly like the ribbon main-half click (`executeCommand(name, name)`). */
 async function ribbonExecute(d: any, name: string): Promise<void> {
-  const { applyBuiltin } = await import('../src/commands/actions.js');
+  const { applyBuiltin } = await import('../lib/commands/actions.ts');
   applyBuiltin(d, name, { propertyName: name });
   d.invalidate();
 }

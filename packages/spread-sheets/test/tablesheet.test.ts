@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { drawTableSheetHeaders } from '../src/tablesheet/rendering.js';
-import { WorkbookRenderer } from '../src/rendering.js';
+import GC from '../lib/main.ts';
+import { drawTableSheetHeaders } from '../lib/tablesheet/rendering.ts';
+import { WorkbookRenderer } from '../lib/rendering.ts';
 
 async function fixture() {
   const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });

@@ -7,7 +7,7 @@
  */
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { designerKeyChord } from '../src/app-helpers.js';
+import { designerKeyChord } from '../lib/app-helpers.ts';
 
 function setPlatform(platform: string, userAgent: string): void {
   Object.defineProperty(globalThis.navigator, 'platform', { get: () => platform, configurable: true });

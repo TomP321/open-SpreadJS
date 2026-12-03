@@ -1,9 +1,9 @@
 /* TASK 75 r3: core serialisation parity findings from the Designer command sweep
  * (apps/designer-compare, both sides). */
 import { describe, expect, it } from 'vitest';
-import type { JsonRecord } from '../src/serialization.js';
-import { Worksheet } from '../src/worksheet.js';
-import { Workbook } from '../src/workbook.js';
+import type { JsonRecord } from '../lib/serialization.ts';
+import { Worksheet } from '../lib/worksheet.ts';
+import { Workbook } from '../lib/workbook.ts';
 
 describe('TASK 75 outline + autofit serialisation', () => {
   it('does not serialise `visible:false` for rows hidden only by an outline collapse', () => {

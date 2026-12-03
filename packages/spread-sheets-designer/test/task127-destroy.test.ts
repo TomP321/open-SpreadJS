@@ -9,7 +9,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 describe('Designer destroy() (TASK 127 official parity)', () => {

@@ -6,10 +6,10 @@
  * rendering lives in apps/compare/scripts/pdf-oracle.mjs. */
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import { collectPrintPages } from '../src/print-doc.js';
-import { PdfErrorCode, exportWorkbookPdf, warnPdfReport } from '../src/pdf/export.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import { collectPrintPages } from '../lib/print-doc.ts';
+import { PdfErrorCode, exportWorkbookPdf, warnPdfReport } from '../lib/pdf/export.ts';
 import {
   PdfCanvasContext,
   PdfLinearGradient,
@@ -17,9 +17,9 @@ import {
   PdfResourcePool,
   PX_TO_PT,
   createPdfReport,
-} from '../src/pdf/pdf-context.js';
-import { BASE14_FONTS, parseCssFont, selectFont, textEmWidth, winAnsiByteFor } from '../src/pdf/pdf-fonts.js';
-import { PdfDict, PdfName, PdfWriter, deflate } from '../src/pdf/pdf-writer.js';
+} from '../lib/pdf/pdf-context.ts';
+import { BASE14_FONTS, parseCssFont, selectFont, textEmWidth, winAnsiByteFor } from '../lib/pdf/pdf-fonts.ts';
+import { PdfDict, PdfName, PdfWriter, deflate } from '../lib/pdf/pdf-writer.ts';
 
 const { Workbook, Worksheet: WorksheetClass, LineBorder } = GC.Spread.Sheets;
 const Print = GC.Spread.Sheets.Print;

@@ -4,7 +4,7 @@
  * (`?side=official`, probe ids `t132-d*`/`t132-g5`); nothing was read from official sources.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { TableColumn } = GC.Spread.Sheets.Tables;

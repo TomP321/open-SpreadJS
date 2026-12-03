@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, vi } from 'vitest';
-import { buildContextItems, tableAt, type ContextMenuState } from '../src/context-menu-items.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { buildContextItems, tableAt, type ContextMenuState } from '../lib/context-menu-items.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 // TASK 87: labels are `${res.contextMenu.*}` placeholders; resolve them against the
 // English resources before comparing (the expected strings stay the trial's originals).

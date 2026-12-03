@@ -6,7 +6,7 @@
  * (apps/designer-compare/test/galleries.spec.ts) run at 800 px height.
  */
 import { describe, expect, it } from 'vitest';
-import { galleryMaxHeightFor } from '../src/ribbon/menus.js';
+import { galleryMaxHeightFor } from '../lib/ribbon/menus.tsx';
 
 describe('galleryMaxHeightFor (Format Table gallery, trial clamp)', () => {
   it('leaves the gallery its full height when the host has room (800 px host, top 118)', () => {

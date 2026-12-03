@@ -2,8 +2,8 @@
  * the trial through the public GC.Spread.Sheets.Themes/ThemeColors/ThemeFonts
  * surface (see docs/DESIGNER.md "Page Layout (task 4)"). */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ColorScheme, Theme, ThemeFont, THEME_ORDER } from '../src/themes.js';
+import GC from '../lib/main.ts';
+import { ColorScheme, Theme, ThemeFont, THEME_ORDER } from '../lib/themes.ts';
 
 const { Themes, ThemeColors, ThemeFonts } = GC.Spread.Sheets as unknown as {
   Themes: Record<string, Theme>;

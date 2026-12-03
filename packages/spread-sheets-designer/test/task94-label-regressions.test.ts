@@ -15,8 +15,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { resolveText } from '../src/resolve.js';
-import { builtinCommandSpecs } from '../src/commands/index.js';
+import { resolveText } from '../lib/resolve.ts';
+import { builtinCommandSpecs } from '../lib/commands/index.ts';
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -64,8 +64,8 @@ function incompletePlaceholderTemplates(file: string): string[] {
 describe('TASK 94: generated ${res.…} placeholder templates stay complete', () => {
   it('no template builds a truncated placeholder (missing literal closing brace)', () => {
     const offenders: string[] = [];
-    for (const file of walk(new URL('../src', import.meta.url).pathname)) {
-      for (const tpl of incompletePlaceholderTemplates(file)) offenders.push(`${file.replace(/\\/g, '/').split('/src/')[1]}: \`${tpl}\``);
+    for (const file of walk(new URL('../lib', import.meta.url).pathname)) {
+      for (const tpl of incompletePlaceholderTemplates(file)) offenders.push(`${file.replace(/\\/g, '/').split('/lib/')[1]}: \`${tpl}\``);
     }
     expect(offenders, 'templates whose result is not a resolvable ${res.path} string').toEqual([]);
   });

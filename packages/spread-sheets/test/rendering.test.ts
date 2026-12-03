@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { axisSlots, columnLabel, horizontalTabSlots, selectionBounds, sheetTabLabelWidth, strongerBorder, tabStripGeometry, verticalTabSlots, wrappedLines } from '../src/rendering.js';
-import { withAlpha } from '../src/colors.js';
-import { AxisLayout } from '../src/structures.js';
-import { LineBorder, Range } from '../src/primitives.js';
-import { decodeTSV, encodeTSV, seriesValue } from '../src/interaction.js';
-import { Workbook } from '../src/model.js';
-import { Events } from '../src/events.js';
+import { axisSlots, columnLabel, horizontalTabSlots, selectionBounds, sheetTabLabelWidth, strongerBorder, tabStripGeometry, verticalTabSlots, wrappedLines } from '../lib/rendering.ts';
+import { withAlpha } from '../lib/colors.ts';
+import { AxisLayout } from '../lib/structures.ts';
+import { LineBorder, Range } from '../lib/primitives.ts';
+import { decodeTSV, encodeTSV, seriesValue } from '../lib/interaction.ts';
+import { Workbook } from '../lib/model.ts';
+import { Events } from '../lib/events.ts';
 
 describe('colours', () => {
   it('applies replacement alpha for focus-cell style overlays', () => {

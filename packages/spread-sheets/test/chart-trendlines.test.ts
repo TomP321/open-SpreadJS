@@ -7,7 +7,7 @@ import {
   evalPolynomial,
   fitTrendline,
   formatCoefficient,
-} from '../src/features/charts/trendlines.js';
+} from '../lib/features/charts/trendlines.ts';
 
 // x = 1..5, y = 2,4,6,8,10 is a perfect line y = 2x.
 const xs = [1, 2, 3, 4, 5];

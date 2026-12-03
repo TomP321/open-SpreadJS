@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { GanttSheet } from '../src/gantt/sheet/index.js';
-import { TableSheet } from '../src/tablesheet/index.js';
-import { Project } from '../src/gantt/project.js';
-import { GanttGridlines } from '../src/gantt/appearance.js';
-import { GanttMapping } from '../src/gantt/mapping.js';
-import { barDateLabel, dayWidthFor, ganttBarKind, projectDateRange, taskBarSpan, weekLabel } from '../src/gantt/view/chart.js';
+import GC from '../lib/main.ts';
+import { GanttSheet } from '../lib/gantt/sheet/index.ts';
+import { TableSheet } from '../lib/tablesheet/index.ts';
+import { Project } from '../lib/gantt/project.ts';
+import { GanttGridlines } from '../lib/gantt/appearance.ts';
+import { GanttMapping } from '../lib/gantt/mapping.ts';
+import { barDateLabel, dayWidthFor, ganttBarKind, projectDateRange, taskBarSpan, weekLabel } from '../lib/gantt/view/chart.ts';
 
 const day = (month: number, date: number, hour = 8) => new Date(2025, month - 1, date, hour);
 

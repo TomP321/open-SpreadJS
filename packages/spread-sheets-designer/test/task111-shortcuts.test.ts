@@ -9,8 +9,8 @@
  *     symbol in both sections) and round-trips back to the same option. */
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { commandModifier, designerKeyChord } from '../src/app-helpers.js';
-import { numberFormatterFor, numberOptionsForFormat, type NumberOptions } from '../src/dialogs/number-format.js';
+import { commandModifier, designerKeyChord } from '../lib/app-helpers.ts';
+import { numberFormatterFor, numberOptionsForFormat, type NumberOptions } from '../lib/dialogs/number-format.ts';
 
 interface ChordRecorder {
   calls: string[];

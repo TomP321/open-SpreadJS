@@ -10,12 +10,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyDataValidation, applyHyperlink, applyTableCell } from '../src/commands/data-actions.js';
-import { showDataValidation, showInsertTable, showNewName, showSort } from '../src/designer-data-dialogs.js';
-import { showConfirmPassword, showProtectSheet } from '../src/designer-sheet-dialogs.js';
-import { Designer } from '../src/designer.js';
-import { FindReplaceController } from '../src/find.js';
-import { applyPageSetupDraft, type PageSetupDraft } from '../src/page-setup.js';
+import { applyDataValidation, applyHyperlink, applyTableCell } from '../lib/commands/data-actions.ts';
+import { showDataValidation, showInsertTable, showNewName, showSort } from '../lib/designer-data-dialogs.ts';
+import { showConfirmPassword, showProtectSheet } from '../lib/designer-sheet-dialogs.ts';
+import { Designer } from '../lib/designer.ts';
+import { FindReplaceController } from '../lib/find.ts';
+import { applyPageSetupDraft, type PageSetupDraft } from '../lib/page-setup.ts';
 
 interface Opened { name: string; data: any; ok: (data: any) => void; error?: (e: any) => void; valid?: (data: any) => boolean }
 

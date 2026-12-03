@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;
@@ -103,7 +103,7 @@ describe('TASK 133 cell-button hover', () => {
   });
 
   it('fills the hovered button with the trial grey #d3d3d3', async () => {
-    const { drawButton } = await import('../src/features/cell-extras.js');
+    const { drawButton } = await import('../lib/features/cell-extras.ts');
     const fills: string[] = [];
     const ctx = new Proxy({} as Record<string | symbol, unknown>, {
       set(target, key, value) { target[key] = value; if (key === 'fillStyle') fills.push(String(value)); return true; },

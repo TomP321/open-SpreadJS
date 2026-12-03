@@ -18,8 +18,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { commandEnabled } from '../src/commands/actions.js';
-import { invalidateChartLauncherState, snapshotChartLauncherState } from '../src/commands/insert.js';
+import { commandEnabled } from '../lib/commands/actions.ts';
+import { invalidateChartLauncherState, snapshotChartLauncherState } from '../lib/commands/insert.ts';
 
 const CHART_COMMANDS = ['insertChart', 'columnOrBarChartPreview', 'treeMapOrSunburstChartPreview', 'funnelOrStockChartPreview',
   'lineOrAreaChartPreview', 'pieOrDoughnutChartPreview', 'comboChartPreview', 'scatterOrBubbleChartPreview'];

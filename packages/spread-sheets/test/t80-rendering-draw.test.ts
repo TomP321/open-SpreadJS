@@ -8,10 +8,10 @@
  * paint pipeline on a real renderer.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import type { WorkbookRenderer } from '../src/rendering.js';
-import { cellButtons, clipCell, drawBorders, drawCommentIndicator, drawDataBar, drawText, drawValidationHighlight, paint, text } from '../src/rendering-draw.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import type { WorkbookRenderer } from '../lib/rendering.ts';
+import { cellButtons, clipCell, drawBorders, drawCommentIndicator, drawDataBar, drawText, drawValidationHighlight, paint, text } from '../lib/rendering-draw.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 

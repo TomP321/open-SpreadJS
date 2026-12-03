@@ -6,11 +6,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { showNewName } from '../src/designer-data-dialogs.js';
-import { applyDataValidation } from '../src/commands/data-actions.js';
-import { applyConditionalRule } from '../src/designer-conditional-formatting.js';
-import { applySortToSheet } from '../src/data-engine.js';
+import { Designer } from '../lib/designer.ts';
+import { showNewName } from '../lib/designer-data-dialogs.ts';
+import { applyDataValidation } from '../lib/commands/data-actions.ts';
+import { applyConditionalRule } from '../lib/designer-conditional-formatting.ts';
+import { applySortToSheet } from '../lib/data-engine.ts';
 
 function context(): { d: any; sheet: any; wb: any; boxes: { text: string; title: string }[] } {
   const wb = new GC.Spread.Sheets.Workbook();

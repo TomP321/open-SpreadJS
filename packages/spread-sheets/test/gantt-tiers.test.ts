@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Timescale } from '../src/gantt/appearance.js';
+import { Timescale } from '../lib/gantt/appearance.ts';
 import {
   defaultTierLabel, formatTierDate, isTierTick, tierTickIndexes, tierTickLabel,
-} from '../src/gantt/view/tiers.js';
+} from '../lib/gantt/view/tiers.ts';
 
 const day = (month: number, date: number, hour = 0) => new Date(2026, month - 1, date, hour);
 

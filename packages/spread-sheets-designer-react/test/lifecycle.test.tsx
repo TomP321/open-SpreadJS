@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.tsx';
 
 const { construct, setConfig, destroy } = vi.hoisted(() => ({
   construct: vi.fn(),

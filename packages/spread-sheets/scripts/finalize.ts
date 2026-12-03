@@ -4,7 +4,7 @@ const cjs = 'dist/gc.spread.sheets.cjs';
 // Default-import interop (`require(...) === GC`), while keeping the package's named
 // exports reachable on the returned namespace object (Data, Spread, ...).
 fs.appendFileSync(cjs, '\n{ const named = module.exports; module.exports = named.default; for (const key of Object.keys(named)) if (key !== "default") module.exports[key] = named[key]; }\n');
-const contract = fs.readFileSync('src/generated/contract.txt', 'utf8');
+const contract = fs.readFileSync('lib/generated/contract.txt', 'utf8');
 // Only `productInfo` is declared beyond the vendor contract (it is measured on the trial
 // runtime). The barcode layer's `_registerBarcodeFunctions` hook is deliberately undeclared
 // and non-enumerable so the public surface equals the d.ts (TASK 73).

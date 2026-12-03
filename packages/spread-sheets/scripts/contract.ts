@@ -3,11 +3,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
 
-// src/generated/contract.txt is NOT committed: it is the public declaration contract of
+// lib/generated/contract.txt is NOT committed: it is the public declaration contract of
 // @mescius/spread-sheets (installed by `npm ci` as a devDependency of packages/compat),
 // printed through the TypeScript AST printer with every comment removed. It is regenerated here
 // before each build so the shipped .d.ts matches the official public API exactly.
-const out = path.resolve('src/generated/contract.txt');
+const out = path.resolve('lib/generated/contract.txt');
 const compatRequire = createRequire(path.resolve('../compat/package.json'));
 let official: string;
 try {

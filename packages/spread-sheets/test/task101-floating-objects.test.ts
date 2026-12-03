@@ -7,9 +7,9 @@
  * by the existing floating-object tests.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { FloatingObject, Picture } from '../src/features/floating-objects.js';
-import type { Worksheet } from '../src/model.js';
+import GC from '../lib/main.ts';
+import { FloatingObject, Picture } from '../lib/features/floating-objects.ts';
+import type { Worksheet } from '../lib/model.ts';
 
 const SS = GC.Spread.Sheets;
 let sheet: Worksheet;

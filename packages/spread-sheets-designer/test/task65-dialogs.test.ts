@@ -9,15 +9,15 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerSpecial } from '../src/designer-commands.js';
+import { executeDesignerSpecial } from '../lib/designer-commands.ts';
 import {
   addCellState, applyNewTableStyle, clearTableStyleOfSelection, showManageCellStatesDialog, showNewTableStyleDialog,
-} from '../src/designer-custom-styles.js';
-import { applyConditionalRule, conditionalRuleRows, duplicateConditionalRule, editConditionalRule, deleteConditionalRule } from '../src/designer-conditional-formatting.js';
-import { emptyTableElementStyle, tableElementStyleJSON, TABLE_STYLE_ELEMENTS } from '../src/dialogs/TableStyleDialogs.js';
-import { commitCellStates, parseCellStateRange, rangeText } from '../src/dialogs/CellStatesDialogs.js';
-import { COMBO_CHART_PLAN, applySeriesPlans, insertComboChart } from '../src/commands/insert.js';
-import { CHART_TYPE_TILES, SERIES_CHART_TYPES } from '../src/dialogs/ChartTypeDialogs.js';
+} from '../lib/designer-custom-styles.ts';
+import { applyConditionalRule, conditionalRuleRows, duplicateConditionalRule, editConditionalRule, deleteConditionalRule } from '../lib/designer-conditional-formatting.ts';
+import { emptyTableElementStyle, tableElementStyleJSON, TABLE_STYLE_ELEMENTS } from '../lib/dialogs/TableStyleDialogs.tsx';
+import { commitCellStates, parseCellStateRange, rangeText } from '../lib/dialogs/CellStatesDialogs.tsx';
+import { COMBO_CHART_PLAN, applySeriesPlans, insertComboChart } from '../lib/commands/insert.ts';
+import { CHART_TYPE_TILES, SERIES_CHART_TYPES } from '../lib/dialogs/ChartTypeDialogs.tsx';
 
 function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
   const sheet = workbook.getActiveSheet();

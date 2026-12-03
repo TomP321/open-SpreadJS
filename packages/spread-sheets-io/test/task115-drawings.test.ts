@@ -5,11 +5,11 @@
  * must export them so the official can re-import, and must import them too).
  */
 import { describe, expect, it } from 'vitest';
-import { readXlsx, writeXlsx } from '../src/xlsx.js';
-import { readZip, validatePackage, xmlFile } from '../src/zip.js';
-import { obj } from '../src/common.js';
-import { base64ToBytes, bytesToBase64 } from '../src/drawings.js';
-import * as GC from '../../spread-sheets/src/index.js';
+import { readXlsx, writeXlsx } from '../lib/xlsx.ts';
+import { readZip, validatePackage, xmlFile } from '../lib/zip.ts';
+import { obj } from '../lib/common.ts';
+import { base64ToBytes, bytesToBase64 } from '../lib/drawings.ts';
+import * as GC from '../../spread-sheets/lib/main.ts';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mPZXw4AAgAB+gGJiQAAAAAJRUlEQVR4nGO4wQAEGBgA+wEB+gEBnQAAAAZAU9W4lQ4AAAAASUVORK5CYII=';
 
@@ -198,7 +198,7 @@ describe('TASK 115: XLSX drawing layer', () => {
 });
 
 // local writeZip (keeps the Uint8Array parts intact for binary media)
-import { writeZip } from '../src/zip.js';
+import { writeZip } from '../lib/zip.ts';
 function writeZipBytes(files: Record<string, Uint8Array>): Uint8Array { return writeZip(files); }
 
 it('exports a chart created through the public charts.add API (nested graphicFrame shapeType)', () => {

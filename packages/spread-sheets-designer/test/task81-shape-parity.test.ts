@@ -14,9 +14,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeShapeCommand } from '../src/designer-shapes.js';
-import { applyInsertAction } from '../src/commands/insert.js';
-import { insertLinkedPicture } from '../src/commands/clipboard-actions.js';
+import { executeShapeCommand } from '../lib/designer-shapes.ts';
+import { applyInsertAction } from '../lib/commands/insert.ts';
+import { insertLinkedPicture } from '../lib/commands/clipboard-actions.ts';
 
 const DATA = [
   ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],

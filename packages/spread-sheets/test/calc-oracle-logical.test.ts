@@ -5,7 +5,7 @@
  * test-results/oracle/report.json — never hand-written).
  */
 import { describe, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 type Norm = null | number | string | boolean | { error: string } | { date: string } | { other: string } | { json: unknown };
 type Case = { id: string; cells?: Record<string, unknown>; formula: string; at?: string; read?: string[]; options?: Record<string, unknown>; expect: Norm[][] };

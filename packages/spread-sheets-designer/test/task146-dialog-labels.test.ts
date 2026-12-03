@@ -7,8 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { extraTemplates, validationDefaults } from '../src/dialogs/extra-templates.js';
-import { englishResources as resources } from '../src/resources.js';
+import { extraTemplates, validationDefaults } from '../lib/dialogs/extra-templates.ts';
+import { englishResources as resources } from '../lib/resources.ts';
 
 const template = (name: string) => extraTemplates.find((t) => t.templateName === name) as any;
 const walk = (nodes: any[], out: any[] = []): any[] => {
@@ -53,7 +53,7 @@ describe('TASK 146 Go To Special label (find-go/gotoSpecial)', () => {
 
 describe('TASK 146 Sort dialog header guess (sort-filter/customSortEditing)', () => {
   it('a partial multi-row selection (B2:C5 inside the A1:C5 block) opens with "My data has headers" CHECKED', async () => {
-    const { sortDataFromSelection } = await import('../src/dialogs/DataDialogs.js');
+    const { sortDataFromSelection } = await import('../lib/dialogs/DataDialogs.tsx');
     const wb = new GC.Spread.Sheets.Workbook();
     const sheet = wb.getActiveSheet();
     sheet.setArray(0, 0, [['Region', 'Q1', 'Q2'], ['North', 120, 135], ['South', 90, 105], ['East', 75, 80], ['West', 110, 115]] as any);

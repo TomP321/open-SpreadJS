@@ -6,8 +6,8 @@
  * on the worksheet's HideRowFilter.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { filterMenu } from '../src/features/filter-menu.js';
+import GC from '../lib/main.ts';
+import { filterMenu } from '../lib/features/filter-menu.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

@@ -1,7 +1,7 @@
 // TASK 75 probe: `sheet.clear(..., data)` must recalc dependents before toJSON
 // (the trial reports SUM=450 right after clearing B2 of SUM(B2:E2)).
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 

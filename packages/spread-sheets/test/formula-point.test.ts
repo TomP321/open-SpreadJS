@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertReference, referenceAllowed, closeFormulaParentheses } from '../src/features/formula-point.js';
+import { insertReference, referenceAllowed, closeFormulaParentheses } from '../lib/features/formula-point.ts';
 
 describe('formula point selection', () => {
   it('allows references after formula operators, but not inside text or after an operand', () => {

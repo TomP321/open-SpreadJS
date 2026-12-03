@@ -6,10 +6,10 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import GC from "@mescius/spread-sheets";
-import { applyBuiltin, commandEnabled } from "../src/commands/actions.js";
-import { Designer } from "../src/designer.js";
-import { applyPageSetupDraft, pageSetupDraft } from "../src/page-setup.js";
-import { DefaultConfig } from "../src/config.js";
+import { applyBuiltin, commandEnabled } from "../lib/commands/actions.ts";
+import { Designer } from "../lib/designer.ts";
+import { applyPageSetupDraft, pageSetupDraft } from "../lib/page-setup.ts";
+import { DefaultConfig } from "../lib/config.ts";
 
 function makeDesigner(): { d: any; sheet: any; workbook: any } {
   const workbook = new (GC as any).Spread.Sheets.Workbook();

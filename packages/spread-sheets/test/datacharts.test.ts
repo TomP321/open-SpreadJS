@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { DataChartType, Aggregate } = GC.Spread.Sheets.DataCharts;
@@ -175,7 +175,7 @@ describe('DataChart config', () => {
 
 describe('DataChart data binding', () => {
     it('refreshes the paint model when the bound table changes', async () => {
-        const { buildChartModel, modelFingerprint } = await import('../src/datacharts/paint.js');
+        const { buildChartModel, modelFingerprint } = await import('../lib/datacharts/paint.ts');
         const { sheet, table } = sheetWithTable();
         const dc = sheet.dataCharts.add('DC', 10, 10, 300, 200, DataChartType.column);
         dc.setChartConfig({
@@ -194,7 +194,7 @@ describe('DataChart data binding', () => {
     });
 
     it('unbound charts use the trial blank-sample model', async () => {
-        const { blankModel } = await import('../src/datacharts/paint.js');
+        const { blankModel } = await import('../lib/datacharts/paint.ts');
         const model = blankModel();
         expect(model.plots[0].categories).toEqual(['C1', 'C2', 'C3', 'C4']);
         expect(model.plots[0].series.map(s => s.name)).toEqual(['a', 'b', 'c']);

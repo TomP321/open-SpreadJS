@@ -6,13 +6,13 @@
  * which a `NotImplemented` fallback could never pass.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Range, Style, SheetArea } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;
 
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
-import { SparklineSetting } from '../src/features/sparklines.js';
+import { SparklineSetting } from '../lib/features/sparklines.ts';
 
 stubCanvas2d();
 

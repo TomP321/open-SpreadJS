@@ -6,10 +6,10 @@
  * Paired UI gate: `apps/designer-compare/test/task112-excel-clipboard.spec.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Interaction } from '../src/interaction.js';
-import { detectPastedText, parseExcelHtml } from '../src/features/paste-excel.js';
-import { dateToSerial } from '../src/formatter.js';
+import GC from '../lib/main.ts';
+import type { Interaction } from '../lib/interaction.ts';
+import { detectPastedText, parseExcelHtml } from '../lib/features/paste-excel.ts';
+import { dateToSerial } from '../lib/formatter.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

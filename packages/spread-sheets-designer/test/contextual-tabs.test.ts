@@ -17,11 +17,11 @@ import {
   hasSelectedChart, hasSelectedObject, weightDisplayText, weightPoints, isDataTable,
   executeContextualCommand, contextualCommandEnabled, contextualCommandState,
   quickLayoutPresets, chartStylePresets, paletteStripColors, chartTitleRemoved,
-} from '../src/contextual-actions.js';
-import { contextualTabs, contextualTabsWithoutActivation, chartDesignGroups, tableDesignGroups, sparklineGroups, formulaSparklineGroups, shapeDesignGroups } from '../src/contextual-ribbon.js';
-import { chartStyleTooltips, colorPaletteLabel, quickLayoutTooltips } from '../src/ribbon/chart-design-galleries.js';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { contextualTriggers } from '../src/app-helpers.js';
+} from '../lib/contextual-actions.ts';
+import { contextualTabs, contextualTabsWithoutActivation, chartDesignGroups, tableDesignGroups, sparklineGroups, formulaSparklineGroups, shapeDesignGroups } from '../lib/contextual-ribbon.ts';
+import { chartStyleTooltips, colorPaletteLabel, quickLayoutTooltips } from '../lib/ribbon/chart-design-galleries.tsx';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { contextualTriggers } from '../lib/app-helpers.ts';
 
 /* ------------------------------------------------------------- harness ---- */
 

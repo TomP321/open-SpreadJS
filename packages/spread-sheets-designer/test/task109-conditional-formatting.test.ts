@@ -11,14 +11,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyBuiltin } from '../src/commands/actions.js';
+import { applyBuiltin } from '../lib/commands/actions.ts';
 import {
   pickConditionalQuickRuleStyle, showQuickConditionalRule,
-} from '../src/designer-conditional-formatting.js';
+} from '../lib/designer-conditional-formatting.ts';
 import {
   CF_DATE_OCCURRING_OPTIONS, CF_QUICK_SPECS, CF_QUICK_STYLES, quickRuleData, quickRuleKind,
-} from '../src/dialogs/CfQuickRuleDialog.js';
-import { CF_QUICK_RULE_TEMPLATE } from '../src/dialogs/extra-templates.js';
+} from '../lib/dialogs/CfQuickRuleDialog.tsx';
+import { CF_QUICK_RULE_TEMPLATE } from '../lib/dialogs/extra-templates.ts';
 
 interface Recorded { name: string; data: any; ok: (data: any) => void; cancel: () => void }
 

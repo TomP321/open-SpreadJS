@@ -5,8 +5,8 @@
  * opens no context menu at all (`menus.tabStripEmpty`).
  */
 import { describe, expect, it } from 'vitest';
-import { zoomSliderX, ZOOM_MIN, ZOOM_MAX } from '../src/status-bar.js';
-import { tabStripMenuTarget } from '../src/sheet-area.js';
+import { zoomSliderX, ZOOM_MIN, ZOOM_MAX } from '../lib/status-bar.tsx';
+import { tabStripMenuTarget } from '../lib/sheet-area.tsx';
 
 describe('zoomSliderX (battery status.zoom)', () => {
   it('sits on the measured knob positions with 100% at the track centre', () => {

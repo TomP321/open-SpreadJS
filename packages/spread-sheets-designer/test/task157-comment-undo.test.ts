@@ -18,7 +18,7 @@
  * labels from the Designer's undo bridge (`designer-undo.ts`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Designer } from '../src/index.js';
+import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 function mountDesigner(): { d: any; sheet: any; wb: any } {

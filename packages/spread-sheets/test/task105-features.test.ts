@@ -6,8 +6,8 @@
  * (`apps/designer-compare ?side=official`, probes under `.probe/t105/`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ReportSheet as ReportSheetC } from '../src/report/index.js';
+import GC from '../lib/main.ts';
+import { ReportSheet as ReportSheetC } from '../lib/report/index.ts';
 
 const SS = GC.Spread.Sheets;
 

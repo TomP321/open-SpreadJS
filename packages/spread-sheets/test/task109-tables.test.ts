@@ -8,7 +8,7 @@
  * would never appear (measured live in apps/designer-compare 2026-11-24).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 function makeSheet(): { sheet: any; layoutCalls: number[] } {
   const workbook = new GC.Spread.Sheets.Workbook();

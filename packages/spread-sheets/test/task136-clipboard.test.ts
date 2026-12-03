@@ -6,11 +6,11 @@
  * `.probe/t136/batt2-official.json` / `batt3-official.json`; keys cited per test).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Interaction } from '../src/interaction.js';
-import { parseExcelHtml } from '../src/features/paste-excel.js';
+import GC from '../lib/main.ts';
+import type { Interaction } from '../lib/interaction.ts';
+import { parseExcelHtml } from '../lib/features/paste-excel.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
-import { transferRangeCross } from '../src/sheet-shifts.js';
+import { transferRangeCross } from '../lib/sheet-shifts.ts';
 
 stubCanvas2d();
 const domProto = HTMLElement.prototype as unknown as { setPointerCapture?: () => void; releasePointerCapture?: () => void };

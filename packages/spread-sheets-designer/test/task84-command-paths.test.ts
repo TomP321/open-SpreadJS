@@ -13,9 +13,9 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerBuiltin, executeDesignerCommand, executeDesignerSpecial } from '../src/designer-commands.js';
-import { applyBuiltin } from '../src/commands/actions.js';
-import { builtinCommandSpecs } from '../src/commands/index.js';
+import { executeDesignerBuiltin, executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import { builtinCommandSpecs } from '../lib/commands/index.ts';
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {
   const d: any = {

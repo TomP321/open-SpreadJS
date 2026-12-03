@@ -1,14 +1,14 @@
 export default [
   {
-    entry: { index: 'src/index.ts' },
+    entry: { index: 'lib/main.ts' },
     format: ['esm', 'cjs'],
     dts: true,
     target: 'es2022',
     clean: false,
   },
   {
-    // Script-tag bundle under the Italian file name (see src/browser.ts).
-    entry: { 'gc.spread.sheets.designer.resource.it': 'src/browser.ts' },
+    // Script-tag bundle under the Italian file name (see lib/browser.ts).
+    entry: { 'gc.spread.sheets.designer.resource.it': 'lib/browser.ts' },
     format: ['iife'],
     outExtension: () => ({ js: '.min.js' }),
     minify: true,

@@ -4,14 +4,14 @@
  * `.probe/t115` (off-fmt/off-frm/off-dv/off-tbl.xlsx + dump-*.json).
  */
 import { expect, it } from 'vitest';
-import { readXlsx, writeXlsx } from '../src/xlsx.js';
-import { readZip, writeZip, xmlFile } from '../src/zip.js';
-import { obj } from '../src/common.js';
-import { defaultTheme, readColor, readStyles, StyleWriter, themeXml } from '../src/styles.js';
-import { parseXml } from '../src/xml.js';
-import { writeConditional, writeValidations } from '../src/features.js';
-import { Workbook } from '../../spread-sheets/src/model.js';
-import * as GC from '../../spread-sheets/src/index.js';
+import { readXlsx, writeXlsx } from '../lib/xlsx.ts';
+import { readZip, writeZip, xmlFile } from '../lib/zip.ts';
+import { obj } from '../lib/common.ts';
+import { defaultTheme, readColor, readStyles, StyleWriter, themeXml } from '../lib/styles.ts';
+import { parseXml } from '../lib/xml.ts';
+import { writeConditional, writeValidations } from '../lib/features.ts';
+import { Workbook } from '../../spread-sheets/lib/model.ts';
+import * as GC from '../../spread-sheets/lib/main.ts';
 
 it('maps built-in numFmtId 40 with the `_` padding like the trial (off-fmt cell E1)', () => {
   // The trial stores `#,##0.00_);[Red](#,##0.00)` as built-in id 40 (styles.xml of

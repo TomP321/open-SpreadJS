@@ -7,7 +7,7 @@
  * `.probe/report-item5*.json`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Worksheet } = GC.Spread.Sheets;
 const { SearchCondition, SearchResult, SearchFoundFlags, SearchFlags, SearchOrder } = GC.Spread.Sheets.Search;

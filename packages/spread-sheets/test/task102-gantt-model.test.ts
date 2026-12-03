@@ -6,14 +6,14 @@
  * trial-measured semantics, not just descriptors.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { GanttSheet } from '../src/gantt/sheet/index.js';
-import { Calendar, CalendarSettings, CustomWorkWeek, WorkWeek } from '../src/gantt/calendar.js';
-import { Collection } from '../src/gantt/collection.js';
-import { GanttMapping } from '../src/gantt/mapping.js';
-import { NonWorkingTimeStyle, TaskbarLayout, TaskbarStyleRule, TimescaleTier } from '../src/gantt/appearance.js';
-import { TaskDependency } from '../src/gantt/dependency.js';
-import { Project, Task } from '../src/gantt/project.js';
+import GC from '../lib/main.ts';
+import { GanttSheet } from '../lib/gantt/sheet/index.ts';
+import { Calendar, CalendarSettings, CustomWorkWeek, WorkWeek } from '../lib/gantt/calendar.ts';
+import { Collection } from '../lib/gantt/collection.ts';
+import { GanttMapping } from '../lib/gantt/mapping.ts';
+import { NonWorkingTimeStyle, TaskbarLayout, TaskbarStyleRule, TimescaleTier } from '../lib/gantt/appearance.ts';
+import { TaskDependency } from '../lib/gantt/dependency.ts';
+import { Project, Task } from '../lib/gantt/project.ts';
 
 const G = GC.Spread.Sheets.GanttSheet as unknown as {
   Calendar: typeof Calendar;

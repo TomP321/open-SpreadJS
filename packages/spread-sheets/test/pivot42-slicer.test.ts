@@ -2,9 +2,9 @@
  * creation through sheet.slicers.add, connection API, filtering the pivot,
  * cross-slicer no-data greying and JSON round-trips. */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/worksheet.js';
-import { PivotTableItemSlicer, PivotTableTimelineSlicer } from '../src/features/slicers/pivot-slicer.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
+import { PivotTableItemSlicer, PivotTableTimelineSlicer } from '../lib/features/slicers/pivot-slicer.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { SlicerType, TimelineLevel } = GC.Spread.Sheets.Slicers as unknown as {

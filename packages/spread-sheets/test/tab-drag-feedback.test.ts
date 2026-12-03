@@ -5,7 +5,7 @@
  * the last tab past the end), and a light-blue (#DFEAF8) label with the sheet name follows the pointer
  * (15 px left of it, 9 px above it). Both disappear on release. */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

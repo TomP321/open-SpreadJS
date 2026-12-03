@@ -13,9 +13,9 @@
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DialogHost } from '../src/dialogs/DialogHost.js';
-import { CustomCheckbox, CustomRadio, CustomSelect } from '../src/dialogs/custom-widgets.js';
-import { designerRibbonAccessKey } from '../src/app-helpers.js';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
+import { CustomCheckbox, CustomRadio, CustomSelect } from '../lib/dialogs/custom-widgets.tsx';
+import { designerRibbonAccessKey } from '../lib/app-helpers.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

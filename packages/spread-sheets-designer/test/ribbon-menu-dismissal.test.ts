@@ -9,8 +9,8 @@
  */
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { dismissRibbonMenu, type MenuDismissalHost } from '../src/ribbon/menu-dismissal.js';
-import { openRibbonMenu } from '../src/app-helpers.js';
+import { dismissRibbonMenu, type MenuDismissalHost } from '../lib/ribbon/menu-dismissal.ts';
+import { openRibbonMenu } from '../lib/app-helpers.ts';
 
 function host(): MenuDismissalHost & { invalidations: number } {
   const menu = { command: 'group:home:Cells', anchor: new DOMRect(0, 0, 0, 0), level: 0, nonce: 1 };

@@ -13,9 +13,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { applySelectionCellType } from '../src/designer-sheet-dialogs.js';
-import { englishResources } from '../src/resources.js';
+import { Designer } from '../lib/designer.ts';
+import { applySelectionCellType } from '../lib/designer-sheet-dialogs.ts';
+import { englishResources } from '../lib/resources.ts';
 
 const CellTypes = (GC as any).Spread.Sheets.CellTypes;
 

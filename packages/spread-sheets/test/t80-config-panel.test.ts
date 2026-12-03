@@ -7,12 +7,12 @@
  * between the panel controls and the selected data chart's config.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { DataChartConfigPanel } from '../src/datacharts/config-panel.js';
+import GC from '../lib/main.ts';
+import type { DataChartConfigPanel } from '../lib/datacharts/config-panel.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { DataChartType } = GC.Spread.Sheets.DataCharts;
-const Panel = (GC.Spread.Sheets.DataCharts as unknown as { DataChartConfigPanel: typeof import('../src/datacharts/config-panel.js').DataChartConfigPanel }).DataChartConfigPanel;
+const Panel = (GC.Spread.Sheets.DataCharts as unknown as { DataChartConfigPanel: typeof import('../lib/datacharts/config-panel.ts').DataChartConfigPanel }).DataChartConfigPanel;
 // The type picker enumerates GC off the global scope (UMD parity); tests provide it.
 (globalThis as Record<string, unknown>).GC = GC;
 

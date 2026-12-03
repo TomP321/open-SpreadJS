@@ -6,11 +6,11 @@
  * just the descriptor; a `NotImplemented` fallback could never pass them.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import {
   Slicer, SlicerBorder, SlicerStyle, SlicerStyleInfo, TimelineStyle, ItemSlicer, DOMTableSlicer,
   TableSlicerData, GeneralSlicerData, CustomSlicerThemeManager, CustomTimelineThemeManager,
-} from '../src/features/slicers/index.js';
+} from '../lib/features/slicers/index.ts';
 
 const { Workbook, Point, SortState } = GC.Spread.Sheets;
 const SL = GC.Spread.Sheets.Slicers as unknown as {

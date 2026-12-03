@@ -15,13 +15,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { executeDesignerSpecial } from '../src/designer-commands.js';
-import { applyInsertAction } from '../src/commands/insert.js';
-import { showSparklineDialog } from '../src/designer-shapes.js';
-import { formulaSparklineText } from '../src/dialogs/FormulaSparklineDialogs.js';
-import { SPARKLINE_COMMAND_FUNCTIONS } from '../src/sparkline-dialog-specs.js';
-import { englishResources } from '../src/resources.js';
+import { Designer } from '../lib/designer.ts';
+import { executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { applyInsertAction } from '../lib/commands/insert.ts';
+import { showSparklineDialog } from '../lib/designer-shapes.ts';
+import { formulaSparklineText } from '../lib/dialogs/FormulaSparklineDialogs.tsx';
+import { SPARKLINE_COMMAND_FUNCTIONS } from '../lib/sparkline-dialog-specs.ts';
+import { englishResources } from '../lib/resources.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 stubCanvas2d();

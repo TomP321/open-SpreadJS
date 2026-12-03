@@ -1,12 +1,12 @@
 /* Barcode encoders: real symbology vectors plus the deterministic fallbacks. */
 import { describe, expect, it } from 'vitest';
-import { encodeEAN13, encodeEAN8, encodeQR, moduleStringToRuns, fallbackLinearModules, barcodeLayout, barcodeLabel, drawBarcode, barcodeShowsLabel, type BarcodePaintSpec } from '../src/features/barcode.js';
-import { barcodeSpec } from '../src/calc/functions/barcodes.js';
-import type { Args } from '../src/calc/evaluate.js';
-import { encodeCODE39, code39CheckDigit, encodeCODABAR, codabarLabel, encodeCODE93, encodeCODE128, encodeGS1128 } from '../src/features/barcode-linear.js';
-import { encodeDataMatrix, dmReadCodewords, padCodewords, randomize253State, randomize255State } from '../src/features/barcode-datamatrix.js';
-import { encodePDF417, pdf417HighLevel, pdf417Generator, pdf417ErrorCorrection, pdf417EcCodewordCount } from '../src/features/barcode-pdf417.js';
-import { PDF417_PATTERNS, PDF417_START, PDF417_STOP } from '../src/features/barcode-pdf417-tables.js';
+import { encodeEAN13, encodeEAN8, encodeQR, moduleStringToRuns, fallbackLinearModules, barcodeLayout, barcodeLabel, drawBarcode, barcodeShowsLabel, type BarcodePaintSpec } from '../lib/features/barcode.ts';
+import { barcodeSpec } from '../lib/calc/functions/barcodes.ts';
+import type { Args } from '../lib/calc/evaluate.ts';
+import { encodeCODE39, code39CheckDigit, encodeCODABAR, codabarLabel, encodeCODE93, encodeCODE128, encodeGS1128 } from '../lib/features/barcode-linear.ts';
+import { encodeDataMatrix, dmReadCodewords, padCodewords, randomize253State, randomize255State } from '../lib/features/barcode-datamatrix.ts';
+import { encodePDF417, pdf417HighLevel, pdf417Generator, pdf417ErrorCorrection, pdf417EcCodewordCount } from '../lib/features/barcode-pdf417.ts';
+import { PDF417_PATTERNS, PDF417_START, PDF417_STOP } from '../lib/features/barcode-pdf417-tables.ts';
 
 describe('EAN encoders (public standard)', () => {
   it('produces the 95-module EAN-13 pattern with guards', () => {

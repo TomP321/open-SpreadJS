@@ -9,10 +9,10 @@
  * flagged `isBarcode`, and answers `#VALUE!` for arguments it cannot use.
  */
 import { describe, expect, it } from 'vitest';
-import GC, { Spread } from '../src/index.js';
-import type { Args } from '../src/calc/evaluate.js';
-import { barcodePaintSpec, barcodeSpec, registerBarcodeFunctions } from '../src/calc/functions/barcodes.js';
-import type { Worksheet } from '../src/worksheet.js';
+import GC, { Spread } from '../lib/main.ts';
+import type { Args } from '../lib/calc/evaluate.ts';
+import { barcodePaintSpec, barcodeSpec, registerBarcodeFunctions } from '../lib/calc/functions/barcodes.ts';
+import type { Worksheet } from '../lib/worksheet.ts';
 
 void GC;
 
@@ -325,7 +325,7 @@ describe('BC_* paint record follows the trial property order (probe bc46k/bc46p)
     expect(barcodeSpec('DATAMATRIX', fakeArgs(['hello'])).showLabel).toBe(false);
   });
   it('scales the 3:1 wide elements when nwRatio 2 is given', async () => {
-    const { linearModuleString } = await import('../src/features/barcode.js');
+    const { linearModuleString } = await import('../lib/features/barcode.ts');
     const codabar = linearModuleString({ symbology: 'CODABAR', data: '12345678', nwRatio: 3 })!;
     const narrow = linearModuleString({ symbology: 'CODABAR', data: '12345678', nwRatio: 2 })!;
     expect(codabar.length).toBe(123);

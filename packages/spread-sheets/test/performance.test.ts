@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { Worksheet } from '../src/model.js';
-import { CellStore, ValueGrid } from '../src/structures.js';
+import { Worksheet } from '../lib/model.ts';
+import { CellStore, ValueGrid } from '../lib/structures.ts';
 
 it('keeps 200k numeric writes and reads within generous regression budgets', () => {
   const before = process.memoryUsage();

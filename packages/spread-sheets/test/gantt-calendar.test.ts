@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Spread } from '../src/index.js';
+import { Spread } from '../lib/main.ts';
 
 // Expected values were observed through the public API of the 19.2.5 trial.
 describe('Gantt calendar defaults', () => {

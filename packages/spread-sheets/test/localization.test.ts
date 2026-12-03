@@ -8,13 +8,13 @@
  * culture, language)` model.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { ltext } from '../src/localization.js';
-import { filterMenu } from '../src/features/filter-menu.js';
-import { menuText } from '../src/features/context-menu.js';
-import { SLICER_BLANK_TEXT, slicerBlankLabel } from '../src/features/slicers/types.js';
-import { timelineBuckets } from '../src/features/slicers/timeline-view.js';
-import { ThreadedCommentPanel } from '../src/features/threaded-comment-panel.js';
+import GC from '../lib/main.ts';
+import { ltext } from '../lib/localization.ts';
+import { filterMenu } from '../lib/features/filter-menu.ts';
+import { menuText } from '../lib/features/context-menu.ts';
+import { SLICER_BLANK_TEXT, slicerBlankLabel } from '../lib/features/slicers/types.ts';
+import { timelineBuckets } from '../lib/features/slicers/timeline-view.ts';
+import { ThreadedCommentPanel } from '../lib/features/threaded-comment-panel.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

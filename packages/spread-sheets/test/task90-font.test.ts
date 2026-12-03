@@ -11,8 +11,8 @@
  *   .probe/t90/hbar-r1.json       — the trial's scrollbar arrow step.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { canvasFont, parseFontParts, Style } from '../src/primitives.js';
+import GC from '../lib/main.ts';
+import { canvasFont, parseFontParts, Style } from '../lib/primitives.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

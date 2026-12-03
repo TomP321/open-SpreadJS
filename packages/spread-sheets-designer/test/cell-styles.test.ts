@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { applyCellStyle, cellTypeStyleTemplate, customCellStyles, cellTypeStyleTemplateNames } from '../src/commands/actions.js';
-import { Designer } from '../src/designer.js';
+import { applyCellStyle, cellTypeStyleTemplate, customCellStyles, cellTypeStyleTemplateNames } from '../lib/commands/actions.ts';
+import { Designer } from '../lib/designer.ts';
 
 describe('Cell Styles gallery: cell-type tiles', () => {
   let workbook: any, sheet: any, d: any;

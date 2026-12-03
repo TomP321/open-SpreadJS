@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Workbook } from '../src/workbook.js';
-import { ReportSheet } from '../src/report/index.js';
-import { sheetPrintModels } from '../src/print-doc.js';
+import { Workbook } from '../lib/workbook.ts';
+import { ReportSheet } from '../lib/report/index.ts';
+import { sheetPrintModels } from '../lib/print-doc.ts';
 
 async function report() {
   const workbook = new Workbook(undefined, { sheetCount: 0 });

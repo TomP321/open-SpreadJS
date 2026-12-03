@@ -11,8 +11,8 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { executeDesignerSpecial } from '../src/designer-commands.js';
-import { activateDockPane, dockPaneVisible, dockStackOpen, setDockPane } from '../src/dock-panes.js';
+import { executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { activateDockPane, dockPaneVisible, dockStackOpen, setDockPane } from '../lib/dock-panes.ts';
 
 function mockDesigner(): any {
   return {

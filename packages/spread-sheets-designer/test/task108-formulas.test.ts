@@ -12,8 +12,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { definedNameValue, saveDefinedName, type DefinedNameEntry } from '../src/defined-names.js';
-import { functionArgumentRows, searchFunctions } from '../src/function-library.js';
+import { definedNameValue, saveDefinedName, type DefinedNameEntry } from '../lib/defined-names.ts';
+import { functionArgumentRows, searchFunctions } from '../lib/function-library.ts';
 
 const entry = (refersTo: string, scope = 'Workbook'): DefinedNameEntry =>
   ({ id: refersTo, text: 'n', value: 'n', name: 'n', scope, refersTo, comment: '', readOnly: false });

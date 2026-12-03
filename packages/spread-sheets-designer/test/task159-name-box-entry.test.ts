@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { commitDesignerReference } from '../src/designer-state.js';
+import { commitDesignerReference } from '../lib/designer-state.ts';
 
 function setup(): { d: any; wb: any } {
   const wb = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 2 });

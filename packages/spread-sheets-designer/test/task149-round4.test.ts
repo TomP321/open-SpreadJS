@@ -7,15 +7,15 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import React from 'react';
 import GC from '@mescius/spread-sheets';
-import { Designer } from '../src/designer.js';
-import { applyDataValidation } from '../src/commands/data-actions.js';
-import { validationDefaults } from '../src/dialogs/extra-templates.js';
-import { ValidationCriteria } from '../src/dialogs/DialogHost.js';
-import { ValidationHighlightBody } from '../src/dialogs/DataDialogs.js';
-import { PaletteGrid, PATTERN_STYLES } from '../src/dialogs/FormatDialog.js';
-import { CfQuickRuleBody } from '../src/dialogs/CfQuickRuleDialog.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { Designer } from '../lib/designer.ts';
+import { applyDataValidation } from '../lib/commands/data-actions.ts';
+import { validationDefaults } from '../lib/dialogs/extra-templates.ts';
+import { ValidationCriteria } from '../lib/dialogs/DialogHost.tsx';
+import { ValidationHighlightBody } from '../lib/dialogs/DataDialogs.tsx';
+import { PaletteGrid, PATTERN_STYLES } from '../lib/dialogs/FormatDialog.tsx';
+import { CfQuickRuleBody } from '../lib/dialogs/CfQuickRuleDialog.tsx';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 function context(): { d: any; wb: any; sheet: any } {
   const wb = new GC.Spread.Sheets.Workbook();

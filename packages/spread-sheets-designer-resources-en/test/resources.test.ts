@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
-import { resources } from '../src/index.js';
+import { resources } from '../lib/main.ts';
 import { getResources } from '@mescius/spread-sheets-designer';
 
 describe('English resources package', () => {

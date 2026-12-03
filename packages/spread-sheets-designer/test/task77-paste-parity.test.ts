@@ -9,9 +9,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { insertLinkedPicture, pasteClipboard } from '../src/commands/clipboard-actions.js';
-import { clearTableStyleOfSelection } from '../src/designer-custom-styles.js';
-import { sheetsNamespace } from '../src/core-internals.js';
+import { insertLinkedPicture, pasteClipboard } from '../lib/commands/clipboard-actions.ts';
+import { clearTableStyleOfSelection } from '../lib/designer-custom-styles.ts';
+import { sheetsNamespace } from '../lib/core-internals.ts';
 
 const DATA = [
   ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],

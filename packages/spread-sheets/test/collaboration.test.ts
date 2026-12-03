@@ -4,7 +4,7 @@
 // apps/compare). Expected values are therefore derived from the public core
 // d.ts contract and the documented examples — recorded in docs/STATUS.md.
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const NS = GC.Spread.Sheets.Collaboration;

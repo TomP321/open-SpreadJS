@@ -7,10 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   GANTT_ARROW_COLOR, GANTT_ARROW_COLOR_SF, arrowRoute, barGeometry, drawArrowPath, drawDependencyArrows,
-} from '../src/gantt/view/arrows.js';
-import { TaskDependency } from '../src/gantt/dependency.js';
-import type { Task } from '../src/gantt/project.js';
-import type { GanttArrow } from '../src/gantt/view/arrows.js';
+} from '../lib/gantt/view/arrows.ts';
+import { TaskDependency } from '../lib/gantt/dependency.ts';
+import type { Task } from '../lib/gantt/project.ts';
+import type { GanttArrow } from '../lib/gantt/view/arrows.ts';
 
 interface Call { name: string; args: unknown[] }
 let log: Call[] = [];

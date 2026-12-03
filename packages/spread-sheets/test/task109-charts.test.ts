@@ -9,9 +9,9 @@
  * `_rebuildSpace()` keep the qualification on rebuild.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { parseRanges } from '../src/features/charts/refs.js';
-import { resolveRefValues, resolveRefCategories } from '../src/features/charts/data.js';
+import GC from '../lib/main.ts';
+import { parseRanges } from '../lib/features/charts/refs.ts';
+import { resolveRefValues, resolveRefCategories } from '../lib/features/charts/data.ts';
 
 describe('TASK 109 cross-sheet chart references', () => {
   it('parseRanges carries the sheet name of a qualified reference', () => {

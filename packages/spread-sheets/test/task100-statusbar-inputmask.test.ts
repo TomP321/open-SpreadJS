@@ -6,8 +6,8 @@
  * 48 compared cases).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Workbook } from '../src/workbook.js';
+import GC from '../lib/main.ts';
+import type { Workbook } from '../lib/workbook.ts';
 
 const StatusBarNs = GC.Spread.Sheets.StatusBar;
 const InputMask = GC.Spread.Sheets.InputMask;

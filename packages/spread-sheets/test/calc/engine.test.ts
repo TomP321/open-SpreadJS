@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import GC from '../../src/index.js';
-import { Workbook } from '../../src/model.js';
-import { CalcError } from '../../src/calc/values.js';
+import GC from '../../lib/main.ts';
+import { Workbook } from '../../lib/model.ts';
+import { CalcError } from '../../lib/calc/values.ts';
 
 const W = GC.Spread.Sheets;
 

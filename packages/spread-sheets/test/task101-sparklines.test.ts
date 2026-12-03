@@ -6,9 +6,9 @@
  * test (constructor + inherited `name()`), matching their stubs.json entries.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { Sparkline, SparklineGroup, SparklineSetting } from '../src/features/sparklines.js';
-import { SparklineEx } from '../src/features/sparkline-ex.js';
+import GC from '../lib/main.ts';
+import { Sparkline, SparklineGroup, SparklineSetting } from '../lib/features/sparklines.ts';
+import { SparklineEx } from '../lib/features/sparkline-ex.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 

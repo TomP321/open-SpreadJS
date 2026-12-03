@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // TASK 140 regression-sweep repros (battery keys cited in each test).
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const S = (GC as any).Spread.Sheets;
 

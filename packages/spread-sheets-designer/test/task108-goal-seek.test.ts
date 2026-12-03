@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { showGoalSeek } from '../src/designer-data-dialogs.js';
+import { showGoalSeek } from '../lib/designer-data-dialogs.ts';
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {
   const d: any = {

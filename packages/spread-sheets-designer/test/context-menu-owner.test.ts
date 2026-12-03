@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { takeContextMenu } from '../src/context-menu-owner.js';
+import { takeContextMenu } from '../lib/context-menu-owner.ts';
 
 describe('Designer context menu ownership', () => {
   it('suppresses the workbook menu and restores its handler on release', () => {

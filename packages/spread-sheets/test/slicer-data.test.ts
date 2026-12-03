@@ -1,8 +1,8 @@
 /* Unit tests for the slicer data models (TASK 29 part 1): GC.Spread.Slicers.GeneralSlicerData
  * and GC.Spread.Sheets.Slicers.TableSlicerData (table-bound filtering). */
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import { GeneralSlicerData, TableSlicerData } from '../src/features/slicers/index.js';
+import GC from '../lib/main.ts';
+import { GeneralSlicerData, TableSlicerData } from '../lib/features/slicers/index.ts';
 
 const GSD = GeneralSlicerData;
 const FilteredOut = GC.Spread.Slicers.FilteredOutDataType;

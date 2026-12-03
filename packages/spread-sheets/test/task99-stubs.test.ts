@@ -10,10 +10,10 @@
  *    `ReportSheet` (and report `false` for every other sheet).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { filterMenu } from '../src/features/filter-menu.js';
-import type { HideRowFilter } from '../src/features/filters.js';
-import type { ReportSheet } from '../src/report/index.js';
+import GC from '../lib/main.ts';
+import { filterMenu } from '../lib/features/filter-menu.ts';
+import type { HideRowFilter } from '../lib/features/filters.ts';
+import type { ReportSheet } from '../lib/report/index.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 const SS = GC.Spread.Sheets;

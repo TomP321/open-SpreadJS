@@ -3,10 +3,10 @@
  * at add time, so resizing rows or columns moves and stretches the shape like
  * the official (and the public accessors report the anchored geometry). */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import type { Worksheet } from '../src/model.js';
-import type { WorkbookRenderer } from '../src/rendering.js';
-import type { Shape } from '../src/features/shapes.js';
+import GC from '../lib/main.ts';
+import type { Worksheet } from '../lib/model.ts';
+import type { WorkbookRenderer } from '../lib/rendering.ts';
+import type { Shape } from '../lib/features/shapes.ts';
 
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
 

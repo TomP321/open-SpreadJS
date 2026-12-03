@@ -3,8 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "paths": {
-      "@mescius/spread-sheets": ["../spread-sheets/src/index.ts"]
+      "@mescius/spread-sheets": ["../spread-sheets/lib/main.ts"]
     }
   },
-  "include": ["src", "test", "scripts", "*.ts"]
+  "include": ["lib", "test", "scripts", "*.ts"]
 }

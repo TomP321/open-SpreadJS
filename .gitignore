@@ -18,5 +18,5 @@ playwright-report/
 /*.png
 
 # Generated at build time from the official public d.ts (devDependency); not distributed in git
-packages/spread-sheets/src/generated/contract.txt
+packages/spread-sheets/lib/generated/contract.txt
 awkprof.out

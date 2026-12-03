@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, vi } from 'vitest';
-import { registerBuiltinTemplates, FORMAT_CELLS_TEMPLATE, FIND_REPLACE_TEMPLATE } from '../src/dialogs/templates.js';
-import { getTemplate } from '../src/designer.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { registerBuiltinTemplates, FORMAT_CELLS_TEMPLATE, FIND_REPLACE_TEMPLATE } from '../lib/dialogs/templates.ts';
+import { getTemplate } from '../lib/designer.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 // TASK 87: titles/buttons are `${res.*}` placeholders resolved against the designer
 // resources at render time; the English rendering (the default resources) must stay

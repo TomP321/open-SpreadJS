@@ -9,9 +9,9 @@
  * scatter marks) and nothing throws on unbound charts.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
-import { paintDataChartSurface } from '../src/datacharts/paint.js';
-import { paintChart } from '../src/features/charts/paint.js';
+import GC from '../lib/main.ts';
+import { paintDataChartSurface } from '../lib/datacharts/paint.ts';
+import { paintChart } from '../lib/features/charts/paint.ts';
 
 const { Workbook } = GC.Spread.Sheets;
 const { DataChartType } = GC.Spread.Sheets.DataCharts;

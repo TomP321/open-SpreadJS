@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Calendar, CustomWorkWeek } from '../src/gantt/calendar';
-import { addWorkingTime, workingTimeBetween } from '../src/gantt/work-time';
+import { Calendar, CustomWorkWeek } from '../lib/gantt/calendar.ts';
+import { addWorkingTime, workingTimeBetween } from '../lib/gantt/work-time.ts';
 
 describe('Gantt working time', () => {
   it('charges a day whose custom week range is empty (trial probe t54-holiday)', () => {

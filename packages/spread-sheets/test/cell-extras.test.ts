@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyInsets, buttonBands, drawWatermark, hitButton, layoutButtons, parseInsets, resolveButton, visibleButtons,
-} from '../src/features/cell-extras.js';
-import { applyMask } from '../src/features/input-mask.js';
-import { Style } from '../src/primitives.js';
+} from '../lib/features/cell-extras.ts';
+import { applyMask } from '../lib/features/input-mask.ts';
+import { Style } from '../lib/primitives.ts';
 
 describe('cell padding insets', () => {
   it('parses the CSS shorthand forms used by Style.cellPadding', () => {

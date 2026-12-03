@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { obj } from '../src/common.js';
-import { readSjs, writeSjs } from '../src/sjs.js';
+import { obj } from '../lib/common.ts';
+import { readSjs, writeSjs } from '../lib/sjs.ts';
 
 it('round trips basic cells and font families through an SJS archive', () => {
   const source = { sheets: { Data: { name: 'Data', index: 0, data: { dataTable: { 0: { 0: { value: 'hello', style: { fontFamily: 'Arial' } }, 1: { value: 42 } } } } } } };

@@ -8,7 +8,7 @@
  * trial's dangling `!`; `NameInfo.set` canonicalizes the same way.
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 function storedText(info: { _formulaText(): string } | null): string {
   return info ? info._formulaText() : 'none';

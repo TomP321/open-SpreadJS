@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import GC from '../src/index.js';
-import { type ICalcEngine } from '../src/calc.js';
-import defaults from '../src/worksheet-defaults.json';
+import GC from '../lib/main.ts';
+import { type ICalcEngine } from '../lib/calc.ts';
+import defaults from '../lib/worksheet-defaults.json';
 const { Worksheet, Workbook, Style, SheetArea, StorageType, CopyToOptions, Events } = GC.Spread.Sheets;
 describe('Worksheet', () => {
   for (const key of Object.keys(defaults))

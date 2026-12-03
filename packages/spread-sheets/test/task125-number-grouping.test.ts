@@ -3,7 +3,7 @@
  * typed text becomes a number only when the group separators group correctly; otherwise the cell
  * keeps the text. The Italian culture applies the same rule to its `.` group separator. */
 import { describe, expect, it } from 'vitest';
-import { GeneralFormatter } from '../src/formatter.js';
+import { GeneralFormatter } from '../lib/formatter.ts';
 
 describe('TASK 125 group-separator validation on input', () => {
   const en = new GeneralFormatter();

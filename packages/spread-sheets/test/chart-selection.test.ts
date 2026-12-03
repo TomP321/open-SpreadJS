@@ -8,7 +8,7 @@
  * (`m7-charts-basic` scenario, click + drag probes).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, Events } = GC.Spread.Sheets;
 const ChartType = GC.Spread.Sheets.Charts.ChartType as unknown as Record<string, number>;

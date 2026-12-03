@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Project } from '../src/gantt/project';
+import { Project } from '../lib/gantt/project.ts';
 
 describe('Gantt independent task scheduling', () => {
   it('initializes project dates and sorting state', () => {
@@ -215,7 +215,7 @@ it('recalculates dates and summaries when task dates are edited', () => {
 });
 
 it('recalculates a manual finish on duration edits and auto tasks on calendar replacement', async () => {
-  const { Calendar, CustomWorkWeek } = await import('../src/gantt/calendar');
+  const { Calendar, CustomWorkWeek } = await import('../lib/gantt/calendar.ts');
   const project = new Project('p');
   project.startDate = new Date(2025, 0, 6, 8);
   project.addTasks(3);

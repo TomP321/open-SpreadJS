@@ -11,8 +11,8 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CustomSelect } from '../src/dialogs/custom-widgets.js';
-import { DialogHost } from '../src/dialogs/DialogHost.js';
+import { CustomSelect } from '../lib/dialogs/custom-widgets.tsx';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

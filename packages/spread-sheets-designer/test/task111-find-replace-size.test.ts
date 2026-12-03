@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8');
+const css = readFileSync(fileURLToPath(new URL('../lib/styles.css', import.meta.url)), 'utf8');
 
 describe('Find and Replace per-tab dialog size (TASK 111)', () => {
   it('exposes the active tab on the dialog root (DialogHost)', async () => {
-    const src = readFileSync(fileURLToPath(new URL('../src/dialogs/DialogHost.tsx', import.meta.url)), 'utf8');
+    const src = readFileSync(fileURLToPath(new URL('../lib/dialogs/DialogHost.tsx', import.meta.url)), 'utf8');
     expect(src).toMatch(/data-active-tab=\{activeTab\}/);
   });
 

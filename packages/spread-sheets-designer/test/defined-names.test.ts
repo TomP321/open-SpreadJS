@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { definedNames, deleteDefinedName, matchNameFilter, nameFilterLabel, nameFilters, saveDefinedName, validDefinedName, type DefinedNameEntry } from '../src/defined-names.js';
+import { definedNames, deleteDefinedName, matchNameFilter, nameFilterLabel, nameFilters, saveDefinedName, validDefinedName, type DefinedNameEntry } from '../lib/defined-names.ts';
 
 describe('Designer defined names', () => {
   it('keeps workbook and worksheet scopes distinct when editing and deleting', () => {

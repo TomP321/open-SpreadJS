@@ -13,8 +13,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { executeDesignerSpecial } from '../src/designer-commands.js';
-import { applyPivotGrouping, showPivotGrouping } from '../src/pivot-designer.js';
+import { executeDesignerSpecial } from '../lib/designer-commands.ts';
+import { applyPivotGrouping, showPivotGrouping } from '../lib/pivot-designer.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 stubCanvas2d();

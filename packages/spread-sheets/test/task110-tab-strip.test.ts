@@ -10,7 +10,7 @@
  * a tab overflowing the clip is only hit-testable up to the clip edge.
  * The positions below are strip-width relative (jsdom lays the same formulas out at its own width). */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
 const { Workbook } = GC.Spread.Sheets;

@@ -6,7 +6,7 @@
  * round-trips unchanged while `getStyle().borderBottom.color` still says `black`).
  */
 import { describe, expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 
 const { Workbook, LineBorder, Style } = GC.Spread.Sheets;
 

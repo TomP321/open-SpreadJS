@@ -6,7 +6,7 @@
  * battery dump — each test pins the Italian value now rendered.
  */
 import { describe, expect, it } from 'vitest';
-import { italianResources } from '../src/index.js';
+import { italianResources } from '../lib/main.ts';
 
 const d = (italianResources as any).dialogs;
 const f = (italianResources as any).formatDialog;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import GC from '../src/index.js';
+import GC from '../lib/main.ts';
 it('accepts an element or element ID and preserves host contents and classes', () => {
   document.body.innerHTML = '<div id="sheet" class="existing"><span>owned by app</span></div>';
   const element = document.getElementById('sheet')!;

@@ -10,8 +10,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import GC from '@mescius/spread-sheets';
-import { confirmDeleteName, deleteName, showNameManager, showNewName } from '../src/designer-data-dialogs.js';
-import { definedNames } from '../src/defined-names.js';
+import { confirmDeleteName, deleteName, showNameManager, showNewName } from '../lib/designer-data-dialogs.ts';
+import { definedNames } from '../lib/defined-names.ts';
 
 function makeDesigner(sheetNames: string[] = ['Data']): { d: any; workbook: any; opened: any[]; boxes: any[]; repaints: number[] } {
   const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: Math.max(1, sheetNames.length) });

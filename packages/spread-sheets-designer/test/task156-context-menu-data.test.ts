@@ -10,10 +10,10 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyMenuData, buildContextItems, type ContextItem, type ContextMenuState } from '../src/context-menu-items.js';
-import { DESIGNER_MENU_ENTRIES, designerMenuDefaultText, installDesignerMenuData } from '../src/context-menu-registry.js';
-import { resolveText } from '../src/resolve.js';
-import { englishResources } from '../src/resources.js';
+import { applyMenuData, buildContextItems, type ContextItem, type ContextMenuState } from '../lib/context-menu-items.ts';
+import { DESIGNER_MENU_ENTRIES, designerMenuDefaultText, installDesignerMenuData } from '../lib/context-menu-registry.ts';
+import { resolveText } from '../lib/resolve.ts';
+import { englishResources } from '../lib/resources.ts';
 
 const r = (value: unknown): string => resolveText(value, englishResources);
 
