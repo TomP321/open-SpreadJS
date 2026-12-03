@@ -1,12 +1,12 @@
 /** OOXML password protection, independently implemented from MS-OFFCRYPTO
  * sections 2.3.4.7 and 2.3.4.11–15. Cryptographic primitives are MIT noble. */
-import { cbc, ecb } from '@noble/ciphers/aes';
+import { cbc, ecb } from '@noble/ciphers/aes.js';
 import { sha1 } from '@noble/hashes/sha1';
 import { sha256 } from '@noble/hashes/sha256';
 import { sha384, sha512 } from '@noble/hashes/sha512';
 import { hmac } from '@noble/hashes/hmac';
 import { concatBytes, randomBytes } from '@noble/hashes/utils';
-import { equalBytes } from '@noble/ciphers/utils';
+import { equalBytes } from '@noble/ciphers/utils.js';
 import { readCompound, writeCompound } from './compound.js';
 import { child, declaration, descendants, parseXml, tag } from './xml.js';
 const blocks={input:new Uint8Array([0xfe,0xa7,0xd2,0x76,0x3b,0x4b,0x9e,0x79]),verifier:new Uint8Array([0xd7,0xaa,0x0f,0x6d,0x30,0x61,0x34,0x4e]),key:new Uint8Array([0x14,0x6e,0x0b,0xe7,0xab,0xac,0xd0,0xd6]),hmacKey:new Uint8Array([0x5f,0xb2,0xad,0x01,0x0c,0xb9,0xe1,0xf6]),hmacValue:new Uint8Array([0xa0,0x67,0x7f,0x02,0xb2,0x2c,0x84,0x33])};

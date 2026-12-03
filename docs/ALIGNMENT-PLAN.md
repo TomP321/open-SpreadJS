@@ -504,12 +504,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 1.3.0 → 2.4.0 (IO)
 - Azione: Verificare API e runtime ESM/crypto, aggiornare isolatamente.
 - Criterio di accettazione: Test cifratura e round-trip IO, confronto artefatti.
 - Dipende da: SENSEI-01
 - Rischi/note: Potenziale breaking, bump major se cambia API.
+- Esito (2026-12-03): `pnpm view @noble/ciphers version engines exports --json` conferma 2.4.0 come latest; aggiornamento isolato da 1.3.0 con `pnpm --store-dir .pnpm-store --filter @opensheets/spread-sheets-io update @noble/ciphers@2.4.0` (exit 0). Il README di noble v2 documenta ESM-only e subpath con estensione `.js`: adeguati solo gli import `aes.js` e `utils.js` in `encryption.ts`. Node >=20.19.0 è già il requisito dichiarato nel README del progetto; verifica su Node 20.20.2. API IO e opzioni di cifratura invariate, nessuna migrazione consumer (patch per OpenSheets); voce in [Unreleased]. Nessun aggiornamento di hashes e nessuna modifica a configurazioni, test o soglie.
+- Verifiche consecutive: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint`, `pnpm --filter @opensheets/spread-sheets-io test` tutti exit 0 (10 file, 55 test; compresi cifratura OOXML, password errata/mancante, integrità, ZIP/XLSX e plugin CJS/browser). Smoke runtime con entry point pubblici CJS (`require`) ed ESM (`import`): export XLSX con password e import con stessa password recuperano il valore della cella in entrambi i formati (exit 0). `pnpm --filter @opensheets/spread-sheets-io list @noble/ciphers --depth 0` conferma 2.4.0; `pnpm audit --prod --json` exit 0, 50 dipendenze e 0 vulnerabilità.
+- Confronto artefatti IO prima/dopo con `npm pack --dry-run --json --ignore-scripts` (solo metadati): stessi 10 file; dist 847.693 → 852.207 byte (+0,53%), tarball 238.725 → 239.733 byte (+0,42%), unpacked 853.796 → 858.310 byte; dichiarazioni .d.ts/.d.cts entrambe 44 byte invariate, manifest export invariato. Aumento limitato ai bundle, principalmente UMD/script-tag (+2.251 byte ciascuno). Gate completi demandati al supervisore.
 
 ### DEP-04 – Major jsdom
 - Categoria: DEP
