@@ -608,12 +608,13 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [~] in corso (assorbito da CFG-04; tranche 1)
 - Evidenza: 8.5.1 → 9.0.0
 - Azione: Valutare transizione diretta a Vite con CFG-04 invece di doppia migrazione; verificare audit esbuild.
 - Criterio di accettazione: Build e pack equivalenti oppure differenze deliberate.
 - Dipende da: SENSEI-01
 - Rischi/note: Potenziale breaking, bump major per output incompatibile.
+- Avanzamento tranche 1 (2026-12-03): Vite 8.4.1 e vite-plugin-dts 5.1.2 ora sono devDependency di radice; 12 pacchetti su 19 usano Vite. tsup rimane necessario per i 7 pacchetti ancora da migrare. Rimuoverlo e ripetere audit completo e produzione nella tranche conclusiva, come da B4.
 
 ### DEP-11 – Major TypeScript
 - Categoria: DEP
@@ -740,13 +741,35 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [~] in corso (tranche 1: 12/19 pacchetti)
 - Tipo: obsolescenza
 - Evidenza: 19 tsup.config.ts e finalize custom; Sensei lib prescrive Vite + vite-plugin-dts.
 - Azione: Con tooling owner migrare un pacchetto pilota poi gli altri; gestire entry lib/main.ts, externals, generazione tipi e output versionati; non copiare configurazioni inesistenti.
 - Criterio di accettazione: Build/lint/test/typecheck; pack ed export map confrontati per ogni pacchetto.
 - Dipende da: DEP-10, DEP-12, STD-02
 - Rischi/note: breaking, bump major; formati, tipi e script-tag possono cambiare.
+
+- Tranche 1 (2026-12-03): pilota IO, poi barcode, charts, ganttsheet, languagepackages, pdf, pivot-addon, print, reportsheet-addon, shapes, slicers e tablesheet. Config condivisa `vite.addon.mts` e config locale esplicita di ciascun pacchetto. Vite library mode con entry `lib/main.ts` per ES/CJS e `lib/browser.ts` per IIFE (mantiene il wrapper AMD/CJS/globale esistente); peer core esterno, target ES2022. vite-plugin-dts genera la dichiarazione del barrel, conservandone l'import side-effect; finalize duplica solo la dichiarazione per CJS e il nome script-tag `.min.js` (alias dell'UMD). Due build sequenziali senza pulizia intermedia; pulizia degli output stale resta a CFG-06. Nessuna modifica alle sorgenti lib, ai test o ai gate.
+- Tooling: npm 10.8.2 ha restituito `Unable to resolve reference $@types/node` durante due tentativi di installazione; sostituito il riferimento nell'override con lo stesso identico range della devDependency (^20.19.43). `npm install --ignore-scripts --no-audit --no-fund --prefer-offline --fetch-retries=0` e `npm ls vite vite-plugin-dts @types/node --all` exit 0; Vite unica 8.4.1, plugin 5.1.2, tipi Node unica 20.19.43. Nulla cambia nelle dipendenze pubblicate.
+- Confronto pack (byte, prima = HEAD post STD-02, subito prima della migrazione; dopo = build della tranche): `npm pack --dry-run --json --ignore-scripts -w <workspace>` per ciascuno dei 12 pacchetti. Identici elenco file, main/module/types, mappa exports, peer e dichiarazioni (.d.ts e .d.cts confrontate con il contenuto atteso di finalize precedente); verificata esistenza di ciascun target. La differenza di byte deriva dall'emissione Rolldown in luogo di esbuild/tsup: mantenuta build non minificata come prima; ottimizzazione dimensioni rinviata a CFG-05, nessuna soglia alterata.
+
+| Pacchetto | File (prima = dopo) | Tarball prima → dopo | Unpacked prima → dopo |
+| --- | ---: | ---: | ---: |
+| spread-sheets-barcode | 9 | 3433 → 3801 | 9886 → 12703 |
+| spread-sheets-charts | 9 | 3506 → 3927 | 10601 → 13618 |
+| spread-sheets-ganttsheet | 9 | 3466 → 3826 | 10698 → 13425 |
+| spread-sheets-io | 10 | 240672 → 307013 | 861322 → 1043935 |
+| spread-sheets-languagepackages | 9 | 3502 → 4066 | 11207 → 15146 |
+| spread-sheets-pdf | 9 | 3484 → 3840 | 10497 → 13124 |
+| spread-sheets-pivot-addon | 9 | 3523 → 3880 | 10781 → 13490 |
+| spread-sheets-print | 9 | 3479 → 3862 | 10590 → 13379 |
+| spread-sheets-reportsheet-addon | 9 | 3478 → 3838 | 10871 → 13674 |
+| spread-sheets-shapes | 9 | 3508 → 3912 | 10629 → 13514 |
+| spread-sheets-slicers | 9 | 3505 → 3860 | 10669 → 13372 |
+| spread-sheets-tablesheet | 9 | 3490 → 3842 | 10754 → 13443 |
+
+- Gate tranche 1 (sequenziali): `npm run build` exit 0 (tutti i workspace); `npm run typecheck` exit 0; `npm run lint` exit 0. Prima build della config condivisa interrotta dopo l'errore Vite (`build.lib.name` obbligatorio per IIFE); ripetuta integralmente verde dopo aver ripristinato il nome richiesto e usato `.mts` per il modulo ESM della config. `npm test -w @opensheets/spread-sheets-<suffix> -- --maxWorkers=4` exit 0 per ciascuno dei 12 pacchetti: IO 10 file/55 test, barcode 2 file/6 test, gli altri dieci 1 file/4 test ciascuno. Totale 22 file, 101 test, stessi conteggi della baseline; incluse registrazioni CJS, ESM e script-tag. Tutti i controlli pack sopra exit 0. Gate completi e drop-in dal supervisore come da B1.
+- Resta: migrare core (entry principale e internals, mantenere le dichiarazioni contrattuali e la conversione CJS; browser globale GC), React e Designer React (preservare shims/globali e script-tag), Designer (mantenere core esterno in ESM/CJS e build script-tag autonoma; peer React rinviati a STD-04), risorse IT core e risorse Designer EN/IT (mantenere registrazione e tipi). Verificare l'emissione d.ts con vite-plugin-dts per ciascuno, senza alterare il contratto; pack/export map prima/dopo e gate dei 7 rimanenti. Rimuovere tsup e ripetere npm audit, chiudere insieme CFG-04 e DEP-10 soltanto dopo i gate verdi. Non anticipare STD-03, CFG-06 o CFG-05.
 
 ### CFG-05 – Ottimizzare output, sideEffects e tree shaking
 - Categoria: CFG

@@ -44,7 +44,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsup && tsx scripts/finalize.ts",
+    "build": "vite build && vite build --mode script-tag && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --testTimeout=30000",
     "bench": "tsx bench/large.ts"
