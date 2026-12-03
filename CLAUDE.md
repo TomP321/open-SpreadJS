@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 1/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 2/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -102,7 +102,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
 ### Item del piano
 - [x] SENSEI-01 – Acquisire e sincronizzare Sensei (P0)
-- [ ] SEC-01 – Aggiornare fflate (P2)
+- [x] SEC-01 – Aggiornare fflate (P2)
 - [ ] DEP-01 – Upgrade patch/minor tooling (P1)
 - [ ] DEP-02 – Valutare patch del riferimento ufficiale (P2)
 - [ ] DEP-03 – Major @noble/ciphers (P1)

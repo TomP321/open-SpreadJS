@@ -447,12 +447,14 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: SEC
 - Priorità: P2
 - Sforzo: S
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: Audit prod: moderate GHSA-px8p-9vwx-vf98, IO → fflate 0.8.2, fix >=0.8.3; pnpm why conferma diretto.
 - Azione: Aggiornare a 0.8.3 o successiva compatibile e testare import/export ZIP/XLSX.
 - Criterio di accettazione: Audit prod senza advisory fflate; test IO verdi.
 - Dipende da: SENSEI-01
 - Rischi/note: Nessuna modifica contrattuale prevista.
+- Esito (2026-12-03): aggiornato `fflate` da 0.8.2 a 0.8.3 (versione esatta, solo manifest IO e lockfile); API invariata, voce in [Unreleased].
+- Verifiche: `pnpm --filter @opensheets/spread-sheets-io list fflate --depth 0` conferma 0.8.3; `pnpm audit --prod --json` exit 0, 50 dipendenze e 0 vulnerabilità (nessun advisory); `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0; `pnpm --filter @opensheets/spread-sheets-io test` exit 0 (10 file, 55 test passati, inclusi ZIP/XLSX). Nessuna modifica ai test o alle soglie.
 
 ### SEC-02 – Bonificare advisory tooling
 - Categoria: SEC
