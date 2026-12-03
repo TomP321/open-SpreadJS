@@ -1012,6 +1012,107 @@ rispondono alle "Domande aperte" e valgono per tutti gli item; chi riprende le a
 9. **Commit.** Uno per item: `chore(allineamento): <ID> <titolo>`; un item grande (STD-07) può avere più commit
    `chore(allineamento): <ID> <titolo> (tranche n)`. Nessun push.
 
+## Decisioni di applicazione – Blocco B (supervisore, 2026-12-03)
+
+Valgono le decisioni 1–9 qui sopra. Queste le completano per gli item che cambiano il contratto pubblico.
+Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOLO nei limiti scritti qui.
+
+### B1 – Ordine e sessioni
+- Fondazione, in serie su `chore/allineamento-standard`: STD-02 → CFG-04 (+DEP-10) → STD-03 → CFG-06 → CFG-05.
+- Poi tre tracce in parallelo, ognuna su un proprio clone e un proprio ramo `align/<traccia>`, integrate dal supervisore:
+  - **traccia core**: STD-07 e STD-09 su `packages/spread-sheets` (un commit per tranche);
+  - **traccia designer**: STD-04 → STD-05 → STD-06 → STD-08 → STD-10, poi STD-07 e STD-09 su `packages/spread-sheets-designer*`
+    e `packages/spread-sheets-react`;
+  - **traccia altri**: STD-07 e STD-09 sugli altri pacchetti (`-io`, add-on, risorse, compat, apps, examples), poi STD-12 e AGT-01.
+- In coda, in serie dopo l'integrazione delle tracce: STD-11, AGT-02, ripresa di DEP-04 e DEP-11.
+- Una traccia tocca solo i propri pacchetti. Non modifica `CLAUDE.md`, `docs/ALIGNMENT-PLAN.md`, `package-lock.json` di root
+  (salvo la traccia designer per i peer di STD-04) né file di altri pacchetti: registra l'avanzamento in
+  `docs/alignment/<traccia>.md`. La checklist la aggiorna il supervisore a ogni integrazione.
+- Gate di traccia (dopo ogni commit): build, typecheck, test e lint dei pacchetti toccati. Gate completi (compresi
+  `coverage:api` e `dropin:check -- --pack`): dal supervisore sul ramo di integrazione, uno alla volta.
+
+### B2 – STD-02 (lib/main.ts)
+- In ogni pacchetto pubblicabile la sorgente della libreria passa da `src/` a `lib/` con `git mv` (storia conservata) e il barrel
+  diventa `lib/main.ts` (o `main.tsx`); i barrel sono espliciti (`export { A, B } from './x.ts'`, `export type { T } from`), niente
+  `export *` nel barrel pubblico. Import locali con estensione reale (`.ts`/`.tsx`).
+- `src/` resta solo dove esiste un playground del pacchetto. Il playground comune resta `apps/playground` (eccezione motivata:
+  monorepo con venti pacchetti, un playground per pacchetto sarebbe codice duplicato): registrarla in `docs/ALIGNMENT-EXCEPTIONS.md`.
+- Nei test è ammesso SOLO l'aggiornamento meccanico dei percorsi di import (`../src/x.js` → `../lib/x.ts`). Nessuna asserzione cambia.
+- Il numero di test per workspace prima/dopo deve coincidere e va riportato nel piano.
+
+### B3 – STD-03 (niente default export)
+- Nessun `export default` nei sorgenti pubblicati. Il core esporta per nome `GC` e i membri di primo livello del namespace
+  (`Spread`, e gli altri che oggi stanno su `GC`), così che restino valide le forme
+  `import * as GC from '@opensheets/spread-sheets'` (forma usata nella documentazione pubblica del prodotto di riferimento e nello
+  scenario (a) del drop-in) e `import { GC } from …`. CJS: `require()` restituisce l'oggetto degli export con gli stessi nomi.
+  Script tag: il globale `window.GC` resta (decisione 6).
+- Cade solo `import GC from '…'` (default). È un breaking: `CHANGELOG.md` `[Unreleased]` con prima/dopo, `docs/MIGRATION.md` aggiornato.
+- Autorizzazione sui test e sui gate, limitata a questo: (a) nei test e nelle fixture la riga `import GC from 'x'` diventa
+  `import * as GC from 'x'` o `import { GC } from 'x'` (stessa cosa per `Designer`, wrapper React e simili), senza toccare le
+  asserzioni; (b) la conformità dei tipi in `packages/compat` confronta il default ufficiale con il nostro `GC` per nome;
+  (c) gli scenari di `apps/dropin-check` che importano il default passano alla forma namespace: il gate continua a misurare
+  "stesso codice applicativo sui due pacchetti" con quella forma. Nessun'altra modifica a soglie, scenari o asserzioni.
+- Gli add-on che estendono il namespace continuano a registrarsi su `GC.Spread.*`; se un add-on scrive oggi su un membro di primo
+  livello di `GC`, quel membro va dichiarato nel core.
+
+### B4 – CFG-04 (+DEP-10), CFG-05, CFG-06
+- Vite library mode + `vite-plugin-dts`, entry `lib/main.ts`. Restano ESM + CJS + UMD/script-tag (decisione 6), gli stessi subpath
+  e gli stessi nomi di file CSS in `styles/`. Si migra un pacchetto pilota (`-io`), si confronta `npm pack --dry-run --json`
+  prima/dopo, poi gli altri. `tsup` esce dalle dipendenze (chiude DEP-10 e l'advisory residuo di SEC-02: ripetere `npm audit`).
+- CFG-05 non rimuove formati né subpath; `sideEffects` preciso solo dove misurato.
+
+### B5 – STD-04 / STD-05 (React, Ant Design, tema)
+- `react`, `react-dom`, `antd` e `dayjs` diventano peer di `-designer`, `-designer-react` e `-react`; niente copia di React nel
+  bundle. Il core (`packages/spread-sheets`) resta senza React e senza antd: è un motore con rendering su canvas
+  (requisiti di performance di `CLAUDE.md`), eccezione motivata.
+- Nel Designer i controlli che hanno un equivalente antd passano ad antd: dialoghi (`Modal`, `destroyOnHidden`), pulsanti, campi di
+  testo e numerici, `Select`, `Checkbox`, `Radio`, `Tabs`, `Dropdown`/`Menu`, `Tooltip`, `Slider`, `ColorPicker`, `Tree`, `Table`
+  per le liste. Restano nostri, con eccezione motivata: la griglia e tutto ciò che è disegnato su canvas, il ribbon come contenitore
+  (antd non ha un ribbon: i suoi pulsanti e menu interni sono comunque antd), la barra della formula come editor, le linguette dei
+  fogli, le gallery disegnate.
+- Tema: i colori e le misure arrivano dai token di `ConfigProvider` (`theme.useToken()`), non da un tema proprio. `theme-default.ts`
+  e le regole di colore in `styles.css` del Designer spariscono per i controlli antd; i temi CSS del core (`styles/*.css`, griglia)
+  restano perché sono il tema del canvas, non della UI React.
+- Conseguenza accettata dall'utente (sensei prevale): l'aspetto dei dialoghi e dei controlli del Designer non è più quello del
+  prodotto di riferimento. Il contratto che resta è: struttura di configurazione, id dei comandi, nomi dei template, API pubblica
+  del Designer, comportamento dei comandi sul workbook, modello di tastiera.
+- Autorizzazione sui test del Designer, limitata a questo:
+  1. restano INTATTI e devono passare tutti i test che asseriscono effetti sul workbook, comandi, undo/redo, valori, eventi,
+     API pubblica, config/id/template, tastiera (Escape/Invio/Tab/frecce) e accessibilità per ruolo/nome;
+  2. un test la cui asserzione riguarda SOLO tag, classi CSS, misure in pixel o colori di un controllo sostituito da antd può essere
+     riscritto per verificare lo stesso comportamento passando da ruolo/etichetta (`getByRole`, `getByLabelText`); la parte di
+     asserzione puramente geometrica/cromatica può cadere;
+  3. ogni test toccato va in `docs/ALIGNMENT-TEST-LEDGER.md`: file, nome del test, asserzione prima, asserzione dopo, motivo;
+  4. nessun file di test viene eliminato senza che il comportamento resti coperto altrove (indicare dove); `it.skip`/`it.todo` vietati;
+  5. se un test di comportamento fallisce dopo la sostituzione, si corregge il codice, non il test.
+- Gli scenari drop-in del Designer installano i nuovi peer (`antd`, `dayjs`) nel consumer: è l'unica modifica ammessa lì.
+
+### B6 – STD-06, STD-08, STD-10
+- STD-06: zero `useEffect`/`useLayoutEffect` nei pacchetti pubblicati; sottoscrizioni con `useSyncExternalStore`, montaggio con
+  ref callback e cleanup. Se un caso non ha alternativa sensata, resta con commento che spiega perché e riga in
+  `docs/ALIGNMENT-EXCEPTIONS.md`.
+- STD-08: `SpreadSheets`, `Worksheet`, `Column` e `Designer` diventano `FC<XxxProps>`; provider + context + hook pubblico esportati
+  (`useSpread…`/`useDesigner…`, throw fuori dal provider). L'accesso programmatico all'istanza passa da `ref`/hook. I nomi delle
+  prop restano quelli attuali. Breaking per chi usava l'istanza di classe: prima/dopo nel changelog.
+- STD-10: dayjs per le date mostrate/lette nella UI React. Il motore di calcolo, i seriali Excel, i formati numero e l'I/O restano
+  come sono (semantica Excel): eccezione motivata.
+
+### B7 – STD-07 / STD-09
+- STD-07: soglia ~100 righe per file di codice. Divisione per responsabilità, senza cambiare comportamento né API; i file di soli
+  dati (tabelle, cataloghi, risorse, tipi generati) sono esentati e vanno elencati nelle eccezioni. Dove dividere ancora darebbe
+  frammenti senza senso (sensei: «ammesso solo se non c'è un modo sensato di dividere») il file resta e va motivato.
+  Niente formatter, niente riscritture cosmetiche: si spostano blocchi, si aggiungono import/export.
+  Nei test è ammesso solo l'aggiornamento dei percorsi di import. A ogni tranche: test del pacchetto e benchmark
+  (`test/calc/performance.test.ts`, test di rendering) verdi.
+- STD-09: niente `any` (→ `unknown`/generics), `as` solo con commento, niente ternari annidati. I tipi pubblici che il contratto
+  di compatibilità dichiara `any` restano `any` nella firma pubblica con commento (li impone il contratto dei tipi misurato da
+  `packages/compat`); l'`any` interno va tolto.
+
+### B8 – Ripresa dei bloccati
+- DEP-11: provare TypeScript 6.0.x (ultima versione dentro il peer di `typescript-eslint`); la 7 resta `[!]` finché il peer non la ammette.
+- DEP-04: riprovare su Node 24 con jsdom latest; è ammesso uno shim di AMBIENTE in un setup file di Vitest che ripristini il default
+  del browser per `font-family`, senza toccare l'asserzione di `task136-clipboard`. Se lo shim non basta, resta `[!]`.
+
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
 - Quale template/versione create-riskapp-app e configurazione condivisa è autorizzata per il workspace multipacchetto? Sensei non esporta preset.
