@@ -18,16 +18,18 @@
   "dependencies": {
     "@mescius/spread-sheets": "19.2.6",
     "@mescius/spread-sheets-io": "19.2.6",
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-io": "workspace:*"
+    "@opensheets/spread-sheets": "^0.1.1",
+    "@opensheets/spread-sheets-io": "^0.1.1"
   },
   "devDependencies": {
+    "@mescius/spread-sheets-barcode": "19.2.6",
     "@mescius/spread-sheets-charts": "19.2.6",
     "@mescius/spread-sheets-datacharts-addon": "19.2.6",
     "@mescius/spread-sheets-ganttsheet": "19.2.6",
     "@mescius/spread-sheets-pivot-addon": "19.2.6",
     "@mescius/spread-sheets-print": "19.2.6",
     "@mescius/spread-sheets-reportsheet-addon": "19.2.6",
+    "@mescius/spread-sheets-shapes": "19.2.6",
     "@mescius/spread-sheets-slicers": "19.2.6",
     "@mescius/spread-sheets-tablesheet": "19.2.6",
     "@types/pngjs": "^6.0.5",

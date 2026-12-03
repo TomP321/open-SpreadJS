@@ -43,14 +43,12 @@
   "scripts": {
     "build": "tsx scripts/clean.ts && tsup",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "test": "vitest run --passWithNoTests"
   },
   "peerDependencies": {
     "@mescius/spread-sheets-designer": "*"
   },
   "devDependencies": {
-    "@mescius/spread-sheets-designer": "workspace:@opensheets/spread-sheets-designer@*"
+    "@mescius/spread-sheets-designer": "file:../spread-sheets-designer"
   }
 }

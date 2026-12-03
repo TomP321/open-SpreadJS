@@ -11,7 +11,7 @@ process.chdir(root);
 mkdirSync('.probe', { recursive: true });
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= resolve('.playwright-browsers');
 const { chromium } = await import('@playwright/test');
-const server = spawn(resolve(root, 'apps/compare/node_modules/.bin/vite'), ['apps/compare', '--host', '127.0.0.1', '--port', '58242', '--strictPort',
+const server = spawn(resolve(root, 'node_modules/.bin/vite'), ['apps/compare', '--host', '127.0.0.1', '--port', '58242', '--strictPort',
   '--config', 'apps/compare/vite.config.ts'], { cwd: root, stdio: 'ignore' });
 const browser = await chromium.launch({ headless: true });
 

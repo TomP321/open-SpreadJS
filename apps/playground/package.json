@@ -10,8 +10,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-react": "workspace:*",
+    "@opensheets/spread-sheets": "^0.1.1",
+    "@opensheets/spread-sheets-react": "^0.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

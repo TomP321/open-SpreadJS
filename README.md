@@ -24,14 +24,14 @@ Every package installs under the official name through the `npm:` alias, keeps t
 `GC` namespace (ESM default/named exports, CommonJS `module.exports = GC`, UMD global
 `window.GC`), the same stylesheet file names, and the same runtime behaviour wherever it is
 implemented (see the status table below). This recipe is verified end-to-end from packed
-tarballs by `pnpm dropin:check` (apps/dropin-check).
+tarballs by `npm run dropin:check` (apps/dropin-check).
 
 **Full migration guide:** [docs/MIGRATION.md](docs/MIGRATION.md) — the alias block for all
 18 packages (17 one-to-one aliases + the Italian core resources package), bundler/CJS/script-tag notes, license-key behaviour, theme CSS names and the
 known deviations. **Runnable apps:** [`examples/`](examples) (`vite-core`, `vite-react`,
 `vite-designer`, `script-tag-umd`).
 
-Requires Node.js 20.19+ and pnpm 10.
+Requires Node.js 20.19+ and npm 10.
 
 ![The Designer from examples/vite-designer running on OpenSheets](docs/media/designer-demo.gif)
 
@@ -95,7 +95,7 @@ component with the official wrapper props (`config`, `initData`, `styleInfo`,
 
 ## Status
 
-API surface (generated from the official public declarations, `pnpm coverage:api`):
+API surface (generated from the official public declarations, `npm run coverage:api`):
 **classes 207/207, methods/functions 1796/1796, enums 252/252, declarations 1369/1369 (100%)**.
 Declaration presence is not behavioral parity — the table below states what is *behaviourally*
 verified. Details and evidence: [docs/STATUS.md](docs/STATUS.md),
@@ -177,34 +177,34 @@ heap-snapshot verified).
 The animation is a real run on a fresh clone of this repository (Linux, Node.js 20.20, pnpm 10.34):
 `pnpm install` took 7 s with a warm store, `pnpm build` 188 s, `pnpm test` 85 s and `pnpm lint` 31 s.
 
-1. **Prerequisites** — Node.js 20.19 or newer and pnpm 10 (`corepack enable` gives you pnpm).
+1. **Prerequisites** — Node.js 20.19 or newer and npm 10.
 2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
-3. **Install** — `pnpm install` installs the 27 workspace projects (packages, apps, examples).
-4. **Build** — `pnpm build` builds every package with tsup (ESM, CommonJS, UMD/script-tag bundles, `.d.ts`,
+3. **Install** — `npm ci` installs the 28 workspace projects (packages, apps, examples).
+4. **Build** — `npm run build` builds every package with tsup (ESM, CommonJS, UMD/script-tag bundles, `.d.ts`,
    theme CSS) and the apps/examples with Vite.
-5. **Test** — `pnpm test` runs the Vitest suites of every package (about 3,700 tests: 2,982 in the core, 351 in the
-   Designer, 255 type-conformance tests in `packages/compat`, ...); `pnpm lint` runs ESLint on the whole workspace.
-6. **API coverage** — `pnpm coverage:api` compares our public surface with the official `gc.spread.sheets.d.ts`
+5. **Test** — `npm test` runs the Vitest suites of every package (about 3,700 tests: 2,982 in the core, 351 in the
+   Designer, 255 type-conformance tests in `packages/compat`, ...); `npm run lint` runs ESLint on the whole workspace.
+6. **API coverage** — `npm run coverage:api` compares our public surface with the official `gc.spread.sheets.d.ts`
    (207/207 classes, 1796/1796 methods, 252/252 enums).
-7. **Run it** — `pnpm --filter vite-designer dev` (or `vite-core`, `vite-react`) starts an example app.
-8. **Optional: drop-in check** — `pnpm setup:compare` downloads Chromium for Playwright, then
-   `pnpm dropin:check -- --pack` packs the packages into tarballs, installs them under the official `@mescius/*` names
+7. **Run it** — `npm run dev --workspace opensheets-example-vite-designer` (or `vite-core`, `vite-react`) starts an example app.
+8. **Optional: drop-in check** — `npm run setup:compare` downloads Chromium for Playwright, then
+   `npm run dropin:check -- --pack` packs the packages into tarballs, installs them under the official `@mescius/*` names
    in throw-away apps and checks that they build and render.
 
 ## Development
 
 ```sh
-pnpm install
-pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint
-pnpm coverage:api      # API surface report
-pnpm dropin:check -- --pack   # install-from-tarball drop-in verification
-pnpm compare           # playground/compare apps (see apps/*/README)
+npm ci
+npm run build && npm run typecheck && npm test && npm run lint
+npm run coverage:api      # API surface report
+npm run dropin:check -- --pack   # install-from-tarball drop-in verification
+npm run compare           # playground/compare apps (see apps/*/README)
 ```
 
 `apps/compare` and `apps/designer-compare` render the official trial package side by side
 with ours in the same browser for black-box pixel/behaviour diffing; the Playwright specs in
 those apps are the visual parity gates. The `examples/` apps are workspace members, so
-`pnpm -r build` typechecks and builds them together with the packages.
+`npm run build` typechecks and builds them together with the packages.
 
 ## How this project was built
 

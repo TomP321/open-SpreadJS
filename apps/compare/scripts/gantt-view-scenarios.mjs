@@ -151,7 +151,7 @@ function crop(png, width, height) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.chdir(root);
   const { chromium } = await import('@playwright/test');
-  const server = spawn(resolve(root, 'apps/compare/node_modules/.bin/vite'),
+  const server = spawn(resolve(root, 'node_modules/.bin/vite'),
     ['apps/compare', '--host', '127.0.0.1', '--port', '5187', '--strictPort', '--config', 'apps/compare/vite.config.ts'],
     { cwd: root, stdio: 'ignore' });
   const browser = await chromium.launch({ headless: true });

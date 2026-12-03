@@ -1,11 +1,12 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 export const compatRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const repoRoot = path.resolve(compatRoot, '../..');
-export const officialDeclaration = path.join(compatRoot, 'node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.d.ts');
+export const officialDeclaration = path.join(path.dirname(createRequire(import.meta.url).resolve('@mescius/spread-sheets/package.json')), 'dist/gc.spread.sheets.d.ts');
 export interface Member {
   name: string;
   kind: 'method' | 'property' | 'static' | 'ctor' | 'call' | 'index';

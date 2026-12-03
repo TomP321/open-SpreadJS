@@ -61,9 +61,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "TZ=UTC vitest run --testTimeout=30000",
     "bench": "vitest bench --run",
-    "bench:cjs": "tsx bench/cjs.ts",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "bench:cjs": "tsx bench/cjs.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

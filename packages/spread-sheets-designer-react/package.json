@@ -45,9 +45,7 @@
   "scripts": {
     "build": "tsx scripts/clean.ts && tsup && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "test": "vitest run --passWithNoTests"
   },
   "peerDependencies": {
     "@mescius/spread-sheets-designer": "*",
@@ -55,7 +53,7 @@
     "react-dom": ">=18.3.1"
   },
   "devDependencies": {
-    "@mescius/spread-sheets-designer": "workspace:@opensheets/spread-sheets-designer@*",
+    "@mescius/spread-sheets-designer": "file:../spread-sheets-designer",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",

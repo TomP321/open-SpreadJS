@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
 import { repoRoot, officialDeclaration, writeInventory } from './inventory.js';
@@ -28,7 +29,7 @@ fs.writeFileSync(path.join(generated, 'stubs.json'), JSON.stringify(runtime, nul
 fs.writeFileSync(path.join(repoRoot, 'packages/compat/test/enum-facts.json'), JSON.stringify(enums.map(e => ({ path: e.path, values: e.values })), null, 2) + '\n');
 console.log(`Generated ${enums.length} enums, declaration contract, and explicit API fallbacks.`);
 
-const reactFile = path.join(repoRoot, 'packages/compat/node_modules/@mescius/spread-sheets-react/dist/gc.spread.sheets.react.d.ts');
+const reactFile = path.join(path.dirname(createRequire(import.meta.url).resolve('@mescius/spread-sheets-react/package.json')), 'dist/gc.spread.sheets.react.d.ts');
 const reactSource = ts.createSourceFile(reactFile, fs.readFileSync(reactFile, 'utf8'), ts.ScriptTarget.Latest, true);
 const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => printer.printNode(ts.EmitHint.Unspecified, node, reactSource)).join('\n');
 fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/src/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type GC from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');

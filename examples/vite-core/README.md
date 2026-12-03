@@ -22,18 +22,18 @@ npm run build    # production bundle in dist/
 
 ## In this workspace (offline)
 
-This example is a pnpm workspace member whose dependency is a `link:` spec
+This example is an npm workspace member whose dependency is a `file:` spec
 onto the workspace package — the alias key and every import path are identical
 to the registry recipe, the right-hand side is local:
 
 ```json
-{ "@mescius/spread-sheets": "link:../../packages/spread-sheets" }
+{ "@mescius/spread-sheets": "file:../../packages/spread-sheets" }
 ```
 
 ```sh
-pnpm install                         # at the repo root (links node_modules)
-pnpm -r build                        # the packages themselves must be built once
-pnpm --filter opensheets-example-vite-core build
+npm ci                         # at the repo root (links node_modules)
+npm run build                        # the packages themselves must be built once
+npm run build --workspace opensheets-example-vite-core
 ```
 
 ## What it demonstrates

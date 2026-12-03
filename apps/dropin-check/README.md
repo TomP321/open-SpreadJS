@@ -6,13 +6,13 @@ applications with `tsc --noEmit` against the installed typings, runs them headle
 the result with the same application code run against the official trial packages.
 
 ```sh
-pnpm -r build                                   # every package must have its dist/ built
-pnpm dropin:check -- --pack                     # npm pack all public packages, then run the gate
-pnpm dropin:check                               # reuse the tarballs already in .probe/t52/tarballs
+npm run build                                   # every package must have its dist/ built
+npm run dropin:check -- --pack                     # npm pack all public packages, then run the gate
+npm run dropin:check                               # reuse the tarballs already in .probe/t52/tarballs
 node apps/dropin-check/scripts/dropin-check.mjs --pack --only a-vite-core,e-umd-script
 ```
 
-`pnpm dropin:check` is an **optional** gate: it is not part of `pnpm -r test` (the supervisor
+`npm run dropin:check` is an **optional** gate: it is not part of `npm test` (the supervisor
 decides when it runs). It needs the network the first time it runs, because the sample apps pull
 `vite`, `react`, `esbuild` and the third-party dependencies of our packages from the npm registry
 (the npm cache is kept in `.probe/t52/npm-cache`). Nothing is published or uploaded: our own

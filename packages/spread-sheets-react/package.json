@@ -42,9 +42,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@mescius/spread-sheets": "*",
@@ -52,7 +50,7 @@
     "react-dom": ">=18.3.1"
   },
   "devDependencies": {
-    "@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*",
+    "@mescius/spread-sheets": "file:../spread-sheets",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",

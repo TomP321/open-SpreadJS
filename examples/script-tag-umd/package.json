@@ -8,11 +8,11 @@
     "typecheck": "node build.mjs --check-only"
   },
   "dependencies": {
-    "@mescius/spread-sheets": "link:../../packages/spread-sheets",
-    "@mescius/spread-sheets-io": "link:../../packages/spread-sheets-io"
+    "@mescius/spread-sheets": "file:../../packages/spread-sheets",
+    "@mescius/spread-sheets-io": "file:../../packages/spread-sheets-io"
   },
   "devDependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-io": "workspace:*"
+    "@opensheets/spread-sheets": "^0.1.1",
+    "@opensheets/spread-sheets-io": "^0.1.1"
   }
 }

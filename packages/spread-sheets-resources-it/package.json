@@ -45,14 +45,12 @@
   "scripts": {
     "build": "tsx scripts/clean.ts && tsup && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "test": "vitest run --passWithNoTests"
   },
   "peerDependencies": {
     "@mescius/spread-sheets": "*"
   },
   "devDependencies": {
-    "@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*"
+    "@mescius/spread-sheets": "file:../spread-sheets"
   }
 }

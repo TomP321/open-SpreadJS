@@ -7,7 +7,7 @@ import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import slicersUrl from '@mescius/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js?url';
 // The slicers runtime extends the shapes plugin (its declared dependency); load order:
 // core (ESM) -> shapes (script) -> slicers (script). UMD attaches to window.GC.
-import shapesUrl from '../../node_modules/.pnpm/@mescius+spread-sheets-slicers@19.2.6/node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
+import shapesUrl from '@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
 window.GC = OfficialNs?.Spread ? OfficialNs : window.GC;
 const loadScript = src => new Promise((resolve, reject) => {
   const el = document.createElement('script');

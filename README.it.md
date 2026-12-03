@@ -24,7 +24,7 @@ Ogni pacchetto si installa con il nome ufficiale tramite l'alias `npm:`, mantien
 stesso namespace `GC` (export ESM default/named, CommonJS `module.exports = GC`, globale
 UMD `window.GC`), gli stessi nomi dei file di stile e lo stesso comportamento runtime dove
 è implementato (vedi la tabella di stato qui sotto). Questa ricetta è verificata end-to-end
-a partire dai tarball impaccati da `pnpm dropin:check` (apps/dropin-check).
+a partire dai tarball impaccati da `npm run dropin:check` (apps/dropin-check).
 
 **Guida completa alla migrazione:** [docs/MIGRATION.md](docs/MIGRATION.md) — il blocco di
 alias per tutti i 18 pacchetti (17 alias uno-a-uno + il pacchetto core delle risorse
@@ -32,7 +32,7 @@ italiane), note su bundler/CJS/script tag, comportamento del license key, nomi d
 temi e le deviazioni note. **App eseguibili:** [`examples/`](examples) (`vite-core`,
 `vite-react`, `vite-designer`, `script-tag-umd`).
 
-Richiede Node.js 20.19+ e pnpm 10.
+Richiede Node.js 20.19+ e npm 10.
 
 ![Il Designer di examples/vite-designer in esecuzione su OpenSheets](docs/media/designer-demo.gif)
 
@@ -120,7 +120,7 @@ lingua. Dettagli: [docs/MIGRATION.md](docs/MIGRATION.md) § 7.
 
 ## Stato
 
-Superficie API (generata dalle dichiarazioni pubbliche ufficiali, `pnpm coverage:api`):
+Superficie API (generata dalle dichiarazioni pubbliche ufficiali, `npm run coverage:api`):
 **classi 207/207, metodi/funzioni 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%)**.
 La presenza della dichiarazione non è parità comportamentale — la tabella qui sotto indica
 cosa è verificato *comportamentalmente*. Dettagli ed evidenze:
@@ -215,34 +215,34 @@ L'animazione è un'esecuzione reale su un clone fresco di questo repository (Lin
 20.20, pnpm 10.34): `pnpm install` ha richiesto 7 s con lo store caldo, `pnpm build` 188 s,
 `pnpm test` 85 s e `pnpm lint` 31 s.
 
-1. **Prerequisiti** — Node.js 20.19 o più recente e pnpm 10 (`corepack enable` fornisce pnpm).
+1. **Prerequisiti** — Node.js 20.19 o più recente e npm 10.
 2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
-3. **Installazione** — `pnpm install` installa i 27 progetti del workspace (pacchetti, app, esempi).
-4. **Build** — `pnpm build` compila ogni pacchetto con tsup (bundle ESM, CommonJS, UMD/script-tag, `.d.ts`,
+3. **Installazione** — `npm ci` installa i 28 progetti del workspace (pacchetti, app, esempi).
+4. **Build** — `npm run build` compila ogni pacchetto con tsup (bundle ESM, CommonJS, UMD/script-tag, `.d.ts`,
    CSS dei temi) e le app/esempi con Vite.
-5. **Test** — `pnpm test` esegue le suite Vitest di ogni pacchetto (circa 3.700 test: 2.982 nel core, 351 nel
-   Designer, 255 test di conformità dei tipi in `packages/compat`, ...); `pnpm lint` esegue ESLint sull'intero workspace.
-6. **Copertura API** — `pnpm coverage:api` confronta la nostra superficie pubblica con il `gc.spread.sheets.d.ts`
+5. **Test** — `npm test` esegue le suite Vitest di ogni pacchetto (circa 3.700 test: 2.982 nel core, 351 nel
+   Designer, 255 test di conformità dei tipi in `packages/compat`, ...); `npm run lint` esegue ESLint sull'intero workspace.
+6. **Copertura API** — `npm run coverage:api` confronta la nostra superficie pubblica con il `gc.spread.sheets.d.ts`
    ufficiale (207/207 classi, 1796/1796 metodi, 252/252 enum).
-7. **Esegui** — `pnpm --filter vite-designer dev` (o `vite-core`, `vite-react`) avvia un'app di esempio.
-8. **Opzionale: drop-in check** — `pnpm setup:compare` scarica Chromium per Playwright, poi
-   `pnpm dropin:check -- --pack` impacca i pacchetti in tarball, li installa con i nomi ufficiali `@mescius/*`
+7. **Esegui** — `npm run dev --workspace opensheets-example-vite-designer` (o `vite-core`, `vite-react`) avvia un'app di esempio.
+8. **Opzionale: drop-in check** — `npm run setup:compare` scarica Chromium per Playwright, poi
+   `npm run dropin:check -- --pack` impacca i pacchetti in tarball, li installa con i nomi ufficiali `@mescius/*`
    in app usa-e-getta e verifica che si compilino e rendano.
 
 ## Sviluppo
 
 ```sh
-pnpm install
-pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint
-pnpm coverage:api      # API surface report
-pnpm dropin:check -- --pack   # install-from-tarball drop-in verification
-pnpm compare           # playground/compare apps (see apps/*/README)
+npm ci
+npm run build && npm run typecheck && npm test && npm run lint
+npm run coverage:api      # API surface report
+npm run dropin:check -- --pack   # install-from-tarball drop-in verification
+npm run compare           # playground/compare apps (see apps/*/README)
 ```
 
 `apps/compare` e `apps/designer-compare` renderanno il trial ufficiale accanto al nostro
 nello stesso browser per il confronto pixel/comportamentale black-box; le spec Playwright
 in quelle app sono i gate di parità visiva. Le app in `examples/` sono membri del
-workspace, quindi `pnpm -r build` le typecheck-a e compila insieme ai pacchetti.
+workspace, quindi `npm run build` le typecheck-a e compila insieme ai pacchetti.
 
 ## Come è stato costruito questo progetto
 

@@ -18,10 +18,11 @@
  * screenshot. Each run records where every aliased package resolved to, so a second copy of the
  * core (two module instances) can never pass unnoticed.
  *
- * Run: pnpm dropin:check    (node apps/dropin-check/scripts/dropin-check.mjs [--pack] [--keep])
+ * Run: npm run dropin:check    (node apps/dropin-check/scripts/dropin-check.mjs [--pack] [--keep])
  * Evidence: .probe/t52/apps/<id>/, .probe/t52/screenshots/, .probe/t52/dropin-report.json
  */
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -63,10 +64,13 @@ function exec(cmd, cmdArgs, cwd) {
 
 /** The official trial package as installed in this workspace (black-box reference only). */
 function officialDir(name) {
-  const pnpmDir = path.join(ROOT, 'node_modules', '.pnpm');
-  const match = fs.readdirSync(pnpmDir).find((entry) => entry.startsWith(`@mescius+${name}@`));
-  if (!match) throw new Error(`the official ${name} package is not installed in this workspace`);
-  return path.join(pnpmDir, match, 'node_modules', '@mescius', name);
+  let workspace = 'apps/compare';
+  if (name === 'spread-sheets-react') workspace = 'packages/compat';
+  if (['spread-sheets-designer', 'spread-sheets-designer-resources-en', 'spread-sheets-languagepackages', 'spread-sheets-pdf'].includes(name)) {
+    workspace = 'apps/designer-compare';
+  }
+  const referenceRequire = createRequire(path.join(ROOT, workspace, 'package.json'));
+  return path.dirname(referenceRequire.resolve(`@mescius/${name}/package.json`));
 }
 
 const OFFICIAL = {

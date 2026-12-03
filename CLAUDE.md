@@ -19,8 +19,8 @@ Apps switch to us without code changes via npm aliases:
 
 ## Clean-room rules (MANDATORY)
 - The API contract is the **public type definitions** of `@mescius/spread-sheets@19.2.6`
-  (installed as devDependency in `packages/compat`, file
-  `node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.d.ts`) and the public online
+  (installed as devDependency in `packages/compat`, resolved from that workspace; file
+  `dist/gc.spread.sheets.d.ts`) and the public online
   documentation (https://developer.mescius.com/spreadjs/api/ and /docs/).
 - **NEVER open, read, grep, deobfuscate or copy** `*.min.js` files or the `styles/*.css`
   files of the official packages. Never copy their JSDoc comments verbatim. Write your own.
@@ -65,8 +65,8 @@ Apps switch to us without code changes via npm aliases:
 - No React re-renders on cell changes: React only hosts the canvas and DOM overlays.
 
 ## Engineering rules
-- TypeScript strict. pnpm workspace. Vitest for unit tests, Playwright for e2e/visual.
-- Every public behaviour gets a unit test. Run `pnpm -r typecheck && pnpm -r test` before
+- TypeScript strict. npm workspaces. Vitest for unit tests, Playwright for e2e/visual.
+- Every public behaviour gets a unit test. Run `npm run typecheck && npm test` before
   finishing a task; all must pass.
 - Keep `docs/STATUS.md` updated: what's done, what's partial, known gaps.
 - Do not stub silently: unimplemented API members must exist (for type compatibility)
@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 14/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 15/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -118,7 +118,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [!] DEP-11 – Major TypeScript (P1; 7.0.2 fuori dal peer range ESLint, ripristinato 5.9.3)
 - [x] DEP-12 – Major Vite (P1; 8.4.1, peer esbuild deduplicato e fixture oracle offline verdi)
 - [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, 0 High/Critical, esbuild Low residuo rinviato a CFG-04)
-- [ ] STD-01 – Migrare a npm workspaces (P1)
+- [x] STD-01 – Migrare a npm workspaces (P1; npm 10.8.2, lock v3, 28 workspace, gate e pack/consumer verdi)
 - [ ] CFG-01 – Normalizzare runtime e script (P1)
 - [ ] CFG-02 – Correggere baseline e copertura dei controlli (P1)
 - [ ] CFG-03 – Rendere configurazioni TS e lint condivisibili (P1)

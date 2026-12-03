@@ -24,13 +24,13 @@ npm install && npm run build
 ## In this workspace (offline)
 
 ```sh
-pnpm install                            # repo root
-pnpm --filter opensheets-example-vite-designer build
+npm ci                            # repo root
+npm run build --workspace opensheets-example-vite-designer
 ```
 
-All three aliased names are `link:` specs onto the workspace packages. The
+All three aliased names are `file:` specs onto the workspace packages. The
 Designer imports the core as `@mescius/spread-sheets` — the same name your app
-installs — so npm/pnpm resolves **one** core copy and the Designer hosts the
+installs — so npm resolves **one** core copy and the Designer hosts the
 workbooks your `GC` created (no bridge configuration needed; the old
 GAP-52-1/GAP-52-2 workarounds are obsolete).
 

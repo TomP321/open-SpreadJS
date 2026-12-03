@@ -15,7 +15,7 @@ export default defineConfig({
   workers: 1,
   timeout: 45_000,
   use: { baseURL: designerUrl, viewport: { width: 1440, height: 800 }, deviceScaleFactor: 1 },
-  webServer: { command: 'pnpm dev', url: designerUrl, reuseExistingServer: !process.env.CI },
+  webServer: { command: 'npm run dev', url: designerUrl, reuseExistingServer: !process.env.CI },
   projects: [
     // Every existing spec is a Chromium gate and must keep running on Chromium only.
     { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: '**/*.firefox.spec.ts' },

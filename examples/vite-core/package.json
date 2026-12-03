@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mescius/spread-sheets": "link:../../packages/spread-sheets"
+    "@mescius/spread-sheets": "file:../../packages/spread-sheets"
   },
   "devDependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
+    "@opensheets/spread-sheets": "^0.1.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.1"
   }

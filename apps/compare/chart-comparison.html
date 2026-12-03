@@ -6,8 +6,8 @@ import Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import OpenSheets from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import shapesUrl from '../../node_modules/.pnpm/@mescius+spread-sheets-shapes@19.2.6/node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
-import chartsUrl from '../../node_modules/.pnpm/@mescius+spread-sheets-charts@19.2.6/node_modules/@mescius/spread-sheets-charts/dist/gc.spread.sheets.charts.min.js?url';
+import shapesUrl from '@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
+import chartsUrl from '@mescius/spread-sheets-charts/dist/gc.spread.sheets.charts.min.js?url';
 window.GC = Official;
 const fixFs = src => typeof src === 'string' ? src.replace(/^\/@fs(?=\/@fs\/)/, '') : src;
 const loadScript = src => new Promise((resolve, reject) => {

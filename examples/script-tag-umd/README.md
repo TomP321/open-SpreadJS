@@ -27,7 +27,7 @@ drops in under the same package names and the same bundle file names — see
 ## In this workspace (offline)
 
 ```sh
-pnpm install                    # repo root (links node_modules)
+npm ci                    # repo root (links node_modules)
 npm run build                   # assembles dist/: index.html + app.js + vendored bundles
 # then open dist/index.html (serve it, e.g. `npx serve dist`)
 ```

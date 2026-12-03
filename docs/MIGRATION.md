@@ -9,7 +9,7 @@ documentation at <https://developer.mescius.com/spreadjs/api/> and `/docs/`.
 
 Runnable start points: [`examples/`](../examples) (each README shows the exact
 alias block and builds offline against this workspace). The same recipe is
-verified end-to-end from packed tarballs by `pnpm dropin:check -- --pack`
+verified end-to-end from packed tarballs by `npm run dropin:check -- --pack`
 ([apps/dropin-check](../apps/dropin-check/README.md)).
 
 ---
@@ -59,12 +59,12 @@ copy the lines you use, keep the official names on the left, and reinstall
   GC.Spread.Sheets.Workbook` and `Designer` all see the same classes. Never mix
   an aliased core with a plain `@opensheets/...` (or real `@mescius/...`)
   dependency in one app: two core copies break `instanceof` identity. The
-  `pnpm dropin:check` gate fails the build if a second core copy appears.
+  `npm run dropin:check` gate fails the build if a second core copy appears.
 
-pnpm users writing `workspace:`/`link:` specs locally (or our own CI) map the
-same names with `"@mescius/spread-sheets": "link:../packages/spread-sheets"`;
+The npm workspaces in this repository map the same names locally using
+`"@mescius/spread-sheets": "file:../packages/spread-sheets"`;
 keys, package contents and every import path are identical to the registry
-recipe (npm refuses `npm:` aliases for `file:` tarballs, so `file:`/`link:`
+recipe (npm refuses `npm:` aliases for `file:` tarballs, so local `file:`
 specs replace the `npm:` right-hand side only).
 
 ## 2. Bundler / module-format notes

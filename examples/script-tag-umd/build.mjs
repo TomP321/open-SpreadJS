@@ -22,7 +22,7 @@ for (const ref of refs) {
   try {
     readFileSync(from);
   } catch {
-    console.error(`missing: ${ref} (is pnpm install done at the repo root?)`);
+    console.error(`missing: ${ref} (is npm ci done at the repo root?)`);
     ok = false;
     continue;
   }

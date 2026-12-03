@@ -672,13 +672,17 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: errore (anche configurazione)
 - Evidenza: Root packageManager pnpm@10.34.7; pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc store-dir; manca package-lock.json; workspace:* e workspace alias, link: negli esempi nei manifesti.
 - Azione: Migrare workspace, lock e script; risolvere alias locali e ordine topologico senza confondere riferimento ufficiale e nostro; coordinare installazione Sensei; eliminare hook riscrittura quando non necessario.
 - Criterio di accettazione: npm ci, npm run build/lint/typecheck/test e baseline prima/dopo, npm pack e consumer smoke; npm outdated e npm audit --omit=dev.
 - Dipende da: SENSEI-01
 - Rischi/note: Nomi @opensheets/* invariati, niente GitHub Packages; potenziale breaking per risoluzione peer.
+
+- Decisioni di esecuzione (2026-12-03): npm 10.8.2, 28 workspace dichiarati in ordine topologico per la build seriale. Le dipendenze interne per nome reale usano il range `^0.1.1`; gli alias locali mantengono la chiave `@mescius/*` con specifiche `file:` relative (solo devDependency nei pacchetti pubblicabili). Le app di confronto e compat mantengono il riferimento ufficiale 19.2.6. Il lock npm v3 sostituisce il lock pnpm; override Node e ws preservati; prepack/postpack non più necessari perché nessuna dipendenza runtime/peer usa protocolli locali. I percorsi dei riferimenti ufficiali si risolvono dal workspace che li dichiara, senza dipendere dal layout del package manager. Nel drop-in cambia solo la risoluzione del percorso d'installazione, non scenari, asserzioni o soglie. Sensei resta sincronizzato localmente come da decisione 4.
+- Evidenza di esecuzione: `npm ci --prefer-offline --fetch-retries=0` exit 0 (305 pacchetti installati, 1 Low dev); 72 verifiche tramite `createRequire().resolve(.../package.json)` confermano tutti i link locali e i riferimenti ufficiali distinti; `npm run build` exit 0 (tutti i workspace, inclusi gli esempi). `npm pack --json` per ciascuno dei 19 pacchetti pubblicabili: stessa lista di file prima/dopo; tarball aggregati 6.955.085 → 6.953.881 byte, unpacked 29.763.996 → 29.758.468 byte; nomi/versioni/export map/peer invariati. Consumer isolato: `npm install --offline --no-audit --no-fund` dai 6 tarball (core, React, IO, Designer, wrapper e risorse EN) + React 19.3.1, `npm ls --all` e smoke Node ESM/CJS con registrazione IO e risoluzione di un solo core/React: exit 0. `npm audit --omit=dev --json` exit 0, zero vulnerabilità; `npm outdated --json --workspaces --include-workspace-root` exit 1 per il solo TypeScript 5.9.3 (latest 7.0.2, DEP-11 bloccato).
+- Gate finali: `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test --workspaces --if-present -- --maxWorkers=4` exit 0 (23 workspace con script test, 416 file e 8.377 test passati, 1 file/test saltato; core 6.768, Designer 1.106, compat 255). Nessun test modificato o retry necessario. Coverage API e drop-in completi demandati al supervisore, come richiesto.
 
 ### CFG-01 – Normalizzare runtime e script
 - Categoria: CFG

@@ -26,11 +26,11 @@ npm install && npm run build
 ## In this workspace (offline)
 
 ```sh
-pnpm install                            # repo root
-pnpm --filter opensheets-example-vite-react build
+npm ci                            # repo root
+npm run build --workspace opensheets-example-vite-react
 ```
 
-Both aliased names are `link:` specs onto the workspace packages, so the React
+Both aliased names are `file:` specs onto the workspace packages, so the React
 wrapper and your code resolve **one** core instance (`instanceof` /
 `findControl` identity holds).
 

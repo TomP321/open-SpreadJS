@@ -10,14 +10,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mescius/spread-sheets": "link:../../packages/spread-sheets",
-    "@mescius/spread-sheets-designer": "link:../../packages/spread-sheets-designer",
-    "@mescius/spread-sheets-designer-resources-en": "link:../../packages/spread-sheets-designer-resources-en"
+    "@mescius/spread-sheets": "file:../../packages/spread-sheets",
+    "@mescius/spread-sheets-designer": "file:../../packages/spread-sheets-designer",
+    "@mescius/spread-sheets-designer-resources-en": "file:../../packages/spread-sheets-designer-resources-en"
   },
   "devDependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-designer": "workspace:*",
-    "@opensheets/spread-sheets-designer-resources-en": "workspace:*",
+    "@opensheets/spread-sheets": "^0.1.1",
+    "@opensheets/spread-sheets-designer": "^0.1.1",
+    "@opensheets/spread-sheets-designer-resources-en": "^0.1.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.1"
   }

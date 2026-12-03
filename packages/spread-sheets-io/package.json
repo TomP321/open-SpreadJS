@@ -47,9 +47,7 @@
     "build": "tsup && tsx scripts/finalize.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --testTimeout=30000",
-    "bench": "tsx bench/large.ts",
-    "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
-    "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
+    "bench": "tsx bench/large.ts"
   },
   "dependencies": {
     "@noble/ciphers": "2.4.0",
@@ -60,6 +58,6 @@
     "@mescius/spread-sheets": "*"
   },
   "devDependencies": {
-    "@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*"
+    "@mescius/spread-sheets": "file:../spread-sheets"
   }
 }

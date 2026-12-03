@@ -2,26 +2,20 @@
   "name": "opensheets",
   "private": true,
   "version": "0.1.1",
-  "packageManager": "pnpm@10.34.7",
+  "packageManager": "npm@10.8.2",
   "scripts": {
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
     "dropin:check": "node apps/dropin-check/scripts/dropin-check.mjs",
-    "coverage:api": "pnpm --filter @opensheets/compat coverage:api",
-    "inventory": "pnpm --filter @opensheets/compat inventory",
-    "generate": "pnpm --filter @opensheets/compat generate",
-    "compare": "pnpm --filter @opensheets/compare dev",
-    "test:compare": "pnpm --filter @opensheets/compare test:visual",
+    "coverage:api": "npm run coverage:api --workspace @opensheets/compat",
+    "inventory": "npm run inventory --workspace @opensheets/compat",
+    "generate": "npm run generate --workspace @opensheets/compat",
+    "compare": "npm run dev --workspace @opensheets/compare",
+    "test:compare": "npm run test:visual --workspace @opensheets/compare",
     "setup:compare": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium",
-    "generate:enums": "pnpm --filter @opensheets/compat generate"
-  },
-  "pnpm": {
-    "overrides": {
-      "@types/node": "$@types/node",
-      "jsdom@26.1.0>ws": "^8.23.1"
-    }
+    "generate:enums": "npm run generate --workspace @opensheets/compat"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -34,5 +28,41 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12"
+  },
+  "workspaces": [
+    "packages/spread-sheets",
+    "packages/spread-sheets-react",
+    "packages/compat",
+    "packages/spread-sheets-barcode",
+    "packages/spread-sheets-charts",
+    "packages/spread-sheets-designer",
+    "packages/spread-sheets-designer-react",
+    "packages/spread-sheets-designer-resources-en",
+    "packages/spread-sheets-designer-resources-it",
+    "packages/spread-sheets-ganttsheet",
+    "packages/spread-sheets-io",
+    "packages/spread-sheets-languagepackages",
+    "packages/spread-sheets-pdf",
+    "packages/spread-sheets-pivot-addon",
+    "packages/spread-sheets-print",
+    "packages/spread-sheets-reportsheet-addon",
+    "packages/spread-sheets-resources-it",
+    "packages/spread-sheets-shapes",
+    "packages/spread-sheets-slicers",
+    "packages/spread-sheets-tablesheet",
+    "apps/compare",
+    "apps/designer-compare",
+    "apps/dropin-check",
+    "apps/playground",
+    "examples/script-tag-umd",
+    "examples/vite-core",
+    "examples/vite-designer",
+    "examples/vite-react"
+  ],
+  "overrides": {
+    "@types/node": "$@types/node",
+    "jsdom": {
+      "ws": "^8.23.1"
+    }
   }
 }
