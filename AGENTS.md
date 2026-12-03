@@ -1,78 +1,78 @@
-# OpenSheets — clean-room, drop-in compatible reimplementation of SpreadJS
+# AGENTS.md
 
-Goal: a spreadsheet component that is a **drop-in replacement** for
-`@mescius/spread-sheets` (+ `@mescius/spread-sheets-react`) v19.x:
-same public API (`GC.Spread.Sheets.*`), same install/usage, same runtime behaviour
-and same look & feel — but our own code, written in TypeScript, very fast.
+Guida per agenti AI che lavorano su questo progetto Riskapp, bootstrappato con
+`create-riskapp-app` (template `npm_package`): una libreria React/TypeScript pubblicata
+come pacchetto scoped su GitHub Packages (`@riskapp-it/<nome>`), non un'app standalone.
+Riguarda **come scrivere il codice** e come fare scelte pratiche, non lo scaffolding.
 
-Apps switch to us without code changes via npm aliases:
-```json
-"@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-"@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0"
-```
+> Questo file e `.claude/skills/riskapp-*` sono generati da `@riskapp-it/frontend-sensei`
+> (`npx frontend-sensei lib`, se installato come devDependency del progetto). Non editarli
+> a mano per cambi di convenzione: si perdono al prossimo aggiornamento.
 
-## Clean-room rules (MANDATORY)
-- The API contract is the **public type definitions** of `@mescius/spread-sheets@19.2.5`
-  (installed as devDependency in `packages/compat`, file
-  `node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.d.ts`) and the public online
-  documentation (https://developer.mescius.com/spreadjs/api/ and /docs/).
-- **NEVER open, read, grep, deobfuscate or copy** `*.min.js` files or the `styles/*.css`
-  files of the official packages. Never copy their JSDoc comments verbatim. Write your own.
-- Visual/behavioural reference = running the official trial package in the `apps/compare`
-  page and comparing screenshots/behaviour (black-box only).
-- Never commit any file from the official packages.
-- Never grep/cat/read inside build outputs that contain official code: `apps/compare/dist`, any `apps/*/dist`, `node_modules`,
-  `.vite` caches. Scope searches to `packages/*/src|test` and `apps/*/src|test` (`--exclude-dir=dist --exclude-dir=node_modules`).
-- **Never embed pixels/bitmaps captured from the official rendering** (screenshots, canvas readbacks,
-  sprites, base64 images, RGB arrays) in our source. Every glyph/icon/arrow is drawn by our own
-  code (paths, shapes, gradients). Observing screenshots to measure positions, sizes and colours is fine;
-  copying the raster is not.
-- Data obtained through the public API (e.g. theme colours read from `toJSON()`) is fine.
+## Stack
 
-## Test integrity (MANDATORY)
-- Never make a gate pass by changing what it measures: no filler content added to scenarios to dilute
-  pixel ratios, no masking of regions that differ, no loosening thresholds, no deleting/weakening tests.
-  Scenario content must exist only to exercise the feature under test.
-- Gate or threshold changes are made only by the supervisor. If a gate cannot be met honestly,
-  stop and report the remaining diff with evidence instead.
+Vite (library mode) + React + TypeScript, `vite-plugin-dts` per i `.d.ts`. Peer
+dependency: `react`, `react-dom`, `antd`, `dayjs`.
 
-## Architecture
-- `packages/spread-sheets` — core, framework-agnostic TypeScript. Canvas rendering.
-  Exposes `GC` namespace: ESM default/named, CommonJS `module.exports = GC`, and UMD
-  global `window.GC`. Also `styles/gc.spread.sheets.css` + theme CSS files with the same
-  file names as the official ones (our own CSS).
-- `packages/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with the
-  exact props of the official wrapper (`gc.spread.sheets.react.d.ts`).
-- `packages/compat` — type-level conformance tests (our types vs official .d.ts) and the
-  API coverage report.
-- `apps/playground` — Vite + React dev app.
-- `apps/compare` — side-by-side: official trial vs ours, same script, for visual diffing.
+## Struttura: `lib/` vs `src/`
 
-## Performance requirements
-- Canvas renderer, only visible viewport drawn; dirty-region repaint batched in rAF.
-- Sparse storage (row-major Map/chunked arrays), never O(rows*cols) allocation.
-  Default sheet is 200 rows x 20 cols but must handle 1,000,000 x 16,384 virtually.
-- Prefix-sum / Fenwick structures for row heights / column widths (O(log n) hit-testing).
-- `suspendPaint/resumePaint`, `suspendEvent/resumeEvent`, `suspendCalcService/resumeCalcService`
-  must actually batch work.
-- Formula engine: parse once to AST, dependency graph, incremental recalculation.
-- No React re-renders on cell changes: React only hosts the canvas and DOM overlays.
+- `lib/` — superficie pubblica. `lib/main.ts` è il barrel: solo ciò che ri-esporta è
+  pubblicato.
+- `src/` — playground (`npm run dev`), non pubblicato.
 
-## Engineering rules
-- TypeScript strict. pnpm workspace. Vitest for unit tests, Playwright for e2e/visual.
-- Every public behaviour gets a unit test. Run `pnpm -r typecheck && pnpm -r test` before
-  finishing a task; all must pass.
-- Keep `docs/STATUS.md` updated: what's done, what's partial, known gaps.
-- Do not stub silently: unimplemented API members must exist (for type compatibility)
-  and throw/warn `NotImplemented` in dev, recorded in the coverage report.
+## Fuori perimetro
 
-## Designer-specific clean-room rules
-- Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.5` and `-designer-react` (devDependencies of apps/designer-compare)
-  plus the public docs (https://developer.mescius.com/spreadjs/docs/spreadjs-designer-component/ and the API reference).
-- Reading runtime STRUCTURE through the public API is allowed and required for compatibility: config/ribbon ids, nesting, command names,
-  template names (users customise the designer through these). Do NOT serialise official dialog templates or the default config wholesale
-  into our source: write our own templates/config that reproduce the same structure, ids and visible result.
-- Icons: never copy official icon images/SVG/CSS sprites (no screenshots crops either). Use an open-source MIT icon set (e.g. @fluentui/svg-icons)
-  or draw our own SVGs, matching size and meaning.
-- UI strings: `@mescius/spread-sheets-designer-resources-*` are minified files you must NOT read. Transcribe visible labels from the running UI.
-- Runtime DOM of the official designer may be inspected (class names, geometry, computed styles) as black-box observation.
+Build e tooling (`vite.config.ts`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc`,
+`.github/workflows/publish.yml`) e `dist/` sono gestiti da `create-riskapp-app`: **non
+modificarli** per completare un task; se un task sembra richiederlo, fermati e segnalalo.
+Non incrementare la versione in `package.json` né creare release: lo fa lo sviluppatore
+(`riskapp-lib-release`).
+
+## Note specifiche del progetto
+
+Questo file è rigenerato a ogni sync: non aggiungere note del progetto qui. Mettile in
+`CLAUDE.md` (mai toccato dal comando), che importa questo file con la riga `@AGENTS.md`.
+
+## Regole sempre valide
+
+1. Solo **named export**, mai `export default`; import locali con estensione
+   (`from './api.ts'`).
+2. Ogni componente/hook pubblico va ri-esportato da `lib/main.ts` (un export per riga) e
+   ha JSDoc completo — vedi `riskapp-structure` e `riskapp-lib-docs`.
+3. `react`, `react-dom`, `antd`, `dayjs` sono peer, mai bundlati; le altre librerie
+   `@riskapp-it/*` usate vanno in `peerDependencies`, mai `dependencies`.
+4. Nessun tema proprio: si eredita dal `ConfigProvider` del consumer; personalizzazione
+   solo con style slot o `xxxRender` — vedi `riskapp-theme`.
+5. Ogni componente è `FC<XxxProps>`; UI solo con componenti Ant Design; un componente = una responsabilità, componenti che
+   si compongono; poche props chiare, niente prop drilling; le props di un componente che
+   estende antd estendono quelle di antd; stili inline solo da `theme.useToken()` — vedi
+   `riskapp-components`.
+6. Mai `any`, `as` solo con commento che spiega perché; file oltre ~100 righe da
+   suddividere; niente `useEffect`; niente ternari annidati (`switch` oltre 3 rami); nomi
+   parlanti — vedi `riskapp-code-style`.
+7. Ogni cambio visibile al consumer ha la sua voce in `[Unreleased]` di `CHANGELOG.md`,
+   con istruzione di migrazione se breaking, e **mostra prima/dopo l'interfaccia** (è la
+   parte più importante per chi implementa la libreria) — vedi `riskapp-lib-release` e
+   `riskapp-lib-docs`.
+8. Struttura **context + hook + componenti**, esportati tutti da `lib/main.ts` — vedi
+   `riskapp-structure`. Corpo di `.map()` con variabili → componente; colonne di tabella in
+   `useXxxTableColumns`; layout che scala; drawer/modal con `destroyOnHidden`, mai `key` —
+   vedi `riskapp-components`. Change request: valuta anche l'impatto sui requisiti
+   (`riskapp-workflow`).
+9. Logica pura e hook testabili hanno un test `vitest` scritto nello stesso task — vedi
+   `riskapp-task-types`.
+10. Lint e build (`npm run lint`, `npm run build`) puliti prima di considerare finito
+   qualunque task.
+
+## Quale skill usare
+
+| Situazione | Skill                                     |
+| --- |-------------------------------------------|
+| Inizio di un task non banale | `riskapp-workflow` + `riskapp-task-types` |
+| Creare una cartella, un file, un export, un hook, un context | `riskapp-structure`                       |
+| Scrivere un componente | `riskapp-components`                      |
+| Stile, colori, personalizzazione dei componenti | `riskapp-theme`                           |
+| TypeScript, naming, hook, date/valute | `riskapp-code-style`                      |
+| Documentare un export, contratti non ovvi | `riskapp-lib-docs`                        |
+| CHANGELOG, classificare major/minor/patch, provare il pacchetto altrove | `riskapp-lib-release`                     |
+| Scrivere un messaggio di commit | `riskapp-commits`                         |

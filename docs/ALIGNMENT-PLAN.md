@@ -434,12 +434,14 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: SENSEI
 - Priorità: P0 (bloccante)
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Evidenza: Assente nei manifesti e nel lock; copia locale 0.2.0; npm view @riskapp-it/frontend-sensei version sul registry pubblico restituisce E404, CLI bin/index.js e guide _common/lib; registry privato non configurato.
 - Azione: Ottenere accesso autorizzato; verificare latest, installare come devDependency nel root; salvaguardare le regole clean-room e gate in CLAUDE.md/AGENTS locali prima di npx frontend-sensei lib; rivedere diff.
-- Criterio di accettazione: Versione verificata, lock aggiornato, nove skill riskapp-* e AGENTS generato, vincoli OpenSheets preservati.
+- Criterio di accettazione (decisione 4 del supervisore): nove skill riskapp-* e AGENTS.md identici alle guide locali 0.2.0, vincoli OpenSheets preservati in CLAUDE.md; verifica registry e aggiornamento del lock rinviati in attesa di credenziali.
 - Dipende da: —
 - Rischi/note: Non sovrascrivere alla cieca AGENTS.md; coordinare il bootstrap con STD-01.
+- Esecuzione: copiate `guidelines/_common` e poi `guidelines/lib` nella radice, come nel CLI. Regole OpenSheets precedenti spostate integralmente in CLAUDE.md sopra il blocco alignment. DevDependency dal registry: in attesa di credenziali; nessun tentativo di installazione, nessuna modifica ai manifesti o al lock. Audit Sensei resta [!], presenza skill aziendali [x].
+- Verifiche: `cmp` su tutti i 10 file sincronizzati (AGENTS.md + 9 skill), conteggio skill = 9, confronto con `git show HEAD:AGENTS.md` per verificare la conservazione integrale in CLAUDE.md: OK. `pnpm run build`, `pnpm run typecheck`, `pnpm run lint`: exit 0. Nessun pacchetto toccato (solo documentazione e istruzioni agentiche); test completi, coverage API e drop-in demandati al supervisore dopo il commit.
 
 ### SEC-01 – Aggiornare fflate
 - Categoria: SEC
