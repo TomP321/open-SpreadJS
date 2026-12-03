@@ -23,9 +23,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Nessun retry di test necessario; nessun server avviato. Conteggi prima da STD-03, dopo dalle suite di questa tranche.
   - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09.
 
+- [x] 2 – funzioni calc matematiche, statistiche e speciali (`calc/functions/{math,stat,stat-extra,special}.ts`, 3.105 righe iniziali). Estrarre gruppi contigui di definizioni e helper per responsabilità (aritmetica, matrici, aggregati, statistica descrittiva, regressione, distribuzioni e funzioni speciali). Conservare ordine/identità delle registrazioni, export originali e corpo delle dichiarazioni; nessuna modifica a test, barrel pubblico o configurazioni. Baseline dalla tranche 1: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 4 moduli originali mantenuti come aggregatori e 75 moduli interni estratti (79 file sorgente, 3.551 righe finali, massimo 92 righe). Raggruppati aggregati e criteri, matrici, arrotondamenti e conversioni, statistica descrittiva, regressione, distribuzioni e relative funzioni speciali. Nessun nuovo export nel barrel pubblico e nessun cambio di firma.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 80/106/45 definizioni rispettivamente di math/stat/stat-extra (231 in totale) identiche e nello stesso ordine; 35/31/16/25 dichiarazioni helper (107 in totale) identiche salvo l'aggiunta di `export` interno. Nessuna modifica a test, percorsi di import dei test, soglie, configurazioni; nessun cambiamento visibile al consumer (nessuna voce di changelog necessaria), nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 1, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09. Nessuna richiesta nuova al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 4 divisi, 190 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 0 eccezioni motivate. I file estratti sono tutti sotto soglia. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 8 divisi, 186 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 0 eccezioni motivate. I file estratti sono tutti sotto soglia. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -51,10 +66,10 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/functions/financial.ts` | 32 | diviso |
 | `calc/functions/logical.ts` | 501 | da fare |
 | `calc/functions/lookup.ts` | 659 | da fare |
-| `calc/functions/math.ts` | 1067 | da fare |
-| `calc/functions/special.ts` | 327 | da fare |
-| `calc/functions/stat-extra.ts` | 627 | da fare |
-| `calc/functions/stat.ts` | 1084 | da fare |
+| `calc/functions/math.ts` | 37 | diviso |
+| `calc/functions/special.ts` | 26 | diviso |
+| `calc/functions/stat-extra.ts` | 32 | diviso |
+| `calc/functions/stat.ts` | 46 | diviso |
 | `calc/functions/table-internal.ts` | 466 | da fare |
 | `calc/functions/text-extra.ts` | 301 | da fare |
 | `calc/functions/text.ts` | 26 | diviso |
