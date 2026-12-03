@@ -103,7 +103,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 ### Item del piano
 - [x] SENSEI-01 – Acquisire e sincronizzare Sensei (P0)
 - [x] SEC-01 – Aggiornare fflate (P2; retry Designer verde, flake noto)
-- [x] DEP-01 – Upgrade patch/minor tooling (P1)
+- [x] DEP-01 – Upgrade patch/minor tooling (P1; drop-in verde con cache Chromium locale)
 - [ ] DEP-02 – Valutare patch del riferimento ufficiale (P2)
 - [ ] DEP-03 – Major @noble/ciphers (P1)
 - [ ] DEP-08 – Major @noble/hashes (P1)
