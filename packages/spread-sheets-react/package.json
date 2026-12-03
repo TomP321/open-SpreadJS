@@ -7,7 +7,9 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "license": "MIT",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/gc.spread.sheets.react.min.js"
+  ],
   "keywords": [
     "spread-sheets-react",
     "react",

@@ -7,7 +7,14 @@
   "module": "./dist/gc.spread.sheets.esm.js",
   "types": "./dist/gc.spread.sheets.d.ts",
   "license": "MIT",
-  "sideEffects": true,
+  "sideEffects": [
+    "./lib/**",
+    "./dist/gc.spread.sheets.esm.js",
+    "./dist/gc.spread.sheets.cjs",
+    "./dist/gc.spread.sheets.all.min.js",
+    "./dist/web-fonts-data-*",
+    "./styles/*.css"
+  ],
   "keywords": [
     "spread-sheets",
     "javascript spreadsheet",

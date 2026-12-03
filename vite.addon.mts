@@ -23,7 +23,7 @@ export function addonConfig(name: string) {
         target: 'es2022',
         // Clean only on the first pass; subsequent formats share dist.
         emptyOutDir: !browser,
-        minify: false,
+        minify: true,
         lib: browser ? {
           entry: 'lib/browser.ts',
           formats: ['iife'],
@@ -36,6 +36,8 @@ export function addonConfig(name: string) {
         },
         rolldownOptions: {
           external: ['@mescius/spread-sheets'],
+          // Keep identifiers readable in module builds without losing compression.
+          output: { minify: browser ? true : { mangle: false } },
         },
       },
     };

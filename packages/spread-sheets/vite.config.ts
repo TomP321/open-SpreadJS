@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       // Clean only on the first pass; subsequent formats share dist.
       emptyOutDir: internals,
-      minify: browser,
+      minify: true,
       lib: browser ? {
         entry: 'lib/browser.ts',
         formats: ['iife'],
@@ -37,7 +37,12 @@ export default defineConfig(({ mode }) => {
       },
       rolldownOptions: {
         external: browser ? [] : [/^@noble\/hashes(?:\/|$)/, 'ssf'],
-        output: { exports: 'named', codeSplitting: !browser },
+        output: {
+          exports: 'named',
+          codeSplitting: !browser,
+          // Keep the module API's function/class names stable.
+          ...(browser ? {} : { minify: { mangle: false } }),
+        },
       },
     },
   };

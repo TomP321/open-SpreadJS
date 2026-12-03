@@ -41,7 +41,7 @@ export function libraryConfig(options: LibraryOptions) {
         target: 'es2022',
         // Clean only on the first pass; subsequent formats share dist.
         emptyOutDir: !browser,
-        minify: browser && mode !== 'script-tag-debug',
+        minify: mode !== 'script-tag-debug',
         lib: browser ? {
           entry: options.browserEntry,
           formats: ['iife'],
@@ -55,7 +55,12 @@ export function libraryConfig(options: LibraryOptions) {
         },
         rolldownOptions: {
           external: browser ? options.browserExternal ?? [] : options.external,
-          output: { exports: 'named', footer: browser ? options.browserFooter : undefined },
+          output: {
+            exports: 'named',
+            footer: browser ? options.browserFooter : undefined,
+            // Preserve function/class names in the ESM and CJS APIs.
+            ...(browser ? {} : { minify: { mangle: false } }),
+          },
         },
       },
     };
