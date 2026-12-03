@@ -869,7 +869,7 @@ test.describe('TASK 55 icon and menu audit', () => {
     try {
       await boot(ours, 'ours');
       await ours.evaluate(() => {
-        [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'View')?.click();
+        [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'View')?.click();
       });
       await ours.waitForTimeout(250);
       await openRibbonMenu(ours, 'focusCell');

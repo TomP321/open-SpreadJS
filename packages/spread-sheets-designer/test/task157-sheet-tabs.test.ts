@@ -20,7 +20,8 @@
  *  * Tab Color picks store the theme name (`"Accent 1"`, tinted cells `"<name> <tint>"`, standard
  *    colors their hex) in the sheet JSON `sheetTabColor` and record `Designer.setSheetTabColor`.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
 import GC from '@mescius/spread-sheets';
 import { applyBuiltin } from '../src/commands/actions.js';
 import { deleteSheetAt, hideSheetOfTab, insertSheetAt } from '../src/context-menu-items.js';
@@ -136,13 +137,20 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
   // Every mounted designer is destroyed after its test: a live React root would otherwise keep
   // scheduling work after jsdom is torn down ("window is not defined" after the run ended).
   const live: { d: any; host: HTMLElement }[] = [];
-  afterEach(() => {
-    for (const { d, host } of live.splice(0)) {
-      d.destroy();
-      host.remove();
+  beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
+  afterEach(async () => {
+    try {
+      await act(async () => {
+        for (const { d, host } of live.splice(0)) {
+          d.destroy();
+          host.remove();
+        }
+      });
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
-  function mounted(): { d: any; wb: any } {
+  async function mounted(): Promise<{ d: any; wb: any }> {
     stubCanvas2d();
     (globalThis as any).ResizeObserver ??= class {
       observe(): void {}
@@ -152,16 +160,20 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     const host = document.createElement('div');
     Object.defineProperties(host, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
     document.body.appendChild(host);
-    const d = new Designer(host) as any;
-    live.push({ d, host });
-    const wb = d.getWorkbook();
+    let d: Designer;
+    await act(async () => {
+      d = new Designer(host);
+      live.push({ d, host });
+      await d.waitForDefaultTemplateLoaded();
+    });
+    const wb = d!.getWorkbook();
     while (wb.getSheetCount() < 3) wb.addSheet(wb.getSheetCount());
     wb.getSheet(0).name('Base'); wb.getSheet(1).name('Calc'); wb.getSheet(2).name('Tail');
     wb.undoManager().clear();
-    return { d, wb };
+    return { d: d!, wb };
   }
-  it('stores the theme name, the tinted name and the standard hex, all recorded as Designer.setSheetTabColor', () => {
-    const { d, wb } = mounted();
+  it('stores the theme name, the tinted name and the standard hex, all recorded as Designer.setSheetTabColor', async () => {
+    const { d, wb } = await mounted();
     d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: 'Accent 1' }); // the menu swatch path
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('Accent 1'); // trial: the JSON key `sheetTabColor`
     d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: 'Text 1 15' });
@@ -177,8 +189,8 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     expect(wb.getSheet(0).toJSON().sheetTabColor ?? null).toBe(null); // "No Color" clears the key
     expect(redo(wb)).toEqual(['Designer.setSheetTabColor', 'Designer.setSheetTabColor', 'Designer.setSheetTabColor']);
   });
-  it('targets the sheet of the clicked tab, not only the active sheet', () => {
-    const { d, wb } = mounted();
+  it('targets the sheet of the clicked tab, not only the active sheet', async () => {
+    const { d, wb } = await mounted();
     wb.setActiveSheetIndex(2);
     applyBuiltin(d, 'setSheetTabColor', { sheetName: 'Calc', color: 'Accent 3' });
     expect(wb.getSheet(1).toJSON().sheetTabColor).toBe('Accent 3');

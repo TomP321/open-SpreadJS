@@ -185,13 +185,16 @@ async function seed(page: Page, kind: 'table' | 'chart' | 'spark' | 'formula' | 
     const GC = (window as any).GC;
     const spread = window.__designerCompare.spread;
     const sheet = spread.getActiveSheet();
-    for (const t of sheet.tables.all()) { try { sheet.tables.remove((t as any).name()); } catch { /* ignore */ } }
+    // The paired fixture also exercises the trial's optional removal flags.
+    for (const t of sheet.tables.all()) { try { (sheet.tables as unknown as { remove(name: string): void }).remove((t as any).name()); } catch { /* ignore */ } }
     for (const c of sheet.charts.all()) sheet.charts.remove((c as any).name());
     try { for (const s of sheet.shapes.all()) sheet.shapes.remove((s as any).name()); } catch { /* shapes add-in absent */ }
     for (let r = 0; r < 30; r++) for (let c = 0; c < 12; c++) { try { sheet.removeSparkline(r, c); } catch { /* none */ } }
     /* SpreadArea.macros = 4, StorageType.data = 1 — written as literals because
      * our core namespace does not export the SpreadArea enum. */
-    try { sheet.clear(0, 0, 24, 8, 4, 1); } catch { sheet.clear(0, 0, 24, 8); }
+    // Both call shapes are intentional probes of the two implementations.
+    type PairedSheet = { clear(row: number, col: number, rows: number, cols: number, area?: number, storage?: number): void };
+    try { (sheet as unknown as PairedSheet).clear(0, 0, 24, 8, 4, 1); } catch { (sheet as unknown as PairedSheet).clear(0, 0, 24, 8); }
     const rows = [['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'], ['North', 120, 135, 150, 165, 570], ['South', 90, 105, 95, 125, 415], ['East', 75, 80, 90, 100, 345], ['West', 110, 115, 105, 130, 460]];
     rows.forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
     if (kind === 'table' || kind === 'mix') sheet.tables.add('Table1', 0, 0, 5, 6, 'Medium Style 2 - Accent 1');
@@ -237,7 +240,8 @@ test('Table Design tab: selection visibility, groups, checkbox states and model 
       const launchers = () => page.evaluate(() => {
         const vis = (c: string) => { const el = document.querySelector(`[data-command="ribbon.${c}"]`); return !!el && el.getBoundingClientRect().width > 4; };
         const field = document.querySelector('[data-command="ribbon.tableBindingSource"]');
-        const input = field ? (field.matches('input') ? field : field.querySelector('input')) : null;
+        // matches('input') confirms that the field itself is an input.
+        const input = field ? (field.matches('input') ? field as HTMLInputElement : field.querySelector('input')) : null;
         return { to: vis('ConvertToDataTable'), from: vis('ConvertFromDataTable'), combo: input ? String(input.value) : (field?.textContent ?? '').trim() };
       });
       const bindingBefore = await launchers();

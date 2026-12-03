@@ -66,6 +66,22 @@ interface PastedCell {
   wrap: boolean | null;
 }
 
+interface SerializedCell {
+  value?: unknown;
+  style?: {
+    formatter?: string;
+    autoFormatter?: { formatCached?: string };
+    font?: string;
+    fontWeight?: string;
+    fontStyle?: string;
+    foreColor?: string;
+    backColor?: string;
+    hAlign?: number;
+    vAlign?: number;
+    wordWrap?: boolean;
+  };
+}
+
 /**
  * The pasted rectangle, read through the public API on either side (`sheet.toJSON()` — the only
  * place where the trial's `autoFormatter` cell-type slot is visible).
@@ -98,7 +114,8 @@ async function pasted(page: Page, row: number, col: number, rowCount: number, co
     for (let r = 0; r < rowCount; r++) {
       const line: PastedCell[] = [];
       for (let c = 0; c < colCount; c++) {
-        const record = (table as Record<string, Record<string, unknown>>)[`${row + r}`]?.[`${col + c}`] ?? {};
+        // The public JSON cell records report optional style and value fields.
+        const record = (table as Record<string, Record<string, SerializedCell>>)[`${row + r}`]?.[`${col + c}`] ?? {};
         const style = record.style ?? {};
         line.push({
           value: normalize(record.value),

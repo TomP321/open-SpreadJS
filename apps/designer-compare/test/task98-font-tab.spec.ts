@@ -55,7 +55,7 @@ async function measure(page: Page, side: 'official' | 'ours'): Promise<FontTabGe
     // The trial lists each font/style/size column separately; group the item texts by column.
     const pitchOf = (column: number) => {
       const list = lists[column];
-      const lb = list.getBoundingClientRect();
+      const lb = list!.getBoundingClientRect();
       const col = items.filter((it) => {
         const ib = it.getBoundingClientRect();
         return Math.abs(ib.x - lb.x) < 40 && ib.y >= lb.y - 2;
@@ -112,11 +112,12 @@ test.describe('TASK 98 — Format Cells Font tab paired geometry', () => {
     for (const key of Object.keys(official) as (keyof FontTabGeometry)[]) {
       const a = official[key];
       const b = ours[key];
+      // Both snapshots use the same key, so their number/rectangle variants agree.
       if (typeof a === 'number') {
-        expect(Math.abs(a - b), `${key} pitch ours=${b} official=${a}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(a - (b as number)), `${key} pitch ours=${b} official=${a}`).toBeLessThanOrEqual(1);
       } else {
         for (const part of ['x', 'y', 'w', 'h'] as const) {
-          expect(Math.abs(a[part] - b[part]), `${key}.${part} ours=${b[part]} official=${a[part]}`).toBeLessThanOrEqual(2);
+          expect(Math.abs(a[part] - (b as typeof a)[part]), `${key}.${part} ours=${(b as typeof a)[part]} official=${a[part]}`).toBeLessThanOrEqual(2);
         }
       }
     }

@@ -705,13 +705,18 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: errore
 - Evidenza: Lint esclude props.ts/generated/oracle; designer-compare tsconfig include src e vite.config ma non test; wrapper designer e risorse usano passWithNoTests; test ricorsivo: flake noto dopo teardown Designer, tutte le asserzioni passano.
 - Azione: Verificare esclusioni motivate e cleanup asincrono nei test Designer; aggiungere controlli dove mancanti senza toccare oracle supervisor-authored né indebolire gate; correggere errori preesistenti verificati.
 - Criterio di accettazione: Lint/typecheck/test completi, nessuna esclusione nuova per mascherare errori.
 - Dipende da: STD-01
 - Rischi/note: Solo controlli; non modificare gate.
+
+- Decisione di esecuzione: typecheck esteso alle 59 specifiche Playwright/helper e alle configurazioni di designer-compare, nonché a test e script di wrapper Designer React e risorse EN/IT. L'inclusione ha evidenziato 168 diagnostiche TS in designer-compare e una per ciascuna lingua; corrette le tipizzazioni dei probe (DOM, snapshot, forme delle API condivise) senza modificare misure o asserzioni. Verifica di equivalenza: per tutte le 16 spec modificate, JavaScript emesso da TypeScript senza commenti e normalizzato con esbuild (minifySyntax/minifyWhitespace, non identificatori) identico prima/dopo. La suite EN mantiene il fallback tra le due chiavi; nella IT `task122-coverage.test.ts` il controllo soft hyphen ora visita davvero `itTree` invece della funzione Vitest `it`, senza cambiare l'asserzione. Rimosso `--passWithNoTests` nei tre pacchetti, aggiunto un test lifecycle del wrapper (inizializzazione, update config, distruzione e DOM svuotato); resta motivato in designer-compare, che ha soltanto spec Playwright. In `task157-sheet-tabs.test.ts` mount/teardown React racchiusi in `act` asincrono, attesa dell'inizializzazione e ripristino della flag di test tramite Vitest; tutte le asserzioni originali mantenute.
+- Esclusioni lint: rimosso il glob generated (enums.ts passa il lint), ristretto il glob props.ts al solo file di firma pubblica generata del wrapper React. `eslint --no-ignore` su tale file evidenzia quattro `no-explicit-any` (righe 85, 143, 150, 151): preservare il contratto fino a STD-09; oracle del supervisore e template drop-in esclusi come prima, quest'ultimo controllato dal gate dedicato. Nessuna nuova esclusione o modifica di codice di libreria, API, soglia o oracle.
+- Gate: `npm run build` exit 0; `npm run typecheck` exit 0 (prima esecuzione con un residuo TS2352 nel probe TableManager, corretto il cast per il confronto a due implementazioni; ripetuto typecheck completo); `npm run lint` exit 0. Test consecutivi `npm test --workspace <pkg> -- --maxWorkers=4`: @opensheets/spread-sheets-designer (125 file, 1106 test, nessun unhandled error; prima anche retry isolato task157-sheet-tabs 9/9), @opensheets/spread-sheets-designer-react (1/1), @opensheets/spread-sheets-designer-resources-en (2/2), @opensheets/spread-sheets-designer-resources-it (125/125), @opensheets/designer-compare (exit 0, nessuna unit suite). `npm run test:visual --workspace @opensheets/designer-compare -- --list` exit 0 (371 test, 59 file, invariati da CFG-01); nessun server/browser avviato. Gate completi demandati al supervisore.
+- Artefatti: `npm pack --dry-run --json --ignore-scripts` prima/dopo sullo stesso inventario di 19 pacchetti. File, conteggi e export map invariati; SHA tarball invariati 16/19, per i restanti tre la sola differenza nelle dimensioni dei file è package.json (-18 byte ciascuno, rimozione flag test). Totali tarball 6.953.881 → 6.953.838 byte, unpacked 29.758.468 → 29.758.414 byte. Nessuna variazione delle dimensioni dei bundle/dichiarazioni o della versione.
 
 ### CFG-03 – Rendere configurazioni TS e lint condivisibili
 - Categoria: CFG

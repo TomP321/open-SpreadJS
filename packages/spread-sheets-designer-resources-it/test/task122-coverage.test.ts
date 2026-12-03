@@ -239,7 +239,7 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
         else if (typeof value === 'string' && value.includes('\u00ad')) offenders.push(path);
       }
     };
-    walkTree(it, '');
+    walkTree(itTree, '');
     expect(offenders).toEqual([]);
   });
 });

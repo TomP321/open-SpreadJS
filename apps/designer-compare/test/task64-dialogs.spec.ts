@@ -62,10 +62,16 @@ async function pressKey(page: Page, key: string): Promise<void> {
 
 test('TASK 64 dialogs match the trial', async ({ browser }) => {
   test.setTimeout(420_000);
-  const results: Record<string, unknown>[] = [];
+  type SheetState = Awaited<ReturnType<typeof sheetState>>;
+  interface Snapshot extends Record<string, unknown> {
+    afterNameBoxClick?: SheetState;
+    afterGoTo?: SheetState;
+    afterFormulas?: SheetState;
+  }
+  const results: Snapshot[] = [];
   for (const side of ['official', 'ours'] as const) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    const snapshot: Record<string, unknown> = {};
+    const snapshot: Snapshot = {};
     try {
       await boot(page, side);
 
@@ -194,12 +200,12 @@ test('TASK 64 dialogs match the trial', async ({ browser }) => {
   expect(ours.nameBoxItems).toEqual([true, true]);
   expect(official.nameBoxItems).toEqual([true, true]);
   expect(ours.afterNameBoxClick).toEqual(official.afterNameBoxClick);
-  expect(ours.afterNameBoxClick.sel).toEqual([[1, 1, 4, 1]]);
+  expect(ours.afterNameBoxClick!.sel).toEqual([[1, 1, 4, 1]]);
   expect(ours.afterGoTo).toEqual(official.afterGoTo);
-  expect(ours.afterGoTo.nameBox).toBe('Sales');
-  expect(ours.afterFormulas.sel).toEqual(official.afterFormulas.sel);
-  expect(ours.afterFormulas.sel).toEqual([[1, 5, 4, 1]]);
-  expect(ours.afterFormulas.active).toEqual(official.afterFormulas.active);
+  expect(ours.afterGoTo!.nameBox).toBe('Sales');
+  expect(ours.afterFormulas!.sel).toEqual(official.afterFormulas!.sel);
+  expect(ours.afterFormulas!.sel).toEqual([[1, 5, 4, 1]]);
+  expect(ours.afterFormulas!.active).toEqual(official.afterFormulas!.active);
   expect(ours.noCellsReport).toBe(true);
   expect(official.noCellsReport).toBe(true);
   expect(ours.seriesColumn).toEqual(official.seriesColumn);

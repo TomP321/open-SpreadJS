@@ -15,7 +15,7 @@
  * and selected-tab underline are its own component (no comparable ::after), so the underline colour
  * is compared as rendered pixels of both sides instead of computed styles.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { boot, captureWithMask, comparePngs, expectBoxClose, expectMaskedBelow } from './helpers';
 
 const DARK_QUERY = '&theme=dark';
@@ -88,7 +88,7 @@ test.describe('Designer dark theme — paired parity', () => {
       expect(bySel.get('fontSizeInput')?.bg).toBe('rgba(0, 0, 0, 0)'); // no white field inside the dark combo
 
       // DOM layout parity (tab boxes/weights), like the light shell spec.
-      const layout = async (page: any) => page.evaluate(() => [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
+      const layout = async (page: Page) => page.evaluate(() => [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
         .filter((el) => el.getAttribute('aria-label') !== 'SpreadJS Designer License')
         .map((el) => {
           const r = el.getBoundingClientRect();
@@ -151,8 +151,8 @@ test.describe('Designer dark theme — paired parity', () => {
           const d = [...document.querySelectorAll('.gc-designer-dialog')].find((x) => x.getBoundingClientRect().width > 100);
           if (!d) return null;
           const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title');
-          const rect = (el: Element | null) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
-          const cs = (el: Element | null) => (el ? getComputedStyle(el) : null);
+          const rect = (el: Element | null | undefined) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
+          const cs = (el: Element | null | undefined) => (el ? getComputedStyle(el) : null);
           // The trial renders its dialog tabs through its own component (`.gc-designer-tabs-nav-item`);
           // ours uses the template classes. Both expose the same labels/positions, so probe by union.
           const tabs = [...d.querySelectorAll('.gc-format-tab-bar .gc-dialog-tab, .gc-designer-tabs-nav .gc-designer-tabs-nav-item')]
@@ -172,10 +172,10 @@ test.describe('Designer dark theme — paired parity', () => {
           };
         });
         expect(dom, `${side} dialog`).not.toBeNull();
-        const clip = { x: Math.round(dom.box.x), y: Math.round(dom.box.y), width: Math.round(dom.box.width), height: Math.round(dom.box.height) };
+        const clip = { x: Math.round(dom!.box!.x), y: Math.round(dom!.box!.y), width: Math.round(dom!.box!.width), height: Math.round(dom!.box!.height) };
         const shot = await captureWithMask(page, clip, ['.gc-dialog-close', '.gc-designer-dialog-close-button', '.gc-designer-dialog-close-icon']);
         await page.close();
-        return { dom, shot, clip };
+        return { dom: dom!, shot, clip };
       } catch (e) { await page.close(); throw e; }
     };
     const official = await shoot('official');
@@ -187,10 +187,10 @@ test.describe('Designer dark theme — paired parity', () => {
     expect(ours.dom.titleColor).toBe(official.dom.titleColor);
     expect(ours.dom.tabs.map((t: any) => t.label)).toEqual(official.dom.tabs.map((t: any) => t.label));
     for (let i = 0; i < official.dom.tabs.length; i++) {
-      expectBoxClose(ours.dom.tabs[i].box, official.dom.tabs[i].box, 1, `dark dialog tab ${official.dom.tabs[i].label}`);
+      expectBoxClose(ours.dom.tabs[i].box!, official.dom.tabs[i].box!, 1, `dark dialog tab ${official.dom.tabs[i].label}`);
       expect(ours.dom.tabs[i].color, `dark tab ${official.dom.tabs[i].label} text colour`).toBe(official.dom.tabs[i].color);
     }
-    expectBoxClose(ours.dom.ok.box, official.dom.ok.box, 1, 'OK button');
+    expectBoxClose(ours.dom.ok.box!, official.dom.ok.box!, 1, 'OK button');
     expect(ours.dom.ok.bg, 'OK fill follows the dark brand token').toBe(official.dom.ok.bg);
     expect(ours.dom.ok.color).toBe(official.dom.ok.color);
     expect(ours.dom.cancel.bg, 'Cancel fill follows the dark background token').toBe(official.dom.cancel.bg);
@@ -215,7 +215,7 @@ test.describe('Designer dark theme — paired parity', () => {
       await boot(officialPage, 'official', DARK_QUERY);
       await boot(oursPage, 'ours', DARK_QUERY);
       const clickTab = async (page: any, label: string) => page.evaluate((want: string) => {
-        const nav = [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
+        const nav = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')]
           .find((el) => ((el.getAttribute('aria-label') || '') + '|' + (el.textContent || '')).includes(want));
         if (!nav) return false;
         nav.click();
@@ -325,8 +325,8 @@ test.describe('Designer dark theme — paired parity', () => {
         const dom = await page.evaluate(() => {
           const d = [...document.querySelectorAll('.gc-designer-dialog')].find((x) => x.getBoundingClientRect().width > 100);
           if (!d) return null;
-          const rect = (el: Element | null) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
-          const cs = (el: Element | null) => (el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bt: getComputedStyle(el).borderTopColor } : null);
+          const rect = (el: Element | null | undefined) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
+          const cs = (el: Element | null | undefined) => (el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bt: getComputedStyle(el).borderTopColor } : null);
           const button = (label: string) => [...d.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === label);
           const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title');
           const input = d.querySelector('input[type=text], .gc-dialog-input');
@@ -337,10 +337,10 @@ test.describe('Designer dark theme — paired parity', () => {
           };
         });
         expect(dom, `${side} find dialog`).not.toBeNull();
-        const clip = { x: Math.round(dom.box.x), y: Math.round(dom.box.y), width: Math.round(dom.box.width), height: Math.round(dom.box.height) };
+        const clip = { x: Math.round(dom!.box!.x), y: Math.round(dom!.box!.y), width: Math.round(dom!.box!.width), height: Math.round(dom!.box!.height) };
         const shot = await captureWithMask(page, clip, ['.gc-dialog-close', '.gc-designer-dialog-close-button', '.gc-designer-dialog-close-icon']);
         await page.close();
-        return { dom, shot, clip };
+        return { dom: dom!, shot, clip };
       } catch (e) { await page.close(); throw e; }
     };
     const official = await shoot('official');
@@ -359,9 +359,9 @@ test.describe('Designer dark theme — paired parity', () => {
     // Box size parity; the trial centers this dialog in the viewport while our find dialog is
     // anchored higher — a light-theme placement gap (same in both themes), recorded in STATUS;
     // the pixel gate compares each side clipped to its own dialog origin.
-    expect(ours.dom.box.width, 'find dialog width').toBe(official.dom.box.width);
-    expect(Math.abs(ours.dom.box.height - official.dom.box.height), 'find dialog height').toBeLessThanOrEqual(1);
-    console.log(`find dialog position: official y=${official.dom.box.y} ours y=${ours.dom.box.y}`);
+    expect(ours.dom.box!.width, 'find dialog width').toBe(official.dom.box!.width);
+    expect(Math.abs(ours.dom.box!.height - official.dom.box!.height), 'find dialog height').toBeLessThanOrEqual(1);
+    console.log(`find dialog position: official y=${official.dom.box!.y} ours y=${ours.dom.box!.y}`);
     const result = comparePngs(official.shot.png, ours.shot.png, official.shot.mask, ours.shot.mask);
     const pct = result.denom ? (result.masked / result.denom) * 100 : 0;
     console.log(`dark Find dialog masked pixel diff: ${pct.toFixed(3)}% (${result.masked}/${result.denom} px)`);
@@ -413,16 +413,16 @@ test.describe('Designer dark theme — paired parity', () => {
           // Both products paint the hover band on an ancestor row of the caption leaf (the trial
           // nests deeper than ours), so walk the full chain up to the menu and report every fill.
           const chain = [];
-          for (let el = item; el && el !== menu.parentElement; el = el.parentElement) chain.push(getComputedStyle(el).backgroundColor);
+          for (let el: Element | null = item; el && el !== menu.parentElement; el = el.parentElement) chain.push(getComputedStyle(el).backgroundColor);
           return { itemBg: chain[0], rowBg: chain[1] ?? chain[0], chain };
         }, { menuSel });
-        const clip = { x: Math.round(dom.box.x), y: Math.round(dom.box.y), width: Math.round(dom.box.width), height: Math.round(dom.box.height) };
+        const clip = { x: Math.round(dom!.box!.x), y: Math.round(dom!.box!.y), width: Math.round(dom!.box!.width), height: Math.round(dom!.box!.height) };
         const masks = side === 'official'
           ? ['.gc-ui-contextmenu-icon', '[class*="icon"]']
           : ['.gc-designer-ribbon-icon', '.gc-designer-context-sub-icon', '.gc-designer-ribbon-menu-group-icon', 'svg'];
         const shot = await captureWithMask(page, clip, masks);
         await page.close();
-        return { dom, hovered, shot, clip };
+        return { dom: dom!, hovered, shot, clip };
       } catch (e) { await page.close(); throw e; }
     };
     const official = await shoot('official');

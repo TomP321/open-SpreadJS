@@ -134,7 +134,7 @@ const panelSnapshot = (page: Page): Promise<any> => page.evaluate(() => {
   const qDoc = (sel: string): any => { const el = document.querySelector(sel); return el ? rel(el.getBoundingClientRect()) : null; };
   const fieldRows = [...panel.querySelectorAll('.gc-panel-all-field-item')].map((row) => {
     const leaf = [...row.querySelectorAll('*')].find((e) => e.children.length === 0 && n(e.textContent ?? '').length > 0);
-    const r = leaf.getBoundingClientRect();
+    const r = leaf!.getBoundingClientRect();
     const range = document.createRange();
     range.selectNodeContents(leaf!.firstChild!);
     return {

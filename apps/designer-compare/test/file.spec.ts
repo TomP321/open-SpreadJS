@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { boot, captureWithMask, comparePngs, expectBoxClose, expectMaskedBelow } from './helpers';
 function expectMath(actual: number, expected: number, tolerance: number, label: string): void { expect(actual, label).toBeGreaterThanOrEqual(expected - tolerance); expect(actual, label).toBeLessThanOrEqual(expected + tolerance); }
 
@@ -13,7 +13,7 @@ test.describe('File backstage', () => {
     await oursPage.locator('.gc-designer-fileMenuButton').click();
     await officialPage.waitForTimeout(250);
     await oursPage.waitForTimeout(250);
-    const layout = async (page: any) => page.evaluate(() => {
+    const layout = async (page: Page) => page.evaluate(() => {
       const rect = (element: Element) => { const r = element.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
       const items = [...document.querySelectorAll('.gc-list-control-item, .gc-designer-list-control-item, .gc-designer-backstage-item')].map((element) => ({
         text: (element as HTMLElement).dataset.text || element.textContent?.trim() || '',

@@ -81,7 +81,7 @@ async function shootContent(page: Page, win: { x: number; y: number; width: numb
       const x0 = Math.max(0, destX), x1 = Math.min(box.w, destX + n.width);
       const y0 = Math.max(0, destY), y1 = Math.min(box.h, destY + n.height);
       if (x1 <= x0 || y1 <= y0) continue;
-      const img = ctx.getImageData(x0 - destX, y0 - destY, x1 - x0, y1 - y0);
+      const img = ctx!.getImageData(x0 - destX, y0 - destY, x1 - x0, y1 - y0);
       for (let j = 0; j < img.height; j++) {
         for (let i2 = 0; i2 < img.width; i2++) {
           const s = (j * img.width + i2) * 4;

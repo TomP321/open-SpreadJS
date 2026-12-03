@@ -4,8 +4,8 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
-      '**/src/generated/**',
-      '**/src/props.ts',
+      // Generated public compatibility props: preserve the contract until STD-09.
+      'packages/spread-sheets-react/src/props.ts',
       '.pnpm-store/**',
       '.playwright-browsers/**',
       'test-results/**',

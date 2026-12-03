@@ -65,7 +65,7 @@ test('threaded comments: UI posting, resolve and JSON match the trial', async ({
       const editor = await page.evaluate(() => {
         const host = document.querySelector('.os-thread-card') ?? document.querySelector('sjs-threaded-comment');
         let node: Element | null = null;
-        const walk = (root: Document | ShadowRoot): void => {
+        const walk = (root: Document | ShadowRoot | Element): void => {
           for (const element of root.querySelectorAll('*')) {
             if (element.tagName === 'SJS-THREADED-COMMENT') continue;
             if (element.getAttribute?.('contenteditable') === 'true' && element.getBoundingClientRect().width > 0) { node = element; return; }
@@ -87,7 +87,7 @@ test('threaded comments: UI posting, resolve and JSON match the trial', async ({
       const post = await page.evaluate(() => {
         const host = document.querySelector('.os-thread-card') ?? document.querySelector('sjs-threaded-comment');
         let node: Element | null = null;
-        const walk = (root: Document | ShadowRoot): void => {
+        const walk = (root: Document | ShadowRoot | Element): void => {
           for (const element of root.querySelectorAll('*')) {
             const cls = typeof element.className === 'string' ? element.className : '';
             if (element.tagName === 'BUTTON' && /post-button|os-thread-post/.test(cls)) { node = element; return; }
@@ -279,7 +279,7 @@ test('threaded comment card: CSS placeholder, empty post blocked and every keypr
       if (!host || (host as HTMLElement).getBoundingClientRect().width <= 0) throw new Error('no visible thread card');
       let editor: HTMLElement | null = null;
       let post: HTMLButtonElement | null = null;
-      const walk = (root: Document | ShadowRoot): void => {
+      const walk = (root: Document | ShadowRoot | Element): void => {
         for (const element of root.querySelectorAll('*')) {
           if (element.tagName === 'SJS-THREADED-COMMENT') continue;
           if (!editor && element.getAttribute('contenteditable') === 'true' && element.getBoundingClientRect().width > 0) editor = element as HTMLElement;
@@ -337,7 +337,7 @@ test('threaded comment card: CSS placeholder, empty post blocked and every keypr
         if (!host) throw new Error('card vanished while typing');
         let editor: HTMLElement | null = null;
         let post: HTMLButtonElement | null = null;
-        const walk = (root: Document | ShadowRoot): void => {
+        const walk = (root: Document | ShadowRoot | Element): void => {
           for (const element of root.querySelectorAll('*')) {
             if (element.tagName === 'SJS-THREADED-COMMENT') continue;
             if (!editor && element.getAttribute('contenteditable') === 'true' && element.getBoundingClientRect().width > 0) editor = element as HTMLElement;
@@ -351,8 +351,9 @@ test('threaded comment card: CSS placeholder, empty post blocked and every keypr
         walk((host as HTMLElement).shadowRoot ?? host);
         const sheet = (window as any).__designerCompare.spread.getActiveSheet();
         return {
-          text: (editor as HTMLElement)?.textContent ?? '',
-          postDisabled: !post || post.disabled,
+          // The recursive walk sets these bindings; TS cannot follow its side effects.
+          text: (editor as HTMLElement | null)?.textContent ?? '',
+          postDisabled: !post || (post as HTMLButtonElement).disabled,
           editing: sheet.isEditing(),
           b2: sheet.getValue(1, 1),
         };

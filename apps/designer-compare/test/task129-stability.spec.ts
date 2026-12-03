@@ -37,7 +37,7 @@ interface SideReport {
   cycles?: { baseline: MetricRow; steps: MetricRow[]; final: MetricRow };
   designer?: { baseline: MetricRow; steps: MetricRow[]; final: MetricRow };
   session?: { start: MetricRow; steps: MetricRow[]; final: MetricRow; notes: Record<string, unknown> };
-  hidden?: MetricRow & { notes?: Record<string, unknown> };
+  hidden?: Awaited<ReturnType<typeof runHiddenTab>>;
 }
 
 const report: Record<string, SideReport> = (() => {
@@ -299,8 +299,8 @@ async function runHiddenTab(context: BrowserContext, side: Side) {
       visibilityState: hidden,
       method: 'headless-cannot-hide (idle-visible rAF/CPU window measured instead)',
       rafVisibleIdle,
-      taskDurationMs2s: (visibleIdle2.TaskDuration - visibleIdle.TaskDuration) * 1000,
-      scriptDurationMs2s: (visibleIdle2.ScriptDuration - visibleIdle.ScriptDuration) * 1000,
+      taskDurationMs2s: (visibleIdle2.TaskDuration! - visibleIdle.TaskDuration!) * 1000,
+      scriptDurationMs2s: (visibleIdle2.ScriptDuration! - visibleIdle.ScriptDuration!) * 1000,
     } };
   }
   // churn the model while hidden (paint invalidations queued) and idle 3 s

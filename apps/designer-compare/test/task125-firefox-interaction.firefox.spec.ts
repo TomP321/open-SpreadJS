@@ -115,7 +115,7 @@ test.describe('TASK 125 Firefox interactions (paired)', () => {
     test.slow();
     const official = await winPage(browser, 'official');
     const ours = await winPage(browser, 'ours');
-    const sel = (page: Page) => page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getSelections().map((x) => [x.row, x.col, x.rowCount, x.colCount]));
+    const sel = (page: Page) => page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getSelections().map((x: { row: number; col: number; rowCount: number; colCount: number }) => [x.row, x.col, x.rowCount, x.colCount]));
     try {
       for (const page of [official, ours]) {
         const a = await cellXY(page, 1, 1), d = await cellXY(page, 4, 4), g = await cellXY(page, 7, 1);

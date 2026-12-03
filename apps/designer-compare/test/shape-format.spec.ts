@@ -74,7 +74,7 @@ async function clickMenuItem(page: Page, text: string): Promise<void> {
   await page.waitForTimeout(350);
 }
 
-async function run(browser: Browser, side: Side): Promise<Record<string, unknown>> {
+async function run(browser: Browser, side: Side) {
   const page = await browser.newPage();
   try {
     await boot(page, side);

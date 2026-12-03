@@ -326,7 +326,7 @@ async function officialComboSelect(page: Page, index: number, option: string): P
 }
 
 /** Viewport point on the dial arc at the given angle of a side's Orientation widget. */
-async function dialPoint(page: Page, side: Side, angle: number): Promise<{ x: number; y: number }> {
+async function dialPoint(page: Page, side: Side, angle: number): Promise<{ x: number; y: number } | null> {
   return page.evaluate(({ sel, deg, off }) => {
     const svg = document.querySelector(sel);
     if (!svg) return null;
@@ -404,7 +404,7 @@ test.describe('Format Cells Alignment tab — paired behaviour (task 35)', () =>
     await clickTab(page, 'Alignment');
     // Dial click at 60° sets the spinner.
     const p60 = await dialPoint(page, 'ours', 60);
-    await page.mouse.click(p60.x, p60.y);
+    await page.mouse.click(p60!.x, p60!.y);
     await page.waitForTimeout(200);
     expect(await page.inputValue('.gc-format-degrees-spinner input')).toBe('60');
     // Spinner input syncs the dial (the SVG group rotation matches the angle).
@@ -701,7 +701,8 @@ test.describe('Format Cells Border tab — paired behaviour (task 43)', () => {
     const official = await applyOnSideEx(browser, 'official', 'Border', select2x2, drive, BORDER_KEYS, true);
     const ours = await applyOnSideEx(browser, 'ours', 'Border', select2x2, drive, BORDER_KEYS, true);
     expect(ours, JSON.stringify(official)).toEqual(official);
-    const first = (ours as Record<string, Record<string, unknown>>)['1,1'];
+    // The style snapshot has nested border records at these keys.
+    const first = (ours as Record<string, { borderBottom?: { style: number }; borderRight?: { style: number }; borderTop?: unknown }>)['1,1'];
     expect([first.borderBottom?.style, first.borderRight?.style, first.borderTop]).toEqual([1, 1, null]);
   });
 

@@ -80,7 +80,7 @@ interface DialogDump { title: string; w: number; h: number; lines: string[] }
 /** Both products host these windows in a `.gc-designer-dialog`; the trial's Paste Special is a ui-dialog. */
 const readDialog = (page: Page): Promise<DialogDump | null> => page.evaluate(() => {
   const visible = (node: Element) => { const r = node.getBoundingClientRect(); return r.width > 40 && r.height > 40; };
-  const roots = [...document.querySelectorAll('.gc-designer-dialog'), ...document.querySelectorAll('.ui-dialog [class*=dialog-container], .gc-popup-gc-dialog2')].filter(visible);
+  const roots = [...document.querySelectorAll<HTMLElement>('.gc-designer-dialog'), ...document.querySelectorAll<HTMLElement>('.ui-dialog [class*=dialog-container], .gc-popup-gc-dialog2')].filter(visible);
   const el = roots.pop();
   if (!el) return null;
   const rect = el.getBoundingClientRect();
