@@ -722,13 +722,19 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: obsolescenza
 - Evidenza: tsconfig.base strict ES2022 Bundler skipLibCheck false; esempi duplicano opzioni, CJS fixture node10, resources-it usa baseUrl e paths al core; flat ESLint già presente; nessun preset sensei esportato.
 - Azione: Dopo upgrade consolidare base compatibili, mantenere fixture indipendenti, rivalutare node10/baseUrl e import estesi; allineare regole lint e tooling approvato.
 - Criterio di accettazione: tsc --showConfig e eslint --print-config; typecheck su tutti i workspace e fixture.
 - Dipende da: DEP-11, STD-01
 - Rischi/note: Possibile modifica dei tipi pubblicati; bump major se incompatibili.
+
+- Decisione di esecuzione: i tre esempi Vite, già membri del workspace, estendono `tsconfig.base.json` come gli altri workspace TS, mantenendo `skipLibCheck: true`, `isolatedModules: true` e il perimetro `src` preesistenti. Rimosso `noEmit` ridondante in designer-compare; mantenuto il suo `skipLibCheck` per le dichiarazioni ufficiali. La base strict ES2022/Bundler con `noEmit` abilita `allowImportingTsExtensions` per gli import espliciti richiesti da Sensei; la migrazione degli import resta in STD-02. In resources-it eliminato `baseUrl` (non necessario con `paths` relativi), mantenendo invariato l'alias al sorgente core. Nessun preset aziendale inventato; TS 5.9.3 resta la versione approvata dopo DEP-11.
+- ESLint: sostituito l'helper deprecato `tseslint.config` con `defineConfig` di ESLint e separata la configurazione riusabile con named export in `eslint.shared.mjs`; le esclusioni specifiche del repository restano nell'entry `eslint.config.mjs` e tutte le regole sono invariate. L'adeguamento del codice e delle regole di stile più restrittive resta negli item STD previsti.
+- Fixture: mantenuti tutti gli 8 tsconfig drop-in autonomi e intatti perché vengono materializzati fuori dal workspace; in particolare `node10` della fixture CommonJS continua a verificare la risoluzione legacy del consumer. Nessuna modifica a test o gate.
+- Verifiche: `tsc -p <config> --showConfig` prima/dopo sulla base e sui 26 workspace TS, exit 0, stessi file/include; differenze effettive limitate alle estensioni TS, alla rimozione di baseUrl e all'eredità di esModuleInterop, casing e JSX negli esempi. `eslint --print-config` prima/dopo su 5 file rappresentativi TS/TSX/MJS: configurazioni JSON identiche. `npm run build`, `npm run typecheck`, `npm run lint`: exit 0. `tsc -p <fixture>/tsconfig.json --showConfig` e `tsc -p <fixture>/tsconfig.json` sugli 8 consumer già materializzati e installati dal supervisore in .probe/t52/apps (a-vite-core, b-vite-react, c-vite-designer, d-cjs-node, g-vite-barcode e official, h-vite-addons e official): tutti exit 0, tsconfig identici ai template. `npm test --workspace @opensheets/spread-sheets-resources-it -- --maxWorkers=4`: 6/6, exit 0; `npm test --workspace @opensheets/designer-compare -- --maxWorkers=4`: exit 0 (nessuna unit suite, solo spec Playwright); esempi senza script test. Gate completi demandati al supervisore, nessun server avviato.
+- Artefatti: `npm pack --dry-run --json --ignore-scripts` prima/dopo sui 19 pacchetti pubblicabili; file, dimensioni, SHA e metadati dei tarball identici 19/19, export map e entry main/module/types/files/sideEffects invariate. Totali identici: 6.953.838 byte tarball e 29.758.414 byte unpacked, come a fine CFG-02. Nessuna modifica all'API o agli artefatti, nessun bump.
 
 ### CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts
 - Categoria: CFG

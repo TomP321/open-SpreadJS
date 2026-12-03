@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 17/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 18/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -121,7 +121,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] STD-01 – Migrare a npm workspaces (P1; npm 10.8.2, lock v3, 28 workspace, gate e pack/consumer verdi)
 - [x] CFG-01 – Normalizzare runtime e script (P1; Node 20.19+/22.13+/24+, .nvmrc 20.20.2, cache Firefox configurabile, gate e pack invariati)
 - [x] CFG-02 – Correggere baseline e copertura dei controlli (P1; typecheck spec e risorse, test wrapper, teardown Designer e gate verdi)
-- [ ] CFG-03 – Rendere configurazioni TS e lint condivisibili (P1)
+- [x] CFG-03 – Rendere configurazioni TS e lint condivisibili (P1; base TS e regole ESLint riusabili, fixture indipendenti e 19 pack identici)
 - [ ] CFG-07 – Integrare tooling e CI standard (P1)
 - [ ] STD-02 – Riorganizzare lib/main.ts e import locali (P1)
 - [ ] STD-03 – Eliminare default export pubblico (P1)

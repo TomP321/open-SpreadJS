@@ -1,5 +1,7 @@
-import tseslint from 'typescript-eslint';
-export default tseslint.config(
+import { defineConfig } from 'eslint/config';
+import { sharedTypeScriptConfig } from './eslint.shared.mjs';
+
+export default defineConfig(
   {
     ignores: [
       '**/node_modules/**',
@@ -21,6 +23,5 @@ export default tseslint.config(
       'apps/dropin-check/templates/**',
     ],
   },
-  ...tseslint.configs.recommended,
-  { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }], '@typescript-eslint/no-namespace': 'off' } },
+  sharedTypeScriptConfig,
 );
