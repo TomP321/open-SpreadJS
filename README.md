@@ -177,7 +177,7 @@ heap-snapshot verified).
 The animation is a real run on a fresh clone of this repository (Linux, Node.js 20.20, pnpm 10.34):
 `pnpm install` took 7 s with a warm store, `pnpm build` 188 s, `pnpm test` 85 s and `pnpm lint` 31 s.
 
-1. **Prerequisites** — Node.js 20.19 or newer and npm 10.
+1. **Prerequisites** — Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+; npm 10.8.2 or newer. Run `nvm use` for the pinned Node 20.20.2.
 2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
 3. **Install** — `npm ci` installs the 28 workspace projects (packages, apps, examples).
 4. **Build** — `npm run build` builds every package with tsup (ESM, CommonJS, UMD/script-tag bundles, `.d.ts`,
@@ -203,7 +203,15 @@ npm run compare           # playground/compare apps (see apps/*/README)
 
 `apps/compare` and `apps/designer-compare` render the official trial package side by side
 with ours in the same browser for black-box pixel/behaviour diffing; the Playwright specs in
-those apps are the visual parity gates. The `examples/` apps are workspace members, so
+those apps are the visual parity gates. Both use the repository-local `.playwright-browsers`
+cache by default; set `PLAYWRIGHT_BROWSERS_PATH` to an absolute path to use a shared cache.
+To install Firefox for the Designer specs, run from the repository root:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm exec -- playwright install firefox
+```
+
+The `examples/` apps are workspace members, so
 `npm run build` typechecks and builds them together with the packages.
 
 ## How this project was built

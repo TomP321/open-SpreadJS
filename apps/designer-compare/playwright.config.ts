@@ -1,13 +1,10 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
 // DESIGNER_URL lets a second dev server (e.g. the coder's work tree) be tested while 5175 serves another copy.
 const designerUrl = process.env.DESIGNER_URL ?? 'http://127.0.0.1:5175';
-// TASK 125: Firefox lives in a shared browsers folder (firefox-1572); keep the repo-local
-// default for chromium so existing runs are untouched.
-const ffBrowsers = '/home/ubuntu/HDD/spreadjs-designer/.playwright-browsers';
-if (process.env.PW_FIREFOX === '1' && !process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = ffBrowsers;
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.resolve('../../.playwright-browsers');
+// Both browser projects use the repo-local cache unless PLAYWRIGHT_BROWSERS_PATH is set.
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= fileURLToPath(new URL('../../.playwright-browsers', import.meta.url));
 export default defineConfig({
   testDir: './test',
   outputDir: '../../test-results/designer/artifacts',

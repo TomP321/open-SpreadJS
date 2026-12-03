@@ -19,7 +19,7 @@
  * hashes), so we follow the browser, not the CLI. The PDF then draws with
  * the very outlines and advances the canvas raster shows.
  *
- * Run: pnpm --filter @opensheets/compare pdf:oracle
+ * Run: npm run pdf:oracle --workspace @opensheets/compare
  * Needs: python3 with PyMuPDF (pip install pymupdf) — local dev tool only.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -48,7 +48,7 @@ const SCENARIOS = [
 ];
 const VARIANTS = SCENARIOS.filter((scenario) =>
   (process.env.PDF_ORACLE_VARIANTS ?? SCENARIOS.map((item) => item.name).join(',')).split(',').includes(scenario.name));
-// Same browser location as playwright.config.ts (downloaded by `pnpm setup:compare`).
+// Same browser location as playwright.config.ts (downloaded by `npm run setup:compare`).
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(ROOT, '.playwright-browsers');
 
 /** True only when `url` really serves our oracle page (a stale server answers with index.html). */

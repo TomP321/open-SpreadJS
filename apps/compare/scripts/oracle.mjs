@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Differential calc oracle runner.
-// Usage: pnpm --filter @opensheets/compare oracle [--filter <substring|regex>] [--file <cases-file-substring>] [--show <n>] [--allow-fail]
+// Usage: npm run oracle --workspace @opensheets/compare -- [--filter <substring|regex>] [--file <cases-file-substring>] [--show <n>] [--allow-fail]
 // Loads every oracle/cases/*.json (array of OracleCase), runs each case on the official trial and on OpenSheets
 // in the same Chromium page, and writes ../../test-results/oracle/{report.json,summary.md}.
 import fs from 'node:fs';

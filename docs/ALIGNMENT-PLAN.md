@@ -688,13 +688,18 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: errore
 - Evidenza: Node 20.20.2, npm 10.8.2; engines e .nvmrc assenti; app Playwright usa pnpm dev, Firefox path assoluto.
 - Azione: Dichiarare runtime comune compatibile con major finali; rendere path configurabile, sostituire comandi pnpm e verificare script dichiarati.
 - Criterio di accettazione: npm ci e script su ambiente pulito; playwright --list senza avviare porte.
 - Dipende da: STD-01, DEP-09, DEP-12
 - Rischi/note: Nessun cambio API; possibile cambio Node minimo.
+
+- Decisione di esecuzione: runtime della toolchain dichiarato nel manifest privato di radice e nel lock (`node: ^20.19.0 || ^22.13.0 || >=24.0.0`, intersezione dei requisiti dei tool Vite, Vitest ed ESLint; `npm: >=10.8.2`), `.nvmrc` a 20.20.2 e packageManager npm@10.8.2 invariato. Non si cambia il runtime dei pacchetti distribuiti; i manifest pubblicabili e i template drop-in restano invariati. STD-01 aveva già convertito i comandi eseguibili dei due webServer Playwright in npm: aggiornati i soli riferimenti d'uso pnpm residui nei probe/oracle e nell'intestazione del report API. Rimossi il path Firefox assoluto e il selettore locale PW_FIREFOX; entrambi i browser usano il percorso repo-local risolto rispetto al file di configurazione, sovrascrivibile con PLAYWRIGHT_BROWSERS_PATH (documentato in README EN/IT con comando di installazione Firefox). Progetti, spec, porte, soglie e asserzioni invariati.
+- Evidenza: `npm ci --prefer-offline --fetch-retries=0` exit 0 (305 pacchetti, 1 Low dev già noto); controllo dei binari richiesti dagli script in tutti i 28 workspace e radice: nessun mancante. `npm run test:visual --workspace @opensheets/compare -- --list` exit 0 (246 test, 14 file); equivalente per @opensheets/designer-compare exit 0 (371 test, 59 file, progetti Chromium e Firefox). Nessun server o browser avviato.
+- Gate consecutivi: `npm run build`, `npm run typecheck`, `npm run lint` exit 0; `npm test --workspace @opensheets/compat -- --maxWorkers=4` exit 0 (255 test, 4 file), equivalente per @opensheets/compare exit 0 (4 test, 2 file) e @opensheets/designer-compare exit 0 (nessuna suite unitaria, passWithNoTests preesistente). Nessun test modificato; gate completi demandati al supervisore.
+- Artefatti: `npm pack --dry-run --json --ignore-scripts` prima/dopo build, confronto sui 19 pacchetti pubblicabili: stessi file, dimensioni, SHA dei tarball (19/19) e manifest/export map; 6.953.881 byte tarball e 29.758.468 byte unpacked aggregati, entrambi invariati rispetto a STD-01. Nessuna modifica API o versione.
 
 ### CFG-02 – Correggere baseline e copertura dei controlli
 - Categoria: CFG

@@ -215,7 +215,7 @@ L'animazione è un'esecuzione reale su un clone fresco di questo repository (Lin
 20.20, pnpm 10.34): `pnpm install` ha richiesto 7 s con lo store caldo, `pnpm build` 188 s,
 `pnpm test` 85 s e `pnpm lint` 31 s.
 
-1. **Prerequisiti** — Node.js 20.19 o più recente e npm 10.
+1. **Prerequisiti** — Node.js 20.19+ (20.x), 22.13+ (22.x) oppure 24+; npm 10.8.2 o più recente. Con `nvm use` si usa Node 20.20.2.
 2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
 3. **Installazione** — `npm ci` installa i 28 progetti del workspace (pacchetti, app, esempi).
 4. **Build** — `npm run build` compila ogni pacchetto con tsup (bundle ESM, CommonJS, UMD/script-tag, `.d.ts`,
@@ -241,7 +241,16 @@ npm run compare           # playground/compare apps (see apps/*/README)
 
 `apps/compare` e `apps/designer-compare` renderanno il trial ufficiale accanto al nostro
 nello stesso browser per il confronto pixel/comportamentale black-box; le spec Playwright
-in quelle app sono i gate di parità visiva. Le app in `examples/` sono membri del
+in quelle app sono i gate di parità visiva. Entrambe usano per default la cache
+`.playwright-browsers` del repository; impostare `PLAYWRIGHT_BROWSERS_PATH` a un percorso
+assoluto per usare una cache condivisa. Per installare Firefox per le spec del Designer,
+eseguire dalla radice del repository:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm exec -- playwright install firefox
+```
+
+Le app in `examples/` sono membri del
 workspace, quindi `npm run build` le typecheck-a e compila insieme ai pacchetti.
 
 ## Come è stato costruito questo progetto
