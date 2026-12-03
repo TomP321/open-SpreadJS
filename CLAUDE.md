@@ -115,7 +115,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-13 – Major @types/react (P1; 19.3.3, fixture JSX/ref verde)
 - [x] DEP-14 – Major @types/react-dom (P1; 19.3.0, fixture mount/portal verde)
 - [ ] DEP-10 – Major tsup (P1)
-- [ ] DEP-11 – Major TypeScript (P1)
+- [!] DEP-11 – Major TypeScript (P1; 7.0.2 fuori dal peer range ESLint, ripristinato 5.9.3)
 - [ ] DEP-12 – Major Vite (P1)
 - [ ] SEC-02 – Bonificare advisory tooling (P1)
 - [ ] STD-01 – Migrare a npm workspaces (P1)

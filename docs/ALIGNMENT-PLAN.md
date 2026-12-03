@@ -615,12 +615,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [!] bloccato
 - Evidenza: 5.9.3 → 7.0.2
 - Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
 - Criterio di accettazione: Typecheck e test consumer ESM/CJS.
 - Dipende da: SENSEI-01
 - Rischi/note: Potenziale breaking, bump major per tipi incompatibili.
+- Decisione di applicazione (2026-12-03): `pnpm view typescript version engines --json` conferma latest 7.0.2 (Node >=16.20.0); `pnpm view typescript-eslint version peerDependencies --json` conferma latest 8.74.0 con peer TypeScript `>=4.8.4 <6.1.0`, incompatibile con la major 7. In applicazione della decisione 5 del supervisore non si forza il peer, non si modifica il lint e non si avvia una migrazione a un'altra major in questo item.
+- Evidenza: `pnpm --store-dir .pnpm-store update -r typescript@~7.0.2 --lockfile-only --config.strict-peer-dependencies=true` exit 0, ma segnala 8 peer incompatibili (atteso `>=4.8.4 <6.1.0`, trovato 7.0.2), tra cui parser, plugin e typescript-estree. La risoluzione ha modificato solo i cinque manifest con TypeScript diretto e pnpm-lock.yaml. Inoltre `pnpm view typescript@7.0.2 main exports bin --json` mostra che l'export radice ora punta a `./lib/version.cjs`, con API separate unstable: gli script `packages/compat/scripts/inventory.ts`, `packages/compat/scripts/generate.ts`, `packages/spread-sheets/scripts/contract.ts` e il test consumer ESM/CJS `packages/compat/test/resolution.test.ts` usano invece la Compiler API classica (createProgram/createSourceFile). Questa è un'ulteriore incompatibilità da valutare prima dell'upgrade, senza alterare i gate.
+- Rollback: ripristinati tutti i manifest e il lockfile; `pnpm exec tsc --version` exit 0, Version 5.9.3. Il tentativo era solo lockfile, quindi l'installazione locale è rimasta invariata. Build, typecheck, lint, test e consumer ESM/CJS sulla candidata non eseguiti: l'item è interrotto per incompatibilità peer esterna prima dell'installazione, come previsto dalla decisione 5. Nessuna modifica di codice, configurazioni, gate o contratto consumer. Avanzamento invariato (12/38 verificati).
 
 ### DEP-12 – Major Vite
 - Categoria: DEP
