@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 22/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 23/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -128,7 +128,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [ ] STD-04 – Allineare stack React, Ant Design e peer (P1)
 - [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
 - [ ] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2)
-- [ ] CFG-06 – Ripulire confezionamento e build stale (P2)
+- [x] CFG-06 – Ripulire confezionamento e build stale (P2; clean Vite al primo passaggio, 19/19 pack riproducibili, gate verdi)
 - [ ] STD-05 – Tema e layout da ConfigProvider (P1)
 - [ ] STD-06 – Rimuovere useEffect (P1)
 - [ ] STD-07 – Suddividere file monolitici (P1)

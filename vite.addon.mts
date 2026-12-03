@@ -21,7 +21,8 @@ export function addonConfig(name: string) {
       ],
       build: {
         target: 'es2022',
-        emptyOutDir: false,
+        // Clean only on the first pass; subsequent formats share dist.
+        emptyOutDir: !browser,
         minify: false,
         lib: browser ? {
           entry: 'lib/browser.ts',

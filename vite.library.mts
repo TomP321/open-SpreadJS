@@ -39,7 +39,8 @@ export function libraryConfig(options: LibraryOptions) {
       resolve: { alias: browser ? options.browserAliases : undefined },
       build: {
         target: 'es2022',
-        emptyOutDir: false,
+        // Clean only on the first pass; subsequent formats share dist.
+        emptyOutDir: !browser,
         minify: browser && mode !== 'script-tag-debug',
         lib: browser ? {
           entry: options.browserEntry,

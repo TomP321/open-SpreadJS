@@ -20,7 +20,8 @@ export default defineConfig(({ mode }) => {
     })] : [],
     build: {
       target: 'es2022',
-      emptyOutDir: false,
+      // Clean only on the first pass; subsequent formats share dist.
+      emptyOutDir: internals,
       minify: browser,
       lib: browser ? {
         entry: 'lib/browser.ts',

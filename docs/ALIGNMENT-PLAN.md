@@ -809,13 +809,18 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P2
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: ottimizzazione
 - Evidenza: prepack/postpack riscrivono manifesti workspace; tsup clean:false per race documentata, wrapper config commenta workaround tipi tsup.
 - Azione: Rendere clean unico e deterministico, eliminare workaround solo dopo verifica; validare tutti i target exports e whitelist files.
 - Criterio di accettazione: Due build consecutive identiche, pack senza artefatti stale o sorgenti involontarie.
 - Dipende da: CFG-04, STD-01
 - Rischi/note: Possibile change artefatto, bump major se subpath scompare.
+
+- Decisione di esecuzione: gli hook prepack/postpack erano già stati rimossi da STD-01 e i workaround tsup da CFG-04; nessuna nuova riscrittura dei manifesti. Pulizia delegata a Vite soltanto al primo passaggio di ciascun pacchetto: `emptyOutDir: !browser` nelle config condivise (ESM/CJS prima, script-tag e debug dopo), `emptyOutDir: internals` nel core (internals prima, ESM/CJS e script-tag dopo). Eliminati i sei script clean duplicati e il finalize del wrapper Designer React che eseguiva soltanto `module.exports = module.exports`. Conservati i finalize necessari per dichiarazioni, nomi script-tag e interoperabilità CJS, rinviando i cambi di contratto a STD-03 e di ottimizzazione a CFG-05. Nessuna modifica ai sorgenti lib, ai test, ai gate, al lock o alle versioni.
+- Evidenza pulizia: prima della prima build sono stati inseriti in tutti i 19 dist propri un file TypeScript stale e una directory stale con un file JS; dopo la build tutti i 38 percorsi erano assenti su disco e dal pack. Due `npm run build` consecutive, senza pulizia manuale intermedia, exit 0 (tutti i workspace; warning dimensioni bundle preesistenti).
+- Confronto `npm pack --dry-run --json --ignore-scripts -w <workspace>` per tutti i 19 sia prima (baseline immediata post CFG-04) sia dopo ciascuna build: 184 percorsi complessivi identici, nessuna sorgente/test involontari; tutti i target espliciti (main/module/types ed exports) presenti nel pack, wildcard dist/styles risolte sugli stessi file. Manifesti identici salvo i sei script build semplificati (whitelist files, mappa exports, tipi, peer e dipendenze invariati). Tutte le dimensioni dei file invarianti tranne i manifest modificati e il CJS del wrapper Designer React (-34 byte, rimosso il no-op). Tarball aggregati 7.155.059 → 7.154.987 byte; unpacked 29.657.614 → 29.657.409 byte. SHA e integrity di ciascuno dei 19 tarball identici tra le due build successive. Nessun nuovo breaking change o modifica visibile all'interfaccia consumer.
+- Gate sequenziali: `npm run typecheck` e `npm run lint` exit 0. `npm test -w @opensheets/<pacchetto> -- --maxWorkers=4` exit 0 per tutti i 19 pubblicabili: 411 file/8.119 test passati + 1 file/test saltato già in baseline (core 256/6768, Designer 125/1106, React 2/10, Designer React 1/1, risorse core IT 1/6, Designer EN 1/2 e IT 3/125, IO 10/55, barcode 2/6, altri 10 add-on 1/4 ciascuno). Conteggi invariati rispetto a CFG-04, nessun retry necessario. Gate integrali, coverage API e drop-in demandati al supervisore; nessun server avviato.
 
 ### CFG-07 – Integrare tooling e CI standard
 - Categoria: CFG
