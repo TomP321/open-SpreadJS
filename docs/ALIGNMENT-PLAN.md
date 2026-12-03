@@ -776,13 +776,18 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: CFG
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-03)
 - Tipo: errore
 - Evidenza: Nessun workflow .github tracciato, Prettier, hook o bot; .editorconfig presente. Sensei delega config a create-riskapp-app.
 - Azione: Ottenere template aziendale approvato e introdurre CI npm ci, lint, build, test e pack; valutare formatter e bot senza imporre standard non presenti.
 - Criterio di accettazione: CI riproducibile, niente pubblicazione automatica non autorizzata.
 - Dipende da: STD-01
 - Rischi/note: Nessun rename o GitHub Packages; workflow di release da concordare.
+
+- Decisione di esecuzione: in assenza del template aziendale, come autorizzato dalla decisione 7, aggiunto `.github/workflows/ci.yml` per push sui branch, pull request ed esecuzione manuale. Un unico job Ubuntu 24.04 (timeout 30 minuti) usa Node da `.nvmrc`, npm dalla dichiarazione `packageManager` e cache npm dal lock; azioni ufficiali [checkout v7.0.0](https://github.com/actions/checkout/releases/tag/v7.0.0) e [setup-node v7.0.0](https://github.com/actions/setup-node/releases/tag/v7.0.0) fissate agli SHA dei rispettivi rilasci. Permessi minimi `contents: read`, credenziali checkout non persistite, nessun secret o step di pubblicazione. Installazione `npm ci`, build, typecheck, lint, tutti i test unitari workspace con 4 worker e pack dry-run dei soli workspace non privati, in sequenza.
+- Tooling valutato: mantenuto `.editorconfig`; Prettier e Stylelint non sono prescritti come nuove config da Sensei, quindi niente riformattazione né nuove regole; Babel e PostCSS/Tailwind non necessari allo stack esistente, Browserslist non introdotto senza un target concordato (CFG-04/05), Storybook non necessario ai playground esistenti. Hook locali non necessari a duplicare la CI, bot di aggiornamento rinviati per mantenere upgrade isolati e revisionati; `.npmignore` non necessario perché tutti i 19 manifest pubblicabili hanno già la whitelist `files` (riesame CFG-06). Nessuna modifica a publish/release, API, manifest, lock, test o gate.
+- Verifiche: parsing YAML e `bash -n` di tutti i blocchi run, exit 0. Riprodotti localmente i comandi CI su Node 20.20.2/npm 10.8.2, con `CI=true`: `npm ci --prefer-offline --fetch-retries=0` exit 0 (305 pacchetti, 1 Low dev già noto), `npm run build`, `npm run typecheck`, `npm run lint` tutti exit 0; `npm test --workspaces --if-present -- --maxWorkers=4` exit 0 (23 workspace, 417 file e 8.378 test passati, 1 file/test saltato, nessun retry). Eseguito il blocco pack della CI, exit 0. Il runner GitHub non è stato avviato (nessun push autorizzato); coverage API e drop-in restano al supervisore, nessun server/browser avviato.
+- Artefatti: confronto JSON di `npm pack --dry-run --json --ignore-scripts` prima/dopo sui 19 workspace non privati: metadati, file, dimensioni e SHA identici 19/19, aggregati 6.953.838 byte tarball e 29.758.414 byte unpacked, come CFG-03; export map e manifest invariati. Nessun bump o modifica visibile al consumer.
 
 ### STD-02 – Riorganizzare lib/main.ts e import locali
 - Categoria: STD
