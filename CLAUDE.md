@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 13/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 14/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -117,7 +117,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [ ] DEP-10 – Major tsup (P1)
 - [!] DEP-11 – Major TypeScript (P1; 7.0.2 fuori dal peer range ESLint, ripristinato 5.9.3)
 - [x] DEP-12 – Major Vite (P1; 8.4.1, peer esbuild deduplicato e fixture oracle offline verdi)
-- [ ] SEC-02 – Bonificare advisory tooling (P1)
+- [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, 0 High/Critical, esbuild Low residuo rinviato a CFG-04)
 - [ ] STD-01 – Migrare a npm workspaces (P1)
 - [ ] CFG-01 – Normalizzare runtime e script (P1)
 - [ ] CFG-02 – Correggere baseline e copertura dei controlli (P1)

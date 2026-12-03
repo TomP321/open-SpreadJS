@@ -462,12 +462,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: SEC
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: Audit completo: 3 critical (due tinypool, uno cross-spawn), 1 high ws; vedi tabella sicurezza.
 - Azione: Aggiornare i diretti Vitest, ESLint, jsdom/tsup; usare override solo se compatibile e motivato, ricontrollare catene.
 - Criterio di accettazione: Audit completo ripetuto; critical/high dev risolti oppure eccezione documentata.
 - Dipende da: DEP-01, DEP-04, DEP-05, DEP-10
 - Rischi/note: Non sono P0 produzione.
+- Decisione di applicazione (2026-12-03): gli aggiornamenti DEP-01/05/12 hanno già eliminato gli advisory critical di cross-spawn e tinypool; jsdom resta a 26.1.0 per la regressione documentata in DEP-04, tsup 9 è assorbito da CFG-04 (decisione 5). Il nuovo audit iniziale (`pnpm audit --json`, exit 1) rileva 1 high (`ws@8.22.1`, GHSA-37g9-w4hg-h9qr, catena jsdom) e 1 low (esbuild via tsup), 0 critical. Il registry conferma che jsdom richiede ws ^8.18.0 e che ws 8.23.1 (ultimo della major 8, Node >=10) è nel range compatibile e oltre il minimo corretto 8.23.0. `pnpm --store-dir .pnpm-store update -w --depth 100 ws` exit 0 ma senza aggiornamento del lockfile; applicato quindi override circoscritto `jsdom@26.1.0>ws: ^8.23.1` in package.json. Da preservare nella migrazione STD-01 finché jsdom resta a 26.1.0. Nessun cambio alle dipendenze dirette, API, test, configurazioni o soglie.
+- Verifica risoluzione: `pnpm --store-dir .pnpm-store install --no-frozen-lockfile --config.strict-peer-dependencies=true` e reinstallazione con `--frozen-lockfile` exit 0; lockfile modificato solo per ws e override; `pnpm why -r ws` conferma unica versione 8.23.1, `pnpm why -r tinypool` nessuna occorrenza, `pnpm why -r cross-spawn` unica versione 7.1.2, tutti exit 0. Audit completo finale (`pnpm audit --json`) exit 1 esclusivamente per 1 low; **0 high, 0 critical, 0 moderate**. Audit produzione (`pnpm audit --prod --json`) exit 0, 48 dipendenze, 0 vulnerabilità.
+- Eccezione residua motivata: esbuild 0.27.7 via tsup 8.5.1 (GHSA-g7r4-m6w7-qqqr, low, fix >=0.28.1). Il registry conferma che tsup 8.5.1 è l'ultima release della major 8 e richiede esbuild ^0.27.0: nessun override fuori range autorizzato. La versione diretta esbuild 0.28.2 è già corretta; rimuovere la catena tsup durante DEP-10/CFG-04 e ripetere audit. Il residuo esclusivamente dev non supera la soglia di accettazione; nessun advisory ignorato nel comando di audit.
+- Verifiche consecutive su Node 20.20.2: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` exit 0; `pnpm --filter <pkg> test --maxWorkers=4` sui 23 workspace con script test, uno alla volta: tutti exit 0 (416 file, 8.377 test passati, 1 file/test saltato, 3 workspace senza test come da baseline; core 256/6.768, Designer 125/1.106, compat 4/255, IO 10/55, React 2/10). Nessun retry necessario. Coverage API e drop-in demandati al supervisore; nessun server avviato.
 
 ### DEP-01 – Upgrade patch/minor tooling
 - Categoria: DEP
