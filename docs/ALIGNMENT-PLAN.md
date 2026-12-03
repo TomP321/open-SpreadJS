@@ -898,6 +898,44 @@ Sensei per primo (installazione da coordinare con npm workspaces: evitare un sec
 37. AGT-01 – Predisporre istruzioni agentiche
 38. AGT-02 – Pubblicare skill dei consumatori
 
+## Decisioni di applicazione (supervisore, 2026-12-03)
+
+L'utente ha autorizzato la fase 5 il 2026-12-03 con due indicazioni: «la priorità è seguire le regole della linea guida» e
+«usa tutte le regole di buon senso per applicare le linee guida». Coder: Codex gpt-6.2-sol, effort high. Queste decisioni
+rispondono alle "Domande aperte" e valgono per tutti gli item; chi riprende le applica senza richiederle.
+
+1. **Priorità.** Regole di `LINEA GUIDA.md` e di frontend-sensei (`guidelines/_common` + `guidelines/lib`). In conflitto con
+   la compatibilità drop-in vince sensei (breaking, bump major deciso dallo sviluppatore a fine lavoro: non toccare `version`).
+2. **Restano obbligatorie perché non sono regole di stile:** le regole clean-room (mai leggere `*.min.js`/CSS ufficiali, `dist/`
+   delle app, `node_modules/@mescius`, `.vite`; mai copiare pixel, icone o JSDoc ufficiali), l'integrità dei test (mai
+   indebolire o cancellare test, mai cambiare ciò che un gate misura) e i requisiti di prestazione (canvas, niente re-render
+   React sulle celle). Un gate cambia solo per decisione scritta del supervisore in questa sezione.
+3. **Buon senso = eccezione motivata, non scorciatoia.** Una regola si applica ovunque abbia senso; dove non ha un significato
+   applicabile (es. "UI solo con Ant Design" per la griglia su canvas, "date solo dayjs" dentro il motore di calcolo che deve
+   riprodurre i seriali Excel) si registra un'eccezione in `docs/ALIGNMENT-EXCEPTIONS.md` (file, regola, motivo in una riga).
+   File di soli dati (cataloghi funzioni, stringhe di risorse, path di icone, tabelle generate) sono eccezioni alla soglia
+   delle 100 righe; il codice no.
+4. **SENSEI-01.** Il registry aziendale non è raggiungibile senza credenziali: non installare e non aggirare. Sincronizzare
+   le guide dalla copia locale 0.2.0 (`/home/ubuntu/HDD/spreadjs-refactoring-docs/frontend-sensei-main`: copiare
+   `guidelines/_common` e poi `guidelines/lib` nella radice, come fa il suo CLI). Prima spostare le regole di progetto
+   dell'attuale `AGENTS.md` in `CLAUDE.md` (sopra il blocco alignment), perché `AGENTS.md` viene rigenerato. L'item si chiude
+   `[x]` con la nota "devDependency dal registry: in attesa di credenziali"; nella checklist di audit la riga sensei resta `[!]`.
+5. **Dipendenze.** Un major alla volta. Se un major non può passare i gate per cause esterne (peer range di un altro
+   strumento, API rimossa senza sostituto) si ripristina, si segna `[!]` con l'evidenza e si prosegue. DEP-02 (riferimento
+   ufficiale 19.2.6): provare l'upgrade; si tiene solo se conformance, coverage API e drop-in restano verdi senza toccare
+   test o gate, altrimenti si ripristina 19.2.5 e si segna `[!]` (riferimento congelato). DEP-10 (tsup 9) è assorbito da
+   CFG-04 (migrazione a Vite library mode): si chiude insieme a CFG-04.
+6. **Matrice.** Node >= 20; peer React `>=18.3.1` provato sull'ultima major; output ESM + CJS + UMD/script-tag restano
+   (Vite library mode li supporta e sensei non li vieta); il globale `window.GC` della build script-tag non è un default export.
+7. **Template `create-riskapp-app` non disponibile:** le config si allineano a ciò che le guide sensei dichiarano (Vite library
+   mode, `vite-plugin-dts`, named export, peer), senza inventare `extends`; niente `publish.yml` per GitHub Packages (i nomi
+   restano `@opensheets/*`); nessuna riformattazione di massa (niente prettier sull'intero repo).
+8. **npm (STD-01).** Dopo la migrazione gli script di radice `build`, `typecheck`, `test`, `lint`, `coverage:api`,
+   `dropin:check` devono esistere con lo stesso significato; `npm test --workspaces --if-present` deve eseguire tutti i test.
+   Lo script `apps/dropin-check` può cambiare SOLO il package manager che invoca, non gli scenari né le asserzioni.
+9. **Commit.** Uno per item: `chore(allineamento): <ID> <titolo>`; un item grande (STD-07) può avere più commit
+   `chore(allineamento): <ID> <titolo> (tranche n)`. Nessun push.
+
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
 - Quale template/versione create-riskapp-app e configurazione condivisa è autorizzata per il workspace multipacchetto? Sensei non esporta preset.
