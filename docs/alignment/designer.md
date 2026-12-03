@@ -10,7 +10,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [!] tranche 3: dialogo Save File — bloccata dal TS2430 di @rc-component/image (import antd), codice ripristinato.
   - [!] tranche 4: diagnosi delle alternative peer — nessuna combinazione verificata compatibile con React 19 / TypeScript strict.
   - [x] tranche 5: completamento dichiarazione dei peer nei consumer interni (playground, designer-compare, esempi vite-designer/vite-react) e verifica della praticabilità dei subpath antd.
-  - [ ] tranche successive: shell dialoghi/message box, controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar (prima va risolto il blocco di tipizzazione antd; riprendere Save File solo dopo la decisione del supervisore).
+  - [x] tranche 6: applicare decisione 00:55 sul typecheck e riprendere il dialogo Save File (Modal, Input, Select, Button antd).
+  - [ ] tranche successive: shell dialoghi/message box (inclusa applicazione del punto 5 della risposta 00:55), controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -107,13 +108,34 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
   `npm run lint`: 0; `git diff --check`: 0. Nessuna asserzione o scenario modificato, core non toccato. Le suite Designer/React non sono state rilanciate perché i pacchetti e le risoluzioni sono invariati.
 - STD-04 resta [~]: consumatori aggiornati, controlli ancora bloccati dalla richiesta di correzione dei tipi upstream (e dalla decisione a11y per la shell). Non riaprire identiche diagnosi senza nuova evidenza o risposta del supervisore.
 
+### STD-04 — tranche 6, 2026-12-04 [x]
+
+- Base `63123dc`, working tree pulito. Decisione 00:55: skipLibCheck locale autorizzato, mantenendo strict; Save File per primo, con test B5.1/B5.5 invariati nei valori e callback. Il test a11y task130 verrà migrato nella tranche shell DialogHost/MessageBoxHost come autorizzato al punto 5, non in questa.
+- Perimetro: Save File e relativi test/selettori, rimozione CSS esclusivo e key di rimontaggio, configurazione locale dei workspace indicati dal supervisore (wrapper React senza import antd escluso). Nessuna modifica a core, configurazione root, manifest, gate drop-in, API pubblica.
+- Baseline: Designer 125 file / 1106 test; Designer React 1/1; playground 0/0. Verifiche sequenziali; prova diagnostica di un errore nei nostri .tsx.
+- Applicato skipLibCheck true nei soli tsconfig locali Designer, Designer React e playground; designer-compare e gli esempi lo avevano già. Nessun cambio a strict, tsconfig.base o spread-sheets-react (non importa antd). Prova richiesta: aggiunto temporaneamente `const strictProbe: string = 123;` in SaveFileHost.tsx; typecheck exit 2, TS2322 «Type 'number' is not assignable to type 'string'». Rimosso il probe, typecheck finale exit 0. Eccezione registrata.
+- SaveFileHost convertito a FC con Modal destroyOnHidden, Input con suffisso, Select (quattro opzioni accessibili senza virtualizzazione), Button, Flex e Typography dal barrel antd. Nessun useEffect nuovo; ref callback per listener e restore focus compatibili React 18, reset del draft al cambio di richiesta senza key. Restano titolo/risorse, nome trim, estensioni, OK/Cancel/close, Enter (esclusa la combo), Escape e protezione delle scorciatoie workbook nei dialoghi. Modal nel portal, sopra backstage legacy (zIndex temporaneo, eccezione). Rimosso CSS esclusivo Save File; le tre copie CSS pubblicabili OpenSheets sono rigenerate dal finalize. File SaveFileHost 88 righe, catalogo tipi 20 righe. API pubblica invariata; changelog della traccia aggiornato. L'ereditarietà del ConfigProvider attraverso il root imperativo del Designer sarà trattata negli item STD-05/STD-08.
+- Test `task128-file-ui.test.ts`: selettori/interazioni adattati al portal, combobox/opzioni antd; stub ResizeObserver per jsdom e cleanup, asserzioni su valori e callback identiche. Test mirato finale 14/14 (0); ledger con i tre test toccati. Task130 invariato (autorizzazione punto 5 da applicare alla tranche della shell). Nessun test eliminato o indebolito.
+- Build finale ESM/CJS: grep mirato ai due artefatti OpenSheets conferma `from "antd"` e `require("antd")`; il formato script-tag include antd come da eccezione supervisore. Build 0 con warning non bloccanti sulle direttive use client di antd; nessuna ispezione dei minificati ufficiali. Nessuna modifica a manifest/lock o gate.
+- Verifiche finali sequenziali:
+
+  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
+  | --- | --- | --- | --- |
+  | @opensheets/spread-sheets-designer | 0 | 0 | 125 file / 1106 test → 125 / 1106 (0, 72.32s) |
+  | @opensheets/spread-sheets-designer-react | 0 | 0 | 1 file / 1 test → 1 / 1 (0) |
+  | @opensheets/playground | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
+
+  `npm run lint`: 0; `git diff --check`: 0. Totale 126 file / 1107 test prima e dopo. Core non toccato. Nessun server avviato; gate drop-in/visuali completi al supervisore.
+- STD-04 resta [~], sbloccato per i prossimi gruppi: shell DialogHost/MessageBoxHost con revisione del test a11y task130 autorizzata al punto 5 (prima/dopo nel ledger), poi controlli template, dialoghi specializzati e ribbon/pannelli.
+
+
 ## Richieste al supervisore
 
 - STD-04 (risolta — risposta 2026-12-04 00:20, applicata nella tranche 2): autorizzare l'adeguamento dei `vite.config.ts` dei wrapper e del Designer (AGENTS.md esclude il tooling). Il Designer passa oggi `bundledReact: true` a `vite.library.mts`; occorre rendere esterni anche i subpath React, antd e dayjs. Il bundle script-tag standalone attualmente incorpora React e il template `u-umd-designer/index.html` non carica React/ReactDOM: per eliminare la copia interna servono globali forniti dal consumer, quindi una modifica al caricamento degli script del gate autorizzata dal supervisore (B5 oggi permette solo l'installazione dei peer). Non alterare il gate in questa tranche.
 - STD-04 (risolta — risposta 2026-12-04 00:20, voce in designer-changelog.md): aggiungere al CHANGELOG.md di root, fuori perimetro, la voce [Unreleased] breaking per i nuovi peer: prima `npm install @opensheets/spread-sheets-designer` (React interna) / wrapper con React e ReactDOM; dopo installare anche `react react-dom antd dayjs` nel consumer (React >=18.3.1).
 
-- STD-04 (aperta): `test/task130-designer-a11y.test.ts`, «dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official)» verifica stringhe nel sorgente di DialogHost e MessageBoxHost. Ant Design Modal genera role=dialog, aria-modal=true e aria-labelledby dal titolo (non sovrascrivibili via props pubbliche). Autorizzare la sostituzione con verifica comportamentale del ruolo e nome accessibile e il nuovo attributo modale, mantenendo i test tastiera e callback. Non modificato in tranche 3.
+- STD-04 (decisione ricevuta 00:55 punto 5 — applicazione alla prossima tranche shell): `test/task130-designer-a11y.test.ts`, «dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official)» verifica stringhe nel sorgente di DialogHost e MessageBoxHost. Ant Design Modal genera role=dialog, aria-modal=true e aria-labelledby dal titolo (non sovrascrivibili via props pubbliche). Autorizzare la sostituzione con verifica comportamentale del ruolo e nome accessibile e il nuovo attributo modale, mantenendo i test tastiera e callback. Non modificato in tranche 3.
 
-- STD-04 (aperta — bloccante): decidere una correzione compatibile e verificata del peer Ant Design / transitive @rc-component/image (TS2430 dettagliato sopra). L’attuale vincolo del typecheck `skipLibCheck: false` va preservato. Se necessario, autorizzare un override della dipendenza transitiva compatibile col range antd o un cambio di versione antd nei manifest e lock; non modificare tooling/root né dichiarazioni installate senza decisione.
+- STD-04 (risolta — decisione 00:55 punto 4, applicata nella tranche 6): decidere una correzione compatibile e verificata del peer Ant Design / transitive @rc-component/image (TS2430 dettagliato sopra). La richiesta originaria chiedeva di preservare `skipLibCheck: false`; il supervisore ha invece autorizzato `skipLibCheck: true` locale nei workspace specificati, mantenendo strict e senza patch upstream, override o downgrade. Eccezione registrata.
 
-- STD-04 (integrazione della richiesta bloccante, tranche 4): escluso override 1.10.0 e downgrade antd 5.29.3 con React 19 / strict (evidenza sopra). Serve una decisione esplicita su una combinazione di tipi/dependency supportata e verificata oppure sulla sospensione di STD-04 fino a una release upstream corretta. Non cambiare implicitamente strict o skipLibCheck, né patchare tipi installati.
+- STD-04 (integrazione della richiesta bloccante, tranche 4 — risolta con la stessa decisione 00:55): escluso override 1.10.0 e downgrade antd 5.29.3 con React 19 / strict (evidenza sopra). La decisione esplicita è lo skipLibCheck locale con strict invariato; nessun cambio implicito o patch.

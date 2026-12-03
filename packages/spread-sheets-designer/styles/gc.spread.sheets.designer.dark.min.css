@@ -4052,10 +4052,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-ribbon-list-large[data-command="ribbon.formulaMathTrig"],
 .gc-designer-ribbon-list-large[data-command="ribbon.templateDesignMode"] { min-width: min-content; }
 
-/* TASK 128: the backstage "Save File" dialog (File ▸ Export). Same dialog shell as the
- * message box, two stacked fields (File Name + extension suffix, File Type combo). */
-.gc-designer-savefile .gc-designer-savefile-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
-
 /* TASK 133: Windows mouse-feedback parity — the official Designer shows the hand
  * (`pointer`) cursor over every interactive ribbon/control element, while ours left
  * them at the inherited `default` arrow. Measured per class with

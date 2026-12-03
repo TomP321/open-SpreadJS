@@ -24,3 +24,12 @@
   Le firme API, i named export e i percorsi degli artefatti restano invariati.
   Per il bundle Designer script-tag standalone e i wrapper script-tag il caricamento
   degli script resta quello documentato, senza nuovi globali obbligatori.
+
+- **Changed (STD-04):** il dialogo Save File del Designer (File → Export) usa
+  Ant Design Modal, Input, Select e Button. Il look dei controlli e il markup
+  HTML cambiano; nome del file, tipi disponibili, suffissi, OK/Cancel e
+  contratto dei comandi restano invariati. Prima e dopo l'uso pubblico è
+  `designer.openSaveFileDialog('excel')` → `Promise<SaveFileResult | null>`.
+  Per automazioni DOM, prima `select[aria-label="File Type:"]` e opzioni native,
+  dopo combobox accessibile con nome File Type: e popup di opzioni; aprire il
+  popup e selezionare l'opzione tramite ruolo/nome.

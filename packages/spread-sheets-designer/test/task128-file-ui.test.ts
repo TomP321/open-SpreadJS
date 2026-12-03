@@ -226,10 +226,16 @@ describe('modified-file detection through workbook events (probe 26)', () => {
 
 describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host: HTMLElement;
   beforeEach(() => {
+    // jsdom does not provide the browser ResizeObserver used by the new Select.
+    vi.stubGlobal('ResizeObserver', class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    });
     host = document.createElement('div');
     document.body.append(host);
   });
-  afterEach(() => host.remove());
+  afterEach(() => { host.remove(); vi.unstubAllGlobals(); });
 
   function render(saveFileDialog: any, resources: Record<string, unknown> = {}) {
     const designer: any = { ...d, saveFileDialog, resources };
@@ -239,34 +245,37 @@ describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host
   }
 
   it('shows File Name + File Type combo with the trial labels and Excel type options', () => {
-    render({ kind: 'excel', nonce: 1 });
-    const name = host.querySelector('input[aria-label="File Name:"]');
-    const combo = host.querySelector('select[aria-label="File Type:"]');
+    const un = render({ kind: 'excel', nonce: 1 });
+    const name = document.body.querySelector('input[aria-label="File Name:"]');
+    const combo = document.body.querySelector('[role="combobox"][aria-label="File Type:"]');
     expect(name).toBeTruthy();
     expect(combo).toBeTruthy();
-    const options = [...host.querySelectorAll('option')].map((o) => o.textContent);
+    act(() => { combo!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    const options = [...document.body.querySelectorAll('[role="option"]')].map((o) => o.textContent);
     expect(options).toEqual(['Workbook (*.xlsx)', 'Workbook Template (*.xltx)', 'Macro-Enabled Workbook (*.xlsm)', 'Macro-Enabled Template (*.xltm)']);
-    expect(host.textContent).toContain('Save File');
-    expect(host.textContent).toContain('File Name:');
+    expect(document.body.textContent).toContain('Save File');
+    expect(document.body.textContent).toContain('File Name:');
+    un();
   });
   it('OK hands back the typed name + chosen file type; a localized tree renames the dialog', () => {
-    render({ kind: 'excel', nonce: 2 }, { saveFileTitle: 'Salva file', fileNameColon: 'Nome file:', fileTypeColon: 'Tipo di file:', saveTypeWorkbook: 'Cartella di lavoro (*.xlsx)', ok: 'OK', cancel: 'Annulla' });
-    const input = host.querySelector('input[aria-label="File Name:"]') as HTMLInputElement;
+    const un = render({ kind: 'excel', nonce: 2 }, { saveFileTitle: 'Salva file', fileNameColon: 'Nome file:', fileTypeColon: 'Tipo di file:', saveTypeWorkbook: 'Cartella di lavoro (*.xlsx)', ok: 'OK', cancel: 'Annulla' });
+    const input = document.body.querySelector('input[aria-label="File Name:"]') as HTMLInputElement;
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       setter.call(input, 'prova');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const select = host.querySelector('select[aria-label="File Type:"]') as HTMLSelectElement;
-    act(() => {
-      select.value = 'xlsm';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    const ok = [...host.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === 'OK') as HTMLButtonElement;
+    const select = document.body.querySelector('[role="combobox"][aria-label="File Type:"]')!;
+    act(() => { select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    const macroWorkbook = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find((option) => option.textContent === 'Macro-Enabled Workbook (*.xlsm)')!;
+    act(() => { macroWorkbook.click(); });
+    const ok = [...document.body.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === 'OK') as HTMLButtonElement;
     act(() => { ok.click(); });
     expect(d.closeSaveFileDialog).toHaveBeenCalledWith({ fileName: 'prova', excelFileType: 'xlsm' });
-    expect(host.textContent).toContain('Salva file');
-    expect(host.textContent).toContain('Cartella di lavoro (*.xlsx)');
+    expect(document.body.textContent).toContain('Salva file');
+    act(() => { select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    expect(document.body.textContent).toContain('Cartella di lavoro (*.xlsx)');
+    un();
   });
   it('single-type kinds show NO File Type combo (trial: only the name row + extension suffix), Cancel (Escape) resolves null', async () => {
     // TASK 159 (`.probe/t159/w1-file.json` `_savedlg_csv`/`_savedlg_ssjson`/`_savedlg_pdf` +
@@ -274,9 +283,9 @@ describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host
     // trial dialog has just "File Name: <input> .<ext>" + OK/Cancel — no File Type row.
     for (const [kind, ext] of [['json', '.ssjson'], ['csv', '.csv'], ['javascript', '.js'], ['pdf', '.pdf']] as const) {
       const un = render({ kind, nonce: 3 });
-      expect(host.querySelector('select[aria-label="File Type:"]')).toBeNull();
-      expect(host.querySelector('input[aria-label="File Name:"]')).toBeTruthy();
-      expect(host.textContent).toContain(ext);
+      expect(document.body.querySelector('[role="combobox"][aria-label="File Type:"]')).toBeNull();
+      expect(document.body.querySelector('input[aria-label="File Name:"]')).toBeTruthy();
+      expect(document.body.textContent).toContain(ext);
       act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
       un();
     }
