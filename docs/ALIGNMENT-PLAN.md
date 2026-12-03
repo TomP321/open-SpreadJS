@@ -549,23 +549,28 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 18.3.1 → 19.3.1
 - Azione: Migrare React e tipi in modo coordinato con React DOM.
 - Criterio di accettazione: Test StrictMode, wrapper, cleanup e pack consumer.
 - Dipende da: SENSEI-01
 - Rischi/note: breaking, bump major
+- Decisione di applicazione (2026-12-03): `npm view react version` conferma 19.3.1. Aggiornati i riferimenti di tutti i workspace React, senza cambiare i template drop-in (React 18.3.1 resta la baseline UMD). I due wrapper dichiarano peer `>=18.3.1` come da decisione 6; prima `>=16.8`. Nessuna modifica a props, classi o JSX necessaria. React 19 non distribuisce i file UMD del README: documentato l’uso di React 18.3.1 per script-tag. Breaking per il minimo peer, migrazione in CHANGELOG [Unreleased].
+- Esito consumer: creati i tarball reali con `npm pack --json --pack-destination` per core, wrapper React, Designer e wrapper Designer, installati in due consumer isolati con alias locali. Fixture TSX strict e prova jsdom su entrambi (React 18.3.1 e 19.3.1): mount StrictMode, inizializzazione, nome foglio/colonna, DOM Designer presente, workbook precedenti distrutti, unmount e cleanup senza errori; exit 0. Probe di verifica in `.probe/dep-react-consumer-final` (ignorato da git). Nessun server avviato.
+- Verifiche finali comuni (Node 20.20.2, pnpm 10.34.7): `pnpm run build`, `pnpm run lint`, `pnpm run typecheck` exit 0. Test sequenziali `pnpm --filter @opensheets/<pkg> test --maxWorkers=4`: spread-sheets-react 2 file/10 test, spread-sheets-designer 125/1.106, compat 4/255, tutti exit 0; spread-sheets-designer-react, playground e designer-compare senza test con exit 0 come da baseline. Esempio vite-react senza script test, build e typecheck verdi. Totale 131 file/1.371 test passati, nessun retry necessario. Gate completi demandati al supervisore.
 
 ### DEP-07 – Major React DOM
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 18.3.1 → 19.3.1
 - Azione: Migrare createRoot, mount/unmount e tipi insieme alla coppia React.
 - Criterio di accettazione: Test mount/unmount e assenza runtime duplicati.
 - Dipende da: SENSEI-01
 - Rischi/note: breaking, bump major
+- Decisione di applicazione (2026-12-03): `npm view react-dom version` conferma 19.3.1. Prima prova pack con consumer 18.3.1: `npm ls react react-dom --all` mostrava 19.3.1 annidato nei due pacchetti Designer, errore runtime in <Designer> «Objects are not valid as a React child». Atteso: mount corretto con il peer minimo. Risolto senza adattare il test spostando React/DOM nelle devDependencies del Designer e del wrapper Designer; il wrapper usa i peer del consumer, il Designer standalone conserva l’isolamento del bundle preesistente. Esternalizzazione del bundle Designer (non confondere copia interna deliberata con dipendenze installate duplicate) rimane a STD-04/CFG-05; nessuna modifica al tooling.
+- Esito: `pnpm install --no-frozen-lockfile` exit 0; `pnpm list -r react react-dom @types/react @types/react-dom --depth=0` conferma una sola versione per ciascuna dipendenza nel workspace. Dopo repack, `npm ls react react-dom --all` nei due consumer mostra una sola coppia deduplicata (18.3.1 o 19.3.1 rispettivamente); smoke `node smoke.mjs` exit 0 su entrambi. Nessun cambio ai gate.
 
 ### DEP-08 – Major @noble/hashes
 - Categoria: DEP
@@ -632,23 +637,25 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 18.3.31 → 19.3.3
 - Azione: Migrare tipi JSX e ref, coordinare con runtime React; verificare regressioni isolatamente.
 - Criterio di accettazione: Typecheck e fixture React consumer.
 - Dipende da: DEP-06
 - Rischi/note: breaking, bump major se cambiano props/ref pubblici
+- Esito: `npm view @types/react version` conferma 19.3.3; aggiornati tutti i manifesti workspace che lo dichiarano e lockfile. Fixture consumer dai tarball con JSX, StrictMode, ref tipizzate per SpreadSheets/Designer e inizializzatori dei workbook: `tsc --target ES2022 --lib ES2022,DOM,DOM.Iterable --module ESNext --moduleResolution bundler --jsx react-jsx --strict --esModuleInterop --noEmit fixture.tsx` exit 0 sia con tipi 19.3.3 sia con 18.3.31. Nessun cambio a dichiarazioni pubbliche.
 
 ### DEP-14 – Major @types/react-dom
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 18.3.7 → 19.3.0
 - Azione: Migrare tipi mount/portal e allinearli con runtime.
 - Criterio di accettazione: Typecheck e fixture React DOM.
 - Dipende da: DEP-07, DEP-13
 - Rischi/note: breaking, bump major se cambiano tipi pubblici
+- Esito: `npm view @types/react-dom version` conferma 19.3.0; aggiornati manifesti e lockfile, accoppiati a @types/react 19.3.3. Stessa fixture consumer DEP-13 verifica createRoot, createPortal e root.unmount con i tipi 19.3.0 e 18.3.7, exit 0. Mount/unmount effettivi verificati in DEP-06/07.
 
 ### STD-01 – Migrare a npm workspaces
 - Categoria: STD

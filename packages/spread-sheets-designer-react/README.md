@@ -10,10 +10,12 @@ import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.
 export default () => <Designer styleInfo={{ width: '100%', height: '100%' }} />;
 ```
 
-Peer dependencies: `react` and `react-dom` (>= 16.8).
+Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1).
 Drop-in alias: `{ "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0" }`.
 
 ## Script tags (no bundler)
+
+Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.
 
 Like the official wrapper's `dist/gc.spread.sheets.designer.react.min.js`, this package ships
 script-tag builds with the same file names (`.js` and `.min.js`). Load React/ReactDOM, the

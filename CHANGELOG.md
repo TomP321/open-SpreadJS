@@ -8,6 +8,8 @@ All notable changes to the OpenSheets packages. The format follows
 
 ### Changed
 
+- **BREAKING**: React wrapper peer minimum changes from `react/react-dom >=16.8` to `>=18.3.1`; the workspace uses React and React DOM 19.3.1 and React 19 types. Migration: install at least React and React DOM 18.3.1 together (or 19.3.1 with matching 19.x types). Existing wrapper props and JSX usage are unchanged; script-tag consumers keep React 18.3.1 UMD assets. Both wrappers use the consumer’s React runtime; the standalone Designer keeps its existing isolated bundle without installing another React dependency.
+
 - Update the IO encryption dependency `@noble/ciphers` from 1.3.0 to 2.4.0. XLSX password options, public API, and Node.js 20.19+ prerequisite are unchanged.
 - Update the core and IO hashing dependency `@noble/hashes` from 1.8.0 to 2.4.0. Sheet password protection, encrypted XLSX options, public API, and Node.js 20.19+ prerequisite are unchanged.
 

@@ -21,9 +21,11 @@ export default () => (
 ```
 
 Drop-in alias: `{ "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
-Peer dependencies: `react` and `react-dom` (>= 16.8) and the spreadsheet core.
+Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1) and the spreadsheet core.
 
 ## Script tags (no bundler)
+
+Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.
 
 Like the official wrapper's `dist/gc.spread.sheets.react.min.js`, this package ships a
 `<script>`-tag build with the same file name. Load React, ReactDOM and the SpreadJS core as

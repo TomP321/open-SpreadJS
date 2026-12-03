@@ -49,18 +49,16 @@
     "prepack": "node ../compat/scripts/publish-workspace-specs.mjs prepack",
     "postpack": "node ../compat/scripts/publish-workspace-specs.mjs postpack"
   },
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
   "peerDependencies": {
     "@mescius/spread-sheets-designer": "*",
-    "react": ">=16.8",
-    "react-dom": ">=16.8"
+    "react": ">=18.3.1",
+    "react-dom": ">=18.3.1"
   },
   "devDependencies": {
     "@mescius/spread-sheets-designer": "workspace:@opensheets/spread-sheets-designer@*",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
