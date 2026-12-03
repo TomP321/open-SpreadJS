@@ -13,6 +13,8 @@ OpenSheets; the alias does the switch — see
   "dependencies": {
     "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
     "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }

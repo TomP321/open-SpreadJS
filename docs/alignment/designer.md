@@ -9,6 +9,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 2: esternalizzazione dei peer nei bundle ESM/CJS (risposta del supervisore 2026-12-04 00:20).
   - [!] tranche 3: dialogo Save File — bloccata dal TS2430 di @rc-component/image (import antd), codice ripristinato.
   - [!] tranche 4: diagnosi delle alternative peer — nessuna combinazione verificata compatibile con React 19 / TypeScript strict.
+  - [x] tranche 5: completamento dichiarazione dei peer nei consumer interni (playground, designer-compare, esempi vite-designer/vite-react) e verifica della praticabilità dei subpath antd.
   - [ ] tranche successive: shell dialoghi/message box, controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar (prima va risolto il blocco di tipizzazione antd; riprendere Save File solo dopo la decisione del supervisore).
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -87,6 +88,24 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - La migrazione Save File resta sospesa, nessun test modificato. Non si anticipano gli item dipendenti, né si introducono shim o import interni non supportati per aggirare il typecheck.
 
 - Verifiche sequenziali sulla baseline invariata: `npm run build -w @opensheets/spread-sheets-designer` 0; `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106); `npm run lint` 0; `git diff --check` 0. Nessun altro workspace toccato.
+
+### STD-04 — tranche 5, 2026-12-04 [x]
+
+- Base `e62bae0`, ramo `align/designer`, working tree iniziale pulito. Nessuna nuova risposta del supervisore; rimane la risposta 00:20. Non si ripete la migrazione Save File già bloccata, né si anticipano gli item dipendenti.
+- Completamento indipendente da TS2430: dichiarati antd ^6.7.2 e dayjs ^1.11.23 come dipendenze dirette di `apps/playground`, `apps/designer-compare`, `examples/vite-react` e `examples/vite-designer`; quest'ultimo dichiara anche i peer React e ReactDOM ^19.3.1 già risolti nel workspace. Aggiornati gli esempi di installazione nei due README. Prima i consumer si affidavano al contesto del monorepo/installazione automatica dei peer; dopo esplicitano il contratto già registrato nel changelog della tranche 2. API e codice UI invariati.
+- `npm install --package-lock-only --ignore-scripts --offline --no-audit --no-fund`: 0; lock aggiornato solo nei quattro record dei consumer con i peer, nessuna versione o risoluzione cambiata, nessun nuovo pacchetto. `npm ls react react-dom antd dayjs --all --json`: 0; una sola istanza nel lock per React/ReactDOM 19.3.1, antd 6.7.2 e dayjs 1.11.23.
+- Nuova verifica della possibilità di migrare uno stock di controlli indipendenti: probe TSX in memoria con le opzioni reali di `packages/spread-sheets-designer/tsconfig.json` (strict, skipLibCheck false), un import alla volta da `antd/lib/<componente>/index.js`. Compilano button, checkbox, radio, flex, divider, tabs, tree; input, slider, typography, select, modal, space, tooltip, input-number, table, dropdown, menu, color-picker e theme riproducono tutti TS2430 in PreviewGroup.d.ts. Nessuna modifica al codice o ai tipi. Non si adottano import modulari per aggirare il blocco: Node ESM 20.20.2 restituisce ERR_UNSUPPORTED_DIR_IMPORT per `antd/{es,lib}/button` ed ERR_MODULE_NOT_FOUND per `antd/es/button/index.js` (import relativo senza estensione). Il subpath CJS esplicito ha un default annidato in Node ESM e soprattutto risolve il proprio ConfigContext separato da quello ESM usato dal consumer Vite: entrambi i file config-provider/context.js creano il proprio React context. Quindi non è una via generale compatibile con B5 (un'unica istanza/tema consumer, formati ESM/CJS).
+- Verifiche sequenziali dei quattro workspace toccati, senza server:
+
+  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
+  | --- | --- | --- | --- |
+  | @opensheets/playground | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
+  | @opensheets/designer-compare | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
+  | opensheets-example-vite-designer | 0 | 0 | nessuno script test (npm test --if-present: 0) |
+  | opensheets-example-vite-react | 0 | 0 | nessuno script test (npm test --if-present: 0) |
+
+  `npm run lint`: 0; `git diff --check`: 0. Nessuna asserzione o scenario modificato, core non toccato. Le suite Designer/React non sono state rilanciate perché i pacchetti e le risoluzioni sono invariati.
+- STD-04 resta [~]: consumatori aggiornati, controlli ancora bloccati dalla richiesta di correzione dei tipi upstream (e dalla decisione a11y per la shell). Non riaprire identiche diagnosi senza nuova evidenza o risposta del supervisore.
 
 ## Richieste al supervisore
 
