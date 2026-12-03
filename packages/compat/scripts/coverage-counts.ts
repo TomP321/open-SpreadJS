@@ -39,27 +39,34 @@ export function countCoverage(GC: object, entries: Entry[], declared: Map<string
     if (declaration) counts.declared++;
     else missing.push(entry.path);
     const descriptor = descriptorAt(GC, entry.path);
-    if (entry.kind === 'class') {
-      countClass(GC, entry, counts, declaration, descriptor, gaps, missing);
-    } else if (entry.kind === 'enum') {
-      counts.enumTotal++;
-      const runtime = descriptor?.value as Record<string, unknown> | undefined;
-      const correct =
-        runtime &&
-        Object.entries(entry.values!).every(
-          ([key, value]) => runtime[key] === value && declaration?.values?.[key] === value,
-        );
-      if (correct) counts.enums++;
-      else missing.push(`${entry.path} (enum value mismatch)`);
-    } else if (entry.kind === 'function') {
-      counts.methodTotal++;
-      if (implemented(descriptor)) counts.methods++;
-      else gaps.push(`- \`${entry.path}\`: function throws \`NotImplemented\`.`);
-      if (!descriptor) missing.push(`${entry.path} (runtime)`);
-    } else if (entry.kind === 'variable') {
-      if (!implemented(descriptor))
-        gaps.push(`- \`${entry.path}\`: property access throws \`NotImplemented\`.`);
-      if (!descriptor) missing.push(`${entry.path} (runtime)`);
+    switch (entry.kind) {
+      case 'class':
+        countClass(GC, entry, counts, declaration, descriptor, gaps, missing);
+        break;
+      case 'enum': {
+        counts.enumTotal++;
+        // Reflection returns an untyped enum object; property comparison below is the coverage check.
+        const runtime = descriptor?.value as Record<string, unknown> | undefined;
+        const correct =
+          runtime &&
+          Object.entries(entry.values!).every(
+            ([key, value]) => runtime[key] === value && declaration?.values?.[key] === value,
+          );
+        if (correct) counts.enums++;
+        else missing.push(`${entry.path} (enum value mismatch)`);
+        break;
+      }
+      case 'function':
+        counts.methodTotal++;
+        if (implemented(descriptor)) counts.methods++;
+        else gaps.push(`- \`${entry.path}\`: function throws \`NotImplemented\`.`);
+        if (!descriptor) missing.push(`${entry.path} (runtime)`);
+        break;
+      case 'variable':
+        if (!implemented(descriptor))
+          gaps.push(`- \`${entry.path}\`: property access throws \`NotImplemented\`.`);
+        if (!descriptor) missing.push(`${entry.path} (runtime)`);
+        break;
     }
   }
   return { namespaces, gaps, missing };

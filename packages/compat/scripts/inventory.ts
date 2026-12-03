@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { memberKind, emptyContainer, containerSignature } from './inventory-members.ts';
 
 export const compatRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const repoRoot = path.resolve(compatRoot, '../..');
@@ -45,8 +46,10 @@ export function extract(file = officialDeclaration): Inventory {
       const members: Member[] = node.members.map(m => {
         const ctor = ts.isConstructorDeclaration(m) || ts.isConstructSignatureDeclaration(m);
         const isStatic = ts.canHaveModifiers(m) && ts.getModifiers(m)?.some(x => x.kind === ts.SyntaxKind.StaticKeyword);
-        const kind = ctor ? 'ctor' : isStatic ? 'static' : ts.isMethodDeclaration(m) || ts.isMethodSignature(m) ? 'method' : ts.isCallSignatureDeclaration(m) ? 'call' : ts.isIndexSignatureDeclaration(m) ? 'index' : 'property';
-        const name = ctor ? 'constructor' : m.name ? (ts.isIdentifier(m.name) || ts.isStringLiteral(m.name) || ts.isNumericLiteral(m.name) ? m.name.text : print(m.name)) : kind;
+        const kind = memberKind(m, ctor, isStatic);
+        let name: string = kind;
+        if (ctor) name = 'constructor';
+        else if (m.name) name = ts.isIdentifier(m.name) || ts.isStringLiteral(m.name) || ts.isNumericLiteral(m.name) ? m.name.text : print(m.name);
         return { name, kind, declarationKind: ts.SyntaxKind[m.kind], signatures: [print(m)] };
       });
       add([...scope, node.name.text], ts.isClassDeclaration(node) ? 'class' : 'interface', node, members);
@@ -70,8 +73,10 @@ export function extract(file = officialDeclaration): Inventory {
     const key = `${kind}:${parts.join('.')}`;
     const existing = entries.get(key);
     // Containers carry their own members; avoid repeatedly embedding entire namespaces/classes.
-    const container = ts.isClassDeclaration(node) ? ts.factory.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, []) : ts.isInterfaceDeclaration(node) ? ts.factory.updateInterfaceDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, []) : undefined;
-    const signature = kind === 'namespace' ? `namespace ${parts.join('.')}` : container ? print(container).replace(/\s*\{\s*\}\s*$/, '') : print(node);
+    const container = emptyContainer(node);
+    const signature = kind === 'namespace'
+      ? `namespace ${parts.join('.')}`
+      : containerSignature(container, node, print);
     if (existing) { existing.signatures.push(signature); existing.members.push(...members); return existing; }
     const entry = { path: parts.join('.'), namespace: parts.slice(0, -1).join('.'), kind, signatures: [signature], members };
     entries.set(key, entry);

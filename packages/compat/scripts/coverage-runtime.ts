@@ -19,6 +19,7 @@ export function implemented(descriptor?: PropertyDescriptor): boolean {
   // an explicit NotImplemented fallback.
   const value: unknown = 'value' in descriptor ? descriptor.value : descriptor.get;
   if (value === undefined) return false;
+  // Runtime functions may carry the symbol-keyed stub marker, absent from Function's type.
   return !(typeof value === 'function' && (value as unknown as Runtime)[STUB]);
 }
 export function constructible(value: unknown): boolean {

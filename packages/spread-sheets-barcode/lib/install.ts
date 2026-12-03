@@ -19,6 +19,7 @@ interface BarcodeCoreView {
  * page; it warns, exactly like the other unmet-host cases in this workspace.
  */
 export function install(gc: unknown): boolean {
+  // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.
   const register = (gc as BarcodeCoreView | null | undefined)?.Spread?.Sheets?._registerBarcodeFunctions;
   if (typeof register !== 'function') {
     console.warn('[opensheets/spread-sheets-barcode] no OpenSheets core found (GC.Spread.Sheets._registerBarcodeFunctions is missing); install the @opensheets core under the @mescius/spread-sheets name, load the barcode add-in after it, and BC_* formulas will evaluate.');

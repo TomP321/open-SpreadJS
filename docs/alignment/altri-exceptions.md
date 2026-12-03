@@ -18,3 +18,10 @@
 | `packages/spread-sheets-slicers/test/addon.test.ts` | 116 | Soglia ~100: B7 consente esclusivamente modifiche ai percorsi di import nei test; suite lasciata intatta. |
 | `packages/compat/api-inventory.json` | 71132 | Soglia ~100: Inventario API generato: soli dati, nessuna logica eseguibile. |
 | `packages/compat/test/enum-facts.json` | 3163 | Soglia ~100: Fixture generata: soli dati contrattuali, nessuna logica eseguibile. |
+
+## STD-09
+
+| File | Regola / motivazione |
+|---|---|
+| `packages/compat/scripts/inventory.ts` | Catena di type guard `ts.is…Declaration`: mantenere i predicati AST di TypeScript anziché introdurre uno switch su discriminanti numerici con duplicazione delle guardie/cast; l'inventario resta identico. |
+| `packages/compat/scripts/coverage.ts` | JSDOM, host esclusivamente di sviluppo: mantiene il preesistente `@ts-expect-error` per dichiarazioni mancanti; aggiungere dipendenze/configurazioni è fuori tranche. Il report di riflessione è identico. |

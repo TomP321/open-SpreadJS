@@ -10,13 +10,14 @@ export function countClass(
   counts.classTotal++;
   if (implemented(descriptor) && constructible(descriptor?.value)) counts.classes++;
   else gaps.push(`- \`${entry.path}\`: constructor is unavailable or marked \`NotImplemented\`.`);
+  // The reflected descriptor has no constructor signature; constructibility is checked separately.
   const ctor = descriptor?.value as
     | ({ prototype?: object } & (new (...args: unknown[]) => object))
     | undefined;
   const constructorArgs = getConstructorArgs(GC, entry);
   let instance: object | undefined;
   if (implemented(descriptor) && constructible(ctor) && ctor) {
-    try { instance = new ctor(...constructorArgs) as object; }
+    try { instance = new ctor(...constructorArgs); }
     catch { instance = undefined; } // member counting falls back to the prototype below
   }
   const unsupported: string[] = [];

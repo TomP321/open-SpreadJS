@@ -44,6 +44,7 @@ export function writeCoverageReport(repoRoot: string, namespaces: Map<string, Co
     lines.push(
       `| ${namespace} | ${percent(counts.classes, counts.classTotal)} | ${percent(counts.methods, counts.methodTotal)} | ${percent(counts.enums, counts.enumTotal)} | ${percent(counts.declared, counts.total)} |`,
     );
+    // Object.keys loses the statically known keys of this fixed Counts accumulator.
     for (const key of Object.keys(totals) as (keyof Counts)[]) totals[key] += counts[key];
   }
   lines.push(

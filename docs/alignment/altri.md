@@ -65,9 +65,24 @@ I file di test non sono oggetto di suddivisione (B7: solo percorsi import modifi
 | `packages/compat/api-inventory.json` | 71132 | eccezione motivata (soli dati) |
 | `packages/compat/test/enum-facts.json` | 3163 | eccezione motivata (soli dati) |
 
-## STD-09 — Stile TypeScript
+## STD-09 — Stile TypeScript [~]
 
-- [ ] Da iniziare dopo STD-07.
+- [x] Tranche 1 — add-on (escluso I/O), risorse italiane e compat: 1.491 righe iniziali tra sorgenti e script, 13 workspace.
+  - Esplicitate le asserzioni necessarie ai confini host/script-tag e alla riflessione del bundle; tolte quelle ridondanti nel registro cultura e nelle fixture. Eliminati i ternari annidati delle fixture e dell'inventario mediante ritorni anticipati e helper interni; switch per i tipi di dichiarazione nel contatore. Import locali degli script con estensione reale. Nessuna modifica a API pubblica, test, configurazioni, misure del gate o comportamento. Nessuna voce di changelog (refactor interno, Sensei).
+  - Audit AST TypeScript sui 57 file di sorgente/script della tranche: 0 keyword `any`, 0 ternari annidati, 36 asserzioni `as` residue motivate in loco (conteggio AST include la doppia asserzione del marker). La catena di type guard AST rimasta e le dichiarazioni JS mancanti di JSDOM sono motivate in `altri-exceptions.md`.
+  - `npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4` — OK su tutti i 13 workspace, in sequenza. Conteggi locali prima → dopo:
+    | Workspace (prefisso @opensheets/) | File | Test |
+    |---|---:|---:|
+    | spread-sheets-barcode | 2 → 2 | 6 → 6 |
+    | spread-sheets-charts, -ganttsheet, -languagepackages, -pdf, -pivot-addon, -print, -reportsheet-addon, -shapes, -slicers, -tablesheet (ciascuno) | 1 → 1 | 4 → 4 |
+    | spread-sheets-resources-it | 1 → 1 | 6 → 6 |
+    | compat | 4 → 4 | 255 → 255 |
+    | Totale | 17 → 17 | 307 → 307 |
+  - `npm run coverage:api -w @opensheets/compat` prima/dopo — OK: 207/207 classi, 1796/1796 metodi, 252/252 enum, 1369/1369 dichiarazioni. Inventario rigenerato invariato; report in /tmp (preload solo per redirezione della destinazione, come tranche STD-07 compat), identico byte per byte con `cmp`, SHA-256 `9f59cd2597059ae68c966b7c35c4c8b6f46215de399184074c14b6da6fd99651`. Nessuna modifica a report di root.
+  - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` — OK: 4 file / 39 test, core non modificato.
+  - `npm run lint` — OK. File maggiori (`wc -l`): risorse `register.ts` 99, compat `inventory.ts` 96, I/O `xlsx-write-rows.ts` 95, `xlsx-read.ts` 91, `install.ts` 89. Nessun nuovo sorgente sopra 100 righe.
+  - Prossima sessione: STD-09 I/O, unico gruppo non trattato.
+- [ ] Tranche 2 — I/O: restano da trattare tipi, asserzioni e condizioni nei moduli I/O; rivalutare la dimensione in base alle responsabilità.
 
 ## Richieste al supervisore
 
