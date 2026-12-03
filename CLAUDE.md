@@ -87,7 +87,7 @@ Apps switch to us without code changes via npm aliases:
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-03 – Avanzamento: 7/38 item
+Ultimo aggiornamento: 2026-12-03 – Avanzamento: 8/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -109,7 +109,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-08 – Major @noble/hashes (P1; protezione, IO e formati verificati)
 - [x] DEP-09 – Major @types/node (P1; tipi 20.19.43 allineati al runtime minimo)
 - [!] DEP-04 – Major jsdom (P1; latest incompatibile con Node 20, jsdom 29 regressione font incolla HTML; ripristinato 26.1.0)
-- [ ] DEP-05 – Major Vitest (P1)
+- [x] DEP-05 – Major Vitest (P1; 4.1.12 compatibile con Node 20, tutte le suite verdi)
 - [ ] DEP-06 – Major React (P1)
 - [ ] DEP-07 – Major React DOM (P1)
 - [ ] DEP-13 – Major @types/react (P1)

@@ -534,12 +534,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato
 - Evidenza: 3.2.7 → 5.1.2
 - Azione: Leggere migrazione major, aggiornare config/worker.
 - Criterio di accettazione: Tutte le suite e performance verdi; audit tinypool.
 - Dipende da: SENSEI-01
 - Rischi/note: Solo dev; non toccare gate.
+- Decisione di applicazione (2026-12-03): `pnpm view vitest version engines peerDependencies --json` conferma latest 5.1.2 con Node `^22.12.0 || ^24.0.0 || >=26.0.0` e tipi Node 22/24+, incompatibili con la matrice (decisione 6). Scelta la più recente major compatibile, 4.1.12, verificata con `pnpm view vitest@4 version engines peerDependencies --json`: Node `^20.0.0 || ^22.0.0 || >=24.0.0`, tipi Node 20 e Vite 6 compatibili. Consultate le [note di migrazione v4](https://v4.vitest.dev/guide/migration.html) e [v5](https://vitest.dev/guide/migration/): la v4 sostituisce tinypool con un pool interno e rimuove poolOptions/minWorkers; nessuna config o script del workspace li usa. La discovery v4 modifica gli exclude di default, ma le suite effettive conservano esattamente i conteggi della baseline. Nessuna modifica necessaria a test, config, worker o soglie.
+- Esito: `pnpm --store-dir .pnpm-store update -r vitest@^4.1.12` exit 0; solo devDependency di root e designer-compare e lockfile. `pnpm list -r vitest vite --depth 1` conferma un'unica versione Vitest 4.1.12, Vite invariato 6.4.5; jsdom 26.1.0 e tipi Node 20.19.43 invariati. Nessun cambio al contratto consumer, nessuna migrazione o voce CHANGELOG necessaria.
+- Verifiche consecutive su Node 20.20.2: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0; `pnpm --filter <pkg> test` su tutti i 23 workspace dotati di script test, uno alla volta, tutti exit 0 (416 file, 8.377 test passati, 1 file/test saltato, 3 workspace senza test come in baseline). Core 256 file/6.768 test, designer 125/1.106, compat 4/255, IO 10/55, wrapper React 2/10. `pnpm --filter @opensheets/spread-sheets test test/calc/performance.test.ts` exit 0 (3/3 test, soglie invariate). Nessun retry necessario; coverage API e drop-in demandati al supervisore.
+- Audit: `pnpm why -r tinypool` exit 0, nessuna occorrenza; `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità). `pnpm audit --json` exit 1, 2 advisory tooling residui (esbuild low, ws high via jsdom 26.1.0); nessun advisory Vitest, @vitest/mocker o tinypool, 0 critical. I residui restano in SEC-02.
 
 ### DEP-06 – Major React
 - Categoria: DEP
