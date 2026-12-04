@@ -786,17 +786,11 @@
 .gc-header-label { width: 120px; }
 .gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
-/* The trial's New Name window is small and compact. */
-.gc-designer-dialog[data-template="newNameTemplate"] { width: 388px; height: 291px; min-height: 291px; margin-top: 214px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 240px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 520px; height: 540px; min-height: 540px; margin-top: 90px; }
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 170px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
 .gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
-.gc-insert-table-range, .gc-name-editor, .gc-name-comment { width: 280px; }
+.gc-insert-table-range { width: 280px; }
 .gc-comment-text { min-height: 150px; }
 
 /* M6b layout calibration */
@@ -1240,23 +1234,6 @@
 /* The narrow tab scroller composites disabled Review controls separately. */
 .gc-designer-ribbon[data-active-tab="review"][data-tab-overflow="false"] .gc-designer-ribbon-button-disable { transform: none; }
 /* Data Validation: four observed tabs and persistent validation/message state. */
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 598px; height: 526.7px; min-height: 526.7px; /* TASK 148: trial frame measures 598 x 526.7. */ margin-top: 96px; border-radius: 8px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-header { height: 40px; flex-basis: 40px; background: #fff; border-radius: 8px 8px 0 0; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-content { padding: 7px 23px 0; }
-.gc-validation-tabs .gc-dialog-tab-bar { margin: 0 0 10px; height: 27px; }
-.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { margin: 8px 0 4px; }
-.gc-validation-tabs .gc-dialog-textarea { width: 100%; resize: none; }
-.gc-validation-tabs .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 100px; }
-.gc-validation-tabs .gc-dialog-input:where(:not(.gc-template-input)), .gc-validation-tabs .gc-dialog-select { height: 24px; }
-.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-input, .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-select { width: 250px; }
-.gc-validation-criteria fieldset { height: 16px; border: 0; border-top: 1px solid #d1d1d1; padding: 0; margin: 0 0 12px; }
-.gc-validation-criteria legend { padding-right: 4px; }
-.gc-dv-field { display: flex; flex-direction: column; width: 250px; gap: 3px; margin-bottom: 3px; }
-.gc-dv-range-field { width: 400px; max-width: 100%; }
-.gc-dv-range-field input { min-width: 0; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-footer { height: 46px; flex-basis: 46px; padding: 8px 13px; gap: 10px; align-items: center; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button { width: 80px; height: 29px; border-radius: 4px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button:first-child { width: 90px; }
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-footer { flex-basis: 50px; height: 50px; padding: 12px 14px; }
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-button { height: 29px; border-radius: 4px; }
 
@@ -2835,13 +2812,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-pivot-style-tile-menu { width: 160px; overflow: visible; }
 /* TASK 93: the per-type formula-sparkline dialogs (field rows like the trial's
    label + 19px input + range picker; widths per measured dialog size). */
-.gc-formula-sparkline-dialog { display: flex; flex-direction: column; font-size: 12px; color: var(--sjs-color-foreground, #444); padding: 10px 16px; }
-.gc-formula-sparkline-row { display: flex; align-items: center; margin-top: 6px; }
-.gc-formula-sparkline-label { min-width: 120px; }
-.gc-formula-sparkline-combo { width: 180px; }
-.gc-sparkline-field-editor { flex: 1 1 auto; min-width: 0; }
-.gc-sparkline-field-editor .gc-template-input { width: 180px; min-width: 0; flex: 0 1 auto; }
-.gc-sparklines-formula-check { margin-top: 8px; }
 /* TASK 94 */
 /* Format Cells tab strip: the trial keeps the fixed per-tab widths (the F50 nth-child
    rules) and lets a caption wider than the box overflow into its own 10px padding —
@@ -3359,10 +3329,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="rowHeightDialogTemplate"] { height: 121.7px; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
 .gc-insert-table-range { width: 159px; }
-.gc-validation-tabs .gc-dialog-tab-bar { height: 30px; }
-.gc-validation-tabs .gc-dialog-tab-panel { padding: 4px 0 0 10px; }
-/* New Name: keep the legacy row layout. */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 280px; }
 /* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
  * image buttons keep the plain look with radius 4 and the pointer cursor; the trial dims only via
  * `opacity: .6` (Name Manager Edit/Delete) or not at all (Sort Move Up/Down) — never via text or
@@ -3376,7 +3342,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-radio.disabled { color: inherit; }
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field,
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { color: var(--sjs-color-foreground); background: var(--sjs-color-background); } /* TASK 148: the trial dims disabled combos via OPACITY only (measured white text); in dark the disabled combo keeps the SURFACE background (Data Validation "Data:" computes rgb(41,41,41), not #141414). */
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] [role=checkbox] { cursor: default; }
 /* Dialog tabs: the trial uses NO border on the tab (h30, `padding: 0 10px`, pointer cursor); the
  * selection is the brand underline drawn inside the 30px box. */
 .gc-designer-dialog .gc-dialog-tab { border-bottom: 0; }
@@ -3392,8 +3357,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-template-checkbox { display: flex; width: fit-content; margin-left: 10px; }
-/* Data Validation: the tab panel has no top padding on the trial (combo y=130.7, ours 134). */
-.gc-validation-tabs .gc-dialog-tab-panel { padding-top: 0; }
 /* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
 
 /* TASK 148 round 2 — remaining frame/state/keyboard diffs, all measured black-box on the trial
@@ -3447,9 +3410,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * label 70px at x=25, combo wrappers 180/210/207 with margin-left 5; our CustomSelect wrapper is a
  * flex box so the field must stretch to the wrapper width (it collapsed to 64px otherwise). */
 .gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }
-/* New Name: keep the legacy label column; editors now use Ant Design. */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set { gap: 8px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }
 /* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
  * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
@@ -3467,15 +3427,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
 .gc-designer-dialog :focus, .gc-designer-dialog :focus-visible { outline: none; }
 /* Sort header check box: the trial's row ends 3px further left (x=636.6). */
-/* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
-/* TASK 148 round 3 (battery): the trial's New Name content padding is the generic 10px; the rows
- * land at y=47/75/103/138 (Name input carries a 2px top offset, 4px gaps, the Refer-to row is a
- * 280x26 `.gc-designer-range-select` box, Comment 9px below it). */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(1) { margin-top: 2px; margin-bottom: 2px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(2) { margin-bottom: 2px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(3) { margin-bottom: 9px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-scope { width: 100px; }
 .gc-range-picker-editor { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .gc-range-picker-editor .gc-template-input { flex: 1 1 auto; min-width: 0; }
 
@@ -4094,3 +4045,36 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-format-flow .gc-format-icons-grid table { min-width: calc(var(--sjs-dialog-control-height) * 12); }
 .gc-format-flow .gc-format-mask-placeholder { max-width: calc(var(--sjs-dialog-control-height) * 4); }
 .gc-format-flow :is(.gc-format-mask-keywords, .gc-format-mask-examples) [role="option"] > div { flex-wrap: wrap; overflow-wrap: anywhere; min-width: 0; }
+
+/* Name, validation, formula sparkline and cell type settings flow with the
+ * consumer's typography and control size instead of fixed dialog rectangles. */
+.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 14); height: auto;
+}
+.gc-dialog-template-body[data-template="dataValidationDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 17); height: auto;
+}
+.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="dataValidationDialogTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+  background: transparent;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row {
+  align-items: center;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > .gc-dialog-label {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 3); min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > :is(.gc-template-input, .gc-template-combo, .gc-range-picker-editor) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0; max-width: 100%;
+}
+.gc-validation-tabs { height: auto; gap: var(--sjs-dialog-gap); min-width: 0; }
+.gc-validation-tabs .gc-dialog-tab-panel {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-validation-tabs .gc-dialog-tab-panel > :is(.gc-template-input, .gc-template-combo) { width: 100%; min-width: 0; }
+.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { white-space: normal; overflow-wrap: anywhere; }
+.gc-dv-field { gap: var(--sjs-dialog-column-gap); width: calc(var(--sjs-dialog-control-height) * 7); max-width: 100%; }
+.gc-dv-range-field { min-width: 0; max-width: 100%; }
+.gc-dv-range-field input { min-width: 0; }

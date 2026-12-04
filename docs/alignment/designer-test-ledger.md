@@ -531,3 +531,22 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   focus, selezione, valori del draft e dati live del workbook; nessun
   aggiornamento del draft causato dal tema. Nessun test preesistente cambiato.
   Geometria effettiva browser non misurata.
+
+- STD-05, tranche 15 — `test/task148-dialog-frame.test.ts`,
+  «New Name: 72px label column, bound Refer-to and multiline Comment
+  editors»: prima presenza CSS della colonna fissa 72px; dopo presenza
+  CSS della colonna flessibile con flex-basis pari a tre controlHeight
+  del provider. Nome del test aggiornato per la sola geometria.
+  In «Create Table and New Name range controls keep accessible names and
+  distinct tab stops; remaining CSS pins»: prima padding-top fisso 10px,
+  dopo padding dai token nella superficie condivisa delle famiglie.
+  Motivo B5.2: layout degli editor Ant Design, non contratto geometrico
+  legacy. Tutte le asserzioni su ruoli, focus, tab stop, accessibilità,
+  valori, binding e interazioni restano intatte.
+- STD-05, tranche 15 — nuovo `test/name-validation-specialized-theme.test.ts`:
+  quattro prove DOM di cambio ConfigProvider, per Edit Name, Data
+  Validation, Formula Sparkline e Cell Type Settings: token della
+  superficie, bordo e padding del gruppo, flex-basis dei campi,
+  preservazione dei valori del draft, focus, nome accessibile e stati
+  checkbox. La superficie sparkline non riceve più una width inline
+  misurata per tipo. Geometria effettiva browser non misurata.

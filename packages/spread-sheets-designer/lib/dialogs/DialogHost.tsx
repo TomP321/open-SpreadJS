@@ -599,11 +599,10 @@ export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data
   );
   // Keep Allow, Data, the checkbox column and value fields in that DOM order.
   // The checkbox column can wrap instead of overlaying the other controls.
-  return <div className="gc-validation-criteria">
-    <fieldset><legend>{dh(designer, 'validationCriteria', "Validation Criteria")}</legend></fieldset>
+  return <TemplateGroupBox className="gc-validation-criteria" label={dh(designer, 'validationCriteria', "Validation Criteria")}>
     <Flex vertical gap="small">
       <Flex align="end" wrap gap="middle">
-        <Flex vertical>
+        <Flex vertical gap="small" style={{ minWidth: 0, maxWidth: '100%' }}>
           <Flex vertical className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<DialogCombo className="gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></Flex>
           {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
            * combo visible for List and Custom too (showing "between"); it is only inert there. */}
@@ -616,7 +615,7 @@ export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data
       </Flex>
       {!any && <>{field(list ? dh(designer, 'source', 'Source:') : custom ? dh(designer, 'formula', 'Formula:') : between ? (kind === 'Date' ? dh(designer, 'startDate', 'Start date:') : kind === 'Time' ? dh(designer, 'startTime', 'Start time:') : dh(designer, 'minimum', 'Minimum:')) : singleValueLabel(Number(data.operator), (key, fallback) => dh(designer, key, fallback)), 'source')}{between && !list && !custom && field(kind === 'Date' ? dh(designer, 'endDate', 'End date:') : kind === 'Time' ? dh(designer, 'endTime', 'End time:') : dh(designer, 'maximum', 'Maximum:'), 'formula2')}</>}
     </Flex>
-  </div>;
+  </TemplateGroupBox>;
 };
 
 /** Official Zoom dialog body: magnification radio group with a Custom row. */

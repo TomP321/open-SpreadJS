@@ -7,6 +7,7 @@
  * by value kind. All strings are ours (the official dialogs' fields are only observable
  * black-box through the type's public properties, which is exactly what we render). */
 import type { FC } from 'react';
+import { Flex } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { DialogData } from '../designer-api.ts';
 import { CellTypeSettingRow } from './CellTypeSettingRow.tsx';
@@ -20,7 +21,7 @@ interface CellTypeSettingBodyProps {
 
 export const CellTypeSettingBody: FC<CellTypeSettingBodyProps> = ({ data, update }) => {
   const keys = Object.keys(data).filter((key) => !META_KEYS.has(key));
-  return <div className="gc-celltype-setting-dialog">{keys.map((fieldKey) =>
+  return <Flex vertical gap="small" className="gc-celltype-setting-dialog" style={{ minWidth: 0 }}>{keys.map((fieldKey) =>
     <CellTypeSettingRow key={fieldKey} fieldKey={fieldKey} value={data[fieldKey]} update={update} />
-  )}</div>;
+  )}</Flex>;
 };

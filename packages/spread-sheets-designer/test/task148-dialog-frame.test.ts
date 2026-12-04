@@ -390,8 +390,8 @@ describe('widget parity', () => {
     expect(checkboxes.every((checkbox) => checkbox.tabIndex === 0)).toBe(true);
     expect(checkboxes.map((checkbox) => checkbox.checked)).toEqual([false, true, true, true]);
   });
-  it('New Name: 72px label column, bound Refer-to and multiline Comment editors', () => {
-    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
+  it('New Name: token-based label column, bound Refer-to and multiline Comment editors', () => {
+    expect(ruleFor('.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > .gc-dialog-label')).toContain('flex: 0 1 calc(var(--sjs-dialog-control-height) * 3)');
     const designer = fakeDesigner({ title: 'Name', content: [
       { type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:', className: 'gc-name-refers' },
       { type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:', className: 'gc-name-comment' },
@@ -514,7 +514,7 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     const filters = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
     expect(filters.map((filter) => filter.getAttribute('aria-label'))).toEqual(['Numbers', 'Text', 'Logicals', 'Errors']);
     expect(filters.every((filter) => !filter.disabled && filter.tabIndex === -1 && filter.closest('[tabindex="0"]') !== null)).toBe(true);
-    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }');
+    expect(ruleFor('.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="dataValidationDialogTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) > .gc-dialog-content')).toContain('padding: var(--sjs-dialog-padding) !important');
     expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
   });
   it('the Create Table range input and picker carry the dialog title as accessible name (trial)', () => {

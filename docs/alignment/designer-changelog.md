@@ -479,3 +479,13 @@
   Anche `pivoTtableStyleDialogTemplate`, `nameManagerDialogTemplate`,
   `insertFunctionDialogTemplate` e `moreFunctionDialogTemplate`
   mantengono API, nomi, binding, azioni e tastiera. Nessuna migrazione API.
+
+- **STD-05, tranche 15 — Changed:** New/Edit Name, Data Validation, i
+  dialoghi Formula Sparkline e Cell Type Settings seguono misure e
+  spazi del ConfigProvider effettivo, con righe adattabili e contenuto
+  a flusso. Prima: `designer.showDialog('newNameTemplate', data, callback)`
+  aveva una colonna etichette e una cornice in pixel fissi; dopo: stessa
+  chiamata, etichette e campi dimensionati dai token. Anche
+  `dataValidationDialogTemplate`, `formulaSparklineDialogTemplate` e
+  i template `*CellTypeDialogTemplate` mantengono API, binding, callback,
+  nomi accessibili e tastiera. Nessuna migrazione API.
