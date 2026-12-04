@@ -467,3 +467,36 @@ Estrarre le opzioni delle tre gallery Insert in componenti FC che leggono dirett
 - Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (173,79 s; messaggi jsdom canvas non bloccanti, 179 file / 1359 test prima e dopo); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline; nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 546, ribbon/controls.tsx 495, context-menu-items.ts 494, formula-bar.tsx 295, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217. Undici file di codice toccati.
 - STD-08 concluso per il perimetro designer3 (5 tranche). Prossima sessione: STD-07, con inventario da wc -l e una tranche coerente secondo B7; poi STD-09.
+
+## STD-07 [~] — suddivisione dei file monolitici
+
+Inventario (file assegnati sopra ~100 righe, conteggio wc -l; per i file divisi è riportato anche il conteggio attuale).
+
+| File (relativo a lib/) | Righe (prima → dopo) | Stato |
+|---|---:|---|
+| ribbon/menus.tsx | 546 → 12 | diviso |
+| ribbon/controls.tsx | 495 → 24 | diviso |
+| context-menu-items.ts | 494 | da fare |
+| formula-bar.tsx | 295 | da fare |
+| ribbon/chart-controls/chart-preview-glyphs.tsx | 288 → 20 | diviso |
+| ribbon/conditional-controls/IconSetPreview.tsx | 266 → 49 | diviso |
+| ribbon/named-template-controls/status-previews.tsx | 217 → 10 | diviso |
+| context-menu-registry.ts | 178 | da fare |
+| ribbon/named-template-controls/interaction-previews.tsx | 175 → 8 | diviso |
+| ribbon/style-controls/CellTypeIcon.tsx | 174 → 22 | diviso |
+| ribbon/page-controls/margins-painter.ts | 108 → 98 | diviso |
+| ribbon/label-resources.ts | 107 | eccezione motivata (mappa dati) |
+| insert-ui/sparkline-painter.ts | 101 | da fare |
+| ribbon/shell/CommandControl.tsx | 119 | eccezione motivata (dispatch unitario) |
+| ribbon/shell/MenuPopupContents.tsx | 110 | eccezione motivata (dispatch unitario) |
+| styles.css | 2895 | eccezione motivata (foglio CSS condiviso) |
+
+### Tranche 1 — ribbon: gruppi, dispatch dei controlli, popup e anteprime [x] (2026-12-04)
+
+Suddividere le responsabilità del renderer ribbon, del popup e delle anteprime per famiglie; mantenere gli export interni originari tramite re-export, invariati i rami di dispatch, la geometria, il DOM, le chiavi e le miniature. Nessun cambio API o test, nessuna riformattazione. Baseline 179 file / 1359 test. I tre CSS pubblicabili già rigenerati all’avvio sono output generati: esclusi dal commit e da riportare alla baseline dopo i gate (risposta supervisore 12:50).
+
+**Esito:** suddivisi gli otto monoliti del ribbon (2269 righe originarie): gruppi Classic/Toolbar e modello di comando; stack dei popup, ricerca nell'albero, anchor, geometria, dispatch delle superfici e pruning chart; glifi chart per famiglia, icone CF per tipo, campioni named template e CellType, geometria Margins separata dal painter. Mantenuti i re-export originali, espressioni e ordine dei rami, DOM, chiavi, preset, coordinate e stato. 8 file esistenti + 51 nuovi moduli (59 file di codice), nessuna modifica a `lib/main.ts` o ai test. Le sole eccedenze nuove sono i dispatcher unitari (119/110 righe incluse import e tipi); motivazione nel registro eccezioni. La mappa label è un catalogo di soli dati.
+
+- Typecheck preliminare 2 (TS2322: inferenza di overflowY dopo estrazione dello style popup), corretto annotando il tipo di ritorno CSSProperties. Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (179 file / 1359 test prima e dopo, 175,78 s; messaggi jsdom canvas non bloccanti); `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 8,32 s); `npm run lint` 0; `git diff --check` 0. Nessun server avviato. CSS pubblicabili riportati alla baseline.
+- Maggiori file rimasti nel perimetro (wc -l): styles.css 2895 (condiviso), context-menu-items.ts 494, formula-bar.tsx 295, context-menu-registry.ts 178, ribbon/shell/CommandControl.tsx 119 (eccezione), ribbon/shell/MenuPopupContents.tsx 110 (eccezione), ribbon/label-resources.ts 107 (dati), insert-ui/sparkline-painter.ts 101.
+- STD-07 resta [~]: prossima sessione, context menu, formula bar e painter sparkline (tutti i residui `da fare` dell'inventario). Nessun cambio percepibile dal consumer, nessuna voce changelog.
