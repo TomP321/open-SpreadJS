@@ -2,7 +2,7 @@
 import { theme } from 'antd';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Designer } from '../lib/main.ts';
+import { Designer, ThemeTokens } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -82,6 +82,55 @@ describe('Designer imperative ConfigProvider theme', () => {
       field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     expect(await result).toEqual({ fileName: 'Budget', excelFileType: 'csv' });
+  });
+
+  it('prefers the effective consumer theme, then the imperative theme, then Ant Design defaults', async () => {
+    const shell = host.querySelector<HTMLElement>('[role="main"]')!;
+    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', fontSize: 17 } }));
+    expect(shell.style.fontSize).toBe('17px');
+    await act(async () => designer.setConsumerConfigProviderTheme({ token: { colorText: '#445566', fontSize: 21 } }));
+    expect(shell.style.fontSize).toBe('21px');
+    expect(shell.style.color).toBe('rgb(68, 85, 102)');
+    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#778899', fontSize: 19 } }));
+    expect(shell.style.fontSize).toBe('21px');
+    await act(async () => designer.setConsumerConfigProviderTheme({ token: { colorText: '#445566' } }));
+    expect(shell.style.fontSize).toBe(`${theme.getDesignToken().fontSize}px`);
+    await act(async () => designer.setConsumerConfigProviderTheme());
+    expect(shell.style.fontSize).toBe('19px');
+    expect(shell.style.color).toBe('rgb(119, 136, 153)');
+    await act(async () => designer.setConfigProviderTheme());
+    expect(shell.style.fontSize).toBe(`${theme.getDesignToken().fontSize}px`);
+  });
+
+  it('retains historical keys, partial merge and reset without overriding UI tokens', async () => {
+    const shell = host.querySelector<HTMLElement>('[role="main"]')!;
+    const defaults = designer.getTheme();
+    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', colorBgLayout: '#eeeeee' } }));
+    await act(async () => designer.setTheme({ colorForeground: '#ff0000', colorBackground: '#1f1f1f', borderRadiusM: '29px' }));
+    await act(async () => designer.setTheme({ colorStroke: '#123456' }));
+    expect(designer.getTheme()).toEqual({ ...defaults, colorForeground: '#ff0000', colorBackground: '#1f1f1f', borderRadiusM: '29px', colorStroke: '#123456' });
+    expect(host.style.getPropertyValue('--sjs-color-foreground')).toBe('#ff0000');
+    expect(host.style.getPropertyValue('--sjs-border-radius-m')).toBe('29px');
+    expect(shell.style.getPropertyValue('--sjs-color-foreground')).toBe('#112233');
+    expect(shell.style.color).toBe('rgb(17, 34, 51)');
+    expect(shell.style.backgroundColor).toBe('rgb(238, 238, 238)');
+    const copy = designer.getTheme();
+    copy.colorForeground = '#ffffff';
+    expect(designer.getTheme().colorForeground).toBe('#ff0000');
+    const allOverrides = Object.fromEntries(Object.keys(ThemeTokens).map(key => [key, 'var(--extension-color)']));
+    await act(async () => designer.setTheme(allOverrides));
+    expect(designer.getTheme()).toEqual(allOverrides);
+    for (const cssVariable of Object.values(ThemeTokens)) {
+      expect(host.style.getPropertyValue(cssVariable)).toBe('var(--extension-color)');
+    }
+    await act(async () => designer.setTheme(null));
+    for (const cssVariable of Object.values(ThemeTokens)) {
+      expect(host.style.getPropertyValue(cssVariable)).toBe('');
+    }
+    expect(designer.getTheme()).toEqual(defaults);
+    expect(host.style.getPropertyValue('--sjs-color-foreground')).toBe('');
+    expect(host.style.getPropertyValue('--sjs-border-radius-m')).toBe('');
+    expect(shell.style.color).toBe('rgb(17, 34, 51)');
   });
 
   it('ignores theme updates after destroy', async () => {

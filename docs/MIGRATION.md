@@ -189,6 +189,50 @@ colours/geometry match the paired gates in `apps/compare` /
 `apps/designer-compare`; if you override internal `.gc-*` classes, diff against
 the running pages before shipping.
 
+### Designer theme (STD-05)
+
+The three Designer CSS URLs above still work; they now carry identical structural
+CSS and workbook preview styles, with no light/dark chrome palette. The core
+spreadsheet CSS and workbook theme remain independent.
+
+Before:
+
+```ts
+designer.setTheme({ colorBrandBackground: '#217346', colorForeground: '#242424' });
+```
+
+After, for the standalone Designer:
+
+```ts
+designer.setConfigProviderTheme({ token: { colorPrimary: '#217346', colorText: '#242424' } });
+```
+
+For the React wrapper, use the consumer provider:
+
+```tsx
+import { ConfigProvider, theme } from 'antd';
+import { Designer } from '@opensheets/spread-sheets-designer-react';
+
+<ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#217346' } }}>
+  <Designer />
+</ConfigProvider>
+```
+
+Precedence is the whole effective consumer theme (when defined), then the
+imperative `setConfigProviderTheme` theme, then Ant Design defaults. The wrapper
+synchronizes the consumer channel separately; removing the consumer theme restores
+the imperative configuration. Neither operation changes workbook formatting.
+
+All historical `ITheme` color, radius and shadow keys still round-trip through
+`setTheme` (partial merge; `null` resets) and `getTheme` (copy of historical values).
+Explicit non-default overrides are still written as `ThemeTokens` CSS variables on
+the host for custom extensions. Use the exported `ThemeTokens` names (including
+`--sjs-color-background-2` and its hover/selected variants), rather than the former
+accidental spelling without the hyphen. The old stylesheet fallback defaults and the
+host `data-theme` marker no longer select the built-in UI palette; for extensions
+that need historical defaults, read `getTheme()` rather than global CSS.
+No historical key overrides the built-in Ant Design controls.
+
 ## 5. Lingua italiana (Designer UI in Italian)
 
 The official product ships per-language Designer resource packages

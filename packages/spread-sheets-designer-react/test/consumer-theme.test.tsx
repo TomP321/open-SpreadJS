@@ -6,11 +6,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Designer as DesignerComponent } from '@mescius/spread-sheets-designer';
 import { Designer } from '../lib/main.tsx';
 
+const bridge = vi.hoisted((): { consumerSetter?: (theme?: object) => void } => ({}));
+
 vi.mock('@mescius/spread-sheets-designer', () => ({
   Designer: class {
     destroy = vi.fn();
     setConfig = vi.fn();
     setConfigProviderTheme = vi.fn();
+    setConsumerConfigProviderTheme = bridge.consumerSetter;
   },
 }));
 
@@ -95,5 +98,32 @@ it.each([false, true])('forwards undefined to restore defaults on the same mount
     expect(instance.destroy).not.toHaveBeenCalled();
   } finally {
     act(() => root.unmount());
+  }
+});
+
+it('uses the separate consumer theme channel when the Designer supports it', () => {
+  const root = createRoot(document.createElement('div'));
+  const initialized = vi.fn<(designer: DesignerComponent) => void>();
+  const consumerSetter = vi.fn();
+  bridge.consumerSetter = consumerSetter;
+  const { ConfigContext } = ConfigProvider;
+  function render(consumerTheme?: ThemeConfig) {
+    act(() => root.render(
+      <ConfigContext.Provider value={{ iconPrefixCls: 'anticon', getPrefixCls: (suffix) => suffix ? `ant-${suffix}` : 'ant', theme: consumerTheme }}>
+        <Designer designerInitialized={initialized} />
+      </ConfigContext.Provider>,
+    ));
+  }
+  try {
+    render(light);
+    const instance = initialized.mock.lastCall![0];
+    render(dark);
+    render();
+    expect(consumerSetter.mock.calls).toEqual([[light], [dark], [undefined]]);
+    expect(instance.setConfigProviderTheme).not.toHaveBeenCalled();
+    expect(initialized).toHaveBeenCalledOnce();
+  } finally {
+    act(() => root.unmount());
+    bridge.consumerSetter = undefined;
   }
 });

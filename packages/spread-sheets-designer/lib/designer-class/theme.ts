@@ -22,14 +22,13 @@ export function designerRenderApp(designer: Designer, theme?: DesignerConfigProv
 
 export function designerApplyThemeToHost(designer: Designer): void {
   const state = designerPrivateState(designer);
-  // Only customise tokens that actually differ from the built-in theme: the stylesheet's
-  // `:root` / `[data-theme="dark"]` blocks then keep governing everything the app did not
-  // override, so importing the dark stylesheet (and flipping the theme attribute) darkens
-  // the designer without a JS theme call (TASK 86).
+  // Retain explicit historical host overrides for custom extensions only.
+  // Built-in React surfaces consume ConfigProvider tokens, not this palette.
   const css = themeToCss(state.theme);
   const defaults = themeToCss(defaultTheme);
-  for (const [key, value] of Object.entries(css)) {
-    if (defaults[key] === value) designer.host.style.removeProperty(key);
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    const value = css[key];
+    if (!value || value === defaultValue) designer.host.style.removeProperty(key);
     else designer.host.style.setProperty(key, value);
   }
   designer.host.dataset.theme =

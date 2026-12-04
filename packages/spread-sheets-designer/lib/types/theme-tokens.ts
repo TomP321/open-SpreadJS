@@ -1,3 +1,5 @@
+/** Host CSS variable names retained for custom extensions using the historical ITheme API.
+ * @remarks Built-in Designer controls use Ant Design tokens instead. */
 export enum ThemeTokens {
   colorForeground = "--sjs-color-foreground",
   colorForegroundDisabled = "--sjs-color-foreground-disabled",

@@ -10,6 +10,7 @@
  * `radios-official.json`); this file pins the DOM/CSS rules that implement them.
  */
 import React, { act } from 'react';
+import { ConfigProvider, theme } from 'antd';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
@@ -153,19 +154,28 @@ describe('the trial spinner widget (pageSetup / CF rank / Format Cells Indent)',
   });
 });
 
-describe('dark theme + hover states (batt dark dumps; the light close-hover fix extended)', () => {
-  it('the DARK close button turns RED with a white glyph on hover, exactly like the light one (measured every dialog)', () => {
-    expect(one).toMatch(/\[data-theme="dark"\] \.gc-designer-dialog \.gc-dialog-close:hover[^{]*\{ background: #ff0000; color: #ffffff;[^}]*\}/);
+describe('dark theme and dialog control behaviour', () => {
+  it('the dark dialog close action cancels its template', () => {
+    const designer = fakeDesigner({ title: 'Dark', content: [] });
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(ConfigProvider, { theme: { algorithm: theme.darkAlgorithm } },
+      React.createElement(DialogHost, { designer }))));
+    const close = host.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t152Dialog', false);
   });
-  it('native radios stay computed BLACK inside dark dialogs (the trial dark CSS never reaches them)', () => {
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button { color: #000; }');
+  it('radio choice remains operable under the dark theme', () => {
+    const change = vi.fn();
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(ConfigProvider, { theme: { algorithm: theme.darkAlgorithm } },
+      React.createElement(CustomRadio, { label: 'Choice', checked: false, onChange: change }))));
+    const radio = host.querySelector<HTMLInputElement>('input[aria-label="Choice"]')!;
+    act(() => radio.click());
+    expect(change).toHaveBeenCalledOnce();
   });
-  it('legacy fields darken their stroke on hover; migrated text and numeric editors preserve their bindings', () => {
-    // TASK 152 round 6: the trial's range-picker/search editors (insert-table range, refer-to,
-    // function search) follow the TEXT colour and are excluded from the hover-stroke rule.
-    const excluded = '.gc-dialog-input:where(:not(.gc-template-input)):not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover';
-    expect(one).toContain(`${excluded}, .gc-dialog-select:hover { border-color: var(--sjs-color-stroke-hover); }`);
-    expect(one).toContain(`.gc-designer-container[data-theme="dark"] ${excluded}, .gc-designer-container[data-theme="dark"] .gc-dialog-select:hover { border-color: #757575; }`);
+  it('text and numeric editors preserve their bindings', () => {
     const designer = fakeDesigner({
       title: 'Editors',
       content: [
@@ -197,9 +207,14 @@ describe('dark theme + hover states (batt dark dumps; the light close-hover fix 
     });
     expect(designer.dialog.data.size).toBe(0);
   });
-  it('HOVER beats SELECTED on list rows, light and dark', () => {
-    expect(one).toContain('.gc-dialog-list-item.selected:hover { background: var(--sjs-color-background-hover); }');
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-dialog-list-item.selected:hover { background: #3d3d3d; }');
+  it('selecting a named list row updates the template binding', () => {
+    const designer = fakeDesigner({ title: 'List', content: [
+      { type: 'List', bindingPath: 'choice', items: [{ text: 'First', value: 'a' }, { text: 'Second', value: 'b' }] },
+    ] }, { choice: 'a' });
+    mount(designer);
+    const option = Array.from(host.querySelectorAll<HTMLElement>('[role="option"]')).find((row) => row.textContent === 'Second')!;
+    act(() => option.click());
+    expect(designer.dialog.data.choice).toBe('b');
   });
   it('the parked clipboard textareas compute WHITE with a 1px #767676 border (trial, both themes)', () => {
     expect(ruleFor('.gc-cf-manager-editor, .gc-parked-clipboard-editor')).toContain('border: 1px solid #767676');

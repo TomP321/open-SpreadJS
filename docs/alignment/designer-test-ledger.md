@@ -716,3 +716,36 @@ Nuovo file `packages/spread-sheets-designer/test/culture-display.test.ts`:
 - «formats zoom percentages for the active locale and falls back for unknown locale names»:
   percentuali en-US/fr-FR, nome cultura non BCP 47 e default.
 Nessuna asserzione o fixture preesistente modificata.
+
+## STD-05 — riconciliazione finale dopo integrazione (B5.1–B5.5)
+
+I test di comportamento, tastiera, valori, callback e accessibilità preesistenti restano;
+si eliminano esclusivamente pin CSS dei controlli ora Ant Design. Nessuna soglia,
+skip o scenario drop-in modificati. Elenco (file in `packages/spread-sheets-designer/test/`):
+
+| File / test prima | Asserzione prima → dopo | Motivo |
+| --- | --- | --- |
+| task148-dialog-frame, «the header element itself carries the 14.5px/500 title font» | font 14.5/500 → titolo accessibile del dialogo | Modal antd gestisce la tipografia |
+| task148-dialog-frame, «content and tabs paint the dialog surface» | due background legacy → tab nominato, selezione e contenuto del pannello con binding | Superficie e tab antd |
+| task148-dialog-frame, «the close button keeps the default button font-size» | background, colore, font-size → bottone Close abilitato, cancel una volta | Modal antd |
+| task148-dialog-frame, «dark theme: the close BUTTON computes #000» | colore e stroke dark → Close in ConfigProvider dark, cancel una volta | Modal antd |
+| task148-dialog-frame, «combo field cursor is auto, the 19px dropdown button is pointer and the range picker captures the selection» | cursor/width legacy tolti; selezione, aggiornamento binding, focus, Invio e callback invariati | Combo/Button antd |
+| task148-dialog-frame, «the 16x19 check-box box is NOT pointer-cursor...» | cursor/colore tolti; nomi e filtri disabilitati invariati | Checkbox antd |
+| task148-dialog-frame, «CSS: no background/padding of its own...» | background/stroke/padding/focus legacy → Add Level per nome, aggiunta al binding | Button antd |
+| task148-dialog-frame, «Sort combos expose the three named fields in column order» | pin larghezza custom-select tolto; nome/ordine invariati | Combo antd |
+| task148-dialog-frame, «a disabled check box computes cursor default...» | cursor → click sul filtro Numbers disabilitato non cambia il binding | Checkbox antd |
+| task148-dialog-frame, «Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins» | outline legacy e background select dark tolti; valori, tab-stop, filtri e padding responsivo invariati | Focus/Select antd |
+| task152-dialog-states, «the DARK close button turns RED...» | hover rosso/bianco → Close annulla nel tema dark | Modal antd |
+| task152-dialog-states, «native radios stay computed BLACK...» | colore nero in dark → selezione radio nominata e callback in tema dark | Radio antd |
+| task152-dialog-states, «legacy fields darken their stroke on hover; migrated text and numeric editors preserve their bindings» | due pin hover stroke tolti; tipo password, focus, valori e binding numerici intatti | Input antd |
+| task152-dialog-states, «HOVER beats SELECTED on list rows, light and dark» | due background hover → click su opzione nominata e binding | Listy antd |
+| dialog-close-hover, «turns the close button red with a white glyph in the light theme» | CSS hover/radius/colore → Close nominato cancella in tema light | Modal antd |
+| dialog-close-hover, «message boxes expose an operable named close button; legacy dialog hover is still shipped» | due pin CSS artefatto tolti; close, Escape, OK, focus di ritorno intatti | Modal antd |
+| dialog-close-hover, «out-ranks the Format Cells close-button background rule» | specificità CSS → Close nominato cancella in tema dark | Modal antd |
+| dialog-close-hover, «puts every dialog close button in the header corner at the official size» | geometria 35x34/radius → Close nominato focusabile e operabile light | Modal antd |
+| dialog-close-hover, «draws the X at the official 10px span and bolder on hover» | geometria/hover SVG → Close nominato focusabile e operabile dark | Modal antd |
+| task133-cursor-parity, «remaining legacy ribbon interactive controls use the hand cursor» | sei selettori cursor → azioni Copy e Bold nominate, dispatch esatto | Button/Checkbox antd; altre azioni coperte da ribbon-direct-controls-antd/ribbon-shell-antd/ribbon-combo-controls-antd |
+| task133-cursor-parity, «the undo/redo buttons and the Font Family combo arrow keep the plain arrow» | due cursor legacy → Undo/Redo dispatch e apertura menu Font Family | Button antd |
+| task133-cursor-parity, «the formula-bar splitter is w-resize and the panel bottom handle ns-resize» | identico (tre pin strutturali) | Editor custom, fuori migrazione |
+
+Test aggiunti (non sostituiscono prove preesistenti): `designer-config-provider-theme.test.ts` precedenza consumer → imperativo → default, merge/reset/copia ITheme, variabili host separate dalla shell; wrapper `consumer-theme.test.tsx` prova il nuovo canale separato mantenendo i test originali del bridge precedente.

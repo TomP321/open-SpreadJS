@@ -60,7 +60,15 @@ prefer the narrower `useDesignerControls()` hook over accessing internal UI stat
 | `dist/gc.spread.sheets.designer.cjs` | CommonJS |
 | `dist/gc.spread.sheets.designer.all.min.js` | browser IIFE, installs onto an existing `window.GC` |
 | `dist/gc.spread.sheets.designer.d.ts` / `.d.cts` | type declarations |
-| `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | designer themes |
+| `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | identical structural Designer styles |
+
+The Designer UI uses Ant Design tokens, not the legacy CSS palette. For an
+imperative Designer call `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })`.
+The React wrapper automatically inherits its consumer's effective `ConfigProvider`
+theme; this takes precedence over the imperative configuration, then Ant Design defaults.
+`setTheme` and `getTheme` retain historical theme state and non-default host
+overrides for extensions, but do not theme the built-in Ant Design UI.
+Use the provider's algorithm for dark mode; workbook themes are independent.
 
 Drop-in alias: `{ "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0" }`.
 Licence: MIT (see `LICENSE.md`). Icons and open-source notices: `ICONS.md`.

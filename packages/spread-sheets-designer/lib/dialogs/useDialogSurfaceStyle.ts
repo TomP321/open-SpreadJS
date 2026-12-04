@@ -5,8 +5,8 @@ interface DialogSurfaceStyle extends CSSProperties {
   [variable: `--sjs-${string}`]: string | number;
 }
 
-/** Bridge the remaining template layout CSS to the nearest Ant Design theme.
- * The variables are scoped to the dialog, not written to the Designer host. */
+/** Bridge remaining layout and custom preview CSS to the nearest Ant Design theme.
+ * Variables are scoped to the React shell or dialog body, not the imperative host. */
 export function useDialogSurfaceStyle(): DialogSurfaceStyle {
   const { token } = theme.useToken();
   return {

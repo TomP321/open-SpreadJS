@@ -118,7 +118,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 34/38 item
+Ultimo aggiornamento: 2026-12-04 – Avanzamento: 35/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -160,7 +160,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
 - [x] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2; fix gate: ESM non pre-minificato, 19 pack -9,44%, drop-in 5/5 verdi)
 - [x] CFG-06 – Ripulire confezionamento e build stale (P2; clean Vite al primo passaggio, 19/19 pack riproducibili, gate verdi)
-- [~] STD-05 – Tema e layout da ConfigProvider (P1; token e ponte setConfigProviderTheme integrati, tema del consumer collegato nel wrapper; resta la dismissione del CSS/tema legacy condiviso)
+- [x] STD-05 – Tema e layout da ConfigProvider (P1; palette CSS legacy dismesse, 2527 → 1642 righe; precedenza consumer → setConfigProviderTheme → default antd, API ITheme conservata; gate verdi, eccezioni documentate)
 - [x] STD-06 – Rimuovere useEffect (P1; zero effetti nel Designer; 2 useLayoutEffect motivati nei wrapper; integrato, gate verdi)
 - [x] STD-07 – Suddividere file monolitici (P1; 3751 file sorgente, 86 sopra ~100 righe: dati/generati e classi pubbliche motivate nei file docs/alignment/*-exceptions.md; integrato, gate verdi)
 - [x] STD-08 – Adottare context + hook + componenti (P1; zero classi React, provider/context/hook esportati per wrapper e Designer; integrato, gate verdi)

@@ -1,3 +1,9 @@
+/**
+ * Historical Designer theme values accepted by setTheme and returned by getTheme.
+ * @remarks All keys retain their stored values and explicit host CSS overrides
+ * for custom extensions. They no longer restyle the Ant Design UI; use the
+ * consumer ConfigProvider or setConfigProviderTheme instead.
+ */
 export interface ITheme {
   colorForeground?: string;
   colorForegroundDisabled?: string;

@@ -28,7 +28,7 @@ export const DesignerHost: FC<DesignerHostProps> = (props) => {
     const designer = new DesignerComponent(host, config, undefined, spreadOptions);
     instance.current = designer;
     try {
-      designer.setConfigProviderTheme(consumerTheme);
+      applyConsumerTheme(designer, consumerTheme);
       designerInitialized?.(designer);
       publishDesigner?.(designer);
     } catch (error) {
@@ -48,9 +48,15 @@ export const DesignerHost: FC<DesignerHostProps> = (props) => {
       instance.current.setConfig(config);
     }
     if (instance.current && !sameConsumerTheme(previous.consumerTheme, consumerTheme)) {
-      instance.current.setConfigProviderTheme(consumerTheme);
+      applyConsumerTheme(instance.current, consumerTheme);
     }
   });
 
   return <div ref={handleHost} className={className} style={{ width: '100%', height: '100%', ...styleInfo }}>{children}</div>;
 };
+
+// Earlier compatible Designer peers only expose the original theme bridge.
+function applyConsumerTheme(designer: DesignerComponent, theme?: DesignerConfigProviderTheme): void {
+  if (typeof designer.setConsumerConfigProviderTheme === 'function') designer.setConsumerConfigProviderTheme(theme);
+  else designer.setConfigProviderTheme(theme);
+}

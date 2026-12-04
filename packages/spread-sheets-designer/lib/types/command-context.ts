@@ -57,7 +57,9 @@ export interface IDesignerCommandContext {
     buttons?: MessageBoxButtons,
   ): void;
   closeMessageBox(result: number): void;
+  /** Returns the historical theme state, not Ant Design tokens. */
   getTheme(): ITheme;
+  /** Merges or resets historical host overrides; does not restyle the Ant Design UI. */
   setTheme(theme: Partial<ITheme> | null): void;
   notImplementedPlugin(feature: string): void;
   insertFunctionText(name: string, suffix?: string): void;

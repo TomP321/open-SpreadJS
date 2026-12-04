@@ -1,4 +1,5 @@
 import type { ITheme } from './types.ts';
+import { ThemeTokens } from './types/theme-tokens.ts';
 export type Resources = Record<string, unknown>;
 import { englishResources } from './resources.ts';
 
@@ -53,7 +54,7 @@ export function themeToCss(theme: ITheme): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of themeKeys) {
     const value = theme[key];
-    if (value) out[cssName(key)] = value;
+    if (value) out[ThemeTokens[key]] = value;
   }
   return out;
 }
@@ -74,12 +75,6 @@ export function localizedText(resources: unknown, text: string, subtree: string)
   if (!text) return text;
   const found = getPath(resources, `${subtree}.${uiKey(text)}`);
   return typeof found === 'string' ? found : text;
-}
-
-export function cssName(key: string): string {
-  if (key.startsWith('borderRadius')) return `--sjs-border-radius-${key.slice('borderRadius'.length).toLowerCase()}`;
-  if (key.startsWith('shadow')) return `--sjs-shadow-${key.slice('shadow'.length)}`;
-  return `--sjs-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
 }
 
 /**

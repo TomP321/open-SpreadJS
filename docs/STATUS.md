@@ -10,6 +10,13 @@ The core and Designer expose `GC`, `Spread`, `Data` and `Pivot` in both ESM and
 CommonJS; the existing script-tag `window.GC` remains. Historical default-export
 examples below predate this change; see [MIGRATION.md](MIGRATION.md#2-bundler--module-format-notes).
 
+Current Designer theme contract (STD-05): the three published Designer CSS
+entry points contain the same structural styles and workbook preview data.
+Ant Design UI uses the effective consumer ConfigProvider, then the imperative
+ConfigProvider theme, then Ant Design defaults; the historical ITheme state
+and explicit host CSS overrides are retained for custom extensions.
+See [migration guide](MIGRATION.md#designer-theme-std-05).
+
 ## Charts — TASK 39 part 2 (in progress, 2026-11-15)
 
 Family 1 (stacked / 100%-stacked: columnStacked100, barStacked, barStacked100,

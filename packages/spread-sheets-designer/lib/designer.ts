@@ -282,6 +282,8 @@ export class Designer implements DesignerApi {
   /** Merged resource (label) table the ribbon, dialogs and message boxes resolve against. */
   resources: Record<string, unknown>;
   private theme: ITheme = { ...defaultTheme };
+  private configProviderTheme?: DesignerConfigProviderTheme;
+  private consumerConfigProviderTheme?: DesignerConfigProviderTheme;
   private root: Root;
   readonly sheetHost: HTMLElement;
   private version = 0;
@@ -1369,25 +1371,48 @@ export class Designer implements DesignerApi {
   }
   /**
    * Applies the consumer's Ant Design theme to the Designer's independent React root.
-   * Pass the effective `ConfigProvider.ConfigContext` theme whenever it changes,
-   * or omit it to use Ant Design defaults. Does not change workbook formatting
-   * or the legacy imperative theme returned by `getTheme()`.
+   * Used when no effective consumer ConfigProvider theme is supplied by the React
+   * wrapper. Omit it to restore Ant Design defaults in the standalone Designer.
+   * Does not change workbook formatting or the legacy theme returned by `getTheme()`.
    * @param theme Accepts an Ant Design ThemeConfig, including token and component overrides.
    * @example
    * designer.setConfigProviderTheme({ token: { fontSize: 16 } });
    */
   setConfigProviderTheme(theme?: DesignerConfigProviderTheme): void {
     if (this.disposed) return;
-    this.renderApp(theme);
+    this.configProviderTheme = theme;
+    this.renderApp();
   }
-  private renderApp(theme?: DesignerConfigProviderTheme): void {
-    designerRenderApp(this, theme);
+  /**
+   * Synchronizes the effective theme of the React consumer across the independent root.
+   * A defined consumer theme takes precedence over setConfigProviderTheme.
+   * Passing undefined releases the override and restores the imperative theme or Ant Design defaults.
+   * @param theme Effective consumer ConfigProvider configuration.
+   */
+  setConsumerConfigProviderTheme(theme?: DesignerConfigProviderTheme): void {
+    if (this.disposed) return;
+    this.consumerConfigProviderTheme = theme;
+    this.renderApp();
   }
+  private renderApp(): void {
+    designerRenderApp(this, this.consumerConfigProviderTheme ?? this.configProviderTheme);
+  }
+  /**
+   * Merges historical theme keys; null resets them to their historical defaults.
+   * @remarks ITheme values remain available via getTheme and explicit host CSS
+   * variables for custom extensions. None of these keys drives Ant Design UI
+   * tokens; use ConfigProvider or setConfigProviderTheme for Designer appearance.
+   * @param theme Partial historical theme, or null to reset.
+   */
   setTheme(theme: Partial<ITheme> | null): void {
     this.theme = theme ? { ...this.theme, ...theme } : { ...defaultTheme };
     this.applyThemeToHost();
     this.invalidate();
   }
+  /**
+   * Returns a shallow copy of the historical theme state, not resolved Ant Design tokens.
+   * @remarks Consumer ConfigProvider and imperative ConfigProvider updates leave this state unchanged.
+   */
   getTheme(): ITheme {
     return { ...this.theme };
   }

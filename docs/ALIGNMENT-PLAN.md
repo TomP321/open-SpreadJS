@@ -957,12 +957,17 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [~] in corso (resta la dismissione del CSS/tema legacy condiviso; il resto è integrato e verde)
-- Evidenza: Designer src/theme-default.ts, styles.css e markup custom; core styles/* e temi propri sono parte del contratto drop-in.
+- Stato: [x] fatto e verificato
+- Evidenza: Designer `lib/theme-default.ts`, `lib/styles.css` e markup custom; core `styles/*` e temi propri sono parte del contratto del canvas.
 - Azione: Adottare token, style slot e render prop; sostituire UI con Ant Design, verificare responsive, troncamento e dialog destroyOnHidden.
 - Criterio di accettazione: Verifica tema consumer, resize, dialog e performance; prerequisito approvazione per cambi visuali incompatibili.
 - Dipende da: STD-04
 - Rischi/note: breaking, bump major
+
+- Riconciliazione finale (2026-12-04): `lib/styles.css` 2527 → 1642 righe (−35,0%); colori letterali nelle dichiarazioni, commenti esclusi: 417 → 245 (−41,2%), di cui 382 → 232 hex, 27 → 5 rgb/rgba e 8 → 8 nomi di colore nello spettro H/S. Conteggio per occorrenza (non colori distinti); esclusi `transparent`, `currentColor` e riferimenti a token. Eliminati palette globali/host dark, vecchie regole cromatiche di dialoghi/footer/close/select/radio/spinner, shell/menu, selettori non emessi (verificati in sorgenti/test; preservati classi generate dinamicamente e classi del core) e duplicati esatti del merge. Le tre copie CSS pubblicabili sono rigenerate dal build e identiche al sorgente.
+- Residui espliciti (eccezioni in `docs/ALIGNMENT-EXCEPTIONS.md`): layout flex/grid/posizionamento/overflow, separatori, dimensioni delle superfici specializzate, dock/pannelli core, editor formula e relativo layer sintattico/resize, gallery e campioni stili tabella, named templates, formato numerico negativo, spettro H/S, bordi campione, canvas stampa/padding; textarea clipboard/cell-editor invisibili con colori vincolati da task152. Le variabili UI residue sono alimentate da token nelle superfici React (shell, ribbon, dialoghi), non da fallback statici.
+- Contratto: tema effettivo consumer (intera configurazione, se definita) → `setConfigProviderTheme` → default antd; canale consumer distinto, sincronizzato dal wrapper senza rimontaggio. `setTheme(Partial<ITheme> | null)` / `getTheme(): ITheme` invariati: merge/reset/copia di tutte le chiavi, override non-default sull'host per estensioni (nomi `ThemeTokens`), nessun effetto sui token della UI antd; default storici conservati solo come dati API. Tema workbook/core invariato. Breaking visuale documentato in JSDoc, Unreleased e MIGRATION. Dichiarazioni pubblicate ESM/CJS senza import antd/dayjs/@rc-component (B12). Test B5 ricondotti al comportamento solo per pin di stile migrati, ledger `docs/alignment/designer-test-ledger.md`.
+- Gate sequenziali (2026-12-04): `npm run build`, `npm run typecheck`, `npm run lint` exit 0; rebuild e typecheck Designer exit 0 dopo il mapping delle chiavi ThemeTokens. Test `--maxWorkers=4`: Designer 202 file / 1451 test, Designer React 5 / 11, EN 1 / 2, IT 3 / 125, tutti verdi. Primo run Designer 201/202 file e 1450/1451 test (unico timeout preesistente di 5000 ms in data-dialog-controls/Text to Columns); retry integrale invariato 202/202 e 1451/1451. Nessuna modifica a gate, soglie, timeout, apps/dropin-check o toolchain. Avanzamento: 35/38 verificati.
 
 ### STD-06 – Rimuovere useEffect
 - Categoria: STD
