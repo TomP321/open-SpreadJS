@@ -20,3 +20,4 @@
 - `packages/spread-sheets-shapes/test/addon.test.ts` (110 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
 - `packages/spread-sheets-slicers/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. Le API di slicer e timeline appartengono al core (fuori perimetro docs2), descritte nel README.
 - `packages/spread-sheets-slicers/test/addon.test.ts` (116 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
+- `packages/spread-sheets-tablesheet/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. Le API di TableSheet, DataManager e panel appartengono al core (fuori perimetro docs2), descritte nel README.

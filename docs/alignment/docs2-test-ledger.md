@@ -69,3 +69,8 @@
 - Aggiunto `packages/spread-sheets-slicers/test/public-entry.test.ts` (B11.4):
   - `creates a table slicer and filters worksheet rows through the typed public entry`: entry ESM pubblica senza export, esempio README con tabella dati, caption e larghezza aggiornate, lookup per nome e filtro per sorgente/colonna; valori distinti, filtro e reset con verifica delle righe effettivamente visibili, rimozione.
   - `binds pivot item and timeline slicers to an existing pivot and rejects missing sources`: costruttori effettivi, campi associati, filtro della collection per nome del pivot, diagnostici per sorgente tabella/pivot assente, svuotamento della collection.
+
+## STD-11 — spread-sheets-tablesheet
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-tablesheet/test/public-entry.test.ts` (B11.4):
+  - `binds, sorts and filters a TableSheet through the typed public entry`: entry ESM senza export, creazione tab e binding della vista dell'esempio README, lookup e conteggio tab, record iniziali, ordinamento discendente con query, filtro e reset con valori e conteggi effettivi, rimozione del tab. `View.getRowData` esiste nel runtime ma non è nel tipo pubblico: narrowing esplicito dopo il primo typecheck, nessuna asserzione rimossa.

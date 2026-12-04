@@ -236,7 +236,20 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-slicers`, `npm run typecheck -w @opensheets/spread-sheets-slicers`, `npm test -w @opensheets/spread-sheets-slicers -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 116 (preesistente, intatto), `test/public-entry.test.ts` 66, `lib/browser.ts` 23, `lib/main.ts` 22, `lib/install.ts` 21. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 15 — spread-sheets-tablesheet.
-- [ ] 15 — spread-sheets-tablesheet
+- [x] 15 — spread-sheets-tablesheet (2026-12-04): JSDoc originale del modulo e verifica host, README con peer alias, esempio TypeScript di vista dati associata a una TableSheet, ordinamento e filtro, API principali, vincolo della riga di inserimento, ordine script-tag e migrazione del default import del core. Nessun cambio di firma o comportamento.
+  - Il barrel è side-effect-only (0 export nominati/default); l'add-in verifica il costruttore Workbook, mentre il core implementa TableSheet e DataManager. JSDoc di modulo nel sorgente; le dichiarazioni aggregate ESM/CJS contengono soltanto l'import del peer e `export {};` (verificate entrambe, eccezione registrata).
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-tablesheet/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto, esempio README con tipi del peer e vista dati effettiva |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, costruttori TableSheet e TableSheetPanel, namespace stabile |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 5 test verdi. Un nuovo test di creazione tab, binding, ordinamento e filtro sui record, reset e rimozione del tab; nessun test preesistente modificato. Il primo typecheck del nuovo test segnalava TS2339 per `View.getRowData`, disponibile a runtime ma assente dal tipo pubblicato: narrowing esplicito senza cast, mantenute tutte le asserzioni sui record; README usa la query tipizzata `sheet.sort()` per mostrare l'ordine impostato.
+  - Gate seriali finali exit 0: `npm run build -w @opensheets/spread-sheets-tablesheet`, `npm run typecheck -w @opensheets/spread-sheets-tablesheet`, `npm test -w @opensheets/spread-sheets-tablesheet -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 96 (preesistente, intatto), `test/public-entry.test.ts` 53, `lib/browser.ts` 23, `lib/install.ts` 21, `lib/main.ts` 12. Nessun file di codice >100 righe.
+  - STD-11: tutte le 15 tranche trattate (13 [x], 2 [!] motivati: pivot-addon e reportsheet-addon, in attesa di eventuali risposte). Prossima sessione: AGT-02, tranche 01 — spread-sheets-react, salvo ripresa STD-11 autorizzata dal supervisore.
 
 ## AGT-02
 - [ ] Tutti i 15 workspace sopra elencati (dopo STD-11).
