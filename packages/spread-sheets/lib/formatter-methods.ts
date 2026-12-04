@@ -8,18 +8,18 @@ import { parseDateMethods } from './formatter-parse-date.ts';
 declare module './formatter-general.ts' {
   interface GeneralFormatter {
     /**
-     * Formats a value without changing the source value.
-     * @param value Cell value (dates use local civil time; numeric date values use spreadsheet serials).
-     * @param data Optional output record for conditional colour and display tokens.
-     * @returns Display text; null and undefined become empty strings.
-     * @remarks Partial: unsupported patterns warn once and fall back to general display.
+     * Formatta un valore senza modificare il dato originale.
+     * @param {unknown} value - Valore della cella (le date usano l’ora civile locale; le date numeriche sono seriali del foglio di calcolo).
+     * @param {FormattedData | undefined} [data] - Oggetto di output opzionale per il colore condizionale e i token del testo visualizzato.
+     * @returns {string} - Testo da visualizzare; null e undefined diventano stringhe vuote.
+     * @remarks Parziale: i formati non supportati generano un avviso una sola volta e ripiegano sulla visualizzazione General.
      */
     format(value: unknown, data?: FormattedData): string;
     /**
-     * Reads input in the formatter's culture; blank input returns null and
-     * unrecognised input remains text in General format.
-     * @param input Text to convert.
-     * @param fromSetText True for programmatic cell text assignment (less coercion of dates and booleans).
+     * Interpreta il testo secondo la cultura del formatter.
+     * @param {string} input - Testo da convertire.
+     * @param {boolean | undefined} [fromSetText] - True per assegnare il testo alla cella da codice (meno conversioni di date e booleani).
+     * @returns {unknown} - Valore convertito; null se il testo è vuoto. Un testo non riconosciuto rimane testo con General, altrimenti restituisce null.
      */
     parse(input: string, fromSetText?: boolean): unknown;
   }

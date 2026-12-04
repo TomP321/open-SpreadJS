@@ -14,7 +14,7 @@ const formattingClassSources = {
   'GC.Spread.Sheets.CustomThemeManagerBase': 'features/custom-theme-manager.ts',
 };
 
-/** Original class-level documentation for formatting, culture and theme APIs. */
+/** JSDoc originali delle classi delle API di formattazione, culture e temi. */
 export function formattingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [qualifiedName, file] of Object.entries(formattingClassSources)) {

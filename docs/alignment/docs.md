@@ -1025,10 +1025,23 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
     - `git diff --check`: exit 0. Nessun test modificato, nessun retry delle suite, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
 - [ ] Residuo ripasso 1 — JSDoc di classe Workbook e Worksheet (vincolo asserzioni documentali).
-- [ ] Ripasso aree STD-11 2–31 e skill consumer (AGT-02).
+- [x] Ripasso 2 — formattazione, culture e temi (tranche STD-11 n. 2): 11 sorgenti (718 righe), JSDoc di classi, gallerie e membri non ovvi secondo lo stile aziendale. Solo commenti, firme e comportamento invariati. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. Le descrizioni di dichiarazione di FormatterBase e ThemeColors sono vincolate a stringhe inglesi in `formatting-contract-docs.test.ts`: restano invariate in attesa del supervisore, come il residuo del ripasso 1.
+  - Esito: tradotti i JSDoc di 9 dichiarazioni pubbliche su 11, dei membri di formattazione, culture, temi e manager introdotti nella tranche 2, nonché della mappa documentale. Conservati contenuto, esempi e limitazioni; aggiunti tipi nei tag `@param`/`@returns` e `@throws` per gli errori effettivi. Confronto AST senza commenti identico per tutti i 12 file TypeScript (11 sorgenti e 1 mappa), nessuna firma o comportamento modificati. Nessuna nuova eccezione dimensionale (formatter-base.ts già esentato, 104 righe).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun test modificato, nessun retry delle suite, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
+- [ ] Residuo ripasso 2 — JSDoc di dichiarazione FormatterBase e ThemeColors (vincolo asserzioni documentali).
+- [ ] Ripasso aree STD-11 3–31 e skill consumer (AGT-02).
 
 ## Richieste al supervisore
 Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta, poi recepita nel merge ff18c3dd. Risposte 23:20, 23:40, 23:50 e 00:00: applicate nell’area del ripasso 1, ancora in corso sul resto del core.
 
 
-- [ ] Ripasso italiano: autorizzare il solo aggiornamento delle stringhe attese nei test documentali `*contract-docs.test.ts` (es. `contract-docs.test.ts`, righe 16–17: “Owns the sheets, calculation service” e “Sparse worksheet model” → rispettive traduzioni). Sono asserzioni letterali sui JSDoc, non su comportamento o tipi. Si manterrebbero esattamente le verifiche di selezione, contenuto e AST e il numero di test; senza decisione esplicita i commenti vincolati restano in inglese. Il problema ricorre nelle successive aree.
+- [ ] Ripasso italiano: autorizzare il solo aggiornamento delle stringhe attese nei test documentali `*contract-docs.test.ts` (es. `contract-docs.test.ts`, righe 16–17: “Owns the sheets, calculation service” e “Sparse worksheet model” → rispettive traduzioni). Sono asserzioni letterali sui JSDoc, non su comportamento o tipi. Si manterrebbero esattamente le verifiche di selezione, contenuto e AST e il numero di test; senza decisione esplicita i commenti vincolati restano in inglese. Il problema ricorre nelle successive aree: nel ripasso 2 anche `formatting-contract-docs.test.ts` (righe 20–21, “Extensible formatter constructor” e “Shared built-in colour palettes”) vincola i commenti di dichiarazione di FormatterBase e ThemeColors. Nessuna risposta disponibile al momento; i quattro commenti restano invariati.

@@ -16,9 +16,9 @@ const months = [
   '',
 ];
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-/** Mutable regional data for formatting numbers, dates and text; fresh instances have independent settings. */
+/** Impostazioni locali modificabili per formattare numeri, date e testo; ogni nuova istanza ha impostazioni indipendenti. */
 export class CultureInfo {
-  /** Calendar names and date/time patterns; weekday arrays start on Sunday. */
+  /** Nomi del calendario e formati di data e ora; gli array dei giorni della settimana iniziano dalla domenica. */
   DateTimeFormat: DateCulture = {
     abbreviatedDayNames: days.map((d) => d.slice(0, 3)),
     abbreviatedMonthNames: months.map((m) => m.slice(0, 3)),
@@ -39,20 +39,20 @@ export class CultureInfo {
   };
   displayName = '';
   /**
-   * Character-equivalence pairs stored as `"pair<->base"` strings.
-   * @remarks Partial: metadata populated for ja-JP; not a general text-normalization service.
+   * Coppie di caratteri equivalenti, memorizzate come stringhe `"pair<->base"`.
+   * @remarks Parziale: metadati valorizzati per ja-JP; non è un servizio di normalizzazione generica del testo.
    */
   equalCharacters: string[] | undefined = undefined;
-  /** @remarks Partial: optional writing-system hint, stored but not populated by built-in cultures. */
+  /** @remarks Parziale: indicazione opzionale del sistema di scrittura, memorizzata ma non valorizzata dalle culture predefinite. */
   fontScriptCode?: string;
   /** Trial runtime fields of every core culture instance (probe `culture8`). */
   instanceType = 'CultureInfo';
   TimelineDateOrder: number[] = [2, 3, 1];
   TimelineDateSuffix: Record<string, string> = { year: '', quarter: '', month: '', date: '' };
   id = -1;
-  /** Maps local number-format identifiers to pattern strings. */
+  /** Associa gli identificativi locali dei formati numerici alle rispettive stringhe di formato. */
   LocalNumberFormat: Record<number, string> = {};
-  /** Separators, currency symbol and other numeric formatting settings. */
+  /** Separatori, simbolo della valuta e altre impostazioni dei formati numerici. */
   NumberFormat: NumberCulture = {
     currencyDecimalSeparator: '.',
     currencyGroupSeparator: ',',
@@ -64,14 +64,14 @@ export class CultureInfo {
     arrayGroupSeparator: ';',
     dbNumber: {},
   };
-  /** Regional paper-size identifier stored as culture metadata. */
+  /** Identificativo regionale del formato carta, memorizzato nei metadati della cultura. */
   paperKind = 1;
-  /** Named groups of regional format patterns. */
+  /** Gruppi di formati regionali identificati per nome. */
   predefinedFormats: Record<string, unknown> = {};
-  /** Characters used as line-breaking hints in regional text settings. */
+  /** Caratteri usati come indicazioni per andare a capo nelle impostazioni locali del testo. */
   TextFormat = { lineBreakingChar: [' ', '-'] };
   private cultureId = '';
-  /** Built-in culture name; empty for a fresh custom instance. */
+  /** Restituisce il nome della cultura predefinita; stringa vuota per una nuova istanza personalizzata. */
   name(): string {
     return this.cultureId;
   }

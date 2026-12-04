@@ -1,8 +1,8 @@
 import type { CultureInfo } from './culture-info.ts';
 
 /**
- * Shared registry of formatting cultures and associated UI resources across workbooks.
- * English (US), Japanese and Italian are available in core; other cultures need registration.
+ * Registro delle culture di formattazione e delle relative risorse UI, condiviso fra tutti i workbook.
+ * Il core include inglese (US), giapponese e italiano; per usare altre culture devi registrarle.
  * @example
  * const culture = GC.Spread.Common.CultureManager.getCultureInfo('it-IT');
  */
@@ -18,7 +18,7 @@ export class CultureManager {
   private static languages = new Map<string, object>();
   /** Bumped on every registration so the string cache in `localization.ts` drops stale resources. */
   private static generation = 0;
-  /** Registers or replaces a culture and its resource object under a case-insensitive name. */
+  /** Registra o sostituisce una cultura e il relativo oggetto di risorse, senza distinguere maiuscole e minuscole nel nome. */
   static addCultureInfo(name: string, culture: CultureInfo, language: object = {}): void {
     this.cultures.set(name.toLowerCase(), culture);
     this.languages.set(name.toLowerCase(), language);
@@ -27,8 +27,11 @@ export class CultureManager {
   /** @internal how many times a culture was (re)registered — resource packages loaded late must take effect. */
   static _cultureGeneration(): number { return this.generation; }
   /**
-   * Reads or sets the global active culture. Unknown names throw; the force flag
-   * is currently ignored. Registration does not automatically change this selection.
+   * Legge o imposta la cultura attiva a livello globale. Registrare una cultura non la rende automaticamente attiva.
+   * @param {string | undefined} [name] - Nome della cultura da attivare. Se omesso, legge quella corrente.
+   * @param {boolean} [_force] - Flag attualmente ignorato.
+   * @returns {string} - Nome della cultura attiva.
+   * @throws se il nome della cultura non è registrato.
    */
   static culture(name?: string, _force = false): string {
     if (name !== undefined) {
@@ -41,17 +44,17 @@ export class CultureManager {
     }
     return this.current;
   }
-  /** Looks up by name (case-insensitive) or numeric id; returns null if absent. Defaults to the active culture. */
+  /** Cerca una cultura per nome (senza distinguere maiuscole e minuscole) o ID numerico; restituisce null se assente. Di default cerca la cultura attiva. */
   static getCultureInfo(name: string | number = this.current): CultureInfo {
     return ((typeof name === 'number'
       ? [...this.cultures.values()].find((c) => c.id === name)
       : this.cultures.get(String(name).toLowerCase())) ?? null)!;
   }
-  /** Returns the registered resource object, or an empty object for an unknown name. */
+  /** Restituisce l’oggetto di risorse registrato, oppure un oggetto vuoto se il nome non è noto. */
   static getLanguage(name: string): object {
     return this.languages.get(name.toLowerCase()) ?? {};
   }
-  /** Returns resources for the requested culture, defaulting to the active culture. */
+  /** Restituisce le risorse della cultura richiesta; se non specifichi il nome, usa quella attiva. */
   static getResources(name = this.current): object {
     return this.getLanguage(name);
   }

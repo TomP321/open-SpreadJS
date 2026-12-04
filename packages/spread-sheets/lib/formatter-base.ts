@@ -1,23 +1,23 @@
 import { instanceProperties } from './not-implemented.ts';
 
-/** Instance surface of `GC.Spread.Formatter.FormatterBase`. */
+/** Interfaccia delle istanze di `GC.Spread.Formatter.FormatterBase`. */
 export interface FormatterBase {
-  /** Format string this formatter was built with. */
+  /** Stringa di formato con cui è stato creato il formatter. */
   formatCached: string | undefined;
-  /** Culture name this formatter localises numbers and dates with. */
+  /** Nome della cultura usata dal formatter per localizzare numeri e date. */
   cultureName: string | undefined;
-  /** Type name used when the formatter is serialised; the base answers `''`. */
+  /** Nome del tipo usato nella serializzazione del formatter; la classe base restituisce `''`. */
   typeName: string;
-  /** Reads the stored pattern, or undefined if unset. Passing a value does not change it. */
+  /** Legge il formato memorizzato, oppure undefined se non impostato. Passare un valore non lo modifica. */
   formatString(): string | undefined;
   formatString(value: string): string | undefined;
-  /** Subclass hook; the base returns null for every input. */
+  /** Metodo da ridefinire nelle sottoclassi; la classe base restituisce null per qualsiasi valore in ingresso. */
   format(obj: unknown, options?: Record<string, unknown>): string | null;
-  /** Subclass hook; the base returns null for every string. */
+  /** Metodo da ridefinire nelle sottoclassi; la classe base restituisce null per qualsiasi stringa. */
   parse(text: string): unknown;
-  /** Serialises the formatter's own data fields. */
+  /** Serializza i campi dati propri del formatter. */
   toJSON(): Record<string, unknown>;
-  /** Copies the fields of a serialised formatter onto this instance. */
+  /** Copia i campi di un formatter serializzato in questa istanza. */
   fromJSON(settings: Record<string, unknown> | undefined): void;
 }
 /**

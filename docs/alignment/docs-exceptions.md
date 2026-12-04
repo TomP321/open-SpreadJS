@@ -150,3 +150,7 @@
 
 - `lib/features/charts/collection.ts`: 96 → 111 righe esclusivamente per JSDoc, eccezione documentale B11. `chart.ts` era già eccezione STD-07; `generated/enums.ts` resta catalogo esentato.
 - Limiti documentati, non corretti: combo non costruibile; i cambi manuali delle serie possono invalidare i getter range/tipo e impediscono lo switch dell'orientamento. Il getter legenda stock può lanciare; axes resetta override numerici e non rende inversione, crossing o varianti dei tick; display units, pattern fill, direzione/sottolineatura testo e date stepping non implementati. Le posizioni label sono normalizzate per famiglia, le opzioni false chart-level non cancellano quelle true; connected e gaps non si distinguono nel lettore numerico. I flag hidden/NA e animation, gli stili hover/format override e la callback per grafici non supportati non attivano il comportamento associato. getFormula/setFormula sono no-op, getHost non disponibile; i grafici box-whisker, pareto e map hanno fallback semplificato. Nessuna modifica di comportamento.
+
+## Ripasso italiano, tranche 2
+
+- `lib/formatter-base.ts` (dichiarazione FormatterBase) e `lib/theme-gallery.ts` (dichiarazione ThemeColors): JSDoc inglesi conservati temporaneamente per le asserzioni letterali di `test/formatting-contract-docs.test.ts` (righe 20–21). Richiesta di autorizzazione già aperta nel registro della traccia; non sono stati toccati i test. Nessuna nuova eccezione dimensionale.

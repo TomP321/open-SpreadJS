@@ -4,8 +4,8 @@ import { ownMembers } from './not-implemented.ts';
 import { installFormatterMethods } from './formatter-methods.ts';
 
 /**
- * Converts cell values to display text and parses edited text using spreadsheet
- * format patterns and the selected culture. A missing pattern means General.
+ * Converte i valori delle celle in testo da visualizzare e interpreta il testo modificato, usando
+ * i formati del foglio di calcolo e la cultura selezionata. Se non specifichi il formato, usa General.
  * @example
  * const formatter = new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US');
  * formatter.format(3); // '3.00'
@@ -21,9 +21,9 @@ export class GeneralFormatter extends FormatterBase {
   private get pattern(): string {
     return this.formatCached || 'General';
   }
-  /** Reads the current pattern; passing a string replaces it and returns this formatter. */
+  /** Legge il formato corrente; passando una stringa lo sostituisce e restituisce il formatter stesso. */
   formatString(): string;
-  /** An empty pattern resets formatting to General. */
+  /** Una stringa di formato vuota ripristina il formato General. */
   formatString(value: string): this;
   formatString(value?: string): string | this {
     if (value === undefined) return this.pattern;

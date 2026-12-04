@@ -17,7 +17,7 @@ export function staticThemeTable<T>(): Record<string, T> {
 }
 
 /**
- * Shared built-in themes keyed by gallery name. Most entries serialize to their
- * name; Default serializes its full palette and font record. Create a separate theme for custom settings.
+ * Temi predefiniti e condivisi, indicizzati per nome nella galleria. La maggior parte viene serializzata con il proprio
+ * nome; Default serializza l’intera palette e i font. Crea un tema separato per le tue personalizzazioni.
  */
 export const Themes: Record<string, Theme> = staticThemeTable();

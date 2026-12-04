@@ -2,9 +2,9 @@ import type { Workbook } from '../workbook.ts';
 import type { TableTheme } from './table-style.ts';
 
 /**
- * Base registry for named custom themes. Obtain a concrete manager from a
- * workbook rather than constructing this class (direct construction throws).
- * Theme names are matched case-insensitively.
+ * Registro di base dei temi personalizzati identificati per nome. Usa un manager concreto
+ * del workbook invece di istanziare questa classe direttamente. I nomi dei temi non distinguono maiuscole e minuscole.
+ * @throws se si istanzia direttamente la classe.
  * @example
  * const manager = workbook.customTableThemes;
  * manager.add('MyTableTheme');
@@ -20,25 +20,25 @@ export class CustomThemeManagerBase<T extends { name(value?: string): unknown } 
   _themes(): Map<string, T> {
     return this.themes;
   }
-  /** Stores a named theme; returns undefined for an empty or already registered name. */
+  /** Memorizza un tema identificato per nome; restituisce undefined se il nome è vuoto o già registrato. */
   add(theme: T): T | undefined {
     const name = String(theme?.name?.() ?? '');
     if (!name || this.themes.has(name.toLowerCase())) return undefined;
     this.themes.set(name.toLowerCase(), theme);
     return theme;
   }
-  /** Returns a new array containing the stored theme objects. */
+  /** Restituisce un nuovo array contenente gli oggetti dei temi memorizzati. */
   all(): T[] {
     return [...this.themes.values()];
   }
-  /** Returns the stored theme, or undefined if absent. */
+  /** Restituisce il tema memorizzato, oppure undefined se assente. */
   get(name: string): T | undefined {
     return this.themes.get(String(name).toLowerCase());
   }
   remove(name: string): void {
     this.themes.delete(String(name).toLowerCase());
   }
-  /** Replaces a stored theme; the new theme is kept under its own name. */
+  /** Sostituisce un tema memorizzato; il nuovo tema viene registrato con il proprio nome. */
   update(oldThemeName: string, newTheme: T): void {
     this.themes.delete(String(oldThemeName).toLowerCase());
     const name = String(newTheme?.name?.() ?? '');

@@ -6,9 +6,9 @@ import { schemeMethods } from './theme-scheme-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
 /**
- * Palette of twelve theme colours. Unspecified slots are transparent.
- * Colour accessors read channel records (alpha and RGB on a 0–255 scale) or
- * accept a channel record or CSS colour string. Resolve named references with getColor.
+ * Palette di dodici colori del tema. I colori non specificati sono trasparenti.
+ * I metodi di accesso restituiscono oggetti con i canali del colore (alpha e RGB da 0 a 255) o
+ * accettano un oggetto con i canali o una stringa CSS. Usa getColor per risolvere i riferimenti per nome.
  */
 export class ColorScheme {
   private _name: string;

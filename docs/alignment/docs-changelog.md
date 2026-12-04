@@ -37,3 +37,5 @@
 - Core (AGT-02): skill consumer `skills/spread-sheets/SKILL.md` nel pacchetto npm, con setup, lifecycle, API principali, formule, batch, JSON, add-on, I/O e wrapper React. Prima: nessuna skill distribuita; dopo: guida disponibile direttamente nel pacchetto installato. API e import invariati, nessuna migrazione; gli esempi usano gli export esistenti.
 
 - Core: localize the README and the entry-point, model and cell-access JSDoc in Italian, following the company documentation style. Before/after: `import { GC } from '@opensheets/spread-sheets'; new GC.Spread.Sheets.Workbook()` → the same API with Italian usage guidance. No signature, behavior or migration change.
+
+- Core: localize formatting, culture and theme JSDoc in Italian, including parameter types, return values and documented limits. Before/after: `new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US')` → the same API with Italian usage guidance. No signature, behavior or migration change.

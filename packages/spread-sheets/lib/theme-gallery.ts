@@ -14,7 +14,7 @@ export const ThemeColors: Record<string, ColorScheme> = staticThemeTable();
 for (const name of COLOR_SCHEME_ORDER)
   ThemeColors[name] = new ColorScheme(name, ...COLOR_DATA[name]);
 
-/** Shared built-in font schemes keyed by gallery name. Create a separate font scheme for custom settings. */
+/** Schemi di font predefiniti e condivisi, indicizzati per nome nella galleria. Crea uno schema separato per le tue personalizzazioni. */
 export const ThemeFonts: Record<string, ThemeFont> = staticThemeTable();
 for (const name of FONT_SCHEME_ORDER)
   ThemeFonts[name] = new ThemeFont(name, FONT_DATA[name][0], FONT_DATA[name][1]);
