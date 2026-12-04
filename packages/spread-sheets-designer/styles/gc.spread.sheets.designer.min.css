@@ -1426,16 +1426,8 @@
 .gc-designer-context-menu-tab .gc-designer-context-arrow { border: 0; width: 4px; height: 7px; background: #000; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translate(2px, 0.5px); }
 .gc-designer-context-menu-tab { border-radius: 0; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox input { width: 16px; height: 16px; }
-.gc-designer-dialog[data-template="tabColorDialog"] { width: 338px; height: 362px; min-height: 362px; }
-.gc-designer-dialog[data-template="tabColorDialog"] .gc-dialog-content { padding: 10px 16px; }
-.gc-tab-color-palette { display: flex; gap: 30px; margin-left: 17px; }
 .gc-tab-color-spectrum { width: 200px; height: 160px; cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
-.gc-tab-color-lightness { width: 10px; height: 160px; cursor: pointer; }
-.gc-tab-color-fields { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; }
-.gc-tab-color-fields label { display: flex; align-items: center; justify-content: space-between; width: 180px; height: 28px; }
-.gc-tab-color-fields input { width: 110px; height: 24px; }
-.gc-tab-color-preview { width: 65px; text-align: center; }
-.gc-tab-color-preview div { height: 25px; border: 1px solid #aaa; }
+.gc-tab-color-editor .gc-tab-color-lightness { height: auto; align-self: stretch; }
 
 /* Tab menu submenus (SheetTab Position, Tab Color) overflow the menu box. */
 .gc-designer-context-menu-tab { overflow: visible; }

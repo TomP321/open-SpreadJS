@@ -331,3 +331,11 @@
   `nameManagerDialogTemplate`, i binding `filter`, `sort`, `selected`,
   i valori live del workbook, la tastiera e il ritorno al medesimo dialogo
   dopo New/Edit/Delete. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** More Colors usa Input, Slider, Flex e Typography
+  Ant Design per i tre editor RGB, il lightness e le relative anteprime.
+  Prima: campi HTML e slider disegnato; dopo: componenti tematizzabili dal
+  consumer, spettro H/S indipendente e aggiornamento live al click/drag.
+  Restano il template `tabColorDialog`, i binding `red`, `green`, `blue`
+  (stringhe per edit manuale, numeri per il picker), `pickerSelected`,
+  i valori vuoti e i nomi accessibili. Nessuna migrazione consumer.

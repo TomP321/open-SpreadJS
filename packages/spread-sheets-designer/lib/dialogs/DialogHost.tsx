@@ -28,6 +28,7 @@ import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumns
 import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTableOptionsBody, PivotGroupingBody, ValueFieldSettingsBody, CalculatedFieldBody, CalculatedItemBody, ReportFilterPagesBody, SolveOrderBody } from '../pivot-dialogs.tsx';
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { NameManager } from './NameManager.tsx';
+import { TabColorEditor } from './TabColorEditor.tsx';
 import { CustomRadioGroup } from './custom-widgets.tsx';
 import { DialogOptionList } from './DialogOptionList.tsx';
 import { FormatTabStrip } from './FormatTabStrip.tsx';
@@ -531,41 +532,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
   }
 }
 
-export function TabColorEditor({ designer, data, update }: { designer?: Designer; data: Record<string, unknown>; update: (path: string, value: unknown) => void }): React.ReactElement {
-  const [hsl, setHsl] = useState({ h: 0, s: 0, l: 1 });
-  const rgb = ['red', 'green', 'blue'].map((key) => Math.max(0, Math.min(255, Number(data[key]) || 0)));
-  const color = ['red', 'green', 'blue'].every((key) => data[key] === '') ? 'transparent' : `rgb(${rgb.join(',')})`;
-  const select = (next: typeof hsl): void => {
-    setHsl(next);
-    update('pickerSelected', true);
-    const chroma = (1 - Math.abs(2 * next.l - 1)) * next.s;
-    const sector = next.h * 6;
-    const x = chroma * (1 - Math.abs(sector % 2 - 1));
-    const channels = sector < 1 ? [chroma, x, 0] : sector < 2 ? [x, chroma, 0] : sector < 3 ? [0, chroma, x] : sector < 4 ? [0, x, chroma] : sector < 5 ? [x, 0, chroma] : [chroma, 0, x];
-    channels.forEach((channel, index) => update(['red', 'green', 'blue'][index], Math.round((channel + next.l - chroma / 2) * 255)));
-  };
-  return <div className="gc-tab-color-editor">
-    <div className="gc-tab-color-palette"><div className="gc-tab-color-spectrum" aria-label={dh(designer, 'colorSpectrum', "Color spectrum")} onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)} onPointerMove={(event) => {
-      if (!(event.buttons & 1)) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      select({ ...hsl, h: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), s: Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)) });
-    }} onClick={(event) => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      select({ ...hsl, h: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), s: Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)) });
-    }} /><div className="gc-tab-color-lightness" role="slider" aria-label={dh(designer, 'lightness', "Lightness")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hsl.l * 100)} style={{ background: `linear-gradient(to bottom, white, hsl(${hsl.h * 360} ${hsl.s * 100}% 50%), black)` }} onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)} onPointerMove={(event) => {
-      if (!(event.buttons & 1)) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      select({ ...hsl, l: Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)) });
-    }} onClick={(event) => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      select({ ...hsl, l: Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)) });
-    }} /></div>
-    <div className="gc-tab-color-fields">
-      <div>{['red', 'green', 'blue'].map((key, index) => { const caption = dh(designer, key, key[0].toUpperCase() + key.slice(1)); return <label key={key}>{caption}: <input type="number" min="0" max="255" aria-label={`${caption}:`} value={data[key] === '' ? '' : rgb[index]} onChange={(event) => { update('pickerSelected', false); update(key, event.target.value); }} /></label>; })}</div>
-      <div className="gc-tab-color-preview">{dh(designer, 'newColor', "New")}<div style={{ background: color }} /><div />{dh(designer, 'currentColor', "Current")}</div>
-    </div>
-  </div>;
-}
+export { TabColorEditor } from './TabColorEditor.tsx';
 
 function UnhideSheetList({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string, value: unknown) => void }): React.ReactElement {
   const names = data.names as string[];

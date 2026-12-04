@@ -330,3 +330,15 @@ Nuovo `test/name-manager-controls.test.ts`: due prove DOM sul DialogHost con wor
 - Colonne Value, ordinamento crescente/decrescente e binding sort, frecce e selezione, focus iniziale, Enter per New/Edit, click Edit/Delete e mancata chiusura del dialogo.
 - Filtro con placeholder, Escape senza commit, scelta tastiera Workbook/Clear, aggiornamento delle righe dopo modifica dei nomi live.
 Il primo mirato ha evidenziato che il sorter integrato di Table imposta aria-label=Name (invece di Name sort) e tabindex=0; sostituito con l'hook pubblico onHeaderCell e controlli Ant Design per mantenere l'ordine di Tab e il nome accessibile, non adattata l'asserzione. Retry nuovo file 2/2. Nessun cambio di test workbook, API, gate, soglie o setup.
+
+### STD-04 — tranche 40 (famiglia More Colors)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/tab-color-editor.test.ts` — starts with empty channels and selects a color using lightness and spectrum | Slider individuato per classe CSS e click/pointermove sulla superficie; spettro individuato per classe | Slider individuato dal ruolo e nome Lightness (root per la geometria jsdom); spettro dal nome Color spectrum; mousedown/mouseup e drag effettivo sul handle con mousemove di documento. Le asserzioni su campi vuoti, rosso, ciano e nero restano identiche e quella sul nero precede il mouseup. | B5.2: diversa struttura e interazione DOM del controllo Ant Design, stessa verifica del comportamento anche durante il drag. |
+
+Due nuove prove nello stesso file: conversione HSL in RGB (sei settori, wrap,
+arrotondamento, bianco/nero/grigio) e digitazione dei tre canali con valori
+stringa, pickerSelected=false, limiti e cancellazione del campo. Mirato
+con `settings-dialog-controls.test.ts`: 2 file, 9 test, exit 0. Nessun altro
+test, setup, scenario, soglia o gate modificato.
