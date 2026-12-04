@@ -5,3 +5,7 @@ export type { SpreadSheetsProp } from './props.ts';
 export type { WorksheetProp } from './props.ts';
 export type { ColumnProp } from './props.ts';
 export type { IEventTypeObj } from './props.ts';
+export { SpreadSheetsContext } from './contexts/SpreadSheetsContext.ts';
+export { SpreadSheetsProvider } from './providers/SpreadSheetsProvider.tsx';
+export type { SpreadSheetsProviderProps } from './providers/SpreadSheetsProvider.tsx';
+export { useSpreadSheets } from './hooks/useSpreadSheets.ts';
