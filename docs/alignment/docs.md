@@ -171,6 +171,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/3 test verdi prima dei gate, nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 882, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 15 — core: slicer di tabelle e pivot, dati e filtri, controlli DOM, stili e manager (14 classi, 4 enum dei namespace Sheets.Slicers e Spread.Slicers). JSDoc originali, limiti effettivi, innesto nei tipi e inventario test; le classi del namespace Pivot verranno trattate separatamente. Baseline: core 282 file/6.815 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
+  - Esito: 18 simboli B11 documentati (14 classi, 4 enum), 13 moduli di libreria modificati solo nei commenti. Precisati indici, filtri, anteprime, eventi, layout, limitazioni di DOM e rendering degli stili. 231 JSDoc in ciascuna dichiarazione ESM/CJS, AST invariato. Tutti i simboli già coperti da test comportamentali; aggiunto 1 file/1 test documentale, nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuta per includere le precisazioni finali dei commenti sui bordi).
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 282 file/6.815 test → 283 file/6.816 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei gate falliti, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 882, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -425,6 +437,24 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Touch.TouchToolStripItem` | `touch.test.ts`, `task101-touch.test.ts` (label, font, callback e visibilità) |
 | `GC.Spread.Sheets.Touch.TouchToolStripSeparator` | `touch.test.ts`, `task101-touch.test.ts` (nomi, aggiunta e gate) |
 | `GC.Spread.Sheets.findControl` | `core46.test.ts`, `dom-control-lookup.test.ts` (lookup workbook esatto, null dopo destroy, esclusione controlli DOM) |
+| `GC.Spread.Sheets.Slicers.CustomSlicerThemeManager` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (registrazione, collisioni, sostituzione, risoluzione) |
+| `GC.Spread.Sheets.Slicers.CustomTimelineThemeManager` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (creazione TimelineStyle e aggiornamento) |
+| `GC.Spread.Sheets.Slicers.DOMTableSlicer` | `slicer-ui.test.ts`, `task102-slicers.test.ts` (proprietà flottanti e riferimenti alla tabella) |
+| `GC.Spread.Sheets.Slicers.ItemSlicer` | `slicer-ui.test.ts`, `task102-slicers.test.ts` (DOM, click, filtri, lifecycle) |
+| `GC.Spread.Sheets.Slicers.Slicer` | `slicer-object.test.ts`, `slicer-ui.test.ts`, `task102-slicers.test.ts` (geometria, eventi, stili, selezione e JSON) |
+| `GC.Spread.Sheets.Slicers.SlicerBorder` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (attributi, clonazione, JSON) |
+| `GC.Spread.Sheets.Slicers.SlicerCollection` | `slicer-object.test.ts`, `task102-slicers.test.ts` (add/get/all/remove, serializzazione) |
+| `GC.Spread.Sheets.Slicers.SlicerStyle` | `slicer-styles.test.ts`, `slicer-object.test.ts` (slot, JSON e risoluzione) |
+| `GC.Spread.Sheets.Slicers.SlicerStyleInfo` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (font, bordi, colori e JSON) |
+| `GC.Spread.Sheets.Slicers.SlicerStyles` | `slicer-styles.test.ts` (factory statiche e istanze indipendenti) |
+| `GC.Spread.Sheets.Slicers.SlicerType` | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (codici e factory per pivot/timeline) |
+| `GC.Spread.Sheets.Slicers.TableSlicerData` | `slicer-data.test.ts` (visibilità, selezione e aggiornamento tabella) |
+| `GC.Spread.Sheets.Slicers.TimelineLevel` | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (livelli della timeline) |
+| `GC.Spread.Sheets.Slicers.TimelineStyle` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (slot e JSON) |
+| `GC.Spread.Sheets.Slicers.TimelineStyles` | `slicer-styles.test.ts` (factory statiche e nomi) |
+| `GC.Spread.Slicers.GeneralSlicerData` | `slicer-data.test.ts`, `task102-slicers.test.ts` (distinti, filtri, aggregati e listener) |
+| `GC.Spread.Slicers.FilteredOutDataType` | `slicer-data.test.ts` (esclusioni per colonna corrente/altra/tutte) |
+| `GC.Spread.Slicers.SlicerAggregateType` | `slicer-data.test.ts` (11 aggregati numerici e conteggi) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -453,6 +483,8 @@ Tranche 12: `scripts/shape-enum-contract-docs.ts` aggiunge 26 nomi qualificati. 
 Tranche 13: `scripts/range-operations-contract-docs.ts` aggiunge 13 nomi qualificati. Le dichiarazioni ESM/CJS contengono 198 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. Anche i 4 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 Tranche 14: `scripts/dom-controls-contract-docs.ts` aggiunge 15 nomi qualificati (cinque lookup distinti per namespace); le dichiarazioni ESM/CJS contengono 213 JSDoc ciascuna, AST identico al contratto privo di commenti inclusi extras e named export. I 10 moduli di libreria modificati hanno AST identico a HEAD precedente.
+
+Tranche 15: `scripts/slicer-contract-docs.ts` aggiunge 18 nomi qualificati, coprendo integralmente GC.Spread.Sheets.Slicers e GC.Spread.Slicers (le classi Pivot restano per altra tranche). Le dichiarazioni ESM/CJS contengono 231 JSDoc ciascuna, AST identico al contratto privo di commenti inclusi extras e named export. I 13 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

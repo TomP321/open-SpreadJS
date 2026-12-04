@@ -5,6 +5,11 @@ import { SlicerStyleInfo } from './style-info.ts';
 /** What a slicer-style slot getter returns: a materialised info, raw JSON or nothing. */
 export type SlicerStyleInfoValue = SlicerStyleInfo | JsonRecord | undefined;
 
+/**
+ * Named appearance with separate slots for header, frame and selected/unselected
+ * item states. A slot read materializes JSON into a mutable SlicerStyleInfo;
+ * an unset slot returns undefined.
+ */
 export class SlicerStyle {
   protected bag: Record<string, unknown> = {};
   protected static keys: readonly string[] = [

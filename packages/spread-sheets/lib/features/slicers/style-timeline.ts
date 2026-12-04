@@ -2,6 +2,10 @@ import type { JsonRecord } from '../../serialization.ts';
 import { SlicerStyleInfo } from './style-info.ts';
 import { type SlicerStyleInfoValue, SlicerStyle } from './style-model.ts';
 
+/**
+ * Slicer appearance specialized for timeline labels, level selector and selected/unselected period blocks.
+ * @remarks Partial rendering: the band painter does not read the selectedTimeBlockSpaceStyle slot.
+ */
 export class TimelineStyle extends SlicerStyle {
   protected static override keys = [
     'wholeSlicerStyle', 'headerStyle', 'selectionLabelStyle', 'timeLevelStyle',

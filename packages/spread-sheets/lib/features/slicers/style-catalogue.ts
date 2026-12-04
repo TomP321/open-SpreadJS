@@ -15,6 +15,7 @@ const TIMELINE_STYLES: Record<string, JsonRecord> = styles.timeline;
 const builtinKey = (family: string, name: string): string =>
   `${family}${name[0]!.toUpperCase()}${name.slice(1)}`;
 
+/** Static built-in slicer style factories (light, dark and other); each call creates a fresh style. */
 export class SlicerStyles {
   constructor() { /* static catalogue */ }
 }
@@ -23,6 +24,7 @@ for (const name of SLICER_NAMES)
   asRecord(SlicerStyles)[name] =
     () => SlicerStyle._fromBuiltin(SLICER_STYLES[builtinKey('SlicerStyle', name)]!);
 
+/** Static built-in timeline style factories (light and dark); returned styles can be customized independently. */
 export class TimelineStyles {
   constructor() { /* static catalogue */ }
 }

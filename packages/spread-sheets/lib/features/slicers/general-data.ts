@@ -15,6 +15,13 @@ import { generalSlicerDataOnColumnNameChanged, generalSlicerDataOnColumnsRemoved
 import { generalSlicerDataOnRowsAdded, generalSlicerDataWalkRangeTables, generalSlicerDataRangeTableStart, generalSlicerDataOnRowsRemoved } from './data-row-mutations.ts';
 import { generalSlicerDataAggregateData } from './data-aggregate.ts';
 
+/**
+ * In-memory row matrix with per-column filters. A row survives only if it
+ * passes every active filter; distinct values are grouped by display text.
+ * @example
+ * const data = new GC.Spread.Slicers.GeneralSlicerData([['West'], ['East']], ['Region']);
+ * data.doFilter('Region', { exclusiveRowIndexes: [0] });
+ */
 export class GeneralSlicerData {
   columnNames: string[];
   data: SlicerCell[][];
@@ -39,7 +46,7 @@ export class GeneralSlicerData {
   /** Re-read the underlying rows (tables/pivots override; the base data is fixed). */
   refresh(): void { /* base model is a snapshot */ }
 
-  /** Trial: item greys out when other columns' filters remove all its rows. */
+  /** @remarks Partial: the base model always returns true; table and pivot models implement the no-data check. */
   hasRowForOtherColumns(_columnName: string, _exclusiveIndex: number): boolean { return true; }
 
   protected exclusive(columnName: string): string[] {
@@ -50,18 +57,22 @@ export class GeneralSlicerData {
     return generalSlicerDataExclusiveIndexOf(this, columnName, rowIndex);
   }
 
+  /** Returns display text in source row order, optionally restricted by a value range (not by active filters). */
   getData(columnName: string, range?: ISlicerRangeConditional): string[] {
     return generalSlicerDataGetData(this, columnName, range);
   }
 
+  /** Unique display texts in first-occurrence order; these positions are the zero-based exclusive indexes. */
   getExclusiveData(columnName: string): string[] {
     return this.exclusive(columnName);
   }
 
+  /** Maps a zero-based exclusive index back to all matching zero-based matrix rows. */
   getRowIndexes(columnName: string, exclusiveRowIndex: number): number[] {
     return generalSlicerDataGetRowIndexes(this, columnName, exclusiveRowIndex);
   }
 
+  /** Maps a zero-based matrix row to its distinct-text index. */
   getExclusiveRowIndex(columnName: string, rowIndex: number): number {
     return this.exclusiveIndexOf(columnName, rowIndex);
   }
@@ -85,10 +96,12 @@ export class GeneralSlicerData {
     return generalSlicerDataGetSelectedIndexes(this, columnName);
   }
 
+  /** Distinct indexes surviving all active filters; the preview argument does not select a separate result. */
   getFilteredIndexes(columnName: string, _isPreview?: boolean): number[] {
     return generalSlicerDataGetFilteredIndexes(this, columnName, _isPreview);
   }
 
+  /** Distinct indexes excluded by the chosen column scope; the preview argument is ignored. */
   getFilteredOutIndexes(columnName: string, filteredOutDataType: number, _isPreview?: boolean): number[] {
     return generalSlicerDataGetFilteredOutIndexes(this, columnName, filteredOutDataType, _isPreview);
   }
@@ -97,10 +110,12 @@ export class GeneralSlicerData {
     return this.filters.get(columnName)?.ranges ? this.filters.get(columnName)!.ranges!.map(r => ({ ...r })) : [];
   }
 
+  /** @remarks Not implemented: always returns an empty array. */
   getFilteredOutRanges(_columnName: string): ISlicerRangeConditional[] {
     return [];
   }
 
+  /** Returns zero-based source row indexes surviving all filters, in ascending order. */
   getFilteredRowIndexes(): number[] {
     return [...this.visibleRows()].sort((a, b) => a - b);
   }
@@ -109,6 +124,7 @@ export class GeneralSlicerData {
     return generalSlicerDataGetFilteredOutRowIndexes(this);
   }
 
+  /** Replaces this column’s filter and notifies listeners; a preview also replaces the previous selection. */
   doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
     generalSlicerDataDoFilter(this, columnName, conditional, isPreview);
   }
@@ -142,6 +158,7 @@ export class GeneralSlicerData {
     return this.listeners;
   }
 
+  /** Coalesces filter notifications until resume; suspension is a flag, not a nesting counter. */
   suspendFilteredEvents(): void {
     this.suspended = true;
   }
@@ -165,10 +182,12 @@ export class GeneralSlicerData {
     generalSlicerDataOnColumnsRemoved(this, colIndex, colCount);
   }
 
+  /** Only the array form updates cell values; both forms notify data listeners without emitting a filter event. */
   onDataChanged(changedDataItems: ISlicerDataItem | ISlicerDataItem[]): void {
     generalSlicerDataOnDataChanged(this, changedDataItems);
   }
 
+  /** Inserts empty matrix rows; with a cached range filter, may throw after insertion and before notification. */
   onRowsAdded(rowIndex: number, rowCount: number): void {
     generalSlicerDataOnRowsAdded(this, rowIndex, rowCount);
   }
@@ -190,6 +209,7 @@ export class GeneralSlicerData {
     this.notifyFiltered(this.inPreview());
   }
 
+  /** Aggregates the source column (not just visible rows), optionally limited by a value range. Unknown codes return zero. */
   aggregateData(columnName: string, aggregateType: number, range?: ISlicerRangeConditional): number {
     return generalSlicerDataAggregateData(this, columnName, aggregateType, range);
   }

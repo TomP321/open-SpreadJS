@@ -2,6 +2,13 @@ import type { JsonRecord } from '../../serialization.ts';
 import { SLICER_BORDER_KEYS, SlicerBorder } from './style-border.ts';
 import { setSlicerStyleFont } from './style-font.ts';
 
+/**
+ * Appearance overrides for one part of a slicer: colors, font and four borders.
+ * Border objects are stored as JSON records.
+ * @remarks Rendering is partial: border width/style and general per-side
+ * strokes are not applied by the canvas slicer painter; font components and text
+ * decoration are retained even where the painter uses a fixed font.
+ */
 export class SlicerStyleInfo {
   private props: JsonRecord = {};
   constructor(
@@ -43,7 +50,7 @@ export class SlicerStyleInfo {
   borderTop(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderTop', value); }
   borderRight(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderRight', value); }
   borderBottom(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderBottom', value); }
-  /** Combined font string; components override it when present. */
+  /** Reads the stored combined font string if present; otherwise composes the individual font fields. */
   font(value?: string | null): string | null | this {
     if (value === undefined) {
       if (typeof this.props.font === 'string') return this.props.font;
@@ -56,6 +63,7 @@ export class SlicerStyleInfo {
   private setFont(font: string | null): void {
     setSlicerStyleFont(this.props, font);
   }
+  /** Copies the supplied border into all four sides. */
   setBorders(border: SlicerBorder): void {
     for (const key of SLICER_BORDER_KEYS) this.props[key] = border.toJSON();
   }

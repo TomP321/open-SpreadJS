@@ -79,3 +79,8 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/dom-controls-contract-docs.test.ts` (1 test): estrazione e innesto dei 15 JSDoc qualificati, lookup per namespace e omonimo estraneo escluso, confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/dom-control-lookup.test.ts` (2 test): lookup NameBox per elemento/id, esclusione dei figli, distinzione da workbook e FormulaEditor, registry condiviso e deregistrazione su dispose; differenza fra host esistente non registrato e id inesistente.
+
+## STD-11 / tranche 15
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/slicer-contract-docs.test.ts` (1 test): estrazione e innesto dei 18 JSDoc qualificati di entrambi i namespace Slicers, esclusione di una classe omonima estranea, confronto AST senza commenti. I 18 simboli sono già coperti da test di comportamento (inventario nel registro).

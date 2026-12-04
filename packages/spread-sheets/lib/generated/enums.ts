@@ -3496,6 +3496,7 @@ export enum ShowScrollTip {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
+/** Selects the target kind when adding a slicer: worksheet table, pivot field or pivot timeline. */
 export enum SlicerType {
 "table" = "table",
 "pivotTable" = "pivot",
@@ -3507,6 +3508,7 @@ export enum SlicerType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
+/** Controls the period granularity displayed by a pivot timeline, from years to days. */
 export enum TimelineLevel {
 "years" = 1,
 "quarters" = 2,
@@ -3775,6 +3777,7 @@ export enum VisualState {
 }
 export namespace Spread {
 export namespace Slicers {
+/** Selects whether excluded distinct values are attributed to this column, other columns or both. */
 export enum FilteredOutDataType {
 "all" = 0,
 "byCurrentColumn" = 1,
@@ -3784,6 +3787,7 @@ export enum FilteredOutDataType {
 }
 export namespace Spread {
 export namespace Slicers {
+/** Selects the numeric reduction over source column values, including count, sum and sample/population statistics. */
 export enum SlicerAggregateType {
 "average" = 1,
 "count" = 2,
