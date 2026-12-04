@@ -6,10 +6,12 @@ copy of the core. Format coverage is partial.
 
 ## Installation
 
-Install the plugin and its `@mescius/spread-sheets` peer using npm aliases for OpenSheets:
+Install the plugin and its peer for the reference `spread-sheets` package using npm aliases for OpenSheets:
+
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-io@npm:@opensheets/spread-sheets-io@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-io package name>@npm:@opensheets/spread-sheets-io@^0.1.0"
 ```
 
 The IO package has no named or default exports. Import it for its side effects
@@ -22,8 +24,8 @@ A headless workbook works without a DOM host; pass a host element to the constru
 if you also need the spreadsheet UI.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-io';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
 const source = new Workbook();
@@ -94,22 +96,24 @@ uses the core's former default export, switch to a named or namespace import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-io';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-io';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-io';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-io';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.io.esm.js` | ESM (side-effect import) |
-| `dist/gc.spread.sheets.io.cjs` | CommonJS (`require('@mescius/spread-sheets-io')`) |
-| `dist/gc.spread.sheets.io.umd.js` | Browser script tag (AMD/CommonJS aware); load core first so global `GC` exists |
-| `dist/gc.spread.sheets.io.d.ts` / `.d.cts` | Type declarations |
+| `dist/<file-prefix>.sheets.io.esm.js` | ESM (side-effect import) |
+| `dist/<file-prefix>.sheets.io.cjs` | CommonJS (`require('@opensheets/spread-sheets-io')`) |
+| `dist/<file-prefix>.sheets.io.umd.js` | Browser script tag (AMD/CommonJS aware); load core first so global `GC` exists |
+| `dist/<file-prefix>.sheets.io.d.ts` / `.d.cts` | Type declarations |
 
 Without loading IO, the file methods are absent at runtime even though the core
 types describe them. Do not import an internal installation helper.

@@ -9,8 +9,10 @@ description: Use when integrating OpenSheets Gantt tabs, installing the Gantt ad
 
 Install the add-in and its core peer using npm aliases:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-ganttsheet@npm:@opensheets/spread-sheets-ganttsheet
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-ganttsheet package name>@npm:@opensheets/spread-sheets-ganttsheet"
 ```
 
 Import the add-in for its side effect. It has no named or default exports.
@@ -18,9 +20,11 @@ It checks for the core's Workbook constructor; the Gantt model, scheduler
 and canvas renderer already live in the core. Repeated imports do not
 create tasks or modify the namespace.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For browser script tags, load the core's
-`dist/gc.spread.sheets.all.min.js` before the add-in's
-`dist/gc.spread.sheets.ganttsheet.min.js`, from their respective alias
+`dist/<file-prefix>.sheets.all.min.js` before the add-in's
+`dist/<file-prefix>.sheets.ganttsheet.min.js`, from their respective alias
 packages. Without the core global the add-in throws a load-order error;
 a namespace missing the workbook constructor produces a warning.
 
@@ -50,8 +54,8 @@ An unbound sheet has a project model but no task grid.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-ganttsheet';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-ganttsheet';
 
 const { Workbook, SheetType, GanttSheet } = GC.Spread.Sheets;
 
@@ -103,14 +107,14 @@ a React Gantt component.
 **Wrong:**
 
 ```ts
-import { GanttSheet } from '@mescius/spread-sheets-ganttsheet';
+import { GanttSheet } from '@opensheets/spread-sheets-ganttsheet';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-ganttsheet';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-ganttsheet';
 const { GanttSheet } = GC.Spread.Sheets;
 ```
 

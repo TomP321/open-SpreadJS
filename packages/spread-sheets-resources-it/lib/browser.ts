@@ -1,5 +1,5 @@
 /**
- * Script-tag entry, built as `dist/gc.spread.sheets.resources.it.min.js` (the
+ * Script-tag entry, built as `dist/<file-prefix>.sheets.resources.it.min.js` (the
  * official resources-package file name). Load recipe: `<script>` the core, then
  * this file — it registers `it-it` (culture + UI strings) on the `window.GC` the
  * core set. CommonJS/AMD consumers of the same file go through the core peer,

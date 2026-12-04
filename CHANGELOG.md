@@ -10,7 +10,7 @@ All notable changes to the OpenSheets packages. The format follows
 
 ### Changed
 
-- **BREAKING (STD-05)**: the three Designer CSS entry points now ship the same structural styles, not a light/dark UI palette. Before: `designer.setTheme({ colorBrandBackground: '#217346' })` or importing `gc.spread.sheets.designer.dark.min.css` styled the Designer chrome. After: `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })` for the standalone Designer, or `<ConfigProvider theme={{ token: { colorPrimary: '#217346' }, algorithm: theme.darkAlgorithm }}><Designer /></ConfigProvider>` for React. The effective consumer theme takes precedence over the imperative theme, followed by Ant Design defaults; `setTheme(Partial<ITheme> | null)` and `getTheme(): ITheme` retain all historical keys, merge/reset semantics and explicit non-default host CSS overrides for extensions, but none of the legacy color, radius or shadow keys restyles the Ant Design UI. Workbook formatting, canvas theme and CSS filenames are unchanged. See [Designer theme migration](docs/MIGRATION.md#designer-theme-std-05).
+- **BREAKING (STD-05)**: the three Designer CSS entry points now ship the same structural styles, not a light/dark UI palette. Before: `designer.setTheme({ colorBrandBackground: '#217346' })` or importing `<file-prefix>.sheets.designer.dark.min.css` styled the Designer chrome. After: `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })` for the standalone Designer, or `<ConfigProvider theme={{ token: { colorPrimary: '#217346' }, algorithm: theme.darkAlgorithm }}><Designer /></ConfigProvider>` for React. The effective consumer theme takes precedence over the imperative theme, followed by Ant Design defaults; `setTheme(Partial<ITheme> | null)` and `getTheme(): ITheme` retain all historical keys, merge/reset semantics and explicit non-default host CSS overrides for extensions, but none of the legacy color, radius or shadow keys restyles the Ant Design UI. Workbook formatting, canvas theme and CSS filenames are unchanged. See [Designer theme migration](docs/MIGRATION.md#designer-theme-std-05).
 
 
 - Minify CommonJS and add-on script-tag builds while preserving the module API names; leave ESM unminified for safe downstream bundling and tree shaking; mark pure internals and the React module entries as tree-shakeable without dropping registration scripts or CSS. Before → after: `import { GC } from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import '@opensheets/spread-sheets-io'` and existing CSS/script-tag URLs retain the same interface, with smaller production bundles and no migration. Explicit imports of the React script-tag now preserve its global registration when bundled.
@@ -111,7 +111,7 @@ from our own catalog).
 ## 0.1.0 (stable) — 2026-12-01
 
 Stable release. Same drop-in story as the RCs: every package replaces its
-`@mescius/spread-sheets*` 19.2.5 counterpart through npm aliases, with the same public
+reference version 19.2.5 counterpart of the same package suffix through npm aliases, with the same public
 `GC` API, export shapes and stylesheet file names. What changed since RC4 is the
 TASK 131–145 hardening sweep — every one of those items was measured against the
 official trial through the public API only (black-box, both sides driven by the same
@@ -301,8 +301,8 @@ official and fixed, each with its own test:
 
 ## 0.1.0 — 2026-11-27
 
-First release. Each package is a drop-in replacement for its `@mescius/spread-sheets*`
-19.2.5 counterpart through npm aliases (see README), with the same public `GC` API,
+First release. Each package is a drop-in replacement for its matching reference package (same suffix) in
+reference version 19.2.5 through npm aliases (see README), with the same public `GC` API,
 export shapes and stylesheet file names. Release candidate 3 was tagged 2026-11-23
 (`debb2e7`, squash of tasks F85–F100); RC4 closed the remaining gaps (tasks F101–F130,
 docs/STATUS.md TASK 101–130).
@@ -472,7 +472,7 @@ Fixes
   Matrix/QR/…), charts (12 standard families + DataCharts, trial-exact chartSpace
   serialization), pivot tables with panel/slicer/timeline integration, GC.Data
   TableView (partial), print/PDF (`Workbook.savePDF` with embedded TrueType subsets,
-  partial), and ESM/CJS/UMD builds plus `styles/gc.spread.sheets.css` and the seven
+  partial), and ESM/CJS/UMD builds plus `styles/<file-prefix>.sheets.css` and the seven
   official theme file names (our own CSS).
 - `@opensheets/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with
   the official wrapper props; React hosts the canvas only.
@@ -491,7 +491,7 @@ Fixes
 - `@opensheets/spread-sheets-designer-resources-en` — English UI resources.
 - Tooling: `pnpm coverage:api` (API-surface report against the official declarations:
   207/207 classes, 1796/1796 methods, 252/252 enums, 1369/1369 declarations),
-  `pnpm dropin:check` (installs packed tarballs under the `@mescius` aliases and runs
+  `pnpm dropin:check` (installs packed tarballs under the reference aliases and runs
   five sample apps), `apps/compare` + `apps/designer-compare` black-box pixel/behaviour
   gates against the official trial, the 1373-case formula oracle.
 

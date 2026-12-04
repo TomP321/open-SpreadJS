@@ -7,11 +7,13 @@ drawing engine, add shapes or modify the workbook. Repeated loading is safe.
 
 ## Installation
 
-Install the add-in together with its `@mescius/spread-sheets` peer using npm
+Install the add-in together with its peer for the reference `spread-sheets` package using npm
 aliases for OpenSheets:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-shapes@npm:@opensheets/spread-sheets-shapes@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-shapes package name>@npm:@opensheets/spread-sheets-shapes@^0.1.0"
 ```
 
 There are no named or default exports from this add-in. Import it for its side
@@ -24,8 +26,8 @@ and remove it. The model can be used without a DOM host. To display the shapes,
 construct the workbook with an HTML host element and destroy it when finished.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 
 const { Workbook, Shapes } = GC.Spread.Sheets;
 const workbook = new Workbook();
@@ -66,28 +68,30 @@ former default export from the core must switch to a namespace or named import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.shapes.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.sheets.shapes.cjs` | CommonJS entry |
-| `dist/gc.spread.sheets.shapes.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.shapes.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.shapes.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.shapes.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.shapes.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.shapes.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For script-tag use, load the OpenSheets core before the add-in:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-shapes/dist/<file-prefix>.sheets.shapes.min.js"></script>
 ```
 
 The browser entry throws a load-order error if the core global is absent. A

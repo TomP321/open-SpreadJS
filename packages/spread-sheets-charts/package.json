@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-charts",
   "version": "0.1.1",
-  "description": "OpenSheets Charts add-in for the spreadsheet workbook, drop-in for the SpreadJS charts add-in.",
+  "description": "OpenSheets Charts add-in for the spreadsheet workbook, drop-in for the reference charts add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.charts.cjs",
   "module": "./dist/gc.spread.sheets.charts.esm.js",

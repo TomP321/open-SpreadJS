@@ -1,7 +1,7 @@
 /**
  * Serialization-mode switch (TASK 75).
  *
- * The reference product ships two builds of the same core: the plain SpreadJS
+ * The reference product ships two builds of the same core: the plain reference component
  * bundle and the one embedded in the Designer. The Designer build serialises
  * more eagerly — every sheet writes its default `printInfo`, the workbook
  * always writes `pivotCaches`, equal relative formula patterns coalesce into

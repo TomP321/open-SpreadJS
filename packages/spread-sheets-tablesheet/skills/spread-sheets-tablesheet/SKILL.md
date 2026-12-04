@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets data-bound table sheets, installing
 Install the add-in and its workbook peer under the aliases used by the
 consumer imports:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-tablesheet@npm:@opensheets/spread-sheets-tablesheet
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-tablesheet package name>@npm:@opensheets/spread-sheets-tablesheet"
 ```
 
 The add-in exports no symbols. Import it for its side effect: it checks
@@ -19,9 +21,11 @@ the shared core's Workbook constructor. The data manager, TableSheet and
 TableSheetPanel already live in the core. Importing the add-in does not
 create tabs, load records or alter a workbook. Repeated loading is safe.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For script tags, load the OpenSheets core's
-`dist/gc.spread.sheets.all.min.js` before the add-in's
-`dist/gc.spread.sheets.tablesheet.min.js`, from their respective alias
+`dist/<file-prefix>.sheets.all.min.js` before the add-in's
+`dist/<file-prefix>.sheets.tablesheet.min.js`, from their respective alias
 packages. Without the core global, the browser entry throws; a namespace
 without the Workbook constructor produces a diagnostic warning.
 
@@ -55,8 +59,8 @@ row count is not the number of visible records.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-tablesheet';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-tablesheet';
 
 const { Workbook, SheetType, TableSheet } = GC.Spread.Sheets;
 
@@ -109,14 +113,14 @@ workbook yourself. This add-in has no React component or provider.
 **Wrong:**
 
 ```ts
-import { TableSheet } from '@mescius/spread-sheets-tablesheet';
+import { TableSheet } from '@opensheets/spread-sheets-tablesheet';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-tablesheet';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-tablesheet';
 const { TableSheet, SheetType } = GC.Spread.Sheets;
 ```
 

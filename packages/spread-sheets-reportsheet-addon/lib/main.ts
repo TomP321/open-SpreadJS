@@ -5,8 +5,8 @@
  * belong to the core, so loading this module does not alter the workbook.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-reportsheet-addon';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-reportsheet-addon';
  * const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
  * const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);
  * workbook.destroy();

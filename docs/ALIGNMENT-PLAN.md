@@ -6,7 +6,7 @@
 - Versione Sensei: non installata / ultima non verificabile sul registry aziendale; copia locale 0.2.0.
 
 ## Sintesi
-Audit fasi 1–4, non esecuzione. 38 item: AGT 2, CFG 7, DEP 14, SEC 2, SENSEI 1, STD 12; P0 1, P1 33, P2 4. Il rischio principale è il cambio del contratto: **vince Sensei** rispetto alla compatibilità SpreadJS, con breaking e bump major esplicitamente accettati. Nomi @opensheets/* invariati, nessun GitHub Packages. Migrazione pnpm → npm workspaces obbligatoria. Nessuna modifica ai gate o al codice nella presente fase. Tutti gli item sono da fare (incluso SENSEI-01, oggi bloccato dal registry).
+Audit fasi 1–4, non esecuzione. 38 item: AGT 2, CFG 7, DEP 14, SEC 2, SENSEI 1, STD 12; P0 1, P1 33, P2 4. Il rischio principale è il cambio del contratto: **vince Sensei** rispetto alla compatibilità col componente di riferimento, con breaking e bump major esplicitamente accettati. Nomi @opensheets/* invariati, nessun GitHub Packages. Migrazione pnpm → npm workspaces obbligatoria. Nessuna modifica ai gate o al codice nella presente fase. Tutti gli item sono da fare (incluso SENSEI-01, oggi bloccato dal registry).
 
 ## Baseline
 Ambiente: Node 20.20.2, pnpm 10.34.7, npm 10.8.2. Comandi consecutivi: pnpm run build, pnpm run lint, pnpm run typecheck, pnpm -r --no-bail test -- --maxWorkers=4, pnpm coverage:api. Nessun visual server avviato.
@@ -35,7 +35,7 @@ apps/designer-compare build: Done
 **lint** – estratto finale:
 ~~~text
 
-> opensheets@0.1.1 lint /home/ubuntu/HDD/spreadjs-refactor
+> opensheets@0.1.1 lint /home/ubuntu/HDD/<refactor-clone>
 > eslint .
 
 ~~~
@@ -71,19 +71,19 @@ apps/designer-compare test: No test files found, exiting with code 0
  ERROR  @opensheets/spread-sheets-designer@0.1.1 test: `vitest run -- --maxWorkers=4`
 Summary: 1 fails, 22 passes
 
-/home/ubuntu/HDD/spreadjs-refactor/packages/spread-sheets-designer:
+/home/ubuntu/HDD/<refactor-clone>/packages/spread-sheets-designer:
  ERROR  @opensheets/spread-sheets-designer@0.1.1 test: `vitest run -- --maxWorkers=4`
 Exit status 1
 ~~~
 
 **coverage** – estratto finale:
 ~~~text
-> opensheets@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor
+> opensheets@0.1.1 coverage:api /home/ubuntu/HDD/<refactor-clone>
 > pnpm --filter @opensheets/compat coverage:api
-> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor/packages/compat
+> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/<refactor-clone>/packages/compat
 > tsx scripts/coverage.ts
 
-> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/spreadjs-refactor/packages/compat
+> @opensheets/compat@0.1.1 coverage:api /home/ubuntu/HDD/<refactor-clone>/packages/compat
 > tsx scripts/coverage.ts
 
 Classes 207/207 (100.0%); methods 1796/1796 (100.0%); enums 252/252 (100.0%); declarations 1369/1369 (100.0%).
@@ -178,43 +178,43 @@ Solo metadati da pack, nessuna lettura di bundle. Per evitare che prepack/postpa
 
 #### Elenco completo file e byte (pack)
 
-**@opensheets/spread-sheets-barcode**: `LICENSE.md` (1080); `README.md` (2160); `dist/gc.spread.sheets.barcode.cjs` (1955); `dist/gc.spread.sheets.barcode.d.cts` (44); `dist/gc.spread.sheets.barcode.d.ts` (44); `dist/gc.spread.sheets.barcode.esm.js` (565); `dist/gc.spread.sheets.barcode.min.js` (1324); `dist/gc.spread.sheets.barcode.umd.js` (1324); `package.json` (1564).
+**@opensheets/spread-sheets-barcode**: `LICENSE.md` (1080); `README.md` (2160); `dist/<file-prefix>.sheets.barcode.cjs` (1955); `dist/<file-prefix>.sheets.barcode.d.cts` (44); `dist/<file-prefix>.sheets.barcode.d.ts` (44); `dist/<file-prefix>.sheets.barcode.esm.js` (565); `dist/<file-prefix>.sheets.barcode.min.js` (1324); `dist/<file-prefix>.sheets.barcode.umd.js` (1324); `package.json` (1564).
 
-**@opensheets/spread-sheets-charts**: `LICENSE.md` (1080); `README.md` (3118); `dist/gc.spread.sheets.charts.cjs` (1903); `dist/gc.spread.sheets.charts.d.cts` (44); `dist/gc.spread.sheets.charts.d.ts` (44); `dist/gc.spread.sheets.charts.esm.js` (513); `dist/gc.spread.sheets.charts.min.js` (1269); `dist/gc.spread.sheets.charts.umd.js` (1269); `package.json` (1535).
+**@opensheets/spread-sheets-charts**: `LICENSE.md` (1080); `README.md` (3118); `dist/<file-prefix>.sheets.charts.cjs` (1903); `dist/<file-prefix>.sheets.charts.d.cts` (44); `dist/<file-prefix>.sheets.charts.d.ts` (44); `dist/<file-prefix>.sheets.charts.esm.js` (513); `dist/<file-prefix>.sheets.charts.min.js` (1269); `dist/<file-prefix>.sheets.charts.umd.js` (1269); `package.json` (1535).
 
-**@opensheets/spread-sheets-designer-react**: `LICENSE.md` (1080); `README.md` (2008); `dist/gc.spread.sheets.designer.react.cjs` (2668); `dist/gc.spread.sheets.designer.react.d.cts` (695); `dist/gc.spread.sheets.designer.react.d.ts` (695); `dist/gc.spread.sheets.designer.react.esm.js` (1003); `dist/gc.spread.sheets.designer.react.js` (4253); `dist/gc.spread.sheets.designer.react.min.js` (2295); `package.json` (1851).
+**@opensheets/spread-sheets-designer-react**: `LICENSE.md` (1080); `README.md` (2008); `dist/<file-prefix>.sheets.designer.react.cjs` (2668); `dist/<file-prefix>.sheets.designer.react.d.cts` (695); `dist/<file-prefix>.sheets.designer.react.d.ts` (695); `dist/<file-prefix>.sheets.designer.react.esm.js` (1003); `dist/<file-prefix>.sheets.designer.react.js` (4253); `dist/<file-prefix>.sheets.designer.react.min.js` (2295); `package.json` (1851).
 
-**@opensheets/spread-sheets-designer-resources-en**: `LICENSE.md` (1080); `README.md` (534); `dist/gc.spread.sheets.designer.resource.en.min.js` (145); `dist/index.cjs` (1525); `dist/index.d.cts` (184859); `dist/index.d.ts` (184859); `dist/index.js` (456); `package.json` (1438).
+**@opensheets/spread-sheets-designer-resources-en**: `LICENSE.md` (1080); `README.md` (534); `dist/<file-prefix>.sheets.designer.resource.en.min.js` (145); `dist/index.cjs` (1525); `dist/index.d.cts` (184859); `dist/index.d.ts` (184859); `dist/index.js` (456); `package.json` (1438).
 
-**@opensheets/spread-sheets-designer-resources-it**: `LICENSE.md` (1080); `README.md` (1816); `dist/gc.spread.sheets.designer.resource.it.min.js` (130717); `dist/index.cjs` (159611); `dist/index.d.cts` (403125); `dist/index.d.ts` (403125); `dist/index.js` (158510); `package.json` (1438).
+**@opensheets/spread-sheets-designer-resources-it**: `LICENSE.md` (1080); `README.md` (1816); `dist/<file-prefix>.sheets.designer.resource.it.min.js` (130717); `dist/index.cjs` (159611); `dist/index.d.cts` (403125); `dist/index.d.ts` (403125); `dist/index.js` (158510); `package.json` (1438).
 
-**@opensheets/spread-sheets-designer**: `LICENSE.md` (1080); `README.md` (1456); `dist/gc.spread.sheets.designer.all.min.js` (4429794); `dist/gc.spread.sheets.designer.cjs` (3553815); `dist/gc.spread.sheets.designer.d.cts` (318947); `dist/gc.spread.sheets.designer.d.ts` (318947); `dist/gc.spread.sheets.designer.esm.js` (3551740); `package.json` (1812); `styles/gc.spread.sheets.designer.dark.min.css` (487844); `styles/gc.spread.sheets.designer.light.min.css` (487844); `styles/gc.spread.sheets.designer.min.css` (487844).
+**@opensheets/spread-sheets-designer**: `LICENSE.md` (1080); `README.md` (1456); `dist/<file-prefix>.sheets.designer.all.min.js` (4429794); `dist/<file-prefix>.sheets.designer.cjs` (3553815); `dist/<file-prefix>.sheets.designer.d.cts` (318947); `dist/<file-prefix>.sheets.designer.d.ts` (318947); `dist/<file-prefix>.sheets.designer.esm.js` (3551740); `package.json` (1812); `styles/<file-prefix>.sheets.designer.dark.min.css` (487844); `styles/<file-prefix>.sheets.designer.light.min.css` (487844); `styles/<file-prefix>.sheets.designer.min.css` (487844).
 
-**@opensheets/spread-sheets-ganttsheet**: `LICENSE.md` (1080); `README.md` (3105); `dist/gc.spread.sheets.ganttsheet.cjs` (1916); `dist/gc.spread.sheets.ganttsheet.d.cts` (44); `dist/gc.spread.sheets.ganttsheet.d.ts` (44); `dist/gc.spread.sheets.ganttsheet.esm.js` (526); `dist/gc.spread.sheets.ganttsheet.min.js` (1286); `dist/gc.spread.sheets.ganttsheet.umd.js` (1286); `package.json` (1585).
+**@opensheets/spread-sheets-ganttsheet**: `LICENSE.md` (1080); `README.md` (3105); `dist/<file-prefix>.sheets.ganttsheet.cjs` (1916); `dist/<file-prefix>.sheets.ganttsheet.d.cts` (44); `dist/<file-prefix>.sheets.ganttsheet.d.ts` (44); `dist/<file-prefix>.sheets.ganttsheet.esm.js` (526); `dist/<file-prefix>.sheets.ganttsheet.min.js` (1286); `dist/<file-prefix>.sheets.ganttsheet.umd.js` (1286); `package.json` (1585).
 
-**@opensheets/spread-sheets-io**: `LICENSE.md` (1080); `README.md` (2156); `THIRD_PARTY_NOTICES.md` (1134); `dist/gc.spread.sheets.io.cjs` (176885); `dist/gc.spread.sheets.io.d.cts` (44); `dist/gc.spread.sheets.io.d.ts` (44); `dist/gc.spread.sheets.io.esm.js` (175140); `dist/gc.spread.sheets.io.min.js` (247358); `dist/gc.spread.sheets.io.umd.js` (247358); `package.json` (1733).
+**@opensheets/spread-sheets-io**: `LICENSE.md` (1080); `README.md` (2156); `THIRD_PARTY_NOTICES.md` (1134); `dist/<file-prefix>.sheets.io.cjs` (176885); `dist/<file-prefix>.sheets.io.d.cts` (44); `dist/<file-prefix>.sheets.io.d.ts` (44); `dist/<file-prefix>.sheets.io.esm.js` (175140); `dist/<file-prefix>.sheets.io.min.js` (247358); `dist/<file-prefix>.sheets.io.umd.js` (247358); `package.json` (1733).
 
-**@opensheets/spread-sheets-languagepackages**: `LICENSE.md` (1080); `README.md` (3344); `dist/gc.spread.calcengine.languagepackages.cjs` (1946); `dist/gc.spread.calcengine.languagepackages.d.cts` (44); `dist/gc.spread.calcengine.languagepackages.d.ts` (44); `dist/gc.spread.calcengine.languagepackages.esm.js` (556); `dist/gc.spread.calcengine.languagepackages.min.js` (1322); `dist/gc.spread.calcengine.languagepackages.umd.js` (1322); `package.json` (1723).
+**@opensheets/spread-sheets-languagepackages**: `LICENSE.md` (1080); `README.md` (3344); `dist/<file-prefix>.calcengine.languagepackages.cjs` (1946); `dist/<file-prefix>.calcengine.languagepackages.d.cts` (44); `dist/<file-prefix>.calcengine.languagepackages.d.ts` (44); `dist/<file-prefix>.calcengine.languagepackages.esm.js` (556); `dist/<file-prefix>.calcengine.languagepackages.min.js` (1322); `dist/<file-prefix>.calcengine.languagepackages.umd.js` (1322); `package.json` (1723).
 
-**@opensheets/spread-sheets-pdf**: `LICENSE.md` (1080); `README.md` (3051); `dist/gc.spread.sheets.pdf.cjs` (1903); `dist/gc.spread.sheets.pdf.d.cts` (44); `dist/gc.spread.sheets.pdf.d.ts` (44); `dist/gc.spread.sheets.pdf.esm.js` (513); `dist/gc.spread.sheets.pdf.min.js` (1266); `dist/gc.spread.sheets.pdf.umd.js` (1266); `package.json` (1504).
+**@opensheets/spread-sheets-pdf**: `LICENSE.md` (1080); `README.md` (3051); `dist/<file-prefix>.sheets.pdf.cjs` (1903); `dist/<file-prefix>.sheets.pdf.d.cts` (44); `dist/<file-prefix>.sheets.pdf.d.ts` (44); `dist/<file-prefix>.sheets.pdf.esm.js` (513); `dist/<file-prefix>.sheets.pdf.min.js` (1266); `dist/<file-prefix>.sheets.pdf.umd.js` (1266); `package.json` (1504).
 
-**@opensheets/spread-sheets-pivot-addon**: `LICENSE.md` (1080); `README.md` (3161); `dist/gc.spread.pivot.pivottables.cjs` (1920); `dist/gc.spread.pivot.pivottables.d.cts` (44); `dist/gc.spread.pivot.pivottables.d.ts` (44); `dist/gc.spread.pivot.pivottables.esm.js` (530); `dist/gc.spread.pivot.pivottables.min.js` (1291); `dist/gc.spread.pivot.pivottables.umd.js` (1291); `package.json` (1594).
+**@opensheets/spread-sheets-pivot-addon**: `LICENSE.md` (1080); `README.md` (3161); `dist/<file-prefix>.pivot.pivottables.cjs` (1920); `dist/<file-prefix>.pivot.pivottables.d.cts` (44); `dist/<file-prefix>.pivot.pivottables.d.ts` (44); `dist/<file-prefix>.pivot.pivottables.esm.js` (530); `dist/<file-prefix>.pivot.pivottables.min.js` (1291); `dist/<file-prefix>.pivot.pivottables.umd.js` (1291); `package.json` (1594).
 
-**@opensheets/spread-sheets-print**: `LICENSE.md` (1080); `README.md` (3117); `dist/gc.spread.sheets.print.cjs` (1904); `dist/gc.spread.sheets.print.d.cts` (44); `dist/gc.spread.sheets.print.d.ts` (44); `dist/gc.spread.sheets.print.esm.js` (514); `dist/gc.spread.sheets.print.min.js` (1269); `dist/gc.spread.sheets.print.umd.js` (1269); `package.json` (1523).
+**@opensheets/spread-sheets-print**: `LICENSE.md` (1080); `README.md` (3117); `dist/<file-prefix>.sheets.print.cjs` (1904); `dist/<file-prefix>.sheets.print.d.cts` (44); `dist/<file-prefix>.sheets.print.d.ts` (44); `dist/<file-prefix>.sheets.print.esm.js` (514); `dist/<file-prefix>.sheets.print.min.js` (1269); `dist/<file-prefix>.sheets.print.umd.js` (1269); `package.json` (1523).
 
-**@opensheets/spread-sheets-react**: `LICENSE.md` (1080); `README.md` (2080); `dist/gc.spread.sheets.react.min.js` (7216); `dist/index.cjs` (10630); `dist/index.d.cts` (10721); `dist/index.d.ts` (10721); `dist/index.js` (8780); `package.json` (1505).
+**@opensheets/spread-sheets-react**: `LICENSE.md` (1080); `README.md` (2080); `dist/<file-prefix>.sheets.react.min.js` (7216); `dist/index.cjs` (10630); `dist/index.d.cts` (10721); `dist/index.d.ts` (10721); `dist/index.js` (8780); `package.json` (1505).
 
-**@opensheets/spread-sheets-reportsheet-addon**: `LICENSE.md` (1080); `README.md` (3127); `dist/gc.spread.report.reportsheet.cjs` (1940); `dist/gc.spread.report.reportsheet.d.cts` (44); `dist/gc.spread.report.reportsheet.d.ts` (44); `dist/gc.spread.report.reportsheet.esm.js` (550); `dist/gc.spread.report.reportsheet.min.js` (1317); `dist/gc.spread.report.reportsheet.umd.js` (1317); `package.json` (1626).
+**@opensheets/spread-sheets-reportsheet-addon**: `LICENSE.md` (1080); `README.md` (3127); `dist/<file-prefix>.report.reportsheet.cjs` (1940); `dist/<file-prefix>.report.reportsheet.d.cts` (44); `dist/<file-prefix>.report.reportsheet.d.ts` (44); `dist/<file-prefix>.report.reportsheet.esm.js` (550); `dist/<file-prefix>.report.reportsheet.min.js` (1317); `dist/<file-prefix>.report.reportsheet.umd.js` (1317); `package.json` (1626).
 
-**@opensheets/spread-sheets-resources-it**: `LICENSE.md` (1080); `README.md` (2956); `dist/gc.spread.sheets.resources.it.min.js` (19618); `dist/index.cjs` (25597); `dist/index.d.cts` (836); `dist/index.d.ts` (836); `dist/index.js` (23789); `package.json` (1511).
+**@opensheets/spread-sheets-resources-it**: `LICENSE.md` (1080); `README.md` (2956); `dist/<file-prefix>.sheets.resources.it.min.js` (19618); `dist/index.cjs` (25597); `dist/index.d.cts` (836); `dist/index.d.ts` (836); `dist/index.js` (23789); `package.json` (1511).
 
-**@opensheets/spread-sheets-shapes**: `LICENSE.md` (1080); `README.md` (3116); `dist/gc.spread.sheets.shapes.cjs` (1908); `dist/gc.spread.sheets.shapes.d.cts` (44); `dist/gc.spread.sheets.shapes.d.ts` (44); `dist/gc.spread.sheets.shapes.esm.js` (518); `dist/gc.spread.sheets.shapes.min.js` (1274); `dist/gc.spread.sheets.shapes.umd.js` (1274); `package.json` (1545).
+**@opensheets/spread-sheets-shapes**: `LICENSE.md` (1080); `README.md` (3116); `dist/<file-prefix>.sheets.shapes.cjs` (1908); `dist/<file-prefix>.sheets.shapes.d.cts` (44); `dist/<file-prefix>.sheets.shapes.d.ts` (44); `dist/<file-prefix>.sheets.shapes.esm.js` (518); `dist/<file-prefix>.sheets.shapes.min.js` (1274); `dist/<file-prefix>.sheets.shapes.umd.js` (1274); `package.json` (1545).
 
-**@opensheets/spread-sheets-slicers**: `LICENSE.md` (1080); `README.md` (3120); `dist/gc.spread.sheets.slicers.cjs` (1915); `dist/gc.spread.sheets.slicers.d.cts` (44); `dist/gc.spread.sheets.slicers.d.ts` (44); `dist/gc.spread.sheets.slicers.esm.js` (525); `dist/gc.spread.sheets.slicers.min.js` (1282); `dist/gc.spread.sheets.slicers.umd.js` (1282); `package.json` (1551).
+**@opensheets/spread-sheets-slicers**: `LICENSE.md` (1080); `README.md` (3120); `dist/<file-prefix>.sheets.slicers.cjs` (1915); `dist/<file-prefix>.sheets.slicers.d.cts` (44); `dist/<file-prefix>.sheets.slicers.d.ts` (44); `dist/<file-prefix>.sheets.slicers.esm.js` (525); `dist/<file-prefix>.sheets.slicers.min.js` (1282); `dist/<file-prefix>.sheets.slicers.umd.js` (1282); `package.json` (1551).
 
-**@opensheets/spread-sheets-tablesheet**: `LICENSE.md` (1080); `README.md` (3154); `dist/gc.spread.sheets.tablesheet.cjs` (1916); `dist/gc.spread.sheets.tablesheet.d.cts` (44); `dist/gc.spread.sheets.tablesheet.d.ts` (44); `dist/gc.spread.sheets.tablesheet.esm.js` (526); `dist/gc.spread.sheets.tablesheet.min.js` (1286); `dist/gc.spread.sheets.tablesheet.umd.js` (1286); `package.json` (1592).
+**@opensheets/spread-sheets-tablesheet**: `LICENSE.md` (1080); `README.md` (3154); `dist/<file-prefix>.sheets.tablesheet.cjs` (1916); `dist/<file-prefix>.sheets.tablesheet.d.cts` (44); `dist/<file-prefix>.sheets.tablesheet.d.ts` (44); `dist/<file-prefix>.sheets.tablesheet.esm.js` (526); `dist/<file-prefix>.sheets.tablesheet.min.js` (1286); `dist/<file-prefix>.sheets.tablesheet.umd.js` (1286); `package.json` (1592).
 
-**@opensheets/spread-sheets**: `CARLITO-OFL.txt` (4424); `LICENSE.md` (1080); `README.md` (1525); `THIRD_PARTY_NOTICES.md` (2643); `dist/chunk-BKJ7CGTG.esm.js` (191); `dist/gc.spread.sheets.all.min.js` (2617530); `dist/gc.spread.sheets.cjs` (4464125); `dist/gc.spread.sheets.d.cts` (548970); `dist/gc.spread.sheets.d.ts` (549079); `dist/gc.spread.sheets.esm.js` (4238309); `dist/gc.spread.sheets.internals.cjs` (137923); `dist/gc.spread.sheets.internals.d.cts` (5775); `dist/gc.spread.sheets.internals.d.ts` (5775); `dist/gc.spread.sheets.internals.js` (136917); `dist/web-fonts-data-OXRH74Q3.esm.js` (223344); `package.json` (2076); `styles/gc.spread.sheets.css` (49793); `styles/gc.spread.sheets.excel2013darkGray.css` (87); `styles/gc.spread.sheets.excel2013lightGray.css` (87); `styles/gc.spread.sheets.excel2013white.css` (87); `styles/gc.spread.sheets.excel2016black.css` (87); `styles/gc.spread.sheets.excel2016colorful.css` (87); `styles/gc.spread.sheets.excel2016darkGray.css` (87).
+**@opensheets/spread-sheets**: `CARLITO-OFL.txt` (4424); `LICENSE.md` (1080); `README.md` (1525); `THIRD_PARTY_NOTICES.md` (2643); `dist/chunk-BKJ7CGTG.esm.js` (191); `dist/<file-prefix>.sheets.all.min.js` (2617530); `dist/<file-prefix>.sheets.cjs` (4464125); `dist/<file-prefix>.sheets.d.cts` (548970); `dist/<file-prefix>.sheets.d.ts` (549079); `dist/<file-prefix>.sheets.esm.js` (4238309); `dist/<file-prefix>.sheets.internals.cjs` (137923); `dist/<file-prefix>.sheets.internals.d.cts` (5775); `dist/<file-prefix>.sheets.internals.d.ts` (5775); `dist/<file-prefix>.sheets.internals.js` (136917); `dist/web-fonts-data-OXRH74Q3.esm.js` (223344); `package.json` (2076); `styles/<file-prefix>.sheets.css` (49793); `styles/<file-prefix>.sheets.excel2013darkGray.css` (87); `styles/<file-prefix>.sheets.excel2013lightGray.css` (87); `styles/<file-prefix>.sheets.excel2013white.css` (87); `styles/<file-prefix>.sheets.excel2016black.css` (87); `styles/<file-prefix>.sheets.excel2016colorful.css` (87); `styles/<file-prefix>.sheets.excel2016darkGray.css` (87).
 
 ## Esito audit
 | Area | Esito | Nota |
@@ -233,24 +233,24 @@ Letti README, AGENTS del repo, guidelines/_common e guidelines/lib (nove skill: 
 pnpm outdated -r --format json (exit 1: aggiornamenti disponibili); npm view <pkg> version con cache /tmp per ogni voce. Dopo migrazione: npm outdated --json e npm audit --omit=dev --json.
 | Pacchetto | Current | Wanted | Latest | Salto |
 |---|---|---|---|---|
-| @mescius/spread-sheets | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-barcode | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-charts | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-datacharts-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-designer | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-designer-react | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-designer-resources-en | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-ganttsheet | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-io | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-languagepackages | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-pdf | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-pivot-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-print | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-react | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-reportsheet-addon | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-shapes | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-slicers | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
-| @mescius/spread-sheets-tablesheet | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-barcode` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-charts` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-datacharts-addon` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-designer` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-designer-react` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-designer-resources-en` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-ganttsheet` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-io` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-languagepackages` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-pdf` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-pivot-addon` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-print` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-react` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-reportsheet-addon` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-shapes` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-slicers` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
+| riferimento `spread-sheets-tablesheet` | 19.2.5 | 19.2.5 | 19.2.6 | patch/minor |
 | @noble/ciphers | 1.3.0 | 1.3.0 | 2.4.0 | major |
 | @noble/hashes | 1.8.0 | 1.8.0 | 2.4.0 | major |
 | @playwright/test | 1.65.0 | 1.65.0 | 1.65.2 | patch/minor |
@@ -268,7 +268,7 @@ pnpm outdated -r --format json (exit 1: aggiornamenti disponibili); npm view <pk
 | vite | 6.4.5 | 6.4.5 | 8.4.1 | major |
 | vitest | 3.2.7 | 3.2.7 | 5.1.2 | major |
 
-Peer: @mescius/* = * nei plugin (troppo permissivo, da restringere a range testato); React/DOM >=16.8 nei wrapper ma dev 18.3.1, designer e designer-react dependencies ^18.3.1 (duplicazione); antd/dayjs mancanti. Compat e compare pin 19.2.5 intenzionale.
+Peer: pacchetti di riferimento = * nei plugin (troppo permissivo, da restringere a range testato); React/DOM >=16.8 nei wrapper ma dev 18.3.1, designer e designer-react dependencies ^18.3.1 (duplicazione); antd/dayjs mancanti. Compat e compare pin 19.2.5 intenzionale.
 
 ### Sicurezza
 pnpm audit --prod --json exit 1: 50 dipendenze, 1 moderate, 0 high, 0 critical, 0 low. pnpm audit --json: 408, 1 low, 6 moderate, 1 high, 3 critical. Catene in JSON e pnpm why -r; fflate e vitest diretti, gli altri advisory sono transitivi (il primo nodo dopo il workspace identifica la dipendenza diretta); advisories dev non bloccanti; nessun test di exploit.
@@ -486,7 +486,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Esito (2026-12-03): verificate tramite `pnpm view` le ultime versioni compatibili con Node 20.20.2 e TypeScript 5.9.3. Aggiornati in gruppo `@playwright/test` 1.65.0 → 1.65.2 (root e designer-compare), `eslint` 10.14.0 → 10.16.0, `typescript-eslint` 8.72.1 → 8.74.0 con `pnpm --store-dir .pnpm-store update -r @playwright/test@1.65.2 eslint@10.16.0 typescript-eslint@8.74.0` (exit 0). Solo manifest dev e lockfile; nessun cambio API, config, test o soglie.
 - Verifiche consecutive: `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` tutti exit 0; `pnpm --filter @opensheets/compare test` exit 0 (2 file, 4 test); `pnpm --filter @opensheets/designer-compare test` exit 0 (nessun test unitario, come da baseline). `pnpm --filter @opensheets/compare exec playwright test --list` exit 0 (246 test, 14 file) e `pnpm --filter @opensheets/designer-compare exec playwright test --list` exit 0 (371 test, 59 file); nessun server o browser avviato. Gate completi demandati al supervisore.
 - Audit: `pnpm why -r cross-spawn` conferma 7.1.2 e `pnpm why -r minimatch` 11.0.10 (una versione ciascuno). `pnpm audit --json` exit 1 per 7 advisory residui dev (1 low, 3 moderate, 1 high, 2 critical), nessun advisory cross-spawn/minimatch; bonifica residua in SEC-02. `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità).
-- Fix gate (2026-12-03): dopo `79c7073` il supervisore ha riportato install/build/coverage/typecheck/test/lint exit 0 e drop-in exit 1 nella chiamata a `chromium.launch()`: Playwright 1.65.2 richiede Chromium/headless shell revisione 1255, mentre `PLAYWRIGHT_BROWSERS_PATH` punta alla cache esterna del clone spreadjs-designer, che contiene la 1254. Eseguito `pnpm run setup:compare` (exit 0), installando Chromium/headless shell 1255 e FFmpeg nella cache ignorata dal git `.playwright-browsers/` del clone corrente. Nessuna modifica fuori dal clone, a dipendenze, test, soglie o gate.
+- Fix gate (2026-12-03): dopo `79c7073` il supervisore ha riportato install/build/coverage/typecheck/test/lint exit 0 e drop-in exit 1 nella chiamata a `chromium.launch()`: Playwright 1.65.2 richiede Chromium/headless shell revisione 1255, mentre `PLAYWRIGHT_BROWSERS_PATH` punta alla cache esterna del clone Designer, che contiene la 1254. Eseguito `pnpm run setup:compare` (exit 0), installando Chromium/headless shell 1255 e FFmpeg nella cache ignorata dal git `.playwright-browsers/` del clone corrente. Nessuna modifica fuori dal clone, a dipendenze, test, soglie o gate.
 - Verifica del fix: `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm run dropin:check -- --pack` exit 0: 9 gated runs green, 0 gated failures, 0 gap, 7 reference runs (timeout non bloccante della reference `c-umd-official`). Per i prossimi rilanci del supervisore impostare `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers"` oppure rimuovere la variabile ereditata (il runner usa già la cache locale di default); su un clone pulito eseguire prima `pnpm run setup:compare`. Gli altri gate sono già verdi sullo stesso codice.
 
 ### DEP-02 – Valutare patch del riferimento ufficiale
@@ -494,7 +494,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Priorità: P2
 - Sforzo: M
 - Stato: [x] fatto e verificato
-- Evidenza: 18 pacchetti Mescius 19.2.5 → 19.2.6; pin contrattuale.
+- Evidenza: 18 pacchetti di riferimento 19.2.5 → 19.2.6; pin contrattuale.
 - Azione: Con supervisore decidere se aggiornare insieme oracle e d.ts; altrimenti mantenere pin motivato.
 - Criterio di accettazione: Inventario API e confronto black-box coerenti, nessuna modifica ai gate.
 - Dipende da: SENSEI-01
@@ -703,7 +703,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Dipende da: SENSEI-01
 - Rischi/note: Nomi @opensheets/* invariati, niente GitHub Packages; potenziale breaking per risoluzione peer.
 
-- Decisioni di esecuzione (2026-12-03): npm 10.8.2, 28 workspace dichiarati in ordine topologico per la build seriale. Le dipendenze interne per nome reale usano il range `^0.1.1`; gli alias locali mantengono la chiave `@mescius/*` con specifiche `file:` relative (solo devDependency nei pacchetti pubblicabili). Le app di confronto e compat mantengono il riferimento ufficiale 19.2.6. Il lock npm v3 sostituisce il lock pnpm; override Node e ws preservati; prepack/postpack non più necessari perché nessuna dipendenza runtime/peer usa protocolli locali. I percorsi dei riferimenti ufficiali si risolvono dal workspace che li dichiara, senza dipendere dal layout del package manager. Nel drop-in cambia solo la risoluzione del percorso d'installazione, non scenari, asserzioni o soglie. Sensei resta sincronizzato localmente come da decisione 4.
+- Decisioni di esecuzione (2026-12-03): npm 10.8.2, 28 workspace dichiarati in ordine topologico per la build seriale. Le dipendenze interne per nome reale usano il range `^0.1.1`; gli alias locali mantengono le chiavi con i nomi dei pacchetti di riferimento con specifiche `file:` relative (solo devDependency nei pacchetti pubblicabili). Le app di confronto e compat mantengono il riferimento ufficiale 19.2.6. Il lock npm v3 sostituisce il lock pnpm; override Node e ws preservati; prepack/postpack non più necessari perché nessuna dipendenza runtime/peer usa protocolli locali. I percorsi dei riferimenti ufficiali si risolvono dal workspace che li dichiara, senza dipendere dal layout del package manager. Nel drop-in cambia solo la risoluzione del percorso d'installazione, non scenari, asserzioni o soglie. Sensei resta sincronizzato localmente come da decisione 4.
 - Evidenza di esecuzione: `npm ci --prefer-offline --fetch-retries=0` exit 0 (305 pacchetti installati, 1 Low dev); 72 verifiche tramite `createRequire().resolve(.../package.json)` confermano tutti i link locali e i riferimenti ufficiali distinti; `npm run build` exit 0 (tutti i workspace, inclusi gli esempi). `npm pack --json` per ciascuno dei 19 pacchetti pubblicabili: stessa lista di file prima/dopo; tarball aggregati 6.955.085 → 6.953.881 byte, unpacked 29.763.996 → 29.758.468 byte; nomi/versioni/export map/peer invariati. Consumer isolato: `npm install --offline --no-audit --no-fund` dai 6 tarball (core, React, IO, Designer, wrapper e risorse EN) + React 19.3.1, `npm ls --all` e smoke Node ESM/CJS con registrazione IO e risoluzione di un solo core/React: exit 0. `npm audit --omit=dev --json` exit 0, zero vulnerabilità; `npm outdated --json --workspaces --include-workspace-root` exit 1 per il solo TypeScript 5.9.3 (latest 7.0.2, DEP-11 bloccato).
 - Gate finali: `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test --workspaces --if-present -- --maxWorkers=4` exit 0 (23 workspace con script test, 416 file e 8.377 test passati, 1 file/test saltato; core 6.768, Designer 1.106, compat 255). Nessun test modificato o retry necessario. Coverage API e drop-in completi demandati al supervisore, come richiesto.
 
@@ -1126,7 +1126,7 @@ rispondono alle "Domande aperte" e valgono per tutti gli item; chi riprende le a
 1. **Priorità.** Regole di `LINEA GUIDA.md` e di frontend-sensei (`guidelines/_common` + `guidelines/lib`). In conflitto con
    la compatibilità drop-in vince sensei (breaking, bump major deciso dallo sviluppatore a fine lavoro: non toccare `version`).
 2. **Restano obbligatorie perché non sono regole di stile:** le regole clean-room (mai leggere `*.min.js`/CSS ufficiali, `dist/`
-   delle app, `node_modules/@mescius`, `.vite`; mai copiare pixel, icone o JSDoc ufficiali), l'integrità dei test (mai
+   delle app, `node_modules/<scope-di-riferimento>`, `.vite`; mai copiare pixel, icone o JSDoc ufficiali), l'integrità dei test (mai
    indebolire o cancellare test, mai cambiare ciò che un gate misura) e i requisiti di prestazione (canvas, niente re-render
    React sulle celle). Un gate cambia solo per decisione scritta del supervisore in questa sezione.
 3. **Buon senso = eccezione motivata, non scorciatoia.** Una regola si applica ovunque abbia senso; dove non ha un significato
@@ -1135,7 +1135,7 @@ rispondono alle "Domande aperte" e valgono per tutti gli item; chi riprende le a
    File di soli dati (cataloghi funzioni, stringhe di risorse, path di icone, tabelle generate) sono eccezioni alla soglia
    delle 100 righe; il codice no.
 4. **SENSEI-01.** Il registry aziendale non è raggiungibile senza credenziali: non installare e non aggirare. Sincronizzare
-   le guide dalla copia locale 0.2.0 (`/home/ubuntu/HDD/spreadjs-refactoring-docs/frontend-sensei-main`: copiare
+   le guide dalla copia locale 0.2.0 (`/home/ubuntu/HDD/<refactoring-docs-clone>/frontend-sensei-main`: copiare
    `guidelines/_common` e poi `guidelines/lib` nella radice, come fa il suo CLI). Prima spostare le regole di progetto
    dell'attuale `AGENTS.md` in `CLAUDE.md` (sopra il blocco alignment), perché `AGENTS.md` viene rigenerato. L'item si chiude
    `[x]` con la nota "devDependency dal registry: in attesa di credenziali"; nella checklist di audit la riga sensei resta `[!]`.

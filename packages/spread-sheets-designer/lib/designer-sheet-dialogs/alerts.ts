@@ -4,13 +4,13 @@ import { messageText } from '../resolve.ts';
 
 /**
  * TASK 110 (trial): committing an invalid name in the core's inline sheet-tab editor closes the
- * editor and the Designer shows a "SpreadJS Designer" alert. The core renderer reports the failed
+ * editor and the Designer shows a "reference Designer" alert. The core renderer reports the failed
  * commit through the `tabRenameError` hook set here (the core itself has no dialog UI).
  */
 /**
  * TASK 158 (battery `protect_locked`): typing into a locked cell of a protected sheet answers
  * with the trial's box — "The cell or chart you're trying to change is on a protected sheet. To
- * make a change, unprotect the sheet." (title "SpreadJS Designer", OK only). The core blocks the
+ * make a change, unprotect the sheet." (title "reference Designer", OK only). The core blocks the
  * edit itself and only announces it, so the text/resources stay on the Designer side.
  */
 export function installProtectedCellAlert(d: Designer): void {

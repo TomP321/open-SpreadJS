@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets table slicers, pivot item slicers o
 Install the add-in and its workbook peer under the names expected by the
 consumer imports:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-slicers@npm:@opensheets/spread-sheets-slicers
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-slicers package name>@npm:@opensheets/spread-sheets-slicers"
 ```
 
 The add-in has no named or default exports. Import it for its side effect:
@@ -19,9 +21,11 @@ it checks the core's Workbook constructor. Slicer models, collections and
 filtering already live in the core; the import alone neither creates slicers
 nor changes a workbook. Repeated loading is safe.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For script tags, load the OpenSheets core's
-`dist/gc.spread.sheets.all.min.js` before the slicers add-in's
-`dist/gc.spread.sheets.slicers.min.js`, from their respective alias packages.
+`dist/<file-prefix>.sheets.all.min.js` before the slicers add-in's
+`dist/<file-prefix>.sheets.slicers.min.js`, from their respective alias packages.
 Without the core global the browser entry throws; an incompatible namespace
 without the Workbook constructor triggers a diagnostic warning.
 
@@ -50,8 +54,8 @@ a source table use the same filtering model.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-slicers';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-slicers';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -92,14 +96,14 @@ a React component or its own provider.
 **Wrong:**
 
 ```ts
-import { Slicers } from '@mescius/spread-sheets-slicers';
+import { Slicers } from '@opensheets/spread-sheets-slicers';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-slicers';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-slicers';
 const { Slicers } = GC.Spread.Sheets;
 ```
 

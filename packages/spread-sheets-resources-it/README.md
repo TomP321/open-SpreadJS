@@ -9,8 +9,10 @@ menus, filters, comments, panels, the status bar and sheet labels.
 Install the resources package and its core peer under the names used by the
 application:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-resources-it@npm:@opensheets/spread-sheets-resources-it@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-resources-it package name>@npm:@opensheets/spread-sheets-resources-it@^0.1.0"
 ```
 
 Import the package after the core and before creating the workbook. The
@@ -23,8 +25,8 @@ This example uses a workbook without a DOM host. Select the UI culture
 explicitly and reset the shared settings to English when finished.
 
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import { cultureName } from '@mescius/spread-sheets-resources-it';
+import { GC } from '@opensheets/spread-sheets';
+import { cultureName } from '@opensheets/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -87,9 +89,11 @@ controls.
 Load the core script first, then the resources script. Use the files from
 your installed OpenSheets packages (or their npm aliases).
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 ```html
-<script src="@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="@mescius/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script src="@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="@opensheets/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 
@@ -100,12 +104,12 @@ the former default import of the core with a named or namespace import.
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';
 
 // After
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';
+import { GC } from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';
 ```
 
 Licence: MIT (see `LICENSE.md`).

@@ -1,9 +1,9 @@
 /**
  * Browser (script-tag) entry of the English resources package.
  *
- * Our designer browser bundle (`dist/gc.spread.sheets.designer.all.min.js`) already carries the
+ * Our designer browser bundle (`dist/<file-prefix>.sheets.designer.all.min.js`) already carries the
  * English labels; this file exists so an application that copied the official <script> list
- * (`.../dist/gc.spread.sheets.designer.resource.en.min.js`) resolves the same URL: it registers
+ * (`.../dist/<file-prefix>.sheets.designer.resource.en.min.js`) resolves the same URL: it registers
  * the resources that are loaded in the page through the designer's public resource API.
  */
 

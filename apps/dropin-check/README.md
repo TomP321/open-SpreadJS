@@ -1,7 +1,7 @@
 # apps/dropin-check — drop-in packaging gate (TASK 52)
 
 Checks that the published `@opensheets/*` packages are a drop-in for the package names an
-application imports (`@mescius/*`): it installs them into fresh sample applications, builds those
+application imports (reference package names): it installs them into fresh sample applications, builds those
 applications with `tsc --noEmit` against the installed typings, runs them headlessly, and compares
 the result with the same application code run against the official trial packages.
 
@@ -20,16 +20,18 @@ packages always come from the local tarballs in `.probe/t52/tarballs`.
 
 ## What runs
 
+In the illustrative examples, OpenSheets names stand for the installed alias names. In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Run | Application shape | Gated |
 | --- | --- | --- |
-| `a-vite-core` | plain Vite + TypeScript: `import * as GC from '@mescius/spread-sheets'` + a theme CSS import | yes |
+| `a-vite-core` | plain Vite + TypeScript: `import * as GC from '@opensheets/spread-sheets'` + a theme CSS import | yes |
 | `b-vite-react` | React app: `<SpreadSheets><Worksheet><Column/></Worksheet></SpreadSheets>` | yes |
 | `c-vite-designer` | `new GC.Spread.Sheets.Designer.Designer(host)` (side-effect imports of the designer + English resources) | gap GAP-52-1 |
 | `c-vite-designer-bridged` | the same app with the alias bridge described under GAP-52-1 | yes |
-| `d-cjs-node` | CommonJS: `require('@mescius/spread-sheets')` run under Node, and the same entry bundled for the browser | yes |
-| `e-umd-script` | `<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js">`, `window.GC`, plus the IO plugin | yes |
+| `d-cjs-node` | CommonJS: `require('@opensheets/spread-sheets')` run under Node, and the same entry bundled for the browser | yes |
+| `e-umd-script` | `<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js">`, `window.GC`, plus the IO plugin | yes |
 | `c-umd-ours` | our designer browser bundle through script tags (`window.GC`) | yes |
-| `g-vite-barcode` | barcode add-in: aliased core + `@mescius/spread-sheets-barcode`, `=BC_QRCODE("x")` evaluates the barcode record | yes |
+| `g-vite-barcode` | barcode add-in: aliased core + the reference `spread-sheets-barcode` package, `=BC_QRCODE("x")` evaluates the barcode record | yes |
 | `h-vite-addons` | all add-ins (TASK 76): core + io + barcode + charts + shapes + print + pdf + languagepackages + ganttsheet + pivot + reportsheet + slicers + tablesheet, all aliased to our packages; chart, shape, slicer, pivot and print preview asserted | yes |
 | `g-vite-barcode-official`, `h-vite-addons-official` | the same app code against the official trial packages | reference only |
 | `e-umd-official`, `b-vite-react-official`, `c-vite-designer-official`, `c-umd-official` | the same page/app code against the official trial packages | reference only (the trial is watermarked and unlicensed) |
@@ -58,18 +60,18 @@ resolved to (`.probe/t52/screenshots/`, `.probe/t52/dropin-report.json`).
 
 ## The two install recipes
 
-`AGENTS.md` promises the registry alias:
+`AGENTS.md` promises the registry alias (replace `<existing spread-sheets package name>` with the app’s existing full package name, matching the suffix):
 
 ```json
-{ "dependencies": { "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0" } }
+{ "dependencies": { "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0" } }
 ```
 
-npm refuses `npm:` aliases for local tarballs - `npm install "@mescius/x@npm:@opensheets/x@file:…tgz"`
+npm refuses `npm:` aliases for local tarballs - `npm install "<existing x package name>@npm:@opensheets/x@file:…tgz"`
 fails with *"aliases only work for registry deps"* (measured, `.probe/t52/experiments/inst1`), so the
 samples map the tarballs onto the same names with `file:` specs:
 
 ```json
-{ "dependencies": { "@mescius/spread-sheets": "file:.probe/t52/tarballs/opensheets-spread-sheets-0.1.0.tgz" } }
+{ "dependencies": { "<existing spread-sheets package name>": "file:.probe/t52/tarballs/opensheets-spread-sheets-0.1.0.tgz" } }
 ```
 
 Alias keys, package contents and every import path in the application code are identical in both
@@ -81,10 +83,10 @@ gate verifies everything except npm's registry lookup itself.
 * **GAP-52-1** - `packages/spread-sheets-designer` imports the core as `@opensheets/spread-sheets`.
   npm does not dedupe an aliased node against a plain-name dependency edge (measured in
   `.probe/t52/experiments/inst2`: two core copies, `Workbook` identity `false`), so a pure
-  `@mescius` alias install installs `GC.Spread.Sheets.Designer` onto the *other* core copy and the
+  reference alias install installs `GC.Spread.Sheets.Designer` onto the *other* core copy and the
   application's own `GC` never gets it. Mitigation proven here: an alias bridge - map
-  `@opensheets/spread-sheets` (plus its `dist/gc.spread.sheets.internals.js` subpath) onto
-  `node_modules/@mescius/spread-sheets`, which the generated `vite.config.bridged.mjs` +
+  `@opensheets/spread-sheets` (plus its `dist/<file-prefix>.sheets.internals.js` subpath) onto
+  `node_modules/<existing spread-sheets package name>`, which the generated `vite.config.bridged.mjs` +
   `.bridged/core-bridge.js` do for `c-vite-designer-bridged`. Proper fix (in the designer package,
   which is owned by the concurrent designer task): import the core under the name the application
   installs, as `packages/spread-sheets-io`, `-react`, `-designer-react` and
@@ -93,7 +95,7 @@ gate verifies everything except npm's registry lookup itself.
   imports the core never sets that global, and the constructor then throws
   `GC.Spread.Sheets.Workbook is required before creating a Designer`. The bridge exposes the
   aliased core as `globalThis.GC`, which is why the bridged run works.
-* **GAP-52-3** - the official React wrappers ship script-tag UMDs (`dist/gc.spread.sheets.react.min.js`,
+* **GAP-52-3** - the official React wrappers ship script-tag UMDs (`dist/<file-prefix>.sheets.react.min.js`,
   `…​.designer.react.min.js`). Our React wrappers keep React external and publish ESM + CJS only, so
   a script-tags-only application cannot use them (bundler applications are unaffected).
 * **GAP-52-4** - the official trial designer could not be booted through standalone `<script>` tags

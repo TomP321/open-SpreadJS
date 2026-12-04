@@ -21,11 +21,11 @@ import { extendView } from './view-helpers.ts';
  * Preference order, so that both supported installs share the workbook class of the core the
  * application actually uses:
  * 1. `globalThis.GC` when it already carries `Spread.Sheets.Workbook` — the script-tag install
- *    (`dist/gc.spread.sheets.designer.all.min.js` against a core `<script>`), where the page's
+ *    (`dist/<file-prefix>.sheets.designer.all.min.js` against a core `<script>`), where the page's
  *    own `window.GC` created the app's workbooks, and `GC.Spread.Sheets.findControl(host)` must
  *    resolve the designer's workbook through that namespace;
  * 2. otherwise the core namespace this package imports — the bundler install, where the
- *    application imports the aliased core (`@mescius/spread-sheets`) and never sets a global.
+ *    application imports the aliased core (the reference `spread-sheets` package) and never sets a global.
  *    With the designer package referencing that same specifier (GAP-52-1) this is literally the
  *    same object the application imported, so no consumer-side alias bridge is needed.
  */

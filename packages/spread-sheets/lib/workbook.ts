@@ -103,7 +103,7 @@ export class Workbook {
   declare customTimelineThemes: import('./features/slicers/themes-manager.ts').CustomTimelineThemeManager;
   /**
    * IO add-on members: the trial core exposes `undefined` for these until
-   * `@mescius/spread-sheets-io` (ours: `@opensheets/spread-sheets-io`) patches them;
+   * the reference `spread-sheets-io` package (ours: `@opensheets/spread-sheets-io`) patches them;
    * `index.ts` installs the `undefined` placeholders, the IO package replaces them.
    */
   declare import: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, importOptions?: unknown) => void) | undefined;

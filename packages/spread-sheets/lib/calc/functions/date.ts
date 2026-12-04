@@ -1,4 +1,4 @@
-/** Date and time functions (SpreadJS 1899-12-30 serial epoch). */
+/** Date and time functions (reference component 1899-12-30 serial epoch). */
 import { type DefinedFunction } from './common.ts';
 import { DATE_COMPONENT_FUNCTIONS } from './date-components.ts';
 import { DATE_CALENDAR_FUNCTIONS } from './date-calendar-functions.ts';

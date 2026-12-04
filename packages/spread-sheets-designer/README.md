@@ -11,19 +11,21 @@ npm install react react-dom antd dayjs
 
 React and ReactDOM require >= 18.3.1, Ant Design ^6.7.2 and dayjs ^1.11.23.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@mescius/spread-sheets-designer';
-import '@mescius/spread-sheets-designer-resources-en';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import { GC } from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
+import '@opensheets/spread-sheets-designer';
+import '@opensheets/spread-sheets-designer-resources-en';
+import '@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css';
 
 const designer = new GC.Spread.Sheets.Designer.Designer('designer-host');
 designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello');
 ```
 
 The package references the core through the name an application installs (its `peerDependency` is
-`@mescius/spread-sheets`), so an aliased install resolves ONE core copy shared with the Designer -
+the reference `spread-sheets` package), so an aliased install resolves ONE core copy shared with the Designer -
 no bundler alias or bridge is needed.
 
 ## React access to an existing Designer
@@ -56,11 +58,11 @@ prefer the narrower `useDesignerControls()` hook over accessing internal UI stat
 
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.designer.esm.js` | ESM |
-| `dist/gc.spread.sheets.designer.cjs` | CommonJS |
-| `dist/gc.spread.sheets.designer.all.min.js` | browser IIFE, installs onto an existing `window.GC` |
-| `dist/gc.spread.sheets.designer.d.ts` / `.d.cts` | type declarations |
-| `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | identical structural Designer styles |
+| `dist/<file-prefix>.sheets.designer.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.designer.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.designer.all.min.js` | browser IIFE, installs onto an existing `window.GC` |
+| `dist/<file-prefix>.sheets.designer.d.ts` / `.d.cts` | type declarations |
+| `styles/<file-prefix>.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | identical structural Designer styles |
 
 The Designer UI uses Ant Design tokens, not the legacy CSS palette. For an
 imperative Designer call `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })`.
@@ -70,5 +72,5 @@ theme; this takes precedence over the imperative configuration, then Ant Design 
 overrides for extensions, but do not theme the built-in Ant Design UI.
 Use the provider's algorithm for dark mode; workbook themes are independent.
 
-Drop-in alias: `{ "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0" }`.
+Drop-in alias: `{ "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0" }`. Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 Licence: MIT (see `LICENSE.md`). Icons and open-source notices: `ICONS.md`.

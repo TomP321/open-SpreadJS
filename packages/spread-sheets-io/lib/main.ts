@@ -3,7 +3,7 @@
  * on the peer Workbook and connects the core's partial-value reader to XLSX decoding.
  * There are no module exports; applications use the methods on their existing workbook.
  * @example
- * import '@mescius/spread-sheets-io';
+ * import '@opensheets/spread-sheets-io';
  * @packageDocumentation
  */
 import * as GC from '@mescius/spread-sheets';

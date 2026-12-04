@@ -7,8 +7,8 @@
  * There are no public exports from this package.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-ganttsheet';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-ganttsheet';
  * const sheet = new GC.Spread.Sheets.GanttSheet.GanttSheet('Plan');
  */
 import * as core from '@mescius/spread-sheets';

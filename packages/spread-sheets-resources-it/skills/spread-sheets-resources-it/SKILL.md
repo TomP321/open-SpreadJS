@@ -9,8 +9,10 @@ description: Use when localizing the OpenSheets spreadsheet to Italian, register
 
 Install the resources package together with its core peer using npm aliases:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-resources-it@npm:@opensheets/spread-sheets-resources-it
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-resources-it package name>@npm:@opensheets/spread-sheets-resources-it"
 ```
 
 Import the package after the core and before creating the workbook. The
@@ -19,9 +21,11 @@ Italian calculation language when supported. It does not select the UI culture.
 Use a named or namespace import for the core instead of its former default
 export. Both packages and any React wrapper should resolve the same core.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For browser script tags, load the core's
-`dist/gc.spread.sheets.all.min.js` before the resources package's
-`dist/gc.spread.sheets.resources.it.min.js` from their respective installed
+`dist/<file-prefix>.sheets.all.min.js` before the resources package's
+`dist/<file-prefix>.sheets.resources.it.min.js` from their respective installed
 alias packages. Then select the UI culture using
 `GC.Spread.Common.CultureManager.culture('it-it')` before creating controls.
 Loading the browser script without the core global throws a load-order error.
@@ -69,8 +73,8 @@ storage, JSON and XLSX use the invariant English representation.
 ## Working TypeScript example
 
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import { cultureName, registerItalian } from '@mescius/spread-sheets-resources-it';
+import { GC } from '@opensheets/spread-sheets';
+import { cultureName, registerItalian } from '@opensheets/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -157,7 +161,7 @@ If only the formula language needs resetting, omit the culture call.
 **Wrong:**
 
 ```ts
-import { culture } from '@mescius/spread-sheets-resources-it';
+import { culture } from '@opensheets/spread-sheets-resources-it';
 const currencySymbol = culture.NumberFormat.currencySymbol;
 ```
 

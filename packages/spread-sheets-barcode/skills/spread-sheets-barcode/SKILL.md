@@ -9,8 +9,10 @@ description: Use when integrating barcode formulas (BC_*) into an OpenSheets wor
 
 Install the plugin and its core peer under the aliases used by the plugin:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-barcode@npm:@opensheets/spread-sheets-barcode
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-barcode package name>@npm:@opensheets/spread-sheets-barcode"
 ```
 
 Import the barcode package for its side effect before evaluating BC_* formulas.
@@ -19,7 +21,9 @@ same core instance that the application imports; encoding and canvas drawing
 are implemented in the core. Repeated registration is idempotent. Do not call
 the internal registration hook or rely on a separate copy of the core.
 
-For script tags, load the core before `gc.spread.sheets.barcode.min.js`,
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+For script tags, load the core before `<file-prefix>.sheets.barcode.min.js`,
 from the corresponding packages' dist directories. Loading the add-in
 without a core global throws; a host missing the registration hook emits
 a warning.
@@ -54,8 +58,8 @@ the canvas draws the barcode instead. Invalid payloads can yield
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -82,15 +86,15 @@ No React component is exported by the barcode package.
 **Wrong:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
+import * as GC from '@opensheets/spread-sheets';
 // BC_* formulas return #NAME? if the plugin has not been loaded.
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 ```
 
 Use namespace or named imports for the core, not its former default import.

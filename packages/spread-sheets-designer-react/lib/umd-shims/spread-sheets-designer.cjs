@@ -1,6 +1,6 @@
 /**
  * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * `@mescius/spread-sheets-designer` onto the page's
+ * the Designer under the reference `spread-sheets-designer` package name onto the page's
  * `window.GC.Spread.Sheets.Designer` namespace installed by the designer's
  * script-tag bundle. Named imports (`Designer`) resolve to its properties.
  */

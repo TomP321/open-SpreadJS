@@ -9,14 +9,18 @@ to the application.
 Install the core and Designer under the peer names that the wrapper and the
 Designer import. This keeps a single shared instance of each package.
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-designer@npm:@opensheets/spread-sheets-designer @opensheets/spread-sheets-designer-react react react-dom antd dayjs
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-designer package name>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react react react-dom antd dayjs
 ```
+
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
 
 ```tsx
 import { Designer } from '@opensheets/spread-sheets-designer-react';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
+import '@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css';
 
 export function DesignerScreen() {
   return <Designer styleInfo={{ height: 480 }} />;
@@ -25,9 +29,9 @@ export function DesignerScreen() {
 
 Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1),
 Ant Design (^6.7.2), dayjs (^1.11.23), and the Designer package.
-For existing imports under `@mescius/spread-sheets-designer-react`, install the
+For existing imports under the reference `spread-sheets-designer-react` package, install the
 wrapper under that name instead:
-`npm install @mescius/spread-sheets-designer-react@npm:@opensheets/spread-sheets-designer-react`.
+`npm install "<existing spread-sheets-designer-react package name>@npm:@opensheets/spread-sheets-designer-react"`.
 Keep the same core and Designer aliases.
 
 ## Main exports
@@ -127,21 +131,21 @@ Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships 
 Install `@opensheets/spread-sheets-designer-resources-en` as well if using the
 English resource script shown below.
 
-Like the official wrapper's `dist/gc.spread.sheets.designer.react.min.js`, this package ships
+Like the official wrapper's `dist/<file-prefix>.sheets.designer.react.min.js`, this package ships
 script-tag builds with the same file names (`.js` and `.min.js`). Load React/ReactDOM, the
-SpreadJS core and the Designer bundle as globals first; this bundle installs the component on
+reference core and the Designer bundle as globals first; this bundle installs the component on
 `GC.Spread.Sheets.Designer.React`:
 
 ```html
-<link rel="stylesheet" href="/node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
-<link rel="stylesheet" href="/node_modules/@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css" />
 <div id="host" style="width: 900px; height: 480px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="/node_modules/@mescius/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-resources-en/dist/gc.spread.sheets.designer.resource.en.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-react/dist/gc.spread.sheets.designer.react.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer/dist/<file-prefix>.sheets.designer.all.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer-resources-en/dist/<file-prefix>.sheets.designer.resource.en.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer-react/dist/<file-prefix>.sheets.designer.react.min.js"></script>
 <script>
   var Designer = GC.Spread.Sheets.Designer.React.Designer;
   ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(Designer, null));

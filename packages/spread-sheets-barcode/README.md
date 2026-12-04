@@ -8,11 +8,13 @@ more than once does not register duplicate functions.
 
 ## Installation
 
-Install the add-in with its `@mescius/spread-sheets` peer using npm aliases
+Install the add-in with its peer for the reference `spread-sheets` package using npm aliases
 for OpenSheets:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-barcode@npm:@opensheets/spread-sheets-barcode@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-barcode package name>@npm:@opensheets/spread-sheets-barcode@^0.1.0"
 ```
 
 Import the add-in for registration only. It has no named or default exports;
@@ -26,8 +28,8 @@ host element when constructing the workbook and keep the workbook alive
 until the view is no longer needed.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -84,28 +86,30 @@ default import of the core with a namespace or named import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.barcode.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.sheets.barcode.cjs` | CommonJS entry |
-| `dist/gc.spread.sheets.barcode.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.barcode.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.barcode.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.barcode.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.barcode.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.barcode.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For script tags, load the core before the add-in:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-barcode/dist/gc.spread.sheets.barcode.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-barcode/dist/<file-prefix>.sheets.barcode.min.js"></script>
 ```
 
 Without a core global the browser entry throws a load-order error; a host

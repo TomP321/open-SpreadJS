@@ -8,11 +8,13 @@ Loading it repeatedly is safe.
 
 ## Installation
 
-Install the add-in and its `@mescius/spread-sheets` peer using npm aliases
+Install the add-in and its peer for the reference `spread-sheets` package using npm aliases
 for OpenSheets:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-slicers@npm:@opensheets/spread-sheets-slicers@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-slicers package name>@npm:@opensheets/spread-sheets-slicers@^0.1.0"
 ```
 
 The add-in has no named or default exports. Import it for its side effect;
@@ -27,8 +29,8 @@ DOM host; supply an HTML host to the Workbook constructor for interactive
 slicer controls.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-slicers';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-slicers';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -74,28 +76,30 @@ core default import with a namespace or named import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-slicers';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-slicers';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-slicers';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-slicers';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.slicers.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.sheets.slicers.cjs` | CommonJS entry |
-| `dist/gc.spread.sheets.slicers.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.slicers.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.slicers.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.slicers.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.slicers.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.slicers.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For script-tag use, load the OpenSheets core first:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-slicers/dist/<file-prefix>.sheets.slicers.min.js"></script>
 ```
 
 The browser entry throws if the core global is absent. A supplied namespace

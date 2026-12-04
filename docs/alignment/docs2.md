@@ -26,7 +26,7 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - File maggiori (`wc -l`, lib/test): `lib/props.ts` 166 (generato), `test/lifecycle.test.tsx` 118 (intatto), `lib/WorkbookController.tsx` 87, `test/public-exports.test.tsx` 82, `test/strict-mode.test.tsx` 74. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 02 — spread-sheets-designer-react.
 - [x] 02 — spread-sheets-designer-react (2026-12-04): JSDoc originale dei sei export, con esempi per host, provider e hook e descrizione dei vincoli di lifecycle e aggiornamento delle prop (config aggiornabile, spreadOptions solo al mount). README con installazione tramite alias dei due peer, esempio TSX con altezza definita, tabella API, accesso programmatico e prima/dopo classe → FC. Nessun cambio di firma o comportamento.
-  - 6/6 export del barrel documentati nel sorgente e nelle dichiarazioni pubblicate ESM/CJS (verificati i nostri `dist/gc.spread.sheets.designer.react.d.ts` e `.d.cts`). Nessuna eccezione nuova; richiesta relativa ai tipi generati del pacchetto React della tranche 01 ancora in attesa di risposta.
+  - 6/6 export del barrel documentati nel sorgente e nelle dichiarazioni pubblicate ESM/CJS (verificati i nostri `dist/<file-prefix>.sheets.designer.react.d.ts` e `.d.cts`). Nessuna eccezione nuova; richiesta relativa ai tipi generati del pacchetto React della tranche 01 ancora in attesa di risposta.
   - Inventario export → test (percorsi relativi a `packages/spread-sheets-designer-react/test/`, tipi espliciti verificati dal typecheck):
 
     | Export | Test |
@@ -43,7 +43,7 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - File maggiori (`wc -l`, lib/test): `test/public-exports.test.tsx` 83, `lib/Designer.tsx` 68, `test/provider.test.tsx` 54, `test/lifecycle.test.tsx` 53, `lib/providers/DesignerProvider.tsx` 26. Nessun file di codice >100 righe.
   - Prossima tranche: 03 — spread-sheets-io.
 - [x] 03 — spread-sheets-io (2026-12-04): JSDoc originale di modulo sul barrel e sull'installazione, README con setup peer mediante alias, esempio TS di round-trip XLSX, API callback, limiti dei formati aggiornati (SJS, cifratura XLSX ed estensioni macro-enabled hanno implementazione parziale, non sono più del tutto assenti), migrazione del default import del core. Nessun cambio di firme o comportamento.
-  - Il barrel non esporta simboli (0 export nominati/default): registra il plugin sul Workbook del peer. JSDoc di modulo nel sorgente, contratto e metodi descritti nel README; le nostre dichiarazioni ESM/CJS pubblicate restano entrambe `import '@mescius/spread-sheets'; export {};`. I tipi dei metodi appartengono al core (traccia docs), non si aggiungono export artificiali.
+  - Il barrel non esporta simboli (0 export nominati/default): registra il plugin sul Workbook del peer. JSDoc di modulo nel sorgente, contratto e metodi descritti nel README; le nostre dichiarazioni ESM/CJS pubblicate restano entrambe un import side-effect del peer con suffisso `spread-sheets` di riferimento seguito da `export {};`. I tipi dei metodi appartengono al core (traccia docs), non si aggiungono export artificiali.
   - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-io/test/`):
 
     | Superficie | Test |

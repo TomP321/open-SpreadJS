@@ -9,15 +9,19 @@ description: Use when adding XLSX, SSJSON, CSV or SJS file import and export to 
 
 Install the plugin and its core peer under the alias used by the plugin:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-io@npm:@opensheets/spread-sheets-io
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-io package name>@npm:@opensheets/spread-sheets-io"
 ```
+
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
 
 Use the same core instance throughout the application. The IO package has no
 exports of its own: import it for its side effects before using file methods.
 It registers the methods on the peer's Workbook prototype. Do not import an
 internal installer or use a second copy of the core. For a browser script-tag
-consumer, load the core first, then `gc.spread.sheets.io.umd.js`.
+consumer, load the core first, then `<file-prefix>.sheets.io.umd.js`.
 
 ## API and format selection
 
@@ -42,8 +46,8 @@ even if you do not need its result; keep the workbook alive until completion.
 ## Working TypeScript example: XLSX round trip
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-io';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
 

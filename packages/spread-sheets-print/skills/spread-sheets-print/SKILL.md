@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets browser printing, installing the pr
 Install the print add-in and its spreadsheet core peer under the aliases
 used by the add-in:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-print@npm:@opensheets/spread-sheets-print
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-print package name>@npm:@opensheets/spread-sheets-print"
 ```
 
 Use a namespace or named import for the core rather than a default import.
@@ -20,8 +22,10 @@ default exports. The core already implements print settings, pagination
 and rendering. The add-in verifies the Workbook constructor without
 replacing any APIs; loading it repeatedly is harmless.
 
-For script tags, load the core's `dist/gc.spread.sheets.all.min.js` before
-the add-in's `dist/gc.spread.sheets.print.min.js`, from their respective
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
+the add-in's `dist/<file-prefix>.sheets.print.min.js`, from their respective
 alias packages. Missing core globals produce a load-order error; an
 incompatible host namespace produces a warning.
 
@@ -48,8 +52,8 @@ Inspect two pages separated by a manual row break, then remove the break.
 This example works without a DOM or native printer.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-print';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-print';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -105,14 +109,14 @@ The print add-in itself has no React component or provider.
 **Wrong:**
 
 ```ts
-import { PrintInfo } from '@mescius/spread-sheets-print';
+import { PrintInfo } from '@opensheets/spread-sheets-print';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-print';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-print';
 const settings = new GC.Spread.Sheets.Print.PrintInfo();
 ```
 

@@ -9,8 +9,10 @@ description: Use when integrating OpenSheets worksheet auto shapes, installing t
 
 Install the shapes add-in together with its core peer using npm aliases:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-shapes@npm:@opensheets/spread-sheets-shapes
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-shapes package name>@npm:@opensheets/spread-sheets-shapes"
 ```
 
 The add-in has no named or default exports. Import it for its side effect:
@@ -18,9 +20,11 @@ it checks for the core's Workbook constructor. The core already implements
 shape models, worksheet collections and drawing; importing the add-in
 does not create shapes or change the workbook. Repeated loading is safe.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For browser script tags, load the core's
-`dist/gc.spread.sheets.all.min.js` before the shapes add-in's
-`dist/gc.spread.sheets.shapes.min.js`, from their respective alias packages.
+`dist/<file-prefix>.sheets.all.min.js` before the shapes add-in's
+`dist/<file-prefix>.sheets.shapes.min.js`, from their respective alias packages.
 Loading without the core global throws a load-order error; an incompatible
 namespace without the Workbook constructor produces a diagnostic warning.
 
@@ -50,8 +54,8 @@ the public TypeScript API.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 
 const { Workbook, Shapes } = GC.Spread.Sheets;
 const workbook = new Workbook();
@@ -84,14 +88,14 @@ not provide a React shape component.
 **Wrong:**
 
 ```ts
-import { Shapes } from '@mescius/spread-sheets-shapes';
+import { Shapes } from '@opensheets/spread-sheets-shapes';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 const { Shapes } = GC.Spread.Sheets;
 ```
 

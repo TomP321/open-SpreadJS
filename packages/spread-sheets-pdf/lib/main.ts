@@ -8,8 +8,8 @@
  * Repeated imports do not modify the host.
  *
  * @example
- * import { GC } from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-pdf';
+ * import { GC } from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-pdf';
  */
 import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';

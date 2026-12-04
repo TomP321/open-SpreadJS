@@ -7,10 +7,12 @@ loading is harmless.
 
 ## Installation
 
-Install the add-in and its `@mescius/spread-sheets` peer with npm aliases:
+Install the add-in and its peer for the reference `spread-sheets` package with npm aliases:
+
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-print@npm:@opensheets/spread-sheets-print@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-print package name>@npm:@opensheets/spread-sheets-print@^0.1.0"
 ```
 
 The add-in has no named or default exports. Import it for its side effect;
@@ -22,8 +24,8 @@ Populate a sheet, enable grid lines and insert a page break before the third
 row. Inspect the page rectangles without opening a browser print dialog.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-print';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-print';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -82,28 +84,30 @@ the core with a namespace or named import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-print';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-print';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-print';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-print';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.print.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.sheets.print.cjs` | CommonJS entry |
-| `dist/gc.spread.sheets.print.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.print.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.print.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.print.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.print.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.print.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For browser script tags, load the OpenSheets core before the add-in:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-print/dist/gc.spread.sheets.print.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-print/dist/<file-prefix>.sheets.print.min.js"></script>
 ```
 
 Without a core global, the browser entry throws a load-order error; a

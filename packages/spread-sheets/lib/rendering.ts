@@ -165,7 +165,7 @@ export class WorkbookRenderer {
   get sheet(): Worksheet | undefined { return this.workbook.getActiveSheet(); }
   /** TASK 130 — screen-reader support (NVDA / Narrator), official black-box measured.
    *
-   * With `options.enableAccessibility` the official SpreadJS labels its cell-editor host
+   * With `options.enableAccessibility` the reference component labels its cell-editor host
    * `role=textbox aria-multiline=false` and puts the announced text into its `aria-label`:
    *   "cell {A1} "                                  empty cell
    *   "cell {A1} has value {formatted}, "           value (culture-formatted text)

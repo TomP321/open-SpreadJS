@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets vector PDF export, installing its P
 Install the PDF add-in and its spreadsheet core peer under the aliases
 used by the add-in:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-pdf@npm:@opensheets/spread-sheets-pdf
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-pdf package name>@npm:@opensheets/spread-sheets-pdf"
 ```
 
 Use a namespace or named import for the core, not a default import.
@@ -20,8 +22,10 @@ exports. The core already implements PDF generation and font management.
 The add-in checks that the core provides a Workbook constructor; repeated
 loading does not change the core or create a workbook.
 
-For script tags, load the core's `dist/gc.spread.sheets.all.min.js` before
-the add-in's `dist/gc.spread.sheets.pdf.min.js`, from their respective
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
+the add-in's `dist/<file-prefix>.sheets.pdf.min.js`, from their respective
 alias packages. Without a core global the browser entry throws a load-order
 error; if a namespace is supplied but has no Workbook constructor, the
 add-in logs a diagnostic warning.
@@ -47,8 +51,8 @@ keywords and creator.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pdf';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
   const workbook = new GC.Spread.Sheets.Workbook();

@@ -4,8 +4,8 @@
  * the core; this module exports no symbols and leaves existing pivots intact.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-pivot-addon';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-pivot-addon';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const pivots = workbook.getActiveSheet().pivotTables;
  * console.log(pivots.all());

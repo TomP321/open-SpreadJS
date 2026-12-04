@@ -7,11 +7,13 @@ Repeated loading is harmless.
 
 ## Installation
 
-Install the add-in and its `@mescius/spread-sheets` peer using npm aliases
+Install the add-in and its peer for the reference `spread-sheets` package using npm aliases
 for OpenSheets:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-pdf@npm:@opensheets/spread-sheets-pdf@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-pdf package name>@npm:@opensheets/spread-sheets-pdf@^0.1.0"
 ```
 
 The add-in has no named or default exports. Import it for its side effect,
@@ -24,8 +26,8 @@ Wait for completion before destroying the workbook. The example does not
 need a DOM host.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pdf';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
   const workbook = new GC.Spread.Sheets.Workbook();
@@ -82,28 +84,30 @@ the spreadsheet core with a namespace or named import:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pdf';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pdf';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pdf';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pdf';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.pdf.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.sheets.pdf.cjs` | CommonJS entry |
-| `dist/gc.spread.sheets.pdf.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.pdf.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.pdf.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.pdf.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.pdf.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.pdf.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For browser script tags, load the OpenSheets core first:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-pdf/dist/gc.spread.sheets.pdf.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-pdf/dist/<file-prefix>.sheets.pdf.min.js"></script>
 ```
 
 Without a core global the browser entry throws a load-order error; a

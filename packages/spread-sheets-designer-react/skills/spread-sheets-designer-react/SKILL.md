@@ -10,15 +10,17 @@ description: Use when mounting the OpenSheets Designer in a React application, c
 Install both underlying packages under the peer names used by the wrapper
 and Designer so that all consumers share the same core and control:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-designer@npm:@opensheets/spread-sheets-designer @opensheets/spread-sheets-designer-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-designer package name>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
 ```
 
 Use matching React and ReactDOM versions. Import the core and Designer
 stylesheets from the application entry. In a Vite TypeScript application,
 include the usual `vite/client` types for CSS imports. If existing imports use
-`@mescius/spread-sheets-designer-react`, install the wrapper under that name
-using `@mescius/spread-sheets-designer-react@npm:@opensheets/spread-sheets-designer-react`
+the reference `spread-sheets-designer-react` package, install the wrapper under that name
+using `"<existing spread-sheets-designer-react package name>@npm:@opensheets/spread-sheets-designer-react"`
 instead. Use named imports in either case. Avoid installing another copy of
 the core or Designer alongside the aliases.
 
@@ -56,11 +58,13 @@ indefinitely.
 
 ## Working TSX example
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 ```tsx
 import { Button } from 'antd';
 import { Designer, DesignerProvider, useDesigner } from '@opensheets/spread-sheets-designer-react';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
+import '@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css';
 
 function EditSheet() {
   const designer = useDesigner();

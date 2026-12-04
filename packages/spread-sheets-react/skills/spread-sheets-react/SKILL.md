@@ -10,17 +10,21 @@ description: Use when integrating the OpenSheets React workbook host, declaring 
 Install the core under the exact peer name used by the wrapper, plus the React
 and UI peers:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @opensheets/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
 ```
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 Use matching React and ReactDOM versions. Import the core's stylesheet
-(`@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css`) from the
+(`spread-sheets/styles/<file-prefix>.sheets.excel2013white.css`) from the
 application entry. Do not install a second copy of the core under a different
 name: workbook instances and add-ins must use the same peer.
 
-For existing imports from `@mescius/spread-sheets-react`, install the wrapper
-as an npm alias (`@mescius/spread-sheets-react@npm:@opensheets/spread-sheets-react`)
+For existing imports from the reference `spread-sheets-react` package, install the wrapper
+as an npm alias (`"<existing spread-sheets-react package name>@npm:@opensheets/spread-sheets-react"`)
 instead and use that name consistently. All component imports are named.
 
 ## API and lifecycle

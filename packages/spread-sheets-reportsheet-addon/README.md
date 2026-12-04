@@ -7,11 +7,13 @@ engine or changing any workbook. Repeated loading is safe.
 
 ## Installation
 
-Install the add-in alongside its `@mescius/spread-sheets` peer using npm
+Install the add-in alongside its peer for the reference `spread-sheets` package using npm
 aliases for OpenSheets:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-reportsheet-addon@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-reportsheet-addon package name>@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"
 ```
 
 The add-in has no named or default exports. Import it for its side effect
@@ -25,8 +27,8 @@ uses no DOM host; pass an HTML host element to the Workbook constructor
 for a visible report.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-reportsheet-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
 try {
@@ -93,28 +95,30 @@ imports of the core with namespace or named imports:
 
 ```ts
 // Before
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-reportsheet-addon';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-reportsheet-addon';
 
 // After
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-reportsheet-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-reportsheet-addon';
 ```
 
 ## Package layout
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.report.reportsheet.esm.js` | ESM side-effect entry |
-| `dist/gc.spread.report.reportsheet.cjs` | CommonJS entry |
-| `dist/gc.spread.report.reportsheet.min.js` | Browser script tag |
-| `dist/gc.spread.report.reportsheet.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.report.reportsheet.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.report.reportsheet.cjs` | CommonJS entry |
+| `dist/<file-prefix>.report.reportsheet.min.js` | Browser script tag |
+| `dist/<file-prefix>.report.reportsheet.d.ts` / `.d.cts` | Side-effect type declarations |
 
 For script-tag use, load the OpenSheets core first:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-reportsheet-addon/dist/gc.spread.report.reportsheet.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-reportsheet-addon/dist/<file-prefix>.report.reportsheet.min.js"></script>
 ```
 
 A missing core global causes a load-order error in the browser entry;

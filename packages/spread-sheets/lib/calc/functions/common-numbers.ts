@@ -3,7 +3,7 @@ import type { NumberOptions } from './common-number-options.ts';
 import { DEFAULT_NUMBERS } from './common-number-options.ts';
 import { CalcError, raiseError, dateToSerial, parseNumberText, raise, ErrorCode, ReferenceValue, CalcArray } from '../values.ts';
 
-/** Collects numeric values from arguments with SpreadJS coercion modes. */
+/** Collects numeric values from arguments with reference coercion modes. */
 export function numbers(
   args: Args,
   ctx: EvalContext,

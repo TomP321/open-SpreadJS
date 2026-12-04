@@ -6,8 +6,8 @@
  * registering additional language data. There are no public exports.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-languagepackages';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-languagepackages';
  * GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
  */
 import * as core from '@mescius/spread-sheets';

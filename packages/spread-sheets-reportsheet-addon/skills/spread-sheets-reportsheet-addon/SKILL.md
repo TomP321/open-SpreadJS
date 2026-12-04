@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets report sheets, installing the repor
 Install the add-in and its spreadsheet core peer under the aliases used by
 the add-in:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-reportsheet-addon@npm:@opensheets/spread-sheets-reportsheet-addon
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-reportsheet-addon package name>@npm:@opensheets/spread-sheets-reportsheet-addon"
 ```
 
 Use a namespace or named import for the core, not a default import.
@@ -21,8 +23,10 @@ data binding and rendering. The add-in checks the Workbook constructor
 without registering another engine or modifying a workbook. Loading it
 repeatedly is harmless.
 
-For script tags, load the core's `dist/gc.spread.sheets.all.min.js` before
-the add-in's `dist/gc.spread.report.reportsheet.min.js`, from their respective
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
+the add-in's `dist/<file-prefix>.report.reportsheet.min.js`, from their respective
 alias packages. Missing core globals produce a load-order error; an
 incompatible host namespace produces a warning.
 
@@ -53,8 +57,8 @@ Fetch three records, expand a list in column A, select the second page
 and generate static page worksheets. No DOM host is needed for this example.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-reportsheet-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
 try {
@@ -110,14 +114,14 @@ provides no React component, context or provider of its own.
 **Wrong:**
 
 ```ts
-import { ReportSheet } from '@mescius/spread-sheets-reportsheet-addon';
+import { ReportSheet } from '@opensheets/spread-sheets-reportsheet-addon';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-reportsheet-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-reportsheet-addon';
 const ReportSheet = GC.Spread.Report.ReportSheet;
 ```
 

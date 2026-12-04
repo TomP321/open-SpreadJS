@@ -9,8 +9,10 @@ description: Use when integrating the OpenSheets formula language add-in, select
 
 Install the add-in and its core peer together using npm aliases:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-languagepackages@npm:@opensheets/spread-sheets-languagepackages
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-languagepackages package name>@npm:@opensheets/spread-sheets-languagepackages"
 ```
 
 Import the add-in for its side effect. It has no named or default exports.
@@ -18,10 +20,12 @@ It checks for the peer's Workbook constructor; the formula language registry
 and built-in Italian data already live in the core. Loading the add-in
 does not activate a language or supply additional language data.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 Use a namespace or named import for the core instead of its former default
 export. For browser script tags, load the core's
-`dist/gc.spread.sheets.all.min.js` before the add-in's
-`dist/gc.spread.calcengine.languagepackages.min.js` from their respective
+`dist/<file-prefix>.sheets.all.min.js` before the add-in's
+`dist/<file-prefix>.calcengine.languagepackages.min.js` from their respective
 alias packages. Without the core global, the add-in throws a load-order
 error; a namespace missing its Workbook constructor produces a warning.
 
@@ -47,8 +51,8 @@ result of an already stored formula.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-languagepackages';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-languagepackages';
 
 const languages = GC.Spread.CalcEngine.LanguagePackages;
 const previousLanguage = languages.languagePackages();
@@ -87,15 +91,15 @@ be affected. Let the wrapper manage destruction of its own workbook.
 **Wrong:**
 
 ```ts
-import '@mescius/spread-sheets-languagepackages';
+import '@opensheets/spread-sheets-languagepackages';
 // No formula language is selected by this import.
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-languagepackages';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-languagepackages';
 GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
 ```
 

@@ -5,8 +5,8 @@
  * leaves the same functions available. This module exports no symbols.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-barcode';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-barcode';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * workbook.getActiveSheet().setFormula(0, 0, '=BC_QRCODE("Inventory-42")');
  */

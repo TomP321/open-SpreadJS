@@ -4,7 +4,7 @@ import { downloadBlob } from './download.ts';
 import { reportIoError } from './report-error.ts';
 import { messageText } from '../resolve.ts';
 
-/** Backstage ▸ Export (official: Excel / CSV / PDF / SpreadJS JSON). */
+/** Backstage ▸ Export (official: Excel / CSV / PDF / reference JSON). */
 export async function exportWorkbook(
   d: Designer,
   kind: 'excel' | 'csv' | 'pdf' | 'json' | 'javascript',

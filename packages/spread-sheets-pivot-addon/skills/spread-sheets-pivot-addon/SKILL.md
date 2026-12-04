@@ -10,8 +10,10 @@ description: Use when integrating OpenSheets pivot tables, installing the pivot 
 Install the pivot add-in and its spreadsheet core peer under the aliases
 used by the add-in:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-pivot-addon@npm:@opensheets/spread-sheets-pivot-addon
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-pivot-addon package name>@npm:@opensheets/spread-sheets-pivot-addon"
 ```
 
 Use a namespace or named import for the core, not a default import.
@@ -20,8 +22,10 @@ default exports. The pivot engine already lives in the core. The add-in
 checks for the Workbook constructor; repeated loading does not change
 the core or its pivots.
 
-For script tags, load the core's `dist/gc.spread.sheets.all.min.js` before
-the add-in's `dist/gc.spread.pivot.pivottables.min.js`, from their respective
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
+the add-in's `dist/<file-prefix>.pivot.pivottables.min.js`, from their respective
 alias packages. Without the core global the add-in throws a load-order
 error. A namespace without a Workbook constructor produces a warning.
 
@@ -46,8 +50,8 @@ so the pivot can write its output without overwriting the input.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pivot-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pivot-addon';
 
 const { Pivot } = GC.Spread;
 const workbook = new GC.Spread.Sheets.Workbook();
@@ -100,14 +104,14 @@ that may alter the output shape.
 **Wrong:**
 
 ```ts
-import { Pivot } from '@mescius/spread-sheets-pivot-addon';
+import { Pivot } from '@opensheets/spread-sheets-pivot-addon';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-pivot-addon';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-pivot-addon';
 const { Pivot } = GC.Spread;
 ```
 

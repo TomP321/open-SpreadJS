@@ -1,11 +1,13 @@
-# Migrating a SpreadJS 19.x application to OpenSheets
+# Migrating a reference version 19.x application to OpenSheets
+
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
 
 This guide switches an existing application written against
-`@mescius/spread-sheets` (+ add-ons, + Designer) **19.2.6** to OpenSheets by
+the reference `spread-sheets` package (+ add-ons, + Designer), **version 19.2.6** to OpenSheets by
 changing the install aliases and migrating default imports. The contract we
-target is the official public type declarations (`gc.spread.sheets.d.ts`,
-`gc.spread.sheets.react.d.ts`, the designer d.ts files) and the public
-documentation at <https://developer.mescius.com/spreadjs/api/> and `/docs/`.
+target is the official public type declarations (`<file-prefix>.sheets.d.ts`,
+`<file-prefix>.sheets.react.d.ts`, the designer d.ts files) and the public
+documentation of the reference component (API reference and guides).
 
 Runnable start points: [`examples/`](../examples) (each README shows the exact
 alias block and builds offline against this workspace). The same recipe is
@@ -16,29 +18,31 @@ verified end-to-end from packed tarballs by `npm run dropin:check -- --pack`
 
 ## 1. The npm alias block
 
-Replace every official package with the OpenSheets package of the same name
+Replace every official package with the OpenSheets package of the same suffix
 through npm's `npm:` alias. All 17 published packages alias one-to-one:
+
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0",
-    "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "@mescius/spread-sheets-designer-resources-en": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
+    "<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
+    "<existing spread-sheets-charts package name>": "npm:@opensheets/spread-sheets-charts@^0.1.0",
+    "<existing spread-sheets-shapes package name>": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
+    "<existing spread-sheets-print package name>": "npm:@opensheets/spread-sheets-print@^0.1.0",
+    "<existing spread-sheets-pdf package name>": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
+    "<existing spread-sheets-languagepackages package name>": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
+    "<existing spread-sheets-ganttsheet package name>": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
+    "<existing spread-sheets-pivot-addon package name>": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
+    "<existing spread-sheets-reportsheet-addon package name>": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
+    "<existing spread-sheets-slicers package name>": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
+    "<existing spread-sheets-tablesheet package name>": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0",
+    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
+    "<existing spread-sheets-designer-react package name>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
+    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
   }
 }
 ```
@@ -49,20 +53,20 @@ copy the lines you use, keep the official names on the left, and reinstall
 
 - the core and Designer expose `GC`, `Spread`, `Data` and `Pivot` by name (ESM and
   CommonJS); the script-tag global `window.GC` is unchanged;
-- import paths inside your code (`'@mescius/spread-sheets/...'` subpaths,
+- import paths inside your code (`'<existing spread-sheets package name>/...'` subpaths,
   `styles/...` files, `dist/...` bundles) keep working — the packages ship the
   same file names behind an equivalent `exports` map;
 - **one core copy rule:** every add-on (react, io, barcode, charts, …, designer)
   imports the core under the name **your application installs**
-  (`@mescius/spread-sheets`), so with the aliases above the add-ons attach to the
+  (the reference `spread-sheets` package), so with the aliases above the add-ons attach to the
   very `GC` your code holds — `GC.Spread.Sheets.findControl`, `instanceof
   GC.Spread.Sheets.Workbook` and `Designer` all see the same classes. Never mix
-  an aliased core with a plain `@opensheets/...` (or real `@mescius/...`)
+  an aliased core with a plain `@opensheets/...` (or the original reference package)
   dependency in one app: two core copies break `instanceof` identity. The
   `npm run dropin:check` gate fails the build if a second core copy appears.
 
 The npm workspaces in this repository map the same names locally using
-`"@mescius/spread-sheets": "file:../packages/spread-sheets"`;
+`"<existing spread-sheets package name>": "file:../packages/spread-sheets"`;
 keys, package contents and every import path are identical to the registry
 recipe (npm refuses `npm:` aliases for `file:` tarballs, so local `file:`
 specs replace the `npm:` right-hand side only).
@@ -74,12 +78,12 @@ as follows (the same replacements apply when using the `@opensheets/` names):
 
 | Package | Before | After |
 | --- | --- | --- |
-| `spread-sheets` | `import GC from '@mescius/spread-sheets'` | `import { GC } from '@mescius/spread-sheets'` |
-| `spread-sheets-designer` | `import GC from '@mescius/spread-sheets-designer'` | `import { GC } from '@mescius/spread-sheets-designer'` |
-| `spread-sheets-designer-react` | `import Designer from '@mescius/spread-sheets-designer-react'` | `import { Designer } from '@mescius/spread-sheets-designer-react'` |
+| `spread-sheets` | `import GC from '@opensheets/spread-sheets'` | `import { GC } from '@opensheets/spread-sheets'` |
+| `spread-sheets-designer` | `import GC from '@opensheets/spread-sheets-designer'` | `import { GC } from '@opensheets/spread-sheets-designer'` |
+| `spread-sheets-designer-react` | `import Designer from '@opensheets/spread-sheets-designer-react'` | `import { Designer } from '@opensheets/spread-sheets-designer-react'` |
 | `spread-sheets-resources-it`, `spread-sheets-designer-resources-en/it` | `import resources from '…'` | `import { resources } from '…'` |
 
-`import * as GC from '@mescius/spread-sheets'` remains supported, including for
+`import * as GC from '@opensheets/spread-sheets'` remains supported, including for
 code shared with the reference package. For a direct reference to the mutable GC
 root, use the named `GC`; its `Spread`, `Data` and `Pivot` objects are the same
 objects exposed as module exports. Side-effect imports of add-ons/resources and
@@ -87,13 +91,13 @@ script-tag usage do not change.
 
 **Vite (and esbuild/Rollup/webpack 5 with ESM):** no bundler changes needed. The packages
 ship `"type": "module"` with an `exports` map (`import` →
-`dist/gc.spread.sheets.esm.js`, `require` → `dist/gc.spread.sheets.cjs`, types
+`dist/<file-prefix>.sheets.esm.js`, `require` → `dist/<file-prefix>.sheets.cjs`, types
 next to each). Import CSS by file name like before:
 
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { GC } from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
 ```
 
 **webpack:** same `exports` map; webpack 5 resolves the browser/ESM conditions
@@ -102,7 +106,7 @@ has no global side effects (see script tags below for the one bundle that
 deliberately does).
 
 **CommonJS / Node (headless data work, import/export jobs):**
-`require('@mescius/spread-sheets')` returns the named exports (`GC`, `Spread`, `Data`, `Pivot`, …); the workbook
+`require('@opensheets/spread-sheets')` returns the named exports (`GC`, `Spread`, `Data`, `Pivot`, …); the workbook
 runs headless (no DOM needed for model/formula/JSON work — attach a host element
 only to paint). Verified by the `d-cjs-node` drop-in run. `GC.Spread.Sheets`
 workbooks are usable in SSR as long as you do not construct the interactive
@@ -112,9 +116,9 @@ layer without a DOM.
 UMD/IIFE bundles:
 
 ```html
-<link rel="stylesheet" href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.css" />
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-io/dist/gc.spread.sheets.io.min.js"></script>
+<link rel="stylesheet" href="./node_modules/@opensheets/spread-sheets/styles/<file-prefix>.sheets.css" />
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-io/dist/<file-prefix>.sheets.io.min.js"></script>
 <script>
   const wb = new GC.Spread.Sheets.Workbook(document.getElementById('ss'));
 </script>
@@ -123,11 +127,11 @@ UMD/IIFE bundles:
 - the core `all.min.js` sets `window.GC`; add-on bundles attach to the `GC`
   already on the page (IO patches `Workbook.prototype.import/export/open/save`,
   which exist as `undefined` placeholders until then);
-- the Designer browser bundle (`gc.spread.sheets.designer.all.min.js`) also
+- the Designer browser bundle (`<file-prefix>.sheets.designer.all.min.js`) also
   publishes `window.GC` when the page loaded none, so it is usable alone;
 - React wrappers ship script-tag builds under the official file names
-  (`dist/gc.spread.sheets.react.min.js`,
-  `dist/gc.spread.sheets.designer.react.min.js`/`.js`); they read the page
+  (`dist/<file-prefix>.sheets.react.min.js`,
+  `dist/<file-prefix>.sheets.designer.react.min.js`/`.js`); they read the page
   globals `React`, `ReactDOM`, `GC` (load them first) and install the components
   at `GC.Spread.Sheets.React` / `GC.Spread.Sheets.Designer.React`. Note the
   official 19.2.5 react UMD itself throws on its global branch (measured
@@ -163,21 +167,21 @@ usually calls:
 Core package, `styles/` — 7 files, same names as the official package:
 
 ```
-gc.spread.sheets.css                      (base)
-gc.spread.sheets.excel2013white.css       (themes)
-gc.spread.sheets.excel2013lightGray.css
-gc.spread.sheets.excel2013darkGray.css
-gc.spread.sheets.excel2016colorful.css
-gc.spread.sheets.excel2016darkGray.css
-gc.spread.sheets.excel2016black.css
+<file-prefix>.sheets.css                      (base)
+<file-prefix>.sheets.excel2013white.css       (themes)
+<file-prefix>.sheets.excel2013lightGray.css
+<file-prefix>.sheets.excel2013darkGray.css
+<file-prefix>.sheets.excel2016colorful.css
+<file-prefix>.sheets.excel2016darkGray.css
+<file-prefix>.sheets.excel2016black.css
 ```
 
 Designer package, `styles/` — 3 files, same names:
 
 ```
-gc.spread.sheets.designer.min.css         (base)
-gc.spread.sheets.designer.light.min.css
-gc.spread.sheets.designer.dark.min.css
+<file-prefix>.sheets.designer.min.css         (base)
+<file-prefix>.sheets.designer.light.min.css
+<file-prefix>.sheets.designer.dark.min.css
 ```
 
 Keep your existing `<link>`/`import` order (base before theme). Two honest
@@ -236,7 +240,7 @@ No historical key overrides the built-in Ant Design controls.
 ## 5. Lingua italiana (Designer UI in Italian)
 
 The official product ships per-language Designer resource packages
-(`@mescius/spread-sheets-designer-resources-en`, `-ja`, `-zh`, `-de`, `-es`,
+(the reference `spread-sheets-designer-resources-en` package, `-ja`, `-zh`, `-de`, `-es`,
 `-fr`, `-ko`, `-pt-br`) but no Italian one. OpenSheets provides its own
 translation as `@opensheets/spread-sheets-designer-resources-it`; since there is
 no official twin, use it directly — no npm alias is needed:
@@ -266,8 +270,8 @@ require('@opensheets/spread-sheets-designer-resources-it');
 ```
 
 ```html
-<script src="node_modules/@opensheets/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
-<script src="node_modules/@opensheets/spread-sheets-designer-resources-it/dist/gc.spread.sheets.designer.resource.it.min.js"></script>
+<script src="node_modules/@opensheets/spread-sheets-designer/dist/<file-prefix>.sheets.designer.all.min.js"></script>
+<script src="node_modules/@opensheets/spread-sheets-designer-resources-it/dist/<file-prefix>.sheets.designer.resource.it.min.js"></script>
 ```
 
 The package exports `italianResources` with exactly the key tree of
@@ -369,8 +373,8 @@ API, not a broken one.
 2. Remove/guard `SetLicenseKey` calls; keep `LicenseKey` assignments or delete
    them (§ 3).
 3. Replace default imports with the named imports shown in § 2. For example,
-   `import GC from '@mescius/spread-sheets'` becomes
-   `import { GC } from '@mescius/spread-sheets'`. If you use the React wrappers,
+   `import GC from '@opensheets/spread-sheets'` becomes
+   `import { GC } from '@opensheets/spread-sheets'`. If you use the React wrappers,
    upgrade both `react` and `react-dom` from the previous minimum of 16.8 to
    at least 18.3.1 (or React 19 with matching types). Rebuild and run your test suite.
 4. Smoke-check your CSS imports (§ 4) and any `.gc-*` overrides.
@@ -385,8 +389,8 @@ Performance after switching is normally a large win in one direction only — se
 
 ## 7. Lingua italiana (core)
 
-Official SpreadJS localises its spreadsheet UI through per-language resource packages
-(`@mescius/spread-sheets-resources-ja|ko|zh`). There is **no official Italian one**, so an
+The reference component localises its spreadsheet UI through per-language resource packages
+(reference package suffixes `spread-sheets-resources-ja|ko|zh`). There is **no official Italian one**, so an
 Italian application has nothing to alias there — this is the OpenSheets side of the feature
 (core part; the Designer strings live in `@opensheets/spread-sheets-designer-resources-it`).
 
@@ -394,22 +398,22 @@ Add the alias only if you want the official-style package name (it is optional: 
 the strings are already built into `@opensheets/spread-sheets`):
 
 ```json
-"@mescius/spread-sheets-resources-it": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+"<existing spread-sheets-resources-it package name>": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
 ```
 
 Then load it after the core and switch the culture before creating workbooks/controls:
 
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';         // side effect: registers it-it
+import { GC } from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';         // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook(host);
 ```
 
 ```html
-<script src="@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="@mescius/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script src="@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="@opensheets/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 

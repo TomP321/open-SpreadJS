@@ -9,13 +9,17 @@ its sheets and columns; the core owns cell updates and rendering.
 Install the core under the peer name that the wrapper imports. Do not also load
 the core under a second package name in the same app.
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom antd dayjs
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react react react-dom antd dayjs
 ```
+
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
 
 ```tsx
 import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
 
 export function Spreadsheet() {
   return (
@@ -28,8 +32,8 @@ export function Spreadsheet() {
 }
 ```
 
-For existing imports under `@mescius/spread-sheets-react`, install the wrapper
-under that name with `npm install @mescius/spread-sheets-react@npm:@opensheets/spread-sheets-react`
+For existing imports under the reference `spread-sheets-react` package, install the wrapper
+under that name with `npm install "<existing spread-sheets-react package name>@npm:@opensheets/spread-sheets-react"`
 instead, and keep the same core alias.
 Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1), Ant Design (^6.7.2), dayjs (^1.11.23), and the spreadsheet core.
 
@@ -101,17 +105,17 @@ installation also supplies Ant Design and dayjs as peers.
 
 Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.
 
-Like the official wrapper's `dist/gc.spread.sheets.react.min.js`, this package ships a
-`<script>`-tag build with the same file name. Load React, ReactDOM and the SpreadJS core as
+Like the official wrapper's `dist/<file-prefix>.sheets.react.min.js`, this package ships a
+`<script>`-tag build with the same file name. Load React, ReactDOM and the reference component core as
 globals first; the bundle installs the components on `GC.Spread.Sheets.React`:
 
 ```html
-<link rel="stylesheet" href="/node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css" />
 <div id="sheet" style="width: 900px; height: 460px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-react/dist/<file-prefix>.sheets.react.min.js"></script>
 <script>
   var R = GC.Spread.Sheets.React; // { SpreadSheets, Worksheet, Column }
   ReactDOM.createRoot(document.getElementById('sheet')).render(

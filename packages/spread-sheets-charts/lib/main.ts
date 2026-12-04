@@ -4,8 +4,8 @@
  * entry checks for a workbook constructor without modifying the core.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-charts';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-charts';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const charts = workbook.getActiveSheet().charts;
  */

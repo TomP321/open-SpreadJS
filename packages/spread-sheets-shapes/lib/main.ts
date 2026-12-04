@@ -4,8 +4,8 @@
  * so loading this module adds no symbols and does not modify existing shapes.
  *
  * @example
- * import * as GC from '@mescius/spread-sheets';
- * import '@mescius/spread-sheets-shapes';
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-shapes';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const sheet = workbook.getActiveSheet();
  * sheet.shapes.add('Box', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);

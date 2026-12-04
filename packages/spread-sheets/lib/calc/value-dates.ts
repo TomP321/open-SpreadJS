@@ -1,6 +1,6 @@
 const DAY = 86400000;
 
-/** SpreadJS date serial epoch: 1899-12-30 (no 1900 leap-year fiction). */
+/** reference component date serial epoch: 1899-12-30 (no 1900 leap-year fiction). */
 export const SERIAL_EPOCH = Date.UTC(1899, 11, 30);
 
 /**

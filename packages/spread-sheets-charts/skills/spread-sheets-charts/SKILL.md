@@ -9,8 +9,10 @@ description: Use when integrating OpenSheets worksheet charts, installing the ch
 
 Install the add-in and its core peer under the aliases used by the add-in:
 
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+
 ```sh
-npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @mescius/spread-sheets-charts@npm:@opensheets/spread-sheets-charts
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-charts package name>@npm:@opensheets/spread-sheets-charts"
 ```
 
 Load the charts package as a side-effect import. It has no named or default
@@ -19,9 +21,11 @@ only checks for the core's Workbook constructor: chart creation, storage
 and rendering are already implemented in the core. Repeated imports do not
 create charts or change the workbook.
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 For browser script tags, load the core's
-`dist/gc.spread.sheets.all.min.js` before the charts add-in's
-`dist/gc.spread.sheets.charts.min.js`, from their respective alias packages.
+`dist/<file-prefix>.sheets.all.min.js` before the charts add-in's
+`dist/<file-prefix>.sheets.charts.min.js`, from their respective alias packages.
 Loading the add-in without the core global throws a load-order error; a
 namespace missing the workbook constructor produces a diagnostic warning.
 
@@ -49,8 +53,8 @@ and styling options against the core before relying on them.
 ## Working TypeScript example
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-charts';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-charts';
 
 const { Workbook, Charts } = GC.Spread.Sheets;
 const workbook = new Workbook();
@@ -86,14 +90,14 @@ package does not export a React chart component.
 **Wrong:**
 
 ```ts
-import { Charts } from '@mescius/spread-sheets-charts';
+import { Charts } from '@opensheets/spread-sheets-charts';
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-charts';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-charts';
 const { Charts } = GC.Spread.Sheets;
 ```
 
