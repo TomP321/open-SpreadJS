@@ -265,14 +265,14 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 ## Richieste al supervisore
 
-- STD-04: rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
+- STD-04 — **risolta** (risposta supervisore 12:50): rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
 
 
-- STD-05: il font globale di `lib/styles.css` (`.gc-designer-container` e regole generiche button/input/select) è di competenza della traccia designer; allinearlo al provider al momento del cablaggio della shell. Il dock sovrascrive localmente la variabile esistente `--designer-font` con il token, senza cambiare il tema degli altri controlli.
+- STD-05 — **risolta** (risposta supervisore 12:50, assegnato alla traccia designer): il font globale di `lib/styles.css` (`.gc-designer-container` e regole generiche button/input/select) è di competenza della traccia designer; allinearlo al provider al momento del cablaggio della shell. Il dock sovrascrive localmente la variabile esistente `--designer-font` con il token, senza cambiare il tema degli altri controlli.
 
-- STD-05: il catalogo condiviso `lib/icons.tsx` (traccia designer) conserva colori semantici dei pittogrammi File. Le loro dimensioni sono ora tokenizzate e Back segue il colore del testo. Valutare nel proprio perimetro quali glifi semantici debbano diventare monocromatici da token, senza cambiare preview/dati workbook.
+- STD-05 — **risolta** (risposta supervisore 12:50, assegnato alla traccia designer): il catalogo condiviso `lib/icons.tsx` (traccia designer) conserva colori semantici dei pittogrammi File. Le loro dimensioni sono ora tokenizzate e Back segue il colore del testo. Valutare nel proprio perimetro quali glifi semantici debbano diventare monocromatici da token, senza cambiare preview/dati workbook.
 
-## STD-05 [~] — tema del consumer
+## STD-05 [x] — tema del consumer
 
 ### Tranche 1 — dock laterale e pannelli [x] (2026-12-04)
 
@@ -350,3 +350,17 @@ Completare il tema dei menu e delle gallerie del ribbon: dimensioni e colori del
 - Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (166,65 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili fuori perimetro riportati alla baseline. Nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161.
 - STD-05 resta [~]; prossima tranche: verifica status bar e regole legacy residue di competenza designer3, con chiusura STD-05 se conforme.
+
+### Tranche 8 — status bar e verifica finale del tema [x] (2026-12-04)
+
+Completare l'ereditarietà locale del font e del testo della status bar, inclusi i pulsanti Zoom soggetti alla regola tipografica globale dell'host. Conservare aggregati, formati, viste, menu, slider e step del workbook. Verificare le regole cromatiche residue delle aree assegnate e le eccezioni B5 già registrate; non intervenire sul provider globale o sulle superfici condivise di altre tracce. Baseline 174 file / 1349 test. Prova aggiuntiva di cambio tema live e zoom con toggle conservati, senza modifiche ai test esistenti. CSS pubblicabili già rigenerati all'avvio: riportarli alla baseline come da risposta del supervisore delle 12:50.
+
+**Esito:** la status bar adotta font, interlinea e colore del testo del consumer mediante lo scope locale già usato nelle altre superfici; superficie, bordo, padding, altezza e larghezza dello slider erano già tokenizzati. Conservati aggregati, formati, menu, toggle persistenti, controlli montati e zoom. Verifica finale delle regole CSS e degli stili inline delle aree assegnate: le regole status bar residue sono strutturali; colori e misure dei dati/preview, renderer canvas, layout del ribbon e CSS condiviso dei dialoghi rimangono nelle eccezioni già documentate. Font globale e catalogo condiviso assegnati alla traccia designer (richieste risolte dal supervisore). Nessun cambio API.
+
+- Verifiche mirate: 4 file / 19 test passati; suite completa 175 file / 1350 test passati (prima 174 / 1349, +1). Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (170,96 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro. Nessun server avviato.
+- Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. STD-05 concluso per il perimetro designer3 (8 tranche).
+
+## STD-06 [ ] — rimuovere useEffect/useLayoutEffect
+
+Prossima sessione: una famiglia coerente (es. backstage/PrintPreviewPane e Insert UI/DrawOverlay, oppure formula bar). La scansione finale di STD-05 ha individuato sottoscrizioni preesistenti anche in pivot-panel, ribbon/menus e ribbon/shell/useContextualTabActivation; non sono state modificate in questa tranche. Seguire B6 e la risposta supervisore 11:35.

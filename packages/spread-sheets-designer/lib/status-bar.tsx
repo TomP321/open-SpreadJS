@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 import { Flex, Tooltip, Typography, theme } from 'antd';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { resolveText } from './resolve.ts';
@@ -16,6 +16,17 @@ export const StatusBar: FC = () => {
   const designer = useDesigner();
   useDesignerVersion();
   const { token } = theme.useToken();
+  const surfaceStyle: CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily,
+    fontFamily: token.fontFamily,
+    fontSize: token.fontSize,
+    lineHeight: token.lineHeight,
+    color: token.colorText,
+    background: token.colorBgContainer,
+    paddingInline: token.paddingXS,
+    minHeight: token.controlHeightSM,
+    borderTop: `1px solid ${token.colorBorderSecondary}`,
+  };
   const sheet = designer.getWorkbook().getActiveSheet();
   let toggles = toggleState.get(designer);
   if (!toggles) { toggles = DEFAULT_TOGGLES(); toggleState.set(designer, toggles); }
@@ -39,7 +50,7 @@ export const StatusBar: FC = () => {
                 className="gc-statusbar"
                 align="center"
                 gap="small"
-                style={{ background: token.colorBgContainer, paddingInline: token.paddingXS, minHeight: token.controlHeightSM, borderTop: `1px solid ${token.colorBorderSecondary}` }}
+                style={surfaceStyle}
               >
                 {activeToggles.cellMode && <Tooltip title={label('inMode', 'In {0} mode').replace('{0}', mode)}>
                   <Typography.Text className="gc-statusbar-statusitem-container gc-statusbar-ready">{mode}</Typography.Text>

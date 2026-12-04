@@ -128,3 +128,7 @@
 ## STD-05, tranche 7
 
 - Nuovo `test/ribbon-gallery-theme.test.ts`: tre prove montate aggiornano il ConfigProvider light/dark, verificano spaziatura e padding della gallery chart con artwork invariato e dispatch, misura delle icone di menu/azione e colori dei glifi funzione, radius e padding del menu degli stili pivot con anchor e scelta mantenuti. Nessuna modifica ai test preesistenti, compresi task160 e task153 sui painter.
+
+## STD-05, tranche 8
+
+- Nuovo `test/status-bar-consumer-theme.test.ts`: verifica montata di cambio live del ConfigProvider light/dark (font, testo, superficie, bordo, padding e altezza minima), mantenimento degli stessi nodi della barra e del valore Zoom anche quando nascosto mediante il menu; verifica inoltre l'azione Zoom In sul workbook prima e dopo il cambio. Nessuna modifica ai test preesistenti.
