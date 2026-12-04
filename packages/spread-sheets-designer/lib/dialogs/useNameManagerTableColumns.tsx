@@ -8,6 +8,8 @@ export function useNameManagerTableColumns(
   return columns.map((column) => {
     const active = sort?.key === column.key;
     const descending = sort?.direction === -1;
+    let sortDirection: 'none' | 'descending' | 'ascending' = 'none';
+    if (active) sortDirection = descending ? 'descending' : 'ascending';
     // Table's built-in sorter adds five Tab stops and overrides the header's
     // accessible name. Keep the Name Manager click-to-sort keyboard contract.
     return {
@@ -20,7 +22,7 @@ export function useNameManagerTableColumns(
       render: (_value, entry) => column.text(entry),
       onHeaderCell: () => ({
         'aria-label': `${column.label} sort`,
-        'aria-sort': active ? (descending ? 'descending' : 'ascending') : 'none',
+        'aria-sort': sortDirection,
         onClick: () => onSort(column.key),
         style: { cursor: 'pointer' },
       }),

@@ -4,6 +4,7 @@ import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { DialogCombo } from './DialogCombo.tsx';
 import { hfPresets, workbookName } from './header-footer-presets.ts';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
+import type { PageSetupDraft } from '../page-setup.ts';
 import { T } from './t.ts';
 import { cultureDateLabel } from './culture-display.ts';
 
@@ -15,12 +16,13 @@ export interface PageHeaderFooterProps {
 }
 
 export const PageHeaderFooter: FC<PageHeaderFooterProps> = ({ data, ctx, update }) => {
-  const draft = (data.draft ?? {}) as Record<string, Record<string, string>> & Record<string, unknown>;
+  // The Page Setup command supplies header/footer sections and flags in the dynamic draft.
+  const draft = (data.draft ?? {}) as Partial<PageSetupDraft>;
   const wb = ctx.designer.getWorkbook();
   const sheetName = wb.getActiveSheet().name();
   const dateLabel = cultureDateLabel(ctx.designer.gc);
   const presets = hfPresets(sheetName, dateLabel);
-  const decode = (text: string): string => String(text ?? '')
+  const decode = (text: string | undefined): string => String(text ?? '')
     .replace(/&P/g, '1').replace(/&N/g, '?').replace(/&A/g, sheetName).replace(/&F/g, workbookName(wb) || 'Workbook').replace(/&D/g, dateLabel);
   const hfText = (side: 'header' | 'footer'): string => [draft[side]?.left, draft[side]?.center, draft[side]?.right].filter(Boolean).map(decode).join('  ');
   const box = (side: 'header' | 'footer'): React.ReactElement => (
@@ -33,7 +35,9 @@ export const PageHeaderFooter: FC<PageHeaderFooterProps> = ({ data, ctx, update 
   const combo = (side: 'header' | 'footer'): React.ReactElement => {
     const current = draft[side] ?? { left: '', center: '', right: '' };
     const match = presets.find((preset) => preset.left === (current.left ?? '') && preset.center === (current.center ?? '') && preset.right === (current.right ?? ''));
-    const value = match ? match.label : (hfText(side) ? 'custom' : '(none)');
+    let value = '(none)';
+    if (match) value = match.label;
+    else if (hfText(side)) value = 'custom';
     const options = match ? presets.map((preset) => ({ text: preset.label, value: preset.label })) : [{ text: T('custom2', 'custom'), value: 'custom' }, ...presets.map((preset) => ({ text: preset.label, value: preset.label }))];
     return <DialogCombo className={`gc-hf-select gc-hf-${side}-select`} ariaLabel={side === 'header' ? T('header', 'Header:') : T('footer', 'Footer:')} value={value} options={options}
       onChange={(next) => {

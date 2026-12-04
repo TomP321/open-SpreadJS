@@ -11,6 +11,7 @@ import { T } from './t.ts';
 export interface SlicerFieldListProps { data: DialogData; update: (path: string, value: unknown) => void }
 
 export const SlicerFieldList: FC<SlicerFieldListProps> = ({ data, update }) => {
+  // The Insert Slicer command supplies the field records in the dynamic dialog data.
   const fields = (data.fields as { id: string; pivot: string; field: string; checked?: boolean }[]) ?? [];
   const { token } = theme.useToken();
   return <Flex vertical gap="small" className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}

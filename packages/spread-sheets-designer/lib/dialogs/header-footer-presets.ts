@@ -25,9 +25,10 @@ export function hfPresets(sheetName: string, dateLabel: string): { label: string
 /** TASK 149 (ex/page-hf crash probe): the &F workbook name read must tolerate both shapes —
  *  the official exposes no `Workbook.name()` (it comes from `options().name`), ours a `name` property. */
 export function workbookName(wb: unknown): string {
+  // The injected workbook may expose either of the two compatible name APIs.
   const w = wb as { name?: unknown; options?: () => { name?: string } };
   if (typeof w?.options === 'function') { const n = w.options()?.name; if (typeof n === 'string' && n) return n; }
   if (typeof w?.name === 'string') return w.name;
-  if (typeof w?.name === 'function') { try { return String((w.name as () => string)()); } catch { return ''; } }
+  if (typeof w?.name === 'function') { try { return String(w.name()); } catch { return ''; } }
   return '';
 }

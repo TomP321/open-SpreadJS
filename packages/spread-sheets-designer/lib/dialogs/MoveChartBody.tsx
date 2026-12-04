@@ -38,7 +38,7 @@ export const MoveChartBody: FC<MoveChartBodyProps> = ({ data, update }) => {
         <rect x="21" y="11" width="3" height="6" fill={token.colorPrimary} />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode !== 'new'} onSelect={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
-      <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
+      <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((/* The Move Chart command supplies sheet names in the dynamic template data. */ data.sheets as string[] | undefined) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
     </div>
   </CustomRadioGroup>;
 };

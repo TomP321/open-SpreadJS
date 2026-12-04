@@ -5,7 +5,7 @@ import { PageSetupSpinner } from './PageSetupSpinner.tsx';
 import { CustomRadioGroup } from './custom-widgets.tsx';
 import { DialogCombo } from './DialogCombo.tsx';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
-import { PAPER_ITEMS } from '../page-setup.ts';
+import { PAPER_ITEMS, type PageSetupDraft } from '../page-setup.ts';
 import { T } from './t.ts';
 
 /** Page Setup: orientation, scaling, paper size, quality and first-page draft. */
@@ -16,7 +16,8 @@ export interface PageSetupPageProps {
 }
 
 export const PageSetupPage: FC<PageSetupPageProps> = ({ data, ctx, update }) => {
-  const draft = (data.draft ?? {}) as Record<string, unknown>;
+  // The Page Setup command supplies the page options in the dynamic draft.
+  const draft = (data.draft ?? {}) as Partial<PageSetupDraft>;
   const scaling = String(draft.scaling ?? 'adjust');
   return <div className="gc-page-setup-page">
     <Typography.Text strong>{T('orientation', 'Orientation')}</Typography.Text>

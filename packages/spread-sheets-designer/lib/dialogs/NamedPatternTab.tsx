@@ -9,7 +9,7 @@ export const NamedPatternTab: FC = () => {
   const { designer, data, update } = useSettingsDialogContext();
   const { token } = theme.useToken();
   const inputMask = designer.gc.Spread.Sheets.InputMask;
-  const patterns = useMemo(() => data.patterns ?? (inputMask?.getNamedPatterns?.() as { name: string; pattern: string }[] ?? []), [data.patterns, inputMask]);
+  const patterns = useMemo(() => data.patterns ?? (inputMask?.getNamedPatterns?.() ?? []), [data.patterns, inputMask]);
   const write = (next: { name: string; pattern: string }[]): void => update('patterns', next);
   const name = String(data.patternName ?? '');
   const pattern = String(data.patternValue ?? '');

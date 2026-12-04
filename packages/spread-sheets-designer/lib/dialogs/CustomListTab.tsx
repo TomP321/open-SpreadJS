@@ -12,8 +12,8 @@ export const CustomListTab: FC = () => {
   const workbook = designer.getWorkbook();
   const user = useMemo(() => data.customLists ?? userCustomLists(workbook), [data.customLists]);
   // TASK 87: the gallery name is display-only (`rt`), the caption of a real list stays the user's data.
-  const lists = useMemo(
-    () => [{ name: 'NEW LIST', items: [] as string[] }, ...BUILT_IN_CUSTOM_LISTS.map((items) => ({ name: customListCaption(items), items })), ...user.map((items) => ({ name: customListCaption(items), items }))],
+  const lists = useMemo<{ name: string; items: string[] }[]>(
+    () => [{ name: 'NEW LIST', items: [] }, ...BUILT_IN_CUSTOM_LISTS.map((items) => ({ name: customListCaption(items), items })), ...user.map((items) => ({ name: customListCaption(items), items }))],
     [user],
   );
   const index = Math.min(Math.max(0, Number(data.customListIndex ?? 0)), lists.length - 1);

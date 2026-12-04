@@ -16,6 +16,7 @@ export interface PageSheetTabProps {
 }
 
 export const PageSheetTab: FC<PageSheetTabProps> = ({ data, ctx, update }) => {
+  // The Page Setup command supplies the print options in the dynamic draft.
   const draft = (data.draft ?? {}) as Record<string, unknown>;
   const { token } = theme.useToken();
   const pickRow = (path: string, label: string): React.ReactElement => (

@@ -11,7 +11,7 @@ interface TabColorEditorProps {
   update: (path: string, value: unknown) => void;
 }
 
-const CHANNELS = ['red', 'green', 'blue'] as const;
+const CHANNELS: readonly ['red', 'green', 'blue'] = ['red', 'green', 'blue'];
 
 export const TabColorEditor: FC<TabColorEditorProps> = ({ designer, data, update }) => {
   const { token } = theme.useToken();

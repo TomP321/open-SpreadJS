@@ -4,6 +4,7 @@ import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { PageSetupSpinner } from './PageSetupSpinner.tsx';
 import { psLabel } from './page-setup-labels.ts';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
+import type { PageSetupDraft } from '../page-setup.ts';
 import { T } from './t.ts';
 
 /** Margins tab: six quarter-step margin fields, page preview and centering options. */
@@ -14,10 +15,11 @@ export interface PageMarginsProps {
 }
 
 export const PageMargins: FC<PageMarginsProps> = ({ data, ctx, update }) => {
-  const draft = (data.draft ?? {}) as Record<string, Record<string, number>> & Record<string, unknown>;
+  // The Page Setup command supplies the margins and centering flags in the dynamic draft.
+  const draft = (data.draft ?? {}) as Partial<PageSetupDraft>;
   const { token } = theme.useToken();
-  const margin = (key: string): number => Number(draft.margins?.[key] ?? 0);
-  const field = (key: string, label: string): React.ReactElement => (
+  const margin = (key: keyof PageSetupDraft['margins']): number => Number(draft.margins?.[key] ?? 0);
+  const field = (key: keyof PageSetupDraft['margins'], label: string): React.ReactElement => (
     <div className="gc-margin-field" key={key}><span className="gc-margin-label">{psLabel(label)}</span>
       <PageSetupSpinner className="gc-ps-spin-margin" ariaLabel={psLabel(label)} step={0.25} value={margin(key)} onChange={(v) => update(`draft.margins.${key}`, v)} />
     </div>
