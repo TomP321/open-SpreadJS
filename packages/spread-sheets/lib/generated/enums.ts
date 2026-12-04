@@ -3523,6 +3523,7 @@ export enum StorageType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Tables {
+/** Bit flags for TableManager.remove: keepData preserves cell values, keepStyle preserves direct cell styles, and none clears both. Combine flags with bitwise OR. */
 export enum TableRemoveOptions {
 "none" = 0,
 "keepData" = 1,

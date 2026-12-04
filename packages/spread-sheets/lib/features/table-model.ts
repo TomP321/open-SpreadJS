@@ -27,6 +27,15 @@ export interface TableOptions {
   showResizeHandle?: boolean;
 }
 
+/**
+ * A structured rectangle of worksheet cells with named columns, optional header/footer,
+ * filter, theme and optional live record binding. Create it through `sheet.tables.add`.
+ * Sheet coordinates are zero-based; column and structural mutation methods use table-relative offsets.
+ * @example
+ * const table = sheet.tables.add('Sales', 1, 2, 4, 2);
+ * table.setColumnName(0, 'Amount');
+ * table.bandRows(true);
+ */
 export class Table {
   sheet!: Worksheet;
   tableName = 'Table1';
@@ -111,6 +120,7 @@ export class Table {
     this.sheet?._tablesChanged();
     return this;
   }
+  /** Full sheet rectangle including visible header and footer rows. */
   range(): Range {
     const start = this.options.showHeader ? this.row - 1 : this.row;
     return new Range(
@@ -120,12 +130,15 @@ export class Table {
       this.colCount,
     );
   }
+  /** Sheet rectangle of data cells only, excluding the header and footer. */
   dataRange(): Range {
     return new Range(this.row, this.col, this.rowCount, this.colCount);
   }
+  /** Absolute sheet row index, or -1 when the header is hidden. */
   headerIndex(): number {
     return this.options.showHeader ? this.row - 1 : -1;
   }
+  /** Absolute sheet row index, or -1 when the footer is hidden. */
   footerIndex(): number {
     return this.options.showFooter ? this.row + this.rowCount : -1;
   }
@@ -141,12 +154,15 @@ export class Table {
   _growColCount(delta: number): void {
     tableGrowColCount(this, delta);
   }
+  /** Toggle the header without moving the underlying data rows; hiding it clears filter buttons. */
   showHeader(value?: boolean): unknown {
     return tableShowHeader(this, value);
   }
+  /** When enabling the footer with isFooterInserted=false, inserts a worksheet row at the footer index. */
   showFooter(value?: boolean, isFooterInserted?: boolean): unknown {
     return tableShowFooter(this, value, isFooterInserted);
   }
+  /** @remarks Partial: stores and serializes the option; no footer dropdown is implemented by the core table model. */
   useFooterDropDownList(value?: boolean): unknown {
     if (value === undefined) return this.options.useFooterDropDownList;
     this.options.useFooterDropDownList = value;
@@ -192,22 +208,26 @@ export class Table {
     this.options.allowAutoExpand = value;
     return this;
   }
+  /** When enabled, binding a new record source regenerates columns from the first record rather than retaining supplied columns. */
   autoGenerateColumns(value?: boolean): unknown {
     if (value === undefined) return this.options.autoGenerateColumns;
     this.options.autoGenerateColumns = value;
     return this;
   }
+  /** @remarks Partial: persists the flag; no separate bound-row expansion policy is implemented. */
   expandBoundRows(value?: boolean): unknown {
     if (value === undefined) return this.options.expandBoundRows;
     this.options.expandBoundRows = value;
     return this;
   }
+  /** Path to the array of records within the source object; assigning a path refreshes the binding. */
   bindingPath(value?: string): unknown {
     if (value === undefined) return this.options.bindingPath;
     this.options.bindingPath = value;
     this._refreshBinding();
     return this;
   }
+  /** Read a copy of the current theme (or null); assign a theme instance or a built-in theme name. */
   style(value?: string | TableTheme): unknown {
     if (value === undefined) {
       // A cleared style (`style(null)`, the gallery's Clear) reads back as null.
@@ -223,6 +243,7 @@ export class Table {
     const name = this.tableStyle?.name?.();
     return name ? String(name).toLowerCase() : undefined;
   }
+  /** A column offset reads or sets one button; a boolean alone sets every column button. No arguments checks whether any header button is visible. */
   filterButtonVisible(tableColumnIndex?: number | boolean, value?: boolean): unknown {
     return tableFilterButtonVisible(this, tableColumnIndex, value);
   }
@@ -233,6 +254,7 @@ export class Table {
   getColumnName(tableColumnIndex: number): string {
     return String(this.columns[tableColumnIndex]?.name() ?? '');
   }
+  /** Uses a zero-based table column offset; also updates the visible header value. */
   setColumnName(tableColumnIndex: number, name: string): this {
     const column = this.columns[tableColumnIndex];
     if (column) {
@@ -249,13 +271,16 @@ export class Table {
     this.columns[tableColumnIndex]?.dataField(dataField);
     return this;
   }
+  /** Reads the stored footer formula without its leading equals sign; requires an existing column offset. */
   getColumnFormula(tableColumnIndex: number): string {
     const fields = this.columns[tableColumnIndex].fields;
     return String(fields.formula ?? fields.footerFormula ?? '');
   }
+  /** Stores the footer formula and writes it to the footer cell when enabled. */
   setColumnFormula(tableColumnIndex: number, formula: string): this {
     return tableSetColumnFormula(this, tableColumnIndex, formula);
   }
+  /** Stores a calculated-column expression; null clears its metadata, not formulas already present in cells. */
   setColumnDataFormula(tableColumnIndex: number, formula: string | null): this {
     return tableSetColumnDataFormula(this, tableColumnIndex, formula);
   }
@@ -271,11 +296,13 @@ export class Table {
     if (column) column.fields.value = value;
     return this;
   }
+  /** Read or replace the layout style record for one zero-based column. */
   columnLayoutStyle(tableColumnIndex: number, value?: JsonRecord): unknown {
     if (value === undefined) return this.layoutStyles.get(tableColumnIndex) ?? {};
     this.layoutStyles.set(tableColumnIndex, value);
     return this;
   }
+  /** Read all column layout records or merge supplied records keyed by table-relative column offset. */
   layoutStyle(value?: JsonRecord): unknown {
     if (value === undefined) return Object.fromEntries(this.layoutStyles);
     for (const [index, style] of Object.entries(value))
@@ -286,6 +313,7 @@ export class Table {
   writeFooterValues(): void {
     tableWriteFooterValues(this);
   }
+  /** Returns the explicitly bound source, or null if the table uses only the sheet source. */
   getBindingSource(): object | null {
     // Keep the raw binding source even if a caller passed a primitive via the binding API.
     return (this.dataSource as object) ?? null;
@@ -315,6 +343,7 @@ export class Table {
     if (header < 0 || row !== header || col < this.col || col >= this.col + this.colCount) return undefined;
     return this.columns[col - this.col];
   }
+  /** Changed bound records with zero-based data-row offsets, a shallow original snapshot, and the current item. */
   getDirtyRows(): { row: number; originalItem: unknown; item: unknown }[] {
     return tableGetDirtyRows(this);
   }
@@ -322,18 +351,22 @@ export class Table {
   private _shiftDirtyRows(index: number, amount: number, remove: boolean): void {
     tableShiftDirtyRows(this, index, amount, remove);
   }
+  /** Clears table snapshots and sheet dirty entries in the data range; does not roll back values. */
   clearPendingChanges(): void {
     tableClearPendingChanges(this);
   }
+  /** @remarks Not implemented: always returns false. */
   isTableLayoutDirty(): boolean {
     return false;
   }
   /** The shared slicer-data model for this table (created on first use). */
   _slicerData?: TableSlicerData;
+  /** Returns the shared slicer-data model, creating it on first access. */
   getSlicerData(): unknown {
     if (!this._slicerData) this._slicerData = new TableSlicerData(this);
     return this._slicerData;
   }
+  /** Refresh the dimensions and filter range from the current bound records. */
   adjustTableRangeForBind(): void { this._refreshBinding(); }
   boundRecords(): Record<string, unknown>[] | null {
     return tableBoundRecords(this);
@@ -347,9 +380,11 @@ export class Table {
   _setBindingValue(row: number, col: number, value: unknown): void {
     tableSetBindingValue(this, row, col, value);
   }
+  /** Bind an array of records directly or through a source path. Column mappings are retained for a new source only with autoGenerateColumns disabled. */
   bind(columns: TableColumn[], path?: string, dataSource?: object | string): this {
     return tableBind(this, columns, path, dataSource);
   }
+  /** Replace mappings by column ID, preserving unmentioned columns; append unmatched IDs. */
   bindColumns(columns: TableColumn[]): void {
     tableBindColumns(this, columns);
   }
@@ -359,6 +394,7 @@ export class Table {
    * table's cells (the documented sorting entry points are `sheet.sortRange` and the
    * row filter's `sortColumn`).
    */
+  /** @remarks Not implemented: does not reorder data. Use sheet.sortRange or the table row filter. */
   sort(_fields: unknown): void {}
 
   /* ---- table-scoped structural changes (trial-observed, probes f40c..f40e) ---- */
@@ -429,18 +465,22 @@ export class Table {
     tableSyncNamesFromHeader(this);
   }
 
+  /** Insert relative to an existing zero-based column; shifts cells within the table band, not whole sheet columns. */
   insertColumns(col: number, count: number, isInsertAfter?: boolean): void {
     tableInsertColumns(tableMutationState(this), col, count, isInsertAfter);
   }
 
+  /** Delete table-relative columns and shift cells in the table band. */
   deleteColumns(col: number, count: number): void {
     tableDeleteColumns(tableMutationState(this), col, count);
   }
 
+  /** Insert relative to an existing data row; splices empty records into a bound array. */
   insertRows(row: number, count: number, isInsertAfter?: boolean): void {
     tableInsertRows(tableMutationState(this), row, count, isInsertAfter);
   }
 
+  /** Delete from a zero-based data-row offset; clamps count to remaining data rows and removes bound records. */
   deleteRows(row: number, count: number): void {
     tableDeleteRows(tableMutationState(this), row, count);
   }

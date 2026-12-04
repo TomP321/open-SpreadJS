@@ -3,15 +3,11 @@ import { deserializeValue, serializeValue, object as asRecord, type JsonRecord }
 import { FONT_KEYS, setTableStyleFont, installTableStyleSlots } from './table-style-font.ts';
 
 /**
- * Table style record. The trial's shape (probes f40-tablestyle-shape,
- * f40b/f40c-table-instance): the nine color/border/decoration slots are own
- * instance data properties (`null` when the constructor omits them), while
- * `font`, `fontStyle`, `fontWeight`, `fontSize` and `fontFamily` live on the
- * prototype as accessors backed by hidden per-instance storage — an instance
- * never owns those five keys, even after assignment. The constructor splits a
- * `font` shorthand into weight/size/family (parsed pieces win over explicit
- * arguments, probe: `fontFamily: 'Arial'` loses to the shorthand's `arial`);
- * the `fontStyle` argument is not stored, and `font` serialises last.
+ * Style values for a table theme role, including fill, text, edge/inner borders and font.
+ * Unset color and border slots are null. A font shorthand takes precedence over
+ * separate weight, size and family arguments.
+ * @remarks Partial: the constructor does not initialize the fontStyle argument;
+ * set the fontStyle property explicitly if needed.
  */
 export class TableStyle {
   [key: string]: unknown;

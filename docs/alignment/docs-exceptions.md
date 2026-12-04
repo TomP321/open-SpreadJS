@@ -35,3 +35,9 @@
 - `lib/features/outline-column.ts` (113 righe, prima 99): supera ~100 righe esclusivamente per i JSDoc (B11.5); codice invariato. Le facciate `filters.ts` (242, prima 206) e `outlines.ts` (252, prima 230) erano già oltre soglia; aggiunti soltanto commenti. `lib/generated/enums.ts` resta catalogo esentato.
 - Limiti documentati e non corretti: l'unfilter di un solo campo azzera l'insieme delle righe escluse senza rivalutare gli altri campi; l'ungroup non ripristina esplicitamente la visibilità; isGroupEnd è parziale; il collasso outline-column non è serializzato e il core non disegna indicatori/immagini dedicati.
 - I commenti dei membri restano nel sorgente; il contratto pubblicato mantiene esattamente i tipi precedenti, con JSDoc a livello dichiarativo.
+
+## STD-11, tranche 7
+
+- `lib/features/table-manager.ts` (116 righe, prima 100) supera la soglia esclusivamente per JSDoc (B11.5); nessun cambio di codice. `table-model.ts` (518, prima 478), `data-range.ts` (113, prima 102) e `data-range-manager.ts` (122, prima 109) erano già sopra soglia. `lib/generated/enums.ts` resta catalogo esentato.
+- Limiti documentati, non corretti: Table.sort e isTableLayoutDirty non implementati; conversioni DataTable identity; opzioni useFooterDropDownList/expandBoundRows solo persistite; metadati cellType/value di TableColumn parziali; fontStyle del costruttore TableStyle ignorato; CellBindingSource non seleziona record di un array; DataRange ha provider di sola lettura per la modifica diretta del foglio, non ricostruisce callback dal JSON e non implementa identificatori stringa o callback di stile/span/modifiche strutturali/undo.
+- Commenti dei membri nel sorgente; dichiarazioni pubblicate con soli JSDoc a livello di dichiarazione, firme immutate.

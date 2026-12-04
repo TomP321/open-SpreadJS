@@ -75,6 +75,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nuova eccezione dimensionale esclusivamente documentale: outline-column.ts (113 righe, prima 99).
+- [x] Tranche 7 — core: tabelle del foglio, temi tabella, binding di celle e range con provider (10 classi, 1 enum). JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti; esclusi TableSheet e DataManager, da trattare separatamente. Baseline: core 267 file/6.785 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni.
+  - Esito: 11 simboli documentati (10 classi, 1 enum), 11 moduli di libreria modificati soltanto nei commenti. Esplicitati gli indici relativi/assoluti, gli effetti di rimozione e ridimensionamento, il binding live, i limiti dei flag, delle conversioni e dei provider. 2 nuovi file/5 test; nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 267 file/6.785 test → 269 file/6.790 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: table-manager.ts (116 righe, prima 100).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -179,6 +191,17 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Outlines.OutlineDirection` | `outline-enums.test.ts` (marker prima/dopo il gruppo) |
 | `GC.Spread.Sheets.Outlines.OutlineState` | `outline-enums.test.ts` (stato e visibilità) |
 | `GC.Spread.Sheets.OutlineColumn.OutlineColumn` | `task105-worksheet.test.ts`, `scenarios-data-outlines.test.ts` (gerarchia, checkbox, visibilità e JSON) |
+| `GC.Spread.Sheets.Tables.Table` | `task101-tables.test.ts`, `task132-tables.test.ts`, `table-mutations.test.ts`, `task141-tables-calc.test.ts` |
+| `GC.Spread.Sheets.Tables.TableManager` | `task101-tables.test.ts`, `table-remove-options.test.ts` |
+| `GC.Spread.Sheets.Tables.TableColumn` | `task101-tables.test.ts`, `task132-tables.test.ts` |
+| `GC.Spread.Sheets.Tables.TableStyle` | `task101-tables.test.ts`, `table-mutations.test.ts` |
+| `GC.Spread.Sheets.Tables.TableTheme` | `task101-tables.test.ts`, `task109-tables.test.ts` |
+| `GC.Spread.Sheets.Tables.TableThemes` | `task101-tables.test.ts` (84 temi), `task109-tables.test.ts` |
+| `GC.Spread.Sheets.Tables.CustomTableThemeManager` | `task101-tables.test.ts`, `task105-features.test.ts` |
+| `GC.Spread.Sheets.Tables.TableRemoveOptions` | `table-remove-options.test.ts` (nessun flag, singoli flag e combinazione) |
+| `GC.Spread.Sheets.Bindings.CellBindingSource` | `task132-binding.test.ts`, `task105-features.test.ts` |
+| `GC.Spread.Sheets.DataRange.DataRange` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
+| `GC.Spread.Sheets.DataRange.DataRangeManager` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -191,6 +214,8 @@ Tranche 4: `scripts/validation-contract-docs.ts` aggiunge 23 nomi qualificati. I
 Tranche 5: `scripts/conditional-formatting-contract-docs.ts` aggiunge 20 nomi qualificati, completando le 11 classi e i 19 enum di ConditionalFormatting dell’inventario B11. Il prodotto di build contiene 72 JSDoc in ciascuna dichiarazione ESM/CJS; sintassi priva di commenti invariata, come quella dei 12 moduli di libreria. Gli otto helper aggiuntivi esposti solo a runtime sono documentati nel sorgente: nessun nuovo simbolo dichiarato.
 
 Tranche 6: `scripts/filter-outline-contract-docs.ts` aggiunge 9 nomi qualificati. I tipi pubblicati ESM/CJS contengono 81 JSDoc ciascuno: confronto AST al netto dei commenti identico al contratto generato; anche i 5 moduli di libreria sono identici al commit precedente al netto dei commenti.
+
+Tranche 7: `scripts/table-binding-contract-docs.ts` aggiunge 11 nomi qualificati; i tipi pubblicati ESM/CJS contengono 92 JSDoc ciascuno, con AST identico al contratto privo di commenti (inclusi extra e named export). Anche gli 11 moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

@@ -9,6 +9,7 @@ for (let i = 1; i <= 21; i++) {
   THEME_NAMES.push(`medium${i}`);
 }
 for (let i = 22; i <= 28; i++) THEME_NAMES.push(`medium${i}`);
+/** Catalog of shared built-in TableTheme instances (light, medium, dark and professional). Use a fresh TableTheme for independent customization. */
 export class TableThemes {
   static [key: string]: unknown;
   constructor() {}

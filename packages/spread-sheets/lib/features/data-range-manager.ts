@@ -6,12 +6,21 @@ import type { IDataProvider, IDataRangeOptions, DataRangeRecord } from './data-r
 import { DataRange } from './data-range.ts';
 import { loadDataRanges } from './data-range-load.ts';
 
+/**
+ * Owns provider-backed ranges for a worksheet, keyed by the name supplied at
+ * registration. Use `sheet.dataRanges` rather than creating a detached manager.
+ * @example
+ * sheet.dataRanges.add('Prices', { getValue: (row, col) => row + col },
+ *   new GC.Spread.Sheets.Range(2, 3, 4, 2));
+ * sheet.getValue(2, 3); // 0
+ */
 export class DataRangeManager {
   private ranges = new Map<string, DataRange>();
   private loaded = false;
 
   constructor(private sheet: Worksheet) {}
 
+  /** Register and refresh a provider-backed rectangle; duplicate keys replace the handle. @remarks String provider identifiers are not implemented and throw NotImplemented. */
   add(
     name: string,
     dataProvider: IDataProvider | string,
@@ -34,11 +43,13 @@ export class DataRangeManager {
     return [...this.ranges.values()];
   }
 
+  /** Lookup is case-sensitive and uses the original registration key. */
   get(name: string): DataRange | undefined {
     this._ensureLoaded();
     return this.ranges.get(String(name));
   }
 
+  /** Call the provider onDestroy hook and remove the registration; unknown keys are ignored. */
   remove(name: string): void {
     this._ensureLoaded();
     const range = this.ranges.get(String(name));
@@ -48,6 +59,7 @@ export class DataRangeManager {
     this._syncJSON();
   }
 
+  /** Remove all registrations and call their provider onDestroy hooks. */
   clear(): void {
     this._ensureLoaded();
     for (const range of this.ranges.values())
@@ -61,6 +73,7 @@ export class DataRangeManager {
     return [...this.ranges.values()].map((range) => range._toRecord());
   }
 
+  /** @remarks Partial: restores saved metadata; does not recreate provider functions from a registered type. */
   fromJSON(json: unknown): void {
     this.ranges.clear();
     if (!Array.isArray(json)) return;

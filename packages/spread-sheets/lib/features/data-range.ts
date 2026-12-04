@@ -2,6 +2,14 @@ import { Range } from '../primitives.ts';
 import type { IDataProvider, IDataRangeOptions, DataRangeRecord } from './data-range-types.ts';
 import { refreshDataRangeShadow } from './data-range-shadow.ts';
 
+/**
+ * Rectangle backed by a value provider rather than ordinary stored cells.
+ * Add it through `sheet.dataRanges`; the rectangle uses absolute zero-based
+ * sheet coordinates, while getValue receives offsets from its top-left cell.
+ * @remarks Partial: a provider can supply values, but direct sheet writes in
+ * the rectangle are blocked rather than forwarded to provider.setValue.
+ * Provider style, spans, structural-change and undo callbacks are not wired.
+ */
 export class DataRange {
   /** Trial exposes the provider and the normalized options as own properties. */
   dataProvider: IDataProvider;
@@ -33,6 +41,7 @@ export class DataRange {
   /** Provider values read so far, keyed by `row:col` absolute coordinates. */
   private _shadow = new Map<string, unknown>();
 
+  /** Read or change the display name; the manager still uses the original registration key. */
   name(): string;
   name(name: string): string;
   name(name?: string): string {
@@ -40,6 +49,7 @@ export class DataRange {
     return this._displayName;
   }
 
+  /** Read a copy of the covered rectangle, or assign a new rectangle and refresh provider values. */
   range(): Range;
   range(range: Range | { row: number, col: number, rowCount: number, colCount: number }): void;
   range(range?: Range | { row: number, col: number, rowCount: number, colCount: number }): Range | void {
@@ -55,6 +65,7 @@ export class DataRange {
     return undefined;
   }
 
+  /** Refreshes cached provider values across the whole rectangle; use bounded ranges. */
   repaint(): void {
     this.refresh();
     return undefined;

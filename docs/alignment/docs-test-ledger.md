@@ -32,3 +32,9 @@ Nessun test preesistente modificato. Le classi, gli enum e gli helper dell'area 
 Nessun test preesistente modificato. Classi e altri enum esercitati nei test preesistenti, come dettagliato nell'inventario.
 - Nuovo `packages/spread-sheets/test/filter-outline-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc per nome qualificato e confronto della sintassi senza commenti.
 - Nuovo `packages/spread-sheets/test/outline-enums.test.ts` (1 test): OutlineDirection determina il lato del marker e OutlineState controlla il collasso/espansione con verifica della visibilità effettiva.
+
+## STD-11 / tranche 7
+
+Nessun test preesistente modificato. Le 10 classi sono esercitate dai test comportamentali indicati nell'inventario.
+- Nuovo `packages/spread-sheets/test/table-remove-options.test.ts` (4 test): tutte le combinazioni dei flag pubblici di rimozione, con verifica della cancellazione della tabella e della conservazione indipendente del valore e dello stile diretto.
+- Nuovo `packages/spread-sheets/test/table-binding-contract-docs.test.ts` (1 test): innesto degli 11 JSDoc qualificati e confronto AST senza commenti, esclusione dell'omonimo fuori namespace.

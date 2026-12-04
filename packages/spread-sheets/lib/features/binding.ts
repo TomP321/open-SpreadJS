@@ -15,15 +15,28 @@ export function setPath(source: object, path: string, value: unknown): void {
   for (let i = 0; i < keys.length - 1; i++) { const key = keys[i]; if (!target[key] || typeof target[key] !== 'object') target[key] = /^\d+$/.test(keys[i + 1]) ? [] : {}; target = target[key] as Record<string, unknown>; }
   target[keys[keys.length - 1]] = value;
 }
+/**
+ * Wraps an object for live cell binding via dotted property paths and numeric
+ * bracket indices. Reads and writes operate on the original object.
+ * @remarks Partial: a plain array is not a cell source; activeRecordIndex is
+ * stored but does not select a record for getValue or setValue.
+ * @example
+ * const source = new GC.Spread.Sheets.Bindings.CellBindingSource({ person: { name: 'Ada' } });
+ * source.setValue('person.name', 'Grace');
+ */
 export class CellBindingSource {
   private index: number;
   constructor(private source: object, activeRecordIndex = 0) { this.index = activeRecordIndex; }
+  /** Returns the original object, not a copy. */
   getSource(): object { return this.source; }
+  /** Read or store the record index; does not change which object receives cell binding operations. */
   activeRecordIndex(index?: number): number { if (index !== undefined) this.index = index; return this.index; }
   // TASK 132 (trial `t132-e4b`): the documented sources are objects (or Data Manager
   // tables). A plain array answers nothing through cell binding — getValue/setValue
   // are inert for it, like the trial.
   private cellSource(): object | undefined { return Array.isArray(this.source) ? undefined : this.source; }
+  /** Reads a path; missing or blocked paths and plain array sources return undefined. */
   getValue(path: string): unknown { const source = this.cellSource(); return source === undefined ? undefined : getPath(source, path); }
+  /** Writes through the path, creating missing objects/arrays; invalid or prototype paths throw. Plain array sources are ignored. */
   setValue(path: string, value: unknown): void { const source = this.cellSource(); if (source) setPath(source, path, value); }
 }

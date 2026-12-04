@@ -9,6 +9,13 @@ import { managerResize, managerMove } from './table-manager-position.ts';
 
 import { tableManagerState } from './table-manager-state.ts';
 
+/**
+ * Owns the structured tables of a worksheet. Use `sheet.tables` to create,
+ * locate, resize or remove tables; names are unique within that worksheet.
+ * @example
+ * const table = sheet.tables.add('Sales', 0, 0, 3, 2);
+ * sheet.tables.remove(table, GC.Spread.Sheets.Tables.TableRemoveOptions.keepData);
+ */
 export class TableManager {
   tables: Table[] = [];
   constructor(private sheet: Worksheet) {}
@@ -32,6 +39,7 @@ export class TableManager {
     const parent = this.sheet.parent as { customTableThemes?: CustomTableThemeManager } | undefined;
     return themeByName(name) ?? parent?.customTableThemes?.get(name);
   }
+  /** Create a table from a sheet rectangle (including its header/footer); rejects duplicate names, overlaps and out-of-bounds ends. */
   add(
     name?: string,
     row?: number,
@@ -43,6 +51,7 @@ export class TableManager {
   ): Table {
     return managerAdd(tableManagerState(this), name, row, column, rowCount, columnCount, style, options);
   }
+  /** Create a live array-bound table with columns inferred from the first record; values are not copied into the cell store. */
   addFromDataSource(
     name: string,
     row: number,
@@ -62,25 +71,32 @@ export class TableManager {
   all(): Table[] {
     return [...this.tables];
   }
+  /** Find the table covering an absolute zero-based sheet coordinate, including header/footer. */
   find(row: number, column: number): Table | null {
     return this.tables.find((table) => {
       const range = table.range();
       return row >= range.row && row < range.row + range.rowCount && column >= range.col && column < range.col + range.colCount;
     }) ?? null;
   }
+  /** Looks up a table case-insensitively. */
   findByName(name: string): Table | null {
     return this.tables.find((table) => String(table.name()).toLowerCase() === name.toLowerCase()) ?? null;
   }
+  /** Detach the table; flags preserve cell data and/or direct styles. Without keepData, clears values and emits CellChanged over the range. */
   remove(table: Table | string, options: number): Table | null {
     return managerRemove(tableManagerState(this), table, options);
   }
+  /** Change the full rectangle; emits cancellable TableResizing followed by TableResized on success. */
   resize(table: Table | string, range: Range): void {
     managerResize(tableManagerState(this), table, range);
   }
+  /** Reposition table bounds using zero-based sheet coordinates; does not relocate stored cell values. Emits the resize events. */
   move(table: Table | string, row: number, column: number): void {
     managerMove(tableManagerState(this), table, row, column);
   }
+  /** @remarks Partial: returns the table (or name lookup); performs no data-table conversion. */
   convertFromDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
+  /** @remarks Partial: returns the table (or name lookup); performs no data-table conversion. */
   convertToDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
   _fromJSON(json: unknown): void {
     const records: unknown[] = Array.isArray(json) ? json : [];

@@ -3,16 +3,15 @@ import { TableTheme } from './table-style.ts';
 import { CustomThemeManagerBase } from './workbook-managers.ts';
 
 /**
- * `GC.Spread.Sheets.Tables.CustomTableThemeManager` (`wb.customTableThemes`), the
- * concrete manager behind `CustomThemeManagerBase`. Trial behaviour: `add(name)`
- * stores a new *empty* theme carrying exactly that name (a built-in theme is never
- * copied, so `add('light1')` serialises as `{ name: 'light1' }`); adding a name
- * that already exists answers `undefined` and leaves the stored theme untouched;
- * `get` is case-insensitive; `update(old, newTheme)` drops the old name and keeps
- * the theme under its own name; `remove` of an unknown name does nothing. The
- * themes serialise as the workbook key `tableStyles`.
+ * Workbook-scoped collection of custom table themes, available as
+ * `workbook.customTableThemes`. Names are matched case-insensitively and
+ * themes are saved with the workbook.
+ * @example
+ * const theme = workbook.customTableThemes.add('SalesTheme');
+ * if (theme) theme.name('SalesTheme');
  */
 export class CustomTableThemeManager extends CustomThemeManagerBase {
+  /** Accept a theme instance or create an empty theme from a name (not a copy of a built-in); duplicate names return undefined. */
   add(theme: string | TableTheme): TableTheme | undefined {
     if (typeof theme === 'string') {
       if (!theme || this.get(theme)) return undefined;
@@ -33,6 +32,7 @@ export class CustomTableThemeManager extends CustomThemeManagerBase {
   override get(name: string): TableTheme | undefined {
     return super.get(name);
   }
+  /** Replace the old entry using the replacement theme’s own name. */
   override update(oldThemeName: string, newTheme: TableTheme): void {
     super.update(oldThemeName, newTheme);
   }

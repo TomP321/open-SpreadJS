@@ -1,6 +1,11 @@
 import type { Style } from '../primitives.ts';
 import { deserializeValue, serializeValue, type JsonRecord } from '../serialization.ts';
 
+/**
+ * Describes one table column: stable numeric ID, display name, source field,
+ * format and role-specific styles. Supply mappings to `table.bind` or
+ * `table.bindColumns`; the ID is distinct from the zero-based column offset.
+ */
 export class TableColumn {
   _id: number;
   fields: JsonRecord = {};
@@ -35,10 +40,13 @@ export class TableColumn {
     this._id = value;
     return this;
   }
+  /** Property path within a bound record, independent of the displayed header name. */
   dataField(value?: string): unknown { return this.prop('dataField', value); }
   name(value?: string): unknown { return this.prop('name', value); }
   formatter(value?: string): unknown { return this.prop('formatter', value); }
+  /** @remarks Partial: stores column cell-type metadata for serialization; no dedicated rendering path applies it. */
   cellType(value?: unknown): unknown { return this.prop('cellType', value); }
+  /** @remarks Partial: stores the callback as metadata; it is not invoked by the table binding and functions are omitted from JSON. */
   value(value?: (...args: unknown[]) => unknown): unknown { return this.prop('value', value); }
   headerStyle(value?: string | Style): unknown { return this.prop('headerStyle', value); }
   dataStyle(value?: string | Style): unknown { return this.prop('dataStyle', value); }
