@@ -6,14 +6,13 @@
  * wrapper, the title-bar close button and the chevron menu (Move …, Remove
  * Field, Field/Value Field Settings…) over the panel's own DOM.
  */
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { type FC, useEffect, useRef } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import type { DesignerApi } from './designer-api.ts';
-import { activePivot, activatePivotAtPanelDrop, pivotPanelTable, type PivotTable } from './pivot-designer.ts';
+import { activatePivotAtPanelDrop, pivotPanelTable, type PivotTable } from './pivot-designer.ts';
 import { dockPaneVisible, setDockPane } from './dock-panes.ts';
-import { placeMenu } from './menu-placement.ts';
 import { pivotNamespace } from './core-internals.ts';
-import { resolveText, localizedText } from './resolve.ts';
+import { resolveText } from './resolve.ts';
 import { PanelFrame } from './panel-frame.tsx';
 
 interface PivotPanelLike {
@@ -31,27 +30,7 @@ function panelCtor(d: DesignerApi): PivotPanelCtor | null {
   return (panel as PivotPanelCtor | undefined) ?? null;
 }
 
-/** The panel item-menu items, in the trial's order (separators after the
- *  Move group and after the area group; the value-field last row differs). */
-export function pivotItemMenuItems(isValue: boolean): { text: string; command: string; separator?: boolean }[] {
-  const items: { text: string; command: string; separator?: boolean }[] = [
-    { text: 'Move Up', command: 'pivotItemMoveUp' },
-    { text: 'Move Down', command: 'pivotItemMoveDown' },
-    { text: 'Move to Beginning', command: 'pivotItemMoveBeginning' },
-    { text: 'Move to End', command: 'pivotItemMoveEnd' },
-    { text: 'Move to Report Filter', command: 'pivotItemToFilter', separator: true },
-    { text: 'Move to Row Labels', command: 'pivotItemToRows' },
-    { text: 'Move to Column Labels', command: 'pivotItemToColumns' },
-    { text: 'Move to Values', command: 'pivotItemToValues' },
-    { text: 'Remove Field', command: 'pivotItemRemove', separator: true },
-  ];
-  items.push(isValue
-    ? { text: 'Value Field Settings...', command: 'pivotItemValueSettings' }
-    : { text: 'Field Settings...', command: 'pivotItemFieldSettings' });
-  return items;
-}
-
-export function PivotFieldListPanel(): React.ReactElement {
+export const PivotFieldListPanel: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -153,7 +132,7 @@ export function PivotFieldListPanel(): React.ReactElement {
       </div>
     </PanelFrame>
   );
-}
+};
 
 /* The chevrons of the core panel (`.gc-panel-field-area-list-item-dropdown` /
  * `.gc-panel-field-dropdown`) open the trial's field-settings menu; clicking
@@ -178,71 +157,5 @@ function wireItemMenus(d: DesignerApi, root: HTMLElement): void {
   });
 }
 
-/** The field-list chevron menu (rendered by app.tsx while `_pivotItemMenu`). */
-export function PivotItemMenu(): React.ReactElement | null {
-  const d = useDesigner();
-  useDesignerVersion();
-  const open = d._pivotItemMenu;
-  const menuRef = useRef<HTMLDivElement>(null);
-  // Any click outside the menu dismisses it (trial behaviour).
-  useEffect(() => {
-    if (!open) return;
-    const onDocClick = (event: MouseEvent): void => {
-      if (menuRef.current?.contains(event.target as Node)) return; // menu items handle it themselves
-      if (!d._pivotItemMenu) return;
-      d._pivotItemMenu = null;
-      d.invalidate();
-    };
-    document.addEventListener('click', onDocClick, true);
-    return () => document.removeEventListener('click', onDocClick, true);
-  }, [d, open]);
-  useLayoutEffect(() => {
-    const element = menuRef.current;
-    if (!element || !open) return;
-    const bounds = { innerWidth: window.innerWidth, innerHeight: window.innerHeight, minTop: 44 };
-    const place = placeMenu(open.x, open.y, element.offsetWidth, element.offsetHeight, bounds);
-    element.style.left = `${place.left}px`;
-    element.style.top = `${place.top}px`;
-  }, [open?.x, open?.y, open?.nonce, open]);
-  if (!open) return null;
-  const pivot = pivotPanelTable(d) ?? activePivot(d);
-  const info = pivot?.getField(open.fieldName);
-  if (!pivot || !info) return null;
-  const isValue = info.pivotArea === 3;
-  const siblings = pivot.getFieldsByArea(info.pivotArea as never).sort((a, b) => (a.pivotIndex ?? 0) - (b.pivotIndex ?? 0));
-  const position = siblings.findIndex((f) => f.fieldName === open.fieldName);
-  const enabled: Record<string, boolean> = {
-    pivotItemMoveUp: position > 0,
-    pivotItemMoveDown: position >= 0 && position < siblings.length - 1,
-    pivotItemMoveBeginning: position > 0,
-    pivotItemMoveEnd: position >= 0 && position < siblings.length - 1,
-    pivotItemToFilter: info.pivotArea !== 0,
-    pivotItemToRows: info.pivotArea !== 1,
-    pivotItemToColumns: info.pivotArea !== 2,
-    pivotItemToValues: info.pivotArea !== 3,
-    pivotItemRemove: true,
-    pivotItemFieldSettings: !isValue,
-    pivotItemValueSettings: isValue,
-  };
-  const run = (command: string, disabled: boolean): void => {
-    if (disabled) { d._pivotItemMenu = null; d.invalidate(); return; }
-    d.executeSpecial(command, null); // the command reads the menu target synchronously...
-    d._pivotItemMenu = null; // ...then the menu closes (trial behaviour)
-    d.invalidate();
-  };
-  return (
-    <div className="gc-designer-pivot-item-menu" role="menu" ref={menuRef} onMouseDown={(event) => event.stopPropagation()}>
-      {pivotItemMenuItems(isValue).map((item) => {
-        const disabled = !enabled[item.command];
-        return (
-          <React.Fragment key={item.command}>
-            {item.separator && <div className="gc-designer-pivot-item-menu-sep" role="separator" />}
-            <div role="menuitem" aria-disabled={disabled} className={`gc-designer-pivot-item-menu-entry${disabled ? ' gc-designer-pivot-item-menu-disabled' : ''}`} onClick={() => run(item.command, disabled)}>
-              {localizedText(d.resources, item.text, 'pivotPanel')}
-            </div>
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
+export { PivotItemMenu } from './pivot-ui/item-menu.tsx';
+export { pivotItemMenuItems } from './pivot-ui/item-menu-model.ts';

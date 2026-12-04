@@ -34,3 +34,7 @@
 ## STD-04, tranche 7
 
 - Nuovo file `test/insert-ui-antd.test.ts`: sette prove montate verificano nomi e ordine di tutte le 186 forme, 23 sparklines e nove form controls; selezione dell'id del tool, dispatch del comando, chiusura del menu, comparsa e annullamento Escape del layer; modifica di posizione, rotazione, testo e chiusura del pannello; visibilità/attributi di fill e line e valori numerici; modifica colore RGB con ColorPicker e preservazione della trasparenza. Le patch passano da `runUndoable` al vero `applyInsertAction` sul workbook. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 8
+
+- Nuovo file `test/pivot-ui-antd.test.ts`: sette prove montate per scelta placement, abilitazione location e valore del range; tutte le sette unità grouping, selezione multipla e intervallo string; lista completa degli undici subtotali, binding numerico e OK; apertura/annullamento Modal Format Cells senza commit o perdita dello stato; selezione multipla, flag layout e persistenza al cambio tab; inserimento della reference quotata nella formula; menu con enablement derivato dal PivotTable reale, target ancora presente durante il dispatch del comando e chiusura. Nessuna asserzione di test preesistente modificata. Stub locale dell'API Range.getClientRects mancante in jsdom, già adottato nei test di FormatDialog.

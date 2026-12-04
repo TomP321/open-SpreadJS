@@ -83,6 +83,17 @@ Migrare le tre gallery di inserimento (Shapes, Sparklines, Form Controls) e l'in
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4857, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 248.
 - STD-04 resta [~]; prossima tranche: pivot panel/dialoghi pivot oppure una famiglia completa di controlli ribbon.
 
+### Tranche 8 — dialoghi pivot e menu del pannello [x] (2026-12-04)
+
+Migrare tutti i corpi dei dialoghi pivot (creazione/spostamento, grouping, value/field settings, opzioni, campi/elementi calcolati, solve order, report filter) e il menu chevron del pannello a componenti Ant Design. Conservare binding, valori, tab, selezione multipla, invocazioni immediate dei comandi, callback OK/Cancel e formato annidato. Il pannello core resta montato e delegato all'add-on (fuori perimetro); il menu Designer è migrato. Nessun cambio API o template, nessuna modifica ai file di altre tracce. Baseline 136 file / 1148 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo build.
+
+**Esito:** migrati tutti i corpi dei dialoghi pivot (dieci corpi distinti, più Format Cells annidata) e il menu chevron a Modal, Button, Input, InputNumber, Radio, Checkbox, Tabs, Select, Menu, List, Flex e Typography. Conservati binding, default, valori, selezione dei subtotali e base field/item, invocazioni immediate, modalità OK/Cancel, id/template e target dei comandi. Il bridge al pannello add-on e il renderer FormatDialogContent (di competenza delle altre tracce) rimangono invariati. `pivot-dialogs.tsx` ridotto a 9 righe, `pivot-panel.tsx` a 161; 21 moduli interni da 10–85 righe. Rimosse 225 righe nette di CSS esclusivo.
+
+- Prove mirate: iniziale estensione .test.tsx non inclusa dal runner, convertita alla convenzione .test.ts senza toccare la config; 6/6, poi 7/7 con prova della finestra annidata. Suite completa 137 file / 1155 test passati (baseline 136 / 1148, +7). Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (142,29 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4632, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161.
+- STD-04 resta [~]; prossima sessione: una famiglia coerente di controlli ribbon.
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
@@ -91,7 +102,7 @@ Migrare le tre gallery di inserimento (Shapes, Sparklines, Form Controls) e l'in
 - [x] Context menu
 - [x] Formula bar, formula editor panel
 - [x] Insert UI
-- [ ] Pivot panel (menu), pivot dialogs
+- [x] Pivot panel (menu), pivot dialogs
 - [x] Dock stack, panel frame, selection pane, threaded comments
 - [x] Status bar
 

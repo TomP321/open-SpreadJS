@@ -1475,158 +1475,34 @@
 .gc-designer-pivot-table-fields .gc-panel-area-item-title > .gc-panel-area-item-title-text { line-height: 14px; height: 14px; margin: 3px 0 0 3px; vertical-align: baseline; }
 .gc-designer-pivot-table-fields .gc-panel-area-icon { vertical-align: baseline; }
 
-/* ---- Pivot field-list chevron menu (trial: 174 wide, 23px entries at a
- * 24px pitch, icon column 16px at x4, text at x27, #444 enabled / #b1b1b1
- * disabled, separators between the move/area/remove groups). */
-.gc-designer-pivot-item-menu {
-  position: fixed; z-index: 10002; width: 174px; padding: 0; background: #fff;
-  border: 1px solid #d1d1d1; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); font-size: 12px; color: #444;
-}
-.gc-designer-pivot-item-menu-entry { position: relative; height: 23px; line-height: 23px; padding-left: 27px; margin-bottom: 1px; cursor: default; white-space: nowrap; }
-.gc-designer-pivot-item-menu-entry:hover { background: #cde8cd; }
-.gc-designer-pivot-item-menu-sep { height: 1px; background: #e3e3e3; }
-.gc-designer-pivot-item-menu-disabled { color: #b1b1b1; }
-.gc-designer-pivot-item-menu-disabled:hover { background: transparent; }
+/* Designer-owned pivot menu: positioned over the core field panel. */
+.gc-designer-pivot-item-menu { position: fixed; z-index: 10002; width: max-content; max-width: 100vw; }
 
-/* ---- PivotTable create/move dialogs (TASK 47 item 1), trial geometry:
- * 338 x 258.66, header 34, footer 46, OK 80x30, Cancel 82x30. */
+/* Pivot dialog bodies size naturally with their Ant Design controls. */
+.os-pivot-format-body { overflow: auto; }
 .gc-designer-dialog[data-template="insertPivotTableDialogTemplate"],
 .gc-designer-dialog[data-template="movePivotTableDialogTemplate"],
-.gc-designer-dialog[data-template="PivotTableChangeDataSourceTemplate"] { width: 338px; height: 259px; min-height: 259px; }
-.gc-designer-dialog[data-template="insertPivotTableDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="movePivotTableDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="PivotTableChangeDataSourceTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 4px; }
-.gc-designer-dialog[data-template="insertPivotTableDialogTemplate"] .gc-dialog-content,
-.gc-designer-dialog[data-template="movePivotTableDialogTemplate"] .gc-dialog-content,
-.gc-designer-dialog[data-template="PivotTableChangeDataSourceTemplate"] .gc-dialog-content { padding: 0 14px; overflow: visible; }
-.gc-designer-dialog[data-template="insertPivotTableDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="movePivotTableDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="PivotTableChangeDataSourceTemplate"] .gc-dialog-footer { flex-basis: 46px; align-items: center; padding: 0 10px; }
-.gc-insert-pivot-dialog { display: flex; flex-direction: column; padding-top: 5px; }
-.gc-insert-pivot-title { margin: 6px 0 5px; font-size: 12px; }
-.gc-insert-pivot-title-2 { margin-left: -4px; }
-.gc-insert-pivot-dialog .gc-range-select { display: flex; align-items: center; border: 1px solid #c8c8c8; height: 28px; margin: 0 -2px 4px -2px; }
-.gc-insert-pivot-dialog .gc-range-select .gc-dialog-input { flex: 1 1 auto; height: 16px; border: 0; outline: none; padding: 0 4px; font: inherit; }
-.gc-insert-pivot-dialog .gc-range-select-button {
-  width: 22px; height: 22px; flex: 0 0 22px; background: no-repeat center url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='12' height='10' rx='1' fill='none' stroke='%23707070'/><rect x='2' y='3' width='12' height='3' fill='%23707070'/></svg>");
-}
-.gc-insert-pivot-dialog .gc-radio-group { display: flex; flex-direction: column; }
-.gc-insert-pivot-dialog .gc-radio-item { display: flex; align-items: center; height: 24px; gap: 1px; cursor: default; }
-.gc-insert-pivot-dialog .gc-radio-item + .gc-radio-item { margin-top: 0; }
-.gc-insert-pivot-dialog .gc-radio-button { width: 16px; height: 14px; margin: 0 0 0 1px; }
-.gc-insert-pivot-dialog .gc-radio-group { margin-top: 0; }
-.gc-insert-pivot-dialog .gc-insert-pivot-location { margin-top: 2px; }
-.gc-insert-pivot-dialog .gc-radio-text { font-size: 12px; }
-.gc-insert-pivot-dialog .gc-insert-pivot-location { margin-left: 25px; width: 285px; }
-.gc-insert-pivot-dialog .gc-component-disabled { opacity: .55; }
-.gc-insert-pivot-dialog .gc-component-disabled .gc-dialog-input { background: #f5f5f5; }
-
-/* ---- Value Field Settings / Field Settings dialogs (TASK 47 item 4).
-   Trial geometry (positions from the dialog's top-left, measured in
-   .probe/f47-item4-official*.json): 374 wide, 34px header, body absolute. */
-.gc-pivot-dialog-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
-.gc-pivot-dialog-label { min-width: 82px; font-size: 12px; }
-.gc-pivot-dialog-value { font-size: 12px; }
-.gc-pivot-dialog-tabs { margin: 6px 0 0; }
-/* (scoped: only the PivotTable Options dialog keeps the trial's boxed tab strip) */
-.gc-pivot-options-dialog .gc-dialog-tab { border: 1px solid #d1d1d1; border-bottom: 0; background: #f3f3f3; padding: 3px 10px; font-size: 12px; cursor: default; }
-.gc-pivot-options-dialog .gc-dialog-tab-active { background: #fff; font-weight: 600; }
+.gc-designer-dialog[data-template="PivotTableChangeDataSourceTemplate"],
 .gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"],
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] { width: 374px; height: auto; min-height: 0; }
-.gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 4px; }
-.gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"] .gc-dialog-content,
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] .gc-dialog-content { flex: 0 0 auto; padding: 0; overflow: visible; }
-/* Trial: the title bar element is (13,1,306,34), the close hit-area (319,1,54,34). */
-.gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] .gc-dialog-header { justify-content: flex-start; padding-top: 1px; }
-.gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"] .gc-dialog-title,
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] .gc-dialog-title { margin-left: 13px; width: 306px; height: 34px; box-sizing: border-box; line-height: 34px; text-align: left; }
-.gc-designer-dialog[data-template="pivotValueFieldSettingsDialogTemplate"] .gc-dialog-close,
-.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"] .gc-dialog-close { width: 54px; height: 34px; right: 1px; top: 1px; }
-.gc-vfs-dialog { position: relative; width: 374px; height: 356px; }
-/* Field Settings: the Subtotals tab is taller (footer at y=369), Layout & Print shorter (y=226). */
-.gc-field-settings-dialog { height: 367px; }
-.gc-field-settings-dialog.gc-fs-lp { height: 228px; }
-/* Frames: body children are absolute inside the body root (which starts right below the
-   34px header); panel children are absolute inside the panel's padding box (VFS panel at
-   body y=141; Field Settings panel at body y=126). The trial's VFS popup box *includes*
-   its title row, so the VFS body children carry the trial y as-is (see the
-   .gc-vfs-dialog overrides at the end of this block). */
-.gc-pd-label { position: absolute; font-size: 12px; line-height: 14px; }
-.gc-pd-src-label { left: 13px; top: 46px; }
-.gc-pd-src { position: absolute; left: 98px; top: 46px; font-size: 12px; line-height: 14px; }
-.gc-pd-custom-label { left: 13px; top: 74px; }
-input.gc-pd-custom { position: absolute; left: 101px; top: 70px; width: 245px; height: 22px; box-sizing: border-box; border: 1px solid #b3b3b3; font-size: 12px; padding: 0 3px; }
-/* Tabs (13,102,h30); the trial's second tab x=150 (VFS) / 83 (Field Settings). */
-.gc-pd-tabs { position: absolute; left: 0; top: 102px; width: 0; }
-.gc-pd-tab { position: absolute; top: 0; height: 30px; border: 0; background: transparent; font-size: 12px; font-weight: 400; color: #000; cursor: default; padding: 0 10px; white-space: nowrap; box-sizing: content-box; }
-.gc-pd-tab.selected { box-shadow: inset 0 0 0 1px #d1d1d1; border-bottom: 1px solid #fff; background: #fff; z-index: 2; }
-.gc-vfs-dialog .gc-pd-tab1 { left: 13px; }
-.gc-vfs-dialog .gc-pd-tab2 { left: 150px; }
-.gc-field-settings-dialog .gc-pd-tab1 { left: 13px; }
-.gc-field-settings-dialog .gc-pd-tab2 { left: 83px; }
-/* The bordered panel (VFS dialog y=141; Field Settings y=126). */
-.gc-pd-panel { position: absolute; left: 20px; top: 141px; width: 332px; height: 212px; border: 1px solid #d1d1d1; }
-.gc-field-settings-dialog .gc-pd-panel { top: 126px; height: 236px; }
-.gc-field-settings-dialog.gc-fs-lp .gc-pd-panel { height: 92px; }
-.gc-pd-panel-head { height: 26px; line-height: 26px; font-size: 12px; margin: 6px 3px 0; width: 320px; box-sizing: content-box; border-bottom: 1px solid #d1d1d1; }
-/* VFS: note (24,179), list box (24,223) rows 18px. */
-.gc-vfs-note { position: absolute; left: 3px; top: 37px; width: 320px; font-size: 12px; line-height: 20px; color: #666; }
-.gc-vfs-list { position: absolute; left: 3px; top: 81px; right: 3px; height: 128px; overflow-y: auto; border: 1px solid #d1d1d1; background: #fff; }
-.gc-vfs-item { height: 18px; line-height: 18px; padding: 0 1px; font-size: 12px; cursor: default; }
-.gc-vfs-item.selected { background: #ebebeb; }
-/* Show Value As: combo (24,184,326x22); labels (24/190,216); lists from (24/189,230) 160 wide. */
-select.gc-vfs-sva { position: absolute; left: 3px; top: 42px; width: 326px; height: 22px; font-size: 12px; border: 1px solid #b3b3b3; }
-.gc-vfs-bf-label { left: 3px; top: 74px; width: 160px; }
-.gc-vfs-bi-label { left: 169px; top: 74px; width: 160px; }
-.gc-vfs-base-list { position: absolute; left: 3px; top: 88px; width: 160px; height: 116px; overflow-y: auto; border: 1px solid #d1d1d1; background: #fff; }
-.gc-vfs-base-list2 { left: 168px; }
-.gc-vfs-base-item { height: 18px; line-height: 18px; padding: 0 1px; font-size: 12px; cursor: default; }
-.gc-vfs-base-item.selected { background: #ebebeb; }
-.gc-value-field-dialog .gc-component-disabled { opacity: .55; }
-/* Footer row (body frame): left button (13,357/359), OK (208), Cancel (286), 75x23. */
-.gc-pd-foot-btn { position: absolute; top: 358px; height: 23px; border: 1px solid #d1d1d1; background: #fff; font-size: 12px; cursor: default; padding: 0; }
-.gc-field-settings-dialog .gc-pd-foot-btn { top: 369px; }
-.gc-field-settings-dialog.gc-fs-lp .gc-pd-foot-btn { top: 226px; }
-.gc-vfs-nf, .gc-fs-label { left: 13px; width: 100px; }
-.gc-pd-ok { left: 208px; width: 75px; }
-.gc-pd-cancel { left: 286px; width: 75px; }
-/* Field Settings subtotals (panel frame): radios x=24 -> panel 3 (y 166 -> 39), labels x=43 -> 22 (y 164 -> 37); hint (44,218) -> (23,91); list (44,233,276) -> (23,106). */
-label.gc-pd-radio { position: absolute; left: 3px; width: 13px; height: 18px; display: flex; align-items: center; }
-label.gc-pd-radio input { margin: 0; width: 13px; height: 13px; }
-.gc-pd-radio-label { position: absolute; left: 22px; height: 18px; line-height: 18px; font-size: 12px; cursor: default; }
-.gc-field-settings-dialog label.gc-pd-radio1, .gc-field-settings-dialog div.gc-pd-radio-label.gc-pd-radio1 { top: 37px; }
-.gc-field-settings-dialog label.gc-pd-radio2, .gc-field-settings-dialog div.gc-pd-radio-label.gc-pd-radio2 { top: 55px; }
-.gc-field-settings-dialog label.gc-pd-radio3, .gc-field-settings-dialog div.gc-pd-radio-label.gc-pd-radio3 { top: 73px; }
-.gc-fs-hint { position: absolute; left: 23px; top: 91px; width: 306px; font-size: 12px; line-height: 14px; }
-.gc-fs-list { left: 23px; width: 276px; top: 106px; height: 122px; }
-/* Layout & Print (panel frame): inputs (24,165/185) -> (3,38/58); labels (40,165/184) -> (19,38/57). */
-label.gc-fs-check { position: absolute; left: 3px; width: 13px; height: 14px; display: flex; align-items: center; }
-label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
-.gc-fs-check-label { position: absolute; left: 19px; height: 14px; line-height: 14px; font-size: 12px; cursor: default; }
-.gc-fs-lp label.gc-fs-check1, .gc-fs-lp div.gc-fs-check-label.gc-fs-check1 { top: 38px; }
-.gc-fs-lp label.gc-fs-check2, .gc-fs-lp div.gc-fs-check-label.gc-fs-check2 { top: 57px; }
-/* The stacked Format Cells dialog (the trial opens its full Format Cells 678x577). */
-/* The trial's VFS popup box starts at the visual dialog top (its title row is inside the box),
-   unlike Field Settings; so the VFS body children sit 34px higher in that frame (measured in
-   .probe/f47-item4-official-dialog.json: Source Name 46, input 70, tabs 102, panel 141, footer 357/359). */
-.gc-vfs-dialog .gc-pd-src-label { top: 12px; }
-.gc-vfs-dialog .gc-pd-src { top: 12px; }
-.gc-vfs-dialog .gc-pd-custom-label { top: 40px; }
-.gc-vfs-dialog input.gc-pd-custom { top: 36px; }
-.gc-vfs-dialog .gc-pd-tabs { top: 68px; }
-.gc-vfs-dialog .gc-pd-panel { top: 107px; }
-.gc-vfs-dialog .gc-pd-foot-btn { top: 324px; }
-.gc-pivot-numberformat-dialog { width: 672px; height: 578px; min-height: 578px; }
-/* The overlay is rendered inside the pivot dialog body (position:relative), so it must
-   escape to the viewport like the trial's stacked Format Cells (top 111, fully visible). */
-.gc-pivot-nf-overlay { position: fixed; inset: 0; z-index: 12100; display: flex; align-items: flex-start; justify-content: center; }
-.gc-pivot-nf-overlay .gc-pivot-numberformat-dialog { margin-top: 111px; }
-/* ---- PivotTable Options dialog (TASK 47 item 3). */
-.gc-designer-dialog[data-template="pivotTableOptionsDialogTemplate"] { width: 552px; height: 420px; min-height: 420px; }
-.gc-pivot-options-dialog .gc-pivot-options-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; border: 1px solid #d1d1d1; border-top: 0; padding: 10px; }
-.gc-pivot-options-dialog .gc-pivot-options-empty { justify-content: center; }
+.gc-designer-dialog[data-template="pivotFieldSettingsDialogTemplate"],
+.gc-designer-dialog[data-template="pivotTableOptionsDialogTemplate"],
+.gc-designer-dialog[data-template="pivotGroupingDialogTemplate"],
+.gc-designer-dialog[data-template="calculatedFieldsDialogTemplate"],
+.gc-designer-dialog[data-template="calculatedItemsDialogTemplate"],
+.gc-designer-dialog[data-template="calculatedItemSolveOrderDialogTemplate"],
+.gc-designer-dialog[data-template="pivotShowReportFilterDialogTemplate"] { height: auto; min-height: 0; }
+.gc-dialog-template-body[data-template="pivotTableOptionsDialogTemplate"],
+.gc-dialog-template-body[data-template="calculatedItemsDialogTemplate"] { width: min(36rem, 75vw); }
+.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"],
+.gc-dialog-template-body[data-template="movePivotTableDialogTemplate"],
+.gc-dialog-template-body[data-template="PivotTableChangeDataSourceTemplate"],
+.gc-dialog-template-body[data-template="pivotShowReportFilterDialogTemplate"],
+.gc-dialog-template-body[data-template="pivotValueFieldSettingsDialogTemplate"],
+.gc-dialog-template-body[data-template="pivotFieldSettingsDialogTemplate"],
+.gc-dialog-template-body[data-template="pivotGroupingDialogTemplate"],
+.gc-dialog-template-body[data-template="calculatedFieldsDialogTemplate"],
+.gc-dialog-template-body[data-template="calculatedItemSolveOrderDialogTemplate"] { width: min(25rem, 75vw); }
+.os-pivot-option-list button > span { overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- PivotTable Styles gallery (TASK 47 item 3). */
 /* The trial's PivotTable Styles dropdown: a 520px popup (border 1 + padding 4) with 510-wide
@@ -2752,10 +2628,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    Pack the column from the top like the trial. */
 .gc-designer-ribbon-dropdown.gc-designer-group-menu [data-direction="vertical"],
 .gc-designer-ribbon-dropdown.gc-designer-group-menu .gc-designer-component-container-vertical { justify-content: flex-start; gap: 0; }
-/* TASK 70 — the pivot "Create PivotTable" radio keeps its trial-measured 16x14 footprint: the
-   TASK 68 global dialog-radio restyle is defined later and shrank it to 13px (label shifted 4px
-   left vs the trial; pivot-designer.spec item-1 gate). Re-assert with equal specificity, last. */
-.gc-insert-pivot-dialog input.gc-radio-button { width: 16px; height: 14px; margin: 0 0 0 1px; }
 /* TASK 70 — Page Setup > Header/Footer: the trial's two Custom... buttons are separate innerText
    lines (canvas-block layout); ours were inline-block siblings glued into one text line, which
    changed the dialog's token set vs the trial. Flex makes the items block-level (own text lines)
@@ -2847,40 +2719,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * trial: Insert Calculated Field 451x357, Insert Calculated Item 538x341, Calculated Item Solve
  * Order 458x393, Show Report Filter Pages 378x252 — probe .probe/t77/run/t77-dialog-geometry.json);
  * the label/input/list/button layout is our own markup and CSS. */
-.gc-designer-dialog[data-template="calculatedFieldsDialogTemplate"] { width: 451px; height: 357px; min-height: 357px; margin-top: 181px; }
-.gc-designer-dialog[data-template="calculatedItemsDialogTemplate"] { width: 538px; height: 341px; min-height: 341px; margin-top: 189px; }
-.gc-designer-dialog[data-template="calculatedItemSolveOrderDialogTemplate"] { width: 458px; height: 393px; min-height: 393px; margin-top: 163px; }
-.gc-designer-dialog[data-template="pivotShowReportFilterDialogTemplate"] { width: 378px; height: 252px; min-height: 252px; margin-top: 234px; }
-.gc-calc-dialog { display: flex; flex-direction: column; padding: 4px 14px 0; font-size: 12px; }
-.gc-calc-dialog .gc-pivot-dialog-row { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; }
-.gc-calc-dialog .gc-pivot-dialog-label { flex: 0 0 auto; width: 56px; min-width: 56px; }
-.gc-calc-dialog .gc-dialog-input { height: 24px; border: 1px solid #d1d1d1; font-size: 12px; padding: 0 6px; }
-.gc-calc-field-dialog .gc-calc-name { width: 289px; }
-.gc-calc-field-dialog .gc-calc-formula { width: 310px; }
-.gc-calc-item-dialog .gc-calc-name { width: 299px; }
-.gc-calc-item-dialog .gc-calc-formula { width: 320px; }
-.gc-calc-btn { position: static; border: 1px solid #d1d1d1; background: #fff; font-size: 12px; cursor: default; padding: 0; }
-.gc-calc-dialog .gc-calc-add, .gc-calc-dialog .gc-calc-delete { flex: 0 0 auto; width: 74px; height: 24px; }
-.gc-calc-field-dialog .gc-calc-add, .gc-calc-field-dialog .gc-calc-delete { margin-left: 8px; }
-.gc-calc-label { font-size: 12px; }
-.gc-calc-fields-label, .gc-calc-items-label { margin-bottom: 4px; }
-.gc-calc-list { border: 1px solid #d1d1d1; overflow: auto; }
-.gc-calc-field-dialog .gc-calc-list { height: 160px; }
-.gc-calc-item-dialog .gc-calc-list { height: 112px; width: 250px; }
-.gc-calc-item-dialog .gc-calc-columns { display: flex; gap: 10px; }
-.gc-calc-column { display: flex; flex-direction: column; }
-.gc-calc-list-item { padding: 5px 6px; min-height: 18px; cursor: default; }
-.gc-calc-list-item.selected { background: #e4e4e4; }
-.gc-calc-insert-field, .gc-calc-insert-item { position: static; width: 102px; height: 24px; margin-top: 4px; }
-.gc-calc-item-dialog .gc-calc-insert-row { display: flex; gap: 10px; }
-.gc-solve-head { margin-bottom: 4px; }
-.gc-solve-list { height: 220px; }
-.gc-solve-note { margin-top: 8px; line-height: 18px; }
-.gc-solve-up, .gc-solve-down, .gc-solve-delete, .gc-solve-close { position: static; width: 86px; height: 24px; }
-.gc-solve-order-dialog .gc-solve-buttons { display: flex; gap: 10px; margin-top: 10px; }
-.gc-report-filter-label { margin-bottom: 6px; }
-.gc-report-filter-list { border: 1px solid #d1d1d1; height: 120px; padding: 4px 6px; }
-.gc-report-filter-field { display: block; padding: 5px 6px; }
 
 /* TASK 77 (dock stack): the Selection pane, the threaded comments panel and the pivot field list
  * share one right dock, reproducing the layout measured on the running trial: one open pane keeps
@@ -2950,40 +2788,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * trial: Insert Calculated Field 451x357, Insert Calculated Item 538x341, Calculated Item Solve
  * Order 458x393, Show Report Filter Pages 378x252 — probe .probe/t77/run/t77-dialog-geometry.json);
  * the label/input/list/button layout is our own markup and CSS. */
-.gc-designer-dialog[data-template="calculatedFieldsDialogTemplate"] { width: 451px; height: 357px; min-height: 357px; margin-top: 181px; }
-.gc-designer-dialog[data-template="calculatedItemsDialogTemplate"] { width: 538px; height: 341px; min-height: 341px; margin-top: 189px; }
-.gc-designer-dialog[data-template="calculatedItemSolveOrderDialogTemplate"] { width: 458px; height: 393px; min-height: 393px; margin-top: 163px; }
-.gc-designer-dialog[data-template="pivotShowReportFilterDialogTemplate"] { width: 378px; height: 252px; min-height: 252px; margin-top: 234px; }
-.gc-calc-dialog { display: flex; flex-direction: column; padding: 4px 14px 0; font-size: 12px; }
-.gc-calc-dialog .gc-pivot-dialog-row { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; }
-.gc-calc-dialog .gc-pivot-dialog-label { flex: 0 0 auto; width: 56px; min-width: 56px; }
-.gc-calc-dialog .gc-dialog-input { height: 24px; border: 1px solid #d1d1d1; font-size: 12px; padding: 0 6px; }
-.gc-calc-field-dialog .gc-calc-name { width: 289px; }
-.gc-calc-field-dialog .gc-calc-formula { width: 310px; }
-.gc-calc-item-dialog .gc-calc-name { width: 299px; }
-.gc-calc-item-dialog .gc-calc-formula { width: 320px; }
-.gc-calc-btn { position: static; border: 1px solid #d1d1d1; background: #fff; font-size: 12px; cursor: default; padding: 0; }
-.gc-calc-dialog .gc-calc-add, .gc-calc-dialog .gc-calc-delete { flex: 0 0 auto; width: 74px; height: 24px; }
-.gc-calc-field-dialog .gc-calc-add, .gc-calc-field-dialog .gc-calc-delete { margin-left: 8px; }
-.gc-calc-label { font-size: 12px; }
-.gc-calc-fields-label, .gc-calc-items-label { margin-bottom: 4px; }
-.gc-calc-list { border: 1px solid #d1d1d1; overflow: auto; }
-.gc-calc-field-dialog .gc-calc-list { height: 160px; }
-.gc-calc-item-dialog .gc-calc-list { height: 112px; width: 250px; }
-.gc-calc-item-dialog .gc-calc-columns { display: flex; gap: 10px; }
-.gc-calc-column { display: flex; flex-direction: column; }
-.gc-calc-list-item { padding: 5px 6px; min-height: 18px; cursor: default; }
-.gc-calc-list-item.selected { background: #e4e4e4; }
-.gc-calc-insert-field, .gc-calc-insert-item { position: static; width: 102px; height: 24px; margin-top: 4px; }
-.gc-calc-item-dialog .gc-calc-insert-row { display: flex; gap: 10px; }
-.gc-solve-head { margin-bottom: 4px; }
-.gc-solve-list { height: 220px; }
-.gc-solve-note { margin-top: 8px; line-height: 18px; }
-.gc-solve-up, .gc-solve-down, .gc-solve-delete, .gc-solve-close { position: static; width: 86px; height: 24px; }
-.gc-solve-order-dialog .gc-solve-buttons { display: flex; gap: 10px; margin-top: 10px; }
-.gc-report-filter-label { margin-bottom: 6px; }
-.gc-report-filter-list { border: 1px solid #d1d1d1; height: 120px; padding: 4px 6px; }
-.gc-report-filter-field { display: block; padding: 5px 6px; }
 
 /* TASK 77 (dock stack): the Selection pane, the threaded comments panel and the pivot field list
  * share one right dock, reproducing the layout measured on the running trial: one open pane keeps
@@ -3256,24 +3060,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 }
 .gc-designer-formula-input.colored { color: transparent; caret-color: var(--sjs-color-foreground); }
 
-/* TASK 93: PivotTable Grouping dialog (315x360 like the trial; rows and the
-   By list sized from the measured dialog geometry). */
-.gc-designer-dialog[data-template="pivotGroupingDialogTemplate"] { width: 315px; height: 360px; min-height: 360px; }
-.gc-pivot-grouping-dialog { display: flex; flex-direction: column; font-size: 12px; color: var(--sjs-color-foreground, #444); padding: 13px 17px 0; }
-.gc-pivot-grouping-auto { height: 21px; line-height: 21px; background: #fff; width: 31px; }
-.gc-pivot-grouping-row { display: flex; align-items: center; margin-top: 7px; }
-.gc-pivot-grouping-check { width: 13px; height: 13px; margin: 0 3px 0 0; flex: 0 0 auto; }
-.gc-pivot-grouping-label { min-width: 72px; margin-left: 3px; }
-.gc-pivot-grouping-input { width: 183px; height: 19px; margin-left: 19px; }
-.gc-pivot-grouping-by-label { margin-top: 10px; background: #fff; width: 21px; }
-.gc-pivot-grouping-list { margin: 7px 0 0 13px; height: 113px; overflow-y: auto; border: 1px solid var(--sjs-color-border, #d0d0d0); }
-.gc-pivot-grouping-item { height: 15px; line-height: 15px; padding: 0 0 0 7px; cursor: pointer; white-space: nowrap; }
-.gc-pivot-grouping-item-selected { background: rgba(127, 187, 235, 0.7); color: #000; }
-.gc-pivot-grouping-interval { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-.gc-pivot-grouping-interval-label { text-align: right; }
-.gc-pivot-grouping-interval-input { width: 60px; height: 20px; }
-.gc-pivot-grouping-by-row .gc-pivot-grouping-by-indent { margin-left: 31px; min-width: 30px; }
-.gc-pivot-grouping-by-row .gc-pivot-grouping-input { margin-left: 20px; }
 /* TASK 93: PivotTable Styles gallery — Custom section tiles + the tile
    right-click menu (61x49 canvas thumbs, 160px menu like the trial's). */
 .gc-pivot-style-tile > canvas { display: block; margin: 0; }
@@ -3403,17 +3189,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-pivot-table-fields,
 .gc-designer-pivot-table-fields .gc-panel-all,
 .gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-.gc-designer-dialog .gc-value-field-dialog,
-.gc-designer-dialog .gc-value-field-dialog input,
-.gc-designer-dialog .gc-value-field-dialog button,
-.gc-designer-dialog .gc-value-field-dialog select { font-family: Calibri, 'Segoe UI', Arial, sans-serif; }
-/* With the Calibri-family label (68 wide) the trial's Source Name value sits at x=89
- * (13 + 68 + 8 gap, measured in the paired pivot-designer.spec.ts run). The Field
- * Settings second tab likewise lands at x=78 in the trial (77 left + the 1px selected
- * frame our tab paints). */
-.gc-value-field-dialog .gc-pd-src { left: 89px; }
-.gc-field-settings-dialog .gc-pd-tab2 { left: 77px; }
-.gc-vfs-dialog .gc-pd-tab2 { left: 135px; }
 
 /* TASK 109: the Insert ▸ Charts dialog (trial box measured 658x568, category rows 30px
  * with a 30x22 own-vector icon, the two preview boxes ~195x125, the selected one framed
