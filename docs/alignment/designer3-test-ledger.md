@@ -153,3 +153,7 @@
 ## STD-06, tranche 5 (risposta supervisore 16:00)
 
 - Nuovo `test/ribbon-width-lifecycle.test.ts`: due prove montate della sottoscrizione di useRibbonWidth. In StrictMode verifica larghezza dell'host, aggiornamento da ResizeObserver, fallback a innerWidth e aggiornamento da window.resize, sostituzione host/observer, cleanup al detach e corrispondenza dei listener aggiunti/rimossi; senza ResizeObserver verifica che resize continui ad aggiornare la larghezza. Nessuna modifica ai test preesistenti.
+
+## STD-10, tranche 1 (risposta supervisore 19:00)
+
+- Nuovo `test/ui-date-format.test.ts`: 5 prove. Timestamp noto (29 febbraio 2024, 13:05 locali) per CultureManager EN e IT sia come Date sia come ISO, incluso rendering del reply e mancata mutazione del timestamp; i due campi data pivot mostrano valori locali EN/IT e la selezione del giorno aggiorna il binding canonico M/D/YYYY senza modificare l'altra data; raggruppamento numerico invariato. Nessuna asserzione preesistente modificata.

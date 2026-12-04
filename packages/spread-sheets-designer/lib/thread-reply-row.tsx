@@ -4,6 +4,8 @@ import type { GC } from '@mescius/spread-sheets';
 import { globalGC } from './app-helpers.ts';
 import { userManager } from './core-internals.ts';
 import { useDockPanelText } from './use-dock-panel-text.ts';
+import { useDesigner } from './store.ts';
+import { formatThreadTimestamp } from './ui-date-format.ts';
 
 interface ThreadReplyRowProps {
   reply: GC.Spread.Sheets.ThreadedComments.IReply;
@@ -14,7 +16,7 @@ export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply }) => {
   const panelText = useDockPanelText();
   const users = userManager(globalGC());
   const name = users?._knownNameSync?.(reply.authorId) ?? reply.authorId ?? '';
-  const date = reply.createdAt instanceof Date ? reply.createdAt : new Date(reply.createdAt);
+  const designer = useDesigner();
   const text = (reply.message ?? []).map((block) => {
     // The declared union omits legacy text-block shapes; use their common optional
     // fields to preserve both legacy and current message text.
@@ -27,7 +29,7 @@ export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply }) => {
       <Avatar size="small">{(name || '?').slice(0, 1).toUpperCase()}</Avatar>
       <Flex vertical className="gc-designer-threaded-comment-reply-body">
         <Typography.Text strong ellipsis={{ tooltip: name }}>{name}</Typography.Text>
-        {hasText && <Typography.Text type="secondary">{`${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</Typography.Text>}
+        {hasText && <Typography.Text type="secondary">{formatThreadTimestamp(reply.createdAt, designer.gc ?? globalGC())}</Typography.Text>}
         {hasText
           ? <Typography.Text className="gc-designer-threaded-comment-text" style={{ marginTop: token.marginXXS }}>{text}</Typography.Text>
           : <Typography.Text type="secondary">{panelText('mentionOrComment', '@mention or comment')}</Typography.Text>}
