@@ -9,9 +9,10 @@ import type { GC } from '@mescius/spread-sheets';
 export function applySeriesPlans(d: Designer, chart: GC.Spread.Sheets.Charts.Chart, plans: { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number }[]): boolean {
   if (!chart || !plans.length) return false;
   const first = plans[0];
-  chart.chartType(first.chartType as GC.Spread.Sheets.Charts.ChartType);
+  chart.chartType(first.chartType);
   const series = chart.series();
-  const built = (series.get() ?? []) as unknown[];
+  // The contract getter is untyped; only the length of the returned series array is needed.
+  const built: unknown[] = series.get() ?? [];
   // Rebuild the whole list so the first row's Secondary Axis checkbox also applies.
   for (let index = built.length - 1; index >= 0; index--) series.remove(index);
   series.add(plans.map((plan) => ({

@@ -1,4 +1,5 @@
 import { applyFormatCells } from '../style-actions.ts';
+import { commandData } from '../command-data.ts';
 import { applyCellStyle } from '../cell-styles.ts';
 import { clearConditional } from '../sheet-actions.ts';
 import { applyTable } from '../data-actions.ts';
@@ -7,7 +8,7 @@ import type { BuiltinAction } from './action-handler.ts';
 
 export const applyCellValueStyleCommands: BuiltinAction = (d, name, args, sheet, value) => {
   switch (name) {
-    case 'applyFormatCells': applyFormatCells(d, (args.data ?? {}) as Record<string, unknown>); return;
+    case 'applyFormatCells': applyFormatCells(d, commandData(args)); return;
     case 'editCell': {
       const row = Number(args.row), col = Number(args.col), text = String(args.value ?? '');
       if (text.startsWith('=')) sheet.setFormula(row, col, text); else sheet.setValue(row, col, text === '' ? null : text);

@@ -15,7 +15,10 @@ export function applySparklines(d: Designer, name: string, _args: Record<string,
       const items = sparklineFormulas(fn, String(data.dataRange ?? ''), String(data.locationRange ?? ''));
       if (classic) {
         const Sparklines = d.gc.Spread.Sheets.Sparklines;
-        const sparklineType = fn.startsWith('LINE') ? Sparklines.SparklineType.line : fn.startsWith('COLUMN') ? Sparklines.SparklineType.column : Sparklines.SparklineType.winloss;
+        let sparklineType: number;
+        if (fn.startsWith('LINE')) sparklineType = Sparklines.SparklineType.line;
+        else if (fn.startsWith('COLUMN')) sparklineType = Sparklines.SparklineType.column;
+        else sparklineType = Sparklines.SparklineType.winloss;
         const setting = new Sparklines.SparklineSetting();
         for (const item of items) {
           const match = /^=(?:LINE|COLUMN|WINLOSS)SPARKLINE\(([^,)]+),(\d)\)$/.exec(item.formula);
@@ -33,7 +36,7 @@ export function applySparklines(d: Designer, name: string, _args: Record<string,
       // TASK 93: the per-type dialogs write their composed formula; a blank
       // Location Range targets the active cell, like the trial.
       const fn = String(data.sparklineFunction ?? '');
-      const formula = formulaSparklineText(fn, data as Record<string, unknown>);
+      const formula = formulaSparklineText(fn, data);
       if (!formula) return true;
       const reference = String(data.locationRange ?? '').trim();
       const target = reference ? parseA1(reference) : (() => { const c = selectionRange(d); return { row: c.row, col: c.col, rowCount: 1, colCount: 1 }; })();

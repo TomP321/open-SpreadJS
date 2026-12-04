@@ -1,5 +1,5 @@
 import type { DesignerApi as Designer } from '../../designer-api.ts';
-import { hyperlinkWriter } from '../../core-internals.ts';
+import { hyperlinkWriter, recordView } from '../../core-internals.ts';
 import type { Worksheet } from '../../core-internals.ts';
 import { activeRanges, activeSheet } from '../base.ts';
 import { unhandledAction } from './action-handler.ts';
@@ -42,14 +42,14 @@ export const applyHyperlinkCommands: BuiltinAction = (d, name, args, _sheet, _va
  *  style fields and drops the `Hyperlink` named-style parent. */
 function clearHyperlinkCell(d: Designer, sheet: Worksheet, row: number, col: number): void {
   hyperlinkWriter(sheet).setHyperlink(row, col, null);
-  const style = new d.gc.Spread.Sheets.Style() as unknown as Record<string, unknown>;
-  const own = sheet.getStyle(row, col) as unknown as Record<string, unknown> | null;
+  const style = recordView(new d.gc.Spread.Sheets.Style());
+  const own = sheet.getStyle(row, col);
   if (own) {
-    for (const [key, value] of Object.entries(own)) {
+    for (const [key, value] of Object.entries(recordView(own))) {
       if (value === undefined || key === 'name' || key === 'parentName' || typeof value === 'function') continue;
       style[key] = value;
     }
   }
   style.textDecoration = 0;
-  sheet.setStyle(row, col, style as never);
+  sheet.setStyle(row, col, style);
 }

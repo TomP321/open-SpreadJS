@@ -1,4 +1,4 @@
-import { printInfoOf } from '../../core-internals.ts';
+import { extendView, printInfoOf, type PrintInfo } from '../../core-internals.ts';
 import { fitPagesValue, MARGIN_PRESETS, PAPER_ITEMS } from '../../page-setup.ts';
 import { clearPrintAreaRange, setPaperKind, setPrintAreaRange, togglePrintLineVisible } from '../page-layout-actions.ts';
 import { unhandledAction } from './action-handler.ts';
@@ -18,7 +18,8 @@ export const applyPrintSetupCommands: ExtraAction = (d, name, args, sheet) => {
          * VERBATIM in printInfo — `{}` serialises back as `{}`. */
         if (!Number.isFinite(Number(args.value))) {
           d._fitScaleDirty = true;
-          printInfoOf(sheet).zoomFactor(args.value as never);
+          // The typed setter accepts a number, but command compatibility requires the raw payload.
+          extendView<{ zoomFactor(value: unknown): unknown }, PrintInfo>(printInfoOf(sheet)).zoomFactor(args.value);
           return;
         }
         const percent = Math.max(10, Math.min(400, Number(args.value)));
@@ -31,6 +32,7 @@ export const applyPrintSetupCommands: ExtraAction = (d, name, args, sheet) => {
      * execute — only the picked item carries the value through `args.value`. */
     case 'marginSelector': {
       if (args.value === undefined) return;
+      // Ribbon values are preset keys; keep the existing fallback for other keys.
       const preset = MARGIN_PRESETS[String(args.value) as keyof typeof MARGIN_PRESETS] ?? MARGIN_PRESETS.Normal;
       printInfoOf(sheet).margin({ ...preset });
       return;

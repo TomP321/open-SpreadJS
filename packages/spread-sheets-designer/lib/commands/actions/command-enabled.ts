@@ -46,7 +46,8 @@ export function commandEnabled(d: Designer, name: string): boolean {
   // with the clipboard.
   if (PERMANENTLY_DISABLED_PASTE.has(name)) return false;
   if (name === 'reapplyFilter') {
-    const filter = activeSheet(d).rowFilter() as { range?: unknown } | undefined;
+    // The contract getter returns an untyped filter; only its range is needed here.
+    const filter: { range?: unknown } | undefined = activeSheet(d).rowFilter();
     return !!(filter && filter.range);
   }
   // The trial enables Circle Invalid Data / Clear Invalid Circles unconditionally

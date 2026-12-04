@@ -1,6 +1,21 @@
+import { extendView, type Worksheet } from '../../core-internals.ts';
 import { selectionBounds } from '../base.ts';
 import { unhandledAction } from './action-handler.ts';
 import type { BuiltinAction } from './action-handler.ts';
+
+function autoSumNames(command: string): readonly [string, string] {
+  switch (command) {
+    case 'average': return ['AVERAGE', 'Average'];
+    case 'max': return ['MAX', 'Max'];
+    case 'min': return ['MIN', 'Min'];
+    case 'countNumbers': return ['COUNT', 'Count'];
+    default: return ['SUM', 'Sum'];
+  }
+}
+
+interface AutoSumView {
+  _view?: () => { interaction?: { insertAutoSumChord?: (fn: string, allowLeftRun?: boolean) => void } } | undefined;
+}
 
 export const applyAutoSumCommands: BuiltinAction = (_d, name, _args, sheet, _value) => {
   switch (name) {
@@ -14,12 +29,11 @@ export const applyAutoSumCommands: BuiltinAction = (_d, name, _args, sheet, _val
        * square selection gets the row sums in the column to the right PLUS the column
        * sums in the row below (corner last, summing the new sums). A single-cell or
        * data-inside selection inserts nothing, and the selection is never collapsed. */
-      const fn = name === 'average' ? 'AVERAGE' : name === 'max' ? 'MAX' : name === 'min' ? 'MIN' : name === 'countNumbers' ? 'COUNT' : 'SUM';
       /* TASK 157 item 4 (`.probe/t157/k25-autosum.mjs`): the trial types the TITLE-cased function
        * into the cell editor/bar (`=Sum(B1:B12)`, `=Average(...)`, `=Max(...)`, `=Min(...)`) while
        * the committed formula stores the canonical upper case (`SUM(B1:B12)`). Alt+= is the
        * exception: the trial types `=SUM(B1:B12)` there (`.probe/t157/k13-altsum.mjs`). */
-      const fnLabel = name === 'average' ? 'Average' : name === 'max' ? 'Max' : name === 'min' ? 'Min' : name === 'countNumbers' ? 'Count' : 'Sum';
+      const [fn, fnLabel] = autoSumNames(name);
       const bounds = selectionBounds(sheet);
       const letters = (index: number): string => {
         let out = '';
@@ -50,7 +64,7 @@ export const applyAutoSumCommands: BuiltinAction = (_d, name, _args, sheet, _val
          * the cell editor (bar `=Sum(B1:B12)`, the cell stays empty until Enter). Route the live-UI
          * case through the core chord (which reproduces that); the headless command path keeps
          * writing the formula (TASK 75/108 measurements). */
-        const view = (sheet as unknown as { _view?: () => { interaction?: { insertAutoSumChord?: (fn: string, allowLeftRun?: boolean) => void } } | undefined })._view?.();
+        const view = extendView<AutoSumView, Worksheet>(sheet)._view?.();
         if (view?.interaction?.insertAutoSumChord) { view.interaction.insertAutoSumChord(fnLabel, true); return; }
         const isNumber = (r: number, c: number): boolean => typeof sheet.getValue(r, c) === 'number';
         let up = 0;

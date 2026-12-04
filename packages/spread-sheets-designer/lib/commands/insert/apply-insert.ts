@@ -1,4 +1,5 @@
 import type { DesignerApi as Designer } from '../../designer-api.ts';
+import { commandData } from '../command-data.ts';
 import { activeSheet } from './selection.ts';
 import { CHART_PREVIEW_TYPE, COMBO_CHART_PLAN } from './chart-presets.ts';
 import { insertChartPreview } from './chart-preview.ts';
@@ -22,7 +23,7 @@ const insertActions = [
 /** Handles Insert-tab commands that mutate the model through undoable actions. */
 export function applyInsertAction(d: Designer, name: string, args: Record<string, unknown>): boolean {
   const sheet = activeSheet(d);
-  const data = (args.data ?? {}) as Record<string, unknown>;
+  const data = commandData(args);
   /* A known gallery name is always HANDLED here, even when the insert itself is skipped (the
    * trial's silent stock refusal): returning false would let `applyBuiltin` fall through to its
    * `NotImplemented` throw (TASK 75 r5). */

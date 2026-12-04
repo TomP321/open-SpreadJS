@@ -33,13 +33,15 @@ export function showInsertChartDialog(d: Designer): void {
   let series: { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number }[];
   try {
     const preview = charts.add(name, clustered, bounds.x + bounds.width + 20, below.y, 480, 300, toA1(at));
-    const seriesView = ((preview.series().get() ?? []) as unknown[]) as Record<string, unknown>[];
+    // The series getter is untyped in the contract; the core returns an array of series records.
+    const seriesView: Record<string, unknown>[] = preview.series().get() ?? [];
     series = seriesView.map((item): { name: string; xValues?: string; yValues?: string; chartType: number; axisGroup: number } => ({
       name: String(item.name ?? ''), xValues: item.xValues ? String(item.xValues) : undefined, yValues: item.yValues ? String(item.yValues) : undefined,
       chartType: Number(item.chartType ?? clustered), axisGroup: Number(item.axisGroup ?? 0),
     }));
     charts.remove(name);
   } catch (error) {
+    // Core chart construction throws Error; read its message as before, without coercing the caught value.
     console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
     return;
   }
@@ -59,6 +61,7 @@ export function showInsertChartDialog(d: Designer): void {
         applySeriesPlans(d, chart, rows);
         if (selected.plan) extendView<{ _applyGalleryComboStyle(): void }, GC.Spread.Sheets.Charts.Chart>(chart)._applyGalleryComboStyle();
       } else if (selected.custom) {
+        // The dialog supplies per-series type names and numeric axis ids through the open draft.
         const types = (data.seriesType ?? {}) as Record<string, string>;
         const axes = (data.seriesAxis ?? {}) as Record<string, number>;
         applySeriesPlans(d, chart, series.map((row, index) => ({
@@ -67,11 +70,12 @@ export function showInsertChartDialog(d: Designer): void {
           axisGroup: axes[index] !== undefined ? Number(axes[index]) : row.axisGroup,
         })));
       } else if (selected.typeName !== undefined) {
-        chart.chartType(chartTypeValue(d, selected.typeName) as GC.Spread.Sheets.Charts.ChartType);
+        chart.chartType(chartTypeValue(d, selected.typeName));
       }
       charts.all().forEach((item) => item.isSelected(item === chart));
     } catch (error) {
       /* Gallery rule (TASK 75 r5): a type the data cannot feed inserts nothing, silently. */
+      // Core chart construction throws Error; read its message as before, without coercing the caught value.
       console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
       try { charts.remove(name); } catch { /* not added */ }
       d.invalidate();

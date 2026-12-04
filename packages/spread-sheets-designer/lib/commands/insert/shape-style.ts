@@ -14,11 +14,12 @@ export function applyShapeStyle(d: Designer, name: string, _args: Record<string,
       if (data.fill !== undefined && typeof shape.fill === 'function') shape.fill(data.fill);
       if (data.line !== undefined && typeof shape.line === 'function') shape.line(data.line);
       if (data.position !== undefined) {
-        const p = data.position as Record<string, unknown>;
-        if (p.x !== undefined) shape.x(Math.max(0, Number(p.x)));
-        if (p.y !== undefined) shape.y(Math.max(0, Number(p.y)));
-        if (p.width !== undefined) shape.width(Math.max(1, Number(p.width)));
-        if (p.height !== undefined) shape.height(Math.max(1, Number(p.height)));
+        // The style dialog supplies a position record in its open draft.
+        const position = data.position as Record<string, unknown>;
+        if (position.x !== undefined) shape.x(Math.max(0, Number(position.x)));
+        if (position.y !== undefined) shape.y(Math.max(0, Number(position.y)));
+        if (position.width !== undefined) shape.width(Math.max(1, Number(position.width)));
+        if (position.height !== undefined) shape.height(Math.max(1, Number(position.height)));
       }
       if (data.rotation !== undefined && typeof shape.rotation === 'function') shape.rotation(Number(data.rotation));
       if (data.text !== undefined && typeof shape.text === 'function') shape.text(String(data.text));

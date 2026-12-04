@@ -16,12 +16,12 @@ export function barcodeFormula(data: Record<string, unknown>): string {
     const connectionNo = Number(data.connectionNo ?? 0);
     const charCode = data.charCode ? escapeText(String(data.charCode)) : '';
     const charset = escapeText(String(data.charset ?? 'UTF-8'));
-    const qz = ['quietLeft', 'quietTop', 'quietRight', 'quietBottom'].map(key => quiet(data[key]));
-    return `BC_QRCODE(${numeric},${escapeText(color)},${escapeText(back)},"${String(data.errorLevel ?? 'L')}",${model},"${version}","${mask}",${connection},${connectionNo},${charCode},${charset},${qz[0]},${qz[1]},${qz[2]},${qz[3]})`;
+    const quietZones = ['quietLeft', 'quietTop', 'quietRight', 'quietBottom'].map(key => quiet(data[key]));
+    return `BC_QRCODE(${numeric},${escapeText(color)},${escapeText(back)},"${String(data.errorLevel ?? 'L')}",${model},"${version}","${mask}",${connection},${connectionNo},${charCode},${charset},${quietZones[0]},${quietZones[1]},${quietZones[2]},${quietZones[3]})`;
   }
   const showLabel = data.showLabel ? 'TRUE' : 'FALSE';
   const labelPosition = escapeText(String(data.labelPosition ?? 'top').toLowerCase());
-  const qz = ['quietLeft', 'quietTop', 'quietRight', 'quietBottom'].map(key => quiet(data[key]));
+  const quietZones = ['quietLeft', 'quietTop', 'quietRight', 'quietBottom'].map(key => quiet(data[key]));
   const fontStyle = data.fontStyle ? escapeText(String(data.fontStyle)) : '';
   const fontWeight = data.fontWeight ? escapeText(String(data.fontWeight)) : '';
   const decoration = data.textDecoration ? escapeText(String(data.textDecoration)) : '';
@@ -30,5 +30,5 @@ export function barcodeFormula(data: Record<string, unknown>): string {
   const align = data.textAlign ? escapeText(String(data.textAlign)) : '';
   const family = data.fontFamily ? escapeText(String(data.fontFamily)) : '';
   const size = data.fontSize ? String(Number(data.fontSize)) : '';
-  return `BC_${type}(${numeric},${escapeText(color)},${escapeText(back)},${showLabel},${qz[0]},${qz[1]},${labelPosition},${fontStyle},${fontWeight},${decoration},${addOn},${addOnPosition},${align},${family},${size},${qz[2]},)`;
+  return `BC_${type}(${numeric},${escapeText(color)},${escapeText(back)},${showLabel},${quietZones[0]},${quietZones[1]},${labelPosition},${fontStyle},${fontWeight},${decoration},${addOn},${addOnPosition},${align},${family},${size},${quietZones[2]},)`;
 }

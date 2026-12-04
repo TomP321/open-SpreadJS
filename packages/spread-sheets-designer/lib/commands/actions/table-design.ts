@@ -1,5 +1,5 @@
 import { setTableFlag } from '../../contextual-actions.ts';
-import { designerCore, GCRoot, newStyle, recordView, tableInternals } from '../../core-internals.ts';
+import { designerCore, newStyle, tableInternals } from '../../core-internals.ts';
 import type { GC } from '@mescius/spread-sheets';
 import { activeSheet } from '../base.ts';
 import { unhandledAction } from './action-handler.ts';
@@ -17,18 +17,19 @@ export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _
       const table = sheet.tables.findByName(String(args.table ?? '')) ?? sheet.tables.find(sheet.getActiveRowIndex(), sheet.getActiveColumnIndex());
       if (table) {
         const range = table.range();
-        const gc = (d as unknown as { gc?: GCRoot }).gc ?? designerCore();
+        const gc = d.gc ?? designerCore();
         for (let r = range.row; r < range.row + range.rowCount; r++) {
           for (let c = range.col; c < range.col + range.colCount; c++) {
             if (r < 0 || c < 0 || !gc) continue;
-            const resolved = recordView(sheet.getActualStyle(r, c)) as Record<string, unknown> | null;
+            const resolved = sheet.getActualStyle(r, c);
             if (!resolved) continue;
-            const style = newStyle(gc) as unknown as Record<string, unknown>;
+            const style = newStyle(gc);
             Object.assign(style, resolved);
-            sheet.setStyle(r, c, style as never);
+            sheet.setStyle(r, c, style);
           }
         }
       }
+      // The remove options are a bitmask; the combination 3 is not a named contract enum member.
       sheet.tables.remove(String(args.table ?? ''), 3 as GC.Spread.Sheets.Tables.TableRemoveOptions);
       return;
     }

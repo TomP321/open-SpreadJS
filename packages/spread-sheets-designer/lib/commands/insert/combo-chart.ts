@@ -25,7 +25,8 @@ export function insertComboChart(d: Designer, name: string, plan?: { first: stri
   const charts = chartsOf(sheet);
   const chart = charts.add(nextChartName(sheet), first, bounds.x + bounds.width + 20, below.y, 480, 300, toA1(range));
   const series = chart.series();
-  const built = (series.get() ?? []) as Record<string, unknown>[];
+  // The contract getter is untyped; the core builds an array of series records here.
+  const built: Record<string, unknown>[] = series.get() ?? [];
   /* TASK 144 (battery comboChart* keys): the trial always moves the TAIL of the series into
    * the second plot group — at most two stay in the first, and the second group always gets
    * one, so a two-series contract splits 1/1 (TASK 75 r5 measured 2/1 and 2/2 for bigger

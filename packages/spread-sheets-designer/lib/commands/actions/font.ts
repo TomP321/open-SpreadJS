@@ -21,7 +21,8 @@ export const applyFontCommands: BuiltinAction = (d, name, args, _sheet, value) =
     case 'fontSize': {
       if (value === undefined) return;
       const parsed = typeof value === 'string' || typeof value === 'number' ? Number.parseFloat(String(value)) : NaN;
-      setFontSizePt(d, Number.isFinite(parsed) ? parsed : (String(value) as never));
+      if (Number.isFinite(parsed)) setFontSizePt(d, parsed);
+      else applyStyle(d, 'fontSize', `${String(value)}pt`);
       return;
     }
     case 'increaseFontsize': {

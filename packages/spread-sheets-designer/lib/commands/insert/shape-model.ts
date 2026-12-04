@@ -58,7 +58,11 @@ export function addCamera(d: Designer, reference: string): DesignerShape {
   const at = selectionRange(d);
   const origin = rangeToPixels(sheet, { row: at.row, col: at.col, rowCount: 1, colCount: 1 });
   const typed = String(reference).trim().replace(/^=/, '');
-  const qualified = typed.includes('!') ? typed : `${sheet.name().includes(' ') ? `'${sheet.name()}'` : sheet.name()}!${typed}`;
+  let qualified = typed;
+  if (!typed.includes('!')) {
+    const sheetName = sheet.name().includes(' ') ? `'${sheet.name()}'` : sheet.name();
+    qualified = `${sheetName}!${typed}`;
+  }
   const name = shapesOf(sheet).uniqueName(d.nextShapeName('Picture'));
   return shapesOf(sheet).addCameraShape(name, `=${qualified}`, origin.x, origin.y, source.width, source.height);
 }

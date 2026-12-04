@@ -16,7 +16,7 @@ export const applyFillClipboardCommands: BuiltinAction = (d, name, _args, sheet,
      * check-box button — one click ARMS it (checked), a second click while it is armed switches
      * it OFF, and a real double click leaves it checked and locks it for repeated painting (the
      * trial painted three consecutive target cells and the button stayed checked). */
-    case 'formatPainter': armFormatPainter(d, () => sheet.getActualStyle(topCell(sheet).row, topCell(sheet).col) as never); return;
+    case 'formatPainter': armFormatPainter(d, () => sheet.getActualStyle(topCell(sheet).row, topCell(sheet).col)); return;
     case 'applyFormatPainter': applyFormatPainter(d); return;
     case 'pasteAll': pasteClipboard(d, 'all'); return;
     /* Trial (TASK 75 r4): the official registry spells the formula-paste command

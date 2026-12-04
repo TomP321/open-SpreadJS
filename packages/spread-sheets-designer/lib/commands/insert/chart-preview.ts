@@ -23,6 +23,7 @@ export function insertChartPreview(d: Designer, name: string): boolean {
     /* Trial (TASK 75 r5 stock probe `.probe/t75r5/p4.json`): a gallery item whose data does not
      * fit the type inserts NOTHING and says NOTHING — no dialog, no toast, no exception.
      * (The core still throws the trial's stock-layout message on the public API path.) */
+    // Core chart construction throws Error; preserve its message without coercing the caught value.
     console.warn('[OpenSheets Designer] chart gallery item skipped:', (error as Error).message);
     return false;
   }

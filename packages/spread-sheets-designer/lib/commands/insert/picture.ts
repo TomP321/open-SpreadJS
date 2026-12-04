@@ -9,6 +9,7 @@ export function applyPicture(d: Designer, name: string, _args: Record<string, un
   switch (name) {
     case 'applyPicture': {
       const shapes = shapesOf(sheet);
+      // The insert dialog supplies pixel bounds in its open command draft; preserve them verbatim.
       const box = (data.box ?? (() => {
         const { x, y, width, height } = rangeToPixels(sheet, selectionRange(d));
         return { x, y, width: Math.min(180, width), height: Math.min(140, height) };

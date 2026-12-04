@@ -10,6 +10,7 @@ export const applyOutlineCommands: ExtraAction = (d, name, args, sheet) => {
     case 'innerGroup': return;
     /* TASK 108: the Group.../Ungroup... dialog's OK — one outline level over the selection. */
     case 'applyGroup': case 'applyUngroup': {
+      // Group dialogs supply a record inside the untyped command payload; retain its optional axis.
       const axis = String((args.data as Record<string, unknown> | undefined)?.axis ?? args.axis ?? 'rows');
       const { row, col, rowCount, colCount } = selectionBounds(sheet);
       const outline = axis === 'columns' ? sheet.columnOutlines : sheet.rowOutlines;
@@ -28,6 +29,7 @@ export const applyOutlineCommands: ExtraAction = (d, name, args, sheet) => {
     case 'clearOutline': activeSheet(d).rowOutlines.ungroup(); activeSheet(d).columnOutlines.ungroup(); return;
     case 'showDetail': case 'hideDetail': {
       const { row, col, rowCount, colCount } = selectionBounds(sheet);
+      // Preserve each outline paired with its row/column bounds as a tuple.
       for (const [outline, start, count] of [[sheet.rowOutlines, row, rowCount], [sheet.columnOutlines, col, colCount]] as const) {
         const visited = new Set<number>();
         for (let i = start; i < start + count; i++) {

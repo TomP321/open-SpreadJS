@@ -24,6 +24,7 @@ export const applyViewDimensionCommands: ExtraAction = (d, name, args, sheet) =>
     case 'showHideNewTab': {
       const wb = d.getWorkbook(); wb.options.newTabVisible = !wb.options.newTabVisible; return;
     }
+    // The defaults contract marks dimensions optional; forward the core's actual defaults unchanged.
     case 'defaultRowHeight': sheet.setRowHeight(Math.max(0, activeRanges(sheet)[0].row), sheet.defaults.rowHeight as number); return;
     case 'defaultColumnWidth': sheet.setColumnWidth(Math.max(0, activeRanges(sheet)[0].col), sheet.defaults.colWidth as number); return;
     case 'setDimensionSize': {
@@ -31,8 +32,11 @@ export const applyViewDimensionCommands: ExtraAction = (d, name, args, sheet) =>
       for (const range of activeRanges(sheet)) {
         const start = Math.max(0, isRow ? range.row : range.col);
         const count = isRow ? range.rowCount : range.colCount;
-        const end = count < 0 ? (isRow ? sheet.getRowCount() : sheet.getColumnCount()) : start + count;
+        let end: number;
+        if (count < 0) end = isRow ? sheet.getRowCount() : sheet.getColumnCount();
+        else end = start + count;
         for (let index = start; index < end; index++) {
+          // Dimension dialog values are numbers; the command bag is untyped, so forward its raw value.
           if (isRow) sheet.setRowHeight(index, args.value as number);
           else sheet.setColumnWidth(index, args.value as number);
         }
@@ -42,6 +46,7 @@ export const applyViewDimensionCommands: ExtraAction = (d, name, args, sheet) =>
     /* TASK 68: Standard Height / Standard Width write the sheet default; the
      * public `setRowHeight(-1)` / `setColumnWidth(-1)` form is the documented way. */
     case 'setDefaultDimensionSize': {
+      // Same dimension-dialog boundary as setDimensionSize (no coercion of the raw payload).
       if (args.axis === 'row') sheet.setRowHeight(-1, args.value as number);
       else sheet.setColumnWidth(-1, args.value as number);
       return;
