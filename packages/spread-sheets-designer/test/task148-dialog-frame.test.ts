@@ -435,15 +435,14 @@ describe('widget parity', () => {
 });
 
 describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role boxes, hidden footer buttons)', () => {
-  it('CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling)', () => {
+  it('CustomRadio renders a named native radio with a Tab stop', () => {
     const html = renderToStaticMarkup(React.createElement(CustomRadio, { label: 'Entire row', checked: false, onChange: () => undefined }));
-    expect(html).toMatch(/<input type="radio" class="gc-radio-button" aria-label="Entire row"[^>]*>/);
-    expect(html).toContain('gc-custom-radio-label');
-    expect(html).not.toContain('role="radio"');
-    // the trial-measured computed styles of the input itself (border 0, transparent, cursor default)
-    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('width: 16px; height: 14px');
-    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('background: transparent');
-    expect(ruleFor('.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-designer-dialog input.gc-radio-button')).toContain('cursor: default');
+    const fragment = document.createElement('div');
+    fragment.innerHTML = html;
+    const radio = fragment.querySelector<HTMLInputElement>('input[type=radio][aria-label="Entire row"]')!;
+    expect(radio).not.toBeNull();
+    expect(radio.tabIndex).toBe(0);
+    expect(radio.closest('label')?.textContent).toBe('Entire row');
   });
   it('Go To Special radios keep the native radio role, accessible name and Tab stop', () => {
     const onClick = vi.fn();

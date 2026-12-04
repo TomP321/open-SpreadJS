@@ -4,7 +4,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
 
 ## Avanzamento
 
-- [~] STD-04 — stack e controlli Ant Design
+- [x] STD-04 — stack e controlli Ant Design (parte assegnata alla traccia designer; ribbon/pannelli/menu/backstage/status bar assegnati a designer3)
   - [x] tranche 1: fondazione peer React/ReactDOM/Ant Design/dayjs per Designer e i due wrapper, installazione dei peer nei consumer drop-in.
   - [x] tranche 2: esternalizzazione dei peer nei bundle ESM/CJS (risposta del supervisore 2026-12-04 00:20).
   - [!] tranche 3: dialogo Save File — bloccata dal TS2430 di @rc-component/image (import antd), codice ripristinato.
@@ -45,7 +45,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 38: collezioni dei template (List e TabControl), liste Move or Copy / Unhide e Go To; migrazione completa a Listy e pulsanti Ant Design con tastiera invariata.
   - [x] tranche 39: famiglia Name Manager (toolbar, filtro e tabella dei nomi).
   - [x] tranche 40: famiglia More Colors / TabColorEditor (tre editor RGB, selettore lightness, layout e anteprima; spettro H/S disegnato).
-  - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
+  - [x] tranche 41: widget legacy dei dialoghi ancora montati dai test (CustomSelect, CustomCheckbox, CustomRadio, TrialSpinner), ricondotti ai controlli Ant Design già usati in produzione; verifica residui.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -494,6 +494,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirato: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4 test/tab-color-editor.test.ts test/settings-dialog-controls.test.ts` 0 (2 file / 9 test). Adattati esclusivamente selettori/eventi DOM del vecchio slider e della gallery, stesso click/drag e stesse tre asserzioni RGB (B5.2); introdotte due prove su conversione HSL e digitazione RGB. Ledger, eccezioni e changelog aggiornati.
 - Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (143 file / 1181 test → 143 / 1183, 123.77s); `npm run lint` 0; `git diff --check` 0. Nessun server, modifica a gate compare, lock o versione.
 - STD-04 resta [~]: prossima tranche verifica dei residui generici (widget legacy/consumatori, controlli nascosti e gallery) e app/sheet-area, con chiusura della sola parte assegnata a designer se non rimangono controlli migrabili. I file di designer2, designer3 e wrappers non vanno modificati. Maggiori sorgenti rimasti (wc -l): styles.css 4654, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1360; DialogHost 727, GoToDialogs 733. STD-07 non iniziato.
+
+### STD-04 — tranche 41, 2026-12-04 [x]
+
+- Base `a52940a`, working tree pulito; baseline Designer 143 file / 1183 test. L'inventario dei dialoghi mostra quattro widget legacy non più consumati dalla UI di produzione ma ancora coperti da test di comportamento. Ricondurli ai controlli Ant Design condivisi (combo/radio/spinner) e Checkbox, mantenendo callback, valori, nomi accessibili, focus e tastiera; adattare solo i selettori/asserzioni strutturali secondo B5.2. Audit di radio group, campi nascosti, gallery e shell app/sheet-area; invariati file designer2/3 e wrapper (risposta 11). Nessun cambiamento API o tooling. Gate Designer sequenziali.
+
+- Eliminati i quattro renderer legacy (custom-widgets.tsx 322 → 88 righe): CustomSelect e TrialSpinner sono alias di DialogCombo e PageSetupSpinner, CustomRadio delega a TemplateRadio, CustomCheckbox usa Checkbox Ant Design mantenendo il Tab stop e gli handler. Context del name radio estratto in 7 righe senza ciclo di import; gruppo semantico, nomi univoci e editor tecnici invariati. Nessun export pubblico modificato. Le implementazioni migrate erano ormai montate soltanto nei test: nessuna nuova variazione visibile per il consumer da aggiungere al changelog oltre alle voci delle tranche precedenti.
+- Inventario finale dei dialoghi: nessun input/select/button/textarea/table HTML visibile da migrare; rimangono i textarea tecnici parcheggiati/nascosti e l'input file nascosto, oltre alle gallery/preview grafiche, dial e canvas (eccezioni B5 già motivate). App e SheetArea sono contenitori/host del canvas senza controlli nativi. CSS legacy residuo e layout/tema da trattare in STD-05, fermo il perimetro condiviso. Nessun file designer2/3, wrappers, API, build config, lock o versione modificato.
+- Test mirati: i cinque file indicati nel ledger (task68/121/148/149/152), retry 5 file / 81 test verdi dopo correzione di una doppia dichiarazione durante l'estrazione iniziale. Aggiornati esclusivamente selettori/asserzioni strutturali dei quattro widget; callback, valori, focus, Tab, frecce, Space, Escape e gruppi radio invariati. Nessun test eliminato o aggiunto.
+- Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (143 file / 1183 test → 143 / 1183, 136.95s); `npm run lint` 0; `git diff --check` 0. Nessun server.
+- STD-04 **concluso per la parte assegnata a designer** (risposta 05:15 punto 10); il supervisore integra designer3 per la parte non dialoghi. Prossimo item STD-05 limitato ai file assegnati (dialoghi/app/store/designer), senza anticipare file designer3 o wrappers (risposta 08:25 punto 11); se una modifica richiede tali file, registrarla e proseguire sulle parti indipendenti. Maggiori sorgenti rimasti (wc -l): styles.css 4654, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1360; config.ts 1274, DialogHost 727, GoToDialogs 733. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

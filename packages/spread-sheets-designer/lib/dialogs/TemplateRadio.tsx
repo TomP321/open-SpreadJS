@@ -1,8 +1,8 @@
 import { Radio, type RadioProps } from 'antd';
 import type { FC, KeyboardEvent } from 'react';
-import { useRadioName } from './custom-widgets.tsx';
+import { useRadioName } from './radio-name-context.ts';
 
-interface TemplateRadioProps extends Pick<RadioProps, 'checked' | 'className' | 'value' | 'disabled'> {
+interface TemplateRadioProps extends Pick<RadioProps, 'checked' | 'className' | 'value' | 'disabled' | 'name'> {
   label: string;
   onSelect: () => void;
 }
@@ -26,8 +26,8 @@ function moveSelection(input: HTMLInputElement, step: number): void {
 }
 
 /** Bound radio with the template's explicit Tab and arrow/Space model. */
-export const TemplateRadio: FC<TemplateRadioProps> = ({ checked, className, value, disabled, label, onSelect }) => {
-  const name = useRadioName();
+export const TemplateRadio: FC<TemplateRadioProps> = ({ checked, className, value, disabled, label, onSelect, name }) => {
+  const contextName = useRadioName();
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     const input = event.target;
     if (disabled || !(input instanceof HTMLInputElement)) return;
@@ -52,6 +52,6 @@ export const TemplateRadio: FC<TemplateRadioProps> = ({ checked, className, valu
     }
   };
   return <Radio className={className ? `gc-template-radio ${className}` : 'gc-template-radio'}
-    value={value} checked={checked} disabled={disabled} name={name} aria-label={label} tabIndex={0}
+    value={value} checked={checked} disabled={disabled} name={name ?? contextName} aria-label={label} tabIndex={0}
     onChange={onSelect} onKeyDown={handleKeyDown}>{label}</Radio>;
 };

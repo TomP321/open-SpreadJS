@@ -122,14 +122,13 @@ describe('trial radio groups: one native group per option set (battery kbd walks
 });
 
 describe('the trial spinner widget (pageSetup / CF rank / Format Cells Indent)', () => {
-  it('DOM: span.gc-spinner > input.spinner-input + span.gc-designer-input-group-addon > i[role=button] Increase/Decrease (domp pageSetup)', () => {
+  it('spinner exposes a named text editor and named increment/decrement buttons', () => {
     const html = renderToStaticMarkup(React.createElement(TrialSpinner, { ariaLabel: '% normal size', value: 100, onChange: () => undefined }));
-    expect(html).toContain('class="gc-spinner"');
-    expect(html).toContain('class="spinner-input"');
-    expect(html).toContain('gc-designer-input-group-addon');
-    expect(html).toContain('aria-label="Increase"');
-    expect(html).toContain('aria-label="Decrease"');
-    expect(html).toContain('type="text"'); // input:text, never input:number
+    const fragment = document.createElement('div');
+    fragment.innerHTML = html;
+    expect(fragment.querySelector('input[type=text][aria-label="% normal size"]')).not.toBeNull();
+    expect(fragment.querySelector('button[aria-label=Increase]')).not.toBeNull();
+    expect(fragment.querySelector('button[aria-label=Decrease]')).not.toBeNull();
   });
   it('step=0.25 keeps decimals (the trial margin spinners), freeText keeps "Auto" (First page number)', () => {
     const container = document.createElement('div');

@@ -342,3 +342,22 @@ arrotondamento, bianco/nero/grigio) e digitazione dei tre canali con valori
 stringa, pickerSelected=false, limiti e cancellazione del campo. Mirato
 con `settings-dialog-controls.test.ts`: 2 file, 9 test, exit 0. Nessun altro
 test, setup, scenario, soglia o gate modificato.
+
+### STD-04 — tranche 41 (widget legacy dei dialoghi)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task121-keyboard.test.ts` — opens on ArrowDown, moves the highlight, selects on Enter | Listbox dentro host, singola classe active e indice 1/2; listbox assente alla chiusura | Listbox collegato via aria-controls, option attiva via aria-activedescendant con testo B/C; alla chiusura aria-expanded=false e nessun aria-controls | B5.2: popup Ant Design in portale e highlight via nome/ruolo. Stessi eventi, valore finale e chiusura. |
+| `test/task121-keyboard.test.ts` — Escape closes only the popup and is never seen by the dialog handler | Listbox dentro host/null | Listbox collegato via aria-controls; aria-expanded=false e nessun aria-controls alla chiusura | B5.2: portale, stessa verifica che Escape non raggiunge il dialogo. |
+| `test/task121-keyboard.test.ts` — every radio is a Tab stop and the arrow keys move the selection | input.gc-radio-button | input[type=radio] | B5.2: classe Ant Design, invariati Tab stop, selezioni, focus, frecce e Space. |
+| `test/task121-keyboard.test.ts` — Space toggles and the keystroke does not submit the dialog | span[role=checkbox], aria-checked=true | input[type=checkbox] con nome Wrap, checked=true | B5.2: ruolo implicito del controllo nativo; Tab stop -1 e callback invariati. |
+| `test/task68-widgets.test.ts` — opens on click, marks the current option selected, and commits the picked value | option dentro host e assenza al termine | option nel listbox collegato via aria-controls, aria-expanded=false al termine | B5.2: portale; ordine esatto, selezione e valore 4 invariati. |
+| `test/task68-widgets.test.ts` — keeps a disabled combo inert | Assenza option dentro host | Assenza option nell'intero documento | B5.2: portale; disabled, aria-expanded=false e nessun callback invariati. |
+| `test/task68-widgets.test.ts` — renders no native checkbox, is controlled, and reports toggles through onChange | nessun input, span con aria-checked false/true | checkbox nativa con nome Wrap text, checked false/true | B5.2: cambia tag, non stato controllato o callback. |
+| `test/task68-widgets.test.ts` — renders the trial's native input.gc-radio-button and fires onChange from input or label | classe gc-radio-button, click sul wrapper del caption | radio nativa, click sul label associato | B5.2: cambia classe/markup, nome, stato iniziale e i due callback invariati. |
+| `test/task148-dialog-frame.test.ts` — CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling) | regex markup, classe e pin CSS misura/sfondo/cursore | input radio con nome Entire row, tabIndex=0 e label associato | B5.2: skin e struttura sostituite da Radio Ant Design. |
+| `test/task149-alignment-commits.test.ts` — picking the already-selected option fires no change event | helper pickOption cerca le option dentro host | helper cerca nel documento (portale) | B5.2: stessa scelta con click e callback [] / [1]. |
+| `test/task152-dialog-states.test.ts` — DOM: span.gc-spinner > input.spinner-input + span.gc-designer-input-group-addon > i[role=button] Increase/Decrease (domp pageSetup) | classi span/input e i con role=button, nomi Increase/Decrease e type=text | editor nativo type=text con nome % normal size e due button con gli stessi nomi | B5.2: PageSetupSpinner usa Input/Button; i test decimali, Auto, incremento, gruppi radio e nomi restano intatti. |
+
+Nessuna asserzione sul workbook, gate, soglia o setup modificata. I pin
+CSS residui non dipendenti dal markup migrato restano per STD-05.

@@ -34,7 +34,7 @@ function openCombo(label: string): HTMLElement {
 }
 
 const pickOption = (text: string): void => {
-  const option = Array.from(host.querySelectorAll('[role=option]')).find((e) => (e.textContent || '').trim() === text) as HTMLElement;
+  const option = Array.from(document.querySelectorAll('[role=option]')).find((e) => (e.textContent || '').trim() === text) as HTMLElement;
   act(() => {
     option.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   });
