@@ -27,8 +27,18 @@ export function curvedArrow(g: GeomCtx, kind: string): void {
   if (kind !== 'leftright') {
     const r = Math.min(w, h) * 0.42;
     const cx = x + w / 2, cy = y + h / 2;
-    const from = kind === 'left' ? 0.6 : kind === 'single' ? 0.15 : 0.75;
-    const to = kind === 'left' ? 2.4 : kind === 'single' ? 1.8 : 2.25;
+    let from: number;
+    let to: number;
+    if (kind === 'left') {
+      from = 0.6;
+      to = 2.4;
+    } else if (kind === 'single') {
+      from = 0.15;
+      to = 1.8;
+    } else {
+      from = 0.75;
+      to = 2.25;
+    }
     ctx.arc(cx, cy, r, from * Math.PI, to * Math.PI, kind === 'left' || kind === 'single');
     const endA = to * Math.PI;
     const ex = cx + r * Math.cos(endA), ey = cy + r * Math.sin(endA);

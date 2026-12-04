@@ -3,7 +3,8 @@ import { BLUE } from './glyph-palette.ts';
 export function paintRatings(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, ratings: number, index: number): void {
   // Four connected bars; the four-rating set skips the single-filled state.
   const unit = size / 18;
-  const filled = ratings === 4 ? index === 0 ? 0 : index + 1 : index;
+  let filled = index;
+  if (ratings === 4) filled = index === 0 ? 0 : index + 1;
   for (let i = 0; i < 4; i++) {
     const height = (7 + 3 * i) * unit;
     const bx = x + (2 + 3 * i) * unit, by = y + 17 * unit - height;

@@ -7,10 +7,11 @@ import { paintCircle, paintRimmedLight, paintDiamond } from './glyph-light.ts';
 import { paintSymbolCircle, paintSymbol } from './glyph-symbol.ts';
 import { paintRatings, paintQuarters, paintBoxes } from './glyph-rating.ts';
 import { paintLegacyArrowSet } from './glyph-legacy-arrow-set.ts';
+import { iconSetCount, threeColorPalette, threeSymbol, threeTriangle, fourCirclePalette, fourLightPalette } from './glyph-icon-selection.ts';
 
 /** Draws one conditional-formatting icon-set glyph in an 18 CSS-pixel box. */
 export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, index: number, x: number, y: number, size: number): void {
-  const count = iconSet <= 9 ? 3 : iconSet <= 14 ? 4 : 5;
+  const count = iconSetCount(iconSet);
   const last = count - 1;
   const position = Math.max(0, Math.min(last, Math.round(index)));
   const cx = x + size / 2;
@@ -26,19 +27,19 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
       paintLegacyArrowSet(ctx, iconSet, count, position, cx, cy, size);
       break;
     case 2:
-      paintTriangle(ctx, cx, cy, size, position === 0 ? 'down' : position === 1 ? 'flat' : 'up', position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+      paintTriangle(ctx, cx, cy, size, threeTriangle(position), threeColorPalette(position));
       break;
     case 3:
       paintStar(ctx, cx, cy, size, position);
       break;
     case 4:
-      paintFlag(ctx, cx, cy, size, position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+      paintFlag(ctx, cx, cy, size, threeColorPalette(position));
       break;
     case 5:
-      paintCircle(ctx, cx, cy, half * 0.9, position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+      paintCircle(ctx, cx, cy, half * 0.9, threeColorPalette(position));
       break;
     case 6:
-      paintRimmedLight(ctx, cx, cy, size, position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+      paintRimmedLight(ctx, cx, cy, size, threeColorPalette(position));
       break;
     case 7:
       if (position === 0) paintDiamond(ctx, cx, cy, size, RED);
@@ -46,17 +47,17 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
       else paintCircle(ctx, cx, cy, half * 0.88, GREEN);
       break;
     case 8:
-      paintSymbolCircle(ctx, cx, cy, size, position === 0 ? 'cross' : position === 1 ? 'bang' : 'check', position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+      paintSymbolCircle(ctx, cx, cy, size, threeSymbol(position), threeColorPalette(position));
       break;
     case 9:
       paintSymbol(
         ctx,
-        position === 0 ? 'cross' : position === 1 ? 'bang' : 'check',
+        threeSymbol(position),
         cx,
         cy,
         size,
-        (position === 0 ? RED : position === 1 ? YELLOW : GREEN).fill,
-        (position === 0 ? RED : position === 1 ? YELLOW : GREEN).dark,
+        threeColorPalette(position).fill,
+        threeColorPalette(position).dark,
       );
       break;
     case 12:
@@ -65,9 +66,7 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
         cx,
         cy,
         half * 0.84,
-        position === 0 ? { fill: '#404040', light: '#6a6a6a', dark: '#262626' }
-          : position === 1 ? { fill: '#a6a6a6', light: '#c7c7c7', dark: '#7f7f7f' }
-            : position === 2 ? { fill: '#edb9ab', light: '#f7d7ce', dark: '#b98274' } : RED,
+        fourCirclePalette(position),
       );
       break;
     case 13:
@@ -79,8 +78,7 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
         cx,
         cy,
         half * 0.84,
-        position === 0 ? { fill: '#404040', light: '#6a6a6a', dark: '#262626' }
-          : position === 1 ? RED : position === 2 ? YELLOW : GREEN,
+        fourLightPalette(position),
       );
       break;
     case 17:

@@ -56,5 +56,5 @@ export function scroll(g: GeomCtx, horizontal: boolean): void {
     [[0.5, 0.14], [0.5, 0], [0.68, 0], [0.68, 0.14]],
     [[0.32, 0.86], [0.32, 1], [0.5, 1], [0.5, 0.86]],
   ];
-  for (const p of body) polygon(g, horizontal ? p.map(([a, b]) => [b, a] as [number, number]) : p);
+  for (const p of body) polygon(g, horizontal ? p.map(([a, b]): [number, number] => [b, a]) : p);
 }

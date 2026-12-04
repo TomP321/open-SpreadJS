@@ -29,7 +29,7 @@ export function drawMenuComment(c: C2D, kind: string) {
   ln(c, '#5f5633', 1, 7.9, 13, 14, 10.2);
   // starburst: 1px rays in 8 directions with a bright cross core
   c.fillStyle = '#ffd81e';
-  for (const [x, y] of [[0, 0], [1, 1], [2, 2], [6, 0], [5, 1], [4, 2], [0, 6], [1, 5], [2, 4], [6, 6], [5, 5], [4, 4]] as const) c.fillRect(x, y, 1, 1);
+  for (const [x, y] of [[0, 0], [1, 1], [2, 2], [6, 0], [5, 1], [4, 2], [0, 6], [1, 5], [2, 4], [6, 6], [5, 5], [4, 4]]) c.fillRect(x, y, 1, 1);
   c.fillStyle = '#f7941d';
   fr(c, 3, 0, 1, 2, '#f7941d'); fr(c, 3, 5, 1, 2, '#f7941d');
   fr(c, 0, 3, 2, 1, '#f7941d'); fr(c, 5, 3, 2, 1, '#f7941d');

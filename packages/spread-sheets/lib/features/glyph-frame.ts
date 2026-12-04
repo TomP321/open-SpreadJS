@@ -5,6 +5,7 @@ import { paintTrialUnrimmedLight, paintTrialFlag } from './glyph-frame-light.ts'
 import { paintTrialTriangle, paintTrialSymbolCircle } from './glyph-frame-symbol.ts';
 import { paintTrialRatingBars, paintTrialQuarterBoxes } from './glyph-frame-rating.ts';
 import { drawIconSet } from './glyph-icon-set.ts';
+import { iconSetCount, frameArrowAngles, endpointPalette, threeColorPalette, frameTriangle, threeSymbol } from './glyph-icon-selection.ts';
 
 /** Legacy sets are painted by the existing size-based painters; these offsets map the 18x16 frame
  * onto their previous anchors, reproducing the old (gallery-verified) positions in 20px rows. */
@@ -24,26 +25,26 @@ export function drawIconGlyph(
   fy: number,
   z: number,
 ): void {
-  const count = iconSet <= 9 ? 3 : iconSet <= 14 ? 4 : 5;
+  const count = iconSetCount(iconSet);
   const position = Math.max(0, Math.min(count - 1, index));
   if (iconSet === 0 || iconSet === 1 || iconSet === 10 || iconSet === 11 || iconSet === 15 || iconSet === 16) {
-    const angles = count === 3 ? [90, 0, -90] : count === 4 ? [90, 45, -45, -90] : [90, 45, 0, -45, -90];
+    const angles = frameArrowAngles(count);
     const colored = iconSet === 0 || iconSet === 10 || iconSet === 15;
-    const palette = colored ? (position === 0 ? RED : position === count - 1 ? GREEN : YELLOW) : GRAY;
+    const palette = colored ? endpointPalette(position, count - 1) : GRAY;
     paintFletchedArrow(ctx, fx, fy, z, angles[position], palette);
     return;
   }
   if (iconSet === 5) {
-    paintTrialUnrimmedLight(ctx, fx, fy, z, position === 0 ? RED : position === 1 ? YELLOW : GREEN);
+    paintTrialUnrimmedLight(ctx, fx, fy, z, threeColorPalette(position));
     return;
   }
-  const trialPalette = position === 0 ? RED : position === count - 1 ? GREEN : YELLOW;
+  const trialPalette = endpointPalette(position, count - 1);
   if (iconSet === 4) {
     paintTrialFlag(ctx, fx, fy, z, trialPalette);
     return;
   }
   if (iconSet === 2) {
-    paintTrialTriangle(ctx, fx, fy, z, position === 0 ? 'down' : position === 1 ? 'bar' : 'up', trialPalette);
+    paintTrialTriangle(ctx, fx, fy, z, frameTriangle(position), trialPalette);
     return;
   }
   if (iconSet === 7) {
@@ -53,7 +54,7 @@ export function drawIconGlyph(
     return;
   }
   if (iconSet === 8) {
-    paintTrialSymbolCircle(ctx, fx, fy, z, position === 0 ? 'cross' : position === 1 ? 'bang' : 'check', trialPalette);
+    paintTrialSymbolCircle(ctx, fx, fy, z, threeSymbol(position), trialPalette);
     return;
   }
   if (iconSet === 13) {

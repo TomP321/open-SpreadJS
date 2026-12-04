@@ -612,6 +612,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; floating-object.ts 130 → 135, shape-collection.ts 207 → 210, shape-group.ts 291 → 293, shape-model.ts 247 → 277. Prossima sessione: rendering geometrico (`shape-path*`, `shape-geometry*`, glyph e menu-icon), non compreso nella tranche 11. STD-09 resta in corso.
 
+- [x] Tranche 12 — geometria delle forme, glyph e icone menu (moduli `features/shape-path*.ts`, `shape-geometry*.ts`, `glyph*.ts`, `menu-icon*.ts`; 2.760 righe iniziali): audit tipi, condizionali e naming mirato; nessuna modifica a coordinate, operazioni canvas, palette, firme o API. Baseline tranche 11: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 70 sorgenti originali esaminati, 12 modificati e 1 helper interno aggiunto (71 sorgenti finali, 2.857 righe). Esplicitati i rami di selezione delle icone per posizione, direzione e palette, i percorsi callout e frecce circolari, i triangoli e le varianti paste; tipizzate le tuple tramite inferenza/return type e naming mirato. I valori geometrici, l'ordine delle operazioni canvas e i fallback originali (anche per indici non interi) restano immutati; nessuna nuova allocazione per cella.
+  - Audit AST: any espliciti 0 → 0, asserzioni as 2 → 0, ternari annidati 43 → 0, if/else con >3 rami 2 → 0, alias di oggetti 0 → 0. Confronto sintattico di 142 dichiarazioni/firme/ri-export originali: tutte invariate. Il nuovo helper glyph-icon-selection.ts è solo interno, non modifica entry point, barrel, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog né nuova eccezione.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/t80-glyphs.test.ts test/t80-filter-menu.test.ts test/shape-base.test.ts test/shape-anchors.test.ts test/task81-shape-classes.test.ts test/shapes.test.ts test/task101-shapes.test.ts`: exit 0; 10 file / 177 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario STD-07 verificato: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo della tranche 97). Rendering geometrico, glyph e icone menu conclusi per STD-09. Prossima sessione: altro sottogruppo coerente di features (ad esempio slicer). STD-09 resta in corso.
+
 ## Richieste al supervisore
 
 Nessuna.

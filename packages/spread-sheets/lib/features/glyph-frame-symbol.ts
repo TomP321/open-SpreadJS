@@ -9,11 +9,11 @@ export function paintTrialTriangle(ctx: CanvasRenderingContext2D, fx: number, fy
   ctx.beginPath();
   if (shape === 'bar') ctx.rect(fx + 2 * z, fy + 4 * z, 14 * z, 6.7 * z);
   else {
-    const tri: [number, number][] =
-      shape === 'down' ? [[2, 2], [16, 2], [10, 12.8]]
-        : shape === 'up' ? [[2, 12.5], [16, 12.5], [9.5, 2]]
-          : [[2, 14.5], [17.5, 14.5], [10.5, 2]];
-    tri.forEach(([x, y], i) => (i ? ctx.lineTo(fx + x * z, fy + y * z) : ctx.moveTo(fx + x * z, fy + y * z)));
+    let triangle: [number, number][];
+    if (shape === 'down') triangle = [[2, 2], [16, 2], [10, 12.8]];
+    else if (shape === 'up') triangle = [[2, 12.5], [16, 12.5], [9.5, 2]];
+    else triangle = [[2, 14.5], [17.5, 14.5], [10.5, 2]];
+    triangle.forEach(([x, y], i) => (i ? ctx.lineTo(fx + x * z, fy + y * z) : ctx.moveTo(fx + x * z, fy + y * z)));
     ctx.closePath();
   }
   ctx.fillStyle = palette.fill;

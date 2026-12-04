@@ -33,12 +33,21 @@ export function drawPasteGallery24(c: C2D, kind: string) {
   const leftX = wide ? 2 : 0;
   fr(c, leftX, 5, 3, 15, BLUE);
   const rightX = wide ? 18 : 14;
-  const rightH = /pasteValues$/i.test(kind) ? 10 : /pasteFormatting/i.test(kind) ? 4 : /pasteFormulaFormatting/i.test(kind) ? 6 : 1;
-  fr(c, rightX, 5, 3, rightH, BLUE);
-  if (/pasteValues$/i.test(kind)) { fr(c, 0, 19, 6, 1, BLUE); fr(c, 1, 20, 5, 1, BLUE); fr(c, 2, 21, 3, 1, BLUE); }
-  else if (/pasteValuesFormatting/i.test(kind)) { fr(c, 2, 19, 5, 3, BLUE); }
-  else if (wide) { fr(c, 2, 19, 8, 2, BLUE); fr(c, 3, 21, 6, 1, BLUE); }
-  else { fr(c, 0, 19, 9, 1, BLUE); fr(c, 1, 20, 8, 1, BLUE); fr(c, 2, 21, 6, 1, BLUE); }
+  let rightHeight = 1;
+  switch (true) {
+    case /pasteValues$/i.test(kind): rightHeight = 10; break;
+    case /pasteFormatting/i.test(kind): rightHeight = 4; break;
+    case /pasteFormulaFormatting/i.test(kind): rightHeight = 6; break;
+  }
+  fr(c, rightX, 5, 3, rightHeight, BLUE);
+  switch (true) {
+    case /pasteValues$/i.test(kind):
+      fr(c, 0, 19, 6, 1, BLUE); fr(c, 1, 20, 5, 1, BLUE); fr(c, 2, 21, 3, 1, BLUE);
+      break;
+    case /pasteValuesFormatting/i.test(kind): fr(c, 2, 19, 5, 3, BLUE); break;
+    case wide: fr(c, 2, 19, 8, 2, BLUE); fr(c, 3, 21, 6, 1, BLUE); break;
+    default: fr(c, 0, 19, 9, 1, BLUE); fr(c, 1, 20, 8, 1, BLUE); fr(c, 2, 21, 6, 1, BLUE);
+  }
 
   if (/pasteFormulaFormatting/i.test(kind)) {
     percentBadge(c);

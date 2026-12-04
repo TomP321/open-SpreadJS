@@ -7,10 +7,12 @@ export function arrowCallout(g: GeomCtx, kind: 'rect' | 'round' | 'oval' | 'clou
   polygon(g, [[0, 0], [0.36, 0.36]]);
   ctx.moveTo(g.x + 0.36 * g.w, g.y + 0.36 * g.h);
   const body: GeomCtx = { ctx, x: g.x + 0.36 * g.w, y: g.y + 0.36 * g.h, w: 0.64 * g.w, h: 0.64 * g.h };
-  if (kind === 'rect') polygon(body, [[0, 0], [1, 0], [1, 1], [0, 1]]);
-  else if (kind === 'round') roundedRect(body, min(body.w, body.h) * 0.16);
-  else if (kind === 'oval') ellipse(body);
-  else cloud(body);
+  switch (kind) {
+    case 'rect': polygon(body, [[0, 0], [1, 0], [1, 1], [0, 1]]); break;
+    case 'round': roundedRect(body, min(body.w, body.h) * 0.16); break;
+    case 'oval': ellipse(body); break;
+    default: cloud(body);
+  }
 }
 
 export function cloud(g: GeomCtx): void {

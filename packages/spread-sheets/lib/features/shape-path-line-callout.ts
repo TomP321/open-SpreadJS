@@ -18,15 +18,22 @@ export function lineCallout(g: GeomCtx, kind: 'straight' | 'bent' | 'zigzag' | '
   } else {
     dashedRect(g, boxX, boxY, 1, boxY + boxH);
   }
-  const leader: [number, number][] = kind === 'straight'
-    ? [[tailX, tailY], [boxX + 0.02, boxY + boxH]]
-    : kind === 'bent'
-      ? [[tailX, tailY], [boxX + 0.1, tailY], [boxX + 0.1, boxY + boxH]]
-      : kind === 'zigzag'
-        ? [[tailX, tailY], [boxX + 0.26, tailY], [boxX + 0.26, boxY + boxH + 0.18], [boxX + 0.06, boxY + boxH + 0.18], [boxX + 0.06, boxY + boxH]]
-        : [[tailX, tailY], [tailX + 0.16, tailY - 0.24], [boxX + 0.02, boxY + boxH]];
-  const p0 = leader[0];
-  ctx.moveTo(g.x + p0[0] * g.w, g.y + p0[1] * g.h);
+  let leader: [number, number][];
+  switch (kind) {
+    case 'straight':
+      leader = [[tailX, tailY], [boxX + 0.02, boxY + boxH]];
+      break;
+    case 'bent':
+      leader = [[tailX, tailY], [boxX + 0.1, tailY], [boxX + 0.1, boxY + boxH]];
+      break;
+    case 'zigzag':
+      leader = [[tailX, tailY], [boxX + 0.26, tailY], [boxX + 0.26, boxY + boxH + 0.18], [boxX + 0.06, boxY + boxH + 0.18], [boxX + 0.06, boxY + boxH]];
+      break;
+    default:
+      leader = [[tailX, tailY], [tailX + 0.16, tailY - 0.24], [boxX + 0.02, boxY + boxH]];
+  }
+  const startPoint = leader[0];
+  ctx.moveTo(g.x + startPoint[0] * g.w, g.y + startPoint[1] * g.h);
   for (const [fx, fy] of leader.slice(1)) ctx.lineTo(g.x + fx * g.w, g.y + fy * g.h);
   if (bar) {
     const bx = g.x + tailX * g.w, by = g.y + tailY * g.h;
