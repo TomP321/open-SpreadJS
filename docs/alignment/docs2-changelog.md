@@ -15,6 +15,8 @@
 
 - `@opensheets/spread-sheets-print`: ship the consumer skill at `skills/spread-sheets-print/SKILL.md` (previously absent), including checked TypeScript examples, core-peer alias setup, print settings, pagination, row breaks, browser lifecycle and failure modes. No public API changes or migration required.
 
+- `@opensheets/spread-sheets-reportsheet-addon`: ship the consumer skill at `skills/spread-sheets-reportsheet-addon/SKILL.md` (previously absent), including checked TypeScript examples, core-peer alias setup, template binding, preview modes, page generation, sheet-count semantics and failure modes. No public API changes or migration required.
+
 ### Changed
 - `@opensheets/spread-sheets-react`: document the peer installation (including the core alias), positional Column markers, workbook lifecycle, provider/context and typed events, with migration examples for class refs. The minimum example now uses `<Column width={120} />` instead of the invalid documented `<Column index={0} width={120} />`. Public interfaces and runtime behavior are unchanged; no new migration is required.
 - `@opensheets/spread-sheets-designer-react`: document installation with the Designer and core peer aliases, host sizing, construction-only workbook options, the context lifecycle and migration from React class refs. The README example now uses `<Designer styleInfo={{ height: 480 }} />` instead of a host with percentage height and no defined parent size. Public interfaces and runtime behavior are unchanged; no new migration is required.
