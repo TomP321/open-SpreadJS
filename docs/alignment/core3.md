@@ -70,6 +70,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z ancora da fare (ad esempio rendering). Restano 21 file da trattare. Nessuna nuova richiesta al supervisore.
 
+- [x] 5 – rendering: `rendering-draw.ts`, `rendering-geometry.ts`, `rendering-tabs.ts`, `rendering.ts` (2.697 righe). Separare passaggi del frame, geometria e metriche, disegno dei contenuti e chrome, layout e scroll del renderer. Conservare export, membri, stato e ordine delle operazioni; nessuna nuova allocazione o indirezione per cella nei cicli di disegno. Baseline: tranche 4 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: 4 moduli originari da 1.062/210/678/747 a 20/10/11/517 righe; 51 moduli interni estratti (55 sorgenti toccati), perimetro da 2.697 a 2.882 righe. Separati i passaggi di sfondo e contenuto del frame, immagini, barcode, bordi, validazione, testi e orientamenti, geometria di assi e tab, cache delle metriche, header, outline, selezione, controlli del tab strip, layout, accessibilità e scroll. Restano sopra soglia `rendering.ts` (517) e `rendering/draw-text.ts` (104), motivate nel registro delle eccezioni.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 21 export da rendering-draw, 20 da rendering-geometry, 11 da rendering-tabs e 19 da rendering; dichiarazioni, firme e ordine dei 123 membri di WorkbookRenderer identici. I cicli di sfondo e contenuto sono spostati interi, con chiamate per passaggio del frame, senza nuovi oggetti o chiamate per cella nei cicli. Le estrazioni dei rami condizionali del testo non coinvolgono il percorso di disegno del testo ordinario. Restano invariati clipping, ordine dei passaggi, stato e cache, geometria dei percorsi caldi e chiamate ai metodi del ricevitore. Nessuna modifica a barrel pubblico, test, configurazioni o altri pacchetti; nessun cambio visibile al consumer, quindi nessuna voce di changelog.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con gruppo coerente di file P–Z ancora da fare (ad esempio range, structures e touch). Restano 17 file da trattare. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -82,10 +97,11 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `print.ts` | 22 | diviso |
 | `print/print-info.ts` | 287 | eccezione motivata |
 | `range.ts` | 563 | da fare |
-| `rendering-draw.ts` | 1062 | da fare |
-| `rendering-geometry.ts` | 210 | da fare |
-| `rendering-tabs.ts` | 678 | da fare |
-| `rendering.ts` | 747 | da fare |
+| `rendering-draw.ts` | 20 | diviso |
+| `rendering-geometry.ts` | 10 | diviso |
+| `rendering-tabs.ts` | 11 | diviso |
+| `rendering.ts` | 517 | eccezione motivata |
+| `rendering/draw-text.ts` | 104 | eccezione motivata |
 | `report/axes.ts` | 82 | diviso |
 | `report/changes.ts` | 100 | diviso |
 | `report/report.ts` | 375 | eccezione motivata |

@@ -1,24 +1,25 @@
+import { installTabSplitter } from './rendering/tab-splitter.ts';
+import { layout } from './rendering/viewport-layout.ts';
+import { scrollControl } from './rendering/scroll-control.ts';
+import { updateScrollbars, visibleExtent, scrollRange, maxScroll, scrollTotal } from './rendering/scrollbars.ts';
+import { scrollItems, setScroll, showCell } from './rendering/scroll-position.ts';
+import { a11yLabel } from './rendering/accessibility-label.ts';
 import { ImageExValue } from './calc/values.ts';
 import { canvasColor as resolveColor } from './colors.ts';
 import { watchWebFonts } from './features/web-fonts.ts';
-import { sheetChrome } from './sheet-chrome.ts';
 import type { Workbook } from './workbook.ts';
 import type { Worksheet } from './worksheet.ts';
 import { Range, Style, canvasFont } from './primitives.ts';
-import { Events } from './events.ts';
 import { GeneralFormatter } from './formatter.ts';
 import type { AxisLayout } from './structures.ts';
 import { Interaction } from './interaction.ts';
 import { type ButtonRect } from './features/cell-extras.ts';
 import { drawIconGlyph } from './features/glyphs.ts';
 import { usingThemedDocument } from './features/tables.ts';
-import { ltext } from './localization.ts';
 
 import {
   axisSlots,
-  columnLabel,
   element,
-  tabStripGeometry,
   type AxisSlot,
   type Rect,
   type ScrollControl,
@@ -152,20 +153,7 @@ export class WorkbookRenderer {
     // TASK 130: the official editing element is not a Tab stop (the grid owns the keyboard).
     this.editor.spellcheck = false; this.editor.tabIndex = -1;
     this.vertical = this.scrollControl(true); this.horizontal = this.scrollControl(false);
-    const splitter = element('div', 'gc-hscrollbar-splitter', this.root);
-    splitter.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      // Synthetic pointer ids (dev probes/e2e helpers) have no active pointer to capture; the drag
-      // still works via the window-level move/up listeners below.
-      try { splitter.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
-      const move = (event: PointerEvent) => {
-        if (this.tabPosition !== 0) return;
-        const x = event.clientX - this.root.getBoundingClientRect().left;
-        workbook.options.tabStripRatio = Math.max(0.1, Math.min(0.9, x / this.viewWidth)); this.schedule(true);
-      };
-      splitter.addEventListener('pointermove', move);
-      splitter.addEventListener('pointerup', () => splitter.removeEventListener('pointermove', move), { once: true });
-    });
+    installTabSplitter(this, workbook);
     this.interaction = new Interaction(this);
     if (typeof ResizeObserver !== 'undefined') { this.observer = new ResizeObserver(() => this.schedule(true)); this.observer.observe(host); }
     window.addEventListener('resize', () => this.schedule(true), { signal: this.abort.signal });
@@ -190,19 +178,7 @@ export class WorkbookRenderer {
    * because aria-label mutations on the editor element are not reliably announced by NVDA/Narrator. */
   a11yEnabled(): boolean { return !!(this.workbook.options as Record<string, unknown> | undefined)?.enableAccessibility; }
   a11yLabel(sheet: Worksheet): string {
-    const row = sheet.activeRow ?? 0, col = sheet.activeCol ?? 0;
-    const ref = this.workbook.options?.referenceStyle === 1 ? `R${row + 1}C${col + 1}` : `${columnLabel(col)}${row + 1}`;
-    let label = `${ltext('a11y.cell', 'cell')} ${ref} `;
-    const alt = sheet.getAltText(row, col);
-    if (typeof alt === 'string' && alt) {
-      const value = sheet.getValue(row, col);
-      return label + alt.replace(/\{value\}/g, String(value ?? '')).replace(/\{formatted\}/g, sheet.getText(row, col));
-    }
-    const value = sheet.getValue(row, col);
-    if (value !== null && value !== undefined && value !== '') label += `${ltext('a11y.hasValue', 'has value')} ${sheet.getText(row, col)}, `;
-    const formula = sheet.getFormula(row, col);
-    if (formula) label += `${ltext('a11y.hasFormula', 'has formula')} =${formula}, `;
-    return label;
+    return a11yLabel(this, sheet);
   }
   /** Re-apply (or remove) the accessibility DOM according to `options.enableAccessibility`. */
   a11ySync(): void {
@@ -254,64 +230,7 @@ export class WorkbookRenderer {
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   layout(): void {
-    const s = this.sheet;
-    if (!s) return;
-    if (s !== this.currentSheet) {
-      const owner = this._scrollOwner ?? this.currentSheet;
-      if (owner) this.offsets.set(owner, [this.scrollX, this.scrollY]);
-      [this.scrollX, this.scrollY] = this.offsets.get(s) ?? [0, 0];
-      this._scrollOwner = s;
-      this.currentSheet = s; this.styleCache.clear(); this.fullDirty = true;
-      // TASK 138 (battery `n-ctrl-page-down`): first render of a sheet materializes its area
-      // default styles in `toJSON()` — exactly where the trial creates the sheet view.
-      s._openDefaultNodes();
-    }
-    this.width = this.root.clientWidth; this.height = this.root.clientHeight;
-    const opts = this.workbook.options;
-    // TableSheet/GanttSheet tabs carry the trial's 18px bottom band instead of the classic
-    // 28px tab strip + 22px scrollbar band; the trial's own scrollbars there are DOM-only
-    // (fully transparent — probe t54-strip54 band/scrollbar dumps).
-    const tableSheetBand = '_isTableSheet' in s;
-    const geometry = tabStripGeometry(this.width, this.height, opts as Record<string, unknown>, tableSheetBand);
-    this.viewportX = geometry.viewportX; this.viewportY = geometry.viewportY;
-    this.viewWidth = geometry.viewWidth; this.viewHeight = geometry.viewHeight;
-    this.tabVertical = geometry.vertical; this.tabPosition = geometry.position;
-    this.hscrollExtent = geometry.hscrollLength;
-    this.zoom = s.zoom();
-    // TASK 53: a `ReportSheet` in Preview/PaginatedPreview has no header band at all (trial).
-    const chrome = sheetChrome(s);
-    const rowHeaders = chrome.headers && s.options.rowHeaderVisible;
-    const colHeaders = chrome.headers && s.options.colHeaderVisible;
-    this.rowGutter = rowHeaders ? this.outlineGutter(s.rowOutlines) : 0;
-    this.colGutter = colHeaders ? this.outlineGutter(s.columnOutlines) : 0;
-    this.headerWidth = rowHeaders
-      ? s._columnLayout(2).prefixSum(s.getColumnCount(2)) * this.zoom + this.rowGutter
-      : 0;
-    this.headerHeight = colHeaders
-      ? s._rowLayout(1).prefixSum(s.getRowCount(1)) * this.zoom + this.colGutter
-      : 0;
-    this.sizeCanvas(this.canvas, this.context, this.viewWidth, this.viewHeight);
-    this.sizeCanvas(this.overlay, this.selectionContext, this.viewWidth, this.viewHeight);
-    this.canvas.style.left = `${geometry.viewportX}px`; this.canvas.style.top = `${geometry.viewportY}px`;
-    this.overlay.style.left = `${geometry.viewportX}px`; this.overlay.style.top = `${geometry.viewportY}px`;
-    this.sizeCanvas(this.tabs, this.tabContext, geometry.stripWidth, geometry.stripHeight);
-    this.tabs.style.left = `${geometry.stripX}px`;
-    this.tabs.style.top = `${geometry.stripY}px`;
-    const stripEdge = this.root.querySelector<HTMLElement>('.gc-tab-strip-edge')!;
-    // TASK 56 (`t56-strip-geometry` DOM + canvas read-back): the trial paints the edge line inside the
-    // tab-strip canvas up to the allocation, and the rest of the band (over the horizontal scrollbar)
-    // carries a plain #ababab hairline that stops where the vertical scrollbar corner begins.
-    Object.assign(stripEdge.style, { top: `${geometry.viewportY + this.viewHeight}px`, left: `${geometry.viewportX + geometry.stripWidth}px`, width: `${Math.max(0, this.viewWidth - geometry.stripWidth)}px`, display: opts.tabStripVisible && !tableSheetBand && geometry.stripWidth < this.viewWidth ? '' : 'none' });
-    stripEdge.style.background = '#ababab';
-    const split = this.root.querySelector<HTMLElement>('.gc-hscrollbar-splitter')!;
-    Object.assign(split.style, { top: `${geometry.viewportY + this.viewHeight}px`, left: `${geometry.stripX + geometry.stripLength - 32}px`, height: `${geometry.stripHeight}px`, display: geometry.splitter && opts.tabStripVisible && !tableSheetBand ? '' : 'none' });
-    this.vertical.root.style.display = opts.showVerticalScrollbar && !tableSheetBand ? '' : 'none';
-    Object.assign(this.vertical.root.style, { left: `${geometry.viewportX + this.viewWidth + 4}px`, top: `${geometry.viewportY}px`, height: `${this.viewHeight}px` });
-    this.horizontal.root.style.display = opts.showHorizontalScrollbar && !tableSheetBand ? '' : 'none';
-    Object.assign(this.horizontal.root.style, { left: `${geometry.hscrollX}px`, top: `${geometry.viewportY + this.viewHeight + (opts.tabStripVisible ? 7 : 4)}px`, width: `${geometry.hscrollLength}px` });
-    this.computeSlots(); this.updateScrollbars();
-    this.root.setAttribute('aria-rowcount', String(s.getRowCount())); this.root.setAttribute('aria-colcount', String(s.getColumnCount()));
-    this.layoutDirty = false;
+    layout(this);
   }
   outlineGutter(outline: { getMaxLevel(): number }): number {
     const max = outline.getMaxLevel();
@@ -543,112 +462,19 @@ export class WorkbookRenderer {
     drawVerticalTabs(this, ctx);
   }
   scrollControl(vertical: boolean): ScrollControl {
-    const root = element('div', `gc-scroll-container ${vertical ? 'gc-vertical-scrollbar' : 'gc-horizontal-scrollbar'}`, this.root);
-    const track = element('div', 'gc-scrollbar-wrapper', root);
-    const handle = element('div', 'gc-scroll-handle gc-scroll-bar', track);
-    for (const [direction, increment] of [[vertical ? 'Up' : 'Left', -1], [vertical ? 'Down' : 'Right', 1]] as const) {
-      const arrow = element('div', `gc-scroll-arrow gc-scroll-arrow${direction}`, root);
-      // TASK 90 C: one arrow click moves exactly one row/column, whatever its size is. The trial
-      // measured this on a sheet with a 110px first column (`.probe/t90/hbar-r1.json`): its first
-      // Right click already lands on column 1, ours scrolled `defaults.colWidth` (62px) and the
-      // half-scrolled column kept the reported origin at 0 — the arrow looked dead on the first
-      // click. `scrollItems` snaps the offset to the item boundary, like the trial.
-      arrow.addEventListener('pointerdown', event => { event.preventDefault(); this.scrollItems(vertical, increment); });
-    }
-    handle.addEventListener('pointerdown', event => {
-      event.preventDefault();
-      /* TASK 90 C: the drag must follow the pointer wherever it goes, not only while it stays
-       * inside the 15px bar band (the user's pointer drifts sideways while the button is held).
-       * The trial/Excel capture the drag at the document level until the button is released —
-       * including releases outside the window — and scroll live on every move event. */
-      const start = vertical ? event.clientY : event.clientX, old = vertical ? this.scrollY : this.scrollX;
-      let captured = false;
-      try { handle.setPointerCapture(event.pointerId); captured = true; } catch { captured = false; }
-      const move = (e: PointerEvent) => {
-        /* TASK 90 C round 2-4 (`.probe/t90/scroll2-r5-snap.json`, `hfit-r3.json`): the trial maps
-         * the pointer's travelled pixels onto the scrollable ITEM-INDEX range — relative item =
-         * `round(deltaPx * (lastItem - frozenLead) / (trackLen - thumbLen))` whole items — and
-         * lands that whole item at the pane origin. Measured trial trails: `22/40/59/77/96` rows
-         * (frozen 3, 20px steps), `19/38/57/76/95` rows (plain, 20px steps), `2/5/7/9` cols
-         * (plain h, 30px steps) and `4/6/8/10` cols (frozen 2, 30px steps), identical at zoom 1
-         * and 1.5 — the item mapping is zoom-invariant, which is why both zooms give the same
-         * rows. Two details matter: the travel uses the DOM rects (`offsetHeight/offsetWidth` —
-         * the handle's 1px border must not shrink it the way `clientHeight` did: 213 vs the
-         * trial's 211, ours lagged a row per step), and the rounding is in ITEM COUNTS, not to
-         * the nearest pixel boundary: the boundary snap (round 3) reproduced the uniform-row
-         * trails but broke the non-uniform horizontal one (trial `2/5/7/9`, ours `2/4/6/9`). */
-        const s = this.sheet!;
-        const axis = vertical ? s._rowLayout() : s._columnLayout();
-        const lead = vertical ? s.frozenRowCount() : s.frozenColumnCount();
-        const travel = Math.max(1, vertical ? track.offsetHeight - handle.offsetHeight : track.offsetWidth - handle.offsetWidth);
-        const startItem = axis.indexAtOffset(axis.prefixSum(lead) + old);
-        const maxItem = axis.indexAtOffset(axis.prefixSum(lead) + this.maxScroll(vertical));
-        const deltaPx = (vertical ? e.clientY : e.clientX) - start;
-        const item = Math.max(lead, Math.min(maxItem, startItem + Math.round((deltaPx * (maxItem - lead)) / travel)));
-        const target = axis.prefixSum(item) - axis.prefixSum(lead);
-        this.setScroll(vertical ? this.scrollX : target, vertical ? target : this.scrollY);
-        if (this.workbook.options.showScrollTip) handle.title = vertical ? ltext('status.rowTip', 'Row: {0}', (this.rows[0]?.index ?? 0) + 1) : ltext('status.columnTip', 'Column: {0}', columnLabel(this.cols[0]?.index ?? 0));
-      };
-      const stop = (): void => {
-        document.removeEventListener('pointermove', move);
-        document.removeEventListener('pointerup', stop);
-        document.removeEventListener('pointercancel', stop);
-        if (captured) { try { handle.releasePointerCapture(event.pointerId); } catch { /* already released */ } }
-      };
-      /* Document-level listeners catch every move/release regardless of what element the pointer
-       * ends up over; the capture above routes the events to the handle (they still bubble here). */
-      document.addEventListener('pointermove', move);
-      document.addEventListener('pointerup', stop);
-      document.addEventListener('pointercancel', stop);
-    });
-    track.addEventListener('pointerdown', e => {
-      if (e.target === handle) return;
-      const r = handle.getBoundingClientRect();
-      const dir = (vertical ? e.clientY < r.top : e.clientX < r.left) ? -1 : 1;
-      /* TASK 90 C round 4 (trial track click from row 3 lands on row 11 with a 171px scroll pane,
-       * ours used the full viewport 231px -> row 14): the trial pages by the scrollable pane's
-       * extent, the same quantity the thumb sizing uses — frozen/trailing blocks excluded. */
-      const page = this.visibleExtent(vertical);
-      this.scroll(vertical ? dir * page : 0, vertical ? 0 : dir * page);
-    });
-    return { root, track, handle };
+    return scrollControl(this, vertical);
   }
   updateScrollbars(): void {
-    for (const [bar, vertical] of [[this.vertical, true], [this.horizontal, false]] as const) {
-      const length = Math.max(0, (vertical ? this.viewHeight : this.hscrollExtent) - 30);
-      // TASK 90 C round 2: the scroll pane's visible extent EXCLUDES the frozen blocks. The trial
-      // thumb measured 15x12 on the plain 221px track but 15x10 when 3 rows are frozen
-      // (`.probe/t90/scroll2-r2.json` dom dumps) — it shrinks the thumb for the scrollable pane
-      // only; ours kept the whole viewport and drew 12px in both cases.
-      const total = this.scrollRange(vertical), visible = this.visibleExtent(vertical);
-      /* TASK 90 C round 4 (`.probe/t90/hfit-r3.json`, trial thumbs rows5 41 / rows20 12 /
-       * rows40 10 / frozen 10; ours with the old `total + visible - defaultSize` denominator got
-       * 42): the trial sizes the thumb `floor(track * visible / (visible + content))`, floored at
-       * 10 px. Horizontal still lands 1-3 px off the trial on extreme column widths (trial 333 vs
-       * ours 330 at 10px columns, 98 vs 106 at 120px) — recorded in STATUS as the remaining
-       * sub-pixel-fit gap; the drag trails are quantized in ITEM units so they stay aligned. */
-      const size = Math.min(length, Math.max(10, Math.floor(length * visible / Math.max(1, visible + total))));
-      // The thumb stops at the track ends, and its position maps the FULL scroll range the
-      // `setScroll` clamp allows (trial: thumb bottom == track bottom exactly at row 199).
-      const pos = Math.max(0, Math.min(length - size, (length - size) * (vertical ? this.scrollY : this.scrollX) / Math.max(1, this.maxScroll(vertical))));
-      Object.assign(bar.handle.style, vertical ? { height: `${size}px`, top: `${pos}px` } : { width: `${size}px`, left: `${pos}px` });
-    }
+    updateScrollbars(this);
   }
   /** Sheet pixels the scrollable pane actually shows: viewport minus chrome minus the frozen
    *  blocks (TASK 90 C round 2, the trial's frozen-bar measurements). */
   visibleExtent(vertical: boolean): number {
-    const s = this.sheet!;
-    const axis = vertical ? s._rowLayout() : s._columnLayout();
-    const extent = (vertical ? this.viewHeight - this.headerHeight : this.viewWidth - this.headerWidth) / this.zoom;
-    const trailing = vertical ? s.frozenTrailingRowCount() : s.frozenTrailingColumnCount();
-    return Math.max(0, extent - axis.prefixSum(vertical ? s.frozenRowCount() : s.frozenColumnCount()) - axis.sum(axis.count - trailing, trailing));
+    return visibleExtent(this, vertical);
   }
   /** Total content extent (sheet pixels) the scrollbar covers, beyond the frozen blocks. */
   scrollRange(vertical: boolean): number {
-    const s = this.sheet!;
-    const axis = vertical ? s._rowLayout() : s._columnLayout();
-    const trailing = vertical ? s.frozenTrailingRowCount() : s.frozenTrailingColumnCount();
-    return Math.max(0, this.scrollTotal(axis, vertical) - axis.prefixSum(vertical ? s.frozenRowCount() : s.frozenColumnCount()) - axis.sum(axis.count - trailing, trailing));
+    return scrollRange(this, vertical);
   }
   /** Largest scroll offset (pixels, relative to the frozen line): the trial lets the drag scroll
    *  until the LAST row/column sits at the pane origin (drag to the track end -> topRow 199 of a
@@ -656,15 +482,10 @@ export class WorkbookRenderer {
    *  last full page visible. Before TASK 90 C round 2 the clamp ignored the frozen block, so a
    *  long drag on a frozen sheet scrolled PAST the content and the viewport degraded to row 0. */
   maxScroll(vertical: boolean): number {
-    const s = this.sheet!;
-    const axis = vertical ? s._rowLayout() : s._columnLayout();
-    const total = this.scrollRange(vertical);
-    if (this.workbook.options.scrollbarMaxAlign) return Math.max(0, total - this.visibleExtent(vertical));
-    return Math.max(0, total - axis.getSize(axis.indexAtOffset(Math.max(0, total - 1))));
+    return maxScroll(this, vertical);
   }
   scrollTotal(axis: AxisLayout, vertical: boolean): number {
-    const count = this.workbook.options.scrollbarShowMax ? axis.count : Math.min(axis.count, ((this.used ??= this.sheet!._usedRange())[vertical ? 'row' : 'col']) + 1);
-    return axis.prefixSum(count);
+    return scrollTotal(this, axis, vertical);
   }
   scroll(vPixels: number, hPixels: number): void { this.setScroll(this.scrollX + hPixels, this.scrollY + vPixels); }
   /** TASK 90 C: the trial's wheel step is a whole-item step, not a pixel step — measured
@@ -675,64 +496,13 @@ export class WorkbookRenderer {
    *  Moves the scroll offset to the edge of the item `count` steps away from the first scrollable
    *  row/column, so the viewport origin lands exactly on an item boundary like the trial's. */
   scrollItems(vertical: boolean, count: number): void {
-    const s = this.sheet;
-    if (!s || !count) return;
-    const axis = vertical ? s._rowLayout() : s._columnLayout();
-    const leading = vertical ? s.frozenRowCount() : s.frozenColumnCount();
-    const slots = vertical ? this.rows : this.cols;
-    const current = slots.find((slot) => slot.index >= leading)?.index ?? leading;
-    const target = Math.max(leading, Math.min(axis.count - 1, current + count));
-    const offset = axis.prefixSum(target) - axis.prefixSum(leading);
-    this.setScroll(vertical ? this.scrollX : offset, vertical ? offset : this.scrollY);
+    scrollItems(this, vertical, count);
   }
   setScroll(x: number, y: number): void {
-    const s = this.sheet; if (!s) return;
-    const oldTop = this.rows.find(r => r.index >= s.frozenRowCount())?.index ?? 0;
-    const oldLeft = this.cols.find(c => c.index >= s.frozenColumnCount())?.index ?? 0;
-    this.scrollX = Math.max(0, Math.min(Number.isFinite(x) ? x : 0, this.maxScroll(false)));
-    this.scrollY = Math.max(0, Math.min(Number.isFinite(y) ? y : 0, this.maxScroll(true)));
-    // TASK 158: the pending coordinates belong to the LIVE active sheet, not to the
-    // last painted one — persist them under `s` and remember the owner so `layout()`
-    // does not restore stale offsets over them when it adopts the sheet.
-    this.offsets.set(s, [this.scrollX, this.scrollY]);
-    this._scrollOwner = s;
-    this.computeSlots(); this.updateScrollbars();
-    const newTop = this.rows.find(r => r.index >= s.frozenRowCount())?.index ?? 0;
-    const newLeft = this.cols.find(c => c.index >= s.frozenColumnCount())?.index ?? 0;
-    // Trial (TASK 75 r3): the serialised `topCellIndex`/`leftCellIndex` track the visible
-    // viewport origin, so keep `settings` in sync on every scroll (JSON after showCell
-    // or zoom-to-selection reports the scrolled cell, synchronously).
-    s.settings.topCellIndex = newTop;
-    s.settings.leftCellIndex = newLeft;
-    if (newTop !== oldTop) s._emit(Events.TopRowChanged, { sheet: s, sheetName: s.name(), viewportIndex: 1, oldTopRow: oldTop, newTopRow: newTop });
-    if (newLeft !== oldLeft) s._emit(Events.LeftColumnChanged, { sheet: s, sheetName: s.name(), viewportIndex: 1, oldLeftCol: oldLeft, newLeftCol: newLeft });
-    this.fullDirty = true; this.schedule();
+    setScroll(this, x, y);
   }
   showCell(row: number, col: number, vertical = 3, horizontal = 3): void {
-    const s = this.sheet!;
-    // TASK 138 (battery `s-ctrl-shift-end`, Windows): when the scroll brings a row/column to the
-    // BOTTOM/RIGHT edge the trial stops at a ROW/COLUMN boundary — the first slot that is fully
-    // visible — so Ctrl+Shift+End on a 100-row sheet in the 551 px row area lands on top 73
-    // (27 rows that fit fully), not on the pixel-aligned 72 (`start + size - available` = 1449 px,
-    // mid row 72).
-    const alignToSlot = (axis: AxisLayout, leading: number, value: number): number => {
-      let low = Math.max(0, leading), high = axis.count;
-      while (low < high) {
-        const mid = (low + high) >> 1;
-        if (axis.prefixSum(mid) < value) low = mid + 1;
-        else high = mid;
-      }
-      return axis.prefixSum(low);
-    };
-    const offset = (axis: AxisLayout, index: number, origin: number, extent: number, current: number, leading: number, position: number) => {
-      if (index < leading) return current;
-      const start = axis.prefixSum(index) - axis.prefixSum(leading), size = axis.getSize(index), available = (extent - origin) / this.zoom - axis.prefixSum(leading);
-      if (position === 0) return start;
-      if (position === 1) return start - (available - size) / 2;
-      if (position === 2) return alignToSlot(axis, leading, start - available + size);
-      return start < current ? start : start + size > current + available ? alignToSlot(axis, leading, start + size - available) : current;
-    };
-    this.setScroll(offset(s._columnLayout(), col, this.headerWidth, this.viewWidth, this.scrollX, s.frozenColumnCount(), horizontal), offset(s._rowLayout(), row, this.headerHeight, this.viewHeight, this.scrollY, s.frozenRowCount(), vertical));
+    showCell(this, row, col, vertical, horizontal);
   }
   hitTest(x: number, y: number): { row: number; col: number; sheetArea: number } | null {
     if (x < 0 || y < 0 || x >= this.viewWidth || y >= this.viewHeight) return null;
