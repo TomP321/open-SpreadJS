@@ -22,6 +22,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 15: ripresa TextArea generico e setup ResizeObserver jsdom autorizzato (decisione 02:35 punto 7).
   - [x] tranche 16: CheckBox e Button generici dei template (Ant Design).
   - [x] tranche 17: Radio generici e gruppi omogenei (Ant Design).
+  - [x] tranche 18: campi valore e checkbox della Validazione dati (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -258,6 +259,17 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Test mirati task152/task148: 2 file / 60 test, exit 0. Test ledger: due test, selettore semantico di gruppo e rimozione del solo pin geometrico di indentazione; verifiche aggiuntive focus, click, Space, frecce, mutua esclusione, binding e Enter. Tutti gli altri test, componenti specializzati e comandi invariati.
 - Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 90.14s); `npm run lint` 0; `git diff --check` 0. Core e wrapper non toccati; nessun cambiamento tooling, drop-in o server.
 - STD-04 resta [~]: prossima tranche ComboBox generici, poi controlli rimanenti e specializzati. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5364, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. DialogHost 873 righe; STD-07 non iniziato.
+
+### STD-04 — tranche 18, 2026-12-04 [x]
+
+- Base `9a4bf75`, ramo `align/designer`, working tree pulito. Baseline Designer 125 file / 1106 test. Decisione supervisore 03:10 punto 8 recepita: logica non grafica assegnata a designer2 esclusa da ogni modifica.
+- Perimetro: campi valore di ValidationCriteria (Source/Formula/Minimum/Maximum/date) con Input, Flex e Button Ant Design e checkbox Ignore Blank/In-cell dropdown con Checkbox Ant Design. Conservare i binding, etichette, nomi accessibili, ordine dei controlli, stato disabilitato, Tab/Space/Enter, e il fatto preesistente che il pulsante range non effettua sheet picking. Le ComboBox generiche e specializzate restano per una tranche dedicata: richiedono un adattamento coordinato della tastiera (Home/End, Space, Escape, Tab senza selezione). Nessun cambio a template, comandi, API, core, gate o tooling.
+- Adattare solo i test DOM dei campi migrati nei limiti B5.2, senza cambiare gli attesi di valori e nomi; gate Designer e lint root sequenziali.
+
+- Estratti `ValidationRangeField` (26 righe) e `ValidationCheckbox` (24); ValidationCriteria è FC e usa Flex per disporre le checkbox dopo Allow/Data, prima dei campi valore, senza sovrapposizioni da posizione assoluta. Input e Button mantengono il nome del dialogo, le etichette dei campi, il binding immediato e Tab stop distinti. Conservati il picker inerte e l'Enter predefinito tramite il marker usato dai range picker autonomi. Le checkbox restano fuori dalla sequenza Tab; click e Space modificano i binding, Enter non è intercettato, Ignore Blank resta disabled con Any value. Nessuna modifica ai due CustomSelect, alle espressioni di scelta dei campi, alle prop pubbliche o al workbook. Tre CSS pubblicabili rigenerati dal finalize. Eccezioni e changelog aggiornati.
+- Mirato iniziale (task160-dv-source-widget, task156-dv-order, task149-round4, task121-keyboard): 4 file / 29 test, exit 0. Solo task160-dv-source-widget adattato B5.2 (tre casi: da classi SSR a ruolo/nome, valori, binding e focus su DOM montato), mantenuto il conteggio esatto delle quattro etichette e rafforzati i casi dei campi condizionali e delle checkbox; ledger aggiornato. Gli altri test, incluse le prove di ordine DOM e operatore, restano invariati.
+- Gate finali sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti sulle direttive use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 103.77s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, logica designer2, tooling e drop-in invariati; nessun server.
+- STD-04 resta [~]: ComboBox e LineStylePicker generici, poi altri controlli specializzati, ribbon/pannelli. DialogHost 873 → 862 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5364, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169 (assegnato a designer2), designer.ts 1793. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

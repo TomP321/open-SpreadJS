@@ -102,3 +102,15 @@ Gli altri test restano intatti.
 | `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Fra le regole CSS legacy, padding-left 7px dei radio Insert/Delete Cells | Rimosso solo il pin puramente geometrico dei radio ora Ant Design; comportamento e Tab stop verificati nel test task152 sopra. Tutte le altre asserzioni conservate | B5.2: l'indentazione in pixel del radio sostituito non è più contratto. |
 
 Le verifiche dei radio specializzati (CustomRadio/CustomRadioGroup) e gli altri test sono invariati.
+
+## STD-04 — tranche 18 (campi valore e checkbox Validazione dati)
+
+File: `packages/spread-sheets-designer/test/task160-dv-source-widget.test.ts`.
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| List Source: renders gc-range-select > input.range-input + range-select-button (no gc-dialog-input) | SSR: classi del composito legacy, testo Source:, valore $E$4:$E$5, assenza della classe gc-dialog-input | DOM montato: editor per ruolo implicito/nome Data Validation e pulsante per ruolo/nome, stesso testo e valore iniziale esatto. Verifiche aggiuntive: Tab stop e focus, modifica di source, click del picker senza modifica, checkbox nominati e stati/Tab stop/callback (click e Space) | B5.2: il composito di Input e Button antd non ha il markup precedente, il contratto è valore e interazione. |
+| the range input and picker carry the DIALOG TITLE as aria-label (trial probe, not the field label) | SSR: esattamente 4 occorrenze aria-label="Data Validation" | DOM montato: esattamente 4 elementi con la stessa etichetta, due editor e due pulsanti | B5.2: il numero e il nome accessibile non cambiano; si verifica il DOM dei controlli nuovi. |
+| the between pair, the single-value label and Custom Formula all use the widget | Per Date, Text length e Custom, SSR con classe gc-range-select, senza gc-dialog-input | Stesse tre fixture, coppie di editor/pulsante per ruolo e nome, conteggi 2/1/1 ed etichette Start Date:/End Date:, Minimum:, Formula:; aggiunto Any value (nessun editor/pulsante, Ignore Blank disabilitato e assenza In-cell dropdown) | B5.2: sostituzione della classe con verifica dei controlli effettivi, casi e condizioni preservati. |
+
+Il file passa a jsdom per verificare i controlli montati; tre test prima e dopo. I test di ordine DOM (task156), operatore (task149) e tastiera esistenti restano intatti.

@@ -1,4 +1,4 @@
-import { Button, Input, Radio } from 'antd';
+import { Button, Flex, Input, Radio } from 'antd';
 import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
@@ -26,10 +26,12 @@ import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumns
 import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTableOptionsBody, PivotGroupingBody, ValueFieldSettingsBody, CalculatedFieldBody, CalculatedItemBody, ReportFilterPagesBody, SolveOrderBody } from '../pivot-dialogs.tsx';
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
-import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
+import { CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
+import { ValidationCheckbox } from './ValidationCheckbox.tsx';
+import { ValidationRangeField } from './ValidationRangeField.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 import { StandardDialogFrame } from './StandardDialogFrame.tsx';
 import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
@@ -694,7 +696,13 @@ function NameManager({ designer, data, update }: { designer: Designer; data: Rec
   </div>;
 }
 
-export function ValidationCriteria({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+interface ValidationCriteriaProps {
+  designer: Designer;
+  data: Record<string, unknown>;
+  update: (path: string | undefined, value: unknown) => void;
+}
+
+export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data, update }) => {
   const kind = String(data.validationType ?? 'Any value');
   const any = kind === 'Any value', list = kind === 'List', custom = kind === 'Custom';
   const between = [6, 7].includes(Number(data.operator));
@@ -705,51 +713,32 @@ export function ValidationCriteria({ designer, data, update }: { designer: Desig
     operator === 2 || operator === 3 ? dh('minimum', 'Minimum:')
       : operator === 4 || operator === 5 ? dh('maximum', 'Maximum:')
         : dh('dvValue', 'Value:');
-  /* TASK 160 (`.probe/t160/dv-official-fields.json`, both sides): every DV value field (List
-   * Source, Custom Formula, the between/single Minimum/Maximum/Value pairs) is the trial's
-   * RANGE-SELECT widget family — `div.gc-range-select (400x28) > span.range-select-container >
-   * input.range-input (374x16, aria-label = the DIALOG TITLE) + div.range-select-button (22x22,
-   * same aria)` — not a plain `gc-dialog-input` (the TASK 156 recorded gap, and wider than the
-   * combo row: the trial's boxes are 400 px against the 250 px combos). Same widget the Insert
-   * Function arguments use; picker-button sheet-picking is not wired (measured parity: the trial
-   * button is a plain mounted control; DV geometry/typing parity is what the probes cover). */
-  const dialogTitle = (): string => String(data.dialogTitle ?? dh(designer, 'dataValidation', 'Data Validation'));
+  const dialogTitle = String(data.dialogTitle ?? dh(designer, 'dataValidation', 'Data Validation'));
   const field = (label: string, path: string): React.ReactElement => (
-    // The trial row: combo bottom 295.4 -> label 300.4 (+5) -> field top 317.4 — the label row
-    // carries 2 px more headroom than the column's 3 px gap (probe `t160/dv-official-fields.json`).
-    <label className="gc-dv-field" style={{ width: 400, marginTop: 2 }}>
-      {label}
-      <div className="gc-range-select" style={{ width: 400, height: 28 }}>
-        <span className="range-select-container">
-          <input className="range-input" style={{ height: 16 }} aria-label={dialogTitle()} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} />
-        </span>
-        <div role="button" tabIndex={0} className="range-select-button" aria-label={dialogTitle()}><span /></div>
-      </div>
-    </label>
+    <ValidationRangeField label={label} dialogTitle={dialogTitle}
+      value={String(data[path] ?? '')} onChange={(next) => update(path, next)} />
   );
-  /* TASK 156 item 7 (`.probe/t157/k15.mjs`, innerText of the live dialog on both sides, every
-   * Allow kind): the trial's DV Settings DOM order is `Allow → Data → Ignore Blank [+ In-cell
-   * dropdown] → (value fields) → Clear All` — the checkbox column comes BEFORE the fields, and it
-   * paints at dialog px (284,136) via absolute position (a round's earlier note had it the other
-   * way around; k15 re-measured all five kinds and the checkboxes lead the fields everywhere).
-   * The block is absolutely positioned (inline styles, so the geometry stays pixel-identical). */
+  // Keep Allow, Data, the checkbox column and value fields in that DOM order.
+  // The checkbox column can wrap instead of overlaying the other controls.
   return <div className="gc-validation-criteria">
     <fieldset><legend>{dh(designer, 'validationCriteria', "Validation Criteria")}</legend></fieldset>
-    <div className="gc-dv-allow-row" style={{ display: 'block', position: 'relative' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 0 }}>
-        <label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
-        {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
-         * combo visible for List and Custom too (showing "between"); it is only inert there. */}
-        <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>
-        <div style={{ position: 'absolute', left: 260, top: 23 }}>
-          <CustomCheckbox checked={data.ignoreBlank === true} disabled={any} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
-          {list && <CustomCheckbox checked={data.inCellDropdown !== false} onChange={(next) => update('inCellDropdown', next)} label={dh(designer, 'inCellDropdown', "In-cell dropdown")} />}
-        </div>
-        {!any && <>{field(list ? dh(designer, 'source', 'Source:') : custom ? dh(designer, 'formula', 'Formula:') : between ? (kind === 'Date' ? dh(designer, 'startDate', 'Start date:') : kind === 'Time' ? dh(designer, 'startTime', 'Start time:') : dh(designer, 'minimum', 'Minimum:')) : singleValueLabel(Number(data.operator), (key, fallback) => dh(designer, key, fallback)), 'source')}{between && !list && !custom && field(kind === 'Date' ? dh(designer, 'endDate', 'End date:') : kind === 'Time' ? dh(designer, 'endTime', 'End time:') : dh(designer, 'maximum', 'Maximum:'), 'formula2')}</>}
-      </div>
-    </div>
+    <Flex vertical gap="small">
+      <Flex align="end" wrap gap="middle">
+        <Flex vertical>
+          <label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
+          {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
+           * combo visible for List and Custom too (showing "between"); it is only inert there. */}
+          <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>
+        </Flex>
+        <Flex vertical gap="small">
+          <ValidationCheckbox checked={data.ignoreBlank === true} disabled={any} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
+          {list && <ValidationCheckbox checked={data.inCellDropdown !== false} onChange={(next) => update('inCellDropdown', next)} label={dh(designer, 'inCellDropdown', "In-cell dropdown")} />}
+        </Flex>
+      </Flex>
+      {!any && <>{field(list ? dh(designer, 'source', 'Source:') : custom ? dh(designer, 'formula', 'Formula:') : between ? (kind === 'Date' ? dh(designer, 'startDate', 'Start date:') : kind === 'Time' ? dh(designer, 'startTime', 'Start time:') : dh(designer, 'minimum', 'Minimum:')) : singleValueLabel(Number(data.operator), (key, fallback) => dh(designer, key, fallback)), 'source')}{between && !list && !custom && field(kind === 'Date' ? dh(designer, 'endDate', 'End date:') : kind === 'Time' ? dh(designer, 'endTime', 'End time:') : dh(designer, 'maximum', 'Maximum:'), 'formula2')}</>}
+    </Flex>
   </div>;
-}
+};
 
 /** Official Zoom dialog body: magnification radio group with a Custom row. */
 function ZoomMagnification({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {

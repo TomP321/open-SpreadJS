@@ -132,3 +132,15 @@
   `.gc-radio-button`; dopo usare i ruoli e i nomi accessibili.
   Aspetto, indicatore di selezione e spaziatura del controllo seguono Ant Design;
   nessuna modifica ai nomi dei template, ai comandi o alla API pubblica.
+
+- **Changed (STD-04):** i campi valore e le checkbox della scheda
+  Settings di Validazione dati usano Input, Button, Checkbox e Flex Ant
+  Design. Il layout si adatta senza sovrapporre la colonna checkbox.
+  Prima e dopo, `designer.showDialog('dataValidationDialogTemplate', data, onConfirm)`
+  conserva il template e i binding `source`, `formula2`, `ignoreBlank`
+  e `inCellDropdown`; i nomi accessibili e il comportamento dei controlli
+  restano invariati. Prima automazioni DOM tramite `.range-input` /
+  `.range-select-button` e `.gc-custom-checkbox-box`, dopo tramite
+  editor/pulsanti e checkbox per ruolo e nome. Il picker resta
+  privo di azione sheet-picking come prima; i due Select non sono inclusi
+  in questa tranche.

@@ -1418,8 +1418,8 @@
 .gc-validation-criteria fieldset { height: 16px; border: 0; border-top: 1px solid #d1d1d1; padding: 0; margin: 0 0 12px; }
 .gc-validation-criteria legend { padding-right: 4px; }
 .gc-dv-field { display: flex; flex-direction: column; width: 250px; gap: 3px; margin-bottom: 3px; }
-.gc-dv-allow-row { display: flex; align-items: flex-end; gap: 12px; }
-.gc-dv-allow-row > div { padding-bottom: 2px; }
+.gc-dv-range-field { width: 400px; max-width: 100%; }
+.gc-dv-range-field input { min-width: 0; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-footer { height: 46px; flex-basis: 46px; padding: 8px 13px; gap: 10px; align-items: center; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button { width: 80px; height: 29px; border-radius: 4px; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button:first-child { width: 90px; }
