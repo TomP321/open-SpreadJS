@@ -3,17 +3,22 @@ import { ownMembers } from '../not-implemented.ts';
 import type { Workbook } from '../workbook.ts';
 import { View } from '../data/index.ts';
 import { convertSchemaValue } from '../data/schema.ts';
-import { Range, Style, clone } from '../primitives.ts';
+import { Range, Style } from '../primitives.ts';
 import { TableTheme, TableThemes } from '../features/table-style.ts';
 import { ruleFromJSON } from '../features/conditional-formatting.ts';
 import { DefaultDataValidator } from '../features/data-validation.ts';
-
-type SortInfo = { field: string; ascending?: boolean; compare?: string | ((a: unknown, b: unknown, ascending: boolean) => number) };
-type RowAction = { [key: string]: unknown; name?: string; icons?: (string | number)[];
-  iconSelector?: (item: unknown, index: number, context: unknown) => number | boolean;
-  iconSize?: number | { width?: number; height?: number }; command?: string; tooltip?: string };
-type FilterInfo = { field: string; values?: { value: unknown; type?: string }[]; condition?: unknown;
-  paths?: { path: unknown[]; type?: string }[] };
+import type { SortInfo, RowAction, FilterInfo } from './sheet-types.ts';
+import { COMPOSED_ROW_ACTION } from './sheet-defaults.ts';
+import { sheetState } from './sheet-state.ts';
+import { applyFreeHeaderArea } from './sheet-free-header.ts';
+import { applyNamedCellTemplate, refreshTemplateRules } from './sheet-templates.ts';
+import { _serializeSortFilter } from './sheet-sort-filter-json.ts';
+import { _serializeBuiltInNames, _serializeBoundCells } from './sheet-bound-json.ts';
+import { updateGroupHeaderWidth, updateGroupVisibility, updateHierarchyVisibility } from './sheet-visibility.ts';
+import { expandGroup, expandGroupItem, expandHierarchyLevel } from './sheet-expansion.ts';
+import { sort } from './sheet-sort.ts';
+import { filter } from './sheet-filter.ts';
+import { setDataView, editHierarchy, _hasOutlineColumn } from './sheet-binding.ts';
 
 /**
  * Combined getter/setter members return `undefined` in set mode on the trial even
@@ -22,101 +27,10 @@ type FilterInfo = { field: string; values?: { value: unknown; type?: string }[];
  */
 const setModeResult = undefined as never;
 
-/**
- * The composed built-in row action the trial reports for a fresh TableSheet, both in
- * `rowActionOptions()` read-back and in workbook JSON (probe .probe/api-sweep-item2d.json:
- * fresh trial answers [{name:'composedPinDirtyNewWarningRow', icons:[ROW_ACTION_* names]}]).
- * Its icons are internal named constants handled by the row-state renderer, so the user
- * icon pipeline skips this entry.
- */
-const COMPOSED_ROW_ACTION: RowAction = { name: 'composedPinDirtyNewWarningRow',
-  icons: ['ROW_ACTION_PIN_ROW', 'ROW_ACTION_NEW_ROW', 'ROW_ACTION_INSERTED_ROW', 'ROW_ACTION_UPDATED_ROW', 'ROW_ACTION_WARNING_INFO'] };
-/** True when a list is exactly the trial's default composed built-in action. */
-export function isDefaultRowActionOptions(options: unknown): boolean {
-  return Array.isArray(options) && options.length === 1 && (options[0] as RowAction)?.name === COMPOSED_ROW_ACTION.name
-    && JSON.stringify((options[0] as RowAction).icons) === JSON.stringify(COMPOSED_ROW_ACTION.icons);
-}
-
-/**
- * The four default column style rules the trial serializes in every data-view JSON
- * (probe .probe/api-sweep-item2d.json `standaloneView.options`; public API data).
- */
-export function tableViewStyleRules(): Record<string, unknown> {
-  const rule = (state: number) => ({ rule: { area: 1, direction: 2, state }, style: { decoration: { icons: [{ src: '' }] } } });
-  return { pin: rule(1024), primaryKey: rule(2048), readonly: rule(4), required: rule(4096) };
-}
-
-/**
- * Default `addition.options` blob of a TableSheet tab, reproduced from the trial's
- * workbook JSON (probe .probe/api-sweep-item2d.json `additionA.options`; public API data).
- * `alternatingRowOptions.style[0].backColor` follows the applied table theme's first-row
- * strip token (Light2 -> 'Accent 1 80', dark1 -> 'Text 1 25').
- */
-export function tableSheetDefaultOptions(theme?: { toJSON?: () => Record<string, unknown> } | null): Record<string, unknown> {
-  const stripStyle = (theme?.toJSON?.() ?? {}) as Record<string, Record<string, unknown>>;
-  const alternating = typeof stripStyle.firstRowStripStyle?.backColor === 'string'
-    ? stripStyle.firstRowStripStyle.backColor : 'Accent 1 80';
-  const item = (name: string, icon: string) => ({ name, text: name, iconClass: `gc-defined-column-type-icon-${icon}` });
-  return {
-    allowAddNew: true,
-    defaultStackRowHeight: null,
-    menuItemVisibility: { promoteMenuItemVisible: false, demoteMenuItemVisible: false, moveUpMenuItemVisible: false,
-      moveDownMenuItemVisible: false, addBeforeMenuItemVisible: false, addAfterMenuItemVisible: false,
-      addAboveMenuItemVisible: false, addBelowMenuItemVisible: false, expandAllLevelMenuItemVisible: false,
-      collapseAllLevelMenuItemVisible: false, expandToLevelMenuItemVisible: false },
-    alternatingRowOptions: { step: [1, 1], style: [{ backColor: alternating }, null] },
-    isDesignMode: false,
-    showRowNumber: false,
-    enableDefineColumn: false,
-    defineColumnCommand: 'gc.spread.contextMenu.defineColumn',
-    submitDefineColumnCommand: 'gc.spread.defineColumn.submit',
-    columnTypeItems: [item('Number', 'number'), item('Text', 'text'), item('Formula', 'formula'), item('Lookup', 'lookup'),
-      item('Date', 'date'), item('Checkbox', 'checkbox'), item('Select', 'select'), item('Currency', 'currency'),
-      item('Percent', 'percent'), item('Phone', 'phone'), item('Email', 'email'), item('URL', 'url'),
-      item('CreatedTime', 'createdtime'), item('ModifiedTime', 'modifiedtime'), item('Attachment', 'attachment'),
-      item('Barcode', 'barcode')],
-    groupLayout: { mode: 0 },
-    allowSorts: true,
-  };
-}
-
-/**
- * Evaluate a plain filter-condition descriptor object. The trial accepts these
- * directly in TableSheet.filter (probe .probe/api-sweep-item2g.json: the trial echoes
- * {relation,operator,value1} back from filter() and stores it in filterItemMap).
- * Compiled `Condition` instances take the evaluate() path instead.
- */
-export function matchesPlainCondition(value: unknown, condition: Record<string, unknown>): boolean {
-  const name = String(condition.operator ?? condition.relation ?? 'equals').toLowerCase().replace(/[\s_]+/g, '');
-  const left = value == null ? '' : String(value);
-  const target = condition.value1;
-  const right = target == null ? '' : String(target);
-  const bothNumeric = value != null && target != null && !Number.isNaN(Number(value)) && !Number.isNaN(Number(target));
-  const compare = bothNumeric ? Number(value) - Number(target) : left.localeCompare(right);
-  switch (name) {
-    case 'equals': case 'equalto': case 'eq': return left === right;
-    case 'notequals': case 'notequalto': case 'neq': case 'not': return left !== right;
-    case 'contains': case 'contain': return left.includes(right);
-    case 'doesnotcontain': case 'notcontain': return !left.includes(right);
-    case 'beginswith': case 'startswith': return left.startsWith(right);
-    case 'endswith': return left.endsWith(right);
-    case 'greaterthan': case 'gt': return compare > 0;
-    case 'greaterthanorequal': case 'equalsorgreater': case 'greaterequal': case 'gte': return compare >= 0;
-    case 'lessthan': case 'lt': return compare < 0;
-    case 'lessthanorequal': case 'equalsorless': case 'lessequal': case 'lte': return compare <= 0;
-    case 'between': {
-      const low = String(condition.value1 ?? ''), high = String(condition.value2 ?? '');
-      return bothNumeric ? Number(value) >= Number(low) && Number(value) <= Number(high) : left >= low && left <= high;
-    }
-    case 'blank': case 'isempty': case 'isblank': return left === '';
-    case 'notblank': case 'isnotblank': case 'isnotempty': return left !== '';
-    default: return left === right;
-  }
-}
-
 /** Feature modules register here so a tab JSON can be upgraded to a specialized subclass. */type SheetTabJSONHook = (sheet: TableSheet, settings: Record<string, unknown>) => void;
 let sheetTabJSONHook: SheetTabJSONHook | undefined;
 export function registerSheetTabJSONHook(hook: SheetTabJSONHook): void { sheetTabJSONHook = hook; }
+
 
 export class TableSheet extends Worksheet {
   readonly _isTableSheet = true;
@@ -137,6 +51,7 @@ export class TableSheet extends Worksheet {
   private collapsedHierarchy = new Set<object>();
   private hierarchyLevels: number[] = [];
   private actions: RowAction[] = [COMPOSED_ROW_ACTION];
+  // Themes are installed dynamically under string keys; light2 is a TableTheme.
   private tableTheme = TableThemes.light2 as TableTheme;
   private templateStyles = new Map<string, Partial<Style>>();
   private templateNames = new Map<string, string>();
@@ -157,39 +72,21 @@ export class TableSheet extends Worksheet {
    * instance gets its `_afterTabJSON` chance to apply the feature section.
    */
   override fromJSON(settings: object): void {
+    // Tab JSON is an open settings record at this extension boundary.
     sheetTabJSONHook?.(this, settings as Record<string, unknown>);
     super.fromJSON(settings);
+    // Feature hooks may have upgraded the instance to a subclass with this optional member.
     (this as { _afterTabJSON?: (settings: object) => void })._afterTabJSON?.(settings);
   }
   setDataView(view: View): void {
-    this.unsubscribe?.();
-    if (this.view !== view) this.columnVisibility.clear();
-    this.view = view;
-    if (this.groups.length) view.groupBy(this.groups);
-    this.unsubscribe = view.onChanged(() => this.refreshView());
-    this.refreshView();
-    for (const listener of this.viewListeners) listener();
+    setDataView.call(sheetState(this), view);
   }
   _onDataViewChanged(listener: () => void): () => void {
     this.viewListeners.add(listener);
     return () => this.viewListeners.delete(listener);
   }
   applyFreeHeaderArea(sheetJson?: object): object | undefined {
-    if (sheetJson === undefined) return this.freeHeader?.toJSON();
-    const header = new Worksheet();
-    header.fromJSON(sheetJson);
-    header.setColumnCount(this.getColumnCount());
-    this.freeHeader = header;
-    const rows = header.getRowCount();
-    for (const span of this.getSpans(undefined, 1)) this.removeSpan(span.row, span.col, 1);
-    this.setRowCount(rows + 1, 1);
-    for (let row = 0; row < rows; row++) {
-      const height = header.getRowHeight(row) ?? 20;
-      this.setRowHeight(row, height === 20 ? 30 : height, 1);
-    }
-    for (const span of header.getSpans()) this.addSpan(span.row, span.col, span.rowCount, span.colCount, 1);
-    this._invalidate();
-    return undefined;
+    return applyFreeHeaderArea.call(sheetState(this), sheetJson);
   }
   getDataView(): View { return this.view!; }
   override _usedRange(): { row: number; col: number } {
@@ -201,90 +98,16 @@ export class TableSheet extends Worksheet {
     };
   }
   applyNamedCellTemplate(name: string, fieldNames: string[]): void {
-    const template = (this.getParent() as Workbook | undefined)?.namedCellTemplates.get(name);
-    if (!template || !this.view) return;
-    const style = typeof template.style === 'string' ? this.getNamedStyle(template.style) : template.style;
-    const fields = new Set(fieldNames);
-    const columns = this.view.getColumn() as Record<string, unknown>[];
-    for (const [index, column] of columns.entries()) {
-      const field = column.value ?? column.name;
-      if (typeof field !== 'string' || !fields.has(field)) continue;
-      this.templateNames.set(field, name);
-      for (const rule of this.templateRules.get(field)?.rules ?? []) this.conditionalFormats.removeRule(rule);
-      if (style) this.templateStyles.set(field, { ...style });
-      else this.templateStyles.delete(field);
-      const rules: NonNullable<ReturnType<typeof ruleFromJSON>>[] = [];
-      const validators: DefaultDataValidator[] = [];
-      for (const definition of template.conditionalFormats ?? []) {
-        const rule = ruleFromJSON(definition as Record<string, unknown>);
-        if (rule) {
-          rule.ranges([new Range(0, index + this.groupColumns().length, this.getRowCount(), 1)]);
-          this.conditionalFormats.addRule(rule);
-          rules.push(rule);
-        }
-      }
-      for (const definition of template.dataValidations ?? []) {
-        const validator = new DefaultDataValidator();
-        validator.fromJSON(definition);
-        validators.push(validator);
-      }
-      const states = (template.cellStates ?? []) as { state: number; style: Partial<Style> }[];
-      this.templateRules.set(field, { rules, validators, states });
-    }
-    this.refreshTemplateRules();
-    this._invalidate();
+    applyNamedCellTemplate.call(sheetState(this), name, fieldNames);
   }
   _namedCellTemplates(): Record<string, string> { return Object.fromEntries(this.templateNames); }
   _serializeSortFilter(): Record<string, unknown> {
-    const columns = this.view?.getColumn() as Record<string, unknown>[] | undefined;
-    const entries = this.sorts.flatMap(sort => {
-      const index = (columns ?? []).findIndex(column => (column.value ?? column.name) === sort.field);
-      return index < 0 ? [] : [{ index: index + this.groupColumns().length, ascending: sort.ascending !== false }];
-    });
-    const map = Object.fromEntries(entries.map(entry => [entry.index, entry]));
-    const filterItems: { index: number; conditions: Record<string, unknown>[]; paths?: unknown }[] = this.filters.flatMap(
-      (filter): { index: number; conditions: Record<string, unknown>[]; paths?: unknown }[] => {
-      const index = (columns ?? []).findIndex(column => (column.value ?? column.name) === filter.field);
-      if (index < 0) return [];
-      if (filter.values?.length)
-        return [{ index: index + this.groupColumns().length, conditions: filter.values.map(item => ({
-          text: String(item.value ?? ''), value: item.value, type: item.type ?? 'value', isCondition: false,
-        })) }];
-      // Condition-only entries pass the condition object through, like the trial
-      // (probe .probe/api-sweep-item2g.json `conditionFilter.filterItemMap`). Compiled
-      // conditions serialize via their toJSON; plain descriptors are copied verbatim.
-      if (filter.condition) {
-        const condition = filter.condition as { toJSON?: () => unknown };
-        const serialized = typeof condition.toJSON === 'function'
-          ? (condition.toJSON() as Record<string, unknown>) : (clone(filter.condition) as Record<string, unknown>);
-        return [{ index: index + this.groupColumns().length,
-          conditions: [{ ...serialized, isCondition: false }],
-          ...(filter.paths ? { paths: clone(filter.paths) } : {}) }];
-      }
-      if (filter.paths) return [{ index: index + this.groupColumns().length, conditions: [], paths: clone(filter.paths) }];
-      return [];
-    });
-    // Trial: the rowFilter blob is serialized on every TableSheet tab, and lastGroupCount
-    // counts group rows = groupBy fields + their summaryFields entries (probe item2e/item2f:
-    // 1 group -> 1, +1 summary -> 2, two groups -> 2, none -> 0).
-    const groups = this.groupBy();
-    const lastGroupCount = groups.length + groups.reduce((sum, group) => sum + ((group.summaryFields as unknown[] | undefined)?.length ?? 0), 0);
-    return { range: { row: -1, col: 0, rowCount: -1, colCount: this.getColumnCount() }, typeName: 'HideRowFilter',
-      dialogVisibleInfo: { sortByColor: false, filterByColor: false },
-      ...(filterItems.length ? { filterItemMap: filterItems, filteredColumns: filterItems.map((item: { index: number }) => item.index) } : {}),
-      filterButtonVisibleInfo: Object.fromEntries(Array.from({ length: this.getColumnCount() }, (_, index) => [index, true])),
-      showFilterButton: true, filteredOutRows: [], sortMap: entries.length ? { '-1': map, '-2': { ...map } } : {},
-      relatedColFilters: {}, lastGroup: false, lastGroupCount, multiSortOrder: entries.map(entry => entry.index) };
+    return _serializeSortFilter.call(sheetState(this));
   }
   /** The trial serializes built-in custom names on every TableSheet tab (probe item2b:
    *  `@` and `AutoId` with formulas relative to the sheet). They are not user names. */
   _serializeBuiltInNames(json: Record<string, unknown>): void {
-    const own = (Array.isArray(json.names) ? json.names : []) as { name?: string }[];
-    const builtIn = [
-      { name: '@', formula: `${this.name()}!A1`, row: 0, col: 0, isReadOnly: false },
-      { name: 'AutoId', formula: `MAX(OFFSET(${this.name()}!$A$1,0,COLUMN()-1,ROW()-1,1))+1`, row: 0, col: 0, isReadOnly: false },
-    ];
-    json.names = [...builtIn, ...own.filter(entry => entry.name !== '@' && entry.name !== 'AutoId')];
+    _serializeBuiltInNames.call(sheetState(this), json);
   }
   /** Built-in names arrive through worksheet JSON loading; like the trial they are not
    *  user-customizable names, so they bypass the custom-name validation. */
@@ -294,47 +117,14 @@ export class TableSheet extends Worksheet {
   }
   /** Include the bound values in workbook JSON, as well as the data-view binding. */
   _serializeBoundCells(json: Record<string, unknown>): void {
-    if (!this.view) return;
-    const writeArea = (areaName: string, area: number, rowCount: number): void => {
-      const areaJson = (json[areaName] ??= {}) as Record<string, unknown>;
-      const dataTable = (areaJson.dataTable ??= {}) as Record<string, Record<string, Record<string, unknown>>>;
-      for (let row = 0; row < rowCount; row++) {
-        for (let col = 0; col < this.getColumnCount(); col++) {
-          const value = this.getValue(row, col, area);
-          if (value === undefined || value === null) continue;
-          const cells = (dataTable[row] ??= {});
-          (cells[col] ??= {}).value = value;
-        }
-      }
-      if (!Object.keys(dataTable).length) delete areaJson.dataTable;
-    };
-    writeArea('data', 3, this.view.visibleLength());
-    writeArea('colHeaderData', 1, this.getRowCount(1));
-    const columns = this.view.getColumn() as Record<string, unknown>[];
-    const saved = (json.columns ??= []) as Record<string, unknown>[];
-    columns.forEach((column, index) => {
-      const field = column.value ?? column.name;
-      const entry = (saved[index + this.groupColumns().length] ??= {});
-      if (field !== undefined) entry.name = field;
-      if (column.caption !== undefined) entry.displayName = column.caption;
-      if (column.width !== undefined) entry.width = column.width;
-    });
+    _serializeBoundCells.call(sheetState(this), json);
   }
   private refreshTemplateRules(): void {
-    const columns = this.view?.getColumn() as Record<string, unknown>[] | undefined;
-    this.cellStates._clearOwned('template:');
-    columns?.forEach((column, index) => {
-      const field = column.value ?? column.name;
-      const entry = typeof field === 'string' ? this.templateRules.get(field) : undefined;
-      if (!entry) return;
-      const col = index + this.groupColumns().length;
-      this.cellStates._replaceOwned(`template:${field}`, new Range(0, col, this.getRowCount(), 1), entry.states);
-      for (const rule of entry.rules) rule.ranges([new Range(0, col, this.getRowCount(), 1)]);
-      for (const validator of entry.validators) this.setDataValidator(0, col, this.getRowCount(), 1, validator);
-    });
+    refreshTemplateRules.call(sheetState(this));
   }
   private refreshView(): void {
     if (!this.view) return;
+    // Without an index getColumn returns the column array, despite its public union signature.
     const columns = this.view.getColumn() as Record<string, unknown>[];
     this.setRowCount(this.view.visibleLength() + 1);
     const groupColumns = this.groupColumns();
@@ -352,7 +142,7 @@ export class TableSheet extends Worksheet {
       // own `visible` state, so trial JSON hiding a field (view columns[].visible=false,
       // probe .probe/api-sweep-item2.json) also hides the table-sheet column (trial behavior).
       const hiddenByToggle = typeof field === 'string' && this.columnVisibility.get(field) === false;
-      const hiddenInView = (typeof column.visible === 'function' ? (column.visible as () => unknown)() : column.visible) === false;
+      const hiddenInView = (typeof column.visible === 'function' ? column.visible() : column.visible) === false;
       super.setColumnVisible(actual, this.detailsVisible && !hiddenByToggle && !hiddenInView);
     });
     this.hierarchyLevels = this.view.hasHierarchy() ? this.view.hierarchyLevels() : [];
@@ -363,6 +153,7 @@ export class TableSheet extends Worksheet {
   }
   override setColumnVisible(col: number, value: boolean, area = 3): void {
     if (area === 3 && this.view) {
+      // With an index getColumn returns the corresponding column, possibly absent.
       const column = this.view.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
       const field = column?.value ?? column?.name;
       if (typeof field === 'string') this.columnVisibility.set(field, value);
@@ -372,6 +163,7 @@ export class TableSheet extends Worksheet {
   private groupColumns(): { field: string; level: number; caption: string; summary: boolean }[] {
     return this.groups.flatMap((group, level) => [
       { field: `${group.field}__${level}`, level, caption: String(group.caption ?? group.field), summary: false },
+      // Group descriptors are open records; summaryFields carries the configured formula entries.
       ...((group.summaryFields ?? []) as { formula: string }[]).map((summary, index) => ({
         field: `${summary.formula}__${index}__${group.field}__${level}`, level, caption: summary.formula, summary: true,
       })),
@@ -379,12 +171,7 @@ export class TableSheet extends Worksheet {
   }
   _groupColumnCount(): number { return this.groupColumns().length; }
   private updateGroupHeaderWidth(): void {
-    const enabled = (this.outlinePosition === 2 || this.outlinePosition === 3) && this.groups.length > 0;
-    if (enabled && this.baseRowHeaderWidth === undefined) this.baseRowHeaderWidth = this.getColumnWidth(0, 2);
-    if (this.baseRowHeaderWidth !== undefined) {
-      this.setColumnWidth(0, this.baseRowHeaderWidth + (enabled ? this.groups.length * 40 : 0), 2);
-      if (!enabled) this.baseRowHeaderWidth = undefined;
-    }
+    updateGroupHeaderWidth.call(sheetState(this));
   }
   _groupHeaderOutlineLevels(row: number): number[] {
     if (this.outlinePosition !== 2 && this.outlinePosition !== 3) return [];
@@ -438,39 +225,16 @@ export class TableSheet extends Worksheet {
     return JSON.stringify(this.groups.slice(0, level + 1).map((group, index) => data[`${group.field}__${index}`]));
   }
   private updateGroupVisibility(): void {
-    for (const row of this.hiddenGroupRows) this.setRowVisible(row, true);
-    this.hiddenGroupRows.clear();
-    if (!this.collapsedGroups.size) return;
-    const length = this.view?.visibleLength() ?? 0;
-    for (let row = 0; row < length; row++) {
-      let visible = true;
-      for (let level = 0; level < this.groups.length; level++) {
-        const key = this.groupKey(level, row);
-        if (this.collapsedGroups.has(key) && row > 0 && this.groupKey(level, row - 1) === key) visible = false;
-      }
-      if (!visible) { this.setRowVisible(row, false); this.hiddenGroupRows.add(row); }
-    }
+    updateGroupVisibility.call(sheetState(this));
   }
   private updateHierarchyVisibility(): void {
-    for (const row of this.hiddenHierarchyRows) {
-      if (!this.hiddenGroupRows.has(row)) this.setRowVisible(row, true);
-    }
-    this.hiddenHierarchyRows.clear();
-    const levels = this.hierarchyLevels;
-    const collapsedLevels: number[] = [];
-    levels.forEach((level, row) => {
-      while (collapsedLevels.length && collapsedLevels[collapsedLevels.length - 1]! >= level) collapsedLevels.pop();
-      if (collapsedLevels.length) {
-        this.setRowVisible(row, false);
-        this.hiddenHierarchyRows.add(row);
-      }
-      const item = this.view?.hierarchyRow(row);
-      if (item && this.collapsedHierarchy.has(item)) collapsedLevels.push(level);
-    });
+    updateHierarchyVisibility.call(sheetState(this));
   }
   _hierarchyOutline(row: number, col: number): { offset: number; hasChildren: boolean; collapsed: boolean } | undefined {
+    // An indexed lookup returns one column; the public getColumn signature is a union.
     const column = this.view?.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
     const schemaOutline = this.view?.hierarchyOutlineColumn();
+    // A lookup without an index returns the column array.
     const columns = this.view?.getColumn() as Record<string, unknown>[] | undefined;
     const hasViewOutline = columns?.some(item => !!item.outlineColumn);
     const outlined = column?.outlineColumn || (!hasViewOutline && schemaOutline && (column?.value ?? column?.name) === schemaOutline);
@@ -498,20 +262,10 @@ export class TableSheet extends Worksheet {
   moveUp(row: number): void { this.editHierarchy('up', row); }
   moveDown(row: number): void { this.editHierarchy('down', row); }
   private editHierarchy(operation: string, row: number, data?: Record<string, unknown>, withChildren = true): void {
-    // Trial gate (.probe/api-sweep-item4d/e/f.json): with no outline column in the bound
-    // view, promote/demote leave the table untouched on the trial (same data in/out);
-    // inserts and moves run regardless. With an outlineColumn anywhere in the view the
-    // trial executes and matches the semantics implemented here.
-    if ((operation === 'promote' || operation === 'demote') && !this._hasOutlineColumn()) return;
-    this.view?.hierarchyEdit(operation, row, data, withChildren);
-    this.refreshView();
+    editHierarchy.call(sheetState(this), operation, row, data, withChildren);
   }
   private _hasOutlineColumn(): boolean {
-    const view = this.view;
-    if (!view) return false;
-    if (view.hierarchyOutlineColumn()) return true;
-    const columns = view.getColumn() as Record<string, unknown>[] | undefined;
-    return !!columns?.some(column => !!column.outlineColumn);
+    return _hasOutlineColumn.call(sheetState(this));
   }
   collapseAllHierarchyLevels(): void {
     this.expandHierarchyLevel(0);
@@ -522,13 +276,7 @@ export class TableSheet extends Worksheet {
     this._invalidate();
   }
   expandHierarchyLevel(level: number): void {
-    this.collapsedHierarchy.clear();
-    this.hierarchyLevels.forEach((depth, row) => {
-      const item = this.view?.hierarchyRow(row);
-      if (item && depth >= Math.max(0, level)) this.collapsedHierarchy.add(item);
-    });
-    this.updateHierarchyVisibility();
-    this._invalidate();
+    expandHierarchyLevel.call(sheetState(this), level);
   }
   override getValue(row: number, col: number, area = 3, valueType = 0): unknown {
     if (area === 1 && this.freeHeader && row < this.freeHeader.getRowCount()) {
@@ -543,6 +291,7 @@ export class TableSheet extends Worksheet {
       if (row > 0 && this.groupKey(groupColumn.level, row) === this.groupKey(groupColumn.level, row - 1)) return undefined;
       return this.view.getRowData(row)[groupColumn.field];
     }
+    // The indexed form returns one column, possibly absent.
     const column = this.view.getColumn(col - groupColumns.length) as Record<string, unknown> | undefined;
     if (area === 1) return column?.caption ?? column?.value ?? column?.name;
     if (area === 2) return row === this.view.visibleLength() ? "*" : "";
@@ -589,6 +338,7 @@ export class TableSheet extends Worksheet {
         if (whole) Object.assign(style, whole);
         if (stripe) Object.assign(style, stripe);
       }
+      // An indexed lookup returns one column; the public getColumn signature is a union.
       const column = this.view?.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
       const field = column?.value ?? column?.name;
       if (typeof field === 'string') Object.assign(style, this.templateStyles.get(field));
@@ -601,6 +351,7 @@ export class TableSheet extends Worksheet {
   }
   override setValue(row: number, col: number, value: unknown, area = 3, ignoreRecalc = false): void {
     if (!this.view || area !== 3) return super.setValue(row, col, value, area, ignoreRecalc);
+    // The indexed form returns one column, possibly absent.
     const column = this.view.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
     const field = column?.value ?? column?.name;
     if (typeof field === 'string' && !column?.readonly) {
@@ -664,6 +415,7 @@ export class TableSheet extends Worksheet {
   _executeRowAction(row: number, index: number): boolean {
     const action = this._rowAction(row, index);
     if (!action?.command) return false;
+    // Worksheet exposes only WorkbookHost; the attached workbook supplies the command manager.
     const workbook = this.getParent() as Workbook | undefined;
     return workbook?.commandManager().execute({ cmd: action.command, sheetName: this.name(), row }) ?? false;
   }
@@ -672,20 +424,7 @@ export class TableSheet extends Worksheet {
   }
   getTableTheme(): TableTheme { return this.tableTheme; }
   sort(sorts?: SortInfo[]): SortInfo[] {
-    if (sorts) {
-      const workbook = this.getParent() as Workbook | undefined;
-      this.sorts = sorts.map(sort => ({ ...sort }));
-      this.view?.sort(sorts.map(sort => {
-        const custom = typeof sort.compare === 'string'
-          ? workbook?.getCustomFunction(sort.compare) as { evaluate: (...args: unknown[]) => unknown } | undefined
-          : undefined;
-        const compare = custom ? (a: unknown, b: unknown, ascending: boolean) => Number(custom.evaluate(a, b, ascending))
-          : typeof sort.compare === 'function' ? sort.compare : undefined;
-        return { ...sort, compare };
-      }));
-      this.refreshView();
-    }
-    return this.sorts.map(sort => ({ ...sort }));
+    return sort.call(sheetState(this), sorts);
   }
   removeSort(): void { this.sort([]); }
   // TASK 97 TS-1: restore a serialized sort spec WITHOUT reordering the rows.
@@ -712,21 +451,10 @@ export class TableSheet extends Worksheet {
     for (const listener of this.viewListeners) listener();
   }
   expandGroup(field: string, expand: boolean): void {
-    const level = this.groups.findIndex(group => group.field === field);
-    if (level < 0 || !this.view) return;
-    for (let row = 0; row < this.view.visibleLength(); row++) {
-      const key = this.groupKey(level, row);
-      if (expand) this.collapsedGroups.delete(key); else this.collapsedGroups.add(key);
-    }
-    this.updateGroupVisibility();
-    this.updateHierarchyVisibility();
+    expandGroup.call(sheetState(this), field, expand);
   }
   expandGroupItem(level: number, index: number, expand: boolean): void {
-    if (!this.view || level < 0 || level >= this.groups.length || index < 0 || index >= this.view.visibleLength()) return;
-    const key = this.groupKey(level, index);
-    if (expand) this.collapsedGroups.delete(key); else this.collapsedGroups.add(key);
-    this.updateGroupVisibility();
-    this.updateHierarchyVisibility();
+    expandGroupItem.call(sheetState(this), level, index, expand);
   }
   groupOutlinePosition(value?: number): number {
     if (value !== undefined) {
@@ -754,41 +482,7 @@ export class TableSheet extends Worksheet {
     return count;
   }
   filter(filters?: FilterInfo[]): FilterInfo[] {
-    if (filters) {
-      this.filters = filters.map(filter => ({ ...filter,
-        ...(filter.values ? { values: filter.values.map(item => ({ ...item, type: item.type ?? 'value' })) } : {}),
-        ...(filter.paths ? { paths: filter.paths.map(item => ({ ...item, type: item.type ?? 'value' })) } : {}) }));
-      this.view?.setSheetFilters(this.filters.map(filter => {
-        let previousLeaves: unknown[][] | undefined;
-        let validPaths: unknown[][] = [];
-        const matchesPath = (path: unknown[], leaves: unknown[][]): boolean => {
-          if (leaves !== previousLeaves) {
-            previousLeaves = leaves;
-            validPaths = (filter.paths ?? []).map(item => item.path).filter(candidate => candidate.length === 0
-              || leaves.some(leaf => leaf.length === candidate.length
-                && leaf.every((part, index) => Object.is(part, candidate[index]))));
-          }
-          return validPaths.some(candidate => candidate.length === 0 || (candidate.length >= path.length
-            && path.every((part, index) => Object.is(part, candidate[index]))));
-        };
-        return {
-        field: filter.field,
-        hierarchy: !!filter.paths,
-        matches: (value: unknown, path: unknown[], leafPaths: unknown[][]) => filter.paths
-          ? matchesPath(path, leafPaths)
-          : filter.condition
-          ? (typeof (filter.condition as { evaluate?: unknown }).evaluate === 'function'
-            ? (filter.condition as { evaluate: (sheet: Worksheet, row: number, col: number, value: unknown) => boolean })
-              .evaluate(this, 0, 0, value)
-            : matchesPlainCondition(value, filter.condition as Record<string, unknown>))
-          : !!filter.values?.some(item => item.type === 'blank' ? value == null || value === ''
-            : item.type === 'date' && value instanceof Date ? value.getTime() === new Date(String(item.value)).getTime()
-              : Object.is(item.value, value)),
-        };
-      }));
-      this.refreshView();
-    }
-    return this.filters;
+    return filter.call(sheetState(this), filters);
   }
   removeFilter(): void { this.filter([]); }
 }
@@ -803,14 +497,18 @@ Object.defineProperty(TableSheet.prototype, 'currentTheme', {
  * echo -1 and pagination keeps the full bound range), while the worksheet variant
  * persists them as the Print_Area defined name. Our TableSheet mirrors the trial.
  */
+// The wrapper forwards both printInfo overloads through one implementation signature.
 const worksheetPrintInfo = Worksheet.prototype.printInfo as (this: TableSheet, value?: unknown) => unknown;
 function tableSheetPrintInfo(this: TableSheet, value?: unknown): unknown {
   const info = worksheetPrintInfo.call(this, value);
-  if (info && typeof info === 'object' && typeof (info as Record<string, unknown>).fitPagesWide === 'function'
-    && !(info as Record<string, unknown>).__tableSheetPrintArea) {
-    (info as Record<string, unknown>).__tableSheetPrintArea = true;
-    for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'])
-      (info as Record<string, (...args: unknown[]) => unknown>)[key] = (arg?: unknown) => (arg === undefined ? -1 : info);
+  if (info && typeof info === 'object') {
+    // The wrapper detects the PrintInfo shape and stores its own marker and method overrides.
+    const printSettings = info as Record<string, unknown>;
+    if (typeof printSettings.fitPagesWide === 'function' && !printSettings.__tableSheetPrintArea) {
+      printSettings.__tableSheetPrintArea = true;
+      for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'])
+        printSettings[key] = (arg?: unknown) => (arg === undefined ? -1 : info);
+    }
   }
   return info;
 }
@@ -832,3 +530,6 @@ ownMembers(
   'rowActionOptions', 'saveRow', 'setDataView', 'setDefaultRowHeight', 'sort', 'submitChanges',
   'togglePinnedColumns', 'togglePinnedRows',
 );
+
+export { isDefaultRowActionOptions, tableViewStyleRules, tableSheetDefaultOptions } from './sheet-defaults.ts';
+export { matchesPlainCondition } from './filter-condition.ts';

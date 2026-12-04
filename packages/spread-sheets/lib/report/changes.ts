@@ -1,36 +1,10 @@
-export type Field = { dbColumnName: string; formula: string; isPrimary?: boolean };
-export type Rule = { name: string; tableName: string; fields: Field[]; includeUnmodified?: boolean;
-  skipRecordWithEmptyValue?: boolean };
-export type FieldInfo = { state: 'normal' | 'new' | 'updated'; row: number; col: number; oldValue?: unknown };
-export type RecordInfo = { entity: Record<string, unknown>; info: Record<string, FieldInfo> };
-export type Change = { records: RecordInfo[]; deleteRecords: RecordInfo[]; rule: Rule };
-export type Cell = { field: string; row: number; col: number; value: unknown };
-/**
- * How the trial binds a report row to a data record (TASK 48 probes `report-entry-probe`):
- * - `cells` resolves every requested field to the cell that carries the row's record value:
- *   the row's own instance cell, or - for a blank inserted row and for rows covered by a group
- *   span - the covering group header. A blank pending row keeps its own empty cell for a
- *   non-primary field (reported with state `new`) but falls back to the covering header for a
- *   primary field, never to the nearest plain record cell above.
- * - `covering` holds the primary values resolved from above: the group block the record writes
- *   into (a pending insert inside a group block belongs to that group).
- * - `dataIndex` is the index of the data record the row displays in the sheet's data order
- *   (filled instance rows at or above the row).
- */
-export type RecordRef = { anchor: number; pendingNew: boolean; cells: Cell[]; covering: Map<string, unknown>;
-  dataIndex: number };
-type Sheet = { getValue(row: number, col: number): unknown; setValue(row: number, col: number, value: unknown): void;
-  /** Report rows that display a data record (the generated cells of every bound vertical field). */
-  boundDataRows(): number[] };
-export type ResolveRecord = (row: number, fields: Field[], forDelete: boolean) => RecordRef | undefined;
-export type TableRows = () => Record<string, unknown>[];
-type Pending = { row: number; col: number; dropped: boolean };
-type Claim = { rule: string; primaries: { name: string; value: unknown; row: number; col: number }[];
-  sig: string; target: number };
-
-const empty = (value: unknown): boolean => value === null || value === undefined || value === '';
-const sigOf = (values: Map<string, unknown>): string =>
-  [...values].map(([name, value]) => `${name}=${JSON.stringify(value)}`).join('&');
+import type { Field, Rule, Change, Cell, Sheet, ResolveRecord, TableRows, Pending, Claim } from './change-types.ts';
+import { changeState } from './change-state.ts';
+import { primaryValues, recordCells } from './change-values.ts';
+import { removeRecord, deleteClaims } from './change-remove.ts';
+import { collectChanges } from './change-collect.ts';
+import { shiftChanges } from './change-shift.ts';
+export type { Field, Rule, FieldInfo, RecordInfo, Change, Cell, RecordRef, ResolveRecord, TableRows } from './change-types.ts';
 
 /**
  * The data-entry change set of a report sheet (TASK 48, trial probes e1..e12/ed1..ed9):
@@ -86,63 +60,7 @@ export class ReportChanges {
     this.pendings.push({ row, col, dropped: false });
   }
   remove(row: number, col: number, tableRows: TableRows): void {
-    const pending = this.pendings.find(item => item.row === row && !item.dropped);
-    if (pending) {
-      // Deleting the blank row itself discards the pending record and its edits (trial ed1/e4).
-      pending.dropped = true;
-      this.dropEditedCells(row);
-    } else {
-      const rules = (this.rules() ?? []) as Rule[];
-      const claims: Claim[] = [];
-      for (const rule of rules) {
-        const primaries: { name: string; value: unknown; row: number; col: number }[] = [];
-        for (const field of rule.fields.filter(item => item.isPrimary)) {
-          const ref = this.resolve?.(row, [field], true);
-          const cell = ref?.cells.find(item => item.field === field.dbColumnName) ?? ref?.cells[0];
-          if (!cell || !ref) continue;
-          const value = !empty(cell.value) ? cell.value : ref.covering.get(field.dbColumnName);
-          if (!empty(value)) primaries.push({ name: field.dbColumnName, value, row: cell.row, col: cell.col });
-        }
-        if (!primaries.length) continue;
-        const sig = sigOf(new Map(primaries.map(item => [item.name, item.value])));
-        if (claims.some(claim => claim.rule === rule.name && claim.sig === sig)) continue;
-        const ref = this.resolve?.(row, rule.fields, true);
-        claims.push({ rule: rule.name, primaries, sig, target: ref?.dataIndex ?? row });
-      }
-      const taken = new Set<number>();
-      for (const claim of claims) {
-        const match = tableRows().map((row2, index) => ({ row2, index })).find(entry =>
-          !taken.has(entry.index) && claim.primaries.every(primary => Object.is(entry.row2[primary.name], primary.value)));
-        claim.target = match ? match.index : claim.target;
-        taken.add(claim.target);
-      }
-      // Cancel rule (trial e11/ed5/ed6): another live record already claiming the same primary
-      // values wins, and this delete is discarded.
-      const sigs = new Map<string, Set<string>>();
-      const addSigs = (at: number): void => {
-        for (const rule of rules) {
-          const values = this.primaryValues(at, rule);
-          if (!values.size) continue;
-          const set = sigs.get(rule.name) ?? new Set<string>();
-          set.add(sigOf(values));
-          sigs.set(rule.name, set);
-        }
-      };
-      for (const item of this.pendings) if (!item.dropped && item.row !== row) addSigs(item.row);
-      for (const edited of this.editedRows()) if (edited !== row) addSigs(edited);
-      const kept = claims.filter(claim => !sigs.get(claim.rule)?.has(claim.sig));
-      // Cancel rule (trial e3/ed9): with a claim kept for a rule, an edited pending insert that
-      // resolves no primary value of that rule cancels out with the deleted record it filled in.
-      if (kept.length) for (const item of this.pendings) {
-        if (item.dropped || item.row === row || !this.rowEdited(item.row)) continue;
-        if (kept.some(claim => !this.primaryValues(item.row, rules.find(rule => rule.name === claim.rule)!).size)) {
-          item.dropped = true;
-          this.dropEditedCells(item.row);
-        }
-      }
-      this.deletes.push(...kept);
-    }
-    this.shift(row, -1);
+    removeRecord.call(changeState(this), row, col, tableRows);
   }
   /**
    * The rule's primary values a report row resolves (own cell first, else the covering group
@@ -150,18 +68,7 @@ export class ReportChanges {
    * no claim on any data record).
    */
   private primaryValues(row: number, rule: Rule): Map<string, unknown> {
-    const values = new Map<string, unknown>();
-    const fields = rule.fields.filter(field => field.isPrimary);
-    if (!fields.length || !this.resolve) return values;
-    const ref = this.resolve(row, fields, false);
-    if (!ref) return values;
-    for (const field of fields) {
-      const cell = ref.cells.find(item => item.field === field.dbColumnName);
-      const value = cell && !empty(cell.value) ? cell.value : ref.covering.get(field.dbColumnName);
-      if (!cell || empty(value)) return new Map();
-      values.set(field.dbColumnName, value);
-    }
-    return values;
+    return primaryValues.call(changeState(this), row, rule);
   }
   private editedRows(): number[] {
     return [...new Set([...this.originals.keys()].map(key => Number(key.split(',')[0])))].sort((a, b) => a - b);
@@ -173,31 +80,10 @@ export class ReportChanges {
     for (const key of [...this.originals.keys()]) if (Number(key.split(',')[0]) === row) this.originals.delete(key);
   }
   private recordCells(row: number, fields: Field[]): Map<string, Cell> {
-    const resolved = new Map<string, Cell>();
-    if (this.resolve) {
-      const ref = this.resolve(row, fields, false);
-      if (ref) for (const cell of ref.cells) resolved.set(cell.field, cell);
-    }
-    if (!resolved.size) {
-      for (const field of fields) {
-        const pos = address(field.formula);
-        if (!pos) continue; // an expression formula binds no report cell (trial e14)
-        resolved.set(field.dbColumnName, { field: field.dbColumnName, row, col: pos[1], value: this.sheet.getValue(row, pos[1]) });
-      }
-    }
-    return resolved;
+    return recordCells.call(changeState(this), row, fields);
   }
   private shift(row: number, delta: 1 | -1): void {
-    const originals = new Map<string, unknown>();
-    for (const [key, value] of this.originals) {
-      const [r, c] = key.split(',').map(Number) as [number, number];
-      if (delta === -1 && r === row) continue;
-      originals.set(`${r >= row ? r + delta : r},${c}`, value);
-    }
-    this.originals = originals;
-    const map = (value: number): number => (delta === -1 && value === row ? -1 : value >= row ? value + delta : value);
-    for (const pending of this.pendings) pending.row = pending.row >= 0 ? map(pending.row) : pending.row;
-    this.pendings = this.pendings.filter(pending => pending.row >= 0);
+    shiftChanges.call(changeState(this), row, delta);
   }
   /**
    * Table row indexes the recorded deletes remove, resolved against the live table rows in
@@ -205,75 +91,10 @@ export class ReportChanges {
    * (trial), falling back to the record index captured when the click happened.
    */
   deleteClaims(tableRows: Record<string, unknown>[]): number[] {
-    const taken = new Set<number>();
-    for (const claim of this.deletes) {
-      const match = tableRows.map((row, index) => ({ row, index })).find(entry => !taken.has(entry.index) &&
-        claim.primaries.every(primary => Object.is(entry.row[primary.name], primary.value)));
-      taken.add(match ? match.index : claim.target);
-    }
-    return [...taken].filter(index => index >= 0 && index < tableRows.length).sort((a, b) => b - a);
+    return deleteClaims.call(changeState(this), tableRows);
   }
   get(): Change[] {
-    return ((this.rules() ?? []) as Rule[]).map(rule => {
-      const records = new Map<string, RecordInfo>();
-      const claimed = new Set<string>();
-      const rows = new Set<number>(this.editedRows());
-      for (const item of this.pendings)
-        if (!item.dropped && this.primaryValues(item.row, rule).size) rows.add(item.row);
-      if (rule.includeUnmodified) for (const row of this.sheet.boundDataRows()) rows.add(row);
-      for (const row of [...rows].sort((a, b) => a - b)) {
-        const pendingNew = this.pendings.some(item => item.row === row && !item.dropped);
-        const resolved = this.recordCells(row, rule.fields);
-        const primaries = this.primaryValues(row, rule);
-        const sig = primaries.size ? sigOf(primaries) : undefined;
-        const changed = [...resolved.values()].some(cell => this.originals.has(`${cell.row},${cell.col}`));
-        // A pending insert binds no data record until it resolves every primary value (trial e3/e12).
-        if (pendingNew && !sig) continue;
-        if (!changed && !rule.includeUnmodified && !(pendingNew && sig)) continue;
-        if (sig) {
-          if (claimed.has(sig)) continue;
-          claimed.add(sig);
-        }
-        const entity: Record<string, unknown> = {};
-        const info: Record<string, FieldInfo> = {};
-        let hasEmpty = false;
-        for (const field of rule.fields) {
-          const cell = resolved.get(field.dbColumnName);
-          if (!cell) continue;
-          const cellKey = `${cell.row},${cell.col}`;
-          const changedCell = this.originals.has(cellKey);
-          const own = cell.row === row;
-          const state: FieldInfo['state'] =
-            changedCell ? 'updated' : pendingNew && own && empty(cell.value) ? 'new' : 'normal';
-          if (empty(cell.value)) hasEmpty = true;
-          if (!empty(cell.value) || changedCell) entity[field.dbColumnName] = cell.value;
-          const previous = changedCell ? this.originals.get(cellKey) : undefined;
-          info[field.dbColumnName] = {
-            ...(changedCell && !empty(previous) ? { oldValue: previous } : {}),
-            state, row: cell.row, col: cell.col,
-          };
-        }
-        if (rule.skipRecordWithEmptyValue && hasEmpty) continue;
-        if (Object.keys(info).length) records.set(sig ?? `row:${row}`, { entity, info });
-      }
-      const deleteRecords: RecordInfo[] = this.deletes.filter(claim => claim.rule === rule.name).map(claim => {
-        const entity: Record<string, unknown> = {};
-        const info: Record<string, FieldInfo> = {};
-        for (const primary of claim.primaries) {
-          entity[primary.name] = primary.value;
-          info[primary.name] = { state: 'normal', row: primary.row, col: primary.col };
-        }
-        return { entity, info };
-      });
-      return { records: [...records.values()], deleteRecords, rule };
-    });
+    return collectChanges.call(changeState(this));
   }
   isDirty(): boolean { return this.get().some(change => change.records.length > 0 || change.deleteRecords.length > 0); }
-}
-
-function address(formula: string): [number, number] | undefined {
-  const match = /^\$?([A-Z]+)\$?(\d+)$/i.exec(formula);
-  if (!match) return undefined;
-  const col = [...match[1]!.toUpperCase()].reduce((sum, char) => sum * 26 + char.charCodeAt(0) - 64, 0) - 1;
-  return [Number(match[2]) - 1, col];
 }

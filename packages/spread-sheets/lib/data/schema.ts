@@ -1,6 +1,6 @@
 import { notImplemented } from '../not-implemented.ts';
 
-type SchemaColumn = { [key: string]: unknown };
+interface SchemaColumn { [key: string]: unknown }
 
 function parseDate(value: string, pattern: string): Date {
   const tokens = pattern.match(/yyyy|MM|dd|hh|HH|mm|ss|000/g);
@@ -23,6 +23,7 @@ export function convertSchemaValue(raw: unknown, column: SchemaColumn): unknown 
     }
     case 'string': return String(raw);
     case 'boolean': return pattern ? String(raw) === pattern.split('|')[0] : Boolean(raw);
+    // Date's runtime coercion handles schema values beyond its constructor overloads; keep it unchanged.
     case 'date': return pattern && typeof raw === 'string' ? parseDate(raw, pattern) : new Date(raw as string | number);
     case 'object':
     case 'array': {

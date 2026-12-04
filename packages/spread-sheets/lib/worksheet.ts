@@ -23,7 +23,6 @@ import { autoMerge as autoMergeImpl, type AutoMergeInfo } from './auto-merge.ts'
 import { fillAuto as fillAutoImpl } from './fill-auto.ts';
 import { CellRange } from './range.ts';
 import { applyNamedCellTemplateAddress } from './named-cell-templates.ts';
-import type { NamedCellTemplatesManager } from './named-cell-templates.ts';
 import type { CellsInfo, FormulaInfo } from './calc/engine-introspect.ts';
 import { SearchCondition, SearchResult, searchSheet } from './search.ts';
 import { EventHub, type EventHandler, type EventInfo } from './events.ts';
@@ -33,13 +32,12 @@ import { ThreadedCommentManager } from './threaded-comments.ts';
 import { TableManager } from './features/tables.ts';
 import { DataRangeManager } from './features/data-ranges.ts';
 import { OutlineColumn } from './features/outline-column.ts';
-import type { ScenarioManager } from './features/scenarios.ts';
 import { ConditionalFormats } from './features/conditional-formatting.ts';
 import { CellStateManager } from './features/cell-state.ts';
 import { DefaultDataValidator } from './features/data-validation.ts';
 import { Outline } from './features/outlines.ts';
 import { defaultCellType } from './features/cell-types.ts';
-import { RowFilterBase, sortRange as sortRangeImpl } from './features/filters.ts';
+import { RowFilterBase } from './features/filters.ts';
 import { usedRange } from './features/used-range.ts';
 import { getCsv as getCsvImpl, setCsv as setCsvImpl } from './csv.ts';
 import {
@@ -53,7 +51,6 @@ import {
   hitTest as hitTestImpl,
   isEditing as isEditingImpl,
   isSelected as isSelectedImpl,
-  noteSortRange,
   nextSheetToken,
   reset as resetSheet,
   setEditorStatus as setEditorStatusImpl,
@@ -68,10 +65,10 @@ import { Theme, type ThemeValue } from './themes.ts';
 import type { ICalcEngine } from './calc.ts';
 import { type JsonRecord } from './serialization.ts';
 import worksheetDefaults from './worksheet-defaults.json';
-import { type AreaData, type CellData, type DirtyCell, type LiveWorkbookOptions, type SerializationOptions, type WorksheetOptions, Batching, coordinate } from './sheet-common.ts';
-import { worksheetFromJSON, worksheetToJSON } from './sheet-serialization.ts';
+import { type AreaData, type CellData, type DirtyCell, type SerializationOptions, type WorksheetOptions, Batching, coordinate } from './sheet-common.ts';
+import { worksheetToJSON } from './sheet-serialization.ts';
 import { _arrayFormula, _attach, _autoExpandTables, area as areaImpl, _defaultSheetSettings, _defaultsProxy, _fastValue, _flushPaint, _getFormula, _getValue, _invalidatingProxy, _isEditableCell, _isFreshHyperlink, _isSelectableCell, _onInvalidate, _resumeWorkbookCalc, _setCalculatedValue, _setCalcEngine, _setValue, _setFormulaText, _tag, _translateFormula, _usedRange, _viewCellStore, a1Cell, addCustomFunction, addCustomName, addNamedStyle, axisChanged, axisInfo, bindColumns, cell, changed, clearCustomFunctions, clearCustomNames, clearPendingChanges, ensure, flushCalc, markDirty, prune, getArray, getCell, getCustomFunction, getCustomName, getDependents, getDirtyCells, getFormulaInformation, getHyperlink, getNamedStyle, getNamedStyles, getPrecedents, getRange, getSpan, getSpans, getText, hasPassword, hasPendingChanges, invalidateLayout, isDirty, isDirtySuspended, isPaintSuspended, loadBinding, name, getParent, protect, queueCalc, recalcAll, removeCustomFunction, removeCustomName, resumeCalcService, resumePaint, removeNamedStyle, repaint, rowFilter, setArray, setArrayFormula, setDataSource, setFormula, setHyperlink, setText, resumeDirty, suspendCalcService, suspendDirty, suspendPaint, unprotect } from './sheet-cells.ts';
-import { _setDataValidator, _setStyleProperty, _setValidatorRecord, _tableStyleAt, _themeFontRaw, fillStyleRecord, getActualStyle, getAltText, getBindingPath, getCellType, getCellStyleRecord, getDataValidator, getDefaultStyle, getDefaultValue, getFormatter, getStyle, getStyleName as getStyleNameImpl, getTag, isValid, materializeEditStyle, setAltText, setCellStyleRecord, setCellType, setDefaultStyle, setDefaultValue, setFormatter, setStyle, setStyleName, setTag } from './sheet-styles.ts';
+import { _setDataValidator, _setStyleProperty, _setValidatorRecord, _tableStyleAt, _themeFontRaw, fillStyleRecord, getActualStyle, getAltText, getBindingPath, getCellType, getCellStyleRecord, getDataValidator, getDefaultStyle, getDefaultValue, getFormatter, getStyle, getStyleName as getStyleNameImpl, getTag, isValid, materializeEditStyle, setAltText, setCellStyleRecord, setCellType, setDefaultStyle, setDefaultValue, setFormatter, setStyleName, setTag } from './sheet-styles.ts';
 import { getActiveCalcLanguagePackage } from './calc/language-packages.ts';
 import { localizeFormulaText } from './calc/parser.ts';
 import { addSpan, autoFitColumn, autoFitRow, axisMetadata, frozenColumnCount, frozenRowCount, frozenTrailingColumnCount, frozenTrailingRowCount, getCellRect, measureContext, removeSpan, setAxisMetadata, setDimension, _columnCount, _outlineGutters, _rowCount, _setColumnVisible, _setRowVisible } from './sheet-layout.ts';
@@ -79,52 +76,16 @@ import { _backgroundImageJSON, _clearPrintAreaName, _manualPageBreaks, _pageBrea
 import { _clipboardMode, _clipboardSource, _setUserSelections, addSelection, clearSelection, getActiveColumnIndex, getActiveRowIndex, getSelections, moveUserActiveCell, setActiveCell, setSelection, updateSelections } from './sheet-selection.ts';
 import { clearRange, resizeAxis, shiftAxis, shiftAxisBand, snapshotRanges, transferRange } from './sheet-shifts.ts';
 import { instanceProperties } from './not-implemented.ts';
+import type { WorkbookHost } from './worksheet/workbook-host.ts';
+import { setWorksheetStyle, setWorksheetStyleRecord } from './worksheet/style-assignment.ts';
+import { openDefaultNodes, notifyTablesChanged, loadWorksheetJSON } from './worksheet/lifecycle.ts';
+import { startWorksheetEdit, endWorksheetEdit } from './worksheet/editing.ts';
+import { sortWorksheetRange } from './worksheet/sorting.ts';
 
 const { SheetArea, ValueType, EditorStatus } = GC.Spread.Sheets;
 const VIEW = SheetArea.viewport;
 
-/**
- * The structural surface of `Workbook` that `Worksheet` uses through its
- * parent link. Declared here (instead of importing `workbook.ts`) so the
- * dependency between the two classes stays one-directional: `workbook.ts`
- * imports `Worksheet`, `worksheet.ts` imports nothing from `workbook.ts`.
- * `Workbook` satisfies this interface structurally (checked where it passes
- * itself to `sheet._attach(this)`).
- */
-export interface WorkbookHost {
-  options: LiveWorkbookOptions;
-  /** Workbook display name (used by the print pipeline for `&D`-style fields). */
-  name: string;
-  /** Attached sheets in tab order (read-only view; the workbook owns the array). */
-  readonly sheets: readonly Worksheet[];
-  _renderer(): WorkbookRenderer | undefined;
-  _calcEngine(): ICalcEngine | undefined;
-  getActiveSheet(): Worksheet;
-  getSheetFromName(name: string): Worksheet;
-  getSheetIndex(name: string): number;
-  getNamedStyle(name: string): Style;
-  /** True while the scenario manager is capturing value writes (hot-path flag). */
-  _scenariosCapturing: boolean;
-  /** @internal Pivot slicer caches restored before their pivot tables exist; applied at the end of the load. */
-  _pendingPivotSlicerCaches?: unknown[];
-  /** @internal Set by `Workbook.fromJSON` while the workbook is rebuilt (TASK 128). */
-  _jsonLoading?: boolean;
-  invalidateLayout(): void;
-  repaint(): void;
-  isPaintSuspended(): boolean;
-  _isCalcSuspended(): boolean;
-  _emit(type: string, info: EventInfo): void;
-  _hasEvent(type: string): boolean;
-  _isEventSuspended(): boolean;
-  _isUndoing(): boolean;
-  /** Workbook scenarios (scenario capture hooks on the value path). */
-  readonly scenarioManager: ScenarioManager;
-  /** Workbook named cell templates (`applyNamedCellTemplate` source, TASK 105). */
-  readonly namedCellTemplates: NamedCellTemplatesManager;
-  /** Collaboration recorder hook (`Workbook.collaboration`, TASK 44 item 4). */
-  collaboration?: { _recordValue(sheetName: string, row: number, col: number, value: unknown): void } | undefined;
-  destroy(): void;
-}
+export type { WorkbookHost } from './worksheet/workbook-host.ts';
 
 export class Worksheet {
   readonly floatingObjects = new FloatingObjectCollection(this);
@@ -240,11 +201,7 @@ export class Worksheet {
    *  a `fromJSON` data-block suppression (`omitDefaultNode`, TASK 139 `g4.fromJSON_api`) — on the
    *  trial the built-in default records reappear once the replaced sheet has been opened. */
   _openDefaultNodes(): void {
-    this._defaultNodeRealized = true;
-    for (const area of [VIEW, SheetArea.rowHeader, SheetArea.colHeader]) {
-      const data = this.area(area) as { omitDefaultNode?: boolean };
-      if (data && data.omitDefaultNode) delete data.omitDefaultNode;
-    }
+    openDefaultNodes(this);
   }
   _defaultNodeRealized = false;
   /** TASK 134: cheap gate for the array-range structural guard (`_intersectsArray`). */
@@ -309,6 +266,7 @@ export class Worksheet {
   name(): string;
   name(value: string): this;
   name(value?: string): string | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return name(this, value) as string | this;
   }
   viewCellStore?: CellStore<CellData>;
@@ -349,13 +307,13 @@ export class Worksheet {
     setText(this, row, col, value, area);
   }
   getFormula(row: number, col: number, area = VIEW): string | null {
-    const raw = _getFormula(this, row, col, area);
-    if (raw === null) return raw;
+    const canonicalFormula = _getFormula(this, row, col, area);
+    if (canonicalFormula === null) return canonicalFormula;
     // TASK 89: with an active calc language package this is the localized DISPLAY form
     // (editor/formula bar/showFormulas read it); storage, toJSON and XLSX stay canonical.
     const language = getActiveCalcLanguagePackage();
-    if (!language) return raw;
-    return localizeFormulaText(raw, language, this.calcEngine?.isR1C1?.() ?? false);
+    if (!language) return canonicalFormula;
+    return localizeFormulaText(canonicalFormula, language, this.calcEngine?.isR1C1?.() ?? false);
   }
   /** The cell's STORED canonical (English) formula — internal machinery, never display text. */
   _getFormula(row: number, col: number, area = VIEW): string | null {
@@ -424,7 +382,10 @@ export class Worksheet {
   flushCalc(all = false): void {
     flushCalc(this, all);
   }
-  getDataSource(): Record<string, unknown>[] | CellBindingSource | null { return this.cellSource ?? this.source ?? (this.objectSource as Record<string, unknown>[] | undefined) ?? null; }
+  getDataSource(): Record<string, unknown>[] | CellBindingSource | null {
+    // Object binding can store a plain object; preserve the public array-shaped signature and original object identity.
+    return this.cellSource ?? this.source ?? (this.objectSource as Record<string, unknown>[] | undefined) ?? null;
+  }
   setDataSource(data: Record<string, unknown>[] | CellBindingSource | null, reset?: boolean): void {
     // Pass the raw option through: the trial distinguishes an omitted `reset` from
     // an explicit `true` (TASK 132 probes `t132-x1` vs `t132-y1`).
@@ -457,19 +418,7 @@ export class Worksheet {
     return getStyle(this, row, col, area);
   }
   setStyle(row: number, col: number, style: Style | null, area = VIEW): void {
-    // TASK 134 (battery 3 `namedApply.viaString`): the trial accepts the NAME of a registered
-    // named style — `setStyle(r, c, 'NS2')` stores the named-style reference, and reading the
-    // cell answers a style carrying the name (with the named style's own properties).
-    if (typeof style === 'string') {
-      const named =
-        getNamedStyle(this, style) ??
-        (this.parent && typeof (this.parent as { getNamedStyle?: (n: string) => Style }).getNamedStyle === 'function'
-          ? (this.parent as { getNamedStyle: (n: string) => Style }).getNamedStyle(style)
-          : undefined);
-      if (named) setStyleName(this, row, col, style, area);
-      return;
-    }
-    setStyle(this, row, col, style, area);
+    setWorksheetStyle(this, row, col, style, area);
   }
   /**
    * @internal `setStyle` for our own UI layers: accepts a plain style record and merges
@@ -478,11 +427,7 @@ export class Worksheet {
    * style commands use this entry instead.
    */
   setStyleRecord(row: number, col: number, style: Style | Partial<Style> | null, area = VIEW): void {
-    const instance =
-      style === null || style === undefined || style instanceof Style
-        ? (style as Style | null)
-        : Object.assign(new Style(), style);
-    setStyle(this, row, col, instance, area);
+    setWorksheetStyleRecord(this, row, col, style, area);
   }
   getDefaultStyle(area = VIEW): Style {
     return getDefaultStyle(this, area);
@@ -500,13 +445,7 @@ export class Worksheet {
     return this.tables.find(row, col);
   }
   _tablesChanged(): void {
-    this._formatterEpoch++;
-    (this.calcEngine as { tablesChanged?: () => void } | undefined)?.tablesChanged?.();
-    this.slicers._refreshForTables();
-    /* TASK 109: table styles join the actual-style cascade, so a table add/remove/
-     * edit must invalidate the view's resolved-style cache too (a plain repaint
-     * re-paints the stale cached styles: bands/header colours stay invisible). */
-    this.invalidateLayout();
+    notifyTablesChanged(this);
   }
   setStyleName(row: number, col: number, name: string, area = VIEW): void {
     setStyleName(this, row, col, name, area);
@@ -613,7 +552,7 @@ export class Worksheet {
   tag(): unknown;
   tag(value: unknown): this;
   tag(value?: unknown): unknown {
-    return _tag(this, arguments.length, value) as unknown;
+    return _tag(this, arguments.length, value);
   }
   getDefaultValue(row: number, col: number): unknown {
     return getDefaultValue(this, row, col);
@@ -651,11 +590,13 @@ export class Worksheet {
   rowCount(): number;
   rowCount(value: number, area?: number): this;
   rowCount(value?: number, area = VIEW): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return _rowCount(this, value, area) as number | this;
   }
   columnCount(): number;
   columnCount(value: number, area?: number): this;
   columnCount(value?: number, area = VIEW): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return _columnCount(this, value, area) as number | this;
   }
   setRowCount(value: number, area = VIEW, guardContent?: number): void {
@@ -823,21 +764,25 @@ export class Worksheet {
   showRowOutline(): boolean;
   showRowOutline(value: boolean): this;
   showRowOutline(value?: boolean): boolean | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return showRowOutline(this, value) as boolean | this;
   }
   showColumnOutline(): boolean;
   showColumnOutline(value: boolean): this;
   showColumnOutline(value?: boolean): boolean | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return showColumnOutline(this, value) as boolean | this;
   }
   visible(): number;
   visible(value: number | boolean): this;
   visible(value?: number | boolean): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return visible(this, value) as number | this;
   }
   zoom(): number;
   zoom(value: number): this;
   zoom(value?: number): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return zoom(this, value) as number | this;
   }
   /** Internal: wheel-gesture zoom factor without the public [0.25, 4] clamp (TASK 127). */
@@ -847,6 +792,7 @@ export class Worksheet {
   tabColor(): string | undefined;
   tabColor(value: string): this;
   tabColor(value?: string): string | undefined | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return tabColor(this, value) as string | undefined | this;
   }
   /**
@@ -858,6 +804,7 @@ export class Worksheet {
   currentTheme(): Theme;
   currentTheme(value: string | Theme | Record<string, unknown>): this;
   currentTheme(value?: string | Theme | Record<string, unknown>): Theme | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return currentTheme(this, value) as Theme | this;
   }
   /** @internal The stored theme value: a built-in name or a custom record. */
@@ -876,6 +823,7 @@ export class Worksheet {
   printInfo(): PrintInfo;
   printInfo(value: PrintInfo): this;
   printInfo(value?: PrintInfo): PrintInfo | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return printInfo(this, value) as PrintInfo | this;
   }
   /** @internal Insert or replace the sheet-scoped `Print_Area` name. */
@@ -1050,7 +998,9 @@ export class Worksheet {
     // implicit/`1,1` main viewport answers with an all-undefined rectangle.
     if ((rowViewportIndex !== undefined || colViewportIndex !== undefined)
       && !(rowViewportIndex === 1 && colViewportIndex === 1)) {
-      return { x: undefined as unknown as number, y: undefined as unknown as number, width: undefined as unknown as number, height: undefined as unknown as number };
+      // Rect requires numeric fields, but invalid viewport indexes return undefined at runtime.
+      const missingCoordinate = undefined as unknown as number;
+      return { x: missingCoordinate, y: missingCoordinate, width: missingCoordinate, height: missingCoordinate };
     }
     return getCellRect(this, row, col);
   }
@@ -1063,22 +1013,14 @@ export class Worksheet {
     return _clipboardSource(this);
   }
   /** Internal: run the Copy/Cut command on the current selection (Designer menu). */
-  _clipboardCopy(cut: boolean): void { (this._view()?.interaction as { _copySelection?: (cut: boolean) => void } | undefined)?._copySelection?.(cut); }
+  _clipboardCopy(cut: boolean): void { this._view()?.interaction?._copySelection?.(cut); }
   /** Internal: clear the pending copy/cut state. */
-  _clipboardClear(): void { (this._view()?.interaction as { _clearClipboard?: () => void } | undefined)?._clearClipboard?.(); }
+  _clipboardClear(): void { this._view()?.interaction?._clearClipboard?.(); }
   startEdit(selectAll = false, defaultText?: string): void {
-    const view = this._view();
-    if (view) {
-      // A cancelled EditStarting (or a non-editable cell) leaves the editor closed; the trial
-      // then keeps `isEditing()` false, so only report the enter status when editing began.
-      view.interaction.startEdit(selectAll, defaultText);
-      if (view.interaction.isEditing) this.editorStatusValue = EditorStatus.enter;
-    } else this.editorStatusValue = EditorStatus.enter;
+    startWorksheetEdit(this, selectAll, defaultText);
   }
   endEdit(ignoreValueChange = false): boolean {
-    const result = this._view()?.interaction.endEdit(ignoreValueChange) ?? true;
-    this.editorStatusValue = EditorStatus.ready;
-    return result;
+    return endWorksheetEdit(this, ignoreValueChange);
   }
   isEditing(): boolean {
     return this._view()?.interaction.isEditing || isEditingImpl(this);
@@ -1109,22 +1051,22 @@ export class Worksheet {
   getViewportTopRow(index: number): number {
     const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
     if (frozen) return frozen[0];
-    return this._view()?.rows.find(r => r.index >= this.frozenRowCount())?.index ?? 0;
+    return this._view()?.rows.find(visibleRow => visibleRow.index >= this.frozenRowCount())?.index ?? 0;
   }
   getViewportBottomRow(index: number): number {
     const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
     if (frozen) return frozen[1];
-    return this._view()?.rows.filter(r => r.index < this.rows.count - this.frozenTrailingRowCount()).at(-1)?.index ?? 0;
+    return this._view()?.rows.filter(visibleRow => visibleRow.index < this.rows.count - this.frozenTrailingRowCount()).at(-1)?.index ?? 0;
   }
   getViewportLeftColumn(index: number): number {
     const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
     if (frozen) return frozen[0];
-    return this._view()?.cols.find(c => c.index >= this.frozenColumnCount())?.index ?? 0;
+    return this._view()?.cols.find(visibleColumn => visibleColumn.index >= this.frozenColumnCount())?.index ?? 0;
   }
   getViewportRightColumn(index: number): number {
     const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
     if (frozen) return frozen[1];
-    return this._view()?.cols.filter(c => c.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
+    return this._view()?.cols.filter(visibleColumn => visibleColumn.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
   }
   getViewportHeight(_index: number): number { const view = this._view(); return view ? view.viewHeight - view.headerHeight : 0; }
   getViewportWidth(_index: number): number { const view = this._view(); return view ? view.viewWidth - view.headerWidth : 0; }
@@ -1351,9 +1293,7 @@ export class Worksheet {
     sortInfo: unknown[],
     sortOption?: { sortByValue?: boolean; sortByColor?: boolean },
   ): boolean {
-    const sorted = sortRangeImpl(this, row, column, rowCount, columnCount, byRows, sortInfo as never, sortOption);
-    noteSortRange(this, row, column, rowCount, columnCount, byRows, sortInfo, sorted);
-    return sorted;
+    return sortWorksheetRange(this, row, column, rowCount, columnCount, byRows, sortInfo, sortOption);
   }
   getHyperlink(row: number, col: number, area = VIEW): unknown {
     return getHyperlink(this, row, col, area);
@@ -1445,13 +1385,7 @@ export class Worksheet {
     return worksheetToJSON(this, options);
   }
   fromJSON(settings: object): void {
-    worksheetFromJSON(this, settings);
-    // TASK 128 (trial `.probe/t128-probe5.json`/`.probe/t128-probe6.json`): the sheet's whole
-    // content is replaced, so the replaced content's stored formulas must leave the calc
-    // graph — otherwise a later edit to a precedence recalculates a phantom cell the trial
-    // no longer has. Rebuild the calc state from the new content. `Workbook.fromJSON`
-    // reloads every sheet once at its end, so it suppresses this per-sheet rebuild.
-    if (!this.parent?._jsonLoading) this.calcEngine?.loadFormulas?.();
+    loadWorksheetJSON(this, settings);
   }
 }
 
