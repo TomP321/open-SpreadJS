@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { Button, Flex, Tooltip, Typography, theme } from 'antd';
 import { useDesigner } from './store.ts';
-import { resolveText } from './resolve.ts';
+import { useStatusBarText } from './use-status-bar-text.ts';
 import { ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from './status-bar-zoom-model.ts';
 import { StatusBarZoomSlider } from './status-bar-zoom-slider.tsx';
 
@@ -14,7 +14,7 @@ export const StatusBarZoom: FC<StatusBarZoomProps> = ({ showValue, showSlider })
   const designer = useDesigner();
   const { token } = theme.useToken();
   const sheet = designer.getWorkbook().getActiveSheet();
-  const label = (key: string, fallback: string): string => resolveText(`\${res.statusBar.${key}}`, designer.resources) || fallback;
+  const label = useStatusBarText();
   const zoom = sheet.zoom?.() ?? 1;
   const zoomText = label('zoom', 'Zoom');
   const zoomOut = label('zoomOut', 'Zoom Out');

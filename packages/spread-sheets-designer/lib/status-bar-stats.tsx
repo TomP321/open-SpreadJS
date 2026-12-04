@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import { Flex, Tooltip, Typography } from 'antd';
-import { useDesigner } from './store.ts';
-import { resolveText } from './resolve.ts';
+import { useStatusBarText } from './use-status-bar-text.ts';
 import { statusNumber, type statusBarAggregates } from './status-bar-aggregates.ts';
 import type { StatusBarToggles } from './status-bar-menu-model.ts';
 
@@ -12,8 +11,7 @@ interface StatusBarStatsProps {
 }
 
 export const StatusBarStats: FC<StatusBarStatsProps> = ({ toggles, aggregates, decimalSeparator }) => {
-  const designer = useDesigner();
-  const label = (key: string, fallback: string): string => resolveText(`\${res.statusBar.${key}}`, designer.resources) || fallback;
+  const label = useStatusBarText();
   const format = (value: number): string => statusNumber(value, decimalSeparator);
   const showNumeric = !aggregates.hasError && aggregates.numeric > 0;
   return (

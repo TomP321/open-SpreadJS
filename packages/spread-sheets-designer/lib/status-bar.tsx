@@ -1,9 +1,7 @@
 import type { CSSProperties, FC } from 'react';
 import { Flex, Tooltip, Typography, theme } from 'antd';
-import { useDesigner, useDesignerVersion } from './store.ts';
-import { resolveText } from './resolve.ts';
-import { cultureDecimalSeparator, statusBarAggregates } from './status-bar-aggregates.ts';
-import { DEFAULT_TOGGLES, menuRows, toggleState } from './status-bar-menu-model.ts';
+import { useStatusBarModel } from './use-status-bar-model.ts';
+import { useStatusBarText } from './use-status-bar-text.ts';
 import { StatusBarMenu } from './status-bar-menu.tsx';
 import { StatusBarZoom } from './status-bar-zoom.tsx';
 import { StatusBarStats } from './status-bar-stats.tsx';
@@ -13,8 +11,8 @@ export { ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, zoomSliderX, zoomSliderValueAt } from '.
 export { menuRows, type StatusBarToggles } from './status-bar-menu-model.ts';
 
 export const StatusBar: FC = () => {
-  const designer = useDesigner();
-  useDesignerVersion();
+  const { toggles: activeToggles, aggregates, mode, rows, handleToggle, decimalSeparator } = useStatusBarModel();
+  const label = useStatusBarText();
   const { token } = theme.useToken();
   const surfaceStyle: CSSProperties & { '--designer-font': string } = {
     '--designer-font': token.fontFamily,
@@ -27,25 +25,13 @@ export const StatusBar: FC = () => {
     minHeight: token.controlHeightSM,
     borderTop: `1px solid ${token.colorBorderSecondary}`,
   };
-  const sheet = designer.getWorkbook().getActiveSheet();
-  let toggles = toggleState.get(designer);
-  if (!toggles) { toggles = DEFAULT_TOGGLES(); toggleState.set(designer, toggles); }
-  // The internal sheet view is structurally compatible with the aggregates contract.
-  const aggregates = statusBarAggregates(sheet as never);
-  const label = (key: string, fallback: string): string => resolveText(`\${res.statusBar.${key}}`, designer.resources) || fallback;
-  const editing = (() => { try { return !!sheet.isEditing?.(); } catch { return false; } })();
-  const mode = editing ? label('edit', 'Edit') : label('ready', 'Ready');
-  const activeToggles = toggles;
 
   return (
     <div className="gc-designer-panel-container-vertical gc-designer-status-panel">
       <div className="gc-designer-panel">
         <div className="gc-designer-resize-container">
           <div className="gc-designer-statusbar gc-statusBar">
-            <StatusBarMenu rows={menuRows(designer, activeToggles, aggregates)} toggles={activeToggles} onToggle={(key) => {
-              activeToggles[key] = !activeToggles[key];
-              designer.invalidate();
-            }}>
+            <StatusBarMenu rows={rows} toggles={activeToggles} onToggle={handleToggle}>
               <Flex
                 className="gc-statusbar"
                 align="center"
@@ -57,7 +43,7 @@ export const StatusBar: FC = () => {
                 </Tooltip>}
                 {activeToggles.progress && <div className="gc-statusbar-progress" data-visible="false" />}
                 <StatusBarZoom showValue={activeToggles.zoom} showSlider={activeToggles.zoomSlider} />
-                {aggregates.count > 1 && <StatusBarStats toggles={activeToggles} aggregates={aggregates} decimalSeparator={cultureDecimalSeparator(designer)} />}
+                {aggregates.count > 1 && <StatusBarStats toggles={activeToggles} aggregates={aggregates} decimalSeparator={decimalSeparator} />}
               </Flex>
             </StatusBarMenu>
           </div>

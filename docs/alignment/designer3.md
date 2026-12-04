@@ -412,7 +412,7 @@ Rimuovere i tre effect residui: chiusura dei popup via pointerdown capture/Escap
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 544, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 322, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. Nuovo hook 39 righe.
 - STD-06 concluso per il perimetro designer3. Prossima sessione: STD-08 (una famiglia coerente di componenti; FC, context e rimozione prop drilling nei limiti del perimetro).
 
-## STD-08 [~] — context, hook e componenti
+## STD-08 [x] — context, hook e componenti
 
 ### Tranche 1 — ribbon: shell, gruppi e menu [x] (2026-12-04)
 
@@ -456,3 +456,14 @@ Separare il modello controllato del Name Box e il lifecycle di posizionamento/di
 - Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (184,69 s; messaggi jsdom canvas non bloccanti, 179 file / 1359 test prima e dopo); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro; nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 546, ribbon/controls.tsx 495, context-menu-items.ts 494, formula-bar.tsx 295, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. Nove file di codice toccati.
 - STD-08 resta [~]; prossima tranche: Insert UI e status bar, quindi verifica finale FC e prop drilling ed eventuale chiusura STD-08 prima di STD-07.
+
+### Tranche 5 — Insert UI, status bar e verifica finale STD-08 [x] (2026-12-04)
+
+Estrarre le opzioni delle tre gallery Insert in componenti FC che leggono direttamente il context Designer per risorse e dispatch; mantenere GalleryTile come primitiva controllata. Separare il modello della status bar dalle superfici di rendering e condividere la localizzazione tra le sue parti tramite hook interno. Conservare ordine, chiavi, anteprime, comandi, modello dei toggle, aggregati, slider e DOM; le props effettivamente controllate non sono prop drilling. Verifica finale FC/context delle aree assegnate, nessun cambio API o test esistente. Baseline 179 file / 1359 test. CSS pubblicabili già rigenerati all'avvio: riportarli alla baseline dopo i gate (risposta 12:50).
+
+
+**Esito:** estratti ShapeGalleryTile, SparklineGalleryTile e FormControlGalleryTile: ogni opzione legge il context per la propria label e il dispatch, mantenendo GalleryTile come primitiva controllata e gli stessi painter, chiavi, ordine e comandi. Il nuovo hook interno `useStatusBarModel` centralizza sottoscrizione, aggregati, modalità, toggle e righe del menu; `useStatusBarText` condivide le risorse tra barra, statistiche e zoom. Le props effettivamente consumate dai controlli (valori, callback, anteprime) rimangono esplicite. Verifica delle dichiarazioni nei 168 file TSX assegnati: nessun componente non FC o classe React residuo; i parametri Designer espliciti sono ai confini imperativi/renderer già documentati o in helper non React. Nessun cambio API, nessuna voce changelog, test esistenti intatti.
+
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (173,79 s; messaggi jsdom canvas non bloccanti, 179 file / 1359 test prima e dopo); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline; nessun server avviato.
+- Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 546, ribbon/controls.tsx 495, context-menu-items.ts 494, formula-bar.tsx 295, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217. Undici file di codice toccati.
+- STD-08 concluso per il perimetro designer3 (5 tranche). Prossima sessione: STD-07, con inventario da wc -l e una tranche coerente secondo B7; poi STD-09.
