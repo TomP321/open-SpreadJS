@@ -10,7 +10,7 @@ import type { GC } from '@mescius/spread-sheets';
 export function themeColors(sheet: Worksheet): GC.Spread.Sheets.ColorScheme | null {
   const theme = sheet.currentTheme();
   if (!theme || typeof theme.colors !== 'function') return null;
-  const colors = theme.colors() as GC.Spread.Sheets.ColorScheme | undefined;
+  const colors: GC.Spread.Sheets.ColorScheme | undefined = theme.colors();
   return colors && typeof colors.getColor === 'function' ? colors : null;
 }
 
@@ -19,8 +19,9 @@ export function themeColors(sheet: Worksheet): GC.Spread.Sheets.ColorScheme | nu
  * positional parameters it accepts a single plain-options record.
  */
 export function createStyle(gc: GCRoot, options: Record<string, unknown>): Style {
-  const Ctor = gc.Spread.Sheets.Style as (new (options: Record<string, unknown>) => Style) & typeof gc.Spread.Sheets.Style;
-  return new Ctor(options);
+  // The core implements the extra record constructor overload, absent from the contract.
+  const StyleConstructor = gc.Spread.Sheets.Style as (new (options: Record<string, unknown>) => Style) & typeof gc.Spread.Sheets.Style;
+  return new StyleConstructor(options);
 }
 
 /** A fresh empty `Style` from the core the designer runs against (the gallery/paste paths build one and assign the record onto it). */

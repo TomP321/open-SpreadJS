@@ -55,8 +55,7 @@ export function applySortToSheet(sheet: Worksheet, data: SortData): void {
    * the SORTED range in `sortState` but keeps the condition column/row indexes ABSOLUTE (sheet
    * coordinates), and an unchosen color serializes as null. */
   const stateConditions = sheetInfos.map((info) => {
-    const item = info as unknown as Record<string, unknown>;
-    const clone: Record<string, unknown> = { ...item };
+    const clone: Record<string, unknown> = { ...info };
     if (clone.backColor === '') clone.backColor = null;
     if (clone.fontColor === '') clone.fontColor = null;
     return clone;

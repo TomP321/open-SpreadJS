@@ -1,5 +1,5 @@
 import type { Worksheet, GCRoot } from '../core-internals.ts';
-import type { TextToColumnsData } from './types.ts';
+import type { TextColumnFormat, TextToColumnsData } from './types.ts';
 import { notEmpty } from './region.ts';
 import { coerceFieldValue } from './field-formats.ts';
 import { styleWriter } from '../core-internals.ts';
@@ -22,7 +22,7 @@ export function writeSplitColumns(sheet: Worksheet, GC: GCRoot, data: TextToColu
   if (replaced && !allowReplace) return { replaced };
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < fieldCount; c++) {
-      const format = data.formats[c] ?? { format: 'General' as const, dateType: 'MDY' };
+      const format: TextColumnFormat = data.formats[c] ?? { format: 'General', dateType: 'MDY' };
       const targetRow = destination.row + r, targetCol = destination.col + c;
       if (format.format === 'Skip') continue;
       const raw = rows[r]?.[c];

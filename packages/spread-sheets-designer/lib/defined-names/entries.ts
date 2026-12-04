@@ -16,9 +16,11 @@ export function definedNames(workbook: Workbook): DefinedNameEntry[] {
   const append = (owner: NameOwner, scope: string, prefix: string): void => {
     for (const info of owner.getCustomNames()) {
       const name = info.getName(), id = prefix + name;
+      // NameInfo exposes the original formula text internally, outside the contract.
+      const nameInfo = info as typeof info & { _formulaText?: () => string };
       entries.push({
         id, text: name, value: id, name, scope,
-        refersTo: `=${(info as { _formulaText?: () => string })._formulaText?.() ?? String(info.getExpression()).replace(/^=/, '')}`,
+        refersTo: `=${nameInfo._formulaText?.() ?? String(info.getExpression()).replace(/^=/, '')}`,
         comment: info.getComment() ?? '', readOnly: info.isReadOnly?.() ?? false,
         fromTable: TABLE_NAME.test(name),
       });
@@ -26,7 +28,11 @@ export function definedNames(workbook: Workbook): DefinedNameEntry[] {
   };
   append(workbook, 'Workbook', '');
   for (let i = 0; i < workbook.getSheetCount(); i++) append(workbook.getSheet(i), workbook.getSheet(i).name(), `sheet:${i}:`);
-  return entries.sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0));
+  return entries.sort((left, right) => {
+    if (left.name.toLowerCase() < right.name.toLowerCase()) return -1;
+    if (left.name.toLowerCase() > right.name.toLowerCase()) return 1;
+    return 0;
+  });
 }
 
 export function nameOwner(workbook: Workbook, scope: string): NameOwner {

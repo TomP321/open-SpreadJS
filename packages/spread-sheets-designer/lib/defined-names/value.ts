@@ -34,10 +34,12 @@ export function definedNameValue(gc: GCRoot, workbook: Workbook, entry: DefinedN
   const sheets = Array.from({ length: workbook.getSheetCount() }, (_, i) => workbook.getSheet(i));
   const owner = entry.scope === 'Workbook' ? sheets[0] : sheets.find((sheet) => sheet.name() === entry.scope) ?? sheets[0];
   try {
-    const value = gc?.Spread?.Sheets?.CalcEngine?.evaluateFormula?.(owner, expression, 0, 0);
+    const value: unknown = gc?.Spread?.Sheets?.CalcEngine?.evaluateFormula?.(owner, expression, 0, 0);
     if (value === undefined || value === null) return '{...}';
     if (typeof value === 'object') {
-      const error = (value as { error?: string }).error ?? (value as { _error?: string })._error;
+      // Calculation errors may carry either property; convert the payload as before, without requiring a string.
+      const errorValue = value as { error?: unknown; _error?: unknown };
+      const error = errorValue.error ?? errorValue._error;
       if (error) return String(error);
       return '{...}';
     }

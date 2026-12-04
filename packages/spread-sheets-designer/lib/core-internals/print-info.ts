@@ -13,6 +13,8 @@ export interface PrintInfoInternals {
   _marginEffective(): Record<string, number>;
   /** Set the paper from a plain size record (same handling as the core's JSON path). */
   paperSize(value: { width: number; height: number; kind: number }): unknown;
+  /** The core accepts null to commit automatic numbering (not declared by the contract). */
+  firstPageNumber(value: number | null): unknown;
 }
 
 export function printInfoInternals(printInfo: PrintInfo): PrintInfoInternals & PrintInfo {
@@ -24,5 +26,6 @@ export function printInfoInternals(printInfo: PrintInfo): PrintInfoInternals & P
  * getter/setter overload, so the designer pins the object once here.
  */
 export function printInfoOf(sheet: Worksheet): PrintInfo {
-  return sheet.printInfo() as PrintInfo;
+  const printInfo: PrintInfo = sheet.printInfo();
+  return printInfo;
 }

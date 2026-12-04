@@ -23,7 +23,7 @@ export function validDefinedName(name: string): boolean {
  * reference closes the dialog and stores nothing). Each error carries a `messageKey` so the
  * Designer shows the localized resource text in a 'SpreadJS Designer' box. */
 function nameError(key: string, text: string): Error {
-  const error = new Error(text) as Error & { messageKey?: string };
+  const error: Error & { messageKey?: string } = new Error(text);
   error.messageKey = key;
   return error;
 }

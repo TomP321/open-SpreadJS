@@ -23,7 +23,7 @@ export function workbookInternals(workbook: Workbook): WorkbookInternals & Workb
  * cell style materialises it).
  */
 export function workbookOptionsRecord(workbook: Workbook): Record<string, unknown> {
-  return recordView(workbook.options) as Record<string, unknown>;
+  return recordView(workbook.options);
 }
 
 /** The workbook default font string, when it carries one (cleared-style record, TASK 75). */

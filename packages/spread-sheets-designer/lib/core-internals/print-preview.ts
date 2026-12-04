@@ -19,5 +19,7 @@ export interface PrintPreviewApiView {
 export function printPreviewApiOf(gc: GCRoot): PrintPreviewApiView | undefined {
   const ns = extendView<Record<symbol, unknown>, GCRoot['Spread']['Sheets']['Print']>(gc.Spread.Sheets.Print);
   const api = ns[PRINT_PREVIEW_HOOK];
-  return api && typeof api === 'object' ? api as PrintPreviewApiView : undefined;
+  if (!api || typeof api !== 'object') return undefined;
+  // The symbol hook is installed by the paired core with this interface.
+  return api as PrintPreviewApiView;
 }

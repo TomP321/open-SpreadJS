@@ -1,6 +1,6 @@
 import type { Worksheet } from '../core-internals.ts';
 import type { PageSetupDraft } from './types.ts';
-import { printInfoOf } from '../core-internals.ts';
+import { printInfoInternals, printInfoOf } from '../core-internals.ts';
 import { PAPER_ITEMS } from './presets.ts';
 import type { GC as Core } from '@mescius/spread-sheets';
 import { parseRangeAddress } from './addresses.ts';
@@ -33,7 +33,7 @@ export function applyPageSetupDraft(sheet: Worksheet, draft: PageSetupDraft): vo
    * with "Auto" writes an EXPLICIT `firstPageNumber: null` into the JSON (the untouched baseline
    * keeps the key out; the committed printInfo carries the null); only a typed number is stored. */
   const first = String(draft.firstPage).trim().toLowerCase() === 'auto' ? null : Number.parseInt(String(draft.firstPage), 10);
-  pi.firstPageNumber((first !== null && Number.isFinite(first) && first > 0 ? first : null) as never);
+  printInfoInternals(pi).firstPageNumber(first !== null && Number.isFinite(first) && first > 0 ? first : null);
   const inch = (value: unknown): number => Math.max(0, Math.round(Number(value) * 100));
   pi.margin({
     top: inch(draft.margins.top),
@@ -43,7 +43,7 @@ export function applyPageSetupDraft(sheet: Worksheet, draft: PageSetupDraft): vo
     header: inch(draft.margins.header),
     footer: inch(draft.margins.footer),
   });
-  const centering = ((draft.centerH ? 1 : 0) | (draft.centerV ? 2 : 0)) as Core.Spread.Sheets.Print.PrintCentering;
+  const centering: Core.Spread.Sheets.Print.PrintCentering = (draft.centerH ? 1 : 0) | (draft.centerV ? 2 : 0);
   pi.centering(centering);
   pi.differentFirstPage(!!draft.differentFirstPage);
   pi.differentOddAndEvenPages(!!draft.differentOddAndEvenPages);
@@ -80,5 +80,5 @@ export function applyPageSetupDraft(sheet: Worksheet, draft: PageSetupDraft): vo
   pi.showColumnHeader(headerVisibility);
   /* TASK 146 battery (__pageSetup/ok, official probe): the trial's Page Setup footer always commits
    * the radio state — 1 (Down, then over) or 2 — never the untouched 0, so the JSON gains pageOrder. */
-  pi.pageOrder((Number(draft.pageOrder) === 2 ? 2 : 1) as Core.Spread.Sheets.Print.PrintPageOrder);
+  pi.pageOrder(Number(draft.pageOrder) === 2 ? 2 : 1);
 }

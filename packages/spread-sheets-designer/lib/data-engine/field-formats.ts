@@ -27,20 +27,38 @@ export function coerceFieldValue(raw: string, format: TextColumnFormat, GC: GCRo
 export function parseDateString(text: string, token: string): Date | null {
   const parts = text.split(/[-/.,\s]+/).filter((part) => part);
   const numbers = parts.map(Number);
-  if (!numbers.length || numbers.some((n) => !Number.isFinite(n))) return null;
+  if (!numbers.length || numbers.some((number) => !Number.isFinite(number))) return null;
   let year = 1900, month = 1, day = 1;
-  if (token === 'MDY' || token === 'DMY' || token === 'YMD') {
-    const order = token === 'YMD' ? [0, 1, 2] : token === 'MDY' ? [1, 2, 0] : [2, 1, 0];
-    [month, day, year] = [numbers[order[0]!], numbers[order[1]!], numbers[order[2]!]];
-  } else if (token === 'MY' || token === 'YM') {
-    const monthName = parts[token === 'MY' ? 0 : 1]!;
-    year = numbers[token === 'MY' ? 1 : 0]!;
-    month = monthNumber(monthName);
-  } else if (token === 'MD') {
-    month = numbers[0]!; day = numbers[1]!;
-  } else if (token === 'D') { day = numbers[0]!; month = 1; }
-  else if (token === 'M') { month = numbers[0]!; day = 1; }
-  else if (token === 'Y') { year = numbers[0]!; month = 1; day = 1; }
+  switch (token) {
+    case 'YMD':
+      [month, day, year] = [numbers[0], numbers[1], numbers[2]];
+      break;
+    case 'MDY':
+      [month, day, year] = [numbers[1], numbers[2], numbers[0]];
+      break;
+    case 'DMY':
+      [month, day, year] = [numbers[2], numbers[1], numbers[0]];
+      break;
+    case 'MY':
+    case 'YM': {
+      const monthName = parts[token === 'MY' ? 0 : 1]!;
+      year = numbers[token === 'MY' ? 1 : 0]!;
+      month = monthNumber(monthName);
+      break;
+    }
+    case 'MD':
+      month = numbers[0]!; day = numbers[1]!;
+      break;
+    case 'D':
+      day = numbers[0]!; month = 1;
+      break;
+    case 'M':
+      month = numbers[0]!; day = 1;
+      break;
+    case 'Y':
+      year = numbers[0]!; month = 1; day = 1;
+      break;
+  }
   if (!month || !year) return null;
   const date = new Date(Date.UTC(year < 100 ? 2000 + year : year, (month || 1) - 1, day || 1));
   return Number.isNaN(date.getTime()) ? null : date;

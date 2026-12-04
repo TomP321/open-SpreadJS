@@ -6,3 +6,4 @@
 | `context-menu-registry/entries.ts` (144 righe) | STD-07, soglia ~100 righe | B7: catalogo di soli dati (127 voci del registro menu e tipo della voce), separato dalla logica di registrazione; dividerlo non separerebbe responsabilità. |
 | `function-library/category-functions.ts` (112 righe) | STD-07, soglia ~100 righe | B7: catalogo di soli dati, elenco ordinato delle funzioni per categoria del dialog; isolato dalla logica di ricerca e localizzazione. |
 | `function-library/ribbon-category-functions.ts` (107 righe) | STD-07, soglia ~100 righe | B7: catalogo di soli dati, elenco ordinato delle funzioni per categoria delle gallery ribbon; isolato dalla logica di accesso. |
+| `data-engine/field-formats.ts` | Stile date (STD-09/STD-10) | B6: parsing dei campi e conversione nei seriali Excel 1900, non formattazione UI React. Date/Date.UTC e semantica delle conversioni restano invariati. |

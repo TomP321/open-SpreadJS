@@ -15,9 +15,9 @@ import { styleWriter } from '../core-internals.ts';
  */
 export function applySubtotalToSheet(sheet: Worksheet, data: SubtotalData): void {
   const region = data.region;
-  const fn = SUBTOTAL_CODE[data.fn] !== undefined ? data.fn : 'Sum';
-  const code = SUBTOTAL_CODE[fn]!;
-  const word = subtotalWord(fn);
+  const subtotalFunction = SUBTOTAL_CODE[data.fn] !== undefined ? data.fn : 'Sum';
+  const code = SUBTOTAL_CODE[subtotalFunction]!;
+  const word = subtotalWord(subtotalFunction);
   if (data.replace) removeSubtotalRows(sheet);
   const groupCol = region.col + data.groupColumn;
   const firstData = region.row + 1;
@@ -41,7 +41,10 @@ export function applySubtotalToSheet(sheet: Worksheet, data: SubtotalData): void
   pending.push({ at: below ? lastData + 1 : firstData, grand: true });
   // Ascending by position; at the same slot the grand total goes below the
   // last group summary (summaryBelow) or above the first group summary.
-  pending.sort((a, b) => a.at - b.at || (a.at === b.at ? (below ? Number(a.grand) - Number(b.grand) : Number(b.grand) - Number(a.grand)) : 0));
+  pending.sort((left, right) => {
+    if (left.at !== right.at) return left.at - right.at || 0;
+    return below ? Number(left.grand) - Number(right.grand) : Number(right.grand) - Number(left.grand);
+  });
   const finalOfOriginal = (r: number): number => r + pending.filter((item) => item.at <= r).length;
   // Bottom-up keeps earlier (smaller) positions valid during addRows.
   for (let i = pending.length - 1; i >= 0; i--) sheet.addRows(pending[i]!.at, 1);

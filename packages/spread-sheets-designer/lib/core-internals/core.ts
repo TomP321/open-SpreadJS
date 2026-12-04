@@ -30,6 +30,7 @@ import { extendView } from './view-helpers.ts';
  *    same object the application imported, so no consumer-side alias bridge is needed.
  */
 export function designerCore(): GCRoot | undefined {
+  // Script-tag consumers may install GC without a declaration on globalThis.
   const globalGC = (globalThis as { GC?: GCRoot }).GC;
   if (globalGC?.Spread?.Sheets?.Workbook) return globalGC;
   if (core?.Spread?.Sheets?.Workbook) return core;

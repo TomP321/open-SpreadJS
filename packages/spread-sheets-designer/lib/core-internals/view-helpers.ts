@@ -7,10 +7,12 @@
  * contract type is expected. Never converts values — an identity at runtime.
  */
 export function extendView<V extends object, T extends object>(value: T): V & T {
+  // The caller supplies the view of members implemented by the core but omitted from its contract.
   return value as V & T;
 }
 
 /** Same object, additionally keyed by any string (settings dialogs, galleries and named styles read and write dynamic keys). */
 export function recordView<T extends object>(value: T): T & Record<string, unknown> {
+  // Dynamic keys exist at runtime even when the contract has no index signature.
   return value as T & Record<string, unknown>;
 }
