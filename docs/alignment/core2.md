@@ -329,7 +329,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | --- | ---: | --- |
 | `datacharts/binding.ts` | 436 → 15 | diviso |
 | `datacharts/config-panel.ts` | 193 → 92 | diviso |
-| `datacharts/data-chart.ts` | 512 → 251 | eccezione motivata |
+| `datacharts/data-chart.ts` | 512 → 253 | eccezione motivata |
 | `datacharts/manager.ts` | 127 → 98 | diviso |
 | `datacharts/paint-extra.ts` | 471 → 10 | diviso |
 | `datacharts/paint.ts` | 1128 → 17 | diviso |
@@ -471,6 +471,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Gantt concluso per STD-09; prossima sessione: datacharts (o sottogruppo coerente). STD-09 resta in corso.
+
+- [x] Tranche 3 — datacharts (intera cartella, 3.813 righe iniziali): audit di tipi, condizionali e naming mirato, preservando configurazione, binding e rendering dei grafici, entry point e contratto pubblico. Baseline tranche 2: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 83 file esaminati, 35 sorgenti modificati, 3.891 righe finali. Eliminato l'any interno di lettura shape JSON (record unknown e interfacce delle sezioni opzionali, senza nuove validazioni); rimosse le asserzioni ridondanti su DOM, modello, enum, extent e binding degli eventi; tipizzate le strutture di configurazione e le letture dinamiche tramite l'helper esistente asRecord. Condizionali esplicitati per anchor shift, selezione famiglia/legenda, aree stacked e geometria polare; condivisa la classificazione dell'allineamento angolare; naming mirato degli anchor e degli inset. Conservati ordine delle operazioni, valori serializzati, fallback, cache e geometrie, senza allocazioni aggiuntive per cella.
+  - Audit AST sui 83 sorgenti prima/dopo: `any` 1 → 0, asserzioni `as` (incluse const) 76 → 38, ternari annidati 12 → 0, if/else con >3 rami 1 → 0, alias di oggetti 0 → 0. Asserzioni residue commentate nel codice e motivate in `core2-exceptions.md`. Confronto AST degli entry point, tipi di configurazione e firme dei membri non privati delle classi: invariati, salvo il tipo JsonAny esclusivamente interno (nessuna esposizione da index, namespace o barrel pubblico). Nessun test, import di test, gate, configurazione o changelog consumer modificato.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo mantenuta la vista strutturale dell'estensione dataManager, non presente nella firma WorkbookHost).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 aggiornato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; data-chart.ts 251 → 253. DataCharts concluso per STD-09; prossima sessione: sottogruppo coerente di features. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

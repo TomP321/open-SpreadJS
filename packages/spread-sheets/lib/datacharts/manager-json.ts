@@ -8,6 +8,7 @@ export function restoreDataChartShapes(receiver: DataChartManager, list: Record<
     state.clear();
     for (const json of list) {
         if (Number(json.shapeType) !== SHAPE_TYPE) continue;
+        // fromShape keeps a required Worksheet signature, while a standalone manager may have no sheet.
         state.items.push(DataChart.fromShape(state.sheet as Worksheet, json));
     }
     state.ensureShiftBound();

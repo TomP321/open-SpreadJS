@@ -26,10 +26,13 @@ export function paintPolar(
     // Legend per family (measured): the rose lists the categories (one colour each);
     // pie/donut list their slices; the ring families have no legend.
     const pieLike = /^(pie|donut)$/i.test(type);
-    const legend = rose
-        ? labels.filter(label => String(label ?? '').length)
-        : pieLike && bound.series.length < 2 ? bound.legend.slice(0, 1)
-            : pieLike && bound.series.length > 1 ? bound.legend.slice() : [];
+    let legend: string[];
+    switch (true) {
+        case rose: legend = labels.filter(label => String(label ?? '').length); break;
+        case pieLike && bound.series.length < 2: legend = bound.legend.slice(0, 1); break;
+        case pieLike && bound.series.length > 1: legend = bound.legend.slice(); break;
+        default: legend = [];
+    }
     const legendColors = rose
         ? colors
         : [colorAt(palette, bound.series[0]?.pointColorIndices?.[0] ?? 0)];

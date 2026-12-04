@@ -7,12 +7,14 @@ export function shiftChartAxis(receiver: DataChart, axis: 'row' | 'col', index: 
     if (!layout) return;
     const start = axis === 'row' ? Number(state.props.y) : Number(state.props.x);
     const startKey = axis === 'row' ? 'y' : 'x';
-    const a = state._derived();
-    const anchorIndex = axis === 'row' ? a.row : a.col;
-    const offset = axis === 'row' ? a.dy : a.dx;
-    const shifted = remove
-        ? (anchorIndex >= index + amount ? anchorIndex - amount : anchorIndex >= index ? index : anchorIndex)
-        : (anchorIndex >= index ? anchorIndex + amount : anchorIndex);
-    state._setPixel(startKey as 'x', (layout.prefixSum(shifted) ?? shifted * (axis === 'row' ? 20 : 62)) + offset);
+    const anchor = state._derived();
+    const anchorIndex = axis === 'row' ? anchor.row : anchor.col;
+    const offset = axis === 'row' ? anchor.dy : anchor.dx;
+    let shifted = anchorIndex;
+    if (remove) {
+        if (anchorIndex >= index + amount) shifted = anchorIndex - amount;
+        else if (anchorIndex >= index) shifted = index;
+    } else if (anchorIndex >= index) shifted = anchorIndex + amount;
+    state._setPixel(startKey, (layout.prefixSum(shifted) ?? shifted * (axis === 'row' ? 20 : 62)) + offset);
     void start;
 }

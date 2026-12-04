@@ -1,4 +1,4 @@
-import { Events } from '../events.ts';
+import { Events, type EventInfo } from '../events.ts';
 import type { DataChartManager } from './manager.ts';
 import { managerState } from './manager-state.ts';
 
@@ -7,7 +7,7 @@ export function bindDataChartAxisShift(receiver: DataChartManager): void {
     if (state.shiftBound || !state.sheet) return;
     state.shiftBound = true;
     const sheet = state.sheet;
-    const handle = (axis: 'row' | 'col') => (_sender: unknown, info: { sheet?: unknown; propertyName?: unknown; count?: unknown; row?: number; col?: number } | undefined) => {
+    const handle = (axis: 'row' | 'col') => (_sender: unknown, info: EventInfo | undefined) => {
         if (!info || sheet !== info.sheet) return;
         const property = String(info.propertyName ?? '');
         if (!/^(add|delete)(Rows|Columns)$/.test(property)) return;
@@ -17,6 +17,6 @@ export function bindDataChartAxisShift(receiver: DataChartManager): void {
         for (const item of state.items) item._shiftAxis(axis, index, amount, remove);
         sheet._view()?.schedule();
     };
-    sheet.bind(Events.RowChanged, handle('row') as never);
-    sheet.bind(Events.ColumnChanged, handle('col') as never);
+    sheet.bind(Events.RowChanged, handle('row'));
+    sheet.bind(Events.ColumnChanged, handle('col'));
 }

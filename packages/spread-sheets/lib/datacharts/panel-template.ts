@@ -20,5 +20,6 @@ export function buildChartPanel(receiver: DataChartConfigPanel): void {
     root.append(tabs, typeRow, search, list);
     state.host!.append(root);
     state.root = root;
+    // The custom editor element exposes a panel back-reference not declared in HTMLElementTagNameMap.
     (root as unknown as { panel: DataChartConfigPanel }).panel = receiver;
 }

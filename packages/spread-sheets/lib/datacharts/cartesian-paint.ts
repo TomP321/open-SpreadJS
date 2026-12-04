@@ -15,7 +15,7 @@ import { paintDataLabels } from './paint-data-labels.ts';
 export function paintCartesian(chart: DataChart, ctx: CanvasRenderingContext2D, bound: BoundPlot, area: Rect, type: string, palette: string[], style: PlotStyle, config: IDataChartConfig) {
     const horizontal = isHorizontal(type);
     const legend = legendItems(bound);
-    const legendSide = legend.length ? 'right' as const : 'none' as const;
+    const legendSide: 'right' | 'none' = legend.length ? 'right' : 'none';
     const legendWidth = legend.length ? legendReserve(ctx, legend, style) : 0;
     // Trial-measured (axis-format crop): the value-axis labels go through the
     // axis `format` custom-format string and the gutter is sized on the
@@ -23,7 +23,7 @@ export function paintCartesian(chart: DataChart, ctx: CanvasRenderingContext2D, 
     const axes = config.config?.plotAreas?.[0]?.axes ?? [];
     const wantY = !isHorizontal(type);
     const fmtAxis = axes.find((a: { type?: number }) => Number(a?.type) === (wantY ? 1 : 0)) ?? axes.find((a: { format?: unknown }) => a?.format);
-    const rawFormat = fmtAxis?.format as { value?: unknown } | Array<{ value?: unknown }> | undefined;
+    const rawFormat = fmtAxis?.format;
     const fmtValue = Array.isArray(rawFormat) ? String(rawFormat[0]?.value ?? '') : String(rawFormat?.value ?? '');
     const frame = layoutCartesian(ctx, bound, area, type, style, legendSide, legendWidth, fmtValue || undefined);
     paintGrid(ctx, frame, type, bound.categories);
@@ -38,15 +38,18 @@ export function paintCartesian(chart: DataChart, ctx: CanvasRenderingContext2D, 
     const sink: { hits: HitRegion[]; title: string; line: string; color: string } = { hits: [], title: '', line: '', color: '' };
     chart._hits = sink.hits;
 
-    if (/^(line|area|stackedArea|percentStackedArea|rangeArea)$/i.test(type)) {
-        paintLineArea(ctx, bound, frame, type, palette, sink);
-    } else if (/candlestick|ohlc/i.test(type)) {
-        paintStockMarks(ctx, bound, frame, type, palette);
-    } else if (isStack(type)) {
-        paintStackedBars(ctx, bound, plot, horizontal, palette, toValue, sink, type);
-    } else {
-        paintGroupedBars(ctx, bound, plot, horizontal, palette, toValue, sink, baseValue);
-
+    switch (true) {
+        case /^(line|area|stackedArea|percentStackedArea|rangeArea)$/i.test(type):
+            paintLineArea(ctx, bound, frame, type, palette, sink);
+            break;
+        case /candlestick|ohlc/i.test(type):
+            paintStockMarks(ctx, bound, frame, type, palette);
+            break;
+        case isStack(type):
+            paintStackedBars(ctx, bound, plot, horizontal, palette, toValue, sink, type);
+            break;
+        default:
+            paintGroupedBars(ctx, bound, plot, horizontal, palette, toValue, sink, baseValue);
     }
     paintDataLabels(ctx, bound, frame, type, palette);
     // Axis lines: the value-axis line (left/bottom) and the zero baseline.

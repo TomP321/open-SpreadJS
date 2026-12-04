@@ -72,6 +72,7 @@ export class DataChartConfigPanel {
         if (!element) return null;
         const direct = instances.get(element);
         if (direct) return direct;
+        // The custom editor element has a panel back-reference not declared in HTMLElementTagNameMap.
         const editor = element.querySelector?.(ELEMENT_TAG) as { panel?: DataChartConfigPanel } | null;
         return editor?.panel ?? null;
     }

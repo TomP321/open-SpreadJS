@@ -1,7 +1,7 @@
 import type { BoundPlot } from './binding.ts';
 import type { PlotStyle } from './paint-types.ts';
 import { niceScale } from './paint-scale.ts';
-import { colorAt } from './polar-layout.ts';
+import { colorAt, angularTextAlign } from './polar-layout.ts';
 
 export function paintPolarRings(ctx: CanvasRenderingContext2D, bound: BoundPlot, palette: string[], style: PlotStyle, cx: number, cy: number, outerR: number): void {
     // polarCoordinatesBar / polarCoordinatesStackedBar: one ring per category,
@@ -69,7 +69,7 @@ function paintRadialTicks(ctx: CanvasRenderingContext2D, cx: number, cy: number,
             const a = -Math.PI / 2 + (tick / max) * Math.PI * 2;
             const x = cx + Math.cos(a) * (radius + 18);
             const y = cy + Math.sin(a) * (radius + 18);
-            ctx.textAlign = Math.abs(Math.cos(a)) < 0.3 ? 'center' : Math.cos(a) > 0 ? 'left' : 'right';
+            ctx.textAlign = angularTextAlign(a);
             ctx.textBaseline = 'middle';
             ctx.fillText(String(tick), x, y);
             // Small tick mark on the scale circle.

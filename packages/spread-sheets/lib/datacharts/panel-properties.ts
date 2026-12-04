@@ -28,6 +28,7 @@ export function buildChartPropertyList(receiver: DataChartConfigPanel, doc: Docu
     }
     search.addEventListener('input', () => {
         const query = search.value.toLowerCase();
+        // Every section appended above is an HTMLElement; HTMLCollection exposes only Element.
         for (const child of Array.from(list.children))
             (child as HTMLElement).style.display = !query || child.textContent!.toLowerCase().includes(query) ? '' : 'none';
     });

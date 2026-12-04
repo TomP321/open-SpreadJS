@@ -2,7 +2,7 @@ import { FloatingObject } from '../features/floating-objects.ts';
 import { ownMembers } from '../not-implemented.ts';
 import type { Worksheet } from '../worksheet.ts';
 import type { WorkbookRenderer } from '../rendering.ts';
-import type { IDataChartConfig, JsonAny } from './types.ts';
+import type { IDataChartConfig } from './types.ts';
 import { SHAPE_TYPE, clone, defaultChartConfig } from './chart-default-config.ts';
 import type { AnchorSnapshot } from './chart-anchor-types.ts';
 import { setDataChartConfig } from './chart-config-set.ts';
@@ -10,7 +10,7 @@ import { deriveChartAnchors } from './chart-anchor-derived.ts';
 import { shiftChartAxis } from './chart-anchor-shift.ts';
 import { restoreChartAnchors } from './chart-anchor-restore.ts';
 import { writeDataChartJSON } from './chart-json-write.ts';
-import { restoreDataChart } from './chart-json-read.ts';
+import { restoreDataChart, type DataChartShapeJson } from './chart-json-read.ts';
 import { renderDataChart } from './chart-render.ts';
 import { hoverDataChart } from './chart-tooltip.ts';
 
@@ -65,7 +65,7 @@ export class DataChart extends FloatingObject {
         if (typeof document !== 'undefined') {
             this._canvas = document.createElement('canvas');
             this._canvas.style.cssText = 'width:100%;height:100%;display:block';
-            this.content(this._canvas as unknown as HTMLElement);
+            this.content(this._canvas);
         }
     }
 
@@ -202,10 +202,12 @@ export class DataChart extends FloatingObject {
 
     /** Restores a data chart from its `shapes`-section entry (trial JSON). */
     static fromShape(sheet: Worksheet, json: Record<string, unknown>): DataChart {
-        const shapeData = (json.shapeData ?? {}) as JsonAny;
+        // Shape payloads are read permissively; the JSON contract is not validated on restore.
+        const shapeData = (json.shapeData ?? {}) as DataChartShapeJson;
         const frame = shapeData.graphicFrame ?? {};
         const off = frame.xfrm?.off ?? {};
         const ext = frame.xfrm?.ext ?? {};
+        // Preserve imported chart configuration verbatim, including missing plots.
         const chartConfig = (frame.graphic?.graphicData?.dataChart?.chartConfig ?? {}) as IDataChartConfig;
         const chart = new DataChart(sheet, String(json.name ?? 'DataChart1'),
             Number(off.x ?? 0), Number(off.y ?? 0), Number(ext.cx ?? 200), Number(ext.cy ?? 160),

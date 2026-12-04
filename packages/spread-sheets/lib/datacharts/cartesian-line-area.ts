@@ -17,10 +17,10 @@ export function paintLineArea(ctx: CanvasRenderingContext2D, bound: BoundPlot, f
     // inset edge-to-edge ladder (measured on the area crops: first point ~2 px
     // right of the axis, last one ~14 px inside the right edge).
     const areaLike = /area/i.test(type);
-    const insetL = areaLike ? 2 : 0;
-    const insetR = areaLike ? 14 : 0;
+    const leftInset = areaLike ? 2 : 0;
+    const rightInset = areaLike ? 14 : 0;
     const xOf = (i: number): number => areaLike && n > 1
-        ? plot.x + insetL + (i / (n - 1)) * (plot.width - insetL - insetR)
+        ? plot.x + leftInset + (i / (n - 1)) * (plot.width - leftInset - rightInset)
         : plot.x + ((i + 0.5) / n) * plot.width;
     const yOf = (ratio: number): number => plot.y + plot.height - ((ratio - scale.min) / span) * plot.height;
     if (areaLike) {
@@ -33,7 +33,9 @@ export function paintLineArea(ctx: CanvasRenderingContext2D, bound: BoundPlot, f
             ctx.beginPath();
             tops[si]!.forEach((v, i) => (i ? ctx.lineTo(xOf(i), yOf(v)) : ctx.moveTo(xOf(i), yOf(v))));
             for (let i = n - 1; i >= 0; i--) {
-                const base = lowers ? lowers[i] ?? 0 : pairs ? pairs[si]![i * 2] : 0;
+                let base = 0;
+                if (lowers) base = lowers[i] ?? 0;
+                else if (pairs) base = pairs[si]![i * 2];
                 ctx.lineTo(xOf(i), yOf(base));
             }
             ctx.closePath();

@@ -12,6 +12,7 @@ export function buildChartTypeRow(receiver: DataChartConfigPanel, doc: Document)
     const typeSelect = doc.createElement('select');
     typeSelect.className = 'opensheets-dc-type';
     typeSelect.setAttribute('style', 'border:1px solid #d9d9d9;padding:2px 4px;background:#fff;color:#333');
+    // The optional script-tag GC global may live on either the document realm or globalThis.
     const enumObject = (doc.defaultView as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } } | undefined)?.GC?.Spread?.Sheets?.DataCharts?.DataChartType
         ?? (globalThis as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } }).GC?.Spread?.Sheets?.DataCharts?.DataChartType
         ?? {};

@@ -15,9 +15,9 @@ export function layoutCartesian(ctx: CanvasRenderingContext2D, bound: BoundPlot,
         scale = { min: 0, max: 1, ticks };
     }
     else {
-        const [lo, hi] = Object.values(cartesianValueExtent(bound, type)) as [number, number];
+        const { min, max } = cartesianValueExtent(bound, type);
         // Stock axes (candlestick/ohlc) split the range into eight intervals.
-        scale = bound.stock ? niceScale(lo, hi, 8, [1, 2, 2.5, 5, 10]) : niceScale(lo, hi);
+        scale = bound.stock ? niceScale(min, max, 8, [1, 2, 2.5, 5, 10]) : niceScale(min, max);
     }
     const labels = scale.ticks.map(t => formatTick(t, type, axisFormat));
     const valueLabelWidth = Math.max(...labels.map(t => inkWidth(ctx, t, AXIS_LABEL_FONT(style))));

@@ -20,6 +20,7 @@ export function ensureChartElement(receiver: DataChart, view: WorkbookRenderer):
         }
         element.addEventListener('pointerdown', event => {
             if (event.button === 2) {
+                // Chart and DataChart have distinct static types but share selection identity at runtime.
                 if (!event.ctrlKey) for (const item of [...view.sheet!.charts.all(), ...(view.sheet!.dataCharts?.all() ?? [])]) if ((item as unknown) !== state) item.isSelected(false);
                 state.isSelected(true);
                 return;
@@ -28,8 +29,10 @@ export function ensureChartElement(receiver: DataChart, view: WorkbookRenderer):
             event.stopPropagation();
             element.focus({ preventScroll: true });
             element.setPointerCapture(event.pointerId);
+            // Compare the selected object by identity across the two distinct chart classes.
             if (!event.ctrlKey) for (const item of [...view.sheet!.charts.all(), ...(view.sheet!.dataCharts?.all() ?? [])]) if ((item as unknown) !== state) item.isSelected(false);
             state.isSelected(true);
+            // The event originates from the chart element or its HTML resize handles.
             const dir = (event.target as HTMLElement).dataset.direction;
             const start = { x: event.clientX, y: event.clientY, left: Number(state.x()), top: Number(state.y()), width: Number(state.width()), height: Number(state.height()) };
             const move = (e: PointerEvent) => {

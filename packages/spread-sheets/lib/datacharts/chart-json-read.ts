@@ -2,7 +2,26 @@ import type { IDataChartConfig, JsonAny } from './types.ts';
 import type { DataChart } from './data-chart.ts';
 import { datachartState } from './datachart-state.ts';
 
-export function restoreDataChart(receiver: DataChart, json: Record<string, unknown>, shapeData: JsonAny, frame: JsonAny, chartConfig: IDataChartConfig): DataChart {
+interface ChartAnchorJson {
+    row?: unknown;
+    col?: unknown;
+    colOffset?: unknown;
+    rowOffset?: unknown;
+}
+
+interface ChartFrameJson extends JsonAny {
+    nvGraphicFramePr?: { cNvPr?: { id?: unknown; hidden?: unknown } };
+    xfrm?: { off?: { x?: unknown; y?: unknown }; ext?: { cx?: unknown; cy?: unknown } };
+    graphic?: { graphicData?: { dataChart?: { chartConfig?: unknown } } };
+}
+
+export interface DataChartShapeJson extends JsonAny {
+    graphicFrame?: ChartFrameJson;
+    startPoint?: ChartAnchorJson;
+    endPoint?: ChartAnchorJson;
+}
+
+export function restoreDataChart(receiver: DataChart, json: Record<string, unknown>, shapeData: DataChartShapeJson, frame: ChartFrameJson, chartConfig: IDataChartConfig): DataChart {
     const chart = datachartState(receiver);
     chart._config = chartConfig;
     chart._shapeId = Number(frame.nvGraphicFramePr?.cNvPr?.id ?? 2);

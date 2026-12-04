@@ -6,6 +6,7 @@ export function hoverDataChart(receiver: DataChart, event: PointerEvent, view: W
     const state = datachartState(receiver);
     const element = state._element;
     if (!element) return;
+    // The pointer listener is attached to the chart HTML element and resize handles.
     if ((event.target as HTMLElement).dataset.direction) return state._hideTooltip();
     const rect = element.getBoundingClientRect();
     const x = (event.clientX - rect.left) / view.zoom;

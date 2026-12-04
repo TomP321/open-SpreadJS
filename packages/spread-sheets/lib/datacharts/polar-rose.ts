@@ -2,7 +2,7 @@ import type { BoundPlot } from './binding.ts';
 import type { Rect, PlotStyle } from './paint-types.ts';
 import { niceScale } from './paint-scale.ts';
 import { paintLegend } from './paint-legend.ts';
-import { colorAt } from './polar-layout.ts';
+import { colorAt, angularTextAlign } from './polar-layout.ts';
 
 export function paintRoseRadial(ctx: CanvasRenderingContext2D, bound: BoundPlot, area: Rect, palette: string[], style: PlotStyle, cx: number, cy: number, outerR: number, legend: string[], reserve: number, rose: boolean, radial: boolean, values: number[], colors: string[]): void {
     // Quadrant wedges (equal angles, first category top-right), radius on a
@@ -40,7 +40,7 @@ export function paintRoseRadial(ctx: CanvasRenderingContext2D, bound: BoundPlot,
             const mid = start + step * 0.36;
             ctx.fillStyle = style.labelColor;
             ctx.font = style.labelFont;
-            ctx.textAlign = Math.abs(Math.cos(mid)) < 0.3 ? 'center' : Math.cos(mid) > 0 ? 'left' : 'right';
+            ctx.textAlign = angularTextAlign(mid);
             ctx.textBaseline = 'middle';
             ctx.fillText(String(bound.categories[i] ?? ''), cx + Math.cos(mid) * (outerR + 14), cy + Math.sin(mid) * (outerR + 14));
         }

@@ -17,5 +17,4 @@ export interface IDataChartConfig {
 }
 
 /** Loose JSON record for reading serialised trial shapes (@internal). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type JsonAny = Record<string, any>;
+export type JsonAny = Record<string, unknown>;

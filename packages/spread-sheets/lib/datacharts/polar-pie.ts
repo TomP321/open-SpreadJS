@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { BoundPlot } from './binding.ts';
 import type { Rect, PlotStyle } from './paint-types.ts';
 import { colorAt } from './polar-layout.ts';
@@ -42,7 +43,7 @@ export function paintPie(ctx: CanvasRenderingContext2D, bound: BoundPlot, area: 
     // Blank/default pie stamps `encodings.text = []` => percentage labels
     // with coloured leader lines (measured on the blank-pie crop: text sits
     // at radius+18 horizontally but only +3 vertically, leader r+2..r+14).
-    if (Array.isArray((bound.plot.encodings as { text?: unknown } | undefined)?.text) && legend.length) {
+    if (Array.isArray(asRecord(bound.plot.encodings)?.text) && legend.length) {
         ctx.font = style.labelFont;
         ctx.textBaseline = 'middle';
         for (const d of drawn) {
