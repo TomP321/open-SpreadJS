@@ -5,6 +5,10 @@ import { shiftRangeOnAxis } from './cf-range-shift.ts';
 import { type JsonRecord, styleToJSON } from '../serialization.ts';
 import { rangesFromJSON, styleOrUndefined } from './cf-range-json.ts';
 
+/**
+ * Base state and predicate evaluation shared by conditional formatting rules.
+ * Concrete rule classes add operands or visual settings; register them on a worksheet collection.
+ */
 export class ConditionRuleBase {
   protected ruleTypeValue: number;
   protected styleValue?: Style;
@@ -28,6 +32,7 @@ export class ConditionRuleBase {
     this.styleValue = value;
     return this;
   }
+  /** Gets the stored range array or replaces it with copies of zero-based rectangles. */
   ranges(): Range[];
   ranges(value: Range[]): this;
   ranges(value?: Range[]): Range[] | this {
@@ -35,6 +40,7 @@ export class ConditionRuleBase {
     this.rangesValue = value.map((range) => new Range(range.row, range.col, range.rowCount, range.colCount));
     return this;
   }
+  /** Ordering key (smaller values run first); explicitly assigning it marks the priority as set. */
   priority(value?: number): number | this {
     if (value === undefined) return this.priorityValue ?? 1;
     this.priorityValue = Number(value);
@@ -51,6 +57,7 @@ export class ConditionRuleBase {
   _priority(): number {
     return this.priorityValue ?? 1;
   }
+  /** Partial: the collection currently stops at a flagged rule even when its predicate did not match. */
   stopIfTrue(value?: boolean): boolean | this {
     if (value === undefined) return this.stopValue;
     this.stopValue = !!value;
@@ -61,9 +68,11 @@ export class ConditionRuleBase {
     this.conditionValue = value;
     return this;
   }
+  /** Returns the attached condition, or a new empty relation condition when none is attached. */
   createCondition(): Condition {
     return this.conditionValue ?? new Condition(0, {});
   }
+  /** Tests zero-based coordinates; a range with row -1 currently matches all cells. */
   contains(row: number, column: number): boolean {
     return this.rangesValue.some(
       (range) =>
@@ -71,6 +80,7 @@ export class ConditionRuleBase {
         (row >= range.row && row < range.row + range.rowCount && column >= range.col && column < range.col + range.colCount),
     );
   }
+  /** Tests overlap with a zero-based rectangle of the specified row and column counts. */
   intersects(row: number, column: number, rowCount: number, columnCount: number): boolean {
     return this.rangesValue.some((range) => range.intersect(row, column, rowCount, columnCount));
   }
@@ -85,10 +95,12 @@ export class ConditionRuleBase {
   getExpected(): Style | undefined {
     return this.styleValue;
   }
+  /** Returns the matching style (or an empty Style) if the condition succeeds, otherwise null. */
   evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
     if (!this.conditionValue) return null;
     return this.conditionValue.evaluate(evaluator, baseRow, baseColumn, actual) ? (this.styleValue ?? new Style()) : null;
   }
+  /** Clears condition, stop flag and explicit priority without removing style or ranges. */
   reset(): void {
     this.conditionValue = undefined;
     this.stopValue = false;
@@ -100,6 +112,7 @@ export class ConditionRuleBase {
       .map((range) => shiftRangeOnAxis(range, axis, index, amount, remove))
       .filter((range): range is Range => range !== null);
   }
+  /** Partial: base serialization contains the rule kind and style only; subclasses write additional fields. */
   toJSON(): JsonRecord {
     // TASK 134 (battery 5 `*.json`): the trial writes `ruleType`, then `style`. `priority`
     // and `stopIfTrue` come AFTER the rule-specific keys, right before `ranges` (probe

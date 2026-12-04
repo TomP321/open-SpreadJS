@@ -4,10 +4,8 @@ import { instanceProperties } from '../not-implemented.ts';
 export type ScaleValueType = GC.Spread.Sheets.ConditionalFormatting.ScaleValueType;
 
 /**
- * `ConditionalFormatting.ScaleValue`: the reference's two-field holder of one scale point.
- * Construction stores `type` (a `ScaleValueType`) and `value` as own enumerable fields, and a
- * no-argument construction leaves both `undefined` (probe f40ct3-scalevalue). It carries no
- * methods beyond the constructor in the reference either.
+ * Mutable descriptor for a single scale anchor: its interpretation and raw value.
+ * Both fields remain undefined when constructed without arguments.
  */
 export class ScaleValue {
   declare type: ScaleValueType;

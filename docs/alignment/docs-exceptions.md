@@ -22,3 +22,10 @@
 - `lib/features/conditions.ts` (216 righe, prima 201) e `lib/features/default-data-validator.ts` (202, prima 183): facciate pubbliche già sopra soglia, crescita esclusivamente per JSDoc; nessuna nuova suddivisione.
 - `lib/generated/enums.ts` (3.705 righe, prima 3.679): catalogo di enum già esentato; aggiunti esclusivamente commenti originali. Nessun nuovo file di codice oltre soglia.
 - `DataValidationResult`: i tre valori pubblici sono testati come costanti; non esiste un dispatch dei risultati dell'alert nel comando di edit del core. Il JSDoc pubblicato lo dichiara. Nessuna modifica al comportamento.
+
+## STD-11, tranche 5
+
+- Le facciate `lib/features/conditional-formatting.ts` (259 righe, prima 233), `cf-rule-base.ts` (139, prima 126), `cf-normal-rule.ts` (207, prima 194) e `cf-data-bar-rule.ts` (120, prima 109) erano già oltre soglia; aggiunti solo commenti. Nessuna nuova eccezione dimensionale di codice.
+- `lib/generated/enums.ts` è un catalogo esentato da STD-07; aggiunti commenti originali.
+- I membri restano documentati nel sorgente; otto helper runtime sparkline/collaboration non sono nel contratto generato e non vengono aggiunti alle dichiarazioni (B11, firme immutate).
+- Limiti documentati e non corretti: la collezione interrompe il dispatch anche su una regola stopIfTrue non corrispondente; i matcher di settimane/trimestri sono parziali; state e sparkline non hanno un percorso di valutazione visiva dedicato e il loader JSON li ripristina come regole base; gli assegnamenti personalizzati di icone, formule delle soglie e soppressione dell’asse di data bar sono parziali; normalizzazione/ripristino dei placeholder sono pass-through.

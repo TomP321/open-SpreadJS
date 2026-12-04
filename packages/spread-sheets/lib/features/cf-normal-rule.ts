@@ -7,6 +7,10 @@ import { type JsonRecord } from '../serialization.ts';
 import { writeNormalRuleJSON } from './cf-normal-json-write.ts';
 import { readNormalRuleJSON } from './cf-normal-json-read.ts';
 
+/**
+ * Predicate-based formatting rule for cell values, text, formulas and range statistics.
+ * Prefer the corresponding add*Rule method on the sheet to register it.
+ */
 export class NormalConditionRule extends ConditionRuleBase {
   operatorValue?: number;
   // TASK 115: the trial's `text()` getter reports null when unset (probe: imported cellIs rule),
@@ -62,6 +66,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   private syncCondition(): void {
     this.conditionValue = this.createCondition();
   }
+  /** Reads the comparison code, or null when unused; setting it rebuilds the condition. */
   operator(value?: number): number | this {
     if (value === undefined) return this.trialOperator() as number; // the trial answers null when no operator was set (contract: number)
     this.operatorValue = value;
@@ -92,6 +97,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   private trialFormula(): unknown {
     return normalRuleFormula.call(this);
   }
+  /** Only specific-text rules return a stored text operand; other kinds return null. */
   text(value?: string): string | null | this {
     // TASK 134 battery 5 (`top10.get`, `avg.get`, `date1.get`, `formula1.get`, battery 5b):
     // the trial answers `null` for `text()` on every rule kind except the specific-text rule.
@@ -100,6 +106,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
+  /** Sets the expression with a string. The numeric two-index form currently stores the indices as operands. */
   formula(formulaOrBaseRow?: string | number, baseColumn?: number): unknown {
     if (typeof formulaOrBaseRow === 'number') {
       this.value1Value = formulaOrBaseRow;
@@ -114,6 +121,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
+  /** Date window, ranking direction or average comparison code; null for unrelated rule kinds. */
   type(value?: number): number | this {
     // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialType() as number;
@@ -121,6 +129,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
+  /** Top/bottom count or percentage, or null for unrelated rule types. */
   rank(value?: number): number | this {
     // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialRank() as number;
@@ -128,12 +137,14 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
+  /** Selects percentage rather than count ranking; returns undefined when never specified. */
   isPercent(value?: boolean): boolean | this {
     // Unspecified percent stays undefined at runtime despite the published boolean signature.
     if (value === undefined) return this.percentValue as boolean;
     this.percentValue = !!value;
     return this;
   }
+  /** Reads the encoded first operand; supplying two numeric coordinates stores both coordinates as operands. */
   value1(valueOrBaseRow?: unknown, baseColumn?: number): unknown {
     if (typeof valueOrBaseRow === 'number' && baseColumn !== undefined) {
       this.value1Value = valueOrBaseRow;
@@ -147,6 +158,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
+  /** Reads the encoded second operand (may mirror the first); the two-coordinate form stores both as operands. */
   value2(valueOrBaseRow?: unknown, baseColumn?: number): unknown {
     if (typeof valueOrBaseRow === 'number' && baseColumn !== undefined) {
       this.value1Value = valueOrBaseRow;
@@ -163,6 +175,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   override createCondition(): Condition {
     return createNormalCondition.call(this);
   }
+  /** Evaluates a cell relative to the first range for formulas; ranking and average comparisons need the collection. */
   override evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
     if (this.ruleTypeValue === RuleType.formulaRule) {
       const range = this.rangesValue[0];

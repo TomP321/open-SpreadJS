@@ -51,6 +51,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 5 — core: formattazione condizionale, regole e visualizzazioni (10 classi e 10 enum residui nel contratto; helper sparkline esposti a runtime). JSDoc originali, limitazioni effettive, pubblicazione dei commenti senza mutare firme e inventario test. Baseline: core 263 file/6.781 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
+  - Esito: documentate tutte le 10 classi e 10 enum residui dell'area, più 8 helper runtime; 12 moduli di libreria modificati solo nei commenti. JSDoc di dichiarazione nelle due forme dei tipi pubblicati e confronto AST invariato. Limiti espliciti su priorità/stop, finestre data, regole state/sparkline, assi, icone e placeholder. Aggiunti due test; nessun test preesistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 263 file/6.781 test → 265 file/6.783 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -118,6 +130,34 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.ConditionalFormatting.LogicalOperators` | `validation-enums.test.ts` |
 | `GC.Spread.Sheets.ConditionalFormatting.QuarterType` | `validation-enums.test.ts` |
 | `GC.Spread.Sheets.ConditionalFormatting.TextCompareType` | `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionalFormats` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`, `conditional-formatting-example.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionRuleBase` | `task100-conditionalformatting.test.ts` (range, priorità, condizioni, reset) |
+| `GC.Spread.Sheets.ConditionalFormatting.NormalConditionRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleRule` | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleValue` | `cell-types-api.test.ts`, `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.DataBarRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.IconCriterion` | `task100-conditionalformatting.test.ts` (soglia e JSON) |
+| `GC.Spread.Sheets.ConditionalFormatting.IconSetRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.SparklineRule` | `task100-conditionalformatting.test.ts` (configurazione e flag; non disegno) |
+| `GC.Spread.Sheets.ConditionalFormatting.StateRule` | `task100-conditionalformatting.test.ts` (tipo e stato; non disegno) |
+| `GC.Spread.Sheets.ConditionalFormatting.AverageConditionType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.BarDirection` | `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.DataBarAxisPosition` | `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.DateOccurringType` | `task100-conditionalformatting.test.ts`, `task99-stubs.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.IconSetType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.IconValueType` | `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.RuleType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleValueType` | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.TextComparisonOperators` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.Top10ConditionType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.DateExConditionExpectType` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.CF_CELL_PLACEHOLDER` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.CF_RANGE_PLACEHOLDER` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.SparklineFormulaBuilder` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.normalizeSparklineFormulaPlaceholdersForCollaboration` | `commands-sweep.test.ts` (pass-through) |
+| `GC.Spread.Sheets.ConditionalFormatting.restoreSparklineFormulaPlaceholders` | `commands-sweep.test.ts` (pass-through) |
+| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineType` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineOptions` | `commands-sweep.test.ts` |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -126,6 +166,8 @@ Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati al
 Tranche 3: `scripts/command-contract-docs.ts` estende la mappa con 9 nomi qualificati, distinti anche per le due classi Events. L'estrattore accetta dichiarazioni enum annidate e funzioni; l'innesto consulta solo i nomi qualificati. Il prodotto di build contiene 29 JSDoc in ciascuna delle dichiarazioni ESM/CJS; il confronto AST senza commenti conferma identità del contratto, e i 7 moduli di libreria sono identici al commit precedente al netto dei commenti.
 
 Tranche 4: `scripts/validation-contract-docs.ts` aggiunge 23 nomi qualificati. Il prodotto di build contiene 52 JSDoc nelle dichiarazioni ESM e CJS; il confronto AST senza commenti conferma identità del contratto e dei 6 file di libreria.
+
+Tranche 5: `scripts/conditional-formatting-contract-docs.ts` aggiunge 20 nomi qualificati, completando le 11 classi e i 19 enum di ConditionalFormatting dell’inventario B11. Il prodotto di build contiene 72 JSDoc in ciascuna dichiarazione ESM/CJS; sintassi priva di commenti invariata, come quella dei 12 moduli di libreria. Gli otto helper aggiuntivi esposti solo a runtime sono documentati nel sorgente: nessun nuovo simbolo dichiarato.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

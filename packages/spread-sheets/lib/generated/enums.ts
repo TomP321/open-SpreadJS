@@ -1292,6 +1292,7 @@ export enum DisplayMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Compares a numeric cell with the range mean or a multiple of its population standard deviation. */
 export enum AverageConditionType {
 "above" = 0,
 "below" = 1,
@@ -1310,6 +1311,7 @@ export enum AverageConditionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Horizontal growth direction of an in-cell data bar. */
 export enum BarDirection {
 "leftToRight" = 0,
 "rightToLeft" = 1,
@@ -1390,6 +1392,10 @@ export enum CustomValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Axis placement code for data bars.
+ * @remarks Partial: none is stored, but negative-range bars still show an axis.
+ */
 export enum DataBarAxisPosition {
 "automatic" = 0,
 "cellMidPoint" = 1,
@@ -1416,6 +1422,11 @@ export enum DateCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Relative calendar windows for date conditions.
+ * @remarks Week and quarter windows are implemented by dynamic date conditions,
+ * but not by the conditional formatting collection's date rule matcher.
+ */
 export enum DateOccurringType {
 "today" = 0,
 "yesterday" = 1,
@@ -1455,6 +1466,7 @@ export enum GeneralComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Identifies the icon family and its bucket count; noIcons has no descriptors. */
 export enum IconSetType {
 "threeArrowsColored" = 0,
 "threeArrowsGray" = 1,
@@ -1484,6 +1496,10 @@ export enum IconSetType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Selects the interpretation of a numeric icon threshold.
+ * @remarks Formula thresholds are partial: the visual evaluator only performs numeric conversion.
+ */
 export enum IconValueType {
 "number" = 1,
 "percent" = 4,
@@ -1523,6 +1539,10 @@ export enum QuarterType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Discriminates conditional formatting rule kinds for styling, visuals and JSON.
+ * @remarks State and sparkline kinds carry metadata but do not have a dedicated visual evaluation path.
+ */
 export enum RuleType {
 "conditionRuleBase" = 0,
 "cellValueRule" = 1,
@@ -1547,6 +1567,11 @@ export enum RuleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Selects fixed, calculated or distribution-based bounds for color scales and bars.
+ * Percent uses 0–100 across the range span; percentile interpolates sorted data.
+ * Automatic bounds include zero when it is outside the observed numeric range.
+ */
 export enum ScaleValueType {
 "number" = 0,
 "lowestValue" = 1,
@@ -1580,6 +1605,7 @@ export enum TextCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Maps the text-rule operator to a substring, prefix or suffix predicate. */
 export enum TextComparisonOperators {
 "contains" = 0,
 "doesNotContain" = 1,
@@ -1592,6 +1618,7 @@ export enum TextComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Selects the highest or lowest values for a count- or percentage-ranked rule. */
 export enum Top10ConditionType {
 "top" = 0,
 "bottom" = 1,

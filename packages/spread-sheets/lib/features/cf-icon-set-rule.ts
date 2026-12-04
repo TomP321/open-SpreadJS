@@ -5,8 +5,15 @@ import { RuleType } from './cf-base.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { writeIconSetJSON, readIconSetJSON } from './cf-icon-set-json.ts';
 
+/**
+ * Displays an icon selected by numeric thresholds instead of a color scale.
+ * @remarks Partial: custom icon descriptors are stored, but the visual evaluator
+ * uses the rule's numeric set identifier and threshold index rather than individual descriptors.
+ * String set names are stored but are not resolved to numeric rendering identifiers.
+ */
 export class IconSetRule extends ScaleRule {
   iconSet: number | string = 0;
+  /** Icon selection runs in the collection visual evaluator, not the style predicate. */
   override evaluate(): Style | null { return null; }
   criteria: IconCriterion[] = [];
   iconInfos: { iconSetType: number | string; iconIndex: number }[] = [];
@@ -41,20 +48,24 @@ export class IconSetRule extends ScaleRule {
     });
     this.iconInfos = Array.from({ length: count }, (_, index) => ({ iconSetType: this.iconSet, iconIndex: index }));
   }
+  /** Creates an icon descriptor using a zero-based index within the set; does not return an image. */
   static getIcon(iconSetType: number, iconIndex: number): unknown {
     return { iconSetType, iconIndex };
   }
+  /** Setting a new set replaces custom criteria and icon descriptors with evenly spaced defaults. */
   iconSetType(value?: number | string): number | string | this {
     if (value === undefined) return this.iconSet;
     this.iconSet = value;
     this.resetCriteria();
     return this;
   }
+  /** Reads or replaces the live threshold array; supply thresholds in ascending order. */
   iconCriteria(value?: IconCriterion[]): IconCriterion[] | this {
     if (value === undefined) return this.criteria;
     this.criteria = value;
     return this;
   }
+  /** Partial: stores descriptors for serialization and reverse-order count, not per-bucket rendering. */
   icons(iconInfos?: { iconSetType: number | string; iconIndex: number }[]): { iconSetType: number | string; iconIndex: number }[] | this {
     if (iconInfos === undefined) return this.iconInfos;
     this.iconInfos = iconInfos;
@@ -70,6 +81,7 @@ export class IconSetRule extends ScaleRule {
     this.iconOnly = value;
     return this;
   }
+  /** Clears base rule state and rebuilds the default threshold and descriptor arrays. */
   override reset(): void {
     super.reset();
     this.resetCriteria();

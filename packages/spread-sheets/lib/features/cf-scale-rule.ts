@@ -9,6 +9,10 @@ type ScaleRuleField =
   | 'midTypeValue' | 'midValueValue' | 'midColorValue'
   | 'maxTypeValue' | 'maxValueValue' | 'maxColorValue';
 
+/**
+ * Two- or three-anchor color scale. Each anchor has a bound type, value and
+ * color; the worksheet visual evaluator computes colors from range statistics.
+ */
 export class ScaleRule extends ConditionRuleBase {
   minTypeValue = ScaleType.lowestValue;
   minValueValue: number | string = 0;
@@ -66,12 +70,14 @@ export class ScaleRule extends ConditionRuleBase {
   minValue(value?: number): unknown { return this.prop('minValueValue', value); }
   minColor(value?: string): unknown { return this.prop('minColorValue', value); }
   midType(value?: number): unknown { return this.prop('midTypeValue', value); }
+  /** The constructor midpoint is not serialized until explicitly assigned by this setter or JSON loading. */
   midValue(value?: number): unknown { return this.prop('midValueValue', value); }
   midColor(value?: string): unknown { return this.prop('midColorValue', value); }
   maxType(value?: number): unknown { return this.prop('maxTypeValue', value); }
   maxValue(value?: number): unknown { return this.prop('maxValueValue', value); }
   maxColor(value?: string): unknown { return this.prop('maxColorValue', value); }
   override stopIfTrue(value?: boolean): boolean | this { return super.stopIfTrue(value); }
+  /** Always returns null; scale colors are computed by the collection visual evaluator instead. */
   override evaluate(): Style | null {
     return null;
   }

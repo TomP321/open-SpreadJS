@@ -1,6 +1,11 @@
 import { type JsonRecord } from '../serialization.ts';
 import { CF } from './cf-base.ts';
 
+/**
+ * Threshold separating adjacent icon buckets. The comparison flag includes
+ * equality when true; percent thresholds use the range span, percentiles use its distribution.
+ * @remarks Formula thresholds are partial: the visual evaluator converts the supplied value to a number.
+ */
 export class IconCriterion {
   constructor(
     public isGreaterThanOrEqualTo: boolean,

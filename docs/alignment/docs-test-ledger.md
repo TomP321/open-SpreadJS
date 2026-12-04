@@ -20,3 +20,9 @@ Nessuna modifica a test preesistenti.
 Nessun test preesistente modificato.
 - Nuovo `packages/spread-sheets/test/validation-enums.test.ts` (4 test): valutazione di condizioni colore/data/trimestre, relazione AND e formula, codici pubblici di esito (solo valori; nessun dispatch implementato), dispatch dei tipi e posizioni del marker invalidità al canvas.
 - Nuovo `packages/spread-sheets/test/validation-contract-docs.test.ts` (1 test): inserimento dei 23 JSDoc per nome qualificato e equivalenza AST delle dichiarazioni senza commenti.
+
+## STD-11 / tranche 5
+
+Nessun test preesistente modificato. Le classi, gli enum e gli helper dell'area hanno copertura preesistente (inventario nel registro).
+- Nuovo `packages/spread-sheets/test/conditional-formatting-contract-docs.test.ts` (1 test): innesto dei 20 JSDoc qualificati e equivalenza AST delle dichiarazioni senza commenti.
+- Nuovo `packages/spread-sheets/test/conditional-formatting-example.test.ts` (1 test): esempio del JSDoc del manager applicato a celle con valore sopra soglia, sulla soglia e fuori dall'intervallo.
