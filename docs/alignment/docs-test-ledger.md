@@ -90,3 +90,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/data-contract-docs.test.ts` (1 test): innesto di 6 JSDoc qualificati di GC.Data senza interferire con Sheets.RowColumnStates o Sheets.Table e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/data-state-enums.test.ts` (1 test): combinazione dei flag di stato, conservazione degli enum direzione/area come metadati nelle regole della vista, rimozione della regola e dati immutati; non implica supporto di rendering.
+
+## STD-11 / tranche 17
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/tablesheet-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc qualificati, disambiguazione di Sheets.RowColumnStates da GC.Data.RowColumnStates, confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/tablesheet-enums.test.ts` (3 test): gruppo e variazione di larghezza dell'header tramite GroupOutlinePosition, conservazione del descrittore GroupSort; confronto bit active/dirty e hover non gestito; valori pubblici ActionType, GroupLayoutMode, ShowSourceOptions e GroupSort. Le asserzioni sui codici non implicano supporto delle modalità non implementate.

@@ -195,6 +195,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate falliti, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 17 — core: TableSheet, TableSheetPanel, BuiltInRowActions e 6 enum (4 del namespace TableSheet, GroupSort e Sheets.RowColumnStates). JSDoc originali, vincoli della vista e dei gruppi, limiti di layout e azioni, innesto nei tipi e test mancanti. Baseline: core 285 file/6.818 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 9 simboli B11 documentati (3 classi, 6 enum), 4 moduli di libreria modificati soltanto nei commenti. Precisati indici, binding, gerarchie, gruppi, filtri, opzioni e lifecycle del pannello, limiti delle azioni e dei codici enum. 246 JSDoc in ciascuna dichiarazione ESM/CJS, AST identico. Nuovi 2 file/4 test; nessun test preesistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 al retry; primo tentativo TS18048 nel nuovo test sul valore opzionale di getColumnWidth, aggiunto controllo esplicito che fallisce se assente.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 285 file/6.818 test → 287 file/6.822 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -474,6 +486,16 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Data.StateRuleDirection` | `data-state-enums.test.ts` (metadati delle regole) |
 | `GC.Data.ViewArea` | `data-state-enums.test.ts` (metadati delle aree) |
 
+| `GC.Spread.Sheets.TableSheet.TableSheet` | `tablesheet.test.ts`, `tablesheet-interchange.test.ts`, `tablesheet-print.test.ts`, `tablesheet-enums.test.ts` (binding, gruppi, gerarchie, modifiche, JSON e stampa) |
+| `GC.Spread.Sheets.TableSheet.TableSheetPanel` | `tablesheet-panel.test.ts` (campi, gruppi, summary, sorveglianza della vista, detach/destroy) |
+| `GC.Spread.Sheets.TableSheet.BuiltInRowActions` | `commands-sweep.test.ts` (descrittori, codici e registrazione nelle opzioni riga) |
+| `GC.Spread.Sheets.TableSheet.ActionType` | `tablesheet-enums.test.ts` (codici pubblici; nessun dispatcher attraverso l'enum) |
+| `GC.Spread.Sheets.TableSheet.GroupLayoutMode` | `tablesheet-enums.test.ts`, `tablesheet-interchange.test.ts` (codici pubblici e default JSON tabular) |
+| `GC.Spread.Sheets.TableSheet.GroupOutlinePosition` | `tablesheet-enums.test.ts`, `tablesheet.test.ts` (posizione e cambio larghezza header) |
+| `GC.Spread.Sheets.TableSheet.ShowSourceOptions` | `tablesheet-enums.test.ts`, `tablesheet-panel.test.ts` (codici e rendering delle etichette con showSource) |
+| `GC.Spread.Sheets.GroupSort` | `tablesheet-enums.test.ts` (codici e conservazione del descrittore, non ordinamento per modalità) |
+| `GC.Spread.Sheets.RowColumnStates` | `tablesheet-enums.test.ts` (bit attivo/dirty e hover non supportato) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -505,6 +527,9 @@ Tranche 14: `scripts/dom-controls-contract-docs.ts` aggiunge 15 nomi qualificati
 Tranche 15: `scripts/slicer-contract-docs.ts` aggiunge 18 nomi qualificati, coprendo integralmente GC.Spread.Sheets.Slicers e GC.Spread.Slicers (le classi Pivot restano per altra tranche). Le dichiarazioni ESM/CJS contengono 231 JSDoc ciascuna, AST identico al contratto privo di commenti inclusi extras e named export. I 13 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 Tranche 16: `scripts/data-contract-docs.ts` aggiunge 6 nomi qualificati, coprendo le tre classi e i tre enum di GC.Data e distinguendo RowColumnStates da quello di Sheets. Entrambe le dichiarazioni ESM/CJS contengono 237 JSDoc ciascuna, AST identico al contratto privo di commenti inclusi extras e named export. Anche i 5 moduli di libreria hanno AST identico a HEAD precedente.
+
+Tranche 17: `scripts/tablesheet-contract-docs.ts` aggiunge 9 nomi qualificati, completando il namespace TableSheet e distinguendo RowColumnStates da GC.Data. Le dichiarazioni ESM/CJS contengono 246 JSDoc ciascuna: confronto AST identico al contratto privo di commenti inclusi extras e named export. I 4 moduli di libreria hanno AST identico a HEAD precedente.
+
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

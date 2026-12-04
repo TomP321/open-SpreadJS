@@ -2317,6 +2317,7 @@ export enum TimescaleUnit {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes describing the scope of group sorting. @remarks No group-sort mode is interpreted by the current TableSheet implementation. */
 export enum GroupSort {
 "none" = 0,
 "group" = 1,
@@ -2836,6 +2837,7 @@ export enum ResizeZeroIndicator {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Sheet row-state bit flags. @remarks TableSheet.hasRowState recognizes active, selected, dirty and inserted from this enum; hover, invalid, edit and invalidFormula are not checked. */
 export enum RowColumnStates {
 "hover" = 1,
 "invalid" = 2,
@@ -3605,6 +3607,7 @@ export enum TableRemoveOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Codes identifying row operations. @remarks The core does not dispatch row actions through this enum; rowActionOptions uses command names. */
 export enum ActionType {
 "remove" = 0,
 "save" = 1,
@@ -3617,6 +3620,7 @@ export enum ActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Codes for tabular, outline and condensed group layouts. @remarks Only the default tabular layout is implemented; the serialized options contain mode 0. */
 export enum GroupLayoutMode {
 "tabular" = 0,
 "outline" = 1,
@@ -3628,6 +3632,7 @@ export enum GroupLayoutMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Controls whether TableSheet grouping expanders appear in group cells, row headers, both, or neither; header modes adjust row-header width. */
 export enum GroupOutlinePosition {
 "none" = 0,
 "groupCell" = 1,
@@ -3640,6 +3645,7 @@ export enum GroupOutlinePosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Controls source labels in the field panel. @remarks Field and all append the source name; calculated columns show their formula in every mode. */
 export enum ShowSourceOptions {
 "none" = 0,
 "field" = 1,
