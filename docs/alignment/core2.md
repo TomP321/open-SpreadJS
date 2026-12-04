@@ -191,6 +191,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 54 file >100 righe complessivi, 44 da fare e 10 eccezioni motivate. Prossima sessione ancora STD-07.
 
+- [x] Tranche 13 — filtri, ordinamento, validazione e accesso ai dati: `features/filters.ts` (631), `filter-menu.ts` (384), `context-menu.ts` (101), `data-validation.ts` (368), `data-ranges.ts` (274): 1.758 righe iniziali. Separare sort e permutazione, modello filtro e JSON, menu per responsabilità, validatori e provider di range. Conservare entry point, firme, prototipi, ordine di esecuzione e prestazioni. Baseline tranche 12: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 5 entry point conservati e 43 moduli interni estratti (48 file sorgente, 2.092 righe finali). Separati ranking dei valori, cache delle chiavi e ordine di sort, riordino del source e permutazione in-place con traslazione formule/commenti; visibilità dei pulsanti, filtro/unfilter, eventi e JSON; menu per selezione valori, comandi, colori, sottomenu, dialoghi, disegno della lista/scrollbar e interazioni; validatori numerici, date, indirizzi e record/JSON; modello range, provider shadow e caricamento manager.
+  - Verifica AST: 29 nomi esportati invariati nei cinque entry point (6 + 1 + 6 + 12 + 4); 36 dichiarazioni top-level di funzione/interfaccia identiche al netto del modificatore export, 2 con soli blocchi estratti (sortRange, filterMenu), firme invariate. Tutti i 125 membri/firme delle sette classi sono invariati (114 identici, 11 con corpo delegato), conservati i prototipi originali, i campi privati, il wiring instanceProperties e le chiamate overridable onFilter/reset. Le viste di stato puntano alla stessa istanza, anche durante le callback dei provider; nessuna copia dello stato e nessuna nuova allocazione per cella. Nessun cambio al barrel pubblico, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `features/filters.ts` (204), `default-data-validator.ts` (182), `data-range-manager.ts` (109) e `data-range.ts` (102) preservano i contratti delle classi pubbliche dopo estrazione delle responsabilità autonome; vedi `core2-exceptions.md`. Tutti gli altri file della tranche ≤100 righe (massimo 79).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo corretti un delimitatore di commento e il tipo unione del discriminante menu, nessuna modifica alle firme pubbliche).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0 al retry (rimosso un import Range inutilizzato dalla vista interna).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/t80-filter-menu.test.ts test/sort-search-perf-contract.test.ts test/sort-value-order-supervisor.test.ts test/task100-datavalidation.test.ts test/task108-validation-edit.test.ts test/task155b-point-format-filter.test.ts`: exit 0; 9 file / 108 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 53 file >100 righe complessivi, 39 da fare e 14 eccezioni motivate. Prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -233,12 +249,15 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/trendlines.ts` | 334 → 52 | diviso |
 | `features/conditional-formatting.ts` | 1466 → 222 | eccezione motivata |
 | `features/conditions.ts` | 658 → 196 | eccezione motivata |
-| `features/context-menu.ts` | 101 | da fare |
+| `features/context-menu.ts` | 101 → 70 | diviso |
 | `features/controls.ts` | 263 | da fare |
-| `features/data-ranges.ts` | 274 | da fare |
-| `features/data-validation.ts` | 368 | da fare |
-| `features/filter-menu.ts` | 384 | da fare |
-| `features/filters.ts` | 631 | da fare |
+| `features/data-range-manager.ts` | 109 | eccezione motivata |
+| `features/data-range.ts` | 102 | eccezione motivata |
+| `features/data-ranges.ts` | 274 → 23 | diviso |
+| `features/data-validation.ts` | 368 → 11 | diviso |
+| `features/default-data-validator.ts` | 182 | eccezione motivata |
+| `features/filter-menu.ts` | 384 → 24 | diviso |
+| `features/filters.ts` | 631 → 204 | eccezione motivata |
 | `features/floating-objects.ts` | 217 | da fare |
 | `features/formula-color.ts` | 106 | da fare |
 | `features/formula-hints.ts` | 113 | da fare |
