@@ -88,6 +88,21 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 - Use the Sensei commit convention (English, verb first, no prefix) for ordinary work.
   For this alignment only, use the supervisor's explicit `chore(allineamento): <ID> <titolo>` format.
 
+## Istruzioni agentiche per i moduli
+
+Prima di modificare un modulo, leggi anche il suo AGENTS.md locale:
+- `packages/spread-sheets/lib/AGENTS.md` (core) e `packages/spread-sheets/lib/calc/AGENTS.md` (calcolo).
+- `packages/spread-sheets-designer/lib/AGENTS.md` (Designer).
+- `packages/spread-sheets-io/lib/AGENTS.md` (I/O).
+
+Queste guide sono specifiche del progetto e non generate da Sensei. Mantienile
+aggiornate quando cambiano responsabilità o contratti interni. Le nove skill
+aziendali e AGENTS.md di radice sono sincronizzati con la copia locale Sensei
+0.2.0: dopo ogni sync autorizzato confronta i file con `guidelines/_common` e
+`guidelines/lib` della versione in uso e verifica che CLAUDE.md e le guide
+locali siano preservati. Accesso al registry ancora in attesa di credenziali
+(decisione 4); non tentare installazioni non autorizzate.
+
 ## Designer-specific clean-room rules
 - Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.6` and `-designer-react` (devDependencies of apps/designer-compare)
   plus the public docs (https://developer.mescius.com/spreadjs/docs/spreadjs-designer-component/ and the API reference).
@@ -103,7 +118,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 26/38 item
+Ultimo aggiornamento: 2026-12-04 – Avanzamento: 27/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -153,7 +168,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [ ] STD-10 – Allineare date e formattazione (P1)
 - [ ] STD-11 – Documentare e testare export pubblici (P1)
 - [x] STD-12 – Adeguare workflow/release (P1; Unreleased, migrazioni e DoD documentati, gate verdi)
-- [ ] AGT-01 – Predisporre istruzioni agentiche (P1)
+- [x] AGT-01 – Predisporre istruzioni agentiche (P1; 9 skill Sensei 0.2.0 verificate, 4 AGENTS locali, gate verdi)
 - [ ] AGT-02 – Pubblicare skill dei consumatori (P1)
 
 ### Come riprendere

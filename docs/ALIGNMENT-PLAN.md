@@ -1027,12 +1027,16 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: AGT
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-04)
 - Evidenza: AGENTS.md unico e specifico; manca CLAUDE.md pre-audit e .claude/skills/riskapp-*; sync sovrascrive AGENTS.
 - Azione: Dopo sync preservare vincoli in CLAUDE e AGENTS locali per core, calc, designer e IO; usare @AGENTS.md e check versione skill.
 - Criterio di accettazione: Nove skill aziendali aggiornate e AGENTS locali per moduli complessi; checklist riprendibile.
 - Dipende da: SENSEI-01, STD-12
 - Rischi/note: Non perdere clean-room e test integrity.
+- Esecuzione: aggiunti `packages/spread-sheets/lib/AGENTS.md`, `packages/spread-sheets/lib/calc/AGENTS.md`, `packages/spread-sheets-designer/lib/AGENTS.md` e `packages/spread-sheets-io/lib/AGENTS.md`, con mappa dei sorgenti, vincoli tecnici, playbook per modifiche e riferimenti ai test. CLAUDE.md mantiene `@AGENTS.md`, tutti i vincoli preesistenti e ora rinvia alle quattro guide locali; documentata la verifica di versione e contenuto dopo ogni sync autorizzato.
+- Decisione: guide locali sotto `lib/` dei moduli complessi, come da riskapp-lib-docs, non soggette alla rigenerazione Sensei; mappa ancorata ai sorgenti attuali e alle decisioni del supervisore, da aggiornare nei task che spostano le responsabilità. Nessuna skill per i consumatori anticipata (AGT-02), nessuna modifica a codice, API, manifesti, build, test o gate. Changelog non necessario perché il contratto consumer resta invariato.
+- Verifica documentale: script Python di confronto byte per byte, conteggio dei 9 SKILL.md riskapp-* e frontmatter, AGENTS.md di radice identico alla copia locale Sensei 0.2.0, quattro guide locali presenti e link relativi validi, vincoli originali di CLAUDE.md preservati; `git diff --check` verde. Registry/latest non verificabili senza credenziali (decisione 4): audit Sensei resta [!], skill aziendali [x].
+- Verifiche sequenziali: `npm run build`, `npm run typecheck`, `npm run lint` tutti exit 0. `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: 256 file e 6768 test passati, 1 file/1 test già skipped in baseline; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: 125 file, 1106 test passati; `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`: 10 file, 55 test passati. Tutti exit 0, conteggi identici alla baseline. Gate completi demandati al supervisore.
 
 ### AGT-02 – Pubblicare skill dei consumatori
 - Categoria: AGT
