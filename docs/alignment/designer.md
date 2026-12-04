@@ -81,6 +81,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 1: date Header/Footer secondo la cultura workbook e percentuali di zoom in sola lettura.
 - [~] STD-07 — inventario e divisioni
   - [x] tranche 1: famiglia Format Cells (FormatDialog, number-format, style-bridge: 1848 righe).
+  - [x] tranche 2: Go To / Series, Data e Select Data (1744 righe).
 - [ ] STD-09 — stile TypeScript
 
 La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
@@ -813,6 +814,14 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Gate: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client preesistenti); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (168 file / 1285 test → 168 / 1285, 142.62 s, warning canvas jsdom noto); `npm run lint` 0. Benchmark B7: `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0 (1 file / 3 test, 8.86 s). Nessun test modificato; ledger e changelog invariati (refactor interno). Core e file assegnati ad altre tracce invariati. CSS pubblicabili esclusi/ripristinati come da risposta 13c; `git diff --check` 0.
 - STD-07 resta [~]: prossima tranche su una famiglia di dialoghi (es. Go To / Data / Select Data) secondo inventario; maggiori sorgenti propri rimasti: icons.tsx 3142, designer.ts 1816, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DataDialogs.tsx 693, designer-data-dialogs.ts 624, dialogs/DialogHost.tsx 619.
 
+### STD-07 — tranche 2, 2026-12-04 [x]
+
+- Base `48aa1b7`; baseline Designer 168 file / 1285 test. Tranche Go To / Series, Data tools e Select Data: 731 + 693 + 320 = 1744 righe. Separare componenti, parsing, selezioni, modelli e anteprime mantenendo i tre moduli d'ingresso e gli export; nessuna modifica a comportamento, API, test o file delle altre tracce. I tre CSS generati già modificati a inizio sessione sono esclusi dal commit (risposta 13c), come nella tranche 1. Gate sequenziali Designer, benchmark B7 e lint.
+
+- Separati parsing di riferimenti e Name Box, aggregazione delle selezioni e singole strategie Go To Special, UI Go To/Series e fill. Per Data: corpi Sort, Remove Duplicates, Subtotal e Validation Highlight, dati iniziali, icone, stati di Text to Columns e rendering dei tre step e delle due anteprime canvas, conservando il proprietario dello stato e lo stesso albero JSX. Select Data: draft/API chart, riferimenti, orientamento, azioni e presentazione. I tre file d'ingresso passano rispettivamente da 731→37, 693→20 e 320→22 righe; 48 nuovi moduli (max 93 righe). Confronto AST degli export dei tre moduli: 17/17, 16/16, 7/7 identici; barrel pubblico invariato. Nessun cambio di test, API, CSS sorgente o algoritmi. Nessuna nuova eccezione; changelog e ledger invariati.
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client già noto); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (157,42 s). Benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0, 1 file / 3 test (8,26 s). Primo lint: 1 import inutilizzato introdotto dalla divisione (svg in ValidationIconPicker), rimosso; `npm run lint` 0. Dopo la sola correzione dell'import: build, typecheck e suite Designer ripetuti, tutti 0 (168 file / 1285 test, 161,67 s; warning canvas jsdom noto). `git diff --check` 0. Ripristinate solo le tre copie CSS generate (13c); nessun file di altre tracce modificato.
+- STD-07 resta [~]: prossima tranche famiglia Chart Type / Table Style / CF oppure template e DialogHost. Maggiori sorgenti propri rimasti (wc -l): icons.tsx 3142, designer.ts 1816, config.ts 1274, dialogs/extra-templates.ts 908, designer-data-dialogs.ts 624, dialogs/DialogHost.tsx 619.
+
 ### STD-07 — inventario sorgenti (soglia ~100 righe)
 
 Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
@@ -859,15 +868,15 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 184 | da fare |
 | `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 508 | da fare |
 | `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 412 | da fare |
-| `spread-sheets-designer/lib/dialogs/DataDialogs.tsx` | 693 | da fare |
+| `spread-sheets-designer/lib/dialogs/DataDialogs.tsx` | 20 | diviso (prima 693) |
 | `spread-sheets-designer/lib/dialogs/DialogCombo.tsx` | 103 | da fare |
 | `spread-sheets-designer/lib/dialogs/DialogHost.tsx` | 619 | da fare |
 | `spread-sheets-designer/lib/dialogs/FormatDialog.tsx` | 70 | diviso (prima 1445) |
 | `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx` | 116 | da fare |
-| `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx` | 731 | da fare |
+| `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx` | 37 | diviso (prima 731) |
 | `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx` | 443 | da fare |
 | `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 119 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
-| `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 320 | da fare |
+| `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 22 | diviso (prima 320) |
 | `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 339 | da fare |
 | `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 487 | da fare |
 | `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 908 | da fare |
