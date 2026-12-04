@@ -621,7 +621,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare (terza ripresa: TypeScript 6.0.3 con B10 e B10 bis)
+- Stato: [x] fatto e verificato (TypeScript 6.0.3, decisioni B8/B10/B10 bis; 7.0.2 fuori peer)
 - Evidenza: 5.9.3 → 7.0.2
 - Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
 - Criterio di accettazione: Typecheck e test consumer ESM/CJS.
@@ -645,6 +645,12 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Decisione: il problema riguarda la configurazione del consumer CommonJS nel gate, non i tipi o il runtime della libreria. Migrare la risoluzione dal valore `node10` o introdurre `ignoreDeprecations` richiederebbe una modifica al gate non autorizzata da B10. Nessun test, template, soglia, script o opzione del gate modificato. La 7.0.2 resta esclusa dal peer del lint.
 - Rollback del commit precedente: cinque manifest, lockfile e due tsconfig B10 ripristinati esattamente a `a57c434a^`; `npm install --strict-peer-deps --prefer-offline --fetch-retries=0 --no-audit --no-fund` exit 0; `npm exec -- tsc --version` = 5.9.3; `npm ls typescript --all --depth=2` exit 0 (API Extractor mantiene la propria 6.0.3 preesistente). Stesso comando del gate CommonJS sulla fixture installata, senza modifiche, ora exit 0. Avanzamento: 27/38 verificati.
 - Verifiche consecutive dopo il rollback: `npm run build`, `npm run typecheck`, `npm run lint` exit 0; `npm test -w @opensheets/compat -- --maxWorkers=4` exit 0 (4 file, 255 test), `npm test -w @opensheets/playground -- --maxWorkers=4` e `npm test -w @opensheets/designer-compare -- --maxWorkers=4` exit 0 (nessun file unitario, passWithNoTests preesistente). I tre esempi non dichiarano test; build/typecheck verdi. Il diff rispetto a `a57c434a^` contiene solo piano e checklist; gate completo demandato al supervisore.
+
+- Terza ripresa B10 bis (2026-12-04): ripristinata la migrazione a `~6.0.3` nei cinque manifest e nel lockfile, con i soli tipi ambientali `node` in compat e `vite/client` in playground. `npm install --strict-peer-deps --prefer-offline --fetch-retries=0 --no-audit --no-fund` exit 0; `npm exec -- tsc --version` = 6.0.3; `npm ls typescript --all --depth=2` exit 0, unica versione deduplicata rispettando il peer del lint.
+- B10 bis: aggiunta esclusivamente la riga `"ignoreDeprecations": "6.0"` a `apps/dropin-check/templates/d-cjs-node/tsconfig.json`. Restano invariati `module: CommonJS`, `moduleResolution: node10`, strict, skipLibCheck, sorgenti e asserzioni. Nessun'altra modifica a test, gate, sorgenti pubblici o opzioni di controllo.
+- Verifiche consecutive sulla candidata: `npm run build`, `npm run typecheck`, `npm run lint` exit 0; `npm test -w @opensheets/compat -- --maxWorkers=4` exit 0 (4 file, 255 test, incluso consumer ESM/CJS NodeNext); `npm test -w @opensheets/playground -- --maxWorkers=4` e `npm test -w @opensheets/designer-compare -- --maxWorkers=4` exit 0 (nessun test unitario, passWithNoTests preesistente). I tre esempi non dichiarano test, build e typecheck verdi.
+- Verifica mirata del blocco precedente, senza server: `npm pack -w @opensheets/spread-sheets --pack-destination .probe/dep11-b10bis/tarballs --ignore-scripts --json` exit 0; scenario `d-cjs-node` materializzato dalla fixture aggiornata in `.probe/dep11-b10bis/d-cjs-node`, alias installato dal tarball appena prodotto. Installazione offline iniziale ENOTCACHED per esbuild 0.25.12; retry con `npm install --prefer-offline --fetch-retries=0 --strict-peer-deps --no-audit --no-fund --no-package-lock` exit 0. Stesso comando typecheck del gate (`../../../node_modules/.bin/tsc -p tsconfig.json` dalla fixture) exit 0: TS5107 risolto, nessun errore nei tipi installati. Log in `.probe/dep11-b10bis/`.
+- Criterio di accettazione soddisfatto per TypeScript 6.0.3, senza cambi di contratto pubblico o versione (tooling interno, patch). La 7.0.2 resta esclusa dal peer `>=4.8.4 <6.1.0`, quindi l'audit dipendenze resta [!]. Gate completi demandati al supervisore. Avanzamento: 28/38 verificati.
 
 ### DEP-12 – Major Vite
 - Categoria: DEP
