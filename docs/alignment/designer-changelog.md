@@ -295,3 +295,14 @@
   schede (inclusi `category`, `font`, `border`, `fill`, `cellButtons`,
   `decoration` e `maskPattern`), i token colore del workbook, le anteprime
   e la semantica dei formati Excel. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** le combo dei template `ComboBox` e `LineStylePicker`,
+  di Find/Replace, Data Validation, Sparkline, Cell Type e Stripe Size
+  (stili Table/Pivot) adottano DialogCombo basato su Ant Design; i radio Zoom,
+  il campo Custom, gli editor NumberOptions e le checkbox Cell Type adottano
+  Radio/Input/Checkbox Ant Design. Prima: controlli HTML e widget con skin
+  proprietaria; dopo: controlli Ant Design con apertura da tastiera,
+  selezione esplicita, Tab/Escape senza commit e i valori originali.
+  Il contratto di template, comandi e binding rimane invariato, incluse le
+  opzioni numeriche, i token formula e la percentuale Zoom. Nessuna modifica
+  necessaria al codice consumer.

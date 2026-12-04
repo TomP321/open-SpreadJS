@@ -206,7 +206,8 @@ describe('TASK 146 Find dialog Look-in options + WorkBook label (battery find-go
     const { host, cleanup } = renderNode(React.createElement(FindOptions, { data, designer, update: () => undefined }));
     const combo = host.querySelector('[role=combobox][aria-label="Look in:"]') as HTMLElement;
     act(() => { combo.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const options = Array.from(host.querySelectorAll('[role=option]')).map((o) => (o.textContent || '').trim());
+    const list = document.getElementById(combo.getAttribute('aria-controls') ?? '');
+    const options = Array.from(list!.querySelectorAll('[role=option]')).map((o) => (o.textContent || '').trim());
     expect(options).toEqual(['Values', 'Formulas', 'Cell Tags', 'Comments', 'Threaded Comments']);
     cleanup();
   });

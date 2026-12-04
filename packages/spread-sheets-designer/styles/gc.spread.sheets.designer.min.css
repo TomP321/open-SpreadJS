@@ -2640,7 +2640,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-group { margin: 0; padding: 4px 10px 8px; }
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-radio-group-inner { display: flex; flex-direction: column; gap: 6px; }
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-custom-row { display: flex; align-items: center; gap: 6px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-custom-input { width: 52px; height: 22px; }
+.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-custom-input { width: 52px; }
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
 /* Standard Height / Standard Width (defaultRowHeight / defaultColumnWidth). */
@@ -3382,7 +3382,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-formula-sparkline-dialog { display: flex; flex-direction: column; font-size: 12px; color: var(--sjs-color-foreground, #444); padding: 10px 16px; }
 .gc-formula-sparkline-row { display: flex; align-items: center; margin-top: 6px; }
 .gc-formula-sparkline-label { min-width: 120px; }
-.gc-formula-sparkline-input:where(:not(.gc-template-input)) { width: 180px; height: 19px; }
+.gc-formula-sparkline-combo { width: 180px; }
 .gc-sparkline-field-editor { flex: 1 1 auto; min-width: 0; }
 .gc-sparkline-field-editor .gc-template-input { width: 180px; min-width: 0; flex: 0 1 auto; }
 .gc-sparklines-formula-check { margin-top: 8px; }

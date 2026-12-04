@@ -9,7 +9,7 @@ import React, { type FC } from 'react';
 import { Button, Checkbox, Flex, Typography } from 'antd';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { resolveText, getResources } from '../resolve.ts';
-import { CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import { FindResultsTable } from './FindResultsTable.tsx';
 import type { FindResultRow } from './useFindResultsTableColumns.ts';
 
@@ -40,7 +40,7 @@ export function FindOptionsRow({ data, update, designer }: { data: DialogData; u
       {!!data.optionsOpen && (
         <div className="gc-dialog-column-set gc-find-option-row" style={{ flex: '0 0 auto' }}>
           <span className="gc-dialog-label">{t('within', 'Within:')}</span>
-          <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={t('within', 'Within:')} style={{ width: 102 }} value={String(data.within ?? 'sheet')} options={[[t('workSheet', 'WorkSheet'), 'sheet'], [t('workBook', 'Workbook'), 'workbook']].map(([text, value]) => ({ text, value }))} onChange={(next) => update('within', String(next))} />
+          <DialogCombo className="gc-find-select" ariaLabel={t('within', 'Within:')} style={{ width: 102 }} value={String(data.within ?? 'sheet')} options={[[t('workSheet', 'WorkSheet'), 'sheet'], [t('workBook', 'Workbook'), 'workbook']].map(([text, value]) => ({ text, value }))} onChange={(next) => update('within', String(next))} />
         </div>
       )}
       <FindOptionsToggle data={data} update={update} designer={designer} />
@@ -63,7 +63,7 @@ export const FindOptions: FC<FindOptionsProps> = ({ data, update, designer }) =>
   );
   const label = (text: string): React.ReactElement => <span className="gc-dialog-label gc-find-option-row" style={{ ...cell, height: 22 }}>{text}</span>;
   const select = (path: string, ariaText: string, items: [string, string][], onChange: (next: string) => void): React.ReactElement => (
-    <CustomSelect className="gc-dialog-select gc-find-select" ariaLabel={ariaText} style={{ width: 102 }} value={String(data[path] ?? items[0][1])} options={items.map(([text, value]) => ({ text, value }))} onChange={(next) => onChange(String(next))} />
+    <DialogCombo className="gc-find-select" ariaLabel={ariaText} style={{ width: 102 }} value={String(data[path] ?? items[0][1])} options={items.map(([text, value]) => ({ text, value }))} onChange={(next) => onChange(String(next))} />
   );
   return <div className="gc-find-options" style={{ display: 'grid', gridTemplateColumns: '81px 150px 120px auto', columnGap: 0, rowGap: 8, gap: 0, padding: '7px 0 0', margin: 0, border: 'none' }}>
     {label(t('search', 'Search:'))}

@@ -2,7 +2,7 @@ import { Flex, Input } from 'antd';
 import type { FC } from 'react';
 import type { DesignerApi } from '../designer-api.ts';
 import type { SparkField } from '../sparkline-dialog-specs.ts';
-import { CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import { RangePickButton } from './RangePickButton.tsx';
 
 interface SparklineFieldRowProps {
@@ -20,7 +20,7 @@ export const SparklineFieldRow: FC<SparklineFieldRowProps> = ({ field, value, de
     <div className="gc-formula-sparkline-row">
       <label className="gc-dialog-label gc-formula-sparkline-label" htmlFor={inputId}>{field.label}</label>
       {field.kind === 'select' ? (
-        <CustomSelect className="gc-dialog-select gc-formula-sparkline-input" ariaLabel={field.label}
+        <DialogCombo className="gc-formula-sparkline-combo" ariaLabel={field.label}
           value={value} options={field.options ?? []} onChange={handleChange} />
       ) : (
         <Flex align="center" className="gc-sparkline-field-editor">

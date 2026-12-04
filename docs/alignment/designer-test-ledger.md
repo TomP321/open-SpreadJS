@@ -287,3 +287,8 @@ Nuovo file `test/format-dialog-controls.test.ts`:
 - Picker Font: scelta del token Accent 1 (non conversione in esadecimale) e tracciamento del campo touched.
 - Fill Effect: cambiamento shading confinato alla Modal, Cancel senza callback, riapertura con draft originale, conferma gradiente verticale.
 Il modello di tastiera del tab principale, frecce e blur della categoria, campioni dei numeri, stati disabilitati e hidden editors restano coperti dai test esistenti invariati, inclusi task121, task148, task156 e task146. Nessuna modifica ad asserzioni workbook, API, gate, soglie o setup.
+
+### STD-04 — tranche 36 (combo residue dei template e dialoghi)
+
+- `test/task146-dialog-structure.test.ts`, «Look in lists the trial targets: Values, Formulas, Cell Tags, Comments, Threaded Comments»: prima ricerca delle option dentro host del dialogo, dopo ricerca dentro il listbox indicato da aria-controls del combobox (popup portale Ant Design). L'apertura con click e la lista esatta di cinque valori rimangono intatte. B5.2, solo cambio di percorso DOM.
+- `test/remaining-dialog-combos.test.ts` (nuovo): otto prove DOM per tipi/opzioni ComboBox, LineStylePicker, focus e mancata conferma del dialogo; sette opzioni Allow, Data disabilitato e operatore numerico; tre combo Find; checkbox Cell Type con tabIndex=-1, Space e click e le due opzioni stringa; token stringa Sparkline; Stripe Size Table/Pivot da 1 a 7 e binding numerico; format code stringa e decimali numerici; radio Zoom, frecce con wrap, focus e campo Custom numerico. Prima mancava la copertura DOM diretta dei binding migrati; dopo vengono esercitati i controlli reali. Le prove dirette dei widget legacy restano intatte. Nessuna modifica a gate, soglie, setup, test workbook o asserzioni di comportamento.

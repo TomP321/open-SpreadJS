@@ -28,7 +28,8 @@ import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumns
 import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTableOptionsBody, PivotGroupingBody, ValueFieldSettingsBody, CalculatedFieldBody, CalculatedItemBody, ReportFilterPagesBody, SolveOrderBody } from '../pivot-dialogs.tsx';
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
-import { CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
+import { CustomRadioGroup } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
@@ -359,7 +360,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       // TASK 146 (functions/defineName ctrl "combobox|Scope:"): the trial labels the combo with the
       // row label (aria on the field AND on its dropdown button); use the template's label text.
       const comboAria = component.ariaLabel ? resolveText(String(component.ariaLabel), resources) : component.bindingPath ? (resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath))}}`, resources) || String(component.bindingPath)) : '';
-      return <CustomSelect className={`gc-dialog-select${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
+      return <DialogCombo className={`gc-template-combo${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
     }
     case 'CheckBox':
       return <TemplateCheckbox className={cls.trim()} checked={!!value} onChange={set} label={interpolate(component.text, data, resources)} />;
@@ -393,7 +394,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'TabControl':
       return <TabControl component={component} data={data} ctx={ctx} update={update} />;
     case 'LineStylePicker':
-      return <CustomSelect className={`gc-dialog-select${cls}`} ariaLabel={dh(ctx.designer, 'lineStyle', 'Line style')} value={String(value ?? 'thin')} options={['thin', 'medium', 'thick', 'double', 'dotted', 'dashed'].map((style) => ({ text: dh(ctx.designer, `line${style[0].toUpperCase()}${style.slice(1)}`, style[0].toUpperCase() + style.slice(1)), value: style }))} onChange={(next) => set(String(next))} />;
+      return <DialogCombo className={`gc-template-combo${cls}`} ariaLabel={dh(ctx.designer, 'lineStyle', 'Line style')} value={String(value ?? 'thin')} options={['thin', 'medium', 'thick', 'double', 'dotted', 'dashed'].map((style) => ({ text: dh(ctx.designer, `line${style[0].toUpperCase()}${style.slice(1)}`, style[0].toUpperCase() + style.slice(1)), value: style }))} onChange={(next) => set(String(next))} />;
     case 'BorderPreview':
       return <div className={`gc-dialog-border-preview${cls}`} data-preset={String(value ?? 'none')}><span /></div>;
     case 'NumberOptions':
@@ -727,10 +728,10 @@ export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data
     <Flex vertical gap="small">
       <Flex align="end" wrap gap="middle">
         <Flex vertical>
-          <label className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<CustomSelect className="gc-dialog-select gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></label>
+          <Flex vertical className="gc-dv-field">{dh(designer, 'allow', "Allow:")}<DialogCombo className="gc-dv-type" ariaLabel={dh(designer, 'allow', 'Allow:')} value={kind} options={['Any value', 'Whole number', 'Decimal', 'Date', 'List', 'Text length', 'Custom'].map((kind) => ({ text: dh(designer, `dv${kind.replace(/[^A-Za-z]/g, '')}`, kind), value: kind }))} onChange={(next) => update('validationType', String(next))} /></Flex>
           {/* TASK 149 (ex/dv-settings allow-custom/allow-list-ok, official): the trial keeps the "Data:" operator
            * combo visible for List and Custom too (showing "between"); it is only inert there. */}
-          <label className="gc-dv-field">{dh(designer, 'data', "Data:")}<CustomSelect className="gc-dialog-select gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></label>
+          <Flex vertical className="gc-dv-field">{dh(designer, 'data', "Data:")}<DialogCombo className="gc-dv-operator" ariaLabel={dh(designer, 'data', "Data:")} disabled={any} value={String(data.operator ?? 6)} options={[{ key: 'between', text: 'between', value: 6 }, { key: 'notBetween', text: 'not between', value: 7 }, { key: 'equalTo', text: 'equal to', value: 0 }, { key: 'notEqualTo', text: 'not equal to', value: 1 }, { key: 'greaterThan', text: 'greater than', value: 2 }, { key: 'lessThan', text: 'less than', value: 4 }, { key: 'greaterThanOrEqual', text: 'greater than or equal to', value: 3 }, { key: 'lessThanOrEqual', text: 'less than or equal to', value: 5 }].map((option) => ({ text: dh(designer, option.key, option.text), value: option.value }))} onChange={(next) => update('operator', Number(next))} /></Flex>
         </Flex>
         <Flex vertical gap="small">
           <ValidationCheckbox checked={data.ignoreBlank === true} disabled={any} onChange={(next) => update('ignoreBlank', next)} label={dh(designer, 'ignoreBlank', "Ignore Blank")} />
@@ -749,12 +750,12 @@ function ZoomMagnification({ designer, data, update }: { designer: Designer; dat
   return (
     <div className="gc-zoom-radio-group-inner">
       {options.map(([value, label]) => (
-        <CustomRadio key={value} className="gc-zoom-radio gc-radio" checked={choice === value} onChange={() => update('choice', value)} label={label} />
+        <TemplateRadio key={value} className="gc-zoom-radio gc-radio" checked={choice === value} onSelect={() => update('choice', value)} label={label} />
       ))}
       <span className="gc-zoom-custom-row">
-        <CustomRadio className="gc-zoom-radio gc-zoom-custom-radio gc-radio" checked={choice === 'custom'} onChange={() => update('choice', 'custom')} label={dh(designer, 'customZoom', "Custom:")} />
-        <input
-          className="gc-dialog-input gc-zoom-custom-input"
+        <TemplateRadio className="gc-zoom-radio gc-zoom-custom-radio gc-radio" checked={choice === 'custom'} onSelect={() => update('choice', 'custom')} label={dh(designer, 'customZoom', "Custom:")} />
+        <Input size="small"
+          className="gc-zoom-custom-input"
           type="number"
           disabled={choice !== 'custom'}
           value={Number(data.custom ?? 100)}
@@ -772,10 +773,10 @@ function NumberOptions({ designer, data, update }: { designer: Designer; data: R
   return (
     <div className="gc-format-number-options-content">
       <div className="gc-dialog-label">{resolveText('${res.formatDialog.type}', designer.resources) || 'Type:'}</div>
-      <input className="gc-dialog-input gc-format-code-input" value={String(data.formatCode ?? '')} onChange={(event) => update('formatCode', event.target.value)} />
+      <Input size="small" className="gc-format-code-input" value={String(data.formatCode ?? '')} onChange={(event) => update('formatCode', event.target.value)} />
       {['Number', 'Currency', 'Accounting', 'Percentage', 'Scientific', 'Fraction'].includes(category) && <>
         <div className="gc-dialog-label">{resolveText('${res.formatDialog.decimalPlaces}', designer.resources) || 'Decimal places:'}</div>
-        <input className="gc-dialog-input gc-format-decimal-input" type="number" value={Number(data.decimalPlaces ?? 2)} onChange={(event) => update('decimalPlaces', Number(event.target.value))} />
+        <Input size="small" className="gc-format-decimal-input" type="number" value={Number(data.decimalPlaces ?? 2)} onChange={(event) => update('decimalPlaces', Number(event.target.value))} />
       </>}
     </div>
   );
