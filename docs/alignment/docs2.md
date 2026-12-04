@@ -219,7 +219,23 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-shapes`, `npm run typecheck -w @opensheets/spread-sheets-shapes`, `npm test -w @opensheets/spread-sheets-shapes -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 110 (preesistente, intatto), `test/public-entry.test.ts` 49, `lib/browser.ts` 23, `lib/main.ts` 20, `lib/install.ts` 20. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 14 — spread-sheets-slicers.
-- [ ] 14 — spread-sheets-slicers
+- [x] 14 — spread-sheets-slicers (2026-12-04): JSDoc originale del modulo e del controllo host, README con peer alias, esempio TypeScript di slicer di tabella con filtro e reset su dati reali, API di raccolta, tipi di slicer, indici dei valori distinti e migrazione del default import del core. Nessun cambio di firma o comportamento.
+  - Barrel side-effect-only (0 export): verifica il costruttore Workbook, mentre il core contiene già slicer, modelli dati e timeline. Le dichiarazioni aggregate ESM/CJS contengono soltanto l'import del peer ed `export {};` (verificate entrambe; eccezione registrata).
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-slicers/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto e API tipizzate del peer |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, creazione slicer pivot e stabilità del namespace |
+    | `sheet.slicers.add`, `get`, `all`, `remove`, `clear`, accessor di caption, larghezza e sorgente | public-entry.test.ts — creazione, proprietà, lookup, aggiornamento e rimozione |
+    | `table.getSlicerData()`, `getExclusiveData`, `doFilter`, `doUnfilter` | public-entry.test.ts — valori distinti e verifica delle righe visibili prima/dopo il reset |
+    | `Slicers.SlicerType.pivotTable`, `pivotTimeline` | public-entry.test.ts — istanze reali, binding ai campi, collection e sorgenti non esistenti |
+    | Diagnostica host incompatibile | addon.test.ts — warning senza costruttore Workbook |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 6 test verdi. Due test nuovi, nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-slicers`, `npm run typecheck -w @opensheets/spread-sheets-slicers`, `npm test -w @opensheets/spread-sheets-slicers -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 116 (preesistente, intatto), `test/public-entry.test.ts` 66, `lib/browser.ts` 23, `lib/main.ts` 22, `lib/install.ts` 21. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 15 — spread-sheets-tablesheet.
 - [ ] 15 — spread-sheets-tablesheet
 
 ## AGT-02

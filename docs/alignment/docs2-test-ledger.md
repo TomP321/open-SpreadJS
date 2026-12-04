@@ -63,3 +63,9 @@
 - Aggiunto `packages/spread-sheets-shapes/test/public-entry.test.ts` (B11.4):
   - `creates, edits and removes the README shape through the typed public package entry`: entry ESM pubblica senza export, nome, tipo, posizione e dimensioni della forma, testo aggiornato, nuova larghezza, lookup per nome e rimozione.
   - `requires unique names and maintains worksheet stacking order`: errore per nome duplicato, lista iniziale e successivo spostamento con `zIndex(name, index)`, svuotamento della collection e assenza di lookup.
+
+## STD-11 — spread-sheets-slicers
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-slicers/test/public-entry.test.ts` (B11.4):
+  - `creates a table slicer and filters worksheet rows through the typed public entry`: entry ESM pubblica senza export, esempio README con tabella dati, caption e larghezza aggiornate, lookup per nome e filtro per sorgente/colonna; valori distinti, filtro e reset con verifica delle righe effettivamente visibili, rimozione.
+  - `binds pivot item and timeline slicers to an existing pivot and rejects missing sources`: costruttori effettivi, campi associati, filtro della collection per nome del pivot, diagnostici per sorgente tabella/pivot assente, svuotamento della collection.
