@@ -52,12 +52,15 @@ export function drawColumnHeaders(renderer: WorkbookRenderer, ctx: CanvasRenderi
       const gantt = '_isGanttSheet' in sheet;
       // Plain TableSheets close the header band with the same blue row line the data rows use
       // (trial #4f81bd at y29 over the data columns; the rowhdr keeps its black edge).
-      ctx.fillStyle = gantt ? '#000' : count === 1 ? '#4d89ce' : '#5b9bd5';
+      if (gantt) ctx.fillStyle = '#000';
+      else if (count === 1) ctx.fillStyle = '#4d89ce';
+      else ctx.fillStyle = '#5b9bd5';
       ctx.fillRect(left, top + cellHeight - (gantt ? 0 : 1), width, 1);
       ctx.fillStyle = foreground;
       // Trial centre offset: the caption sits 10.5px left of the column centre (a 21px button reserve).
+      const buttonWidth = gantt ? 21 : 16;
       ctx.fillText(String(sheet.getValue(row, anchor, 1) ?? ''),
-        left + (width - (row === count - 1 ? (gantt ? 21 : 16) * z : 0)) / 2, top + cellHeight / 2 + (gantt ? 1 : 0));
+        left + (width - (row === count - 1 ? buttonWidth * z : 0)) / 2, top + cellHeight / 2 + (gantt ? 1 : 0));
       top += height;
     }
     if (col.index < tableSheet._groupColumnCount() && tableSheet._groupColumnHasOutline(col.index)) {
@@ -66,10 +69,10 @@ export function drawColumnHeaders(renderer: WorkbookRenderer, ctx: CanvasRenderi
     }
     // Trial box (measured): 18x17 px with its right edge 2px inside the column edge; plain
     // TableSheets keep the 18x17 box at 18px from the edge.
-    const ganttBtn = '_isGanttSheet' in sheet;
-    const x = col.position + col.size - (ganttBtn ? 19 : 18) * z, y = renderer.headerHeight - 18 * z;
+    const ganttButton = '_isGanttSheet' in sheet;
+    const x = col.position + col.size - (ganttButton ? 19 : 18) * z, y = renderer.headerHeight - 18 * z;
     ctx.strokeStyle = '#c4c4c4';
-    ctx.strokeRect(x + 0.5, y + 0.5, (ganttBtn ? 17 : 16) * z, 16 * z);
+    ctx.strokeRect(x + 0.5, y + 0.5, (ganttButton ? 17 : 16) * z, 16 * z);
     ctx.fillStyle = foreground;
     ctx.beginPath();
     // Trial glyph: 5-row arrow, top edge on y+6 and tip on y+10 (rows 28..32 of the 40px header).

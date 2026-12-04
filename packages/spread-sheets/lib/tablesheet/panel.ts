@@ -122,6 +122,7 @@ export class TableSheetPanel {
   }
 
   private columns(): ViewColumn[] {
+    // getColumn without an index returns the array; panel columns expose the UI metadata.
     return (this.sheet?.getDataView()?.getColumn() as ViewColumn[] | undefined) ?? [];
   }
 
@@ -153,6 +154,7 @@ export class TableSheetPanel {
   }
 
   private groups(): GroupEntry[] {
+    // groupBy exposes open records that hold the panel-specific summary descriptors.
     return (this.sheet?.groupBy() ?? []) as GroupEntry[];
   }
 

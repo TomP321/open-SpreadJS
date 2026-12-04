@@ -51,6 +51,7 @@ export class TableSheet extends Worksheet {
   private collapsedHierarchy = new Set<object>();
   private hierarchyLevels: number[] = [];
   private actions: RowAction[] = [COMPOSED_ROW_ACTION];
+  // Themes are installed dynamically under string keys; light2 is a TableTheme.
   private tableTheme = TableThemes.light2 as TableTheme;
   private templateStyles = new Map<string, Partial<Style>>();
   private templateNames = new Map<string, string>();
@@ -71,8 +72,10 @@ export class TableSheet extends Worksheet {
    * instance gets its `_afterTabJSON` chance to apply the feature section.
    */
   override fromJSON(settings: object): void {
+    // Tab JSON is an open settings record at this extension boundary.
     sheetTabJSONHook?.(this, settings as Record<string, unknown>);
     super.fromJSON(settings);
+    // Feature hooks may have upgraded the instance to a subclass with this optional member.
     (this as { _afterTabJSON?: (settings: object) => void })._afterTabJSON?.(settings);
   }
   setDataView(view: View): void {
@@ -121,6 +124,7 @@ export class TableSheet extends Worksheet {
   }
   private refreshView(): void {
     if (!this.view) return;
+    // Without an index getColumn returns the column array, despite its public union signature.
     const columns = this.view.getColumn() as Record<string, unknown>[];
     this.setRowCount(this.view.visibleLength() + 1);
     const groupColumns = this.groupColumns();
@@ -138,7 +142,7 @@ export class TableSheet extends Worksheet {
       // own `visible` state, so trial JSON hiding a field (view columns[].visible=false,
       // probe .probe/api-sweep-item2.json) also hides the table-sheet column (trial behavior).
       const hiddenByToggle = typeof field === 'string' && this.columnVisibility.get(field) === false;
-      const hiddenInView = (typeof column.visible === 'function' ? (column.visible as () => unknown)() : column.visible) === false;
+      const hiddenInView = (typeof column.visible === 'function' ? column.visible() : column.visible) === false;
       super.setColumnVisible(actual, this.detailsVisible && !hiddenByToggle && !hiddenInView);
     });
     this.hierarchyLevels = this.view.hasHierarchy() ? this.view.hierarchyLevels() : [];
@@ -149,6 +153,7 @@ export class TableSheet extends Worksheet {
   }
   override setColumnVisible(col: number, value: boolean, area = 3): void {
     if (area === 3 && this.view) {
+      // With an index getColumn returns the corresponding column, possibly absent.
       const column = this.view.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
       const field = column?.value ?? column?.name;
       if (typeof field === 'string') this.columnVisibility.set(field, value);
@@ -158,6 +163,7 @@ export class TableSheet extends Worksheet {
   private groupColumns(): { field: string; level: number; caption: string; summary: boolean }[] {
     return this.groups.flatMap((group, level) => [
       { field: `${group.field}__${level}`, level, caption: String(group.caption ?? group.field), summary: false },
+      // Group descriptors are open records; summaryFields carries the configured formula entries.
       ...((group.summaryFields ?? []) as { formula: string }[]).map((summary, index) => ({
         field: `${summary.formula}__${index}__${group.field}__${level}`, level, caption: summary.formula, summary: true,
       })),
@@ -225,8 +231,10 @@ export class TableSheet extends Worksheet {
     updateHierarchyVisibility.call(sheetState(this));
   }
   _hierarchyOutline(row: number, col: number): { offset: number; hasChildren: boolean; collapsed: boolean } | undefined {
+    // An indexed lookup returns one column; the public getColumn signature is a union.
     const column = this.view?.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
     const schemaOutline = this.view?.hierarchyOutlineColumn();
+    // A lookup without an index returns the column array.
     const columns = this.view?.getColumn() as Record<string, unknown>[] | undefined;
     const hasViewOutline = columns?.some(item => !!item.outlineColumn);
     const outlined = column?.outlineColumn || (!hasViewOutline && schemaOutline && (column?.value ?? column?.name) === schemaOutline);
@@ -283,6 +291,7 @@ export class TableSheet extends Worksheet {
       if (row > 0 && this.groupKey(groupColumn.level, row) === this.groupKey(groupColumn.level, row - 1)) return undefined;
       return this.view.getRowData(row)[groupColumn.field];
     }
+    // The indexed form returns one column, possibly absent.
     const column = this.view.getColumn(col - groupColumns.length) as Record<string, unknown> | undefined;
     if (area === 1) return column?.caption ?? column?.value ?? column?.name;
     if (area === 2) return row === this.view.visibleLength() ? "*" : "";
@@ -329,6 +338,7 @@ export class TableSheet extends Worksheet {
         if (whole) Object.assign(style, whole);
         if (stripe) Object.assign(style, stripe);
       }
+      // An indexed lookup returns one column; the public getColumn signature is a union.
       const column = this.view?.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
       const field = column?.value ?? column?.name;
       if (typeof field === 'string') Object.assign(style, this.templateStyles.get(field));
@@ -341,6 +351,7 @@ export class TableSheet extends Worksheet {
   }
   override setValue(row: number, col: number, value: unknown, area = 3, ignoreRecalc = false): void {
     if (!this.view || area !== 3) return super.setValue(row, col, value, area, ignoreRecalc);
+    // The indexed form returns one column, possibly absent.
     const column = this.view.getColumn(col - this.groupColumns().length) as Record<string, unknown> | undefined;
     const field = column?.value ?? column?.name;
     if (typeof field === 'string' && !column?.readonly) {
@@ -404,6 +415,7 @@ export class TableSheet extends Worksheet {
   _executeRowAction(row: number, index: number): boolean {
     const action = this._rowAction(row, index);
     if (!action?.command) return false;
+    // Worksheet exposes only WorkbookHost; the attached workbook supplies the command manager.
     const workbook = this.getParent() as Workbook | undefined;
     return workbook?.commandManager().execute({ cmd: action.command, sheetName: this.name(), row }) ?? false;
   }
@@ -485,14 +497,18 @@ Object.defineProperty(TableSheet.prototype, 'currentTheme', {
  * echo -1 and pagination keeps the full bound range), while the worksheet variant
  * persists them as the Print_Area defined name. Our TableSheet mirrors the trial.
  */
+// The wrapper forwards both printInfo overloads through one implementation signature.
 const worksheetPrintInfo = Worksheet.prototype.printInfo as (this: TableSheet, value?: unknown) => unknown;
 function tableSheetPrintInfo(this: TableSheet, value?: unknown): unknown {
   const info = worksheetPrintInfo.call(this, value);
-  if (info && typeof info === 'object' && typeof (info as Record<string, unknown>).fitPagesWide === 'function'
-    && !(info as Record<string, unknown>).__tableSheetPrintArea) {
-    (info as Record<string, unknown>).__tableSheetPrintArea = true;
-    for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'])
-      (info as Record<string, (...args: unknown[]) => unknown>)[key] = (arg?: unknown) => (arg === undefined ? -1 : info);
+  if (info && typeof info === 'object') {
+    // The wrapper detects the PrintInfo shape and stores its own marker and method overrides.
+    const printSettings = info as Record<string, unknown>;
+    if (typeof printSettings.fitPagesWide === 'function' && !printSettings.__tableSheetPrintArea) {
+      printSettings.__tableSheetPrintArea = true;
+      for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'])
+        printSettings[key] = (arg?: unknown) => (arg === undefined ? -1 : info);
+    }
   }
   return info;
 }

@@ -11,6 +11,7 @@ export const COMPOSED_ROW_ACTION: RowAction = { name: 'composedPinDirtyNewWarnin
   icons: ['ROW_ACTION_PIN_ROW', 'ROW_ACTION_NEW_ROW', 'ROW_ACTION_INSERTED_ROW', 'ROW_ACTION_UPDATED_ROW', 'ROW_ACTION_WARNING_INFO'] };
 /** True when a list is exactly the trial's default composed built-in action. */
 export function isDefaultRowActionOptions(options: unknown): boolean {
+  // Array.isArray cannot express the expected row-action element; inspect its descriptor as supplied.
   return Array.isArray(options) && options.length === 1 && (options[0] as RowAction)?.name === COMPOSED_ROW_ACTION.name
     && JSON.stringify((options[0] as RowAction).icons) === JSON.stringify(COMPOSED_ROW_ACTION.icons);
 }
@@ -31,6 +32,7 @@ export function tableViewStyleRules(): Record<string, unknown> {
  * strip token (Light2 -> 'Accent 1 80', dark1 -> 'Text 1 25').
  */
 export function tableSheetDefaultOptions(theme?: { toJSON?: () => Record<string, unknown> } | null): Record<string, unknown> {
+  // Theme JSON stores style records by slot name; the generic serializer exposes an open object.
   const stripStyle = (theme?.toJSON?.() ?? {}) as Record<string, Record<string, unknown>>;
   const alternating = typeof stripStyle.firstRowStripStyle?.backColor === 'string'
     ? stripStyle.firstRowStripStyle.backColor : 'Accent 1 80';

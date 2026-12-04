@@ -24,16 +24,24 @@ export function filter(this: SheetState, filters?: FilterInfo[]): FilterInfo[] {
       return {
       field: filter.field,
       hierarchy: !!filter.paths,
-      matches: (value: unknown, path: unknown[], leafPaths: unknown[][]) => filter.paths
-        ? matchesPath(path, leafPaths)
-        : filter.condition
-        ? (typeof (filter.condition as { evaluate?: unknown }).evaluate === 'function'
-          ? (filter.condition as { evaluate: (sheet: Worksheet, row: number, col: number, value: unknown) => boolean })
-            .evaluate(this, 0, 0, value)
-          : matchesPlainCondition(value, filter.condition as Record<string, unknown>))
-        : !!filter.values?.some(item => item.type === 'blank' ? value == null || value === ''
-          : item.type === 'date' && value instanceof Date ? value.getTime() === new Date(String(item.value)).getTime()
-            : Object.is(item.value, value)),
+      matches: (value: unknown, path: unknown[], leafPaths: unknown[][]) => {
+        if (filter.paths) return matchesPath(path, leafPaths);
+        if (filter.condition) {
+          // Conditions may be compiled instances or plain descriptors at this API boundary.
+          if (typeof (filter.condition as { evaluate?: unknown }).evaluate === 'function') {
+            // The method check above selects the compiled-condition evaluation contract.
+            return (filter.condition as { evaluate: (sheet: Worksheet, row: number, col: number, value: unknown) => boolean })
+              .evaluate(this, 0, 0, value);
+          }
+          // Without an evaluator the filter is interpreted as an open condition descriptor.
+          return matchesPlainCondition(value, filter.condition as Record<string, unknown>);
+        }
+        return !!filter.values?.some(item => {
+          if (item.type === 'blank') return value == null || value === '';
+          if (item.type === 'date' && value instanceof Date) return value.getTime() === new Date(String(item.value)).getTime();
+          return Object.is(item.value, value);
+        });
+      },
       };
     }));
     this.refreshView();

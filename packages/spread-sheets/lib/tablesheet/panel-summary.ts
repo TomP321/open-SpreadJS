@@ -1,4 +1,3 @@
-import type { SummaryField } from './panel-types.ts';
 import { ttext } from './panel-constants.ts';
 import { type PanelState } from './panel-state.ts';
 
@@ -29,7 +28,7 @@ export function renderSummary(this: PanelState): void {
   header.append(headerLabel, addFunction, removeAll);
   this.summary.append(header);
 
-  const committed = (group.summaryFields ?? []) as SummaryField[];
+  const committed = group.summaryFields ?? [];
   const summaries = [...committed, ...this.summaryDrafts];
   const list = document.createElement('ul');
   list.className = 'gc-table-sheet-summary-list-container';

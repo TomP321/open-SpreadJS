@@ -82,6 +82,7 @@ export function renderGroups(this: PanelState): void {
       this.renderSummary();
     });
     item.addEventListener('mousedown', event => {
+      // The group item's mouse handler receives the clicked DOM element.
       if ((event.target as Element).classList.contains('gc-table-sheet-group-item-remove')) return;
       this.pointerDrag = { field: group.field, index, group: true, x: event.clientX, y: event.clientY, active: false };
     });

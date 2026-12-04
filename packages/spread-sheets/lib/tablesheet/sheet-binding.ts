@@ -25,6 +25,7 @@ export function _hasOutlineColumn(this: SheetState): boolean {
   const view = this.view;
   if (!view) return false;
   if (view.hierarchyOutlineColumn()) return true;
+  // The no-index lookup returns the column array rather than the single-column union member.
   const columns = view.getColumn() as Record<string, unknown>[] | undefined;
   return !!columns?.some(column => !!column.outlineColumn);
 }

@@ -53,6 +53,7 @@ export function createMini(this: PanelState): void {
   mini.setColumnWidth(1, Math.max(0, width - MINI_CHECK_WIDTH));
   let updating = false;
   workbook.bind(Events.ValueChanged, (...args: unknown[]) => {
+    // ValueChanged supplies its cell-change descriptor as the last callback argument.
     const info = args[args.length - 1] as { sheet?: unknown; row?: number; col?: number; newValue?: unknown };
     if (updating || info.sheet !== mini) return;
     updating = true;
@@ -78,6 +79,7 @@ export function createMini(this: PanelState): void {
   // Mouse-driven field drag: the reference starts a drag on mousedown + move over a row.
   miniHost.addEventListener('mousedown', (event: MouseEvent) => {
     const canvas = miniHost.querySelector('canvas');
+    // A mousedown on this host targets an element; restrict it to the canvas.
     if (!canvas || !event.target || !(event.target as Element).closest('canvas')) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 1) return;

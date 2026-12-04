@@ -208,8 +208,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-state.ts` | 19 | diviso |
 | `structures.ts` | 5 | diviso |
 | `structures/axis-layout.ts` | 138 | eccezione motivata |
-| `tablesheet/index.ts` | 519 | eccezione motivata |
-| `tablesheet/panel.ts` | 231 | eccezione motivata |
+| `tablesheet/index.ts` | 535 | eccezione motivata |
+| `tablesheet/panel.ts` | 233 | eccezione motivata |
+| `tablesheet/panel-mini-create.ts` | 102 | eccezione motivata |
 | `tablesheet/rendering.ts` | 30 | diviso |
 | `threaded-comments.ts` | 17 | diviso |
 | `threaded-comments/manager.ts` | 102 | eccezione motivata |
@@ -251,6 +252,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su tablesheet. Nessuna nuova richiesta al supervisore.
+
+- [x] 3 – TableSheet: `tablesheet/` (34 moduli, 2.152 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e tipi oggetto interni; chiarire i nomi locali nei blocchi interessati. Preservare firme, ordine di valutazione, coercizioni e identità dello stato, senza indirezioni per cella. Baseline STD-09 tranche 2: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica ai test o alle configurazioni.
+
+  - Esito: 34 moduli esaminati, 18 sorgenti modificati; da 2.152 a 2.209 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 67 → 59 (residui motivati localmente, inclusi gli adattatori di stato preesistenti), ternari annidati diretti 4 → 0 e complessivi 7 → 0 (anche attraverso parentesi/callback); catene if/else con più di tre rami 0 → 0. Guardie esplicite per filtri, comparatore e disegno header; nomi del drag e delle modifiche ai riepiloghi resi parlanti. Tre tipi di supporto privati del panel convertiti in interface, quattro alias nelle firme pubbliche preservati (eccezione B7).
+  - Evidenza AST rispetto a HEAD iniziale: 33 moduli con dichiarazioni esportate, firme, campi e ordine dei membri delle classi identici; il solo panel-types.ts cambia i tre alias interni in interface, senza cambiare i campi. Conservati ordine e short-circuit delle guardie del filtro, chiamate ai metodi sul ricevitore originale, coercizioni, geometria e ordine delle operazioni di disegno, stato del panel e descrittori di compatibilità. Nessuna nuova allocazione/indirezione per cella. Nessuna modifica a barrel pubblico, test o configurazioni; nessuna voce di changelog necessaria (nessun effetto visibile per il consumer). Inventario STD-07 aggiornato: index.ts 535, panel.ts 233, panel-mini-create.ts 102 (solo due commenti aggiuntivi, eccezione registrata).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 sulla stampa (`print.ts`, `print-doc.ts`, `print/`) o altro gruppo coerente dei file P–Z non ancora trattati. Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

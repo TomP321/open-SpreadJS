@@ -9,6 +9,7 @@ export { drawTableSheetBand } from './render-band.ts';
 export function drawTableSheetHeaders(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D): void {
   const sheet = renderer.sheet!;
   const z = renderer.zoom;
+  // The header dispatcher calls this only for sheets marked _isTableSheet.
   const tableSheet = sheet as TableSheet;
   ctx.save();
   drawColumnHeaders(renderer, ctx, tableSheet, z);

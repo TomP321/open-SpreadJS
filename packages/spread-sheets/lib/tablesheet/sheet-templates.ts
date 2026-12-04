@@ -1,14 +1,14 @@
-import type { Workbook } from '../workbook.ts';
 import { Range, Style } from '../primitives.ts';
 import { ruleFromJSON } from '../features/conditional-formatting.ts';
 import { DefaultDataValidator } from '../features/data-validation.ts';
 import { type SheetState } from './sheet-state.ts';
 
 export function applyNamedCellTemplate(this: SheetState, name: string, fieldNames: string[]): void {
-  const template = (this.getParent() as Workbook | undefined)?.namedCellTemplates.get(name);
+  const template = this.getParent()?.namedCellTemplates.get(name);
   if (!template || !this.view) return;
   const style = typeof template.style === 'string' ? this.getNamedStyle(template.style) : template.style;
   const fields = new Set(fieldNames);
+  // A lookup without an index returns the column array.
   const columns = this.view.getColumn() as Record<string, unknown>[];
   for (const [index, column] of columns.entries()) {
     const field = column.value ?? column.name;
@@ -20,6 +20,7 @@ export function applyNamedCellTemplate(this: SheetState, name: string, fieldName
     const rules: NonNullable<ReturnType<typeof ruleFromJSON>>[] = [];
     const validators: DefaultDataValidator[] = [];
     for (const definition of template.conditionalFormats ?? []) {
+      // Template definitions are typed as objects; the JSON parser consumes an open rule descriptor.
       const rule = ruleFromJSON(definition as Record<string, unknown>);
       if (rule) {
         rule.ranges([new Range(0, index + this.groupColumns().length, this.getRowCount(), 1)]);
@@ -32,6 +33,7 @@ export function applyNamedCellTemplate(this: SheetState, name: string, fieldName
       validator.fromJSON(definition);
       validators.push(validator);
     }
+    // The template cell-state section stores state/style pairs despite its generic object[] type.
     const states = (template.cellStates ?? []) as { state: number; style: Partial<Style> }[];
     this.templateRules.set(field, { rules, validators, states });
   }
@@ -40,6 +42,7 @@ export function applyNamedCellTemplate(this: SheetState, name: string, fieldName
 }
 
 export function refreshTemplateRules(this: SheetState): void {
+  // A lookup without an index returns the column array.
   const columns = this.view?.getColumn() as Record<string, unknown>[] | undefined;
   this.cellStates._clearOwned('template:');
   columns?.forEach((column, index) => {
