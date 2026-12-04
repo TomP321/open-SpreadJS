@@ -10,7 +10,10 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 2: dispatcher dei comandi Home/File e Insert, modelli inserimento e catalogo dimensioni shape (`commands/actions.ts`, `commands/insert.ts`, `commands/insert-shape-aspect.ts`: 1.948 righe trattate). Estratti 52 moduli (max 85 righe) per famiglie di azioni, abilitazione/undo, selezione e range, gallery, shape, sparkline, chart e barcode; aggregatori originali di 11 e 20 righe. I dispatcher chiamano le famiglie nell'ordine originale: un simbolo interno distingue un comando non gestito da un ritorno `void` o `false`; nessuna nuova lettura del modello e nessuna modifica ai blocchi dei comandi. Confronto AST prima/dopo: identici e nello stesso ordine 349 + 14 rami `case`; 58 dichiarazioni top-level non dispatcher identiche (salvo export interni); 26 + 33 nomi di export invariati. Il catalogo `insert-shape-aspect.ts` rimane intatto (soli dati, eccezione B7 documentata). Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
-- [ ] Tranche successive: `commands/index.ts`, poi file radice del perimetro.
+- [x] Tranche 3: registro dei comandi (`commands/index.ts`, 2.169 righe trattate). Estratti 43 moduli in `commands/registry/` (max 100 righe): cataloghi per responsabilità, set di contratto, espansione gallery; il modulo originale di 57 righe compone le specifiche e conserva i punti di import. Font e categorie delle funzioni sono passati alle factory dal punto di inizializzazione originale, evitando nuove dipendenze cicliche con config. Confronto AST prima/dopo: 312 + 167 elementi dei cataloghi identici e nello stesso ordine (salvo indentazione dei blocchi spostati); quattro set e sette cicli top-level invariati. Verifica isolata con input rappresentativi e sovrapposizione di specifiche: 564 chiavi e valori, ordine di registrazione, sei export e contenuto dei quattro set identici. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [ ] Tranche successive: file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
 Percorsi relativi a `packages/spread-sheets-designer/lib/`.
@@ -21,7 +24,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `commands/cell-styles.ts` | 234 | 6 | diviso |
 | `commands/clipboard-actions.ts` | 264 | 6 | diviso |
 | `commands/data-actions.ts` | 240 | 6 | diviso |
-| `commands/index.ts` | 2169 | 2169 | da fare |
+| `commands/index.ts` | 2169 | 57 | diviso |
 | `commands/insert-shape-aspect.ts` | 194 | 194 | eccezione motivata |
 | `commands/insert.ts` | 801 | 20 | diviso |
 | `commands/sheet-actions.ts` | 454 | 12 | diviso |
@@ -49,7 +52,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 7 divisi, 1 eccezione motivata, 23 da fare. I nuovi moduli non superano le 100 righe.
+Riepilogo: 8 divisi, 1 eccezione motivata, 22 da fare. I nuovi moduli non superano le 100 righe.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
