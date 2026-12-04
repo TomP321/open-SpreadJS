@@ -13,10 +13,10 @@ interface BarcodeCoreView {
 }
 
 /**
- * Registers the `BC_*` formula layer on `gc`. Returns `true` when the layer was registered
- * (or already was — the core's registration is idempotent), `false` when `gc` is not an
- * OpenSheets core. Never throws on a missing foreign core: an add-on must not break the host
- * page; it warns, exactly like the other unmet-host cases in this workspace.
+ * Enable barcode formulas through the core's internal registration hook.
+ * Registration can be repeated without adding duplicate functions.
+ * @param gc - Namespace supplied by the module loader or browser global.
+ * @returns True after invoking the hook; false with a warning if the hook is missing.
  */
 export function install(gc: unknown): boolean {
   // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.

@@ -1,32 +1,91 @@
 # @opensheets/spread-sheets-resources-it
 
-Italian (it-IT) localisation for the OpenSheets spreadsheet core: the `it-it`
-culture (decimal `,`, thousands `.`, `dd/MM/yyyy`, Italian month and day names,
-€ currency formats) and the Italian UI string table the core paints — context
-menus (cells, rows, columns, sheet tabs, tables, slicers, pivot), the filter and
-sort menus, the comment/threaded-comment UI, the pivot/TableSheet/scenario/DataChart
-panels, the status bar and sheet-list labels.
+Italian (it-IT) localization for the OpenSheets spreadsheet core: number and
+date conventions, currency and cell formats, plus Italian UI strings for
+menus, filters, comments, panels, the status bar and sheet labels.
 
-Drop-in alias for `@mescius/spread-sheets-resources-it` (the official product has
-no Italian resources package; this package follows the same load model as its
-`-ja`/`-ko`/`-zh` packages):
+## Installation
 
-```json
-"@mescius/spread-sheets-resources-it": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+Install the resources package and its core peer under the names used by the
+application:
+
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-resources-it@npm:@opensheets/spread-sheets-resources-it@^0.1.0
 ```
 
-## Use
+Import the package after the core and before creating the workbook. The
+package registers Italian resources and selects the Italian calculation
+language, but does not change the selected UI culture.
 
-Import it after the core and before creating the workbook (ESM/CJS), or load the
-script-tag file after the core script:
+## Example (TypeScript)
+
+This example uses a workbook without a DOM host. Select the UI culture
+explicitly and reset the shared settings to English when finished.
 
 ```ts
 import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';
+import { cultureName } from '@mescius/spread-sheets-resources-it';
 
-GC.Spread.Common.CultureManager.culture('it-it');
-const wb = new GC.Spread.Sheets.Workbook(document.getElementById('sheet-host')!);
+const cultures = GC.Spread.Common.CultureManager;
+const languages = GC.Spread.CalcEngine.LanguagePackages;
+cultures.culture(cultureName);
+
+const workbook = new GC.Spread.Sheets.Workbook();
+try {
+  const sheet = workbook.getActiveSheet();
+  sheet.setValue(0, 0, 1);
+  sheet.setFormula(1, 0, '=SOMMA(A1;1,5)');
+  console.log(sheet.getValue(1, 0)); // 2.5
+  console.log(sheet.getFormula(1, 0)); // SOMMA(A1;1,5)
+  console.log(cultures.getCultureInfo(cultureName).NumberFormat.currencySymbol); // €
+} finally {
+  workbook.destroy();
+  cultures.culture('en-us');
+  languages.languagePackages('');
+}
 ```
+
+## Public exports
+
+| Export | Purpose |
+| --- | --- |
+| `cultureName` | Registration key, `'it-it'`. |
+| `cultureDisplayName` | Culture name, `'it-IT'`. |
+| `culture` | Italian number/date conventions and predefined formats as plain data. |
+| `resources` | UI text grouped by namespace, for example `contextMenu` and `filter`. |
+| `registerItalian(gc)` | Register on an explicit core namespace; returns `true` on success, or `false` with a warning if no compatible manager is found. |
+
+Treat the exported data objects as read-only; their public types are
+`Record<string, unknown>`, not instances of `CultureInfo`.
+Registration can be repeated: it preserves an existing Italian culture
+instance and merges the resource namespaces. It can throw if a host
+without the Italian culture provides no `CultureInfo` constructor.
+
+For the active core, use `CultureManager.culture('it-it')` to select the
+UI locale, `getCultureInfo('it-it')` for format information and
+`getResources('it-it')` for registered strings (culture keys are
+case-insensitive).
+
+## Formula and UI language are separate
+
+Both settings are shared by workbooks using the same core instance.
+With the Italian formula language active, enter function arguments with
+semicolons and decimal numbers with commas. `getFormula()` returns the
+localized display text without the leading equals sign; storage,
+`toJSON()` and XLSX use the invariant English representation.
+Calling `languagePackages('')` restores English formula input and
+display, without switching the UI culture.
+
+The core already provides Italian culture data; this package registers
+the resource table and activates Italian formulas on import. Controls
+that capture captions at construction should be created after the UI
+culture is selected. Changing the culture later does not rebuild existing
+controls.
+
+## Browser scripts
+
+Load the core script first, then the resources script. Use the files from
+your installed OpenSheets packages (or their npm aliases).
 
 ```html
 <script src="@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
@@ -34,28 +93,19 @@ const wb = new GC.Spread.Sheets.Workbook(document.getElementById('sheet-host')!)
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 
-`CultureManager.culture('it-it')` also switches at runtime: menus, filter dialogs,
-status bar and panel captions are re-read from the current culture on every
-render (panels built once keep the captions of the culture they were built under,
-so build controls after switching). English is the default and is unchanged when
-the package is not loaded.
+## Migration from earlier imports
 
-Registered entries (public `CultureManager` model, like `addCultureInfo` documents):
+The five named exports and automatic registration are unchanged. Replace
+the former default import of the core with a named or namespace import.
 
-- `getCultureInfo('it-it')` — id `1040`, name `it-IT`, `NumberFormat`/`DateTimeFormat`
-  with the Italian separators, patterns and names, plus `predefinedFormats`.
-- `getResources('it-it')` — the string table (`contextMenu`, `filter`, `comments`,
-  `pivotPanel`, `pivotMenu`, `tablePanel`, `scenarios`, `controls`, `status`,
-  `sheets`, `slicer`, `dataChart`).
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-resources-it';
 
-Loading this package also activates the **Italian calc language package** (TASK 89): formulas
-are accepted and displayed in Italian Excel grammar — `=SOMMA(A1;A2)`, `=SE(A1>0;"sì";"no")`,
-`=1,5*2` — while `getFormula()` (default), `toJSON()` and XLSX keep the invariant English form,
-so files stay exchangeable with Excel in any language. Without this package (or after
-`GC.Spread.CalcEngine.LanguagePackages.languagePackages('')`) formulas are exactly as before:
-English names, comma separators. See docs/STATUS.md § TASK 89 for the full contract.
-
-Exports: `culture`, `cultureName`, `cultureDisplayName`, `resources`,
-`registerItalian(gc)` (idempotent; `false` with a warning when no core was found).
+// After
+import { GC } from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-resources-it';
+```
 
 Licence: MIT (see `LICENSE.md`).

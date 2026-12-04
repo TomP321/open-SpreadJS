@@ -1,68 +1,107 @@
 # @opensheets/spread-sheets-languagepackages
 
-Calc-engine language packages add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-languagepackages` (script file
-`gc.spread.calcengine.languagepackages.min.js`).
+Calculation language add-in for OpenSheets. The core contains the formula
+language registry and the built-in Italian package; importing this add-in
+only verifies the workbook host. Loading it more than once is harmless.
+It does not select a formula language or install additional language data.
 
-OpenSheets' core implements the calc-engine language-package layer (`GC.Spread.CalcEngine.LanguagePackages`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`GC.Spread.CalcEngine.LanguagePackages` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installation
 
-## Install (drop-in recipe, every add-in)
+Install the add-in and its `@mescius/spread-sheets` peer using npm aliases
+for OpenSheets:
 
-An application that used the official add-ins switches all of them at once:
-
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
-  }
-}
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-languagepackages@npm:@opensheets/spread-sheets-languagepackages@^0.1.0
 ```
 
-## Use
+There are no named or default exports from the add-in. Import it for its
+side effect; access the language API through the core.
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+## Example (TypeScript)
+
+Select Italian before entering localized formulas. The example uses a
+workbook without a DOM host, and resets the shared formula language when
+finished.
 
 ```ts
 import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-languagepackages';
 
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-languagepackages';
-GC.Spread.CalcEngine.LanguagePackages.languagePackages(); // installed language packages
+const languages = GC.Spread.CalcEngine.LanguagePackages;
+const workbook = new GC.Spread.Sheets.Workbook();
+try {
+  languages.languagePackages('it');
+
+  const sheet = workbook.getActiveSheet();
+  sheet.setValue(0, 0, 1);
+  sheet.setFormula(1, 0, '=SOMMA(A1;1,5)');
+  console.log(sheet.getValue(1, 0)); // 2.5
+  console.log(sheet.getFormula(1, 0)); // SOMMA(A1;1,5)
+} finally {
+  workbook.destroy();
+  languages.languagePackages('');
+}
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+## Main API
+
+Use `GC.Spread.CalcEngine.LanguagePackages.languagePackages` on the core
+namespace:
+
+| Call | Effect |
+| --- | --- |
+| `languagePackages()` | Return the active language name, or `undefined` when no package is selected. This is not a list of installed packages. |
+| `languagePackages('it')` | Select Italian function names and separators; return `'it'`. |
+| `languagePackages('')` | Clear the active language and return to English formulas. |
+| `languagePackages('de')` | An unregistered name returns `undefined` without changing the active language. |
+
+The active formula language is shared by workbooks using the same core
+instance, not a per-workbook setting. In Italian, use semicolons between
+function arguments and decimal commas in numbers. Formula display omits
+the leading equals sign, while calculation uses the language-independent
+formula representation. Selecting a formula language is separate from
+localizing the rest of the user interface.
+
+## Known limitations
+
+Italian is the built-in localized formula package in this version.
+Additional language data (such as German, French and Spanish) is not
+provided by importing this add-in. Loading the add-in alone does not
+activate localized formulas.
+
+## Migration from earlier imports
+
+The side-effect import is unchanged. Replace the former default import of
+the spreadsheet core with a namespace or named import:
+
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-languagepackages';
+
+// After
+import * as GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-languagepackages';
+```
+
+## Package layout
+
+| Path | Format |
+| --- | --- |
+| `dist/gc.spread.calcengine.languagepackages.esm.js` | ESM side-effect entry |
+| `dist/gc.spread.calcengine.languagepackages.cjs` | CommonJS entry |
+| `dist/gc.spread.calcengine.languagepackages.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/gc.spread.calcengine.languagepackages.d.ts` / `.d.cts` | Side-effect type declarations |
+
+For browser script tags, load the OpenSheets core first:
 
 ```html
 <script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/@mescius/spread-sheets-languagepackages/dist/gc.spread.calcengine.languagepackages.min.js"></script>
 ```
 
-## Files
+Without a core global the browser entry throws a load-order error; a
+supplied namespace without a workbook constructor produces a diagnostic
+warning.
 
-- `dist/gc.spread.calcengine.languagepackages.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.calcengine.languagepackages.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.calcengine.languagepackages.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.calcengine.languagepackages.d.ts` / `.d.cts` — side-effect typings (no extra public API).
-
-## License
-
-MIT
+Licence: MIT (see `LICENSE.md`).

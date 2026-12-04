@@ -1,5 +1,10 @@
 import type { FC } from 'react';
 import type { ColumnProp } from '../props.ts';
 
-/** Declares column properties on its parent Worksheet. Renders no DOM of its own. */
+/**
+ * Configures a column of the parent Worksheet without creating a DOM element.
+ * Children of Worksheet determine column indices in order, starting at zero.
+ * @example
+ * <Worksheet><Column width={120} headerText="Amount" /></Worksheet>
+ */
 export const Column: FC<ColumnProp> = () => null;

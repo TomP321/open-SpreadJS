@@ -1,32 +1,19 @@
 /**
- * Registers the Italian (it-IT) culture and its UI string table onto whatever
- * core the host application loaded (`@mescius/spread-sheets`, aliased to the
- * OpenSheets core in a drop-in application).
- *
- * The culture data and the string table live in the core package
- * (`packages/spread-sheets/src/it-it-formats.json`, `it-it-strings.json`), which
- * registers them as the built-in `it-it` culture (TASK 88 items 1 and 2). This
- * file imports the same JSON through a workspace-relative path, so
- * - the published bundles are self-contained (esbuild inlines the JSON: the
- *   package needs no core internals at runtime), and
- * - there is exactly one copy of the Italian data in the repository.
- *
- * `registerItalian` is idempotent: when the core already ships `it-it` (ours
- * does), the existing culture instance is kept and only its language object is
- * (re)registered. When the core does not know the culture (a core build without
- * the built-in), a `CultureInfo` of the *host's* class is filled from the data.
+ * Shared registration for the package and script-tag entries. The bundles
+ * include the culture and string tables from the core source so consumers
+ * need no access to internal files of their installed core.
  */
 import cultureData from '../../spread-sheets/lib/it-it-formats.json';
 import stringTable from '../../spread-sheets/lib/it-it-strings.json';
 
-/** Registration name; lookups are case-insensitive like the core's. */
+/** Lowercase registration key ("it-it") for culture and resource lookups. */
 export const cultureName = 'it-it';
-/** The name `CultureInfo.name()` reports, matching the trial's built-in spelling. */
+/** Culture name ("it-IT") used when constructing an Italian CultureInfo. */
 export const cultureDisplayName = 'it-IT';
 
-/** The it-IT culture data (number/date formats, predefined Excel formats). */
+/** Italian culture data: number and date conventions and predefined cell formats. Treat as read-only. */
 export const culture = cultureData;
-/** The core UI string table (`contextMenu`, `filter`, `comments`, ... namespaces). */
+/** Italian UI strings grouped by namespace, such as contextMenu, filter and comments. Treat as read-only. */
 export const resources = stringTable;
 
 interface CultureManagerLike {
@@ -44,9 +31,12 @@ interface CoreView {
 }
 
 /**
- * Registers the culture and strings. Returns `true` when a core was found,
- * `false` (with a warning naming the fix) when the host loaded nothing — a
- * resource package must not break the page it is loaded on.
+ * Registers Italian UI resources, preserving an existing Italian CultureInfo.
+ * Also attempts to select the Italian calculation language; does not select
+ * the UI culture. Repeated registration is supported.
+ * @param gc - Host core namespace containing Spread.Common.CultureManager.
+ * @returns True if registered; false with a warning if the manager is missing or incompatible.
+ * @throws If the host needs a new CultureInfo but provides no constructor, or registration fails.
  */
 export function registerItalian(gc: unknown): boolean {
   // The host namespace is supplied dynamically and can belong to a foreign core.

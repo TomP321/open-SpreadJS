@@ -1,67 +1,123 @@
 # @opensheets/spread-sheets-reportsheet-addon
 
-Report sheet add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-reportsheet-addon` (script file
-`gc.spread.report.reportsheet.min.js`).
+Optional report-sheet add-in for OpenSheets. The core already implements
+report tabs, their templates, data bindings and paginated previews.
+Loading this package checks the host without registering a separate
+engine or changing any workbook. Repeated loading is safe.
 
-OpenSheets' core implements the report/template sheet type (`GC.Spread.Report`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`GC.Spread.Report` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installation
 
-## Install (drop-in recipe, every add-in)
+Install the add-in alongside its `@mescius/spread-sheets` peer using npm
+aliases for OpenSheets:
 
-An application that used the official add-ins switches all of them at once:
-
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
-  }
-}
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-reportsheet-addon@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0
 ```
 
-## Use
+The add-in has no named or default exports. Import it for its side effect
+and access the report APIs through the core.
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+## Example (TypeScript)
+
+Expand an orders list from a fetched data table, paginate it two records
+at a time and generate independent worksheets for the pages. This example
+uses no DOM host; pass an HTML host element to the Workbook constructor
+for a visible report.
 
 ```ts
 import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-reportsheet-addon';
 
-const report = new GC.Spread.Report.ReportSheet();
-workbook.addSheet(1, report, {});
+const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
+try {
+  await workbook.dataManager().addTable('Orders', {
+    data: [{ item: 'Pen' }, { item: 'Pen' }, { item: 'Pad' }],
+  }).fetch();
+  const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);
+  if (!(report instanceof GC.Spread.Report.ReportSheet)) {
+    throw new Error('Report tab was not created');
+  }
+
+  const template = report.getTemplate();
+  template.setTemplateCell(0, 0, { type: 'List', binding: 'Orders[item]' });
+  report.refresh();
+  console.log(report.getValue(2, 0)); // Pad
+
+  template.setPaginationSetting({
+    rowPagination: { paginationDataCell: 'A1', rowCountPerPage: 2 },
+  });
+  report.renderMode('PaginatedPreview');
+  console.log(report.getPagesCount()); // 2
+  report.currentPage(1);
+  console.log(report.getValue(0, 0)); // Pad
+
+  const pages = report.generatePageSheets(false);
+  console.log(pages.map(page => page.name())); // ['Orders-1', 'Orders-2']
+  console.log(pages.map(page => page.getRowCount())); // [2, 1]
+} finally {
+  workbook.destroy();
+}
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+## Main API
+
+| API | Purpose |
+| --- | --- |
+| `workbook.dataManager().addTable(name, options).fetch()` | Load source records before expanding the template. |
+| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Create a report tab attached to the workbook's data manager. |
+| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Report preview and source template classes. |
+| `report.getTemplate().setTemplateCell(row, col, settings)` | Describe a cell binding or expansion at zero-based coordinates. |
+| `template.setPaginationSetting(settings)` | Configure page divisions; the example identifies the expansion cell by A1 address. |
+| `report.refresh()`, `renderMode(mode)` | Regenerate the report or switch between `Design`, `Preview` and `PaginatedPreview`. |
+| `report.getRange()`, `getValue(row, col)` | Inspect the rendered area and values. |
+| `report.getPagesCount()`, `currentPage(index?)` | Read the number of pages and query/select a zero-based page index. |
+| `report.generatePageSheets(addToSpread, nameGenerator?)` | Create static worksheets from a paginated preview; pass false to leave them outside the workbook. |
+
+## Behaviour notes
+
+- Fetch the source records before rendering. Change bound cells on the
+  template, not the generated preview, and refresh after editing the
+  template; regenerating rebuilds the displayed report.
+- Set the pagination settings and switch to `PaginatedPreview` before
+  generating page worksheets. In other render modes, `generatePageSheets`
+  returns an empty array.
+- With `generatePageSheets(false)`, the workbook sheet and tab counts
+  remain unchanged and the selected preview page is restored. Use
+  `true` to append generated worksheets to the parent workbook.
+  Do not assume that the pre-generation sheet count excludes report tabs.
+
+## Migration from earlier imports
+
+The side-effect import and report API are unchanged. Replace earlier default
+imports of the core with namespace or named imports:
+
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-reportsheet-addon';
+
+// After
+import * as GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-reportsheet-addon';
+```
+
+## Package layout
+
+| Path | Format |
+| --- | --- |
+| `dist/gc.spread.report.reportsheet.esm.js` | ESM side-effect entry |
+| `dist/gc.spread.report.reportsheet.cjs` | CommonJS entry |
+| `dist/gc.spread.report.reportsheet.min.js` | Browser script tag |
+| `dist/gc.spread.report.reportsheet.d.ts` / `.d.cts` | Side-effect type declarations |
+
+For script-tag use, load the OpenSheets core first:
 
 ```html
 <script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/@mescius/spread-sheets-reportsheet-addon/dist/gc.spread.report.reportsheet.min.js"></script>
 ```
 
-## Files
+A missing core global causes a load-order error in the browser entry;
+a supplied namespace without a Workbook constructor produces a warning.
 
-- `dist/gc.spread.report.reportsheet.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.report.reportsheet.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.report.reportsheet.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.report.reportsheet.d.ts` / `.d.cts` — side-effect typings (no extra public API).
-
-## License
-
-MIT
+Licence: MIT (see `LICENSE.md`).
