@@ -16,7 +16,9 @@ export function contextParents(this: ReportState): Map<TemplateCell, Set<Templat
   let previous: TemplateCell | undefined;
   for (const [, , cell] of entries) {
     const vertical = cell.context?.vertical;
-    link(cell, vertical === 'None' ? undefined : vertical ? lookup(vertical) : previous);
+    let verticalParent: TemplateCell | undefined;
+    if (vertical !== 'None') verticalParent = vertical ? lookup(vertical) : previous;
+    link(cell, verticalParent);
     const horizontal = cell.context?.horizontal;
     link(cell, horizontal && horizontal !== 'None' ? lookup(horizontal) : undefined);
     if (cell.type !== 'Summary') previous = cell;

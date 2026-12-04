@@ -194,7 +194,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `rendering/draw-text.ts` | 104 | eccezione motivata |
 | `report/axes.ts` | 82 | diviso |
 | `report/changes.ts` | 100 | diviso |
-| `report/report.ts` | 375 | eccezione motivata |
+| `report/report.ts` | 388 | eccezione motivata |
 | `search.ts` | 28 | diviso |
 | `serialization.ts` | 10 | diviso |
 | `sheet-cells.ts` | 54 | diviso |
@@ -235,6 +235,22 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-09 con report (ed eventualmente tablesheet, entro una tranche coerente). Restano report, tablesheet e gli altri file P–Z e relativi moduli estratti (eccetto search). Nessuna nuova richiesta al supervisore.
+
+- [x] 2 – report: `report/` (41 moduli, 2.241 righe). Audit AST di any, assertion, ternari annidati e catene di condizionali; chiarire i nomi locali nei blocchi interessati e adeguare i tipi oggetto esclusivamente interni. Conservare firme, layout, ordine di valutazione, coercizioni e identità dei dati. Baseline STD-09 tranche 1: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+
+  - Esito: 41 moduli esaminati, 17 sorgenti modificati, da 2.241 a 2.313 righe. Audit AST prima/dopo: `any` espliciti 0 → 0; assertion `as` 49 → 44 (tutte motivate localmente, incluse quelle preesistenti); ternari annidati diretti 11 → 0 (eliminate anche le nidificazioni dentro array/callback in axis-row-summaries); catene if/else con più di tre rami 1 → 0. Switch per aggregazioni e risoluzione record, nomi espliciti per valori comparabili e traslazione righe; quattro tipi oggetto interni convertiti in interface. Alias di oggetti nelle firme esportate mantenuti (eccezione B7 nel registro dedicato); sostituita l'assertion `as never` dello snapshot con il tipo effettivo.
+  - Evidenza AST rispetto a HEAD iniziale: in tutti i 41 moduli export, firme e ordine/dichiarazioni dei membri di classe invariati (eccetto la conversione dei due tipi di supporto degli assi, interni al report). Conservati ordine delle guardie e delle letture, coercizioni JavaScript nei filtri e nell'ordinamento, identità di righe/celle e layout; nessuna nuova allocazione/indirezione per cella o modifica a test, barrel pubblico, configurazioni o altre tracce. Nessuna voce di changelog (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su tablesheet. Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

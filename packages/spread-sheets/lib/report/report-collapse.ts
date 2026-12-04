@@ -24,6 +24,7 @@ export function toggleCollapseState(this: ReportState, row: number, col: number,
   };
   const hasChild = (cell: TemplateCell): boolean => entries.some(([, , entry]) => parents.get(entry)?.has(cell));
   const targets = recursive ? [...this.sourceCells].filter(([candidate, cell]) => {
+    // Keys are written internally in row,column form.
     const [r, c] = candidate.split(',').map(Number) as [number, number];
     return cell.type === 'Group' && r >= row && r < end && c >= col &&
       (candidate === key || (hasChild(cell) && descendsFromRoot(cell)));
@@ -41,6 +42,7 @@ export function applyCollapse(this: ReportState): void {
   for (const [hiddenColumn, wasVisible] of this.collapseHiddenColumns) this.setColumnVisible(hiddenColumn, wasVisible);
   this.collapseHiddenColumns.clear();
   for (const collapsed of this.collapsed) {
+    // Keys are written internally in row,column form.
     const [row, column] = collapsed.split(',').map(Number) as [number, number];
     const span = this.getSpan(row, column);
     const extent = this.contextExtents.get(collapsed) ?? span?.rowCount ?? 1;

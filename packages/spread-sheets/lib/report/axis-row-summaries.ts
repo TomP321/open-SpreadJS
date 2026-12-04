@@ -14,11 +14,13 @@ export function appendRowSummaries(node: Node, instance: Row[], start: number, d
     const ownIndex = Math.max(0, Math.min(axisInstancesList.length - 1,
       Math.floor((summary.col - axis.col) / blockWidth)));
     const inAxisBand = !axis.vParent && summary.col >= axis.col && axisInstancesList.length > 0;
-    const items = pair || inAxisBand
-      ? axisInstancesList.map(item => ({ ...item, col: pair ? item.col + (summary.col - axis.col) : summary.col,
-          rows: selected.filter(data => Object.is(data[axis.field], item.value)) }))
-      : [{ value: undefined, col: summary.col, rows: selected }];
-    const laidOut = inAxisBand ? [pair ? items[0]! : items[ownIndex]!] : items;
+    let items: AxisInstance[];
+    if (pair || inAxisBand) {
+      items = axisInstancesList.map(item => ({ ...item, col: pair ? item.col + (summary.col - axis.col) : summary.col,
+        rows: selected.filter(data => Object.is(data[axis.field], item.value)) }));
+    } else items = [{ value: undefined, col: summary.col, rows: selected }];
+    let laidOut = items;
+    if (inAxisBand) laidOut = [pair ? items[0]! : items[ownIndex]!];
     const phantoms = laidOut.length === items.length ? undefined : items
       .filter(item => !laidOut.includes(item))
       .map(item => ({ value: aggregate(item.rows, summary.field, summary.cell.aggregate), rowCount: 0, colCount: 1 }));

@@ -38,12 +38,19 @@ export function resolveRecord(this: ReportState, row: number, fields: Field[], f
       (ownValue !== null && ownValue !== undefined && ownValue !== ''));
     let cellRow: number | undefined;
     let value: unknown;
-    if (ownTouched) { cellRow = row; value = ownValue; }
-    else if (rows.includes(row) && (forDelete || !pendingNew)) { cellRow = row; value = ownValue; }
-    else if (spanned !== undefined) { cellRow = spanned; value = this.getValue(spanned, address[1]); }
-    else if (pendingNew && !field.isPrimary) { cellRow = row; value = ownValue; }
-    else if (above !== undefined && !pendingNew) { cellRow = above; value = this.getValue(above, address[1]); }
-    else if (ownCell) { cellRow = row; value = ownValue; }
+    switch (true) {
+      case Boolean(ownTouched):
+      case rows.includes(row) && (forDelete || !pendingNew):
+        cellRow = row; value = ownValue; break;
+      case spanned !== undefined:
+        cellRow = spanned; value = this.getValue(spanned, address[1]); break;
+      case pendingNew && !field.isPrimary:
+        cellRow = row; value = ownValue; break;
+      case above !== undefined && !pendingNew:
+        cellRow = above; value = this.getValue(above, address[1]); break;
+      case Boolean(ownCell):
+        cellRow = row; value = ownValue; break;
+    }
     if (cellRow === undefined) continue;
     cells.push({ field: field.dbColumnName, row: cellRow, col: address[1], value });
     const nonEmpty = (item: unknown): boolean => item !== null && item !== undefined && item !== '';

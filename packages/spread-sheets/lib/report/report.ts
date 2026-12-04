@@ -22,8 +22,8 @@ import { reportCells } from './report-cells.ts';
 import { createWorksheet } from './report-worksheet.ts';
 
 /** `GC.Spread.Report.IReportOptions`, exposed on the sheet options of the trial. */
-type ReportOptions = { printAllPages?: boolean; showHiddenRowCol?: boolean; dirtyStyle?: Style;
-  hiddenRowColStyle?: Style; joinType?: 'Left' | 'Right'; renderMode?: Mode };
+interface ReportOptions { printAllPages?: boolean; showHiddenRowCol?: boolean; dirtyStyle?: Style;
+  hiddenRowColStyle?: Style; joinType?: 'Left' | 'Right'; renderMode?: Mode }
 
 export class ReportSheet extends Worksheet {
   /** Marks the sheet for the renderer (same pattern as `_isTableSheet`/`_isGanttSheet`). */
@@ -56,12 +56,15 @@ export class ReportSheet extends Worksheet {
     this.template.name(name);
     // The trial keeps the report options on the sheet. Ours adds them to the sheet options, so
     // `report.options.printAllPages` and friends behave the same way (see docs/STATUS.md).
-    Object.assign(this.options as unknown as ReportOptions, { printAllPages: true, showHiddenRowCol: false,
-      joinType: 'Left' as const, renderMode: this.mode,
+    Object.assign(this.options, { printAllPages: true, showHiddenRowCol: false,
+      joinType: 'Left', renderMode: this.mode,
       dirtyStyle: new Style({ decoration: { cornerFold: { size: 6, position: 1, color: '#FF3D00' } } }),
       hiddenRowColStyle: new Style() });
   }
-  private reportOptions(): ReportOptions { return this.options as unknown as ReportOptions; }
+  private reportOptions(): ReportOptions {
+    // Report-only fields extend the same live sheet options object, not its base type.
+    return this.options as typeof this.options & ReportOptions;
+  }
   updateCellValue(row: number, col: number, value: unknown): void {
     // A write onto a cell covered by a generated group span (not its anchor) is ignored, like
     // the trial: the value stays put and no change is recorded (TASK 48 `entry-blank-insert`).
@@ -89,6 +92,7 @@ export class ReportSheet extends Worksheet {
   }
   /** Live data rows of the table the first bound field points at (delete claim resolution). */
   private recordRows(): Record<string, unknown>[] {
+    // The template API exposes rules as object[]; each data-entry rule names its table.
     const rules = (this.template.getDataEntrySetting() ?? []) as { tableName: string }[];
     const table = rules.length ? this.data?.tables[rules[0]!.tableName] : undefined;
     if (!table) return [];
@@ -101,6 +105,7 @@ export class ReportSheet extends Worksheet {
   /** The template address a generated cell came from. */
   private templateOf(row: number, col: number): [number, number] | undefined {
     for (const [key, origins] of this.cellOrigins) if (origins.some(([r, c]) => r === row && c === col)) {
+      // Keys are written internally in row,column form.
       const [r, c] = key.split(',').map(Number) as [number, number];
       return [r, c];
     }
@@ -169,6 +174,7 @@ export class ReportSheet extends Worksheet {
   getTemplate(): TemplateSheet { return this.template; }
   /** The trial's ReportSheet answers `undefined` (not `null`) for a cell without a style. */
   override getStyle(row: number, col: number, area?: number): Style | null {
+    // The inherited signature must stay Style | null even though report cells return undefined.
     return (super.getStyle(row, col, area) ?? undefined) as Style | null;
   }
   getTemplateCell(row: number, col: number): TemplateCell | undefined {
@@ -209,6 +215,7 @@ export class ReportSheet extends Worksheet {
     sheet.setDataSource(new CellBindingSource(structuredClone(this.params)));
     init(sheet);
     sheet.bind(Events.EditEnded, (_sender, event) => {
+      // The event system exposes generic EventInfo; EditEnded supplies these coordinates.
       const { row, col, isCancel } = event as { row: number; col: number; isCancel?: boolean };
       if (isCancel) return;
       const path = sheet.getBindingPath(row, col);
@@ -219,6 +226,7 @@ export class ReportSheet extends Worksheet {
       sheet.setValue(row, col, args.newValue);
     });
     sheet.bind(Events.ButtonClicked, (_sender, event) => {
+      // ButtonClicked supplies the cell coordinates through generic EventInfo.
       const { row, col } = event as { row: number; col: number };
       onChange(this, { tag: sheet.getTag(row, col), oldValue: undefined, newValue: undefined });
     });
@@ -232,6 +240,7 @@ export class ReportSheet extends Worksheet {
   getCollapseState(row: number, col: number): boolean { return this.collapsed.has(`${row},${col}`); }
   /** Internal: all Group-cell instances of the rendered layout (collapse command targets). */
   _groupInstances(): [number, number][] {
+    // Keys are generated row,column pairs; map(Number) cannot infer tuple length.
     return [...this.sourceCells].filter(([, cell]) => cell.type === 'Group')
       .map(([key]) => key.split(',').map(Number) as [number, number]);
   }
@@ -239,6 +248,7 @@ export class ReportSheet extends Worksheet {
   _hasRecordCell(row: number, col: number): boolean { return this.sourceCells.has(`${row},${col}`); }
   /** Internal: coordinates of every generated cell (reset-cell-value sweep). */
   _recordCells(): [number, number][] {
+    // Keys are generated row,column pairs; map(Number) cannot infer tuple length.
     return [...this.sourceCells.keys()].map((key) => key.split(',').map(Number) as [number, number]);
   }
   /** Internal: layout serialization + change bookkeeping for the record commands' undo. */
@@ -248,7 +258,8 @@ export class ReportSheet extends Worksheet {
   /** Internal: rebuild the layout, then restore the change bookkeeping (`renderPage` clears it). */
   _restoreUndoState(state: { json: Record<string, unknown>; changes: unknown }): void {
     this.fromJSON(state.json);
-    this.changes._restore(state.changes as never);
+    // Undo captures this exact snapshot in _undoState; the wrapper intentionally stores it as unknown.
+    this.changes._restore(state.changes as Parameters<ReportChanges['_restore']>[0]);
   }
   /** Internal: per-cell collapse-button visibility (trial template setting, default on). */
   _collapseButtonVisible(row: number, col: number, value?: boolean): boolean {
@@ -297,7 +308,8 @@ export class ReportSheet extends Worksheet {
       this.currentPage(current);
     }
     if (addToSpread) {
-      const parent = this.getParent() as unknown as { sheets: readonly Worksheet[]; addSheet(index: number, sheet: Worksheet): void };
+      // The concrete parent Workbook implements addSheet, outside the minimal WorkbookHost surface.
+      const parent = this.getParent() as Workbook;
       if (parent) for (const sheet of sheets) parent.addSheet(parent.sheets.length, sheet);
     }
     return sheets;
@@ -331,6 +343,7 @@ export class ReportSheet extends Worksheet {
       parameter: this.params };
   }
   override fromJSON(value: object): void {
+    // Report serialization accepts object publicly; read its report-specific fields without coercion.
     const json = value as { template?: object; name?: string; reportName?: string; renderMode?: Mode;
       parameter?: Record<string, unknown> };
     if (json.name ?? json.reportName) this.name(json.name ?? json.reportName!);

@@ -3,6 +3,7 @@ import type { ReportState } from './report-state.ts';
 export function resizeBlocks(this: ReportState, row: number, delta: 1 | -1): void {
   const extents = new Map<string, number>();
   for (const [key, extent] of this.contextExtents) {
+    // Keys are written internally in row,column form.
     const [r, c] = key.split(',').map(Number) as [number, number];
     if (delta === -1 && r === row) continue;
     const moved = r > row ? r + delta : r;
@@ -15,6 +16,7 @@ export function resizeBlocks(this: ReportState, row: number, delta: 1 | -1): voi
   const parents = this.contextParents();
   const spans = new Map<string, number>();
   for (const [key, cell] of this.sourceCells) {
+    // Keys are written internally in row,column form.
     const [r, c] = key.split(',').map(Number) as [number, number];
     const extent = this.contextExtents.get(key) ?? 1;
     const template = this.templateOf(r, c);
@@ -32,5 +34,6 @@ export function resizeBlocks(this: ReportState, row: number, delta: 1 | -1): voi
       this.removeSpan(r, c);
     }
   }
+  // Span keys always encode a pair; map(Number) cannot infer a tuple length.
   this.generatedSpans = [...spans.keys()].map(key => key.split(',').map(Number) as [number, number]);
 }

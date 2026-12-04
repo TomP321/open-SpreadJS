@@ -10,8 +10,8 @@ export type AxisCell = { row: number; col: number; rowCount: number; colCount: n
   phantoms?: { value: unknown; rowCount: number; colCount: number }[] };
 export type AxisLayout = { cells: AxisCell[]; height: number; width: number };
 
-export type Node = {
+export interface Node {
   row: number; col: number; cell: TemplateCell; field: string; axis: boolean;
   vParent?: Node; hParent?: Node; children: Node[];
-};
-export type AxisInstance = { value: unknown; rows: Row[]; col: number };
+}
+export interface AxisInstance { value: unknown; rows: Row[]; col: number }

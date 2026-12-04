@@ -38,16 +38,23 @@ export function renderBoundCell(this: ReportState, entries: Entry[], row: number
     const group = entries.find(([r, c, entry]) => r === row && c < col &&
       (entry.type === 'Group' || entry.type === 'List') && cell.context?.vertical !== 'None');
     const groupMatch = group?.[2].binding?.match(/^([^\[]+)\[([^\]]+)\]$/);
-    const subsets = groupMatch && match && groupMatch[1] === match[1]
-      ? group?.[2].type === 'List' ? rows.map(item => [item])
-        : [...new Set(rows.map(item => item[groupMatch[2]!]))].map(key => rows.filter(item => item[groupMatch[2]!] === key))
-      : [rows];
+    let subsets: Row[][];
+    if (groupMatch && match && groupMatch[1] === match[1]) {
+      if (group?.[2].type === 'List') subsets = rows.map(item => [item]);
+      else subsets = [...new Set(rows.map(item => item[groupMatch[2]!]))].map(key => rows.filter(item => item[groupMatch[2]!] === key));
+    } else subsets = [rows];
     values = subsets.map(subset => {
       const items = subset.map(item => match ? item[match[2]!] : undefined);
       const numbers = items.filter((value): value is number => typeof value === 'number');
       const sum = numbers.reduce((a, b) => a + b, 0);
-      return cell.aggregate === 'Count' ? items.length : cell.aggregate === 'Avg' ? sum / numbers.length
-        : cell.aggregate === 'Max' ? Math.max(...numbers) : cell.aggregate === 'Min' ? Math.min(...numbers) : sum;
+      // Evaluate each aggregate guard in the original order, including property reads.
+      switch (true) {
+        case cell.aggregate === 'Count': return items.length;
+        case cell.aggregate === 'Avg': return sum / numbers.length;
+        case cell.aggregate === 'Max': return Math.max(...numbers);
+        case cell.aggregate === 'Min': return Math.min(...numbers);
+        default: return sum;
+      }
     });
   }
   if (renderGroup.call(this, entries, row, col, cell, baseRow, rows, match, rowSizes)) return;

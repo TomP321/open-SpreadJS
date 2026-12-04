@@ -8,6 +8,7 @@ export function reportCells(this: ReportState, row: number, col: number, current
   if (currentRow !== undefined && currentCol !== undefined) {
     const current = this.sourceCells.get(`${currentRow},${currentCol}`);
     const contains = (key: string, cell: TemplateCell): boolean => {
+      // Keys are written internally in row,column form.
       const [r, c] = key.split(',').map(Number) as [number, number];
       const span = this.getSpan(r, c);
       return r <= currentRow && currentRow < r + (this.contextExtents.get(key) ?? span?.rowCount ?? 1) && c <= currentCol &&
@@ -15,6 +16,7 @@ export function reportCells(this: ReportState, row: number, col: number, current
           : Number.POSITIVE_INFINITY);
     };
     const laidOut = this.sourceCells.has(`${currentRow},${currentCol}`) || [...this.sourceCells].some(([key]) => {
+      // Keys are written internally in row,column form.
       const [r, c] = key.split(',').map(Number) as [number, number];
       const span = this.getSpan(r, c);
       return !!span && r <= currentRow && currentRow < r + span.rowCount && c <= currentCol && currentCol < c + span.colCount;
@@ -26,12 +28,14 @@ export function reportCells(this: ReportState, row: number, col: number, current
     } else if (laidOut) {
       const group = [...this.sourceCells].filter(([key, cell]) => cell.type === 'Group' && contains(key, cell))
         .sort((a, b) => {
+          // Keys are written internally in row,column form.
           const [ra, ca] = a[0].split(',').map(Number) as [number, number];
           const [rb, cb] = b[0].split(',').map(Number) as [number, number];
           return ra !== rb ? ra - rb : ca - cb;
         }).pop();
       if (group) {
         const [key, cell] = group;
+        // Keys are written internally in row,column form.
         const [r, c] = key.split(',').map(Number) as [number, number];
         const span = this.getSpan(r, c);
         const end = r + (this.contextExtents.get(key) ?? span?.rowCount ?? 1);

@@ -9,11 +9,13 @@ export function aggregate(rows: Row[], field: string, operation: TemplateCell['a
   const values = rows.map(row => row[field]);
   const numbers = values.filter((value): value is number => typeof value === 'number');
   const sum = numbers.reduce((a, b) => a + b, 0);
-  if (operation === 'Count') return values.length;
-  if (operation === 'Avg') return sum / numbers.length;
-  if (operation === 'Max') return Math.max(...numbers);
-  if (operation === 'Min') return Math.min(...numbers);
-  return sum;
+  switch (operation) {
+    case 'Count': return values.length;
+    case 'Avg': return sum / numbers.length;
+    case 'Max': return Math.max(...numbers);
+    case 'Min': return Math.min(...numbers);
+    default: return sum;
+  }
 }
 
 /** The values a bound `List`/`Group` cell shows for a pair instance: records or distinct keys. */

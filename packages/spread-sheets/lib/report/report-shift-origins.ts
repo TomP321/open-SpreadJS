@@ -4,6 +4,7 @@ import type { TemplateCell } from './template.ts';
 export function shiftOrigins(this: ReportState, row: number, delta: 1 | -1): void {
   const cells = new Map<string, TemplateCell>();
   for (const [key, cell] of this.sourceCells) {
+    // Keys are written internally in row,column form.
     const [r, c] = key.split(',').map(Number) as [number, number];
     if (delta === -1 && r === row) continue;
     cells.set(`${r >= row ? r + delta : r},${c}`, cell);
@@ -16,6 +17,7 @@ export function shiftOrigins(this: ReportState, row: number, delta: 1 | -1): voi
   }
   const columnExtents = new Map<string, number>();
   for (const [key, extent] of this.columnExtents) {
+    // Keys are written internally in row,column form.
     const [r, c] = key.split(',').map(Number) as [number, number];
     if (delta === -1 && r === row) continue;
     columnExtents.set(`${r >= row ? r + delta : r},${c}`, extent);
@@ -23,6 +25,7 @@ export function shiftOrigins(this: ReportState, row: number, delta: 1 | -1): voi
   this.columnExtents = columnExtents;
   const phantomOrigins = new Map<string, { value: unknown; rowCount: number; colCount: number }[]>();
   for (const [key, phantoms] of this.phantomOrigins) {
+    // Keys are written internally in row,column form.
     const [r, c] = key.split(',').map(Number) as [number, number];
     if (delta === -1 && r === row) continue;
     phantomOrigins.set(`${r >= row ? r + delta : r},${c}`, phantoms);

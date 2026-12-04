@@ -9,6 +9,7 @@ export function removeRecord(this: ChangeState, row: number, col: number, tableR
     pending.dropped = true;
     this.dropEditedCells(row);
   } else {
+    // Data-entry settings are exposed as object[] but consumed as report rules.
     const rules = (this.rules() ?? []) as Rule[];
     const claims: Claim[] = [];
     for (const rule of rules) {

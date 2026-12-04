@@ -42,7 +42,9 @@ export class TemplateSheet extends Worksheet {
   getDataEntrySetting(): object[] | undefined { return this.dataEntry; }
   override toJSON(options: SerializationOptions = {}): Record<string, unknown> {
     const result = super.toJSON(options);
+    // The base worksheet serializer creates a data dictionary in an opaque JSON record.
     const data = (result.data ??= {}) as Record<string, unknown>;
+    // The SSJSON dataTable nests row and column dictionaries.
     const table = (data.dataTable ??= {}) as Record<string, Record<string, Record<string, unknown>>>;
     for (const [row, col, cell] of this.entries()) {
       const rowData = (table[row] ??= {});
@@ -57,21 +59,26 @@ export class TemplateSheet extends Worksheet {
     return result;
   }
   override fromJSON(value: object): void {
+    // Serialized template payloads are object-typed at the public API boundary.
     const json = structuredClone(value) as Record<string, unknown>;
+    // SSJSON stores the cell dictionaries under data.dataTable.
     const data = json.data as { dataTable?: Record<string, Record<string, Record<string, unknown>>> } | undefined;
     this.cells.clear();
     for (const [row, columns] of Object.entries(data?.dataTable ?? {})) {
       for (const [col, node] of Object.entries(columns)) {
         if (node.bindingPath && typeof node.bindingPath === 'object') {
+          // The template serializer stores a TemplateCell in each bindingPath object.
           this.setTemplateCell(Number(row), Number(col), node.bindingPath as TemplateCell);
           delete node.bindingPath;
         }
       }
     }
     super.fromJSON(json);
+    // Legacy serialized templates carry the cells and settings in reportTemplate.
     const old = json.reportTemplate as { cells?: [number, number, TemplateCell][]; pagination?: PaginationSetting;
       layout?: object; dataEntry?: object[] } | undefined;
     for (const [row, col, cell] of old?.cells ?? []) this.setTemplateCell(row, col, cell);
+    // Current serialized templates store these settings in templateSetting.
     const setting = json.templateSetting as { paginationSetting?: PaginationSetting; layoutSetting?: object;
       dataEntrySetting?: object[] } | undefined;
     this.pagination = setting?.paginationSetting ?? old?.pagination;

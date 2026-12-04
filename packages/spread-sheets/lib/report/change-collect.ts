@@ -3,6 +3,7 @@ import type { Rule, Change, RecordInfo, FieldInfo } from './change-types.ts';
 import { empty, sigOf } from './change-values.ts';
 
 export function collectChanges(this: ChangeState): Change[] {
+  // TemplateSheet exposes data-entry settings as object[]; their report rule shape is known here.
   return ((this.rules() ?? []) as Rule[]).map(rule => {
     const records = new Map<string, RecordInfo>();
     const claimed = new Set<string>();
@@ -31,9 +32,10 @@ export function collectChanges(this: ChangeState): Change[] {
         if (!cell) continue;
         const cellKey = `${cell.row},${cell.col}`;
         const changedCell = this.originals.has(cellKey);
-        const own = cell.row === row;
-        const state: FieldInfo['state'] =
-          changedCell ? 'updated' : pendingNew && own && empty(cell.value) ? 'new' : 'normal';
+        const isOwnCell = cell.row === row;
+        let state: FieldInfo['state'] = 'normal';
+        if (changedCell) state = 'updated';
+        else if (pendingNew && isOwnCell && empty(cell.value)) state = 'new';
         if (empty(cell.value)) hasEmpty = true;
         if (!empty(cell.value) || changedCell) entity[field.dbColumnName] = cell.value;
         const previous = changedCell ? this.originals.get(cellKey) : undefined;

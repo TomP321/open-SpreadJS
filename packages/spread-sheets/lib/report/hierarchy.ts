@@ -5,17 +5,19 @@ import { cellAddress } from './address.ts';
 type Row = Record<string, unknown>;
 type Entry = [number, number, TemplateCell];
 export type HierarchyCell = { row: number; value: unknown; rowCount: number; extent: number; rows?: Row[] };
-type Node = { row: number; col: number; cell: TemplateCell; field: string; children: Node[] };
+interface Node { row: number; col: number; cell: TemplateCell; field: string; children: Node[] }
 
 function aggregate(rows: Row[], field: string, operation: TemplateCell['aggregate']): number {
   const values = rows.map(row => row[field]);
   const numbers = values.filter((value): value is number => typeof value === 'number');
   const sum = numbers.reduce((a, b) => a + b, 0);
-  if (operation === 'Count') return values.length;
-  if (operation === 'Avg') return sum / numbers.length;
-  if (operation === 'Max') return Math.max(...numbers);
-  if (operation === 'Min') return Math.min(...numbers);
-  return sum;
+  switch (operation) {
+    case 'Count': return values.length;
+    case 'Avg': return sum / numbers.length;
+    case 'Max': return Math.max(...numbers);
+    case 'Min': return Math.min(...numbers);
+    default: return sum;
+  }
 }
 
 /** Expand vertical context trees, aligning sibling branches at their parent. */
@@ -32,7 +34,9 @@ export function expandHierarchy(entries: Entry[], rows: Row[], parameters: Row =
     table = binding[1];
     const node: Node = { row, col, cell, field: binding[2]!, children: [] };
     const context = cell.context?.vertical;
-    const parent = context && context !== 'None' ? nodes.get(context.toUpperCase()) : context === 'None' ? undefined : previous;
+    let parent: Node | undefined;
+    if (context && context !== 'None') parent = nodes.get(context.toUpperCase());
+    else if (context !== 'None') parent = previous;
     if (context && context !== 'None' && !parent) return undefined;
     if (parent) parent.children.push(node);
     else roots.push(node);
