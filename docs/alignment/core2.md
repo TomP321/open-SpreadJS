@@ -37,19 +37,34 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario aggiornato con `wc -l`: 87 file >100 righe complessivi, 86 da fare e 1 eccezione motivata. PDF concluso; prossima sessione ancora STD-07 (ad esempio `datacharts/`).
 
+- [x] Tranche 3 — datacharts: 4 file oltre soglia (2.500 righe): pipeline binding, tipi di configurazione e renderer (paint e paint-extra). Separazione per responsabilità; modello a oggetti, manager e pannello rinviati a tranche successiva per preservare identità dei prototipi; entry point invariati; baseline core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255 (tranche 2).
+
+  - Esito: 4 entry point conservati e 51 moduli interni estratti (55 file sorgente, 2.751 righe finali, massimo 96 righe). Tipi suddivisi in enum, stili, testo, mark, assi, layout, encodings, filtri e configurazioni; binding in formattazione, aggregazione, filtri, categorie, ordinamento, vettori stock/range, dettagli e gerarchia; painting in modello/cache, scale, layout, grid, legenda e famiglie di plot. Separati i blocchi di rendering per pie/donut, rose/radial, sunburst, polar bars, funnel/waterfall e barre stacked/grouped.
+  - Verifica AST: 122 nomi esportati invariati nei quattro entry point (85 + 11 + 22 + 4); 178 dichiarazioni originali identiche, quattro funzioni con soli blocchi estratti in helper (bindPlot, paintCartesian, paintFunnelWaterfall, paintPolar). Nessuna modifica a classi pubbliche, barrel pubblico, test, import dei test, gate, configurazioni o comportamento consumer. Nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario aggiornato con `wc -l`: 83 file >100 righe complessivi, 82 da fare e 1 eccezione motivata. Rimangono in datacharts il modello DataChart (512), il pannello (193) e il manager (127); potranno essere trattati insieme a un sottogruppo delle feature collegate ai grafici.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
 
 | File | Righe | Stato |
 | --- | ---: | --- |
-| `datacharts/binding.ts` | 436 | da fare |
+| `datacharts/binding.ts` | 436 → 15 | diviso |
 | `datacharts/config-panel.ts` | 193 | da fare |
 | `datacharts/data-chart.ts` | 512 | da fare |
 | `datacharts/manager.ts` | 127 | da fare |
-| `datacharts/paint-extra.ts` | 471 | da fare |
-| `datacharts/paint.ts` | 1128 | da fare |
-| `datacharts/types.ts` | 465 | da fare |
+| `datacharts/paint-extra.ts` | 471 → 10 | diviso |
+| `datacharts/paint.ts` | 1128 → 17 | diviso |
+| `datacharts/types.ts` | 465 → 20 | diviso |
 | `features/barcode-args.ts` | 324 | da fare |
 | `features/barcode-datamatrix.ts` | 400 | da fare |
 | `features/barcode-ex.ts` | 166 | da fare |

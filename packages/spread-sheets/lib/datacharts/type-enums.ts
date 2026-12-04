@@ -1,0 +1,28 @@
+import type { GC } from '../generated/enums.ts';
+
+export type Aggregate = GC.Spread.Sheets.DataCharts.Aggregate;
+export type AnimationEasing = GC.Spread.Sheets.DataCharts.AnimationEasing;
+export type AxisPosition = GC.Spread.Sheets.DataCharts.AxisPosition;
+export type AxisType = GC.Spread.Sheets.DataCharts.AxisType;
+export type ComparisonOperator = GC.Spread.Sheets.DataCharts.ComparisonOperator;
+export type DataChartType = GC.Spread.Sheets.DataCharts.DataChartType;
+export type DateMode = GC.Spread.Sheets.DataCharts.DateMode;
+export type FontStyle = GC.Spread.Sheets.DataCharts.FontStyle;
+export type FormatType = GC.Spread.Sheets.DataCharts.FormatType;
+export type FunnelType = GC.Spread.Sheets.DataCharts.FunnelType;
+export type HAlign = GC.Spread.Sheets.DataCharts.HAlign;
+export type LegendPosition = GC.Spread.Sheets.DataCharts.LegendPosition;
+export type LegendType = GC.Spread.Sheets.DataCharts.LegendType;
+export type LineAspect = GC.Spread.Sheets.DataCharts.LineAspect;
+export type LogicalOperation = GC.Spread.Sheets.DataCharts.LogicalOperation;
+export type OrderType = GC.Spread.Sheets.DataCharts.OrderType;
+export type Orientation = GC.Spread.Sheets.DataCharts.Orientation;
+export type OverlappingLabels = GC.Spread.Sheets.DataCharts.OverlappingLabels;
+export type StringOperator = GC.Spread.Sheets.DataCharts.StringOperator;
+export type SymbolShape = GC.Spread.Sheets.DataCharts.SymbolShape;
+export type TextOverflow = GC.Spread.Sheets.DataCharts.TextOverflow;
+export type TextPosition = GC.Spread.Sheets.DataCharts.TextPosition;
+export type TickMark = GC.Spread.Sheets.DataCharts.TickMark;
+export type ValueOptionType = GC.Spread.Sheets.DataCharts.ValueOptionType;
+export type ValueScaleType = GC.Spread.Sheets.DataCharts.ValueScaleType;
+export type VAlign = GC.Spread.Sheets.DataCharts.VAlign;
