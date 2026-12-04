@@ -315,7 +315,13 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - `npm pack --dry-run --json -w @opensheets/spread-sheets-charts` prima/dopo exit 0: 9 → 10 file, dimensione unpacked 9.483 → 14.785 byte. Unico nuovo percorso `skills/spread-sheets-charts/SKILL.md` (5.288 byte); manifest modificato solo in files (+14 byte), gli altri otto file identici per percorso, dimensione, modalità e SHA-256. Nessun altro contenuto pubblicato modificato.
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 112 (preesistente, intatto), `test/public-entry.test.ts` 31, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 17. Nuova skill 144 righe di documentazione; nessun nuovo file di codice.
   - Prossima tranche: 06 — spread-sheets-ganttsheet.
-- [ ] 06–15 — restanti workspace nell'ordine STD-11.
+- [x] 06 — spread-sheets-ganttsheet (2026-12-04): pubblicata `skills/spread-sheets-ganttsheet/SKILL.md` con frontmatter, setup peer/alias, entry side-effect, API della vista e del progetto, esempio TS con binding di task, scheduling, integrazione React, ordine script-tag e tre Failure Mode Wrong/Correct (import dal package errato, progetto non associato a una vista, riga zero di riepilogo). Aggiunto solo `"skills"` a `files` del manifest; nessun cambio a runtime o firme.
+  - Esempio completo e tre snippet Correct estratti dalla skill in un fixture TS temporaneo sotto `test/`, compilati contro l'entry pubblica costruita (typecheck exit 0), usando il self-import `@opensheets/spread-sheets-ganttsheet` al posto dell'alias consumer per risolvere il workspace locale. Fixture rimosso. Contratti coperti da `test/public-entry.test.ts` (namespace vuoto, tab Gantt, binding, grid assente prima del binding, conteggi, summary, task e durate) e `test/addon.test.ts` (CJS/ESM/browser, idempotenza e warning host). Nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-ganttsheet` (prima e dopo), `npm run typecheck -w @opensheets/spread-sheets-ganttsheet`, `npm test -w @opensheets/spread-sheets-ganttsheet -- --maxWorkers=4` (prima e dopo: 2 file / 5 test verdi), `npm run lint`.
+  - `npm pack --dry-run --json -w @opensheets/spread-sheets-ganttsheet` prima/dopo exit 0: 9 → 10 file, dimensione unpacked 10.637 → 16.314 byte. Unico nuovo percorso `skills/spread-sheets-ganttsheet/SKILL.md` (5.663 byte); manifest modificato solo in files (+14 byte), gli altri otto file identici per percorso, dimensione, modalità e SHA-256. Nessun altro contenuto pubblicato modificato.
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 96, `test/public-entry.test.ts` 51, `lib/install.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 19. Nuova skill 162 righe di documentazione; nessun nuovo file di codice.
+  - Prossima tranche: 07 — spread-sheets-languagepackages.
+- [ ] 07–15 — restanti workspace nell'ordine STD-11.
 
 ## Richieste al supervisore
 
