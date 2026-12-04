@@ -39,3 +39,5 @@
 - Core: localize the README and the entry-point, model and cell-access JSDoc in Italian, following the company documentation style. Before/after: `import { GC } from '@opensheets/spread-sheets'; new GC.Spread.Sheets.Workbook()` → the same API with Italian usage guidance. No signature, behavior or migration change.
 
 - Core: localize formatting, culture and theme JSDoc in Italian, including parameter types, return values and documented limits. Before/after: `new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US')` → the same API with Italian usage guidance. No signature, behavior or migration change.
+
+- Core: localize command, undo/redo, transaction, event-member and user identity JSDoc in Italian, including their documented limits. Before/after: `workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 })` → the same API with Italian usage guidance. No signature, behavior or migration change.

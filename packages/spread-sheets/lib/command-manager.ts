@@ -7,8 +7,8 @@ export interface CommandContext {
   undoManager?(): UndoManager;
 }
 /**
- * Registry for named commands and keyboard shortcuts. Obtain the workbook's
- * manager to execute commands against its model and record undoable operations.
+ * Registro dei comandi identificati per nome e delle scorciatoie da tastiera. Usa il
+ * manager del workbook per eseguire comandi sul modello e registrare operazioni annullabili.
  * @example
  * workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 });
  */
@@ -21,8 +21,8 @@ export class CommandManager {
     this.history.operationGate = () => this.context.options?.allowUndo !== false;
   }
   /**
-   * Installs or replaces a command by name, optionally associating a numeric key
-   * and modifier combination. The command decides how to undo its own effects.
+   * Registra o sostituisce un comando per nome, associando facoltativamente un codice
+   * numerico del tasto e una combinazione di modificatori. Il comando stabilisce come annullare i propri effetti.
    */
   register(
     name: string,
@@ -38,9 +38,10 @@ export class CommandManager {
     if (key !== undefined) this.setShortcutKey(name, key, ctrl, shift, alt, meta);
   }
   /**
-   * Calls the named command with the manager's context and the supplied options.
-   * An undoable command is recorded unless it returns false or marks no change.
-   * @returns The command result at runtime, or undefined for an unknown name.
+   * Esegue il comando indicato con il contesto del manager e le opzioni ricevute.
+   * Registra il comando annullabile, salvo che restituisca false o segnali l'assenza di modifiche.
+   * @param {CommandOptions} options - Opzioni del comando, incluso il suo nome in cmd.
+   * @returns {boolean} - Risultato effettivo del comando a runtime, oppure undefined se il nome è sconosciuto.
    */
   execute(options: CommandOptions): boolean {
     const command = this.commands.get(options.cmd);
@@ -78,8 +79,8 @@ export class CommandManager {
     return result as boolean;
   }
   /**
-   * Associates a command with a numeric key and modifiers. Omit the name to
-   * clear that chord, or omit the key to remove every chord for the given name.
+   * Associa un comando a un codice numerico del tasto e ai modificatori. Ometti il nome
+   * per rimuovere quella combinazione, oppure il tasto per rimuovere tutte le combinazioni del comando.
    */
   setShortcutKey(
     name: string | undefined,

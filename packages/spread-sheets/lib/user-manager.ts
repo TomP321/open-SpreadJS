@@ -18,8 +18,8 @@ export interface IUserManagerOptions {
 const GUEST_NAME = 'Guest';
 
 /**
- * Global identity and directory configuration for threaded comments and mentions.
- * The configured providers and current user are shared by workbooks in this runtime.
+ * Configura l'identità e la rubrica globale degli utenti per le conversazioni nei commenti e le menzioni.
+ * I provider configurati e l'utente corrente sono condivisi da tutti i workbook di questo runtime.
  * @example
  * GC.Spread.Common.UserManager.current('editor-1');
  */
@@ -29,7 +29,7 @@ export class UserManager {
   private static currentId?: string;
   private static known = new Map<string, IUser>();
 
-  /** Adds a handler for a common event; identity changes currently use 'currentChanged'. */
+  /** Aggiunge un handler per un evento comune; i cambi di identità usano attualmente 'currentChanged'. */
   static bind(event: string, handler: Handler): void {
     let set = UserManager.handlers.get(event);
     if (!set) UserManager.handlers.set(event, (set = new Set()));
@@ -38,13 +38,13 @@ export class UserManager {
   static unbind(event: string, handler: Handler): void {
     UserManager.handlers.get(event)?.delete(handler);
   }
-  /** Installs asynchronous lookup providers; fetching by id uses the configured provider before the local cache. */
+  /** Configura i provider asincroni di ricerca; la ricerca per id usa il provider prima della cache locale. */
   static configure(options: IUserManagerOptions): void {
     UserManager.configured = { ...UserManager.configured, ...options };
   }
   /**
-   * Gets the current id (initializing a guest id if needed), or sets it and
-   * notifies registered identity-change handlers.
+   * Legge l'id corrente (inizializzando l'id dell'ospite se necessario), oppure lo imposta
+   * e avvisa gli handler registrati per i cambi di identità.
    */
   static current(userId?: string): string | undefined {
     if (userId !== undefined) {
@@ -65,9 +65,10 @@ export class UserManager {
     }
   }
   /**
-   * Looks up a user asynchronously and caches a successful provider result for
-   * comment rendering. Without a provider, uses registered users and guest fallback.
-   * @returns The resolved user, or undefined when no match is available.
+   * Cerca un utente in modo asincrono e salva nella cache il risultato del provider per
+   * il rendering dei commenti. Senza provider usa gli utenti registrati e l'ospite come fallback.
+   * @param {string} userId - Id dell'utente da cercare.
+   * @returns {Promise<IUser | undefined>} - Utente trovato, oppure undefined se non disponibile.
    */
   static get(userId: string): Promise<IUser | undefined> {
     const guestId = UserManager.guestId();
@@ -90,7 +91,7 @@ export class UserManager {
     }
     return Promise.resolve(undefined);
   }
-  /** Searches through the provider, or matches locally known names ignoring case. */
+  /** Cerca tramite il provider oppure confronta i nomi noti localmente senza distinguere maiuscole e minuscole. */
   static search(query: string): Promise<IUser[] | undefined> {
     if (UserManager.configured.search) return UserManager.configured.search(query);
     const needle = String(query ?? '').toLowerCase();

@@ -154,3 +154,8 @@
 ## Ripasso italiano, tranche 2
 
 - `lib/formatter-base.ts` (dichiarazione FormatterBase) e `lib/theme-gallery.ts` (dichiarazione ThemeColors): JSDoc inglesi conservati temporaneamente per le asserzioni letterali di `test/formatting-contract-docs.test.ts` (righe 20–21). Richiesta di autorizzazione già aperta nel registro della traccia; non sono stati toccati i test. Nessuna nuova eccezione dimensionale.
+
+## Ripasso italiano, tranche 3
+
+- `lib/command-manager.ts`: 100 → 101 righe esclusivamente per il tag JSDoc del parametro `options`; eccezione documentale B11. `lib/user-manager.ts` era già esentato (117 → 118 righe); nessuna logica modificata.
+- JSDoc di dichiarazione di `Key` (`lib/generated/enums.ts`), `startTransaction` (`lib/transactions/stack.ts`), `CommonEvents` (`lib/common-events.ts`) ed `Events` (`lib/event-names.ts`): conservati temporaneamente in inglese per le quattro asserzioni letterali di `test/command-contract-docs.test.ts` (righe 23–26). Richiesta di autorizzazione estesa nel registro; test lasciati intatti.

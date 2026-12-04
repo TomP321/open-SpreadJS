@@ -22,7 +22,7 @@ export function modelContractDocs(): Map<string, string> {
   return docs;
 }
 
-/** Extract documentation from our declarations, including nested generated enums and factory-created constructor values. */
+/** Estrae i JSDoc dalle nostre dichiarazioni, inclusi gli enum generati annidati e i costruttori creati da factory. */
 export function originalDeclarationDoc(name: string, file: string): string {
   const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
   const parts = name.split('.');
@@ -55,7 +55,7 @@ export function originalDeclarationDoc(name: string, file: string): string {
   return comment.getText(source);
 }
 
-/** Insert declaration documentation by qualified name into the already comment-free contract. */
+/** Inserisce i JSDoc delle dichiarazioni per nome qualificato nel contratto già privo di commenti. */
 export function annotateContract(contract: string, docs: ReadonlyMap<string, string>): string {
   const source = ts.createSourceFile('contract.d.ts', contract, ts.ScriptTarget.Latest, true);
   const insertions: { position: number; text: string }[] = [];

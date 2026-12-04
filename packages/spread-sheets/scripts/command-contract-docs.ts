@@ -12,7 +12,7 @@ const sources: Record<string, { name: string; file: string }> = {
   'GC.Spread.Sheets.Commands.undoTransaction': { name: 'undoTransaction', file: 'transactions/stack.ts' },
 };
 
-/** Original documentation for command, event and identity APIs. */
+/** JSDoc originali delle API di comandi, eventi e identità utente. */
 export function commandContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [qualifiedName, { name, file }] of Object.entries(sources)) {

@@ -46,8 +46,10 @@ export function startTransaction(context: Workbook, options: CommandOptions): vo
 }
 
 /**
- * Closes the most recently opened transaction. Only the outermost frame
- * records a diff, on the same options object supplied to startTransaction.
+ * Chiude l'ultima transazione aperta. Solo la transazione più esterna
+ * registra le differenze, sullo stesso oggetto opzioni passato a startTransaction.
+ * @param {Workbook} context - Workbook della transazione.
+ * @param {CommandOptions} _options - Opzioni del comando (non usate in chiusura).
  */
 export function endTransaction(context: Workbook, _options: CommandOptions): void {
   const stack = openTransactions.get(context);
@@ -64,9 +66,11 @@ export function endTransaction(context: Workbook, _options: CommandOptions): voi
 }
 
 /**
- * Restores the previous cell records captured on the command options, including
- * formula and style state, and queues recalculation and repaint. Missing sheets
- * or options without recorded changes have no effect.
+ * Ripristina i dati precedenti delle celle registrati nelle opzioni del comando, inclusi
+ * formule e stili, e pianifica il ricalcolo e il ridisegno. Non produce effetti per fogli
+ * mancanti o opzioni prive di modifiche registrate.
+ * @param {Workbook} context - Workbook da ripristinare.
+ * @param {CommandOptions} options - Opzioni contenenti le modifiche registrate.
  */
 export function undoTransaction(context: Workbook, options: CommandOptions): void {
   for (const key of Object.keys(options)) {

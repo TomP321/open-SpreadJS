@@ -77,9 +77,9 @@ export class Events {
   static RowOperation = 'RowOperation';
   static ScenarioChanged = 'ScenarioChanged';
   static ScenarioChanging = 'ScenarioChanging';
-  /** Emitted for an interactive selection change, not for a direct setSelection call. */
+  /** Emesso quando la selezione cambia per interazione dell'utente, non con una chiamata diretta a setSelection. */
   static SelectionChanged = 'SelectionChanged';
-  /** Reports a pending interactive selection; set the event info cancel flag to stop it. */
+  /** Segnala una selezione interattiva in corso; imposta il flag cancel dell'evento per impedirla. */
   static SelectionChanging = 'SelectionChanging';
   static ShapeChanged = 'ShapeChanged';
   static ShapeRemoved = 'ShapeRemoved';
