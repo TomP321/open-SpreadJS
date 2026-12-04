@@ -82,6 +82,21 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 72 file >100 righe complessivi, 71 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (modello paint e accessori grafici, oppure altro gruppo coerente).
 
+- [x] Tranche 6 — modello e serializzazione grafici: `features/charts/accessors.ts` (293), `chart-space.ts` (446), `color-schemes.ts` (107), `data-charts.ts` (238), `defaults.ts` (122), `dlabels.ts` (141), `paint-model.ts` (284): 1.631 righe iniziali. Separare accessori, riferimenti, creazione gruppi/serie/assi, stili, modello paint e scale, mantenendo gli entry point e le firme. Baseline tranche 5: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 7 entry point conservati e 33 moduli interni estratti (40 file sorgente, 1.772 righe finali; massimo 96 righe). Separati conversioni titolo/legenda/assi e testo, palette e tinte, label, default per assi e getter, rilevamento header/orientamento, riferimenti, costruzione delle serie e dei gruppi (incluso stock con volume), struttura e stili DataCharts, modello paint (tipi, colori, serie, gruppi e scale).
+  - Verifica AST: 52 nomi esportati invariati nei sette entry point (7 + 9 + 4 + 9 + 14 + 5 + 4); 88 dichiarazioni top-level su 90 identiche, al netto del modificatore export. In `buildChartSpace` estratto il blocco di validazione e composizione stock; in `buildPaintModel` estratti raccolta serie/gruppi e calcolo scale, con un solo accumulatore locale per chart, senza allocazioni aggiuntive per cella e con ordine delle operazioni preservato. Identità della classe ColorSchemes e delle palette condivise mantenuta. Nessuna modifica a barrel pubblico, test (inclusi gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-accessors.test.ts test/chart-space.test.ts test/chart-headless.test.ts test/chart-series.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 12 file / 150 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 65 file >100 righe complessivi, 64 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (rimangono in charts le classi chart e series; in datacharts il modello, il manager e il pannello).
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -104,16 +119,16 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/cell-extras.ts` | 375 | da fare |
 | `features/cell-types.ts` | 1191 | da fare |
 | `features/cf-base.ts` | 185 | da fare |
-| `features/charts/accessors.ts` | 293 | da fare |
-| `features/charts/chart-space.ts` | 446 | da fare |
+| `features/charts/accessors.ts` | 293 → 9 | diviso |
+| `features/charts/chart-space.ts` | 446 → 17 | diviso |
 | `features/charts/chart.ts` | 685 | da fare |
-| `features/charts/color-schemes.ts` | 107 | da fare |
-| `features/charts/data-charts.ts` | 238 | da fare |
-| `features/charts/defaults.ts` | 122 | da fare |
-| `features/charts/dlabels.ts` | 141 | da fare |
+| `features/charts/color-schemes.ts` | 107 → 9 | diviso |
+| `features/charts/data-charts.ts` | 238 → 79 | diviso |
+| `features/charts/defaults.ts` | 122 → 7 | diviso |
+| `features/charts/dlabels.ts` | 141 → 23 | diviso |
 | `features/charts/paint-data-charts.ts` | 322 → 60 | diviso |
 | `features/charts/paint-decorations.ts` | 383 → 26 | diviso |
-| `features/charts/paint-model.ts` | 284 | da fare |
+| `features/charts/paint-model.ts` | 284 → 36 | diviso |
 | `features/charts/paint-series.ts` | 559 → 30 | diviso |
 | `features/charts/paint.ts` | 470 → 86 | diviso |
 | `features/charts/series.ts` | 572 | da fare |
