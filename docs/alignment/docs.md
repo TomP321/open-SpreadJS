@@ -243,6 +243,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. Il primo lancio mirato dei nuovi test ha evidenziato il limite regular in modalità manuale, descritto nel ledger; la caratterizzazione verifica ora regular e minimal.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione esclusivamente documentale: calc/custom-function.ts (113 righe, prima 92).
+- [x] Tranche 21 — core: modelli di report, template di celle e scenari (5 classi B11). JSDoc originali, esempi dei manager, limiti di espansione, write-back, memorizzazione, lifecycle e cattura dei valori; innesto nel contratto e inventario test. Baseline: core 293 file/6.833 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 5 classi documentate (5 moduli di libreria modificati solo nei commenti); JSDoc dichiarativi nelle forme ESM/CJS, AST della libreria e del contratto invariato. Precisati i limiti di layout, generazione, modifica e paginazione dei report, applicazione dei template, attivazione/cattura degli scenari e refresh del pannello. Aggiunti 2 file/3 test; nessun test esistente modificato. Residuo inventario B11: 67 classi, 112 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 293 file/6.833 test → 295 file/6.836 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build ripetuta dopo il completamento dei commenti.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione esclusivamente documentale: report/template.ts (114 righe, prima 96).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -595,6 +607,12 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.CalculationMode` | `calc-public-modes.test.ts`, `task159-calc-mode.test.ts` (modalità auto/manual/partial) |
 | `GC.Spread.Sheets.CalculationType` | `calc/recalc-order.test.ts`, `task159-calc-mode.test.ts`, `calc-public-modes.test.ts` (all, rebuild, minimal e limite regular) |
 
+| `GC.Spread.Report.ReportSheet` | `report.test.ts`, `report-parameters.test.ts`, `report-chrome.test.ts`, `task105-features.test.ts`, `task99-stubs.test.ts`, `report-template-limits.test.ts` (espansione, filtri, pagine, conversione, parametri, collasso, modifiche e limite layout) |
+| `GC.Spread.Report.TemplateSheet` | `report.test.ts`, `task105-features.test.ts`, `report-template-limits.test.ts` (binding, settings, JSON, layout non implementato) |
+| `GC.Spread.Sheets.NamedCellTemplates.NamedCellTemplatesManager` | `task105-features.test.ts`, `range.test.ts`, `task105-worksheet.test.ts` (registro, cattura e applicazione) |
+| `GC.Spread.Sheets.Scenarios.ScenarioManager` | `scenarios-data-outlines.test.ts`, `task105-workbook.test.ts` (materializzazione, cattura, applicazione, ripristino, snapshot, eventi assenti e JSON) |
+| `GC.Spread.Sheets.Scenarios.ScenarioPanel` | `panel46.test.ts` (binding del workbook, refresh, lista, badge e lifecycle) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -635,6 +653,8 @@ Tranche 18: `scripts/pivot-class-contract-docs.ts` aggiunge 10 nomi qualificati,
 Tranche 19: `scripts/pivot-enum-contract-docs.ts` aggiunge 26 nomi qualificati (15 GC.Pivot, 11 GC.Spread.Pivot). Le dichiarazioni ESM/CJS contengono 282 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente. Completati gli enum e le classi del namespace Pivot.
 
 Tranche 20: `scripts/calc-contract-docs.ts` aggiunge 23 nomi qualificati. Le dichiarazioni ESM/CJS contengono 305 JSDoc ciascuna, con confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. I 14 moduli di libreria hanno AST identico a HEAD precedente. Completate le aree CalcEngine e le modalità di ricalcolo.
+
+Tranche 21: `scripts/report-scenario-contract-docs.ts` aggiunge 5 nomi qualificati; 310 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche i cinque moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

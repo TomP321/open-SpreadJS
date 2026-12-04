@@ -6,6 +6,18 @@ import { scenarioPanelAddScenarioFromSelection } from './scenario-panel-selectio
 import { scenarioPanelRender } from './scenario-panel-render.ts';
 import { scenarioPanelPrimary, scenarioPanelDeactivate, scenarioPanelList } from './scenario-panel-layout.ts';
 
+/**
+ * DOM control for listing workbook scenarios and initiating scenario actions.
+ * Pass a host element or its id and optionally a workbook. Refresh after external
+ * manager changes; the panel does not subscribe to manager updates.
+ * @remarks The activation badge reflects the first applied scenario, not necessarily
+ * the current capture target; adding a new definition does not retain initial overrides.
+ * @example
+ * const panel = new GC.Spread.Sheets.Scenarios.ScenarioPanel(host, workbook);
+ * panel.refresh();
+ * // When removing the control:
+ * panel.destroy();
+ */
 export class ScenarioPanel {
   private host: HTMLElement;
   private original: Node[];
@@ -17,6 +29,7 @@ export class ScenarioPanel {
   private addButton: HTMLButtonElement;
   private wb?: Workbook;
 
+  /** Appends the control to an existing host; throws if the supplied id does not resolve. */
   constructor(host: HTMLElement | string, workbook?: Workbook | undefined) {
     this.host = hostElement(host);
     this.original = [...this.host.childNodes];
@@ -75,14 +88,14 @@ export class ScenarioPanel {
     return undefined;
   }
 
-  /** Attaches the panel to a workbook; it keeps rendering until detached. */
+  /** Binds the workbook and refreshes the list and controls. */
   attach(workbook: Workbook): void {
     this.wb = workbook;
     this.addButton.disabled = false;
     this.render();
   }
 
-  /** Unbinds the workbook. The trial keeps the rendered DOM after detach. */
+  /** Unbinds the workbook without removing the rendered DOM. */
   detach(): void {
     this.wb = undefined;
   }

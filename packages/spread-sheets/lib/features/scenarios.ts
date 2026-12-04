@@ -7,6 +7,18 @@ import { scenarioManagerGetBaseValues, scenarioManagerCaptureStart, scenarioMana
 import { scenarioManagerScenariosJSON, scenarioManagerAdditionalJSON, scenarioManagerPublicScenario } from './scenario-json-write.ts';
 import { scenarioManagerFromJSON } from './scenario-json-read.ts';
 
+/**
+ * Workbook-level what-if value overrides with first-write base-value tracking.
+ * Only one scenario can capture direct value writes at a time; formula writes are not captured.
+ * @remarks ScenarioChanging and ScenarioChanged are not emitted by the manager.
+ * @example
+ * const manager = workbook.scenarioManager;
+ * manager.set({ name: 'Alternative', overrides: [] });
+ * manager.setActiveScenario('Alternative');
+ * workbook.getActiveSheet().setValue(0, 0, 42);
+ * manager.setActiveScenario(null);
+ * manager.restore('Alternative');
+ */
 export class ScenarioManager {
   /** Names passed to `set()`; invisible until activated. */
   private definitions = new Set<string>();  /** Materialized scenarios (activation or JSON load), in creation order. */
@@ -19,39 +31,48 @@ export class ScenarioManager {
 
   constructor(private workbook: Workbook) {}
 
+  /** Returns snapshots of materialized scenarios in creation order; new unactivated definitions are omitted. */
   all(): IScenario[] {
     return [...this.runtime.values()].map((scenario) => this.publicScenario(scenario));
   }
 
+  /** Returns a snapshot of a materialized scenario, or undefined. */
   get(name: string): IScenario | undefined {
     const scenario = this.runtime.get(name);
     return scenario ? this.publicScenario(scenario) : undefined;
   }
 
+  /** Returns a copy of the names applied or activated, not just the current capture target. */
   getAppliedScenarios(): string[] {
     return [...this.applied];
   }
 
+  /** Returns first-captured original cell values grouped by sheet, with A1 references. Overlapping scenarios share the base entry. */
   getBaseValues(): IScenarioOverrides[] {
     return scenarioManagerGetBaseValues(this);
   }
 
+  /** Registers a new name (initial overrides are ignored), or replaces overrides of an already materialized scenario. Does not apply the values. */
   set(scenario: IScenario): void {
     scenarioManagerSet(this, scenario);
   }
 
+  /** Writes overrides from a materialized scenario, retaining original base values. Returns false for unknown or unactivated definitions. */
   apply(name: string): boolean {
     return scenarioManagerApply(this, name);
   }
 
+  /** Writes back base values and removes the named scenario from the applied list; omit the name to restore all applied scenarios. Definitions survive. */
   restore(name?: string): void {
     scenarioManagerRestore(this, name);
   }
 
+  /** Removes a definition and its applied tracking, or all definitions when omitted. Does not restore worksheet values. */
   remove(name?: string): void {
     scenarioManagerRemove(this, name);
   }
 
+  /** Activates a known name for capture (materializing it if needed); null stops capture without restoring values. Returns false if already active or unknown. */
   setActiveScenario(name: string | null): boolean {
     return scenarioManagerSetActiveScenario(this, name);
   }
