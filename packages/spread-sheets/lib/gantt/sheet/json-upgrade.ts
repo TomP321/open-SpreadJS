@@ -1,7 +1,6 @@
 import type { TableSheet } from '../../tablesheet/index.ts';
 import { Project } from '../project.ts';
 import { GanttGridlines } from '../appearance.ts';
-import type { GanttColumn } from './types.ts';
 import type { GanttSheet } from './index.ts';
 
 export function upgradeGanttSheet(sheet: TableSheet, section: Record<string, unknown>, prototype: GanttSheet): void {
@@ -13,11 +12,12 @@ export function upgradeGanttSheet(sheet: TableSheet, section: Record<string, unk
     Object.defineProperty(sheet, name, { value, writable: true, enumerable: true, configurable: true });
   };
   defineOwn('_isGanttSheet', true);
-  defineOwn('projectValue', new Project(sheet.name()));
-  (sheet as unknown as { projectValue: Project }).projectValue.timescale._onChange = () => sheet._invalidate();
+  const project = new Project(sheet.name());
+  defineOwn('projectValue', project);
+  project.timescale._onChange = () => sheet._invalidate();
   defineOwn('progressLine', undefined);
   defineOwn('ganttOptions', {});
-  defineOwn('columnsValue', [] as GanttColumn[]);
+  defineOwn('columnsValue', []);
   defineOwn('gridlines', new GanttGridlines());
   defineOwn('gridRows', -1);
   defineOwn('_taskbarColumnWidth', 452);

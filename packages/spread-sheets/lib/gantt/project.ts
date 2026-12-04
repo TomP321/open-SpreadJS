@@ -61,8 +61,9 @@ export class Project {
   get finishDate(): OptionalDate { return this.root.finish; }
   get count(): number { return this._tasks.length; }
   get tasksSorted(): (Task | null)[] { return this.sortedValue ? this.rowOrder.slice() : this._tasks.slice(); }
-  getTask(taskNumber: number): Task { return this._tasks[taskNumber] as Task; }
+  getTask(taskNumber: number): Task { return this._tasks[taskNumber]; }
   getTaskByRow(rowIndex: number): Task {
+    // Public lookup is typed Task even when the runtime returns undefined for a missing row.
     return ((this.sortedValue ? this.rowOrder : this._tasks)[rowIndex] ?? undefined) as Task;
   }
   parseDuration(value: unknown): Duration | null { return this.mapping.parseDuration(value); }

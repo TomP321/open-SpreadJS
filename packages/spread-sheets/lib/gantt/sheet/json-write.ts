@@ -18,6 +18,7 @@ export function runGanttSectionJSON(this: GanttSheet): Record<string, unknown> {
       ...(typeof source.formatter === 'string' ? { formatter: source.formatter } : {}),
     });
     const gridlines: Record<string, unknown> = {};
+    // Literal keys are required to index the typed gridline properties.
     for (const key of ['topTierColumn', 'middleTierColumn', 'bottomTierColumn', 'currentDate',
       'ganttRows', 'projectFinish', 'projectStart', 'statusDate'] as const) {
       const value = this.gridlines[key];

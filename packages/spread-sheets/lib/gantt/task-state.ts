@@ -3,7 +3,7 @@ import type { Project } from './project.ts';
 import { type OptionalDate, type TaskScheduleMode } from './project-types.ts';
 import type { Task } from './task.ts';
 
-export type TaskState = {
+export interface TaskState {
   project?: Project;
   modeValue: TaskScheduleMode;
   completeValue: number;
@@ -13,7 +13,7 @@ export type TaskState = {
   finishPinned: boolean;
   durationPinned: boolean;
   durationValue: Duration | null | undefined;
-};
+}
 
 // The view lists the existing private members used by the extracted implementation.
 // It is the same receiver, not a copy: the class keeps its private declarations and prototype.

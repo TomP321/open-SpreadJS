@@ -27,6 +27,7 @@ export class TaskbarStyleRule {
     return task.finishDisplayed ?? task.finish ?? undefined;
   }
   fromJSON(styleSetting: unknown): void {
+    // The JSON setter accepts partial style settings without normalizing or validating the stored style.
     const value = styleSetting as { style?: Record<string, unknown> } | null | undefined;
     this.style = value?.style;
   }

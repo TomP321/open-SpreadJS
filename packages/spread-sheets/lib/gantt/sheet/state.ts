@@ -4,7 +4,7 @@ import { type IGanttSheetOptions } from '../appearance.ts';
 import { type GanttColumn } from './types.ts';
 import type { GanttSheet } from './index.ts';
 
-export type GanttSheetState = {
+export interface GanttSheetState {
   projectValue: Project;
   boundView?: View;
   viewUnsubscribe?: () => void;
@@ -19,7 +19,7 @@ export type GanttSheetState = {
   _visualRowCount(): number;
   _paintAddNewStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, zoom: number): void;
   _paintAddNewButtons(ctx: CanvasRenderingContext2D, headerWidth: number, centerY: number, zoom: number): void;
-};
+}
 
 // The view lists the existing private members used by the extracted implementation.
 // It is the same receiver, not a copy: the class keeps its private declarations and prototype.

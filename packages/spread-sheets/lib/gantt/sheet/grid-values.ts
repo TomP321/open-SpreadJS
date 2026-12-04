@@ -2,6 +2,13 @@ import { ganttSheetState } from './state.ts';
 import type { GanttSheet } from './index.ts';
 import { type Task } from '../project.ts';
 import { isDate } from './types.ts';
+import type { GanttMapping } from '../mapping.ts';
+
+function parseEditedDate(mapping: GanttMapping, value: unknown): Date | null {
+  if (isDate(value)) return value;
+  if (value === null || value === '') return null;
+  return mapping.parseDate(value) ?? null;
+}
 
 export function runFormatField(this: GanttSheet, task: Task, field: string): unknown {
     const state = ganttSheetState(this);
@@ -33,8 +40,8 @@ export function runApplyTaskEdit(this: GanttSheet, task: Task, field: string, va
     switch (field) {
       case 'name': task.name = value === undefined || value === null ? undefined : String(value); break;
       case 'duration': task.duration = mapping.parseDuration(value); break;
-      case 'start': task.start = isDate(value) ? value : (value === null || value === '' ? null : mapping.parseDate(value) ?? null); break;
-      case 'finish': task.finish = isDate(value) ? value : (value === null || value === '' ? null : mapping.parseDate(value) ?? null); break;
+      case 'start': task.start = parseEditedDate(mapping, value); break;
+      case 'finish': task.finish = parseEditedDate(mapping, value); break;
       case 'complete': { const parsed = mapping.parseInt(value); if (parsed !== undefined) task.complete = parsed; break; }
       case 'mode': { const parsed = mapping.parseMode(value); if (parsed) task.mode = parsed; break; }
       case 'predecessors': task.predecessors = value === undefined || value === null ? '' : String(value); break;

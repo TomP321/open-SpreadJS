@@ -8,7 +8,7 @@ import { linkEntry } from './project-link-grammar.ts';
 export function runAddDependency(this: Project, dependencies: TaskDependency<Task> | ITaskDependency | Array<TaskDependency<Task> | ITaskDependency>): void {
     const state = projectState(this);
     const pending: TaskDependency<Task>[] = [];
-    for (const item of Array.isArray(dependencies) ? dependencies : [dependencies as TaskDependency<Task> | ITaskDependency]) {
+    for (const item of Array.isArray(dependencies) ? dependencies : [dependencies]) {
       const link = item instanceof TaskDependency ? item :
         new TaskDependency(this.getTask(item.fromTaskNumber), this.getTask(item.toTaskNumber), item.type);
       state.validateLink(link, pending);
@@ -53,6 +53,7 @@ export function runSetLinks(this: Project, task: Task, text: string, predecessor
       const other = this.getTask(Number(match[1]));
       if (!state.owns(other) || seen.has(other)) throw new Error('invalidDependency');
       seen.add(other);
+      // linkEntry's grammar restricts the uppercased group to FS, SS, FF or SF.
       const link = new TaskDependency<Task>(predecessor ? other : task, predecessor ? task : other,
         (match[2]?.toUpperCase() ?? 'FS') as TaskDependencyType);
       state.validateLink(link, links, stale);

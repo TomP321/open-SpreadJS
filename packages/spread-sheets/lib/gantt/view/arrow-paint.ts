@@ -10,26 +10,30 @@ const HEAD_H_LEN = 4.5;   // horizontal heads: ~4px long
 
 /** Fills the triangular arrow head at the connector's end point. */
 function fillArrowHead(ctx: CanvasRenderingContext2D, head: Head, scale: number, color: string): void {
-  const hw = head.dir === 'left' || head.dir === 'right' ? HEAD_H_HALF * scale : HEAD_V_HALF * scale;
-  const len = head.dir === 'left' || head.dir === 'right' ? HEAD_H_LEN * scale : HEAD_V_LEN * scale;
+  const halfWidth = head.dir === 'left' || head.dir === 'right' ? HEAD_H_HALF * scale : HEAD_V_HALF * scale;
+  const length = head.dir === 'left' || head.dir === 'right' ? HEAD_H_LEN * scale : HEAD_V_LEN * scale;
   ctx.fillStyle = color;
   ctx.beginPath();
-  if (head.dir === 'down') {
-    ctx.moveTo(head.x - hw, head.y - len);
-    ctx.lineTo(head.x + hw, head.y - len);
+  switch (head.dir) {
+  case 'down':
+    ctx.moveTo(head.x - halfWidth, head.y - length);
+    ctx.lineTo(head.x + halfWidth, head.y - length);
     ctx.lineTo(head.x, head.y);
-  } else if (head.dir === 'up') {
-    ctx.moveTo(head.x - hw, head.y + len);
-    ctx.lineTo(head.x + hw, head.y + len);
+    break;
+  case 'up':
+    ctx.moveTo(head.x - halfWidth, head.y + length);
+    ctx.lineTo(head.x + halfWidth, head.y + length);
     ctx.lineTo(head.x, head.y);
-  } else if (head.dir === 'right') {
+    break;
+  case 'right':
     ctx.moveTo(head.x, head.y);
-    ctx.lineTo(head.x - len, head.y - hw);
-    ctx.lineTo(head.x - len, head.y + hw);
-  } else {
+    ctx.lineTo(head.x - length, head.y - halfWidth);
+    ctx.lineTo(head.x - length, head.y + halfWidth);
+    break;
+  default:
     ctx.moveTo(head.x, head.y);
-    ctx.lineTo(head.x + len, head.y - hw);
-    ctx.lineTo(head.x + len, head.y + hw);
+    ctx.lineTo(head.x + length, head.y - halfWidth);
+    ctx.lineTo(head.x + length, head.y + halfWidth);
   }
   ctx.closePath();
   ctx.fill();

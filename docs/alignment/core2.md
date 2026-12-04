@@ -421,9 +421,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/used-range.ts` | 101 → 70 | diviso |
 | `features/workbook-managers.ts` | 318 → 37 | diviso |
 | `gantt/appearance.ts` | 234 → 6 | diviso |
-| `gantt/mapping.ts` | 109 → 81 | diviso |
-| `gantt/project.ts` | 804 → 165 | eccezione motivata |
-| `gantt/sheet/index.ts` | 919 → 339 | eccezione motivata |
+| `gantt/mapping.ts` | 109 → 95 | diviso |
+| `gantt/project.ts` | 804 → 166 | eccezione motivata |
+| `gantt/sheet/index.ts` | 919 → 341 | eccezione motivata |
 | `gantt/task.ts` | 111 | eccezione motivata |
 | `gantt/view/arrows.ts` | 226 → 81 | diviso |
 | `gantt/view/chart.ts` | 617 → 75 | diviso |
@@ -456,6 +456,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/pdf.test.ts test/pdf-truetype.test.ts`: exit 0; 5 file / 93 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - PDF concluso per STD-09; prossima sessione: altra cartella del perimetro, ad esempio Gantt. STD-09 resta in corso.
+
+- [x] Tranche 2 — Gantt (intera cartella, 3.880 righe iniziali): audit TypeScript, condizionali e naming mirato, mantenendo il contratto pubblico e la semantica del calendario, dello scheduling e del rendering. Baseline tranche 1: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 73 file esaminati, 25 sorgenti modificati, 3.932 righe finali. Eliminati ternari annidati in mapping, inserimento/ordinamento task, edit date grid, header e calendario; convertite le catene oltre tre rami in switch (mapping durata, interazioni chart, direzioni frecce). Tipizzazione delle tuple e rimozione delle asserzioni ridondanti; letture dinamiche JSON tramite l'helper esistente asRecord, senza introdurre validazioni o coercizioni nuove. Nove alias di oggetti esclusivamente interni convertiti in interface; mantenuti gli alias dei tipi usati nelle firme pubbliche per non cambiarne l'assegnabilità. Naming mirato per coordinate, confronto e geometria, invariata la matematica di calendario/rendering.
+  - Audit AST sui 73 sorgenti prima/dopo: `any` 0 → 0, asserzioni `as` (inclusa const) 48 → 22, ternari annidati 9 → 0, if/else con >3 rami 4 → 0, alias di oggetti 21 → 12. Firme e ri-export pubblici invariati, incluse le firme dei membri delle classi; asserzioni residue e alias pubblici motivati in `core2-exceptions.md`. Nessun test, import di test, gate, configurazione o changelog consumer modificato. Inventario STD-07 aggiornato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Gantt concluso per STD-09; prossima sessione: datacharts (o sottogruppo coerente). STD-09 resta in corso.
 
 ## Richieste al supervisore
 

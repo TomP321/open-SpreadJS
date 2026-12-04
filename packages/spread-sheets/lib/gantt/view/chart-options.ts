@@ -2,13 +2,13 @@ import type { Task } from '../project.ts';
 import type { GanttGridlines, IProgressLine, Timescale } from '../appearance.ts';
 import type { GanttArrow } from './arrows.ts';
 
-export type GanttChartTask = {
+export interface GanttChartTask {
   task: Task;
   /** Grid row of the task, i.e. the row band that holds this task's bar. */
   row: number;
-};
+}
 
-export type GanttChartDrawOptions = {
+export interface GanttChartDrawOptions {
   ctx: CanvasRenderingContext2D;
   /** Chart rectangle in canvas coordinates (header + body); x is one pixel right of the splitter. */
   x: number;
@@ -45,4 +45,4 @@ export type GanttChartDrawOptions = {
   progressLine?: IProgressLine;
   /** `project.statusDate` — the reference date for a `statusDate`-based progress line. */
   statusDate?: Date | null;
-};
+}

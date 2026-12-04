@@ -8,8 +8,8 @@ const FF_VPAD = 2.5;   // FF vertical right of the target bar's right edge
 const SF_VPAD = 1.0;   // SF exit vertical left of the source bar's left edge
 const SF_ARROUND = 7.5; // SF around-route: vertical right of the target bar's right edge
 
-export type Point = { x: number; y: number };
-export type Head = { x: number; y: number; dir: 'left' | 'right' | 'up' | 'down' };
+export interface Point { x: number; y: number }
+export interface Head { x: number; y: number; dir: 'left' | 'right' | 'up' | 'down' }
 
 /** The connector polyline + arrow head for one link, following the trial routing model. */
 export function arrowRoute(

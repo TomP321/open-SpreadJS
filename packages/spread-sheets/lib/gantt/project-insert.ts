@@ -6,7 +6,9 @@ import { hasDate, type TaskData } from './project-types.ts';
 
 export function runAddAt(this: Project, position: number, data: number | TaskData | TaskData[], level?: number): Task[] {
     const state = projectState(this);
-    const values: TaskData[] = typeof data === 'number' ? Array.from({ length: data }, () => ({})) : Array.isArray(data) ? data : [data];
+    let values: TaskData[];
+    if (typeof data === 'number') values = Array.from({ length: data }, () => ({}));
+    else values = Array.isArray(data) ? data : [data];
     const previous = state._tasks[position - 1];
     const following = state._tasks[position];
     const lastLevel = state._tasks[state._tasks.length - 1]?.level ?? 0;

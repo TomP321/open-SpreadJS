@@ -28,7 +28,8 @@ export function drawChartHeader(
     const ticks = tierTickIndexes(dayAt, firstColumn, lastColumn, tier);
     const lineTop = spanFullHeader ? y : bandTop + 1;
     const bandBottom = y + headerHeight;
-    ctx.textAlign = tier.labelAlign === 'Center' ? 'center' : tier.labelAlign === 'Right' ? 'right' : 'left';
+    if (tier.labelAlign === 'Center') ctx.textAlign = 'center';
+    else ctx.textAlign = tier.labelAlign === 'Right' ? 'right' : 'left';
     for (let k = 0; k < ticks.length; k++) {
       const i = ticks[k];
       const left = columnX(i);
@@ -46,10 +47,10 @@ export function drawChartHeader(
       const label = tierTickLabel(dayAt(i), tier, dayWidth, tierFormat);
       if (!label) continue;
       ctx.fillStyle = GANTT_COLORS.headerText;
-      const tx = tier.labelAlign === 'Center'
-        ? (left + columnX(next) + 1) / 2
-        : tier.labelAlign === 'Right' ? columnX(next) - 5 : left + 5;
-      ctx.fillText(label, tx, bandTop + bandHeight / 2 + 3);
+      let textX: number;
+      if (tier.labelAlign === 'Center') textX = (left + columnX(next) + 1) / 2;
+      else textX = tier.labelAlign === 'Right' ? columnX(next) - 5 : left + 5;
+      ctx.fillText(label, textX, bandTop + bandHeight / 2 + 3);
     }
   };
   drawTierBand(timescale.tierMode === 3 ? timescale.topTier : timescale.middleTier, y, true);

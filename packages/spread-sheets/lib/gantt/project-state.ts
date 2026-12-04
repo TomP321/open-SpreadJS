@@ -4,7 +4,7 @@ import { Task } from './task.ts';
 import { type TaskData } from './project-types.ts';
 import type { Project } from './project.ts';
 
-export type ProjectState = {
+export interface ProjectState {
   calendarValue: Calendar;
   _tasks: Task[];
   sortedValue: boolean;
@@ -25,7 +25,7 @@ export type ProjectState = {
   reindexLinks(): void;
   taskNumbers(values: unknown): number[];
   refreshSelf(task: Task): void;
-};
+}
 
 // The view lists the existing private members used by the extracted implementation.
 // It is the same receiver, not a copy: the class keeps its private declarations and prototype.

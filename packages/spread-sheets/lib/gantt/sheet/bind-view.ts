@@ -26,11 +26,12 @@ export function runBindGanttView(this: GanttSheet, dataView: View, options?: IGa
     });
     this.rebuildGrid();
     if (options?.sheetTabColor)
-      (this.options as { sheetTabColor?: string }).sheetTabColor = options.sheetTabColor;
+      this.options.sheetTabColor = options.sheetTabColor;
   }
 
 export function runImportFromView(this: GanttSheet, dataView: View, defaultMode: 'Auto' | 'Manual'): void {
     const state = ganttSheetState(this);
+    // The no-index overload returns the complete column array; the declaration combines both forms.
     const columns = dataView.getColumn() as Record<string, unknown>[];
     // Map each view column to a task field, if its name matches one of the task fields.
     const fieldByColumn = columns.map(column => {
@@ -44,7 +45,7 @@ export function runImportFromView(this: GanttSheet, dataView: View, defaultMode:
     const length = dataView.visibleLength();
     const pending: { task: Task; predecessors?: string; successors?: string }[] = [];
     for (let row = 0; row < length; row++) {
-      const data = dataView.getRowData(row) as Record<string, unknown>;
+      const data = dataView.getRowData(row);
       const task: Record<string, unknown> = { mode: defaultMode };
       fieldByColumn.forEach((field, index) => {
         if (!field) return;
@@ -57,6 +58,7 @@ export function runImportFromView(this: GanttSheet, dataView: View, defaultMode:
       const successors = typeof task.successors === 'string' && task.successors ? task.successors : undefined;
       delete task.predecessors;
       delete task.successors;
+      // Dynamic field mapping intentionally preserves raw values the task setters already accept.
       const [created] = state.projectValue.addTasks(task as Parameters<Project['addTasks']>[0]);
       if (created && (predecessors || successors)) pending.push({ task: created, predecessors, successors });
     }

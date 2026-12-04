@@ -1,6 +1,5 @@
 import { projectState } from './project-state.ts';
 import type { Project } from './project.ts';
-import { type Duration } from './mapping.ts';
 import { Task } from './task.ts';
 
 export function runSort(this: Project, fields: string[], ascendingStates?: boolean[], keepStructure = true, renumber = false): void {
@@ -14,19 +13,20 @@ export function runSort(this: Project, fields: string[], ascendingStates?: boole
     const asc = ascendingStates ?? [];
     /** Dates compare chronologically with unset dates last; durations compare by length. */
     const compareValues = (left: unknown, right: unknown): number => {
-      const time = (value: unknown): number | undefined =>
-        value instanceof Date ? value.getTime()
-          : value && typeof value === 'object' && 'time' in value ? Number((value as Duration).time)
-          : undefined;
+      const time = (value: unknown): number | undefined => {
+        if (value instanceof Date) return value.getTime();
+        if (value && typeof value === 'object' && 'time' in value) return Number(value.time);
+        return undefined;
+      };
       const leftTime = time(left), rightTime = time(right);
       if (leftTime !== undefined || rightTime !== undefined)
         return (leftTime ?? Number.MAX_SAFE_INTEGER) - (rightTime ?? Number.MAX_SAFE_INTEGER);
       if (typeof left === 'number' && typeof right === 'number') return left - right;
       return String(left).localeCompare(String(right));
     };
-    const compare = (a: Task, b: Task): number => {
+    const compare = (left: Task, right: Task): number => {
       for (let i = 0; i < fields.length; i++) {
-        const order = compareValues(a.getValue(fields[i]!), b.getValue(fields[i]!));
+        const order = compareValues(left.getValue(fields[i]!), right.getValue(fields[i]!));
         if (order) return order * (asc[i] === false ? -1 : 1);
       }
       return 0;
@@ -43,8 +43,9 @@ export function runSort(this: Project, fields: string[], ascendingStates?: boole
       rows = [this.root, ...ordered];
     } else {
       // Without the outline the trial sorts every row, the project summary included.
-      rows = state._tasks.slice().sort(compare);
-      ordered = rows.filter(task => task !== this.root) as Task[];
+      const sortedTasks = state._tasks.slice().sort(compare);
+      rows = sortedTasks;
+      ordered = sortedTasks.filter(task => task !== this.root);
     }
     if (renumber) {
       // Trial-observed: renumbering rewrites the physical task order, re-derives the outline from

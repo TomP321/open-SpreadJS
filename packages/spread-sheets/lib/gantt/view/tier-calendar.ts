@@ -11,7 +11,10 @@ export const dayOfYear = (date: Date): number =>
 /** Week index in the year, weeks starting Sunday (Jan 1's week is week 1). */
 export const weekOfYear = (date: Date): number =>
   Math.floor((dayOfYear(date) - 1 + new Date(date.getFullYear(), 0, 1).getDay()) / 7) + 1;
-export const thirdsOfMonth = (date: Date): number => date.getDate() <= 10 ? 0 : date.getDate() <= 20 ? 1 : 2;
+export const thirdsOfMonth = (date: Date): number => {
+  if (date.getDate() <= 10) return 0;
+  return date.getDate() <= 20 ? 1 : 2;
+};
 
 /** Count of `kind` boundaries crossed from `anchor`'s period to `date`'s. */
 export const unitCount = (kind: number, date: Date, anchor: Date): number => {

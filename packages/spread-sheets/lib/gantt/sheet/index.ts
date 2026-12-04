@@ -206,10 +206,10 @@ export class GanttSheet extends TableSheet {
   applyTaskEdit(task: Task, field: string, value: unknown): void { runApplyTaskEdit.call(this, task, field, value); }
 
   /** The task on the active grid row. */
-  getActiveTask(): Task { return this.projectValue.getTaskByRow(this.getActiveRowIndex()) as Task; }
+  getActiveTask(): Task { return this.projectValue.getTaskByRow(this.getActiveRowIndex()); }
 
   /** The task at a specific grid row. */
-  getTaskByRow(rowIndex: number): Task { return this.projectValue.getTaskByRow(rowIndex) as Task; }
+  getTaskByRow(rowIndex: number): Task { return this.projectValue.getTaskByRow(rowIndex); }
 
   /** Selection ranges in the grid area. */
   override getSelections(): Range[] { return super.getSelections(); }
@@ -287,13 +287,14 @@ export class GanttSheet extends TableSheet {
   private _taskbarColumnWidth = 452;
 
   override toJSON(options?: Parameters<TableSheet['toJSON']>[0]): ReturnType<TableSheet['toJSON']> {
-    const result = super.toJSON(options) as ReturnType<TableSheet['toJSON']>;
+    const result = super.toJSON(options);
     result.gantt = this._ganttSectionJSON();
     return result;
   }
 
   /** Runs after the shared sheet JSON was applied (`TableSheet.fromJSON` calls it). */
   _afterTabJSON(settings: object): void {
+    // The tab hook supplies generic settings; Gantt metadata is an optional nested record.
     const section = (settings as { gantt?: Record<string, unknown> }).gantt ?? this._pendingGanttSection;
     this._pendingGanttSection = undefined;
     if (section && !this.boundView) this._applyGanttSection(section);
@@ -334,6 +335,7 @@ instanceProperties(GanttSheet, 'progressLine', 'gridlines');
 ownMembers(GanttSheet, 'resumePaint', 'suspendPaint');
 
 registerSheetTabJSONHook((sheet, settings) => {
+  // The generic tab JSON hook must preserve the Gantt section without extra runtime validation.
   const section = settings.gantt as Record<string, unknown> | undefined;
   if (section && !(sheet instanceof GanttSheet)) GanttSheet._upgradeToGanttSheet(sheet, section);
 });

@@ -33,13 +33,13 @@ export { arrowRoute } from './arrow-route.ts';
 export { drawArrowPath } from './arrow-paint.ts';
 
 /** A dependency plus the grid rows of its two tasks, as the sheet hands them to the painter. */
-export type GanttArrow = {
+export interface GanttArrow {
   dependency: TaskDependency<Task>;
   /** Grid row of the *from* task. */
   fromRow: number;
   /** Grid row of the *to* task. */
   toRow: number;
-};
+}
 
 /** Draws the dependency connectors of the visible task set. `under` paints the FS/SS/FF lines
  *  (the trial draws them below the taskbars); `over` paints the SF lines (the trial draws them

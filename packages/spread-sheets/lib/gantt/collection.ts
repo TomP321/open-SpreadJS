@@ -22,7 +22,7 @@ export class Collection<T> {
 
   constructor(items: T[] = []) { this.items = items; }
 
-  /** Trial-measured accessor; see the class note above. */
+  /** Trial-measured accessor; the callable intersection cannot express the numeric runtime value. */
   get length(): CollectionLength { return this.items.length as unknown as CollectionLength; }
 
   add(item: T): void { this.items.push(item); }
@@ -31,6 +31,7 @@ export class Collection<T> {
   getIndexByItem(item: T): number { return this.items.indexOf(item); }
   getItemAt(index: number): T { return this.items[index]; }
   getRule(name: string): T | null {
+    // The generic collection is unconstrained; name lookup also tolerates nullish entries.
     return this.items.find(item => (item as { name?: string } | null | undefined)?.name === name) ?? null;
   }
   insert(index: number, item: T): void { this.items.splice(index, 0, item); }
