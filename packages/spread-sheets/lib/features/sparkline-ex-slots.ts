@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { ReferenceValue } from '../calc/values.ts';
 import type { Args } from '../calc/evaluate.ts';
 /** One evaluated formula argument list, read slot by slot. */
@@ -13,10 +14,10 @@ export interface SlotAccess {
 }
 
 function isReference(value: unknown): value is ReferenceValue {
-  return value instanceof Object && Array.isArray((value as ReferenceValue).areas);
+  return value instanceof Object && Array.isArray(asRecord(value).areas);
 }
 function isMatrix(value: unknown): value is { array: unknown[][] } {
-  return value instanceof Object && Array.isArray((value as { array?: unknown[][] }).array);
+  return value instanceof Object && Array.isArray(asRecord(value).array);
 }
 function referenceRows(reference: ReferenceValue): unknown[][] {
   const rows: unknown[][] = [];
@@ -63,7 +64,11 @@ export class ListSlots implements SlotAccess {
   rows(index: number): unknown[][] | null {
     const value = this.raw(index);
     if (!Array.isArray(value)) return null;
-    return value.map((row) => (Array.isArray(row) ? row : [row]));
+    const rows: unknown[] = value;
+    return rows.map((row) => {
+      if (Array.isArray(row)) return row;
+      return [row];
+    });
   }
   area(): { row: number; col: number; rowCount: number; colCount: number } | null { return null; }
   sheetName(): string | undefined { return undefined; }

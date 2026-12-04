@@ -13,6 +13,16 @@ export function setSparkline(sheet: Worksheet, row: number, col: number, dataRan
     if (dateOrientation !== undefined) spark.dateAxisOrientation(dateOrientation);
     sheet.sparklineCells.set(`${row}:${col}`, spark); sheet.batch.invalidate(); return spark;
 }
-export function removeSparkline(sheet: Worksheet, row: number, col: number): void { const spark = getSparkline(sheet, row, col); if (spark) (spark.group() as SparklineGroup).remove(spark); sheet.sparklineCells.delete(`${row}:${col}`); sheet.batch.invalidate(); }
-export function groupSparkline(sheet: Worksheet, sparklines: Sparkline[]): SparklineGroup { const first = sparklines[0]; if (!first) throw new Error("No sparklines to group"); const group = new SparklineGroup(first.sparklineType() as number, (first.setting() as SparklineSetting).clone()); sparklines.forEach(s => group.add(s)); sheet.batch.invalidate(); return group; }
+export function removeSparkline(sheet: Worksheet, row: number, col: number): void {
+  const spark = getSparkline(sheet, row, col);
+  // No-argument group() returns the group rather than the fluent receiver.
+  if (spark) (spark.group() as SparklineGroup).remove(spark);
+  sheet.sparklineCells.delete(`${row}:${col}`); sheet.batch.invalidate();
+}
+export function groupSparkline(sheet: Worksheet, sparklines: Sparkline[]): SparklineGroup {
+  const first = sparklines[0]; if (!first) throw new Error("No sparklines to group");
+  // No-argument getters return the type and setting; public fluent signatures also include the receiver.
+  const group = new SparklineGroup(first.sparklineType() as number, (first.setting() as SparklineSetting).clone());
+  sparklines.forEach(sparkline => group.add(sparkline)); sheet.batch.invalidate(); return group;
+}
 export function ungroupSparkline(sheet: Worksheet, group: SparklineGroup): void { for (const spark of [...group._members]) { const single = new SparklineGroup(group.sparklineType, group.setting.clone()); single.add(spark); } sheet.batch.invalidate(); }

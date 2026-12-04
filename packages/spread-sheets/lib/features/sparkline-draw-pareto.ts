@@ -39,7 +39,7 @@ export function drawPareto(ctx: CanvasRenderingContext2D, value: Record_, area: 
     ctx.arc(along, across, 1.5, 0, Math.PI * 2);
     ctx.fill();
   });
-  const targets = [[value.target, value.targetColor ?? '#c00000'], [value.target2, value.target2Color ?? '#70ad47']] as const;
+  const targets: [unknown, unknown][] = [[value.target, value.targetColor ?? '#c00000'], [value.target2, value.target2Color ?? '#70ad47']];
   for (const [target, color] of targets) {
     const amount = optional(target);
     if (amount === undefined) continue;

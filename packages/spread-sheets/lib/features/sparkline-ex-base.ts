@@ -3,6 +3,7 @@ import { sparklineExMembers } from './sparkline-ex-members.ts';
 /** The ES5 base constructor (also used directly by the barcode classes' prototype chain). */
 export function SparklineExBase(this: SparklineExObject): void {
   this.typeName = '';
+  // Constructor statics are assigned dynamically and may be absent on user subclasses.
   const own = (this.constructor as { sparklineFunctionName?: string }).sparklineFunctionName;
   if (own) this._name = own;
   else {
@@ -29,6 +30,7 @@ export function sparklineClass(functionName: string, statics: Record<string, unk
   const ctor = asCtor(function (this: SparklineExObject) {
     SparklineExBase.call(this);
   });
+  // The base prototype receives the SparklineEx methods via property descriptors.
   ctor.prototype = Object.create(SparklineExBase.prototype) as SparklineExObject;
   Object.defineProperty(ctor.prototype, 'constructor', { value: ctor, writable: true, enumerable: false, configurable: true });
   for (const [key, member] of Object.entries(sparklineExMembers))

@@ -42,8 +42,8 @@ export function drawScatter(ctx: CanvasRenderingContext2D, value: Record_, area:
       let started = false;
       series.forEach((n, position) => {
         if (n === null) return;
-        const x = ys.length ? px((xs[position] ?? n) as number) : px(n);
-        const y = ys.length ? py(index === 0 ? (ys[position] ?? n) : n) : py(n);
+        const x = ys.length ? px(xs[position] ?? n) : px(n);
+        const y = ys.length && index === 0 ? py(ys[position] ?? n) : py(n);
         if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
       });
       ctx.stroke();

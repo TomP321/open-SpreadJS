@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { SparklineExObject } from './sparkline-ex-types.ts';
 import type { Args, EvalContext } from '../calc/evaluate.ts';
 import { SparklineExValue, isError, ReferenceValue, CalcArray, raise, ErrorCode } from '../calc/values.ts';
@@ -8,6 +9,7 @@ import { VALIDATORS } from './sparkline-ex-validators.ts';
 import { anchorRowHasData } from './sparkline-ex-validator-helpers.ts';
 import { recordFor } from './sparkline-ex-records.ts';
 export function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: EvalContext): SparklineExValue | Value {
+  // Custom ES5 constructors may carry the dynamically assigned formula name.
   const name = owner._name ?? (owner.constructor as { sparklineFunctionName?: string }).sparklineFunctionName;
   const spec = name ? specFor.get(name) : undefined;
   if (!spec) {
@@ -16,7 +18,7 @@ export function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: Ev
     const raw: unknown[] = [];
     for (let index = 0; index < args.count; index++) raw.push(args.safe(index));
     const value = fn ? fn.evaluate(...raw) : {};
-    return new SparklineExValue(String(name ?? owner.typeName ?? ''), value instanceof SparklineExValue ? value.value : (value as Record<string, unknown>) ?? {});
+    return new SparklineExValue(String(name ?? owner.typeName ?? ''), value instanceof SparklineExValue ? value.value : asRecord(value) ?? {});
   }
   const slots = new EngineSlots(args);
   // TASK 124 (measured): MONTH/YEAR/PROGRESS propagate an error operand (including a
@@ -28,8 +30,9 @@ export function evaluateFormulaFor(owner: SparklineExObject, args: Args, ctx: Ev
       if (value instanceof ReferenceValue && value.areas.length === 1) {
         const area = value.areas[0]!;
         if (area.r1 === area.r2 && area.c1 === area.c2) {
+          // The reference host type does not expose the optional raw-value hook.
           const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
-          if (isError(cell)) return cell as Value;
+          if (isError(cell)) return cell;
         }
       }
     }

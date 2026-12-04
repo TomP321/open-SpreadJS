@@ -11,9 +11,10 @@ export function drawVari(ctx: CanvasRenderingContext2D, value: Record_, area: { 
   const colors = schemeColors(value.colorScheme);
   const positive = value.colorPositive ? String(value.colorPositive) : colors[0] ?? '#70ad47';
   const negative = value.colorNegative ? String(value.colorNegative) : colors[1] ?? DEFAULT_NEGATIVE;
+  const scaleEnd = maxi === mini ? mini + 1 : maxi;
   const at = (amount: number) => vertical
-    ? frame.x + ratio(amount, mini, maxi === mini ? mini + 1 : maxi) * frame.w
-    : frame.y + frame.h - ratio(amount, mini, maxi === mini ? mini + 1 : maxi) * frame.h;
+    ? frame.x + ratio(amount, mini, scaleEnd) * frame.w
+    : frame.y + frame.h - ratio(amount, mini, scaleEnd) * frame.h;
   const thickness = (vertical ? frame.h : frame.w) * 0.5;
   const cross = vertical ? frame.y + (frame.h - thickness) / 2 : frame.x + (frame.w - thickness) / 2;
   const from = at(reference), to = at(reference + variance);
@@ -56,7 +57,7 @@ export function drawLollipop(ctx: CanvasRenderingContext2D, value: Record_, area
     if (plannedValue !== null) line(ctx, axis, centerY, at(plannedValue), centerY, stem, 2);
     if (actualValue === null) continue;
     const difference = plannedValue === null ? 0 : actualValue - plannedValue;
-    const color = boolean(value.absolute) ? positive : difference >= 0 ? positive : negative;
+    const color = boolean(value.absolute) || difference >= 0 ? positive : negative;
     if (plannedValue !== null && difference !== 0)
       line(ctx, at(plannedValue), centerY, at(actualValue), centerY, color, 1);
     ctx.fillStyle = resolveColor(color);

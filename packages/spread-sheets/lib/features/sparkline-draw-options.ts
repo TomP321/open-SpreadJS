@@ -3,14 +3,19 @@ export type Record_ = Record<string, unknown>;
 /** Flattens a value slot that may hold rows of cells. */
 export function flat(input: unknown): (number | null)[] {
   if (input === null || input === undefined) return [];
-  const walk = (item: unknown): (number | null)[] =>
-    Array.isArray(item) ? item.flatMap(walk) : [typeof item === 'number' && Number.isFinite(item) ? item : null];
+  const walk = (item: unknown): (number | null)[] => {
+    if (Array.isArray(item)) return item.flatMap(walk);
+    return [typeof item === 'number' && Number.isFinite(item) ? item : null];
+  };
   return walk(input);
 }
 
 function texts(input: unknown): string[] {
   if (input === null || input === undefined) return [];
-  const walk = (item: unknown): string[] => (Array.isArray(item) ? item.flatMap(walk) : [item === null || item === undefined ? '' : String(item)]);
+  const walk = (item: unknown): string[] => {
+    if (Array.isArray(item)) return item.flatMap(walk);
+    return [item === null || item === undefined ? '' : String(item)];
+  };
   return walk(input);
 }
 

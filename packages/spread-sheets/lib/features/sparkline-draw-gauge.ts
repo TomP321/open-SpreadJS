@@ -1,10 +1,11 @@
+import { asRecord } from '../object-access.ts';
 import type { Record_ } from './sparkline-draw-options.ts';
 import { number, optional, DEFAULT_SERIES, boolean } from './sparkline-draw-options.ts';
 import { areaOf } from './sparkline-draw-geometry.ts';
 import { resolveColor } from '../colors.ts';
 export function drawGauge(ctx: CanvasRenderingContext2D, value: Record_, area: { x: number; y: number; w: number; h: number }): void {
   const option = (key: string): { value: number; label: unknown } => {
-    const entry = value[key] as Record_ | undefined;
+    const entry = asRecord(value[key]);
     return { value: number(entry?.value), label: entry?.label };
   };
   const min = option('minValueOption'), max = option('maxValueOption');
@@ -28,6 +29,7 @@ export function drawGauge(ctx: CanvasRenderingContext2D, value: Record_, area: {
     ctx.arc(cx, cy, radius, angle(start), angle(end));
     ctx.stroke();
   };
+  // The recorder supplies range records; retain the existing array-only check.
   const ranges = (Array.isArray(value.ranges) ? value.ranges : []) as Record_[];
   if (ranges.length) {
     for (const entry of ranges) arc(number(entry.start), number(entry.end), String(entry.color ?? DEFAULT_SERIES));

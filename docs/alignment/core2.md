@@ -550,6 +550,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia. Aggiornate le righe di filters.ts (206) e default-data-validator.ts (183). Filtri, ordinamento, validazione e data range conclusi per STD-09; prossima sessione: altro sottogruppo coerente, ad esempio sparkline. STD-09 resta in corso.
 
+- [x] Tranche 8 — sparkline (tutti i moduli `features/sparkline*.ts`, 1.866 righe iniziali): audit TypeScript, condizionali e naming mirato; preservare costruttori ES5, dispatch di estensioni, valori raw, geometrie e API. Baseline tranche 7: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 45 sorgenti esaminati, 19 modificati, 1.937 righe finali. Riutilizzato asRecord per gli accessi dinamici al JSON e ai valori formula, eliminati cast ridondanti su array/valori di errore e sullo stato dinamico delle istanze. Esplicitate le condizioni di scala, colori, flattening, marker e barre, con naming mirato. Conservati valori raw, ordine dei confronti, dispatch dei getter fluent e costruttori ES5, senza allocazioni aggiuntive per cella.
+  - Audit AST sui 45 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 34 → 23, ternari annidati 20 → 0, if/else con >3 rami 0 → 0, alias di oggetti 0 → 0. Confronto sintattico di 189 dichiarazioni/firme/ri-export invariato. Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna modifica ai test (neppure import), ai gate, alle configurazioni o al contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/sparklines-ex.test.ts test/task116-sparklines.test.ts test/task101-sparklines.test.ts`: exit 0; 6 file / 110 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo sparkline 95). Sparkline concluso per STD-09; prossima sessione: altro sottogruppo coerente di features, ad esempio charts. STD-09 resta in corso.
+
 ## Richieste al supervisore
 
 Nessuna.

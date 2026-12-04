@@ -4,6 +4,7 @@ import { number, boolean, DEFAULT_SERIES } from './sparkline-draw-options.ts';
 import { resolveColor } from '../colors.ts';
 /** HISTOGRAMSPARKLINE: the trial bins the values; the bars show the bin counts. */
 export function drawHistogram(ctx: CanvasRenderingContext2D, value: Record_, area: { x: number; y: number; w: number; h: number }): void {
+  // Bin entries come from the formula recorder; the painter does not validate their fields.
   const bins = (Array.isArray(value.values) ? value.values : []) as Record_[];
   if (!bins.length) return;
   const frame = areaOf(area.x, area.y, area.w, area.h, 1);

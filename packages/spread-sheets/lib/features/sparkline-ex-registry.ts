@@ -41,6 +41,7 @@ export function serializedSparklineExs(owner: object): JsonRecord[] {
 
 /** The workbook-registered SparklineEx painting this formula value (custom subclasses). */
 export function workbookSparklineOf(sheet: unknown, formulaName: string): SparklineExObject | undefined {
+  // Sheet and parent may be custom hosts; keep the optional structural hooks.
   const workbook = (sheet as { getParent?: () => { _sparklineFor?: (name: string) => SparklineExObject | undefined } | undefined })?.getParent?.();
   return workbook?._sparklineFor?.(formulaName);
 }

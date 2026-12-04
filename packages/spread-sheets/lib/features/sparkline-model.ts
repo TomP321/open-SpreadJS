@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { Worksheet } from '../worksheet.ts';
 import { Range, clone } from '../primitives.ts';
 import { SparklineSetting } from './sparkline-setting.ts';
@@ -29,7 +30,7 @@ export class Sparkline {
   group(value?: SparklineGroup): SparklineGroup | this { if (value === undefined) return this.owner; this.owner = value; this.changed(); return this; }
   setting(value?: SparklineSetting): SparklineSetting | this { if (value === undefined) return this.owner.setting; this.owner.setting = value; this.changed(); return this; }
   sparklineType(value?: number): number | this { if (value === undefined) return this.owner.sparklineType; this.owner.sparklineType = value; this.changed(); return this; }
-  clone(): Sparkline { const s = new Sparkline(this.row, this.column, clone(this.reference), this.orientation, this.owner.sparklineType, this.owner.setting.clone()); s.axis = this.axis && clone(this.axis); s.axisOrientation = this.axisOrientation; s.displayAxis = this.displayAxis; s.sheetName = this.sheetName; return s; }
+  clone(): Sparkline { const copy = new Sparkline(this.row, this.column, clone(this.reference), this.orientation, this.owner.sparklineType, this.owner.setting.clone()); copy.axis = this.axis && clone(this.axis); copy.axisOrientation = this.axisOrientation; copy.displayAxis = this.displayAxis; copy.sheetName = this.sheetName; return copy; }
   _values(): (number | null)[] {
     const sheet = this.sheetName ? this._sheet?.getParent()?.getSheetFromName(this.sheetName) : this._sheet;
     if (!sheet) return [];
@@ -51,8 +52,10 @@ export class Sparkline {
     return result;
   }
   static fromJSON(json: JsonRecord, type: number, setting: SparklineSetting): Sparkline {
-    const data = json.data as JsonRecord; const spark = new Sparkline(Number(json.row), Number(json.col), new Range(Number(data.row), Number(data.col), Number(data.rowCount), Number(data.colCount)), Number(json.orientation), type, setting);
-    spark.sheetName = data.sheetName as string | null; const axis = json.dateAxisData as JsonRecord | undefined;
+    const data = asRecord(json.data); const spark = new Sparkline(Number(json.row), Number(json.col), new Range(Number(data.row), Number(data.col), Number(data.rowCount), Number(data.colCount)), Number(json.orientation), type, setting);
+    // Preserve the raw sheet name (including absence) from persisted records.
+    spark.sheetName = data.sheetName as string | null;
+    const axis = asRecord(json.dateAxisData);
     if (axis) spark.axis = new Range(Number(axis.row), Number(axis.col), Number(axis.rowCount), Number(axis.colCount));
     spark.axisOrientation = Number(json.dateAxisOrientation ?? 1); spark.displayAxis = !!json.displayDateAxis; return spark;
   }
@@ -62,7 +65,12 @@ export class SparklineGroup {
   sparklineType = 0;
   setting = new SparklineSetting();
   constructor(type = 0, setting = new SparklineSetting()) { this.sparklineType = type; this.setting = setting; }
-  add(item: Sparkline): void { if (this.contains(item)) return; const old = item.group() as SparklineGroup; if (old && old !== this) old.remove(item); this._members.push(item); item.group(this); }
+  add(item: Sparkline): void {
+    if (this.contains(item)) return;
+    // The no-argument public getter returns the group, not the fluent receiver.
+    const oldGroup = item.group() as SparklineGroup;
+    if (oldGroup && oldGroup !== this) oldGroup.remove(item); this._members.push(item); item.group(this);
+  }
   remove(item: Sparkline): Sparkline[] { this._members = this._members.filter(s => s !== item); return [...this._members]; }
   contains(item: Sparkline): boolean { return this._members.includes(item); }
   count(): number { return this._members.length; }

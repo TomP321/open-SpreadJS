@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { SparklineExObject } from './sparkline-ex-types.ts';
 import { Function as CalcFunctionObject } from '../calc/functions-api.ts';
 import { specFor } from './sparkline-ex-specs.ts';
@@ -8,6 +9,7 @@ import { SparklineExValue } from '../calc/values.ts';
 import type { Value } from '../calc/values.ts';
 import { evaluateFormulaFor } from './sparkline-ex-evaluate.ts';
 function createFunction(this: SparklineExObject): CalcFunctionObject | null {
+  // The optional name is a static assigned on the actual ES5 constructor.
   const key = this._name ?? (this.constructor as { sparklineFunctionName?: string }).sparklineFunctionName;
   const spec = key ? specFor.get(key) : undefined;
   return spec ? new SparklineFunction(spec) : null;
@@ -21,16 +23,16 @@ function paint(this: SparklineExObject, _context: CanvasRenderingContext2D, _val
 function toJSON(this: SparklineExObject): JsonRecord {
   const result: JsonRecord = {};
   for (const key of Object.keys(this)) {
-    const value = (this as Record<string, unknown>)[key];
+    const value = this[key];
     if (typeof value === 'function') continue;
     result[key] = value;
   }
   return result;
 }
 function fromJSON(this: SparklineExObject, settings: object): void {
-  for (const [key, value] of Object.entries(settings ?? {})) {
+  for (const [key, value] of Object.entries(asRecord(settings ?? {}))) {
     if (typeof value === 'function') continue;
-    (this as Record<string, unknown>)[key] = value;
+    this[key] = value;
   }
 }
 /** Engine evaluation entry point (prototype member): delegates with `this`. */

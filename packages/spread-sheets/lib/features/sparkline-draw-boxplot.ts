@@ -18,9 +18,10 @@ export function drawBoxPlot(ctx: CanvasRenderingContext2D, value: Record_, area:
   const high = kind === '5ns' ? sorted[sorted.length - 1]! : optional(value.perc98) ?? sorted[sorted.length - 1]!;
   const mini = optional(value.scaleStart) ?? low;
   const maxi = optional(value.scaleEnd) ?? high;
+  const scaleEnd = maxi === mini ? mini + 1 : maxi;
   const at = (amount: number) => vertical
-    ? frame.x + ratio(amount, mini, maxi === mini ? mini + 1 : maxi) * frame.w
-    : frame.y + frame.h - ratio(amount, mini, maxi === mini ? mini + 1 : maxi) * frame.h;
+    ? frame.x + ratio(amount, mini, scaleEnd) * frame.w
+    : frame.y + frame.h - ratio(amount, mini, scaleEnd) * frame.h;
   const colors = schemeColors(value.colorScheme);
   const boxColor = colors[0] ?? DEFAULT_SERIES;
   const ink = colors[1] ?? '#000000';

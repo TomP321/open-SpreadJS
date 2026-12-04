@@ -3,6 +3,7 @@ import { number, optional, schemeColors, boolean } from './sparkline-draw-option
 import { areaOf, ratio, line } from './sparkline-draw-geometry.ts';
 /** SPREADSPARKLINE: one mark per distinct value, tall by how often it occurs. */
 export function drawSpread(ctx: CanvasRenderingContext2D, value: Record_, area: { x: number; y: number; w: number; h: number }): void {
+  // The recorder emits key/count pairs; leave the existing array-only check unchanged.
   const entries = (Array.isArray(value.spreadData) ? value.spreadData : []) as Record_[];
   if (!entries.length) return;
   const keys = entries.map((entry) => number(entry.key));

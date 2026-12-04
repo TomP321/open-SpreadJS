@@ -18,11 +18,15 @@ export function drawRangeBlock(
 /** The RANGEBLOCKSPARKLINE data expression evaluated over its template range. */
 export function rangeBlockAmounts(value: Record_, sheet: unknown): number[] {
   const expression = typeof value.bindingObject === 'string' ? value.bindingObject : '';
+  // Formula records carry the raw template coordinates; do not coerce custom records.
   const template = value.templateRange as { row?: number; col?: number } | undefined;
+  // The painter accepts an unknown sheet, including structurally compatible custom hosts.
   const engine = (sheet as { calcEngine?: { evaluateFormulaValue(context: unknown, formula: string, baseRow?: number, baseCol?: number): unknown } } | undefined)?.calcEngine;
   if (!expression || !engine || !sheet) return [];
   const result = engine.evaluateFormulaValue(sheet, expression, template?.row ?? 0, template?.col ?? 0);
-  const walk = (item: unknown): number[] =>
-    Array.isArray(item) ? item.flatMap(walk) : [typeof item === 'number' && Number.isFinite(item) ? item : 0];
+  const walk = (item: unknown): number[] => {
+    if (Array.isArray(item)) return item.flatMap(walk);
+    return [typeof item === 'number' && Number.isFinite(item) ? item : 0];
+  };
   return walk(result);
 }

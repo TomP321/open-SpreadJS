@@ -14,14 +14,17 @@ export function paintFormulaSparkline(
   // The advanced chart sparklines have their own painters (sparkline-draw.ts).
   if (drawSparklineRecord(ctx, spark.name, value, x, y, w, h, sheet)) return;
   if (/^(LINE|COLUMN|WINLOSS)/.test(spark.name)) {
-    const matrix = (value.values as unknown[]).map((row) => (Array.isArray(row) ? row : [row]));
+    // The series recorder supplies a matrix; retain its permissive raw-value contract.
+    const matrix = (value.values as unknown[]).map((row): unknown[] => (Array.isArray(row) ? row : [row]));
     const orientation = Number(value.dataOrientation);
     const data = (orientation === 0 ? matrix.map((row) => row[0]) : matrix[0] ?? []).map((n) => (typeof n === 'number' ? n : null));
+    // Settings originate in the formula record, not in a nominal SparklineSetting instance.
     const options = { ...sparklineDefaults, ...(value.setting as { options?: SparklineOptions })?.options };
     paintSparkline(ctx, data, Number(value.sparklineType), options, x, y, w, h); return;
   }
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w - 1, h - 1); ctx.clip();
   if (spark.name === 'PIESPARKLINE') {
+    // The pie recorder provides values and color strings without runtime shape validation.
     const values = (value.values as unknown[]).map(Number).filter(Number.isFinite), colors = (value.colors ?? []) as string[];
     if (!values.length) { ctx.restore(); return; }
     const total = values.reduce((sum, n) => sum + Math.abs(n), 0), radius = Math.max(0, (Math.min(w, h) - 9) / 2);
@@ -51,6 +54,7 @@ export function paintFormulaSparkline(
     ctx.restore(); return;
   }
   if (spark.name === 'AREASPARKLINE') {
+    // The area recorder supplies raw points, with the original nullish fallback.
     const values = (value.points as unknown[]) ?? [], numeric = values.map(Number);
     const min = Number.isFinite(Number(value.mini)) ? Number(value.mini) : Math.min(0, ...numeric.filter(Number.isFinite));
     const max = Number.isFinite(Number(value.maxi)) ? Number(value.maxi) : Math.max(0, ...numeric.filter(Number.isFinite));
