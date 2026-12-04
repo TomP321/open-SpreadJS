@@ -12,7 +12,8 @@ export function useDialogHeaderDrag(template: DialogState['template'], dialogRef
   const onHeaderPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (template.chrome === 'sheet' || event.button !== 0) return;
     const root = dialogRef.current;
-    if (!root || (event.target as HTMLElement).closest('button, [role="button"], input, select, textarea')) return;
+    // The pointer target in the dialog header is a DOM element (including button descendants).
+    if (!root || (event.target as Element).closest('button, [role="button"], input, select, textarea')) return;
     const rect = root.getBoundingClientRect();
     // The frame's centring rules use `!important` (they beat template overrides), so the dragged
     // position must be written as `!important` inline — an important inline declaration wins.

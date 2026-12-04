@@ -12,6 +12,7 @@ export function dialogOptionKeyboard() {
     else el.click();
   };
   const onDialogKeyDown = (event: React.KeyboardEvent): void => {
+    // The dialog delegates keyboard events from rendered HTML option/radio controls.
     const target = event.target as HTMLElement;
     if (!target.matches('[role=option], [role=radio]')) return;
     if (target.closest('.gc-custom-select, [data-dialog-combo-options]')) return;
@@ -22,6 +23,7 @@ export function dialogOptionKeyboard() {
       const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
       if (role === 'radio' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return; // grids with own handler
       event.preventDefault(); event.stopPropagation();
+      // Siblings with the same role are the rendered focusable HTML controls.
       const next = siblings[Math.max(0, Math.min(siblings.length - 1, at + (forward ? 1 : -1)))] as HTMLElement;
       next.focus();
       activateRow(next);

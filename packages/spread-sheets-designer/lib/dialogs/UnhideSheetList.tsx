@@ -6,6 +6,7 @@ import { dh } from './dialog-render-values.ts';
 interface UnhideSheetListProps { designer: Designer; data: Record<string, unknown>; update: (path: string, value: unknown) => void }
 
 export const UnhideSheetList: FC<UnhideSheetListProps> = ({ designer, data, update }) => {
+  // The unhide controller stores both available and selected sheet names in the dynamic draft.
   const names = data.names as string[];
   const selected = data.selected as string[];
   const [anchor, setAnchor] = useState(0);

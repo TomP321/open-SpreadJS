@@ -10,6 +10,7 @@ export function getPath(object: Record<string, unknown>, path?: string): unknown
   let current: unknown = object;
   for (const part of path.split('.')) {
     if (current == null) return undefined;
+    // Templates can address arbitrary property paths; non-null values use normal JS property access.
     current = (current as Record<string, unknown>)[part];
   }
   return current;
@@ -30,6 +31,7 @@ export interface ListItem { value?: unknown; text?: string }
 
 export function convertOption(items: unknown, raw: string): unknown {
   if (!Array.isArray(items)) return raw;
+  // Template option arrays use the ListItem shape, but arrive from an unknown binding.
   const found = (items as ListItem[]).find((item) => String(item.value) === raw);
   return found ? found.value : raw;
 }

@@ -5,7 +5,7 @@ import { CellStatesManagerBody, CreateCellStateBody } from './CellStatesDialogs.
 import { NewFormattingRuleBody, RuleManagerBody } from './ConditionalFormattingDialogs.tsx';
 import { CfQuickRuleBody } from './CfQuickRuleDialog.tsx';
 import { ChangeChartTypeBody, InsertChartBody } from './ChartTypeDialogs.tsx';
-import { HiddenEmptyCellsBody, SelectDataBody } from './SelectDataDialogs.tsx';
+import { HiddenEmptyCellsBody, SelectDataBody, type SelectDataDraft } from './SelectDataDialogs.tsx';
 import { NewTableStyleBody, NewPivotStyleBody } from './TableStyleDialogs.tsx';
 import { FormulaSparklineBody } from './FormulaSparklineDialogs.tsx';
 import { CellTypeSettingBody } from './CellTypeSettingDialogs.tsx';
@@ -83,7 +83,8 @@ export function renderSpecializedTemplate(component: IComponentRenderType, ctx: 
       return <InsertChartBody designer={ctx.designer} data={data} update={update} />;
     /* TASK 116: the Select Data Source dialog and its sub-dialogs. */
     case 'SelectDataEditor':
-      return <SelectDataBody designer={ctx.designer} data={data as never} update={update} />;
+      // The Select Data template's controller initializes this specific draft in the generic data bag.
+      return <SelectDataBody designer={ctx.designer} data={data as typeof data & SelectDataDraft} update={update} />;
     case 'HiddenEmptyCellsEditor':
       return <HiddenEmptyCellsBody data={data} update={update} />;
     case 'FunctionArgumentsEditor':

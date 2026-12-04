@@ -38,12 +38,15 @@ export const ComponentRenderer: FC<ComponentRendererProps> = ({ component }) => 
     case 'NumberEditor':
       return <Input size="small" className={`gc-dialog-input gc-template-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
     case 'ComboBox': {
+      // Combo items are provided by template metadata or by a matching list in the dynamic draft.
       const items = ((component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? []);
       // TASK 87: item captions may be `${res.…}` placeholders so a language package translates them.
       const options = items.map((item) => ({ text: resolveText(String(item.text ?? item.value ?? ''), resources), value: item.value }));
       // TASK 146 (functions/defineName ctrl "combobox|Scope:"): the trial labels the combo with the
       // row label (aria on the field AND on its dropdown button); use the template's label text.
-      const comboAria = component.ariaLabel ? resolveText(String(component.ariaLabel), resources) : component.bindingPath ? (resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath))}}`, resources) || String(component.bindingPath)) : '';
+      let comboAria = '';
+      if (component.ariaLabel) comboAria = resolveText(String(component.ariaLabel), resources);
+      else if (component.bindingPath) comboAria = resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath))}}`, resources) || String(component.bindingPath);
       return <DialogCombo className={`gc-template-combo${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
     }
     case 'CheckBox':

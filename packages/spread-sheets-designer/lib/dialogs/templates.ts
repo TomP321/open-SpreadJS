@@ -13,6 +13,7 @@ export const FIND_REPLACE_TEMPLATE = TemplateNames.FindDialogTemplate ?? 'findDi
 
 /** Search options of the Find/Replace dialog: the same mutable record the renderer writes (the option type is private to find.ts). */
 type FindDialogArgs = Parameters<FindReplaceController['findNext']>[0];
+// The live find dialog draft carries the controller arguments behind the generic DialogData type.
 const findArgs = (ctx: DialogButtonContext): FindDialogArgs => ctx.data as FindDialogArgs;
 
 const findTemplate: IDialogTemplate = {

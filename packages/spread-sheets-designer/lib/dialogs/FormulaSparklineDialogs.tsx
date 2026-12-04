@@ -42,6 +42,7 @@ export const FormulaSparklineBody: FC<FormulaSparklineBodyProps> = ({ designer, 
 export function formulaSparklineText(fn: string, data: DialogData): string {
   const spec = SPARK_DIALOG_SPECS[fn];
   if (!spec) return '';
+  // The template stores formula arguments as raw string tokens keyed by field.
   const values = (data.fields ?? {}) as Record<string, string>;
   return `=${fn}(${spec.args(values).join(',')})`;
 }

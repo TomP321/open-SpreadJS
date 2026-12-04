@@ -10,6 +10,7 @@ interface TabControlProps { component: IComponentRenderType; ComponentRenderer: 
 
 export const TabControl: FC<TabControlProps> = ({ component, ComponentRenderer }) => {
   const { data, designer, update } = useTemplateRenderContext();
+  // TabControl metadata supplies keyed tab items through the generic template items field.
   const items = (component.items as TabItem[]) ?? [];
   const selected = items.findIndex((item, index) => (item.key ?? index) === data.activeTab);
   const active = Math.max(0, selected);

@@ -13,6 +13,7 @@ export function renderOtherTemplate(component: IComponentRenderType, ctx: Return
   const { data, update } = ctx;
   switch (component.type) {
     case 'MoveOrCopySheetList': {
+      // The Move or Copy controller supplies sheet-name strings through the template draft.
       const rows = [...(data.names as string[]).map((name) => ({ label: name, value: name })), { label: dh(ctx.designer, 'moveToEnd', '(move to end)'), value: '(move to end)' }];
       return <DialogOptionList visibleRows={5} listbox label={dh(ctx.designer, 'beforeSheet', 'Before sheet:')}
         options={rows.map((row, index) => ({ key: index, label: row.label, selected: data.before === row.value }))}

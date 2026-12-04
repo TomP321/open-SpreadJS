@@ -85,12 +85,13 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 3: Chart Type, Table/Pivot Style e Conditional Formatting (1591 righe).
   - [x] tranche 4: DialogHost e template incorporati (1799 righe).
   - [x] tranche 5: ultimi cinque monoliti Insert, Settings, Cell States, Function e Combo (1187 righe).
-- [~] STD-09 — stile TypeScript (solo dialoghi, risposta 18)
+- [x] STD-09 — stile TypeScript (solo dialoghi, risposta 18)
   - [x] tranche 1: famiglia Format Cells, anteprime, template e bridge degli stili (62 file, 2601 righe prima; 20 file modificati).
   - [x] tranche 2: Go To / Series, Data / Text to Columns, Select Data e piano serie grafico (62 moduli, 2455 righe prima; 17 file modificati).
   - [x] tranche 3: Conditional Formatting, stili tabella/pivot, Chart Type, Cell States e editor icone/stili (69 moduli, 2568 righe prima; 22 file modificati).
 
   - [x] tranche 4: famiglie Insert, Page Setup, Settings, colori, Function e Name Manager (52 moduli, 2118 righe prima; 11 sorgenti modificati).
+  - [x] tranche 5: host, renderer, controlli condivisi e template residui (71 moduli, 3185 righe prima; 13 sorgenti modificati).
 
 La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
 
@@ -915,9 +916,9 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 | `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 77 | diviso (prima 908) |
 | `spread-sheets-designer/lib/dialogs/localize-format-input.ts` | 111 | eccezione motivata — tipi del contratto cultura aggiunti in STD-09, parser unico |
 | `spread-sheets-designer/lib/dialogs/number-format.ts` | 6 | diviso (prima 252) |
-| `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx` | 102 | eccezione motivata — dispatch, 20 import |
+| `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx` | 103 | eccezione motivata — dispatch, 20 import |
 | `spread-sheets-designer/lib/dialogs/style-bridge.ts` | 41 | diviso (prima 151) |
-| `spread-sheets-designer/lib/dialogs/templates.ts` | 77 | diviso (prima 272) |
+| `spread-sheets-designer/lib/dialogs/templates.ts` | 78 | diviso (prima 272) |
 | `spread-sheets-designer/lib/find.ts` | 247 | assegnato a designer2 |
 | `spread-sheets-designer/lib/formula-bar.tsx` | 345 | assegnato a designer3 |
 | `spread-sheets-designer/lib/function-library.ts` | 575 | assegnato a designer2 |
@@ -1014,6 +1015,18 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 - Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (151,94 s; warning canvas jsdom noto); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (10,10 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate ripristinate da HEAD, escluse dal commit (risposta 13c).
 - Inventario da wc -l invariato nei massimi: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102 (eccezioni STD-07 già motivate); PaddingTab e FindDialog 95. Nessun nuovo file oltre 100 righe.
 - STD-09 resta [~]: 71 dei 316 moduli ancora da trattare. Prefissi auditati in questa tranche (52 moduli, oltre ai gruppi precedenti): `Barcode|barcode-|Hyperlink|hyperlink-|MoveChart|InsertDialogs|Slicer|Page(Header|Margins|Setup|Sheet)|page-setup|header-footer|Setting|settings-|CustomList|NamedPattern|useNamedPattern|culture-display|cell-differs|ColorCombo|ColorSpectrum|MoreColors|TabColor|hsl-channels|Function|InsertFunction|function-|NameManager|name-manager|name-box|useNameManager`. Prossima tranche: host dei dialoghi, renderer, controlli condivisi e template residui; continuare nel solo perimetro della risposta 18.
+
+### STD-09 — tranche 5 [x]
+
+- Perimetro: i 71 moduli residui (3185 righe), individuati sottraendo ai 316 moduli dei dialoghi i prefissi registrati nelle tranche 1–4. Host, renderer, Find/Replace, validation, sparklines, controlli condivisi e template residui. Audit AST: 22 cast, 0 any espliciti, 7 ternari direttamente annidati. Eliminare i cast ridondanti, motivare quelli necessari e sciogliere i ternari mantenendo API e comportamento. Baseline 168 file / 1285 test; nessuna modifica ai test. CSS generati già modificati all'avvio, da ripristinare dopo le verifiche (risposta 13c).
+
+- Rimossi i due cast const ridondanti nella generazione dei template di dimensionamento; sostituito il cast a never con l'intersezione del draft Select Data e del record dinamico. Motivati i cast residui dei payload dei template, degli elementi DOM e delle proprietà dinamiche; i sette ternari annidati sono diventati rami espliciti per le etichette combo e validation, con identica precedenza, fallback e ordine di valutazione. Nessuna modifica a test, barrel pubblico, API o changelog.
+- Audit AST prima → dopo: 22 → 20 cast (tutti motivati), 0 → 0 any espliciti, 7 → 0 ternari direttamente annidati; 71 moduli / 3185 → 3218 righe, 13 sorgenti modificati. Transpile TypeScript temporaneo senza commenti: 11/13 JS identici; nei due residui differiscono solo i rami esplicitati. 238 confronti prima/dopo dei risultati e dell'ordine di risoluzione delle etichette con draft, operatori e risorse differenti identici. Audit conclusivo dei 316 moduli dei dialoghi: zero any espliciti, zero ternari direttamente annidati, 102 cast motivati nelle cinque tranche; nessun file residuo da trattare.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (168,54 s; messaggi canvas jsdom noti); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,80 s); `npm run lint` 0; `git diff --check` 0. Core non modificato; CSS generati ripristinati da HEAD ed esclusi dal commit (risposta 13c).
+- Inventario da wc -l: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate 103 (un commento in più, eccezione dispatch invariata), CellButtonTab 102; ComponentRenderer 97, PaddingTab e FindDialog 95. Nessun nuovo file oltre 100 righe.
+- STD-09 [x]. Tutti gli item assegnati alla traccia sono conclusi; i punti di integrazione già riportati nelle richieste sottostanti restano in carico al supervisore e alle altre tracce come da risposte 8–18.
+
+STATO: TRACCIA COMPLETATA
 
 ## Richieste al supervisore
 

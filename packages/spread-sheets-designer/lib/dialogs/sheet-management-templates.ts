@@ -39,7 +39,7 @@ export const unhideSheetTemplate: IDialogTemplate = {
   content: [text(sr('unhideSheets')), { type: 'UnhideSheetList' }],
 };
 
-export const sizeTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map((axis) => ({
+export const sizeTemplates: IDialogTemplate[] = ['Row', 'Column'].map((axis) => ({
   templateName: axis === 'Row' ? TemplateNames.RowHeightDialogTemplate : TemplateNames.ColumnWidthDialogTemplate,
   title: axis === 'Row' ? sr('rowHeight') : sr('columnWidth'), modal: true,
   content: [row([text(axis === 'Row' ? sr('rowHeightColon') : sr('columnWidthColon'), 'gc-dialog-label'), {
@@ -50,7 +50,7 @@ export const sizeTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map
 
 /* TASK 68: the trial's Standard Height / Standard Width dialogs (commands
  * `defaultRowHeight` / `defaultColumnWidth`) — one labelled editor each. */
-export const standardTemplates: IDialogTemplate[] = (['Row', 'Column'] as const).map((axis) => ({
+export const standardTemplates: IDialogTemplate[] = ['Row', 'Column'].map((axis) => ({
   templateName: axis === 'Row'
     ? TemplateNames.DefaultRowHeightDialogTemplate ?? 'defaultRowHeightDialogTemplate'
     : TemplateNames.DefaultColumnWidthDialogTemplate ?? 'defaultColumnWidthDialogTemplate',
