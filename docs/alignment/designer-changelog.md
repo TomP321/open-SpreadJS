@@ -339,3 +339,15 @@
   Restano il template `tabColorDialog`, i binding `red`, `green`, `blue`
   (stringhe per edit manuale, numeri per il picker), `pickerSelected`,
   i valori vuoti e i nomi accessibili. Nessuna migrazione consumer.
+
+- **Changed (STD-05, tranche 1):** le shell dei dialoghi standard, modeless e sheet
+  usano i token Ant Design effettivamente presenti nel proprio albero (anche per
+  le variabili CSS del contenuto legacy); i titoli lunghi sono troncabili, le azioni
+  e le schede possono andare a capo, i contenitori non eccedono la viewport.
+  Prima: colori del body determinati da `Designer.setTheme(...)` e dal foglio CSS
+  storico. Dopo: nelle shell React sotto un `ConfigProvider theme={{ token: {
+  colorPrimary: '#2457ab', fontSize: 17 } }}` il body segue il provider, senza
+  riscrivere i token del workbook/host. Firme API e modello tastiera invariati;
+  `setTheme/getTheme` restano per le parti legacy. La propagazione del provider
+  dal consumer al Designer costruito in una root React separata è un intervento
+  di integrazione ancora da completare con la traccia wrappers.

@@ -1,5 +1,6 @@
-import { Flex, Modal, type ModalProps } from 'antd';
+import { Flex, Modal, Typography, theme, type ModalProps } from 'antd';
 import { useCallback, useId, type FC, type KeyboardEventHandler, type PointerEventHandler, type RefObject } from 'react';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { focusDialogBody } from './focus-dialog-body.ts';
 
 interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
@@ -20,6 +21,8 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   onPointerDown, onPointerMove, onPointerUp, footer, children,
 }) => {
   const titleId = useId();
+  const surfaceStyle = useDialogSurfaceStyle();
+  const { token } = theme.useToken();
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
@@ -44,10 +47,13 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   return (
     <Modal open centered destroyOnHidden getContainer={false} width="fit-content"
       className="gc-designer-modal"
+      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }}
       classNames={{ mask: 'gc-designer-modal-mask' }}
-      title={<Flex className="gc-dialog-drag-handle"
+      title={<Flex className="gc-dialog-drag-handle" style={{ minWidth: 0 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>{title}</Flex>}
+        onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <Typography.Text strong ellipsis={{ tooltip: title }}>{title}</Typography.Text>
+      </Flex>}
       keyboard={false}
       scrollLock={false}
       focusable={{ trap: false, focusTriggerAfterClose: false }}
@@ -60,7 +66,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       zIndex={2000}
       footer={footer || null}
     >
-      <div className="gc-designer-dialog gc-dialog-template-body" data-template={name} data-active-tab={activeTab}>
+      <div className="gc-designer-dialog gc-dialog-template-body gc-dialog-token-surface" style={surfaceStyle} data-template={name} data-active-tab={activeTab}>
         {children}
       </div>
     </Modal>

@@ -58,3 +58,12 @@
 - STD-04, tranche 40 — `lib/dialogs/TabColorEditor.tsx`, `ColorSpectrum.tsx`: Input Ant Design con type=number (non InputNumber) conserva il binding della stringa digitata, il vuoto e i limiti nativi; Slider Ant Design conserva il lightness indipendente e il Tab stop a -1. Lo spettro H/S bidimensionale è una gallery disegnata (B5): il ColorPicker integrato ha coordinate di saturazione/valore e non mantiene la selezione H/S indipendente dalla luminosità. Spettro, gradiente della rail e swatch sono dati del colore selezionato, non un tema UI; l'altezza dello slider segue quella della gallery. Bordi, raggi, campi e spaziatura provengono dai token Ant Design.
 
 - STD-04, tranche 41 — `lib/dialogs/custom-widgets.tsx`, `radio-name-context.ts`, `TemplateRadio.tsx`: il gruppo semantico conserva il name nativo condiviso senza imporre uno stato Radio.Group ai binding indipendenti dei template. Le quattro implementazioni legacy, precedentemente usate ormai solo dai test, sono ricondotte ai controlli Ant Design (alias DialogCombo/PageSetupSpinner, adapter TemplateRadio e Checkbox). Rimangono gli editor clipboard invisibili/parcheggiati e l'input file tecnico di FormatDialog (non controlli esposti all'utente), le gallery disegnate di chart/pattern/gradient/border/color, canvas e dial SVG (B5). `app.tsx` è il contenitore della shell e `sheet-area.tsx` l'host DOM del motore canvas, senza controlli HTML da convertire. Le regole CSS legacy ancora oggetto di pin visuali e il layout dei contenitori saranno trattati in STD-05, nei soli file assegnati; nessun CSS di designer3 modificato.
+
+- STD-05, tranche 1 — `lib/styles.css`, `lib/theme-default.ts`, `lib/designer.ts`:
+  il tema storico e la API `setTheme/getTheme` restano per la shell non ancora
+  allineata, incluse le parti assegnate a designer3; le variabili legacy nelle
+  superfici dei dialoghi standard/modeless/sheet sono invece derivate localmente
+  dai token Ant Design. La palette wildcard dark è circoscritta ai frame non
+  migrati. Non rimuovere CSS condiviso con pivot-dialogs prima dell'integrazione.
+  Le misure specifiche dei layout interni e i colori hardcoded residui sono
+  lavoro STD-05 ancora da fare, non eccezioni definitive.

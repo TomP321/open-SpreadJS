@@ -361,3 +361,17 @@ test, setup, scenario, soglia o gate modificato.
 
 Nessuna asserzione sul workbook, gate, soglia o setup modificata. I pin
 CSS residui non dipendenti dal markup migrato restano per STD-05.
+
+## STD-05 — tranche 1
+
+- Nuovo `test/dialog-theme.test.ts`, tre prove DOM parametrizzate sulle shell
+  standard, modeless, sheet: verifica token colore/superficie/font del
+  ConfigProvider, margine responsive, aggiornamento con darkAlgorithm senza
+  sostituzione del contenuto, isolamento dai token/attributo tema dell'host
+  e callback di chiusura. Nessuna prova preesistente modificata.
+- `task148-dialog-frame.test.ts`, «pointerdown+move on the header switches the
+  dialog to explicit left/top and follows 1:1»: nel mirato iniziale passavano
+  gli assert di drag (coordinate), non il pin CSS esatto
+  `.gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }`
+  (era stato aggiunto min-width nella stessa regola); conservata la regola
+  e applicata separatamente la misura al Flex, senza cambiare l'asserzione.

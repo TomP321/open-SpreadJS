@@ -1,5 +1,6 @@
-import { Button, Flex, Modal } from 'antd';
+import { Button, Flex, Modal, theme } from 'antd';
 import { useCallback, type FC, type KeyboardEventHandler, type ReactNode, type RefObject } from 'react';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { resolveText } from '../resolve.ts';
 import type { IComponentDialogButtonOption } from '../types.ts';
 
@@ -19,6 +20,8 @@ interface SheetDialogFrameProps {
 export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
   title, name, resources, dialogRef, onKeyDown, onCancel, buttons, onButtonClick, children,
 }) => {
+  const surfaceStyle = useDialogSurfaceStyle();
+  const { token } = theme.useToken();
   const closeLabel = resolveText('${res.close}', resources) || 'Close';
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]')
@@ -51,6 +54,7 @@ export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
   return (
     <Modal open centered destroyOnHidden getContainer={false}
       className="gc-designer-sheet-dialog"
+      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }}
       title={title}
       keyboard={false}
       scrollLock={false}
@@ -67,7 +71,7 @@ export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
         <Flex gap="small" wrap>{buttons.filter(isConfirmation).map(renderButton)}</Flex>
       </Flex> : null}
     >
-      {children}
+      <div className="gc-dialog-token-surface" style={surfaceStyle}>{children}</div>
     </Modal>
   );
 };

@@ -3113,14 +3113,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-backstage-action:hover { background: var(--sjs-color-background-hover); }
 
 /* Dialogs ------------------------------------------------------------------- */
-/* Dialog text wildcard (the biggest single lever): every dialog-template block in the stylesheet
- * was tuned against the official LIGHT page with hardcoded near-black labels
- * (~184 `#242424`/`rgb(36,36,36)` rules); the official dark page flips them all to its
- * #ffffff foreground while keeping the token-driven fills. Specificity (0,3,0) beats the
- * two-class template rules, dynamic inline styles (cell-style previews, selected font colours)
- * still win over this rule because they are inline. */
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog,
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog * { color: var(--sjs-color-foreground); }
+/* Legacy non-migrated frames keep the historical dark palette until their
+ * own migration. Ant Design surfaces inherit their consumer theme instead. */
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog:where(:not(.gc-dialog-token-surface)),
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog:where(:not(.gc-dialog-token-surface)) * { color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay { background: rgba(20, 20, 20, .3); } /* nested overlay keeps rgba; sibling overlay (TASK 148) gets opaque colour + opacity .3 at the end of this file */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; } /* TASK 148: the trial's close BUTTON computes color #000 in both themes; the light glyph in dark mode comes from the SVG stroke below. */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close:hover { background: var(--sjs-color-background-hover); }
@@ -4609,9 +4605,12 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
   position: static !important; inset: auto !important; margin: 0 !important;
   max-width: 100% !important; border: 0; background: transparent;
   box-shadow: none !important; border-radius: 0;
+  min-width: 0; overflow: auto;
 }
 :is(.gc-designer-modal, .gc-designer-modeless) .gc-designer-dialog.gc-dialog-template-body::before { display: none; }
 .gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }
+.gc-dialog-token-surface { min-width: 0; max-width: 100%; overflow: auto; }
+.gc-dialog-token-surface :is(button, input, select, textarea) { font-family: inherit; }
 
 /* The modeless Card occupies only its own bounds and leaves the workbook interactive. */
 .gc-designer-modeless {
