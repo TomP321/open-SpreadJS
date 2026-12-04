@@ -115,6 +115,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z (ad esempio sheet-cells, sheet-common e sheet-layout). Restano 10 file da trattare. Nessuna nuova richiesta al supervisore.
 
+- [x] 8 – celle, tipi comuni e layout del foglio: `sheet-cells.ts`, `sheet-common.ts`, `sheet-layout.ts` (1.651 righe). Separare accesso/scrittura valori, formule e coda calc, binding, eventi, protezione, dirty tracking, storage, tipi e guardie comuni, geometria, visibilità e auto-fit. Conservare i punti di import originari e spostare i corpi interi (nessuna nuova indirezione o allocazione per cella). Baseline: tranche 7 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255). Nessuna modifica ai test/API.
+
+  - Esito: i tre moduli originari (1.177/167/307 righe) diventano 54/14/13 righe; 42 moduli interni estratti (45 sorgenti toccati), 1.858 righe finali. Separati testo, formule e coda calc, eventi calcolo/cella/asse, array, origine dati e colonne bound, hyperlink, espansione tabelle, nomi e protezione, dirty tracking, lettura/scrittura valori, storage sparso, paint/calc service, configurazione, range e introspezione; guardie, eventi compositi, tipi e batching condivisi; dimensioni, span, frozen panes, auto-fit, visibilità e rettangoli. Tutti i moduli estratti ≤75 righe; nessuna nuova eccezione.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 90/14/18 export nello stesso ordine, tutte le 91/14/19 dichiarazioni originali (incluse funzioni interne, class Batching, tipi e costante della coda) testualmente identiche salvo i percorsi di import relativi. Conservati i corpi interi e le chiamate esistenti nei percorsi caldi, accessi diretti alla cache e al CellStore, loop sparsi, soglia bulk e ordine delle notifiche. Nessuna nuova allocazione o chiamata per cella. Nessuna modifica al barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con gruppo coerente dei sette file P–Z ancora da trattare (ad esempio sheet-print, sheet-selection e sheet-shifts). Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -137,9 +152,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `report/report.ts` | 375 | eccezione motivata |
 | `search.ts` | 28 | diviso |
 | `serialization.ts` | 10 | diviso |
-| `sheet-cells.ts` | 1177 | da fare |
-| `sheet-common.ts` | 167 | da fare |
-| `sheet-layout.ts` | 307 | da fare |
+| `sheet-cells.ts` | 54 | diviso |
+| `sheet-common.ts` | 14 | diviso |
+| `sheet-layout.ts` | 13 | diviso |
 | `sheet-print.ts` | 256 | da fare |
 | `sheet-selection.ts` | 287 | da fare |
 | `sheet-serialization.ts` | 47 | diviso |
