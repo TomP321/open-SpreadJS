@@ -23,35 +23,6 @@ export default () => (
 Drop-in alias: `{ "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
 Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1), Ant Design (^6.7.2), dayjs (^1.11.23), and the spreadsheet core.
 
-## Programmatic access (functional components)
-
-The JSX composition and existing props (including `workbookInitialized`) are unchanged.
-The wrapper is now a function component, not a React class; do not construct it with
-`new SpreadSheets(props)` or keep a ref to the wrapper class. To access the underlying
-workbook, use the initializer as before or share the live workbook with descendants:
-
-```tsx
-import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@opensheets/spread-sheets-react';
-
-function WorkbookConsumer() {
-  const workbook = useSpreadSheets();
-  return <button disabled={!workbook} onClick={() => workbook?.refresh()}>Refresh</button>;
-}
-
-export function Spreadsheet() {
-  return (
-    <SpreadSheetsProvider>
-      <SpreadSheets><Worksheet name="Data" /></SpreadSheets>
-      <WorkbookConsumer />
-    </SpreadSheetsProvider>
-  );
-}
-```
-
-One host per provider. The hook (and exported `SpreadSheetsContext`) exposes the live
-workbook or null before initialization/after unmount. The hook throws outside a
-provider; a standalone `<SpreadSheets />` still works. Cell edits do not update the context.
-
 ## Script tags (no bundler)
 
 Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.
