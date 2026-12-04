@@ -1,0 +1,82 @@
+import { PivotTableStyle } from './theme-style.ts';
+import { SLOT_NAMES, SIZE_NAMES, type SlotName, type SizeName, type PivotStyleJSON } from './theme-model.ts';
+import { themeStyleSlots } from './theme-style-slots.ts';
+import { themeSizeSlots } from './theme-size-slots.ts';
+
+/**
+ * A pivot theme: named container with the public slot accessors. Getter when
+ * called without an argument, setter (chainable) with one.
+ */
+export class PivotTableTheme {
+  private values = new Map<string, PivotTableStyle | number | string>();
+
+  constructor() { /* plain container, like the trial */ }
+
+  name(): string;
+  name(value: string): this;
+  name(value?: string): unknown {
+    if (value === undefined) return String(this.values.get('name') ?? '');
+    this.values.set('name', String(value));
+    return this;
+  }
+
+  _slot(slot: SlotName, value?: PivotTableStyle): unknown {
+    if (value === undefined) return this.values.get(slot);
+    this.values.set(slot, value);
+    return this;
+  }
+
+  _size(slot: SizeName, value?: number): unknown {
+    if (value === undefined) return this.values.get(slot);
+    this.values.set(slot, Number(value));
+    return this;
+  }
+
+  toJSON(): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    const name = this.values.get('name');
+    if (name !== undefined) out.name = name;
+    for (const slot of SLOT_NAMES) {
+      const style = this.values.get(slot);
+      if (style instanceof PivotTableStyle) out[slot] = style._toJSON();
+    }
+    for (const slot of SIZE_NAMES) {
+      const size = this.values.get(slot);
+      if (size !== undefined) out[slot] = size;
+    }
+    return out;
+  }
+
+  fromJSON(data: Record<string, unknown>): void {
+    this.values.clear();
+    if (!data || typeof data !== 'object') return;
+    for (const [key, value] of Object.entries(data)) {
+      if (key === 'name') this.values.set('name', String(value));
+      else if ((SLOT_NAMES as readonly string[]).includes(key) && value && typeof value === 'object') {
+        const style = PivotTableStyle._fromJSON(value as PivotStyleJSON);
+        if (style) this.values.set(key, style);
+      }
+      else if ((SIZE_NAMES as readonly string[]).includes(key) && typeof value === 'number') this.values.set(key, value);
+    }
+  }
+
+  /** Slot lookup used by the layout writer. */
+  _get(slot: string): unknown {
+    return this.values.get(slot);
+  }
+
+}
+
+const tail = {
+  _style(slot: string): PivotTableStyle | undefined {
+    const value = this.values.get(slot);
+    return value instanceof PivotTableStyle ? value : undefined;
+  }
+} satisfies ThisType<{ values: Map<string, PivotTableStyle | number | string> }>;
+
+// Install the slot accessors in the original order with class method descriptors.
+for (const methods of [themeStyleSlots, themeSizeSlots, tail]) {
+  const descriptors = Object.getOwnPropertyDescriptors(methods);
+  for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+  Object.defineProperties(PivotTableTheme.prototype, descriptors);
+}

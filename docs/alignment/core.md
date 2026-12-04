@@ -227,9 +227,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 13, dopo dalle suite finali; nessun retry necessario, nessun server avviato.
   - Prossima sessione: continuare STD-07 sui 5 file rimasti (`interaction.ts`, `pivot/{interaction,panel,pivot-table,theme}.ts`). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 15 – interfaccia pivot, pannello campi e temi (`pivot/{interaction,panel,theme}.ts`, 1.352 righe iniziali). Gruppo coerente di tre moduli UI/stile; separare hit test, dropdown e sottomenù, sezioni e stili del pannello, serializzazione e accessor dei temi. Mantenere i punti di ingresso e le firme, l’ordine del DOM e dei descrittori; nessuna modifica a test, barrel pubblico, configurazioni o file core2/core3. Il gruppo è leggermente sotto la dimensione indicativa per non anticipare il monolite `pivot-table.ts` (3.146 righe). Baseline tranche 14: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli originali mantenuti come punti di ingresso e 29 moduli interni estratti (32 file sorgente, 1.546 righe finali, massimo 100 righe). Separati hit test, selezione campo, filtri/sort e sottomenù, lista valori e pulsanti; CSS, stato e sezioni del pannello (campi, aree, viste e layout differito); parsing font, conversione colore, serializzazione stile, slot e gestione temi custom. I metodi estratti del pannello e dei temi sono installati una sola volta sui prototipi, con descrittori di classe e ordine originale; le firme pubbliche e gli overload dei temi sono preservati tramite estensione dei tipi. Nessuna nuova allocazione per cella, nessun cambio visibile al consumer o voce changelog; barrel pubblico, test, soglie, configurazioni e file core2/core3 invariati. Nessuna nuova eccezione.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche: 97 corpi di funzione/metodo identici su 99; i due variati sono `openPivotFilterDropdown` (estrazione menu, lista e pulsanti in blocchi contigui) e `render` del pannello (accesso strutturale commentato al registro statico privato, mantenuto sulla stessa classe). Il typecheck preliminare ha indicato un export interno mancante, corretto prima della prima build. Prima variante: build, typecheck, core, Designer, compat e suite mirata verdi; lint ha segnalato la fusione classe/interfaccia nei due file tema. Spostate le sole dichiarazioni di estensione dei tipi nei moduli estratti (come per CalcEngine), senza cambiare i corpi eseguibili o sopprimere regole; ripetuti tutti i gate.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 14, dopo dalle suite finali. Nessun retry di test necessario; nessun server avviato.
+  - Prossima sessione: continuare STD-07 su uno dei 2 file rimasti (`interaction.ts` 3.669 righe o `pivot/pivot-table.ts` 3.146 righe). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 61 divisi, 5 sopra 100 righe da fare, 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 2 sopra 100 righe da fare, 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -391,12 +406,12 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `pivot/engine.ts` | 13 | diviso |
 | `pivot/grouping.ts` | 18 | diviso |
 | `pivot/hooks.ts` | 24 | diviso |
-| `pivot/interaction.ts` | 408 | da fare |
+| `pivot/interaction.ts` | 61 | diviso |
 | `pivot/manager.ts` | 96 | diviso |
-| `pivot/panel.ts` | 517 | da fare |
+| `pivot/panel.ts` | 12 | diviso |
 | `pivot/pivot-table.ts` | 3146 | da fare |
 | `pivot/source.ts` | 9 | diviso |
-| `pivot/theme.ts` | 427 | da fare |
+| `pivot/theme.ts` | 12 | diviso |
 | `pivot/types.ts` | 13 | diviso |
 | `primitives.ts` | 29 | diviso |
 | `print-doc.ts` | 892 | assegnato a core3 |
