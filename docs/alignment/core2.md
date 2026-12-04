@@ -113,6 +113,21 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 63 file >100 righe complessivi, 61 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
 
+- [x] Tranche 8 — sparkline: `features/sparkline-draw.ts` (712), `sparkline-ex.ts` (780), `sparklines.ts` (222): 1.714 righe iniziali. Separare disegno per famiglia, accesso agli argomenti, statistiche, validazione, record dei valori, registro delle funzioni e modello classico. Mantenere i tre entry point, firme, ordine di registrazione e prototipi. Baseline tranche 7: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 3 entry point conservati e 42 moduli interni estratti (45 file sorgente, 1.866 righe finali; massimo 90 righe). Separati i renderer canvas per famiglia, la geometria e le opzioni, il modello classico/setting, la gestione worksheet e la pittura di valori formula; per SparklineEx separati argomenti, statistiche, validatori, record per famiglie di grafici, funzioni calc, membri e wiring ES5, classi built-in e registrazioni.
+  - Verifica AST: 51 nomi esportati invariati nei tre entry point (2 + 35 + 14); 136 dichiarazioni/istruzioni top-level identiche salvo modificatore export. Le 22 proprietà del registro privato RECORDERS sono estratte per famiglia con espressioni identiche e riaggregate nello stesso ordine; creazione delle funzioni di serie e dei prototipi conservata, nessuna allocazione nuova per cella. Nessun cambio al barrel pubblico, test (inclusi import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/sparklines-ex.test.ts test/task116-sparklines.test.ts test/task101-sparklines.test.ts`: exit 0; 6 file / 110 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 60 file >100 righe complessivi, 58 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -184,9 +199,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/slicers/table-data.ts` | 186 | da fare |
 | `features/slicers/timeline-view.ts` | 658 | da fare |
 | `features/slicers/view.ts` | 425 | da fare |
-| `features/sparkline-draw.ts` | 712 | da fare |
-| `features/sparkline-ex.ts` | 780 | da fare |
-| `features/sparklines.ts` | 222 | da fare |
+| `features/sparkline-draw.ts` | 712 → 8 | diviso |
+| `features/sparkline-ex.ts` | 780 → 21 | diviso |
+| `features/sparklines.ts` | 222 → 7 | diviso |
 | `features/table-ops.ts` | 294 | da fare |
 | `features/table-style.ts` | 422 | da fare |
 | `features/table-theme-dark.ts` | 585 | da fare |
