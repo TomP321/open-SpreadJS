@@ -30,6 +30,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 23: liste elementi dei dialoghi New Table Style e New Pivot Table Style (Listy Ant Design).
   - [x] tranche 24: editor Reference di Go To e Step/Stop di Series (Input Ant Design).
   - [x] tranche 25: gruppi radio e checkbox Trend del dialogo Series (Ant Design).
+  - [x] tranche 26: quattro checkbox filtro Go To Special (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -345,6 +346,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati: `series-choice-controls.test.ts`, `specialized-dialog-inputs.test.ts`, `task64-dialogs.test.ts`, `task148-dialog-frame.test.ts`, `task121-keyboard.test.ts`: 5 file / 80 test, exit 0. Due nuove prove DOM verificano nomi, ordine, selezione, Tab stop, frecce con wrap locale, Space/Enter, Date unit disabled e toggling Trend. Una sola sostituzione del selettore DOM Trend (ruolo implicito dell'input nativo); tutte le asserzioni precedenti e il setup restano intatti.
 - Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (128 file / 1116 test → 129 / 1118, 104.41s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, versioni, tooling e drop-in invariati; nessun server.
 - STD-04 resta [~]: prossime tranche Select, altre UI specializzate/generiche, tab, ribbon/pannelli. `GoToDialogs.tsx` 839 → 841 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5345, Designer resources.ts 3638 (dati), ribbon/menus.tsx 3469, risorse IT resources.ts 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557. STD-07 non iniziato.
+
+### STD-04 — tranche 26, 2026-12-04 [x]
+
+- Base `20f9a79`, ramo `align/designer`, working tree pulito; baseline Designer 129 file / 1118 test. Nessuna nuova risposta del supervisore.
+- Perimetro: quattro checkbox Numbers/Text/Logicals/Errors di Go To Special con Checkbox Ant Design e wrapper Flex, riusando il modello di Trend. Conservare ordine, etichette, valori, abilitazione esclusiva con Constants/Formulas, Tab stop del wrapper anche se disabilitato, input a -1, Space/Enter e click singolo. Rimuovere solo le regole di aspetto specifiche delle quattro checkbox; mantenere layout del filtro e tutti i radio. B5.2: sostituire esclusivamente i pin CSS delle checkbox migrate con prove DOM di ruolo/nome e comportamento; lasciare intatte tutte le altre asserzioni. Nessun cambio a query, selezione del foglio, API, designer2 o tooling. Gate sequenziali Designer e lint root.
+
+- Condiviso `RowCheckbox` (30 righe) tra Go To Special e SeriesTrendCheckbox (13), mantenendo il focus sulla riga anche da disabled. Checkbox nativo con nome accessibile, stato e tabIndex=-1; Space/Enter e click conservano il binding booleano e il blocco quando disabilitato. Rimossi i selettori di aspetto legacy delle quattro checkbox; restano layout e radio del gruppo. Tre CSS pubblicabili OpenSheets rigenerati dal finalize. Changelog ed eccezioni aggiornati.
+- Mirati: `goto-special-filters.test.ts`, `series-choice-controls.test.ts`, `task148-dialog-frame.test.ts` e `task64-dialogs.test.ts`: prima 62/63 per doppio createRoot nel nuovo rimontaggio di task148 (NotFoundError); corretto il cleanup della nuova fixture, retry 4 file / 63 test, exit 0. Una nuova prova DOM copre ordine, valore, click, callback singole, Space/Enter, focus e abilitazione dei quattro filtri. Solo due pin CSS del controllo sostituito diventano verifiche DOM di nomi, availability e Tab stop (B5.2); tutte le altre asserzioni e il setup intatti. Ledger aggiornato.
+- Gate sequenziali finali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client di antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (129 file / 1118 test → 130 / 1119, 109.59s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, moduli designer2, versioni, drop-in e tooling invariati; nessun server.
+- STD-04 resta [~]: radio Go To Special, Select generici/specializzati, altri controlli e ribbon/pannelli da migrare nelle prossime tranche. `GoToDialogs.tsx` 841 → 833 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5324, Designer resources.ts 3638 (dati), ribbon/menus.tsx 3469, risorse IT resources.ts 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

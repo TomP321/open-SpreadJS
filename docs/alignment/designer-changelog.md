@@ -210,3 +210,10 @@
   invariati l'ordine dei Tab stop, le frecce/Space, la disponibilità delle
   unità solo con Type Date e la disabilitazione degli editor con Trend.
   Nessuna migrazione dell'API, del template o del comando.
+
+- **Changed (STD-04):** i filtri Numbers, Text, Logicals ed Errors di
+  Go To Special passano dalle checkbox custom a Checkbox Ant Design,
+  ereditando il tema del consumer. I binding `numbers`, `text`,
+  `logicals` ed `errors` restano booleani, disponibili solo con
+  Constants/Formulas; i quattro Tab stop e Space/Enter restano invariati.
+  Nessuna migrazione di API, template o comandi.

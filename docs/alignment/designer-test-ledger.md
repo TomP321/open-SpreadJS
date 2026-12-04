@@ -177,3 +177,13 @@ Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchM
 | `test/series-choice-controls.test.ts` — keeps Trend on a single row Tab stop with Space, Enter and click toggling | La prova precedente copriva solo il click Trend e gli editor | Nuova prova per nome accessibile, focus sul wrapper, input a tabindex=-1, Space/Enter e click con callback singola | Copertura aggiuntiva delle interazioni senza cambiare le aspettative precedenti. |
 
 Nessun altro test o setup modificato.
+
+## STD-04 — tranche 26 (checkbox filtro Go To Special)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — the 16x19 check-box box is NOT pointer-cursor and keeps the #242424 foreground colour | Pin CSS `.gc-goto-check { cursor: default; }` | Montaggio del dialogo con Notes, ruolo checkbox nativo, quattro nomi accessibili in ordine e stato disabled; altri pin dei widget legacy invariati | B5.2: il cursore della checkbox migrata segue Ant Design, mentre semantica e disponibilità dei filtri restano verificabili. |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Pin altezza 20px del controllo `.gc-goto-check` | Dopo le asserzioni preesistenti, rimontaggio del dialogo con Constants; quattro checkbox per nome, abilitazione, tabIndex=-1 del controllo e wrapper a tabindex=0; tutte le altre asserzioni invariate | B5.2: la misura del widget non è più il contratto, i Tab stop sì. |
+| `test/goto-special-filters.test.ts` — preserves disabled row Tab stops, localized labels, bindings and keyboard/click activation | Nessuna prova DOM dedicata a tutti e quattro i filtri | Nuova prova di ordine/nome, quattro wrapper focalizzabili anche se disabilitati, nessuna callback da disabled, Space/Enter, click input/label e callback singole, valori booleani conservati passando da Constants a Formulas e Blanks | Copertura aggiuntiva del comportamento preesistente. |
+
+Nessun altro test o setup modificato. Prima esecuzione mirata: 62/63, errore del nuovo rimontaggio (due createRoot sullo stesso container); corretto il solo cleanup del nuovo montaggio, retry 63/63. Nessuna asserzione comportamentale indebolita.

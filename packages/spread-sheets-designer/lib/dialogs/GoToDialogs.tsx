@@ -25,11 +25,12 @@ import { internals, recordView, type Worksheet } from '../core-internals.ts';
 import type { Bounds } from '../data-engine.ts';
 import { currentRegion } from '../data-engine.ts';
 import { definedNames } from '../defined-names.ts';
-import { CustomCheckbox, CustomRadio , CustomRadioGroup } from './custom-widgets.tsx';
+import { CustomRadio , CustomRadioGroup } from './custom-widgets.tsx';
 import { T } from './t.ts';
 import { SeriesValueFields } from './SeriesValueFields.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { SeriesTrendCheckbox } from './SeriesTrendCheckbox.tsx';
+import { RowCheckbox } from './RowCheckbox.tsx';
 
 /* ------------------------------------------------------- shared helpers -- */
 
@@ -513,15 +514,6 @@ export function SpecialRadio({ checked, disabled, label, onClick }: {
   return <CustomRadio label={label} checked={checked} disabled={disabled} onChange={onClick} className="gc-goto-radio" />;
 }
 
-/** One custom checkbox of the Go To Special dialog.
- * TASK 148: on the trial this is the same `div[role=checkbox]` 16x19 box (tabIndex -1, label
- * outside the role element) as everywhere else in the Designer — delegate to CustomCheckbox. */
-function SpecialCheck({ checked, disabled, label, onChange }: {
-  checked: boolean; disabled?: boolean; label: string; onChange: (value: boolean) => void;
-}): React.ReactElement {
-  return <CustomCheckbox label={label} checked={checked} disabled={disabled} onChange={onChange} className="gc-goto-check" tabStop />;
-}
-
 /** Go To: the names list (click fills the reference editor) plus the editor. */
 interface GoToBodyProps {
   designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void;
@@ -588,10 +580,10 @@ export function GoToSpecialBody({ data, update }: {
             {radio('formulas', T('formulas', 'Formulas'))}
             </CustomRadioGroup>
             <div className={`gc-goto-filters${filtersOn ? '' : ' disabled'}`}>
-              <SpecialCheck label={T('numbers', 'Numbers')} checked={data.numbers !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('numbers', value)} />
-              <SpecialCheck label={T('text', 'Text')} checked={data.text !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('text', value)} />
-              <SpecialCheck label={T('logicals', 'Logicals')} checked={data.logicals !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('logicals', value)} />
-              <SpecialCheck label={T('errors', 'Errors')} checked={data.errors !== false} disabled={!isConstants && !isFormulas} onChange={(value) => update('errors', value)} />
+              <RowCheckbox label={T('numbers', 'Numbers')} checked={data.numbers !== false} disabled={!filtersOn} onChange={(value) => update('numbers', value)} />
+              <RowCheckbox label={T('text', 'Text')} checked={data.text !== false} disabled={!filtersOn} onChange={(value) => update('text', value)} />
+              <RowCheckbox label={T('logicals', 'Logicals')} checked={data.logicals !== false} disabled={!filtersOn} onChange={(value) => update('logicals', value)} />
+              <RowCheckbox label={T('errors', 'Errors')} checked={data.errors !== false} disabled={!filtersOn} onChange={(value) => update('errors', value)} />
             </div>
             <CustomRadioGroup className="gc-gs-g2">
             {radio('blanks', T('blanks', 'Blanks'))}

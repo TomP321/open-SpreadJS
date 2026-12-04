@@ -2635,15 +2635,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-goto-radio { display: flex; align-items: center; gap: 6px; min-height: 16px; font-size: 12px; cursor: pointer; user-select: none; }
 .gc-goto-radio-dot { width: 12px; height: 12px; flex: 0 0 auto; border: 1px solid #7a7a7a; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
 .gc-goto-radio.checked .gc-goto-radio-dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1f1f1f; }
-.gc-goto-radio.disabled, .gc-goto-check.disabled { color: #adadad; cursor: default; }
-.gc-goto-radio.disabled .gc-goto-radio-dot, .gc-goto-check.disabled .gc-goto-check-box { border-color: #c8c8c8; background: #f6f6f6; }
+.gc-goto-radio.disabled { color: #adadad; cursor: default; }
+.gc-goto-radio.disabled .gc-goto-radio-dot { border-color: #c8c8c8; background: #f6f6f6; }
 .gc-goto-filters, .gc-goto-levels { margin: 2px 0 2px 20px; display: flex; flex-direction: column; }
 .gc-goto-filters.disabled, .gc-goto-levels.disabled { pointer-events: none; }
-.gc-goto-check { display: flex; align-items: center; gap: 6px; min-height: 18px; font-size: 12px; cursor: pointer; user-select: none; }
-.gc-goto-check-box { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid #7a7a7a; background: #fff; display: flex; align-items: center; justify-content: center; color: transparent; }
-.gc-goto-check.checked .gc-goto-check-box { color: #1f1f1f; }
-.gc-goto-check svg { display: none; }
-.gc-goto-check.checked svg { display: block; }
 
 /* Series dialog: three group boxes side by side, then Trend and step/stop (trial size: 400 x 270). */
 .gc-designer-dialog[data-template="fillSeriesDialogTemplate"] { width: 400px; height: 270px; min-height: 0; }
@@ -4322,7 +4317,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 332px; height: 333.7px; }
 .gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 340.1px; height: 321.6px; }
 .gc-goto-radio { min-height: 14px; height: 14.85px; }
-.gc-goto-check { min-height: 19px; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
 .gc-insert-table-range { width: 159px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px; }
@@ -4349,13 +4343,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-select.disabled .gc-custom-select-field { background: var(--sjs-color-background); color: var(--sjs-color-foreground); }
 .gc-custom-checkbox.disabled { color: inherit; }
 .gc-custom-radio.disabled { color: inherit; }
-.gc-goto-radio.disabled, .gc-goto-check.disabled { color: var(--sjs-color-foreground); }
-.gc-goto-radio.disabled .gc-goto-radio-dot, .gc-goto-check.disabled .gc-goto-check-box { border-color: var(--sjs-color-foreground); background: #fff; }
+.gc-goto-radio.disabled { color: var(--sjs-color-foreground); }
+.gc-goto-radio.disabled .gc-goto-radio-dot { border-color: var(--sjs-color-foreground); background: #fff; }
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field,
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { color: var(--sjs-color-foreground); background: var(--sjs-color-background); } /* TASK 148: the trial dims disabled combos via OPACITY only (measured white text); in dark the disabled combo keeps the SURFACE background (Data Validation "Data:" computes rgb(41,41,41), not #141414). */
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] [role=checkbox] { cursor: default; }
-.gc-designer-container[data-theme="dark"] .gc-goto-radio.disabled .gc-goto-radio-dot,
-.gc-designer-container[data-theme="dark"] .gc-goto-check.disabled .gc-goto-check-box { background: var(--sjs-color-background); }
+.gc-designer-container[data-theme="dark"] .gc-goto-radio.disabled .gc-goto-radio-dot { background: var(--sjs-color-background); }
 /* Dialog tabs: the trial uses NO border on the tab (h30, `padding: 0 10px`, pointer cursor); the
  * selection is the brand underline drawn inside the 30px box. */
 .gc-designer-dialog .gc-dialog-tab { border-bottom: 0; }
@@ -4493,8 +4486,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
  * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
-/* Go To Special: the trial check rows are 20px (ours 19). */
-.gc-goto-check { min-height: 20px; }
 /* Insert Hyperlink: trial rows are 24px tall with a 100px label cell (no flex gap) at margin-bottom
  * 15 — except the Link-Color row (10) — and the two-line "Visited Link Color:" cell makes that row
  * 26 tall; the tab content starts 20px under the strip. (Measured y: 45, 84, 123, 162, 196, tabs 237,
@@ -4521,9 +4512,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-checkbox { margin: 0 8px 0 0; min-height: 24px; }
 /* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
  * dialog's z-index 2000, otherwise it swallows every hover/click of the dialog beneath it): */
-/* Go To Special: the trial check rows compute cursor `default`, and the Filters block sits 7px
- * under the last radio (ours touched it). */
-.gc-goto-check { cursor: default; }
 /* TASK 148 (battery y): the trial leaves 23.8px from the last indented check (Errors 186.2) to
  * the next radio (Blanks 210.0) — 20px check row + 3.8 gap; ours had 2px. */
 .gc-goto-filters { margin-top: 6px; margin-bottom: 3.9px; }
@@ -4541,9 +4529,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Find tab panels keep their 480px column when the dialog grows for the Replace tab
  * (the trial's Option button stays at x=409 on both tabs). */
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { width: 480px; flex: 0 0 480px; }
-/* Go To Special check rows: the trial row computes `default` (our [role=checkbox] auto rule above
- * is overridden by the trial-measured default here with equal weight and a later source order). */
-.gc-designer-dialog .gc-goto-check { cursor: default; }
 /* Sort header check box: the trial's row ends 3px further left (x=636.6). */
 .gc-custom-sort-toolbar .gc-custom-checkbox { margin-right: 3px; }
 /* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
@@ -4587,9 +4572,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * input row at the trial y=73 */
 .gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group,
 .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group { padding-top: 9px; }
-
-/* Go To Special rows became the shared widgets: the trial row is 20px with the 16x19 box at +1px. */
-.gc-goto-check { height: 20px; align-items: center; padding-left: 1px; }
 
 /* Remove Duplicates: the column list rows sit at y=130 on a 20px pitch (trial), the role box at
  * x=24 inside the row; the header check aligns with the 26px buttons at y=74. */
@@ -4997,8 +4979,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * role=option); ours added listbox roles that the battery reported as extra controls. */
 /* Dark hover on the shared list rows and the CF rule rows (round-1 CSS covered the chart dialog
  * only; the generic rows read --sjs-color-background-hover = #3d3d3d automatically). */
-/* Go To Special sub-checks: the trial's rows ARE Tab stops (the walk steps radio → wrapper → …). */
-.gc-goto-check { cursor: pointer; }
 /* CF Rules Manager (measured cfManager): toolbar row y=80 (10px under the scope row), the combo
  * field sits 1px higher than ours, and the New Rule button opens focused (initialFocus). */
 .gc-cf-manager-toolbar { margin-top: 10px; }
@@ -5241,7 +5221,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: var(--sjs-color-stroke); }
 .gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
 .gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
-.gc-goto-special .gc-custom-checkbox > [role=checkbox] { cursor: default; }
 .gc-cf-editor .gc-custom-select:not(.disabled):hover > .gc-custom-select-field { border-color: var(--sjs-color-stroke-hover); }
 .gc-cf-rule-types { width: 100%; margin: 5px 0 0 0; }
 .gc-cf-rule-desc-wrap { width: 100%; margin: 4px 0 0 0; }

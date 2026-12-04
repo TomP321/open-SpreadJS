@@ -251,8 +251,12 @@ describe('visual states: cursors and check-box colours (measured with real mouse
   it('the 16x19 check-box box is NOT pointer-cursor and keeps the #242424 foreground colour', () => {
     expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
     expect(one).toContain('.gc-custom-checkbox .gc-custom-checkbox-box, .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: var(--sjs-color-foreground); }');
-    // the trial's own rows compute `default` where the widget is a plain row (Go To Special) — ours matches per template:
-    expect(one).toContain('.gc-goto-check { cursor: default; }');
+    // Go To Special now uses native Ant Design checkboxes; disabled filters keep their accessible names.
+    const designer = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'notes' });
+    mount(designer);
+    const filters = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(filters.map((filter) => filter.getAttribute('aria-label'))).toEqual(['Numbers', 'Text', 'Logicals', 'Errors']);
+    expect(filters.every((filter) => filter.disabled)).toBe(true);
   });
 });
 
@@ -498,7 +502,12 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(ruleFor('.gc-function-search')).toContain('width: 510px; height: 30px');
     expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
     expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
-    expect(ruleFor('.gc-goto-check')).toContain('height: 20px');
+    act(() => roots.splice(0).forEach((root) => root.unmount()));
+    const special = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'constants' });
+    mount(special);
+    const filters = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(filters.map((filter) => filter.getAttribute('aria-label'))).toEqual(['Numbers', 'Text', 'Logicals', 'Errors']);
+    expect(filters.every((filter) => !filter.disabled && filter.tabIndex === -1 && filter.closest('[tabindex="0"]') !== null)).toBe(true);
     expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }');
     expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
   });
