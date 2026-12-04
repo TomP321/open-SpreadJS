@@ -1,0 +1,326 @@
+# Allineamento – traccia core
+
+Branch: `align/core` (base ec36e81, working tree iniziale pulito).
+Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di registrazione invariati.
+
+- [~] STD-07 – Suddivisione file monolitici
+- [ ] STD-09 – Stile TypeScript (dopo STD-07)
+
+## Tranche STD-07
+
+- [x] 1 – funzioni calc date, testo e finanza (`calc/functions/{date,text,financial,financial-extra}.ts`, 2.098 righe iniziali). Estrarre helper per responsabilità e gruppi contigui di definizioni; mantenere i moduli originali come punti di import, ordine e identità delle definizioni registrate. Nessun cambio API, test o configurazione. La baseline verificata del supervisore (STD-03, base ec36e81) è core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 4 moduli originali mantenuti come aggregatori e 46 moduli interni estratti (50 file sorgente, 2.343 righe finali, massimo 89 righe). Le funzioni sono raggruppate per conversioni, calendario e giorni lavorativi, operazioni e formati testo, rendite, flussi, interessi, ammortamenti, cedole, obbligazioni e sconti. Nessun nuovo export nel barrel pubblico, nessun cambio di firma.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 25/30/27/28 definizioni rispettivamente di date/testo/finanza/finanza extra (110 in totale) identiche e nello stesso ordine; 70 dichiarazioni helper identiche salvo l'aggiunta di `export` interno. Nessuna asserzione di test, soglia o percorso di import dei test modificato, nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry di test necessario; nessun server avviato. Conteggi prima da STD-03, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09.
+
+- [x] 2 – funzioni calc matematiche, statistiche e speciali (`calc/functions/{math,stat,stat-extra,special}.ts`, 3.105 righe iniziali). Estrarre gruppi contigui di definizioni e helper per responsabilità (aritmetica, matrici, aggregati, statistica descrittiva, regressione, distribuzioni e funzioni speciali). Conservare ordine/identità delle registrazioni, export originali e corpo delle dichiarazioni; nessuna modifica a test, barrel pubblico o configurazioni. Baseline dalla tranche 1: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 4 moduli originali mantenuti come aggregatori e 75 moduli interni estratti (79 file sorgente, 3.551 righe finali, massimo 92 righe). Raggruppati aggregati e criteri, matrici, arrotondamenti e conversioni, statistica descrittiva, regressione, distribuzioni e relative funzioni speciali. Nessun nuovo export nel barrel pubblico e nessun cambio di firma.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 80/106/45 definizioni rispettivamente di math/stat/stat-extra (231 in totale) identiche e nello stesso ordine; 35/31/16/25 dichiarazioni helper (107 in totale) identiche salvo l'aggiunta di `export` interno. Nessuna modifica a test, percorsi di import dei test, soglie, configurazioni; nessun cambiamento visibile al consumer (nessuna voce di changelog necessaria), nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 1, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti prima di STD-09. Nessuna richiesta nuova al supervisore.
+
+- [x] 3 – funzioni calc ad array dinamici, ingegneristiche, logiche, di ricerca, database, testo extra e tabelle interne (`calc/functions/{dynamic,engineering,logical,lookup,database,text-extra,table-internal}.ts`, 3.524 righe iniziali). Estrarre gruppi contigui per responsabilità e helper, mantenendo ordine, corpi delle definizioni, import originari ed export pubblici. Isolare il catalogo statico delle unità di misura come eccezione B7. Baseline dalla tranche 2: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 7 moduli originari mantenuti come punti di ingresso e 71 nuovi moduli interni (78 file sorgente, 3.921 righe finali; massimo 90 righe di codice per modulo). Raggruppati ordinamento, selezione e trasformazioni di array, lambda, conversioni e numeri complessi, predicati e controllo logico, riferimenti e ricerca, criteri di database, testo/locale e funzioni report/table. Il catalogo statico `engineering-unit-data.ts` (171 righe) è isolato e motivato nel registro delle eccezioni B7.
+  - Evidenza meccanica: AST confrontato con HEAD prima della tranche: 24/51/37/15/12/17/69 definizioni (225) identiche nello stesso ordine, 95 dichiarazioni helper identiche salvo `export` interno, nomi degli export dei sette moduli originari invariati. Nessun ciclo tra moduli estratti. Nessun nuovo export nel barrel, nessun cambio visibile al consumer, nessuna voce di changelog; test (anche percorsi di import), soglie e configurazioni invariati.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato. Conteggi prima dalla tranche 2, dopo dalle suite di questa tranche.
+  - Prossima sessione: continuare STD-07 sui gruppi rimanenti (ad esempio motore calc: lexer/parser, cataloghi e valori), senza anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
+- [x] 4 – modello valori, AST, helper comuni e riferimenti strutturati del motore calc, cataloghi e localizzazione (`calc/{ast,values,engine-ast,engine-structured,function-catalog,italian-language-package,language-packages,sheet-name}.ts`, `calc/functions/common.ts`; 2.903 righe iniziali). Estrarre dichiarazioni contigue per responsabilità con ri-export dai punti di ingresso originali; isolare dati statici secondo B7, lasciare lexer/parser (classi) alla prossima tranche. Baseline tranche 3: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 8 moduli originari mantenuti come punti di ingresso, 37 moduli interni estratti (45 file sorgente, 2.393 righe finali, massimo 88 righe di codice per modulo); catalogo funzioni (613 righe) già composto da soli dati, lasciato invariato. Isolati i dati italiani (451 righe) e le modalità statiche di coercizione numerica (120 righe) dalle funzioni che li usano: tre nuove eccezioni B7 documentate. Raggruppati tipi AST e valori, errori e sentinelle, seriali data, numeri/testo, trasformazioni AST e conversione espressioni, riferimenti strutturati/validazione/dipendenze, criteri e coercizione, registrazione e costruzione dei package di lingua, quoting A1.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, tutte le 139 dichiarazioni dei moduli estratti identiche (eccetto aggiunta di `export` interno); nomi degli export degli otto punti di ingresso immutati. Invariate identità delle classi, singleton e registry, nessun nuovo export nel barrel pubblico, nessun cambio visibile al consumer o voce di changelog; nessuna modifica ai test, soglie, configurazioni.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 al secondo tentativo. Il primo tentativo non risolveva il relativo `./language-package-types.ts` nel bundling dei tipi di internals; mantenuti i due tipi in `language-packages.ts` (file già incluso nella configurazione) ed estratti costruttore e registro senza modificare la configurazione.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 3, dopo dalle suite di questa tranche. Nessun server avviato.
+  - Prossima sessione: continuare STD-07 dai moduli rimanenti del calc (lexer/parser, motore e valutatore); conservare identità delle classi e firma pubblica. Nessuna nuova richiesta al supervisore.
+
+- [x] 5 – dipendenze, valutazione e introspezione del grafo calc, validazione nomi (`calc/{engine-deps,engine-eval,engine-introspect,custom-names}.ts`, 1.688 righe iniziali). Separare registrazione/indici, formula e spill, scansione cicli e raccolta precedenti per responsabilità; mantenere punti di import, tipi, cache e percorsi caldi invariati. Baseline tranche 4: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Decisione supervisore 2026-12-04 01:05 applicata (risolta): `features/`, `datacharts/`, `gantt/` e `pdf/` sono assegnati a core2; non modificare nemmeno gli import di quei file. `generated/` è dati generati, eccezione B7.
+
+  - Esito: 4 moduli originari mantenuti come punti di import, 32 nuovi moduli interni (36 file sorgente, 1.805 righe finali, massimo 95 righe). Separati registrazione delle dipendenze, indici e query, invalidazione e ricostruzione del grafo, valutazione e spill, scansione Tarjan e iterazioni circolari, introspezione e normalizzazione dei nomi. Nessuna modifica a API, barrel pubblico, test o configurazioni, nessun file di core2 toccato, nessuna voce changelog necessaria.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 61 dichiarazioni originali identiche salvo `export` interno e l'estrazione dei due blocchi in `scanCycles` e `walkPrecedents` (ricomponendo i blocchi estratti il testo delle dichiarazioni coincide). Nomi degli export dei quattro moduli originali invariati; stessi aggiornamenti delle cache, stessi percorsi caldi e allocazioni del grafo. Unica nuova eccezione: enum generati, su decisione supervisore.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 4, dopo dalle suite di questa tranche. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-07 sui moduli calc residui, preservando identità delle classi e firma pubblica; 70 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
+- [x] 6 – tokenizer e parser calc (`calc/{lexer,parser}.ts`, 1.606 righe iniziali). Separare scansione A1/R1C1, letterali e punteggiatura, parsing delle espressioni e degli argomenti, rendering e trasformazioni AST. Conservare classi, firme, stato e moduli di ingresso; delegare i blocchi tramite helper senza nuove allocazioni per token/nodo. Baseline tranche 5: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 2 punti di ingresso originari e 35 moduli interni (37 file sorgente, 1.803 righe finali; massimo 92 righe). Separati tipi/token, letterali, indirizzi A1/R1C1, punteggiatura, grammatica/precedenze, argomenti e costanti array, conversione riferimenti, rendering, localizzazione e visite/trasformazioni AST. Le classi conservano lo stato, i costruttori, l'ordine dei membri e le firme; i metodi privati estratti sono installati una sola volta sul prototipo con gli stessi descrittori, senza oggetti aggiuntivi per istanza o doppio dispatch. Nessun nuovo export nel barrel pubblico, nessun cambio visibile al consumer o voce di changelog; nessuna modifica ai test, soglie, configurazioni o file core2.
+  - Evidenza meccanica: AST confrontato con HEAD prima della tranche: 62 dichiarazioni/membri identici salvo `export` interno, 19 corpi di metodo estratti identici e 2 corpi ricomposti (scan, scanR1C1) identici; firme e ordine dei membri invariati. Confronto dei due moduli compilati in memoria con esbuild: nomi degli export runtime, ordine/nomi/arità/descrittori dei metodi sul prototipo e chiavi delle istanze coincidono con HEAD.
+  - La prima variante (metodi privati deleganti) aveva un sovraccosto nella hot path: build, typecheck, Designer, compat e lint verdi, ma benchmark di parsing su 100k formule (soglia effettiva <500 ms) a 529,6 ms e 522,1 ms nelle due suite core (6.767 test verdi + 1 fallito + 1 skip), 502,5 ms nella suite mirata e 513,2 ms in un rilancio isolato (gli altri due rilanci isolati erano verdi). Confronto esbuild in memoria con HEAD indicava costo delle deleghe; sostituite con l'installazione una tantum dei metodi estratti sul prototipo, senza modificare benchmark. Ripetuti tutti i gate sulla variante finale.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts`: exit 0, 1 file/3 test passati sulla variante finale prima dei gate.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 5, dopo dalle suite della variante finale; nessun server avviato.
+  - Prossima sessione: continuare STD-07 sui moduli calc residui (engine, evaluate, api, functions-api); 68 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova eccezione o richiesta al supervisore.
+
+- [x] 7 – valutatore, coercioni e API calc (`calc/{evaluate,api,functions-api}.ts`, 1.696 righe iniziali). Estrarre tipi, coercioni, operazioni matriciali e scalari, metodi del valutatore e API di espressioni, range e funzioni custom; preservare classi, descrittori, cache e registro globale. Il motore `engine.ts` resta alla tranche successiva. Baseline tranche 6: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli di ingresso preservati e 36 moduli interni estratti (39 file sorgente, 1.856 righe finali, massimo 100 righe). Separati contesto di valutazione, coercione, intersezione, operazioni matriciali e scalari, riferimenti e cache, dispatch AST, funzioni custom/lambda, argomenti lazy e registry; API di espressioni, goal seek, range e funzioni asincrone. I metodi del valutatore sono installati una sola volta sul prototipo, come nella tranche 6: stesso ordine, stato, descrittori e arità, senza deleghe o nuove allocazioni sui percorsi caldi. Il barrel pubblico resta invariato, nessun cambio visibile al consumer o voce changelog; nessuna modifica a test, soglie, configurazioni o file core2.
+  - Evidenza meccanica: confronto AST con HEAD, 68 dichiarazioni identiche salvo aggiunta/rimozione di export interni; 19 corpi di metodo identici salvo annotazioni di tipo necessarie alla vista interna del valutatore e alias di import. Confronto esbuild in memoria HEAD/variante finale: stessi nomi degli export runtime dei tre moduli, chiavi/ordine/descrittori/arità dei prototipi, chiavi dell'istanza Evaluator, identità delle classi nei namespace e funzionamento del registry globale. Nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 6, dopo dalla variante finale. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-07 dal motore `calc/engine.ts` e dai moduli collegati; 65 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
+## Inventario STD-07
+
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 32 divisi, 65 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+
+| File | Righe (wc -l) | Stato |
+| --- | ---: | --- |
+| `auto-format.ts` | 135 | da fare |
+| `calc/api.ts` | 79 | diviso |
+| `calc/ast.ts` | 10 | diviso |
+| `calc/custom-names.ts` | 76 | diviso |
+| `calc/engine-ast.ts` | 11 | diviso |
+| `calc/engine-deps.ts` | 23 | diviso |
+| `calc/engine-eval.ts` | 17 | diviso |
+| `calc/engine-introspect.ts` | 15 | diviso |
+| `calc/engine-structured.ts` | 13 | diviso |
+| `calc/engine.ts` | 1126 | da fare |
+| `calc/evaluate.ts` | 17 | diviso |
+| `calc/function-catalog.ts` | 613 | eccezione motivata |
+| `calc/functions-api.ts` | 6 | diviso |
+| `calc/functions/common-number-modes.ts` | 120 | eccezione motivata |
+| `calc/functions/common.ts` | 13 | diviso |
+| `calc/functions/database.ts` | 20 | diviso |
+| `calc/functions/date.ts` | 26 | diviso |
+| `calc/functions/dynamic.ts` | 38 | diviso |
+| `calc/functions/engineering-unit-data.ts` | 171 | eccezione motivata |
+| `calc/functions/engineering.ts` | 31 | diviso |
+| `calc/functions/financial-extra.ts` | 26 | diviso |
+| `calc/functions/financial.ts` | 32 | diviso |
+| `calc/functions/logical.ts` | 24 | diviso |
+| `calc/functions/lookup.ts` | 22 | diviso |
+| `calc/functions/math.ts` | 37 | diviso |
+| `calc/functions/special.ts` | 26 | diviso |
+| `calc/functions/stat-extra.ts` | 32 | diviso |
+| `calc/functions/stat.ts` | 46 | diviso |
+| `calc/functions/table-internal.ts` | 30 | diviso |
+| `calc/functions/text-extra.ts` | 18 | diviso |
+| `calc/functions/text.ts` | 26 | diviso |
+| `calc/italian-language-data.ts` | 451 | eccezione motivata |
+| `calc/italian-language-package.ts` | 18 | diviso |
+| `calc/language-packages.ts` | 75 | diviso |
+| `calc/lexer.ts` | 87 | diviso |
+| `calc/parser.ts` | 42 | diviso |
+| `calc/sheet-name.ts` | 58 | diviso |
+| `calc/values.ts` | 23 | diviso |
+| `collaboration.ts` | 167 | da fare |
+| `command-constants.ts` | 2062 | da fare |
+| `commands.ts` | 163 | da fare |
+| `comment-ui.ts` | 869 | da fare |
+| `comments.ts` | 448 | da fare |
+| `csv.ts` | 284 | da fare |
+| `culture.ts` | 225 | da fare |
+| `data/index.ts` | 1221 | da fare |
+| `datacharts/binding.ts` | 436 | assegnato a core2 |
+| `datacharts/config-panel.ts` | 193 | assegnato a core2 |
+| `datacharts/data-chart.ts` | 512 | assegnato a core2 |
+| `datacharts/manager.ts` | 127 | assegnato a core2 |
+| `datacharts/paint-extra.ts` | 471 | assegnato a core2 |
+| `datacharts/paint.ts` | 1128 | assegnato a core2 |
+| `datacharts/types.ts` | 465 | assegnato a core2 |
+| `events.ts` | 253 | da fare |
+| `external-refs.ts` | 250 | da fare |
+| `features/barcode-args.ts` | 324 | assegnato a core2 |
+| `features/barcode-datamatrix.ts` | 400 | assegnato a core2 |
+| `features/barcode-ex.ts` | 166 | assegnato a core2 |
+| `features/barcode-linear.ts` | 437 | assegnato a core2 |
+| `features/barcode-pdf417.ts` | 328 | assegnato a core2 |
+| `features/barcode.ts` | 625 | assegnato a core2 |
+| `features/cell-extras.ts` | 375 | assegnato a core2 |
+| `features/cell-types.ts` | 1191 | assegnato a core2 |
+| `features/cf-base.ts` | 185 | assegnato a core2 |
+| `features/charts/accessors.ts` | 293 | assegnato a core2 |
+| `features/charts/chart-space.ts` | 446 | assegnato a core2 |
+| `features/charts/chart.ts` | 685 | assegnato a core2 |
+| `features/charts/color-schemes.ts` | 107 | assegnato a core2 |
+| `features/charts/data-charts.ts` | 238 | assegnato a core2 |
+| `features/charts/defaults.ts` | 122 | assegnato a core2 |
+| `features/charts/dlabels.ts` | 141 | assegnato a core2 |
+| `features/charts/paint-data-charts.ts` | 322 | assegnato a core2 |
+| `features/charts/paint-decorations.ts` | 383 | assegnato a core2 |
+| `features/charts/paint-model.ts` | 284 | assegnato a core2 |
+| `features/charts/paint-series.ts` | 559 | assegnato a core2 |
+| `features/charts/paint.ts` | 470 | assegnato a core2 |
+| `features/charts/series.ts` | 572 | assegnato a core2 |
+| `features/charts/trendlines.ts` | 334 | assegnato a core2 |
+| `features/conditional-formatting.ts` | 1466 | assegnato a core2 |
+| `features/conditions.ts` | 658 | assegnato a core2 |
+| `features/context-menu.ts` | 101 | assegnato a core2 |
+| `features/controls.ts` | 263 | assegnato a core2 |
+| `features/data-ranges.ts` | 274 | assegnato a core2 |
+| `features/data-validation.ts` | 368 | assegnato a core2 |
+| `features/filter-menu.ts` | 384 | assegnato a core2 |
+| `features/filters.ts` | 631 | assegnato a core2 |
+| `features/floating-objects.ts` | 217 | assegnato a core2 |
+| `features/formula-color.ts` | 106 | assegnato a core2 |
+| `features/formula-hints.ts` | 113 | assegnato a core2 |
+| `features/formula-panel.ts` | 266 | assegnato a core2 |
+| `features/glyphs.ts` | 742 | assegnato a core2 |
+| `features/input-mask.ts` | 189 | assegnato a core2 |
+| `features/menu-icons.ts` | 382 | assegnato a core2 |
+| `features/outline-column.ts` | 213 | assegnato a core2 |
+| `features/outlines.ts` | 501 | assegnato a core2 |
+| `features/paste-excel.ts` | 475 | assegnato a core2 |
+| `features/scenario-panel.ts` | 305 | assegnato a core2 |
+| `features/scenarios.ts` | 394 | assegnato a core2 |
+| `features/shape-geometry.ts` | 1431 | assegnato a core2 |
+| `features/shapes.ts` | 1827 | assegnato a core2 |
+| `features/slicers/collection.ts` | 224 | assegnato a core2 |
+| `features/slicers/dom-slicer.ts` | 164 | assegnato a core2 |
+| `features/slicers/general-data.ts` | 438 | assegnato a core2 |
+| `features/slicers/install.ts` | 192 | assegnato a core2 |
+| `features/slicers/paint.ts` | 475 | assegnato a core2 |
+| `features/slicers/pivot-slicer.ts` | 666 | assegnato a core2 |
+| `features/slicers/slicer.ts` | 264 | assegnato a core2 |
+| `features/slicers/state.ts` | 176 | assegnato a core2 |
+| `features/slicers/styles.ts` | 243 | assegnato a core2 |
+| `features/slicers/table-data.ts` | 186 | assegnato a core2 |
+| `features/slicers/timeline-view.ts` | 658 | assegnato a core2 |
+| `features/slicers/view.ts` | 425 | assegnato a core2 |
+| `features/sparkline-draw.ts` | 712 | assegnato a core2 |
+| `features/sparkline-ex.ts` | 780 | assegnato a core2 |
+| `features/sparklines.ts` | 222 | assegnato a core2 |
+| `features/table-ops.ts` | 294 | assegnato a core2 |
+| `features/table-style.ts` | 422 | assegnato a core2 |
+| `features/table-theme-dark.ts` | 585 | assegnato a core2 |
+| `features/table-theme-data.ts` | 160 | assegnato a core2 |
+| `features/table-theme-light.ts` | 1392 | assegnato a core2 |
+| `features/table-theme-medium.ts` | 2155 | assegnato a core2 |
+| `features/table-theme-professional.ts` | 604 | assegnato a core2 |
+| `features/tables.ts` | 1146 | assegnato a core2 |
+| `features/threaded-comment-panel.ts` | 735 | assegnato a core2 |
+| `features/used-range.ts` | 101 | assegnato a core2 |
+| `features/workbook-managers.ts` | 318 | assegnato a core2 |
+| `fill-auto.ts` | 273 | da fare |
+| `fill-objects.ts` | 106 | da fare |
+| `formatter.ts` | 1295 | da fare |
+| `gantt/appearance.ts` | 234 | assegnato a core2 |
+| `gantt/mapping.ts` | 109 | assegnato a core2 |
+| `gantt/project.ts` | 804 | assegnato a core2 |
+| `gantt/sheet/index.ts` | 919 | assegnato a core2 |
+| `gantt/view/arrows.ts` | 226 | assegnato a core2 |
+| `gantt/view/chart.ts` | 617 | assegnato a core2 |
+| `gantt/view/tiers.ts` | 199 | assegnato a core2 |
+| `gantt/work-time.ts` | 130 | assegnato a core2 |
+| `general-fit.ts` | 153 | da fare |
+| `generated/enums.ts` | 3678 | eccezione motivata |
+| `interaction.ts` | 3669 | da fare |
+| `io-core.ts` | 136 | da fare |
+| `named-cell-templates.ts` | 145 | da fare |
+| `namespace.ts` | 404 | da fare |
+| `not-implemented.ts` | 125 | da fare |
+| `pdf/export.ts` | 209 | assegnato a core2 |
+| `pdf/fonts-manager.ts` | 319 | assegnato a core2 |
+| `pdf/pdf-context.ts` | 690 | assegnato a core2 |
+| `pdf/pdf-embedded.ts` | 243 | assegnato a core2 |
+| `pdf/pdf-fonts.ts` | 232 | assegnato a core2 |
+| `pdf/pdf-resources.ts` | 329 | assegnato a core2 |
+| `pdf/pdf-writer.ts` | 299 | assegnato a core2 |
+| `pdf/truetype-subset.ts` | 465 | assegnato a core2 |
+| `pdf/truetype.ts` | 422 | assegnato a core2 |
+| `pivot/calc.ts` | 324 | da fare |
+| `pivot/engine.ts` | 428 | da fare |
+| `pivot/grouping.ts` | 235 | da fare |
+| `pivot/hooks.ts` | 121 | da fare |
+| `pivot/interaction.ts` | 408 | da fare |
+| `pivot/manager.ts` | 195 | da fare |
+| `pivot/panel.ts` | 517 | da fare |
+| `pivot/pivot-table.ts` | 3146 | da fare |
+| `pivot/source.ts` | 109 | da fare |
+| `pivot/theme.ts` | 427 | da fare |
+| `pivot/types.ts` | 196 | da fare |
+| `primitives.ts` | 710 | da fare |
+| `print-doc.ts` | 892 | da fare |
+| `print.ts` | 1079 | da fare |
+| `range.ts` | 563 | da fare |
+| `rendering-draw.ts` | 1062 | da fare |
+| `rendering-geometry.ts` | 210 | da fare |
+| `rendering-tabs.ts` | 678 | da fare |
+| `rendering.ts` | 747 | da fare |
+| `report/axes.ts` | 359 | da fare |
+| `report/changes.ts` | 279 | da fare |
+| `report/report.ts` | 1031 | da fare |
+| `search.ts` | 277 | da fare |
+| `serialization.ts` | 498 | da fare |
+| `sheet-cells.ts` | 1177 | da fare |
+| `sheet-common.ts` | 167 | da fare |
+| `sheet-layout.ts` | 307 | da fare |
+| `sheet-print.ts` | 256 | da fare |
+| `sheet-selection.ts` | 287 | da fare |
+| `sheet-serialization.ts` | 793 | da fare |
+| `sheet-shared-formulas.ts` | 101 | da fare |
+| `sheet-shifts.ts` | 868 | da fare |
+| `sheet-state.ts` | 404 | da fare |
+| `sheet-styles.ts` | 679 | da fare |
+| `structures.ts` | 654 | da fare |
+| `tablesheet/index.ts` | 834 | da fare |
+| `tablesheet/panel.ts` | 684 | da fare |
+| `tablesheet/rendering.ts` | 269 | da fare |
+| `themes.ts` | 706 | da fare |
+| `threaded-comments.ts` | 658 | da fare |
+| `touch.ts` | 402 | da fare |
+| `transactions.ts` | 158 | da fare |
+| `workbook.ts` | 1654 | da fare |
+| `worksheet.ts` | 1467 | da fare |
+
+## Richieste al supervisore
+
+Nessuna.

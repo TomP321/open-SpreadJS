@@ -1,0 +1,49 @@
+import { Function } from './custom-function.ts';
+import { type BuiltinFunction, builtinList, getBuiltin } from './evaluate.ts';
+
+const globalFunctions = new Map<string, Function>();
+
+export function defineGlobalCustomFunction(name: string, fn: Function): Function {
+  globalFunctions.set(name.toUpperCase(), fn);
+  return fn;
+}
+
+/** TASK 124: the trial's `findGlobalFunction('')` answers with EVERY global
+ * function — the built-in ones included — as `Function`-shaped objects
+ * carrying `name`/`minArgs`/`maxArgs`. Built-ins get lazily wrapped adapters
+ * (same adapter instance per name). `findGlobalFunction(name)` answers with a
+ * custom function when registered, otherwise the built-in adapter, otherwise
+ * undefined (the trial returns undefined for unknown names too).
+ */
+const builtinAdapters = new Map<string, Function>();
+
+function builtinAdapter(builtIn: BuiltinFunction): Function {
+  let adapter = builtinAdapters.get(builtIn.name);
+  if (!adapter) {
+    adapter = new Function(builtIn.name, builtIn.min, builtIn.max);
+    adapter.evaluate = (...args: unknown[]) =>
+      builtIn.evaluate(args as never, undefined as never);
+    builtinAdapters.set(builtIn.name, adapter);
+  }
+  return adapter;
+}
+
+export function findGlobalFunction(name?: string): Function | Function[] | undefined {
+  if (!name) return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
+  const upper = name.toUpperCase();
+  return globalFunctions.get(upper) ?? builtinAdapterIfBuiltin(upper);
+}
+
+function builtinAdapterIfBuiltin(name: string): Function | undefined {
+  const builtIn = getBuiltin(name);
+  return builtIn ? builtinAdapter(builtIn) : undefined;
+}
+
+export function removeGlobalFunction(name?: string): void {
+  if (!name) globalFunctions.clear();
+  else globalFunctions.delete(name.toUpperCase());
+}
+
+export function getGlobalFunction(name: string): Function | undefined {
+  return globalFunctions.get(name.toUpperCase());
+}

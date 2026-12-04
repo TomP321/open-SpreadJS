@@ -1,0 +1,24 @@
+import type { Value, ScalarValue } from './value-types.ts';
+
+/** A rectangular array result. Mirrors the public `CalcArray` class. */
+export class CalcArray {
+  array: Value[][];
+  constructor(array?: Value[][]) {
+    this.array = array ?? [[]];
+    if (!this.array.length) this.array = [[]];
+  }
+  get rowCount(): number {
+    return this.array.length;
+  }
+  get colCount(): number {
+    return this.array.reduce((max, row) => Math.max(max, row.length), 0);
+  }
+  at(row: number, col: number): ScalarValue {
+    const value = this.array[row]?.[col];
+    return value === undefined ? null : (value as ScalarValue);
+  }
+}
+
+export function isArray(value: unknown): value is CalcArray {
+  return value instanceof CalcArray;
+}
