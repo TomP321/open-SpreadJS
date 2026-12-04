@@ -578,10 +578,10 @@ Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, ecceden
 |---|---:|---|
 | Designer lib/icons.tsx | 3142 → 72 | diviso (61 moduli interni, max 95 righe) |
 | Designer lib/designer.ts | 1816 → 1443 | diviso; eccezione motivata per la classe pubblica residua |
-| Designer lib/config.ts | 1274 | da fare |
+| Designer lib/config.ts | 1274 → 49 | diviso (28 moduli interni, max 95 righe) |
 | Designer lib/designer-data-dialogs.ts | 624 | da fare |
 | Designer lib/designer-sheet-dialogs.ts | 504 | da fare |
-| Designer lib/types.ts | 436 | da fare |
+| Designer lib/types.ts | 436 → 32 | diviso (12 moduli interni, max 99 righe) |
 | Designer lib/designer-dialogs.ts | 383 | da fare |
 | Designer lib/app-helpers.ts | 332 | da fare |
 | Designer lib/sparkline-dialog-specs.ts | 201 | da fare |
@@ -623,3 +623,13 @@ Trattare `lib/designer.ts` (1816 righe da wc -l). Estrarre lifecycle (host, work
 - Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0 (anche preliminare); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 225,13 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 7,86 s); `git diff --check` 0. CSS pubblicabili invariati. Nessun server avviato.
 - 16 file di codice (1 modificato, 15 nuovi); max nuovi moduli: `designer-class/dialog-close.ts` 82, `initialization.ts` 72, `dialog-open.ts` 51. Maggiori file assegnati rimasti (wc -l): Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), names-generated.ts 1464 (dati), designer.ts 1443 (classe API, eccezione), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504.
 - STD-07 terza fase resta [~]: prossima tranche configurazione Designer (`config.ts`) e tipi collegati (`types.ts`); gli altri file da fare sono nell'inventario. STD-09 terza fase non avviato.
+
+### Tranche 3 — configurazione ribbon e tipi pubblici [x] (2026-12-04)
+
+Suddividere `config.ts` (1274 righe) e `types.ts` (436 righe) in moduli per dominio: gruppi dei tab Home/Insert/Page Layout e degli altri tab, voci di formattazione condizionale, toolbar, menu e pannelli; tipi di comando, ribbon/config, lista, tema, dialoghi, file, message box e contesto command. Mantenere i punti di import originari, le firme e i valori degli enum, ordine e riferimenti mutabili dei default, struttura del ribbon e inizializzazione delle command map. Baseline 200 file / 1442 test (Designer); nessun cambio API, test, formatter o file delle altre tracce. CSS pubblicabili da riportare alla baseline se rigenerati.
+
+**Esito:** `config.ts` ridotto 1274 → 49 righe, `types.ts` 436 → 32. Estratti 28 moduli di configurazione (builder, gruppi Home, menu CF, tab e toolbar, pannelli, context menu e soglie di collapse) e 12 moduli di tipi per dominio. Tutti i nuovi file restano entro 99 righe. Confronto AST: identiche le 31 dichiarazioni di tipi/interfacce/enum, con i re-export nel modulo originale; confronto isolato della configurazione (stub identici per gli import esterni invariati): stessi export, stessi valori, ordine delle chiavi e grafo delle identità dei riferimenti, incluse le due command map e i tab condivisi. Nessun cambio API, `lib/main.ts`, comportamento o test; nessuna voce changelog.
+
+- Typecheck preliminare 2 (TS2459: export di `formulasGroups` omesso nello spostamento), corretto prima dei gate. Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 226,65 s; messaggi jsdom canvas non bloccanti). Test aggiuntivi delle risorse, per il gate statico di completezza dei cataloghi: `npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4` 0 (3 file / 125 test, invariati); `npm test -w @opensheets/spread-sheets-designer-resources-en -- --maxWorkers=4` 0 (1 file / 2 test, invariati). `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,24 s); `git diff --check` 0. Nessun server avviato; CSS pubblicabili invariati.
+- 42 file di codice (2 modificati, 40 nuovi). Maggiori nuovi file (wc -l): `types/command.ts` 99, `config/data.ts` 95, `config/toolbar.ts` 90. Maggiori file assegnati rimasti: Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), names-generated.ts 1464 (dati), designer.ts 1443 (classe API, eccezione), designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504, designer-dialogs.ts 383, app-helpers.ts 332, sparkline-dialog-specs.ts 201, sheet-area.tsx 112.
+- STD-07 terza fase resta [~]: prossima tranche famiglia di helper dei dialoghi (designer-data-dialogs.ts, designer-sheet-dialogs.ts, designer-dialogs.ts, sparkline-dialog-specs.ts). Restano app-helpers.ts e sheet-area.tsx; STD-09 terza fase non avviato.
