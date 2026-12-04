@@ -352,6 +352,8 @@ export class Designer implements DesignerApi {
     this.sheetHost.className = "gc-designer-sheet-host";
 
     if (spread) {
+      // The public constructor accepts an externally supplied workbook as unknown;
+      // keep its identity (including workbooks from the script-tag namespace).
       this.workbook = spread as Workbook;
       attachInitialWorkbookHost(this);
       this.ownsWorkbook = false;
@@ -1414,6 +1416,8 @@ export class Designer implements DesignerApi {
 }
 
 export function getActiveDesigner(): Designer | undefined {
+  // The registry exposes the structural DesignerApi to avoid a class dependency.
+  // The constructor registers the concrete instance returned by this public accessor.
   return getActive() as Designer | undefined;
 }
 export function findControl(host: HTMLElement | string): Designer | undefined {
@@ -1421,7 +1425,8 @@ export function findControl(host: HTMLElement | string): Designer | undefined {
     typeof host === "string" ? document.getElementById(host) : host;
   if (!element) return undefined;
   for (const designer of [getActive()])
-    if (designer?.host === element) return designer as Designer | undefined;
+    // The active registry stores the concrete Designer behind its structural facade.
+    if (designer?.host === element) return designer as Designer;
   return undefined;
 }
 

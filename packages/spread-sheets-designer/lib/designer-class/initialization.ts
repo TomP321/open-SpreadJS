@@ -10,12 +10,12 @@ import { snapshotChartLauncherState } from "../commands/insert.ts";
 import { designerPrivateState } from "./private-state.ts";
 
 export function resolveDesignerHost(host: HTMLDivElement | string): HTMLElement {
-  const element =
-    typeof host === "string"
-      ? typeof document === "undefined"
-        ? null
-        : document.getElementById(host)
-      : host;
+  let element: HTMLElement | null;
+  if (typeof host === "string") {
+    element = typeof document === "undefined" ? null : document.getElementById(host);
+  } else {
+    element = host;
+  }
   if (!element)
     throw new Error(
       `Designer host not found: ${typeof host === "string" ? host : ""}`,
@@ -60,6 +60,8 @@ export function attachInitialWorkbookHost(designer: Designer): void {
 export function initializeWorkbookBindings(designer: Designer): void {
   const state = designerPrivateState(designer);
   state.releaseContextMenu = takeContextMenu(state.workbook.contextMenu);
+  // Core menuData is declared with a different entry type; the installer uses
+  // the same mutable array and its Designer-specific fields without conversion.
   installDesignerMenuData(state.workbook.contextMenu as unknown as { menuData: import('../context-menu-registry.ts').DesignerMenuItemData[] });
   installUndoBridge(designer);
   installFormulaCommit(designer);

@@ -13,7 +13,7 @@ export function designerUpdateGlobalCommands(designer: Designer): void {
     // the margin/paper template rows), and `getState` exists only on the measured list.
     if (!command.execute && !OFFICIAL_NO_EXECUTE_COMMANDS.has(name))
       command.execute = (context, _propertyName, value) => {
-        (context as Designer).executeBuiltin(name, _propertyName, value);
+        context.executeBuiltin(name, _propertyName, value);
         // TASK 139 (battery `ui.ribbon_undo` official `step0.ribbon:undo.ret={}`, battery
         // `dsn.deleteCells` official `run.ret={}`): the official public execute of the Undo/Redo
         // buttons and of the Delete Cells command resolves to an empty record.
@@ -23,16 +23,15 @@ export function designerUpdateGlobalCommands(designer: Designer): void {
       const getState = (
         context: Parameters<NonNullable<ICommand["getState"]>>[0],
       ) => {
-        const st = (context as unknown as Designer).getCommandState(name);
+        const commandState = context.getCommandState(name);
         /* TASK 135 battery: the official getState result carries NO `value` for the
          * display combos (their text flows through the internal ribbon state). */
-        if (!OFFICIAL_STATE_NO_VALUE.has(name) || !("value" in st)) return st;
-        const rest = { ...st };
+        if (!OFFICIAL_STATE_NO_VALUE.has(name) || !("value" in commandState)) return commandState;
+        const rest = { ...commandState };
         delete rest.value;
         return rest;
       };
-      (getState as { _opensheetsDefault?: boolean })._opensheetsDefault =
-        true;
+      getState._opensheetsDefault = true;
       command.getState = getState;
     }
   }

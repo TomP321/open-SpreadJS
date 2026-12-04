@@ -8,8 +8,10 @@ export function designerShowMessageBox(designer: Designer, text: string, title: 
     title,
     icon,
     buttons: buttons ?? 0,
+    // The broad public callback overload does not specify arguments; the box
+    // invokes the success callback with its numeric result. Preserve identity.
     success: successCallback as MessageBoxCallback | undefined,
-    error: errCallback as (() => void) | undefined,
+    error: errCallback,
     nonce: Date.now(),
   };
   designer.invalidateNow();

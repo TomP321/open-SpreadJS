@@ -8,9 +8,9 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
   if (!designer.dialog || designer.dialog.name !== templateName) {
     /* TASK 148 (trial battery): a dialog parked BELOW the top closes by its own name too — the
      * bottom dialog's own close button must remove it without touching the top one. */
-    const at = state._dialogBelow.findIndex((entry) => entry.name === templateName);
-    if (at >= 0) {
-      const entry = state._dialogBelow.splice(at, 1)[0]!;
+    const parkedIndex = state._dialogBelow.findIndex((entry) => entry.name === templateName);
+    if (parkedIndex >= 0) {
+      const entry = state._dialogBelow.splice(parkedIndex, 1)[0]!;
       if (!submitValue) entry.error?.(new Error('Cancelled'));
       designer.invalidateNow();
     }
@@ -22,7 +22,7 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
    * parent parks in `_dialogBelow` and is RESTORED with its typed values when the companion
    * closes (mismatch or Cancel); the companion's success removes the parked parent explicitly
    * (match) via `closeStackedDialog`. */
-  const keepOpen = (dialog.data as Record<string, unknown>)._keepOpenOnOk === true;
+  const keepOpen = dialog.data._keepOpenOnOk === true;
   const restoreBelow = (): void => {
     if (!designer.dialog && state._dialogBelow.length) {
       designer.dialog = state._dialogBelow.pop()!;
@@ -48,7 +48,8 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
         if (dialog.error) dialog.error(error);
         else
           designer.showMessageBox(
-            String((error as Error)?.message ?? error),
+            // Callbacks may throw non-Error values that carry a message; preserve that lookup.
+            String((error as { message?: unknown } | null | undefined)?.message ?? error),
             messageText(designer, "error", "Error"),
             3,
           );
@@ -67,7 +68,8 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
       if (dialog.error) dialog.error(error);
       else
         designer.showMessageBox(
-          String((error as Error)?.message ?? error),
+          // Callbacks may throw non-Error values that carry a message; preserve that lookup.
+          String((error as { message?: unknown } | null | undefined)?.message ?? error),
           messageText(designer, "error", "Error"),
           3,
         );

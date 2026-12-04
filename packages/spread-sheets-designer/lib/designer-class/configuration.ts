@@ -22,8 +22,10 @@ export function designerGetCommand(designer: Designer, commandName?: string): IC
 }
 
 export function designerSetCommandState(designer: Designer, commandName: string, state: CommandState): void {
-  const command = designer.getCommand(commandName) as ICommand | undefined;
-  if (command)
-    (command as ICommand & { _state?: CommandState })._state = state;
+  // A named lookup returns the command, not the entire map; _state is an
+  // internal override slot absent from the public ICommand contract. Keep mutating
+  // the returned command rather than changing the public getCommand signature.
+  const command = designer.getCommand(commandName) as (ICommand & { _state?: CommandState }) | undefined;
+  if (command) command._state = state;
   designer.invalidate();
 }
