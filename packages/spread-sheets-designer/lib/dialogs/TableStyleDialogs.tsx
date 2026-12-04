@@ -12,7 +12,7 @@
  *    it in a "Custom" section and applies it like a built-in theme.
  * Every pixel of the preview is our own vector drawing (dashes/bands), never a copy. */
 import { Flex, theme } from 'antd';
-import React, { useCallback, type FC } from 'react';
+import { useCallback, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
 import { DialogCombo } from './DialogCombo.tsx';
@@ -253,14 +253,16 @@ export function drawTablePreview(
 }
 
 /** A preview canvas that redraws whenever the theme (or selection) changes. */
-export function TablePreview({ theme, selected, width, height, className }: {
+export interface TablePreviewProps {
   theme: PreviewTheme; selected?: string; width: number; height: number; className?: string;
-}): React.ReactElement {
+}
+
+export const TablePreview: FC<TablePreviewProps> = ({ theme, selected, width, height, className }) => {
   const paintPreview = useCallback((canvas: HTMLCanvasElement | null) => {
     if (canvas) drawTablePreview(canvas, width, height, theme, selected);
   }, [width, height, theme, selected]);
   return <canvas ref={paintPreview} className={className} aria-hidden="true" />;
-}
+};
 
 /* ----------------------------------------------------------------- dialog --- */
 

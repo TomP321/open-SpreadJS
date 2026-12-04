@@ -9,7 +9,7 @@
  * Axis checkbox). All tile art is our own inline SVG geometry, sized to the
  * measured tile box; series changes go through the public `chart.series()` API
  * with a per-series `chartType`/`axisGroup`, exactly like the trial's insert. */
-import React, { useCallback } from 'react';
+import { useCallback, type FC } from 'react';
 import { Button, Flex, theme } from 'antd';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
@@ -156,7 +156,9 @@ export function comboSeriesRows(
 
 /** The 46 x 34 preview of a tile — our own paths, sized to the measured box.
  *  `sm` scales the same geometry down for the TASK 109 insert-dialog category icons. */
-export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }): React.ReactElement {
+export interface ChartTileArtProps { kind: ChartTileKind; sm?: boolean }
+
+export const ChartTileArt: FC<ChartTileArtProps> = ({ kind, sm }) => {
   const { token } = theme.useToken();
   const stroke = token.colorTextSecondary;
   const blue = token.colorPrimary;
@@ -263,7 +265,7 @@ export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }
     );
     default: return <svg {...common} aria-hidden="true" />;
   }
-}
+};
 
 /** The icon glyph each category row of the TASK 109 insert dialog shows (trial list order). */
 export const CHART_CATEGORY_ICONS: Record<string, ChartTileKind> = {
@@ -286,10 +288,10 @@ const chartTileIconSlug = (label: string): string =>
 
 /* ----------------------------------------------------------------- body --- */
 
-interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+export interface ChartTypeDialogProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 /** The body: category list, tiles, caption and the Custom Combination editor. */
-export function ChangeChartTypeBody({ designer, data, update }: Props): React.ReactElement {
+export const ChangeChartTypeBody: FC<ChartTypeDialogProps> = ({ designer, data, update }) => {
   const surface = useDialogSurfaceStyle();
   const { token } = theme.useToken();
   const category = String(data.category ?? 'Column');
@@ -329,7 +331,7 @@ export function ChangeChartTypeBody({ designer, data, update }: Props): React.Re
       </div>
     </Flex>
   );
-}
+};
 
 /* -------------------------------------------------- insert-dialog previews --- */
 
@@ -356,7 +358,9 @@ function displayName(designer: Designer, ref: string): string {
  * as pixels. Same here (our own drawing code, no bitmaps): the labels are canvas text so the DOM
  * stays label-free, exactly like the trial. */
 const CHART_PREVIEW_DEMO: number[][] = [[100, 60, 80, 70], [80, 90, 60, 40], [40, 30, 20, 95]];
-function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactElement {
+interface ChartPreviewCanvasProps { kind: ChartTileKind }
+
+const ChartPreviewCanvas: FC<ChartPreviewCanvasProps> = ({ kind }) => {
   const { token } = theme.useToken();
   const paintPreview = useCallback((canvas: HTMLCanvasElement | null) => {
     const ctx2d = canvas?.getContext('2d');
@@ -411,9 +415,9 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
   }, [kind, token.colorTextSecondary, token.fontFamily, token.colorBorderSecondary, token.colorBgContainer]);
   return <canvas ref={paintPreview} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true"
     style={{ display: 'block', width: '100%', height: 'auto', background: token.colorBgContainer }} />;
-}
+};
 
-export function InsertChartBody({ designer, data, update }: Props): React.ReactElement {
+export const InsertChartBody: FC<ChartTypeDialogProps> = ({ designer, data, update }) => {
   const surface = useDialogSurfaceStyle();
   const category = String(data.category ?? 'Column');
   const tiles = CHART_TYPE_TILES[category] ?? [];
@@ -501,4 +505,4 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
       </div>
     </div>
   );
-}
+};

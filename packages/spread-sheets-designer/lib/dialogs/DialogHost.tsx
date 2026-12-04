@@ -1,6 +1,6 @@
 import { Button, Divider, Flex, Input, Radio, theme } from 'antd';
 import React, { useRef, useState, type FC } from 'react';
-import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
+import type { DesignerApi as Designer, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
 import { resolveText, getResources, uiKey } from '../resolve.ts';
 import { FORMAT_CELLS_TEMPLATE } from './templates.ts';
@@ -45,6 +45,7 @@ import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
 import { prepareDialogTabStops } from './focus-dialog-body.ts';
 import { useDialogKeyboard } from './useDialogKeyboard.ts';
 import { useDialogData, type TabItem } from './useDialogData.ts';
+import { TemplateRenderContext, useTemplateRenderContext } from './template-render-context.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -180,9 +181,11 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
     }}>
       {dialog.name === FORMAT_CELLS_TEMPLATE
         ? <FormatDialogContent designer={designer} data={data} update={update} />
-        : template.content.map((component, index) => (
-          <ComponentRenderer key={index} component={component} data={data} ctx={ctx} update={update} />
-        ))}
+        : <TemplateRenderContext.Provider value={ctx}>
+          {template.content.map((component, index) => (
+            <ComponentRenderer key={index} component={component} />
+          ))}
+        </TemplateRenderContext.Provider>}
     </div>
   );
   if (template.chrome === 'sheet') {
@@ -214,12 +217,13 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   </ModelessDialogFrame>;
 };
 
-function ComponentRenderer({ component, data, ctx, update }: {
+interface ComponentRendererProps {
   component: IComponentRenderType;
-  data: DialogData;
-  ctx: DialogContext;
-  update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement | null {
+}
+
+const ComponentRenderer: FC<ComponentRendererProps> = ({ component }) => {
+  const ctx = useTemplateRenderContext();
+  const { data, update } = ctx;
   const { token } = theme.useToken();
   const resources = ctx.designer.resources;
   const value = getPath(data, component.bindingPath);
@@ -231,16 +235,16 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'LabelLine':
       return <Divider className={`gc-template-divider${cls}`} style={{ marginBlock: token.marginSM, borderColor: token.colorBorderSecondary }} />;
     case 'ColumnSet':
-      return <Flex className={`gc-dialog-column-set gc-template-row${cls}`} wrap style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</Flex>;
+      return <Flex className={`gc-dialog-column-set gc-template-row${cls}`} wrap style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} />)}</Flex>;
     case 'FlexContainer':
     case 'Container':
-      return <Flex vertical className={`gc-dialog-container gc-template-container${cls}`} style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />) : interpolate(component.text, data, resources)}</Flex>;
+      return <Flex vertical className={`gc-dialog-container gc-template-container${cls}`} style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} />) : interpolate(component.text, data, resources)}</Flex>;
     case 'GroupBox': {
       const children = component.children ?? [];
       const radios = children.filter((child) => child.type === 'Radio');
       const binding = radios[0]?.bindingPath;
       const commonBinding = binding !== undefined && radios.length === children.length && radios.every((child) => child.bindingPath === binding && child.value !== undefined);
-      const kids = children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />);
+      const kids = children.map((child, index) => <ComponentRenderer key={index} component={child} />);
       const label = interpolate(component.text, data, resources);
       // Mixed bindings retain their individual checked states rather than being coerced into one value.
       if (commonBinding) return <TemplateGroupBox className={`gc-dialog-groupbox${cls}`} label={label}>
@@ -251,7 +255,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       }</TemplateGroupBox>;
     }
     case 'Column':
-      return <Flex vertical className={`gc-dialog-column gc-template-column${cls}`} style={{ minWidth: 0, maxWidth: '100%', width: component.width ? String(component.width) : undefined }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</Flex>;
+      return <Flex vertical className={`gc-dialog-column gc-template-column${cls}`} style={{ minWidth: 0, maxWidth: '100%', width: component.width ? String(component.width) : undefined }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} />)}</Flex>;
     case 'TextEditor':
       // TASK 87: with no explicit placeholder the aria falls back to `dialogs.<uiKey(binding)>`.
       return <Input size="small" className={`gc-dialog-input gc-template-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
@@ -297,7 +301,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
         }))} onSelect={(index) => set(items[index]?.value)} />;
     }
     case 'TabControl':
-      return <TabControl component={component} data={data} ctx={ctx} update={update} />;
+      return <TabControl component={component} />;
     case 'LineStylePicker':
       return <DialogCombo className={`gc-template-combo${cls}`} ariaLabel={dh(ctx.designer, 'lineStyle', 'Line style')} value={String(value ?? 'thin')} options={['thin', 'medium', 'thick', 'double', 'dotted', 'dashed'].map((style) => ({ text: dh(ctx.designer, `line${style[0].toUpperCase()}${style.slice(1)}`, style[0].toUpperCase() + style.slice(1)), value: style }))} onChange={(next) => set(String(next))} />;
     case 'BorderPreview':
@@ -433,11 +437,13 @@ function ComponentRenderer({ component, data, ctx, update }: {
     default:
       return <div className={`gc-dialog-unknown${cls}`}>{component.type}</div>;
   }
-}
+};
 
 export { TabColorEditor } from './TabColorEditor.tsx';
 
-function UnhideSheetList({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string, value: unknown) => void }): React.ReactElement {
+interface UnhideSheetListProps { designer: Designer; data: Record<string, unknown>; update: (path: string, value: unknown) => void }
+
+const UnhideSheetList: FC<UnhideSheetListProps> = ({ designer, data, update }) => {
   const names = data.names as string[];
   const selected = data.selected as string[];
   const [anchor, setAnchor] = useState(0);
@@ -474,7 +480,7 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
       setCursor(index);
     }} />;
 
-}
+};
 
 interface ValidationCriteriaProps {
   designer: Designer;
@@ -520,7 +526,9 @@ export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data
 };
 
 /** Official Zoom dialog body: magnification radio group with a Custom row. */
-function ZoomMagnification({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+interface ZoomMagnificationProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+
+const ZoomMagnification: FC<ZoomMagnificationProps> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const choice = String(data.choice ?? '100');
   const options: [string, string][] = [['200', '200%'], ['100', '100%'], ['75', '75%'], ['50', '50%'], ['25', '25%'], ['fit', dh(designer, 'fitSelection', 'Fit selection')]];
@@ -543,9 +551,11 @@ function ZoomMagnification({ designer, data, update }: { designer: Designer; dat
       </Flex>
     </Flex>
   );
-}
+};
 
-function NumberOptions({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement | null {
+interface NumberOptionsProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+
+const NumberOptions: FC<NumberOptionsProps> = ({ designer, data, update }) => {
   const category = String(data.category ?? 'General');
   if (category === 'General') return null;
   return (
@@ -558,18 +568,10 @@ function NumberOptions({ designer, data, update }: { designer: Designer; data: R
       </>}
     </div>
   );
-}
+};
 
 /** A `ComboBox`/`List` item as templates and dialog data carry them. */
 interface ListItem { value?: unknown; text?: string }
-
-/** The render context `DialogHost` builds and threads through the component tree. */
-interface DialogContext {
-  designer: Designer;
-  data: DialogData;
-  update: (path: string | undefined, value: unknown) => void;
-  rerender: () => void;
-}
 
 function convertOption(items: unknown, raw: string): unknown {
   if (!Array.isArray(items)) return raw;
@@ -583,7 +585,10 @@ function normalizeColor(value: string): string {
   return '#ffffff';
 }
 
-function TabControl({ component, data, ctx, update }: { component: IComponentRenderType; data: DialogData; ctx: DialogContext; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+interface TabControlProps { component: IComponentRenderType }
+
+const TabControl: FC<TabControlProps> = ({ component }) => {
+  const { data, designer, update } = useTemplateRenderContext();
   const items = (component.items as TabItem[]) ?? [];
   const selected = items.findIndex((item, index) => (item.key ?? index) === data.activeTab);
   const active = Math.max(0, selected);
@@ -591,14 +596,14 @@ function TabControl({ component, data, ctx, update }: { component: IComponentRen
   return (
     <div className={`gc-dialog-tabs${component.className ? ` ${component.className}` : ''}`}>
       <FormatTabStrip className="gc-dialog-tab-bar"
-        items={items.map((item, index) => ({ key: String(index), label: interpolate(item.text, data, ctx.designer.resources) }))}
+        items={items.map((item, index) => ({ key: String(index), label: interpolate(item.text, data, designer.resources) }))}
         active={String(active)} onSelect={(key) => update('activeTab', items[Number(key)]?.key ?? Number(key))} />
       <div className="gc-dialog-tab-panel" role="tabpanel">
-        {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={`${active}-${index}`} component={child} data={data} ctx={ctx} update={update} />)}
+        {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={`${active}-${index}`} component={child} />)}
       </div>
     </div>
   );
-}
+};
 
 interface FindResultsProps {
   data: Record<string, unknown>;

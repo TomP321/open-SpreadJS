@@ -1,7 +1,7 @@
 /* TASK 68 dialog bodies: Barcode (common fields + per-type options),
  * Move Chart and Insert Slicer.
  * All artwork here is drawn by us (plain SVG paths). */
-import React from 'react';
+import React, { type FC } from 'react';
 import { Button, Checkbox, Divider, Flex, Input, Typography, theme } from 'antd';
 import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
@@ -20,7 +20,9 @@ import { uiKey } from '../resolve.ts';
 /** TASK 149 (probe6-hlink, official): the "Or select a place in this document:" picker of the
  *  hyperlink dialog — group captions plus the sheet list under "Cell Reference" and the defined
  *  names under "Defined Names"; a sheet click writes `<name>!A1` into the reference field. */
-export function HyperlinkPlaceBody({ designer, update }: { designer: Designer; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+export interface HyperlinkPlaceBodyProps { designer: Designer; update: (path: string | undefined, value: unknown) => void }
+
+export const HyperlinkPlaceBody: FC<HyperlinkPlaceBodyProps> = ({ designer, update }) => {
   const wb = designer.getWorkbook();
   const sheets = Array.from({ length: wb.getSheetCount() }, (_, i) => wb.getSheet(i));
   const names = definedNames(wb).filter((entry) => !entry.readOnly && entry.name);
@@ -35,7 +37,7 @@ export function HyperlinkPlaceBody({ designer, update }: { designer: Designer; u
       places={names.map((entry) => ({ id: String(entry.id), label: entry.name, reference: `=${entry.name}` }))}
       onSelect={select} />
   </Flex>;
-}
+};
 
 type BarcodeField = [label: string, path: string, editor: 'text' | 'number' | 'color' | 'combo', options?: string[]];
 const barcodeTypeItems = ['QRCODE', 'EAN13', 'EAN8', 'CODABAR', 'CODE39', 'CODE93', 'CODE128', 'GS1_128', 'CODE49', 'PDF417', 'DATAMATRIX'];
@@ -92,7 +94,9 @@ const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({ field: [label, path, 
 /** Barcode dialog: the trial's nine common fields; the type-specific options
  *  only appear once a Barcode Type is selected (like the trial, which keeps
  *  the option groups hidden in its template until the combo has a value). */
-export function BarcodeBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface BarcodeBodyProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const BarcodeBody: FC<BarcodeBodyProps> = ({ data, update }) => {
   const render = (field: BarcodeField) => <BarcodeFieldRow key={field[1]} field={field} data={data} update={update} />;
   const type = String(data.barcodeType ?? '');
   const isQr = type === 'QRCODE' || type === 'DATAMATRIX';
@@ -126,14 +130,16 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
       </div>}
     </TemplateGroupBox>}
   </div>;
-}
+};
 
 /**
  * Move Chart dialog body (TASK 68): the trial offers "New sheet:" with a name
  * editor and "Object in:" with the sheet dropdown; the thumbnails are our own
  * SVGs. Data: { mode, newSheetName, sheetName, sheets, chartSheet }.
  */
-export function MoveChartBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface MoveChartBodyProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const MoveChartBody: FC<MoveChartBodyProps> = ({ data, update }) => {
   const mode = String(data.mode ?? 'object');
   const { token } = theme.useToken();
   return <CustomRadioGroup className="gc-move-chart-body" name="gc-move-chart-mode">
@@ -161,14 +167,16 @@ export function MoveChartBody({ data, update }: { data: DialogData; update: (pat
       <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
     </div>
   </CustomRadioGroup>;
-}
+};
 
 /**
  * Insert Slicer dialog body (TASK 68): the trial lists the pivot-table fields
  * that can get a slicer; the list stays empty (like the trial) when the sheet
  * has none. Data: { fields: [{ id, pivot, field, checked }] }.
  */
-export function SlicerFieldList({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface SlicerFieldListProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const SlicerFieldList: FC<SlicerFieldListProps> = ({ data, update }) => {
   const fields = (data.fields as { id: string; pivot: string; field: string; checked?: boolean }[]) ?? [];
   const { token } = theme.useToken();
   return <Flex vertical gap="small" className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}
@@ -182,14 +190,16 @@ export function SlicerFieldList({ data, update }: { data: DialogData; update: (p
         }}>{item.field}</Checkbox>
     ))}
   </Flex>;
-}
+};
 
 /** Page Setup: orientation, scaling, paper size, quality and first-page draft. */
-export function PageSetupPage({ data, ctx, update }: {
+export interface PageSetupPageProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageSetupPage: FC<PageSetupPageProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
   const scaling = String(draft.scaling ?? 'adjust');
   return <div className="gc-page-setup-page">
@@ -232,14 +242,16 @@ export function PageSetupPage({ data, ctx, update }: {
     </div>
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /** Margins tab: six quarter-step margin fields, page preview and centering options. */
-export function PageMargins({ data, ctx, update }: {
+export interface PageMarginsProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageMargins: FC<PageMarginsProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, Record<string, number>> & Record<string, unknown>;
   const { token } = theme.useToken();
   const margin = (key: string): number => Number(draft.margins?.[key] ?? 0);
@@ -267,7 +279,7 @@ export function PageMargins({ data, ctx, update }: {
     <TemplateCheckbox className="gc-ps-check gc-ps-center-v" label={T('vertically', 'Vertically')} checked={!!draft.centerV} onChange={(v) => update('draft.centerV', v)} />
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /* TASK 149 (it enum, page-setup Pagina/Margini/Foglio tabs): the Page Setup field captions and
  * check-box labels are dialog resources (transcribed from the trial) — `?lang=it` translates them. */
@@ -327,11 +339,13 @@ export function cultureDateLabel(gc: unknown, date: Date): string {
     .replace(/d/g, String(date.getDate()));
 }
 /** Header/Footer tab: preset selection, previews, custom editor and page-specific options. */
-export function PageHeaderFooter({ data, ctx, update }: {
+export interface PageHeaderFooterProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageHeaderFooter: FC<PageHeaderFooterProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, Record<string, string>> & Record<string, unknown>;
   const wb = ctx.designer.getWorkbook();
   const sheetName = wb.getActiveSheet().name();
@@ -380,14 +394,16 @@ export function PageHeaderFooter({ data, ctx, update }: {
     </div>
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /** Sheet tab: print ranges, repeat titles, print options and page order. */
-export function PageSheetTab({ data, ctx, update }: {
+export interface PageSheetTabProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageSheetTab: FC<PageSheetTabProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
   const { token } = theme.useToken();
   const pickRow = (path: string, label: string): React.ReactElement => (
@@ -436,4 +452,4 @@ export function PageSheetTab({ data, ctx, update }: {
     {orderIcon(Number(draft.pageOrder) === 2)}
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};

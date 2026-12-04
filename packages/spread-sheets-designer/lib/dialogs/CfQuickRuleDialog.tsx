@@ -95,7 +95,9 @@ export function quickRuleData(kind: QuickRuleKind): Record<string, unknown> {
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
-const L = (props: { children: React.ReactNode; className?: string }): React.ReactElement =>
+interface LProps { children: React.ReactNode; className?: string }
+
+const L: FC<LProps> = (props) =>
   <span className={props.className ?? 'gc-dialog-label'}>{props.children}</span>;
 
 /** The live preview of the preset the "with" combo selects: our own 20 px square that
@@ -111,7 +113,9 @@ function quickPreviewCss(style: Record<string, unknown> | undefined, token: Glob
   return css;
 }
 
-const Sel = (props: { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string }): React.ReactElement =>
+interface SelProps { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string }
+
+const Sel: FC<SelProps> = (props) =>
   <DialogCombo className="gc-cf-quick-select" ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} />;
 
 /** Body of a Conditional Format quick-rule dialog. */

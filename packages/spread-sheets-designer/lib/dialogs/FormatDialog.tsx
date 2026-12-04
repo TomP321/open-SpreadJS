@@ -1,6 +1,6 @@
 /* Custom Format Cells body. The shell geometry follows the running v19 trial:
  * 678 x 576.7 dialog, 34 px header, 30 px tab strip and 45.7 px footer. */
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, type FC } from 'react';
 import { Button, Input as AntInput, Dropdown, Flex, Modal, Space, theme } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GCRoot } from '../core-internals.ts';
@@ -22,7 +22,7 @@ import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState,
 import { T } from './t.ts';
 import { cultureDecimalSeparator } from '../status-bar.tsx';
 
-interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+export interface FormatDialogProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 const CATEGORIES = NUMBER_CATEGORIES;
 
@@ -89,9 +89,11 @@ const DESCRIPTIONS: Record<string, string> = {
   Custom: 'Type the number format code, using one of the existing codes as a starting point.',
 };
 
-function Label({ text, className }: { text: string; className?: string }): React.ReactElement {
+interface LabelProps { text: string; className?: string }
+
+const Label: FC<LabelProps> = ({ text, className }) => {
   return <div className={`gc-dialog-label${className ? ` ${className}` : ''}`}>{text}</div>;
-}
+};
 /* Number tab, positioned like the trial (dialog-px minus the (12,85) tab-content origin):
  * Category list left; Sample fieldset + a per-category editor on the right; the category
  * description under the list. Options: Decimal places spinner + "Use 1000 Separator(,)" +
@@ -101,7 +103,7 @@ function Label({ text, className }: { text: string; className?: string }): React
  * with the formatter the state stands for — the same codes numberFormatterFor() writes. */
 const TYPE_LISTS: Record<string, string[]> = { Date: DATE_TYPES, Time: TIME_TYPES, Fraction: FRACTION_TYPES, Special: SPECIAL_TYPES };
 
-function NumberTab({ designer, data, update }: Props): React.ReactElement {
+const NumberTab: FC<FormatDialogProps> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const category = String(data.category ?? 'General');
   const decimals = Math.round(Number(data.decimals ?? 2));
@@ -204,13 +206,15 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
       </Flex>
     </div>
   );
-}
+};
 
 /* Half-dial of the trial Orientation widget, drawn with our own SVG: 13 marks every 15° from
  * +90 to -90 (larger diamonds at 90/45/0/-45/-90, small diamonds in between), a "Text" word and
  * a line rotating around the arc centre, and a red diamond marker at the current angle.
  * Clicking or dragging along the arc sets an integer angle clamped to [-90, 90]. */
-function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: number) => void }): React.ReactElement {
+interface OrientationDialProps { angle: number; onChange: (a: number) => void }
+
+const OrientationDial: FC<OrientationDialProps> = ({ angle, onChange }) => {
   const { token } = theme.useToken();
   const CX = 11.5, CY = 74.5, R = 67;
   const dragging = useRef(false);
@@ -250,7 +254,7 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
       </g>
     </svg>
   );
-}
+};
 
 /* Checkbox of the Alignment tab as the trial draws it (TASK 152 `domp-official`/`batt` sweep): the
  * role=checkbox element is the 16x19 BOX (cursor auto, transparent, borderless — it computes
@@ -273,7 +277,7 @@ const TEXT_DIRECTION_ITEMS = [
  * an Orientation box: vertical-text toggle, half-dial and Degrees spinner, all two-way synced.
  * Vertical text and a rotation angle are mutually exclusive, exactly like the trial: picking one
  * resets the other (vertical text clears the angle to 0, any angle edit clears the toggle). */
-function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
+const AlignmentTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const bool = (key: string): boolean => !!data[key];
   const loc = (items: { text: string; value: string }[]): { text: string; value: string }[] => items.map((item) => ({ ...item, text: resolveText(item.text, designer.resources) }));
   const angle = Number(data.orientation ?? 0);
@@ -319,7 +323,7 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
       </fieldset>
     </div>
   );
-}
+};
 
 /* ---------------- shared colour picker widgets (task 43) ----------------
  * The trial's Color dropdowns (Font/Border/Pattern Color) and the Fill tab's inline palette
@@ -349,7 +353,9 @@ function paletteColor(gc: GCRoot, name: string): string {
   return /^#/.test(name) ? name : '#000000';
 }
 
-export function PaletteGrid({ gc, onPick, onNoColor, onMoreColors }: { gc: GCRoot; onPick: (name: string) => void; onNoColor?: () => void; onMoreColors?: () => void }): React.ReactElement {
+export interface PaletteGridProps { gc: GCRoot; onPick: (name: string) => void; onNoColor?: () => void; onMoreColors?: () => void }
+
+export const PaletteGrid: FC<PaletteGridProps> = ({ gc, onPick, onNoColor, onMoreColors }) => {
   const surfaceStyle = useDialogSurfaceStyle();
   return (
     <div className="gc-num-palette" style={surfaceStyle} role="listbox" aria-label={T('color2', 'Color:')}>
@@ -371,11 +377,13 @@ export function PaletteGrid({ gc, onPick, onNoColor, onMoreColors }: { gc: GCRoo
       {onMoreColors && <Button size="small" tabIndex={0} data-dialog-default-enter aria-label={T('moreColors', 'More Colors...')} className="gc-num-dd-morecolors" onClick={onMoreColors}><svg className="gc-num-dd-morecolors-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#ffca00" /><circle cx="2.5" cy="3.2" r="0.8" fill="#b5ba84" /><circle cx="3.3" cy="4.2" r="0.8" fill="#bbbb7d" /><circle cx="5" cy="2.8" r="1.2" fill="#3a81ca" /><circle cx="8.8" cy="2.9" r="1.25" fill="#4abb72" /><circle cx="9.6" cy="4" r="0.9" fill="#c1d05e" /><circle cx="2.9" cy="5.9" r="1.25" fill="#fa7947" /></svg>{T('moreColors', 'More Colors...')}</Button>}
     </div>
   );
-}
+};
 
 /** Dropdown color button like the trial's: full-width swatch + 19px arrow column; the popup
  * shows the palette grid. `value` is the display name/hex the style stores; `''` renders black. */
-function ColorDropdown({ gc, value, onChange, className, ariaLabel, designer }: { gc: GCRoot; value: string; onChange: (v: string) => void; className?: string; ariaLabel: string; designer?: Designer }): React.ReactElement {
+interface ColorDropdownProps { gc: GCRoot; value: string; onChange: (v: string) => void; className?: string; ariaLabel: string; designer?: Designer }
+
+const ColorDropdown: FC<ColorDropdownProps> = ({ gc, value, onChange, className, ariaLabel, designer }) => {
   const [open, setOpen] = useState(false);
   /* TASK 149 (probe-official21): "More Colors..." opens the trial's RGB color editor — the same
    * tabColorDialog the ribbon color menu uses, then stores the picked hex. */
@@ -406,7 +414,7 @@ function ColorDropdown({ gc, value, onChange, className, ariaLabel, designer }: 
       </Flex>
     </Dropdown>
   );
-}
+};
 
 /* ---------------- Font tab (task 43) ----------------
  * Trial layout (tab-content px): Font / Font style / Size list-editors (input + 28px-item list)
@@ -430,7 +438,7 @@ function readFontState(data: Record<string, unknown>): FontState {
   return { family: String(data.fontFamily ?? 'Calibri'), style: String(data.fontStyle ?? 'Normal'), size: String(data.fontSize ?? '11'), underline: Number(data.underlineIndex ?? 0), strike: !!data.strikethrough, color: String(data.color ?? '#000000'), touched: [] };
 }
 
-function FontTab({ data, update, designer }: Props): React.ReactElement {
+const FontTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const { token } = theme.useToken();
   const state = readFontState(data);
   const gc = designer.gc;
@@ -485,7 +493,7 @@ function FontTab({ data, update, designer }: Props): React.ReactElement {
       </Flex>
     </div>
   );
-}
+};
 
 /* ---------------- Border tab (task 43) ----------------
  * Left "Border" group: line-style grid (2x7, trial names + own line previews) and the color
@@ -531,7 +539,9 @@ function lineStroke(style: number): { w: number; dash?: string } {
   }
 }
 
-function BorderPreviewSvg({ gc, state, onToggle }: { gc: GCRoot; state: BorderState; onToggle: (edge: BorderEdge) => void }): React.ReactElement {
+interface BorderPreviewSvgProps { gc: GCRoot; state: BorderState; onToggle: (edge: BorderEdge) => void }
+
+const BorderPreviewSvg: FC<BorderPreviewSvgProps> = ({ gc, state, onToggle }) => {
   const W = 160, H = 70;
   const shown = (edge: BorderEdge): { style: number; color: string } | null => state.edges[edge] ?? null;
   const resolve = (color: string): string => paletteColor(gc, color === '' ? '#000000' : color);
@@ -574,7 +584,7 @@ function BorderPreviewSvg({ gc, state, onToggle }: { gc: GCRoot; state: BorderSt
       {hotspots}
     </svg>
   );
-}
+};
 
 /**
  * The trial draws the preview's "Text" sample on a <canvas>, so Chromium rasterizes it with
@@ -582,7 +592,7 @@ function BorderPreviewSvg({ gc, state, onToggle }: { gc: GCRoot; state: BorderSt
  * overlay canvas (own code, pointer-events none) reproduces the trial's ink at the same position
  * (15px Times, baseline centered in the 160x70 preview).
  */
-function PreviewTextCanvas(): React.ReactElement {
+const PreviewTextCanvas: FC = () => {
   const paintPreview = React.useCallback((canvas: HTMLCanvasElement | null) => {
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
@@ -594,9 +604,11 @@ function PreviewTextCanvas(): React.ReactElement {
     ctx.fillText('Text', 77, 39);
   }, []);
   return <canvas ref={paintPreview} className="gc-bd-preview-text" width={160} height={70} aria-hidden="true" />;
-}
+};
 
-function RadiusApplyIcon({ mode }: { mode: string }): React.ReactElement {
+interface RadiusApplyIconProps { mode: string }
+
+const RadiusApplyIcon: FC<RadiusApplyIconProps> = ({ mode }) => {
   const { token } = theme.useToken();
   // Grid and rounding glyphs use the active consumer accent and border colors.
   if (mode === 'all')
@@ -604,7 +616,7 @@ function RadiusApplyIcon({ mode }: { mode: string }): React.ReactElement {
   if (mode === 'outer')
     return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="4" fill="none" stroke={token.colorPrimary} strokeWidth="1" /><line x1="7.5" y1="2.5" x2="7.5" y2="11.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /></svg>;
   return gridIcon(14, [1.5, 7.5, 13.5], { outer: { stroke: token.colorBorder, dash: '3 1' }, cross: { stroke: token.colorBorder, dash: '3 1' } });
-}
+};
 
 /* Own grid glyphs: stroke geometry conveys the selected border edges. */
 function gridIcon(width: number, at: number[], lines: { outer: { stroke: string; dash?: string }; cross: { stroke: string; dash?: string } }, extra?: React.ReactNode): React.ReactElement {
@@ -620,7 +632,9 @@ function gridIcon(width: number, at: number[], lines: { outer: { stroke: string;
   );
 }
 
-function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; disabled?: boolean }): React.ReactElement {
+interface PresetIconProps { kind: 'none' | 'outline' | 'inside'; disabled?: boolean }
+
+const PresetIcon: FC<PresetIconProps> = ({ kind, disabled }) => {
   const { token } = theme.useToken();
   const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
   const blue = disabled ? token.colorTextDisabled : token.colorPrimary;
@@ -628,9 +642,11 @@ function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; d
   const outer = kind === 'outline' ? { stroke: blue } : dashed;
   const cross = kind === 'inside' ? { stroke: blue } : dashed;
   return gridIcon(27, [0.5, 13.5, 26.5], { outer, cross });
-}
+};
 
-function EdgeButtonIcon({ edge, disabled }: { edge: string; active: boolean; disabled?: boolean }): React.ReactElement {
+interface EdgeButtonIconProps { edge: string; active: boolean; disabled?: boolean }
+
+const EdgeButtonIcon: FC<EdgeButtonIconProps> = ({ edge, disabled }) => {
   // Dashed grid and consumer accent on the edge the button applies.
   const { token } = theme.useToken();
   const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
@@ -650,9 +666,9 @@ function EdgeButtonIcon({ edge, disabled }: { edge: string; active: boolean; dis
     default: extra = accent(3.5, 3.5, 13.5, 13.5); break;
   }
   return gridIcon(16, [1.5, 8.5, 15.5], grid, extra);
-}
+};
 
-function BorderTab({ data, update, designer }: Props): React.ReactElement {
+const BorderTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const state = readBorderState(data);
   const gc = designer.gc;
   const multi = !!data.selectionMulti;
@@ -773,7 +789,7 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
       <textarea className="gc-format-hidden-editor" aria-hidden="true" tabIndex={-1} value="" readOnly />
     </div>
   );
-}
+};
 
 /* ---------------- Fill tab (task 43) ----------------
  * Trial layout: Background Color label + inline palette column (No Color button, theme/tint/
@@ -806,7 +822,9 @@ function readFillState(data: Record<string, unknown>): FillState {
 }
 
 /** Own SVG pattern preview for an IPatternFill type (drawn, never copied). */
-function PatternPreview({ type, fg, bg, width, height }: { type: number | undefined; fg: string; bg: string; width: number; height: number }): React.ReactElement {
+interface PatternPreviewProps { type: number | undefined; fg: string; bg: string; width: number; height: number }
+
+const PatternPreview: FC<PatternPreviewProps> = ({ type, fg, bg, width, height }) => {
   const id = `gcpat${type}-${width}x${height}`;
   const patternDef = (): React.ReactElement | null => {
     if (!type) return null;
@@ -834,9 +852,9 @@ function PatternPreview({ type, fg, bg, width, height }: { type: number | undefi
       {type ? <rect width={width} height={height} fill={`url(#${id})`} /> : null}
     </svg>
   );
-}
+};
 
-function FillTab({ data, update, designer }: Props): React.ReactElement {
+const FillTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const state = readFillState(data);
   const gc = designer.gc;
   const edit = (patch: Partial<FillState>): void => update('fill', { ...state, ...patch });
@@ -893,11 +911,13 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
       <textarea className="gc-format-hidden-editor" aria-hidden="true" tabIndex={-1} value="" readOnly />
     </div>
   );
-}
+};
 
 /** Pattern Style combo like the trial's: a drawn pattern preview fills the box; the popup is a
  * one-per-row list of every PatternType preview. Empty value = no pattern (blank box). */
-function FillPatternCombo({ value, patternColor, backgroundColor, onChange }: { value: number | undefined; patternColor: string; backgroundColor: string; onChange: (v: number | undefined) => void }): React.ReactElement {
+interface FillPatternComboProps { value: number | undefined; patternColor: string; backgroundColor: string; onChange: (v: number | undefined) => void }
+
+const FillPatternCombo: FC<FillPatternComboProps> = ({ value, patternColor, backgroundColor, onChange }) => {
   const [open, setOpen] = useState(false);
   const current = PATTERN_STYLES.find((item) => item.type === value);
   const surfaceStyle = useDialogSurfaceStyle();
@@ -921,12 +941,14 @@ function FillPatternCombo({ value, patternColor, backgroundColor, onChange }: { 
       </Flex>
     </Dropdown>
   );
-}
+};
 
 /* More Colors... sub-dialog (our own, the trial's content could not be captured): a hex field
  * plus the palette; picks a background colour name/hex. Fill Effects... offers a two-colour
  * gradient; the trial writes a gradient fill there — we record a named gradient instead. */
-function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoot; designer: Designer; initial: string; onPick: (v: string) => void; onClose: () => void }): React.ReactElement {
+interface MoreColorsPopupProps { gc: GCRoot; designer: Designer; initial: string; onPick: (v: string) => void; onClose: () => void }
+
+const MoreColorsPopup: FC<MoreColorsPopupProps> = ({ gc, designer, initial, onPick, onClose }) => {
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [hex, setHex] = useState(/^#[0-9a-f]{6}$/i.test(initial) ? initial : '#000000');
@@ -950,7 +972,7 @@ function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
       </Flex>
     </Modal>
   );
-}
+};
 
 /** Fill Effect dialog — the trial's shape (probed 2026-11): a 503x597 dialog titled
  * "Fill Effect" with tabs Gradient (active) / Color (disabled), radios One color
@@ -960,7 +982,9 @@ function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
  * OK writes the trial's gradient object: linear `{degree, stops}` (Horizontal 90,
  * Vertical 0, Diagonal up 45, Diagonal down 135) or `{type:'path', left/top/right/bottom,
  * stops}` for the From corner (0) / From center (0.5) variants. */
-function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoot; designer: Designer; initial: GradientState; onPick: (v: GradientState) => void; onClose: () => void }): React.ReactElement {
+interface FillEffectPopupProps { gc: GCRoot; designer: Designer; initial: GradientState; onPick: (v: GradientState) => void; onClose: () => void }
+
+const FillEffectPopup: FC<FillEffectPopupProps> = ({ gc, designer, initial, onPick, onClose }) => {
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [fill, setFill] = useState<GradientState>(initial);
@@ -1012,13 +1036,13 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
         </div>
     </Modal>
   );
-}
+};
 
 /* ---------------- Protection tab (task 43) ----------------
  * Trial layout: three checkboxes (Locked checked, Hidden unchecked, Allow Edit in Cell
  * checked) at 20px pitch and the two note paragraphs. Allow Edit in Cell writes the
  * `allowEditInCell` member (TASK 149 ex/fc-protection-allowedit-ok probe) — see applyFormatCells. */
-function ProtectionTab({ data, update, designer }: Props): React.ReactElement {
+const ProtectionTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   return (
     <div className="gc-format-protection-layout">
       <Check className="gc-prot-locked" text={fmt(designer, 'locked', 'Locked')} checked={data.locked !== false} onChange={(v) => update('locked', v)} />
@@ -1028,7 +1052,7 @@ function ProtectionTab({ data, update, designer }: Props): React.ReactElement {
       <div className="gc-prot-note gc-prot-note2">{T('allowEditInCellIndicatesWhetherTheCellCanEnterEditModeForEditing', 'Allow Edit in Cell indicates whether the cell can enter edit mode for editing.')}</div>
     </div>
   );
-}
+};
 
 /* Cell Button tab — mirrors the official tab: toolbar (Add/Delete/Move Up/Move Down), the
  * button list, and every field of fc-ButtonAdded.png (enable, useButtonStyle, position, width,
@@ -1046,20 +1070,24 @@ export const IMAGE_TYPES: { text: string; value: number }[] = [
 export const BUTTON_COMMANDS = ['Color Picker', 'DateTime Picker', 'Time  Picker', 'Calculator', 'Month  Picker', 'List', 'Slider', 'WorkflowList', 'MultiColumn List', 'Ok', 'Cancel', 'Clear', 'Undo', 'Redo'];
 const BUTTON_DEFAULTS: Record<string, unknown> = { enabled: true, useButtonStyle: false, position: 1, width: 20, caption: '', buttonBackColor: '', hoverBackColor: '', imageType: 5, visibility: 0, command: 'none', imageSrc: '', captionAlign: 1, imageWidth: 16, imageHeight: 16 };
 
-function Field({ label, children }: { label: string; children: React.ReactNode }): React.ReactElement {
+interface FieldProps { label: string; children: React.ReactNode }
+
+const Field: FC<FieldProps> = ({ label, children }) => {
   return <div className="gc-format-field gc-format-button-field"><Label text={label} />{children}</div>;
-}
+};
 
 /* TASK 146 (format-cells tab "Cell Button"/"Padding"): the trial's colour editors are combos
  * with a dropdown button. (The number editors already use the `Spinner` widget above.) */
 const FORMAT_COLOR_PRESETS = ['#000000', '#ffffff', '#ff0000', '#00b050', '#0070c0', '#ffc000', '#7030a0', '#808080'];
 
-function ColorField({ value, onChange, label, designer }: { value: unknown; onChange: (v: string) => void; label: string; className?: string; designer: Designer }): React.ReactElement {
+interface ColorFieldProps { value: unknown; onChange: (v: string) => void; label: string; className?: string; designer: Designer }
+
+const ColorField: FC<ColorFieldProps> = ({ value, onChange, label, designer }) => {
   const { token } = theme.useToken();
   return <ColorCombo width={token.controlHeight * 4} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
-}
+};
 
-function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
+const CellButtonTab: FC<FormatDialogProps> = ({ data, designer, update }) => {
   const { token } = theme.useToken();
   const buttons = (data.cellButtons ?? []) as Record<string, unknown>[];
   const [selected, setSelected] = useState(0);
@@ -1143,7 +1171,7 @@ function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
       </div>
     </div>
   );
-}
+};
 
 /* Padding tab — official structure: Label group (text, alignment icons, font family/size with
  * B/I/color, visibility, margin) on the left, Padding group (four sides) and Preview on the right.
@@ -1154,7 +1182,7 @@ const LABEL_ALIGNMENTS = [
   { text: '${res.dialogs.bottomLeft}', value: '3' }, { text: '${res.dialogs.bottomCenter}', value: '4' }, { text: '${res.dialogs.bottomRight}', value: '5' },
 ];
 
-function PaddingTab({ data, update, designer }: Props): React.ReactElement {
+const PaddingTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const { token } = theme.useToken();
   const [colorOpen, setColorOpen] = useState(false);
   const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'] as const;
@@ -1222,11 +1250,13 @@ function PaddingTab({ data, update, designer }: Props): React.ReactElement {
       </div>
     </div>
   );
-}
+};
 
 /** TASK 146 (format-cells tab "Padding"): the trial previews with a canvas — the words are painted,
  *  no DOM text. Ours paints the same with a <canvas> 2D painter (our own drawing). */
-function PaddingPreview({ font, alignment, labelText, visibility, color }: { font: string; alignment: number; labelText: string; visibility: number; color: string }): React.ReactElement {
+interface PaddingPreviewProps { font: string; alignment: number; labelText: string; visibility: number; color: string }
+
+const PaddingPreview: FC<PaddingPreviewProps> = ({ font, alignment, labelText, visibility, color }) => {
   const paintPreview = React.useCallback((cv: HTMLCanvasElement | null) => {
     if (!cv) return;
     const ctx = cv.getContext('2d');
@@ -1245,7 +1275,7 @@ function PaddingPreview({ font, alignment, labelText, visibility, color }: { fon
     }
   }, [font, alignment, labelText, visibility, color]);
   return <canvas ref={paintPreview} className="gc-format-padding-preview-canvas" width={268} height={220} />;
-}
+};
 
 function normalizeHex(value: unknown): string {
   const text = String(value ?? '#808080');
@@ -1261,7 +1291,7 @@ const ICON_POSITIONS = [
   { text: '${res.dialogs.rightOfText}', value: '3' }, { text: '${res.dialogs.outsideLeft}', value: '4' }, { text: '${res.dialogs.outsideRight}', value: '5' },
 ];
 
-function DecorationTab({ data, update, designer }: Props): React.ReactElement {
+const DecorationTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
   const decoration = (data.decoration ?? {}) as { cornerFold?: { position?: number; size?: number; color?: string }; icons?: { src?: string; position?: number; width?: number; height?: number }[] };
   const fold = decoration.cornerFold ?? {};
   const position = Number(fold.position ?? 0);
@@ -1292,7 +1322,7 @@ function DecorationTab({ data, update, designer }: Props): React.ReactElement {
       </fieldset>
     </div>
   );
-}
+};
 
 /* Mask tab — official structure: Settings (Pattern textarea + Pattern Example table) and
  * Optional (placeholder, exclusions), with the recognized-keyword reference table.
@@ -1311,7 +1341,7 @@ const MASK_EXAMPLES = [
   ['Id-Card', '000-99-9999'], ['Date', 'yyyy-MM-dd'], ['Time', 'hh:mm:ss tt'], ['Phone', '0(1\\-)?(3[4-5])?0(31\\-0)(4)'],
 ];
 
-function MaskTab({ data, update }: Props): React.ReactElement {
+const MaskTab: FC<FormatDialogProps> = ({ data, update }) => {
   const { token } = theme.useToken();
   const pattern = String(data.maskPattern ?? '');
   const placeholder = String(data.maskPlaceholder ?? '');
@@ -1345,7 +1375,7 @@ function MaskTab({ data, update }: Props): React.ReactElement {
       </fieldset>
     </div>
   );
-}
+};
 
 /** TASK 121: `role=radio` cells of the trial's icon grids: one Tab stop for the group (the
  * selected cell, or the first when none is), arrow keys move the selection. */
@@ -1370,7 +1400,7 @@ function radioCell(checked: boolean, groupHasSelection: boolean, index: number, 
   };
 }
 
-export function FormatDialogContent({ designer, data, update }: Props): React.ReactElement {
+export const FormatDialogContent: FC<FormatDialogProps> = ({ designer, data, update }) => {
   // TASK 65: the trial's table-element format dialog offers only Font/Border/Fill;
   // `formatTabs` in the dialog data restricts the strip the same way.
   const allowed = Array.isArray(data.formatTabs) ? (data.formatTabs as string[]) : undefined;
@@ -1399,4 +1429,4 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
       </div>
     </div>
   );
-}
+};

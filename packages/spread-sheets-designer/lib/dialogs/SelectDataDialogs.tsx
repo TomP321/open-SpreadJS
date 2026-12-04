@@ -13,7 +13,7 @@
  * Everything goes through the public chart API (`dataRange`, `series().add/set/remove`,
  * `switchDataOrientation`, `displayBlanksAs`, `displayNaAsBlank`, `ignoreHidden`).
  */
-import React, { type FC } from 'react';
+import { type FC } from 'react';
 import { Button, Flex, Input, Typography, theme } from 'antd';
 import { ChartDataList } from './ChartDataList.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
@@ -179,13 +179,13 @@ export const SelectDataBody: FC<SelectDataBodyProps> = ({ designer, data, update
   );
 };
 
-const PlusIcon = (): React.ReactElement => (
+const PlusIcon: FC = () => (
   <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" /><path d="M8 4.5V11.5M4.5 8H11.5" stroke="currentColor" strokeWidth="1.6" /></svg>
 );
-const EditIcon = (): React.ReactElement => (
+const EditIcon: FC = () => (
   <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5L10 4.5L12.5 7L4.5 15H2Z" fill="currentColor" /><path d="M11 3.5L13.5 6L14.5 5L12 2.5Z" fill="currentColor" /></svg>
 );
-const RemoveIcon = (): React.ReactElement => (
+const RemoveIcon: FC = () => (
   <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="1.8" /></svg>
 );
 

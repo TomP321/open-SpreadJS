@@ -416,11 +416,13 @@ export function paintCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderi
   draw(ctx, dpr);
 }
 
-function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnClick, onBreakClick }: {
+interface PreviewGridProps {
   fields: string[][] | null; lines?: string[]; breaks?: number[]; formats?: TextColumnFormat[];
   selectedColumn?: number; onColumnClick?: (index: number) => void;
   onBreakClick?: (position: number, remove: boolean, replace?: number[]) => void;
-}): React.ReactElement {
+}
+
+const PreviewGrid: FC<PreviewGridProps> = ({ fields, lines, breaks, formats, selectedColumn, onColumnClick, onBreakClick }) => {
   const { token } = theme.useToken();
   const [drag, setDrag] = useState<number | null>(null);
   if (lines && breaks) {
@@ -548,7 +550,7 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
         }} />
     </div>
   );
-}
+};
 
 function formatName(format: TextColumnFormat): string {
   if (format.format === 'Skip') return 'Do Not Import';

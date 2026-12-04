@@ -120,17 +120,23 @@ export interface RuleRow {
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
-const L = (props: { children: React.ReactNode; className?: string }): React.ReactElement =>
+interface LProps { children: React.ReactNode; className?: string }
+
+const L: FC<LProps> = (props) =>
   <Typography.Text className={props.className ?? 'gc-dialog-label'}>{props.children}</Typography.Text>;
 
 /** Rule dropdown with explicit keyboard commit and an optional sample color. */
-const Sel = (props: { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string; className?: string; swatch?: React.CSSProperties; fieldTabIndex?: number }): React.ReactElement =>
+interface SelProps { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string; className?: string; swatch?: React.CSSProperties; fieldTabIndex?: number }
+
+const Sel: FC<SelProps> = (props) =>
   <DialogCombo className={`gc-cf-combo${props.className ? ` ${props.className}` : ''}`} ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} swatchStyle={props.swatch} fieldTabIndex={props.fieldTabIndex} />;
 
 /** The Format Cells... launcher of every editor (round-trips through the draft).
  * TASK 152 (`domp-official.json` cfT1): the trial's row is "Preview:" 46x40 + a 202x42 formatted
  * cell preview + the 80x26 "Format..." button — the same content for all rule types. */
-function FormatButton({ designer, style }: { designer: Designer; style?: Record<string, unknown> }): React.ReactElement {
+interface FormatButtonProps { designer: Designer; style?: Record<string, unknown> }
+
+const FormatButton: FC<FormatButtonProps> = ({ designer, style }) => {
   return (
     <Flex align="center" wrap gap="small" className="gc-cf-format-row">
       <span className="preview-label">{T('preview', 'Preview:')}</span>
@@ -138,23 +144,25 @@ function FormatButton({ designer, style }: { designer: Designer; style?: Record<
       <Button size="small" className="gc-cf-format" onClick={() => designer.editConditionalRuleStyle()}>{T('format', 'Format...')}</Button>
     </Flex>
   );
-}
+};
 
 /* TASK 152 (`domp-official.json` cfT1/cfDefault): the trial's editable value field is
  * `span.gc-designer-range-select > input.gc-designer-range-select-input (114x16 or 128x16,
  * transparent) + div[role=button].gc-designer-range-select-button (22x22, range-picker glyph)` —
  * the battery keys both by their aria-label, which on the trial falls back to the DIALOG TITLE
  * ("New Formatting Rule"). `title` carries that string here. */
-function CfRangeInput({ value, onChange, title, className, disabled }: {
+interface CfRangeInputProps {
   value: string; onChange: (value: string) => void; title: string; className?: string; disabled?: boolean;
-}): React.ReactElement {
+}
+
+const CfRangeInput: FC<CfRangeInputProps> = ({ value, onChange, title, className, disabled }) => {
   return (
     <Space.Compact className={`gc-cf-range-select${className ? ` ${className}` : ''}`}>
       <Input size="small" aria-label={title} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
       <RangePickerTrigger aria-label={title} tabIndex={-1} disabled={disabled} data-dialog-default-enter />
     </Space.Compact>
   );
-}
+};
 
 /** TASK 68: the trial's scale editor grid: Minimum/(Midpoint)/Maximum columns
  *  with Type/Value/Color rows and a full-width gradient Preview bar. */

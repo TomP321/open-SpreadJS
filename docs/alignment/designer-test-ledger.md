@@ -680,3 +680,14 @@ Nuovo `test/designer-provider.test.ts`, due regressioni:
   React, senza alterare la logica o le asserzioni dei test esistenti.
 
 Nessuna asserzione o fixture preesistente modificata.
+
+## STD-08 — tranche 2 (FC e context locale dei template)
+
+Nuovo `test/template-render-context.test.ts`, una regressione in StrictMode:
+- «isolates nested template editors and tabs across simultaneous dialog hosts»:
+  due DialogHost aperti sullo stesso Designer, template con Container, TabControl
+  e GroupBox annidati; leggere e modificare il primo editor aggiorna solo la
+  relativa bozza e il percorso toccato; cambiare tab nel secondo pubblica solo
+  la selezione relativa, lascia il primo editor montato e il suo valore invariato.
+
+Nessuna asserzione o fixture preesistente modificata.
