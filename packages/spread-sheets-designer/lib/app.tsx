@@ -47,14 +47,14 @@ const DesignerShell: FC = () => {
     releaseKeyboard.current?.();
     releaseKeyboard.current = null;
     if (!element) return;
-    const onKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
+    const handleKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
     // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
     // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
-    const onCapture = (event: KeyboardEvent): void => { if (!designerOutlineChord(designer, event)) designerRibbonAccessKey(designer, event); };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('keydown', onCapture, true);
-    document.addEventListener('keypress', onCapture, true);
-    releaseKeyboard.current = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
+    const handleCapture = (event: KeyboardEvent): void => { if (!designerOutlineChord(designer, event)) designerRibbonAccessKey(designer, event); };
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('keydown', handleCapture, true);
+    document.addEventListener('keypress', handleCapture, true);
+    releaseKeyboard.current = () => { document.removeEventListener('keydown', handleKey); document.removeEventListener('keydown', handleCapture, true); document.removeEventListener('keypress', handleCapture, true); };
   }, [designer]);
   return (
     <DesignerShellSurface shellRef={bindShell}>

@@ -10,26 +10,28 @@ import { commandModifier } from './platform.ts';
  * `.probe/t158/probe-official5.mjs` `group_cellsel`).
  */
 export function designerOutlineChord(designer: Designer, event: KeyboardEvent): boolean {
+  // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
   if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
   if (!event.shiftKey || !event.altKey || commandModifier(event)) return false;
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return false;
+  // The chord also supports partial workbook facades with an optional active-sheet getter.
   const workbook = designer.getWorkbook() as { getActiveSheet?: () => WorksheetLike } | undefined;
   const sheet = workbook?.getActiveSheet?.();
   if (!sheet) return false;
   event.preventDefault();
   event.stopPropagation();
   const group = event.key === 'ArrowRight';
-  for (const sel of sheet.getSelections?.() ?? []) {
-    if (sel.col === -1 && sel.rowCount > 0) {
+  for (const selection of sheet.getSelections?.() ?? []) {
+    if (selection.col === -1 && selection.rowCount > 0) {
       const outline = sheet.rowOutlines;
-      if (group) outline.group(sel.row, sel.rowCount);
-      else outline.ungroupRange(sel.row, sel.rowCount);
-    } else if (sel.row === -1 && sel.colCount > 0) {
+      if (group) outline.group(selection.row, selection.rowCount);
+      else outline.ungroupRange(selection.row, selection.rowCount);
+    } else if (selection.row === -1 && selection.colCount > 0) {
       const outline = sheet.columnOutlines;
-      if (group) outline.group(sel.col, sel.colCount);
-      else outline.ungroupRange(sel.col, sel.colCount);
+      if (group) outline.group(selection.col, selection.colCount);
+      else outline.ungroupRange(selection.col, selection.colCount);
     }
   }
   designer.invalidate?.();

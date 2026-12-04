@@ -15,6 +15,7 @@ export { hostElementsOf } from './app-helpers/floating-objects.ts';
 
 /** The GC namespace object the core installed globally. */
 export function globalGC(): GCRoot | undefined {
+  // GC is an optional script-tag global, absent from the standard globalThis type.
   return (globalThis as { GC?: GCRoot }).GC;
 }
 

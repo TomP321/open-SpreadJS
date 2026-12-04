@@ -11,6 +11,7 @@ import { commandModifier } from './platform.ts';
  */
 export function designerRibbonAccessKey(designer: Designer, event: KeyboardEvent): boolean {
   void designer;
+  // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
   if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;

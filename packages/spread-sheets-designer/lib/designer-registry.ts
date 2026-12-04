@@ -47,9 +47,11 @@ export function showDialog(
 ): void {
   const designer = activeDesigner;
   if (!designer) {
+    // The broad public callback accepts never[]; in this overload it is the dialog error callback.
     (errCallback as DialogErrorCallback | undefined)?.(new Error('No active designer'));
     return;
   }
+  // The public overload also accepts broad never[] handlers, used with the typed dialog bindings.
   designer.showDialog(templateName, bindingData, successCallback as DialogSuccessCallback, errCallback as DialogErrorCallback | undefined, validCallback as DialogValidCallback | undefined, popupElement);
 }
 export function closeDialog(templateName: string, submitValue: boolean): void {
@@ -72,7 +74,8 @@ export function showMessageBox(
 
 /** Fires a designer event on every global handler registered for `type`. */
 export function emitDesignerEvent(type: string, ...args: unknown[]): void {
-  for (const fn of globalEvents.get(type) ?? []) {
-    try { (fn as (...a: unknown[]) => unknown)(...args); } catch (error) { console.error(error); }
+  for (const handler of globalEvents.get(type) ?? []) {
+    // Registered public handlers have never[] parameters; the event registry supplies the actual arguments.
+    try { (handler as (...eventArgs: unknown[]) => unknown)(...args); } catch (error) { console.error(error); }
   }
 }

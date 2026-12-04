@@ -5,9 +5,10 @@
  * only (Cmd+B is ignored there).
  */
 export function isMacHost(): boolean {
-  const nav = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
-  if (!nav) return false;
-  return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform ?? nav.platform ?? '') || /Macintosh|Mac OS X/.test(nav.userAgent ?? '');
+  // Browser-specific userAgentData is not declared on the standard Navigator interface.
+  const browserNavigator = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
+  if (!browserNavigator) return false;
+  return /mac|iphone|ipad|ipod/i.test(browserNavigator.userAgentData?.platform ?? browserNavigator.platform ?? '') || /Macintosh|Mac OS X/.test(browserNavigator.userAgent ?? '');
 }
 
 /** The chord modifier the trial uses on this platform: Cmd on a Mac, Ctrl elsewhere. */

@@ -35,15 +35,18 @@ export const standardColors = ['#C00000', '#FF0000', '#FFC000', '#FFFF00', '#92D
  */
 export function themeColorBases(sheet: unknown): string[] {
   try {
+    // The gallery accepts unknown sheets, including script-tag objects with an optional theme API.
     const owner = sheet as { currentTheme?: unknown } | null | undefined;
     const getter = owner?.currentTheme;
-    const theme = (typeof getter === 'function' ? (getter as () => unknown).call(owner) : undefined) as { colors?: unknown } | null | undefined;
+    // A dynamically retrieved theme has an optional colors slot, either a value or a function.
+    const theme = (typeof getter === 'function' ? getter.call(owner) : undefined) as { colors?: unknown } | null | undefined;
     const value = theme?.colors;
-    const colors = typeof value === 'function' ? (value as () => unknown)() : value;
+    const colors: unknown = typeof value === 'function' ? value() : value;
     if (!colors) return themeColorDefaults;
     const read = (value: unknown, fallback: string): string => {
-      if (typeof value === 'function') return read((value as () => unknown)(), fallback);
+      if (typeof value === 'function') return read(value(), fallback);
       if (typeof value === 'string') return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+      // Theme slots can be color objects exposing getColor or the RGB fields.
       const color = value as { getColor?: () => unknown; r?: number; g?: number; b?: number } | undefined;
       if (color && typeof color.getColor === 'function') return read(color.getColor(), fallback);
       if (color && typeof color.r === 'number' && typeof color.g === 'number' && typeof color.b === 'number') {
@@ -51,7 +54,8 @@ export function themeColorBases(sheet: unknown): string[] {
       }
       return fallback;
     };
-    const keys = ['background1', 'textColor1', 'background2', 'textColor2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const;
+    const keys = ['background1', 'textColor1', 'background2', 'textColor2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
+    // The dynamic color scheme is keyed by the gallery slot names, not a declared index signature.
     return keys.map((key, index) => read((colors as Record<string, unknown>)[key], themeColorDefaults[index]));
   } catch {
     return themeColorDefaults;

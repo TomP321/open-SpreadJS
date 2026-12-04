@@ -7,6 +7,7 @@ import { commandModifier } from './platform.ts';
  * chord fired. Our own dialog/palette inputs keep the keystroke, like the trial.
  */
 export function designerKeyChord(designer: Designer, event: KeyboardEvent): boolean {
+  // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
   if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
@@ -59,12 +60,12 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
   // while the GRID has the keyboard. Our grid keeps focus in the invisible contenteditable
   // "keyboard sink" of the core (TASK 106, `aria-hidden` + empty), which is NOT a text editor —
   // only real editor inputs (the inline cell editor, the formula bar, dialogs) keep the keystroke.
-  const inEditor = (el: HTMLElement | null): boolean => {
-    if (!el || typeof el.getAttribute !== 'function') return false;
-    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return true;
-    const ce = el.closest('[contenteditable="true"]');
-    if (!ce) return false;
-    return ce.getAttribute('aria-hidden') !== 'true';
+  const inEditor = (element: HTMLElement | null): boolean => {
+    if (!element || typeof element.getAttribute !== 'function') return false;
+    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') return true;
+    const contentEditable = element.closest('[contenteditable="true"]');
+    if (!contentEditable) return false;
+    return contentEditable.getAttribute('aria-hidden') !== 'true';
   };
   if (inEditor(target)) return false;
   event.preventDefault();

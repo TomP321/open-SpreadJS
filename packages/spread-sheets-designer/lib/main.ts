@@ -5,6 +5,7 @@ import { sheetsNamespace, type GCRoot } from './core-internals.ts';
 import { englishResources } from './resources.ts';
 
 installDesigner(GC);
+// The optional script-tag namespace is not part of the platform globalThis type.
 const globalGC = (globalThis as { GC?: GCRoot }).GC;
 if (globalGC && globalGC !== GC) installDesigner(globalGC);
 const sheets = sheetsNamespace(GC);
