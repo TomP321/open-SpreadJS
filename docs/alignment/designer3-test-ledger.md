@@ -30,3 +30,7 @@
 ## STD-04, tranche 6
 
 - Nuovo file `test/backstage-antd.test.ts`: sette prove montate per azione Blank e Back, flag Open/Save (default, disabilitazione/indeterminato, persistenza e parametri IO), Import CSV (escape dei delimitatori, password e valori persistenti), Export CSV (opzioni e Save File), Export PDF (metadati, scelta foglio via Select e persistenza tra formati), proprietà documento effettive sul workbook e orientamento Print. Le azioni di file sono osservate al confine con la logica IO già coperta da task108/task128, mentre le proprietà e la stampa usano il workbook reale. Nessuna asserzione di test preesistente modificata.
+
+## STD-04, tranche 7
+
+- Nuovo file `test/insert-ui-antd.test.ts`: sette prove montate verificano nomi e ordine di tutte le 186 forme, 23 sparklines e nove form controls; selezione dell'id del tool, dispatch del comando, chiusura del menu, comparsa e annullamento Escape del layer; modifica di posizione, rotazione, testo e chiusura del pannello; visibilità/attributi di fill e line e valori numerici; modifica colore RGB con ColorPicker e preservazione della trasparenza. Le patch passano da `runUndoable` al vero `applyInsertAction` sul workbook. Nessuna asserzione preesistente modificata.

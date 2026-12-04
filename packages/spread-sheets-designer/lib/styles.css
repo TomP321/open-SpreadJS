@@ -1665,12 +1665,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-formula-editor-panel-input { flex: 1 1 auto; min-height: 0; resize: none; }
 
 /* ---- Insert tab: galleries, draw tool and Format Shape panel ---- */
-/* Insert-tab galleries. Metrics are measured from the trial's runtime DOM: the shape
- * gallery is 350px wide (340 content) with 22px bold group titles and wrapped cells —
- * 24x24 with 16px icons for Lines, 28x28 with 20px icons for the other groups; the
- * sparkline gallery is 490px (480 content) with 20px titles, 58px rows and 50x50 icons;
- * the form-control gallery is 200px (190 content) with 31x24 cells and 20px icons. */
-.gc-shape-gallery, .gc-form-control-gallery { display: block; padding: 0; }
 .gc-list-control-group { display: block; }
 .gc-list-control-group-text {
   font: 700 12px/15.6px var(--designer-font); color: var(--sjs-color-foreground); padding: 3px 4px;
@@ -1689,43 +1683,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-cell-style-grid-5 .gc-designer-cell-style-tile.gc-list-control-item { width: 103px; height: 26px; }
 .gc-cell-style-symbol-tall.gc-list-control-item { height: 34px; }
 .gc-list-control-item-icon { width: 20px; height: 20px; margin: 4px; display: flex; align-items: center; justify-content: center; }
-.gc-shape-gallery .gc-list-control-group:first-child .gc-list-control-item { width: 24px; height: 24px; }
-.gc-shape-gallery .gc-list-control-group:first-child .gc-list-control-item-icon { width: 16px; height: 16px; }
-.gc-form-control-gallery .gc-list-control-item { width: 31px; height: 24px; padding-left: 0; }
-.gc-form-control-gallery .gc-list-control-item-icon { width: 20px; height: 20px; margin: 0; }
-.gc-sparkline-gallery { display: block; padding: 0; width: 480px; }
-.gc-sparkline-gallery .gc-designer-group-title {
-  font: 700 12px/15.6px var(--designer-font); color: var(--sjs-color-foreground); padding: 3px 4px;
-  height: 20px; box-sizing: border-box; white-space: nowrap; margin: 0;
-}
-.gc-sparkline-gallery .gc-designer-group-content { display: flex; flex-wrap: wrap; padding: 0; margin-bottom: 6px; }
-/* TASK 116: the trial's sparkline gallery tiles measure 60x56 (8 tiles exactly fill the
- * 480px content column; re-measured on `?side=official`: x 373,433,493,… y 143,221,…). */
-.sparkline-insert-item {
-  width: 60px; height: 56px; box-sizing: border-box; display: flex; align-items: center;
-  justify-content: center; border-radius: 2px; cursor: default; user-select: none;
-}
-.sparkline-insert-item:hover { background: var(--sjs-color-background-hover); }
-.gc-sparkline-thumb { border: 1px solid var(--sjs-color-stroke); background: #fff; box-sizing: border-box; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
 .opensheets-draw-preview { border: 1px dashed #4472c4; background: rgba(68, 114, 196, 0.08); pointer-events: none; z-index: 9600; }
 .gc-format-shape-panel {
-  position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; z-index: 400; display: flex; flex-direction: column;
-  background: #fff; border-left: 1px solid #d4d4d4; box-shadow: -4px 0 12px rgba(0, 0, 0, 0.08); font: 12px 'Segoe UI', Arial; color: #242424;
+  position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; max-width: 100%; z-index: 400; overflow-y: auto;
 }
-.gc-format-shape-title { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-weight: 600; }
-.gc-format-shape-close { border: none; background: none; font-size: 18px; cursor: pointer; color: #5f5f5f; }
-.gc-format-shape-tabs { display: flex; gap: 14px; padding: 0 12px 8px; border-bottom: 1px solid #ececec; }
-.gc-format-shape-tab { padding: 2px 0 6px; color: #5f5f5f; border-bottom: 2px solid transparent; }
-.gc-format-shape-tab.selected { color: #1a7f4e; border-bottom-color: #1a7f4e; }
-.gc-format-shape-body { overflow-y: auto; padding: 8px 12px 24px; }
-.gc-format-shape-section { font-weight: 600; margin: 12px 0 6px; }
-.gc-format-shape-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
-.gc-format-shape-label { color: #444; }
-.gc-format-shape-field input, .gc-format-shape-field select { border: 1px solid #c8c8c8; border-radius: 2px; height: 22px; font: inherit; }
-.gc-format-shape-field input[type=number] { width: 70px; }
-.gc-format-shape-field input[type=color] { width: 60px; height: 22px; padding: 0; border: 1px solid #c8c8c8; }
 
 /* Insert-tab dialog geometry measured from the trial. */
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] { width: 660px; height: 393px; min-height: 393px; }

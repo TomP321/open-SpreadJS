@@ -72,6 +72,17 @@ Migrare tutte le pagine File (New, Open, Save, Import, Export, Print, Info): nav
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4894, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280.
 - STD-04 resta [~]; prossima tranche: Insert UI oppure un'intera famiglia di controlli ribbon.
 
+### Tranche 7 — Insert UI [x] (2026-12-04)
+
+Migrare le tre gallery di inserimento (Shapes, Sparklines, Form Controls) e l'intero pannello Format Shape: pulsanti/tooltip, raggruppamenti, selezione fill/line, ColorPicker, campi numerici e testo, chiusura e schede. Conservare id, risorse, azioni, geometria canvas originale e drag-to-place, patch undoable, valori e visibilità condizionale dei campi. La scheda Text Options precedentemente solo informativa resta non attivabile. Il layer di drag e le miniature canvas non hanno equivalente Ant Design; i controlli intorno migrano. Nessun cambio API, config o logica di altri componenti. Baseline 135 file / 1141 test; i tre CSS pubblicabili sono già rigenerati all'avvio e saranno riportati alla baseline dopo le verifiche. Nessun test esistente da adattare individuato; aggiungere prove montate per comandi e patch.
+
+**Esito:** migrate tutte le gallery Shapes, Sparklines, Form Controls (186 + 23 + 9 opzioni) e tutti i controlli del pannello Format Shape con Button, Tooltip, Flex, Typography, Tabs, Select, ColorPicker, InputNumber e Input. I painter e l'overlay di drag restano del renderer; invariati ordine, id, risorse, avvio/cancellazione del tool, azioni sparkline, patch undoable, valori e visibilità condizionale. Il pannello usa token e una sola pagina attiva come prima. `insert-ui.tsx` ridotto da 516 a 6 righe, 21 moduli interni da 6–101 righe; rimosse 37 righe nette di CSS legacy esclusivo, conservate le regole condivise e le shell.
+
+- Verifiche mirate: 17/18 inizialmente (Select virtualizzato esponeva opzioni ARIA sintetiche; disattivata la virtualizzazione per i due piccoli elenchi per rendere le opzioni reali accessibili), poi 18/18; 6/6 con prova colore aggiunta. Prima suite completa 135/136 file, 1146/1147 test (timeout 5 s nella nuova prova cumulativa Fill/Border sotto carico); separata in due prove indipendenti con tutte le asserzioni e timeout invariati. Retry completo 136 file / 1148 test passati (baseline 135 / 1141, +7). Nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0 (anche retry dopo separazione prove), `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 al retry (121,39 s), `npm run lint` 0, `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4857, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 248.
+- STD-04 resta [~]; prossima tranche: pivot panel/dialoghi pivot oppure una famiglia completa di controlli ribbon.
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
@@ -79,7 +90,7 @@ Migrare tutte le pagine File (New, Open, Save, Import, Export, Print, Info): nav
 - [x] Command palette
 - [x] Context menu
 - [x] Formula bar, formula editor panel
-- [ ] Insert UI
+- [x] Insert UI
 - [ ] Pivot panel (menu), pivot dialogs
 - [x] Dock stack, panel frame, selection pane, threaded comments
 - [x] Status bar
