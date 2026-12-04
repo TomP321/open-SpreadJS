@@ -18,7 +18,9 @@ interface PivotProps { designer: Designer; data: Record<string, unknown>; update
 export const NewPivotStyleBody: FC<PivotProps> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const element = PIVOT_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? PIVOT_STYLE_ELEMENTS[0];
+  // The theme command supplies element styles and stripe sizes in the dynamic draft.
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
+  // Stripe size entries are numeric in that theme draft.
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes, matches: pivotPreviewCellMatches };
   return (

@@ -13,5 +13,6 @@ export interface TableStyleDraft {
 
 /** The draft `showNewTableStyle` keeps on the designer across the Format... round-trip. */
 export function tableStyleDraft(designer: Designer): TableStyleDraft | undefined {
+  // Private state across nested dialogs is intentionally outside DesignerApi.
   return recordView(designer)._tableStyleDraft as TableStyleDraft | undefined;
 }

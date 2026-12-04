@@ -14,6 +14,7 @@ import { T } from './t.ts';
 export const CreateCellStateBody: FC<Props> = ({ designer, data, update }) => {
   const surface = useDialogSurfaceStyle();
   const { token } = theme.useToken();
+  // The state template stores the Format Cells result as a dynamic style record.
   const style = (data.style ?? {}) as Record<string, unknown>;
   const keys = Object.keys(style);
   const styled = keys.some((key) => ['backColor', 'foreColor', 'font', 'fontFamily', 'fontWeight', 'fontSize'].includes(key) && style[key] !== undefined && style[key] !== '');

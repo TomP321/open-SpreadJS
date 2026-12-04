@@ -13,6 +13,7 @@ export interface TableElementStyle {
   borders: Record<'left' | 'right' | 'top' | 'bottom' | 'horizontal' | 'vertical', TableBorderStyle>;
 }
 
+// Preserve the literal key tuple used to index the six border slots.
 export const BORDER_KEYS = ['left', 'right', 'top', 'bottom', 'horizontal', 'vertical'] as const;
 
 /** The style a freshly opened element carries (the trial's untouched element). */

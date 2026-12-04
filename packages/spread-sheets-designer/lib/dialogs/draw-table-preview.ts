@@ -14,8 +14,7 @@ export function drawTablePreview(
   canvas.height = Math.round(height * scale);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
-  const context = canvas.getContext('2d') as
-    (CanvasRenderingContext2D & { setTransform(scaleX: number, scaleY: number, skewX: number, skewY: number, tx: number, ty: number): void }) | null;
+  const context = canvas.getContext('2d');
   if (!context) return;
   context.setTransform(scale, 0, 0, scale, 0, 0);
   context.clearRect(0, 0, width, height);

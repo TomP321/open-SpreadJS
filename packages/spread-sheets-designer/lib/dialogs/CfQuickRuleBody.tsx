@@ -24,9 +24,11 @@ const Sel: FC<SelProps> = (props) =>
 export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const surface = useDialogSurfaceStyle();
+  // The template supplies a rule kind; keep the existing fallback for unrecognised strings.
   const kind = String(data.kind ?? 'greaterThan') as QuickRuleKind;
   const spec = CF_QUICK_SPECS[kind] ?? CF_QUICK_SPECS.greaterThan;
   const preset = Math.max(0, Math.min(CF_QUICK_STYLES.length - 1, Number(data.preset ?? 0)));
+  // The quick-rule template stores a style record in its dynamic draft.
   const style = (data.style ?? CF_QUICK_STYLES[preset].style) as Record<string, unknown> | undefined;
   const percent = kind === 'top10Percent' || kind === 'bottom10Percent';
   const field = (name: string): string => String(data[name] ?? '');

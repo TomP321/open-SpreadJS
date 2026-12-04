@@ -10,9 +10,10 @@ import { CfRangeInput } from './CfRangeInput.tsx';
 /** TASK 68: the trial's scale editor grid: Minimum/(Midpoint)/Maximum columns
  *  with Type/Value/Color rows and a full-width gradient Preview bar. */
 export function scaleGrid(columns: ('min' | 'mid' | 'max')[], data: Record<string, unknown>, update: (path: string | undefined, value: unknown) => void): React.ReactElement {
-  const titles = { min: T('scaleColumnMin', 'Minimum'), mid: T('scaleColumnMid', 'Midpoint'), max: T('scaleColumnMax', 'Maximum') } as const;
-  const defaults = { min: '#F00', mid: '#FF0', max: '#080' } as const;
-  const type = (role: 'min' | 'mid' | 'max'): number => Number(data[`${role}Type`] ?? (role === 'min' ? 1 : role === 'max' ? 2 : 4));
+  const titles = { min: T('scaleColumnMin', 'Minimum'), mid: T('scaleColumnMid', 'Midpoint'), max: T('scaleColumnMax', 'Maximum') };
+  const defaults = { min: '#F00', mid: '#FF0', max: '#080' };
+  const defaultTypes = { min: 1, max: 2, mid: 4 };
+  const type = (role: 'min' | 'mid' | 'max'): number => Number(data[`${role}Type`] ?? defaultTypes[role]);
   const typeLabel = (role: 'min' | 'mid' | 'max'): string => CF_SCALE_TYPES.find((item) => item.value === type(role))?.label ?? 'Lowest Value';
   const colors = columns.map((role) => (/^#([0-9a-f]{6})$/i.test(String(data[`${role}Color`])) ? String(data[`${role}Color`]) : defaults[role]));
   const title = String(data.dialogTitle ?? 'New Formatting Rule');

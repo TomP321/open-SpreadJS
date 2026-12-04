@@ -11,16 +11,22 @@ import { FormatButton } from './CfFormatButton.tsx';
 import { scaleGrid } from './cf-scale-grid.tsx';
 
 export const CfValueRuleEditor: FC<Props> = ({ designer, data, update }) => {
+  // The rule template stores a style record in its dynamic draft.
   const style = (data.style ?? undefined) as Record<string, unknown> | undefined;
   const valueFormat = String(data.valueFormat ?? 'Style');
   const num = (key: string, fallback: number): number => Number(data[key] ?? fallback);
   const text = (key: string): string => String(data[key] ?? '');
+  const scaleDefaults = {
+    min: { label: 'Min:', type: 1, color: '#ff0000' },
+    max: { label: 'Max:', type: 2, color: '#008800' },
+    mid: { label: 'Midpoint:', type: 3, color: '#ffff00' },
+  };
   const scaleRow = (role: 'min' | 'mid' | 'max', showValue: boolean): React.ReactElement => (
     <div className="gc-cf-scale-row" key={role}>
-      <L>{role === 'min' ? 'Min:' : role === 'max' ? 'Max:' : 'Midpoint:'}</L>
-      <Sel ariaLabel={`${role} type`} value={String(data[`${role}Type`] ?? (role === 'min' ? 1 : role === 'max' ? 2 : 3))} options={CF_SCALE_TYPES.map((item) => ({ text: T(item.key ?? uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update(`${role}Type`, Number(next))} />
+      <L>{scaleDefaults[role].label}</L>
+      <Sel ariaLabel={`${role} type`} value={String(data[`${role}Type`] ?? scaleDefaults[role].type)} options={CF_SCALE_TYPES.map((item) => ({ text: T(item.key ?? uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update(`${role}Type`, Number(next))} />
       {showValue && <Input size="small" className="gc-cf-scale-value" aria-label={`${role} value`} value={text(`${role}Value`)} onChange={(event) => update(`${role}Value`, event.target.value)} />}
-      <CfColorPicker aria-label={`${role} color`} value={hex6(String(data[`${role}Color`]), role === 'min' ? '#ff0000' : role === 'max' ? '#008800' : '#ffff00')} onChange={(color) => update(`${role}Color`, color)} />
+      <CfColorPicker aria-label={`${role} color`} value={hex6(String(data[`${role}Color`]), scaleDefaults[role].color)} onChange={(color) => update(`${role}Color`, color)} />
     </div>
   );
   return (

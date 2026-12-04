@@ -20,6 +20,7 @@ export const ChangeChartTypeBody: FC<ChartTypeDialogProps> = ({ designer, data, 
   const tiles = CHART_TYPE_TILES[category] ?? [];
   const tileIndex = Math.min(tiles.length - 1, Math.max(0, Number(data.tile ?? 0)));
   const tile = tiles[tileIndex];
+  // The chart command provides the series plan as dynamic dialog data.
   const series = (data.series ?? []) as ChartSeriesPlan[];
   const typeNameOf = (value: number): string => {
     const enums: Record<string, number> = designer.gc?.Spread?.Sheets?.Charts ? chartsNamespace(designer.gc).ChartType : {};

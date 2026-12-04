@@ -14,6 +14,7 @@ import { CfRangeInput } from './CfRangeInput.tsx';
 interface CfStyleRuleEditorProps extends Props { type: number }
 
 export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, update, type }) => {
+  // The rule template stores a style record in its dynamic draft.
   const style = (data.style ?? undefined) as Record<string, unknown> | undefined;
   const num = (key: string, fallback: number): number => Number(data[key] ?? fallback);
   const text = (key: string): string => String(data[key] ?? '');

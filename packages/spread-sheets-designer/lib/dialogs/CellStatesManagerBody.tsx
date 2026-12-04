@@ -9,6 +9,7 @@ import { T } from './t.ts';
 /** The manager body: the toolstrip, the three-column list and its selection. */
 export const CellStatesManagerBody: FC<Props> = ({ designer, data, update }) => {
   const surface = useDialogSurfaceStyle();
+  // The Cell States manager supplies this row array through untyped dialog data.
   const rows = (data.rows ?? []) as CellStateRow[];
   const selected = Number(data.selected ?? -1);
   return (

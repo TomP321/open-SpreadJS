@@ -17,7 +17,9 @@ interface Props { designer: Designer; data: Record<string, unknown>; update: (pa
 export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const element = TABLE_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? TABLE_STYLE_ELEMENTS[0];
+  // The theme command supplies element styles and stripe sizes in the dynamic draft.
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
+  // Stripe size entries are numeric in that theme draft.
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes };
   return (

@@ -12,6 +12,7 @@ import { Sel } from './CfSelect.tsx';
 export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const surface = useDialogSurfaceStyle();
+  // The rules manager command supplies RuleRow entries through dynamic dialog data.
   const rows = (data.rules ?? []) as RuleRow[];
   // The trial lists rules with the highest priority first — newest added at the top.
   const shown = [...rows].reverse();
@@ -23,7 +24,7 @@ export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
    * buttons carry the glyph only. Icons are our own paths (TASK 151 owns icons.tsx, so they live
    * here next to the dialog that uses them). */
   const toolIcon = (kind: 'add' | 'edit' | 'del' | 'up' | 'down'): React.ReactElement => {
-    const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+    const stroke: React.SVGProps<SVGPathElement> = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' };
     return (
       <span className="gc-cf-tool-icon" aria-hidden="true">
         <svg width="1em" height="1em" viewBox="0 0 14 16">

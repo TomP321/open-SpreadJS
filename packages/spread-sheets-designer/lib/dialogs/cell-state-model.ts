@@ -1,4 +1,3 @@
-import type { GC } from '@mescius/spread-sheets';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView, type Worksheet } from '../core-internals.ts';
 
@@ -68,7 +67,8 @@ export function parseCellStateRange(text: string): { row: number; col: number; r
 
 /** The manager's working list, read from the sheet through the public `cellStates.all()`. */
 export function cellStateRows(sheet: Worksheet): CellStateRow[] {
-  const manager = recordView(sheet.cellStates) as { all?: () => { range: { row: number; col: number; rowCount: number; colCount: number }; style: Record<string, unknown>; state: number }[] };
+  // The core implements all() but the compatibility type does not declare it.
+  const manager = recordView(sheet.cellStates) as { all?: () => { range: Pick<CellStateRow, 'row' | 'col' | 'rowCount' | 'colCount'>; style: Record<string, unknown>; state: number }[] };
   return (manager.all?.() ?? []).map((entry) => ({
     row: entry.range.row, col: entry.range.col, rowCount: entry.range.rowCount, colCount: entry.range.colCount,
     state: entry.state, style: { ...entry.style },
@@ -84,7 +84,7 @@ export function commitCellStates(designer: Designer, sheet: Worksheet, rows: Cel
   for (const row of rows) {
     const style = new sheets.Style();
     Object.assign(style, row.style);
-    manager.add(new sheets.Range(row.row, row.col, row.rowCount, row.colCount), row.state as GC.Spread.Sheets.CellStatesType, style, viewport);
+    manager.add(new sheets.Range(row.row, row.col, row.rowCount, row.colCount), row.state, style, viewport);
   }
   designer.invalidate();
 }
