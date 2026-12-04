@@ -13,7 +13,7 @@ interface BackstageNavigationProps {
 }
 
 export const BackstageNavigation: FC<BackstageNavigationProps> = ({ category, onChange }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const label = useFileMenuText();
   const { token } = theme.useToken();
   const items: NonNullable<MenuProps['items']> = [];
@@ -25,13 +25,13 @@ export const BackstageNavigation: FC<BackstageNavigationProps> = ({ category, on
       items.push(item);
     }
   });
-  const close = (): void => { d.fileMenuOpen = false; d.invalidate(); };
-  const backLabel = resolveText('${res.back}', d.resources) || 'Back';
+  const handleClose = (): void => { designer.fileMenuOpen = false; designer.invalidate(); };
+  const backLabel = resolveText('${res.back}', designer.resources) || 'Back';
   return (
     <Flex className="gc-designer-backstage-menu" vertical gap="small"
       style={{ background: token.colorBgContainer, padding: token.paddingSM,
         borderInlineEnd: `${token.lineWidth}px ${token.lineType} ${token.colorBorderSecondary}` }}>
-      <Button aria-label={backLabel} onClick={close}
+      <Button aria-label={backLabel} onClick={handleClose}
         icon={<span aria-hidden="true" style={{ fontSize: token.controlHeightSM }}>←</span>}>{backLabel}</Button>
       <Menu items={items} selectedKeys={[category]} onClick={({ key }) => onChange(key)} />
     </Flex>

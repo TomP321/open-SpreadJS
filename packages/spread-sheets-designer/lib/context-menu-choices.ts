@@ -32,7 +32,8 @@ function tabColorChoices(d: DesignerApi, menu: ContextMenuState): ContextMenuCho
     action: () => {
       d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: target.options.sheetTabColor || '#FFFFFF' }, (data) => {
         const hex = ['red', 'green', 'blue'].map((key) => Math.max(0, Math.min(255, Number(data[key]) || 0)).toString(16).padStart(2, '0')).join('');
-        setColor(['red', 'green', 'blue'].every((key) => data[key] === '') ? '' : `#${data.pickerSelected ? hex : hex.toUpperCase()}`);
+        if (['red', 'green', 'blue'].every((key) => data[key] === '')) setColor('');
+        else setColor(`#${data.pickerSelected ? hex : hex.toUpperCase()}`);
         d.invalidate();
       });
     },
@@ -44,7 +45,9 @@ function tabColorChoices(d: DesignerApi, menu: ContextMenuState): ContextMenuCho
 export function contextChoices(d: DesignerApi, menu: ContextMenuState, item: ContextItem): ContextMenuChoice[] | undefined {
   if (menu.kind === 'tab' && item.id === 'tabColor') return tabColorChoices(d, menu);
   if (menu.kind === 'tab' && item.id === 'tabPosition') {
-    const positions = [{ label: 'Left', value: 2 }, { label: 'Right', value: 3 }, { label: 'Bottom', value: 0 }, { label: 'Top', value: 1 }] as const;
+    const positions: readonly { label: string; value: 0 | 1 | 2 | 3 }[] = [
+      { label: 'Left', value: 2 }, { label: 'Right', value: 3 }, { label: 'Bottom', value: 0 }, { label: 'Top', value: 1 },
+    ];
     return positions.map(({ label, value }) => ({
       label, action: () => { d.getWorkbook().options.tabStripPosition = value; },
     }));

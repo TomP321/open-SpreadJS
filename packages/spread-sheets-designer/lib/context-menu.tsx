@@ -8,22 +8,22 @@ import { contextAntItems } from './context-menu-render.tsx';
 import { useContextMenuNavigation } from './context-menu-navigation.ts';
 
 export const DesignerContextMenu: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   useDesignerVersion();
   const { token } = theme.useToken();
-  const menu = d.contextMenu!;
-  const entries = contextMenuEntries(d, menu);
-  const close = (): void => { d.contextMenu = null; d.invalidate(); };
-  const nav = useContextMenuNavigation(entries, close);
+  const menu = designer.contextMenu!;
+  const entries = contextMenuEntries(designer, menu);
+  const handleClose = (): void => { designer.contextMenu = null; designer.invalidate(); };
+  const nav = useContextMenuNavigation(entries, handleClose);
   const mountMenu = useContextMenuMount(nav.handleKey);
   const items = contextAntItems(
     entries,
-    (label) => resolveText(label, d.resources),
+    (label) => resolveText(label, designer.resources),
     nav.setHighlight,
     (entry, nested) => {
-      if (nested) close();
+      if (nested) handleClose();
       entry.action?.();
-      if (!nested) close();
+      if (!nested) handleClose();
     },
     (key) => nav.handleOpenChange(key === 'contextMenu.tabPosition' && nav.openKeys.includes(key) ? [] : [key]),
     token,
@@ -50,7 +50,7 @@ export const DesignerContextMenu: FC = () => {
         openKeys={nav.openKeys}
         onOpenChange={nav.handleOpenChange}
         selectedKeys={nav.highlight ? [nav.highlight] : []}
-        getPopupContainer={(trigger) => trigger.closest<HTMLElement>('.os-context-surface') ?? d.host}
+        getPopupContainer={(trigger) => trigger.closest<HTMLElement>('.os-context-surface') ?? designer.host}
         style={{ borderInlineEnd: 0, borderRadius: token.borderRadiusLG }}
       />
     </div>

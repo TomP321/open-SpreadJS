@@ -23,10 +23,10 @@ export const PrintPage: FC<BackstagePageProps> = ({ active }) => {
   if (!active) return null;
   const { orientationLabel, paperKind, scaling } = readPrintSettings(d);
 
-  const runPrint = (): void => {
-    const wb = d.getWorkbook();
-    if (typeof wb.print !== 'function') { d.showMessageBox(bs('printUnavailable', 'Printing is not available in this build.'), bs('printTitle', 'Print'), 3); return; }
-    wb.print(printScope === 'all' ? undefined : d.getWorkbook().getActiveSheetIndex());
+  const handlePrint = (): void => {
+    const workbook = d.getWorkbook();
+    if (typeof workbook.print !== 'function') { d.showMessageBox(bs('printUnavailable', 'Printing is not available in this build.'), bs('printTitle', 'Print'), 3); return; }
+    workbook.print(printScope === 'all' ? undefined : d.getWorkbook().getActiveSheetIndex());
   };
 
   let scopeLabel = bs('printActiveSheets', 'Print Active Sheets');
@@ -35,7 +35,7 @@ export const PrintPage: FC<BackstagePageProps> = ({ active }) => {
   return (
     <Flex gap="large" wrap="wrap" className="gc-designer-backstage-print-page">
       <Flex vertical gap="small" className="gc-designer-backstage-print-settings">
-        <BigAction icon="file-menu-print" label={bs('printButton', 'Print')} onClick={runPrint} />
+        <BigAction icon="file-menu-print" label={bs('printButton', 'Print')} onClick={handlePrint} />
         <Typography.Title level={4}>{bs('settings', 'Settings')}</Typography.Title>
         <SettingSelect
           icon={<DesignerIcon className="file-menu-print" size={token.controlHeightSM} />}

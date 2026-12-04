@@ -9,14 +9,14 @@ export const DrawOverlay: FC = () => {
   useDesignerVersion();
   const tool = d.drawTool;
   const { token } = theme.useToken();
-  const cancel = useCallback((event: KeyboardEvent): void => {
+  const handleCancel = useCallback((event: KeyboardEvent): void => {
     if (event.key === 'Escape' && d.drawTool) { d.drawTool = null; d.invalidate(); }
   }, [d]);
   // The overlay only needs to intercept Escape while a draw tool is mounted.
   const mountOverlay = useCallback((element: HTMLDivElement | null): void => {
-    if (element) document.addEventListener('keydown', cancel);
-    else document.removeEventListener('keydown', cancel);
-  }, [cancel]);
+    if (element) document.addEventListener('keydown', handleCancel);
+    else document.removeEventListener('keydown', handleCancel);
+  }, [handleCancel]);
   if (!tool) return null;
   const toModel = (clientX: number, clientY: number): { x: number; y: number } => {
     const sheet: Worksheet = d.getWorkbook().getActiveSheet();
@@ -27,7 +27,7 @@ export const DrawOverlay: FC = () => {
     const viewportX = view?.viewportX ?? 0, viewportY = view?.viewportY ?? 0;
     return { x: (clientX - rect.left - viewportX - headerWidth) / zoom + scrollX, y: (clientY - rect.top - viewportY - headerHeight) / zoom + scrollY };
   };
-  const start = (event: React.PointerEvent): void => {
+  const handlePointerDown = (event: React.PointerEvent): void => {
     if (event.button !== 0) { d.drawTool = null; d.invalidate(); return; }
     event.preventDefault();
     const origin = { x: event.clientX, y: event.clientY };
@@ -37,23 +37,23 @@ export const DrawOverlay: FC = () => {
     preview.style.border = `${token.lineWidth}px dashed ${token.colorPrimary}`;
     preview.style.background = token.colorFillSecondary;
     document.body.append(preview);
-    const move = (moveEvent: PointerEvent): void => {
+    const handlePointerMove = (moveEvent: PointerEvent): void => {
       const left = Math.min(origin.x, moveEvent.clientX);
       const top = Math.min(origin.y, moveEvent.clientY);
       Object.assign(preview.style, { left: `${left}px`, top: `${top}px`, width: `${Math.abs(moveEvent.clientX - origin.x)}px`, height: `${Math.abs(moveEvent.clientY - origin.y)}px` });
     };
-    const up = (upEvent: PointerEvent): void => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+    const handlePointerUp = (upEvent: PointerEvent): void => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
       preview.remove();
-      const a = toModel(origin.x, origin.y);
-      const b = toModel(upEvent.clientX, upEvent.clientY);
-      const box = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.max(4, Math.abs(b.x - a.x)), height: Math.max(4, Math.abs(b.y - a.y)) };
+      const modelOrigin = toModel(origin.x, origin.y);
+      const modelEnd = toModel(upEvent.clientX, upEvent.clientY);
+      const box = { x: Math.min(modelOrigin.x, modelEnd.x), y: Math.min(modelOrigin.y, modelEnd.y), width: Math.max(4, Math.abs(modelEnd.x - modelOrigin.x)), height: Math.max(4, Math.abs(modelEnd.y - modelOrigin.y)) };
       if (tool.onDone) { d.drawTool = null; tool.onDone(box); d.invalidate(); }
       else d.finishDrawTool(box);
     };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
   };
-  return <div ref={mountOverlay} className="gc-designer-draw-overlay" data-tool={tool.kind} role="presentation" onPointerDown={start} />;
+  return <div ref={mountOverlay} className="gc-designer-draw-overlay" data-tool={tool.kind} role="presentation" onPointerDown={handlePointerDown} />;
 };

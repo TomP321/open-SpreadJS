@@ -62,3 +62,5 @@
 
 - STD-09 — `ribbon/theme-controls/ThemeGalleryMenu.tsx`: tre cast doppi (via unknown) necessari per enumerare le statiche Themes, ThemeColors e ThemeFonts per nome display; i tipi pubblici sono classi senza firma di indice per i registri dinamici di istanze. Conservati Object.entries, ordine e insieme di voci, con commenti puntuali.
 - STD-09 — `ribbon/theme-controls/PivotStyleThumb.tsx`: cast degli slot dinamici di JSON da unknown a record; la serializzazione delle style pivot produce oggetti con campi dinamici, mantenendo il fallback nullish e la lettura delle proprietà anche negli slot sparsi.
+
+- STD-09 — `context-menu-tabs.ts`: cast del renderer SheetView opzionale alla forma con tabHits/tabs, membri interni usati per attivare il rename inline del tab cliccato ma non dichiarati nel bridge condiviso (fuori perimetro); conserva i controlli nullish e il percorso degli eventi originale.

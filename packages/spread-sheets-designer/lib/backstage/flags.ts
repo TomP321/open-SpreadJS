@@ -1,4 +1,4 @@
-export const OPEN_FLAGS = [
+export const OPEN_FLAGS: readonly (readonly [string, string])[] = [
   ['incrementalLoading', 'Incremental Loading'],
   ['lazyLoad', 'Lazy Load'],
   ['includeStyles', 'Include Styles'],
@@ -8,9 +8,9 @@ export const OPEN_FLAGS = [
   ['incrementalCalculation', 'Incremental Calculation'],
   ['calcOnDemand', 'Calc on Demand'],
   ['dynamicReferences', 'Dynamic References'],
-] as const;
+];
 
-export const SAVE_FLAGS = [
+export const SAVE_FLAGS: readonly (readonly [string, string])[] = [
   ['includeStyles', 'Include Styles'],
   ['includeFormulas', 'Include Formulas'],
   ['includeUnusedNames', 'Include Unused Names'],
@@ -21,9 +21,9 @@ export const SAVE_FLAGS = [
   ['includeBindingSource', 'Include Binding Source'],
   ['includeEmptyRegionCells', 'Include Empty Region Cells'],
   ['includePivotCache', 'Save external source pivotCache'],
-] as const;
+];
 
-export const IMPORT_EXCEL_FLAGS = [
+export const IMPORT_EXCEL_FLAGS: readonly (readonly [string, string])[] = [
   ['incrementalLoad', 'Incremental Load'],
   ['lazyLoad', 'Lazy Load'],
   ['includeStyles', 'Include Styles'],
@@ -36,9 +36,9 @@ export const IMPORT_EXCEL_FLAGS = [
   ['convertSheetTableToDataTable', 'Convert Sheet Tables To Data Tables'],
   ['frozenRowsAsColumnHeaders', 'Frozen Rows as Column Headers'],
   ['frozenColumnsAsRowHeaders', 'Frozen Columns as Row Headers'],
-] as const;
+];
 
-export const EXPORT_EXCEL_FLAGS = [
+export const EXPORT_EXCEL_FLAGS: readonly (readonly [string, string])[] = [
   ['includeStyles', 'Include Styles'],
   ['includeFormulas', 'Include Formulas'],
   ['includeUnusedNames', 'Include Unused Names'],
@@ -49,7 +49,7 @@ export const EXPORT_EXCEL_FLAGS = [
   ['includeLosslessEditing', 'Include Lossless Editing Content'],
   ['rowHeadersAsFrozenColumns', 'Row Headers as Frozen Columns'],
   ['columnHeadersAsFrozenRows', 'Column Headers as Frozen Rows'],
-] as const;
+];
 
 /** Defaults observed on the official backstage (TASK 108 black-box pass). */
 export const DEFAULT_FLAGS: Record<string, Record<string, boolean>> = {

@@ -15,11 +15,13 @@ export function cellItems(d: Designer, sheet: Worksheet, menu: ContextMenuState,
   // not only when the right-clicked cell is inside one. Right-clicking an empty cell with the
   // whole sheet selected gives the table menu; a plain multi-cell range outside a table keeps
   // the dialog-style Insert.../Delete... + Transform Cells.
-  const touchesTable = (t: Table): boolean => sheet.getSelections().some((s) => {
-    const r = t.range();
-    const sr = s.row < 0 ? 0 : s.row, src = s.row < 0 || s.rowCount < 0 ? sheet.getRowCount() : s.rowCount;
-    const sc = s.col < 0 ? 0 : s.col, scc = s.col < 0 || s.colCount < 0 ? sheet.getColumnCount() : s.colCount;
-    return sr < r.row + r.rowCount && sr + src > r.row && sc < r.col + r.colCount && sc + scc > r.col;
+  const touchesTable = (table: Table): boolean => sheet.getSelections().some((selection) => {
+    const range = table.range();
+    const selectionRow = selection.row < 0 ? 0 : selection.row;
+    const selectionRowCount = selection.row < 0 || selection.rowCount < 0 ? sheet.getRowCount() : selection.rowCount;
+    const selectionCol = selection.col < 0 ? 0 : selection.col;
+    const selectionColCount = selection.col < 0 || selection.colCount < 0 ? sheet.getColumnCount() : selection.colCount;
+    return selectionRow < range.row + range.rowCount && selectionRow + selectionRowCount > range.row && selectionCol < range.col + range.colCount && selectionCol + selectionColCount > range.col;
   });
   const selectionTable = sheet.tables.all().find(touchesTable);
   const inTable = tableAt(sheet, menu.row, menu.col) ?? (selectionTable ? { table: selectionTable, range: selectionTable.range() } : null);

@@ -23,7 +23,7 @@ export const ShapeFormatPanel: FC = () => {
   // A group handle may not expose the fill/line accessors.
   const fill = typeof shape.fill === 'function' ? shape.fill() : { visible: false };
   const line = typeof shape.line === 'function' ? shape.line() : { visible: false };
-  const apply = (patch: Record<string, unknown>): void => d.runUndoable('applyShapeStyle', { data: { name, ...patch } });
+  const handleApply = (patch: Record<string, unknown>): void => d.runUndoable('applyShapeStyle', { data: { name, ...patch } });
   const title = text('title', 'Format Shape');
   const style: CSSProperties & { '--designer-font': string } = {
     '--designer-font': token.fontFamily, fontFamily: token.fontFamily,
@@ -43,9 +43,9 @@ export const ShapeFormatPanel: FC = () => {
       <Tabs size="small" activeKey="shape" items={[
         { key: 'shape', label: text('shapeOptions', 'Shape Options'), children: (
           <Flex vertical gap="middle">
-            <ShapeFillFields fill={fill} onChange={(next) => apply({ fill: next })} />
-            <ShapeLineFields line={line} onChange={(next) => apply({ line: next })} />
-            <ShapePositionFields shape={shape} onChange={apply} />
+            <ShapeFillFields fill={fill} onChange={(next) => handleApply({ fill: next })} />
+            <ShapeLineFields line={line} onChange={(next) => handleApply({ line: next })} />
+            <ShapePositionFields shape={shape} onChange={handleApply} />
           </Flex>
         ) },
         // Text Options was previously only a caption; there is no second page.

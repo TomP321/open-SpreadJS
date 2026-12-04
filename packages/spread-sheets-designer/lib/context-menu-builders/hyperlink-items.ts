@@ -3,8 +3,17 @@ import type { Worksheet } from '../core-internals.ts';
 import type { ContextItem, ContextMenuState, ContextAction } from './types.ts';
 import { cm } from './labels.ts';
 
+function hyperlinkWindowTarget(target: unknown): string {
+  switch (target) {
+    case 1: return '_self';
+    case 2: return '_parent';
+    case 3: return '_top';
+    default: return '_blank';
+  }
+}
+
 export function appendHyperlinkItems(d: Designer, sheet: Worksheet, menu: ContextMenuState, items: ContextItem[], run: ContextAction): void {
-  const linkedCell = sheet.getHyperlink(menu.row, menu.col) as { url?: string; target?: number } | null;
+  const linkedCell = sheet.getHyperlink(menu.row, menu.col);
   if (linkedCell?.url) {
     /* TASK 157 item 6 (`.probe/t157/k46-link-comment.mjs`, 19.2.5 trial, real right-click on a
      * cell that carries a hyperlink): the trial replaces the "Link..." row with
@@ -15,8 +24,8 @@ export function appendHyperlinkItems(d: Designer, sheet: Worksheet, menu: Contex
       {
         id: 'openHyperlink', label: cm('openHyperlink'), menuName: 'openHyperlink',
         action: () => {
-          const name = linkedCell.target === 1 ? '_self' : linkedCell.target === 2 ? '_parent' : linkedCell.target === 3 ? '_top' : '_blank';
-          window.open(String(linkedCell.url), name);
+          const windowTarget = hyperlinkWindowTarget(linkedCell.target);
+          window.open(String(linkedCell.url), windowTarget);
         },
       },
       { id: 'removeHyperlink', label: cm('removeHyperlink'), menuName: 'removeHyperlink', icon: 'context-link', action: () => d.runUndoable('removeHyperlink', { row: menu.row, col: menu.col }) },

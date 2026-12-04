@@ -10,7 +10,9 @@ import { DEFAULT_FLAGS, IMPORT_EXCEL_FLAGS } from './flags.ts';
 import { useBackstageText } from './useBackstageText.ts';
 import type { BackstagePageProps } from './types.ts';
 
-const csvFields = [['rowDelimiter', 'Row Delimiter'], ['columnDelimiter', 'Column Delimiter'], ['fileEncoding', 'File Encoding']] as const;
+const csvFields: readonly (readonly ['rowDelimiter' | 'columnDelimiter' | 'fileEncoding', string])[] = [
+  ['rowDelimiter', 'Row Delimiter'], ['columnDelimiter', 'Column Delimiter'], ['fileEncoding', 'File Encoding'],
+];
 
 /** Convert the literal escape sequences in delimiter inputs for IO. */
 function unescapeDelimiters(value: string): string {

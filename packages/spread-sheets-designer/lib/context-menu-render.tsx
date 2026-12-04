@@ -26,11 +26,14 @@ export function contextAntItems(
   for (const entry of entries) {
     const label = translate(entry.label);
     let item: MenuItem;
-    if (entry.separator) {
+    switch (true) {
+    case !!entry.separator:
       item = { type: 'divider', key: entry.key };
-    } else if (entry.pasteGroup) {
+      break;
+    case !!entry.pasteGroup:
       item = { type: 'group', key: entry.key, label, children: contextAntItems(entry.children ?? [], translate, onHighlight, onRun, onOpen, token, false) };
-    } else if (entry.children) {
+      break;
+    case !!entry.children:
       item = {
         key: entry.key, label, icon: entryIcon(entry, token), disabled: entry.disabled,
         children: contextAntItems(entry.children, translate, onHighlight, onRun, onOpen, token, !['contextMenu.tabColor', 'contextMenu.tabPosition'].includes(entry.key)),
@@ -38,7 +41,8 @@ export function contextAntItems(
         onTitleMouseEnter: () => onHighlight(entry.key),
         onTitleClick: () => onOpen(entry.key),
       };
-    } else {
+      break;
+    default:
       item = {
         key: entry.key, label, icon: entryIcon(entry, token), extra: entry.shortcut,
         disabled: entry.disabled, 'data-command': entry.key,
@@ -46,6 +50,7 @@ export function contextAntItems(
         onMouseEnter: () => onHighlight(entry.key),
         onClick: () => onRun(entry, nested),
       };
+      break;
     }
     if (!entry.group) {
       result.push(item);

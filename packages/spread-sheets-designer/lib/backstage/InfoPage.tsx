@@ -1,26 +1,29 @@
 import { Flex, Typography } from 'antd';
 import { useState, type FC } from 'react';
 import { useDesigner } from '../store.ts';
+import { recordView } from '../core-internals.ts';
 import { BackstageField } from './BackstageField.tsx';
 import { useBackstageText } from './useBackstageText.ts';
 
 type DocPropsRecord = Record<string, unknown>;
-function docProps(d: ReturnType<typeof useDesigner>): { core: DocPropsRecord; app: DocPropsRecord } {
-  // The workbook contract exposes implementation-specific document metadata.
-  const props = d.getWorkbook().docProps as unknown as { coreDocProps: DocPropsRecord; appDocProps: DocPropsRecord };
-  return { core: props.coreDocProps ?? {}, app: props.appDocProps ?? {} };
+function docProps(designer: ReturnType<typeof useDesigner>): { core: DocPropsRecord; app: DocPropsRecord } {
+  const props = designer.getWorkbook().docProps;
+  // The metadata contract has named members; the generic field editor indexes them by key.
+  return { core: recordView(props.coreDocProps ?? {}), app: recordView(props.appDocProps ?? {}) };
 }
 
 function formatDate(value: unknown): string {
-  const date = value instanceof Date ? value : typeof value === 'string' || typeof value === 'number' ? new Date(value) : null;
+  let date: Date | null = null;
+  if (value instanceof Date) date = value;
+  else if (typeof value === 'string' || typeof value === 'number') date = new Date(value);
   return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '';
 }
 
 export const InfoPage: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const bs = useBackstageText();
   const [, setInfoTick] = useState(0);
-  const props = docProps(d);
+  const props = docProps(designer);
   const field = (textKey: string, textFallback: string, placeholder: string, value: unknown, key: string, target: DocPropsRecord) => (
     <BackstageField caption={bs(textKey, textFallback)} value={typeof value === 'string' ? value : ''}
       placeholder={bs(`${key}Placeholder`, placeholder)}

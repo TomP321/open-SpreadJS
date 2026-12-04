@@ -26,7 +26,7 @@ export const ExportPage: FC<BackstagePageProps> = ({ active }) => {
   const [pdfMeta, setPdfMeta] = useState<Record<string, string>>({ title: '', author: '', application: '', subject: '', keywords: '' });
   const [pdfSheet, setPdfSheet] = useState('all');
   if (!active) return null;
-  const runExport = async (format: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf', options: Record<string, unknown> = {}): Promise<void> => {
+  const handleExport = async (format: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf', options: Record<string, unknown> = {}): Promise<void> => {
     const saved = await d.openSaveFileDialog(format);
     if (!saved) return;
     await exportWorkbook(d, format, { ...options, fileName: saved.fileName, excelFileType: saved.excelFileType });
@@ -45,23 +45,23 @@ export const ExportPage: FC<BackstagePageProps> = ({ active }) => {
         {kind === 'excel' && <>
           <Typography.Text strong>{bs('saveFlags', 'Save Flags')}</Typography.Text>
           <BackstageFlags items={EXPORT_EXCEL_FLAGS} value={flags} onChange={setFlags} />
-          <BigAction icon="file-menu-export" label={bs('exportExcelButton', 'Export Excel File')} onClick={() => void runExport('excel', flags)} />
+          <BigAction icon="file-menu-export" label={bs('exportExcelButton', 'Export Excel File')} onClick={() => void handleExport('excel', flags)} />
         </>}
         {kind === 'csv' && <>
           <CsvExportFields value={csv} onChange={setCsv} />
-          <BigAction icon="file-menu-export" label={bs('exportCsvButton', 'Export CSV File')} onClick={() => void runExport('csv', { ...csv })} />
+          <BigAction icon="file-menu-export" label={bs('exportCsvButton', 'Export CSV File')} onClick={() => void handleExport('csv', { ...csv })} />
         </>}
         {kind === 'pdf' && <>
           <PdfExportFields value={pdfMeta} onChange={setPdfMeta} />
           <Typography.Text strong>{bs('exportSettings', 'Export Settings')}</Typography.Text>
           <SheetSelect value={pdfSheet} onChange={setPdfSheet} />
-          <BigAction icon="file-menu-export" label={bs('exportPdfButton', 'Export PDF File')} onClick={() => void runExport('pdf', { ...pdfMeta, sheet: pdfSheet })} />
+          <BigAction icon="file-menu-export" label={bs('exportPdfButton', 'Export PDF File')} onClick={() => void handleExport('pdf', { ...pdfMeta, sheet: pdfSheet })} />
         </>}
         {kind === 'json' && <>
           <BackstageFlags items={[['includePivotCache', 'Save external source pivotCache']]} value={flags} onChange={setFlags} />
           <Flex wrap="wrap" gap="small">
-            <BigAction icon="file-menu-export" label={bs('exportJsonButton', 'Export SSJSON File')} onClick={() => void runExport('json', { ...flags })} />
-            <BigAction icon="file-menu-export" label={bs('exportJsButton', 'Export Javascript File')} onClick={() => void runExport('javascript', {})} />
+            <BigAction icon="file-menu-export" label={bs('exportJsonButton', 'Export SSJSON File')} onClick={() => void handleExport('json', { ...flags })} />
+            <BigAction icon="file-menu-export" label={bs('exportJsButton', 'Export Javascript File')} onClick={() => void handleExport('javascript', {})} />
           </Flex>
           <SheetSelect value={pdfSheet} onChange={setPdfSheet} />
         </>}

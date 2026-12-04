@@ -28,6 +28,7 @@ export function hideSheetOfTab(wb: Workbook, sheet: Worksheet): void {
    * back to the last visible sheet when nothing is left on that side. */
   const next = wb.sheets.findIndex((s, i) => s.visible() && i > index);
   const lastVisible = wb.sheets.map((s) => !!s.visible()).lastIndexOf(true);
-  wb.setActiveSheetIndex(next >= 0 ? next : lastVisible >= 0 ? lastVisible : 0);
+  const fallbackIndex = lastVisible >= 0 ? lastVisible : 0;
+  wb.setActiveSheetIndex(next >= 0 ? next : fallbackIndex);
   wb.undoManager().clear();
 }

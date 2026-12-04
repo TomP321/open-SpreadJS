@@ -17,10 +17,10 @@ export function buildTabMenu(d: DesignerApi, menu: ContextMenuState): ContextIte
     // `input.gc-sheetTabEditor` over the tab. Trigger the core editor by double-clicking the
     // target tab's slot on the strip.
     const view = internals(target())._view?.();
-    // The optional tab-strip fields are internal extensions of the core SheetView bridge.
-    const hits = (view as { tabHits?: { x: number; width: number; index: number }[] } | undefined)?.tabHits;
-    const tabs = (view as { tabs?: HTMLElement } | undefined)?.tabs;
-    const hit = hits?.find((h) => h.index === targetIndex());
+    // The core renderer exposes these optional tab-strip fields outside the shared SheetView type.
+    const tabView = view as (typeof view & { tabHits?: { x: number; width: number; index: number }[]; tabs?: HTMLElement }) | undefined;
+    const tabs = tabView?.tabs;
+    const hit = tabView?.tabHits?.find((tabHit) => tabHit.index === targetIndex());
     if (!tabs || !hit) return;
     const rect = tabs.getBoundingClientRect();
     const x = rect.left + hit.x + hit.width / 2, y = rect.top + 14;

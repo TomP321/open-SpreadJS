@@ -25,7 +25,7 @@ export function useContextMenuMount(handleKey: (event: KeyboardEvent) => void) {
     // Font and control tokens can resize an open menu; keep its pointer anchor clamped.
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null;
     observer?.observe(element);
-    const onDown = (event: PointerEvent): void => {
+    const handlePointerDown = (event: PointerEvent): void => {
       const target = event.target;
       if (!(target instanceof Element) || element.contains(target)) return;
       d.contextMenu = null;
@@ -36,13 +36,13 @@ export function useContextMenuMount(handleKey: (event: KeyboardEvent) => void) {
         event.preventDefault();
       }
     };
-    const onKey = (event: KeyboardEvent): void => keyHandler.current(event);
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey, true);
+    const handleKeyDown = (event: KeyboardEvent): void => keyHandler.current(event);
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown, true);
     cleanup.current = () => {
       observer?.disconnect();
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [d, menu.x, menu.y, menu.kind]);
   return mountMenu;
