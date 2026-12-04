@@ -21,6 +21,7 @@ vi.mock('@mescius/spread-sheets-designer', () => ({
     }
     destroy = destroy;
     setConfig = vi.fn();
+    setConfigProviderTheme = vi.fn();
   },
 }));
 

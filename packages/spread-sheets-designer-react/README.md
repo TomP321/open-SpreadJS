@@ -44,6 +44,35 @@ host (default width and height are 100%). On unmount the wrapper destroys the
 control; callers should not destroy it themselves. The initializer receives
 the underlying control, not the React component.
 
+## Consumer theme
+
+The npm wrapper follows the effective theme of the nearest Ant Design
+`ConfigProvider`, including inherited tokens, component overrides and theme
+algorithms. No additional Designer prop or initialization callback is needed.
+
+```tsx
+import { ConfigProvider, theme } from 'antd';
+import { Designer } from '@opensheets/spread-sheets-designer-react';
+
+export function ThemedDesigner({ dark }: { dark: boolean }) {
+  return (
+    <ConfigProvider theme={dark ? { algorithm: theme.darkAlgorithm } : {}}>
+      <Designer styleInfo={{ height: 480 }} />
+    </ConfigProvider>
+  );
+}
+```
+
+Before: the host did not forward the surrounding provider's theme, so consumers
+had to call `designer.setConfigProviderTheme(theme)` themselves.
+After: the same `<Designer />` forwards the effective configuration on mount and
+when it changes, without recreating the control or workbook. An undefined
+effective context theme restores the Designer's defaults. To switch back to the
+default theme without Ant Design remounting its own children, keep the provider
+and pass `theme={{}}` rather than removing its theme prop. The script-tag entry
+uses the standalone Designer's own Ant Design runtime and does not read an npm
+provider context.
+
 ## Programmatic access (functional component)
 
 The JSX and existing props (including `designerInitialized`) are unchanged.

@@ -27,6 +27,8 @@ All notable changes to the OpenSheets packages. The format follows
 
 ### Fixed
 
+- The npm Designer React wrapper now forwards the effective consumer Ant Design theme on mount and on actual changes, including an undefined context theme (defaults), without recreating the control. Before: `<ConfigProvider theme={theme}><Designer /></ConfigProvider>` required manual synchronization via `designer.setConfigProviderTheme(theme)`; after: the same JSX inherits and updates automatically, with no new prop or effect required from the consumer.
+
 - Fix strict TypeScript consumption of the Designer without importing Ant Design declarations through its public types. Before: `designer.setConfigProviderTheme(theme?: ThemeConfig)`; after: `designer.setConfigProviderTheme(theme?: DesignerConfigProviderTheme)` (exported by the Designer barrel, structurally accepts Ant Design's `ThemeConfig`). Existing theme calls and runtime peers are unchanged; no consumer migration or `skipLibCheck` is required for Designer-only imports.
 
 - Preserve the script-tag wrapper namespaces after STD-08: `GC.Spread.Sheets.React` exposes only `Column`, `SpreadSheets`, `Worksheet` (previously also `SpreadSheetsContext`, `SpreadSheetsProvider`, `useSpreadSheets`); `GC.Spread.Sheets.Designer.React` exposes only `Designer` (previously also `DesignerContext`, `DesignerProvider`, `useDesigner`). Use the npm ESM/CJS entry points for context, provider and hook exports; existing script-tag component usage is unchanged.

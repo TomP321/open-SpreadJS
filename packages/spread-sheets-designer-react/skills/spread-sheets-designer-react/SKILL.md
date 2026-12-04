@@ -43,6 +43,12 @@ reset it. `spreadOptions` are forwarded only at construction. Access the
 workbook through `designer.getWorkbook()` and use the core API for cell
 edits, rather than recreating the host.
 
+The npm host reads the effective theme from the consumer's Ant Design
+`ConfigProvider` and forwards changes to the same control. Do not manually
+synchronize the theme in an effect. For a live switch back to the default
+theme, keep the provider mounted and use `theme={{}}`; removing the provider
+or its theme prop can remount its children.
+
 The wrapper owns the control and destroys it on unmount. Do not destroy
 it in consumer cleanup. In React StrictMode a development mount may be
 followed by cleanup and another mount: do not keep the first control
