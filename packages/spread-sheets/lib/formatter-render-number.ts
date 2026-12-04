@@ -31,12 +31,12 @@ export function renderNumberSection(format: string, section: string, raw: number
    * the minus whenever the value has no integer part (`??/??` -0.5 -> " 1/2 ") — that rule
    * lives inside `fractionText`, which is why the generic sign prefill below is skipped
    * for a fraction render. */
-  const negativeSection = sections.length >= 2 && (raw as number) < 0 && !conditional;
-  const fractionRender = fractionText(section, raw as number, !negativeSection);
-  const numericFormat = officialNumberSection(section.replace(/\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/g, ''), Math.abs(raw as number));
+  const negativeSection = sections.length >= 2 && raw < 0 && !conditional;
+  const fractionRender = fractionText(section, raw, !negativeSection);
+  const numericFormat = officialNumberSection(section.replace(/\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/g, ''), Math.abs(raw));
   // SSF's own scaling only applies when the section code still ENDS with the scale commas;
   // every rewritten form receives the pre-scaled value.
-  const engineValue = divisor === 1 || sectionKeepsNativeScale(numericFormat) ? (raw as number) : (raw as number) / divisor;
+  const engineValue = divisor === 1 || sectionKeepsNativeScale(numericFormat) ? raw : raw / divisor;
   try {
     text = fractionRender !== null
       ? fractionRender
@@ -56,7 +56,7 @@ export function renderNumberSection(format: string, section: string, raw: number
    * `#,##0.00;[Red]-#,##0.00` -> "-1,234.50" (TASK 116), `-5` with `[>1000]0;[<0]0` -> "5". */
   const sectionIndex = sections.indexOf(section);
   const selectedConditional = /\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/.test(section);
-  const negativeSlot = (raw as number) < 0 && sectionIndex === 1 && (selectedConditional || !conditional);
+  const negativeSlot = raw < 0 && sectionIndex === 1 && (selectedConditional || !conditional);
   if (fractionRender === null && engineValue < 0 && !negativeSlot
     && (headDash || !/^-/.test(text)))
     text = '-' + text;

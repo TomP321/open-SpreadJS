@@ -39,6 +39,7 @@ function FormatterBaseImpl(this: FormatterBase, format?: string, cultureName?: s
   this.typeName = '';
 }
 
+// TypeScript cannot express this callable constructor and its separately installed prototype.
 export const FormatterBase = FormatterBaseImpl as unknown as FormatterBaseConstructor;
 
 Object.defineProperties(FormatterBase.prototype, {

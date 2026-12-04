@@ -30,6 +30,7 @@ function currentResources(): LanguageNode | undefined {
   cacheKey = key;
   const name = CultureManager.culture();
   const value = CultureManager.getResources(name);
+  // Registered languages are open object tables, indexed by runtime resource names.
   cacheResources = value && typeof value === 'object' && Object.keys(value).length ? (value as LanguageNode) : undefined;
   return cacheResources;
 }
@@ -60,6 +61,7 @@ export function ltext(path: string, fallback: string, ...args: (string | number)
  */
 function lookup(namespace: unknown, key: string): unknown {
   if (typeof namespace !== 'object' || namespace === null) return undefined;
+  // The object guard above establishes a resource table, whose keys are not declared statically.
   const table = namespace as LanguageNode;
   if (Object.hasOwn(table, key)) return table[key];
   const flat = Object.keys(table).find((k) => k.toLowerCase() === key.toLowerCase());
@@ -72,6 +74,7 @@ function lookup(namespace: unknown, key: string): unknown {
     if (typeof value !== 'object' || value === null) return undefined;
     const segmentKey = Object.keys(value).find((k) => k.toLowerCase() === segment.toLowerCase());
     if (segmentKey === undefined) return undefined;
+    // Nested resource tables have the same open shape as the outer namespace.
     value = (value as LanguageNode)[segmentKey];
   }
   return value;

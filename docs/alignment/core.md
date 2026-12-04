@@ -420,9 +420,9 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `generated/enums.ts` | 3678 | eccezione motivata |
 | `interaction.ts` | 215 | eccezione motivata |
 | `io-core.ts` | 46 | diviso |
-| `named-cell-templates.ts` | 52 | diviso |
-| `namespace.ts` | 45 | diviso |
-| `not-implemented.ts` | 83 | diviso |
+| `named-cell-templates.ts` | 55 | diviso |
+| `namespace.ts` | 47 | diviso |
+| `not-implemented.ts` | 91 | diviso |
 | `pdf/export.ts` | 209 | assegnato a core2 |
 | `pdf/fonts-manager.ts` | 319 | assegnato a core2 |
 | `pdf/pdf-context.ts` | 690 | assegnato a core2 |
@@ -629,9 +629,25 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
   - Prossima sessione: STD-09 sui 178 moduli residui della radice A–N (7.928 righe), ad esempio cultura/formatter e gruppi interaction. Nessuna nuova richiesta al supervisore.
 
+- [x] 11 – Servizi di radice residui esclusa interazione: cultura, formatter, colori, adattamento General, IO, template, localizzazione, namespace e fallback (69 moduli A–N, 3.222 righe iniziali). Revisione STD-09 di cast, condizionali e naming mantenendo semantica Excel, firme, payload e ordine dei controlli. Nessuna modifica a test, configurazioni, barrel o altre tracce. Baseline STD-09/10: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+
+  - Esito: 69 moduli revisionati, 26 modificati (3.276 righe finali, massimo 99 in `formatter-base.ts`). Rimossi cast ridondanti con annotazioni e tipi di cache aderenti ai valori effettivi; motivati i cast residui per tuple, costruttori callable, payload legacy, tipi dinamici del namespace e prototipi. Eliminati ternari annidati e catene oltre tre rami, mantenendo i rami lazy, ordine dei controlli, semantica dei seriali e formati Excel, registrazione del namespace e descriptor. Resi espliciti nomi locali nel confronto delle entry dei fallback e nel conteggio delle cifre del denominatore. Convertito l'alias oggetto interno Tok in interface; mantenuto l'alias di contratto NamedCellTemplate con eccezione documentata. Nessuna modifica visibile al consumer, ai test, al barrel, alle configurazioni o alle altre tracce; nessuna voce changelog.
+  - Evidenza AST (TypeScript, 69 moduli, confronto HEAD/working tree): `AnyKeyword` 0 → 0, `AsExpression` 44 → 28 (motivati), condizionali annidati 20 → 0, alias oggetto 2 → 1 (eccezione di contratto), catene if/else oltre tre rami 2 → 0. Confermata soglia ~100 tramite `wc -l`; inventario STD-07 aggiornato per i moduli originari modificati. Il typecheck preliminare ha individuato un refuso meccanico nella rimozione del cast di Math.abs, corretto prima dei gate finali.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry di test necessario; nessun server avviato.
+  - Prossima sessione: STD-09 nei soli 109 moduli `interaction*.ts` (4.706 righe), suddivisi in gruppi coerenti (es. editing/clipboard e puntatori/tastiera/touch). Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 10 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 11 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -646,7 +662,8 @@ Rilevazione AST dopo la tranche 10 sui sorgenti TypeScript tracciati del perimet
 | pivot (pivot-table*) | 91 | 4181 | 0 | 72 | 0 | 0 | revisionato (tranche 8; cast motivati) |
 | radice (comandi e collaborazione) | 63 | 2839 | 0 | 76 | 0 | 0 | revisionato (tranche 9; cast motivati) |
 | radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici) | 62 | 3161 | 0 | 24 | 0 | 0 | revisionato (tranche 10; cast motivati) |
-| radice A–N (rimanenti) | 178 | 7928 | 0 | 114 | 76 | 4 | da fare |
+| radice (servizi residui tranne interaction) | 69 | 3276 | 0 | 28 | 0 | 1 | revisionato (tranche 11; cast motivati, alias di contratto esentato) |
+| radice (interaction*) | 109 | 4706 | 0 | 70 | 56 | 2 | da fare |
 
 ## Richieste al supervisore
 

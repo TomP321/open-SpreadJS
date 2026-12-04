@@ -64,9 +64,8 @@ export const parseNumberMethods = {
     if (fraction && /\?\s*\//.test(this.pattern)) {
       const integer = Number(fraction[1] ?? 0),
         denominator = Number(fraction[3]);
-      return denominator
-        ? (integer < 0 ? -1 : 1) * (Math.abs(integer) + Number(fraction[2]) / denominator)
-        : null;
+      if (!denominator) return null;
+      return (integer < 0 ? -1 : 1) * (Math.abs(integer) + Number(fraction[2]) / denominator);
     }
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
     const result = (Number(text) * (negative ? -1 : 1)) / (percent ? 100 : 1);

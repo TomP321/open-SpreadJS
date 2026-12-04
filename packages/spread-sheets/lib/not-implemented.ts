@@ -6,7 +6,7 @@ interface StubEntry {
   kind: string;
   members: { name: string; kind: string; declarationKind?: string }[];
 }
-const entries: StubEntry[] = entriesRaw as StubEntry[];
+const entries: StubEntry[] = entriesRaw;
 
 export const STUB = Symbol.for('@opensheets/NotImplemented');
 export function notImplemented(path: string): never { throw new Error(`NotImplemented: ${path}`); }
@@ -27,15 +27,22 @@ export { instanceProperties, ownMembers } from './not-implemented-members.ts';
  */
 export function installFallbacks(root: object): void {
   const resolveParent = (parts: string[]) => {
+    // Generated API paths index dynamic namespace members, not statically declared properties.
     let parent = root as Container;
     for (const part of parts) {
       if (!Object.hasOwn(parent, part)) parent[part] = {};
+      // Each intermediate API path is a namespace or a constructor with nested members.
       parent = parent[part] as Container;
     }
     return parent;
   };
   // Install classes before namespaces: classes may also contain nested namespaces.
-  const ordered = [...entries].sort((a, b) => a.path.split('.').length - b.path.split('.').length || (a.kind === 'class' ? -1 : b.kind === 'class' ? 1 : 0));
+  const ordered = [...entries].sort((left, right) => {
+    const depthDifference = left.path.split('.').length - right.path.split('.').length;
+    if (depthDifference) return depthDifference;
+    if (left.kind === 'class') return -1;
+    return right.kind === 'class' ? 1 : 0;
+  });
   for (const entry of ordered) {
     const parts = entry.path.split('.').slice(1);
     const key = parts.pop();
@@ -50,12 +57,13 @@ export function installFallbacks(root: object): void {
       }
     }
     if (entry.kind !== 'class') continue;
+    // A class contract entry resolves to a constructor with statics and prototype members.
     const ctor = parent[key] as { prototype: Container } & Container;
     for (const member of entry.members) {
       const target = member.kind === 'static' ? ctor : ctor.prototype;
       if (member.name in target) {
         if (!Object.hasOwn(target, member.name)) {
-          let parent = Object.getPrototypeOf(target) as Container | null;
+          let parent: object | null = Object.getPrototypeOf(target);
           while (parent) {
             const descriptor = Object.getOwnPropertyDescriptor(parent, member.name);
             if (descriptor) {
@@ -70,7 +78,7 @@ export function installFallbacks(root: object): void {
               } else Object.defineProperty(target, member.name, descriptor);
               break;
             }
-            parent = Object.getPrototypeOf(parent) as Container | null;
+            parent = Object.getPrototypeOf(parent);
           }
         }
         continue;

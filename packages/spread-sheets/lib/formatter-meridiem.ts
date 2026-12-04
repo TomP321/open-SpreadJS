@@ -27,8 +27,8 @@ export function meridiemDateCode(code: string, date: Date | null, culture: Cultu
   if (!hits.length) return null;
   if (!TIME_TOKEN.test(mask.replace(MERIDIEM_TOKEN, '!'))) return null;
   const clock24 = HOUR_24.test(mask) && !HOUR_12.test(mask);
-  const designator = (date ? (date.getHours() >= 12 ? culture.DateTimeFormat.pmDesignator : culture.DateTimeFormat.amDesignator) : 'PM')
-    || 'PM';
+  let designator = 'PM';
+  if (date) designator = (date.getHours() >= 12 ? culture.DateTimeFormat.pmDesignator : culture.DateTimeFormat.amDesignator) || 'PM';
   let out = '';
   let at = 0;
   for (const hit of hits) {

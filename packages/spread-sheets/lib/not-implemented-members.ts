@@ -30,17 +30,17 @@ export function instanceProperties(ctor: { prototype: object }, ...names: string
  * as its own, exactly like in the reference. Names already own are left untouched.
  */
 export function ownMembers(ctor: { prototype: object }, ...names: string[]): void {
-  const target = ctor.prototype as Container;
+  const target = ctor.prototype;
   for (const name of names) {
     if (Object.hasOwn(target, name)) continue;
-    let parent = Object.getPrototypeOf(target) as Container | null;
+    let parent: object | null = Object.getPrototypeOf(target);
     while (parent) {
       const descriptor = Object.getOwnPropertyDescriptor(parent, name);
       if (descriptor) {
         Object.defineProperty(target, name, descriptor);
         break;
       }
-      parent = Object.getPrototypeOf(parent) as Container | null;
+      parent = Object.getPrototypeOf(parent);
     }
   }
 }

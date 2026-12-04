@@ -23,6 +23,7 @@ export function applyNamedCellTemplateAddress(sheet: Worksheet, name: string, ad
     return;
   }
   if (typeof address !== 'string') {
+    // Legacy range-like addresses are open objects; only row and col are required by the existing guard.
     const range = address as { row?: number; col?: number; rowCount?: number; colCount?: number };
     if (typeof range?.row === 'number' && typeof range.col === 'number')
       applyNamedCellTemplate(sheet, name, range.row, range.col, range.rowCount ?? 1, range.colCount ?? 1, VIEW);
@@ -35,11 +36,13 @@ export function applyNamedCellTemplateAddress(sheet: Worksheet, name: string, ad
     const section = reference[2]!.toLowerCase();
     const header = table.headerIndex();
     const footer = table.footerIndex();
-    const area =
-      section === '#data' ? table.dataRange()
-        : section === '#headers' ? (header < 0 ? null : new Range(header, table.col, 1, table.colCount))
-        : section === '#totals' ? (footer < 0 ? null : new Range(footer, table.col, 1, table.colCount))
-        : table.range();
+    let area: Range | null;
+    switch (section) {
+      case '#data': area = table.dataRange(); break;
+      case '#headers': area = header < 0 ? null : new Range(header, table.col, 1, table.colCount); break;
+      case '#totals': area = footer < 0 ? null : new Range(footer, table.col, 1, table.colCount); break;
+      default: area = table.range();
+    }
     if (area) applyNamedCellTemplate(sheet, name, area.row, area.col, area.rowCount, area.colCount, VIEW);
     return;
   }

@@ -25,7 +25,7 @@ function generalDateText(date: Date, pattern: string, hasTime: boolean): string 
 }
 
 export function formatGeneralDate(value: Date, raw: number, culture: CultureInfo): string {
-  const date = value as Date;
+  const date = value;
   const hasTime = date.getHours() || date.getMinutes() || date.getSeconds() || date.getMilliseconds();
   /* TASK 114: the `General` text of a Date follows the culture's short date pattern
    * (it-IT `dd/MM/yyyy`: day first, like the Italian `General` number separators of
@@ -34,11 +34,12 @@ export function formatGeneralDate(value: Date, raw: number, culture: CultureInfo
    * (measured `2026-11-25`, NOT its `yyyy/MM/dd` short pattern). */
   let datePattern = culture.DateTimeFormat.shortDatePattern ?? 'M/d/yyyy';
   if (culture.name().toLowerCase() === 'ja-jp') datePattern = 'yyyy-MM-dd';
-  return (raw as number) < 1
+  if (raw < 1) {
     // TASK 156 item 6 (`.probe/t156/gen.mjs`): an epoch-day instant (serial < 1 — what an
     // Excel `15:30` paste stores) leaves nothing for `ssf` after the TASK 124 shift, and the
     // trial renders `12/30/1899 15:30:00`. The bundled short patterns are numeric, so render
     // the tokens from the Date components directly for those serials.
-    ? generalDateText(date, datePattern, !!hasTime)
-    : SSF.format(hasTime ? `${datePattern} h:mm:ss` : datePattern, dateSerialForSSF(raw as number));
+    return generalDateText(date, datePattern, !!hasTime);
+  }
+  return SSF.format(hasTime ? `${datePattern} h:mm:ss` : datePattern, dateSerialForSSF(raw));
 }

@@ -70,7 +70,8 @@ export function fractionText(section: string, value: number, showSign = true): s
 
   let intVal = mag;
   if (num >= den) { intVal = mag + 1; num = 0; }
-  const intText = intVal > 0 ? String(intVal).padStart(placeholder ? groups[0] : 1, ' ') : '0';
+  let intText = '0';
+  if (intVal > 0) intText = String(intVal).padStart(placeholder ? groups[0] : 1, ' ');
   if (num === 0)
     return `${sign}${intText} ${' '.repeat(numDigits)} ${' '.repeat(denDigits)}${tail}`;
   const fraction = `${String(num).padStart(numDigits, ' ')}/${String(den).padEnd(denDigits, ' ')}`;

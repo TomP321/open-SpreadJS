@@ -13,6 +13,7 @@ import { CalcEngineApi, GlobalCalcEngineApi } from './calc/api.ts';
 export function sheetControls() {
   return {
     CalcEngine: {
+      // Optional enum namespaces may be supplied by generated contract revisions.
       ...(Enums.Spread.Sheets as { CalcEngine?: object }).CalcEngine,
       ...CalcEngineApi,
       Functions: GlobalCalcEngineApi.Functions,
@@ -21,6 +22,7 @@ export function sheetControls() {
     InputMask: { getNamedPatterns, namedPattern, validatePattern },
     FormulaPanel: { FormulaEditor: FormulaPanelEditor, findControl: formulaPanelFindControl, Commands: formulaPanelCommands },
     Collaboration: { ...Enums.Spread.Sheets.Collaboration, Collaboration },
+    // IO is merged even when the generated enum namespace has no IO member.
     IO: { ...(Enums.Spread.Sheets as { IO?: object }).IO, ...ioNamespace },
     FormulaTextBox: { FormulaTextBox, findControl },
     NameBox: { NameBox, findControl },

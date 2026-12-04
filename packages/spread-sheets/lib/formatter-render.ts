@@ -46,6 +46,7 @@ export const renderMethods = {
       text = String(raw);
     }
     else if (general && value instanceof Date) {
+      // raw is the date serial when value is a Date; TS cannot correlate the two variables.
       text = formatGeneralDate(value, raw as number, culture);
     }
     else {
@@ -55,8 +56,11 @@ export const renderMethods = {
         } else {
           // TASK 155 item 1: `tt`/`t` are rewritten into tokens the engine understands (see
           // `meridiemDateCode`); every other date code goes to SSF unchanged.
-          const date = value instanceof Date ? value : typeof raw === 'number' ? serialToDate(raw) : null;
+          let date: Date | null = null;
+          if (value instanceof Date) date = value;
+          else if (typeof raw === 'number') date = serialToDate(raw);
           const code = meridiemDateCode(format, date, culture);
+          // Legacy SSF path forwards the original primitive even when its declared type is narrower.
           text = SSF.format(code ?? format, SSF.is_date(section) && typeof raw === 'number' ? dateSerialForSSF(raw, section) : (raw as number | string));
         }
       } catch {
@@ -64,15 +68,15 @@ export const renderMethods = {
         // value the `General` way (`#]##0[00` -> "1234.5"), the cell is never left broken. The
         // unsupported pattern is warned once instead of throwing on every repaint.
         warnUnparsable(format);
-        text =
-          value instanceof Date
-            ? SSF.format(
-                (value.getHours() || value.getMinutes() || value.getSeconds() || value.getMilliseconds())
-                  ? 'm/d/yyyy h:mm:ss'
-                  : 'm/d/yyyy',
-                raw as number,
-              )
-            : String(raw);
+        if (value instanceof Date) {
+          text = SSF.format(
+            (value.getHours() || value.getMinutes() || value.getSeconds() || value.getMilliseconds())
+              ? 'm/d/yyyy h:mm:ss'
+              : 'm/d/yyyy',
+            // raw was computed from this Date, but its type is not correlated with value.
+            raw as number,
+          );
+        } else text = String(raw);
         numericGeneral = true;
       }
     }

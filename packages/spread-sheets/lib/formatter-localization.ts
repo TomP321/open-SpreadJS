@@ -28,6 +28,7 @@ export const localizationMethods = {
     const en = CultureManager.getCultureInfo('en-us').DateTimeFormat,
       local = culture.DateTimeFormat;
     const replacements = new Map<string, string>();
+    // Preserve literal keys so TypeScript can index DateTimeFormat without a broad string index.
     for (const key of ['monthNames', 'abbreviatedMonthNames', 'dayNames', 'abbreviatedDayNames'] as const) {
       en[key]?.forEach((word, i) => {
         if (word && local[key]?.[i]) replacements.set(word, local[key]![i]);
@@ -42,13 +43,13 @@ export const localizationMethods = {
       group = culture.NumberFormat.numberGroupSeparator ?? ',';
     const tokens: { type: string; value: string }[] = [];
     for (const value of text.match(/\d+|[^\d]/g) ?? []) {
-      const type = /^\d/.test(value)
-        ? 'number'
-        : value === decimal
-          ? 'decimalSeparator'
-          : value === group
-            ? 'groupSeparator'
-            : 'text';
+      let type: string;
+      switch (true) {
+        case /^\d/.test(value): type = 'number'; break;
+        case value === decimal: type = 'decimalSeparator'; break;
+        case value === group: type = 'groupSeparator'; break;
+        default: type = 'text';
+      }
       const last = tokens.at(-1);
       if (type === 'text' && last?.type === type) last.value += value;
       else tokens.push({ type, value });

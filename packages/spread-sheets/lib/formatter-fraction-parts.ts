@@ -1,6 +1,10 @@
 import { sectionTokens } from './formatter-fraction-tokens.ts';
 import type { FormatToken } from './formatter-fraction-tokens.ts';
 
+function denominatorDigits(count: number, token: FormatToken): number {
+  return count + (token.k === 'q' ? token.n : 1);
+}
+
 /** The `?`-fraction structure of a section, or null when the section is not a pure fraction code. */
 export function fractionParts(
   section: string,
@@ -48,7 +52,7 @@ export function fractionParts(
     groups,
     placeholder: groupKinds[0] === 'q',
     numDigits: numToks.reduce((n, t) => n + (t.k === 'q' ? t.n : 1), 0),
-    denDigits: denToks.length ? denToks.reduce((n, t) => n + (t.k === 'q' ? t.n : 1), 0) : fixedDigits.length,
+    denDigits: denToks.length ? denToks.reduce(denominatorDigits, 0) : fixedDigits.length,
     fixedDen: denToks.length ? 0 : Number(fixedDigits),
     tail: tailToks.map((t) => t.s).join(''),
   };

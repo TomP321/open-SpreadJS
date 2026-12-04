@@ -30,6 +30,7 @@ export function applyNamedCellTemplate(
   colCount: number,
   area: number,
 ): void {
+  // The sheet parent may be a host with the optional template manager, beyond its declared surface.
   const template = (sheet.parent as { namedCellTemplates?: NamedCellTemplatesManager } | undefined)?.namedCellTemplates?.get(name);
   if (!template) return;
   const start = { row: Math.max(0, row), col: Math.max(0, col) };
@@ -45,6 +46,7 @@ export function applyNamedCellTemplate(
         for (let c = start.col; c < start.col + columns; c++) sheet.setStyle(r, c, style, area);
   }
   for (const definition of template.conditionalFormats ?? []) {
+    // Stored conditional-format objects are open JSON records consumed by the rule decoder.
     const rule = ruleFromJSON(definition as JsonRecord);
     if (!rule) continue;
     rule.ranges([new Range(start.row, start.col, rows, columns)]);
@@ -52,6 +54,7 @@ export function applyNamedCellTemplate(
   }
   for (const definition of template.dataValidations ?? []) {
     const validator = new DefaultDataValidator();
+    // Saved validation definitions use the same open JSON payload as fromJSON.
     validator.fromJSON(definition as Record<string, unknown>);
     sheet.setDataValidator(start.row, start.col, rows, columns, validator, area);
   }

@@ -52,6 +52,7 @@ export function sectionFor(format: string, value: unknown): string | null {
      * `[>1000]"A";[<0]"B"` -> "5"). */
     return sections.length === 1 ? sections[0] : null;
   }
-  return sections[num < 0 ? Math.min(1, sections.length - 1) : num === 0 && sections.length > 2 ? 2 : 0];
+  if (num < 0) return sections[Math.min(1, sections.length - 1)];
+  return sections[num === 0 && sections.length > 2 ? 2 : 0];
 }
 export const colors = /\[(Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/i;

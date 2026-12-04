@@ -5,6 +5,7 @@ function sourcesOf(ref: ExternalReferenceLike): { row: number; col: number; rowC
   for (const item of ref.items ?? []) {
     const sources = Array.isArray(item.source) ? item.source : [item.source];
     for (const source of sources) {
+      // The legacy reference payload is open; the existing row/col guards validate its required coordinates.
       const info = source as { row?: number; col?: number; rowCount?: number; colCount?: number; sheetName?: string } | undefined;
       if (!info || typeof info.row !== 'number' || typeof info.col !== 'number') continue;
       out.push({ row: info.row, col: info.col, rowCount: info.rowCount ?? 1, colCount: info.colCount ?? 1, sheetName: info.sheetName ?? '' });

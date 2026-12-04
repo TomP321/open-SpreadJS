@@ -32,6 +32,7 @@ export class NamedCellTemplatesManager {
   } = {}): void {
     const style = options.style === false ? undefined : sheet.getStyle(row, col);
     const rules = options.conditionalFormat === false ? [] : sheet.conditionalFormats.getRules(row, col);
+    // getDataValidator returns unknown; legacy custom validators may expose only toJSON.
     const validator = options.dataValidation === false ? null : sheet.getDataValidator(row, col) as
       { toJSON?: () => object } | null;
     const cellStates = options.cellState === false ? [] : sheet.cellStates._at(row, col);

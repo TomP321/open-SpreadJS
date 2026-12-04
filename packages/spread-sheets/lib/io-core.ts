@@ -32,10 +32,10 @@ export type { ExternalReferenceLike, PartialValuesMap, IoFileParser } from './io
 export const IO_FILE_PARSER_HOOK = Symbol.for('@opensheets/io-file-parser');
 
 /** Internal font-metrics cache seeded by `registerMaxDigitWidth`. */
-const maxDigitWidths = new Map<string, number>();
+const maxDigitWidths = new Map<string, number | undefined>();
 
 export function registerMaxDigitWidth(fontFamily: string, fontSize?: number, maxDigitWidth?: number): void {
-  maxDigitWidths.set(`${fontFamily}|${fontSize ?? ''}`, maxDigitWidth as number);
+  maxDigitWidths.set(`${fontFamily}|${fontSize ?? ''}`, maxDigitWidth);
 }
 
 /** Namespace members merged into `GC.Spread.Sheets.IO` by index.ts. */

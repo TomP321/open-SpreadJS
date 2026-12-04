@@ -34,6 +34,7 @@ export function sheetTools() {
     // including case variants like 'text' or 'button', answers undefined).
     getTypeFromString: (typeString: string): unknown => {
       if (typeof typeString !== 'string' || !(typeString === 'Text' || typeString === 'Image' || typeString === 'Lock')) return undefined;
+      // The allowed legacy global names are not all declared on the host global type.
       const globalThis_ = globalThis as Record<string, unknown>;
       const value = globalThis_[typeString];
       return typeof value === 'function' ? value : undefined;
