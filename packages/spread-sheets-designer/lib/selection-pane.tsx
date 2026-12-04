@@ -3,12 +3,9 @@ import { Button, Flex, theme } from 'antd';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { shapesOf, type Worksheet } from './core-internals.ts';
 import { type SelectableObject } from './app-helpers.ts';
-import { resolveText } from './resolve.ts';
+import { useDockPanelText } from './use-dock-panel-text.ts';
 import { SelectionPaneRow } from './selection-pane-row.tsx';
 import { PanelFrame, PanelTitle } from './panel-frame.tsx';
-
-/** TASK 87: panel captions (`panels` subtree). */
-const P = (designer: { resources: Record<string, unknown> }, key: string, en: string): string => resolveText(`\${res.panels.${key}}`, designer.resources) || en;
 
 /* Selection Pane ------------------------------------------------------------ */
 
@@ -18,6 +15,7 @@ export function selectionItems(sheet: Worksheet): SelectableObject[] {
 
 export const SelectionPanePanel: FC = () => {
   const d = useDesigner();
+  const panelText = useDockPanelText();
   useDesignerVersion();
   const { token } = theme.useToken();
   const sheet = d.getWorkbook().getActiveSheet();
@@ -49,12 +47,12 @@ export const SelectionPanePanel: FC = () => {
     d.invalidate();
   };
   return (
-    <PanelFrame pane="gc-designer-selection-pane" closeLabel={P(d, 'close', 'Close')} onClose={close}>
+    <PanelFrame pane="gc-designer-selection-pane" closeLabel={panelText('close', 'Close')} onClose={close}>
       <div className="gc-designer-selection-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
-        <PanelTitle>{P(d, 'selection', 'Selection')}</PanelTitle>
+        <PanelTitle>{panelText('selection', 'Selection')}</PanelTitle>
         <Flex className="gc-tab-selection-buttons" gap="small" align="center" wrap style={{ marginBottom: token.marginXS }}>
-          <Button size="small" onClick={() => toggleAll(true)}>{P(d, 'showAll', 'Show All')}</Button>
-          <Button size="small" onClick={() => toggleAll(false)}>{P(d, 'hideAll', 'Hide All')}</Button>
+          <Button size="small" onClick={() => toggleAll(true)}>{panelText('showAll', 'Show All')}</Button>
+          <Button size="small" onClick={() => toggleAll(false)}>{panelText('hideAll', 'Hide All')}</Button>
           <Button size="small" title="△" onClick={() => { for (const item of items) if (item.isSelected()) move(item, 1); }}>△</Button>
           <Button size="small" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) move(item, -1); }}>▽</Button>
         </Flex>

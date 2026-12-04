@@ -11,13 +11,13 @@ import React, { type FC } from 'react';
 import { Button, theme, Typography } from 'antd';
 
 /** The panel close glyph: two crossed strokes (our own vector, no text node — the official image div is empty). */
-export function PanelCloseGlyph(): React.ReactElement {
+export const PanelCloseGlyph: FC = () => {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
       <path d="M2.6 2.6l8.8 8.8M11.4 2.6 2.6 11.4" />
     </svg>
   );
-}
+};
 
 interface PanelFrameProps {
   /** pane class between `gc-designer-panel` and `gc-designer-dock-panel`, e.g. `gc-designer-selection-pane`. */
@@ -49,11 +49,15 @@ export const PanelFrame: FC<PanelFrameProps> = ({ pane, closeLabel, onClose, sty
 };
 
 /** The visible panel caption row (`panel-title > text`), used by the selection/comments panes. */
-export function PanelTitle(props: { children: React.ReactNode }): React.ReactElement {
+interface PanelTitleProps {
+  children: React.ReactNode;
+}
+
+export const PanelTitle: FC<PanelTitleProps> = ({ children }) => {
   const { token } = theme.useToken();
   return (
     <div className="gc-designer-panel-title" style={{ marginBottom: token.marginSM, paddingInlineEnd: token.controlHeight }}>
-      <Typography.Text className="gc-designer-text" strong ellipsis style={{ fontSize: token.fontSizeLG }}>{props.children}</Typography.Text>
+      <Typography.Text className="gc-designer-text" strong ellipsis style={{ fontSize: token.fontSizeLG }}>{children}</Typography.Text>
     </div>
   );
-}
+};

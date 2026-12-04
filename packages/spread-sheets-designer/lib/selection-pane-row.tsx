@@ -2,7 +2,7 @@ import { useRef, type FC } from 'react';
 import { Button, Flex, Input, Typography, theme } from 'antd';
 import { useDesigner } from './store.ts';
 import type { SelectableObject } from './app-helpers.ts';
-import { resolveText } from './resolve.ts';
+import { useDockPanelText } from './use-dock-panel-text.ts';
 
 interface SelectionPaneRowProps {
   item: SelectableObject;
@@ -13,7 +13,11 @@ interface SelectionPaneRowProps {
   deselectAll: () => void;
 }
 
-function SelectionEyeIcon({ visible }: { visible: boolean }): React.ReactElement {
+interface SelectionEyeIconProps {
+  visible: boolean;
+}
+
+const SelectionEyeIcon: FC<SelectionEyeIconProps> = ({ visible }) => {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
       <path d="M1.6 8C3.1 5.4 5.3 4.1 8 4.1s4.9 1.3 6.4 3.9c-1.5 2.6-3.7 3.9-6.4 3.9S3.1 10.6 1.6 8Z" />
@@ -21,18 +25,19 @@ function SelectionEyeIcon({ visible }: { visible: boolean }): React.ReactElement
       {!visible && <path d="M2.4 13.6 13.6 2.4" strokeWidth="1.3" />}
     </svg>
   );
-}
+};
 
 export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, onRename, onCancel, onCommit, deselectAll }) => {
   const d = useDesigner();
+  const panelText = useDockPanelText();
   const { token } = theme.useToken();
   const cancelRename = useRef(false);
   const name = String(item.name());
   const selected = !!item.isSelected();
   const visible = !!item.isVisible();
   const visibilityLabel = visible
-    ? resolveText('${res.panels.hide}', d.resources) || 'Hide'
-    : resolveText('${res.panels.show}', d.resources) || 'Show';
+    ? panelText('hide', 'Hide')
+    : panelText('show', 'Show');
   const handleSelect = (): void => { deselectAll(); item.isSelected(true); d.invalidate(); };
   const handleCommit = (text: string): void => {
     cancelRename.current = false;

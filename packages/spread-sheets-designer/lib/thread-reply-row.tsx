@@ -3,14 +3,15 @@ import { Avatar, Flex, Typography, theme } from 'antd';
 import type { GC } from '@mescius/spread-sheets';
 import { globalGC } from './app-helpers.ts';
 import { userManager } from './core-internals.ts';
+import { useDockPanelText } from './use-dock-panel-text.ts';
 
 interface ThreadReplyRowProps {
   reply: GC.Spread.Sheets.ThreadedComments.IReply;
-  placeholder: string;
 }
 
-export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply, placeholder }) => {
+export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply }) => {
   const { token } = theme.useToken();
+  const panelText = useDockPanelText();
   const users = userManager(globalGC());
   const name = users?._knownNameSync?.(reply.authorId) ?? reply.authorId ?? '';
   const date = reply.createdAt instanceof Date ? reply.createdAt : new Date(reply.createdAt);
@@ -28,7 +29,7 @@ export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply, placeholder }) 
         {hasText && <Typography.Text type="secondary">{`${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</Typography.Text>}
         {hasText
           ? <Typography.Text className="gc-designer-threaded-comment-text" style={{ marginTop: token.marginXXS }}>{text}</Typography.Text>
-          : <Typography.Text type="secondary">{placeholder}</Typography.Text>}
+          : <Typography.Text type="secondary">{panelText('mentionOrComment', '@mention or comment')}</Typography.Text>}
       </Flex>
     </Flex>
   );
