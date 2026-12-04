@@ -1,11 +1,11 @@
 import type { ISlicerRangeConditional, SlicerCell } from './types.ts';
 
 export const cellValue = (cell: SlicerCell): unknown =>
-  cell !== null && typeof cell === 'object' && !(cell instanceof Date) && 'value' in cell ? (cell as { value?: unknown }).value : cell;
+  cell !== null && typeof cell === 'object' && !(cell instanceof Date) && 'value' in cell ? cell.value : cell;
 
 export const cellText = (cell: SlicerCell): string =>
   cell !== null && typeof cell === 'object' && !(cell instanceof Date) && 'text' in cell
-    ? String((cell as { text?: unknown }).text ?? '') : valueToText(cell);
+    ? String(cell.text ?? '') : valueToText(cell);
 
 function valueToText(value: unknown): string {
   if (value === null || value === undefined) return '';

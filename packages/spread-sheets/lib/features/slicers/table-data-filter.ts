@@ -18,7 +18,7 @@ export function tableSlicerDataGetSelectedIndexes(receiver: TableSlicerData, col
   if (colIndex < 0) return null;
   const items = state.rowFilter()?.getFilterItems(colIndex) ?? [];
   if (!items.length) return null;
-  const expected = items.map(item => String((item.toJSON() as { expected?: unknown }).expected ?? '').toLowerCase());
+  const expected = items.map(item => String(item.toJSON().expected ?? '').toLowerCase());
   const out: number[] = [];
   state.getExclusiveData(columnName).forEach((text, index) => {
     if (expected.includes(displayTextOf(text).toLowerCase())) out.push(index);

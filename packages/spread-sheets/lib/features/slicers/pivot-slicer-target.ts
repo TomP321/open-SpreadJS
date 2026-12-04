@@ -15,6 +15,7 @@ export interface PivotSlicerTarget {
 
 /** Resolve a pivot table by name from the worksheet (structural). */
 export function findPivotTarget(sheet: Worksheet | undefined, name: string): PivotSlicerTarget | undefined {
+  // The structural lookup avoids a dependency on the concrete pivot manager.
   const holder = sheet as unknown as { pivotTables?: { get(n: string): PivotSlicerTarget | undefined } };
   return holder.pivotTables?.get(String(name)) ?? undefined;
 }

@@ -1,6 +1,6 @@
+import { asRecord } from '../../object-access.ts';
 import { Slicer } from './slicer.ts';
 import { PivotTableItemSlicer, PivotTableTimelineSlicer } from './pivot-slicer.ts';
-import type { JsonRecord } from '../../serialization.ts';
 import { ensureData } from './collection-lookup.ts';
 import type { SlicerCollection } from './collection.ts';
 import type { CollectionState } from './collection-state.ts';
@@ -9,28 +9,33 @@ export function slicerCollectionFromJSON(receiver: SlicerCollection, list: unkno
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as CollectionState;
   state.clear();
-  for (const raw of Array.isArray(list) ? list : []) {
-    const json = raw as JsonRecord;
+  const records: unknown[] = Array.isArray(list) ? list : [];
+  for (const raw of records) {
+    const json = asRecord(raw);
     const type = String(json.type ?? 'table');
     if (type === 'pivot' || type === 'timeline') {
       // The trial keeps the pivot binding + selection in the workbook-level
       // `slicerCaches` section; the sheet entry only carries geometry/state.
-      const caches = state.sheet.parent?._pendingPivotSlicerCaches as JsonRecord[] | undefined;
+      const caches = state.sheet.parent?._pendingPivotSlicerCaches;
       const cache = Array.isArray(caches)
-        ? caches.find(item => String(item.name) === String(json.slicerCacheName ?? ''))
+        ? caches.find(item => String(asRecord(item).name) === String(json.slicerCacheName ?? ''))
         : undefined;
+      const cacheRecord = asRecord(cache);
       const names = (Array.isArray(json.pivotTableNames) ? json.pivotTableNames : [json.pivotTableName])
         .map(String).filter(name => name && name !== 'undefined');
-      if (cache && Array.isArray(cache.pivotTables))
-        names.push(...(cache.pivotTables as JsonRecord[]).map(t => String(t.name)));
+      if (cache && Array.isArray(cacheRecord.pivotTables))
+        names.push(...cacheRecord.pivotTables.map((item: unknown) => String(asRecord(item).name)));
       const ptName = names[0] ?? '';
       const cacheName = String(json.slicerCacheName ?? '');
-      let column = String(json.columnName
-        ?? (cache && cache.sourceName ? String(cache.sourceName)
-          : cacheName.startsWith('SlicerCache_') ? cacheName.slice('SlicerCache_'.length)
-            : json.captionName ?? ''));
-      if (cache && type === 'timeline' && String(cache.name ?? '').startsWith('NativeTimelineCache_'))
-        column = String(cache.sourceName ?? column);
+      let columnValue = json.columnName;
+      if (columnValue == null) {
+        if (cache && cacheRecord.sourceName) columnValue = String(cacheRecord.sourceName);
+        else if (cacheName.startsWith('SlicerCache_')) columnValue = cacheName.slice('SlicerCache_'.length);
+        else columnValue = json.captionName ?? '';
+      }
+      let column = String(columnValue);
+      if (cache && type === 'timeline' && String(cacheRecord.name ?? '').startsWith('NativeTimelineCache_'))
+        column = String(cacheRecord.sourceName ?? column);
       const timeline = type === 'timeline';
       const slicer = timeline
         ? new PivotTableTimelineSlicer(String(json.name ?? 'pivotTimeline1'))
@@ -38,15 +43,15 @@ export function slicerCollectionFromJSON(receiver: SlicerCollection, list: unkno
       slicer._bindPivot(state.sheet, ptName, column);
       slicer.fromJSON(json);
       if (cache) {
-        slicer.customProps.pivotTables = (Array.isArray(cache.pivotTables) ? cache.pivotTables : [])
-          .map(t => String((t as JsonRecord).name));
-        if (cache.sortOrder !== undefined) slicer.customProps.sortState = Number(cache.sortOrder);
+        slicer.customProps.pivotTables = (Array.isArray(cacheRecord.pivotTables) ? cacheRecord.pivotTables : [])
+          .map((item: unknown) => String(asRecord(item).name));
+        if (cacheRecord.sortOrder !== undefined) slicer.customProps.sortState = Number(cacheRecord.sortOrder);
         for (const key of ['showNoDataItems', 'showNoDataItemsInLast', 'visuallyNoDataItems'])
-          if (cache[key] !== undefined) slicer.customProps[key] = !!cache[key];
-        if (!timeline && Array.isArray(cache.items)) {
-          const selected = (cache.items as JsonRecord[])
-            .filter(item => item.s !== false).map(item => Number(item.x));
-          if (selected.length && selected.length < (cache.items as unknown[]).length)
+          if (cacheRecord[key] !== undefined) slicer.customProps[key] = !!cacheRecord[key];
+        if (!timeline && Array.isArray(cacheRecord.items)) {
+          const selected = cacheRecord.items
+            .filter((item: unknown) => asRecord(item).s !== false).map((item: unknown) => Number(asRecord(item).x));
+          if (selected.length && selected.length < cacheRecord.items.length)
             slicer._restoreSelection(selected);
         }
       }

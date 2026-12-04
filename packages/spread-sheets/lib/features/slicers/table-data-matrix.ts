@@ -1,22 +1,21 @@
 import { shortDate } from './general-data.ts';
 import { SLICER_BLANK_TEXT, type SlicerCell } from './types.ts';
 import type { Table } from '../tables.ts';
-import type { Worksheet } from '../../worksheet.ts';
 
 export function buildNames(table: Table): string[] {
   return table.columns.map((column, index) => String(column.name() ?? `Column${index + 1}`));
 }
 
 export function buildMatrix(table: Table): SlicerCell[][] {
-  const sheet = table.sheet as Worksheet;
+  const sheet = table.sheet;
   if (!sheet) return [];
   const names = buildNames(table);
-  const data = table.dataRange();
+  const dataRange = table.dataRange();
   const rows: SlicerCell[][] = [];
-  for (let r = 0; r < data.rowCount; r++) {
+  for (let rowIndex = 0; rowIndex < dataRange.rowCount; rowIndex++) {
     const row: SlicerCell[] = [];
-    for (let c = 0; c < names.length; c++) {
-      const value = sheet.getValue(data.row + r, data.col + c);
+    for (let columnIndex = 0; columnIndex < names.length; columnIndex++) {
+      const value = sheet.getValue(dataRange.row + rowIndex, dataRange.col + columnIndex);
       row.push({ value, text: displayText(value) });
     }
     rows.push(row);

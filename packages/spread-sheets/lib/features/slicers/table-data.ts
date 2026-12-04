@@ -18,9 +18,10 @@ export class TableSlicerData extends GeneralSlicerData {
   private tableRef: Table;
 
   constructor(table: Table) {
-    const sheet = table.sheet as Worksheet;
+    const sheet = table.sheet;
     super(buildMatrix(table), buildNames(table));
     this.tableRef = table;
+    // Table.name() is a fluent unknown-returning accessor; the getter returns the raw name.
     if (sheet && table.filter) table.filter._table(table.name() as string);
   }
 
@@ -29,7 +30,7 @@ export class TableSlicerData extends GeneralSlicerData {
   }
 
   get sheet(): Worksheet {
-    return this.tableRef.sheet as Worksheet;
+    return this.tableRef.sheet;
   }
 
   refresh(): void {

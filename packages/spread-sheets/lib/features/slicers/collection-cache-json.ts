@@ -8,6 +8,7 @@ export function slicerCollectionToPivotCachesJSON(receiver: SlicerCollection): J
   const out: JsonRecord[] = [];
   const tabId = (state.sheet.parent?.getSheetIndex?.(state.sheet.name()) ?? 0) + 1;
   for (const item of state.items) {
+    // Only pivot slicer subclasses expose this optional serialization hook.
     const toCache = (item as { _toCacheJSON?(tabId: number): JsonRecord | null })._toCacheJSON;
     if (typeof toCache !== 'function') continue;
     const entry = toCache.call(item, tabId);

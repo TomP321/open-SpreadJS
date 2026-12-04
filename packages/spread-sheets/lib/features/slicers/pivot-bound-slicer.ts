@@ -1,3 +1,4 @@
+import { asRecord } from '../../object-access.ts';
 import { Slicer } from './slicer.ts';
 import { pivotConnectionNames, pivotConnectionTargets, connectPivotSlicer, disconnectPivotSlicer, connectPivotObject } from './pivot-slicer-connections.ts';
 import type { PivotSlicerTarget } from './pivot-slicer-target.ts';
@@ -34,6 +35,7 @@ export abstract class PivotBoundSlicer extends Slicer {
   getConnectedPivotTableNameList(): string[] { return [...this.names()]; }
   getAllConnectedPivotTables(): unknown[] { return this.pivots(); }
   getAllPivotTables(): unknown[] {
+    // Structural hosts may not have the pivot table manager installed.
     const holder = this._sheet as unknown as { pivotTables?: { all(): unknown[] } };
     return holder.pivotTables?.all() ?? [];
   }
@@ -44,6 +46,7 @@ export abstract class PivotBoundSlicer extends Slicer {
     connectPivotObject(this, pivot);
   }
 
+  // PivotTable.connectSlicer passes a structural object whose name getter is required.
   _disconnectPivot(pivot: object): void { this.disconnectPivotTable((pivot as { name(): string }).name()); }
   _connectedPivots(): object[] { return this.pivots(); }
   _connectedPivotNames(): string[] { return [...this.names()]; }
@@ -79,13 +82,15 @@ export abstract class PivotBoundSlicer extends Slicer {
   /** Pivot-style slots: getter/setter pairs over a private store. These mirror
    *  the trial's API state; the visible drawing is driven by `style()`. */
   protected pivotStyle(name: string, value?: unknown): unknown {
-    const store = (this.customProps.pivotStyles ??= {}) as Record<string, unknown>;
+    const store = asRecord(this.customProps.pivotStyles ??= {});
     if (value === undefined) return store[name];
+    // Public style slots accept unknown; forward the raw constructor argument unchanged.
     store[name] = value instanceof PivotTableStyle ? value : new PivotTableStyle(value as never);
     return this;
   }
 
   protected stripSize(name: string, value?: number): unknown {
+    // Strip sizes share a raw JSON store; the existing getter returns its number verbatim.
     const store = (this.customProps.pivotStrips ??= {}) as Record<string, number>;
     if (value === undefined) return store[name] ?? 1;
     store[name] = Number(value) || 0;

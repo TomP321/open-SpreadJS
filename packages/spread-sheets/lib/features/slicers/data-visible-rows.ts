@@ -12,9 +12,9 @@ export function generalSlicerDataKeepColumnRows(receiver: GeneralSlicerData, col
   state.data.forEach((row, r) => {
     const value = cellValue(row[index]);
     const text = cellText(row[index]);
-    const eIdx = state.exclusive(columnName).indexOf(text);
+    const exclusiveIndex = state.exclusive(columnName).indexOf(text);
     let ok = true;
-    if (filter?.exclusiveRowIndexes) ok = filter.exclusiveRowIndexes.includes(eIdx);
+    if (filter?.exclusiveRowIndexes) ok = filter.exclusiveRowIndexes.includes(exclusiveIndex);
     if (ok && filter?.ranges?.length) ok = filter.ranges.some(range => inRange(value, range));
     if (ok) kept.add(r);
   });

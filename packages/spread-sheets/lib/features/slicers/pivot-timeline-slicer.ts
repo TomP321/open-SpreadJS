@@ -101,6 +101,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
 
   private _changed(propertyName: string): void {
     this._sheet?._view()?.schedule();
+    // The host hook is optional for structural worksheet implementations; retain the raw receiver.
     const sheet = this._sheet as unknown as { _emit?: (type: string, info: unknown) => void };
     sheet._emit?.('SlicerChanged', { sheet: this._sheet, sheetName: this._sheet?.name(), slicer: this, propertyName });
   }
@@ -112,7 +113,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
       this.customProps.style = value;
     } else {
       const styleName = value.name();
-      this.styleObject = value as import('./styles.ts').SlicerStyle;
+      this.styleObject = value;
       if (typeof styleName === 'string' && styleName) this.customProps.style = styleName;
     }
     this._sheet?._view()?.schedule();
@@ -131,7 +132,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     const height = Math.max(1, Number(this.height()));
     ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    paintTimeline(ctx, this.resolvedStyle() as SlicerStyle, this, { zoom, width, height, selected: false });
+    paintTimeline(ctx, this.resolvedStyle(), this, { zoom, width, height, selected: false });
   }
 
   /** Hit test for the compare harness: which block sits at the click offset. */

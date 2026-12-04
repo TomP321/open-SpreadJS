@@ -7,9 +7,10 @@ import { asRecord } from '../../object-access.ts';
 /** Trial: sortState / showNoDataItems / showNoDataItemsInLast / visuallyNoDataItems
  *  are persisted in the workbook-level tableSlicerCaches, not on the slicer. */
 export function applySlicerCaches(workbook: Workbook, json: JsonRecord | undefined): void {
-  const caches = Array.isArray(json?.tableSlicerCaches) ? (json.tableSlicerCaches as JsonRecord[]) : [];
+  const caches: unknown[] = Array.isArray(json?.tableSlicerCaches) ? json.tableSlicerCaches : [];
   if (!caches.length) return;
-  const byCacheName = new Map(caches.map(cache => [String(cache.name ?? ''), cache]));
+  const byCacheName = new Map(caches.map(cache => [String(asRecord(cache).name ?? ''), asRecord(cache)]));
+  // The private workbook sheet list is read directly to retain order and sparse slots.
   const sheets = asRecord(workbook).sheets as Worksheet[] | undefined ?? [];
   for (const sheet of sheets) {
     for (const slicer of (sheet?.slicers?.all() ?? [])) {
@@ -25,8 +26,10 @@ export function applySlicerCaches(workbook: Workbook, json: JsonRecord | undefin
 
 /** Trial parity: each table gets an opaque id referenced by its slicer cache. */
 function slicerTableId(table: object): string {
-  const holder = table as { _slicerTableId?: string };
-  if (holder._slicerTableId) return holder._slicerTableId;
+  const holder = asRecord(table);
+  // The opaque id is assigned below, but preexisting ids are returned verbatim.
+  if (holder._slicerTableId) return holder._slicerTableId as string;
+  // Structural host tables may supply the optional name getter.
   const name = String((table as { name: () => string }).name?.() ?? '');
   let hash = 2166136261;
   for (const ch of name + ':' + Math.random().toString(36).slice(2)) {
@@ -44,6 +47,7 @@ function slicerTableId(table: object): string {
 export function collectSlicerCaches(workbook: Workbook): JsonRecord[] {
   const out: JsonRecord[] = [];
   const seen = new Set<string>();
+  // The private workbook sheet list is read directly to retain order and sparse slots.
   const sheets = asRecord(workbook).sheets as Worksheet[] | undefined ?? [];
   for (const sheet of sheets) {
     if (!sheet) continue;

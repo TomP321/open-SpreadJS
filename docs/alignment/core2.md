@@ -394,15 +394,15 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/slicers/collection.ts` | 224 → 107 | eccezione motivata |
 | `features/slicers/dom-slicer.ts` | 164 → 10 | diviso |
 | `features/slicers/general-data.ts` | 438 → 205 | eccezione motivata |
-| `features/slicers/install.ts` | 192 → 98 | diviso |
+| `features/slicers/install.ts` | 192 → 100 | diviso |
 | `features/slicers/paint.ts` | 475 → 23 | diviso |
-| `features/slicers/pivot-bound-slicer.ts` | 132 | eccezione motivata |
-| `features/slicers/pivot-timeline-slicer.ts` | 172 | eccezione motivata |
+| `features/slicers/pivot-bound-slicer.ts` | 137 | eccezione motivata |
+| `features/slicers/pivot-timeline-slicer.ts` | 173 | eccezione motivata |
 | `features/slicers/pivot-slicer.ts` | 666 → 38 | diviso |
 | `features/slicers/slicer.ts` | 264 → 240 | eccezione motivata |
 | `features/slicers/state.ts` | 176 → 13 | diviso |
 | `features/slicers/styles.ts` | 243 → 16 | diviso |
-| `features/slicers/table-data.ts` | 186 → 107 | eccezione motivata |
+| `features/slicers/table-data.ts` | 186 → 108 | eccezione motivata |
 | `features/slicers/timeline-view.ts` | 658 → 23 | diviso |
 | `features/slicers/view.ts` | 425 → 12 | diviso |
 | `features/sparkline-draw.ts` | 712 → 8 | diviso |
@@ -626,6 +626,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/t80-glyphs.test.ts test/t80-filter-menu.test.ts test/shape-base.test.ts test/shape-anchors.test.ts test/task81-shape-classes.test.ts test/shapes.test.ts test/task101-shapes.test.ts`: exit 0; 10 file / 177 test passati.
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario STD-07 verificato: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo della tranche 97). Rendering geometrico, glyph e icone menu conclusi per STD-09. Prossima sessione: altro sottogruppo coerente di features (ad esempio slicer). STD-09 resta in corso.
+
+- [x] Tranche 13 — slicer: dati, collezioni, integrazione e binding pivot (moduli `features/slicers/data-*.ts`, `general-data.ts`, `table-data*.ts`, `pivot*.ts`, `collection*.ts`, `install*.ts`, `types.ts`, `index.ts`, `shapes-section.ts`; 2.402 righe iniziali): audit TypeScript, condizionali e naming, preservando firme, restore JSON raw, dispatch, selezione e cache. Rendering, stile e interazioni dei slicer restano per la prossima tranche. Baseline tranche 12: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 48 sorgenti esaminati, 22 modificati; 2.431 righe finali. Riutilizzato asRecord per letture di record JSON, cache, proprietà dinamiche e marker del renderer; rimossi cast ridondanti sui valori cella, condizioni, geometria, stile timeline e argomenti. Tipizzati i payload unknown dei restore e delle notifiche; esplicitato il fallback del nome della colonna pivot, mantenendo l'ordine delle letture, i valori raw, il dispatch originale, la selezione e le cache. Naming mirato sugli indici e sugli anchor. Nessuna nuova allocazione per cella.
+  - Audit AST sui 48 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 145 → 115 (incluse le viste dello stato privato già motivate da STD-07), ternari annidati 1 → 0, if/else con >3 rami 0 → 0, alias di oggetti 0 → 0. Confronto sintattico di 336 dichiarazioni/firme/ri-export: tutte invariate. Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna variazione a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/slicer-data.test.ts test/slicer-object.test.ts test/slicer-ui.test.ts test/pivot42-slicer.test.ts test/task102-pivot-slicers.test.ts test/task102-slicers.test.ts`: exit 0; 9 file / 385 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia. Aggiornate le righe di pivot-bound-slicer.ts (137), pivot-timeline-slicer.ts (173), table-data.ts (108), install.ts (100). Prossima sessione: i restanti moduli slicer (modello Slicer, DOM, state, stile, paint e timeline). STD-09 resta in corso.
 
 ## Richieste al supervisore
 

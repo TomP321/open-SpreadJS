@@ -7,8 +7,10 @@ import { ItemSlicer, DOMTableSlicer } from './dom-slicer.ts';
 import { SlicerBorder, SlicerStyle, SlicerStyleInfo, SlicerStyles, TimelineStyle, TimelineStyles } from './styles.ts';
 import { CustomSlicerThemeManager, CustomTimelineThemeManager } from './themes-manager.ts';
 
+// The generated namespace type does not include all runtime-registered constructors.
 const sheetsNamespace = GC.Spread.Sheets as Record<string, Record<string, unknown>>;
 
+// The top-level alias is likewise populated in place before fallback registration.
 const topNamespace = GC.Spread as Record<string, Record<string, unknown>>;
 
 const slicersNamespace = (sheetsNamespace.Slicers ??= {});

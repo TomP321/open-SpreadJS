@@ -29,8 +29,8 @@ export function generalSlicerDataGetFilteredIndexes(receiver: GeneralSlicerData,
   const seen = new Set<number>();
   const index = state.getColumnIndex(columnName);
   [...visible].sort((a, b) => a - b).forEach(row => {
-    const eIdx = texts.indexOf(cellText(state.data[row]?.[index]));
-    if (eIdx >= 0 && !seen.has(eIdx)) { seen.add(eIdx); out.push(eIdx); }
+    const exclusiveIndex = texts.indexOf(cellText(state.data[row]?.[index]));
+    if (exclusiveIndex >= 0 && !seen.has(exclusiveIndex)) { seen.add(exclusiveIndex); out.push(exclusiveIndex); }
   });
   return out;
 }
@@ -45,7 +45,7 @@ export function generalSlicerDataGetFilteredOutIndexes(receiver: GeneralSlicerDa
   const selfKept = new Set<number>();
   if (filter?.exclusiveRowIndexes) filter.exclusiveRowIndexes.forEach(i => selfKept.add(i));
   else texts.forEach((_, i) => selfKept.add(i));
-  if (filter?.ranges?.length) texts.forEach((text, i) => {
+  if (filter?.ranges?.length) texts.forEach((_, i) => {
     const rows = state.getRowIndexes(columnName, i);
     if (!rows.some(r => filter.ranges!.some(range => inRange(cellValue(state.data[r]?.[index]), range)))) selfKept.delete(i);
   });

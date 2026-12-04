@@ -6,6 +6,7 @@ import type { PivotConnectionState } from './pivot-connection-state.ts';
 export function pivotConnectionNames(receiver: PivotBoundSlicer): string[] {
     const list = receiver.customProps.pivotTables;
     if (!Array.isArray(list)) { receiver.customProps.pivotTables = []; return []; }
+    // The same raw array is mutated by connect/disconnect; no copy or normalization.
     return list as string[];
   }
 
@@ -44,6 +45,7 @@ export function disconnectPivotSlicer(receiver: PivotBoundSlicer, ptName: string
 export function connectPivotObject(receiver: PivotBoundSlicer, pivot: object): void {
   // Internal view of the original receiver, keeping the private fields and prototype methods intact.
   const state = receiver as unknown as PivotConnectionState;
+    // Duck-typed pivot registration requires the name getter.
     const name = (pivot as { name(): string }).name();
     if (state.names().includes(name)) return;
     if (!findPivotTarget(state._sheet, name)) return;

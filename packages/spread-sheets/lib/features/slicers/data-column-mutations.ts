@@ -28,7 +28,8 @@ export function generalSlicerDataOnColumnsRemoved(receiver: GeneralSlicerData, c
 export function generalSlicerDataOnDataChanged(receiver: GeneralSlicerData, changedDataItems: ISlicerDataItem | ISlicerDataItem[]): void {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
-  const items = Array.isArray(changedDataItems) ? changedDataItems : null;
+  const isArray = Array.isArray(changedDataItems);
+  const items = isArray ? changedDataItems : null;
   // Trial (probe 2026-11-14): only the ARRAY form writes into the matrix; a
   // single object fires the event without touching the data. Either way the
   // listeners get exactly one onDataChanged call and no onFiltered re-notify.
@@ -37,9 +38,10 @@ export function generalSlicerDataOnDataChanged(receiver: GeneralSlicerData, chan
       const index = state.getColumnIndex(item.columnName);
       const row = state.data[item.row ?? item.rowIndex];
       if (index < 0 || !row) continue;
+      // Public change events carry unknown data; the raw matrix stores it without normalization.
       row[index] = item.data as SlicerCell;
     }
   }
-  const payload = items ?? [changedDataItems as ISlicerDataItem];
+  const payload = isArray ? changedDataItems : [changedDataItems];
   for (const listener of state.listeners.slice()) listener.onDataChanged?.(payload);
 }

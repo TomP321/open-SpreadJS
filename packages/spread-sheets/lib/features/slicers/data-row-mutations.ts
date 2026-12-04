@@ -1,4 +1,3 @@
-import type { SlicerCell } from './types.ts';
 import { cellValue } from './data-cell-values.ts';
 import type { RangeTable } from './data-filter-types.ts';
 import type { GeneralSlicerData } from './general-data.ts';
@@ -9,7 +8,7 @@ export function generalSlicerDataOnRowsAdded(receiver: GeneralSlicerData, rowInd
   const state = receiver as unknown as GeneralDataState;
   // The walk starts reflect the pre-insert table state (trial probe 2026-11-14).
   const starts = state.rangeTables.map(table => (table ? state.rangeTableStart(table) : null));
-  for (let i = 0; i < rowCount; i++) state.data.splice(rowIndex + i, 0, state.columnNames.map(() => null as SlicerCell));
+  for (let i = 0; i < rowCount; i++) state.data.splice(rowIndex + i, 0, state.columnNames.map(() => null));
   // Trial: the inserted rows stay, but the range-cache rebuild walk throws a
   // TypeError before onRowsChanged fires (probe 2026-11-14: message carries
   // the first read index — the column's distinct-value count, or 0 when the
