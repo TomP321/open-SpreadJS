@@ -64,3 +64,9 @@
 - STD-09 — `ribbon/theme-controls/PivotStyleThumb.tsx`: cast degli slot dinamici di JSON da unknown a record; la serializzazione delle style pivot produce oggetti con campi dinamici, mantenendo il fallback nullish e la lettura delle proprietà anche negli slot sparsi.
 
 - STD-09 — `context-menu-tabs.ts`: cast del renderer SheetView opzionale alla forma con tabHits/tabs, membri interni usati per attivare il rename inline del tab cliccato ma non dichiarati nel bridge condiviso (fuori perimetro); conserva i controlli nullish e il percorso degli eventi originale.
+
+- STD-09 — `pivot-ui/solve-order.tsx`: asserzione dell'array di binding snapshot (DialogData ha valori unknown), fornito da showCalcItemSolveOrder nel formato dichiarato; lascia invariato il fallback in assenza del pivot attivo.
+- STD-09 — `pivot-ui/use-pivot-panel-host.ts`: costruttore PivotPanel registrato dinamicamente dall'add-on, dichiarato unknown nella vista del namespace; la forma tipizzata conserva attach/destroy e l'host div accettato dal pannello.
+- STD-09 — `command-palette-model.ts`: const assertion del catalogo delle chiavi risorsa per conservare il tipo letterale, senza cast a tipo incompatibile.
+- STD-09 — `status-bar-aggregates.ts`: vista strutturale opzionale del servizio CultureManager sul namespace generico (anche script-tag); resta il fallback undefined se il servizio non è disponibile.
+- STD-09 — `thread-reply-row.tsx`: la vista comune opzionale dei blocchi di testo conserva la lettura dei formati legacy non dichiarati nell'union pubblica, senza cambiare ordine dei fallback value/text.

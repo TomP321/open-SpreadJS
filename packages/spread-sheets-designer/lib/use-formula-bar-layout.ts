@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { theme } from 'antd';
 import type { useDesigner } from './store.ts';
+import { extendView } from './core-internals.ts';
 
 export function useFormulaBarLayout(d: ReturnType<typeof useDesigner>) {
   const { token } = theme.useToken();
   // TASK 147 (official battery q7/q8-official): the bar's bottom handle drags the formula area
   // taller (free height, the text box fills it and wraps). The height lives on the Designer so
   // it survives re-renders, like the trial's.
-  const [barHeight, setBarHeight] = useState(() => (d as { _formulaBarHeight?: number })._formulaBarHeight ?? 22);
+  // The persisted UI-only height is stored on the instance, outside DesignerApi.
+  const designer = extendView<{ _formulaBarHeight?: number }, typeof d>(d);
+  const [barHeight, setBarHeight] = useState(() => designer._formulaBarHeight ?? 22);
   const expanded = barHeight > 24;
   // Preserve the persisted drag height while allowing larger consumer controls and fonts.
   const controlHeight = Math.max(22, token.controlHeightSM, Math.ceil(token.fontSize * token.lineHeight) + 2 * token.lineWidth);
@@ -26,18 +29,18 @@ export function useFormulaBarLayout(d: ReturnType<typeof useDesigner>) {
   const startBarResize = (event: React.MouseEvent): void => {
     event.preventDefault();
     const startY = event.clientY;
-    const startH = barHeight;
-    const move = (moveEvent: MouseEvent): void => {
-      const h = Math.max(22, Math.min(window.innerHeight / 2, startH + moveEvent.clientY - startY));
-      (d as { _formulaBarHeight?: number })._formulaBarHeight = h;
-      setBarHeight(h);
+    const startHeight = barHeight;
+    const handleMove = (moveEvent: MouseEvent): void => {
+      const height = Math.max(22, Math.min(window.innerHeight / 2, startHeight + moveEvent.clientY - startY));
+      designer._formulaBarHeight = height;
+      setBarHeight(height);
     };
-    const up = (): void => {
-      document.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseup', up);
+    const handleUp = (): void => {
+      document.removeEventListener('mousemove', handleMove);
+      document.removeEventListener('mouseup', handleUp);
     };
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', up);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleUp);
   };
   return { token, expanded, controlHeight, visibleHeight, panelStyle, editorStyle, startBarResize };
 }

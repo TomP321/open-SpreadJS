@@ -2,7 +2,7 @@ import { resolveText, getResources } from './resolve.ts';
 
 export const PALETTE_SUGGESTIONS = ['copy', 'pasteAll', 'formatPainter', 'insertPicture', 'insertChart'];
 
-/** Group titles the trial shows in the palette. */
+/** Resource keys for the palette groups (const assertion retains their literal types). */
 export const PALETTE_GROUPS = {
   recent: `\${res.panels.recentActions}`, suggested: `\${res.panels.suggestedActions}`,
   best: `\${res.panels.bestAction}`, rest: `\${res.panels.actions}`, find: `\${res.panels.findInWorksheet}`,

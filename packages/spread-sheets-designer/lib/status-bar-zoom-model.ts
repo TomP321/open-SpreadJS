@@ -18,10 +18,12 @@ export function zoomSliderX(value: number): number {
   const q = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 100) / 100;
   const k = q * 248;
   let left: number;
-  if (q <= 0.27) left = (k - 65) / 3;
-  else if (q <= 1) left = (k - 65) / 3 - 2;
-  else if (q <= 3.7) left = (k - 248) / 12 + 59;
-  else left = (k - 248) / 12 + 57;
+  switch (true) {
+    case q <= 0.27: left = (k - 65) / 3; break;
+    case q <= 1: left = (k - 65) / 3 - 2; break;
+    case q <= 3.7: left = (k - 248) / 12 + 59; break;
+    default: left = (k - 248) / 12 + 57;
+  }
   return Math.max(-1, Math.min(119, left));
 }
 
@@ -38,9 +40,11 @@ export function zoomSliderX(value: number): number {
 export function zoomSliderValueAt(clientX: number, trackLeft: number, trackWidth: number): number {
   const px = Math.round(((clientX - trackLeft) / trackWidth) * 125);
   let grid: number;
-  if (px < 5) grid = 62;
-  else if (px <= 58) grid = 65 + 3 * px;
-  else if (px <= 62) grid = 248;
-  else grid = Math.min(992, 248 + 12 * (px - 63));
+  switch (true) {
+    case px < 5: grid = 62; break;
+    case px <= 58: grid = 65 + 3 * px; break;
+    case px <= 62: grid = 248; break;
+    default: grid = Math.min(992, 248 + 12 * (px - 63));
+  }
   return parseFloat((grid / 248).toPrecision(12));
 }

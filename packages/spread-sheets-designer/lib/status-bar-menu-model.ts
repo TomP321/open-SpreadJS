@@ -24,25 +24,25 @@ export const DEFAULT_TOGGLES = (): StatusBarToggles => ({
 });
 export const toggleState = new WeakMap<object, StatusBarToggles>();
 
-export function menuRows(d: ReturnType<typeof useDesigner>, toggles: StatusBarToggles, agg: ReturnType<typeof statusBarAggregates>): { key: keyof StatusBarToggles; label: string; value: string | null }[] {
-  const st = (key: string, en: string): string => resolveText(`\${res.statusBar.${key}}`, d.resources) || en;
-  const readyText = st('ready', 'Ready');
-  const editing = (() => { try { return !!(d.getWorkbook().getActiveSheet() as { isEditing?(): boolean }).isEditing?.(); } catch { return false; } })();
-  const num = (value: number): string => statusNumber(value, cultureDecimalSeparator(d));
-  const numbers = !agg.hasError && agg.numeric > 0;
+export function menuRows(designer: ReturnType<typeof useDesigner>, toggles: StatusBarToggles, aggregates: ReturnType<typeof statusBarAggregates>): { key: keyof StatusBarToggles; label: string; value: string | null }[] {
+  const label = (key: string, en: string): string => resolveText(`\${res.statusBar.${key}}`, designer.resources) || en;
+  const readyText = label('ready', 'Ready');
+  const editing = (() => { try { return !!designer.getWorkbook().getActiveSheet().isEditing?.(); } catch { return false; } })();
+  const formatNumber = (value: number): string => statusNumber(value, cultureDecimalSeparator(designer));
+  const numbers = !aggregates.hasError && aggregates.numeric > 0;
   // TASK 147 (official battery q7): the menu shows the live aggregate ONLY while the bar
   // shows it as well — a single-cell selection leaves the aggregate rows without a value.
-  const live = agg.count > 1;
+  const live = aggregates.count > 1;
   return [
-    { key: 'cellMode', label: st('cellMode', 'Cell Mode'), value: editing ? st('edit', 'Edit') : readyText },
-    { key: 'progress', label: st('progress', 'Progress'), value: null },
-    { key: 'average', label: st('averageMenu', 'Average'), value: live && numbers ? num(agg.sum / agg.numeric) : null },
-    { key: 'count', label: st('countMenu', 'Count'), value: live ? String(agg.count) : null },
-    { key: 'numericalCount', label: st('numericalCountMenu', 'Numerical Count'), value: live && !agg.hasError ? String(agg.numeric) : null },
-    { key: 'min', label: st('minMenu', 'Min'), value: live && numbers ? num(agg.min) : null },
-    { key: 'max', label: st('maxMenu', 'Max'), value: live && numbers ? num(agg.max) : null },
-    { key: 'sum', label: st('sumMenu', 'Sum'), value: live && numbers ? num(agg.sum) : null },
-    { key: 'zoomSlider', label: st('zoomSlider', 'Zoom Slider'), value: null },
-    { key: 'zoom', label: st('zoom', 'Zoom'), value: `${Math.round((d.getWorkbook().getActiveSheet() as { zoom?(): number }).zoom?.() ?? 1) * 100}%` },
+    { key: 'cellMode', label: label('cellMode', 'Cell Mode'), value: editing ? label('edit', 'Edit') : readyText },
+    { key: 'progress', label: label('progress', 'Progress'), value: null },
+    { key: 'average', label: label('averageMenu', 'Average'), value: live && numbers ? formatNumber(aggregates.sum / aggregates.numeric) : null },
+    { key: 'count', label: label('countMenu', 'Count'), value: live ? String(aggregates.count) : null },
+    { key: 'numericalCount', label: label('numericalCountMenu', 'Numerical Count'), value: live && !aggregates.hasError ? String(aggregates.numeric) : null },
+    { key: 'min', label: label('minMenu', 'Min'), value: live && numbers ? formatNumber(aggregates.min) : null },
+    { key: 'max', label: label('maxMenu', 'Max'), value: live && numbers ? formatNumber(aggregates.max) : null },
+    { key: 'sum', label: label('sumMenu', 'Sum'), value: live && numbers ? formatNumber(aggregates.sum) : null },
+    { key: 'zoomSlider', label: label('zoomSlider', 'Zoom Slider'), value: null },
+    { key: 'zoom', label: label('zoom', 'Zoom'), value: `${Math.round(designer.getWorkbook().getActiveSheet().zoom?.() ?? 1) * 100}%` },
   ];
 }

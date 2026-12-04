@@ -14,21 +14,21 @@ export function selectionItems(sheet: Worksheet): SelectableObject[] {
 }
 
 export const SelectionPanePanel: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const panelText = useDockPanelText();
   useDesignerVersion();
   const { token } = theme.useToken();
-  const sheet = d.getWorkbook().getActiveSheet();
+  const sheet = designer.getWorkbook().getActiveSheet();
   const [renaming, setRenaming] = useState<string | null>(null);
   const items = selectionItems(sheet);
   const rows = [...items].reverse(); // front-most first, like the official pane
   const deselectAll = (): void => { for (const item of items) if (item.isSelected()) item.isSelected(false); };
-  const close = (): void => { d.executeSpecial('selectionPaneButton', null); };
-  const toggleAll = (visible: boolean): void => {
+  const handleClose = (): void => { designer.executeSpecial('selectionPaneButton', null); };
+  const handleToggleAll = (visible: boolean): void => {
     for (const item of items) if (item.isVisible() !== visible) item.isVisible(visible);
-    d.invalidate();
+    designer.invalidate();
   };
-  const move = (item: SelectableObject, step: number): void => {
+  const handleMove = (item: SelectableObject, step: number): void => {
     if (!item.isSelected()) return;
     const name = String(item.name());
     const collection = sheet.pictures.get(name) ? sheet.pictures : sheet.floatingObjects;
@@ -36,31 +36,31 @@ export const SelectionPanePanel: FC = () => {
     const next = Math.max(0, Math.min(collection.all().length - 1, index + step));
     if (next === index) return;
     collection.zIndex(name, next);
-    d.invalidate();
+    designer.invalidate();
   };
-  const commitRename = (item: SelectableObject, text: string): void => {
+  const handleCommitRename = (item: SelectableObject, text: string): void => {
     setRenaming(null);
     const name = text.trim();
     if (name && name !== item.name()) {
       try { item.name(name); } catch { /* keep the old name on conflict */ }
     }
-    d.invalidate();
+    designer.invalidate();
   };
   return (
-    <PanelFrame pane="gc-designer-selection-pane" closeLabel={panelText('close', 'Close')} onClose={close}>
+    <PanelFrame pane="gc-designer-selection-pane" closeLabel={panelText('close', 'Close')} onClose={handleClose}>
       <div className="gc-designer-selection-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
         <PanelTitle>{panelText('selection', 'Selection')}</PanelTitle>
         <Flex className="gc-tab-selection-buttons" gap="small" align="center" wrap style={{ marginBottom: token.marginXS }}>
-          <Button size="small" onClick={() => toggleAll(true)}>{panelText('showAll', 'Show All')}</Button>
-          <Button size="small" onClick={() => toggleAll(false)}>{panelText('hideAll', 'Hide All')}</Button>
-          <Button size="small" title="△" onClick={() => { for (const item of items) if (item.isSelected()) move(item, 1); }}>△</Button>
-          <Button size="small" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) move(item, -1); }}>▽</Button>
+          <Button size="small" onClick={() => handleToggleAll(true)}>{panelText('showAll', 'Show All')}</Button>
+          <Button size="small" onClick={() => handleToggleAll(false)}>{panelText('hideAll', 'Hide All')}</Button>
+          <Button size="small" title="△" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, 1); }}>△</Button>
+          <Button size="small" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, -1); }}>▽</Button>
         </Flex>
         <div className="gc-designer-selection-panel" style={{ paddingTop: token.paddingXS }}>
           {rows.map((item) => (
             <SelectionPaneRow key={String(item.name())} item={item} renaming={renaming === String(item.name())}
               onRename={() => setRenaming(String(item.name()))} onCancel={() => setRenaming(null)}
-              onCommit={(text) => commitRename(item, text)} deselectAll={deselectAll} />
+              onCommit={(text) => handleCommitRename(item, text)} deselectAll={deselectAll} />
           ))}
         </div>
       </div>

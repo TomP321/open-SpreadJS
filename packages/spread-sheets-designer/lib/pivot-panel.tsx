@@ -14,15 +14,15 @@ import { PanelFrame } from './panel-frame.tsx';
 import { usePivotPanelHost } from './pivot-ui/use-pivot-panel-host.ts';
 
 export const PivotFieldListPanel: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   useDesignerVersion();
   const { attachHost, releaseHost } = usePivotPanelHost();
-  const close = (): void => {
+  const handleClose = (): void => {
     // Trial: the panel's X button is a manual close — the panel stops following the selection
     // until a pivot is created or the Field List command opens it again (probe t77-manualclose).
-    setDockPane(d, 'pivot', false);
-    d._pivotFieldListFollow = false;
-    d._pivotFieldListName = null;
+    setDockPane(designer, 'pivot', false);
+    designer._pivotFieldListFollow = false;
+    designer._pivotFieldListName = null;
   };
   // Trial behaviour: after the first open the panel stays mounted and is only hidden (TASK 77:
   // it is also hidden while another pane of the dock stack is the visible one).
@@ -32,9 +32,9 @@ export const PivotFieldListPanel: FC = () => {
   return (
     <PanelFrame
       pane="gc-designer-pivot-table-panel"
-      closeLabel={resolveText('${res.panels.close}', d.resources) || 'Close'}
-      onClose={close}
-      style={d.pivotFieldListOpen && dockPaneVisible(d, 'pivot') ? undefined : { display: 'none' }}
+      closeLabel={resolveText('${res.panels.close}', designer.resources) || 'Close'}
+      onClose={handleClose}
+      style={designer.pivotFieldListOpen && dockPaneVisible(designer, 'pivot') ? undefined : { display: 'none' }}
     >
       <div className="gc-designer-pivot-table-fields" ref={releaseHost}>
         <div className="gc-designer-pivot-table-fields-host" ref={attachHost} />

@@ -23,14 +23,14 @@ const CommentNewGlyph: FC = () => {
 };
 
 export const ThreadedCommentPanel: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const panelText = useDockPanelText();
   useDesignerVersion();
   const { token } = theme.useToken();
   const [filters, setFilters] = useState<Set<ThreadFilter>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const sheet = d.getWorkbook().getActiveSheet();
-  const close = (): void => { d.executeSpecial('ShowThreadedComments', null); };
+  const sheet = designer.getWorkbook().getActiveSheet();
+  const handleClose = (): void => { designer.executeSpecial('ShowThreadedComments', null); };
   const activeRow = sheet.getActiveRowIndex();
   const activeCol = sheet.getActiveColumnIndex();
   // TASK 147: the official filter is a checkbox group (multi-select, OR-ed); with nothing
@@ -43,7 +43,7 @@ export const ThreadedCommentPanel: FC = () => {
     if (filters.has('resolved') && thread.resolved()) return true;
     return false;
   });
-  const toggleFilter = (key: ThreadFilter): void => {
+  const handleToggleFilter = (key: ThreadFilter): void => {
     setFilters((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key); else next.add(key);
@@ -51,7 +51,7 @@ export const ThreadedCommentPanel: FC = () => {
     });
   };
   return (
-    <PanelFrame pane="gc-designer-threaded-comment-panel" closeLabel={resolveText('${res.close}', d.resources) || 'Close'} onClose={close}>
+    <PanelFrame pane="gc-designer-threaded-comment-panel" closeLabel={resolveText('${res.close}', designer.resources) || 'Close'} onClose={handleClose}>
       <div className="gc-designer-threaded-comment-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
         <PanelTitle>{panelText('threadedComments', 'Threaded Comments')}</PanelTitle>
         <div className="gc-designer-threaded-comment-panel">
@@ -59,11 +59,11 @@ export const ThreadedCommentPanel: FC = () => {
             <div className="gc-threaded-comment-panel-fixed-header">
               <div className="gc-threaded-comment-panel-title">{panelText('threadedComments', 'Threaded Comments')}</div>
               <div className="gc-tab-threaded-comment-buttons" style={{ gap: token.marginXS, minHeight: token.controlHeight, marginBottom: token.marginXS }}>
-                <Button size="small" aria-label={panelText('new', 'New')} title={panelText('newThread', 'New Threaded Comment')} icon={<CommentNewGlyph />} onClick={() => d.commentUi().openThread()}>
+                <Button size="small" aria-label={panelText('new', 'New')} title={panelText('newThread', 'New Threaded Comment')} icon={<CommentNewGlyph />} onClick={() => designer.commentUi().openThread()}>
                   {panelText('new', 'New')}
                 </Button>
                 <Typography.Text type="secondary" className="gc-tab-threaded-comment-panel-item" ellipsis>{threads.length === 1 ? `1 ${panelText('item', 'item')}` : `${threads.length} ${panelText('items', 'items')}`}</Typography.Text>
-                <ThreadCommentFilter filters={filters} onToggle={toggleFilter} onReset={() => setFilters(new Set())} />
+                <ThreadCommentFilter filters={filters} onToggle={handleToggleFilter} onReset={() => setFilters(new Set())} />
               </div>
             </div>
             <div className="gc-threaded-comment-panel-scrollable-container">

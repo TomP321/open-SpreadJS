@@ -10,8 +10,7 @@ export function useStatusBarModel() {
   const sheet = designer.getWorkbook().getActiveSheet();
   let toggles = toggleState.get(designer);
   if (!toggles) { toggles = DEFAULT_TOGGLES(); toggleState.set(designer, toggles); }
-  // The internal sheet view is structurally compatible with the aggregates contract.
-  const aggregates = statusBarAggregates(sheet as never);
+  const aggregates = statusBarAggregates(sheet);
   const editing = (() => { try { return !!sheet.isEditing?.(); } catch { return false; } })();
   const mode = editing ? label('edit', 'Edit') : label('ready', 'Ready');
   const activeToggles = toggles;

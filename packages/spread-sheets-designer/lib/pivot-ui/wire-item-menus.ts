@@ -4,7 +4,7 @@ import type { DesignerApi } from '../designer-api.ts';
  * `.gc-panel-field-dropdown`) open the trial's field-settings menu; clicking
  * the item body of the list keeps the core checkbox/drag behaviour untouched. */
 
-export function wireItemMenus(d: DesignerApi, root: HTMLElement): () => void {
+export function wireItemMenus(designer: DesignerApi, root: HTMLElement): () => void {
   root.dataset.pivotMenuWired = '1';
   const onClick = (event: MouseEvent): void => {
     const target = event.target;
@@ -18,8 +18,8 @@ export function wireItemMenus(d: DesignerApi, root: HTMLElement): () => void {
     const name = item.dataset.displayname ?? item.dataset.name ?? '';
     if (!name) return;
     const rect = chevron.getBoundingClientRect();
-    d._pivotItemMenu = { fieldName: name, x: rect.left, y: rect.bottom + 2, nonce: (d._pivotItemMenu?.nonce ?? 0) + 1 };
-    d.invalidate();
+    designer._pivotItemMenu = { fieldName: name, x: rect.left, y: rect.bottom + 2, nonce: (designer._pivotItemMenu?.nonce ?? 0) + 1 };
+    designer.invalidate();
   };
   root.addEventListener('click', onClick);
   return () => {

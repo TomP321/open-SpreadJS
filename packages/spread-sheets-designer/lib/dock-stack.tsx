@@ -14,7 +14,7 @@ import { PivotFieldListPanel } from './pivot-panel.tsx';
 import { dockPaneVisible } from './dock-panes.ts';
 
 export const DockStack: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   useDesignerVersion();
   const { token } = theme.useToken();
   // The existing host font variable is read by its legacy button/input rules.
@@ -25,8 +25,8 @@ export const DockStack: FC = () => {
     lineHeight: token.lineHeight,
     color: token.colorText,
   };
-  const panes = d._dockPanes ?? [];
-  if (!panes.length && !d.pivotFieldListMounted) return null;
+  const panes = designer._dockPanes ?? [];
+  if (!panes.length && !designer.pivotFieldListMounted) return null;
   return (
     <div className="gc-designer-dv-stack-container gc-designer-component-container gc-designer-flex-default" style={dockStyle}>
       {panes.length > 1 && (
@@ -34,9 +34,9 @@ export const DockStack: FC = () => {
           {panes.map((pane) => <DockStackTab key={pane} pane={pane} />)}
         </div>
       )}
-      {d.pivotFieldListMounted && <PivotFieldListPanel />}
-      {dockPaneVisible(d, 'threaded') && <ThreadedCommentPanel />}
-      {dockPaneVisible(d, 'selection') && <SelectionPanePanel />}
+      {designer.pivotFieldListMounted && <PivotFieldListPanel />}
+      {dockPaneVisible(designer, 'threaded') && <ThreadedCommentPanel />}
+      {dockPaneVisible(designer, 'selection') && <SelectionPanePanel />}
     </div>
   );
 };

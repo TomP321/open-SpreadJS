@@ -12,34 +12,35 @@ interface PivotPanelLike {
 }
 type PivotPanelCtor = new (name: string, pivotTable: PivotTable, host: HTMLElement) => PivotPanelLike;
 
-function panelCtor(d: DesignerApi): PivotPanelCtor | null {
-  // The pivot add-on installs this constructor dynamically; it accepts our div host.
-  const panel: unknown = pivotNamespace(d.gc).PivotPanel;
+function panelCtor(designer: DesignerApi): PivotPanelCtor | null {
+  // The pivot add-on installs this constructor dynamically, so the namespace
+  // declares it as unknown; its host argument accepts the Designer's div.
+  const panel: unknown = pivotNamespace(designer.gc).PivotPanel;
   return (panel as PivotPanelCtor | undefined) ?? null;
 }
 
-function mountPanelHost(d: DesignerApi, host: HTMLDivElement) {
+function mountPanelHost(designer: DesignerApi, host: HTMLDivElement) {
   let panel: PivotPanelLike | null = null;
   let attachedPivot: PivotTable | null = null;
   let unwireMenus: (() => void) | undefined;
   // TASK 77: after the core's drop handlers, activate the attached pivot even
   // while the dock pane is hidden; the selection-follow rule decides visibility.
   const onDrop = (): void => {
-    if (attachedPivot) activatePivotAtPanelDrop(d, attachedPivot);
+    if (attachedPivot) activatePivotAtPanelDrop(designer, attachedPivot);
   };
   host.addEventListener('drop', onDrop);
-  const language = observePivotPanelLanguage(d, host);
+  const language = observePivotPanelLanguage(designer, host);
 
   return {
-    designer: d,
+    designer,
     host,
     attach(pivot: PivotTable | null): void {
-      const Ctor = panelCtor(d);
+      const Ctor = panelCtor(designer);
       if (!Ctor || !pivot) return;
       if (!panel) panel = new Ctor('pivotFieldList', pivot, host);
       else panel.attach(pivot);
       attachedPivot = pivot;
-      unwireMenus ??= wireItemMenus(d, host);
+      unwireMenus ??= wireItemMenus(designer, host);
       language.localize();
     },
     dispose(): void {
@@ -52,20 +53,20 @@ function mountPanelHost(d: DesignerApi, host: HTMLDivElement) {
 }
 
 export function usePivotPanelHost() {
-  const d = useDesigner();
-  const pivot = pivotPanelTable(d);
+  const designer = useDesigner();
+  const pivot = pivotPanelTable(designer);
   const mounted = useRef<ReturnType<typeof mountPanelHost> | null>(null);
   const pivotName = pivot?.name() ?? '';
   // The inner ref resynchronizes the existing imperative instance when the
   // target (including its name) changes; a ref refresh is not a panel unmount.
   const attachHost = useCallback((host: HTMLDivElement | null): void => {
     if (!host) return;
-    if (mounted.current?.host !== host || mounted.current.designer !== d) {
+    if (mounted.current?.host !== host || mounted.current.designer !== designer) {
       mounted.current?.dispose();
-      mounted.current = mountPanelHost(d, host);
+      mounted.current = mountPanelHost(designer, host);
     }
     mounted.current.attach(pivot);
-  }, [d, pivot, pivotName]);
+  }, [designer, pivot, pivotName]);
   // The stable outer ref owns the lifetime, not the target-dependent inner ref.
   // React 18 calls it with null on detach, as does React 19 with void callbacks.
   const releaseHost = useCallback((wrapper: HTMLDivElement | null): void => {

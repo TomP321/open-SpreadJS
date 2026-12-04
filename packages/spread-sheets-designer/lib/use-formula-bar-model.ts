@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { useDesigner } from './store.ts';
 import { shapesOf } from './core-internals.ts';
 import { columnName } from './app-helpers.ts';
@@ -17,12 +17,19 @@ export function useFormulaBarModel(d: ReturnType<typeof useDesigner>, version: n
   const trackedName = tracked && tracked.row === row && tracked.col === col ? tracked.name : undefined;
   // When a shape/picture/camera is selected the name box shows its display name (trial behavior).
   const selected = shapesOf(sheet).all().filter((shape) => shape.isSelected());
-  const displayName = selected.length === 1 ? String(selected[0].name()) : selected.length > 1 ? `${selected.length} Shapes` : trackedName ?? reference;
+  let displayName: string;
+  if (selected.length === 1) displayName = String(selected[0].name());
+  else if (selected.length > 1) displayName = `${selected.length} Shapes`;
+  else displayName = trackedName ?? reference;
   const formula = formulaBarText(sheet, row, col);
   const { nameValue, setNameValue, syncName, handleNameCommit } = useFormulaBarName(displayName);
   const [formulaValue, setFormulaValue] = useState(formula);
   const [editing, setEditing] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  // The editor swaps DOM element type on resize, but both variants share this ref.
+  const attachInput = useCallback((element: HTMLInputElement | HTMLTextAreaElement | null): void => {
+    inputRef.current = element;
+  }, []);
   const layerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
@@ -38,6 +45,6 @@ export function useFormulaBarModel(d: ReturnType<typeof useDesigner>, version: n
   });
   return {
     sheet, formula, nameValue, setNameValue, handleNameCommit, formulaValue, setFormulaValue,
-    editing, setEditing, inputRef, layerRef, mountBar, syncBar, mirrorToEditor, commitFromBar,
+    editing, setEditing, attachInput, layerRef, mountBar, syncBar, mirrorToEditor, commitFromBar,
   };
 }

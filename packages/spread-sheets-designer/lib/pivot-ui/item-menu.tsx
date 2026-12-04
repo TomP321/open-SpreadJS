@@ -8,18 +8,18 @@ import { pivotItemMenuItems } from './item-menu-model.ts';
 
 /** The field-list chevron menu (rendered by app.tsx while `_pivotItemMenu`). */
 export const PivotItemMenu: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   useDesignerVersion();
-  const open = d._pivotItemMenu;
+  const open = designer._pivotItemMenu;
   const { token } = theme.useToken();
   const cleanup = useRef<() => void>(() => undefined);
   const mountMenu = useCallback((element: HTMLDivElement | null): void => {
     cleanup.current();
     if (!element || !open) return;
-    const dismiss = (): void => { d._pivotItemMenu = null; d.invalidate(); };
+    const dismiss = (): void => { designer._pivotItemMenu = null; designer.invalidate(); };
     const onDocClick = (event: MouseEvent): void => {
       if (event.target instanceof Node && element.contains(event.target)) return;
-      if (d._pivotItemMenu) dismiss();
+      if (designer._pivotItemMenu) dismiss();
     };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') dismiss();
@@ -41,15 +41,15 @@ export const PivotItemMenu: FC = () => {
       document.removeEventListener('click', onDocClick, true);
       document.removeEventListener('keydown', onKey);
     };
-  }, [d, open]);
+  }, [designer, open]);
   if (!open) return null;
-  const pivot = pivotPanelTable(d) ?? activePivot(d);
+  const pivot = pivotPanelTable(designer) ?? activePivot(designer);
   const info = pivot?.getField(open.fieldName);
   if (!pivot || !info) return null;
   const isValue = info.pivotArea === 3;
   // The core field record stores the same numeric area enum accepted by getFieldsByArea.
-  const siblings = pivot.getFieldsByArea(info.pivotArea as never).sort((a, b) => (a.pivotIndex ?? 0) - (b.pivotIndex ?? 0));
-  const position = siblings.findIndex((f) => f.fieldName === open.fieldName);
+  const siblings = pivot.getFieldsByArea(info.pivotArea).sort((a, b) => (a.pivotIndex ?? 0) - (b.pivotIndex ?? 0));
+  const position = siblings.findIndex((field) => field.fieldName === open.fieldName);
   const enabled: Record<string, boolean> = {
     pivotItemMoveUp: position > 0,
     pivotItemMoveDown: position >= 0 && position < siblings.length - 1,
@@ -63,15 +63,15 @@ export const PivotItemMenu: FC = () => {
     pivotItemFieldSettings: !isValue,
     pivotItemValueSettings: isValue,
   };
-  const run = (command: string): void => {
-    if (enabled[command]) d.executeSpecial(command, null); // command reads the menu target synchronously
-    d._pivotItemMenu = null;
-    d.invalidate();
+  const handleCommand = (command: string): void => {
+    if (enabled[command]) designer.executeSpecial(command, null); // command reads the menu target synchronously
+    designer._pivotItemMenu = null;
+    designer.invalidate();
   };
   const items: NonNullable<MenuProps['items']> = [];
   for (const item of pivotItemMenuItems(isValue)) {
     if (item.separator) items.push({ type: 'divider', key: `sep-${item.command}` });
-    items.push({ key: item.command, label: localizedText(d.resources, item.text, 'pivotPanel'), disabled: !enabled[item.command] });
+    items.push({ key: item.command, label: localizedText(designer.resources, item.text, 'pivotPanel'), disabled: !enabled[item.command] });
   }
   const surface: CSSProperties & { '--designer-font': string } = {
     '--designer-font': token.fontFamily, fontFamily: token.fontFamily,
@@ -82,12 +82,12 @@ export const PivotItemMenu: FC = () => {
     <div className="gc-designer-pivot-item-menu" ref={mountMenu} onMouseDown={(event) => event.stopPropagation()}
       onClickCapture={(event) => {
         if (event.target instanceof Element && event.target.closest('[role=menuitem][aria-disabled=true]')) {
-          d._pivotItemMenu = null; d.invalidate();
+          designer._pivotItemMenu = null; designer.invalidate();
         }
       }}
       style={surface}>
       <Menu mode="vertical" aria-label="Pivot field settings" selectable={false}
-        items={items} onClick={({ key }) => run(key)}
+        items={items} onClick={({ key }) => handleCommand(key)}
         style={{ borderInlineEnd: 0, borderRadius: token.borderRadiusLG }} />
     </div>
   );

@@ -7,7 +7,7 @@ interface FormulaBarSyncOptions {
   d: ReturnType<typeof useDesigner>;
   version: number;
   sheetRef: RefObject<Worksheet>;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
   layerRef: RefObject<HTMLDivElement | null>;
   setFormulaValue: Dispatch<SetStateAction<string>>;
   setEditing: Dispatch<SetStateAction<boolean>>;
@@ -45,9 +45,9 @@ export function useFormulaBarSync({
     if (!element) return;
     if (lastVersion.current !== version) {
       lastVersion.current = version;
-      const s = sheetRef.current;
-      if (document.activeElement !== inputRef.current && !s.isEditing?.()) {
-        setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+      const sheet = sheetRef.current;
+      if (document.activeElement !== inputRef.current && !sheet.isEditing?.()) {
+        setFormulaValue(formulaBarText(sheet, Math.max(0, sheet.getActiveRowIndex()), Math.max(0, sheet.getActiveColumnIndex())));
         setRefreshTick((tick) => tick + 1);
       }
     }

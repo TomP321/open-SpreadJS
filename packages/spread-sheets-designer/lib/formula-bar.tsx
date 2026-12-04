@@ -9,13 +9,13 @@ import { FormulaBarActions } from './formula-bar-actions.tsx';
 /* Formula bar ------------------------------------------------------------ */
 
 export const FormulaBar: React.FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const version = useDesignerVersion();
-  const { token, expanded, controlHeight, visibleHeight, panelStyle, editorStyle, startBarResize } = useFormulaBarLayout(d);
+  const { token, expanded, controlHeight, visibleHeight, panelStyle, editorStyle, startBarResize } = useFormulaBarLayout(designer);
   const {
     sheet, formula, nameValue, setNameValue, handleNameCommit, formulaValue, setFormulaValue,
-    editing, setEditing, inputRef, layerRef, mountBar, syncBar, mirrorToEditor, commitFromBar,
-  } = useFormulaBarModel(d, version);
+    editing, setEditing, attachInput, layerRef, mountBar, syncBar, mirrorToEditor, commitFromBar,
+  } = useFormulaBarModel(designer, version);
   // TASK 91: syntax colouring for `=`/`{=` content, rendered behind the (transparent-text) input.
   const colored = isFormulaText(formulaValue);
   const segments = useMemo(() => (colored ? colorSegments(formulaValue) : []), [colored, formulaValue]);
@@ -28,7 +28,7 @@ export const FormulaBar: React.FC = () => {
             <span className="gc-designer-formula-bar-splitter" aria-hidden="true" style={{ color: token.colorTextTertiary, height: controlHeight }}><i /><i /><i /></span>
             <FormulaBarActions
               onCancel={() => { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }}
-              onCommit={() => { if (sheet.isEditing?.()) sheet.endEdit(false); else d.commitFormula(formulaValue); setEditing(false); }}
+              onCommit={() => { if (sheet.isEditing?.()) sheet.endEdit(false); else designer.commitFormula(formulaValue); setEditing(false); }}
             />
             <div className="gc-designer-formula-bar-text-box" data-expanded={expanded || undefined} style={editorStyle}>
               <div ref={layerRef} className="gc-designer-formula-color-layer" aria-hidden="true" style={{ visibility: colored ? 'visible' : 'hidden' }}>
@@ -39,7 +39,7 @@ export const FormulaBar: React.FC = () => {
               {expanded ? (
                 <textarea
                   className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
-                  ref={inputRef as unknown as React.RefObject<HTMLTextAreaElement>}
+                  ref={attachInput}
                   value={formulaValue}
                   tabIndex={-1}
                   onFocus={() => setEditing(true)}
@@ -57,7 +57,7 @@ export const FormulaBar: React.FC = () => {
               ) : (
                 <input
                   className={`gc-designer-formula-input${colored ? ' colored' : ''}`}
-                  ref={inputRef as React.RefObject<HTMLInputElement>}
+                  ref={attachInput}
                   value={formulaValue}
                   /* TASK 130 (official AX): the trial formula text box is an unnamed contenteditable
                      that is NOT part of the Tab order (focus arrives by click/script only). */

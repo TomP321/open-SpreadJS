@@ -14,17 +14,17 @@ interface ThreadCommentCardProps {
 }
 
 export const ThreadCommentCard: FC<ThreadCommentCardProps> = ({ thread, selected, expanded, onExpand }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const panelText = useDockPanelText();
   const { token } = theme.useToken();
   const replies = thread.all();
   const shown = expanded ? replies : replies.slice(0, 1);
   const address = `${columnName(thread.col())}${thread.row() + 1}`;
   const handleSelect = (): void => {
-    const sheet = d.getWorkbook().getActiveSheet();
+    const sheet = designer.getWorkbook().getActiveSheet();
     sheet.setActiveCell(thread.row(), thread.col());
     sheet.setSelection(thread.row(), thread.col(), 1, 1);
-    d.invalidate();
+    designer.invalidate();
   };
   return (
     <div className="gc-threaded-comment-panel-item">

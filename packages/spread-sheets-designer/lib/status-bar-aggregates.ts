@@ -1,4 +1,4 @@
-import { internals } from './core-internals.ts';
+import { extendView, recordView, type SheetInternals } from './core-internals.ts';
 
 /**
  * Status-bar number format, measured black-box against the official bar (TASK 103):
@@ -14,9 +14,11 @@ export function statusNumber(value: number, decimalSeparator?: string): string {
 }
 
 /** Decimal separator of the workbook's active culture (CultureManager), undefined when unknown. */
-export function cultureDecimalSeparator(d: { gc?: unknown }): string | undefined {
+export function cultureDecimalSeparator(designer: { gc?: unknown }): string | undefined {
   try {
-    const common = (d.gc as { Spread?: { Common?: { CultureManager?: { culture(): string; getCultureInfo(name: string): { NumberFormat?: { numberDecimalSeparator?: string } } } } } } | undefined)?.Spread?.Common;
+    // The caller supplies a generic namespace (including script-tag installs);
+    // this optional structural view accesses only the culture service.
+    const common = (designer.gc as { Spread?: { Common?: { CultureManager?: { culture(): string; getCultureInfo(name: string): { NumberFormat?: { numberDecimalSeparator?: string } } } } } } | undefined)?.Spread?.Common;
     const manager = common?.CultureManager;
     if (!manager) return undefined;
     return manager.getCultureInfo(manager.culture())?.NumberFormat?.numberDecimalSeparator;
@@ -28,9 +30,9 @@ export function cultureDecimalSeparator(d: { gc?: unknown }): string | undefined
 /** A cell value the trial treats as a calculation error (object wrapper on both engines). */
 function isErrorValue(value: unknown): boolean {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const v = value as { error?: unknown; _code?: unknown; _error?: unknown };
-  if (typeof v.error === 'string' && v.error.startsWith('#')) return true;
-  return typeof v._code === 'number' || typeof v._error === 'string';
+  const errorValue = recordView(value);
+  if (typeof errorValue.error === 'string' && errorValue.error.startsWith('#')) return true;
+  return typeof errorValue._code === 'number' || typeof errorValue._error === 'string';
 }
 
 /** Excel serial of a Date (the trial stores dates as serials, so aggregates see numbers). */
@@ -59,7 +61,7 @@ export function statusBarAggregates(sheet: {
   let hasError = false;
   let usedRow = -1, usedCol = -1;
   try {
-    const used = internals(sheet as never)._usedRange();
+    const used = extendView<Pick<SheetInternals, '_usedRange'>, typeof sheet>(sheet)._usedRange();
     usedRow = used.row; usedCol = used.col;
   } catch { /* no internal view (unit tests) — scan the selection as given */ }
   for (const range of sheet.getSelections()) {
@@ -76,8 +78,10 @@ export function statusBarAggregates(sheet: {
         if (value == null) continue;
         count++;
         if (isErrorValue(value)) { hasError = true; continue; }
-        const num = typeof value === 'number' ? value : value instanceof Date ? dateSerial(value) : undefined;
-        if (num !== undefined && Number.isFinite(num)) { numeric++; sum += num; if (num < min) min = num; if (num > max) max = num; }
+        let numericValue: number | undefined;
+        if (typeof value === 'number') numericValue = value;
+        else if (value instanceof Date) numericValue = dateSerial(value);
+        if (numericValue !== undefined && Number.isFinite(numericValue)) { numeric++; sum += numericValue; if (numericValue < min) min = numericValue; if (numericValue > max) max = numericValue; }
       }
     }
   }

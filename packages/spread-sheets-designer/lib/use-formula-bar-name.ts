@@ -5,7 +5,7 @@ import { parseNameBoxEntry, resolveReference } from './dialogs/GoToDialogs.tsx';
 import { messageText } from './resolve.ts';
 
 export function useFormulaBarName(displayName: string) {
-  const d = useDesigner();
+  const designer = useDesigner();
   const [nameValue, setNameValue] = useState(displayName);
   // TASK 147 (battery nameBox.typedInvalid): the trial restores the box to the text it SHOWED
   // before the invalid edit (which can be a defined NAME like "MyName", not the cell reference),
@@ -17,16 +17,16 @@ export function useFormulaBarName(displayName: string) {
   };
   const handleNameCommit = (): void => {
     // TASK 147/159/161: navigate or define a name, restoring the last valid text on invalid input.
-    const plainReference = !!parseNameBoxEntry(d, nameValue) || (() => {
-      const target = resolveReference(d, nameValue);
+    const plainReference = !!parseNameBoxEntry(designer, nameValue) || (() => {
+      const target = resolveReference(designer, nameValue);
       return !!target && !target.name;
     })();
-    if (!d.commitReference(nameValue)) {
-      d.showMessageBox(messageText(d, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(d, 'designerDialogTitle', 'SpreadJS Designer'), 3);
+    if (!designer.commitReference(nameValue)) {
+      designer.showMessageBox(messageText(designer, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(designer, 'designerDialogTitle', 'SpreadJS Designer'), 3);
       setNameValue(committedName.current);
     } else if (nameValue !== '') {
       if (plainReference) {
-        const now = d.getWorkbook().getActiveSheet();
+        const now = designer.getWorkbook().getActiveSheet();
         const address = `${columnName(Math.max(0, now.getActiveColumnIndex()))}${Math.max(0, now.getActiveRowIndex()) + 1}`;
         committedName.current = address;
         setNameValue(address);

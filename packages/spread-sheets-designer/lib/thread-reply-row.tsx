@@ -16,7 +16,8 @@ export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply }) => {
   const name = users?._knownNameSync?.(reply.authorId) ?? reply.authorId ?? '';
   const date = reply.createdAt instanceof Date ? reply.createdAt : new Date(reply.createdAt);
   const text = (reply.message ?? []).map((block) => {
-    // The engine reads legacy text blocks as well as the current message union.
+    // The declared union omits legacy text-block shapes; use their common optional
+    // fields to preserve both legacy and current message text.
     const content = block as { type?: number; userId?: string; value?: string; text?: string };
     return content.type === 1 ? `@${users?._knownNameSync?.(content.userId) ?? content.userId}` : content.value ?? content.text ?? '';
   }).join('');

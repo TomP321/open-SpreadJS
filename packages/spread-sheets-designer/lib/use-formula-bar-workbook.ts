@@ -1,11 +1,11 @@
 import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from 'react';
 import { GC as core } from '@mescius/spread-sheets';
-import type { Worksheet } from './core-internals.ts';
+import { extendView, type Worksheet } from './core-internals.ts';
 import type { useDesigner } from './store.ts';
 import { formulaBarText } from './formula-bar-text.ts';
 
 export function useFormulaBarWorkbook(
-  d: ReturnType<typeof useDesigner>, sheetRef: RefObject<Worksheet>, inputRef: RefObject<HTMLInputElement | null>,
+  designer: ReturnType<typeof useDesigner>, sheetRef: RefObject<Worksheet>, inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>,
   setFormulaValue: Dispatch<SetStateAction<string>>, setEditing: Dispatch<SetStateAction<boolean>>,
   setRefreshTick: Dispatch<SetStateAction<number>>,
 ) {
@@ -21,20 +21,21 @@ export function useFormulaBarWorkbook(
     unbindWorkbook.current?.();
     unbindWorkbook.current = null;
     if (!element) return;
-    const wb = d.getWorkbook();
-    const events = (core as unknown as { Spread: { Sheets: { Events: Record<string, string> } } }).Spread.Sheets.Events;
+    const workbook = designer.getWorkbook();
+    // The two internal events are installed by the core but not declared in its public contract.
+    const events = extendView<{ EnterCellInternal?: string; ActiveSheetChangedInternal?: string }, typeof core.Spread.Sheets.Events>(core.Spread.Sheets.Events);
     const onEditChange = (_sender: unknown, info: { editingText?: string }): void => {
       if (typeof info?.editingText === 'string') setFormulaValue(info.editingText);
     };
     const refreshFromCell = (): void => {
-      const s = sheetRef.current;
-      setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+      const sheet = sheetRef.current;
+      setFormulaValue(formulaBarText(sheet, Math.max(0, sheet.getActiveRowIndex()), Math.max(0, sheet.getActiveColumnIndex())));
     };
     /* The core FormulaTextBox listens to exactly this event set (a move of the active cell never
      * reaches the Designer's render loop; the grid's Enter-move announces the NEW active cell
      * last, via `EnterCellInternal`, after `SelectionChanged` — same event list as the core box);
      * a focused bar is never overwritten (its own guard). */
-    const refreshEvents = [events.SelectionChanged, events.ActiveSheetChanged, events.ValueChanged, events.EnterCell, (events as Record<string, string>).EnterCellInternal, (events as Record<string, string>).ActiveSheetChangedInternal].filter(Boolean);
+    const refreshEvents = [events.SelectionChanged, events.ActiveSheetChanged, events.ValueChanged, events.EnterCell, events.EnterCellInternal, events.ActiveSheetChangedInternal].filter((event): event is string => Boolean(event));
     const onRefresh = (): void => {
       if (document.activeElement === inputRef.current) return;
       // While a cell editor is open the text belongs to the editor (mirrored via EditChange);
@@ -44,14 +45,14 @@ export function useFormulaBarWorkbook(
       setEditing(false);
       setRefreshTick((tick) => tick + 1);
     };
-    wb.bind(events.EditChange, onEditChange);
-    wb.bind(events.EditEnded, onRefresh);
-    for (const event of refreshEvents) wb.bind(event, onRefresh);
+    workbook.bind(events.EditChange, onEditChange);
+    workbook.bind(events.EditEnded, onRefresh);
+    for (const event of refreshEvents) workbook.bind(event, onRefresh);
     unbindWorkbook.current = () => {
-      wb.unbind(events.EditChange, onEditChange);
-      wb.unbind(events.EditEnded, onRefresh);
-      for (const event of refreshEvents) wb.unbind(event, onRefresh);
+      workbook.unbind(events.EditChange, onEditChange);
+      workbook.unbind(events.EditEnded, onRefresh);
+      for (const event of refreshEvents) workbook.unbind(event, onRefresh);
     };
-  }, [d]);
+  }, [designer]);
   return mountBar;
 }

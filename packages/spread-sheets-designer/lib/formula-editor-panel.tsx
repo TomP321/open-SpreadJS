@@ -7,21 +7,21 @@ import { resolveText } from './resolve.ts';
 /* Formula Editor Panel -------------------------------------------------------- */
 
 export const FormulaEditorPanel: FC = () => {
-  const d = useDesigner();
+  const designer = useDesigner();
   useDesignerVersion();
   const { token } = theme.useToken();
-  const sheet = d.getWorkbook().getActiveSheet();
-  const info = d.getSelectionInfo();
+  const sheet = designer.getWorkbook().getActiveSheet();
+  const info = designer.getSelectionInfo();
   const objectSelected = selectionItems(sheet).some((item) => item.isSelected());
   const display = info.formula ? `=${info.formula}` : String(info.value ?? '');
   const key = `${String(sheet.name())}:${info.reference}`;
   const [text, setText] = useState(display);
   const [lastKey, setLastKey] = useState(key);
   if (lastKey !== key) { setLastKey(key); setText(display); }
-  const commit = (): void => {
-    if (text !== display) d.commitFormula(text);
+  const handleCommit = (): void => {
+    if (text !== display) designer.commitFormula(text);
   };
-  const label = resolveText('${res.panels.formulaEditor}', d.resources) || 'Formula Editor';
+  const label = resolveText('${res.panels.formulaEditor}', designer.resources) || 'Formula Editor';
   return (
     <Flex vertical className="gc-designer-formula-editor-panel gc-designer-dock-panel"
       style={{ background: token.colorBgContainer, border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
@@ -39,9 +39,9 @@ export const FormulaEditorPanel: FC = () => {
         disabled={objectSelected}
         spellCheck={false}
         onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
+        onBlur={handleCommit}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); commit(); event.currentTarget.blur(); }
+          if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); handleCommit(); event.currentTarget.blur(); }
           else if (event.key === 'Escape') { setText(display); event.currentTarget.blur(); }
           event.stopPropagation();
         }}

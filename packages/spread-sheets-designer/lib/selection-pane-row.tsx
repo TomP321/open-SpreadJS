@@ -28,7 +28,7 @@ const SelectionEyeIcon: FC<SelectionEyeIconProps> = ({ visible }) => {
 };
 
 export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, onRename, onCancel, onCommit, deselectAll }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const panelText = useDockPanelText();
   const { token } = theme.useToken();
   const cancelRename = useRef(false);
@@ -38,7 +38,7 @@ export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, on
   const visibilityLabel = visible
     ? panelText('hide', 'Hide')
     : panelText('show', 'Show');
-  const handleSelect = (): void => { deselectAll(); item.isSelected(true); d.invalidate(); };
+  const handleSelect = (): void => { deselectAll(); item.isSelected(true); designer.invalidate(); };
   const handleCommit = (text: string): void => {
     cancelRename.current = false;
     onCommit(text);
@@ -69,7 +69,7 @@ export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, on
           </Button>
         )}
         <Button type="text" size="small" aria-label={visibilityLabel} title={visibilityLabel}
-          onClick={(event) => { event.stopPropagation(); item.isVisible(!visible); deselectAll(); d.invalidate(); }}
+          onClick={(event) => { event.stopPropagation(); item.isVisible(!visible); deselectAll(); designer.invalidate(); }}
           icon={<SelectionEyeIcon visible={visible} />} />
       </Flex>
     </div>
