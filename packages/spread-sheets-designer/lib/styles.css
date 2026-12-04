@@ -3543,8 +3543,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  *    caption in a span with padding 5.3333px 13.3333px (display block) so the button is naturally
  *    ink + 40.67px wide with a 80px floor (Find All 84.4, Find Next 97.7, Close 80), Close right
  *    inset 13 → margin-right 5 after the footer padding 8. */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-header { height: 34px; flex: 0 0 34px; padding-top: 2px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-title { font-weight: 500; line-height: 30px; padding-left: 5px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-content { padding: 10px 13px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-bar { margin: 0; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab { height: 30px; line-height: 30px; padding: 0 10px; min-width: 60px; text-align: center; border-bottom: 0; }
@@ -3566,21 +3564,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * trial's and the strict-RGB gate lit up all text edges. Same size + same centering → the two
  * pages rasterize the dialog at identical sub-pixel positions. */
 .gc-designer-dialog[data-template="findDialogTemplate"] { height: 204.7px; min-height: 204.7px; margin-top: 0; }
-.gc-designer-dialog-overlay[data-template="findDialogTemplate"] { align-items: center; background: transparent; }
-/* The trial's Find & Replace is modeless: with it open the sheet pixels stay 255 (light) and
- * the ribbon 20,20,20 (dark) — NO dimming overlay at all (measured open-vs-closed on both
- * themes), while its modal dialogs dim (dark sheet 184, light 250 — ours matches those).
- * Ours painted the rgba dim everywhere; for the find template only the dim is dropped (both
- * themes; the second rule beats the dark `overlay` palette rule). The modal click-blocking
- * behavior itself is recorded as a residual in docs/STATUS.md. */
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay[data-template="findDialogTemplate"] { background: transparent; }
 /* Blink renders text with grayscale AA (no subpixel fringes) when the blocks around it carry
  * transparent backgrounds inside the dialog's stacking context — our entire find dialog text
  * rendered gray while the trial's is subpixel-fringed. Measured on the trial (both themes): its
  * header/content/tab blocks paint the dialog fill (#fff light, #292929 dark); ours left them
  * transparent. Adding the same token-driven fills is visually identical (same color below) but
  * restores LCD text, and the title then matches the trial exactly (gray 48 / fringe 716 px). */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-header { background: var(--sjs-color-background); }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-content { background: var(--sjs-color-background); }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tabs { background: var(--sjs-color-background); }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab { background: var(--sjs-color-background); }
@@ -5377,13 +5366,21 @@ textarea.gc-dialog-input:hover { border-color: var(--sjs-color-stroke); }
 /* Footer buttons the trial greys by PAINT only (T2C "< Back" on step 1): same look as the real
  * :disabled (4780/4781) but the <button> stays enabled, focusable and hoverable. */
 
-/* The Ant Design modal owns positioning, surface, header, close and footer.
+/* The Ant Design frames own positioning, surface, header, close and footer.
  * Keep the template-specific dimensions/descendant selectors on the legacy body
  * only, until its controls are migrated. */
-.gc-designer-modal .gc-designer-dialog.gc-dialog-template-body:not(.gc-dialog-sheet) {
+:is(.gc-designer-modal, .gc-designer-modeless) .gc-designer-dialog.gc-dialog-template-body:not(.gc-dialog-sheet) {
   position: static !important; inset: auto !important; margin: 0 !important;
   max-width: 100% !important; border: 0; background: transparent;
   box-shadow: none !important; border-radius: 0;
 }
-.gc-designer-modal .gc-designer-dialog.gc-dialog-template-body::before { display: none; }
+:is(.gc-designer-modal, .gc-designer-modeless) .gc-designer-dialog.gc-dialog-template-body::before { display: none; }
 .gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }
+
+/* The modeless Card occupies only its own bounds and leaves the workbook interactive. */
+.gc-designer-modeless {
+  position: fixed; inset: 0; margin: auto; z-index: 2000;
+  width: fit-content; height: fit-content; max-width: 100vw; max-height: 100vh;
+  overflow: auto;
+}
+.gc-modeless-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

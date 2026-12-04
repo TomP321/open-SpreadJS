@@ -70,3 +70,13 @@
   `.gc-dialog-header`, dopo un dialogo per ruolo/nome, il pulsante Close
   per nome accessibile e il titolo referenziato da aria-labelledby.
   La shell modeless e i body specializzati conservano ancora il proprio layout.
+
+- **Changed (STD-04):** Find/Replace e gli altri template `modal: false`
+  usano Ant Design Card e Button per la shell non modale, con titolo e
+  chiusura accessibili. Prima e dopo l'uso pubblico rimane
+  `designer.showDialog(templateName, data, onConfirm)`, con la stessa
+  configurazione `modal: false`, senza maschera o blocco del foglio,
+  trascinamento e azioni Enter/Escape nello scope del dialogo.
+  Per automazioni DOM, prima `.gc-designer-dialog .gc-dialog-close`,
+  dopo dialogo per ruolo/nome e pulsante Close per nome accessibile;
+  il body conserva i selettori dei template non ancora migrati.

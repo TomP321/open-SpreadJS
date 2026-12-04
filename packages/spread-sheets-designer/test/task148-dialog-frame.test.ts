@@ -83,9 +83,43 @@ describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
   });
 
   it('mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open)', () => {
-    mount(fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] }, {}, 'findDialogTemplate'));
-    expect(host.querySelector('.gc-designer-dialog-overlay')).toBeNull();
-    expect(host.querySelector('.gc-designer-dialog[data-template="findDialogTemplate"]')).not.toBeNull();
+    const designer = fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] }, { activeTab: 'find' }, 'findDialogTemplate');
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"][aria-label="F"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.getAttribute('aria-modal')).not.toBe('true');
+    expect(dialog.dataset.template).toBe('findDialogTemplate');
+    expect(dialog.dataset.activeTab).toBe('find');
+    expect(host.querySelector('.gc-designer-dialog-overlay, .gc-designer-modal-mask, .ant-modal-mask')).toBeNull();
+    const input = dialog.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    const outsideButton = document.createElement('button');
+    const outsideClick = vi.fn();
+    outsideButton.addEventListener('click', outsideClick);
+    host.append(outsideButton);
+    act(() => { outsideButton.focus(); outsideButton.click(); });
+    expect(document.activeElement).toBe(outsideButton);
+    expect(outsideClick).toHaveBeenCalledOnce();
+    act(() => outsideButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    act(() => outsideButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => { input.focus(); input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', true);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', false);
+    designer.closeDialog.mockClear();
+    const header = dialog.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
+    act(() => {
+      header.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+      header.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, button: 0, clientX: 160, clientY: 140 }));
+      header.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
+    });
+    expect([dialog.style.left, dialog.style.top]).toEqual(['60px', '40px']);
+    const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    expect(close).not.toBeNull();
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', false);
   });
 
   it('the real Find template is modeless', () => {

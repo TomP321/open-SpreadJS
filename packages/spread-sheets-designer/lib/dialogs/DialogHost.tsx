@@ -27,6 +27,7 @@ import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './c
 import { DialogFooter } from './DialogFooter.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 import { StandardDialogFrame } from './StandardDialogFrame.tsx';
+import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
 import { focusDialogBody, prepareDialogTabStops } from './focus-dialog-body.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
@@ -284,16 +285,14 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
       {content}
     </StandardDialogFrame>;
   }
-  return (
-    <div ref={dialogRef} onKeyDown={onDialogKeyDown} tabIndex={-1} className="gc-designer-dialog gc-dialog" role="dialog" aria-label={title} data-template={dialog.name} data-active-tab={activeTab}>
-        <div className="gc-dialog-header" onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp}>
-          <div className="gc-dialog-title">{title}</div>
-          <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
-        </div>
-        {content}
-        {footer}
-    </div>
-  );
+  return <ModelessDialogFrame title={title} name={dialog.name} activeTab={activeTab}
+    closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+    dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+    onCancel={() => designer.closeDialog(dialog.name, false)}
+    onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
+    onPointerUp={onHeaderPointerUp} footer={footer}>
+    {content}
+  </ModelessDialogFrame>;
 };
 
 function ComponentRenderer({ component, data, ctx, update }: {

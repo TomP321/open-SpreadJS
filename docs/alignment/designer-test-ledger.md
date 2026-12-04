@@ -49,3 +49,12 @@ Nessuna modifica a `paste-modes.test.ts`, `task121-keyboard.test.ts` o ai test d
 | `test/task148-dialog-frame.test.ts` — pointerdown on the close button does not start a drag | Shell e close per classi legacy; left resta vuoto | Shell per ruolo e close per nome; stessi eventi e stesso atteso | B5.2: controllo sostituito da Ant Design Close. |
 
 Nessuna modifica a task130 (nome accessibile), task121 (tastiera), task152, stacking o test API/workbook. Le prove CSS dei controlli/host legacy non ancora migrati restano intatte.
+
+## STD-04 — tranche 11 (shell modeless)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open) | Assenza overlay legacy e presenza root per classe/template | Dialogo per ruolo/nome, stesso ID template e assenza overlay (legacy e antd); verifica non-modalità, focus iniziale sul campo, focus/click esterno e Enter/Escape esterni senza callback, Enter/Escape interni e Close per nome con callback esatti; drag 1:1 | B5.2: shell Card al posto del div legacy; l'assenza di dimming/intercettazione resta verificata e si aggiungono prove comportamentali. |
+| `test/task111-find-replace-size.test.ts` — exposes the active tab on the dialog root (DialogHost) | Lettura del sorgente DialogHost e regex `data-active-tab={activeTab}` | Lettura del sorgente ModelessDialogFrame con la stessa regex; la verifica DOM dell'attributo è anche nella prova task148 | Il markup della shell modeless è stato estratto. Le asserzioni sulle dimensioni e sul tab attivo non cambiano. |
+
+Nessun altro test modificato. Le regole cromatiche/di geometria ancora usate dai dialoghi specializzati legacy restano intatte.

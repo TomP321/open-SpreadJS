@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const css = readFileSync(fileURLToPath(new URL('../lib/styles.css', import.meta.url)), 'utf8');
 
 describe('Find and Replace per-tab dialog size (TASK 111)', () => {
-  it('exposes the active tab on the dialog root (DialogHost)', async () => {
-    const src = readFileSync(fileURLToPath(new URL('../lib/dialogs/DialogHost.tsx', import.meta.url)), 'utf8');
+  it('exposes the active tab on the dialog root (ModelessDialogFrame)', async () => {
+    const src = readFileSync(fileURLToPath(new URL('../lib/dialogs/ModelessDialogFrame.tsx', import.meta.url)), 'utf8');
     expect(src).toMatch(/data-active-tab=\{activeTab\}/);
   });
 
