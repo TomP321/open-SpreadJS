@@ -509,26 +509,13 @@
 .gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: #fff; }
 .gc-designer-sheet-host { width: 100%; height: 100%; overflow: hidden; }
 .gc-designer-sheet-host .opensheets-host { width: 100%; height: 100%; }
-.gc-designer-status-panel { flex: 0 0 22px; }
-.gc-designer-status-panel .gc-designer-panel { height: 22px; }
-.gc-designer-statusbar { height: 22px; }
-.gc-statusbar { height: 22px; background: #217346; color: #eef5f1; position: relative; font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; font-size: 10.6667px; overflow: hidden; }
-.gc-statusbar-statusitem-container { position: absolute; top: 0; height: 22px; line-height: 22px; }
-.gc-statusbar-ready { left: 10px; }
-.gc-statusbar-zoom-value { right: 10px; width: 30px; text-align: left; }
-.gc-statusbar-zoom-group { position: absolute; right: 50px; top: 0; width: 160px; height: 22px; display: flex; align-items: center; }
-.gc-statusbar-slider-btn-container { width: 16px; height: 22px; flex: 0 0 16px; display: flex; align-items: center; justify-content: center; cursor: default; }
-.gc-statusbar-slider-btn { width: 16px; height: 22px; position: relative; }
-.gc-statusbar-slider-out::before { content: ''; position: absolute; left: 3px; top: 9px; width: 10px; height: 3px; background: #eef5f1; }
-.gc-statusbar-slider-in::before { content: ''; position: absolute; left: 3px; top: 9px; width: 10px; height: 3px; background: #eef5f1; }
-.gc-statusbar-slider-in::after { content: ''; position: absolute; left: 6.5px; top: 5.5px; width: 3px; height: 10px; background: #eef5f1; }
-.gc-statusbar-slider-back { width: 125px; height: 22px; flex: 0 0 125px; margin-left: 3px; position: relative; cursor: default; }
-.gc-statusbar-slider-middle-line { position: absolute; left: 61px; width: 2px; height: 6px; background: #a8c5b3; }
-.gc-statusbar-slider-progress { position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: #a8c5b3; }
-.gc-statusbar-slider-drag-bar { position: absolute; width: 4px; height: 10px; background: #eef5f1; }
-.gc-statusbar-stats { position: absolute; right: 220px; top: 0; height: 22px; line-height: 22px; display: flex; gap: 12px; white-space: nowrap; }
-.gc-statusbar-zoom-panel { display: inline-block; }
-.gc-statusbar-menu-host { position: absolute; top: -22px; left: 0; }
+.gc-designer-status-panel { flex: 0 0 auto; }
+.gc-statusbar { overflow: hidden; }
+.gc-statusbar-zoom { order: 2; flex: none; margin-left: auto; }
+.gc-statusbar-zoom-value { order: 1; }
+.gc-statusbar-stats { order: 1; flex: 1 1 0; min-width: 0; flex-direction: row-reverse; white-space: nowrap; overflow: hidden; }
+.gc-statusbar-progress { display: none; }
+.gc-statusbar-zoom-value.gc-statusbar-off, .gc-statusbar-zoom-group.gc-statusbar-off { display: none; }
 
 /* Backstage -------------------------------------------------------------- */
 .gc-designer-backstage {
@@ -3659,10 +3646,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * flyout-hosting menu. */
 .gc-designer-ribbon-dropdown:has(.gc-designer-submenu) { overflow: visible; }
 
-/* TASK 109: the status bar stats render right-to-left like the trial (DOM order stays
- * Sum/Count/Average — the trial floats them so Average ends up leftmost, Excel-style). */
-.gc-statusbar-stats { flex-direction: row-reverse; }
-
 /* TASK 109 (paired Playwright measurement pivot-designer.spec.ts, font probe
  * .probe/t109/font-probe.mjs, and computed-style reads on the trial panel DOM): the trial
  * renders the WHOLE pivot panel with its system stack `-apple-system, …, Helvetica, Arial`
@@ -4090,24 +4073,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 }
 
 /* TASK 147 */
-/* Status bar: each aggregate is a statusitem like the trial's (the bar lays them out
-   right-aligned inside .gc-statusbar-stats, so they are static, not absolute). */
-.gc-statusbar-stats .gc-statusbar-statusitem-container { position: static; height: 22px; line-height: 22px; }
-/* The trial keeps a zero-size progress item on the bar while idle. */
-.gc-statusbar-progress { left: 0; width: 0; overflow: hidden; }
-/* TASK 147 (status.zoom.controls): toggled-off zoom items stay MOUNTED but unrendered (display:none) —
-   exactly like the trial: getBoundingClientRect stays 0x0, the bar text drops them, yet the element's
-   own innerText still reads "100%" (fallback to textContent). */
-.gc-statusbar-zoom-value.gc-statusbar-off, .gc-statusbar-zoom-group.gc-statusbar-off { display: none; }
-/* The status-bar context menu (right-click on the bar): trial look — white sheet,
-   24px rows, check column, right-aligned live value. */
-.gc-statusbar-contextmenu { min-width: 190px; background: #fff; color: #222; border: 1px solid #c4c4c4; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif; font-size: 12px; z-index: 1300; user-select: none; }
-.gc-statusbar-contextmenu .gc-ui-contextmenu-menuitem-content { display: flex; align-items: center; height: 24px; padding: 0 10px 0 6px; cursor: default; white-space: nowrap; }
-.gc-statusbar-contextmenu .gc-ui-contextmenu-menuitem-content:hover { background: #f2f2f2; }
-.gc-statusbar-contextmenu-check-container { flex: 0 0 20px; width: 20px; display: flex; align-items: center; justify-content: center; }
-.gc-statusbar-contextmenu-check { width: 8px; height: 5px; border-left: 1.6px solid #333; border-bottom: 1.6px solid #333; transform: rotate(-45deg) translate(1px, -1px); }
-.gc-statusbar-contextmenu-content { flex: 0 0 auto; }
-.gc-statusbar-contextmenu-status { display: none; margin-left: auto; padding-left: 18px; color: #333; }
 /* TASK 147: expanded formula bar — the text box fills the dragged height and wraps. */
 .gc-designer-formula-bar[data-expanded="true"] { align-items: flex-start; }
 .gc-designer-formula-bar-text-box[data-expanded="true"] { height: calc(100% - 1px); overflow: auto; }

@@ -53,8 +53,8 @@ describe('status-bar zoom items stay mounted when toggled off (TASK 147)', () =>
   const zoomItem = (): HTMLElement | null => host.querySelector('.gc-statusbar-zoom-value');
   const sliderGroup = (): HTMLElement | null => host.querySelector('.gc-statusbar-zoom-group');
   const toggleRow = (label: string): HTMLElement => {
-    const row = [...host.querySelectorAll<HTMLElement>('.gc-statusbar-contextmenu-content')]
-      .find((el) => (el.textContent || '').trim() === label);
+    const row = [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((el) => el.getAttribute('aria-label') === label);
     if (!row) throw new Error(`no status-bar menu row ${label}`);
     return row;
   };
@@ -82,8 +82,8 @@ describe('status-bar zoom items stay mounted when toggled off (TASK 147)', () =>
     expect(sliderGroup()!.className).toContain('gc-statusbar-off');
     // The nodes keep their text content (the trial's sliderText probe still reads "100%").
     expect(host.querySelector('.gc-statusbar-zoom-panel')!.textContent).toBe('100%');
-    expect(host.querySelector('.gc-statusbar-slider-btn')).toBeTruthy();
-    expect(host.querySelector('.gc-statusbar-slider-add-btn')).toBeTruthy();
+    expect(host.querySelector('button[aria-label="Zoom Out"]')).toBeTruthy();
+    expect(host.querySelector('button[aria-label="Zoom In"]')).toBeTruthy();
   });
 
   it('toggling them back on clears the zero-size class', () => {

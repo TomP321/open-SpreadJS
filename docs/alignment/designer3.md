@@ -16,6 +16,17 @@ Migrare la chiusura condivisa del frame, i pulsanti della rail, toolbar e righe 
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 5206, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, chart-galleries.tsx 412. File migrati: dock-stack.tsx 65, panel-frame.tsx 54, selection-pane.tsx 70, threaded-comments.tsx 84; nuovi componenti 71/49/49/34 righe.
 - STD-04 resta [~]; prossima tranche: un'intera area non migrata, ad esempio status bar o menu pivot.
 
+### Tranche 2 — status bar [x] (2026-12-04)
+
+Migrare tutta la status bar: menu contestuale (10 opzioni), pulsanti Zoom In/Out, slider e tooltip, testi e layout Ant Design. Conservare aggregati, formati locali, aggiornamento dal workbook, toggle persistenti con controlli montati, zoom a passi di 10%, mappa non lineare e semantiche track release/knob drag di task158; l'Ant Design Slider conserva la navigazione da tastiera. Nessuna modifica ad API, config o logica degli altri componenti. Baseline 131 file / 1122 test; adattamenti DOM limitati a B5.
+
+**Esito:** status bar interamente migrata (Dropdown/Menu con 10 toggle e valori live, Button Zoom In/Out, Slider, Tooltip, Typography, Flex). Separati modello aggregati, modello menu e modello zoom dai quattro componenti interni; mantenuti i punti di import precedenti, il formato locale, il default dei toggle, gli aggregati, i limiti e step di zoom e i valori precisi di task158. L'adattatore mouse conserva il rilascio sulla traccia e il drag live; Slider supporta frecce e Home/End. CSS: rimosse 35 righe nette di regole legacy della status bar (controlli, menu e tema); restano layout e visibilità.
+
+- Test mirati: 82/86 al primo giro (4 fallimenti per i selettori dei controlli sostituiti, non per valori); dopo l'adeguamento B5, task147-zoom-mounted e task158-zoom-slider 8/8; task158 con prova aggiuntiva di tastiera 6/6. Suite completa 131 file / 1123 test passati (prima 131 / 1122, +1).
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (118,52 s), `npm run lint` 0, `git diff --check` 0. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 5171, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, chart-galleries.tsx 412, context-menu.tsx 349, formula-bar.tsx 345. Status bar suddivisa in 8 file da 29–86 righe.
+- STD-04 resta [~]; prossima sessione: un'altra area non migrata (es. command palette e context menu).
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
@@ -25,7 +36,7 @@ Migrare la chiusura condivisa del frame, i pulsanti della rail, toolbar e righe 
 - [ ] Insert UI
 - [ ] Pivot panel (menu), pivot dialogs
 - [x] Dock stack, panel frame, selection pane, threaded comments
-- [ ] Status bar
+- [x] Status bar
 
 ## Richieste al supervisore
 
