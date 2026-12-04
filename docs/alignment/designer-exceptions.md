@@ -156,3 +156,10 @@
   contenitori, gruppi e dimensioni esterne della preview del dialogo
   seguono invece i token del consumer. Nessun cambio al painter o alle
   chiamate delle gallery assegnate a designer3.
+
+- STD-05, tranche 18 — `lib/dialogs/ColorSpectrum.tsx`,
+  `TabColorEditor.tsx`, `ColorCombo.tsx`, `ColorComboPalette.tsx` e
+  `lib/styles.css` (spettro H/S): i gradienti dello spettro e della
+  lightness e le tinte delle palette rappresentano colori selezionabili
+  come dati del workbook, non skin UI; dimensioni, cornici, spazi e
+  superficie del popup derivano invece dai token del consumer.

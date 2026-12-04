@@ -28,7 +28,7 @@ export const ColorComboPalette: FC<ColorComboPaletteProps> = ({ designer, label,
   const { token } = theme.useToken();
   const bases = themeColorBases(designer.getWorkbook().getActiveSheet());
   return <Flex vertical role="menu" aria-label={label} gap="small" onMouseDown={(event) => event.preventDefault()}
-    style={{ background: token.colorBgElevated, boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadius, padding: token.paddingSM }}>
+    style={{ background: token.colorBgElevated, boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadius, padding: token.paddingSM, maxWidth: '100vw', overflowX: 'auto', boxSizing: 'border-box' }}>
     <Typography.Text strong>{T('themeColors', 'Theme Colors')}</Typography.Text>
     <Flex vertical gap={token.marginXXS}>
       {themeColorTints.map((row, rowIndex) => (

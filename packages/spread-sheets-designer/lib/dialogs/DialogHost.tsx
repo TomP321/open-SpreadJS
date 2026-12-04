@@ -380,7 +380,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
        * rows); the Settings dialogs use the very same `ColorCombo` widget. */
       return (
         <span className={`gc-dialog-color${cls}`}>
-          <ColorCombo width={['gc-hyperlink-color', 'gc-header-color'].includes(component.className ?? '') ? token.controlHeight * 3 : 92} ariaLabel={resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')}
+          <ColorCombo width={token.controlHeight * 3} ariaLabel={resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')}
             designer={ctx.designer} value={normalizeColor(String(value ?? '#ffffff'))} onChange={(next) => set(String(next))} />
         </span>
       );

@@ -26,7 +26,7 @@ export const TabColorEditor: FC<TabColorEditorProps> = ({ designer, data, update
     hslChannels(next).forEach((channel, index) => update(CHANNELS[index], channel));
   };
   const changeLightness = (value: number): void => select({ ...hsl, l: value / 100 });
-  const swatch = { height: token.controlHeightSM, border: `1px solid ${token.colorBorder}`, borderRadius: token.borderRadiusSM };
+  const swatch = { height: token.controlHeightSM, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadiusSM };
 
   return <Flex vertical gap="middle" className="gc-tab-color-editor">
     <Flex gap="middle" align="stretch">
@@ -37,14 +37,14 @@ export const TabColorEditor: FC<TabColorEditorProps> = ({ designer, data, update
         styles={{ root: { marginBlock: 0 }, rail: { background: `linear-gradient(to bottom, white, hsl(${hsl.h * 360} ${hsl.s * 100}% 50%), black)` } }}
         onChange={changeLightness} onChangeComplete={changeLightness} />
     </Flex>
-    <Flex gap="middle" justify="space-between">
-      <Flex vertical gap="small" flex={1}>
+    <Flex gap="middle" wrap justify="space-between">
+      <Flex vertical gap="small" flex={`1 1 ${token.controlHeight * 4}px`} style={{ minWidth: 0 }}>
         {CHANNELS.map((channel, index) => <RgbField key={channel}
           label={`${caption(channel, channel[0].toUpperCase() + channel.slice(1))}:`}
           value={data[channel] === '' ? '' : rgb[index]}
           onChange={(value) => { update('pickerSelected', false); update(channel, value); }} />)}
       </Flex>
-      <Flex vertical gap="small" flex={1}>
+      <Flex vertical gap="small" flex={`1 1 ${token.controlHeight * 4}px`} style={{ minWidth: 0 }}>
         <Typography.Text>{caption('newColor', 'New')}</Typography.Text>
         <div style={{ ...swatch, background: color }} />
         <div style={swatch} />
@@ -63,9 +63,9 @@ interface RgbFieldProps {
 const RgbField: FC<RgbFieldProps> = ({ label, value, onChange }) => {
   const { token } = theme.useToken();
   return (
-    <Flex component="label" align="center" gap="small" justify="space-between">
+    <Flex component="label" align="center" gap="small" wrap justify="space-between">
       <Typography.Text>{label}</Typography.Text>
-      <Input size="small" style={{ width: token.controlHeight * 3 }} type="number" min={0} max={255} aria-label={label} value={value}
+      <Input size="small" style={{ width: token.controlHeight * 3, maxWidth: '100%' }} type="number" min={0} max={255} aria-label={label} value={value}
         onChange={(event) => onChange(event.target.value)} />
     </Flex>
   );

@@ -1241,7 +1241,7 @@
 .gc-designer-context-menu-tab .gc-tab-menu-icon { left: 5px; top: 5px; transform: none; }
 .gc-designer-context-menu-tab .gc-designer-context-arrow { border: 0; width: 4px; height: 7px; background: #000; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translate(2px, 0.5px); }
 .gc-designer-context-menu-tab { border-radius: 0; }
-.gc-tab-color-spectrum { width: 200px; height: 160px; cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
+.gc-tab-color-spectrum { cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .gc-tab-color-editor .gc-tab-color-lightness { height: auto; align-self: stretch; }
 
 /* Tab menu submenus (SheetTab Position, Tab Color) overflow the menu box. */
@@ -1671,8 +1671,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-context-menu-shape .gc-designer-context-item { display: flex; align-items: center; }
 
 /* Other Insert-tab dialogs. */
-.gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
-.gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data,
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-location { flex: 1; width: auto; }
 
@@ -2280,10 +2278,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
-/* The Resize Table + Alt Text dialogs reuse the shared dialog widgets (TASK 74 templates). */
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-question { padding-bottom: 6px; }
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-note { font-size: 11px; color: #666; padding-top: 10px; }
-.gc-designer-dialog[data-template="chartAltTextDialogTemplate"] .gc-alt-text-question { max-width: 320px; }
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
@@ -2385,10 +2379,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
-/* The Resize Table + Alt Text dialogs reuse the shared dialog widgets (TASK 74 templates). */
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-question { padding-bottom: 6px; }
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-note { font-size: 11px; color: #666; padding-top: 10px; }
-.gc-designer-dialog[data-template="chartAltTextDialogTemplate"] .gc-alt-text-question { max-width: 320px; }
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
@@ -3991,4 +3981,12 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-compact-flow .gc-header-tabs { height: auto; min-width: 0; gap: var(--sjs-dialog-gap); }
 .gc-dialog-compact-flow .gc-header-tabs .gc-dialog-tab-panel {
   display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+
+/* Object and chart templates use the same responsive field flow as cell forms. */
+.gc-dialog-compact-flow .gc-resize-table-question {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0;
+}
+.gc-dialog-compact-flow .gc-dialog-color {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 3); min-width: 0;
 }

@@ -29,4 +29,11 @@ export const compactTemplateWidths: ReadonlyMap<string, number> = new Map([
   ['sheetTagDialog', 12],
   ['moveOrCopySheetDialog', 12],
   ['unhideSheetTemplate', 12],
+  ['tabColorDialog', 12],
+  ['shapeSizeDialogTemplate', 12],
+  ['cameraShapeDialogTemplate', 12],
+  ['formatChartAreaDialogTemplate', 12],
+  ['resizeTableDialogTemplate', 16],
+  ['sparklineWeightDialogTemplate', 12],
+  ['chartAltTextDialogTemplate', 14],
 ]);

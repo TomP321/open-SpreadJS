@@ -566,3 +566,11 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   focus e draft degli editor; binding dei radio Group/Ungroup, selezione
   e focus delle liste Move/Copy e Unhide. Nessuna asserzione o fixture
   preesistente modificata. Geometria effettiva browser non misurata.
+
+- STD-05, tranche 18 — nuovo `test/residual-dialog-layout-theme.test.ts`:
+  sette prove DOM sul dimensionamento a controlHeight, cambio del
+  ConfigProvider, persistenza di identità, focus e draft degli editor
+  di forma, camera, resize, sparkline e alt text, persistenza dei valori
+  RGB e dello slider del selettore colore e dei colori del grafico.
+  Nessuna asserzione o fixture preesistente modificata. Geometria
+  effettiva browser non misurata.

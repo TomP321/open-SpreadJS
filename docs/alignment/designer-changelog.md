@@ -510,3 +510,14 @@
   Dopo: stessa chiamata, corpo scrollabile, colonne adattabili e campi
   dimensionati dai token. Nessuna migrazione API: nomi, binding, valori,
   azioni e tastiera invariati.
+
+- **STD-05, tranche 18 — Changed:** More Colors, i picker colore dei
+  template e i dialoghi Size and Position, Camera, Format Chart Area,
+  Resize Table, Sparkline Weight e Chart Alt Text seguono le misure e
+  gli spazi del ConfigProvider effettivo. Prima:
+  `designer.showDialog('tabColorDialog', data, callback)` apriva un
+  selettore H/S di 200×160 px; dopo: stessa chiamata, spettro flessibile
+  con altezza da controlHeight e campi RGB che vanno a capo. Gli altri
+  template ora hanno il corpo scrollabile a contenuto; la palette
+  condivisa resta accessibile anche su viewport stretti. Nessuna
+  migrazione API: valori RGB/HSL, binding, azioni e tastiera invariati.
