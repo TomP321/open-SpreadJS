@@ -2,7 +2,7 @@
  * Columns wizard, Subtotal, Data Validation highlight). The visual structure
  * follows the trial's runtime DOM observed as black box; all artwork is our
  * own inline SVG. */
-import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import React, { useMemo, useState, type FC } from 'react';
 import { Button, Checkbox, Input, Modal, Space, Flex, Typography, theme } from 'antd';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import type { Worksheet } from '../core-internals.ts';
@@ -244,10 +244,8 @@ export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) =
    * its step-1 preview in an embedded mini-sheet CANVAS too (`text-to-column-step1-preview` is a
    * canvas host — its innerText exposes no preview text nodes), so we paint the same lines
    * (row-number gutter + text at 16 px pitch) on a canvas. */
-  const preview1Ref = useRef<HTMLCanvasElement | null>(null);
   const previewHeight = Math.max(token.controlHeight * 4, Math.ceil(Math.min(30, texts.length) * token.fontSize * token.lineHeight + token.paddingXXS));
-  useEffect(() => {
-    const canvas = preview1Ref.current;
+  const paintFirstPreview = (canvas: HTMLCanvasElement | null): void => {
     if (!canvas) return;
     paintCanvas(canvas, (ctx) => {
       ctx.font = `${token.fontSize}px ${token.fontFamily}`;
@@ -261,7 +259,7 @@ export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) =
         ctx.fillText(String(text), 28, index * token.fontSize * token.lineHeight + token.paddingXXS);
       });
     });
-  });
+  };
   const setFormat = (patch: Partial<TextColumnFormat>): void => {
     const next = formats.map((format, index) => (index === wizard.selectedColumn ? { ...format, ...patch } : format));
     update('formats', next);
@@ -309,7 +307,7 @@ export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) =
         }}>
           {/* TASK 108 (trial probe): the gutter numbers are the sheet's real row numbers — now
            * painted (TASK 160) instead of DOM text, like the trial's canvas preview. */}
-          <canvas ref={preview1Ref} className="gc-t2c-preview-canvas" data-h={previewHeight} style={{ width: '100%', height: previewHeight, display: 'block' }} />
+          <canvas ref={paintFirstPreview} className="gc-t2c-preview-canvas" data-h={previewHeight} style={{ width: '100%', height: previewHeight, display: 'block' }} />
         </div>
       </>}
       {step === 2 && String(data.mode) === 'Delimited' && <>
@@ -425,8 +423,6 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
 }): React.ReactElement {
   const { token } = theme.useToken();
   const [drag, setDrag] = useState<number | null>(null);
-  const gridRef = useRef<HTMLCanvasElement | null>(null);
-  const fixedRef = useRef<HTMLCanvasElement | null>(null);
   if (lines && breaks) {
     // Fixed-width ruler: click adds a break, double-click removes, drag moves.
     const charWidth = 7.2;
@@ -441,8 +437,7 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
       setDrag(to);
       onBreakClick?.(-1, false, unique);
     };
-    useEffect(() => {
-      const canvas = fixedRef.current;
+    const paintFixedPreview = (canvas: HTMLCanvasElement | null): void => {
       if (!canvas) return;
       paintCanvas(canvas, (ctx) => {
         const ink = getComputedStyle(canvas).color;
@@ -464,7 +459,7 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
         ctx.textBaseline = 'top';
         lines.forEach((line, index) => ctx.fillText(line, 8, 10 + index * rowHeight + 2));
       });
-    });
+    };
     return (
       <div style={{ overflow: 'auto', color: token.colorText }} className="gc-t2c-fixed" data-testid="fixed-width-preview"
         onMouseDown={(event) => {
@@ -484,7 +479,7 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
           const hit = breaks.find((value) => Math.abs(value - position) <= 2);
           if (hit !== undefined) onBreakClick?.(hit, true);
         }}>
-        <canvas ref={fixedRef} className="gc-t2c-preview-canvas" data-w={width} data-h={height} style={{ width, height, display: 'block' }} />
+        <canvas ref={paintFixedPreview} className="gc-t2c-preview-canvas" data-w={width} data-h={height} style={{ width, height, display: 'block' }} />
       </div>
     );
   }
@@ -492,8 +487,7 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
   const width = grid.reduce((max, row) => Math.max(max, row.length), 0);
   const texts = (formats ? [Array.from({ length: width }, (_, index) => formatName(formats[index] ?? { format: 'General', dateType: 'MDY' }))] : []).concat(grid);
   const height = texts.length * 17;
-  useEffect(() => {
-    const canvas = gridRef.current;
+  const paintGridPreview = (canvas: HTMLCanvasElement | null): void => {
     if (!canvas) return;
     const measurement = canvas.getContext('2d');
     if (!measurement) return;
@@ -530,15 +524,14 @@ function PreviewGrid({ fields, lines, breaks, formats, selectedColumn, onColumnC
         }
       });
     });
-  });
+  };
   return (
     <div style={{ overflow: 'auto', color: token.colorText }} className="gc-t2c-grid">
-      <canvas ref={gridRef} className="gc-t2c-preview-canvas" data-w="100%" data-h={height}
+      <canvas ref={paintGridPreview} className="gc-t2c-preview-canvas" data-w="100%" data-h={height}
         style={{ width: '100%', height, display: 'block', cursor: onColumnClick ? 'pointer' : undefined }}
         onMouseDown={(event) => {
           if (!onColumnClick) return;
-          const canvas = gridRef.current;
-          if (!canvas) return;
+          const canvas = event.currentTarget;
           const ctx = canvas.getContext('2d');
           if (!ctx) return;
           ctx.font = '12px Calibri, sans-serif';

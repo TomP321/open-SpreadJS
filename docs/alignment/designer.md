@@ -69,7 +69,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 20: palette dei pittogrammi UI dal ConfigProvider (risposta 13b); anteprime e campioni del workbook invariati.
   - [x] tranche 21: ponte del tema consumer alla root imperativa del Designer, senza modificare i wrapper.
   - [x] fix gate: typecheck dei pacchetti risorse EN/IT (risposta 14).
-- [ ] STD-06 — lifecycle
+- [~] STD-06 — lifecycle
+  - [x] tranche 1: tutte le anteprime canvas dei dialoghi (grafici, stili tabella/pivot, Format Cells e Text to Columns).
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
 - [ ] STD-07 — inventario e divisioni
@@ -733,6 +734,14 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 
   `npm run lint`: 0; `git diff --check`: 0. Totale 4 file / 127 test invariati. Gli altri tre workspace erano verdi nei gate del supervisore e non sono stati modificati. CSS generati ripristinati alla versione tracciata, non committati. Eccezione registrata. Nessun server avviato. STD-05 confermato [x]; prossima sessione STD-06.
 - Maggiori file rimasti (wc -l): styles.css 3990 (condiviso), resources.ts Designer 3638 (dati), resources.ts IT 3397 (dati), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1406, config.ts 1274. STD-07 non iniziato.
+
+### STD-06 — tranche 1, 2026-12-04 [x]
+
+- Base `ff96b3c`, baseline Designer 162 file / 1272 test. Le tre copie pubblicabili CSS già modificate dal build non entrano nel commit (risposta 13c). Perimetro: sette lifecycle di disegno nelle famiglie ChartTypeDialogs, TableStyleDialogs, FormatDialog e DataDialogs. Dipingere al mount e agli aggiornamenti tramite ref callback, stabile quando prima esistevano dipendenze esplicite; conservare disegni, dimensioni, temi, hit testing e comportamento. Eliminare anche gli hook condizionali in PreviewGrid, usando il canvas dell'evento per il click. Nessuna modifica agli export pubblici o ai file delle altre tracce. DialogHost, FunctionDialogs e shell rimangono per tranche successive. Gate Designer sequenziali e lint root.
+
+- Sostituiti tutti e sette gli effetti di disegno delle anteprime con ref callback: quattro con le dipendenze esplicite originarie, tre ricalcolate a ogni render come prima. Le callback ignorano il nodo nullo al detach (nessuna sottoscrizione o risorsa esterna da smontare); in PreviewGrid non restano hook condizionali, il click usa event.currentTarget. Algoritmi, token, dimensioni, selezione e hit testing invariati. Nessun test, export o API pubblica modificati, quindi nessuna voce changelog/ledger necessaria.
+- Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccante use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (162 file / 1272 test → 162 / 1272, 143.92s; noto warning canvas jsdom in FormatDialog); `npm run lint` 0; `git diff --check` 0. Nessun core, wrapper, file designer2/3, test, versione, lock, tooling o server toccato. I tre CSS generati dal build esclusi dal commit e ripristinati secondo risposta 13c.
+- STD-06 resta [~]: rimangono 10 effetti propri (7 DialogHost, 1 FunctionDialogs, 1 app.tsx, 1 sheet-area.tsx), come rilevato con rg. Prossima tranche: lifecycle del DialogHost e FunctionDialogs oppure shell (senza modificare i file di altri proprietari). Maggiori file propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1402, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 730. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

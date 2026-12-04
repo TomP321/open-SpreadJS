@@ -583,9 +583,7 @@ function BorderPreviewSvg({ gc, state, onToggle }: { gc: GCRoot; state: BorderSt
  * (15px Times, baseline centered in the 160x70 preview).
  */
 function PreviewTextCanvas(): React.ReactElement {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const canvas = ref.current;
+  const paintPreview = React.useCallback((canvas: HTMLCanvasElement | null) => {
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, 160, 70);
@@ -595,7 +593,7 @@ function PreviewTextCanvas(): React.ReactElement {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('Text', 77, 39);
   }, []);
-  return <canvas ref={ref} className="gc-bd-preview-text" width={160} height={70} aria-hidden="true" />;
+  return <canvas ref={paintPreview} className="gc-bd-preview-text" width={160} height={70} aria-hidden="true" />;
 }
 
 function RadiusApplyIcon({ mode }: { mode: string }): React.ReactElement {
@@ -1229,9 +1227,7 @@ function PaddingTab({ data, update, designer }: Props): React.ReactElement {
 /** TASK 146 (format-cells tab "Padding"): the trial previews with a canvas — the words are painted,
  *  no DOM text. Ours paints the same with a <canvas> 2D painter (our own drawing). */
 function PaddingPreview({ font, alignment, labelText, visibility, color }: { font: string; alignment: number; labelText: string; visibility: number; color: string }): React.ReactElement {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const cv = ref.current;
+  const paintPreview = React.useCallback((cv: HTMLCanvasElement | null) => {
     if (!cv) return;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
@@ -1248,7 +1244,7 @@ function PaddingPreview({ font, alignment, labelText, visibility, color }: { fon
       ctx.fillText(labelText, x, y);
     }
   }, [font, alignment, labelText, visibility, color]);
-  return <canvas ref={ref} className="gc-format-padding-preview-canvas" width={268} height={220} />;
+  return <canvas ref={paintPreview} className="gc-format-padding-preview-canvas" width={268} height={220} />;
 }
 
 function normalizeHex(value: unknown): string {

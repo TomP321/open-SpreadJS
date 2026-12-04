@@ -9,7 +9,7 @@
  * Axis checkbox). All tile art is our own inline SVG geometry, sized to the
  * measured tile box; series changes go through the public `chart.series()` API
  * with a per-series `chartType`/`axisGroup`, exactly like the trial's insert. */
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback } from 'react';
 import { Button, Flex, theme } from 'antd';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
@@ -357,10 +357,8 @@ function displayName(designer: Designer, ref: string): string {
  * stays label-free, exactly like the trial. */
 const CHART_PREVIEW_DEMO: number[][] = [[100, 60, 80, 70], [80, 90, 60, 40], [40, 30, 20, 95]];
 function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactElement {
-  const ref = useRef<HTMLCanvasElement>(null);
   const { token } = theme.useToken();
-  useEffect(() => {
-    const canvas = ref.current;
+  const paintPreview = useCallback((canvas: HTMLCanvasElement | null) => {
     const ctx2d = canvas?.getContext('2d');
     if (!ctx2d) return;
     const w = 190, h = 114;
@@ -411,7 +409,7 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
       });
     }
   }, [kind, token.colorTextSecondary, token.fontFamily, token.colorBorderSecondary, token.colorBgContainer]);
-  return <canvas ref={ref} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true"
+  return <canvas ref={paintPreview} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true"
     style={{ display: 'block', width: '100%', height: 'auto', background: token.colorBgContainer }} />;
 }
 
