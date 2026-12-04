@@ -8,7 +8,7 @@
  * shape simple and honest: a name and a value per row, written straight back to
  * the workbook option so `toJSON()` round-trips what the user entered.
  */
-import { Button, Table } from 'antd';
+import { Button, Flex, Table, Typography, theme } from 'antd';
 import type { FC } from 'react';
 import { useIconTableColumns, type IconRow } from './useIconTableColumns.tsx';
 import { useTabStyleTableColumns, type StyleRow } from './useTabStyleTableColumns.tsx';
@@ -29,13 +29,17 @@ export const BuiltInFileIconsEditor: FC<IconStyleEditorProps> = ({ data, update 
   const rows = toRows(data.icons);
   const write = (next: IconRow[]): void => update('icons', fromRows(next));
   const columns = useIconTableColumns(write, rows);
+  const { token } = theme.useToken();
   return (
-    <div className="gc-file-icons">
-      <div className="gc-dialog-text">{T('fileIconsUsedByTheBuiltInFileCells', 'File icons used by the built-in file cells.')}</div>
-      <Table columns={columns} dataSource={rows.map((row, index) => ({ ...row, index }))}
-        rowKey="index" size="small" pagination={false} tableLayout="fixed" locale={{ emptyText: null }} />
-      <Button size="small" onClick={() => write([...rows, { name: '', url: '' }])}>{T('add', 'Add')}</Button>
-    </div>
+    <Flex className="gc-file-icons" vertical gap="small" style={{ minWidth: 0 }}>
+      <Typography.Text>{T('fileIconsUsedByTheBuiltInFileCells', 'File icons used by the built-in file cells.')}</Typography.Text>
+      <Flex vertical style={{ overflow: 'auto', maxHeight: token.controlHeight * 8, maxWidth: '100%' }}>
+        <Table columns={columns} dataSource={rows.map((row, index) => ({ ...row, index }))}
+          style={{ minWidth: token.controlHeight * 12 }}
+          rowKey="index" size="small" pagination={false} tableLayout="fixed" locale={{ emptyText: null }} />
+      </Flex>
+      <Button size="small" style={{ alignSelf: 'start' }} onClick={() => write([...rows, { name: '', url: '' }])}>{T('add', 'Add')}</Button>
+    </Flex>
   );
 };
 
@@ -50,11 +54,14 @@ export const TabStyleEditor: FC<IconStyleEditorProps> = ({ data, update }) => {
     update('styles', styles);
   };
   const columns = useTabStyleTableColumns(write, rows);
+  const { token } = theme.useToken();
   return (
-    <div className="gc-tab-styles">
-      <div className="gc-dialog-text">{T('coloursOfTheSheetTabStates', 'Colours of the sheet-tab states.')}</div>
-      <Table columns={columns} dataSource={rows} rowKey="state"
-        size="small" pagination={false} tableLayout="fixed" locale={{ emptyText: null }} />
-    </div>
+    <Flex className="gc-tab-styles" vertical gap="small" style={{ minWidth: 0 }}>
+      <Typography.Text>{T('coloursOfTheSheetTabStates', 'Colours of the sheet-tab states.')}</Typography.Text>
+      <Flex vertical style={{ overflow: 'auto', maxWidth: '100%' }}>
+        <Table columns={columns} dataSource={rows} rowKey="state" style={{ minWidth: token.controlHeight * 12 }}
+          size="small" pagination={false} tableLayout="fixed" locale={{ emptyText: null }} />
+      </Flex>
+    </Flex>
   );
 };

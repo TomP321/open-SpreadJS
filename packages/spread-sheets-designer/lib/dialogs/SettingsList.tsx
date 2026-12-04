@@ -36,7 +36,7 @@ function navigate(event: KeyboardEvent<HTMLElement>): void {
 export const SettingsList: FC<SettingsListProps> = ({ label, entries, selected, onSelect }) => {
   const { token } = theme.useToken();
   return <Flex className="gc-custom-list-gallery" vertical role="listbox" aria-label={label} onKeyDown={navigate}>
-    <Listy items={entries} rowKey="key" virtual={false} height={222}
+    <Listy items={entries} rowKey="key" virtual={false} height={token.controlHeight * 7}
       styles={{ item: { padding: 0 } }}
       itemRender={(entry) => (
         <Flex role="option" tabIndex={0} aria-selected={entry.key === selected}

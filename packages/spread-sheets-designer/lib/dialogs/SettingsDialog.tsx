@@ -8,7 +8,7 @@
  * Cancel leaves the sheet untouched.
  */
 import React, { useMemo, type FC } from 'react';
-import { Button, Checkbox, Input, Radio } from 'antd';
+import { Button, Checkbox, Flex, Input, Radio, Typography, theme } from 'antd';
 import { DialogCombo } from './DialogCombo.tsx';
 import { SettingsList } from './SettingsList.tsx';
 import { NamedPatternTable } from './NamedPatternTable.tsx';
@@ -16,10 +16,12 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
 import {
   BUILT_IN_CUSTOM_LISTS, customListCaption, customListEntries,
   parseCustomListEntries, userCustomLists,
-  type SettingField, type SettingGroup, type SettingLayout, type SettingRow as SettingRowModel, type SettingTab, type SettingValue,
+  type SettingField, type SettingGroup, type SettingRow as SettingRowModel, type SettingTab, type SettingValue,
 } from '../settings-model.ts';
 import { ColorCombo } from './ColorCombo.tsx';
 import { resolveText } from '../resolve.ts';
+import { SettingsGroup } from './SettingsGroup.tsx';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 
 /** TASK 87: every caption from `settings-model.ts` is a `${'${res.settings.<key>}'}` placeholder;
  *  resolve it against the loaded language package (English values are byte-identical). */
@@ -48,12 +50,12 @@ const isOn = (value: SettingValue | undefined): boolean => value === true || val
 interface FieldControlProps {
   field: SettingField;
   value: SettingValue | undefined;
-  layout: SettingLayout;
   designer: Designer;
   onChange: (value: SettingValue) => void;
 }
 
-const FieldControl: FC<FieldControlProps> = ({ field, value, layout, designer, onChange }) => {
+const FieldControl: FC<FieldControlProps> = ({ field, value, designer, onChange }) => {
+  const { token } = theme.useToken();
   switch (field.kind) {
     case 'checkbox':
       return (
@@ -65,10 +67,10 @@ const FieldControl: FC<FieldControlProps> = ({ field, value, layout, designer, o
     case 'combo': {
       const index = (field.options ?? []).findIndex((option) => String(option.value) === String(value ?? ''));
       return (
-        <div className={`gc-setting-line${field.indent ? ' gc-setting-indent' : ''}`} style={{ '--gc-setting-label': `${layout.label ?? 130}px` } as React.CSSProperties}>
-          <span className="gc-setting-label">{rt(designer, field.label)}</span>
+        <div className={`gc-setting-line${field.indent ? ' gc-setting-indent' : ''}`}>
+          <Typography.Text className="gc-setting-label">{rt(designer, field.label)}</Typography.Text>
           <DialogCombo className="gc-setting-combo" ariaLabel={rt(designer, field.label)}
-            style={{ width: `${field.width ?? layout.combo ?? layout.editor ?? 100}px` }}
+            style={{ width: token.controlHeight * 5, maxWidth: '100%', minWidth: 0 }}
             value={index >= 0 ? index : 0}
             options={(field.options ?? []).map((option, at) => ({ text: rt(designer, option.text), value: at }))}
             onChange={(next) => onChange(field.options?.[Number(next)]?.value ?? '')} />
@@ -77,11 +79,11 @@ const FieldControl: FC<FieldControlProps> = ({ field, value, layout, designer, o
     }
     case 'number':
       return (
-        <label className={`gc-setting-line${field.indent ? ' gc-setting-indent' : ''}`} style={{ '--gc-setting-label': `${layout.label ?? 130}px` } as React.CSSProperties}>
-          <span className="gc-setting-label">{rt(designer, field.label)}</span>
+        <label className={`gc-setting-line${field.indent ? ' gc-setting-indent' : ''}`}>
+          <Typography.Text className="gc-setting-label">{rt(designer, field.label)}</Typography.Text>
           <span className="gc-setting-editor">
             <Input size="small" className="gc-setting-number" type="number" aria-label={rt(designer, field.label)}
-              style={{ width: `${field.width ?? layout.editor ?? 100}px` }}
+              style={{ width: token.controlHeight * 4, maxWidth: '100%' }}
               min={field.min} max={field.max} value={Number(value ?? 0)}
               onChange={(event) => onChange(event.target.value === '' ? 0 : Number(event.target.value))} />
             {field.suffix ? <span className="gc-setting-suffix">{rt(designer, field.suffix)}</span> : null}
@@ -90,9 +92,9 @@ const FieldControl: FC<FieldControlProps> = ({ field, value, layout, designer, o
       );
     case 'color':
       return (
-        <div className="gc-setting-line" style={{ '--gc-setting-label': `${layout.label ?? 130}px` } as React.CSSProperties}>
-          <span className="gc-setting-label">{rt(designer, field.label)}</span>
-          <ColorCombo value={String(value ?? '')} width={field.width ?? layout.editor ?? 150} ariaLabel={rt(designer, field.label)} designer={designer} onChange={onChange} />
+        <div className="gc-setting-line">
+          <Typography.Text className="gc-setting-label">{rt(designer, field.label)}</Typography.Text>
+          <ColorCombo value={String(value ?? '')} width={token.controlHeight * 5} ariaLabel={rt(designer, field.label)} designer={designer} onChange={onChange} />
         </div>
       );
     default:
@@ -103,42 +105,39 @@ const FieldControl: FC<FieldControlProps> = ({ field, value, layout, designer, o
 interface FieldRowProps {
   field: SettingField;
   value: SettingValue | undefined;
-  layout: SettingLayout;
   designer: Designer;
   onAction: (field: SettingField) => void;
   onChange: (value: SettingValue) => void;
 }
 
-const FieldRow: FC<FieldRowProps> = ({ field, value, layout, designer, onAction, onChange }) => {
+const FieldRow: FC<FieldRowProps> = ({ field, value, designer, onAction, onChange }) => {
   if (field.kind === 'button') {
     return (
-      <div className={`gc-setting-line gc-setting-line-button${field.indent ? ' gc-setting-indent' : ''}`} style={{ '--gc-setting-label': `${layout.label ?? 130}px` } as React.CSSProperties}>
-        <span className="gc-setting-label">{rt(designer, field.label)}</span>
+      <div className={`gc-setting-line gc-setting-line-button${field.indent ? ' gc-setting-indent' : ''}`}>
+        <Typography.Text className="gc-setting-label">{rt(designer, field.label)}</Typography.Text>
         <Button size="small" className="gc-setting-button" onClick={() => onAction(field)}>{rt(designer, field.text ?? '')}</Button>
       </div>
     );
   }
   if (field.kind === 'radio') {
     // `Reference Style` and `Selection Policy` stack their choices; the Clipboard
-    // header options form two columns; the header `Auto Text` groups sit on the
-    // label's own row (all as the trial lays them out).
-    const columns = field.inline ? (field.options?.length ?? 1) : (field.columns ?? 1);
+    // header options and Auto Text choices wrap on narrow viewports.
     const radios = (
-      <div className={`gc-setting-radios${field.inline ? ' gc-setting-radios-inline' : ''}`} role="radiogroup" aria-label={rt(designer, field.label)}
-        style={{ gridTemplateColumns: `repeat(${columns}, max-content)` }}>
+      <Flex className={`gc-setting-radios${field.inline ? ' gc-setting-radios-inline' : ''}`} vertical={!field.inline && (field.columns ?? 1) === 1}
+        wrap gap="small" role="radiogroup" aria-label={rt(designer, field.label)} style={{ minWidth: 0, maxWidth: '100%' }}>
         {(field.options ?? []).map((option) => (
           <Radio key={String(option.value)} name={`gc-setting-${field.key}`} className="gc-setting-radio"
             checked={String(value ?? '') === String(option.value)} onChange={() => onChange(option.value)}>
             {rt(designer, option.text)}
           </Radio>
         ))}
-      </div>
+      </Flex>
     );
     if (!field.label) return radios;
     if (field.inline) {
       return (
-        <div className="gc-setting-line" style={{ '--gc-setting-label': `${layout.label ?? 130}px` } as React.CSSProperties}>
-          <span className="gc-setting-label">{rt(designer, field.label)}</span>
+        <div className="gc-setting-line">
+          <Typography.Text className="gc-setting-label">{rt(designer, field.label)}</Typography.Text>
           {radios}
         </div>
       );
@@ -150,29 +149,23 @@ const FieldRow: FC<FieldRowProps> = ({ field, value, layout, designer, onAction,
       </div>
     );
   }
-  return <FieldControl field={field} value={value} layout={layout} designer={designer} onChange={onChange} />;
+  return <FieldControl field={field} value={value} designer={designer} onChange={onChange} />;
 };
 
 interface GroupBlockProps {
   group: SettingGroup;
   data: SettingsDialogData;
-  layout: SettingLayout;
   designer: Designer;
   onAction: (field: SettingField) => void;
   setValue: (key: string, value: SettingValue) => void;
 }
 
-const GroupBlock: FC<GroupBlockProps> = ({ group, data, layout, designer, onAction, setValue }) => {
+const GroupBlock: FC<GroupBlockProps> = ({ group, data, designer, onAction, setValue }) => {
   const body = group.fields.map((field) => (
-    <FieldRow key={field.key} field={field} value={data.values?.[field.key]} layout={layout} designer={designer} onAction={onAction} onChange={(value) => setValue(field.key, value)} />
+    <FieldRow key={field.key} field={field} value={data.values?.[field.key]} designer={designer} onAction={onAction} onChange={(value) => setValue(field.key, value)} />
   ));
-  if (!group.title) return <div className="gc-setting-group gc-setting-plain">{body}</div>;
-  return (
-    <fieldset className={`gc-setting-group${group.bordered ? ' gc-setting-group-bordered' : ''}`}>
-      <legend>{rt(designer, group.title ?? '')}</legend>
-      {body}
-    </fieldset>
-  );
+  if (!group.title) return <Flex vertical gap="small" className="gc-setting-group gc-setting-plain">{body}</Flex>;
+  return <SettingsGroup title={rt(designer, group.title)} bordered={group.bordered}>{body}</SettingsGroup>;
 };
 
 /** Custom Lists tab, laid out like the trial's: lists, entries and two buttons. */
@@ -183,6 +176,7 @@ interface CustomListTabProps {
 }
 
 const CustomListTab: FC<CustomListTabProps> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const workbook = designer.getWorkbook();
   const user = useMemo(() => data.customLists ?? userCustomLists(workbook), [data.customLists]);
   // TASK 87: the gallery name is display-only (`rt`), the caption of a real list stays the user's data.
@@ -199,18 +193,18 @@ const CustomListTab: FC<CustomListTabProps> = ({ designer, data, update }) => {
     update('customListText', customListEntries(lists[at].items));
   };
   return (
-    <div className="gc-setting-custom-list">
-      <div className="gc-setting-col">
+    <Flex className="gc-setting-custom-list" wrap gap="middle" align="start">
+      <Flex className="gc-setting-col" vertical gap="small">
         <div className="gc-setting-label">{rt(designer, st('customLists'))}</div>
         <SettingsList label={rt(designer, st('customLists'))}
           entries={lists.map((entry, at) => ({ key: at, label: entry.name === 'NEW LIST' ? rt(designer, st('newList')) : entry.name }))}
           selected={index} onSelect={selectAt} />
-      </div>
-      <div className="gc-setting-col">
+      </Flex>
+      <Flex className="gc-setting-col" vertical gap="small">
         <div className="gc-setting-label">{rt(designer, st('listEntries'))}</div>
-        <Input.TextArea className="gc-custom-list-entries" aria-label={rt(designer, st('listEntries'))} value={text} onChange={(event) => update('customListText', event.target.value)} />
-      </div>
-      <div className="gc-custom-list-buttons">
+        <Input.TextArea className="gc-custom-list-entries" style={{ minHeight: token.controlHeight * 7 }} aria-label={rt(designer, st('listEntries'))} value={text} onChange={(event) => update('customListText', event.target.value)} />
+      </Flex>
+      <Flex className="gc-custom-list-buttons" wrap gap="small">
         <Button size="small" onClick={() => {
           const items = parseCustomListEntries(text);
           if (!items.length) return;
@@ -226,8 +220,8 @@ const CustomListTab: FC<CustomListTabProps> = ({ designer, data, update }) => {
           update('customListIndex', 0);
           update('customListText', '');
         }}>{rt(designer, '${res.delete}') || 'Delete'}</Button>
-      </div>
-    </div>
+      </Flex>
+    </Flex>
   );
 };
 
@@ -239,19 +233,20 @@ interface NamedPatternTabProps {
 }
 
 const NamedPatternTab: FC<NamedPatternTabProps> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const inputMask = designer.gc.Spread.Sheets.InputMask;
   const patterns = useMemo(() => data.patterns ?? (inputMask?.getNamedPatterns?.() as { name: string; pattern: string }[] ?? []), [data.patterns, inputMask]);
   const write = (next: { name: string; pattern: string }[]): void => update('patterns', next);
   const name = String(data.patternName ?? '');
   const pattern = String(data.patternValue ?? '');
   return (
-    <div className="gc-setting-named-patterns">
-      <div className="gc-setting-col gc-setting-pattern-form">
+    <Flex className="gc-setting-named-patterns" wrap gap="middle" align="start">
+      <Flex className="gc-setting-col gc-setting-pattern-form" vertical gap="small">
         <div className="gc-setting-label">{rt(designer, st('name'))}</div>
         <Input size="small" aria-label={rt(designer, st('name'))} value={name} onChange={(event) => update('patternName', event.target.value)} />
         <div className="gc-setting-label gc-setting-pattern-label">{rt(designer, st('pattern'))}</div>
-        <Input.TextArea className="gc-setting-pattern-text" aria-label={rt(designer, st('pattern'))} value={pattern} onChange={(event) => update('patternValue', event.target.value)} />
-        <div className="gc-setting-pattern-buttons">
+        <Input.TextArea className="gc-setting-pattern-text" style={{ minHeight: token.controlHeight * 2 }} aria-label={rt(designer, st('pattern'))} value={pattern} onChange={(event) => update('patternValue', event.target.value)} />
+        <Flex className="gc-setting-pattern-buttons" wrap gap="small">
           <Button size="small" onClick={() => {
             const trimmed = name.trim();
             if (!trimmed) return;
@@ -265,15 +260,15 @@ const NamedPatternTab: FC<NamedPatternTabProps> = ({ designer, data, update }) =
             update('patternName', '');
             update('patternValue', '');
           }}>{rt(designer, '${res.delete}') || 'Delete'}</Button>
-        </div>
-      </div>
-      <div className="gc-setting-col">
+        </Flex>
+      </Flex>
+      <Flex className="gc-setting-col" vertical gap="small">
         <div className="gc-setting-label">{rt(designer, st('namedPatternsList'))}</div>
         <NamedPatternTable label={rt(designer, st('namedPatternsList'))} nameLabel={rt(designer, st('name'))}
           patternLabel={rt(designer, st('pattern'))} patterns={patterns} selected={name}
           onSelect={(entry) => { update('patternName', entry.name); update('patternValue', entry.pattern); }} />
-      </div>
-    </div>
+      </Flex>
+    </Flex>
   );
 };
 
@@ -283,35 +278,33 @@ const NamedPatternTab: FC<NamedPatternTabProps> = ({ designer, data, update }) =
  * the whole tab and both columns start below it, top-aligned. */
 interface SettingRowProps {
   row: SettingRowModel;
-  layout: SettingLayout;
   data: SettingsDialogData;
   designer: Designer;
   onAction: (field: SettingField) => void;
   setValue: (key: string, value: SettingValue) => void;
 }
 
-const SettingRow: FC<SettingRowProps> = ({ row, layout, data, designer, onAction, setValue }) => {
+const SettingRow: FC<SettingRowProps> = ({ row, data, designer, onAction, setValue }) => {
   const field = (f: SettingField) => (
-    <FieldRow key={f.key} field={f} value={data.values?.[f.key]} layout={layout} designer={designer} onAction={onAction} onChange={(value) => setValue(f.key, value)} />
+    <FieldRow key={f.key} field={f} value={data.values?.[f.key]} designer={designer} onAction={onAction} onChange={(value) => setValue(f.key, value)} />
   );
   const left = row.groups[0];
   const wide = row.groups.length === 1 && !!row.right?.length && !!left?.title;
   if (wide && left?.title) {
     return (
-      <fieldset className={`gc-setting-group gc-setting-group-wide${left.bordered ? ' gc-setting-group-bordered' : ''}`}>
-        <legend>{rt(designer, left.title)}</legend>
-        <div className="gc-setting-group-cols">
-          <div className="gc-setting-group-col">{left.fields.map(field)}</div>
-          <div className="gc-setting-group-col">{row.right?.map((group, at) => <React.Fragment key={at}>{group.fields.map(field)}</React.Fragment>)}</div>
-        </div>
-      </fieldset>
+      <SettingsGroup title={rt(designer, left.title)} bordered={left.bordered} wide>
+        <Flex className="gc-setting-group-cols" wrap gap="middle" align="start">
+          <Flex className="gc-setting-group-col" vertical gap="small">{left.fields.map(field)}</Flex>
+          <Flex className="gc-setting-group-col" vertical gap="small">{row.right?.map((group, at) => <React.Fragment key={at}>{group.fields.map(field)}</React.Fragment>)}</Flex>
+        </Flex>
+      </SettingsGroup>
     );
   }
   return (
-    <div className="gc-setting-row">
-      {row.groups.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}
-      {row.right?.length ? <div className="gc-setting-row-right">{row.right.map((group, at) => <GroupBlock key={at} group={group} data={data} layout={layout} designer={designer} onAction={onAction} setValue={setValue} />)}</div> : null}
-    </div>
+    <Flex className="gc-setting-row" wrap gap="middle" align="start">
+      {row.groups.map((group, at) => <GroupBlock key={at} group={group} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
+      {row.right?.length ? <Flex className="gc-setting-row-right" vertical gap="small">{row.right.map((group, at) => <GroupBlock key={at} group={group} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}</Flex> : null}
+    </Flex>
   );
 };
 
@@ -328,20 +321,19 @@ interface TabBodyProps {
 const TabBody: FC<TabBodyProps> = ({ tab, subTab, designer, data, update, onAction, setValue }) => {
   if (tab.key === 'customList') return <CustomListTab designer={designer} data={data} update={update} />;
   if (tab.key === 'namedPattern') return <NamedPatternTab designer={designer} data={data} update={update} />;
-  const layout = tab.layout ?? { column: 350, label: 130, editor: 100 };
   const rows = tab.subTabs?.length ? (tab.subTabs.find((entry) => entry.key === subTab)?.rows ?? []) : tab.rows;
   return (
-    <div className="gc-setting-tab" style={{ '--gc-setting-column': `${layout.column}px`, '--gc-setting-label': `${layout.label ?? 130}px`, '--gc-setting-row': `${layout.row ?? 25}px` } as React.CSSProperties}>
+    <Flex className="gc-setting-tab" vertical gap="middle">
       {tab.subTabs?.length ? (
-        <div className="gc-setting-subtabs" role="tablist">
+        <Flex className="gc-setting-subtabs" wrap gap="small" role="tablist">
           {tab.subTabs.map((entry) => (
             <Button key={entry.key} type={entry.key === subTab ? 'primary' : 'default'} size="small" role="tab" aria-selected={entry.key === subTab}
               onClick={() => update('subTabOption', entry.key)}>{rt(designer, entry.text)}</Button>
           ))}
-        </div>
+        </Flex>
       ) : null}
-      {rows.map((row, index) => <SettingRow key={index} row={row} layout={layout} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
-    </div>
+      {rows.map((row, index) => <SettingRow key={index} row={row} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
+    </Flex>
   );
 };
 
@@ -359,6 +351,7 @@ interface SettingsBodyProps {
 }
 
 export const SettingsBody: FC<SettingsBodyProps> = ({ designer, data, update, tabs, kind }) => {
+  const surfaceStyle = useDialogSurfaceStyle();
   const active = tabs.find((tab) => tab.key === data.tabOption) ?? tabs[0];
   const subTab = String(data.subTabOption ?? active.subTabs?.[0]?.key ?? '');
   const setValue = (key: string, value: SettingValue): void => {
@@ -369,14 +362,14 @@ export const SettingsBody: FC<SettingsBodyProps> = ({ designer, data, update, ta
     else designer.showTabStyleSettings();
   };
   return (
-    <div className={`gc-settings-dialog gc-${kind}-settings`}>
-      <div className="gc-settings-tabs" role="tablist" aria-label={rt(designer, kind === 'spread' ? st('spreadSettings') : st('sheetSettings'))}>
+    <Flex className={`gc-settings-dialog gc-${kind}-settings`} vertical gap="middle" style={surfaceStyle}>
+      <Flex className="gc-settings-tabs" wrap gap="small" role="tablist" aria-label={rt(designer, kind === 'spread' ? st('spreadSettings') : st('sheetSettings'))}>
         {tabs.map((tab) => (
           <Button key={tab.key} type={tab.key === active.key ? 'primary' : 'default'} size="small" role="tab" aria-selected={tab.key === active.key}
             onClick={() => update('tabOption', tab.key)}>{rt(designer, tab.text)}</Button>
         ))}
-      </div>
+      </Flex>
       <TabBody tab={active} subTab={subTab} designer={designer} data={data} update={update} onAction={onAction} setValue={setValue} />
-    </div>
+    </Flex>
   );
 };

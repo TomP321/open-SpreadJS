@@ -101,3 +101,10 @@
   l'input file nativo per la selezione immagine e la sovrapposizione
   dell'input editabile al campo Font Family (modello tastiera/DOM esistente,
   larghezza derivata dai token).
+
+- STD-05 (tranche 7), `lib/dialogs/SettingsGroup.tsx`: fieldset/legend nativi
+  per conservare semantica e nome dei gruppi; Ant Design Flex e token
+  forniscono spaziature, bordo e tipografia. Le metriche storiche di
+  `settings-model.ts` rimangono intatte (designer2 e test del modello);
+  non sono più utilizzate per dimensionare la UI. I colori selezionati
+  con ColorCombo e le mappe icone/stili sono dati del workbook, non tema UI.

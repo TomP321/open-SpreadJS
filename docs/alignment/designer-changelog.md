@@ -401,3 +401,14 @@
   effettivamente presente nell'albero React del dialogo. Liste, gruppi,
   campi, glifi e palette seguono il tema; le anteprime dei dati, le firme,
   i binding, gli id, la selezione e le callback restano invariati.
+
+- **Changed (STD-05, tranche 7):** Spread Settings, Sheet Settings,
+  Custom Lists, Named Patterns e gli editor Manage Icons/Manage Style
+  seguono il tema consumer; gruppi, colonne, campi e tabelle si adattano
+  al contenuto con wrap e scroll. Prima:
+  `designer.showDialog('spreadSettingDialogTemplate', data, callback)`
+  (analogamente `sheetSettingDialogTemplate`), con metriche fisse del
+  modello; dopo: la stessa chiamata, con un
+  `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
+  nell'albero React effettivo. Firme, template, dati e binding delle opzioni,
+  selezioni, callback e tastiera non cambiano.

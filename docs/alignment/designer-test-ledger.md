@@ -437,3 +437,13 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   ed Exclude Literal di Mask, con payload applicativi invariati.
   Nessuna fixture, asserzione o soglia preesistente cambiata. Nessuna
   verifica della geometria browser in jsdom.
+
+### STD-05 — tranche 7 (Spread/Sheet Settings)
+
+- Nuovo `test/settings-layout-theme.test.ts`: quattro test, sui gruppi
+  condivisi e sul fieldset Selection Policy, e due casi parametrizzati sugli
+  editor Custom Lists e Named Patterns. Verificano wrap, semantica dei gruppi,
+  bordi e spaziature dai token, identità e valori degli editor al cambio di
+  tema, binding del draft e assenza di scrittura sul workbook. Nessuna
+  asserzione preesistente modificata, inclusi i pin del modello e delle
+  classi wide-group. Geometria effettiva in browser non misurata in jsdom.

@@ -36,7 +36,7 @@ export const ColorCombo: FC<ColorComboProps> = ({ value, width, ariaLabel, desig
   return (
     <Dropdown open={open} onOpenChange={setOpen} trigger={['click']} destroyOnHidden
       popupRender={() => <ColorComboPalette designer={designer} label={ariaLabel} onPick={pick} onMoreColors={moreColors} />}>
-      <Flex style={{ width }}>
+      <Flex style={{ width, minWidth: 0, maxWidth: '100%' }}>
         <Space.Compact block>
         <Button ref={field} size="small" role="combobox" aria-haspopup="true" aria-expanded={open} aria-label={ariaLabel}
           onKeyDown={handleKey} style={{ flex: 1, minWidth: 0 }}>
