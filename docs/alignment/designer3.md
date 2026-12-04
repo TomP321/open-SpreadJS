@@ -49,13 +49,24 @@ Migrare l'intera command palette: Input di ricerca, Button Clear, Card e lista r
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 5037, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 345. Command palette: 96, 66 e 34 righe.
 - STD-04 resta [~]; prossima sessione: altra area residua (ad esempio backstage oppure formula bar/editor).
 
+### Tranche 5 — barra della formula e Formula Editor Panel [x] (2026-12-04)
+
+Migrare l'intera famiglia: campo Name Box, apertura e lista dei nomi definiti, tre azioni della barra (Cancel Edit, Commit Edit, Insert Function), editor del pannello inferiore e relative etichette. Conservare la selezione del testo al focus, risoluzione/creazione dei nomi, ripristino su riferimento non valido, selezione del range, integrazione con l'editor di cella e comportamento di tastiera. L'editor inline della barra resta nativo per l'overlay di sintassi e la gestione della selezione/caret da parte del core (eccezione B5). Nessuna modifica alle API. Baseline 133 file / 1132 test; i tre CSS pubblicabili risultano già rigenerati all'avvio e saranno ripristinati alla baseline dopo la verifica.
+
+**Esito:** Name Box migrato a Input e Popover con Button/option e listbox; le tre azioni della barra sono Button con Tooltip. Formula Editor Panel usa Input.TextArea, Flex e Typography, colori/bordo/ombra da token. Conservati commit e ripristino del Name Box, nomi scoped, riferimento attivo, selezione, bridge con l'editor di cella, espansione e input nativo con overlay sintattico (eccezione motivata). Estratti FormulaNameBox e FormulaBarActions, ridotte 44 righe nette di CSS limitate ai controlli migrati. Nessun cambio API, id, workbook o configurazione.
+
+- Verifiche mirate: 8 file / 82 test verdi; dopo spostamento del Popover nel portale per evitare il clipping dell'host, task64 e le 2 nuove prove montate del pannello verdi (2 file / 24 test). Adeguati esclusivamente gli accessi DOM dei controlli sostituiti (ledger B5). Suite completa 134 file / 1134 test passati (prima 133 / 1132, +2).
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (108,53 s); `npm run lint` 0; `git diff --check` 0. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4993, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280. Nuovi componenti: 71, 29 righe; pannello: 48 righe.
+- STD-04 resta [~]; prossima tranche: backstage oppure un'altra area residua.
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
 - [ ] Backstage
 - [x] Command palette
 - [x] Context menu
-- [ ] Formula bar, formula editor panel
+- [x] Formula bar, formula editor panel
 - [ ] Insert UI
 - [ ] Pivot panel (menu), pivot dialogs
 - [x] Dock stack, panel frame, selection pane, threaded comments

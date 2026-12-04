@@ -20,3 +20,9 @@
 ## STD-04, tranche 4
 
 - Nuovo file `test/command-palette-antd.test.ts`: cinque prove montate, con il registro comandi e il ranking reali. Verificano autofocus, limite 50 caratteri, gruppi e ruoli accessibili, selezione circolare con frecce/Invio e dispatch dell'id comando, ricerca e reset dell'opzione attiva, Find With con testo trimmato, Clear e ritorno al campo, Escape, hover/press/click e dismiss esterno senza dispatch. Le quattro prove di `command-palette-groups.test.ts` restano intatte. Nessuna asserzione di test preesistente modificata.
+
+## STD-04, tranche 5
+
+- `test/task64-dialogs.test.ts`, «the fx button opens the Insert Function dialog»: prima `button.fx`, dopo Button con aria-label Insert Function; invariata asserzione sul numero di chiamate. «the name box dropdown lists the defined names and selecting one ranges + names the box»: prima `.gc-name-box-dropdown` e `.gc-name-box-dropdown-item` nell'host, click su `.gc-designer-namebox-arrow`; dopo listbox con nome Name Box Dropdown e opzioni per ruolo nel portale Ant Design, apertura con Button nominato e act asincrono; fixture montata nel documento e rimossa a fine prova. Invariati ordine/valori NorthCell e Sales, range B2:B5, nome tracciato e valore finale del Name Box.
+- `test/task130-designer-a11y.test.ts`, «fx buttons announce "Cancel Edit" / "Commit Edit" / "Insert Function"»: prima classi private dei tre pulsanti, dopo elementi button per nome accessibile; invariati i tre valori aria-label.
+- Nuovo file `test/formula-editor-antd.test.ts`: due prove montate verificano formula visualizzata e commit su blur, aggiornamento al cambio cella, abilitazione/disabilitazione alla selezione di una forma. Nessuna asserzione precedente modificata.

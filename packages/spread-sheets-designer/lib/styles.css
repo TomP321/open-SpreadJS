@@ -484,20 +484,11 @@
 .gc-designer-formula-panel { flex: 0 0 37px; }
 .gc-designer-formula-panel .gc-designer-panel { height: 37px; }
 .gc-designer-formula-bar { display: flex; flex-direction: row; align-items: flex-start; height: 22px; margin-top: 3px; padding: 0 8px; }
-.gc-designer-formula-bar-nameBox { width: 100px; height: 23px; flex: 0 0 100px; display: flex; align-items: center; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); }
-.gc-name-box-selector {
-  width: 80px; height: 21px; border: 0; background: var(--sjs-color-background); font-size: 13.3333px; padding: 2px 2px 1px; outline: none; color: var(--sjs-color-foreground);
-}
-.gc-designer-namebox-arrow { width: 18px; height: 21px; display: flex; align-items: center; justify-content: center; flex: 0 0 18px; }
-.gc-designer-namebox-arrow .gc-designer-ribbon-list-triangle { transform: scale(.8); }
+.gc-designer-formula-bar-nameBox { width: 140px; flex: 0 0 140px; }
+.gc-name-box-options { max-height: 260px; overflow-y: auto; }
 .gc-designer-formula-bar-splitter { width: 32px; height: 24px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 1px; cursor: w-resize; }
 .gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: #666; display: block; }
-.gc-designer-formula-bar-button-group { height: 25px; width: 66px; flex: 0 0 66px; display: flex; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); padding: 0 2px; box-sizing: border-box; }
-.gc-designer-formula-button {
-  width: 20px; height: 23px; padding: 0; border: 0; background: transparent; font-size: 15px; color: #333; cursor: default;
-}
-.gc-designer-formula-button:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-formula-button.fx { font-family: Georgia, serif; font-style: italic; font-size: 14px; }
+.gc-designer-formula-bar-button-group { flex: 0 0 auto; }
 .gc-designer-formula-bar-text-box { flex: 1 1 auto; height: 24px; margin-left: 4px; margin-right: 0; margin-top: 1px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); padding: 2px 0 0 3px; box-sizing: border-box; }
 .gc-designer-formula-input {
   width: 100%; height: 20px; border: 0; background: var(--sjs-color-background); font-size: 12px; padding: 0; outline: none; color: var(--sjs-color-foreground);
@@ -1700,20 +1691,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .os-command-palette-option { justify-content: flex-start; }
 
 /* Formula Editor bottom dock panel */
-.gc-designer-formula-editor-panel {
-  height: 84px; flex: 0 0 84px; display: flex; flex-direction: column; background: #fff;
-  border-top: 1px solid #d4d4d4; font-size: 12px; color: #242424;
-}
-.gc-designer-formula-editor-panel-header {
-  height: 24px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #fafafa;
-  border-bottom: 1px solid #ececec;
-}
-.gc-designer-formula-editor-panel-title { font-weight: 600; }
-.gc-designer-formula-editor-panel-cell { color: #737373; }
-.gc-designer-formula-editor-panel-input {
-  flex: 1 1 auto; border: none; outline: none; resize: none; padding: 6px 10px; font: inherit; font-size: 13px; color: #242424;
-}
-.gc-designer-formula-editor-panel-input:disabled { background: #f7f7f7; color: #9a9a9a; }
+.gc-designer-formula-editor-panel { height: 84px; flex: 0 0 84px; }
+.gc-designer-formula-editor-panel > .gc-designer-formula-editor-panel-header { flex: 0 0 auto; flex-direction: row; }
+.gc-designer-formula-editor-panel-input { flex: 1 1 auto; min-height: 0; resize: none; }
 
 /* ---- Insert tab: galleries, draw tool and Format Shape panel ---- */
 /* Insert-tab galleries. Metrics are measured from the trial's runtime DOM: the shape
@@ -2455,12 +2435,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-sort-row.selected .gc-custom-sort-label { color: #242424; }
 .gc-custom-sort-row .gc-custom-select { flex: 1 1 auto; min-width: 0; }
 
-/* Name Box dropdown (defined names). */
-.gc-name-box-dropdown { position: fixed; z-index: 9999; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #7a7a7a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
-.gc-name-box-dropdown-item { padding: 4px 8px; font-size: 12px; white-space: nowrap; cursor: pointer; }
-.gc-name-box-dropdown-item:hover { background: #f0f8f4; }
-.gc-name-box-dropdown-empty { padding: 4px 8px; font-size: 12px; color: #777; }
-
 /* Go To dialog (trial size: 338 x 330). */
 .gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 338px; height: 330px; min-height: 0; }
 .gc-goto-dialog { display: flex; flex-direction: column; height: 100%; }
@@ -2990,7 +2964,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; border: 1px solid #d4d4d4; border-bottom: none; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08); }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
 /* Contextual tabs (Table Design / Chart Design / Sparkline / Shape Design):
    the trial wraps the big-button captions inside the button box (2-3 lines),
@@ -3093,7 +3067,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; border: 1px solid #d4d4d4; border-bottom: none; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08); }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
 
 /* TASK 86 -----------------------------------------------------------------
  * Dark theme parity with the official dark designer stylesheet. All values below
@@ -3143,14 +3117,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-triangle::after { border-top-color: #ffffff; }
-/* The name-box arrow is the exception: the trial draws it mid-gray on the #292929 box (screenshot
- * pixels ~#6e6e6e), while the ribbon combo arrows stay light. */
-.gc-designer-container[data-theme="dark"] .gc-designer-namebox-arrow .gc-designer-ribbon-list-triangle::after { border-top-color: #6e6e6e; }
 .gc-designer-container[data-theme="dark"] .gc-designer-fontsize-arrow::after { border-top-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-spinner-arrows .up { border-bottom-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-spinner-arrows .down { border-top-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-formula-button { color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-designer-resize-container-vertical-handle::after { background: var(--sjs-color-stroke); }
 
 /* Open group buttons: the trial's flat fill follows the theme ------------ */
@@ -3178,17 +3148,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-editable-select .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
-/* Name box (screenshot rows): in dark the trial paints the whole 100x22 block #292929 with no
- * visible outline (#666 border pixels: official 17 = glyph noise, ours before the fix 142 = a full
- * outline); the border therefore blends into the fill. */
-.gc-designer-container[data-theme="dark"] .gc-designer-formula-bar-nameBox { border-color: var(--sjs-color-background); }
-
-/* Name-box dropdown: the trial keeps its core menu light in the dark theme. */
-.gc-designer-container[data-theme="dark"] .gc-name-box-dropdown { background: #ffffff; border-color: #7a7a7a; color: #000000; }
-.gc-designer-container[data-theme="dark"] .gc-name-box-dropdown-item { color: #000000; }
-.gc-designer-container[data-theme="dark"] .gc-name-box-dropdown-item:hover { background: #f0f8f4; }
-.gc-designer-container[data-theme="dark"] .gc-name-box-dropdown-empty { color: #777777; }
-
 /* Legacy pivot-style tile menu (ribbon gallery). */
 .gc-designer-container[data-theme="dark"] .gc-designer-context-menu { background: #ffffff; border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); color: #444444; }
 .gc-designer-container[data-theme="dark"] .gc-designer-context-item { color: #444444; }
@@ -3281,9 +3240,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-cf-manager-list { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-cf-manager-head { background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-cf-manager-head > .gc-cf-manager-desc { background: #d3f0e0; color: #217346; }
-
-/* Formula editor panel and the data-validation stack tabs ------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-formula-editor-panel { border-color: var(--sjs-color-stroke); background: var(--sjs-color-background); box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4); }
 
 /* Page Layout > Themes group geometry (trial-measured, theme-independent): the trial combo sits
  * 2 px lower in its slot (45.3 vs our 43.3), its 47x68 inner container starts 3.7 px below the
