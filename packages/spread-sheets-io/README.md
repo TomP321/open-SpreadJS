@@ -1,53 +1,117 @@
 # @opensheets/spread-sheets-io
 
-Optional IO plugin for OpenSheets, with the public SpreadJS 19.2.5 import/export API.
-The implementation is partial; see the M7a section in [STATUS.md](../../docs/STATUS.md).
+Optional file import/export plugin for OpenSheets. Loading it adds file operations
+to the existing workbook; it does not create another workbook or bundle another
+copy of the core. Format coverage is partial.
 
-Use the same package names in application code through npm aliases:
+## Installation
 
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0"
-  }
-}
+Install the plugin and its `@mescius/spread-sheets` peer using npm aliases for OpenSheets:
+
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-io@npm:@opensheets/spread-sheets-io@^0.1.0
 ```
 
-```js
+The IO package has no named or default exports. Import it for its side effects
+before calling the file methods on a workbook from the same core instance.
+
+## Example (TypeScript)
+
+Export an example workbook to an XLSX Blob and load that file into another workbook.
+A headless workbook works without a DOM host; pass a host element to the constructor
+if you also need the spreadsheet UI.
+
+```ts
 import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-io';
 
-const spread = new GC.Spread.Sheets.Workbook(document.getElementById('spread'));
-spread.import(file, () => {}, console.error, {
-  fileType: GC.Spread.Sheets.FileType.excel,
-});
-spread.export(blob => { /* download or upload the Blob */ }, console.error, {
-  fileType: GC.Spread.Sheets.FileType.excel,
-});
+const { Workbook, FileType } = GC.Spread.Sheets;
+const source = new Workbook();
+const target = new Workbook();
+
+async function roundTrip(): Promise<void> {
+  try {
+    source.getActiveSheet().setValue(0, 0, 'Quarterly report');
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      source.export(resolve, reject, { fileType: FileType.excel }),
+    );
+    const file = new File([blob], 'report.xlsx');
+    await new Promise<void>((resolve, reject) =>
+      target.import(file, () => resolve(), reject, { fileType: FileType.excel }),
+    );
+    console.log(target.getActiveSheet().getValue(0, 0)); // Quarterly report
+  } finally {
+    source.destroy();
+    target.destroy();
+  }
+}
+
+void roundTrip().catch(console.error);
 ```
 
-The plugin installs methods on the existing Workbook constructor. It includes ESM,
-CommonJS, and a browser wrapper at `dist/gc.spread.sheets.io.umd.js` that uses global
-`GC`. Load the core first when using script tags. Core-only workbooks omit the IO
-methods.
+## Main API
 
-XLSX, CSV, and SSJSON have bounded import/export coverage. SJS open/save, encrypted
-XLSX, macro-enabled export, advanced header/frozen conversions, and several other
-options remain unsupported. Unsupported operations report `NotImplemented`; the
-package does not provide full behavioral or visual compatibility yet. The XLSX
-implementation is independent and uses MIT-licensed `fflate` for ZIP compression.
+The methods and option types belong to `GC.Spread.Sheets` in the core.
+All four methods return `void`; use their success/error callbacks for results.
+
+| Method | Purpose |
+| --- | --- |
+| `workbook.import(file, success, error, options)` | Load XLSX (default), SSJSON or CSV using `FileType`. CSV replaces the active sheet's data; workbook formats load the model. |
+| `workbook.export(success, error, options)` | Serialize the workbook (or a sheet/range for CSV) and pass a Blob to success. |
+| `workbook.open(file, success, error, options)` | Load SJS, or delegate to Excel import for a file named with an .xlsx, .xltx, .xlsm or .xltm extension. |
+| `workbook.save(success, error, options)` | Serialize the workbook as an SJS ZIP archive and pass a Blob to success. |
+
+XLSX import and SJS open/save complete asynchronously. CSV and SSJSON exports can
+call success before returning. Successful imports pass an empty object for XLSX
+and the string `'file loaded'` for CSV/SSJSON; successful open passes an empty object.
+Invalid files and unsupported options can report an object with `errorCode` and
+`errorMessage` to the error callback. Do not rely on every failure being asynchronous.
+
+### Format coverage and limits
+
+- **XLSX:** basic cell values, formulas, styles, sheet layout and common worksheet
+  features. Password-protected XLSX is supported for the implemented encryption
+  variant; other variants are not guaranteed. XLSX/XLTX/XLSM/XLTM content types are
+  written, but this is not support for authoring or running macros.
+- **SSJSON:** uses the core's workbook serialization; `includeStyles: false` and
+  `includeFormulas: false` omit the corresponding data.
+- **CSV:** import reads text into the active sheet; export writes displayed text as
+  UTF-8 with configurable row/column delimiters and an optional zero-based range.
+  Import can select a `TextDecoder` encoding. CSV does not retain workbook features.
+- **SJS:** basic ZIP/JSON open/save is implemented, but advanced options, custom
+  themes and complex cross-format round trips remain partial.
+
+Unsupported options such as `frozenColumnsAsRowHeaders`, `frozenRowsAsColumnHeaders`,
+`saveR1C1Formula`, `incrementalLoad` and `convertSheetTableToDataTable` report
+`NotImplemented` when enabled. Other unsupported XLSX features may produce warnings
+while the file is still written or read. Validate the data and features important to
+your application; full format fidelity is not guaranteed.
+
+## Migration from earlier imports
+
+The IO side-effect import and callback API are unchanged. If older consumer code
+uses the core's former default export, switch to a named or namespace import:
+
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-io';
+
+// After
+import * as GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-io';
+```
 
 ## Package layout
 
 | Path | Format |
 | --- | --- |
-| `dist/gc.spread.sheets.io.esm.js` | ESM (side-effect import; patches the core `Workbook.prototype`) |
-| `dist/gc.spread.sheets.io.cjs` | CommonJS (`require('@opensheets/spread-sheets-io')`) |
-| `dist/gc.spread.sheets.io.umd.js` | browser script tag; uses the global `GC` (AMD/CommonJS aware) |
-| `dist/gc.spread.sheets.io.d.ts` / `.d.cts` | type declarations |
+| `dist/gc.spread.sheets.io.esm.js` | ESM (side-effect import) |
+| `dist/gc.spread.sheets.io.cjs` | CommonJS (`require('@mescius/spread-sheets-io')`) |
+| `dist/gc.spread.sheets.io.umd.js` | Browser script tag (AMD/CommonJS aware); load core first so global `GC` exists |
+| `dist/gc.spread.sheets.io.d.ts` / `.d.cts` | Type declarations |
 
-The plugin resolves the core through the `@mescius/spread-sheets` name, which the drop-in
-alias above provides (peer dependency).
+Without loading IO, the file methods are absent at runtime even though the core
+types describe them. Do not import an internal installation helper.
 
 Licence: MIT (see `LICENSE.md`). Third-party notices: `THIRD_PARTY_NOTICES.md`.

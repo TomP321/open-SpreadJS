@@ -42,7 +42,23 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-designer-react`, `npm run typecheck -w @opensheets/spread-sheets-designer-react`, `npm test -w @opensheets/spread-sheets-designer-react -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (`wc -l`, lib/test): `test/public-exports.test.tsx` 83, `lib/Designer.tsx` 68, `test/provider.test.tsx` 54, `test/lifecycle.test.tsx` 53, `lib/providers/DesignerProvider.tsx` 26. Nessun file di codice >100 righe.
   - Prossima tranche: 03 — spread-sheets-io.
-- [ ] 03 — spread-sheets-io
+- [x] 03 — spread-sheets-io (2026-12-04): JSDoc originale di modulo sul barrel e sull'installazione, README con setup peer mediante alias, esempio TS di round-trip XLSX, API callback, limiti dei formati aggiornati (SJS, cifratura XLSX ed estensioni macro-enabled hanno implementazione parziale, non sono più del tutto assenti), migrazione del default import del core. Nessun cambio di firme o comportamento.
+  - Il barrel non esporta simboli (0 export nominati/default): registra il plugin sul Workbook del peer. JSDoc di modulo nel sorgente, contratto e metodi descritti nel README; le nostre dichiarazioni ESM/CJS pubblicate restano entrambe `import '@mescius/spread-sheets'; export {};`. I tipi dei metodi appartengono al core (traccia docs), non si aggiungono export artificiali.
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-io/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto e round-trip sui tipi del peer |
+    | Entry CJS e browser globale | plugin.test.ts — assenza pre-caricamento, registrazione sullo stesso costruttore e round-trip XLSX browser |
+    | Workbook.import | public-entry.test.ts — XLSX/SSJSON/CSV, valori e payload callback, NotImplemented; plugin.test.ts, task128-csv-import.test.ts |
+    | Workbook.export | public-entry.test.ts — XLSX/SSJSON/CSV, Blob e valori; plugin.test.ts, task128-csv-import.test.ts |
+    | Workbook.open | public-entry.test.ts — SJS ed estensione XLSX, callback e valori |
+    | Workbook.save | public-entry.test.ts — archivio SJS, ricaricato tramite open; sjs.test.ts — codec |
+
+  - Test prima 10 file / 55 test verdi; dopo 11 file / 61 test verdi. Sei casi aggiunti, nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-io`, `npm run typecheck -w @opensheets/spread-sheets-io`, `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (`wc -l`, lib/test): `test/task115-xlsx.test.ts` 235, `test/task115-drawings.test.ts` 216, `test/task128-csv-import.test.ts` 108 (preesistenti, intatti), `lib/install.ts` 106 (da 99, solo JSDoc: eccezione B11.5), `lib/xlsx-write.ts` 98, `lib/xlsx-write-rows.ts` 97, `lib/xlsx-read.ts` 93.
+  - Prossima tranche: 04 — spread-sheets-barcode.
 - [ ] 04 — spread-sheets-barcode
 - [ ] 05 — spread-sheets-charts
 - [ ] 06 — spread-sheets-ganttsheet

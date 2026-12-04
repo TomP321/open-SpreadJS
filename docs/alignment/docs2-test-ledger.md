@@ -10,3 +10,10 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-designer-react/test/public-exports.test.tsx` (B11.4):
   - `exposes the typed host and distinguishes absent, empty and live Designer contexts`: usa esplicitamente DesignerProp e DesignerProviderProps dal barrel, verifica inoltro del config e delle opzioni al costruttore, dimensioni e classe CSS, identità del control ricevuto da callback, hook e context, undefined fuori dal provider, null senza host e dopo unmount, distruzione dell'istanza. Come nelle suite preesistenti, il controllo sottostante è simulato per isolare il contratto React.
+
+## STD-11 — spread-sheets-io
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-io/test/public-entry.test.ts` (B11.4): importa il package ESM pubblicato nel workspace e il peer tipizzato, senza cast né installazione manuale.
+  - `round trips $extension through the published ESM side-effect entry` (3 casi: XLSX, SSJSON, CSV): namespace privo di export, Blob con MIME atteso, tipo di payload della callback e round-trip di stringa e numero.
+  - `opens a named %s file using the public workbook methods` (2 casi: SJS da save, XLSX da export): Blob SJS ZIP, routing tramite estensione del File, payload callback e valore ricaricato.
+  - `reports an unsupported import option through the error callback`: codice e messaggio NotImplemented per `frozenColumnsAsRowHeaders`.

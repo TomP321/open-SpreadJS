@@ -66,7 +66,14 @@ async function doExport(book:IoWorkbook,o:IoOptions):Promise<Blob> {
   // ZIP output has an ArrayBuffer backing store; Blob's types exclude SharedArrayBuffer.
   return new Blob([result.bytes as Uint8Array<ArrayBuffer>],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-/** Install against the host constructor; no second core copy is bundled. */
+/**
+ * Attach the file methods to the host's existing Workbook prototype and register
+ * the XLSX partial-value parser if the host exposes the registration hook.
+ * Import/export handle XLSX, SSJSON and CSV; open/save handle SJS (open also
+ * dispatches Excel filenames to import). Success and failure are callback-based;
+ * CSV/SSJSON export may complete synchronously, while Blob reads are asynchronous.
+ * @param GC Spreadsheet core shared with the application.
+ */
 export function install(GC:IoGC):void {
   const proto=GC.Spread.Sheets.Workbook.prototype;
   // Hidden core CSV hook is accessed outside the public IoGC contract.
