@@ -267,3 +267,18 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 - STD-04: rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
 
+
+- STD-05: il font globale di `lib/styles.css` (`.gc-designer-container` e regole generiche button/input/select) è di competenza della traccia designer; allinearlo al provider al momento del cablaggio della shell. Il dock sovrascrive localmente la variabile esistente `--designer-font` con il token, senza cambiare il tema degli altri controlli.
+
+## STD-05 [~] — tema del consumer
+
+### Tranche 1 — dock laterale e pannelli [x] (2026-12-04)
+
+Allineare rail e frame condivisi, Selection Pane, Threaded Comments e shell PivotTable Fields: superfici, testo, bordi, spaziatura e ombra dai token Ant Design già adottati dai dialoghi. Conservare larghezze strutturali, montaggio/visibilità, comandi, ruoli e selezione; il contenuto imperativo del pannello pivot resta dell'add-on (fuori perimetro). Rimuovere esclusivamente le regole di tema legacy di queste aree; il cablaggio del provider e la tipografia globale restano della traccia designer. Baseline del merge verificata dal supervisore: 167 file / 1334 test. Nessun cambio API. Aggiungere una prova di ereditarietà ConfigProvider senza cambiare test esistenti.
+
+**Esito:** rail e cornice condivise seguono `colorBgContainer`, `colorText`, `colorBorderSecondary`, font e line-height del consumer; i titoli e il contatore commenti sono Typography, padding/margini/gap e posizione del close sono tokenizzati. Conservati selezione, rinomina, filtro, montaggio e visibilità della pane pivot. Rimosse 23 righe nette di CSS legacy esclusivo (incluse regole senza più utilizzatori). Status bar già tokenizzata da STD-04, fuori da questa tranche; i dialoghi pivot e le altre aree saranno verificati nelle tranche successive. Nessun cambio API.
+
+- Verifiche mirate: inizialmente 5/7 (due nuove prove attendevano RGB per `border-inline-start`, che jsdom serializza in esadecimale); corretto il formato atteso nelle sole nuove prove, retry 7/7. Suite completa 168 file / 1337 test passati (prima 167 / 1334, +3).
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (180,60 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline perché fuori perimetro. Nessun server avviato.
+- Maggiori file del perimetro rimasti (wc -l): styles.css 3020, ribbon/menus.tsx 574, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161.
+- STD-05 resta [~]; prossima tranche: famiglia formula bar/editor oppure backstage. Il registro delle eccezioni indica le quote strutturali del dock e il bridge all'add-on.

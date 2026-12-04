@@ -1,5 +1,5 @@
 import React, { useState, type FC } from 'react';
-import { Button } from 'antd';
+import { Button, Typography, theme } from 'antd';
 import { ThreadCommentFilter, type ThreadFilter } from './thread-comment-filter.tsx';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { globalGC } from './app-helpers.ts';
@@ -27,6 +27,7 @@ function CommentNewGlyph(): React.ReactElement {
 export const ThreadedCommentPanel: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
+  const { token } = theme.useToken();
   const [filters, setFilters] = useState<Set<ThreadFilter>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const sheet = d.getWorkbook().getActiveSheet();
@@ -52,22 +53,22 @@ export const ThreadedCommentPanel: FC = () => {
   };
   return (
     <PanelFrame pane="gc-designer-threaded-comment-panel" closeLabel={resolveText('${res.close}', d.resources) || 'Close'} onClose={close}>
-      <div className="gc-designer-threaded-comment-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default">
+      <div className="gc-designer-threaded-comment-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
         <PanelTitle>{P(d, 'threadedComments', 'Threaded Comments')}</PanelTitle>
         <div className="gc-designer-threaded-comment-panel">
           <div className="gc-threaded-comment-panel-side-panel">
             <div className="gc-threaded-comment-panel-fixed-header">
               <div className="gc-threaded-comment-panel-title">{P(d, 'threadedComments', 'Threaded Comments')}</div>
-              <div className="gc-tab-threaded-comment-buttons">
+              <div className="gc-tab-threaded-comment-buttons" style={{ gap: token.marginXS, minHeight: token.controlHeight, marginBottom: token.marginXS }}>
                 <Button size="small" aria-label={P(d, 'new', 'New')} title={P(d, 'newThread', 'New Threaded Comment')} icon={<CommentNewGlyph />} onClick={() => d.commentUi().openThread()}>
                   {P(d, 'new', 'New')}
                 </Button>
-                <div className="gc-tab-threaded-comment-panel-item">{threads.length === 1 ? `1 ${P(d, 'item', 'item')}` : `${threads.length} ${P(d, 'items', 'items')}`}</div>
+                <Typography.Text type="secondary" className="gc-tab-threaded-comment-panel-item" ellipsis>{threads.length === 1 ? `1 ${P(d, 'item', 'item')}` : `${threads.length} ${P(d, 'items', 'items')}`}</Typography.Text>
                 <ThreadCommentFilter filters={filters} onToggle={toggleFilter} onReset={() => setFilters(new Set())} />
               </div>
             </div>
             <div className="gc-threaded-comment-panel-scrollable-container">
-              <div className="gc-threaded-comment-panel">
+              <div className="gc-threaded-comment-panel" style={{ gap: token.marginXS, paddingBottom: token.paddingXS }}>
                 {threads.map((thread) => (
                   <ThreadCommentCard key={`${thread.row()}:${thread.col()}`} thread={thread}
                     selected={thread.row() === activeRow && thread.col() === activeCol}

@@ -100,3 +100,7 @@
 
 - `test/task133-cursor-parity.test.ts` — «ribbon tabs, the File button and interactive controls use the hand cursor»: prima pin CSS `.gc-designer-fileMenuButton`, `.gc-designer-ribbon-tab-nav-text`, `.gc-designer-ribbon-tab-collapsed-button`, `.sd-text-content` con `cursor: pointer`. Dopo: solo questi quattro pin puramente CSS rimossi (B5.2); i controlli sostituiti verificati montati in `ribbon-shell-antd.test.ts` per ruolo/nome/stato, click e tastiera. Tutti gli altri pin di task133 e i due test sui cursori non interessati restano intatti.
 - Nuovo `test/ribbon-shell-antd.test.ts`: sei prove montate su schede nominate, File con id, commutazione comandi della scheda, collasso/riapertura anche dalla scheda selezionata, dismiss su File e Collapse, visibilità dei tab pivot senza autoattivazione (selezione manuale e fallback Home), stack parent/child, pressione dentro e Escape, token del ConfigProvider, modalità Toolbar e Invio da tastiera.
+
+## STD-05, tranche 1
+
+- `test/dock-theme.test.ts`, tre nuove prove: Selection Pane e Threaded Comments seguono token chiari/scuri per superficie, bordo, testo, tipografia, spaziatura e rail senza rimontaggio; il frame pivot mantiene lo stesso host quando nascosto e aggiornato al tema dark. Nessun test preesistente modificato; le quattro prove task147 su DOM, selezione, rename e filtro restano intatte.

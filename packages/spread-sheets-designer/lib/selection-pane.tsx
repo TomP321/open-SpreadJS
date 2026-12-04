@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react';
-import { Button, Flex } from 'antd';
+import { Button, Flex, theme } from 'antd';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { shapesOf, type Worksheet } from './core-internals.ts';
 import { type SelectableObject } from './app-helpers.ts';
@@ -19,6 +19,7 @@ export function selectionItems(sheet: Worksheet): SelectableObject[] {
 export const SelectionPanePanel: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
+  const { token } = theme.useToken();
   const sheet = d.getWorkbook().getActiveSheet();
   const [renaming, setRenaming] = useState<string | null>(null);
   const items = selectionItems(sheet);
@@ -49,15 +50,15 @@ export const SelectionPanePanel: FC = () => {
   };
   return (
     <PanelFrame pane="gc-designer-selection-pane" closeLabel={P(d, 'close', 'Close')} onClose={close}>
-      <div className="gc-designer-selection-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default">
+      <div className="gc-designer-selection-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
         <PanelTitle>{P(d, 'selection', 'Selection')}</PanelTitle>
-        <Flex className="gc-tab-selection-buttons" gap="small" align="center" wrap>
+        <Flex className="gc-tab-selection-buttons" gap="small" align="center" wrap style={{ marginBottom: token.marginXS }}>
           <Button size="small" onClick={() => toggleAll(true)}>{P(d, 'showAll', 'Show All')}</Button>
           <Button size="small" onClick={() => toggleAll(false)}>{P(d, 'hideAll', 'Hide All')}</Button>
           <Button size="small" title="△" onClick={() => { for (const item of items) if (item.isSelected()) move(item, 1); }}>△</Button>
           <Button size="small" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) move(item, -1); }}>▽</Button>
         </Flex>
-        <div className="gc-designer-selection-panel">
+        <div className="gc-designer-selection-panel" style={{ paddingTop: token.paddingXS }}>
           {rows.map((item) => (
             <SelectionPaneRow key={String(item.name())} item={item} renaming={renaming === String(item.name())}
               onRename={() => setRenaming(String(item.name()))} onCancel={() => setRenaming(null)}

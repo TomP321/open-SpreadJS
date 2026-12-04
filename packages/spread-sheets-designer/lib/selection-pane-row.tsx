@@ -1,5 +1,5 @@
 import { useRef, type FC } from 'react';
-import { Button, Flex, Input, Typography } from 'antd';
+import { Button, Flex, Input, Typography, theme } from 'antd';
 import { useDesigner } from './store.ts';
 import type { SelectableObject } from './app-helpers.ts';
 import { resolveText } from './resolve.ts';
@@ -25,6 +25,7 @@ function SelectionEyeIcon({ visible }: { visible: boolean }): React.ReactElement
 
 export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, onRename, onCancel, onCommit, deselectAll }) => {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const cancelRename = useRef(false);
   const name = String(item.name());
   const selected = !!item.isSelected();
@@ -39,7 +40,7 @@ export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, on
   };
   return (
     <div className="gc-designer-selection-panel-container">
-      <Flex className="gc-designer-shape-node" align="center" gap="small" onClick={handleSelect} onDoubleClick={() => { cancelRename.current = false; onRename(); }}>
+      <Flex className="gc-designer-shape-node" align="center" gap="small" style={{ marginInlineStart: token.marginXS }} onClick={handleSelect} onDoubleClick={() => { cancelRename.current = false; onRename(); }}>
         {renaming ? (
           <Input
             className="gc-designer-shape-node-shape-name-edit"
@@ -59,7 +60,7 @@ export const SelectionPaneRow: FC<SelectionPaneRowProps> = ({ item, renaming, on
           />
         ) : (
           <Button type={selected ? 'primary' : 'text'} aria-pressed={selected} className="gc-designer-shape-node-shape-name">
-            <Typography.Text ellipsis={{ tooltip: name }}>{name}</Typography.Text>
+            <Typography.Text ellipsis={{ tooltip: name }} style={{ color: 'inherit' }}>{name}</Typography.Text>
           </Button>
         )}
         <Button type="text" size="small" aria-label={visibilityLabel} title={visibilityLabel}

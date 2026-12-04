@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Avatar, Flex, Typography } from 'antd';
+import { Avatar, Flex, Typography, theme } from 'antd';
 import type { GC } from '@mescius/spread-sheets';
 import { globalGC } from './app-helpers.ts';
 import { userManager } from './core-internals.ts';
@@ -10,6 +10,7 @@ interface ThreadReplyRowProps {
 }
 
 export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply, placeholder }) => {
+  const { token } = theme.useToken();
   const users = userManager(globalGC());
   const name = users?._knownNameSync?.(reply.authorId) ?? reply.authorId ?? '';
   const date = reply.createdAt instanceof Date ? reply.createdAt : new Date(reply.createdAt);
@@ -26,7 +27,7 @@ export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply, placeholder }) 
         <Typography.Text strong ellipsis={{ tooltip: name }}>{name}</Typography.Text>
         {hasText && <Typography.Text type="secondary">{`${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</Typography.Text>}
         {hasText
-          ? <Typography.Text className="gc-designer-threaded-comment-text">{text}</Typography.Text>
+          ? <Typography.Text className="gc-designer-threaded-comment-text" style={{ marginTop: token.marginXXS }}>{text}</Typography.Text>
           : <Typography.Text type="secondary">{placeholder}</Typography.Text>}
       </Flex>
     </Flex>

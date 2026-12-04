@@ -8,7 +8,7 @@
  * with NO text node) followed by the panel content. The close glyph is our own SVG.
  */
 import React, { type FC } from 'react';
-import { Button } from 'antd';
+import { Button, theme, Typography } from 'antd';
 
 /** The panel close glyph: two crossed strokes (our own vector, no text node — the official image div is empty). */
 export function PanelCloseGlyph(): React.ReactElement {
@@ -30,12 +30,16 @@ interface PanelFrameProps {
 }
 
 export const PanelFrame: FC<PanelFrameProps> = ({ pane, closeLabel, onClose, style, children }) => {
+  const { token } = theme.useToken();
   return (
-    <div className={`gc-designer-panel ${pane} gc-designer-dock-panel`} style={style}>
+    <div className={`gc-designer-panel ${pane} gc-designer-dock-panel`}
+      style={{ background: token.colorBgContainer, color: token.colorText, fontFamily: token.fontFamily,
+        fontSize: token.fontSize, lineHeight: token.lineHeight,
+        borderInlineStart: `${token.lineWidth}px solid ${token.colorBorderSecondary}`, ...style }}>
       <div>
         <div className="gc-designer-resize-container">
           <div className="gc-designer-panel-dialog-container gc-designer-panel-right-border">
-            <Button className="gc-designer-panel-dialog-close-button-container" type="text" aria-label={closeLabel} title={closeLabel} icon={<PanelCloseGlyph />} onClick={onClose} />
+            <Button className="gc-designer-panel-dialog-close-button-container" type="text" style={{ top: token.paddingSM, right: token.paddingSM }} aria-label={closeLabel} title={closeLabel} icon={<PanelCloseGlyph />} onClick={onClose} />
             {children}
           </div>
         </div>
@@ -46,9 +50,10 @@ export const PanelFrame: FC<PanelFrameProps> = ({ pane, closeLabel, onClose, sty
 
 /** The visible panel caption row (`panel-title > text`), used by the selection/comments panes. */
 export function PanelTitle(props: { children: React.ReactNode }): React.ReactElement {
+  const { token } = theme.useToken();
   return (
-    <div className="gc-designer-panel-title">
-      <div className="gc-designer-text">{props.children}</div>
+    <div className="gc-designer-panel-title" style={{ marginBottom: token.marginSM, paddingInlineEnd: token.controlHeight }}>
+      <Typography.Text className="gc-designer-text" strong ellipsis style={{ fontSize: token.fontSizeLG }}>{props.children}</Typography.Text>
     </div>
   );
 }
