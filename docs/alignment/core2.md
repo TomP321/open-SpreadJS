@@ -289,6 +289,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 43 file >100 righe complessivi, 9 da fare e 34 eccezioni motivate. Prossima sessione ancora STD-07: sottogruppo restante slicer (pivot/timeline, DOM, paint e view), oppure feature residue.
 
+- [x] Tranche 19 — slicer pivot, timeline, DOM e canvas: `features/slicers/dom-slicer.ts` (164), `paint.ts` (475), `pivot-slicer.ts` (666), `timeline-view.ts` (658), `view.ts` (425): 2.388 righe iniziali. Separare modelli pivot, cache/JSON, layout, paint per responsabilità e interazioni DOM, conservando entry point, firme e prototipi. Baseline tranche 18: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: cinque entry point conservati e 54 moduli interni estratti (59 file sorgente, 2.794 righe finali). Separati i modelli DOM e pivot, connessioni, restore, binding, cache e serializzazione; per il canvas, layout della griglia e paint di lista, item, bordo, scrollbar, intestazione, icone e stili; per la timeline, calendario, layout e hit test, paint di intestazione, banda, cap e scrollbar, DOM e gesti di selezione. Per la vista slicer, registro DOM, anchor/layout, paint e hit test, click, selezione, scroll e geometria.
+  - Verifica AST: tutti i 38 nomi esportati nei cinque entry point invariati (3 + 10 + 7 + 13 + 5); 120 dichiarazioni/istruzioni top-level non-classe identiche salvo export interni (incluse le due chiamate ownMembers). Tutti i 167 membri delle sette classi conservati: 144 identici, 22 corpi delegati ricostruiti esattamente riconducendo la vista interna allo stesso receiver, un costruttore (PivotTableTimelineSlicer) ricostruito reinserendo il blocco dei default. Il corpo di paintTimeline ricostruito esattamente reinserendo i tre blocchi di intestazione, banda e scrollbar. Conservati firme, prototipi, campi, dispatch, sequenza di letture/scritture, operazioni canvas ed eventi; nessuna copia di stato o allocazione aggiuntiva per cella. Nessuna modifica a barrel pubblico, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `features/slicers/pivot-bound-slicer.ts` (132), `pivot-timeline-slicer.ts` (172), conservano i campi, le firme, i numerosi accessor e il wiring dei modelli sul prototipo originale dopo estrazione delle responsabilità autonome (vedi `core2-exceptions.md`). Tutti gli altri file della tranche ≤100 righe (massimo 92).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 40 file >100 righe complessivi, 4 da fare e 36 eccezioni motivate. Slicer conclusi; prossima sessione ancora STD-07, feature residue (paste-excel, threaded-comment-panel, workbook-managers e used-range, 1.629 righe iniziali).
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -360,17 +376,19 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/shape-model.ts` | 247 | eccezione motivata |
 | `features/shapes.ts` | 1827 → 16 | diviso |
 | `features/slicers/collection.ts` | 224 → 107 | eccezione motivata |
-| `features/slicers/dom-slicer.ts` | 164 | da fare |
+| `features/slicers/dom-slicer.ts` | 164 → 10 | diviso |
 | `features/slicers/general-data.ts` | 438 → 205 | eccezione motivata |
 | `features/slicers/install.ts` | 192 → 98 | diviso |
-| `features/slicers/paint.ts` | 475 | da fare |
-| `features/slicers/pivot-slicer.ts` | 666 | da fare |
+| `features/slicers/paint.ts` | 475 → 23 | diviso |
+| `features/slicers/pivot-bound-slicer.ts` | 132 | eccezione motivata |
+| `features/slicers/pivot-timeline-slicer.ts` | 172 | eccezione motivata |
+| `features/slicers/pivot-slicer.ts` | 666 → 38 | diviso |
 | `features/slicers/slicer.ts` | 264 → 240 | eccezione motivata |
 | `features/slicers/state.ts` | 176 → 13 | diviso |
 | `features/slicers/styles.ts` | 243 → 16 | diviso |
 | `features/slicers/table-data.ts` | 186 → 107 | eccezione motivata |
-| `features/slicers/timeline-view.ts` | 658 | da fare |
-| `features/slicers/view.ts` | 425 | da fare |
+| `features/slicers/timeline-view.ts` | 658 → 23 | diviso |
+| `features/slicers/view.ts` | 425 → 12 | diviso |
 | `features/sparkline-draw.ts` | 712 → 8 | diviso |
 | `features/sparkline-ex.ts` | 780 → 21 | diviso |
 | `features/sparklines.ts` | 222 → 7 | diviso |
