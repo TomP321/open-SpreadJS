@@ -7,20 +7,23 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 1: comandi foglio, stili, clipboard, data tools e gallery cell styles (`style-actions.ts`, `sheet-actions.ts`, `clipboard-actions.ts`, `data-actions.ts`, `cell-styles.ts`: 1.848 righe). Estratti 47 moduli (max 98 righe) per responsabilità; i cinque file originali sono ora aggregatori espliciti. Separati font, formati, bordi, merge, tab del Format Cells, azioni foglio, paste e stili, data tools, template e gallery stili. Ordine delle operazioni invariato; 82 nomi di export dei cinque aggregatori confrontati prima/dopo, nessuna differenza. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
-- [ ] Tranche successive: restanti commands, poi file radice del perimetro.
+- [x] Tranche 2: dispatcher dei comandi Home/File e Insert, modelli inserimento e catalogo dimensioni shape (`commands/actions.ts`, `commands/insert.ts`, `commands/insert-shape-aspect.ts`: 1.948 righe trattate). Estratti 52 moduli (max 85 righe) per famiglie di azioni, abilitazione/undo, selezione e range, gallery, shape, sparkline, chart e barcode; aggregatori originali di 11 e 20 righe. I dispatcher chiamano le famiglie nell'ordine originale: un simbolo interno distingue un comando non gestito da un ritorno `void` o `false`; nessuna nuova lettura del modello e nessuna modifica ai blocchi dei comandi. Confronto AST prima/dopo: identici e nello stesso ordine 349 + 14 rami `case`; 58 dichiarazioni top-level non dispatcher identiche (salvo export interni); 26 + 33 nomi di export invariati. Il catalogo `insert-shape-aspect.ts` rimane intatto (soli dati, eccezione B7 documentata). Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [ ] Tranche successive: `commands/index.ts`, poi file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
 Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 
 | File | Righe iniziali | Righe attuali (wc -l) | Stato |
 | --- | ---: | ---: | --- |
-| `commands/actions.ts` | 953 | 953 | da fare |
+| `commands/actions.ts` | 953 | 11 | diviso |
 | `commands/cell-styles.ts` | 234 | 6 | diviso |
 | `commands/clipboard-actions.ts` | 264 | 6 | diviso |
 | `commands/data-actions.ts` | 240 | 6 | diviso |
 | `commands/index.ts` | 2169 | 2169 | da fare |
-| `commands/insert-shape-aspect.ts` | 194 | 194 | da fare |
-| `commands/insert.ts` | 801 | 801 | da fare |
+| `commands/insert-shape-aspect.ts` | 194 | 194 | eccezione motivata |
+| `commands/insert.ts` | 801 | 20 | diviso |
 | `commands/sheet-actions.ts` | 454 | 12 | diviso |
 | `commands/style-actions.ts` | 656 | 13 | diviso |
 | `context-menu-items.ts` | 494 | 494 | da fare |
@@ -46,7 +49,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 5 divisi, 26 da fare; nessuna eccezione necessaria nella tranche 1. I nuovi moduli non superano le 100 righe.
+Riepilogo: 7 divisi, 1 eccezione motivata, 23 da fare. I nuovi moduli non superano le 100 righe.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
