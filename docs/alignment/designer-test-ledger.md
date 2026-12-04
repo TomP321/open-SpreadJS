@@ -550,3 +550,12 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   preservazione dei valori del draft, focus, nome accessibile e stati
   checkbox. La superficie sparkline non riceve più una width inline
   misurata per tipo. Geometria effettiva browser non misurata.
+
+- STD-05, tranche 16 — nuovo `test/compact-dialog-layout-theme.test.ts`:
+  tredici prove DOM: crescita della superficie al variare di controlHeight e
+  del gap del provider, altezza a contenuto con limite viewport, identità,
+  focus e valori degli editor di dimensioni, Create Table, Goal Seek,
+  protezione e commenti; preservati i 18 permessi e il relativo binding,
+  i campi password mascherati, i valori Goal Seek Status e gli stati disabled
+  di Step/Pause nel footer. Nessun test preesistente modificato.
+  Geometria effettiva browser non misurata.

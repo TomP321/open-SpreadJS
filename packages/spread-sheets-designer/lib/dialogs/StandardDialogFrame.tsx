@@ -2,6 +2,7 @@ import { Flex, Modal, Typography, theme, type ModalProps } from 'antd';
 import { useCallback, useId, type FC, type KeyboardEventHandler, type PointerEventHandler, type RefObject } from 'react';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { focusDialogBody } from './focus-dialog-body.ts';
+import { compactTemplateWidths } from './compact-template-widths.ts';
 
 interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
   title: string;
@@ -23,6 +24,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const titleId = useId();
   const surfaceStyle = useDialogSurfaceStyle();
   const { token } = theme.useToken();
+  const compactWidth = compactTemplateWidths.get(name);
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
@@ -66,7 +68,9 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       zIndex={2000}
       footer={footer || null}
     >
-      <div className="gc-designer-dialog gc-dialog-template-body gc-dialog-token-surface" style={surfaceStyle} data-template={name} data-active-tab={activeTab}>
+      <div className={`gc-designer-dialog gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}`}
+        style={compactWidth ? { ...surfaceStyle, width: token.controlHeight * compactWidth, height: 'auto', maxHeight: '60vh' } : surfaceStyle}
+        data-template={name} data-active-tab={activeTab}>
         {children}
       </div>
     </Modal>

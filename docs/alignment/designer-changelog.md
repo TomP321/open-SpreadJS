@@ -489,3 +489,13 @@
   `dataValidationDialogTemplate`, `formulaSparklineDialogTemplate` e
   i template `*CellTypeDialogTemplate` mantengono API, binding, callback,
   nomi accessibili e tastiera. Nessuna migrazione API.
+
+- **STD-05, tranche 16 — Changed:** i dialoghi di protezione, Row Height /
+  Column Width (incluse le dimensioni standard), Create Table, Goal Seek
+  (e Status) e Format Comment seguono i token del ConfigProvider effettivo.
+  Prima: `designer.showDialog('protectSheetDialogTemplate', data, callback)`
+  apriva una cornice di misura fissa con rientri e colori propri; dopo:
+  stessa chiamata, corpo scrollabile con larghezza derivata da controlHeight,
+  spazi e campi adattabili. Step/Pause restano disabilitati nel footer
+  Goal Seek Status, senza posizionamento assoluto. Nessuna migrazione API:
+  nomi dei template, dati, binding, azioni e tastiera invariati.

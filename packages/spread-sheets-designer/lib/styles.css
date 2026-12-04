@@ -762,7 +762,6 @@
 /* M6b dialogs */
 .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
 .gc-dialog-textarea.gc-template-input { resize: vertical; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 160px; }
 /* Task 61: the trial sizes of the context-menu dialogs. */
 .gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
@@ -771,27 +770,15 @@
 .gc-designer-dialog[data-template="headerCellsDialogTemplate"] { width: 738px; height: 717px; min-height: 717px; margin-top: 0; }
 .gc-designer-dialog[data-template="outlineColumnDialogTemplate"] { width: 377px; height: 189px; min-height: 189px; margin-top: 266px; }
 .gc-designer-dialog[data-template="cellTemplateDialogTemplate"] { width: 320px; height: 200px; min-height: 200px; margin-top: 260px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { width: 231px; height: 122px; min-height: 122px; margin-top: 299px; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 244px; height: 122px; min-height: 122px; margin-top: 299px; }
 /* Compact dialogs: the trial keeps the title and the button row tight. */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-header,
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-header,
 .gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-footer,
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-footer,
 .gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
 .gc-header-row { align-items: center; gap: 8px; }
 .gc-header-label { width: 120px; }
 .gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 170px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
-.gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
-.gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
-.gc-insert-table-range { width: 280px; }
-.gc-comment-text { min-height: 150px; }
 
 /* M6b layout calibration */
 .gc-designer-ribbon-group-content > .gc-designer-component-container > .gc-designer-component-container-vertical { align-items: flex-start; }
@@ -2188,30 +2175,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-magnification-label { display: none; }
 
-/* Standard Height / Standard Width (defaultRowHeight / defaultColumnWidth). */
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] { width: 280px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] { width: 294px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] .gc-dialog-input,
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] .gc-dialog-input { width: 120px; }
-
-/* Goal Seek: 338 wide, separators and the two numeric option rows. */
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 338px; height: 298px; min-height: 298px; margin-top: 170px; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-dialog-column-set { align-items: center; gap: 8px; margin-bottom: 8px; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-dialog-label { flex: 0 0 110px; text-align: right; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-cell,
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-changing { flex: 1 1 auto; width: auto; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-iterations,
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-tolerance { width: 120px; flex: 0 0 120px; }
-
-/* Create Table: the trial's small dialog. */
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 204px; height: 160px; min-height: 160px; margin-top: 240px; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-dialog-content { padding: 10px 14px 0; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 8px; white-space: nowrap; }
-.gc-create-table-range-row { align-items: center; gap: 0; }
-.gc-create-table-range { flex: 1 1 auto; width: auto; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
 /* Insert dialogs: body dimensions and layout follow the dialog token surface. */
 .gc-dialog-template-body:is([data-template="barcodeDialogTemplate"], [data-template="pageSetupDialog"]) {
@@ -2241,15 +2204,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 }
 .gc-move-chart-thumb { flex: none; }
 .gc-page-preview-row { display: flex; justify-content: flex-end; flex-wrap: wrap; }
-
-/* Row Height / Column Width: match the trial's compact widths. */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { width: 232px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 246px; height: 122px; min-height: 122px; margin-top: 280px; }
-
-/* TASK 68 (cont.) — Protect Sheet (278 wide), CF Manager restructure, Find. */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 278px; height: 536px; min-height: 536px; margin-top: 60px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password-label { color: #1a4d8f; text-decoration: underline; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
 
 /* TASK 68 (cont. 3) — dialog sweep: the declarative templates (Data Validation,
  * Zoom, Page Setup, Spread/Workbook Settings, Protect, Hyperlink, Insert Table…)
@@ -2309,9 +2263,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    TASK 68 global dialog-radio restyle is defined later and shrank it to 13px (label shifted 4px
    left vs the trial; pivot-designer.spec item-1 gate). Re-assert with equal specificity, last. */
 .gc-insert-pivot-dialog input.gc-radio-button { width: 16px; height: 14px; margin: 0 0 0 1px; }
-/* TASK 70 — Create Table dialog: the trial's outer dialog is 196..203px wide; ours rendered 204
-   which lands in the next 12px size bucket. One pixel class narrower matches the trial band. */
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 200px; }
 /* TASK 70 */
 /* Paste Special: the trial lays the group's radios as two vertical columns on a 19px pitch
    (left column x18, right column x193 rel. dialog; "Operation" rows at y198/217/236; the
@@ -2962,15 +2913,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="group"] .gc-dialog-footer, .gc-designer-dialog[data-template="ungroup"] .gc-dialog-footer { justify-content: center; padding: 0 12px 10px; flex-basis: 44px; }
 .gc-outline-axis { display: flex; flex-direction: column; gap: 6px; }
 .gc-outline-axis .gc-dialog-radio { min-height: 20px; }
-/* TASK 108 (trial probe): Goal Seek Status — a 405x198 card; message top-left (wraps),
-   Target value / Current value rows (bold values), Step + Pause stacked top-right, OK/Cancel bottom-right. */
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] { width: 405px; height: 198px; min-height: 198px; }
-.gc-goal-seek-message { font-size: 12px; line-height: 16px; padding: 0 110px 0 0; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-column-set { align-items: center; gap: 8px; margin-top: 8px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-label { flex: 0 0 90px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-value { font-weight: 700; flex: 1 1 auto; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-step { position: absolute; top: 44px; right: 16px; width: 83px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-pause { position: absolute; top: 74px; right: 16px; width: 83px; }
 
 /* TASK 111 */
 /* Fill Effect: theme-driven fields and responsive preview groups. */
@@ -3150,10 +3092,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-radio:focus { outline: none; }
 
 /* TASK 146 */
-/* protectSheet/ok (probe: official Confirm Password measures 328 x 205 on the win layout). */
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] { width: 328px; height: 205px; min-height: 205px; }
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-confirm-password { margin-top: 8px; }
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
 /* Dialog close button hover (reported by the user 2026-11-30, measured on the trial: Format Cells, Insert Function, Name Manager,
  * Data Validation all turn the 35x34 close button RED rgb(255,0,0) with a WHITE glyph and a 0 8px 0 0 corner on hover).
@@ -3322,13 +3260,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog-overlay { position: fixed !important; inset: 0 !important; }
 /* TASK 148: with `height` fixed and the dialog centered, the legacy per-template `min-height` only adds noise. */
 .gc-designer-dialog { min-height: 0 !important; }
-/* TASK 148 geometry pass (all values = trial measurements at 1400x900 and 1920x1080): */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-input,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-input { flex: 0 0 120px; width: 120px; margin-left: auto; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 244px; height: 121.7px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { height: 121.7px; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
-.gc-insert-table-range { width: 159px; }
 /* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
  * image buttons keep the plain look with radius 4 and the pointer cursor; the trial dims only via
  * `opacity: .6` (Name Manager Edit/Delete) or not at all (Sort Move Up/Down) — never via text or
@@ -3353,10 +3284,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Format Cells: the trial's tab strip sits at the content edge (x=14) — our extra 8px left pad
  * on the content wrapper pushed tabs to 20 and categories to 31. */
 .gc-format-dialog-content { padding-left: 0; }
-/* Protect Sheet: the trial keeps ONE checkbox column at x=24 with a 20px pitch and a 250px password box. */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-template-checkbox { display: flex; width: fit-content; margin-left: 10px; }
 /* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
 
 /* TASK 148 round 2 — remaining frame/state/keyboard diffs, all measured black-box on the trial
@@ -3410,18 +3337,11 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * label 70px at x=25, combo wrappers 180/210/207 with margin-left 5; our CustomSelect wrapper is a
  * flex box so the field must stretch to the wrapper width (it collapsed to 64px otherwise). */
 .gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }
-/* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
- * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
 /* Insert Function: the trial's search editor is a 510px rounded box at x=19, y=63 (label 14px at
  * y=45) with a transparent 476px input; the gallery sits at x=19 y=115 (margin-top 28) and its rows
  * are 20px content + 2px padding + 2px margin (pitch 26, text inset 2). */
 /* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
  * dialog's z-index 2000, otherwise it swallows every hover/click of the dialog beneath it): */
-/* Protect Sheet: the trial starts the check column 13px under the "allow" caption (group padding). */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-allow-label { margin-bottom: 13px; }
-/* Insert Table: the 159px range input is a flex item — without flex-basis it shrank to 154px. */
-.gc-insert-table-range { flex: 0 0 auto; }
 /* TASK 148 round 3 — trial micro-geometry (diff .probe/t148/diff-1400x900.txt round 2): */
 /* the trial paints no focus ring anywhere in a dialog (the focused Go To Special radio computes
  * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
@@ -3446,10 +3366,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-radio input.gc-radio-button:focus, .gc-custom-radio input.gc-radio-button:focus-visible { outline: none; }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button::before { border-color: #c8c8c8; background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button:checked::after { background: var(--sjs-color-foreground); }
-
-.gc-create-table-range-row .gc-insert-table-range { flex: 1 1 auto; min-width: 0; width: auto; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 3px; }
-
 
 /* The focused DIALOG ROOT itself (the trial's tab-strip click lands focus there): the trial's
  * root computes `3px none` (no ring), ours `1px auto` — kill the ring on the element itself. */
@@ -4078,3 +3994,22 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dv-field { gap: var(--sjs-dialog-column-gap); width: calc(var(--sjs-dialog-control-height) * 7); max-width: 100%; }
 .gc-dv-range-field { min-width: 0; max-width: 100%; }
 .gc-dv-range-field input { min-width: 0; }
+
+/* Compact declarative templates: the body grows with its fields; labels and
+ * editors wrap independently, including translated protection captions. */
+.gc-dialog-compact-flow > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+  background: transparent;
+}
+.gc-dialog-compact-flow .gc-template-row { align-items: center; gap: var(--sjs-dialog-container-gap); }
+.gc-dialog-compact-flow .gc-template-row > .gc-dialog-label {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.gc-dialog-compact-flow .gc-template-row > .gc-template-input {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%;
+}
+.gc-dialog-compact-flow > .gc-dialog-content > .gc-template-input { width: 100%; min-width: 0; }
+.gc-dialog-compact-flow .gc-template-checkbox { align-self: flex-start; max-width: 100%; margin-inline: 0; overflow-wrap: anywhere; }
+.gc-dialog-compact-flow .gc-goal-seek-value { font-weight: 600; flex: 1 1 auto; min-width: 0; }
