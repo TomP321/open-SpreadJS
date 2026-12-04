@@ -16,3 +16,7 @@
 ## STD-04, tranche 3
 
 - Nuovo file `test/context-menu-antd.test.ts`: aggiunte prove DOM per disabilitazione di Unhide senza fogli nascosti (click non esegue il comando), chiusura Escape, Hide del foglio cliccato non attivo, navigazione Home/frecce/End/Invio nel submenu posizione, selezione mouse di Accent 1 con pointerdown all'interno del popup e dispatch undoable con nome del foglio e nome tematico invece di RGB. Nessuna asserzione/test esistente modificata.
+
+## STD-04, tranche 4
+
+- Nuovo file `test/command-palette-antd.test.ts`: cinque prove montate, con il registro comandi e il ranking reali. Verificano autofocus, limite 50 caratteri, gruppi e ruoli accessibili, selezione circolare con frecce/Invio e dispatch dell'id comando, ricerca e reset dell'opzione attiva, Find With con testo trimmato, Clear e ritorno al campo, Escape, hover/press/click e dismiss esterno senza dispatch. Le quattro prove di `command-palette-groups.test.ts` restano intatte. Nessuna asserzione di test preesistente modificata.

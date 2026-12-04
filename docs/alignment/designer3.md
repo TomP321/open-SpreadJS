@@ -38,11 +38,22 @@ Intera area context-menu: menu per celle/righe/colonne/corner, oggetti/chart, sc
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 5052, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 345.
 - STD-04 resta [~]; prossima tranche: command palette oppure un'intera area residua.
 
+### Tranche 4 — command palette [x] (2026-12-04)
+
+Migrare l'intera command palette: Input di ricerca, Button Clear, Card e lista raggruppata di Button Ant Design con ruolo option. Conservare il ruolo listbox, i titoli localizzati, ricerca/ranking, recenti/suggeriti, Find With, hover e navigazione circolare con frecce, Invio, Escape e chiusura esterna. Nessun cambio all'API o al trigger ribbon (tranche successiva); shell di posizionamento confinata al designer. Baseline 132 file / 1127 test. Aggiungere prove DOM senza modificare quelle esistenti; rimuovere solo le regole CSS dei controlli migrati.
+
+**Esito:** command palette migrata integralmente (Card, Input, Button, Flex e Typography), con backdrop confinato all'host e ruoli listbox/group/option conservati. Ranking, recenti/suggeriti, Find With, limite 50, navigazione circolare, comando per id, hover, dismiss e focus del campo preservati; Clear riporta il focus al campo. Raggruppamento estratto senza modifiche in un modello interno con i precedenti punti di import. Rimosse 15 righe nette di CSS legacy specifico, conservato il solo layout.
+
+- Test mirati: 5/9 al primo giro (aspettative delle nuove prove non identiche alle label risorsa e nodo obsoleto dopo cambio variante Button); 8/9 al secondo (id reale `unProtectSheet` distinto dall'alias `unprotectSheet` nel registro). Corrette esclusivamente le aspettative delle nuove prove. Suite completa 133 file / 1132 test passati (prima 132 / 1127, +5); nessuna asserzione preesistente toccata.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (132,14 s), `npm run lint` 0, `git diff --check` 0. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 5037, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 345. Command palette: 96, 66 e 34 righe.
+- STD-04 resta [~]; prossima sessione: altra area residua (ad esempio backstage oppure formula bar/editor).
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
 - [ ] Backstage
-- [ ] Command palette
+- [x] Command palette
 - [x] Context menu
 - [ ] Formula bar, formula editor panel
 - [ ] Insert UI
