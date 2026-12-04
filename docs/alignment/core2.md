@@ -440,7 +440,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `pdf/truetype-subset.ts` | 465 → 81 | diviso |
 | `pdf/truetype.ts` | 422 → 85 | diviso |
 
-## STD-09 — [ ]
+## STD-09 — [~]
+
+- [x] Tranche 1 — PDF (intera cartella, 3.451 righe iniziali): audit TypeScript e condizionali, eliminazione delle asserzioni ridondanti, motivazione di quelle richieste dai contratti runtime, eliminazione dei ternari annidati e conversione delle catene oltre tre rami. Naming mirato, conservando notazioni matematiche/PDF e firme pubbliche. Nessuna modifica a percorsi, test, API pubblica o comportamento. Baseline tranche 20: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 63 file esaminati, 21 sorgenti modificati, 3.509 righe finali. Conversione dei ternari e delle catene di condizioni in selezione font, font fallback, metriche/baseline, operatori canvas, escaping, unità CSS, padding base64, data PDF e selezione delle tabelle TrueType. Tipi DOM e font affinati senza aggiungere allocazioni o validazioni runtime. Naming mirato (dimensioni della sorgente, costruttore di compressione); mantenute le notazioni standard per coordinate, matrici, canali RGB e campi sfnt/PDF, dove descrivono direttamente gli algoritmi.
+  - Audit AST su tutti i 63 file prima/dopo: `any` 0 → 0, asserzioni `as` (inclusa const) 19 → 9, ternari annidati 26 → 0, catene if/else >3 rami 2 → 0, alias di oggetti 0 → 0. Firme dei moduli esportati identiche (confronto sintattico dei ri-export, dichiarazioni e membri delle classi). Asserzioni residue motivate nel codice e in `core2-exceptions.md`. Nessuna modifica ai punti di ingresso, ai test (nemmeno import), ai gate o al contratto consumer; nessuna voce changelog. Inventario STD-07 invariato (37 eccezioni motivate; nessun nuovo file sopra soglia).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo corretto l'adattamento del tipo DOM di CompressionStream; preservato il percorso host/fallback senza copie).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/pdf.test.ts test/pdf-truetype.test.ts`: exit 0; 5 file / 93 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - PDF concluso per STD-09; prossima sessione: altra cartella del perimetro, ad esempio Gantt. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

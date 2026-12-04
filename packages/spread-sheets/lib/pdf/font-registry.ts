@@ -36,13 +36,13 @@ export function fontFamilies(cssFamily: string): string[] {
 
 /** Pick the face of a registered family for bold/italic flags (nearest match). */
 function pickFace(record: FaceRecord, bold: boolean, italic: boolean): TrueTypeFont | undefined {
-  const order: TrueTypeFace[] = bold && italic
-    ? ['boldItalic', 'bold', 'italic', 'normal']
-    : bold
-      ? ['bold', 'boldItalic', 'normal', 'italic']
-      : italic
-        ? ['italic', 'boldItalic', 'normal', 'bold']
-        : ['normal', 'italic', 'bold', 'boldItalic'];
+  let order: TrueTypeFace[];
+  switch (true) {
+    case !!(bold && italic): order = ['boldItalic', 'bold', 'italic', 'normal']; break;
+    case !!bold: order = ['bold', 'boldItalic', 'normal', 'italic']; break;
+    case !!italic: order = ['italic', 'boldItalic', 'normal', 'bold']; break;
+    default: order = ['normal', 'italic', 'bold', 'boldItalic'];
+  }
   for (const face of order) if (record[face]) return record[face];
   return undefined;
 }
@@ -62,13 +62,13 @@ export function registerFont(name: string, font: PdfFontFaces): void {
   if (typeof name !== 'string' || !name.trim()) {
     throw new TypeError('PDFFontsManager.registerFont: "name" must be a non-empty string.');
   }
-  if (!font || typeof font !== 'object' || typeof (font as unknown) === 'function') {
+  if (!font || typeof font !== 'object') {
     throw new TypeError('PDFFontsManager.registerFont: "font" must be an object with normal, bold, italic and/or boldItalic font data.');
   }
   const record: FaceRecord = { normal: undefined, bold: undefined, italic: undefined, boldItalic: undefined };
   let count = 0;
   for (const face of FACES) {
-    const value = (font as Record<TrueTypeFace, PdfFontData | undefined>)[face];
+    const value = font[face];
     if (value === undefined || value === null || value === '') continue;
     record[face] = parseFontData(value, `PDFFontsManager.registerFont("${name}").${face}`);
     count++;

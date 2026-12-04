@@ -25,7 +25,8 @@ export function createBaselineOffset(typoAscender: number, typoDescender: number
       a = snap((asc * em) / unitsPerEm);
       d = snap((-desc * em) / unitsPerEm);
     }
-    return kind === 'top' ? a : kind === 'middle' ? (a - d) / 2 : -d;
+    if (kind === 'top') return a;
+    return kind === 'middle' ? (a - d) / 2 : -d;
   };
   return baselineOffset;
 }

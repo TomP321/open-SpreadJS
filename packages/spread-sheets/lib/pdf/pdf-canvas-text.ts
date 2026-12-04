@@ -26,7 +26,9 @@ export abstract class PdfCanvasText extends PdfCanvasTextMetrics {
     const size = this.state.fontSize;
     const width = this.measureText(content).width;
     const align = this.state.textAlign;
-    const shift = align === 'center' ? -width / 2 : align === 'right' || align === 'end' ? -width : 0;
+    let shift = 0;
+    if (align === 'center') shift = -width / 2;
+    else if (align === 'right' || align === 'end') shift = -width;
     const offset = this.baselineOffset(size);
     const px = x + shift, py = y + offset;
     const m = this.state.ctm;
@@ -63,11 +65,16 @@ export abstract class PdfCanvasText extends PdfCanvasTextMetrics {
 function escapeBytes(bytes: number[]): string {
   let body = '';
   for (const byte of bytes) {
-    if (byte === 0x28 || byte === 0x29 || byte === 0x5c) body += '\\' + String.fromCharCode(byte);
-    else if (byte === 0x0a) body += '\\n';
-    else if (byte === 0x0d) body += '\\r';
-    else if (byte < 0x20 || byte > 0x7e) body += '\\' + byte.toString(8).padStart(3, '0');
-    else body += String.fromCharCode(byte);
+    switch (byte) {
+      case 0x28:
+      case 0x29:
+      case 0x5c: body += '\\' + String.fromCharCode(byte); break;
+      case 0x0a: body += '\\n'; break;
+      case 0x0d: body += '\\r'; break;
+      default:
+        if (byte < 0x20 || byte > 0x7e) body += '\\' + byte.toString(8).padStart(3, '0');
+        else body += String.fromCharCode(byte);
+    }
   }
   return body;
 }

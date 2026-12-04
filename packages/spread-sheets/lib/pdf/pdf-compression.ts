@@ -1,19 +1,21 @@
 /** Compress with zlib when the host has `CompressionStream`; otherwise identity. */
 export async function deflate(bytes: Uint8Array): Promise<{ data: Uint8Array; compressed: boolean }> {
-  const Ctor = (globalThis as { CompressionStream?: new (format: string) => TransformStream }).CompressionStream;
-  if (typeof Ctor !== 'function') return { data: bytes, compressed: false };
+  // Hosts may omit CompressionStream even though the DOM types declare it.
+  const compressionStream = globalThis.CompressionStream;
+  if (typeof compressionStream !== 'function') return { data: bytes, compressed: false };
   try {
-    const transformer = new Ctor('deflate');
+    const transformer = new compressionStream('deflate');
     const writable = transformer.writable.getWriter();
     const read = transformer.readable.getReader();
-    const write = writable.write(bytes).then(() => writable.close());
+    // DOM BufferSource excludes shared buffers; preserve the host write attempt and catch/fallback without copying.
+    const write = writable.write(bytes as Uint8Array<ArrayBuffer>).then(() => writable.close());
     const chunks: Uint8Array[] = [];
     let size = 0;
     for (;;) {
       const { done, value } = await read.read();
       if (done) break;
-      chunks.push(value as Uint8Array);
-      size += (value as Uint8Array).length;
+      chunks.push(value);
+      size += value.length;
     }
     await write;
     const chunk = new Uint8Array(size);

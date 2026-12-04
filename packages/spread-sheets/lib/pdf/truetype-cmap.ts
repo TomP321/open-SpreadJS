@@ -18,10 +18,11 @@ export function readGlyphLookup(view: FontView, bytes: Uint8Array, cmap: TableRe
       offset: cmapBase + view.u32(record + 4),
     });
   }
-  const unicodeRank = (sub: { platform: number; encoding: number }): number =>
-    (sub.platform === 3 && sub.encoding === 10) || sub.platform === 0 ? 3
-      : sub.platform === 3 && (sub.encoding === 1 || sub.encoding === 0) ? 2
-        : sub.platform === 1 ? 1 : 0;
+  const unicodeRank = (sub: { platform: number; encoding: number }): number => {
+    if ((sub.platform === 3 && sub.encoding === 10) || sub.platform === 0) return 3;
+    if (sub.platform === 3 && (sub.encoding === 1 || sub.encoding === 0)) return 2;
+    return sub.platform === 1 ? 1 : 0;
+  };
   subtables.sort((a, b) => unicodeRank(b) - unicodeRank(a));
   for (const sub of subtables) {
     if (unicodeRank(sub) === 0) continue;

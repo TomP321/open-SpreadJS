@@ -58,13 +58,21 @@ export interface PdfFontSelection {
  */
 export function selectFont(cssFont: string, size: number, bold: boolean, italic: boolean): PdfFontSelection {
   const name = String(cssFont || '').trim().toLowerCase();
-  const key = name === 'helvetica' ? 'Helvetica' : name === 'courier' ? 'Courier' : 'Times-Roman';
-  const variant = key === 'Courier'
-    ? (bold && italic ? 'Courier-BoldOblique' : bold ? 'Courier-Bold' : italic ? 'Courier-Oblique' : 'Courier')
-    : key === 'Helvetica'
-      ? (bold && italic ? 'Helvetica-BoldOblique' : bold ? 'Helvetica-Bold' : italic ? 'Helvetica-Oblique' : 'Helvetica')
-      : (bold && italic ? 'Times-BoldItalic' : bold ? 'Times-Bold' : italic ? 'Times-Italic' : 'Times-Roman');
-  return { fontKey: variant as keyof typeof BASE14_FONTS, size };
+  let variant: string;
+  switch (name) {
+    case 'courier':
+      if (bold) variant = italic ? 'Courier-BoldOblique' : 'Courier-Bold';
+      else variant = italic ? 'Courier-Oblique' : 'Courier';
+      break;
+    case 'helvetica':
+      if (bold) variant = italic ? 'Helvetica-BoldOblique' : 'Helvetica-Bold';
+      else variant = italic ? 'Helvetica-Oblique' : 'Helvetica';
+      break;
+    default:
+      if (bold) variant = italic ? 'Times-BoldItalic' : 'Times-Bold';
+      else variant = italic ? 'Times-Italic' : 'Times-Roman';
+  }
+  return { fontKey: variant, size };
 }
 
 /** Advance width of `text` in em units for a base-14 font (sum of 1/1000 widths). */

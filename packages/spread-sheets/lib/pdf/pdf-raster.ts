@@ -12,10 +12,10 @@ export function sourceSize(source: CanvasImageSource): { width: number; height: 
     width = source.naturalWidth || source.width;
     height = source.naturalHeight || source.height;
   } else if ('width' in source) {
-    const w: unknown = source.width;
-    const h: unknown = source.height;
-    width = typeof w === 'number' ? w : 0;
-    height = typeof h === 'number' ? h : 0;
+    const sourceWidth: unknown = source.width;
+    const sourceHeight: unknown = source.height;
+    width = typeof sourceWidth === 'number' ? sourceWidth : 0;
+    height = typeof sourceHeight === 'number' ? sourceHeight : 0;
   }
   return width > 0 && height > 0 ? { width, height } : null;
 }
@@ -57,7 +57,7 @@ export function rasterize(
       return splitRgba(context.getImageData(Math.round(sx), Math.round(sy), width, height).data, width, height);
     } catch { /* fall through to the offscreen copy */ }
   }
-  const doc = (globalThis as { document?: Document }).document;
+  const doc: Document | undefined = globalThis.document;
   if (doc?.createElement) {
     try {
       const canvas = doc.createElement('canvas');

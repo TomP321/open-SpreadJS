@@ -39,10 +39,12 @@ export function saveWorkbookPdf(
     (result) => {
       warnPdfReport(result.report, result.pages);
       // Runtimes without a `Blob` constructor still receive the raw bytes.
+      // The PDF writer creates an ArrayBuffer-backed Uint8Array; the public result type also permits other buffers.
       const payload: Blob | Uint8Array = typeof Blob === 'function'
         ? new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' })
         : result.bytes;
       try {
+        // Preserve the public Blob callback contract and the existing raw-byte fallback in hosts without Blob.
         successCallback?.(payload as Blob);
       } catch (error) {
         console.warn(`OpenSheets savePDF: successCallback threw: ${String(error)}`);
