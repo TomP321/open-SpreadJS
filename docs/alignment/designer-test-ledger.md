@@ -622,3 +622,18 @@ Nuovo `test/icon-theme.test.ts`:
   due temi, preservando il campione nero anche quando il testo cambia.
 Nessuna asserzione preesistente sulle gallery CF, color scale, marker,
 serie di grafici e ordine forme modificata; nessun gate visuale eseguito.
+
+## STD-05 — tranche 21 (ponte tema della root imperativa)
+
+Nuovo `test/designer-config-provider-theme.test.ts`, tre prove sul Designer
+reale con canvas stub già disponibile:
+- «applies consumer light, dark and default themes without recreating the
+  workbook or shell»: token di font/sfondo/testo, reset, identità shell e
+  workbook, host del foglio, valore di cella e getTheme legacy invariati.
+- «preserves the draft, focus and Save File result during theme updates»:
+  apertura del dialogo, digitazione, aggiornamento dark e reset, identità
+  e focus del campo, conferma Enter con nome e tipo CSV originali.
+- «ignores theme updates after destroy»: nessun errore né nuova shell
+  dopo la distruzione dell'istanza.
+
+Nessuna asserzione o fixture preesistente modificata (B5.1–B5.5).

@@ -540,3 +540,26 @@
   i glifi senza rimontarli né cambiare i loro ID, dimensioni o geometria.
   Interfaccia prima/dopo invariata (iconClass nei comandi e nei template);
   nessuna migrazione delle configurazioni.
+
+- **STD-05, tranche 21 — Added:** `Designer#setConfigProviderTheme(theme?: ThemeConfig)`
+  trasmette il tema Ant Design del consumer alla root React indipendente del
+  Designer, incluso l'algoritmo chiaro/scuro. Il cambio di tema mantiene
+  workbook, componenti montati e dialoghi aperti; senza argomento ripristina
+  il tema predefinito Ant Design. `getTheme/setTheme` rimangono separati.
+
+  Prima:
+  ```ts
+  const designer = new Designer(host);
+  // Il ConfigProvider esterno non raggiunge la root imperativa.
+  ```
+  Dopo:
+  ```ts
+  const designer = new Designer(host);
+  designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm });
+  // Ripristino del default Ant Design:
+  designer.setConfigProviderTheme();
+  ```
+  Il wrapper React dovrà passare il valore di
+  `useContext(ConfigProvider.ConfigContext).theme` alla creazione
+  dell'istanza e a ogni cambio del tema (integrazione della traccia wrappers).
+  Nessuna migrazione obbligatoria per i consumer imperativi.

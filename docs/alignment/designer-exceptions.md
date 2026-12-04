@@ -185,3 +185,12 @@
   decorativi sono associati a ruoli di colore del ConfigProvider
   effettivo (anche error/success/warning); le coordinate SVG sono
   geometria vettoriale, non dimensioni di layout.
+
+- STD-05, tranche 21 — `lib/designer.ts`: la root imperativa separata non
+  può ereditare un React Context da un'altra root. Il ConfigProvider interno
+  non impone un tema della libreria: riceve il ThemeConfig effettivo del
+  consumer, o una configurazione vuota (default Ant Design). Mantenerlo
+  sempre montato, anche senza override, evita il rimontaggio dei figli di
+  antd al passaggio da tema assente a definito. Il tema storico
+  `setTheme/getTheme` e il CSS legacy delle altre tracce restano separati
+  fino all'integrazione; non sono la fonte dei token della UI migrata.
