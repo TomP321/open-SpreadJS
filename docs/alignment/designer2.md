@@ -13,7 +13,10 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 3: registro dei comandi (`commands/index.ts`, 2.169 righe trattate). Estratti 43 moduli in `commands/registry/` (max 100 righe): cataloghi per responsabilità, set di contratto, espansione gallery; il modulo originale di 57 righe compone le specifiche e conserva i punti di import. Font e categorie delle funzioni sono passati alle factory dal punto di inizializzazione originale, evitando nuove dipendenze cicliche con config. Confronto AST prima/dopo: 312 + 167 elementi dei cataloghi identici e nello stesso ordine (salvo indentazione dei blocchi spostati); quattro set e sette cicli top-level invariati. Verifica isolata con input rappresentativi e sovrapposizione di specifiche: 564 chiavi e valori, ordine di registrazione, sei export e contenuto dei quattro set identici. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
-- [ ] Tranche successive: file radice del perimetro.
+- [x] Tranche 4: menu contestuali e comandi delle tab contestuali (`context-menu-items.ts`, `context-menu-registry.ts`, `contextual-actions.ts`, `contextual-ribbon.ts`: 2.094 righe). Estratti 47 moduli per contesto (intestazioni, angolo, celle, commenti, chart), registro, selezione, modelli tabella/chart/sparkline, comandi e cataloghi ribbon; i moduli originali preservano i punti di import. Max 93 righe di codice nei nuovi moduli, salvo il catalogo di soli dati `context-menu-registry/entries.ts` (144 righe, eccezione B7). Confronto AST: nessuna differenza negli export dei quattro moduli; identiche le dichiarazioni spostate, le 45 istruzioni dei quattro contesti (commenti inclusi), le 7 istruzioni di inizializzazione del menu, i 35 rami del dispatcher e le 106 specifiche dei comandi, nello stesso ordine. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
+  - Baseline verificata al commit precedente `d8818b0`: 125 file / 1.106 test. Esecuzione avviata prima dell'estrazione e conclusa durante il lavoro: exit 0, stessi conteggi.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [ ] Tranche successive: altri file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
 Percorsi relativi a `packages/spread-sheets-designer/lib/`.
@@ -29,10 +32,11 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `commands/insert.ts` | 801 | 20 | diviso |
 | `commands/sheet-actions.ts` | 454 | 12 | diviso |
 | `commands/style-actions.ts` | 656 | 13 | diviso |
-| `context-menu-items.ts` | 494 | 494 | da fare |
-| `context-menu-registry.ts` | 178 | 178 | da fare |
-| `contextual-actions.ts` | 992 | 992 | da fare |
-| `contextual-ribbon.ts` | 430 | 430 | da fare |
+| `context-menu-items.ts` | 494 | 14 | diviso |
+| `context-menu-registry.ts` | 178 | 37 | diviso |
+| `context-menu-registry/entries.ts` | — | 144 | eccezione motivata |
+| `contextual-actions.ts` | 992 | 41 | diviso |
+| `contextual-ribbon.ts` | 430 | 31 | diviso |
 | `core-internals.ts` | 706 | 706 | da fare |
 | `data-engine.ts` | 653 | 653 | da fare |
 | `defined-names.ts` | 161 | 161 | da fare |
@@ -52,7 +56,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 8 divisi, 1 eccezione motivata, 22 da fare. I nuovi moduli non superano le 100 righe.
+Riepilogo: 12 divisi, 2 eccezioni motivate, 18 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
