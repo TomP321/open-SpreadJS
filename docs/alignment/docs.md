@@ -255,6 +255,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build ripetuta dopo il completamento dei commenti.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione esclusivamente documentale: report/template.ts (114 righe, prima 96).
+- [x] Tranche 22 — core: stampa e font PDF (3 classi, 5 enum B11), opzioni di paginazione, unità, limiti della resa e innesto nel contratto. Baseline: core 295 file/6.836 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 8 simboli B11 (3 classi e 5 enum) e 3 classi runtime documentati; 8 moduli di libreria modificati soltanto nei commenti. 318 JSDoc nelle dichiarazioni ESM/CJS, confronto AST senza commenti identico a HEAD per la libreria e al contratto generato per i tipi. Esplicitati unità, indici e limiti di paginazione, opzioni solo memorizzate, filtro dei fogli e differenze tra PDF e stampa browser. Aggiunti 2 file/4 test, nessun test esistente modificato. Residuo inventario B11: 64 classi, 107 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 295 file/6.836 test → 297 file/6.840 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build/typecheck ripetuti dopo la precisazione documentale del filtro fogli.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -613,6 +625,18 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Scenarios.ScenarioManager` | `scenarios-data-outlines.test.ts`, `task105-workbook.test.ts` (materializzazione, cattura, applicazione, ripristino, snapshot, eventi assenti e JSON) |
 | `GC.Spread.Sheets.Scenarios.ScenarioPanel` | `panel46.test.ts` (binding del workbook, refresh, lista, badge e lifecycle) |
 
+| `GC.Spread.Sheets.Print.PaperSize` | `print.test.ts`, `pdf.test.ts` (dimensioni standard/custom, unità, orientamento) |
+| `GC.Spread.Sheets.Print.PrintInfo` | `print.test.ts`, `pdf.test.ts`, `task105-worksheet.test.ts`, `print-public-options.test.ts` (accessor, range, serializzazione, pagination, flag parziali) |
+| `GC.Spread.Sheets.PDF.PDFFontsManager` | `pdf-truetype.test.ts` (registro, dati font validi/non validi, fallback e font incorporati) |
+| `GC.Spread.Sheets.Print.PaperKind` | `print.test.ts`, `pdf.test.ts` (tabella delle dimensioni) |
+| `GC.Spread.Sheets.Print.PrintCentering` | `print-public-options.test.ts` (offset di tutte le quattro modalità) |
+| `GC.Spread.Sheets.Print.PrintPageOrder` | `print.test.ts` (ordine delle pagine) |
+| `GC.Spread.Sheets.Print.PrintPageOrientation` | `print.test.ts`, `pdf.test.ts` (orientamento e dimensioni PDF) |
+| `GC.Spread.Sheets.Print.PrintVisibilityType` | `pdf.test.ts`, `print-public-options.test.ts` (header mostrati/nascosti) |
+| `GC.Spread.Sheets.Print.WorksheetPaginator` (runtime) | `print.test.ts`, `print-public-options.test.ts` (pagine e geometria) |
+| `GC.Spread.Sheets.Print.WorkbookPaginator` (runtime) | `print-public-options.test.ts` (ordine dei fogli e omissione dei fogli hidden) |
+| `GC.Spread.Sheets.Print.SheetPageInfo` (runtime) | `print-public-options.test.ts` (snapshot, dimensioni e numerazione) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -655,6 +679,8 @@ Tranche 19: `scripts/pivot-enum-contract-docs.ts` aggiunge 26 nomi qualificati (
 Tranche 20: `scripts/calc-contract-docs.ts` aggiunge 23 nomi qualificati. Le dichiarazioni ESM/CJS contengono 305 JSDoc ciascuna, con confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. I 14 moduli di libreria hanno AST identico a HEAD precedente. Completate le aree CalcEngine e le modalità di ricalcolo.
 
 Tranche 21: `scripts/report-scenario-contract-docs.ts` aggiunge 5 nomi qualificati; 310 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche i cinque moduli di libreria hanno AST identico a HEAD precedente.
+
+Tranche 22: `scripts/print-contract-docs.ts` aggiunge 8 nomi qualificati. Le dichiarazioni ESM/CJS contengono 318 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export; anche gli otto moduli di libreria hanno AST identico a HEAD precedente. Le tre classi runtime di paginazione non introducono nuovi tipi nel contratto.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

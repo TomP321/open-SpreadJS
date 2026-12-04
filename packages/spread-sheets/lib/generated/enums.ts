@@ -2667,6 +2667,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Paper-size table keys for PaperSize; custom dimensions must be supplied separately. */
 export enum PaperKind {
 "a2" = 66,
 "a3" = 8,
@@ -2792,6 +2793,7 @@ export enum PaperKind {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Alignment of page content within the margin-delimited printable rectangle. */
 export enum PrintCentering {
 "none" = 0,
 "horizontal" = 1,
@@ -2804,6 +2806,7 @@ export enum PrintCentering {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Traversal of row/column page bands; auto is equivalent to downThenOver in this implementation. */
 export enum PrintPageOrder {
 "auto" = 0,
 "downThenOver" = 1,
@@ -2815,6 +2818,7 @@ export enum PrintPageOrder {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Controls whether the stored paper width and height are swapped during pagination. */
 export enum PrintPageOrientation {
 "portrait" = 1,
 "landscape" = 2,
@@ -2825,6 +2829,7 @@ export enum PrintPageOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Header visibility on printed pages; showOnce draws only on the first page of the sheet but reserves space on later pages. */
 export enum PrintVisibilityType {
 "inherit" = 0,
 "hide" = 1,

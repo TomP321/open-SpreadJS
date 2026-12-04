@@ -120,3 +120,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/report-scenario-contract-docs.test.ts` (1 test): innesto dei cinque JSDoc qualificati, testo dei limiti e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/report-template-limits.test.ts` (2 test): esempio ReportSheet tramite namespace GC, rigenerazione di contenuto statico e extent; verifica del layout memorizzato ma esplicitamente rifiutato dalla rigenerazione (NotImplemented).
+
+## STD-11 / tranche 22
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/print-contract-docs.test.ts` (1 test): innesto dei 8 JSDoc qualificati di Print e PDF e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/print-public-options.test.ts` (3 test): centering sui due assi e coordinate di disegno, persistenza dei flag best-fit/useMax senza mutare la geometria, snapshot del paginatore del workbook (ordine, omissione del foglio hidden, numerazione e dimensioni).

@@ -32,8 +32,11 @@ export { type PdfFontFallback } from './font-fallback.ts';
 export { decodeBase64Font } from './font-data.ts';
 
 /**
- * Global manager for the fonts `Workbook.savePDF` embeds. Static members only,
- * like the official class; constructing it is harmless.
+ * Shared TrueType font registry for vector PDF export via Workbook.savePDF.
+ * Use the static methods: the registrations and fallback affect every workbook
+ * in this module, not just the sheet currently being exported.
+ * @example
+ * GC.Spread.Sheets.PDF.PDFFontsManager.registerFont('ReportFont', { normal: fontBytes });
  */
 export class PDFFontsManager {
   /**
@@ -41,6 +44,9 @@ export class PDFFontsManager {
    * name of a cell font that matches `name` (case-insensitive) selects this
    * font; faces missing for the requested bold/italic style take the nearest
    * registered face. Re-registering a name replaces its faces.
+   * @param name Non-empty CSS family name, matched without case or surrounding whitespace.
+   * @param font At least one TrueType face, as base64 text, data URL or binary bytes.
+   * @throws Invalid arguments or an unreadable font program.
    */
   static registerFont(name: string, font: PdfFontFaces): void {
     registerFont(name, font);
@@ -52,7 +58,10 @@ export class PDFFontsManager {
    * provider function, or null to clear. Assigning a function to the property
    * itself (the documented advanced pattern) works as well; then
    * `fallbackFont(cssFamilyList)` is called for every unregistered family and
-   * its return value (font data) is embedded.
+   * its return value (font data) is embedded if valid. Provider results are cached
+   * per family and style. If no registered or fallback face resolves, export
+   * uses a base-14 approximation and may substitute unsupported glyphs.
+   * @returns With the built-in method, the current or newly assigned fallback.
    */
   static fallbackFont(...args: unknown[]): unknown {
     // Rest forwarding preserves the arity: zero arguments is the getter, one the setter.

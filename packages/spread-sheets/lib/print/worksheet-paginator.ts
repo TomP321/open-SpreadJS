@@ -5,8 +5,9 @@ import { paginateAxes } from './page-axes.ts';
 import { appendPageModels } from './page-order.ts';
 
 /**
- * Computes the pages of one worksheet from its printInfo. Public (undocumented
- * in the reference d.ts, but present on the trial's public runtime surface).
+ * Computes page geometry from a worksheet's PrintInfo and current dimensions.
+ * Call paginate() again after changing the sheet or its print settings.
+ * Runtime-only helper; not part of the published declaration contract.
  */
 export class WorksheetPaginator {
   private _sheet: Worksheet;
@@ -28,10 +29,12 @@ export class WorksheetPaginator {
   verticalZoomFactor(): number { return this._zoomV; }
   horizontalZoomFactor(): number { return this._zoomH; }
   pageCount(): number { return this._pages.length; }
+  /** Read a page by zero-based position, or undefined outside the computed range. */
   getPage(index: number): SheetPageInfo | undefined { return this._pages[index]; }
   /** @internal raw page models for the print document and print line. */
   _models(): PageModel[] { return this._raw; }
 
+  /** Rebuild the page list; a sheet without printable content produces no pages. */
   paginate(): void {
     this._pages = [];
     this._raw = [];

@@ -434,7 +434,7 @@ export class Workbook {
   }
   /**
    * Prints the sheet at `sheetIndex` through the browser print pipeline, or
-   * every visible sheet when the index is omitted (public `Workbook.print`).
+   * every sheet with visible() !== 0 when omitted (currently includes veryHidden).
    */
   print(sheetIndex?: number): void {
     printWorkbook(this, sheetIndex);
@@ -442,7 +442,8 @@ export class Workbook {
   /**
    * Exports the print pages as a vector PDF and passes the bytes to
    * `successCallback` as an `application/pdf` blob (public
-   * `Workbook.savePDF`). `sheetIndex` omitted exports every visible sheet;
+   * `Workbook.savePDF`). Omitting `sheetIndex` exports sheets with visible() !== 0
+   * (currently includes veryHidden);
    * `options` fills the document's Info dictionary. Failures are reported
    * through `errorCallback` with `{ errorCode, errorMessage }`.
    */
