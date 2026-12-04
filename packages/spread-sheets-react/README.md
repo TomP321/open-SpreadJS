@@ -1,7 +1,7 @@
 # @opensheets/spread-sheets-react
 
 React wrapper components (`<SpreadSheets>`, `<Worksheet>`, `<Column>`) for
-`@opensheets/spread-sheets`, with the same props as the SpreadJS React wrapper.
+`@opensheets/spread-sheets`, with the same props as the reference React wrapper.
 
 ```sh
 npm install @opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom
@@ -20,13 +20,13 @@ export default () => (
 );
 ```
 
-Drop-in alias: `{ "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
+Drop-in alias (replace the placeholder key with your existing package name): `{ "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
 Peer dependencies: `react` and `react-dom` (>= 16.8) and the spreadsheet core.
 
 ## Script tags (no bundler)
 
-Like the official wrapper's `dist/gc.spread.sheets.react.min.js`, this package ships a
-`<script>`-tag build with the same file name. Load React, ReactDOM and the SpreadJS core as
+Like the reference wrapper, this package ships a
+`<script>`-tag build with the same file name. Load React, ReactDOM and the OpenSheets spreadsheet core as
 globals first; the bundle installs the components on `GC.Spread.Sheets.React`:
 
 ```html

@@ -1,21 +1,21 @@
 # OpenSheets
 
 Una reimplementatione clean-room della API pubblica di
-[SpreadJS](https://developer.mescius.com/spreadjs) 19.2.5 (`GC.Spread.Sheets.*`),
+un componente spreadsheet commerciale (versione di riferimento 19.2.5) (`GC.Spread.Sheets.*`),
 compatibile "drop-in" — codice TypeScript nostro, rendering su canvas, licenza MIT.
 
-Un'applicazione scritta contro `@mescius/spread-sheets` passa a OpenSheets cambiando
-**solo gli alias di installazione** — nessun cambiamento di codice:
+Un'applicazione scritta per il componente di riferimento passa a OpenSheets cambiando
+**solo gli alias di installazione** — nessun cambiamento di codice. Sostituisci ogni segnaposto con il nome del pacchetto già importato dalla tua app (stesso suffisso):
 
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "@mescius/spread-sheets-designer-resources-en": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<nome esistente del pacchetto spread-sheets-react>": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<nome esistente del pacchetto spread-sheets-io>": "npm:@opensheets/spread-sheets-io@^0.1.0",
+    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
+    "<nome esistente del pacchetto spread-sheets-designer-react>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
+    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
   }
 }
 ```
@@ -70,20 +70,20 @@ export default () => (
 ```
 
 `<SpreadSheets>`, `<Worksheet>` e `<Column>` accettano le stesse props del wrapper
-ufficiale (contratto `gc.spread.sheets.react.d.ts`). React ospita solo il canvas e gli
+di riferimento (contratto delle dichiarazioni pubbliche React). React ospita solo il canvas e gli
 overlay DOM; le modifiche alle celle non causano mai re-render di React.
 
 ## Designer
 
-Con gli alias qui sopra, il codice dell'applicazione continua a importare i nomi `@mescius/...`:
+Con gli alias, le applicazioni esistenti mantengono i nomi importati in origine; l'esempio usa i nomi OpenSheets:
 
 ```ts
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import { Designer } from '@mescius/spread-sheets-designer';
-import '@mescius/spread-sheets-designer-resources-en';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { Designer } from '@opensheets/spread-sheets-designer';
+import '@opensheets/spread-sheets-designer-resources-en';
+import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 
 new Designer(document.getElementById('designer-host')!, undefined, undefined, { /* custom spread options */ });
 ```
@@ -104,8 +104,8 @@ Non esiste un pacchetto italiano ufficiale; OpenSheets lo fornisce lui. Il pacch
 ufficiale) registra la cultura `it-it` e la grammatica di calcolo italiana:
 
 ```ts
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';         // side effect: registers it-it
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';         // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook(host);
@@ -153,26 +153,26 @@ silenziosamente.
 Tutti i pacchetti sono in versione `0.1.0` e si aliasano uno-a-uno (vedi
 [docs/MIGRATION.md](docs/MIGRATION.md) § 1 per il blocco completo di alias):
 
-| Nome npm (`@opensheets/…`) | Nome ufficiale aliasato | Contenuto |
+| Pacchetto OpenSheets | Suffisso del pacchetto di riferimento | Contenuto |
 | --- | --- | --- |
-| `spread-sheets` | `@mescius/spread-sheets` | core: modello, storage rado, renderer canvas, motore di formule (494 built-in), eventi, undo |
-| `spread-sheets-react` | `@mescius/spread-sheets-react` | wrapper `<SpreadSheets>`, `<Worksheet>`, `<Column>` (props ufficiali) + UMD script-tag |
-| `spread-sheets-io` | `@mescius/spread-sheets-io` | plugin di import/export XLSX / CSV / SSJSON |
-| `spread-sheets-barcode` | `@mescius/spread-sheets-barcode` | formule `BC_*` per codici a barre + tipi di cella (EAN/UPC/QR/…) |
-| `spread-sheets-charts` | `@mescius/spread-sheets-charts` | superficie dell'add-in dei grafici (anche il core disegna i grafici) |
-| `spread-sheets-shapes` | `@mescius/spread-sheets-shapes` | superficie dell'add-in delle forme (anche il core disegna le forme) |
-| `spread-sheets-print` | `@mescius/spread-sheets-print` | modello di impaginazione/stampa + anteprima |
-| `spread-sheets-pdf` | `@mescius/spread-sheets-pdf` | `savePDF` con sottoinsiemi TrueType incorporati |
-| `spread-sheets-languagepackages` | `@mescius/spread-sheets-languagepackages` | risorse di localizzazione/formule |
-| `spread-sheets-ganttsheet` | `@mescius/spread-sheets-ganttsheet` | add-in del foglio Gantt |
-| `spread-sheets-pivot-addon` | `@mescius/spread-sheets-pivot-addon` | motore pivot + superficie dell'add-in del pannello dei campi |
-| `spread-sheets-reportsheet-addon` | `@mescius/spread-sheets-reportsheet-addon` | add-in del foglio report |
-| `spread-sheets-slicers` | `@mescius/spread-sheets-slicers` | superficie dell'add-in slicer + timeline |
-| `spread-sheets-tablesheet` | `@mescius/spread-sheets-tablesheet` | add-in `GC.Data` TableSheet |
-| `spread-sheets-designer` | `@mescius/spread-sheets-designer` | componente Designer (ribbon, dialoghi, barra di stato, comandi) |
-| `spread-sheets-designer-react` | `@mescius/spread-sheets-designer-react` | wrapper React `<Designer>` (props ufficiali) + UMD script-tag |
-| `spread-sheets-designer-resources-en` | `@mescius/spread-sheets-designer-resources-en` | stringhe UI inglesi (import a effetto collaterale) |
-| `spread-sheets-resources-it` | *(nessun pacchetto ufficiale)* | cultura `it-it` + stringhe UI del core italiano (import a effetto collaterale, docs/MIGRATION.md § 7) |
+| `@opensheets/spread-sheets` | `spread-sheets` | core: modello, storage rado, renderer canvas, motore di formule (494 built-in), eventi, undo |
+| `@opensheets/spread-sheets-react` | `spread-sheets-react` | wrapper `<SpreadSheets>`, `<Worksheet>`, `<Column>` (props ufficiali) + UMD script-tag |
+| `@opensheets/spread-sheets-io` | `spread-sheets-io` | plugin di import/export XLSX / CSV / SSJSON |
+| `@opensheets/spread-sheets-barcode` | `spread-sheets-barcode` | formule `BC_*` per codici a barre + tipi di cella (EAN/UPC/QR/…) |
+| `@opensheets/spread-sheets-charts` | `spread-sheets-charts` | superficie dell'add-in dei grafici (anche il core disegna i grafici) |
+| `@opensheets/spread-sheets-shapes` | `spread-sheets-shapes` | superficie dell'add-in delle forme (anche il core disegna le forme) |
+| `@opensheets/spread-sheets-print` | `spread-sheets-print` | modello di impaginazione/stampa + anteprima |
+| `@opensheets/spread-sheets-pdf` | `spread-sheets-pdf` | `savePDF` con sottoinsiemi TrueType incorporati |
+| `@opensheets/spread-sheets-languagepackages` | `spread-sheets-languagepackages` | risorse di localizzazione/formule |
+| `@opensheets/spread-sheets-ganttsheet` | `spread-sheets-ganttsheet` | add-in del foglio Gantt |
+| `@opensheets/spread-sheets-pivot-addon` | `spread-sheets-pivot-addon` | motore pivot + superficie dell'add-in del pannello dei campi |
+| `@opensheets/spread-sheets-reportsheet-addon` | `spread-sheets-reportsheet-addon` | add-in del foglio report |
+| `@opensheets/spread-sheets-slicers` | `spread-sheets-slicers` | superficie dell'add-in slicer + timeline |
+| `@opensheets/spread-sheets-tablesheet` | `spread-sheets-tablesheet` | add-in `GC.Data` TableSheet |
+| `@opensheets/spread-sheets-designer` | `spread-sheets-designer` | componente Designer (ribbon, dialoghi, barra di stato, comandi) |
+| `@opensheets/spread-sheets-designer-react` | `spread-sheets-designer-react` | wrapper React `<Designer>` (props ufficiali) + UMD script-tag |
+| `@opensheets/spread-sheets-designer-resources-en` | `spread-sheets-designer-resources-en` | stringhe UI inglesi (import a effetto collaterale) |
+| `@opensheets/spread-sheets-resources-it` | *(nessun pacchetto ufficiale)* | cultura `it-it` + stringhe UI del core italiano (import a effetto collaterale, docs/MIGRATION.md § 7) |
 
 ## Prestazioni
 
@@ -216,17 +216,17 @@ L'animazione è un'esecuzione reale su un clone fresco di questo repository (Lin
 `pnpm test` 85 s e `pnpm lint` 31 s.
 
 1. **Prerequisiti** — Node.js 20.19 o più recente e pnpm 10 (`corepack enable` fornisce pnpm).
-2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
+2. **Clone** (usa l’URL di clone di questo repository) — `git clone "<repository-url>" opensheets && cd opensheets`
 3. **Installazione** — `pnpm install` installa i 27 progetti del workspace (pacchetti, app, esempi).
 4. **Build** — `pnpm build` compila ogni pacchetto con tsup (bundle ESM, CommonJS, UMD/script-tag, `.d.ts`,
    CSS dei temi) e le app/esempi con Vite.
 5. **Test** — `pnpm test` esegue le suite Vitest di ogni pacchetto (circa 3.700 test: 2.982 nel core, 351 nel
    Designer, 255 test di conformità dei tipi in `packages/compat`, ...); `pnpm lint` esegue ESLint sull'intero workspace.
-6. **Copertura API** — `pnpm coverage:api` confronta la nostra superficie pubblica con il `gc.spread.sheets.d.ts`
-   ufficiale (207/207 classi, 1796/1796 metodi, 252/252 enum).
+6. **Copertura API** — `pnpm coverage:api` confronta la nostra superficie pubblica con le dichiarazioni pubbliche del core di riferimento
+   (207/207 classi, 1796/1796 metodi, 252/252 enum).
 7. **Esegui** — `pnpm --filter vite-designer dev` (o `vite-core`, `vite-react`) avvia un'app di esempio.
 8. **Opzionale: drop-in check** — `pnpm setup:compare` scarica Chromium per Playwright, poi
-   `pnpm dropin:check -- --pack` impacca i pacchetti in tarball, li installa con i nomi ufficiali `@mescius/*`
+   `pnpm dropin:check -- --pack` impacca i pacchetti in tarball, li installa con i nomi originali dei pacchetti di riferimento
    in app usa-e-getta e verifica che si compilino e rendano.
 
 ## Sviluppo
@@ -315,6 +315,4 @@ dell'API pubblica). Tutte le icone e i glifi sono disegni vettoriali nostri. Ved
 
 ## Licenza
 
-[MIT](LICENSE) — vedi il `LICENSE.md` distribuito con ogni pacchetto. SpreadJS è un marchio di
-GrapeCity International dba MESCIUS; OpenSheets è un'implementazione indipendente e non è
-affiliata a MESCIUS né da essa approvata.
+[MIT](LICENSE) — vedi il `LICENSE.md` distribuito con ogni pacchetto. Progetto indipendente, non affiliato ad alcun fornitore.

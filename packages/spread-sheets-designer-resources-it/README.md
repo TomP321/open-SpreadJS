@@ -4,8 +4,8 @@ Italian (it-IT) ribbon labels, dialog text and command titles for the OpenSheets
 component — our own translation, using the terminology of the Italian Microsoft Excel UI
 (Home, Inserisci, Layout di pagina, Formule, Dati, Revisione, Visualizza, Impostazioni, ...).
 
-The official SpreadJS product ships resource packages for several languages but no Italian
-one, so this package has no `@mescius` twin and needs no npm alias: add it directly.
+The reference component ships resource packages for several languages but no Italian
+one, so this package has no reference counterpart and needs no npm alias: add it directly.
 
 Importing the package registers the resources onto the designer; it must be loaded **after**
 the designer package and **before** the `Designer` is created, so labels measured or cached at

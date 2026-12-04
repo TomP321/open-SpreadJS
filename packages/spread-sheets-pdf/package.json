@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-pdf",
   "version": "0.1.1",
-  "description": "OpenSheets PDF export add-in for the spreadsheet workbook, drop-in for the SpreadJS pdf add-in.",
+  "description": "OpenSheets PDF export add-in for the spreadsheet workbook, drop-in for the reference component's pdf add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.pdf.cjs",
   "module": "./dist/gc.spread.sheets.pdf.esm.js",

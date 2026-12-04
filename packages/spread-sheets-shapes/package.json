@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-shapes",
   "version": "0.1.1",
-  "description": "OpenSheets Auto Shapes add-in for the spreadsheet workbook, drop-in for the SpreadJS shapes add-in.",
+  "description": "OpenSheets Auto Shapes add-in for the spreadsheet workbook, drop-in for the reference component's shapes add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.shapes.cjs",
   "module": "./dist/gc.spread.sheets.shapes.esm.js",

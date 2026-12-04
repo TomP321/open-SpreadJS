@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-pivot-addon",
   "version": "0.1.1",
-  "description": "OpenSheets pivot tables add-in for the spreadsheet workbook, drop-in for the SpreadJS pivot-addon add-in.",
+  "description": "OpenSheets pivot tables add-in for the spreadsheet workbook, drop-in for the reference component's pivot-addon add-in.",
   "type": "module",
   "main": "./dist/gc.spread.pivot.pivottables.cjs",
   "module": "./dist/gc.spread.pivot.pivottables.esm.js",

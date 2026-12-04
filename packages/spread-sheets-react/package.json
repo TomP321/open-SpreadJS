@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-react",
   "version": "0.1.1",
-  "description": "React wrapper components for the OpenSheets spreadsheet, drop-in for the SpreadJS React wrapper.",
+  "description": "React wrapper components for the OpenSheets spreadsheet, drop-in for the reference component's React wrapper.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

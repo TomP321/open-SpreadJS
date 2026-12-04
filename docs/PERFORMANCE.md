@@ -3,7 +3,7 @@
 Measured 2026-11-18 on this development machine (Linux, headless Chromium via Playwright;
 Node build; single task at a time — the paired Designer suite was not running during these
 measurements). Our numbers are the production `dist` builds from `pnpm -r build`. The
-comparison side is the official SpreadJS 19.2.5 **trial** package, loaded as an opaque
+comparison side is the reference **trial** package (19.2.5), loaded as an opaque
 black-box bundle (never inspected).
 
 ## Runtime benchmark (ours vs the official trial)
@@ -303,7 +303,7 @@ opened — only their byte sizes. The official trial bundles additionally carry
 licence/watermark code; the official CSS files embed raster sprite images, which our
 vector-drawn UI does not need.
 
-| File | @opensheets (bytes / gzip) | @mescius trial (bytes / gzip) |
+| File | @opensheets (bytes / gzip) | reference trial (bytes / gzip) |
 | --- | ---: | ---: |
 | Core all-in browser bundle (`*.all.min.js`) | 2,281,282 / 558,512 | 6,184,504 / 1,856,832 |
 | Core ESM build (`*.esm.js`, unminified) | 3,915,608 / 740,862 | n/a (per-module files) |

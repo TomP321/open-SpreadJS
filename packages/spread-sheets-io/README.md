@@ -1,22 +1,24 @@
 # @opensheets/spread-sheets-io
 
-Optional IO plugin for OpenSheets, with the public SpreadJS 19.2.5 import/export API.
+Optional IO plugin for OpenSheets, with the reference component’s public import/export API (19.2.5).
 The implementation is partial; see the M7a section in [STATUS.md](../../docs/STATUS.md).
 
 Use the same package names in application code through npm aliases:
 
+Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0"
   }
 }
 ```
 
 ```js
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-io';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-io';
 
 const spread = new GC.Spread.Sheets.Workbook(document.getElementById('spread'));
 spread.import(file, () => {}, console.error, {
@@ -47,7 +49,7 @@ implementation is independent and uses MIT-licensed `fflate` for ZIP compression
 | `dist/gc.spread.sheets.io.umd.js` | browser script tag; uses the global `GC` (AMD/CommonJS aware) |
 | `dist/gc.spread.sheets.io.d.ts` / `.d.cts` | type declarations |
 
-The plugin resolves the core through the `@mescius/spread-sheets` name, which the drop-in
+The plugin resolves the core through the reference core package name, which the drop-in
 alias above provides (peer dependency).
 
 Licence: MIT (see `LICENSE.md`). Third-party notices: `THIRD_PARTY_NOTICES.md`.

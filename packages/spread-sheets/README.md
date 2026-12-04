@@ -1,7 +1,7 @@
 # @opensheets/spread-sheets
 
 A canvas-rendered JavaScript spreadsheet for web applications that follows the public API
-shape of SpreadJS 19 (`GC.Spread.Sheets.*`). Written in TypeScript from public type
+shape of the reference component (version 19.x) (`GC.Spread.Sheets.*`). Written in TypeScript from public type
 declarations and public documentation.
 
 ## Install
@@ -12,8 +12,10 @@ npm install @opensheets/spread-sheets
 
 Drop-in for an application written against the official package (npm alias, no code changes):
 
+Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
-{ "dependencies": { "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0" } }
+{ "dependencies": { "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0" } }
 ```
 
 ## Use

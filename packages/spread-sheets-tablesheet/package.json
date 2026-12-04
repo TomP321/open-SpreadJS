@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-tablesheet",
   "version": "0.1.1",
-  "description": "OpenSheets table sheet add-in for the spreadsheet workbook, drop-in for the SpreadJS tablesheet add-in.",
+  "description": "OpenSheets table sheet add-in for the spreadsheet workbook, drop-in for the reference component's tablesheet add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.tablesheet.cjs",
   "module": "./dist/gc.spread.sheets.tablesheet.esm.js",

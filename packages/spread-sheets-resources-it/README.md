@@ -7,12 +7,14 @@ menus (cells, rows, columns, sheet tabs, tables, slicers, pivot), the filter and
 sort menus, the comment/threaded-comment UI, the pivot/TableSheet/scenario/DataChart
 panels, the status bar and sheet-list labels.
 
-Drop-in alias for `@mescius/spread-sheets-resources-it` (the official product has
+Optional alias using a reference-style Italian resources package name (the official product has
 no Italian resources package; this package follows the same load model as its
 `-ja`/`-ko`/`-zh` packages):
 
+Replace the placeholder with your chosen reference-style package name, or install the OpenSheets package directly. Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
-"@mescius/spread-sheets-resources-it": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+"<chosen Italian resources package name>": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
 ```
 
 ## Use
@@ -21,16 +23,16 @@ Import it after the core and before creating the workbook (ESM/CJS), or load the
 script-tag file after the core script:
 
 ```ts
-import GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-resources-it';
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook(document.getElementById('sheet-host')!);
 ```
 
 ```html
-<script src="@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="@mescius/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script src="@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="@opensheets/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 

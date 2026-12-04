@@ -1,14 +1,14 @@
 # OpenSheets examples
 
-Minimal runnable applications showing the drop-in switch from SpreadJS 19.x —
-each imports only the official `@mescius/*` names; OpenSheets is installed
+Minimal runnable applications showing the drop-in switch from reference component 19.x —
+each imports only the original reference package names; OpenSheets is installed
 underneath via npm aliases ([docs/MIGRATION.md](../docs/MIGRATION.md)).
 
 | Example | Shape | Shows |
 | --- | --- | --- |
 | [`vite-core`](vite-core) | plain Vite + TypeScript | `new GC.Spread.Sheets.Workbook(host)`, formulas, formats, styles, events |
-| [`vite-react`](vite-react) | React + `@mescius/spread-sheets-react` | `<SpreadSheets><Worksheet dataSource><Column/>` official props |
-| [`vite-designer`](vite-designer) | `@mescius/spread-sheets-designer` | the full Designer with seeded workbook + English resources |
+| [`vite-react`](vite-react) | React + the reference `spread-sheets-react` package | `<SpreadSheets><Worksheet dataSource><Column/>` official props |
+| [`vite-designer`](vite-designer) | the reference `spread-sheets-designer` package | the full Designer with seeded workbook + English resources |
 | [`script-tag-umd`](script-tag-umd) | `<script>` tags, no bundler | `window.GC`, IO add-in (XLSX import/export), chart |
 
 Inside this workspace the aliased names are `link:` specs onto the workspace

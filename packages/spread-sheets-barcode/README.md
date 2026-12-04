@@ -1,7 +1,7 @@
 # @opensheets/spread-sheets-barcode
 
 Barcode (`BC_*`) formula add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room,
-drop-in replacement for the SpreadJS barcode plugin `@mescius/spread-sheets-barcode`.
+drop-in replacement for the reference `spread-sheets-barcode` plugin.
 
 The core keeps the `BC_*` formula layer dormant (a core-only install evaluates `=BC_QRCODE("x")`
 as `#NAME?`, exactly like the official trial without its barcode add-on). Installing this
@@ -11,11 +11,13 @@ core it finds, once and idempotently.
 
 ## Install (drop-in recipe)
 
+Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0"
   }
 }
 ```
@@ -25,8 +27,8 @@ core it finds, once and idempotently.
 Bundler (ESM or CommonJS) — importing the package is the registration:
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-barcode';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-barcode';
 
 const sheet = new GC.Spread.Sheets.Workbook(host).getActiveSheet();
 sheet.setFormula(0, 0, '=BC_QRCODE("https://opensheets.dev")');
@@ -35,8 +37,8 @@ sheet.setFormula(0, 0, '=BC_QRCODE("https://opensheets.dev")');
 Script tags — official file names, official order (core first, this add-in after it):
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-barcode/dist/gc.spread.sheets.barcode.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-barcode/dist/gc.spread.sheets.barcode.min.js"></script>
 ```
 
 ## Files
@@ -49,7 +51,7 @@ Script tags — official file names, official order (core first, this add-in aft
 
 The registration hook this package calls (`GC.Spread.Sheets._registerBarcodeFunctions`) is an
 internal handshake between OpenSheets packages, deliberately non-enumerable and undeclared in
-the core's public typings, so the core's public surface stays identical to the SpreadJS API
+the core's public typings, so the core's public surface stays identical to the reference component’s API
 contract.
 
 ## License

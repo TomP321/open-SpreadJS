@@ -1,18 +1,20 @@
 # example: vite-react — OpenSheets in a React app (official wrapper props)
 
 React application using `<SpreadSheets>`, `<Worksheet>` and `<Column>` from
-`@mescius/spread-sheets-react` — the exact props of the official wrapper
-(`gc.spread.sheets.react.d.ts` contract). Nothing in the source mentions
+the reference `spread-sheets-react` package — the exact props of the official wrapper
+(public React declarations contract). Nothing in the source mentions
 OpenSheets; the alias does the switch — see
 [docs/MIGRATION.md](../../docs/MIGRATION.md).
 
 ## In your own app (registry install)
 
+Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }

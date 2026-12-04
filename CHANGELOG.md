@@ -77,7 +77,7 @@ from our own catalog).
 ## 0.1.0 (stable) — 2026-12-01
 
 Stable release. Same drop-in story as the RCs: every package replaces its
-`@mescius/spread-sheets*` 19.2.5 counterpart through npm aliases, with the same public
+reference counterpart (19.2.5) through npm aliases, with the same public
 `GC` API, export shapes and stylesheet file names. What changed since RC4 is the
 TASK 131–145 hardening sweep — every one of those items was measured against the
 official trial through the public API only (black-box, both sides driven by the same
@@ -267,8 +267,8 @@ official and fixed, each with its own test:
 
 ## 0.1.0 — 2026-11-27
 
-First release. Each package is a drop-in replacement for its `@mescius/spread-sheets*`
-19.2.5 counterpart through npm aliases (see README), with the same public `GC` API,
+First release. Each package is a drop-in replacement for the corresponding reference package
+(version 19.2.5) through npm aliases (see README), with the same public `GC` API,
 export shapes and stylesheet file names. Release candidate 3 was tagged 2026-11-23
 (`debb2e7`, squash of tasks F85–F100); RC4 closed the remaining gaps (tasks F101–F130,
 docs/STATUS.md TASK 101–130).
@@ -457,7 +457,7 @@ Fixes
 - `@opensheets/spread-sheets-designer-resources-en` — English UI resources.
 - Tooling: `pnpm coverage:api` (API-surface report against the official declarations:
   207/207 classes, 1796/1796 methods, 252/252 enums, 1369/1369 declarations),
-  `pnpm dropin:check` (installs packed tarballs under the `@mescius` aliases and runs
+  `pnpm dropin:check` (installs packed tarballs under the reference-name aliases and runs
   five sample apps), `apps/compare` + `apps/designer-compare` black-box pixel/behaviour
   gates against the official trial, the 1373-case formula oracle.
 

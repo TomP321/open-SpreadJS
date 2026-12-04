@@ -1,4 +1,4 @@
-# SpreadJS-compatible Designer (M6a; M6b incomplete)
+# Reference-compatible Designer (M6a; M6b incomplete)
 
 ## TASK 18 — the 5 pre-existing failing designer paired specs (2026-11-12)
 
@@ -662,7 +662,7 @@ Black-box Playwright gates in `apps/designer-compare/test` (run with
   file button, group boxes/labels, and every Home control's label, enabled state and box are compared
   within 1px.
 - Ribbon pixels: content gate **0.075%** masked (gate 0.5%), excluding icon boxes by the icon rule and
-  the trial-only "SpreadJS Designer License" tab. Recorded icon boxes are also compared for size and
+  the trial-only Designer license tab. Recorded icon boxes are also compared for size and
   position.
 - File backstage: category/rail layout, title start, back button and pixel gate **0.365%** (gate
   0.5%). Excluded masks: icons and the generated blank-workbook preview.
@@ -755,7 +755,7 @@ read from the official bundles.
 | `Create Cell Template...` | **the trial opens no dialog in this build** (only the menu stays up) | — |
 | `Row Height...` / `Column Width...` | `Row Height` / `Column Width`: current size prefilled | 231×122 / 244×122 |
 | `Headers...` | `Header Cells`: tabs Row Header / Column Header over ForeColor, BackColor, BorderLeft/Right/Top/Bottom, DiagonalUp/Down, BorderRadius (`0 0 0 0`), Font, Formatter, HAlign, VAlign, TextIndent, Locked, WordWrap, ShrinkToFit, Vertical Text, Value | 738×717 |
-| `Table ▸ Convert to Range` | Confirm box: title `SpreadJS Designer`, `Do you want to convert the table to a normal range ?`, OK / Cancel (only OK converts; values and styles are kept) | — |
+| `Table ▸ Convert to Range` | Confirm box: title showing the reference Designer name, `Do you want to convert the table to a normal range ?`, OK / Cancel (only OK converts; values and styles are kept) | — |
 | `Outline Column...` | `Outline Column`: Show Indicator, Show Image, Custom Indicator Image, Show CheckBox, Max Level | 377×189 |
 
 **Paste Options icon row** (`{group}` in every clipboard context): six buttons with 24×24 icons and
@@ -812,7 +812,7 @@ Range keep-all and Insert-Copied-Cells semantics).
   unqualified `[Column]` structured reference, now parsed and resolved to the table that contains
   the formula cell.
 - `Table ▸ Convert to Range` first asks `Do you want to convert the table to a normal range ?`
-  (title `SpreadJS Designer`, OK/Cancel) and only on OK removes the table, keeping values and
+  (title showing the reference Designer name, OK/Cancel) and only on OK removes the table, keeping values and
   styles (`tables.remove(name, keepAll)`).
 - `Insert Copied Cells ▸ Shift Cells Down/Right` shifts only the copied rectangle's column/row
   band and pastes content + formatting; the target cell must be outside a table (the trial

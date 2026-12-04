@@ -1,8 +1,7 @@
 # @opensheets/spread-sheets-shapes
 
 Auto Shapes add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-shapes` (script file
-`gc.spread.sheets.shapes.min.js`).
+replacement for the reference `spread-sheets-shapes` add-in (matching script-tag entry point).
 
 OpenSheets' core implements the auto-shape layer (`worksheet.shapes`) itself, so — exactly like the
 official add-in after it is loaded — importing or script-tagging this package makes
@@ -15,22 +14,24 @@ and the package adds no public API of its own: everything lives under the docume
 
 An application that used the official add-ins switches all of them at once:
 
+Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
+    "<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
+    "<existing spread-sheets-charts package name>": "npm:@opensheets/spread-sheets-charts@^0.1.0",
+    "<existing spread-sheets-shapes package name>": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
+    "<existing spread-sheets-print package name>": "npm:@opensheets/spread-sheets-print@^0.1.0",
+    "<existing spread-sheets-pdf package name>": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
+    "<existing spread-sheets-languagepackages package name>": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
+    "<existing spread-sheets-ganttsheet package name>": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
+    "<existing spread-sheets-pivot-addon package name>": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
+    "<existing spread-sheets-reportsheet-addon package name>": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
+    "<existing spread-sheets-slicers package name>": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
+    "<existing spread-sheets-tablesheet package name>": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
   }
 }
 ```
@@ -40,8 +41,8 @@ An application that used the official add-ins switches all of them at once:
 Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-shapes';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-shapes';
 
 const sheet = new GC.Spread.Sheets.Workbook(host).getActiveSheet();
 sheet.shapes.add('Box', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
@@ -50,8 +51,8 @@ sheet.shapes.add('Box', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 50, 50,
 Script tags — official file names, official order (core first, this add-in after it):
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js"></script>
 ```
 
 ## Files

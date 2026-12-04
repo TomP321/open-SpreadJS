@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-io",
   "version": "0.1.1",
-  "description": "OpenSheets import/export (IO) plugin for the spreadsheet workbook, drop-in for the SpreadJS IO plugin.",
+  "description": "OpenSheets import/export (IO) plugin for the spreadsheet workbook, drop-in for the reference component's IO plugin.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.io.cjs",
   "module": "./dist/gc.spread.sheets.io.esm.js",

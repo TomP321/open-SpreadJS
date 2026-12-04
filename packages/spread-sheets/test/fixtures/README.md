@@ -1,4 +1,4 @@
-These ssjson fixtures are public `Workbook.toJSON()` results from SpreadJS 19.2.5 executed as an opaque reference in Chromium. No vendor JavaScript or CSS was inspected.
+These ssjson fixtures are public `Workbook.toJSON()` results from the reference component (19.2.5) executed as an opaque reference in Chromium. No vendor JavaScript or CSS was inspected.
 
 Regenerate from the repository root after building the core:
 
