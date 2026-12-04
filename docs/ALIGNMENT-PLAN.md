@@ -1223,6 +1223,26 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
 - DEP-04: riprovare su Node 24 con jsdom latest; è ammesso uno shim di AMBIENTE in un setup file di Vitest che ripristini il default
   del browser per `font-family`, senza toccare l'asserzione di `task136-clipboard`. Se lo shim non basta, resta `[!]`.
 
+### B9 – Decisioni prese durante le tracce (2026-12-04)
+- Il core è diviso fra due tracce: `core` (radice di `lib/`, `calc/`, `pivot/`, `data/`, `report/`, `tablesheet/`) e `core2`
+  (`lib/features/`, `lib/datacharts/`, `lib/gantt/`, `lib/pdf/`). La traccia `altri` è conclusa e integrata (merge `61dfc9d`, gate
+  completi verdi): STD-07 e STD-09 chiusi per I/O, add-on, risorse e compat.
+- STD-04, externals: `react`, `react-dom`, `antd`, `dayjs` e i loro subpath sono esterni nei formati ESM e CJS. Il bundle
+  script-tag (IIFE) del Designer resta autosufficiente, con React/antd/dayjs inclusi: React 19 non pubblica build UMD e chi usa lo
+  script tag non può fornire i peer come globali (eccezione motivata). Gli scenari script-tag del drop-in non cambiano.
+- STD-04, typecheck (DECISIONE DI GATE): `skipLibCheck: true` solo nei `tsconfig.json` dei workspace che importano antd
+  (`spread-sheets-designer`, `-designer-react`, `-react` se serve, `apps/playground`, `apps/designer-compare`, `examples/vite-designer`,
+  `examples/vite-react`). Motivo: TS2430 dentro `@rc-component/image/es/PreviewGroup.d.ts`, presente in tutte le versioni ammesse dal
+  range di antd 6 e anche in antd 5; non correggibile da noi senza patchare tipi installati. `tsconfig.base.json` resta
+  `skipLibCheck: false`; core, compat, I/O e add-on restano col controllo completo. Il nostro codice resta `strict`.
+- STD-04, test: `task130-designer-a11y` «dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby» si riscrive
+  per ruolo + nome accessibile (antd `Modal` espone sempre `aria-modal` e `aria-labelledby`); voce nel test ledger. Per
+  `task128-file-ui` può cambiare solo il modo di raggiungere il controllo, non le asserzioni su valori e callback.
+- Le voci di changelog delle tracce stanno in `docs/alignment/<traccia>-changelog.md`; le porta nel `CHANGELOG.md` il supervisore
+  (STD-12 e integrazione).
+- CFG-05: l'ESM pubblicato NON è pre-minificato (la minificazione la fa il bundler del consumer): il primo tentativo, con ESM
+  minificato, rompeva i consumer Vite (`ReferenceError` a runtime) ed è stato fermato dal gate drop-in.
+
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
 - Quale template/versione create-riskapp-app e configurazione condivisa è autorizzata per il workspace multipacchetto? Sensei non esporta preset.
