@@ -83,3 +83,11 @@
   del campione Font rappresentano i dati del formato cella, non il tema React
   (B5). Le altre sei schede e i popup colore/gradiente condivisi saranno
   migrati per famiglia, senza modificare il frame pivot assegnato a designer3.
+
+- STD-05 (tranche 5), `lib/dialogs/FormatDialog.tsx`: le coordinate SVG dei
+  campioni linea, pattern, glyph e hotspot, il canvas del campione testo e i
+  colori effettivi dei bordi, della palette, dei pattern e dei gradienti
+  rappresentano dati/anteprime del workbook, non la skin dei controlli (B5).
+  La geometria del contenitore, la selezione/hover della gallery, i glifi UI e
+  il chrome dei menu e delle finestre seguono invece i token del provider.
+  Il textarea tecnico nascosto conserva la precedente eccezione.

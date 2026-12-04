@@ -350,8 +350,9 @@ function paletteColor(gc: GCRoot, name: string): string {
 }
 
 export function PaletteGrid({ gc, onPick, onNoColor, onMoreColors }: { gc: GCRoot; onPick: (name: string) => void; onNoColor?: () => void; onMoreColors?: () => void }): React.ReactElement {
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className="gc-num-palette" role="listbox" aria-label={T('color2', 'Color:')}>
+    <div className="gc-num-palette" style={surfaceStyle} role="listbox" aria-label={T('color2', 'Color:')}>
       {/* TASK 149 (probe-official20/21, ex/fc-border color-nocolor): the trial's color dropdown groups
        * its swatches under "Theme Colors" / "Standard Colors" captions and ends with a "No Color"
        * button and a "More Colors..." button (font and border pickers verified). */}
@@ -598,21 +599,16 @@ function PreviewTextCanvas(): React.ReactElement {
 }
 
 function RadiusApplyIcon({ mode }: { mode: string }): React.ReactElement {
-  // Trial icons (measured): None = pale grey dashed 3x3 grid; All = four blue outlined rounded
-  // cells (no fill); Outer = blue rounded square with a pale dashed grey cross (drawn from scratch).
+  const { token } = theme.useToken();
+  // Grid and rounding glyphs use the active consumer accent and border colors.
   if (mode === 'all')
-    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{[[0.5, 0.5], [7.5, 0.5], [0.5, 7.5], [7.5, 7.5]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="2" fill="none" stroke="#8fb6e2" strokeWidth="1" />)}</svg>;
+    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{[[0.5, 0.5], [7.5, 0.5], [0.5, 7.5], [7.5, 7.5]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="2" fill="none" stroke={token.colorPrimary} strokeWidth="1" />)}</svg>;
   if (mode === 'outer')
-    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="4" fill="none" stroke="#85b0dc" strokeWidth="1" /><line x1="7.5" y1="2.5" x2="7.5" y2="11.5" stroke="#c8d0d8" strokeWidth="1" strokeDasharray="3 1" /><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke="#c8d0d8" strokeWidth="1" strokeDasharray="3 1" /></svg>;
-  return gridIcon(14, [1.5, 7.5, 13.5], { outer: { stroke: '#d0d0d0', dash: '3 1' }, cross: { stroke: '#d0d0d0', dash: '3 1' } });
+    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="4" fill="none" stroke={token.colorPrimary} strokeWidth="1" /><line x1="7.5" y1="2.5" x2="7.5" y2="11.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /></svg>;
+  return gridIcon(14, [1.5, 7.5, 13.5], { outer: { stroke: token.colorBorder, dash: '3 1' }, cross: { stroke: token.colorBorder, dash: '3 1' } });
 }
 
-/* Preset/line-button glyphs re-measured from the trial dialog pixels (2026-11-17): the preset
- * glyph is a 27px 3x3 grid (crisp 1px lines at centers 0.5/13.5/26.5, dash "3 1", #a8a8a8;
- * solid #367fc9 where the preset applies; disabled states use #e5e5e5 grid + #c2d8ef blue).
- * The small line-button glyph is the same grid at 15px extent (centers 1.5/8.5/15.5 in a 16px
- * box so the 45/26px buttons center it on integer device pixels) with a solid 1px blue line at
- * the button's edge. */
+/* Own grid glyphs: stroke geometry conveys the selected border edges. */
 function gridIcon(width: number, at: number[], lines: { outer: { stroke: string; dash?: string }; cross: { stroke: string; dash?: string } }, extra?: React.ReactNode): React.ReactElement {
   const [a0, a1, a2] = at;
   const line = (x1: number, y1: number, x2: number, y2: number, style: { stroke: string; dash?: string }, key: string): React.ReactElement =>
@@ -627,8 +623,9 @@ function gridIcon(width: number, at: number[], lines: { outer: { stroke: string;
 }
 
 function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; disabled?: boolean }): React.ReactElement {
-  const gray = disabled ? '#e5e5e5' : '#a8a8a8';
-  const blue = disabled ? '#c2d8ef' : '#367fc9';
+  const { token } = theme.useToken();
+  const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
+  const blue = disabled ? token.colorTextDisabled : token.colorPrimary;
   const dashed = { stroke: gray, dash: '3 1' };
   const outer = kind === 'outline' ? { stroke: blue } : dashed;
   const cross = kind === 'inside' ? { stroke: blue } : dashed;
@@ -636,9 +633,10 @@ function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; d
 }
 
 function EdgeButtonIcon({ edge, disabled }: { edge: string; active: boolean; disabled?: boolean }): React.ReactElement {
-  // 15px dashed grid + solid 1px blue accent on the edge the button applies (trial-measured).
-  const gray = disabled ? '#e5e5e5' : '#a8a8a8';
-  const blue = disabled ? '#c2d8ef' : '#367fc9';
+  // Dashed grid and consumer accent on the edge the button applies.
+  const { token } = theme.useToken();
+  const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
+  const blue = disabled ? token.colorTextDisabled : token.colorPrimary;
   const grid = { outer: { stroke: gray, dash: '3 1' }, cross: { stroke: gray, dash: '3 1' } };
   const accent = (x1: number, y1: number, x2: number, y2: number): React.ReactElement =>
     <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={blue} strokeWidth={1} />;
@@ -708,35 +706,39 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
         <ColorDropdown className="gc-bd-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'borderColor', 'Color:')} onChange={(v) => edit({ color: v })} />
       </fieldset>
       <div className="gc-bd-presets-area">
-        <fieldset className="gc-bd-line-group gc-bd-presets-group"><legend>{fmt(designer, 'presets', 'Presets')}</legend></fieldset>
-        <div className="gc-bd-presets">
-          {(['none', 'outline', 'inside'] as const).map((preset) => (
-            <div key={preset} className="gc-bd-preset-item">
-              <Button size="small" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></Button>
-              <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
+        <fieldset className="gc-bd-line-group gc-bd-presets-group"><legend>{fmt(designer, 'presets', 'Presets')}</legend>
+          <div className="gc-bd-presets">
+            {(['none', 'outline', 'inside'] as const).map((preset) => (
+              <div key={preset} className="gc-bd-preset-item">
+                <Button size="small" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></Button>
+                <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="gc-bd-line-group gc-bd-line-fieldset"><legend>{fmt(designer, 'line', 'Line')}</legend>
+          <div className="gc-bd-preview-row">
+            <div className="gc-bd-small-buttons">
+              {/* TASK 149 (it enum, formatCells/Bordo): the trial's edge-button accessible names are dialog
+               * resources (the five lower buttons already resolve them) — `?lang=it` translates these three too. */}
+              {([['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']] as [BorderEdge, string][]).map(([edge, label]) => (
+                <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, label)} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'hInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'hInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'hInside' && !multi} /></Button>
+              ))}
             </div>
-          ))}
-        </div>
-        <fieldset className="gc-bd-line-group gc-bd-line-fieldset"><legend>{fmt(designer, 'line', 'Line')}</legend></fieldset>
-        <div className="gc-bd-small-buttons">
-          {/* TASK 149 (it enum, formatCells/Bordo): the trial's edge-button accessible names are dialog
-           * resources (the five lower buttons already resolve them) — `?lang=it` translates these three too. */}
-          {([['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']] as [BorderEdge, string][]).map(([edge, label], i) => (
-            <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, label)} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'hInside' && !multi) ? ' disabled' : ''}`} style={{ top: i * 42 }} onClick={() => { if (edge !== 'hInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'hInside' && !multi} /></Button>
-          ))}
-        </div>
-        <div className="gc-bd-preview-wrap"><BorderPreviewSvg gc={gc} state={state} onToggle={toggle} /><PreviewTextCanvas /></div>
-        <div className="gc-bd-bottom-buttons">
-          {([['diagonalUp', 6], ['left', 56], ['vInside', 136], ['right', 206], ['diagonalDown', 236]] as [BorderEdge, number][]).map(([edge, left]) => (
-            <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, EDGE_NAMES[edge])} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'vInside' && !multi) ? ' disabled' : ''}`} style={{ left }} onClick={() => { if (edge !== 'vInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'vInside' && !multi} /></Button>
-          ))}
-        </div>
+            <div className="gc-bd-preview-wrap"><BorderPreviewSvg gc={gc} state={state} onToggle={toggle} /><PreviewTextCanvas /></div>
+          </div>
+          <div className="gc-bd-bottom-buttons">
+            {(['diagonalUp', 'left', 'vInside', 'right', 'diagonalDown'] as const).map((edge) => (
+              <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, EDGE_NAMES[edge])} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'vInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'vInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'vInside' && !multi} /></Button>
+            ))}
+          </div>
+        </fieldset>
       </div>
       <fieldset className="gc-bd-radius-group"><legend>{T('radius', 'Radius')}</legend>
         <div className="gc-bd-radius-apply-label">{T('applyTo', 'Apply to')}</div>
         <div className="gc-bd-radius-apply">
-          {(['none', 'all', 'outer'] as const).map((mode, i) => (
-            <div key={mode} className="gc-bd-radius-item" style={{ left: 7 + i * 44 }}>
+          {(['none', 'all', 'outer'] as const).map((mode) => (
+            <div key={mode} className="gc-bd-radius-item">
               <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')} type={state.radiusMode === mode ? "primary" : "default"} aria-pressed={state.radiusMode === mode} className={`gc-bd-radius-button${state.radiusMode === mode ? ' checked' : ''}`} onClick={() => edit({ radiusMode: mode })}>
                 <RadiusApplyIcon mode={mode} />
               </Button>
@@ -745,24 +747,26 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
           ))}
         </div>
         <div className="gc-bd-radius-corner-label">{T('corner', 'Corner')}</div>
-        {([0, 1, 2, 3] as const).map((index) => (
-          <div key={index} className={`gc-bd-corner gc-bd-corner-${index}`}>
-            <span className={`gc-bd-corner-icon gc-bd-corner-icon-${index}`} />
-            <span className="gc-bd-corner-editor">
-              <AntInput size="small" className="gc-bd-corner-input" aria-label={T(['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'][index], `${['Top left', 'Top right', 'Bottom left', 'Bottom right'][index]} radius`)} value={state.corners[index]} onChange={(event) => {
-                const value = Math.max(0, Math.round(Number(event.target.value) || 0));
-                const corners = state.linked ? state.corners.map(() => value) : state.corners.map((c, i) => (i === index ? value : c));
-                edit({ corners, radiusTouched: true });
-              }} />
-              <span className="gc-bd-corner-spin">
-                <Button size="small" htmlType="button" aria-label={T('increase', 'Increase')} onClick={() => { const step = (v: number) => { const corners = state.linked ? state.corners.map(() => v + 1) : state.corners.map((c, i) => (i === index ? c + 1 : c)); edit({ corners }); }; step(state.corners[index]); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></Button>
-                <Button size="small" htmlType="button" aria-label={T('decrease', 'Decrease')} onClick={() => { const corners = state.linked ? state.corners.map((c) => Math.max(0, c - 1)) : state.corners.map((c, i) => (i === index ? Math.max(0, c - 1) : c)); edit({ corners }); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 5.5 0.5 0.5h8z" /></svg></Button>
+        <div className="gc-bd-corners">
+          {([0, 1, 2, 3] as const).map((index) => (
+            <div key={index} className={`gc-bd-corner gc-bd-corner-${index}`}>
+              <span className={`gc-bd-corner-icon gc-bd-corner-icon-${index}`} />
+              <span className="gc-bd-corner-editor">
+                <AntInput size="small" className="gc-bd-corner-input" aria-label={T(['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'][index], `${['Top left', 'Top right', 'Bottom left', 'Bottom right'][index]} radius`)} value={state.corners[index]} onChange={(event) => {
+                  const value = Math.max(0, Math.round(Number(event.target.value) || 0));
+                  const corners = state.linked ? state.corners.map(() => value) : state.corners.map((c, i) => (i === index ? value : c));
+                  edit({ corners, radiusTouched: true });
+                }} />
+                <span className="gc-bd-corner-spin">
+                  <Button size="small" htmlType="button" aria-label={T('increase', 'Increase')} onClick={() => { const step = (v: number) => { const corners = state.linked ? state.corners.map(() => v + 1) : state.corners.map((c, i) => (i === index ? c + 1 : c)); edit({ corners }); }; step(state.corners[index]); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></Button>
+                  <Button size="small" htmlType="button" aria-label={T('decrease', 'Decrease')} onClick={() => { const corners = state.linked ? state.corners.map((c) => Math.max(0, c - 1)) : state.corners.map((c, i) => (i === index ? Math.max(0, c - 1) : c)); edit({ corners }); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 5.5 0.5 0.5h8z" /></svg></Button>
+                </span>
               </span>
-            </span>
-          </div>
-        ))}
+            </div>
+          ))}
+        </div>
         <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={state.linked ? fmt(designer, 'unlinkRadius', 'Unlink corner radius values') : fmt(designer, 'linkRadius', 'Link corner radius values')} type={state.linked ? "primary" : "default"} aria-pressed={state.linked} className={`gc-bd-radius-link${state.linked ? ' checked' : ''}`} onClick={() => edit({ linked: !state.linked })}>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M4.5 3.5H3a2 2 0 0 0 0 5h1.5M7.5 3.5H9a2 2 0 0 1 0 5H7.5" fill="none" stroke="#242424" strokeWidth="1.1" /></svg>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M4.5 3.5H3a2 2 0 0 0 0 5h1.5M7.5 3.5H9a2 2 0 0 1 0 5H7.5" fill="none" stroke="currentColor" strokeWidth="1.1" /></svg>
         </Button>
       </fieldset>
       <div className="gc-bd-note">{fmt(designer, 'borderNote', 'The selected border style can be applied by clicking the presets, preview diagram, or the buttons above.')}</div>
@@ -826,7 +830,7 @@ function PatternPreview({ type, fg, bg, width, height }: { type: number | undefi
     }
   };
   return (
-    <svg width={width} height={height} aria-hidden="true">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <defs>{patternDef()}</defs>
       <rect width={width} height={height} fill={bg} />
       {type ? <rect width={width} height={height} fill={`url(#${id})`} /> : null}
@@ -847,28 +851,36 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
   const fillGradient = (v: string) => edit({ bg: v, patternType: undefined, ...clearGradient });
   return (
     <div className="gc-format-fill-layout">
-      <div className="gc-fill-lbl gc-fill-lbl-bg">{fmt(designer, 'backColor', 'Background Color:')}</div>
-      <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null, patternType: undefined, ...clearGradient })}>{T('noColor', 'No Color')}</Button>
-      <div className="gc-fill-palette">
-        {PALETTE_ROWS.map((row, rowIndex) => (
-          <React.Fragment key={rowIndex}>
-            {rowIndex === 1 || rowIndex === PALETTE_ROWS.length - 1 ? <div className="gc-num-palette-space" /> : null}
-            <div className="gc-num-palette-row">
-              {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => fillGradient(name)} />)}
-            </div>
-          </React.Fragment>
-        ))}
-      </div>
-      <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('fillEffect', 'Fill Effect...')} className="gc-fill-effect-button" onClick={() => setEffectOpen(true)}>{T('fillEffect', 'Fill Effect...')}</Button>
-      <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('moreColors', 'More Colors...')} className="gc-fill-morecolors-button" onClick={() => setMoreOpen(true)}>{T('moreColors', 'More Colors...')}</Button>
-      <div className="gc-fill-lbl gc-fill-lbl-patcol">{fmt(designer, 'patternColor', 'Pattern Color:')}</div>
-      <ColorDropdown className="gc-fill-patcol-dd" gc={gc} designer={designer} value={state.patternColor} ariaLabel={fmt(designer, 'patternColor', 'Pattern Color:')} onChange={(v) => edit({ patternColor: v })} />
-      <div className="gc-fill-lbl gc-fill-lbl-patstyle">{fmt(designer, 'patternStyle', 'Pattern Style:')}</div>
-      <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v, ...clearGradient })} />
+      <Flex wrap align="start" gap="middle">
+        <Flex vertical gap="small" className="gc-fill-column">
+          <div className="gc-fill-lbl gc-fill-lbl-bg">{fmt(designer, 'backColor', 'Background Color:')}</div>
+          <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null, patternType: undefined, ...clearGradient })}>{T('noColor', 'No Color')}</Button>
+          <div className="gc-fill-palette">
+            {PALETTE_ROWS.map((row, rowIndex) => (
+              <React.Fragment key={rowIndex}>
+                {rowIndex === 1 || rowIndex === PALETTE_ROWS.length - 1 ? <div className="gc-num-palette-space" /> : null}
+                <div className="gc-num-palette-row">
+                  {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => fillGradient(name)} />)}
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+          <Flex wrap gap="small">
+            <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('fillEffect', 'Fill Effect...')} className="gc-fill-effect-button" onClick={() => setEffectOpen(true)}>{T('fillEffect', 'Fill Effect...')}</Button>
+            <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('moreColors', 'More Colors...')} className="gc-fill-morecolors-button" onClick={() => setMoreOpen(true)}>{T('moreColors', 'More Colors...')}</Button>
+          </Flex>
+        </Flex>
+        <Flex vertical gap="small" className="gc-fill-column">
+          <div className="gc-fill-lbl gc-fill-lbl-patcol">{fmt(designer, 'patternColor', 'Pattern Color:')}</div>
+          <ColorDropdown className="gc-fill-patcol-dd" gc={gc} designer={designer} value={state.patternColor} ariaLabel={fmt(designer, 'patternColor', 'Pattern Color:')} onChange={(v) => edit({ patternColor: v })} />
+          <div className="gc-fill-lbl gc-fill-lbl-patstyle">{fmt(designer, 'patternStyle', 'Pattern Style:')}</div>
+          <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v, ...clearGradient })} />
+        </Flex>
+      </Flex>
       <fieldset className="gc-fill-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend>
         <div className="gc-fill-sample-box">
           {state.gradient && state.gradientState
-            ? <div style={{ width: '100%', height: 60, background: gradientCss((name) => paletteColor(gc, name), state.gradientState!) }} />
+            ? <div style={{ width: '100%', height: '100%', background: gradientCss((name) => paletteColor(gc, name), state.gradientState!) }} />
             : <PatternPreview type={state.patternType} fg={patternForeground} bg={background} width={600} height={60} />}
         </div>
       </fieldset>
@@ -890,9 +902,10 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
 function FillPatternCombo({ value, patternColor, backgroundColor, onChange }: { value: number | undefined; patternColor: string; backgroundColor: string; onChange: (v: number | undefined) => void }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const current = PATTERN_STYLES.find((item) => item.type === value);
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
     <Dropdown open={open} onOpenChange={setOpen} trigger={['click']} destroyOnHidden
-      popupRender={() => <Flex vertical className="gc-fill-patstyle-popup" role="listbox" aria-label={T('patternStyle', 'Pattern Style:')}>
+      popupRender={() => <Flex vertical className="gc-fill-patstyle-popup" style={surfaceStyle} role="listbox" aria-label={T('patternStyle', 'Pattern Style:')}>
         {PATTERN_STYLES.map((item) => (
           <Button size="small" key={item.type} role="option" aria-selected={value === item.type} title={T(uiKey(item.name), item.name)}
             type={value === item.type ? 'primary' : 'default'} onClick={() => { onChange(item.type); setOpen(false); }}>
@@ -919,20 +932,22 @@ function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [hex, setHex] = useState(/^#[0-9a-f]{6}$/i.test(initial) ? initial : '#000000');
+  const { token } = theme.useToken();
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <Modal open destroyOnHidden centered width={340} title={T('colors', 'Colors')}
+    <Modal open destroyOnHidden centered width={token.controlHeight * 12} style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }} title={T('colors', 'Colors')}
       getContainer={false} keyboard={false} closable={false} scrollLock={false}
       focusable={{ trap: false, focusTriggerAfterClose: false }} mask={{ closable: true }}
       zIndex={2100} onCancel={onClose} footer={[
         <Button key="ok" type="primary" onClick={() => onPick(hex)}>{okText}</Button>,
         <Button key="cancel" onClick={onClose}>{cancelText}</Button>,
       ]}>
-      <Flex vertical gap="middle">
+      <Flex vertical gap="middle" style={surfaceStyle}>
         <div className="gc-num-palette-row">{STANDARD_COLORS.map((name) => <div key={name} role="option" aria-label={name} title={name} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => onPick(name)} />)}</div>
         <Flex align="center" gap="small">
           <span>{T('hex', 'Hex:')}</span>
           <AntInput size="small" aria-label={T('hexColor', 'Hex color')} value={hex} onChange={(event) => setHex(event.target.value)} />
-          <span className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, hex), minWidth: 24 }} />
+          <span className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, hex), minWidth: token.controlHeightSM }} />
         </Flex>
       </Flex>
     </Modal>
@@ -951,9 +966,11 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [fill, setFill] = useState<GradientState>(initial);
+  const { token } = theme.useToken();
+  const surfaceStyle = useDialogSurfaceStyle();
   const resolve = (name: string): string => paletteColor(gc, name);
   return (
-    <Modal open destroyOnHidden centered width={520} title={T('fillEffect2', 'Fill Effect')}
+    <Modal open destroyOnHidden centered width={token.controlHeight * 17} style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }} title={T('fillEffect2', 'Fill Effect')}
       getContainer={false} keyboard={false} scrollLock={false}
       focusable={{ trap: false, focusTriggerAfterClose: false }} mask={{ closable: true }}
       closable={{ 'aria-label': T('close', 'Close') }} zIndex={2100} onCancel={onClose}
@@ -965,7 +982,7 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
           { key: 'gradient', label: T('gradient', 'Gradient') },
           { key: 'color', label: T('gradientTabColor', 'Color'), disabled: true },
         ]} />
-        <div className="gc-fill-effect-body">
+        <div className="gc-fill-effect-body" style={surfaceStyle}>
           <CustomRadioGroup className="gc-fill-effect-colors">
             <TemplateRadio checked={false} disabled onSelect={() => undefined} label={T('oneColor', 'One color')} />
             <TemplateRadio checked onSelect={() => undefined} label={T('twoColor', 'Two color')} />
@@ -1363,7 +1380,7 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
   const [active, setActive] = useState(initialIndex);
   const tab = tabs[active] ?? tabs[0];
   const surfaceStyle = useDialogSurfaceStyle();
-  const flow = ['number', 'alignment', 'font', 'protection'].includes(tab.key);
+  const flow = ['number', 'alignment', 'font', 'protection', 'border', 'fill'].includes(tab.key);
   return (
     <div className={`gc-format-dialog-content gc-format-tab-${tab.key}${flow ? ' gc-format-flow' : ''}`} style={flow ? surfaceStyle : undefined}>
       <FormatTabStrip active={tab.key} items={tabs.map((item) => ({

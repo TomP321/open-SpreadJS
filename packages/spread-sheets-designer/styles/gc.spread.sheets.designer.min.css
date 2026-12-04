@@ -647,9 +647,6 @@
 .gc-format-font-family { width: 160px; }
 .gc-format-font-style, .gc-format-font-size, .gc-format-font-underline { width: 120px; margin-left: 8px; }
 .gc-format-font-preview { width: 220px; height: 100px; border: 1px solid #d1d1d1; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.gc-format-border-preset { min-width: 62px; }
-.gc-format-fill-tab { gap: 8px; }
-.gc-format-fill-preview { width: 180px; height: 80px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
 .gc-format-protection-note { color: #555; max-width: 520px; padding-top: 8px; }
 
 /* Toolbar mode ----------------------------------------------------------- */
@@ -965,12 +962,8 @@
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button { width: 82.2px; height: 29.7px; font-size: 13.3333px; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { width: 80px; }
 .gc-format-dialog-content { width: 666px; height: 490px; padding-left: 8px; box-sizing: border-box; position: relative; }
-/* Legacy Border preview compositing (until its layout is migrated). */
-.gc-bd-note,
-.gc-bd-radius-text,
-.gc-bd-radius-apply-label,
-.gc-bd-radius-corner-label,
-.gc-bd-corner-editor { transform: translateZ(0); }
+
+
 .gc-format-tab-bar { flex: 0 0 auto; align-items: center; }
 .gc-format-tab-content { width: 650px; height: 404px; margin-top: 10px; position: relative; }
 .gc-format-mask-content { margin-top: 0; height: 447.7px; }
@@ -990,7 +983,7 @@
 .gc-format-number-row .gc-format-code-input { width: 300px; }
 .gc-format-custom-list { max-height: 280px; overflow: auto; border: 1px solid #d1d1d1; }
 .gc-format-description { position: absolute; left: 20px; top: 409px; width: 620px; padding: 0; font-size: 12px; line-height: 14px; white-space: normal; }
-.gc-format-align-left, .gc-format-font-left, .gc-format-border-layout, .gc-format-fill-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout, .gc-format-cell-button-layout { width: 280px; display: flex; flex-direction: column; gap: 7px; }
+.gc-format-align-left, .gc-format-font-left, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout, .gc-format-cell-button-layout { width: 280px; display: flex; flex-direction: column; gap: 7px; }
 .gc-format-field { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .gc-format-field .gc-dialog-label { min-width: 70px; }
 .gc-format-align-select, .gc-format-direction-select { width: 150px; height: 24px; }
@@ -1000,13 +993,10 @@
 .gc-format-font-style, .gc-format-font-size, .gc-format-font-underline { width: 120px; height: 24px; }
 .gc-format-color { width: 80px; height: 24px; padding: 0; }
 .gc-format-font-preview { width: 240px; height: 110px; border: 1px solid #d1d1d1; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.gc-format-border-layout, .gc-format-fill-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout { width: 380px; padding: 8px 10px; }
+.gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout { width: 380px; padding: 8px 10px; }
 .gc-format-line-style { width: 160px; height: 24px; }
-.gc-format-border-buttons { display: flex; gap: 8px; }
-.gc-format-border-preset { width: 80px; height: 26px; }
-.gc-format-fill-color, .gc-format-pattern-color { width: 120px; height: 24px; padding: 0; }
 .gc-format-pattern-select { width: 160px; height: 24px; }
-.gc-format-fill-preview, .gc-format-button-preview { width: 180px; height: 80px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
+.gc-format-button-preview { width: 180px; height: 80px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
 .gc-format-cell-button-layout { flex-direction: row; gap: 40px; width: 100%; }
 .gc-format-padding-input { width: 80px; height: 24px; }
 .gc-format-decoration-select, .gc-format-decoration-style, .gc-format-mask-type { width: 160px; height: 24px; }
@@ -2054,106 +2044,100 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * dialog coordinates minus the (24,85) tab-content origin (F35 convention), matching the
  * black-box dumps in .probe/t43/. */
 
-/* ---- shared palette + color dropdown ---- */
-.gc-num-palette { width: 180px; }
-.gc-num-palette-row { display: flex; gap: 4px; height: 18px; align-items: flex-start; }
-.gc-num-palette-swatch { width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #d1d1d1; cursor: default; }
-.gc-num-palette-swatch:hover { outline: 1px solid #242424; }
-.gc-num-palette-space { height: 12px; }
+/* Format Cells palette: workbook colors are swatch data; the surrounding UI follows the provider. */
+.gc-num-palette {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap);
+  width: calc(var(--sjs-dialog-control-height) * 8); max-width: 100%;
+}
+.gc-num-palette-row {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--sjs-dialog-column-gap);
+}
+.gc-num-palette-swatch {
+  min-width: 0; aspect-ratio: 1; box-sizing: border-box;
+  border: 1px solid var(--sjs-color-stroke); cursor: pointer;
+}
+.gc-num-palette-swatch:hover { outline: 1px solid var(--sjs-color-stroke-selected); }
+.gc-num-palette-space { height: var(--sjs-dialog-container-gap); }
 .gc-num-colordd { position: absolute; box-sizing: border-box; height: 24px; }
-.gc-num-colordd-swatch { flex: 1; height: 16px; border: 1px solid #a0a0a0; box-sizing: border-box; }
+.gc-num-colordd-swatch {
+  flex: 1; height: var(--sjs-dialog-control-height-sm); border: 1px solid var(--sjs-color-stroke); box-sizing: border-box;
+}
 
 .gc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---- Border tab ---- */
-.gc-format-border-layout { width: 650px; height: 319.4px; position: absolute; left: 10px; top: 0; }
-.gc-bd-group { position: absolute; left: 2px; top: -1px; width: 151px; height: 231px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; } /* -1px: the trial's fieldset caption row sits 1px higher (legend ink 87 vs our 88 at top:0) */
-.gc-bd-group legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-line-label { position: absolute; left: 11px; top: 28px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-style-grid { position: absolute; left: 10px; top: 48px; width: 129px; height: 119px; box-sizing: border-box; border: 1px solid #d1d1d1; display: flex; }
-.gc-bd-style-col { width: 60px; }
-.gc-bd-style { width: 60px; height: 16px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: default; border: 1px solid transparent; }
-.gc-bd-style.selected { border-color: #808080; }
-.gc-bd-style-none { font-size: 12px; line-height: 14px; color: #242424; } /* trial shows a plain text label, no box */
-.gc-bd-color-label { position: absolute; left: 11px; top: 171px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-color-dd { left: 11px; top: 191px; width: 129px; }
-.gc-bd-presets-area { position: absolute; left: 172px; top: 0; width: 286px; height: 285px; }
-.gc-bd-line-group { position: absolute; left: 0; width: 286px; height: 26px; box-sizing: border-box; border: 0; border-top: 1px solid #d1d1d1; margin: 0; padding: 0; }
-.gc-bd-line-group legend { padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-presets-group { top: 0; }
-.gc-bd-line-fieldset { top: 92px; }
-.gc-bd-presets { position: absolute; left: 0; top: 27px; width: 286px; height: 66px; display: flex; }
-.gc-bd-preset-item { flex: 1; text-align: center; }
-.gc-bd-preset  { width: 45px; height: 45px; margin-left: 15px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-
-.gc-bd-preset-label { width: 45px; margin-left: 10px; font-size: 12px; line-height: 14px; color: #242424; text-align: center; }
-.gc-bd-small  { position: absolute; width: 26px; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.gc-bd-small-buttons { position: absolute; left: 6px; top: 125px; width: 26px; height: 110px; }
-.gc-bd-preview-wrap { position: absolute; left: 48px; top: 122px; width: 182px; height: 92px; box-sizing: border-box; border: 1px solid #000; display: flex; align-items: center; justify-content: center; }
-.gc-bd-preview { display: block; }
-.gc-bd-preview-text { position: absolute; left: 11px; top: 11px; pointer-events: none; }
-.gc-bd-hotspot { cursor: default; }
-.gc-bd-bottom-buttons { position: absolute; left: 0; top: 251px; width: 286px; height: 26px; }
-.gc-bd-radius-group { position: absolute; left: 480px; top: -1px; width: 150px; height: 237px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; } /* -1px: same legend-row offset as .gc-bd-group (trial label 178 vs our 179) */
-.gc-bd-radius-group legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-radius-apply-label { position: absolute; left: 11px; top: 28px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-radius-apply { position: absolute; left: 7px; top: 59px; width: 138px; height: 46px; }
-.gc-bd-radius-item { position: absolute; left: 7px; width: 36px; height: 46px; }
-.gc-bd-radius-item:nth-child(2) { left: 51px; }
-.gc-bd-radius-item:nth-child(3) { left: 95px; }
-.gc-bd-radius-button  { position: absolute; left: 4px; top: 0; width: 28px; height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.gc-bd-radius-text { position: absolute; left: 0; top: 32px; width: 36px; text-align: center; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-radius-corner-label { position: absolute; left: 11px; top: 120px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-bd-corner { position: absolute; width: 58px; height: 24px; box-sizing: border-box; }
-.gc-bd-corner .gc-bd-corner-icon { position: absolute; width: 8px; height: 8px; top: 8px; }
-.gc-bd-corner-icon { border: 1px solid #9e9e9e; }
-.gc-bd-corner-icon-0 { left: 0; border-right: 0; border-bottom: 0; }
-.gc-bd-corner-icon-1 { right: 0; border-left: 0; border-bottom: 0; }
-.gc-bd-corner-icon-2 { left: 0; border-right: 0; border-top: 0; }
-.gc-bd-corner-icon-3 { right: 0; border-left: 0; border-top: 0; }
-.gc-bd-corner:nth-child(5) { left: 6px; top: 152px; }
-.gc-bd-corner:nth-child(6) { left: 86px; top: 152px; }
-.gc-bd-corner:nth-child(7) { left: 6px; top: 184px; }
-.gc-bd-corner:nth-child(8) { left: 86px; top: 184px; }
-.gc-bd-corner-editor  { position: absolute; left: 10px; top: 0; width: 46px; height: 24px; box-sizing: border-box; display: flex; }
-.gc-bd-corner-input  { flex: 1; width: auto; min-width: 0; height: 22px; box-sizing: border-box; padding: 0 0 0 10px; }
-.gc-bd-corner-spin  { flex: 0 0 14px; display: flex; flex-direction: column; }
-.gc-bd-corner-spin button  { flex: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
-.gc-bd-corner-spin button svg  { width: 6px; height: 4px; }
-.gc-bd-radius-link  { position: absolute; left: 66px; top: 171px; width: 18px; height: 18px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; z-index: 2; }
-.gc-bd-note { position: absolute; left: 0; top: 305px; width: 630px; font-size: 12px; line-height: 14px; color: #242424; font-family: Arial, 'Liberation Sans', 'Helvetica Neue', Helvetica, sans-serif; }
-
-/* ---- Fill tab ---- */
-.gc-format-fill-layout { width: 650px; height: 435px; position: absolute; left: 10px; top: 0; }
-.gc-fill-lbl { position: absolute; font-size: 12px; line-height: 14px; height: 14px; color: #242424; }
-.gc-fill-lbl-bg { left: 20px; top: 10px; width: 188px; }
-.gc-fill-lbl-patcol { left: 348px; top: 10px; width: 190px; }
-.gc-fill-lbl-patstyle { left: 348px; top: 58px; width: 190px; }
-.gc-fill-nocolor  { position: absolute; left: 18px; top: 29px; width: 93px; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.gc-fill-palette { position: absolute; left: 22px; top: 64px; width: 182px; }
-.gc-fill-effect-button  { position: absolute; left: 20px; top: 227px; width: 91px; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.gc-fill-morecolors-button  { position: absolute; left: 115px; top: 227px; width: 91px; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.gc-fill-patcol-dd { left: 348px; top: 24px; width: 190px; }
-.gc-fill-patstyle { position: absolute; left: 348px; top: 72px; width: 190px; height: 24px; box-sizing: border-box; }
-.gc-fill-patstyle-popup { max-height: 240px; overflow-y: auto; }
-.gc-fill-sample { position: absolute; left: 12px; top: 325px; width: 612px; height: 95px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; }
-.gc-fill-sample legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-fill-sample-box { margin: 9px 12px 0; height: 60px; box-sizing: border-box; }
-
-/* Trial tab-content heights differ per tab; the shell stays fixed. */
-.gc-format-tab-border .gc-format-tab-content { height: 319.4px; }
-.gc-format-tab-fill .gc-format-tab-content { height: 435px; }
-
-
-/* Chromium offsets a fieldset's content box by its legend; these groups position children
- * in dialog coordinates (trial-faithful), so their legends leave the flow. */
-/* The trial (a default fieldset+legend) draws the group's top border through the vertical middle
-   of the legend caption (y+6), with the caption text at the box top. Our fieldset's legend is
-   absolutely positioned (so the padding box — the reference for the group's absolutely positioned
-   widgets — stays aligned), and the caption-row border is drawn as a separate 1px line. */
-.gc-bd-group, .gc-bd-radius-group { border-top-color: transparent; }
-.gc-bd-group::before, .gc-bd-radius-group::before { content: ''; position: absolute; top: 5px; left: 4px; right: -1px; height: 1px; background: #d1d1d1; }
-.gc-bd-group > legend, .gc-bd-radius-group > legend { position: absolute; top: 0; left: -2px; background: #fff; padding: 0 4px; }
+/* Format Cells Border and Fill: wrap groups rather than positioning controls in dialog coordinates. */
+.gc-format-border-layout {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sjs-dialog-gap);
+}
+.gc-bd-group, .gc-bd-radius-group, .gc-bd-presets-area {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0; max-width: 100%;
+}
+.gc-bd-presets-area { flex-basis: calc(var(--sjs-dialog-control-height) * 9); }
+.gc-bd-group, .gc-bd-radius-group, .gc-bd-presets-area, .gc-bd-line-group {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap);
+}
+.gc-bd-style-grid {
+  display: flex; gap: var(--sjs-dialog-column-gap); border: 1px solid var(--sjs-color-stroke);
+  padding: var(--sjs-dialog-column-gap); border-radius: var(--sjs-border-radius-m);
+}
+.gc-bd-style-col { flex: 1; min-width: 0; }
+.gc-bd-style {
+  min-height: var(--sjs-dialog-control-height-sm); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: 1px solid transparent; border-radius: var(--sjs-border-radius-m);
+}
+.gc-bd-style svg { max-width: 100%; }
+.gc-bd-style:hover { background: var(--sjs-color-background-hover); }
+.gc-bd-style.selected { border-color: var(--sjs-color-stroke-selected); background: var(--sjs-color-background-selected); }
+.gc-bd-presets, .gc-bd-radius-apply, .gc-bd-bottom-buttons {
+  display: flex; flex-wrap: wrap; align-items: start; gap: var(--sjs-dialog-container-gap);
+}
+.gc-bd-preset-item, .gc-bd-radius-item {
+  display: flex; flex-direction: column; align-items: center; min-width: 0;
+  gap: var(--sjs-dialog-column-gap); overflow-wrap: anywhere; text-align: center;
+}
+.gc-bd-preset { height: auto; min-height: var(--sjs-dialog-control-height); }
+.gc-bd-preset.disabled, .gc-bd-small.disabled { cursor: not-allowed; color: var(--sjs-color-foreground-disabled); }
+.gc-bd-preview-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sjs-dialog-container-gap);
+}
+.gc-bd-small-buttons { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); }
+.gc-bd-preview-wrap {
+  display: grid; place-items: center; flex: 1 1 auto; min-width: 0;
+  padding: var(--sjs-dialog-container-gap); border: 1px solid var(--sjs-color-stroke);
+}
+.gc-bd-preview, .gc-bd-preview-text { grid-area: 1 / 1; display: block; max-width: 100%; height: auto; }
+.gc-bd-preview-text { pointer-events: none; }
+.gc-bd-hotspot { cursor: pointer; }
+.gc-bd-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sjs-dialog-container-gap); }
+.gc-bd-corner, .gc-bd-corner-editor { display: flex; min-width: 0; align-items: center; }
+.gc-bd-corner { gap: var(--sjs-dialog-column-gap); }
+.gc-bd-corner-icon { flex: 0 0 var(--sjs-dialog-container-gap); aspect-ratio: 1; border: 1px solid var(--sjs-color-stroke); }
+.gc-bd-corner-icon-0 { border-right: 0; border-bottom: 0; }
+.gc-bd-corner-icon-1 { border-left: 0; border-bottom: 0; }
+.gc-bd-corner-icon-2 { border-right: 0; border-top: 0; }
+.gc-bd-corner-icon-3 { border-left: 0; border-top: 0; }
+.gc-bd-corner-input { flex: 1; min-width: 0; }
+.gc-bd-corner-spin { display: flex; flex-direction: column; flex: 0 0 var(--sjs-dialog-control-height-sm); }
+.gc-bd-corner-spin button {
+  padding: 0; min-width: 0; height: calc(var(--sjs-dialog-control-height-sm) / 2);
+  display: flex; align-items: center; justify-content: center;
+}
+.gc-bd-corner-spin button svg { fill: currentColor; }
+.gc-bd-radius-link { align-self: center; }
+.gc-bd-note { flex-basis: 100%; overflow-wrap: anywhere; }
+.gc-format-fill-layout { display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); }
+.gc-fill-column { flex: 1 1 calc(var(--sjs-dialog-control-height) * 9); min-width: 0; max-width: 100%; }
+.gc-fill-palette { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); max-width: calc(var(--sjs-dialog-control-height) * 9); }
+.gc-fill-nocolor { align-self: start; }
+.gc-fill-patstyle, .gc-fill-patstyle svg { max-width: 100%; }
+.gc-fill-patstyle-popup {
+  max-height: calc(var(--sjs-dialog-control-height) * 8); overflow-y: auto;
+  background: var(--sjs-color-background); box-shadow: var(--sjs-shadow-4);
+  border-radius: var(--sjs-border-radius-m); padding: var(--sjs-dialog-container-gap);
+}
+.gc-fill-sample-box { height: calc(var(--sjs-dialog-control-height) * 2); }
+.gc-fill-sample-box svg { display: block; width: 100%; height: 100%; }
 
 /* TASK 55 — Conditional Formatting flyout pass 2. Trial measurements (LIVE DOM probe,
    .probe/t55/tmp-measure-official2.mjs): menu 185.72x324, 4px padding; rows 5x40, then
@@ -3288,26 +3272,26 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-pause { position: absolute; top: 74px; right: 16px; width: 83px; }
 
 /* TASK 111 */
-/* Format Cells > Fill > "Fill Effect..." dialog — the trial's 503x597 layout: title bar,
-   Gradient/Color tab strip, radio column (One color, Two color [default], Preset — only the
-   Two color row is enabled), Color 1 / Color 2 dropdowns, Shading styles group (6 radios),
-   Variants (4 drawn tiles), Sample preview and OK/Cancel in the footer. */
-.gc-fill-effect-body { position: relative; min-height: 440px; overflow: auto; }
-.gc-fill-effect-colors { position: absolute; left: 33px; top: 36px; width: 120px; }
-.gc-fill-effect-c1 { position: absolute; left: 185px; top: 32px; }
-.gc-fill-effect-c2 { position: absolute; left: 185px; top: 70px; }
-.gc-fe-c1-label, .gc-fe-c2-label { position: static !important; margin-bottom: 3px; }
-.gc-fill-effect-body .gc-num-colordd { width: 140px; }
-.gc-fe-shading { position: absolute; left: 34px; top: 250px; width: 130px; height: 160px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 8px 8px; }
-.gc-fe-shading legend, .gc-fe-variants legend, .gc-fe-sample legend { font-size: 12px; color: #242424; padding: 0 4px; }
-.gc-fe-variants { position: absolute; left: 174px; top: 250px; width: 166px; height: 165px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 9px 8px; display: grid; grid-template-columns: 59px 59px; grid-auto-rows: 66px; gap: 10px 6px; justify-content: space-between; align-content: start; }
-.gc-fe-variants legend { margin-left: 4px; }
-.gc-fe-variant { width: 59px; height: 66px; border: 1px solid #777; cursor: pointer; box-sizing: border-box; }
-.gc-fe-variant.selected { outline: 2px solid #00b050; outline-offset: -1px; }
-.gc-fe-sample { position: absolute; left: 354px; top: 250px; width: 110px; height: 165px; box-sizing: border-box; border: 1px solid #d1d1d1; margin: 0; padding: 2px 13px 8px; }
-.gc-fe-sample-box { width: 82px; height: 82px; border: 1px solid #777; box-sizing: border-box; margin-top: 2px; }
+/* Fill Effect: theme-driven fields and responsive preview groups. */
+.gc-fill-effect-body {
+  display: flex; flex-wrap: wrap; align-items: start; gap: var(--sjs-dialog-gap);
+  padding-block: var(--sjs-dialog-padding);
+}
+.gc-fill-effect-colors, .gc-fill-effect-c1, .gc-fill-effect-c2, .gc-fe-shading, .gc-fe-variants, .gc-fe-sample {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0; max-width: 100%;
+}
+.gc-fill-effect-c1, .gc-fill-effect-c2 { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); }
+.gc-fill-effect-body .gc-num-label, .gc-fill-effect-body .gc-num-colordd { position: static; width: auto; height: auto; color: inherit; font: inherit; }
+.gc-fill-effect-body fieldset {
+  margin: 0; padding: var(--sjs-dialog-padding); min-width: 0;
+  border: 1px solid var(--sjs-color-stroke); border-radius: var(--sjs-border-radius-m);
+}
+.gc-fill-effect-body legend { color: inherit; padding-inline: var(--sjs-dialog-column-gap); }
+.gc-fe-variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sjs-dialog-container-gap); }
+.gc-fe-variant, .gc-fe-sample-box { aspect-ratio: 1; border: 1px solid var(--sjs-color-stroke); }
+.gc-fe-variant { cursor: pointer; }
+.gc-fe-variant.selected { outline: 2px solid var(--sjs-color-stroke-selected); outline-offset: -1px; }
 
-/* TASK 111 */
 /* TASK 111 (2): Spread Settings groups whose right column is a plain list draw as ONE
    full-width box (the legend rule spans the tab) with the columns top-aligned — trial
    behaviour in the ScrollBars / Tab Strip / Clipboard tabs. */
@@ -3876,12 +3860,13 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-fontsize-arrow::after { border-left-width: 3px; border-right-width: 3px; border-top: 4px solid #888888; }
 
 /* TASK 149 */
-/* Format Cells color dropdown (official-measured): 22px group captions and 24px footer rows
-   ("No Color" — a 12px white box with a grey frame, our own drawing — and "More Colors..."). */
-.gc-num-palette-group { height: 22px; line-height: 22px; font-size: 12px; color: #242424; }
-.gc-num-dd-nocolor, .gc-num-dd-morecolors  { display: flex; align-items: center; height: 24px; }
-.gc-num-dd-nocolor-icon { display: inline-block; width: 12px; height: 12px; margin-right: 8px; box-sizing: border-box; border: 1px solid #7a7a7a; background: #fff; }
-.gc-num-dd-morecolors-icon { margin-right: 8px; }
+/* Palette captions and actions inherit the palette surface tokens. */
+.gc-num-palette-group { font-weight: 600; }
+.gc-num-dd-nocolor, .gc-num-dd-morecolors { display: flex; align-items: center; }
+.gc-num-dd-nocolor-icon {
+  display: inline-block; width: var(--sjs-dialog-padding); aspect-ratio: 1;
+  border: 1px solid var(--sjs-color-stroke); background: transparent;
+}
 
 /* TASK 151 (contact-sheet measure, DPR1): the trial renders the Shape Format group
  * split-button thumbnails (Group / Align / Bring Forward / Send Backward) as 24px glyph
@@ -4117,15 +4102,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * domp/diff measured 166x36 + a 164x34 sibling): white sheet, 1px #767676, black ink, never visible. */
 .gc-designer-dialog .gc-parked-clipboard-editor { color: #000; background: #ffffff; border: 1px solid #767676; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-parked-clipboard-editor { color: #000; }
-/* Fill tab swatches: 1px #808080 rest ring; the trial's hover paints an orange ring + white/dark halo. */
-.gc-num-palette [role=option] { border: 1px solid #808080; box-sizing: border-box; }
-.gc-num-palette [role=option]:hover { border-color: #f58447; box-shadow: 0 0 0 1px #ffffff, 0 0 0 2px #242424; }
-.gc-designer-container[data-theme="dark"] .gc-num-palette [role=option]:hover { box-shadow: 0 0 0 1px #ffffff, 0 0 0 2px #242424; }
-/* The trial's No Color button: transparent field, 11px ink, pointer cursor (measured tab4). */
-.gc-fill-no-color { background: transparent; border: 0; color: #242424; font-size: 11px; cursor: pointer; padding: 0; }
-.gc-fill-no-color:hover { background: #f5f5f5; }
-.gc-designer-container[data-theme="dark"] .gc-fill-no-color { color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-fill-no-color:hover { background: #3d3d3d; }
+
 
 /* TASK 152 (round 2, continued) — measured layout of the dialogs TASK 148 left unprobed.
  * All numbers from `.probe/t152/batt-official-light-1400.json` (groups fcTabs/extras) and the
@@ -4145,19 +4122,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * trial's 114/134). Re-assert the absolute placement; the existing offsets are already trial-correct
  * (container origin (13.5, 85.7)). */
 .gc-designer-container[data-theme="dark"] .gc-dialog-list-item.selected:hover { background: #3d3d3d; }
-/* Border tab: the line-style cells are 60x16 radio cells — black plate + 1px #ffffff hairline
- * (Thin uses a #000000 plate line), ink #242424, cursor auto; the None cell inverts to a white
- * plate with the "None" word in black and cursor default (measured `fcTabs.tab3`). */
-.gc-bd-style { width: 60px; height: 16px; box-sizing: border-box; background: #000; border: 1px solid #fff; color: #242424; cursor: auto; }
-.gc-bd-style[data-line="6"] { border-color: #000; }
-.gc-bd-style-none { background: #fff; border: 1px solid #fff; color: #000; cursor: default; }
-.gc-bd-style:hover { background: #f5f5f5; }
-.gc-bd-style.selected { background: #ebebeb; }
-/* Border preset buttons: white plate, 1px #d1d1d1, pointer; the 28px corner presets keep the
- * trial's 13.3333px font-size and sit at x=521/565/609. */
-.gc-designer-dialog [class*=gc-bd-preset], .gc-bd-side-btn { cursor: pointer; }
-/* Fill tab palette (measured tab4): No Color 93.2x26 @42,114; swatches 14x14 on an 18px x pitch
- * starting x=44; row ys 149/179/197/215/233/251 with the theme/tint split at +30. */
+
+
 /* Insert Function: the trial's category/function galleries are plain divs (the rows carry
  * role=option); ours added listbox roles that the battery reported as extra controls. */
 /* Dark hover on the shared list rows and the CF rule rows (round-1 CSS covered the chart dialog

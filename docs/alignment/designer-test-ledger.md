@@ -415,3 +415,14 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   loro aggiornamento senza rimontare gli editor o modificare valori e binding;
   confermano anche l'anteprima numerica e l'azione Locked. Nessun test
   preesistente modificato. La verifica jsdom non misura geometrie browser.
+
+### STD-05 — tranche 5 (Format Cells: Border, Fill, popup colore/gradiente)
+
+- `test/format-layout-theme.test.ts`: aggiunte tre prove DOM. Border verifica
+  token, colore del glifo Outline, identità e valore dell'editor raggio dopo
+  cambio tema e payload del preset; Fill verifica i token nel popup portaled
+  e il valore applicativo Accent 1; Fill Effect verifica il cambio tema con
+  scelta Vertical in corso, senza commit fino a OK. Esteso l'helper di render
+  con un token opzionale colorPrimary usato solo dalla nuova prova Border.
+  Nessuna asserzione, soglia, interazione o fixture di comportamento già
+  esistente modificata. Le verifiche jsdom non misurano la geometria browser.

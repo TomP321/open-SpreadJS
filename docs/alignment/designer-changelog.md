@@ -382,3 +382,13 @@
   effettivamente presente nell'albero del dialogo. Firme, categorie,
   anteprime del formato, valori, callback e modello tastiera invariati.
   Le altre schede e i popup condivisi restano nella prossima tranche.
+
+- **Changed (STD-05, tranche 5):** Border e Fill di Format Cells, il menu
+  colore condiviso e i popup More Colors/Fill Effect seguono i token del
+  ConfigProvider effettivo; gruppi, campi e anteprime si adattano al contenuto
+  e alla larghezza disponibile. Prima:
+  `designer.showDialog('formatDialogTemplate', data, callback)` con
+  posizionamenti e skin fissi; dopo: stessa chiamata sotto
+  `<ConfigProvider theme={{ token: { controlHeight: 48, colorPrimary: '#176a42' } }}>`
+  nell'albero React del dialogo. La selezione di bordi, colori (compresi i nomi
+  tema del workbook), pattern e gradienti, i callback e le firme non cambiano.

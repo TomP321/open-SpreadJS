@@ -31,8 +31,8 @@ describe('Format Cells content-driven themed tabs', () => {
     host.remove();
   });
 
-  function render(controlHeight: number, colorText: string): void {
-    act(() => root.render(createElement(ConfigProvider, { theme: { token: { controlHeight, colorText, paddingSM: 19 } } },
+  function render(controlHeight: number, colorText: string, colorPrimary?: string): void {
+    act(() => root.render(createElement(ConfigProvider, { theme: { token: { controlHeight, colorText, paddingSM: 19, ...(colorPrimary ? { colorPrimary } : {}) } } },
       createElement(FormatDialogContent, { designer, data, update }))));
   }
 
@@ -68,5 +68,66 @@ describe('Format Cells content-driven themed tabs', () => {
       expect(update).toHaveBeenLastCalledWith('locked', true);
     }
     if (tab === 'Number') expect(content?.querySelector('.gc-num-sample-text')?.textContent).toContain('12.000');
+  });
+
+  it('updates border glyphs and layout tokens without resetting the corner and edge controls', () => {
+    render(40, '#163250', '#176a42');
+    selectTab('Border');
+    const content = host.querySelector<HTMLElement>('.gc-format-flow');
+    const corner = content?.querySelector<HTMLInputElement>('.gc-bd-corner-input');
+    const outline = content?.querySelector<HTMLButtonElement>('button[aria-label="Outline"]');
+    expect(corner?.value).toBe('0');
+    expect(outline).not.toBeNull();
+    expect(content?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('40px');
+    expect(outline?.querySelector('line')?.getAttribute('stroke')).toBe('#176a42');
+    render(48, '#a07224', '#9a4421');
+    expect(outline?.querySelector('line')?.getAttribute('stroke')).toBe('#9a4421');
+    expect(content?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('48px');
+    expect(content?.querySelector('.gc-bd-corner-input')).toBe(corner);
+    expect(corner?.value).toBe('0');
+    expect(update).not.toHaveBeenCalled();
+    act(() => outline?.click());
+    expect(update).toHaveBeenLastCalledWith('border', expect.objectContaining({
+      edges: expect.objectContaining({ top: { style: 1, color: '#000' }, left: { style: 1, color: '#000' } }),
+    }));
+  });
+
+  it('propagates the consumer theme to the Fill palette portal while preserving workbook color tokens', () => {
+    render(40, '#163250');
+    selectTab('Fill');
+    const combo = host.querySelector<HTMLElement>('[role=combobox][aria-label="Pattern Color:"]');
+    expect(combo).not.toBeNull();
+    act(() => combo?.click());
+    const palette = document.querySelector<HTMLElement>('.gc-num-palette');
+    expect(palette?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('40px');
+    const accent = palette?.querySelector<HTMLElement>('[role=option][aria-label="Accent 1"]');
+    expect(accent).not.toBeNull();
+    render(48, '#a07224');
+    expect(palette?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('48px');
+    expect(palette?.style.getPropertyValue('--sjs-color-foreground')).toBe('#a07224');
+    expect(update).not.toHaveBeenCalled();
+    act(() => accent?.click());
+    expect(update).toHaveBeenLastCalledWith('fill', expect.objectContaining({ patternColor: 'Accent 1' }));
+  });
+
+  it('keeps the staged gradient selection when the consumer changes tokens', () => {
+    render(40, '#163250');
+    selectTab('Fill');
+    const effect = host.querySelector<HTMLButtonElement>('button[aria-label="Fill Effect..."]');
+    expect(effect).not.toBeNull();
+    act(() => effect?.click());
+    const body = host.querySelector<HTMLElement>('.gc-fill-effect-body');
+    const vertical = body?.querySelector<HTMLInputElement>('input[aria-label="Vertical"]');
+    expect(vertical).not.toBeNull();
+    expect(body?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('40px');
+    act(() => vertical?.click());
+    render(48, '#a07224');
+    expect(body?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('48px');
+    expect(vertical?.checked).toBe(true);
+    expect(update).not.toHaveBeenCalled();
+    const ok = Array.from(host.querySelectorAll<HTMLButtonElement>('[role=dialog] button')).find((button) => button.textContent === 'OK');
+    expect(ok).toBeDefined();
+    act(() => ok?.click());
+    expect(update).toHaveBeenLastCalledWith('fill', expect.objectContaining({ gradientState: expect.objectContaining({ shading: 'Vertical' }) }));
   });
 });
