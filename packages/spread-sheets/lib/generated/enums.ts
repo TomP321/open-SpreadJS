@@ -2219,6 +2219,7 @@ export enum FillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Filter {
+/** Identifies whether a range or table filter event applies or clears its conditions. */
 export enum FilterActionType {
 "filter" = 0,
 "unfilter" = 1,
@@ -2531,6 +2532,7 @@ export enum OpenMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
+/** Selects the summary side of a group: backward above/left, forward below/right (default). */
 export enum OutlineDirection {
 "backward" = 0,
 "forward" = 1,
@@ -2541,6 +2543,7 @@ export enum OutlineDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
+/** Collapse state reported for an outline group, distinct from effective visibility of each member. */
 export enum OutlineState {
 "expanded" = 0,
 "collapsed" = 1,
@@ -3450,6 +3453,7 @@ export enum TimelineLevel {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Order recorded by a row filter or selected for slicer items; none means no explicit ordering. */
 export enum SortState {
 "none" = 0,
 "ascending" = 1,

@@ -63,6 +63,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 6 — core: filtri di riga, ordinamento dei filtri, raggruppamento assi e outline column (5 classi, 4 enum). Documentazione originale, limiti di visibilità/indici/eventi, propagazione dei JSDoc e test degli enum mancanti. GroupSort resta per la tranche TableSheet (nessun uso nel filtro). Baseline: core 265 file/6.783 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di comportamento o firma.
+  - Esito: 9 simboli documentati, 5 moduli di libreria modificati solo nei commenti. JSDoc nelle due forme dei tipi pubblicati, confronto AST identico. Chiariti indici assoluti/relativi, eventi, condizioni attive, visibilità, gerarchia e limiti effettivi. Aggiunti due test; nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 265 file/6.783 test → 267 file/6.785 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nuova eccezione dimensionale esclusivamente documentale: outline-column.ts (113 righe, prima 99).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -158,6 +170,15 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.ConditionalFormatting.restoreSparklineFormulaPlaceholders` | `commands-sweep.test.ts` (pass-through) |
 | `GC.Spread.Sheets.ConditionalFormatting.validateSparklineType` | `commands-sweep.test.ts` |
 | `GC.Spread.Sheets.ConditionalFormatting.validateSparklineOptions` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.Filter.RowFilterBase` | `task105-features.test.ts` (metodi tramite HideRowFilter e sottoclasse con hook) |
+| `GC.Spread.Sheets.Filter.HideRowFilter` | `data-features.test.ts`, `task105-features.test.ts` |
+| `GC.Spread.Sheets.Filter.FilterActionType` | `task105-features.test.ts` (azione ricevuta da onFilter) |
+| `GC.Spread.Sheets.SortState` | `sort-value-order-supervisor.test.ts`, `slicer-object.test.ts` |
+| `GC.Spread.Sheets.Outlines.Outline` | `outlines.test.ts`, `task158-outline-strip.test.ts`, `outline-enums.test.ts` |
+| `GC.Spread.Sheets.Outlines.OutlineInfo` | `outlines.test.ts` (nodi, parent/children e stati) |
+| `GC.Spread.Sheets.Outlines.OutlineDirection` | `outline-enums.test.ts` (marker prima/dopo il gruppo) |
+| `GC.Spread.Sheets.Outlines.OutlineState` | `outline-enums.test.ts` (stato e visibilità) |
+| `GC.Spread.Sheets.OutlineColumn.OutlineColumn` | `task105-worksheet.test.ts`, `scenarios-data-outlines.test.ts` (gerarchia, checkbox, visibilità e JSON) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -168,6 +189,8 @@ Tranche 3: `scripts/command-contract-docs.ts` estende la mappa con 9 nomi qualif
 Tranche 4: `scripts/validation-contract-docs.ts` aggiunge 23 nomi qualificati. Il prodotto di build contiene 52 JSDoc nelle dichiarazioni ESM e CJS; il confronto AST senza commenti conferma identità del contratto e dei 6 file di libreria.
 
 Tranche 5: `scripts/conditional-formatting-contract-docs.ts` aggiunge 20 nomi qualificati, completando le 11 classi e i 19 enum di ConditionalFormatting dell’inventario B11. Il prodotto di build contiene 72 JSDoc in ciascuna dichiarazione ESM/CJS; sintassi priva di commenti invariata, come quella dei 12 moduli di libreria. Gli otto helper aggiuntivi esposti solo a runtime sono documentati nel sorgente: nessun nuovo simbolo dichiarato.
+
+Tranche 6: `scripts/filter-outline-contract-docs.ts` aggiunge 9 nomi qualificati. I tipi pubblicati ESM/CJS contengono 81 JSDoc ciascuno: confronto AST al netto dei commenti identico al contratto generato; anche i 5 moduli di libreria sono identici al commit precedente al netto dei commenti.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

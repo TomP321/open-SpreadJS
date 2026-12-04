@@ -5,6 +5,14 @@ import { outlineColumnSetCollapsed, outlineColumnHiddenRows, outlineColumnApplyV
 import { outlineColumnIndent, outlineColumnGroup, outlineColumnParent } from './outline-column-hierarchy.ts';
 import { outlineColumnSyncJSON, outlineColumnEnsureLoaded } from './outline-column-json.ts';
 
+/**
+ * Worksheet helper for a row hierarchy derived from cell textIndent in a
+ * chosen column, with cascading checkbox state and collapsible descendants.
+ * @remarks Partial: options retain indicator/image settings, but their dedicated outline-column painting is not implemented here.
+ * @example
+ * sheet.outlineColumn.options({ columnIndex: 0, showCheckBox: true });
+ * sheet.outlineColumn.setCheckStatus(1, true);
+ */
 export class OutlineColumn {
   private _options: IOutlineColumnOptions = {};
   private _checked: boolean[] | null = null;
@@ -13,6 +21,7 @@ export class OutlineColumn {
 
   constructor(private sheet: Worksheet) {}
 
+  /** Reads a shallow copy of the options or replaces them entirely; columnIndex is zero-based. */
   options(): IOutlineColumnOptions;
   options(outlineColumnOptions: IOutlineColumnOptions): this;
   options(outlineColumnOptions?: IOutlineColumnOptions): IOutlineColumnOptions | this {
@@ -25,6 +34,7 @@ export class OutlineColumn {
     return this;
   }
 
+  /** Returns the state for a zero-based row or a copy of all row flags; null entries mean checkboxes have not been initialized. */
   getCheckStatus(row?: number): unknown {
     this._ensureLoaded();
     const count = this.sheet.getRowCount();
@@ -33,6 +43,7 @@ export class OutlineColumn {
     return row === undefined ? [...this._checked] : (this._checked[row] ?? false);
   }
 
+  /** Returns one row’s collapse flag or a copy of the flags for all rows; collapse state is not serialized. */
   getCollapsed(row?: number): unknown {
     this._ensureLoaded();
     const count = this.sheet.getRowCount();
@@ -40,14 +51,17 @@ export class OutlineColumn {
     return row === undefined ? [...this._collapsed] : (this._collapsed[row] ?? false);
   }
 
+  /** Checks or unchecks a row and descendants; unchecking also clears ancestor flags. Emits OutlineColumnCheckStatusChanged once. No-op before checkbox initialization or without a column. */
   setCheckStatus(row: number, checkStatus: boolean): void {
     outlineColumnSetCheckStatus(this, row, checkStatus);
   }
 
+  /** Changes descendant visibility; collapsing also marks nested groups along the first-child chain. No-op without a configured column. */
   setCollapsed(row: number, collapsed: boolean): void {
     outlineColumnSetCollapsed(this, row, collapsed);
   }
 
+  /** Reapplies descendant visibility using current indentation and invalidates layout. */
   refresh(): void {
     this._ensureLoaded();
     this._applyVisibility();

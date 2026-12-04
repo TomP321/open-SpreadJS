@@ -21,10 +21,15 @@ export type { SortInfo } from './sort-types.ts';
 export { sortRange } from './sort-range.ts';
 export { filterToJSON, filterFromJSON } from './filter-json.ts';
 
-/** Public base filter shared by HideRowFilter (and table filters). */
+/**
+ * Holds conditions, active column offsets, excluded rows and sort state for
+ * a sheet range or table. Override onFilter to customize how exclusions affect visibility.
+ */
 export class RowFilterBase {
   readonly typeName: string = 'RowFilterBase';
+  /** Explicit data rectangle: every row in this range is eligible for filtering. */
   range: Range | null;
+  /** Copy of the attached range; no automatic expansion to adjacent data. */
   extendedRange: Range | null;
   private items = new Map<number, Condition[]>();
   private filtered = new Set<number>();
@@ -71,13 +76,16 @@ export class RowFilterBase {
   private buttonColumn(key: number): number {
     return key + this.buttonOffset();
   }
+  /** Button visibility uses absolute sheet columns for a range filter, relative columns for a table filter. A boolean alone sets all buttons. */
   filterButtonVisible(col?: number | boolean, value?: boolean): boolean | this {
     return filterButtonVisibility(this, col, value);
   }
+  /** Replaces the conditions for a zero-based range-relative column; call filter() to apply them. */
   addFilterItem(col: number, condition: Condition | Condition[]): void {
     const list = Array.isArray(condition) ? condition : [condition];
     this.items.set(col, list);
   }
+  /** Removes the conditions and recalculates visibility if this range-relative column was active. */
   removeFilterItems(col: number): void {
     this.items.delete(col);
     if (!this.filteredColumns.has(col)) return;
@@ -86,23 +94,29 @@ export class RowFilterBase {
     // rows that column hid become visible again.
     this.filter();
   }
+  /** Returns a new array of the conditions for the range-relative column, including inactive conditions. */
   getFilterItems(col: number): Condition[] {
     return [...(this.items.get(col) ?? [])];
   }
+  /** Conditions belonging to columns activated by filter(), not the matching cell values. */
   getFilteredItems(): Condition[] {
     return [...this.filteredColumns].flatMap((column) => this.items.get(column) ?? []);
   }
+  /** With a relative column index, reports activation; without one, reports whether any rows are excluded. */
   isFiltered(col?: number): boolean {
     if (col === undefined) return this.filtered.size > 0;
     return this.filteredColumns.has(col);
   }
+  /** Tests the absolute zero-based sheet row against the last evaluated exclusion set. */
   isRowFilteredOut(row: number): boolean {
     return this.filtered.has(row);
   }
+  /** Returns SortState for the absolute column last passed to sortColumn, or none. */
   getSortState(col: number): number {
     if (!this.sort || this.sort.index !== col) return SortState.none;
     return this.sort.ascending ? SortState.ascending : SortState.descending;
   }
+  /** Reads default dialog sections plus overrides, or replaces the overrides. This does not apply a filter. */
   filterDialogVisibleInfo(visibleInfo?: JsonRecord): JsonRecord | this {
     if (visibleInfo === undefined)
       return {
@@ -135,15 +149,26 @@ export class RowFilterBase {
       this.sheet?.rows.markFilterHidden(row);
     }
   }
+  /**
+   * Evaluates the active columns (OR within a column, AND across columns).
+   * @param col Optional zero-based offset within the range; omit to activate every configured column.
+   * @remarks Requires attachment to a sheet. Emits filtering/filtered events around onFilter and may move the viewport.
+   */
   filter(col?: number): void {
     filterApply(this, col);
   }
   private eventArgs(columns: number[], action: number): JsonRecord {
     return filterEventArgs(this, columns, action);
   }
+  /**
+   * Clears activation and restores row visibility without deleting the conditions.
+   * @param col Optional range-relative column to deactivate.
+   * @remarks Partial: clearing one column also clears the excluded-row set; call filter again to evaluate other active columns.
+   */
   unfilter(col?: number): void {
     filterClear(this, col);
   }
+  /** Clears conditions, selection, button overrides and sort state; restores visibility within the attached rectangle. */
   reset(): void {
     this.items.clear();
     this.filtered.clear();
@@ -155,6 +180,7 @@ export class RowFilterBase {
       for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++)
         this.sheet._restoreRowVisibility(row);
   }
+  /** Sorts entire rows within the filter rectangle by an absolute zero-based sheet column and records the requested order. */
   sortColumn(col: number, ascending: boolean): void {
     if (!this.sheet || !this.range) return;
     sortRange(this.sheet, this.range.row, this.range.col, this.range.rowCount, this.range.colCount, true, [
@@ -165,9 +191,11 @@ export class RowFilterBase {
   toJSON(): JsonRecord {
     return filterJsonWrite(this);
   }
+  /** Restores stored filter configuration and exclusions without reevaluating cell values or applying visibility. */
   fromJSON(settings: object): void {
     filterJsonRead(this, settings);
   }
+  /** Opens the menu at a sheet hit position (absolute column and optional pixel x/y); no-op without a rendered view or range. */
   openFilterDialog(hitInfo: unknown): void {
     // The public hit information is structural; keep the raw coordinates and defaults.
     const hit = hitInfo as { col?: number; x?: number; y?: number; row?: number };
@@ -192,6 +220,14 @@ export class RowFilterBase {
   }
 }
 
+/**
+ * A row filter that uses the default visibility-changing hook. Attach it to
+ * a worksheet with rowFilter before evaluating conditions.
+ * @example
+ * const filter = new GC.Spread.Sheets.Filter.HideRowFilter(new GC.Spread.Sheets.Range(1, 0, 4, 2));
+ * sheet.rowFilter(filter);
+ * filter.filter();
+ */
 export class HideRowFilter extends RowFilterBase {
   override readonly typeName: string = 'HideRowFilter';
   override filterDialogVisibleInfo(visibleInfo?: JsonRecord): JsonRecord | this {

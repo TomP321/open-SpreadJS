@@ -26,3 +26,9 @@ Nessun test preesistente modificato.
 Nessun test preesistente modificato. Le classi, gli enum e gli helper dell'area hanno copertura preesistente (inventario nel registro).
 - Nuovo `packages/spread-sheets/test/conditional-formatting-contract-docs.test.ts` (1 test): innesto dei 20 JSDoc qualificati e equivalenza AST delle dichiarazioni senza commenti.
 - Nuovo `packages/spread-sheets/test/conditional-formatting-example.test.ts` (1 test): esempio del JSDoc del manager applicato a celle con valore sopra soglia, sulla soglia e fuori dall'intervallo.
+
+## STD-11 / tranche 6
+
+Nessun test preesistente modificato. Classi e altri enum esercitati nei test preesistenti, come dettagliato nell'inventario.
+- Nuovo `packages/spread-sheets/test/filter-outline-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc per nome qualificato e confronto della sintassi senza commenti.
+- Nuovo `packages/spread-sheets/test/outline-enums.test.ts` (1 test): OutlineDirection determina il lato del marker e OutlineState controlla il collasso/espansione con verifica della visibilità effettiva.

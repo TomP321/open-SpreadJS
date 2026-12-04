@@ -29,3 +29,9 @@
 - `lib/generated/enums.ts` è un catalogo esentato da STD-07; aggiunti commenti originali.
 - I membri restano documentati nel sorgente; otto helper runtime sparkline/collaboration non sono nel contratto generato e non vengono aggiunti alle dichiarazioni (B11, firme immutate).
 - Limiti documentati e non corretti: la collezione interrompe il dispatch anche su una regola stopIfTrue non corrispondente; i matcher di settimane/trimestri sono parziali; state e sparkline non hanno un percorso di valutazione visiva dedicato e il loader JSON li ripristina come regole base; gli assegnamenti personalizzati di icone, formule delle soglie e soppressione dell’asse di data bar sono parziali; normalizzazione/ripristino dei placeholder sono pass-through.
+
+## STD-11, tranche 6
+
+- `lib/features/outline-column.ts` (113 righe, prima 99): supera ~100 righe esclusivamente per i JSDoc (B11.5); codice invariato. Le facciate `filters.ts` (242, prima 206) e `outlines.ts` (252, prima 230) erano già oltre soglia; aggiunti soltanto commenti. `lib/generated/enums.ts` resta catalogo esentato.
+- Limiti documentati e non corretti: l'unfilter di un solo campo azzera l'insieme delle righe escluse senza rivalutare gli altri campi; l'ungroup non ripristina esplicitamente la visibilità; isGroupEnd è parziale; il collasso outline-column non è serializzato e il core non disegna indicatori/immagini dedicati.
+- I commenti dei membri restano nel sorgente; il contratto pubblicato mantiene esattamente i tipi precedenti, con JSDoc a livello dichiarativo.

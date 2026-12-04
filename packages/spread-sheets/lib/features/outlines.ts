@@ -12,6 +12,13 @@ import { outlineShift } from './outline-shift.ts';
 import { outlineGroups, outlineRuns, outlineSerialGroups } from './outline-runs.ts';
 import { outlineToJSON, outlineFromJSON } from './outline-json.ts';
 
+/**
+ * Manages nested groups along one worksheet axis. Use rowOutlines or
+ * columnOutlines on the sheet to change both grouping and visibility.
+ * @example
+ * sheet.rowOutlines.group(2, 4);
+ * sheet.rowOutlines.setCollapsed(2, true);
+ */
 export class Outline {
   private items: (OutlineItem | null)[] = [];
   private axis: 'row' | 'col' = 'row';
@@ -37,20 +44,25 @@ export class Outline {
     if (this.axis === 'row') _setRowVisible(this.sheet, index, visible, undefined, false);
     else _setColumnVisible(this.sheet, index, visible, undefined, false);
   }
+  /** Gets or sets the summary side (OutlineDirection); changing it does not itself expand or collapse groups. */
   direction(direction?: number): number | this {
     if (direction === undefined) return this.directionValue;
     this.directionValue = direction;
     return this;
   }
+  /** Returns the zero-based group depth at an axis index, or -1 outside groups. */
   getLevel(index: number): number {
     return this.items[index]?.level ?? -1;
   }
+  /** Reads the stored collapse flag at this index (often the summary entry), not effective visibility. */
   getCollapsed(index: number): boolean {
     return this.items[index]?.collapsed ?? false;
   }
+  /** Reads the view-collapse flag at this index, including hiding by an enclosing group. */
   isCollapsed(index: number): boolean {
     return this.items[index]?.viewCollapsed ?? false;
   }
+  /** Deepest zero-based group level, or -1 when no groups exist. */
   getMaxLevel(): number {
     let max = -1;
     for (const item of this.items) if (item) max = Math.max(max, item.level);
@@ -88,14 +100,17 @@ export class Outline {
   private invalidateTree(): void {
     this.rootInfo = null;
   }
+  /** Adds one grouping level to count consecutive entries starting at a zero-based axis index; invalidates layout. */
   group(index: number, count: number): void {
     outlineGroup(this, index, count);
   }
+  /** Clears the group model and layout cache; does not explicitly restore hidden rows or columns. */
   ungroup(): void {
     this.items = [];
     this.invalidateTree();
     this.sheet?.invalidateLayout();
   }
+  /** Drops one level in a zero-based span; does not explicitly restore axis visibility. */
   ungroupRange(index: number, count: number): void {
     outlineUngroupRange(this, index, count);
   }
@@ -115,6 +130,7 @@ export class Outline {
   private collapsedNestedRows(group: { start: number; end: number }, level: number): Set<number> {
     return outlineCollapsedNestedRows(this, group, level);
   }
+  /** Expands or collapses each group beginning at the given zero-based level, updating axis visibility. */
   expand(level: number, expand: boolean): void {
     outlineExpand(this, level, expand);
   }
@@ -127,6 +143,7 @@ export class Outline {
   _touchSummaryMarker(index: number): void {
     outlineTouchSummaryMarker(this, index);
   }
+  /** Expands or collapses the given group span; nested collapsed groups can remain hidden when expanding. */
   expandGroup(groupInfo: OutlineInfo, expand: boolean): void {
     outlineExpandGroup(this, groupInfo, expand);
   }
@@ -144,19 +161,23 @@ export class Outline {
   find(index: number, level: number): OutlineInfo | null {
     return outlineFind(this, index, level);
   }
+  /** Returns OutlineState based on the group start and summary-side collapse flags. */
   getState(groupInfo: OutlineInfo): number {
     // A collapsed group is flagged on the entry on its summary side.
     const marker = this.markerIndex(groupInfo);
     return (marker >= 0 && this.getCollapsed(marker)) || this.getCollapsed(groupInfo.start) ? 1 : 0;
   }
+  /** Partial group-end check: true only for a positive process level and no group run starting at index. */
   isGroupEnd(index: number, processLevel: number): boolean {
     const run = this.groupAt(index);
     return !run && processLevel > 0;
   }
+  /** Invalidates the cached group tree and sheet layout. */
   refresh(): void {
     this.invalidateTree();
     this.sheet?.invalidateLayout();
   }
+  /** Stops inserted rows or columns from inheriting the preceding entry’s grouping level. */
   suspendAdding(): void { this.suspended = true; }
   /** Resumes automatic outline-level inheritance on row/column insertion (TASK 105,
    *  trial probe): while NOT suspended, a row inserted inside or just past a group
@@ -208,6 +229,7 @@ export class Outline {
   toJSON(): JsonRecord {
     return outlineToJSON(this);
   }
+  /** Restores grouping entries and applies hidden visibility for stored view-collapsed flags. */
   fromJSON(data: unknown): void {
     outlineFromJSON(this, data);
   }
