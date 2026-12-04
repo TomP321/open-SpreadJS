@@ -104,3 +104,7 @@
 ## STD-05, tranche 1
 
 - `test/dock-theme.test.ts`, tre nuove prove: Selection Pane e Threaded Comments seguono token chiari/scuri per superficie, bordo, testo, tipografia, spaziatura e rail senza rimontaggio; il frame pivot mantiene lo stesso host quando nascosto e aggiornato al tema dark. Nessun test preesistente modificato; le quattro prove task147 su DOM, selezione, rename e filtro restano intatte.
+
+## STD-05, tranche 2
+
+- Nuovo `test/formula-theme.test.ts`: prova montata del passaggio tra due temi consumer, incluso darkAlgorithm; verifica font, superficie, bordo/radius, caret, padding, posizionamento del pannello inferiore, preservazione del testo e dei colori dei riferimenti, stessa istanza DOM e resize con altezza persistita. Nessuna modifica ai test preesistenti, inclusi task147 e formula-bar-text.

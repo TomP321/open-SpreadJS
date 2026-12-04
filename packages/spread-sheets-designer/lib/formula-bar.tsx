@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { theme } from 'antd';
 import { GC as core } from '@mescius/spread-sheets';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { extendView, internals, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.ts';
@@ -39,11 +40,26 @@ const isFormulaText = (text: string): boolean => text.startsWith('=') && !text.s
 export const FormulaBar: React.FC = () => {
   const d = useDesigner();
   const version = useDesignerVersion();
+  const { token } = theme.useToken();
   // TASK 147 (official battery q7/q8-official): the bar's bottom handle drags the formula area
   // taller (free height, the text box fills it and wraps). The height lives on the Designer so
   // it survives re-renders, like the trial's.
   const [barHeight, setBarHeight] = useState(() => (d as { _formulaBarHeight?: number })._formulaBarHeight ?? 22);
   const expanded = barHeight > 24;
+  // Preserve the persisted drag height while allowing larger consumer controls and fonts.
+  const controlHeight = Math.max(22, token.controlHeightSM, Math.ceil(token.fontSize * token.lineHeight) + 2 * token.lineWidth);
+  const visibleHeight = barHeight + controlHeight - 22;
+  const panelHeight = visibleHeight + token.marginXXS + 10;
+  const panelStyle: React.CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily,
+    height: panelHeight, flexBasis: panelHeight, background: token.colorBgContainer,
+    color: token.colorText, fontFamily: token.fontFamily, fontSize: token.fontSize, lineHeight: token.lineHeight,
+  };
+  const editorStyle: React.CSSProperties = {
+    background: token.colorBgContainer, border: `${token.lineWidth}px solid ${token.colorBorder}`,
+    borderRadius: token.borderRadiusSM, paddingInline: token.paddingXS, color: token.colorText,
+    caretColor: token.colorText, lineHeight: expanded ? token.lineHeight : `${visibleHeight - 2 * token.lineWidth}px`,
+  };
   const startBarResize = (event: React.MouseEvent): void => {
     event.preventDefault();
     const startY = event.clientY;
@@ -214,17 +230,17 @@ export const FormulaBar: React.FC = () => {
     }
   };
   return (
-    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" style={{ height: barHeight + 15, flexBasis: barHeight + 15 }}>
+    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" style={panelStyle}>
       <div className="gc-designer-panel" style={{ height: '100%' }}>
         <div className="gc-designer-resize-container">
-          <div className="gc-designer-formula-bar" style={{ height: barHeight }}>
+          <div className="gc-designer-formula-bar" style={{ height: visibleHeight, marginTop: token.marginXXS, paddingInline: token.paddingXS, gap: token.marginXXS }}>
             <FormulaNameBox value={nameValue} onChange={setNameValue} onCommit={handleNameCommit} />
-            <span className="gc-designer-formula-bar-splitter" aria-hidden="true"><i /><i /><i /></span>
+            <span className="gc-designer-formula-bar-splitter" aria-hidden="true" style={{ color: token.colorTextTertiary, height: controlHeight }}><i /><i /><i /></span>
             <FormulaBarActions
               onCancel={() => { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }}
               onCommit={() => { if (sheet.isEditing?.()) sheet.endEdit(false); else d.commitFormula(formulaValue); setEditing(false); }}
             />
-            <div className="gc-designer-formula-bar-text-box" data-expanded={expanded || undefined}>
+            <div className="gc-designer-formula-bar-text-box" data-expanded={expanded || undefined} style={editorStyle}>
               <div ref={layerRef} className="gc-designer-formula-color-layer" aria-hidden="true" style={{ visibility: colored ? 'visible' : 'hidden' }}>
                 {segments.map((segment, index) => (
                   <span key={index} style={segment.color ? { color: segment.color } : undefined}>{segment.text}</span>
@@ -272,7 +288,7 @@ export const FormulaBar: React.FC = () => {
               )}
             </div>
           </div>
-          <div className="gc-designer-resize-container-vertical-handle gc-designer-resize-container-bottom-handle" role="separator" aria-orientation="horizontal" onMouseDown={startBarResize} />
+          <div className="gc-designer-resize-container-vertical-handle gc-designer-resize-container-bottom-handle" role="separator" aria-orientation="horizontal" style={{ color: token.colorBorder }} onMouseDown={startBarResize} />
         </div>
       </div>
     </div>

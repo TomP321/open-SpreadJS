@@ -24,7 +24,10 @@ export const FormulaEditorPanel: FC = () => {
   const label = resolveText('${res.panels.formulaEditor}', d.resources) || 'Formula Editor';
   return (
     <Flex vertical className="gc-designer-formula-editor-panel gc-designer-dock-panel"
-      style={{ background: token.colorBgContainer, border: `1px solid ${token.colorBorderSecondary}`, boxShadow: token.boxShadowSecondary }}>
+      style={{ background: token.colorBgContainer, border: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+        borderRadius: token.borderRadius, boxShadow: token.boxShadowSecondary,
+        height: token.controlHeight * 3, bottom: token.controlHeightSM,
+        color: token.colorText, fontFamily: token.fontFamily, fontSize: token.fontSize, lineHeight: token.lineHeight }}>
       <Flex className="gc-designer-formula-editor-panel-header" align="center" gap="small" style={{ paddingInline: token.paddingSM }}>
         <Typography.Text strong>{label}</Typography.Text>
         <Typography.Text type="secondary">{info.reference}</Typography.Text>

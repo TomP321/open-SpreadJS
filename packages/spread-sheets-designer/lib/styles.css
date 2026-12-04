@@ -331,20 +331,18 @@
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-header, .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: 100% 100%; background-repeat: repeat; background-position: 0 0; }
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, rgba(110, 110, 110, 0.65) 0 5px, transparent 5px 9px), repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: calc(100% - 6px) 1.5px, 100% 100%; background-repeat: no-repeat, repeat; background-position: 3px 55%, 0 0; }
 /* Formula bar ------------------------------------------------------------ */
-.gc-designer-formula-panel { flex: 0 0 37px; }
-.gc-designer-formula-panel .gc-designer-panel { height: 37px; }
-.gc-designer-formula-bar { display: flex; flex-direction: row; align-items: flex-start; height: 22px; margin-top: 3px; padding: 0 8px; }
+.gc-designer-formula-bar { display: flex; flex-direction: row; align-items: flex-start; min-width: 0; }
 .gc-designer-formula-bar-nameBox { width: 140px; flex: 0 0 140px; }
 .gc-name-box-options { max-height: 260px; overflow-y: auto; }
-.gc-designer-formula-bar-splitter { width: 32px; height: 24px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 1px; cursor: w-resize; }
-.gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: #666; display: block; }
+.gc-designer-formula-bar-splitter { width: 32px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: w-resize; }
+.gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; display: block; }
 .gc-designer-formula-bar-button-group { flex: 0 0 auto; }
-.gc-designer-formula-bar-text-box { flex: 1 1 auto; height: 24px; margin-left: 4px; margin-right: 0; margin-top: 1px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); padding: 2px 0 0 3px; box-sizing: border-box; }
+.gc-designer-formula-bar-text-box { flex: 1 1 auto; min-width: 0; height: 100%; box-sizing: border-box; }
 .gc-designer-formula-input {
-  width: 100%; height: 20px; border: 0; background: var(--sjs-color-background); font-size: 12px; padding: 0; outline: none; color: var(--sjs-color-foreground);
+  border: 0; background: transparent; outline: none; color: inherit; caret-color: inherit;
 }
 .gc-designer-resize-container-vertical-handle { height: 10px; position: relative; cursor: ns-resize; }
-.gc-designer-resize-container-vertical-handle::after { content: ""; position: absolute; left: 50%; top: 4px; width: 30px; height: 2px; background: #dfe3e6; transform: translateX(-50%); }
+.gc-designer-resize-container-vertical-handle::after { content: ""; position: absolute; left: 50%; top: 4px; width: 30px; height: 2px; background: currentColor; transform: translateX(-50%); }
 
 /* Sheet + status --------------------------------------------------------- */
 .gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: #fff; }
@@ -474,9 +472,9 @@
 .gc-format-category-label { padding-top: 7px; padding-bottom: 1px; }
 
 
-/* M6b: formula bar height (official splitter leaves 37px, sheet starts at 179) */
-.gc-designer-formula-panel { flex: 0 0 37px; height: 37px; min-height: 0; overflow: hidden; }
-.gc-designer-formula-panel > .gc-designer-panel { height: 37px; overflow: hidden; }
+/* Formula bar: keep the elastic editor and resize handle contained. */
+.gc-designer-formula-panel { flex: 0 0 auto; min-height: 0; overflow: hidden; }
+.gc-designer-formula-panel > .gc-designer-panel { overflow: hidden; }
 
 /* M6b: adaptive group buttons */
 .gcd-ribbon-group { width: 55px; height: 100px; padding: 4px 0 0; flex: 0 0 55px; position: relative; }
@@ -1010,7 +1008,6 @@
 .os-command-palette-option { justify-content: flex-start; }
 
 /* Formula Editor bottom dock panel */
-.gc-designer-formula-editor-panel { height: 84px; flex: 0 0 84px; }
 .gc-designer-formula-editor-panel > .gc-designer-formula-editor-panel-header { flex: 0 0 auto; flex-direction: row; }
 .gc-designer-formula-editor-panel-input { flex: 1 1 auto; min-height: 0; resize: none; }
 
@@ -1651,7 +1648,7 @@
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
@@ -1684,7 +1681,7 @@
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; z-index: 40; flex: 0 0 auto; }
 
 /* TASK 86 -----------------------------------------------------------------
  * Dark theme parity with the official dark designer stylesheet. All values below
@@ -1725,7 +1722,6 @@
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-resize-container-vertical-handle::after { background: var(--sjs-color-stroke); }
 
 /* Ribbon menu captions ----------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
@@ -1733,7 +1729,6 @@
 /* Color-picker and gallery labels ------------------------------------------ */
 
 /* Formula bar --------------------------------------------------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-formula-bar-splitter i { background: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
 /* Legacy pivot-style tile menu (ribbon gallery). */
@@ -1818,16 +1813,18 @@
 /* TASK 91 */
 /* Formula bar syntax colouring: the coloured segments render in a layer behind the input;
  * while the text is a formula (`=` / `{=`) the input's own glyphs are transparent so the
- * layer shows through. Both share one explicit font so the overlay aligns glyph-for-glyph. */
+ * layer shows through. Both inherit the same token font and padding so the overlay aligns glyph-for-glyph. */
 .gc-designer-formula-bar-text-box { position: relative; overflow: hidden; }
 .gc-designer-formula-input,
-.gc-designer-formula-color-layer { font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif; font-size: 12px; }
 .gc-designer-formula-color-layer {
-  position: absolute; left: 3px; top: 2px; right: 0; height: 20px; line-height: 20px;
-  white-space: pre; overflow: hidden; pointer-events: none; background: transparent;
-  color: var(--sjs-color-foreground); box-sizing: border-box;
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  font: inherit; padding: inherit; box-sizing: border-box;
 }
-.gc-designer-formula-input.colored { color: transparent; caret-color: var(--sjs-color-foreground); }
+.gc-designer-formula-color-layer {
+  white-space: pre; overflow: hidden; pointer-events: none; background: transparent;
+  color: inherit;
+}
+.gc-designer-formula-input.colored { color: transparent; }
 
 /* TASK 93: PivotTable Styles gallery — Custom section tiles + the tile
    right-click menu (61x49 canvas thumbs, 160px menu like the trial's). */
@@ -2152,7 +2149,7 @@
 /* TASK 147 */
 /* TASK 147: expanded formula bar — the text box fills the dragged height and wraps. */
 .gc-designer-formula-bar[data-expanded="true"] { align-items: flex-start; }
-.gc-designer-formula-bar-text-box[data-expanded="true"] { height: calc(100% - 1px); overflow: auto; }
+.gc-designer-formula-bar-text-box[data-expanded="true"] { overflow: auto; }
 .gc-designer-formula-bar-text-box textarea.gc-designer-formula-input { height: 100%; resize: none; white-space: pre-wrap; word-break: break-word; }
 .gc-designer-formula-bar-text-box[data-expanded="true"] .gc-designer-formula-color-layer { white-space: pre-wrap; word-break: break-word; }
 
