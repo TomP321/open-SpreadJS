@@ -23,6 +23,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 16: CheckBox e Button generici dei template (Ant Design).
   - [x] tranche 17: Radio generici e gruppi omogenei (Ant Design).
   - [x] tranche 18: campi valore e checkbox della Validazione dati (Ant Design).
+  - [x] tranche 19: pulsante Option e quattro checkbox Find/Replace (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -270,6 +271,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirato iniziale (task160-dv-source-widget, task156-dv-order, task149-round4, task121-keyboard): 4 file / 29 test, exit 0. Solo task160-dv-source-widget adattato B5.2 (tre casi: da classi SSR a ruolo/nome, valori, binding e focus su DOM montato), mantenuto il conteggio esatto delle quattro etichette e rafforzati i casi dei campi condizionali e delle checkbox; ledger aggiornato. Gli altri test, incluse le prove di ordine DOM e operatore, restano invariati.
 - Gate finali sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti sulle direttive use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 103.77s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, logica designer2, tooling e drop-in invariati; nessun server.
 - STD-04 resta [~]: ComboBox e LineStylePicker generici, poi altri controlli specializzati, ribbon/pannelli. DialogHost 873 → 862 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5364, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169 (assegnato a designer2), designer.ts 1793. STD-07 non iniziato.
+
+### STD-04 — tranche 19, 2026-12-04 [x]
+
+- Base `431f248`, ramo `align/designer`, working tree iniziale pulito; baseline Designer 125 file / 1106 test. Decisione supervisore 03:10 punto 8 recepita: la logica non grafica elencata resta assegnata a designer2, inclusi `find.ts` e gli altri moduli indicati; non verranno modificati.
+- Perimetro: solo pulsante Option e quattro checkbox Match case, Match exactly, Use wildcards, Ignore Hidden del gruppo Find/Replace. Button e Checkbox Ant Design; preservare nome, didascalia, binding, localizzazione, focus, Tab, Space e conferma Enter del dialogo. I tre CustomSelect, TabControl e tabella risultati restano a tranche dedicate per i rispettivi modelli di interazione. Rimuovere le regole di aspetto esclusive del pulsante; conservare il layout del gruppo e tutte le altre regole legacy. Test DOM del toggle adattabile per ruolo/nome B5.2, callback e stati verificati. Nessuna modifica a API pubblica, logica Find, tooling o gate.
+
+- `FindDialog.tsx` usa Button small e Checkbox indipendenti dal barrel antd; i due componenti modificati sono FC con props nominate. Il pulsante espone anche aria-expanded e conserva la didascalia e il callback. Le quattro checkbox conservano nome, binding e interazioni native (in particolare Enter non è intercettato). Rimosse le regole di altezza/padding/font/radius e hover/cursore del pulsante; i checkbox sono esclusi dal CSS legacy tramite il marker già esistente. Le tre copie CSS pubblicabili OpenSheets sono rigenerate dal finalize. La griglia di layout e l'outline globale restano da rivedere in STD-05, come documentato nelle eccezioni. Nessuna modifica alla logica Find o al perimetro designer2.
+- Mirati: task148, task146-dialog-structure, task111-find-replace-size e task121-keyboard, 4 file / 73 test verdi. Un solo test B5.2 aggiornato: selettore del pulsante per nome, attesi originali mantenuti, aggiunte prove di apertura/chiusura, nomi, focus, Tab stop, stati e callback dei quattro flag. Ledger e changelog della traccia aggiornati.
+- Gate sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 84.66s); `npm run lint` 0; `git diff --check` 0. Core e altri workspace invariati. Nessun server, gate completi riservati al supervisore.
+- STD-04 resta [~]: prossime tranche controlli Select generici/specializzati, tab, altre UI. `FindDialog.tsx` 84 → 92 righe. Maggiori sorgenti rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169 (assegnato a designer2), designer.ts 1793. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

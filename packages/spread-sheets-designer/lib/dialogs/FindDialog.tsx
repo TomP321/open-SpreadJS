@@ -5,23 +5,30 @@
  * TASK 87: every label that exists in the resource tree (`findDialog.*`) is
  * resolved through the designer resources, so a language package (e.g. Italian)
  * loaded before designer creation localises the dialog. */
-import React from 'react';
+import React, { type FC } from 'react';
+import { Button, Checkbox } from 'antd';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { resolveText, getResources } from '../resolve.ts';
 import { CustomSelect } from './custom-widgets.tsx';
 
+interface FindOptionsProps {
+  data: DialogData;
+  update: (path: string | undefined, value: unknown) => void;
+  designer?: Designer;
+}
+
 /** `Option >>` / `Option <<` toggle of both tabs. */
-export function FindOptionsToggle({ data, update, designer }: { data: DialogData; update: (path: string | undefined, value: unknown) => void; designer?: Designer }): React.ReactElement {
+export const FindOptionsToggle: FC<FindOptionsProps> = ({ data, update, designer }) => {
   const open = !!data.optionsOpen;
   const option = (designer ? resolveText('${res.findDialog.option}', designer.resources) : '') || 'Option';
   return (
     <div className="gc-find-options-row">
       {/* TASK 148 (trial accessibility): the toggle button's accessible name is just "Option"
         * (the `>>`/`<<` arrow is decoration in the text content). */}
-      <button type="button" className="gc-dialog-secondary gc-find-options-button" aria-label={option} onClick={() => update('optionsOpen', !open)}>{open ? `${option} <<` : `${option} >>`}</button>
+      <Button size="small" className="gc-find-options-button" aria-label={option} aria-expanded={open} onClick={() => update('optionsOpen', !open)}>{open ? `${option} <<` : `${option} >>`}</Button>
     </div>
   );
-}
+};
 
 export function FindOptionsRow({ data, update, designer }: { data: DialogData; update: (path: string | undefined, value: unknown) => void; designer?: Designer }): React.ReactElement {
   const res = designer?.resources;
@@ -41,7 +48,7 @@ export function FindOptionsRow({ data, update, designer }: { data: DialogData; u
 
 /** The options block; rendered only while open. Defaults match the trial:
  *  Search = By Rows, Look in = Formulas (Within lives on the `FindOptionsRow`). */
-export function FindOptions({ data, update, designer }: { data: DialogData; update: (path: string | undefined, value: unknown) => void; designer?: Designer }): React.ReactElement | null {
+export const FindOptions: FC<FindOptionsProps> = ({ data, update, designer }) => {
   if (!data.optionsOpen) return null;
   const res = designer?.resources;
   const t = (key: string, fallback: string): string => (res ? resolveText(`\${res.findDialog.${key}}`, res) : '') || fallback;
@@ -49,7 +56,8 @@ export function FindOptions({ data, update, designer }: { data: DialogData; upda
   // TASK 149 (ex/find matchcase/matchexactly/wildcards, official battery): the trial's option boxes
   // carry the caption as the checkbox's accessible name (the earlier ours run could not click them).
   const box = (path: string, label: string): React.ReactElement => (
-    <label className="gc-dialog-checkbox" key={path} style={cell}><input type="checkbox" aria-label={label} checked={!!data[path]} onChange={(event) => update(path, event.target.checked)} /><span>{label}</span></label>
+    <Checkbox className="gc-template-checkbox" key={path} aria-label={label} checked={!!data[path]}
+      skipGroup onChange={(event) => update(path, event.target.checked)}>{label}</Checkbox>
   );
   const label = (text: string): React.ReactElement => <span className="gc-dialog-label gc-find-option-row" style={{ ...cell, height: 22 }}>{text}</span>;
   const select = (path: string, ariaText: string, items: [string, string][], onChange: (next: string) => void): React.ReactElement => (
@@ -65,7 +73,7 @@ export function FindOptions({ data, update, designer }: { data: DialogData; upda
     {box('useWildcards', t('usewildcards', 'Use wildcards'))}
     {box('ignoreHidden', t('ignoreHidden', 'Ignore Hidden'))}
   </div>;
-}
+};
 
 /** The `N cell(s) found` line plus the result list, shown after `Find All`. */
 export function FindResultsSection({ data }: { data: DialogData }): React.ReactElement | null {

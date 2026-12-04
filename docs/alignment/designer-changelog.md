@@ -144,3 +144,13 @@
   editor/pulsanti e checkbox per ruolo e nome. Il picker resta
   privo di azione sheet-picking come prima; i due Select non sono inclusi
   in questa tranche.
+
+- **Changed (STD-04):** il pulsante Option e le quattro checkbox
+  Find/Replace (Match case, Match exactly, Use wildcards, Ignore Hidden)
+  seguono l'aspetto Ant Design. Prima e dopo,
+  `designer.showDialog('findDialogTemplate', data, onConfirm)` mantiene
+  il template e i binding `optionsOpen`, `matchCase`, `matchExactly`,
+  `useWildcards`, `ignoreHidden`. Prima le automazioni DOM potevano usare
+  le classi legacy `.gc-dialog-secondary` e `.gc-dialog-checkbox`;
+  dopo usare pulsante e checkbox per ruolo/nome accessibile. Nessuna
+  migrazione dell'API pubblica; le combo e la lista risultati restano invariate.

@@ -20,7 +20,7 @@ import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { RemoveDuplicatesBody, SortDialogBody } from '../lib/dialogs/DataDialogs.tsx';
 import { SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
 import { CustomRadio } from '../lib/dialogs/custom-widgets.tsx';
-import { FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
+import { FindOptions, FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -335,10 +335,38 @@ describe('widget parity', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const root = createRoot(container);
-    act(() => root.render(React.createElement(FindOptionsToggle, { data: {}, update: vi.fn(), designer: undefined as any })));
-    const btn = container.querySelector('.gc-find-options-button')!;
+    const update = vi.fn();
+    const render = (data: Record<string, unknown>) => act(() => root.render(React.createElement(React.Fragment, null,
+      React.createElement(FindOptionsToggle, { data, update }),
+      React.createElement(FindOptions, { data, update }))));
+    render({});
+    const btn = container.querySelector<HTMLButtonElement>('button[aria-label="Option"]')!;
     expect(btn.getAttribute('aria-label')).toBe('Option');
     expect(btn.textContent).toBe('Option >>');
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    act(() => btn.click());
+    expect(update).toHaveBeenLastCalledWith('optionsOpen', true);
+    render({ optionsOpen: true, matchCase: true });
+    expect(btn.textContent).toBe('Option <<');
+    const flags = [
+      ['Match case', 'matchCase', true],
+      ['Match exactly', 'matchExactly', false],
+      ['Use wildcards', 'useWildcards', false],
+      ['Ignore Hidden', 'ignoreHidden', false],
+    ] as const;
+    for (const [label, path, checked] of flags) {
+      const checkbox = container.querySelector<HTMLInputElement>(`input[type="checkbox"][aria-label="${label}"]`)!;
+      expect(checkbox.checked).toBe(checked);
+      expect(checkbox.tabIndex).toBe(0);
+      act(() => checkbox.focus());
+      expect(document.activeElement).toBe(checkbox);
+      act(() => checkbox.click());
+      expect(update).toHaveBeenLastCalledWith(path, !checked);
+    }
+    act(() => btn.click());
+    expect(update).toHaveBeenLastCalledWith('optionsOpen', false);
+    render({ optionsOpen: false });
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
     act(() => root.unmount());
     container.remove();
   });

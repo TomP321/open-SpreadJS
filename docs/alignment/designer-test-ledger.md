@@ -114,3 +114,11 @@ File: `packages/spread-sheets-designer/test/task160-dv-source-widget.test.ts`.
 | the between pair, the single-value label and Custom Formula all use the widget | Per Date, Text length e Custom, SSR con classe gc-range-select, senza gc-dialog-input | Stesse tre fixture, coppie di editor/pulsante per ruolo e nome, conteggi 2/1/1 ed etichette Start Date:/End Date:, Minimum:, Formula:; aggiunto Any value (nessun editor/pulsante, Ignore Blank disabilitato e assenza In-cell dropdown) | B5.2: sostituzione della classe con verifica dei controlli effettivi, casi e condizioni preservati. |
 
 Il file passa a jsdom per verificare i controlli montati; tre test prima e dopo. I test di ordine DOM (task156), operatore (task149) e tastiera esistenti restano intatti.
+
+## STD-04 — tranche 19 (Option e flag Find/Replace)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — the Find Option toggle is named "Option" (trial aria-label); the arrows stay in the text | Selettore `.gc-find-options-button`, nome Option e testo Option >> | Pulsante per nome accessibile Option, stessi attesi; aggiunte apertura/chiusura con callback `optionsOpen` e testo Option <<, presenza delle quattro checkbox per nome solo con opzioni aperte, stato iniziale, Tab stop, focus e callback di ognuno dei quattro binding | B5.2: raggiungere il pulsante senza dipendere dalla classe legacy, dimostrando inoltre l'interazione del gruppo migrato. Nessun atteso precedente rimosso. |
+
+I test delle combo, del layout della finestra, della tastiera e dei risultati Find/Replace restano intatti.

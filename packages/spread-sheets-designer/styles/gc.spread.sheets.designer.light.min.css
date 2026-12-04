@@ -3556,7 +3556,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set > .gc-dialog-text.gc-dialog-label { flex: 0 0 80px; width: 80px; line-height: 14px; padding: 0; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input:where(:not(.gc-template-input)) { height: 24px; padding: 1px 5px; border-radius: 4px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-row { padding: 0; margin-top: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-button { height: 25px; padding: 4px 6px; font-size: 13.3333px; border-radius: 4px; margin-right: 2.5px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer { height: 45.7px; flex: 0 0 45.7px; align-items: stretch; gap: 10px; padding: 8px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer > .gc-dialog-button { width: auto; min-width: 80px; height: auto; padding: 1px 19.3333px; font-size: 13.3333px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer > .gc-dialog-button:last-child { margin-right: 5px; }
@@ -4554,8 +4553,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* the trial paints no focus ring anywhere in a dialog (the focused Go To Special radio computes
  * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
 .gc-designer-dialog :focus, .gc-designer-dialog :focus-visible { outline: none; }
-/* Find's Option toggle: trial cursor is the default arrow (not pointer). */
-.gc-designer-dialog .gc-find-options-button { cursor: default; }
 /* Find tab panels keep their 480px column when the dialog grows for the Replace tab
  * (the trial's Option button stays at x=409 on both tabs). */
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { width: 480px; flex: 0 0 480px; }
@@ -5296,7 +5293,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
  * wrappers stay boxes; only their geometry was fixed. (This rule kept the wrappers as boxes;
  * the exception list is retained only so future regressions are visible.) */
 .gc-ps-scaling-radios .gc-custom-radio { align-items: flex-start; }
-.gc-find-options-button:hover { border-color: var(--sjs-color-stroke-hover); }
 .gc-goto-list-box { margin-top: 9px !important; }
 .gc-dialog-content .gc-spinner .spinner-input { cursor: text; }
 .gc-format-spinner-input { cursor: text; }
