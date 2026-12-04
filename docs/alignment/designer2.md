@@ -25,6 +25,9 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 7: contratti interni del Designer, operazioni file, sottoscrizioni workbook, bridge undo e Find/Replace (`designer-api.ts`, `designer-file.ts`, `designer-events.ts`, `designer-undo.ts`, `find.ts`: 1.641 righe). Estratti 44 moduli (max 80 righe) per responsabilità: contratti di stato e comandi, I/O e download, eventi per dominio, registro undo e commit formula, ricerca e sostituzione. I moduli originali conservano i punti di import; le overload di showMessageBox rimangono dichiarate su DesignerApi per conservare la precedenza rispetto a IDesignerCommandContext. Il controller Find/Replace conserva la classe, i membri privati e il cursore, delegando i blocchi estratti. Confronto AST: tutti i 247 membri di DesignerApi e le 21 dichiarazioni di contratto rimanenti identici; 28 dichiarazioni di file/undo e 28 istruzioni di binding eventi identiche e nello stesso ordine; gli 11 membri della classe Find/Replace conservati (corpi identici salvo il passaggio delle dipendenze estratte). Tutti i 42 nomi esportati dai cinque moduli originali invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design, nessun errore TS); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [x] Tranche 8: routing dei comandi e stato dei controlli, ricerca comandi e risoluzione name box (`designer-commands.ts`, `designer-state.ts`: 1.582 righe). Estratti 49 moduli (max 88 righe) per responsabilità: esecuzione e fallback, focus, contratto dei comandi, famiglie di dialoghi e azioni, calcolo dello stato per dominio, ricerca e riferimenti. I due aggregatori conservano i punti di import (8 e 13 righe). I dispatcher invocano le famiglie nell’ordine originale, interrompendosi al primo comando gestito; nello stato vengono passati i valori già letti, senza ulteriori accessi al modello. Confronto AST: tutti i 217 + 115 rami `case` identici (commenti inclusi) e nello stesso ordine; 6 + 10 dichiarazioni non dispatcher identiche salvo export interni, tutti i 4 + 9 nomi esportati invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design, nessun errore TS); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 - [ ] Tranche successive: altri file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
@@ -50,13 +53,13 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `data-engine.ts` | 653 | 18 | diviso |
 | `defined-names.ts` | 161 | 6 | diviso |
 | `designer-api.ts` | 513 | 47 | diviso |
-| `designer-commands.ts` | 909 | 909 | da fare |
+| `designer-commands.ts` | 909 | 8 | diviso |
 | `designer-conditional-formatting.ts` | 557 | 24 | diviso |
 | `designer-custom-styles.ts` | 386 | 18 | diviso |
 | `designer-events.ts` | 256 | 41 | diviso |
 | `designer-file.ts` | 388 | 21 | diviso |
 | `designer-shapes.ts` | 662 | 19 | diviso |
-| `designer-state.ts` | 673 | 673 | da fare |
+| `designer-state.ts` | 673 | 13 | diviso |
 | `designer-undo.ts` | 237 | 10 | diviso |
 | `find.ts` | 247 | 86 | diviso |
 | `function-library.ts` | 575 | 575 | da fare |
@@ -65,7 +68,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 24 divisi, 2 eccezioni motivate, 6 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
+Riepilogo: 26 divisi, 2 eccezioni motivate, 4 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
