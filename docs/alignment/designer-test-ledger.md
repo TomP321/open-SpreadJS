@@ -665,3 +665,18 @@ Nuovo `test/dialog-host-lifecycle.test.ts`, tre regressioni in StrictMode:
 
 Nessuna asserzione o fixture preesistente modificata. Restano invariati i test
 di keyboard, focus, commit degli spinner, frame e template.
+
+## STD-08 — tranche 1 (provider e hook pubblici)
+
+Nuovo `test/designer-provider.test.ts`, due regressioni:
+- «throws when either hook is used outside a provider»: entrambi gli hook
+  pubblici segnalano la mancanza del context.
+- «scopes controls, subscribes only on request and releases the subscription in StrictMode»:
+  due Designer reali e provider annidati; identità del context e dei controlli,
+  scrittura sul solo workbook più vicino, nessun render dei controlli quando
+  cambia la revisione, aggiornamento opt-in e cleanup della sottoscrizione,
+  workbook ancora operativo allo smontaggio del provider. Il numero di
+  sottoscrizioni della shell è misurato separatamente da quello della probe
+  React, senza alterare la logica o le asserzioni dei test esistenti.
+
+Nessuna asserzione o fixture preesistente modificata.

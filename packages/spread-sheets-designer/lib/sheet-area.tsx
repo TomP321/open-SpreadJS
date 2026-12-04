@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, type FC } from 'react';
 import { theme } from 'antd';
 import { useDesigner } from './store.ts';
 import { internals, shapesOf, type DesignerShape } from './core-internals.ts';
@@ -14,7 +14,7 @@ export function tabStripMenuTarget(workbook: unknown, x: number, y: number): num
   return typeof idx === 'number' && idx >= 0 ? idx : null;
 }
 
-export function SheetArea(): React.ReactElement {
+export const SheetArea: FC = () => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const bindSheetArea = useCallback((target: HTMLDivElement | null): void => {
@@ -109,4 +109,4 @@ export function SheetArea(): React.ReactElement {
     }
   };
   return <div className="gc-designer-sheet-area" style={{ background: token.colorBgContainer }} ref={bindSheetArea} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick} />;
-}
+};

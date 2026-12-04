@@ -2,10 +2,11 @@
  * panels, the status bar and the floating hosts (menus, dialogs, overlays).
  * Every control lives in its own module (ribbon/, context-menu, panels); this
  * file only wires them together and keeps the historical re-exports. */
-import React, { useCallback, useRef } from 'react';
-import { DesignerContext, useDesignerVersion } from './store.ts';
+import { useCallback, useRef, type FC } from 'react';
+import { useDesigner, useDesignerVersion } from './store.ts';
+import { DesignerProvider } from './DesignerProvider.tsx';
 import { DesignerShellSurface } from './DesignerShellSurface.tsx';
-import type { DesignerApi as Designer } from './designer-api.ts';
+import type { Designer } from './designer.ts';
 import { DialogHost } from './dialogs/DialogHost.tsx';
 import { MessageBoxHost } from './dialogs/MessageBoxHost.tsx';
 import { SaveFileHost } from './dialogs/SaveFileHost.tsx';
@@ -23,15 +24,18 @@ import { CommandPalette } from './command-palette.tsx';
 import { FormulaEditorPanel } from './formula-editor-panel.tsx';
 import { designerKeyChord, designerOutlineChord, designerRibbonAccessKey } from './app-helpers.ts';
 
-export function DesignerApp({ designer }: { designer: Designer }): React.ReactElement {
-  return (
-    <DesignerContext.Provider value={designer}>
-      <DesignerShell designer={designer} />
-    </DesignerContext.Provider>
-  );
+interface DesignerAppProps {
+  designer: Designer;
 }
 
-function DesignerShell({ designer }: { designer: Designer }): React.ReactElement {
+export const DesignerApp: FC<DesignerAppProps> = ({ designer }) => (
+  <DesignerProvider designer={designer}>
+    <DesignerShell />
+  </DesignerProvider>
+);
+
+const DesignerShell: FC = () => {
+  const designer = useDesigner();
   useDesignerVersion();
   // Trial parity: F9 recalculates the workbook, Shift+F9 the active sheet;
   // Ctrl+F / Ctrl+H open the Find and Replace dialog; Cmd+1 / Ctrl+1 opens the
@@ -74,7 +78,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
       <ShapeFormatPanel />
     </DesignerShellSurface>
   );
-}
+};
 
 /* Historical public surface of app.tsx, kept for existing imports. */
 export { Ribbon, FormulaBar, StatusBar };

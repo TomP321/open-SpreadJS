@@ -26,6 +26,34 @@ The package references the core through the name an application installs (its `p
 `@mescius/spread-sheets`), so an aliased install resolves ONE core copy shared with the Designer -
 no bundler alias or bridge is needed.
 
+## React access to an existing Designer
+
+Use the named exports to share a Designer instance with React components:
+
+```tsx
+import { Button } from 'antd';
+import { DesignerProvider, useDesignerControls } from '@opensheets/spread-sheets-designer';
+
+function DesignerActions() {
+  const controls = useDesignerControls();
+  return (
+    <Button onClick={() => controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello')}>
+      Write to sheet
+    </Button>
+  );
+}
+
+// designer is the already initialized instance.
+<DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>;
+```
+
+The provider does not mount, replace or destroy the instance; the original owner still
+manages its lifecycle. Nested providers select the closest instance. The hook throws
+outside the provider and returns stable controls without subscribing to UI changes.
+Call `useDesignerVersion()` separately when rendering state that must refresh on
+Designer UI invalidation. `DesignerContext` is also exported for advanced composition;
+prefer the narrower `useDesignerControls()` hook over accessing internal UI state.
+
 | Path | Format |
 | --- | --- |
 | `dist/gc.spread.sheets.designer.esm.js` | ESM |

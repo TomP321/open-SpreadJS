@@ -563,3 +563,26 @@
   `useContext(ConfigProvider.ConfigContext).theme` alla creazione
   dell'istanza e a ogni cambio del tema (integrazione della traccia wrappers).
   Nessuna migrazione obbligatoria per i consumer imperativi.
+
+- **STD-08, tranche 1 — Added:** accesso React programmatico a un Designer
+  esistente tramite `DesignerProvider`, `DesignerContext`,
+  `useDesignerControls(): DesignerControls` e `useDesignerVersion(): number`.
+  Il provider non assume la proprietà del Designer; il hook dei controlli
+  non sottoscrive il rendering, mentre il hook della versione aggiorna
+  esplicitamente sui cambi della UI. Le operazioni e l'API imperativa
+  preesistenti rimangono invariate.
+
+  Prima (passaggio esplicito via prop):
+  ```tsx
+  <DesignerActions designer={designer} />
+  // Nel componente: designer.getWorkbook()
+  ```
+  Dopo (accesso all'istanza nello scope del provider):
+  ```tsx
+  import { DesignerProvider, useDesignerControls } from '@opensheets/spread-sheets-designer';
+  <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
+  // Nel componente: useDesignerControls().getWorkbook()
+  ```
+  Opzionale: `useDesignerVersion()` per aggiornare un componente alla
+  revisione della UI. Entrambi i hook lanciano un errore fuori dal context.
+  Nessuna migrazione obbligatoria (aggiunta retrocompatibile).
