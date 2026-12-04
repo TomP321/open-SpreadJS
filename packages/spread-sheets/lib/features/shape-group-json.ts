@@ -23,6 +23,6 @@ export function groupShapeToJSON(receiver: GroupShape): JsonRecord {
 export function groupShapeApplyGroupJSON(receiver: GroupShape, json: JsonRecord): void {
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as GroupShapeState;
-    for (const key of GroupFlagKeys) if (json[key] !== undefined) state.flags[key] = json[key] as JsonRecord[string];
-    for (const key of GroupPropKeys) if (typeof json[key] === 'boolean') state.props[key] = json[key] as boolean;
+    for (const key of GroupFlagKeys) if (json[key] !== undefined) state.flags[key] = json[key];
+    for (const key of GroupPropKeys) if (typeof json[key] === 'boolean') state.props[key] = json[key];
   }

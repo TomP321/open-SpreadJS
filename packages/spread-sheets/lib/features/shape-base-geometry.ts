@@ -35,10 +35,12 @@ export function shapeBaseWriteGeom<T extends ShapeBase>(receiver: T, key: GeomKe
         // the trial's own geometry maths collapses the far anchor to 0 for it.
         state.geometryText.set(key, text);
         const a = state.anchor;
-        if (key === 'width') { state.size.width = 0; a.endCol = 0; a.endColumnOffset = 0; }
-        else if (key === 'height') { state.size.height = 0; a.endRow = 0; a.endRowOffset = 0; }
-        else if (key === 'x') { a.col = 0; a.colOffset = 0; }
-        else { a.row = 0; a.rowOffset = 0; }
+        switch (key) {
+          case 'width': state.size.width = 0; a.endCol = 0; a.endColumnOffset = 0; break;
+          case 'height': state.size.height = 0; a.endRow = 0; a.endRowOffset = 0; break;
+          case 'x': a.col = 0; a.colOffset = 0; break;
+          default: a.row = 0; a.rowOffset = 0;
+        }
         state.publish();
         state._sheet?._view()?.schedule();
         return receiver;

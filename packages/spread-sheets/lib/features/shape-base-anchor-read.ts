@@ -8,6 +8,7 @@ export function shapeBaseSpan(receiver: ShapeBase, kind: 'width' | 'height'): nu
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as ShapeBaseState;
     const rows = state.axis('row'), cols = state.axis('column');
+    // The stored geometry is read raw when no axis is bound (no new numeric coercion).
     if (!rows || !cols) return state.props[kind] as number | undefined;
     const a = state.anchor;
     const start = kind === 'width'
@@ -16,6 +17,7 @@ export function shapeBaseSpan(receiver: ShapeBase, kind: 'width' | 'height'): nu
     const end = kind === 'width'
       ? shapeBaseStatics().side(cols, a.endCol, a.endColumnOffset)
       : shapeBaseStatics().side(rows, a.endRow, a.endRowOffset);
+    // The stored size is the raw numeric fallback when an anchor cannot be resolved.
     if (start === undefined || end === undefined) return state.props[kind] as number | undefined;
     const raw = kind === 'width' ? state.size.width : state.size.height;
     // A negative size was set directly; a size that does not follow the cells stays as stored.
@@ -27,6 +29,7 @@ export function shapeBasePosition(receiver: ShapeBase, kind: 'x' | 'y'): number 
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as ShapeBaseState;
     const rows = state.axis('row'), cols = state.axis('column');
+    // The stored geometry is read raw when no axis is bound (no new numeric coercion).
     if (!rows || !cols) return state.props[kind] as number | undefined;
     const a = state.anchor;
     return kind === 'x'

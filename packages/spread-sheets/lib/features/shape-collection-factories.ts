@@ -17,7 +17,7 @@ export function shapeCollectionAddCameraShape(receiver: ShapeCollection, name: s
     // Trial values (probe f40sh6-style): a camera fills white with a 0.75 px black outline.
     shape.fill({ visible: true, color: '#ffffff', transparency: 0 });
     shape.line({ visible: true, color: '#000000', width: 0.75, dash: 0 });
-    return state._push(shape) as CameraShape;
+    return state._push(shape);
   }
 
 export function shapeCollectionAddFormControl(receiver: ShapeCollection, name: string, controlOrType: ShapeControl | string, x = 0, y = 0, width = 120, height = 24): FormControlShape {
@@ -30,7 +30,7 @@ export function shapeCollectionAddFormControl(receiver: ShapeCollection, name: s
     shape.control(control);
     shape.fill({ visible: false });
     shape.line({ visible: false });
-    return state._push(shape) as FormControlShape;
+    return state._push(shape);
   }
 
 export function shapeCollectionAddConnector(receiver: ShapeCollection, name: string, connectorType = 0, beginX = 0, beginY = 0, endX = 100, endY = 100): ConnectorShape {
@@ -42,7 +42,7 @@ export function shapeCollectionAddConnector(receiver: ShapeCollection, name: str
     // Trial values (probe f40sh6-style): connectors have no fill and a half-pixel accent line.
     shape.fill({ visible: false });
     shape.line({ visible: true, color: '#5b9bd5', width: 0.5, dash: 0 });
-    return state._push(shape) as ConnectorShape;
+    return state._push(shape);
   }
 
 export function shapeCollectionAddPictureShape(receiver: ShapeCollection, name: string, src: string, x = 0, y = 0, width = 100, height = 100): PictureShape {
@@ -52,7 +52,7 @@ export function shapeCollectionAddPictureShape(receiver: ShapeCollection, name: 
     shape.src(src);
     shape.fill({ visible: false });
     shape.line({ visible: false });
-    return state._push(shape) as PictureShape;
+    return state._push(shape);
   }
 
 export function shapeCollectionAddTextBox(receiver: ShapeCollection, name: string, x: number, y: number, width: number, height: number): Shape {

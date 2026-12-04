@@ -57,6 +57,7 @@ export class GroupShape extends ShapeBase {
 
   /** Membership key the members carry: the group's own name (our model; the trial keeps it internal). */
   groupId(value?: string | null): string | null | this {
+    // The no-argument name accessor returns the stored name rather than the receiver.
     if (value === undefined) return this.name() as string;
     if (typeof value === 'string' && value && value !== this.name()) this.name(value);
     return this;
@@ -80,6 +81,7 @@ export class GroupShape extends ShapeBase {
   _own(collection: ShapeCollection): void { this.collection = collection; }
 
   /** The members (public typing mirrors the trial d.ts `all(): Shape[]`, which answers group handles too). */
+  // The public member list reports Shape[] even when it contains specialized handles or groups.
   all(): Shape[] { return [...this.members] as Shape[]; }
   /** Internal union view of the members (nested groups included). */
   _memberList(): TopShape[] { return this.members; }

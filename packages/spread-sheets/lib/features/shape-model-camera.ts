@@ -7,6 +7,7 @@ import { type ModelShapeState } from './shape-model-state.ts';
 export function modelShapePaintCameraChrome(receiver: ModelShape, view: WorkbookRenderer | undefined, ctx: CanvasRenderingContext2D, w: number, h: number): void {
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as ModelShapeState;
+    // The no-argument fluent getter returns the source rather than the receiver.
     const src = state.src() as string | null;
     if (src) {
       const image = ModelShape.imageCache.get(src);
@@ -41,6 +42,7 @@ export function modelShapePaintCameraChrome(receiver: ModelShape, view: Workbook
 export function modelShapeCameraRange(receiver: ModelShape, view?: WorkbookRenderer): { sheet: Worksheet; x0: number; y0: number; x1: number; y1: number } | null {
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as ModelShapeState;
+    // The no-argument fluent getter returns the range rather than the receiver.
     const reference = state.cellRange() as string | null;
     const sheetView = view ?? state._sheet?._view();
     if (!reference || !sheetView) return null;

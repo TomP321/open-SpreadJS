@@ -15,12 +15,14 @@ export function shapeCollectionImportShapes(receiver: ShapeCollection, records: 
         group._own(receiver);
         state.groups.set(String(group.name()), group);
         group.applyGroupJSON(record);
+        // The array check identifies serialized child records; retain the raw entries.
         for (const child of record.children as JsonRecord[]) group._attachMember(state._buildHandle(child));
         group._snapshotFromMembers(record.x !== undefined || record.width !== undefined
           ? { x: Number(record.x ?? 0), y: Number(record.y ?? 0), width: Number(record.width ?? 0), height: Number(record.height ?? 0) } : undefined);
         state.items.push(group);
         added.push(group);
       } else {
+        // The non-group builder branch yields a ModelShape; public importShapes names it Shape.
         added.push(state._push(state._buildHandle(record) as ModelShape) as Shape);
       }
     }
@@ -38,12 +40,14 @@ export function shapeCollectionFromJSON(receiver: ShapeCollection, json: JsonRec
         group._own(receiver);
         state.groups.set(String(group.name()), group);
         group.applyGroupJSON(data);
+        // The array check identifies serialized child records; retain the raw entries.
         for (const child of data.children as JsonRecord[]) group._attachMember(state._buildHandle(child));
         group._snapshotFromMembers(data.x !== undefined || data.width !== undefined
           ? { x: Number(data.x ?? 0), y: Number(data.y ?? 0), width: Number(data.width ?? 0), height: Number(data.height ?? 0) } : undefined);
         state.items.push(group);
         continue;
       }
+      // The non-group JSON branch constructs a ModelShape, although the builder also handles groups.
       state.add(state._buildHandle(data) as ModelShape);
     }
     state._foldLegacyGroups();

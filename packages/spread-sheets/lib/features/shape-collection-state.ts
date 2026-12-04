@@ -13,7 +13,7 @@ interface ShapeCollectionMembers {
   _any(name: string): TopShape | undefined;
   _top(name: string): TopShape | undefined;
   _ownerOf(item: TopShape): GroupShape | undefined;
-  _push(shape: ModelShape): ModelShape;
+  _push<T extends ModelShape>(shape: T): T;
   _buildHandle(data: JsonRecord): TopShape;
   _foldLegacyGroups(): void;
 }

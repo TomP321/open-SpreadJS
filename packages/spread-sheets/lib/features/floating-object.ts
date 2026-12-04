@@ -68,6 +68,7 @@ export class FloatingObject {
   isVisible(value?: boolean): unknown { return this.property('isVisible', value); }
   /** The stored artwork: an HTML node or (for charts) an SVG node, mirroring the reference component. */
   content(value?: HTMLElement | SVGElement): HTMLElement | SVGElement | undefined | this { if (value === undefined) return this.contentElement; this.contentElement = value; this.refreshContent(); return this; }
+  // cloneNode returns Node; retain the existing HTML return contract even for SVG artwork.
   cloneContent(): HTMLElement { return this.contentElement?.cloneNode(true) as HTMLElement ?? document.createElement('div'); }
   getHost(): HTMLElement[] { return this.element ? [this.element] : []; }
   refreshContent(): void { if (this.element) { this.element.querySelector('.opensheets-floating-content')?.replaceChildren(...(this.contentElement ? [this.contentElement] : [])); } this._sheet?._view()?.schedule(); }
@@ -119,7 +120,11 @@ export class Picture extends FloatingObject {
   pictureStretch(value?: number): unknown { return this.property('pictureStretch', value); }
   getOriginalHeight(): number { return this.image?.naturalHeight ?? 0; }
   getOriginalWidth(): number { return this.image?.naturalWidth ?? 0; }
-  _paintImage(host: HTMLElement): void { if (!this.image) { this.image = document.createElement('img'); host.append(this.image); } if (this.image.getAttribute('src') !== this.src()) this.image.src = String(this.src()); Object.assign(this.image.style, { width: '100%', height: '100%', objectFit: this.pictureStretch() === 1 ? 'contain' : this.pictureStretch() === 3 ? 'none' : 'fill', boxSizing: 'border-box', border: `${this.borderWidth()}px ${this.borderStyle()} ${resolveColor(String(this.borderColor() ?? 'transparent'))}`, borderRadius: `${this.borderRadius()}px`, background: resolveColor(String(this.backColor() ?? 'transparent')) }); this.image.draggable = false; }
+  _paintImage(host: HTMLElement): void { if (!this.image) { this.image = document.createElement('img'); host.append(this.image); } if (this.image.getAttribute('src') !== this.src()) this.image.src = String(this.src()); const style = this.image.style;
+    let objectFit: 'contain' | 'none' | 'fill';
+    if (this.pictureStretch() === 1) objectFit = 'contain';
+    else objectFit = this.pictureStretch() === 3 ? 'none' : 'fill';
+    Object.assign(style, { width: '100%', height: '100%', objectFit, boxSizing: 'border-box', border: `${this.borderWidth()}px ${this.borderStyle()} ${resolveColor(String(this.borderColor() ?? 'transparent'))}`, borderRadius: `${this.borderRadius()}px`, background: resolveColor(String(this.backColor() ?? 'transparent')) }); this.image.draggable = false; }
   override toJSON(): JsonRecord {
     const result = super.toJSON(); delete result.content; result.src = this.src();
     result.isTakeOriginalSize = false; result.originalHeight = this.image?.naturalHeight || null; result.originalWidth = this.image?.naturalWidth || null;

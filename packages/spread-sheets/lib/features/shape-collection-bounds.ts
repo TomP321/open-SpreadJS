@@ -9,6 +9,7 @@ export function shapeCollectionHitTest(receiver: ShapeCollection, x: number, y: 
       const item = state.items[i];
       if (!item.isVisible()) continue;
       const left = Number(item.x()), top = Number(item.y());
+      // The public hitTest return is Shape even when a group or another handle was hit.
       if (x >= left && x <= left + Number(item.width()) && y >= top && y <= top + Number(item.height())) return item as Shape;
     }
     return undefined;

@@ -4,7 +4,7 @@ import { type ShapeBaseState } from './shape-base-state.ts';
 export function shapeBaseToImageSrc(receiver: ShapeBase): string {
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as ShapeBaseState;
-    const width = Number((receiver as ShapeBase).width()), height = Number((receiver as ShapeBase).height());
+    const width = Number(receiver.width()), height = Number(receiver.height());
     if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return '';
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(width)) + 6;

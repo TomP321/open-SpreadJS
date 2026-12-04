@@ -18,6 +18,7 @@ export function createFloatingHost(receiver: FloatingObject, view: WorkbookRende
           state.isSelected(true);
           return;
         }
+        // Protection settings are a raw options record; only this optional field is consulted.
         const protection = state._sheet?.options.protectionOptions as { allowEditObjects?: boolean } | undefined;
         const objectEditBlocked = !!state._sheet?.options.isProtected && (protection?.allowEditObjects !== true || state.isLocked());
         if (event.button !== 0 || objectEditBlocked) return;
@@ -28,6 +29,7 @@ export function createFloatingHost(receiver: FloatingObject, view: WorkbookRende
         if (!event.ctrlKey) for (const item of [...view.sheet!.floatingObjects.all(), ...view.sheet!.pictures.all(), ...(view.sheet!.shapes?.all() ?? []), ...view.sheet!.charts.all(), ...(view.sheet!.dataCharts?.all() ?? [])]) if (item !== receiver) item.isSelected(false);
         if (!event.ctrlKey) for (const slicer of view.sheet!.slicers?.all() ?? []) slicer.isSelected(false);
         state.isSelected(true);
+        // Pointer events on the host expose the HTML resize handle dataset, not typed by EventTarget.
         const dir = (event.target as HTMLElement).dataset.direction;
         const start = { x: event.clientX, y: event.clientY, left: Number(state.x()), top: Number(state.y()), width: Number(state.width()), height: Number(state.height()) };
         const move = (e: PointerEvent) => { const dx = (e.clientX - start.x) / view.zoom, dy = (e.clientY - start.y) / view.zoom;
@@ -44,7 +46,9 @@ export function createFloatingHost(receiver: FloatingObject, view: WorkbookRende
       // and charts simply carry no text accessors and stay inert here.
       state.element.addEventListener('dblclick', event => {
         if (event.button !== 0) return;
+        // Text accessors are present only on text-bearing subclasses; host contract is structural.
         if (typeof (state as { text?: unknown }).text !== 'function') return;
+        // The optional text lock belongs to text-bearing subclasses, not FloatingObject.
         if ((state as { lockText?: () => boolean }).lockText?.()) return;
         state._sheet?._emit(Events.ShapeDoubleClickInternal, { sheet: state._sheet, sheetName: state._sheet.sheetName });
       });

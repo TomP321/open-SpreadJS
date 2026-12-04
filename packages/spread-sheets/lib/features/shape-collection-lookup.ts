@@ -12,7 +12,7 @@ export function shapeCollectionAny(receiver: ShapeCollection, name: string): Top
     for (const group of state.groups.values()) {
       if (String(group.name()) === key) return group;
       const found = group.find(key);
-      if (found) return found as TopShape;
+      if (found) return found;
     }
     return undefined;
   }

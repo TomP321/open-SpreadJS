@@ -30,10 +30,11 @@ export class ShapeCollection {
   /** Inserts an existing shape or creates a rectangle from arguments. */
   add(shapeOrName: ModelShape | string, shapeType?: number, x?: number, y?: number, width?: number, height?: number): Shape {
     const shape = shapeOrName instanceof ModelShape ? shapeOrName : new Shape(String(shapeOrName), shapeType ?? 1, x, y, width, height);
+    // The public add contract returns Shape for every ModelShape handle.
     return this._push(shape) as Shape;
   }
   /** Shared insertion step for every factory (duplicate-name guard, sheet attach, anchor capture). */
-  private _push(shape: ModelShape): ModelShape {
+  private _push<T extends ModelShape>(shape: T): T {
     if (this.get(String(shape.name()))) throw new Error('Shape name already exists');
     shape._sheet = this.sheet;
     shape._captureAnchors();
@@ -62,8 +63,10 @@ export class ShapeCollection {
     return shapeCollectionAddTextBox(this, name, x, y, width, height);
   }
   /** TOP-LEVEL shapes (trial rule): a grouped member is answered by its group handle instead. */
+  // The public collection exposes Shape[] including group and specialized handles.
   all(): Shape[] { return [...this.items] as Shape[]; }
   /** Finds by name across the whole tree: top level plus nested group members (trial `get()` answers both). */
+  // The public lookup reports Shape regardless of the underlying handle class.
   get(name: string): Shape | undefined { const item = this._any(name); return item ? (item as Shape) : undefined; }
   remove(name: string): void {
     shapeCollectionRemove(this, name);

@@ -29,6 +29,7 @@ export function groupShapeFind(receiver: GroupShape, name: string): Shape | unde
   const state = receiver as unknown as GroupShapeState;
     const key = String(name);
     for (const item of state.members) {
+      // The public find returns Shape for all member kinds, including nested groups.
       if (String(item.name()) === key) return item as Shape;
       if (item instanceof GroupShape) {
         const found = item.find(key);
@@ -77,7 +78,10 @@ export function groupShapeExtreme(receiver: GroupShape, pick: 'start' | 'end'): 
   const state = receiver as unknown as GroupShapeState;
     if (!state.members.length) return undefined;
     const value = (item: TopShape): number => Number(pick === 'start' ? item.startRow() : item.endRow());
-    return state.members.reduce((best, item) => (value(item) < value(best) ? item : pick === 'start' ? best : item));
+    return state.members.reduce((best, item) => {
+      if (value(item) < value(best)) return item;
+      return pick === 'start' ? best : item;
+    });
   }
 
 export function groupShapeSide(receiver: GroupShape, pick: 'start' | 'end', name: 'Row' | 'Column' | 'RowOffset' | 'ColumnOffset'): number | undefined {
@@ -86,9 +90,10 @@ export function groupShapeSide(receiver: GroupShape, pick: 'start' | 'end', name
     const member = state.extreme(pick);
     if (!member) return undefined;
     const start = pick === 'start';
-    const value = name === 'Row' ? (start ? member.startRow() : member.endRow())
-      : name === 'Column' ? (start ? member.startColumn() : member.endColumn())
-      : name === 'RowOffset' ? (start ? member.startRowOffset() : member.endRowOffset())
-      : (start ? member.startColumnOffset() : member.endColumnOffset());
-    return Number(value);
+    switch (name) {
+      case 'Row': return Number(start ? member.startRow() : member.endRow());
+      case 'Column': return Number(start ? member.startColumn() : member.endColumn());
+      case 'RowOffset': return Number(start ? member.startRowOffset() : member.endRowOffset());
+      default: return Number(start ? member.startColumnOffset() : member.endColumnOffset());
+    }
   }

@@ -201,7 +201,7 @@ export class ShapeBase extends FloatingObject {
   /** Alternative text; unset answers the empty string, `alt(null)` reads back `null`. */
   override alt(value?: string): unknown {
     if (value === undefined) return this.flags.alt === undefined ? '' : this.flags.alt;
-    this.flags.alt = value as JsonRecord[string];
+    this.flags.alt = value;
     this._sheet?._view()?.schedule();
     return this;
   }
@@ -226,7 +226,7 @@ export class ShapeBase extends FloatingObject {
   /** Hyperlink of the shape; the setter answers nothing, the getter `null` when unset. */
   hyperlink(value?: ShapeHyperlink | null): unknown {
     if (value === undefined) return this.flags.hyperlink ?? null;
-    this.flags.hyperlink = value === undefined ? null : (value as JsonRecord[string]);
+    this.flags.hyperlink = value === undefined ? null : value;
     this._sheet?._view()?.schedule();
   }
   /** Serialisable copy of the base-class flags (used by the shape JSON and by groups). */

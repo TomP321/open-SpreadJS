@@ -20,16 +20,19 @@ export function shapeCollectionBuildHandle(receiver: ShapeCollection, data: Json
       group._own(receiver);
       state.groups.set(String(group.name()), group);
       group.applyGroupJSON(data);
+      // An array of serialized child records is consumed as-is by the recursive builder.
       for (const child of data.children as JsonRecord[]) group._attachMember(state._buildHandle(child));
       group._snapshotFromMembers(data.x !== undefined || data.width !== undefined
         ? { x: Number(data.x ?? 0), y: Number(data.y ?? 0), width: Number(data.width ?? 0), height: Number(data.height ?? 0) } : undefined);
       return group;
     }
     let shape: ModelShape;
-    if (data.control !== undefined && data.control !== null) shape = new FormControlShape(name, type, ...box);
-    else if (data.cellRange !== undefined && data.cellRange !== null) shape = new CameraShape(name, type, ...box);
-    else if (data.src !== undefined && data.src !== null) shape = new PictureShape(name, type, ...box);
-    else shape = new Shape(name, type, ...box);
+    switch (true) {
+      case data.control !== undefined && data.control !== null: shape = new FormControlShape(name, type, ...box); break;
+      case data.cellRange !== undefined && data.cellRange !== null: shape = new CameraShape(name, type, ...box); break;
+      case data.src !== undefined && data.src !== null: shape = new PictureShape(name, type, ...box); break;
+      default: shape = new Shape(name, type, ...box);
+    }
     shape.fromJSON(data);
     shape.fromShapeJSON(data);
     return shape;

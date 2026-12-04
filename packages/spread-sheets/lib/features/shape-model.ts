@@ -31,15 +31,18 @@ export class ModelShape extends ShapeBase {
    * also accepted (it is what our worksheet JSON deserialisation and older call sites use).
    */
   constructor(...args: unknown[]) {
-    const official = typeof args[0] !== 'string' && args[0] !== undefined;
-    const sheet = official ? (args[0] as Worksheet) : undefined;
-    const name = String(official ? args[1] : args[0] ?? 'rectangle');
-    const model = (official ? args[2] : args[1]) as number | JsonRecord | undefined;
-    const box = official ? args.slice(3, 7) : args.slice(2, 6);
-    super(name, Number(box[0] ?? 0), Number(box[1] ?? 0), Number(box[2] ?? 100), Number(box[3] ?? 100));
+    const worksheetFirst = typeof args[0] !== 'string' && args[0] !== undefined;
+    // The constructor supports two positional forms; the worksheet-first form supplies the sheet.
+    const sheet = worksheetFirst ? (args[0] as Worksheet) : undefined;
+    const name = String(worksheetFirst ? args[1] : args[0] ?? 'rectangle');
+    const model = worksheetFirst ? args[2] : args[1];
+    const geometryArgs = worksheetFirst ? args.slice(3, 7) : args.slice(2, 6);
+    super(name, Number(geometryArgs[0] ?? 0), Number(geometryArgs[1] ?? 0), Number(geometryArgs[2] ?? 100), Number(geometryArgs[3] ?? 100));
     this._sheet = sheet;
+    // The defaults record has object-valued fill and line entries; retain shallow copies.
     this._shape = { ...shapeDefaults, fill: { ...shapeDefaults.fill as object }, line: { ...shapeDefaults.line as object } };
-    if (typeof model === 'object' && model) this.applyModel(model);
+    // The existing object branch accepts raw model records without shape validation.
+    if (typeof model === 'object' && model) this.applyModel(model as JsonRecord);
     else {
       this._shape.shapeType = Number(model ?? AutoShapeType.rectangle);
       // Trial values (probe f40sh6-style): a straight line preset carries no fill and the hairline.
@@ -52,7 +55,7 @@ export class ModelShape extends ShapeBase {
 
   /** Applies an `IShapeModel`-style object (the shape part of the worksheet JSON). */
   private applyModel(json: JsonRecord): void {
-    for (const key of Object.keys(shapeDefaults)) if (json[key] !== undefined) this._shape[key] = json[key] as JsonRecord[string];
+    for (const key of Object.keys(shapeDefaults)) if (json[key] !== undefined) this._shape[key] = json[key];
     if (json.x !== undefined) super.x(Number(json.x));
     if (json.y !== undefined) super.y(Number(json.y));
     if (json.width !== undefined) super.width(Number(json.width));
@@ -64,13 +67,14 @@ export class ModelShape extends ShapeBase {
 
   protected prop(key: string, value?: unknown): unknown {
     if (value === undefined) return this._shape[key];
-    this._shape[key] = value as JsonRecord[string];
+    this._shape[key] = value;
     this._sheet?._view()?.schedule();
     return this;
   }
 
   shapeType(value?: number): number | this {
     if (value === undefined) return Number(this._shape.shapeType);
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('shapeType', value) as this;
   }
   /** Public accessor for the AutoShapeType (alias of `shapeType`). */
@@ -83,14 +87,19 @@ export class ModelShape extends ShapeBase {
   }
   /** Preset adjustment values (corner radius, arrow depth, ...). */
   adjustments(arrayValue?: number[]): number[] | this {
+    // The raw adjustments array retains the original getter contract without normalization.
     if (arrayValue === undefined) return (this._shape.adjustments as number[] | undefined) ?? [];
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('adjustments', arrayValue.map(Number)) as this;
   }
   /** Fill/line/text style bag shared with the shape model. */
   style(value?: ShapeStyle | JsonRecord): ShapeStyle | this {
+    // The model bag holds raw fill/line records; style reads them without new validation.
     if (value === undefined) return new ShapeStyle({ fill: this._shape.fill as ShapeFill, line: this._shape.line as ShapeLine });
-    const source = value instanceof ShapeStyle ? (value.toJSON() as JsonRecord) : (value as JsonRecord);
+    const source = value instanceof ShapeStyle ? value.toJSON() : value;
+    // A truthy fill in the raw style record is passed to the existing merge.
     if (source.fill) this.fill(source.fill as Partial<ShapeFill>);
+    // A truthy line in the raw style record is passed to the existing merge.
     if (source.line) this.line(source.line as Partial<ShapeLine>);
     if (source.textEffect) this.prop('textEffect', source.textEffect);
     if (source.textFrame) this.prop('textFrame', source.textFrame);
@@ -99,47 +108,68 @@ export class ModelShape extends ShapeBase {
   /** Preset name for geometry/lookup. */
   preset(): string { return String(this._shape.presetName ?? autoShapeTypeName(Number(this._shape.shapeType))); }
   presetName(value?: string | null): string | null | this {
+    // The raw model field retains the getter contract without coercing restored values.
     if (value === undefined) return (this._shape.presetName as string | null) ?? null;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('presetName', value) as this;
   }
   groupId(value?: string | null): string | null | this {
+    // The raw model field retains the getter contract without coercing restored values.
     if (value === undefined) return (this._shape.groupId as string | null) ?? null;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('groupId', value) as this;
   }
   /** Connector arrow ends: {start, end}. */
+  // The raw model stores the arrowhead pair, with the original nullish fallback.
   arrowHeads(): { start: boolean; end: boolean } { return this._shape.arrowHeads as { start: boolean; end: boolean } ?? { start: false, end: false }; }
+  // The protected hook returns unknown; a defined setter value returns the fluent receiver.
   setArrowHeads(start: boolean, end: boolean): this { return this.prop('arrowHeads', { start, end }) as this; }
   fill(value?: Partial<ShapeFill>): ShapeFill | this {
+    // Return the stored model value as declared, without normalizing restored JSON.
     if (value === undefined) return this._shape.fill as ShapeFill;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
+    // The raw fill/line record is spread unchanged before the setter.
     return this.prop('fill', { ...(this._shape.fill as ShapeFill), ...value }) as this;
   }
   line(value?: Partial<ShapeLine>): ShapeLine | this {
+    // Return the stored model value as declared, without normalizing restored JSON.
     if (value === undefined) return this._shape.line as ShapeLine;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
+    // The raw fill/line record is spread unchanged before the setter.
     return this.prop('line', { ...(this._shape.line as ShapeLine), ...value }) as this;
   }
   rotation(value?: number): number | this {
     if (value === undefined) return Number(this._shape.rotation);
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('rotation', ((Number(value) % 360) + 360) % 360) as this;
   }
   txBox(value?: boolean): boolean | this {
     if (value === undefined) return !!this._shape.txBox;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('txBox', !!value) as this;
   }
   lockText(value?: boolean): boolean | this {
     if (value === undefined) return !!this._shape.lockText;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('lockText', !!value) as this;
   }
   control(value?: ShapeControl | null): ShapeControl | null | this {
+    // Return the stored model value as declared, without normalizing restored JSON.
     if (value === undefined) return this._shape.control as ShapeControl | null;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('control', value) as this;
   }
   /** Camera shapes capture this reference live (e.g. `Sheet1!$A$1:$C$3`). */
   cellRange(value?: string): string | null | this {
+    // Return the stored model value as declared, without normalizing restored JSON.
     if (value === undefined) return this._shape.cellRange as string | null;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('cellRange', value) as this;
   }
   src(value?: string): string | null | this {
+    // Return the stored model value as declared, without normalizing restored JSON.
     if (value === undefined) return this._shape.src as string | null;
+    // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('src', value) as this;
   }
   isCamera(): boolean { return !!this._shape.cellRange; }

@@ -372,7 +372,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/default-data-validator.ts` | 183 | eccezione motivata |
 | `features/filter-menu.ts` | 384 → 24 | diviso |
 | `features/filters.ts` | 631 → 206 | eccezione motivata |
-| `features/floating-object.ts` | 130 | eccezione motivata |
+| `features/floating-object.ts` | 135 | eccezione motivata |
 | `features/floating-objects.ts` | 217 → 3 | diviso |
 | `features/formula-color.ts` | 106 → 75 | diviso |
 | `features/formula-hints.ts` | 113 → 73 | diviso |
@@ -387,9 +387,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/scenarios.ts` | 394 → 112 | eccezione motivata |
 | `features/shape-geometry.ts` | 1431 → 92 | diviso |
 | `features/shape-base.ts` | 257 | eccezione motivata |
-| `features/shape-collection.ts` | 207 | eccezione motivata |
-| `features/shape-group.ts` | 291 | eccezione motivata |
-| `features/shape-model.ts` | 247 | eccezione motivata |
+| `features/shape-collection.ts` | 210 | eccezione motivata |
+| `features/shape-group.ts` | 293 | eccezione motivata |
+| `features/shape-model.ts` | 277 | eccezione motivata |
 | `features/shapes.ts` | 1827 → 16 | diviso |
 | `features/slicers/collection.ts` | 224 → 107 | eccezione motivata |
 | `features/slicers/dom-slicer.ts` | 164 → 10 | diviso |
@@ -595,6 +595,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-accessors.test.ts test/chart-space.test.ts test/chart-headless.test.ts test/chart-series.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 12 file / 150 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; chart.ts 347 → 352, nessun nuovo file sopra soglia (altri file della tranche ≤100). Modello e serializzazione grafici conclusi per STD-09 con l'eccezione dell'indice JSON pubblico documentata; prossima sessione: altro sottogruppo coerente di features (ad esempio floating objects e shapes). STD-09 resta in corso.
+
+- [x] Tranche 11 — modello forme e oggetti flottanti (moduli `features/shape*.ts` esclusi `shape-path*` e `shape-geometry*`, e `features/floating*.ts`; 2.905 righe iniziali): audit TypeScript, condizionali e naming mirato, preservando firme, prototipi, forme JSON raw, ancoraggi e gestione DOM/canvas. Baseline tranche 10: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 59 sorgenti esaminati, 28 modificati; 2.999 righe finali. Tipizzata l'inserzione interna di handle con generics, rimossi cast ridondanti ai tipi base/unknown, esplicitati i rami per preset connettore, restore dei tipi forma, geometria, estremi e anchor dei gruppi, allineamento del testo e stretch immagine. Rinominati alcuni identificatori locali del costruttore e del paint. Conservati ordine e numero delle chiamate ai getter virtuali, valori JSON raw e prototipi, senza nuove allocazioni per cella.
+  - Audit AST sui 59 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 241 → 216 (incluse le viste dello stato privato già motivate da STD-07), ternari annidati 11 → 0, if/else con >3 rami 2 → 0. Confronto di 444 dichiarazioni/firme/ri-export: 443 identici, unica differenza il metodo privato ShapeCollection._push reso generico per conservare il tipo di handle in ingresso; relativa vista interna tipizzata allo stesso modo. Firme pubbliche, export e prototipi invariati. Eccezioni residue motivate nel sorgente e in core2-exceptions.md. Nessuna modifica ai test (inclusi gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/shape-base.test.ts test/shape-anchors.test.ts test/task81-shape-classes.test.ts test/shapes.test.ts test/task101-floating-objects.test.ts test/task101-shapes.test.ts`: exit 0; 9 file / 208 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; floating-object.ts 130 → 135, shape-collection.ts 207 → 210, shape-group.ts 291 → 293, shape-model.ts 247 → 277. Prossima sessione: rendering geometrico (`shape-path*`, `shape-geometry*`, glyph e menu-icon), non compreso nella tranche 11. STD-09 resta in corso.
 
 ## Richieste al supervisore
 
