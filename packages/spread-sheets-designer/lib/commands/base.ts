@@ -11,8 +11,8 @@ export function activeSheet(d: Designer): Worksheet {
 export function activeRanges(sheet: Worksheet): SelectionRange[] {
   const ranges = sheet.getSelections();
   if (ranges.length) return ranges;
-  const r = sheet.getActiveRowIndex(), c = sheet.getActiveColumnIndex();
-  return [{ row: r, col: c, rowCount: 1, colCount: 1 }];
+  const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+  return [{ row, col, rowCount: 1, colCount: 1 }];
 }
 
 export function topCell(sheet: Worksheet): { row: number; col: number } {
