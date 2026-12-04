@@ -579,12 +579,12 @@ Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, ecceden
 | Designer lib/icons.tsx | 3142 → 72 | diviso (61 moduli interni, max 95 righe) |
 | Designer lib/designer.ts | 1816 → 1443 | diviso; eccezione motivata per la classe pubblica residua |
 | Designer lib/config.ts | 1274 → 49 | diviso (28 moduli interni, max 95 righe) |
-| Designer lib/designer-data-dialogs.ts | 624 | da fare |
-| Designer lib/designer-sheet-dialogs.ts | 504 | da fare |
+| Designer lib/designer-data-dialogs.ts | 624 → 30 | diviso (14 moduli interni, max 97 righe) |
+| Designer lib/designer-sheet-dialogs.ts | 504 → 29 | diviso (11 moduli interni, max 86 righe) |
 | Designer lib/types.ts | 436 → 32 | diviso (12 moduli interni, max 99 righe) |
-| Designer lib/designer-dialogs.ts | 383 | da fare |
+| Designer lib/designer-dialogs.ts | 383 → 25 | diviso (9 moduli interni, max 73 righe) |
 | Designer lib/app-helpers.ts | 332 | da fare |
-| Designer lib/sparkline-dialog-specs.ts | 201 | da fare |
+| Designer lib/sparkline-dialog-specs.ts | 201 → 37 | diviso (5 moduli interni, max 56 righe) |
 | Designer lib/sheet-area.tsx | 112 | da fare |
 | Designer lib/resources.ts | 3640 | eccezione motivata (dati) |
 | Designer lib/names-generated.ts | 1464 | eccezione motivata (dati) |
@@ -633,3 +633,14 @@ Suddividere `config.ts` (1274 righe) e `types.ts` (436 righe) in moduli per domi
 - Typecheck preliminare 2 (TS2459: export di `formulasGroups` omesso nello spostamento), corretto prima dei gate. Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 226,65 s; messaggi jsdom canvas non bloccanti). Test aggiuntivi delle risorse, per il gate statico di completezza dei cataloghi: `npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4` 0 (3 file / 125 test, invariati); `npm test -w @opensheets/spread-sheets-designer-resources-en -- --maxWorkers=4` 0 (1 file / 2 test, invariati). `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,24 s); `git diff --check` 0. Nessun server avviato; CSS pubblicabili invariati.
 - 42 file di codice (2 modificati, 40 nuovi). Maggiori nuovi file (wc -l): `types/command.ts` 99, `config/data.ts` 95, `config/toolbar.ts` 90. Maggiori file assegnati rimasti: Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), names-generated.ts 1464 (dati), designer.ts 1443 (classe API, eccezione), designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504, designer-dialogs.ts 383, app-helpers.ts 332, sparkline-dialog-specs.ts 201, sheet-area.tsx 112.
 - STD-07 terza fase resta [~]: prossima tranche famiglia di helper dei dialoghi (designer-data-dialogs.ts, designer-sheet-dialogs.ts, designer-dialogs.ts, sparkline-dialog-specs.ts). Restano app-helpers.ts e sheet-area.tsx; STD-09 terza fase non avviato.
+
+### Tranche 4 — helper di apertura dialoghi e specifiche sparkline [x] (2026-12-04)
+
+Suddividere i quattro moduli connessi (1712 righe da wc -l): Data/Formulas/Names, operazioni sheet e protezione, dialoghi Home/Editing e specifiche sparkline. Separare per responsabilità, preservando ogni corpo funzione, callback, ordine, binding e valore iniziale; mantenere i punti di import originali tramite re-export. Le specifiche sparkline saranno distribuite per famiglia conservando ordine e valori del catalogo. Baseline Designer 200 file / 1442 test; risorse EN 1/2 e IT 3/125 per il gate statico delle chiavi. Nessuna modifica a lib/dialogs/, test, barrel pubblico o API; nessun formatter. CSS pubblicabili fuori perimetro: riportarli alla baseline se rigenerati.
+
+
+**Esito:** suddivisi i quattro monoliti: Data/Formulas/Names in moduli per tabella, hyperlink, funzioni, nomi, Go To, serie, validazione, sorting, outline, pulizia dati, Goal Seek, slicer e zoom, con helper riferimenti condiviso; Sheet in protezione, tipi cella, focus/zoom, lifecycle, dimensioni, impostazioni, commenti/background e alert; Home/Editing in operazioni celle, paste, tag, editor, template/tabella, stile e formato; sparkline in cataloghi bar/calendar, KPI e range/variance/image, più tipi/helper e mappa comandi. I quattro punti di import originali restano disponibili. Confronto AST: 75 dichiarazioni dei tre helper identiche (salvo gli export interni necessari), 69 export originari nello stesso ordine e 11 specifiche sparkline identiche e ordinate. Nessuna modifica API, test, renderer o changelog; nessuna nuova eccezione.
+
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0 (anche preliminare); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 203,15 s; messaggi jsdom canvas non bloccanti); `npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4` 0 (3 file / 125 test invariati); `npm test -w @opensheets/spread-sheets-designer-resources-en -- --maxWorkers=4` 0 (1 file / 2 test invariati); `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 8,03 s); `git diff --check` 0. CSS pubblicabili invariati; nessun server avviato.
+- 43 file di codice (4 modificati, 39 nuovi). Nuovi file maggiori (wc -l): designer-data-dialogs/validation.ts 97, designer-sheet-dialogs/cell-types.ts 86, designer-data-dialogs/names.ts 78. Maggiori file assegnati rimasti: Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), names-generated.ts 1464 (dati), designer.ts 1443 (classe API, eccezione), app-helpers.ts 332, sheet-area.tsx 112.
+- STD-07 terza fase resta [~]: prossima tranche app-helpers.ts e sheet-area.tsx, ultimi due file `da fare` nell'inventario. STD-09 terza fase non avviato.
