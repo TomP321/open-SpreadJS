@@ -79,3 +79,8 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-pivot-addon/test/public-entry.test.ts` (B11.4, risposta supervisore 16:00):
   - `summarizes and refreshes sales using the actual pivot content range`: entry ESM pubblica senza export, creazione pivot su tabella Sales, campo riga e aggregazione somma; verifica range page null e content (1,4,4,2) con ancora (0,4), riga vuota riservata, griglia aggregata prima/dopo refresh e rimozione. Comportamento verificato manualmente prima della scrittura del test nuovo; nessun adattamento dei test preesistenti.
+
+## STD-11 — spread-sheets-reportsheet-addon (ripresa autorizzata)
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-reportsheet-addon/test/public-entry.test.ts` (B11.4, risposta supervisore 16:00):
+  - `expands a fetched table and generates report pages through the public package entry`: entry ESM pubblica senza export, creazione report e template con dati caricati, range e valori espansi, generazione fuori modalità paginata vuota, due pagine con range e valori effettivi, nomi/dimensioni/contenuti dei fogli generati. Confronto dei conteggi fogli e tab con quelli pre-generazione, ripristino della pagina selezionata. Comportamento verificato manualmente prima della scrittura del test nuovo; nessun adattamento dei test preesistenti.
