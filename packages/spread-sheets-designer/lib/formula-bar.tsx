@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { theme } from 'antd';
 import { GC as core } from '@mescius/spread-sheets';
 import { useDesigner, useDesignerVersion } from './store.ts';
@@ -92,6 +92,8 @@ export const FormulaBar: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const insertionNonce = useRef(0);
+  const pendingInsertion = useRef<string | null>(null);
+  const focusFrame = useRef<number | null>(null);
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
   // Supervisor fix (2026-12-02): the event refresh below may set the SAME formula text (e.g. two
@@ -103,19 +105,19 @@ export const FormulaBar: React.FC = () => {
    * re-renders through the `workbookReloaded` hook — no public event refreshes the bar, so on every
    * Designer version bump the bar re-reads the active cell unless the user is mid-edit (bar focused
    * or a cell editor open). The trial shows the NEW workbook's cell text right after the reseed. */
-  useEffect(() => {
-    if (document.activeElement === inputRef.current) return;
-    const s = sheetRef.current;
-    if (s.isEditing?.()) return;
-    setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
-    setRefreshTick((tick) => tick + 1);
-  }, [version]);
+  const lastVersion = useRef<number | undefined>(undefined);
   /* TASK 156 item 3 (`.probe/t156/bar.mjs`, both sides): while the user types in a CELL, the
    * trial's formula bar mirrors the editor text live (`=SUM(C2:C4`, `abc`), and typing in the
    * formula bar opens/feeds the cell editor (`hello-bar` appeared in the editor while the bar
    * kept focus). The core emits `EditChange` per keystroke and owns the bridge both ways —
    * `startEdit` + the interaction's `updateFromFormulaBar`, exactly like the core FormulaTextBox. */
-  useEffect(() => {
+  const unbindWorkbook = useRef<(() => void) | null>(null);
+  // The stable outer ref owns the workbook listeners, independently of value
+  // updates and of the input/textarea swap when resizing the bar.
+  const mountBar = useCallback((element: HTMLDivElement | null): void => {
+    unbindWorkbook.current?.();
+    unbindWorkbook.current = null;
+    if (!element) return;
     const wb = d.getWorkbook();
     const events = (core as unknown as { Spread: { Sheets: { Events: Record<string, string> } } }).Spread.Sheets.Events;
     const onEditChange = (_sender: unknown, info: { editingText?: string }): void => {
@@ -142,7 +144,7 @@ export const FormulaBar: React.FC = () => {
     wb.bind(events.EditChange, onEditChange);
     wb.bind(events.EditEnded, onRefresh);
     for (const event of refreshEvents) wb.bind(event, onRefresh);
-    return () => {
+    unbindWorkbook.current = () => {
       wb.unbind(events.EditChange, onEditChange);
       wb.unbind(events.EditEnded, onRefresh);
       for (const event of refreshEvents) wb.unbind(event, onRefresh);
@@ -184,7 +186,22 @@ export const FormulaBar: React.FC = () => {
   // so the last committed box text is tracked separately from the recomputed display name.
   const committedName = useRef(displayName);
   const lastRef = useRef(`${reference}:${row}:${col}:${displayName}:${formula}`);
-  useEffect(() => {
+  // This inner ref runs after the editor DOM has committed. Version and cell
+  // guards retain the original refresh order without an effect or a remount.
+  const syncBar = (element: HTMLDivElement | null): void => {
+    if (focusFrame.current !== null) {
+      cancelAnimationFrame(focusFrame.current);
+      focusFrame.current = null;
+    }
+    if (!element) return;
+    if (lastVersion.current !== version) {
+      lastVersion.current = version;
+      const s = sheetRef.current;
+      if (document.activeElement !== inputRef.current && !s.isEditing?.()) {
+        setFormulaValue(formulaBarText(s, Math.max(0, s.getActiveRowIndex()), Math.max(0, s.getActiveColumnIndex())));
+        setRefreshTick((tick) => tick + 1);
+      }
+    }
     const key = `${reference}:${row}:${col}:${displayName}:${formula}`;
     if (lastRef.current !== key) {
       lastRef.current = key;
@@ -192,23 +209,32 @@ export const FormulaBar: React.FC = () => {
       setNameValue(displayName);
       if (!editing) setFormulaValue(formula);
     }
-  }, [reference, displayName, row, col, formula, editing]);
-  useEffect(() => {
     const insertion = d._formulaInsertion;
     if (insertion && insertion.nonce !== insertionNonce.current) {
       insertionNonce.current = insertion.nonce;
       setFormulaValue(insertion.text);
       setEditing(true);
-      requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(insertion.text.length, insertion.text.length); });
+      pendingInsertion.current = insertion.text;
     }
-  }, [d, d.getVersion()]);
+    // Retain an unapplied caret request across ref replay (StrictMode) but
+    // cancel its frame on detach so no stale callback can focus a removed bar.
+    if (pendingInsertion.current !== null) {
+      focusFrame.current = requestAnimationFrame(() => {
+        focusFrame.current = null;
+        const text = pendingInsertion.current;
+        pendingInsertion.current = null;
+        if (text !== null) {
+          inputRef.current?.focus();
+          inputRef.current?.setSelectionRange(text.length, text.length);
+        }
+      });
+    }
+    const input = inputRef.current, layer = layerRef.current;
+    if (input && layer) layer.scrollLeft = input.scrollLeft;
+  };
   // TASK 91: syntax colouring for `=`/`{=` content, rendered behind the (transparent-text) input.
   const colored = isFormulaText(formulaValue);
   const segments = useMemo(() => (colored ? colorSegments(formulaValue) : []), [colored, formulaValue]);
-  useEffect(() => {
-    const input = inputRef.current, layer = layerRef.current;
-    if (input && layer) layer.scrollLeft = input.scrollLeft;
-  });
   const handleNameCommit = (): void => {
     // TASK 147/159/161: navigate or define a name, restoring the last valid text on invalid input.
     const plainReference = !!parseNameBoxEntry(d, nameValue) || (() => {
@@ -230,10 +256,10 @@ export const FormulaBar: React.FC = () => {
     }
   };
   return (
-    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" style={panelStyle}>
+    <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" ref={mountBar} style={panelStyle}>
       <div className="gc-designer-panel" style={{ height: '100%' }}>
         <div className="gc-designer-resize-container">
-          <div className="gc-designer-formula-bar" style={{ height: visibleHeight, marginTop: token.marginXXS, paddingInline: token.paddingXS, gap: token.marginXXS }}>
+          <div className="gc-designer-formula-bar" ref={syncBar} style={{ height: visibleHeight, marginTop: token.marginXXS, paddingInline: token.paddingXS, gap: token.marginXXS }}>
             <FormulaNameBox value={nameValue} onChange={setNameValue} onCommit={handleNameCommit} />
             <span className="gc-designer-formula-bar-splitter" aria-hidden="true" style={{ color: token.colorTextTertiary, height: controlHeight }}><i /><i /><i /></span>
             <FormulaBarActions

@@ -140,3 +140,7 @@
 ## STD-06, tranche 2
 
 - Nuovo `test/pivot-panel-lifecycle.test.ts`: prova montata in StrictMode con il pannello core reale, verifica istanza e host invariati al hide, attach al cambio pivot e al rename, menu chevron e drop verso il pivot target mentre nascosto, localizzazione dopo mutazione DOM, destroy e rimozione dei listener/observer al detach, nuovo montaggio funzionante. Nessun test preesistente modificato.
+
+## STD-06, tranche 3
+
+- Nuovo `test/formula-bar-lifecycle.test.ts`: tre prove montate in StrictMode verificano iscrizione unica agli otto eventi workbook, refresh del Name Box anche con formula invariata, mirroring di EditChange mentre la cella è in editing, rimozione e ripristino delle sottoscrizioni; rilettura del workbook dopo fromJSON e sincronizzazione dello scroll del layer sintattico; inserimento funzione già pendente al mount con focus/caret e annullamento del frame al detach. Nessun test preesistente modificato.
