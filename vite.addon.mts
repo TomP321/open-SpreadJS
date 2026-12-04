@@ -31,13 +31,15 @@ export function addonConfig(name: string) {
           fileName: () => `${name}.umd.js`,
         } : {
           entry: 'lib/main.ts',
-          formats: ['es', 'cjs'],
           fileName: format => format === 'es' ? `${name}.esm.js` : `${name}.cjs`,
         },
         rolldownOptions: {
           external: ['@mescius/spread-sheets'],
-          // Keep identifiers readable in module builds without losing compression.
-          output: { minify: browser ? true : { mangle: false } },
+          // Keep ESM unminified for downstream Rollup consumers.
+          output: browser ? { minify: true } : [
+            { format: 'es', minify: false },
+            { format: 'cjs', minify: { mangle: false } },
+          ],
         },
       },
     };

@@ -30,19 +30,18 @@ export default defineConfig(({ mode }) => {
         fileName: () => `${name}.all.min.js`,
       } : {
         entry: internals ? 'lib/internals.ts' : 'lib/main.ts',
-        formats: ['es', 'cjs'],
         fileName: format => internals
           ? `${name}.internals.${format === 'es' ? 'js' : 'cjs'}`
           : `${name}.${format === 'es' ? 'esm.js' : 'cjs'}`,
       },
       rolldownOptions: {
         external: browser ? [] : [/^@noble\/hashes(?:\/|$)/, 'ssf'],
-        output: {
-          exports: 'named',
-          codeSplitting: !browser,
-          // Keep the module API's function/class names stable.
-          ...(browser ? {} : { minify: { mangle: false } }),
-        },
+        // Keep ESM unminified for downstream Rollup/Vite 6 consumers:
+        // Oxc-compressed ESM can be miscompiled when bundled again.
+        output: browser ? { exports: 'named', codeSplitting: false } : [
+          { format: 'es', exports: 'named', codeSplitting: true, minify: false },
+          { format: 'cjs', exports: 'named', codeSplitting: true, minify: { mangle: false } },
+        ],
       },
     },
   };

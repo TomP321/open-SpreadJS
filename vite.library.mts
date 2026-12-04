@@ -50,17 +50,15 @@ export function libraryConfig(options: LibraryOptions) {
             ? options.browserDebugFile : options.browserFile,
         } : {
           entry: options.entry,
-          formats: ['es', 'cjs'],
           fileName: format => format === 'es' ? options.esmFile : `${options.name}.cjs`,
         },
         rolldownOptions: {
           external: browser ? options.browserExternal ?? [] : options.external,
-          output: {
-            exports: 'named',
-            footer: browser ? options.browserFooter : undefined,
-            // Preserve function/class names in the ESM and CJS APIs.
-            ...(browser ? {} : { minify: { mangle: false } }),
-          },
+          // Preserve ESM for downstream Rollup; compress CJS without mangling API names.
+          output: browser ? { exports: 'named', footer: options.browserFooter } : [
+            { format: 'es', exports: 'named', minify: false },
+            { format: 'cjs', exports: 'named', minify: { mangle: false } },
+          ],
         },
       },
     };

@@ -127,7 +127,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] STD-03 – Eliminare default export pubblico (P1; 6 default rimossi, ESM/CJS named, namespace e script-tag preservati; suite verdi)
 - [ ] STD-04 – Allineare stack React, Ant Design e peer (P1)
 - [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
-- [x] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2; 19 pack -9,84%, export e registrazioni preservati, gate verdi)
+- [x] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2; fix gate: ESM non pre-minificato, 19 pack -9,44%, drop-in 5/5 verdi)
 - [x] CFG-06 – Ripulire confezionamento e build stale (P2; clean Vite al primo passaggio, 19/19 pack riproducibili, gate verdi)
 - [ ] STD-05 – Tema e layout da ConfigProvider (P1)
 - [ ] STD-06 – Rimuovere useEffect (P1)
