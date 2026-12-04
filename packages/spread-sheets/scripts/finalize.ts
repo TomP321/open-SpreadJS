@@ -28,13 +28,14 @@ import { workbookMetadataContractDocs } from './workbook-metadata-contract-docs.
 import { styleEnumContractDocs } from './style-enum-contract-docs.ts';
 import { cellMutationContractDocs } from './cell-mutation-contract-docs.ts';
 import { integrationContractDocs } from './integration-contract-docs.ts';
+import { chartContractDocs } from './chart-contract-docs.ts';
 import { barcodeContractDocs } from './barcode-contract-docs.ts';
 
 // Vite's single-entry declaration bundling uses package.json's types path.
 for (const ext of ['d.ts', 'd.cts']) {
   fs.renameSync(`dist/gc.spread.sheets.${ext}`, `dist/gc.spread.sheets.internals.${ext}`);
 }
-const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs(), ...pivotEnumContractDocs(), ...calcContractDocs(), ...reportScenarioContractDocs(), ...printContractDocs(), ...sparklineContractDocs(), ...dataChartContractDocs(), ...ganttContractDocs(), ...workbookMetadataContractDocs(), ...styleEnumContractDocs(), ...cellMutationContractDocs(), ...integrationContractDocs(), ...barcodeContractDocs()]));
+const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs(), ...pivotEnumContractDocs(), ...calcContractDocs(), ...reportScenarioContractDocs(), ...printContractDocs(), ...sparklineContractDocs(), ...dataChartContractDocs(), ...ganttContractDocs(), ...workbookMetadataContractDocs(), ...styleEnumContractDocs(), ...cellMutationContractDocs(), ...integrationContractDocs(), ...barcodeContractDocs(), ...chartContractDocs()]));
 // Only `productInfo` is declared beyond the vendor contract (it is measured on the trial
 // runtime). The barcode layer's `_registerBarcodeFunctions` hook is deliberately undeclared
 // and non-enumerable so the public surface equals the d.ts (TASK 73).

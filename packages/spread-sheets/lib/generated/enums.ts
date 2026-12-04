@@ -700,6 +700,7 @@ export enum TextAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis crossing preference for axes(); the value-axis getter reports minimum as automatic, and the painter uses fixed edge positions. */
 export enum AxisCrossPoint {
 "automatic" = "auto",
 "maximum" = "max",
@@ -711,6 +712,7 @@ export enum AxisCrossPoint {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Select the primary or secondary scale when adding a series; secondary groups create their own axes. */
 export enum AxisGroup {
 "primary" = 0,
 "secondary" = 1,
@@ -721,6 +723,7 @@ export enum AxisGroup {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Direction of an axis scale in its configuration. Reversing the direction is stored but not reflected in canvas coordinates. */
 export enum AxisOrientation {
 "minMax" = 0,
 "maxMin" = 1,
@@ -731,6 +734,7 @@ export enum AxisOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Chart family and stacking/marker variant. combo is a reported state, not an accepted constructor or setter value. Box-whisker, pareto and map use simplified column fallbacks. */
 export enum ChartType {
 "combo" = 0,
 "xyScatter" = 1,
@@ -778,6 +782,7 @@ export enum ChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** How getColor selects from a palette: cycling or a tint ramp within/across base colors, optionally reversed. */
 export enum ColorRule {
 "cycle" = 0,
 "withinLinear" = 1,
@@ -791,6 +796,7 @@ export enum ColorRule {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Requested location relative to a plotted value. Positions are normalized by chart family; area charts omit the position. */
 export enum DataLabelPosition {
 "bestFit" = 0,
 "below" = 1,
@@ -808,6 +814,7 @@ export enum DataLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Controls missing numeric data. zero substitutes 0; gaps and connected both produce null samples, which line painting skips. */
 export enum DisplayBlanksAs {
 "connected" = 0,
 "gaps" = 1,
@@ -819,6 +826,7 @@ export enum DisplayBlanksAs {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Scale label display-unit identifiers. @remarks Not implemented by the current axis setter or painter. */
 export enum DisplayUnit {
 "hundreds" = "hundreds",
 "thousands" = "thousands",
@@ -836,6 +844,7 @@ export enum DisplayUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Which side of each data point receives an error bar (positive, negative or both). */
 export enum ErrorBarType {
 "both" = 0,
 "minus" = 1,
@@ -847,6 +856,7 @@ export enum ErrorBarType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Method of computing error magnitudes: custom references, fixed amount, percentage (0–100), sample deviation or standard error. */
 export enum ErrorBarValueType {
 "custom" = 0,
 "fixedValue" = 1,
@@ -860,6 +870,7 @@ export enum ErrorBarValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Legend placement in the chart layout; the available band depends on the chart family. */
 export enum LegendPosition {
 "top" = 1,
 "right" = 2,
@@ -873,6 +884,7 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Stroke dash codes, translated into canvas dash arrays for supported decorations such as trendlines. */
 export enum LineType {
 "solid" = 0,
 "dot" = 1,
@@ -892,6 +904,7 @@ export enum LineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Pattern fill identifiers. @remarks Patterned chart fills are not implemented by the current style setters and painter. */
 export enum PatternType {
 "none" = 0,
 "dottedPercent5" = 1,
@@ -949,6 +962,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Choose whether source rows or source columns form chart series; omit the orientation to infer it from the range. */
 export enum RowCol {
 "rows" = 0,
 "columns" = 1,
@@ -959,6 +973,7 @@ export enum RowCol {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Series marker shape. none disables the marker; picture is not implemented as an image and falls back to a circle. */
 export enum SymbolShape {
 "circle" = 0,
 "dash" = 1,
@@ -978,6 +993,7 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Text layout direction identifiers. @remarks The current chart text setters and painters do not implement these direction options. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -991,6 +1007,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Underline codes for chart text. @remarks Not implemented by the current text setters or painter. */
 export enum TextUnderlineType {
 "none" = 0,
 "single" = 1,
@@ -1001,6 +1018,7 @@ export enum TextUnderlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis label placement preference; none hides value labels, while the other placements use the normal canvas layout. */
 export enum TickLabelPosition {
 "high" = 0,
 "low" = 1,
@@ -1013,6 +1031,7 @@ export enum TickLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis tick placement configuration. @remarks Stored in axis metadata; the painter does not draw these tick mark variants. */
 export enum TickMark {
 "cross" = 0,
 "inside" = 1,
@@ -1025,6 +1044,7 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Date axis interval unit identifiers. @remarks Calendar-based tick stepping is not implemented. */
 export enum TimeUnit {
 "days" = 0,
 "months" = 1,
@@ -1036,6 +1056,7 @@ export enum TimeUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Regression or smoothing method for an individual series: exponential, linear, log, moving average, polynomial or power. */
 export enum TrendlineType {
 "exponential" = 0,
 "linear" = 1,

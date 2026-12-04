@@ -25,7 +25,13 @@ export const COLOR_SCHEMES: Record<string, [number, string[]]> = {
   monochromaticPalette12: [3, ['accent 5']], monochromaticPalette13: [3, ['accent 6']],
 };
 
-/** Class exposing the built-in palettes as static members (`ColorSchemes.colorfulPalette1`). */
+/**
+ * Built-in chart palette tuples: a ColorRule number paired with theme color
+ * tokens. Pass a palette to charts.add or chart.colorScheme; copy its list
+ * before customizing because the static members share mutable arrays.
+ * @example
+ * chart.colorScheme(GC.Spread.Sheets.Charts.ColorSchemes.monochromaticPalette1);
+ */
 export class ColorSchemes {
   public static colorfulPalette1 = COLOR_SCHEMES.colorfulPalette1;
   public static colorfulPalette2 = COLOR_SCHEMES.colorfulPalette2;

@@ -175,3 +175,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/barcode-contract-docs.test.ts` (1 test): innesto dei JSDoc di tutti gli undici costruttori generati, indicazione dei limiti di Code49, QRCode e DataMatrix, confronto AST senza commenti.
 - Gli undici costruttori e BarcodeBase sono già esercitati da `barcode46.test.ts` (costruttori, descrittori, record e validazione); non servono duplicati.
+
+## STD-11 / tranche 31
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/chart-contract-docs.test.ts` (1 test): innesto dei 26 JSDoc qualificati, verifica dei limiti ed esempio, confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/chart-public-options.test.ts` (6 test): orientamento esplicito e switch; metadati degli assi; normalizzazione label, marker e tratteggio; acquisizione dei valori mancanti; palette e tinte; codici per le opzioni senza rendering.

@@ -5,14 +5,15 @@ import { reindexOrders, targetGroup } from './series-group.ts';
 import { applySeriesOptions } from './series-options.ts';
 
 /**
- * `SeriesCollection` plus the JSON <-> API conversions for series objects.
- * Series are stored inside chartSpace `plotArea.chartGroups[].ser[]`; the
- * public `order` runs through all groups in order while `idx` keeps the
- * creation sequence (trial behaviour measured through add/remove).
+ * Edits a chart's series across its chart-type and axis groups. Indices refer
+ * to zero-based display order, rather than the persistent creation identifier.
+ * @example
+ * chart.series().set(0, { name: 'Sheet1!A1', yValues: 'Sheet1!A2:A5' });
  */
 export class SeriesCollection {
   constructor(private chart: ChartLike) {}
 
+  /** Appends one or more series, creating chart-type/axis groups as needed. Manual changes can invalidate the range and chart-type getters. */
   add(seriesOrList: JsonRecord | JsonRecord[]): void {
     const list = Array.isArray(seriesOrList) ? seriesOrList : [seriesOrList];
     let nextIdx = flattenSeries(this.chart).reduce((max, item) => Math.max(max, Number(item.ser.idx ?? -1)), -1) + 1;
@@ -33,6 +34,7 @@ export class SeriesCollection {
     this.chart._changed();
   }
 
+  /** Returns a public series descriptor, null for an unknown order, or all descriptors when omitted. */
   get(index?: number): JsonRecord | JsonRecord[] | null | undefined {
     const flat = flattenSeries(this.chart);
     if (index === undefined) return flat.map((item) => this.chart._seriesView(item.group, item.ser));
@@ -41,6 +43,7 @@ export class SeriesCollection {
     return this.chart._seriesView(item.group, item.ser);
   }
 
+  /** Removes a series by display order, discards empty groups and reindexes those remaining; unknown indices are ignored. */
   remove(index: number): void {
     const flat = flattenSeries(this.chart);
     const item = flat.find((entry, position) => Number(entry.ser.order ?? position) === Number(index));
@@ -57,6 +60,7 @@ export class SeriesCollection {
     this.chart._changed();
   }
 
+  /** Updates the matching series in place. Reference edits can invalidate chart.dataRange(); missing series are ignored. */
   set(index: number, series: JsonRecord): void {
     const flat = flattenSeries(this.chart);
     const item = flat.find((entry, position) => Number(entry.ser.order ?? position) === Number(index));
@@ -69,6 +73,7 @@ export class SeriesCollection {
     this.chart._changed();
   }
 
+  /** Returns public descriptors in flattened group order; use set() rather than mutating a returned descriptor. */
   all(): JsonRecord[] {
     return flattenSeries(this.chart).map(entry => this.chart._seriesView(entry.group, entry.ser));
   }

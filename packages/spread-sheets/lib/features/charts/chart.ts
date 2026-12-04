@@ -26,14 +26,13 @@ import { restoreChart } from './chart-json-read.ts';
 import { renderChart } from './chart-render.ts';
 
 /**
- * The Chart class: a floating object whose canonical model is the chartSpace
- * JSON the trial serialises inside `shapeData.graphicFrame.graphic.graphicData`.
- * Public getters/setters convert to that model (see accessors.ts); painting
- * happens on a canvas hosted by the floating-object layer (paint.ts).
+ * A floating chart backed by a worksheet's A1 references and a serializable
+ * chart-space model. Its style and data setters update that model and schedule
+ * canvas painting when attached to a view. Geometry uses worksheet pixels.
+ * @example
+ * const chart = sheet.charts.add('Sales', GC.Spread.Sheets.Charts.ChartType.columnClustered, 20, 40, 300, 200, 'A1:B5');
+ * chart.title({ text: 'Sales' });
  */
-
-
-
 export class Chart extends FloatingObject {
   override typeName = '2';
   /** Canonical chartSpace model (trial-compatible). */
@@ -55,6 +54,7 @@ export class Chart extends FloatingObject {
   private _hoverStyle?: JsonRecord;
   private _formatOvers?: JsonRecord;
 
+  /** Creates a chart, defaulting to a 300×200 pixel clustered column chart; the source orientation is inferred unless supplied. */
   constructor(sheet?: Worksheet, name?: string, chartType?: number, x = 0, y = 0, width = 300, height = 200,
     dataRange?: string, dataOrientation?: number, colorScheme?: unknown) {
     super(String(name ?? 'Chart'), x, y, width, height);
@@ -93,6 +93,7 @@ export class Chart extends FloatingObject {
 
   // ------------------------------------------------------------------ data
 
+  /** Reads or changes the family. A change rebuilds the chart model; combo (0) is rejected, but series edits can cause the getter to report 0. */
   chartType(value?: number): number | this {
     return chartTypeValue(this, value);
   }
@@ -109,14 +110,17 @@ export class Chart extends FloatingObject {
     applyGalleryComboStyle(this);
   }
 
+  /** Reads the normalized A1 range or rebuilds series references from a new range. The getter can throw after manual series edits; use series().all() to inspect the actual references. */
   dataRange(value?: string): string | this {
     return chartDataRange(this, value);
   }
 
+  /** Swaps rows and columns and rebuilds series references; returns false once series have been edited manually. */
   switchDataOrientation(): boolean {
     return switchChartOrientation(this);
   }
 
+  /** Returns the live series manager for this chart; use its methods to change individual series. */
   series(): SeriesCollection {
     return this._series ??= new SeriesCollection(this);
   }
@@ -168,6 +172,7 @@ export class Chart extends FloatingObject {
     return seriesGetter(this, group, ser, rect ? rect.rowCount * rect.colCount : 0);
   }
 
+  /** Reads or sets a [rule, colorTokens] tuple; the setter copies the color list. */
   colorScheme(value?: unknown): unknown {
     if (value === undefined) return this._space.colorScheme;
     // The public setter accepts the raw tuple; keep its existing indexing and fallback semantics.
@@ -179,6 +184,7 @@ export class Chart extends FloatingObject {
 
   // ------------------------------------------------------------- style getters
 
+  /** Gets title text/style or updates supported rich-text fields; bold and other text options are not fully implemented. */
   title(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) return getTitle(this._space, this._loaded, ref => (this._sheet ? resolveRefText(this._sheet, ref) : ''));
     setTitle(this._space, value);
@@ -186,6 +192,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Reads or updates legend placement and visibility. The getter throws for stock-family charts. */
   legend(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) {
       // Trial quirk (black-box): the stock family's legend getter dies inside
@@ -199,6 +206,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Reads or updates axes. Each setter call clears earlier numeric scale overrides, so pass bounds and units together; not all axis styling is painted. */
   axes(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) {
       const out = getAxes(this._space, this._loaded);
@@ -212,18 +220,22 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Gets or sets the outer chart style; the setter handles background and border, not all returned font/transparency fields. */
   chartArea(value?: JsonRecord): JsonRecord | this {
     return chartAreaStyle(this, value);
   }
 
+  /** Gets or sets plot background, border and fractional layout metadata; not all layout options are honored by the painter. */
   plotArea(value?: JsonRecord): JsonRecord | this {
     return chartPlotStyle(this, value);
   }
 
+  /** Gets or merges chart-level label settings. False label flags do not clear existing true flags here; use the per-series setter to clear them. */
   dataLabels(value?: JsonRecord): JsonRecord | this {
     return chartDataLabelStyle(this, value);
   }
 
+  /** Merges hover style metadata. @remarks Not implemented by the painter. */
   hoverStyle(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) return this._hoverStyle ?? {};
     this._hoverStyle = { ...(this._hoverStyle ?? {}), ...value };
@@ -231,6 +243,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Replaces format override metadata. @remarks Not implemented by the painter. */
   formatOvers(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) return this._formatOvers ?? {};
     this._formatOvers = { ...value };
@@ -238,6 +251,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Reads or writes the plot-visible-only flag. @remarks The current data reader still reads hidden source cells. */
   ignoreHidden(value?: boolean): boolean | this {
     if (value === undefined) return this._space.chart.plotVisOnly !== false;
     this._ignoreHidden = !!value;
@@ -246,6 +260,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Sets the numeric missing-value policy; zero converts missing/non-numeric samples to 0, other modes leave null samples. */
   displayBlanksAs(value?: number): number | this {
     if (value === undefined) return Number(this._space.chart.dispBlanksAs ?? 1);
     this._space.chart.dispBlanksAs = Number(value);
@@ -253,6 +268,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Stores the NA-as-blank preference in chart JSON. @remarks No separate NA rendering behavior is implemented. */
   displayNaAsBlank(value?: boolean): boolean | this {
     if (value === undefined) return !!this._space.chart.dispNaAsBlank;
     this._space.chart.dispNaAsBlank = !!value;
@@ -265,6 +281,7 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** Stores the animation preference in chart JSON. @remarks Animated transitions are not implemented. */
   useAnimation(value?: boolean): boolean | this {
     if (value === undefined) return !!this._useAnimation;
     this._useAnimation = !!value;
@@ -272,15 +289,19 @@ export class Chart extends FloatingObject {
     return this;
   }
 
+  /** @remarks Not implemented: always returns an empty string. */
   getFormula(path: string): string { void path; return ''; }
+  /** @remarks Not implemented: does not change the chart. */
   setFormula(path: string, formula: string): void { void path; void formula; }
 
+  /** Reads or stores the print eligibility flag on the floating object. */
   canPrint(value?: boolean): boolean | this {
     if (value === undefined) return this.props.canPrint !== false;
     this.props.canPrint = !!value;
     return this;
   }
 
+  /** Reads or stores alternative text metadata for the chart. */
   alt(value?: string): string | this {
     if (value === undefined) return String(this.props.alt ?? '');
     this.props.alt = String(value ?? '');
@@ -292,6 +313,7 @@ export class Chart extends FloatingObject {
     throw new Error('since version 17.0.0, the getHost method is not available in the charts plugin, to use this method, please use the legacy-charts plugin.');
   }
 
+  /** Renders into a temporary browser canvas at the rounded chart dimensions (at least 1 pixel each) and returns a PNG data URL. */
   toImageSrc(): string {
     const canvas = document.createElement('canvas');
     const w = Math.max(1, Math.round(Number(this.width())));
@@ -303,6 +325,7 @@ export class Chart extends FloatingObject {
     return canvas.toDataURL('image/png');
   }
 
+  /** Wraps the synchronous canvas export in a resolved promise; does not move painting off the main thread. */
   toImageSrcAsync(): Promise<string> { return Promise.resolve(this.toImageSrc()); }
 
   override cloneContent(): HTMLElement {

@@ -363,7 +363,19 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale (barcode-ex.ts 64, barcode-class.ts 80).
-- [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
+- [x] Tranche 31 — core: namespace Charts (4 classi, 21 enum, 1 funzione). JSDoc originali, limiti di rendering e gestione serie, innesto nel contratto e test degli enum mancanti. Baseline: core 313 file/6.870 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 26 simboli B11 documentati, 6 moduli di libreria modificati solo nei commenti. Chiariti limiti di rendering, modifiche delle serie, orientamento e valori mancanti; 2 nuovi file/7 test, nessun test esistente modificato. Inventario finale: 493/493 classi, enum e funzioni B11 mappati, nessun nome qualificato mancante o duplicato; i 7 export del barrel e tutti i 493 simboli hanno almeno un riferimento a test nel registro.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 al retry; primo tentativo fermato nel finalize per il percorso dell'enum AxisCrossPoint senza prefisso GC, corretto il nome qualificato nell'estrattore della tranche.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 313 file/6.870 test → 315 file/6.877 test passati, 1 file/test skip preesistente invariato; performance incluse. Test mirati: 2 file/7 test, tutti verdi.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuova eccezione solo documentale: collection.ts (111, prima 96).
+- [x] STD-11 concluso per il core: README e inventario B11 completati, 493/493 dichiarazioni classi/enum/funzioni annotate nei tipi pubblicati e 7/7 export del barrel documentati e testati. Nessun cambio di contratto; resta AGT-02, da eseguire in una sessione distinta.
 
 ### Inventario export documentati e test associati
 
@@ -891,6 +903,33 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Barcode.QRCode` | barcode46.test.ts (costruttore, descrittore, record, versioni e mask) |
 | `GC.Spread.Sheets.Barcode.BarcodeBase` | barcode46.test.ts (base runtime, funzioni e descrittore nulli) |
 
+| `GC.Spread.Sheets.Charts.Chart` | charts.test.ts, chart-accessors.test.ts, chart-frame.test.ts, chart-selection.test.ts (dati, formati, geometria, lifecycle) |
+| `GC.Spread.Sheets.Charts.ChartCollection` | charts.test.ts, task116-delete-chart.test.ts (add, get, remove, clear, ordine) |
+| `GC.Spread.Sheets.Charts.SeriesCollection` | chart-series.test.ts (get, add, set, remove e gruppi) |
+| `GC.Spread.Sheets.Charts.ColorSchemes` | task102-charts.test.ts (tuple delle palette) |
+| `GC.Spread.Sheets.Charts.getColor` | task102-charts.test.ts, chart-public-options.test.ts (ciclo e tinta) |
+| `GC.Spread.Sheets.Charts.AxisCrossPoint` | chart-public-options.test.ts (crossPoint persistito) |
+| `GC.Spread.Sheets.Charts.AxisGroup` | chart-series.test.ts, charts-family-stock.test.ts (scale secondarie) |
+| `GC.Spread.Sheets.Charts.AxisOrientation` | chart-public-options.test.ts (orientamento configurato) |
+| `GC.Spread.Sheets.Charts.ChartType` | charts.test.ts, charts-family-stacked.test.ts, charts-family-scatter.test.ts, charts-family-stock.test.ts, charts-family-data.test.ts (famiglie e costruzione) |
+| `GC.Spread.Sheets.Charts.ColorRule` | chart-public-options.test.ts (ciclo e rampe) |
+| `GC.Spread.Sheets.Charts.DataLabelPosition` | chart-public-options.test.ts (normalizzazione per famiglia) |
+| `GC.Spread.Sheets.Charts.DisplayBlanksAs` | chart-public-options.test.ts (celle mancanti, valori null e zero) |
+| `GC.Spread.Sheets.Charts.DisplayUnit` | chart-public-options.test.ts (codice pubblico; non implementato) |
+| `GC.Spread.Sheets.Charts.ErrorBarType` | chart-trend-api.test.ts (direzioni delle barre) |
+| `GC.Spread.Sheets.Charts.ErrorBarValueType` | chart-trend-api.test.ts, chart-trendlines.test.ts (tipi e quantità) |
+| `GC.Spread.Sheets.Charts.LegendPosition` | charts-family-scatter.test.ts (posizione legenda) |
+| `GC.Spread.Sheets.Charts.LineType` | chart-public-options.test.ts (tratteggio memorizzato e mappatura canvas) |
+| `GC.Spread.Sheets.Charts.PatternType` | chart-public-options.test.ts (codice pubblico; non implementato) |
+| `GC.Spread.Sheets.Charts.RowCol` | chart-public-options.test.ts (orientamento serie e switch) |
+| `GC.Spread.Sheets.Charts.SymbolShape` | chart-public-options.test.ts (forma marker) |
+| `GC.Spread.Sheets.Charts.TextDirection` | chart-public-options.test.ts (codice pubblico; non implementato) |
+| `GC.Spread.Sheets.Charts.TextUnderlineType` | chart-public-options.test.ts (codice pubblico; non implementato) |
+| `GC.Spread.Sheets.Charts.TickLabelPosition` | chart-public-options.test.ts (posizione configurata) |
+| `GC.Spread.Sheets.Charts.TickMark` | chart-public-options.test.ts (tacche configurate, non rese) |
+| `GC.Spread.Sheets.Charts.TimeUnit` | chart-public-options.test.ts (codice pubblico; non implementato) |
+| `GC.Spread.Sheets.Charts.TrendlineType` | chart-trend-api.test.ts, chart-trendlines.test.ts (tipi e calcolo regressioni) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -951,6 +990,8 @@ Tranche 28: `scripts/cell-mutation-contract-docs.ts` aggiunge 14 nomi qualificat
 Tranche 29: `scripts/integration-contract-docs.ts` aggiunge 10 nomi qualificati; l’estrattore accetta anche proprietà con arrow function documentata. Le dichiarazioni pubblicate ESM/CJS contengono 456 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
 Tranche 30: `scripts/barcode-contract-docs.ts` aggiunge 11 nomi qualificati; l’estrattore riconosce anche le proprietà inizializzate da una factory. Le dichiarazioni pubblicate ESM/CJS contengono 467 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Anche i due moduli di libreria hanno AST identico a HEAD precedente.
+
+Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Charts, completando l'inventario B11. Verifica incrociata con `packages/compat/api-inventory.json`: 493 dichiarazioni class/enum/function, 493 voci nelle mappe, nessun residuo o duplicato. Le dichiarazioni ESM/CJS contengono 493 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, extras e named export inclusi. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
