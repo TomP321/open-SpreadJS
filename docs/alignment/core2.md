@@ -52,6 +52,21 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario aggiornato con `wc -l`: 83 file >100 righe complessivi, 82 da fare e 1 eccezione motivata. Rimangono in datacharts il modello DataChart (512), il pannello (193) e il manager (127); potranno essere trattati insieme a un sottogruppo delle feature collegate ai grafici.
 
+- [x] Tranche 4 — barcode: `barcode-args.ts` (324), `barcode-datamatrix.ts` (400), `barcode-ex.ts` (166), `barcode-linear.ts` (437), `barcode-pdf417.ts` (328), `barcode.ts` (625): 2.280 righe iniziali. Separazione per famiglia di codifica, correzione di errore, compattazione, disposizione moduli, argomenti e layout/disegno. I sei entry point e le firme restano invariati; nessun intervento fuori perimetro. Baseline tranche 3: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 6 entry point conservati e 42 moduli interni estratti (48 file sorgente, 2.298 righe finali; massimo 100 righe). Separati descrittori, conversione/validazione argomenti, costruzione record di paint, classe funzione e wiring prototipi; encoder lineari per simbologia, compattazioni PDF417 e ECC, DataMatrix (codeword, ECC, placement, finder, lettura), QR (dati/ECC, griglia, maschere), geometria e disegno canvas.
+  - Verifica AST: 64 nomi esportati invariati nei sei entry point (23 + 13 + 9 + 3 + 10 + 6); 160 dichiarazioni/istruzioni top-level originali identiche, al netto del modificatore export. Le 56 istruzioni originali di encodeQR e le 8 del ramo PDF417 di barcodeArgsAccepted sono conservate nei rispettivi helper, in ordine. Identità delle classi e wiring del prototipo conservati. Nessun cambio al barrel pubblico, ai test (anche import), ai gate, alle configurazioni o al comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/barcode.test.ts test/barcode46.test.ts test/task101-barcode.test.ts test/task124-barcode.test.ts`: exit 0; 7 file / 261 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario; nessun server avviato.
+  - Inventario verificato con `wc -l`: 77 file >100 righe complessivi, 76 da fare e 1 eccezione motivata. Tranche successiva ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -65,12 +80,12 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `datacharts/paint-extra.ts` | 471 → 10 | diviso |
 | `datacharts/paint.ts` | 1128 → 17 | diviso |
 | `datacharts/types.ts` | 465 → 20 | diviso |
-| `features/barcode-args.ts` | 324 | da fare |
-| `features/barcode-datamatrix.ts` | 400 | da fare |
-| `features/barcode-ex.ts` | 166 | da fare |
-| `features/barcode-linear.ts` | 437 | da fare |
-| `features/barcode-pdf417.ts` | 328 | da fare |
-| `features/barcode.ts` | 625 | da fare |
+| `features/barcode-args.ts` | 324 → 46 | diviso |
+| `features/barcode-datamatrix.ts` | 400 → 46 | diviso |
+| `features/barcode-ex.ts` | 166 → 51 | diviso |
+| `features/barcode-linear.ts` | 437 → 14 | diviso |
+| `features/barcode-pdf417.ts` | 328 → 64 | diviso |
+| `features/barcode.ts` | 625 → 23 | diviso |
 | `features/cell-extras.ts` | 375 | da fare |
 | `features/cell-types.ts` | 1191 | da fare |
 | `features/cf-base.ts` | 185 | da fare |
