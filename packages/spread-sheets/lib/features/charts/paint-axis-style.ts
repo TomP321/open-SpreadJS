@@ -9,8 +9,8 @@ export function valueLabelStrings(model: PaintModel, horizontal: boolean): strin
   if (axis?.tickLblPos === 3 || axis?.delete) return [];
   // 100%-stacked value axes carry a "%" suffix on every tick label (trial).
   const percent = model.groups.some(g => g.percent && g.axisGroup === 0);
-  const fmt = axis?.numFmt?.formatCode as string | undefined;
-  return model.scale.ticks.map(tick => (fmt && fmt !== 'General' ? formatValue(tick, fmt) : formatAxisNumber(tick)) + (percent ? '%' : ''));
+  const formatCode: string | undefined = axis?.numFmt?.formatCode;
+  return model.scale.ticks.map(tick => (formatCode && formatCode !== 'General' ? formatValue(tick, formatCode) : formatAxisNumber(tick)) + (percent ? '%' : ''));
 }
 
-export type AxisFont = { font: string, color: string };
+export interface AxisFont { font: string, color: string }

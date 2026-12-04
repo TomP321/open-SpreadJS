@@ -36,7 +36,7 @@ export function paintChart(chart: Chart, ctx: CanvasRenderingContext2D, width: n
     paintDataChart(chart, ctx, width, height);
     return;
   }
-  const area = (space.spPr ?? {}) as JsonRecord;
+  const area: JsonRecord = space.spPr ?? {};
   const background = resolveChartColor(area.solidFill ?? 'background 1 0', sheet, '#ffffff') ?? '#ffffff';
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, height);

@@ -566,6 +566,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo sparkline 95). Sparkline concluso per STD-09; prossima sessione: altro sottogruppo coerente di features, ad esempio charts. STD-09 resta in corso.
 
+- [x] Tranche 9 — rendering e trendline dei grafici classici (tutti i moduli `features/charts/paint*.ts` e `trendline*.ts`, 2.626 righe iniziali): audit di tipi, condizionali e naming, preservando geometrie, regressioni, lettura raw del chartSpace e API. Il tipo condiviso JsonRecord e i relativi produttori saranno trattati nella tranche successiva del modello grafici per evitare modifiche a metà del contratto. Baseline tranche 8: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 56 sorgenti esaminati, 24 modificati, 2.709 righe finali. Ridotti i cast ridondanti su proiezioni chartSpace, array e valori opzionali; esplicitati layout, scelta del renderer, posizione delle label e delle barre d'errore, legenda e regressioni, con naming mirato. Conservati i valori raw, le formule numeriche, l'ordine di disegno canvas e le firme. Le asserzioni richieste per RGB, candele con valori mancanti e discriminanti letterali sono motivate nel sorgente e nel registro eccezioni.
+  - Audit AST sui 56 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 29 → 6, ternari annidati 27 → 0, if/else con >3 rami 9 → 0, alias di oggetti 2 → 0. Confronto di 93 dichiarazioni/firme/ri-export: 91 identici, 2 tipi interni (AxisFont, LegendEntry) convertiti in interface con stessi campi. Il tipo permissivo condiviso JsonRecord (in types.ts, fuori dal sottogruppo della tranche) e il typing dipendente restano da affrontare insieme al modello e alla serializzazione grafici. Nessuna modifica ai test (neppure import), ai gate, alle configurazioni o al contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-trendlines.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 9 file / 143 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo della tranche 99). Prossima sessione: modello e serializzazione grafici classici, incluso il tipo condiviso JsonRecord. STD-09 resta in corso.
+
 ## Richieste al supervisore
 
 Nessuna.

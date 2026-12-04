@@ -27,16 +27,35 @@ export function chartPaintLayout(ctx: CanvasRenderingContext2D, width: number, h
   // Trial-measured gutters: scatter/bubble use a wide plot (left 17, right 7)
   // with extra headroom under the title band; radar keeps the bar gutters but
   // a 28 px bottom band for its outer category labels.
-  const leftGutter = isPieLike ? 0
-    : isStock ? Math.max(model.secondaryScale ? 16 : 23, ...valueWidths.map(w => w + 8))
-    : isXY ? Math.max(17, ...valueWidths.map(w => w + 9))
-    : horizontal ? (catHidden ? 6 : Math.max(20, ...categoryWidths.map(w => w + 10))) : Math.max(23, ...valueWidths.map(w => w + 8));
+  let leftGutter: number;
+  switch (true) {
+    case isPieLike: leftGutter = 0; break;
+    case isStock: leftGutter = Math.max(model.secondaryScale ? 16 : 23, ...valueWidths.map(w => w + 8)); break;
+    case isXY: leftGutter = Math.max(17, ...valueWidths.map(w => w + 9)); break;
+    case horizontal: leftGutter = catHidden ? 6 : Math.max(20, ...categoryWidths.map(w => w + 10)); break;
+    default: leftGutter = Math.max(23, ...valueWidths.map(w => w + 8));
+  }
   // Horizontal bar charts keep the last value label inside the frame: the
   // right edge sits half a label-width (plus a small pad) from the chart edge.
   const hRightGutter = horizontal && valueLabels.length
     ? Math.max(6, Math.round(Math.max(...valueWidths) / 2) + 3) : 6;
   // The trial lays areas (stacked or not) on a wider band: right margin ~21 px.
-  const rightGutter = isXY ? 7 : isStock ? (model.secondaryScale ? 26 : 16) : horizontal ? hRightGutter : isArea ? 21 : RIGHT_GUTTER;
+  let rightGutter: number;
+  switch (true) {
+    case isXY: rightGutter = 7; break;
+    case isStock: rightGutter = model.secondaryScale ? 26 : 16; break;
+    case horizontal: rightGutter = hRightGutter; break;
+    case isArea: rightGutter = 21; break;
+    default: rightGutter = RIGHT_GUTTER;
+  }
+  let bottomGutter: number;
+  switch (true) {
+    case isPieLike: bottomGutter = 0; break;
+    case isStock: bottomGutter = BOTTOM_GUTTER; break;
+    case isRadar || horizontal: bottomGutter = 28; break;
+    case catHidden: bottomGutter = 12; break;
+    default: bottomGutter = BOTTOM_GUTTER;
+  }
   const layout = computeLayout(width, height, {
     titleText: String(titleInfo.text ?? ''),
     titleFontSize: Number(titleInfo.fontSize ?? 18.67),
@@ -44,7 +63,7 @@ export function chartPaintLayout(ctx: CanvasRenderingContext2D, width: number, h
     legendPosition: Number(legendInfo.position ?? 4),
     leftGutter: leftGutter + (axesInfo.primaryValue?.title?.text && !isPieLike && !horizontal ? 24 : 0),
     rightGutter,
-    bottomGutter: (isPieLike ? 0 : isStock ? BOTTOM_GUTTER : isRadar || horizontal ? 28 : catHidden ? 12 : BOTTOM_GUTTER)
+    bottomGutter: bottomGutter
       + (!isPieLike && !horizontal && axesInfo.primaryCategory?.title?.text && axesInfo.primaryCategory?.visible !== false ? 18 : 0)
       + (legendInfo.visible !== false && Number(legendInfo.position ?? 4) === 4 ? Math.max(0, (Number(legendInfo.fontSize ?? 12) - 12) * 1.5) : 0),
     horizontal,

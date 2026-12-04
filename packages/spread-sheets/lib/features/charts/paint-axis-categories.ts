@@ -37,8 +37,10 @@ export function drawCategoryLabels(pc: PaintContext, plot: Rect, primary: PaintG
       } else {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        const x = primary.kind === 'line' ? plot.x + (plot.width * (index + 0.5)) / count
-          : tickBased && count > 1 ? plot.x + (plot.width * index) / (count - 1) : plot.x + (plot.width * index) / count + plot.width / count / 2;
+        let x: number;
+        if (primary.kind === 'line') x = plot.x + (plot.width * (index + 0.5)) / count;
+        else if (tickBased && count > 1) x = plot.x + (plot.width * index) / (count - 1);
+        else x = plot.x + (plot.width * index) / count + plot.width / count / 2;
         ctx.fillText(text, x, plot.y + plot.height + 4);
       }
     });

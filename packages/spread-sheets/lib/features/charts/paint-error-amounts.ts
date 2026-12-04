@@ -38,11 +38,12 @@ export function errorAmounts(pc: PaintContext, ser: PaintSeries, eb: JsonRecord,
   }
 
   let amount: (value: number) => number;
-  if (valueType === 1) amount = () => val;
-  else if (valueType === 2) amount = (value) => Math.abs(value) * val / 100;
-  else if (valueType === 3) { const sd = stdDev(finite); amount = () => (eb.val === undefined ? 1 : val) * sd; }
-  else if (valueType === 4) { const se = stdDev(finite) / Math.sqrt(n); amount = () => (eb.val === undefined ? 1 : val) * se; }
-  else amount = () => val;
+  switch (valueType) {
+    case 2: amount = (value) => Math.abs(value) * val / 100; break;
+    case 3: { const deviation = stdDev(finite); amount = () => (eb.val === undefined ? 1 : val) * deviation; break; }
+    case 4: { const standardError = stdDev(finite) / Math.sqrt(n); amount = () => (eb.val === undefined ? 1 : val) * standardError; break; }
+    default: amount = () => val;
+  }
 
   for (let i = 0; i < values.length; i++) {
     const v = values[i];

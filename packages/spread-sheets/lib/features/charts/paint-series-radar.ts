@@ -79,14 +79,15 @@ export function drawRadar(pc: PaintContext, group: PaintGroup, plot: Plot): void
     const y = cy + r * Math.sin(a);
     const cos = Math.cos(a);
     const sin = Math.sin(a);
-    if (Math.abs(cos) < 0.05 && sin < 0) {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(String(label), cx, y - 8);
-    } else if (cos > 0.05) {
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x + 5, y + 6);
-    } else if (cos < -0.05) {
-      ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x - 5, y + 6);
-    } else {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x, y + 6);
+    switch (true) {
+      case Math.abs(cos) < 0.05 && sin < 0:
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(String(label), cx, y - 8); break;
+      case cos > 0.05:
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x + 5, y + 6); break;
+      case cos < -0.05:
+        ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x - 5, y + 6); break;
+      default:
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(String(label), x, y + 6);
     }
   });
 }

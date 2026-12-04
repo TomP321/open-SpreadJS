@@ -7,11 +7,11 @@ import { drawLegend } from './paint-data-legend.ts';
 export function paintTreemap(ctx: CanvasRenderingContext2D, width: number, height: number, data: ReturnType<typeof readSeriesData>,
   region: JsonRecord, legend: JsonRecord): void {
   const values = data.series[0]?.values ?? [];
-  const pts = (region.series?.[0]?.dataPt ?? []) as JsonRecord[];
+  const dataPoints: JsonRecord[] = region.series?.[0]?.dataPt ?? [];
   const items = data.categories.map((label, i) => ({
     label: String(label),
     value: Math.max(0, Number(values[i] ?? 0)),
-    color: pts[i]?.spPr?.solidFill ? cssOf(pts[i].spPr.solidFill) : 'rgb(91,155,213)',
+    color: dataPoints[i]?.spPr?.solidFill ? cssOf(dataPoints[i].spPr.solidFill) : 'rgb(91,155,213)',
   })).filter(it => it.value > 0).sort((a, b) => b.value - a.value);
   const total = items.reduce((sum, it) => sum + it.value, 0) || 1;
   const plot: Rect = { x: 6, y: 79, width: Math.max(10, width - 6 - 9), height: Math.max(10, height - 4 - 79) };

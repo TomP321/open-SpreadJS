@@ -23,9 +23,10 @@ export function seriesLabelText(pc: PaintContext, ser: PaintSeries, category: st
 
 export function seriesLabelStyle(pc: PaintContext, ser: PaintSeries): void {
   const { ctx } = pc;
-  const rPr = (ser.dLbls?.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {}) as JsonRecord;
+  const rPr: JsonRecord = ser.dLbls?.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {};
   const sz = Number(rPr.sz ?? 12);
   ctx.font = `${rPr.b ? 'bold ' : ''}${sz}px Calibri, "Segoe UI", Arial, sans-serif`;
+  // ChartSpace stores RGB channels as an array; keep the raw join without coercion or validation.
   ctx.fillStyle = rPr.solidFill?.srgbClr ? `rgb(${(rPr.solidFill.srgbClr.val as number[]).join(',')})` : '#595959';
 }
 
@@ -36,16 +37,20 @@ export function drawBarLabel(pc: PaintContext, ser: PaintSeries, category: strin
   const cx = box.x + box.w / 2;
   const cy = box.y + box.h / 2;
   if (!horizontal) {
-    if (pos === 2) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy); }
-    else if (pos === 3) { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, cx, box.y + box.h - 2); }
-    else if (pos === 4) { ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(text, cx, box.y + 2); }
-    else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, cx, box.y - 2); }
+    switch (pos) {
+      case 2: ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy); break;
+      case 3: ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, cx, box.y + box.h - 2); break;
+      case 4: ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(text, cx, box.y + 2); break;
+      default: ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, cx, box.y - 2);
+    }
     return;
   }
-  if (pos === 2) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy); }
-  else if (pos === 3) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + 3, cy); }
-  else if (pos === 4) { ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + box.w - 3, cy); }
-  else { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + box.w + 3, cy); }
+  switch (pos) {
+    case 2: ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy); break;
+    case 3: ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + 3, cy); break;
+    case 4: ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + box.w - 3, cy); break;
+    default: ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, box.x + box.w + 3, cy);
+  }
 }
 
 export function drawPointLabel(pc: PaintContext, ser: PaintSeries, category: string | number, text: string, x: number, y: number): void {
@@ -54,8 +59,10 @@ export function drawPointLabel(pc: PaintContext, ser: PaintSeries, category: str
   // Area charts never carry `dLblPos` (trial) and paint like the line default.
   const pos = Number(ser.dLbls?.dLblPos ?? 7);
   seriesLabelStyle(pc, ser);
-  if (pos === 8) { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, x, y - 4); }
-  else if (pos === 1) { ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(text, x, y + 6); }
-  else if (pos === 2) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y); }
-  else { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 4, y - 6); }
+  switch (pos) {
+    case 8: ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(text, x, y - 4); break;
+    case 1: ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(text, x, y + 6); break;
+    case 2: ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y); break;
+    default: ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 4, y - 6);
+  }
 }

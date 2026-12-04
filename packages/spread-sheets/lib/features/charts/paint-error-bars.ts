@@ -16,8 +16,8 @@ function errorBarColor(pc: PaintContext, eb: JsonRecord): string {
  * optional end caps.
  */
 export function drawErrorBars(pc: PaintContext, group: PaintGroup, ser: PaintSeries, serIndex: number): void {
-  const ebs = ser.errBars;
-  if (!ebs || !ebs.length) return;
+  const errorBars = ser.errBars;
+  if (!errorBars || !errorBars.length) return;
   const { ctx } = pc;
   const band = bandFor(pc, group);
   const scale = scaleFor(pc, group);
@@ -38,23 +38,23 @@ export function drawErrorBars(pc: PaintContext, group: PaintGroup, ser: PaintSer
   const barCentre = (i: number): number => categoryPixel(i) - groupSpan / 2 + (group.stacked ? 0 : step * si) + barW / 2;
   const capHalf = group.kind === 'bar' ? Math.min(barW / 2, 8) : 4;
 
-  for (const eb of ebs) {
+  for (const eb of errorBars) {
     const { plus, minus } = errorAmounts(pc, ser, eb, blanksAs);
     const color = errorBarColor(pc, eb);
     const width = Math.max(1, Number(eb.spPr?.ln?.w ?? 1));
     const dash = dashArray(eb.spPr?.ln?.prstDash);
-    const noCap = eb.noEndCap === true;
+    const noEndCap = eb.noEndCap === true;
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.setLineDash(dash);
     for (let i = 0; i < ser.values.length; i++) {
       const v = ser.values[i];
       if (v === null || !Number.isFinite(v)) continue;
-      const plusAmt = plus[i];
-      const minusAmt = minus[i];
-      if (plusAmt === null && minusAmt === null) continue;
-      const hi = v + (plusAmt ?? 0);
-      const lo = v - (minusAmt ?? 0);
+      const plusAmount = plus[i];
+      const minusAmount = minus[i];
+      if (plusAmount === null && minusAmount === null) continue;
+      const hi = v + (plusAmount ?? 0);
+      const lo = v - (minusAmount ?? 0);
       if (horizontal) {
         const cy = group.kind === 'bar' ? barCentre(i) : categoryPixel(i);
         const a = band.x + band.width * valueRatio(lo);
@@ -63,29 +63,33 @@ export function drawErrorBars(pc: PaintContext, group: PaintGroup, ser: PaintSer
         ctx.moveTo(a, cy);
         ctx.lineTo(b, cy);
         ctx.stroke();
-        if (!noCap) {
+        if (!noEndCap) {
           ctx.beginPath();
-          if (minusAmt !== null) { ctx.moveTo(a, cy - capHalf); ctx.lineTo(a, cy + capHalf); }
-          if (plusAmt !== null) { ctx.moveTo(b, cy - capHalf); ctx.lineTo(b, cy + capHalf); }
+          if (minusAmount !== null) { ctx.moveTo(a, cy - capHalf); ctx.lineTo(a, cy + capHalf); }
+          if (plusAmount !== null) { ctx.moveTo(b, cy - capHalf); ctx.lineTo(b, cy + capHalf); }
           ctx.stroke();
         }
       } else {
-        const cx = group.kind === 'bar' ? barCentre(i)
-          : (group.kind === 'scatter' || group.kind === 'bubble')
-            ? (pc.model.xScale.max > pc.model.xScale.min ? band.x + band.width * (((ser.dataX?.[i] ?? ser.values[i] ?? 0)) - pc.model.xScale.min) / (pc.model.xScale.max - pc.model.xScale.min) : band.x)
-            : group.kind === 'line' ? band.x + band.width * (i + 0.5) / count
-              : group.kind === 'area' ? band.x + band.width * (count > 1 ? i / (count - 1) : 0.5)
-                : categoryPixel(i);
+        let cx: number;
+        switch (group.kind) {
+          case 'bar': cx = barCentre(i); break;
+          case 'scatter': case 'bubble':
+            cx = pc.model.xScale.max > pc.model.xScale.min ? band.x + band.width * ((ser.dataX?.[i] ?? ser.values[i] ?? 0) - pc.model.xScale.min) / (pc.model.xScale.max - pc.model.xScale.min) : band.x;
+            break;
+          case 'line': cx = band.x + band.width * (i + 0.5) / count; break;
+          case 'area': cx = band.x + band.width * (count > 1 ? i / (count - 1) : 0.5); break;
+          default: cx = categoryPixel(i);
+        }
         const yHi = band.y + band.height * (1 - valueRatio(hi));
         const yLo = band.y + band.height * (1 - valueRatio(lo));
         ctx.beginPath();
         ctx.moveTo(cx, yLo);
         ctx.lineTo(cx, yHi);
         ctx.stroke();
-        if (!noCap) {
+        if (!noEndCap) {
           ctx.beginPath();
-          if (minusAmt !== null) { ctx.moveTo(cx - capHalf, yLo); ctx.lineTo(cx + capHalf, yLo); }
-          if (plusAmt !== null) { ctx.moveTo(cx - capHalf, yHi); ctx.lineTo(cx + capHalf, yHi); }
+          if (minusAmount !== null) { ctx.moveTo(cx - capHalf, yLo); ctx.lineTo(cx + capHalf, yLo); }
+          if (plusAmount !== null) { ctx.moveTo(cx - capHalf, yHi); ctx.lineTo(cx + capHalf, yHi); }
           ctx.stroke();
         }
       }
