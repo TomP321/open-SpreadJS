@@ -31,6 +31,7 @@ import { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.t
 import { ComboBoxControl } from "./combo-controls/ComboBoxControl.tsx";
 import { SpinnerControl } from "./combo-controls/SpinnerControl.tsx";
 import { FontSizeControl } from "./combo-controls/FontSizeControl.tsx";
+import { ThemeControl } from "./theme-controls/ThemeControl.tsx";
 import { ColorPickerControl } from "./color-controls/ColorPickerControl.tsx";
 import { TemplateRowControl } from "./combo-controls/TemplateRowControl.tsx";
 
@@ -482,9 +483,8 @@ export function CommandControl({
         disabled={disabled}
       />
     );
-  if (name === "ThemeSetting") return <ThemeSettingControl title={title} />;
-  if (name === "ThemeColors" || name === "ThemeFonts")
-    return <ThemeSubControl name={name} title={title} />;
+  if (name === "ThemeSetting" || name === "ThemeColors" || name === "ThemeFonts")
+    return <ThemeControl name={name} title={title} />;
   if (type === "label")
     return (
       <LabelControl
@@ -545,80 +545,6 @@ export function CommandControl({
       big={big}
       disabled={disabled}
     />
-  );
-}
-
-export function ThemeSettingControl({
-  title,
-}: {
-  title: string;
-}): React.ReactElement {
-  const d = useDesigner();
-  return (
-    <div
-      className="gc-designer-combo-container gc-theme-setting-icon"
-      role="combobox"
-      aria-expanded="false"
-      tabIndex={-1}
-      title={title}
-      aria-label={title}
-      data-command="ribbon.ThemeSetting"
-      onClick={() => d.openThemeMenu("ThemeSetting")}
-    >
-      <div className="gc-theme-setting-icon-container">
-        <div className="gc-theme-setting-icon-border">
-          <DesignerIcon className="ribbon-thumbnail-themes" size={30} />
-        </div>
-        <div className="gc-theme-setting-icon-text">
-          {resource(d, "${res.ribbon.commands.ThemeSetting}") ||
-            title ||
-            "Themes"}
-        </div>
-        <div className="gc-designer-ribbon-list-triangle" />
-      </div>
-    </div>
-  );
-}
-
-export function ThemeSubControl({
-  name,
-  title,
-}: {
-  name: string;
-  title: string;
-}): React.ReactElement {
-  const d = useDesigner();
-  return (
-    <div
-      className={`gc-designer-combo-container ${name === "ThemeColors" ? "gc-theme-color-icon" : "gc-theme-font-icon"}`}
-      role="combobox"
-      aria-expanded="false"
-      tabIndex={-1}
-      title={title}
-      aria-label={title}
-      data-command={`ribbon.${name}`}
-      onClick={() => d.executeCommand(name)}
-    >
-      <div className="gc-theme-sub-icon">
-        <DesignerIcon
-          className={
-            name === "ThemeColors"
-              ? "ribbon-button-themecolors"
-              : "ribbon-button-themefonts"
-          }
-          size={16}
-        />
-      </div>
-      <div className="gc-theme-sub-text">
-        {resource(
-          d,
-          name === "ThemeColors"
-            ? "${res.ribbon.commands.ThemeColorsText}"
-            : "${res.ribbon.commands.ThemeFontsText}",
-        ) || (name === "ThemeColors" ? "Colors" : "Fonts")}
-      </div>
-      <div className="gc-designer-ribbon-list-triangle" />
-    </div>
   );
 }
 

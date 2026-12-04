@@ -52,3 +52,7 @@
 
 - `test/task130-designer-a11y.test.ts`, «combos are named comboboxes with aria-expanded; only the trial tab stops are focusable»: prima accesso al wrapper con `.gc-designer-ribbon-colorPicker`, dopo con `[role="combobox"][aria-label="Background Color"]`. B5.2: sostituita solo la classe privata; tutte le asserzioni di ruolo, nome, expanded e tabIndex restano intatte.
 - `test/task133-cursor-parity.test.ts`, «ribbon tabs, the File button and interactive controls use the hand cursor»: prima pin CSS `.gc-designer-combo-container.gc-designer-ribbon-colorPicker` con cursor pointer; dopo quel singolo pin è coperto dalla nuova prova DOM `test/ribbon-color-controls-antd.test.ts`, «opens the named palette from the native button, retains all color choices and dispatches the theme tint name», che verifica il cursore calcolato del pulsante Ant Design per nome accessibile, l'abilitazione, l'apertura, entrambe le palette e il dispatch. B5.2: la classe e la regola di stile legacy non esistono più. Tutti gli altri pin del test restano invariati.
+
+### Tranche 12 — trigger tema e gallery temi/stili pivot
+
+- Nuovo `test/ribbon-theme-controls-antd.test.ts`: cinque prove montate per owner/tema workbook (tutti i fogli), dispatch separato Colors/Fonts, aggiornamento della sola parte colore/font, id e stato della tile builtin, azioni contestuali builtin/custom e footer. Prima: nessun test montato per questi controlli; dopo: comportamento verificato tramite ruolo/nome e payload. Nessun test preesistente modificato.

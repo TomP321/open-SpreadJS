@@ -709,17 +709,6 @@
 [data-command="ribbon.subtotal"] { width: 79.05px; min-width: 79.05px; }
 
 /* official theme controls */
-.gc-theme-setting-icon { width: 50px; height: 75px; margin: 0 2px; position: relative; }
-.gc-theme-setting-icon-container { width: 47.4px; height: 68px; display: flex; flex-direction: column; align-items: center; padding-top: 3.5px; }
-.gc-theme-setting-icon-border { width: 30px; height: 30px; border: 1px solid #d1d1d1; display: flex; align-items: center; justify-content: center; background: #fff; }
-.gc-theme-setting-icon-border svg { width: 26px; height: 26px; }
-.gc-theme-setting-icon-text { font-size: 12px; line-height: 14px; margin-top: 4px; }
-.gc-theme-setting-icon .gc-designer-ribbon-list-triangle { margin-top: 2px; }
-.gc-theme-color-icon, .gc-theme-font-icon { width: 80px; height: 24px; display: flex; flex-direction: row; align-items: center; padding: 0 2px; gap: 4px; }
-.gc-theme-sub-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; flex: 0 0 18px; }
-.gc-theme-sub-icon svg { width: 16px; height: 16px; }
-.gc-theme-sub-text { font-size: 12px; line-height: 14px; flex: 1 1 auto; }
-.gc-theme-color-icon .gc-designer-ribbon-list-triangle, .gc-theme-font-icon .gc-designer-ribbon-list-triangle { flex: 0 0 10px; }
 
 /* show/hide column spacing */
 .rb-showhide > .gc-designer-ribbon-group-content > .gc-designer-component-container > .gc-designer-component-container-vertical:nth-child(1),
@@ -1140,9 +1129,6 @@
 .gc-designer-cell-styles-gallery .gc-designer-gallery-footer { height: 30px; line-height: 30px; border-top: 0; padding: 0 5px; }
 
 /* Page layout text internals */
-.gc-theme-setting-icon-text { margin-top: 14px; }
-.gc-theme-setting-icon .gc-designer-ribbon-list-triangle { margin-top: -2px; }
-.gc-theme-sub-text { flex: 0 0 auto; margin-left: 6px; }
 
 /* The Page Layout panel uses a composited scroller in the trial. */
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group-container-inner { transform: translateZ(0); }
@@ -1154,7 +1140,6 @@
 [data-command="ribbon.dataValidation"] > .dropdown-btn > .gc-designer-ribbon-text,
 [data-command="ribbon.focusCell"] > .dropdown-btn > .gc-designer-ribbon-text,
 [data-command="ribbon.viewportFreezePanes"] > .dropdown-btn > .gc-designer-ribbon-text { position: relative; top: -.25px; }
-.gc-theme-setting-icon-text { position: relative; left: 1.296875px; top: 1.109375px; }
 .rb-page-setup .gc-designer-ribbon-list-large .gc-designer-ribbon-text { transform: translateY(.875px); }
 .rb-sheet-options [data-command="ribbon.pageLayoutGridlinesText"] { transform: translateX(2.03125px); }
 .rb-sheet-options [data-command="ribbon.pageLayoutHeadingsText"] { transform: translateX(.4375px); }
@@ -1381,16 +1366,6 @@
 /* ---- PivotTable Styles gallery (TASK 47 item 3). */
 /* The trial's PivotTable Styles dropdown: a 520px popup (border 1 + padding 4) with 510-wide
    sections; the 69x57 tiles sit at x=1/y=+1 inside a 1px grid padding with 2px gaps. */
-.gc-pivot-style-gallery { width: 510px; }
-.gc-pivot-style-section { width: 510px; }
-.gc-pivot-style-section-title { height: 22px; line-height: 22px; margin: 0; font-weight: 700; font-size: 12px; color: #000; }
-.gc-pivot-style-grid { display: grid; grid-template-columns: repeat(7, 69px); gap: 2px; padding: 1px; }
-.gc-pivot-style-tile { width: 69px; height: 57px; padding: 2px; border: 1px solid transparent; cursor: default; }
-.gc-pivot-style-tile > svg { display: block; margin: 0; }
-.gc-pivot-style-tile:hover { border-color: #8cb0d8; background: #eaf3fb; }
-.gc-pivot-style-tile-selected { border: 1px solid #217346; }
-.gc-pivot-style-footer-item { height: 32px; line-height: 32px; padding-left: 30px; font-size: 12px; cursor: default; white-space: nowrap; }
-.gc-pivot-style-footer-item:hover { background: #cde8cd; }
 
 .gc-designer-selection-pane .gc-designer-selection-panel { flex: 1 1 auto; overflow-y: auto; padding-top: 6px; }
 .gc-designer-selection-pane .gc-designer-shape-node {
@@ -1814,23 +1789,6 @@
 .gc-format-mask-examples { margin: 2px 0 8px; border: 1px solid #d1d1d1; font-size: 12px; max-height: 120px; overflow: auto; }
 .gc-format-mask-examples [role="row"] { display: grid; grid-template-columns: 80px 1fr; gap: 6px; padding: 2px 4px; border-bottom: 1px solid #ececec; }
 /* Page Layout Themes / Colors / Fonts galleries (TASK 7). */
-.gc-designer-theme-tiles { display: grid; grid-template-columns: repeat(4, 61px); gap: 4px; padding: 6px 8px; overflow: auto; }
-.gc-designer-theme-tile { cursor: pointer; border: 1px solid transparent; border-radius: 2px; padding: 1px; text-align: center; }
-.gc-designer-theme-tile:hover { border-color: #c7d5e8; background: #ecf1f9; }
-.gc-designer-theme-preview { height: 52px; border: 1px solid #d9d9d9; border-radius: 2px; overflow: hidden; text-align: left; padding: 2px; }
-.gc-designer-theme-preview-bars { display: flex; gap: 2px; margin: 2px 1px 4px; }
-.gc-designer-theme-preview-bars span { width: 8px; height: 8px; border: 1px solid #ffffff80; box-sizing: border-box; }
-.gc-designer-theme-preview-aa { font-size: 16px; line-height: 18px; margin-left: 2px; }
-.gc-designer-theme-preview-band { height: 6px; margin-top: 3px; }
-.gc-designer-theme-tile-label { font-size: 11px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 61px; }
-.gc-designer-theme-list { overflow: auto; padding: 4px 0; }
-.gc-designer-theme-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; cursor: pointer; }
-.gc-designer-theme-row:hover { background: #ecf1f9; }
-.gc-designer-theme-swatches { display: flex; }
-.gc-designer-theme-swatches span { width: 14px; height: 14px; border: 1px solid #ffffff; outline: 1px solid #d9d9d9; box-sizing: border-box; }
-.gc-designer-theme-row-label { font-size: 12px; }
-.gc-designer-theme-font-heading { font-size: 14px; width: 86px; }
-.gc-designer-theme-font-body { font-size: 12px; width: 86px; color: #555; }
 
 /* Task 43: Format Cells Font / Border / Fill / Protection tabs. All positions are trial
  * dialog coordinates minus the (24,85) tab-content origin (F35 convention), matching the
@@ -2738,7 +2696,6 @@
 .gc-designer-container[data-theme="dark"] .gc-format-protection-note { color: var(--sjs-color-foreground-disabled); }
 .gc-designer-container[data-theme="dark"] .gc-find-options { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-format-custom-list { border-color: var(--sjs-color-stroke); }
-.gc-designer-container[data-theme="dark"] .gc-theme-setting-icon-border { border-color: var(--sjs-color-stroke); background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-format-tab-bar .gc-dialog-tab.selected::after { background: var(--sjs-color-brand-background); }
 
 /* Format Cells (formatDialogTemplate) --------------------------------------
@@ -2796,9 +2753,6 @@
  * dropdown triangle at 105. Our chain stacked the container flush to the combo top, so the icon
  * frame landed at 47 (9 px high) and the triangle at 102. The bottom margin (120.3-117=3.3 px)
  * matches too. */
-.gc-designer-combo-container.gc-theme-setting-icon { margin-top: 2px; }
-.gc-theme-setting-icon-container { margin-top: 3.7px; padding-top: 7px; }
-.gc-theme-setting-icon-text { margin-top: 5px; }
 
 /* Format Cells dialog tabs — the trial's own tab model (measured live on both themes; the
  * boxes and ink positions are theme-independent): fixed border-box slots (the nth-child
@@ -2882,8 +2836,6 @@
 
 /* TASK 93: PivotTable Styles gallery — Custom section tiles + the tile
    right-click menu (61x49 canvas thumbs, 160px menu like the trial's). */
-.gc-pivot-style-tile > canvas { display: block; margin: 0; }
-.gc-pivot-style-tile-menu { width: 160px; overflow: visible; }
 /* TASK 93: the per-type formula-sparkline dialogs (field rows like the trial's
    label + 19px input + range picker; widths per measured dialog size). */
 .gc-formula-sparkline-dialog { display: flex; flex-direction: column; font-size: 12px; color: var(--sjs-color-foreground, #444); padding: 10px 16px; }
@@ -4419,3 +4371,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
   overflow: auto;
 }
 .gc-modeless-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Color values in theme previews represent workbook data. */
+.gc-designer-theme-swatch { display: inline-block; width: 1em; height: 1em; }

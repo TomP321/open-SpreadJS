@@ -127,9 +127,21 @@ Migrare tutti i color picker del ribbon (inclusi quelli contestuali e i popup an
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4421, ribbon/menus.tsx 3197, ribbon/controls.tsx 895, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, ribbon/chart-design-galleries.tsx 245, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: trigger tema e gallery tema oppure split/dropdown e menu relativi. Restano anche shell e gallery.
 
+### Tranche 12 — ribbon: trigger tema e gallery temi/stili pivot [x] (2026-12-04)
+
+Migrare i tre trigger Themes, Colors, Fonts, tutte le opzioni delle tre gallery Page Layout e la gallery PivotTable Styles (tile builtin/custom, footer, menu contestuale della tile). Conservare nomi/valori, anteprime dei dati del workbook, invocazioni, id, protezione, selezione, dismiss/owner e azioni custom. Le miniature vettoriali/canvas restano disegnate dal renderer; i controlli interattivi passano a Button, Tooltip, Menu, Flex, Typography e Divider. Nessun cambio API/config. Baseline 140 file / 1169 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo verifica.
+
+
+**Esito:** trigger Themes, Colors, Fonts e tre gallery Page Layout migrati a Button, Tooltip, Flex e Typography (swatch e font dei temi come dati; anteprime disposte in lista leggibile). Gallery PivotTable Styles migrata a Button, Divider, Flex, Typography e Menu Ant Design per tile, footer e azioni contestuali. Conservati owner/toggle e percorso di comando preesistente (Colors/Fonts), tutti i nomi/payload, applicazione al workbook, stato aria-checked, miniature SVG/canvas, azioni custom e dismiss contestuale. `theme-galleries.tsx` ridotto da 268 a 2 righe, sette moduli interni da 24–82 righe; `controls.tsx` da 895 a 821. Rimosse 45 righe nette di CSS esclusivo, nessun cambio API/config.
+
+- Verifiche mirate: 5/5 nuove prove montate; suite completa 141 file / 1174 test passati (prima 140 / 1169, +5). Nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (148,51 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4376, ribbon/menus.tsx 3197, ribbon/controls.tsx 821, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/chart-design-galleries.tsx 245, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: trigger split/dropdown e menu relativi oppure gallery chart. Restano anche shell e altri menu/gallery.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset e color picker/palette completati; restano trigger tema, split/dropdown, shell, altri menu e gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette e trigger tema/gallery temi e stili pivot completati; restano split/dropdown, shell, altri menu e gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu
