@@ -10,6 +10,7 @@ function kindOf(value: unknown): 'numbers' | 'text' | 'logicals' | 'errors' | 'e
   if (typeof value === 'number') return 'numbers';
   if (typeof value === 'boolean') return 'logicals';
   if (typeof value === 'object') {
+    // Cell errors carry an optional error marker, but cell values are otherwise unknown.
     const error = (value as { error?: string }).error;
     if (error) return 'errors';
     return 'text';

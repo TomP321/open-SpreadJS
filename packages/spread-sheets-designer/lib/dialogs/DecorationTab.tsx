@@ -19,6 +19,7 @@ const ICON_POSITIONS = [
 
 export const DecorationTab: FC = () => {
   const { data, update, designer } = useFormatDialogContext();
+  // The decoration tab stores its fold and icon records under a dynamic DialogData key.
   const decoration = (data.decoration ?? {}) as { cornerFold?: { position?: number; size?: number; color?: string }; icons?: { src?: string; position?: number; width?: number; height?: number }[] };
   const fold = decoration.cornerFold ?? {};
   const position = Number(fold.position ?? 0);
@@ -30,7 +31,7 @@ export const DecorationTab: FC = () => {
       <fieldset className="gc-format-fold-group"><legend>{T('cornerFold', 'Corner Fold')}</legend>
         <div className="gc-format-fold-positions">
           <Label text={T('position', 'Position:')} />
-          {(['Left Top', 'Right Top', 'Left Bottom', 'Right Bottom'] as const).map((text, i) => <Check key={text} text={T(['foldLeftTop', 'foldRightTop', 'foldLeftBottom', 'foldRightBottom'][i], text)} className={`gc-format-fold-${i}`} checked={!!(position & (1 << i))} onChange={(checked) => setFold({ position: checked ? position | (1 << i) : position & ~(1 << i) })} />)}
+          {['Left Top', 'Right Top', 'Left Bottom', 'Right Bottom'].map((text, i) => <Check key={text} text={T(['foldLeftTop', 'foldRightTop', 'foldLeftBottom', 'foldRightBottom'][i], text)} className={`gc-format-fold-${i}`} checked={!!(position & (1 << i))} onChange={(checked) => setFold({ position: checked ? position | (1 << i) : position & ~(1 << i) })} />)}
         </div>
         <div className="gc-format-fold-side">
           {/* TASK 146 (format-cells tab "Decoration"): Size is a spinner (field + Increase/

@@ -18,12 +18,15 @@ export const PATTERN_STYLES = [
 export interface FillState { bg: string | null | undefined; patternColor: string; patternType: number | undefined; gradient?: Record<string, unknown>; gradientState?: GradientState }
 
 export function readFillState(data: Record<string, unknown>): FillState {
+  // FillTab writes a FillState under the dynamic fill key.
   const given = data.fill as FillState | undefined;
   if (given) return given;
   const backColor = data.backColor;
   if (backColor && typeof backColor === 'object') {
+    // Cell backColor objects represent patterns or gradients; DialogData does not encode their shape.
     const pattern = backColor as { type?: number; patternColor?: string; backgroundColor?: string; stops?: unknown };
     if (Array.isArray(pattern.stops)) {
+      // A gradient is the same workbook record, read and retained with its dynamic keys.
       const gradientState = readGradientState(pattern as Record<string, unknown>);
       return { bg: undefined, patternColor: '', patternType: undefined, gradient: backColor as Record<string, unknown>, gradientState };
     }

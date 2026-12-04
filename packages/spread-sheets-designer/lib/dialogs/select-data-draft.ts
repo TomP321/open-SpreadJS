@@ -7,14 +7,15 @@ import { readRangeTexts, refBounds, A1 } from './select-data-references.ts';
 export function selectDataDraft(designer: Designer, chartName: string): SelectDataDraft {
   const sheet = designer.getWorkbook().getActiveSheet();
   const chart = chartsOf(sheet).get(chartName);
-  const raw = String((chart as { dataRange?: () => string } | undefined)?.dataRange?.() ?? '');
-  const list = ((chart as { series: () => { get: (index?: number) => unknown } }).series().get() ?? []) as Array<{ name?: string; values?: string; xValues?: string; yValues?: string }>;
+  const raw = String(chart?.dataRange?.() ?? '');
+  // The command opens Select Data for an existing chart; preserve that precondition.
+  const list = chart!.series().get() ?? [];
   const items = Array.isArray(list) ? list : [list];
   const series = items.map((item) => ({ name: String(item.name ?? ''), values: String(item.values ?? item.yValues ?? '') }));
   const categoryRange = String(items[0]?.xValues ?? (raw ? headOfRange(raw) : ''));
   return {
     chartName,
-    range: raw ? (raw.startsWith('=') ? raw : `=${raw}`) : '',
+    range: raw && !raw.startsWith('=') ? `=${raw}` : raw,
     rowsAsSeries: series.length > 0 && isRowSeries(items[0], raw),
     series,
     categoryRange,
@@ -45,8 +46,8 @@ export function applySelectData(designer: Designer, data: SelectDataDraft): void
   const chart = chartsOf(sheet).get(data.chartName);
   if (!chart) return;
   const range = String(data.range ?? '').trim().replace(/^=/, '');
-  if (range) (chart as { dataRange: (value: string) => unknown }).dataRange(range);
-  const host = (chart as { series: () => { get: () => unknown[]; remove: (index: number) => void; add: (value: unknown) => void } }).series();
+  if (range) chart.dataRange(range);
+  const host = chart.series();
   const current = host.get() ?? [];
   for (let i = current.length - 1; i >= 0; i--) host.remove(i);
   host.add((data.series ?? []).map((item) => ({ name: item.name, values: item.values, xValues: data.categoryRange })));

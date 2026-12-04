@@ -4,7 +4,7 @@
  * the applyFormatCells command so all three agree on one mapping. */
 export const NUMBER_CATEGORIES = [
   'General', 'Number', 'Currency', 'Accounting', 'Date', 'Time', 'Percentage', 'Fraction', 'Scientific', 'Text', 'Special', 'Custom',
-] as const;
+] as const; // Preserve the literal values for derived types and indexed lookups.
 
 export const SYMBOL_ITEMS = [
   'None', '$ English (United States)', '¥ Japanese (Japan)', '¥ Chinese (China)', '₩ Korean (Korea)',
@@ -52,7 +52,7 @@ export const SPECIAL_TYPE_FORMATS = ['00000', '00000-0000', '[<=9999999]###-####
 
 /** TextDecorationType bits behind the Font tab's Underline combo items (None/Single/Double/
  * Single Accounting/Double Accounting), shared by dialog and writer. */
-export const UNDERLINE_DECORATION = [0, 1, 8, 16, 32] as const;
+export const UNDERLINE_DECORATION = [0, 1, 8, 16, 32] as const; // Preserve the literal values for derived types and indexed lookups.
 
 export interface NumberOptions {
   decimals?: number; separator?: boolean; negative?: number; symbol?: number; type?: number; locale?: number;

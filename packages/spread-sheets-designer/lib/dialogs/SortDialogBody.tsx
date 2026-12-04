@@ -11,8 +11,10 @@ import { SortOptionsDialog } from './SortOptionsDialog.tsx';
 
 export const SortDialogBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
+  // DialogData stores the Bounds seeded by the selection builder under a dynamic key.
   const region = data.region as Bounds;
   const hasHeaders = data.hasHeaders !== false;
+  // The sort selection builder and level editors maintain SortLevel[] in DialogData.
   const levels = (data.levels ?? []) as SortLevel[];
   const selected = Number(data.selected ?? 0);
   const labels = useMemo(() => columnLabels(sheet, region, hasHeaders, true), [sheet, region, hasHeaders]);

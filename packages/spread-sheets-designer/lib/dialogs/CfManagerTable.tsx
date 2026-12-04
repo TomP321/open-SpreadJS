@@ -1,6 +1,6 @@
 import { Flex, Table, theme } from 'antd';
 import type { FC } from 'react';
-import type { RuleRow } from './ConditionalFormattingDialogs.tsx';
+import type { RuleRow } from './cf-rule-row.ts';
 import { useCfManagerTableColumns } from './useCfManagerTableColumns.tsx';
 import { T } from './t.ts';
 

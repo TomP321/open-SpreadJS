@@ -20,6 +20,7 @@ interface IconStyleEditorProps {
 }
 
 const toRows = (value: unknown): IconRow[] =>
+  // Workbook options supply a free-form icon map, so entries have unknown values.
   Object.entries((value ?? {}) as Record<string, unknown>).map(([name, url]) => ({ name, url: String(url ?? '') }));
 
 const fromRows = (rows: IconRow[]): Record<string, string> =>
@@ -43,9 +44,10 @@ export const BuiltInFileIconsEditor: FC<IconStyleEditorProps> = ({ data, update 
   );
 };
 
-const TAB_STATES = ['normal', 'hover', 'selected'] as const;
+const TAB_STATES = ['normal', 'hover', 'selected'];
 
 export const TabStyleEditor: FC<IconStyleEditorProps> = ({ data, update }) => {
+  // The sheet tab style template provides a map of state names to colour records.
   const stored = (data.styles ?? {}) as Record<string, Record<string, string>>;
   const rows: StyleRow[] = TAB_STATES.map((state) => ({ state, backColor: stored[state]?.backColor ?? '', foreColor: stored[state]?.foreColor ?? '' }));
   const write = (next: StyleRow[]): void => {

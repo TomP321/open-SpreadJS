@@ -18,7 +18,9 @@ export const PaddingPreview: FC<PaddingPreviewProps> = ({ font, alignment, label
       ctx.font = font;
       ctx.fillStyle = color;
       const w = ctx.measureText(labelText).width;
-      const x = alignment % 3 === 0 ? 6 : alignment % 3 === 1 ? (cv.width - w) / 2 : cv.width - w - 6;
+      let x = cv.width - w - 6;
+      if (alignment % 3 === 0) x = 6;
+      else if (alignment % 3 === 1) x = (cv.width - w) / 2;
       const y = alignment < 3 ? 22 : cv.height - 8;
       ctx.fillText(labelText, x, y);
     }

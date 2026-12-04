@@ -79,10 +79,19 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 3: context locale delle famiglie Settings e Format Cells; riduzione del prop drilling e chiusura STD-08.
 - [x] STD-10 — date UI (parte assegnata; timestamp commenti e raggruppamento pivot alle altre tracce)
   - [x] tranche 1: date Header/Footer secondo la cultura workbook e percentuali di zoom in sola lettura.
-- [~] STD-07 — inventario e divisioni
+- [x] STD-07 — inventario e divisioni (solo dialoghi, risposta 18)
   - [x] tranche 1: famiglia Format Cells (FormatDialog, number-format, style-bridge: 1848 righe).
   - [x] tranche 2: Go To / Series, Data e Select Data (1744 righe).
-- [ ] STD-09 — stile TypeScript
+  - [x] tranche 3: Chart Type, Table/Pivot Style e Conditional Formatting (1591 righe).
+  - [x] tranche 4: DialogHost e template incorporati (1799 righe).
+  - [x] tranche 5: ultimi cinque monoliti Insert, Settings, Cell States, Function e Combo (1187 righe).
+- [x] STD-09 — stile TypeScript (solo dialoghi, risposta 18)
+  - [x] tranche 1: famiglia Format Cells, anteprime, template e bridge degli stili (62 file, 2601 righe prima; 20 file modificati).
+  - [x] tranche 2: Go To / Series, Data / Text to Columns, Select Data e piano serie grafico (62 moduli, 2455 righe prima; 17 file modificati).
+  - [x] tranche 3: Conditional Formatting, stili tabella/pivot, Chart Type, Cell States e editor icone/stili (69 moduli, 2568 righe prima; 22 file modificati).
+
+  - [x] tranche 4: famiglie Insert, Page Setup, Settings, colori, Function e Name Manager (52 moduli, 2118 righe prima; 11 sorgenti modificati).
+  - [x] tranche 5: host, renderer, controlli condivisi e template residui (71 moduli, 3185 righe prima; 13 sorgenti modificati).
 
 La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
 
@@ -822,13 +831,37 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client già noto); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (157,42 s). Benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0, 1 file / 3 test (8,26 s). Primo lint: 1 import inutilizzato introdotto dalla divisione (svg in ValidationIconPicker), rimosso; `npm run lint` 0. Dopo la sola correzione dell'import: build, typecheck e suite Designer ripetuti, tutti 0 (168 file / 1285 test, 161,67 s; warning canvas jsdom noto). `git diff --check` 0. Ripristinate solo le tre copie CSS generate (13c); nessun file di altre tracce modificato.
 - STD-07 resta [~]: prossima tranche famiglia Chart Type / Table Style / CF oppure template e DialogHost. Maggiori sorgenti propri rimasti (wc -l): icons.tsx 3142, designer.ts 1816, config.ts 1274, dialogs/extra-templates.ts 908, designer-data-dialogs.ts 624, dialogs/DialogHost.tsx 619.
 
+### STD-07 — tranche 3, 2026-12-04 [x]
+
+- Base `0fc7461`; baseline Designer 168 file / 1285 test. Famiglie Chart Type / Table Style / Conditional Formatting (incluse quick rules): 508 + 487 + 412 + 184 = 1591 righe. Separazione per responsabilità (cataloghi, modelli, painter, corpi e controlli), mantenendo i quattro moduli d'ingresso e tutti i loro export. Nessun cambio di API/comportamento/test.
+- Risposta 18 del supervisore: da questa tranche solo `lib/dialogs/` e moduli estratti; riassegnati a designer3 i file di radice e i pacchetti risorse. Aggiornamento inventario a fine tranche. Le tre copie CSS generate già sporche all'inizio non sono parte del commit (13c).
+- Separati cataloghi e piani delle serie, grafica delle tessere e preview canvas, menu Insert Chart e body Change/Insert; conversioni dello stile e costruzione dei temi Table/Pivot, regole e disegno della preview, draft, gallery e body; cataloghi CF, editor per valore/stile, manager e quick rules. I quattro punti d'ingresso passano rispettivamente da 508→26, 487→39, 412→26 e 184→19 righe; 44 nuovi moduli (max 93 righe). Aggiornati 5 import interni per evitare dipendenze circolari. Confronto AST degli export: 15/15, 26/26, 11/11, 9/9 identici; barrel pubblico invariato. Nessuna modifica ai test, API o stili; changelog e ledger invariati, nessuna nuova eccezione.
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0; `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (169,36 s; warning canvas jsdom noto). Benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0, 1 file / 3 test (8,80 s). `npm run lint` 0; `git diff --check` 0. Ripristinate le sole tre copie CSS generate (13c); nessun file di altre tracce modificato.
+- STD-07 resta [~]: in seguito DialogHost e template, poi dialoghi Insert/Settings/Cell States/Function/Combo. Maggiori sorgenti propri rimasti (wc -l): extra-templates.ts 908, DialogHost.tsx 619, InsertDialogs.tsx 443, SettingsDialog.tsx 339, templates.ts 272, CellStatesDialogs.tsx 186. Restano 8 file da fare sopra ~100 righe, oltre alle due eccezioni già motivate.
+
+### STD-07 — tranche 4, 2026-12-04 [x]
+
+- Base `1c6669a`; baseline Designer 168 file / 1285 test. Separazione shell/lifecycle, renderer generico e specializzato, corpi e template per famiglia (DialogHost 619 + extra-templates 908 + templates 272). Conservare punti di ingresso, ordine delle registrazioni, callback, JSX, API e test. I template Find e Create Table restano nei moduli originali poiché verificati anche con asserzioni testuali. CSS generati inizialmente modificati, da ripristinare dopo i gate come da risposta 13c.
+
+- Estratti i gestori di tastiera/drag, la risoluzione dei valori, il renderer ricorsivo (layout, controlli generici e dispatcher specializzati), TabControl e i cinque body/editor; separati i template per famiglie e le definizioni dei tab Format Cells. Punti d’ingresso originali preservati (619→104, 908→77, 272→77 righe), 42 nuovi moduli. Confronto AST dei template: 84/84 dichiarazioni extra e 16/16 builtin identiche, inclusi callback e ordine di registrazione. Nessun cambiamento a barrel pubblico, stili sorgente, test, API o comportamento; ledger e changelog invariati. Eccezioni motivate per DialogHost (104) e renderSpecializedTemplate (102), entrambi sotto ~100 righe di codice esclusi import/re-export.
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client già noti); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (168 file / 1285 test → 168 / 1285, 178,02 s; warning jsdom canvas noto); benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0 (1 file / 3 test, 8,58 s); `npm run lint` 0; `git diff --check` 0. Ripristinate le sole tre copie CSS generate, escluse dal commit (13c). Core non modificato.
+- STD-07 resta [~]: 5 file da fare. Maggiori sorgenti propri rimasti (wc -l): InsertDialogs.tsx 443, SettingsDialog.tsx 339, CellStatesDialogs.tsx 186, NumberTab.tsx 119 (eccezione), FunctionDialogs.tsx 116, DialogHost.tsx 104 (eccezione), DialogCombo.tsx 103, BorderTab.tsx 103 (eccezione), renderSpecializedTemplate.tsx 102 (eccezione). Prossima tranche: completare Insert/Settings/Cell States/Function/Combo.
+
+### STD-07 — tranche 5, 2026-12-04 [x]
+
+- Base `306628b`; baseline Designer 168 file / 1285 test. Completamento dei cinque file ancora «da fare»: InsertDialogs (443), SettingsDialog (339), CellStatesDialogs (186), FunctionDialogs (116), DialogCombo (103), totale 1187 righe: residuo inferiore al target indicativo della tranche. Divisione per body, editor, modello e gestione tastiera, conservando punti di ingresso, export, JSX e comportamento. Solo lib/dialogs secondo risposta 18. Tre CSS generati già modificati all'avvio, da escludere e ripristinare dopo i gate (13c). Nessun test da modificare.
+
+- Separati body Insert/Barcode/Move Chart/Slicer/Page Setup e modello dei preset; Settings in controlli, righe, gruppi, tab e risorse di etichetta; Cell States in modello, swatch e due body, Function in due body con tipi condivisi e Combo in presentazione e hook di stato/tastiera. 29 moduli nuovi (max 90 righe), 2 import interni adeguati per evitare un ciclo. I cinque ingressi scendono 443→13, 339→58, 186→16, 116→12, 103→53 righe. Confronto AST: export identici 18/18, 2/2, 10/10, 3/3, 1/1; dichiarazioni trasferite identiche escluso il modificatore export, corpo del controller e JSX Combo invariati. Barrel pubblico, CSS sorgente, API, test e comportamento invariati; ledger e changelog invariati. Nessuna nuova eccezione.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client già noti); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (163,92 s; warning jsdom canvas noto); benchmark e rendering B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,61 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Ripristinate le tre copie CSS generate, escluse dal commit (13c).
+- STD-07 [x] della traccia: inventario aggiornato da `wc -l`; nessun file proprio «da fare». I soli quattro file oltre 100 righe sono eccezioni già motivate: NumberTab 119, DialogHost 104, BorderTab 103, renderSpecializedTemplate 102; seguono localize-format-input e CellButtonTab 100, PaddingTab e FindDialog 95. Verificata l'assenza di `accessKey` in tutti i moduli dei dialoghi (anche quelli estratti); resta la richiesta di integrazione del test sorgente già registrata. Prossima sessione: STD-09 esclusivamente sui dialoghi, in tranche.
+
 ### STD-07 — inventario sorgenti (soglia ~100 righe)
 
-Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
+Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla risposta 18 questa traccia tratta soltanto `spread-sheets-designer/lib/dialogs/`; tutte le radici di lib e i pacchetti risorse già propri sono ora assegnati a designer3. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
 
 | File (relativo a packages/ per i pacchetti, al repo per app/esempi) | Righe | Stato |
 | --- | ---: | --- |
-| `spread-sheets-designer-resources-it/lib/resources.ts` | 3397 | eccezione motivata — dati |
+| `spread-sheets-designer-resources-it/lib/resources.ts` | 3397 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/app-helpers.ts` | 327 | assegnato a designer3 |
 | `spread-sheets-designer/lib/backstage.tsx` | 659 | assegnato a designer3 |
 | `spread-sheets-designer/lib/command-palette.tsx` | 134 | assegnato a designer3 |
@@ -841,7 +874,7 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/commands/insert.ts` | 801 | assegnato a designer2 |
 | `spread-sheets-designer/lib/commands/sheet-actions.ts` | 454 | assegnato a designer2 |
 | `spread-sheets-designer/lib/commands/style-actions.ts` | 656 | assegnato a designer2 |
-| `spread-sheets-designer/lib/config.ts` | 1274 | da fare |
+| `spread-sheets-designer/lib/config.ts` | 1274 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/context-menu-items.ts` | 494 | assegnato a designer2 |
 | `spread-sheets-designer/lib/context-menu-registry.ts` | 178 | assegnato a designer2 |
 | `spread-sheets-designer/lib/context-menu.tsx` | 349 | assegnato a designer3 |
@@ -854,47 +887,50 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/designer-commands.ts` | 909 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-conditional-formatting.ts` | 557 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-custom-styles.ts` | 386 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-data-dialogs.ts` | 624 | da fare |
-| `spread-sheets-designer/lib/designer-dialogs.ts` | 383 | da fare |
+| `spread-sheets-designer/lib/designer-data-dialogs.ts` | 624 | assegnato a designer3 (risposta 18) |
+| `spread-sheets-designer/lib/designer-dialogs.ts` | 383 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/designer-events.ts` | 256 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-file.ts` | 388 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-shapes.ts` | 662 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-sheet-dialogs.ts` | 504 | da fare |
+| `spread-sheets-designer/lib/designer-sheet-dialogs.ts` | 504 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/designer-state.ts` | 673 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-undo.ts` | 237 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer.ts` | 1816 | da fare |
-| `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 103 | eccezione motivata — singolo tab, 14 righe import |
-| `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx` | 186 | da fare |
-| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 184 | da fare |
-| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 508 | da fare |
-| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 412 | da fare |
+| `spread-sheets-designer/lib/designer.ts` | 1816 | assegnato a designer3 (risposta 18) |
+| `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 107 | eccezione motivata — singolo tab, 14 righe import |
+| `spread-sheets-designer/lib/dialogs/CellButtonTab.tsx` | 102 | eccezione motivata — commenti dei cast STD-09, editor unico |
+| `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx` | 16 | diviso (prima 186) |
+| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 19 | diviso (prima 184) |
+| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 26 | diviso (prima 508) |
+| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 26 | diviso (prima 412) |
 | `spread-sheets-designer/lib/dialogs/DataDialogs.tsx` | 20 | diviso (prima 693) |
-| `spread-sheets-designer/lib/dialogs/DialogCombo.tsx` | 103 | da fare |
-| `spread-sheets-designer/lib/dialogs/DialogHost.tsx` | 619 | da fare |
+| `spread-sheets-designer/lib/dialogs/DialogCombo.tsx` | 53 | diviso (prima 103) |
+| `spread-sheets-designer/lib/dialogs/DialogHost.tsx` | 104 | diviso (prima 619); eccezione motivata — composizione, 16 import e 2 re-export |
 | `spread-sheets-designer/lib/dialogs/FormatDialog.tsx` | 70 | diviso (prima 1445) |
-| `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx` | 116 | da fare |
+| `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx` | 12 | diviso (prima 116) |
 | `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx` | 37 | diviso (prima 731) |
-| `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx` | 443 | da fare |
-| `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 119 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
+| `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx` | 13 | diviso (prima 443) |
+| `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 123 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
 | `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 22 | diviso (prima 320) |
-| `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 339 | da fare |
-| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 487 | da fare |
-| `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 908 | da fare |
+| `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 58 | diviso (prima 339) |
+| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 39 | diviso (prima 487) |
+| `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 77 | diviso (prima 908) |
+| `spread-sheets-designer/lib/dialogs/localize-format-input.ts` | 111 | eccezione motivata — tipi del contratto cultura aggiunti in STD-09, parser unico |
 | `spread-sheets-designer/lib/dialogs/number-format.ts` | 6 | diviso (prima 252) |
+| `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx` | 103 | eccezione motivata — dispatch, 20 import |
 | `spread-sheets-designer/lib/dialogs/style-bridge.ts` | 41 | diviso (prima 151) |
-| `spread-sheets-designer/lib/dialogs/templates.ts` | 272 | da fare |
+| `spread-sheets-designer/lib/dialogs/templates.ts` | 78 | diviso (prima 272) |
 | `spread-sheets-designer/lib/find.ts` | 247 | assegnato a designer2 |
 | `spread-sheets-designer/lib/formula-bar.tsx` | 345 | assegnato a designer3 |
 | `spread-sheets-designer/lib/function-library.ts` | 575 | assegnato a designer2 |
-| `spread-sheets-designer/lib/icons.tsx` | 3142 | da fare |
+| `spread-sheets-designer/lib/icons.tsx` | 3142 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/insert-ui.tsx` | 516 | assegnato a designer3 |
-| `spread-sheets-designer/lib/names-generated.ts` | 1464 | eccezione motivata — dati |
+| `spread-sheets-designer/lib/names-generated.ts` | 1464 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/page-setup.ts` | 326 | assegnato a designer2 |
 | `spread-sheets-designer/lib/pivot-designer.ts` | 1266 | assegnato a designer2 |
 | `spread-sheets-designer/lib/pivot-dialogs.tsx` | 470 | assegnato a designer3 |
 | `spread-sheets-designer/lib/pivot-panel.tsx` | 248 | assegnato a designer3 |
 | `spread-sheets-designer/lib/pivot-ribbon.ts` | 562 | assegnato a designer2 |
-| `spread-sheets-designer/lib/resources.ts` | 3638 | eccezione motivata — dati |
+| `spread-sheets-designer/lib/resources.ts` | 3638 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/ribbon/chart-design-galleries.tsx` | 245 | assegnato a designer3 |
 | `spread-sheets-designer/lib/ribbon/chart-galleries.tsx` | 412 | assegnato a designer3 |
 | `spread-sheets-designer/lib/ribbon/controls.tsx` | 1557 | assegnato a designer3 |
@@ -904,12 +940,12 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/ribbon/theme-galleries.tsx` | 268 | assegnato a designer3 |
 | `spread-sheets-designer/lib/selection-pane.tsx` | 113 | assegnato a designer3 |
 | `spread-sheets-designer/lib/settings-model.ts` | 579 | assegnato a designer2 |
-| `spread-sheets-designer/lib/sheet-area.tsx` | 112 | da fare |
-| `spread-sheets-designer/lib/sparkline-dialog-specs.ts` | 201 | da fare |
+| `spread-sheets-designer/lib/sheet-area.tsx` | 112 | assegnato a designer3 (risposta 18) |
+| `spread-sheets-designer/lib/sparkline-dialog-specs.ts` | 201 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/status-bar.tsx` | 329 | assegnato a designer3 |
 | `spread-sheets-designer/lib/styles.css` | 3990 | eccezione motivata — CSS condiviso, integrazione supervisore |
 | `spread-sheets-designer/lib/threaded-comments.tsx` | 186 | assegnato a designer3 |
-| `spread-sheets-designer/lib/types.ts` | 436 | da fare |
+| `spread-sheets-designer/lib/types.ts` | 436 | assegnato a designer3 (risposta 18) |
 
 | `spread-sheets-react/lib/components.tsx` | 152 | assegnato a wrappers |
 | `spread-sheets-react/lib/props.ts` | 166 | assegnato a wrappers |
@@ -940,7 +976,61 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `apps/designer-compare/src/t149-batt.ts` | 672 | assegnato a altri (B1) |
 | `apps/designer-compare/src/t150-icons.tsx` | 142 | assegnato a altri (B1) |
 
+### STD-09 — tranche 1 [x]
+
+- Perimetro: Format Cells (Number, Alignment, Font, Border, Fill, Protection, Cell Button, Padding, Decoration, Mask), primitive, anteprime, dati/template e conversioni stile/formato. Audit sintattico TypeScript di 62 moduli (2601 righe): rimuovere any interno, eliminare cast ridondanti, motivare quelli necessari alle strutture dinamiche di DialogData e alla compatibilità, sostituire ternari annidati conservando precedenza e fallback. Nessun cambio di API, test o comportamento. Baseline precedente: 168 file / 1285 test. Le tre copie CSS generate sono già modificate all’avvio (risposta 13c), da ripristinare dopo le verifiche.
+
+
+- Eliminato l'`any` di `localizeFormatInput` (input unknown + vista strutturale delle due grafie del formato cultura), rimosse as superflue e motivate le rimanenti: payload dinamici dei template, record dei fogli, tipi letterali e formatter. Il tentativo di usare direttamente unknown nel formatter è stato respinto da TS2345 (atteso Object), ora l'asserzione usa il parametro effettivo del metodo con commento sul contratto runtime. Convertiti i ternari a lookup e rami espliciti, senza cambiare etichette, precedenze dei bit, formati né fallback. Audit AST TypeScript prima → dopo: 32 → 22 as (tutte motivate), 1 → 0 any espliciti, 15 → 0 nodi ternari direttamente annidati (incluse parentesi). 1260 confronti temporanei dei risultati prima/dopo (transpile dei soli moduli propri: localizzazione, formatter e conversione stile) identici. 62 moduli / 2601 → 2652 righe, 20 sorgenti modificati; nessun cambio al barrel pubblico, API o test, nessuna voce changelog/ledger.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (174,67 s; warning canvas jsdom noto); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,68 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate escluse e ripristinate (13c).
+- Inventario aggiornato da `wc -l`: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102, tutte eccezioni motivate; PaddingTab e FindDialog 95.
+- Perimetro STD-09 ancora da trattare: 254 dei 316 moduli in `lib/dialogs/`. Tranche 1 corrisponde ai nomi che iniziano con il seguente elenco di prefissi (audit AST su tutti, non solo quelli modificati): `AlignmentTab|Border|CellButton|Decoration|EdgeButton|Fill|Font|Format|MaskTab|Number|OrientationDial|Padding|PaletteGrid|PatternPreview|PresetIcon|PreviewTextCanvas|ProtectionTab|RadiusApplyIcon|border-|cell-button-|fill-|font-|format-|localize-format-|number-|normalize-format-|resolve-format-|palette-colors|style-bridge|style-from-format|paint-preview-canvas|useDecorationTableColumns`. Prossima sessione: gruppo Data / Go To / Series / Select Data oppure Chart e stili tabella; continuare per gruppi coerenti nel solo perimetro risposta 18.
+
+### STD-09 — tranche 2 [x]
+
+- Perimetro: Go To / Go To Special / Series, Data (Sort, Remove Duplicates, Subtotal, Text to Columns, Validation Highlight), Select Data / Hidden and Empty Cells, piano serie grafico. Audit AST di 62 file / 2455 righe: 38 as, 0 any, 2 nodi ternari direttamente annidati. Correggere i cast non necessari, motivare i cast indispensabili per i payload DialogData e il contratto core; rami espliciti per i ternari, senza alterare API, comportamento o test. Baseline 168 file / 1285 test. CSS generati già modificati all'avvio, esclusi dal commit (risposta 13c).
+
+- Rimossi 21 cast ridondanti ricorrendo ai tipi già esposti dal core (serie grafico, impostazioni celle nascoste/vuote, regole CF, validatore, relazioni formule, Range di AutoFill), inferenza e dichiarazioni esplicite dei formati della wizard. Motivati i cast residui dei payload dinamici DialogData, delle collezioni opzionali compatibili, del metodo array non dichiarato e del namespace GC. I due ternari annidati sono diventati rami espliciti per l'introduzione della wizard e una condizione unica per il prefisso della formula di origine dati. Nessuna modifica ai test, al contratto pubblico, al barrel o al changelog.
+- Audit AST prima → dopo: 38 → 17 as (tutte motivate), 0 → 0 any espliciti, 2 → 0 ternari direttamente annidati (anche tra parentesi); 62 moduli / 2455 → 2478 righe, 17 sorgenti modificati. Transpile TypeScript temporaneo senza commenti: 12 dei 17 sorgenti modificati producono JS identico; negli altri cinque differiscono solo i rami esplicitati, le dichiarazioni locali e l'accesso diretto al contratto core (recordView era identità). Nessun nuovo file oltre 100 righe.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (165,40 s; messaggi canvas jsdom noti); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (11,55 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. CSS generati esclusi dal commit e ripristinati (risposta 13c).
+- Maggiori file rimasti nel solo perimetro dialoghi, da wc -l: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102 (eccezioni STD-07 già motivate); PaddingTab e FindDialog 95.
+- STD-09 resta [~]: 192 dei 316 moduli ancora da trattare. Prefissi del gruppo auditato in questa tranche (oltre ai 62 moduli già verificati in tranche 1): `GoTo|go-to|goto-|apply-goto|compute-special|special-selection|selectColumn|selectCurrent|selectFormula|selectLast|selectMatching|selectRow|selectVisible|reference-parser|resolve-reference|Series|series-|useSeries|DataDialogs|data-dialog|data-operation|Sort|sort-|useSort|RemoveDuplicates|duplicate-dialog|Subtotal|subtotal-|TextToColumns|text-to-columns|TextColumn|renderDelimited|renderFixed|renderTextColumn|ValidationHighlight|ValidationIcon|validation-highlight|SelectData|select-data|ChartDataList|HiddenEmptyCells|chart-series`. Prossima tranche suggerita: Conditional Formatting, Table/Pivot Style, Chart Type, Cell States, mantenendo il perimetro della risposta 18.
+
+### STD-09 — tranche 3 [x]
+
+- Perimetro: famiglie Conditional Formatting, Table/Pivot Style, Chart Type, Cell States e editor delle icone/stili. Audit AST di 69 moduli / 2568 righe: 51 cast, 0 any espliciti, 6 ternari direttamente annidati. Rimuovere i cast ridondanti, motivare quelli indispensabili e sciogliere i ternari preservando fallback, API e comportamento. Baseline 168 file / 1285 test. Le tre copie CSS generate risultano già modificate all'avvio: escluse dal commit e da ripristinare dopo il build (risposta 13c).
+
+- Rimossi 18 cast ridondanti: uso dei tipi già esposti dal core per i costruttori, le collezioni pivot e lo stato cella, inferenza dei tipi SVG e del canvas. I cast residui hanno motivazione locale (draft a chiavi dinamiche, setter dei temi indicizzati dal catalogo, letterali del record, contratto di compatibilità incompleto). Due tentativi di typecheck hanno individuato `cellStates.all()` non dichiarato e `Object.entries<unknown>` non applicabile a unknown non ristretto: mantenuti i cast necessari, senza modificare tipi condivisi o configurazione. I 6 ternari annidati sono diventati lookup dei default e rami espliciti, con le stesse precedenze e gli stessi fallback.
+- Audit AST prima → dopo: 51 → 33 as (tutte motivate), 0 → 0 any espliciti, 6 → 0 ternari direttamente annidati. 69 moduli / 2568 → 2608 righe; 22 sorgenti modificati. Transpile temporaneo TypeScript senza commenti: 16/22 JS identici; negli altri 6 cambiano solo i rami esplicitati, gli accessi ai tipi già dichiarati e le chiamate all'identity helper. 488 confronti temporanei prima/dopo (swatch dello stato cella e costruzione dei temi tramite namespace simulato) identici. Nessuna modifica ai test, al barrel pubblico, all'API o al changelog.
+- Verifiche sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (165,79 s; messaggi canvas jsdom noti); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (10,01 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate escluse e ripristinate (13c).
+- Inventario da `wc -l`: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102 (eccezioni STD-07 già motivate); PaddingTab e FindDialog 95. Nessun nuovo file oltre 100 righe.
+- STD-09 resta [~]: 123 dei 316 moduli ancora da trattare. Prefissi auditati in questa tranche (69 moduli, oltre ai gruppi delle tranche 1–2): `Cf|cf-|Conditional|conditional-|RuleManager|NewFormattingRule|useCf|NewPivotStyle|NewTableStyle|TableStyle|TablePreview|StyleElement|StyleName|build-(pivot|table)|custom-(pivot|table)|pivot-(element|preview|style|templates)|table-(element|preview|style)|draw-table|ChangeChart|Chart(Category|Preview|Tile|Type)|chart-(alt|category|templates|type)|combo-chart|round-chart|InsertChart|CellStates|CreateCellState|cell-state|useCellStates|IconStyle|useIconTable|useTabStyle`. Prossima tranche suggerita: Insert (Barcode, Hyperlink, Move Chart, Slicer, Page Setup), Settings, pattern e liste, mantenendo il perimetro della risposta 18.
+
+### STD-09 — tranche 4 [x]
+
+- Perimetro: famiglie Insert (Barcode, Hyperlink, Move Chart, Slicer, Page Setup), Settings (liste/pattern), editor colori, Function e Name Manager. Audit AST di 52 moduli / 2118 righe: 14 cast, 0 any espliciti, 2 ternari direttamente annidati. Motivare i cast necessari per i payload dinamici, eliminare i ridondanti e sciogliere i ternari senza alterare fallback, API e comportamento. Baseline 168 file / 1285 test; nessuna modifica ai test. CSS generati già modificati all'avvio, da ripristinare dopo le verifiche (risposta 13c).
+
+- Eliminati i cast ridondanti della lista iniziale, dei pattern nominati (tipo restituito dal core), del tuple RGB e del metodo nome workbook dopo narrowing. Riutilizzato `Partial<PageSetupDraft>` nei tab Page Setup invece di record generici; il typecheck intermedio ha segnalato TS2345 per il decoder Header/Footer, che già gestiva undefined: esplicitato il parametro opzionale senza cambiare il codice emesso. Cast residui motivati dai dati dinamici dei template o dal namespace/contratto workbook iniettato. I ternari annidati per il preset Header/Footer e l'ordinamento accessibile dei nomi sono diventati rami espliciti con gli stessi fallback e precedenze.
+- Audit AST prima → dopo: 14 → 10 as (tutte motivate), 0 → 0 any espliciti, 2 → 0 ternari direttamente annidati; 52 moduli / 2118 → 2130 righe, 11 sorgenti modificati. Transpile temporaneo TypeScript senza commenti: 9/11 JS identici; nei due residui differiscono solo i rami esplicitati. 28 confronti temporanei dei due rami prima/dopo identici, compreso il numero di chiamate al decoder del preset. API, barrel, test e changelog invariati.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (151,94 s; warning canvas jsdom noto); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (10,10 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate ripristinate da HEAD, escluse dal commit (risposta 13c).
+- Inventario da wc -l invariato nei massimi: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102 (eccezioni STD-07 già motivate); PaddingTab e FindDialog 95. Nessun nuovo file oltre 100 righe.
+- STD-09 resta [~]: 71 dei 316 moduli ancora da trattare. Prefissi auditati in questa tranche (52 moduli, oltre ai gruppi precedenti): `Barcode|barcode-|Hyperlink|hyperlink-|MoveChart|InsertDialogs|Slicer|Page(Header|Margins|Setup|Sheet)|page-setup|header-footer|Setting|settings-|CustomList|NamedPattern|useNamedPattern|culture-display|cell-differs|ColorCombo|ColorSpectrum|MoreColors|TabColor|hsl-channels|Function|InsertFunction|function-|NameManager|name-manager|name-box|useNameManager`. Prossima tranche: host dei dialoghi, renderer, controlli condivisi e template residui; continuare nel solo perimetro della risposta 18.
+
+### STD-09 — tranche 5 [x]
+
+- Perimetro: i 71 moduli residui (3185 righe), individuati sottraendo ai 316 moduli dei dialoghi i prefissi registrati nelle tranche 1–4. Host, renderer, Find/Replace, validation, sparklines, controlli condivisi e template residui. Audit AST: 22 cast, 0 any espliciti, 7 ternari direttamente annidati. Eliminare i cast ridondanti, motivare quelli necessari e sciogliere i ternari mantenendo API e comportamento. Baseline 168 file / 1285 test; nessuna modifica ai test. CSS generati già modificati all'avvio, da ripristinare dopo le verifiche (risposta 13c).
+
+- Rimossi i due cast const ridondanti nella generazione dei template di dimensionamento; sostituito il cast a never con l'intersezione del draft Select Data e del record dinamico. Motivati i cast residui dei payload dei template, degli elementi DOM e delle proprietà dinamiche; i sette ternari annidati sono diventati rami espliciti per le etichette combo e validation, con identica precedenza, fallback e ordine di valutazione. Nessuna modifica a test, barrel pubblico, API o changelog.
+- Audit AST prima → dopo: 22 → 20 cast (tutti motivati), 0 → 0 any espliciti, 7 → 0 ternari direttamente annidati; 71 moduli / 3185 → 3218 righe, 13 sorgenti modificati. Transpile TypeScript temporaneo senza commenti: 11/13 JS identici; nei due residui differiscono solo i rami esplicitati. 238 confronti prima/dopo dei risultati e dell'ordine di risoluzione delle etichette con draft, operatori e risorse differenti identici. Audit conclusivo dei 316 moduli dei dialoghi: zero any espliciti, zero ternari direttamente annidati, 102 cast motivati nelle cinque tranche; nessun file residuo da trattare.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (168,54 s; messaggi canvas jsdom noti); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,80 s); `npm run lint` 0; `git diff --check` 0. Core non modificato; CSS generati ripristinati da HEAD ed esclusi dal commit (risposta 13c).
+- Inventario da wc -l: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate 103 (un commento in più, eccezione dispatch invariata), CellButtonTab 102; ComponentRenderer 97, PaddingTab e FindDialog 95. Nessun nuovo file oltre 100 righe.
+- STD-09 [x]. Tutti gli item assegnati alla traccia sono conclusi; i punti di integrazione già riportati nelle richieste sottostanti restano in carico al supervisore e alle altre tracce come da risposte 8–18.
+
+STATO: TRACCIA COMPLETATA
+
 ## Richieste al supervisore
+
+- STD-07 (integrazione test sorgente): `test/task152-dialog-states.test.ts`, test «no dialog label is underlined and Alt+letter matches …» verifica assenza di `accessKey` tramite elenco fisso dei file pre-refactor. La tranche 4 ha lasciato intatto il test e verificato anche tutti i nuovi moduli con `rg -n accessKey packages/spread-sheets-designer/lib/dialogs -g "*.ts" -g "*.tsx"` (nessun match, exit 1). Per mantenere il controllo automatico sull’intero codice ricollocato di STD-07, estendere a integrazione l’elenco dei percorsi ai moduli estratti, senza modificare le asserzioni. B7 autorizza solo aggiornamenti degli import dei test; nessun test modificato qui.
 
 - STD-10 (da coordinare dopo integrazione delle altre tracce): l'audit rileva ancora `lib/threaded-comments.tsx:ThreadReplyRow` (createdAt con Date e toLocaleDateString/toLocaleTimeString, designer3) e `lib/pivot-designer.ts:showPivotGrouping/applyPivotGrouping` (prefill manuale M/d/yyyy e parsing del dialogo, designer2; coordinare con `lib/pivot-dialogs.tsx`, designer3). Allineare a dayjs/locale mantenendo il round-trip dei valori al workbook e i test dei raggruppamenti. Verificare anche le etichette numeriche di sola lettura non-dialogo già assegnate a designer3. Nessun file condiviso o di altra traccia modificato.
 

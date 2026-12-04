@@ -1,11 +1,11 @@
-import { recordView, type Worksheet } from '../core-internals.ts';
+import type { Worksheet } from '../core-internals.ts';
 import type { SheetSelectionResult } from './special-selection-ranges.ts';
 import type { Bounds } from '../data-engine.ts';
 import type { GoToSpecialData } from './go-to-special-data.ts';
 
 export function selectFormulaRelations(sheet: Worksheet, data: GoToSpecialData, activeRow: number, activeCol: number): SheetSelectionResult | null {
   const read = data.option === 'precedents' ? 'getPrecedents' : 'getDependents';
-  const get = recordView(sheet)[read] as ((row: number, col: number) => { row: number; col: number; rowCount?: number; colCount?: number; sheetName?: string }[]) | undefined;
+  const get = sheet[read];
   if (!get) return null;
   const all = data.level === 'all';
   const result: Bounds[] = [];

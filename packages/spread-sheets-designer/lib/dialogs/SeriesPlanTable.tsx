@@ -1,6 +1,6 @@
 import { Flex, Table, Typography, theme } from 'antd';
 import type { FC } from 'react';
-import type { ChartSeriesPlan } from './ChartTypeDialogs.tsx';
+import type { ChartSeriesPlan } from './chart-series-plan.ts';
 import { useSeriesPlanTableColumns, type SeriesPlanColumnProps } from './useSeriesPlanTableColumns.tsx';
 import { T } from './t.ts';
 

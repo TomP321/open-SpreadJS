@@ -27,7 +27,7 @@ export const PaddingTab: FC = () => {
   const { data, update, designer } = useFormatDialogContext();
   const { token } = theme.useToken();
   const [colorOpen, setColorOpen] = useState(false);
-  const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'] as const;
+  const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'];
   const margin = marginKeys.map((key) => Number(data[key] ?? 0));
   const alignment = Number(data.labelAlignment ?? 0);
   const bold = !!data.labelBold, italic = !!data.labelItalic;

@@ -10,6 +10,7 @@ interface GoToBodyProps {
 }
 
 export const GoToBody: FC<GoToBodyProps> = ({ data, update }) => {
+  // The Go To template supplies the names array through the dynamic DialogData payload.
   const names = (data.names as string[]) ?? [];
   const [selected, setSelected] = useState(-1);
   return (

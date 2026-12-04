@@ -17,6 +17,10 @@ export const BorderTab: FC = () => {
   const state = readBorderState(data);
   const gc = designer.gc;
   const multi = !!data.selectionMulti;
+  const presetLabels = { none: 'None', outline: 'Outline', inside: 'Inside' };
+  const presets: (keyof typeof presetLabels)[] = ['none', 'outline', 'inside'];
+  const labeledEdges: [BorderEdge, string][] = [['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']];
+  const bottomEdges: BorderEdge[] = ['diagonalUp', 'left', 'vInside', 'right', 'diagonalDown'];
   const edit = (patch: Partial<BorderState>): void => update('border', { ...state, ...patch });
   const toggle = (edge: BorderEdge): void => {
     // Toggle like the trial: turning an edge OFF keeps a slot marked cleared (null) so OK
@@ -67,10 +71,10 @@ export const BorderTab: FC = () => {
       <div className="gc-bd-presets-area">
         <fieldset className="gc-bd-line-group gc-bd-presets-group"><legend>{fmt(designer, 'presets', 'Presets')}</legend>
           <div className="gc-bd-presets">
-            {(['none', 'outline', 'inside'] as const).map((preset) => (
+            {presets.map((preset) => (
               <div key={preset} className="gc-bd-preset-item">
-                <Button size="small" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></Button>
-                <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
+                <Button size="small" tabIndex={0} aria-label={fmt(designer, preset, presetLabels[preset])} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></Button>
+                <div className="gc-bd-preset-label">{fmt(designer, preset, presetLabels[preset])}</div>
               </div>
             ))}
           </div>
@@ -80,14 +84,14 @@ export const BorderTab: FC = () => {
             <div className="gc-bd-small-buttons">
               {/* TASK 149 (it enum, formatCells/Bordo): the trial's edge-button accessible names are dialog
                * resources (the five lower buttons already resolve them) — `?lang=it` translates these three too. */}
-              {([['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']] as [BorderEdge, string][]).map(([edge, label]) => (
+              {labeledEdges.map(([edge, label]) => (
                 <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, label)} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'hInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'hInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'hInside' && !multi} /></Button>
               ))}
             </div>
             <div className="gc-bd-preview-wrap"><BorderPreviewSvg gc={gc} state={state} onToggle={toggle} /><PreviewTextCanvas /></div>
           </div>
           <div className="gc-bd-bottom-buttons">
-            {(['diagonalUp', 'left', 'vInside', 'right', 'diagonalDown'] as const).map((edge) => (
+            {bottomEdges.map((edge) => (
               <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, EDGE_NAMES[edge])} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'vInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'vInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'vInside' && !multi} /></Button>
             ))}
           </div>

@@ -15,6 +15,7 @@ import { ColorField } from './FormatColorField.tsx';
 export const CellButtonTab: FC = () => {
   const { data, designer, update } = useFormatDialogContext();
   const { token } = theme.useToken();
+  // The cell-button template supplies an array of style records via dynamic DialogData keys.
   const buttons = (data.cellButtons ?? []) as Record<string, unknown>[];
   const [selected, setSelected] = useState(0);
   const index = Math.min(selected, Math.max(0, buttons.length - 1));
@@ -23,10 +24,11 @@ export const CellButtonTab: FC = () => {
    * times but clips it — the VISIBLE panel is empty until a button exists
    * (.probe/t146/shots/formatCells-CellButton-official.png); edits on the empty draft create the
    * first button when `Add` is pressed. */
+  // Draft edits store a style record in DialogData until Add is pressed.
   const draft = (data.cellButtonDraft ?? undefined) as Record<string, unknown> | undefined;
   const EMPTY_EDITOR_DEFAULTS = { enabled: false, useButtonStyle: false, position: '', width: 0, caption: '', buttonBackColor: '', hoverBackColor: '', imageType: 5, visibility: 0, command: 'none', imageSrc: '', captionAlign: 1, imageWidth: 0, imageHeight: 0 };
   const button: Record<string, unknown> | undefined = raw
-    ? { ...BUTTON_DEFAULTS, ...raw, imageWidth: (raw.imageSize as Record<string, unknown> | undefined)?.width ?? BUTTON_DEFAULTS.imageWidth, imageHeight: (raw.imageSize as Record<string, unknown> | undefined)?.height ?? BUTTON_DEFAULTS.imageHeight }
+    ? { ...BUTTON_DEFAULTS, ...raw, imageWidth: (raw.imageSize as Record<string, unknown> | undefined /* Nested image-size record from the cell style. */)?.width ?? BUTTON_DEFAULTS.imageWidth, imageHeight: (raw.imageSize as Record<string, unknown> | undefined /* Nested image-size record from the cell style. */)?.height ?? BUTTON_DEFAULTS.imageHeight }
     : { ...EMPTY_EDITOR_DEFAULTS, ...draft };
   const edit = (key: string, value: unknown): void => {
     if (!raw) { update('cellButtonDraft', { ...(draft ?? {}), [key]: value }); return; }

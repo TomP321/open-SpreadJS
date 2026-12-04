@@ -39,7 +39,7 @@ const TABS = [
 export const FormatDialogContent: FC<FormatDialogProps> = ({ designer, data, update }) => {
   // TASK 65: the trial's table-element format dialog offers only Font/Border/Fill;
   // `formatTabs` in the dialog data restricts the strip the same way.
-  const allowed = Array.isArray(data.formatTabs) ? (data.formatTabs as string[]) : undefined;
+  const allowed: unknown[] | undefined = Array.isArray(data.formatTabs) ? data.formatTabs : undefined;
   const tabs = allowed ? TABS.filter((tab) => allowed.includes(tab.key)) : TABS;
   const initial = designer.dialog?.initialTab;
   const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.key === initial));

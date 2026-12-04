@@ -5,7 +5,7 @@
  * `{ stops, type: 'path', left, top, right, bottom }` for From corner (0) / From
  * center (0.5). Stops carry resolved hex colors, position 0..1. */
 
-export const GRADIENT_SHADINGS = ['Horizontal', 'Vertical', 'Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const;
+export const GRADIENT_SHADINGS = ['Horizontal', 'Vertical', 'Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const; // Literal shading choices define the GradientShading union.
 export type GradientShading = (typeof GRADIENT_SHADINGS)[number];
 
 /** Dialog state: palette tokens ('Accent 1') or hex strings; resolved on write. */
@@ -28,13 +28,14 @@ export function buildGradientObject(resolve: (name: string) => string, fill: Gra
 
 /** Inverse mapping for reopening the dialog on a cell that already has a gradient. */
 export function readGradientState(back: Record<string, unknown>): GradientState | undefined {
+  // The workbook gradient record carries stop objects; Array.isArray only narrows the container.
   const stops = Array.isArray(back.stops) ? back.stops as { color?: string; position?: number }[] : undefined;
   if (!stops || stops.length === 0) return undefined;
   const sorted = [...stops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   let shading: GradientShading = 'Horizontal';
   if (back.type === 'path') shading = Number(back.left ?? 0) === 0 ? 'From corner' : 'From center';
   else if (typeof back.degree === 'number') {
-    const found = (['Horizontal', 'Vertical', 'Diagonal up', 'Diagonal down'] as const)
+    const found = (['Horizontal', 'Vertical', 'Diagonal up', 'Diagonal down'] as const /* Directional subset of GradientShading. */)
       .find((name) => buildDegree(name) === back.degree);
     if (found) shading = found;
   }

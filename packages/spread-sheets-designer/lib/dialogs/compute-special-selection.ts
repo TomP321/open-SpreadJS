@@ -9,7 +9,6 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GoToSpecialData } from './go-to-special-data.ts';
 import { type SheetSelectionResult, specialScope, boundingRange } from './special-selection-ranges.ts';
 import { currentRegion } from '../data-engine.ts';
-import { recordView } from '../core-internals.ts';
 
 /**
  * The cells `Go To Special` selects for `data`, inside `scope`. `null` means
@@ -58,8 +57,7 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
     case 'visibleCells':
       return selectVisibleCells(sheet, scope);
     case 'conditionalFormats': {
-      const conditionalFormats = recordView(sheet.conditionalFormats);
-      const getRules = conditionalFormats.getRules as ((row: number, col: number) => unknown[]) | undefined;
+      const getRules = sheet.conditionalFormats.getRules;
       if (!getRules) return null;
       const rulesFor = (row: number, col: number): unknown[] => getRules.call(sheet.conditionalFormats, row, col) ?? [];
       const activeRules = rulesFor(activeRow, activeCol);
@@ -81,7 +79,7 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
         if (!validator) return;
         if (data.level === 'same') {
           if (!activeValidator) return;
-          if (validator.type() !== (activeValidator as { type(): unknown }).type()) return;
+          if (validator.type() !== activeValidator.type()) return;
         }
         matches.push({ row, col });
       });

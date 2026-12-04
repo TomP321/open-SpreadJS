@@ -23,6 +23,6 @@ export function resolveColor(name: string): string | undefined {
   const from = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const mix = tint >= 0 ? 0xffffff : 0x000000;
   const weight = Math.min(0.95, Math.abs(tint) / 100);
-  const rgb = from(base).map((c, i) => Math.round(c * (1 - weight) + (((mix >> (16 - i * 8)) & 0xff) as number) * weight));
+  const rgb = from(base).map((c, i) => Math.round(c * (1 - weight) + ((mix >> (16 - i * 8)) & 0xff) * weight));
   return `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }

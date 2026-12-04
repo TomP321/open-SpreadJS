@@ -7,7 +7,7 @@ export const PatternPreview: FC<PatternPreviewProps> = ({ type, fg, bg, width, h
   const id = `gcpat${type}-${width}x${height}`;
   const patternDef = (): React.ReactElement | null => {
     if (!type) return null;
-    const common = { patternUnits: 'userSpaceOnUse' as const };
+    const common: Pick<React.SVGProps<SVGPatternElement>, 'patternUnits'> = { patternUnits: 'userSpaceOnUse' };
     switch (type) {
       case 1: return <pattern id={id} width="3" height="3" {...common}><rect width="3" height="3" fill={fg} /></pattern>;
       case 2: return <pattern id={id} width="2" height="2" {...common}><rect width="2" height="2" fill={bg} /><rect width="1" height="1" fill={fg} /><rect x="1" y="1" width="1" height="1" fill={fg} /></pattern>;
