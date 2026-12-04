@@ -38,15 +38,15 @@ export function selectDataActions({ designer, data, update }: SelectDataBodyProp
   const hiddenAndEmpty = (): void => {
     const chart = chartsOf(designer.getWorkbook().getActiveSheet()).get(data.chartName);
     if (!chart) return;
-    const current = (chart as { displayBlanksAs?: () => number; displayNaAsBlank?: () => boolean; ignoreHidden?: () => boolean });
+    const current = chart;
     designer.showDialog('hiddenEmptyCellsDialogTemplate', {
       blanks: Number(current.displayBlanksAs?.() ?? 0),
       naAsBlank: current.displayNaAsBlank?.() === true,
       hidden: current.ignoreHidden?.() === true,
     }, (result: Record<string, unknown>) => {
-      (chart as { displayBlanksAs: (value: number) => unknown }).displayBlanksAs(Number(result.blanks ?? 0));
-      (chart as { displayNaAsBlank: (value: boolean) => unknown }).displayNaAsBlank(result.naAsBlank === true);
-      (chart as { ignoreHidden: (value: boolean) => unknown }).ignoreHidden(result.hidden === true);
+      chart.displayBlanksAs(Number(result.blanks ?? 0));
+      chart.displayNaAsBlank(result.naAsBlank === true);
+      chart.ignoreHidden(result.hidden === true);
       designer.invalidate();
     }, () => undefined);
   };

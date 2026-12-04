@@ -30,7 +30,7 @@ export const SeriesBody: FC<SeriesBodyProps> = ({ data, update }) => {
           <TemplateRadio label={T('autoFill', 'AutoFill')} checked={type === 'autoFill'} onSelect={() => update('type', 'autoFill')} />
         </TemplateGroupBox>
         <TemplateGroupBox className="gc-series-unit" label={T('dateUnit', 'Date unit')}>
-          {(['day', 'weekday', 'month', 'year'] as const).map((unit) => (
+          {['day', 'weekday', 'month', 'year'].map((unit) => (
             <TemplateRadio key={unit} label={T(unit, unit[0]!.toUpperCase() + unit.slice(1))} disabled={!isDate}
               checked={String(data.unit ?? 'day') === unit} onSelect={() => update('unit', unit)} />
           ))}

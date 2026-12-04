@@ -47,7 +47,9 @@ export function comboSeriesRows(
 ): ChartSeriesPlan[] {
   if (category !== 'Combo') return series;
   const tiles = CHART_TYPE_TILES.Combo ?? [];
+  // The selected combo preset is stored under a dynamic template path in DialogData.
   const seed = (data.comboBase as ComboPlanSeed | undefined) ?? tiles[tileIndex]?.plan;
+  // The editor maintains the per-series override tables under indexed DialogData paths.
   const types = (data.seriesType ?? {}) as Record<string, unknown>;
   const axes = (data.seriesAxis ?? {}) as Record<string, unknown>;
   return series.map((row, index) => {

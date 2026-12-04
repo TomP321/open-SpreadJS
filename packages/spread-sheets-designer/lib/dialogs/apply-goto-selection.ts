@@ -11,6 +11,8 @@ export function applySelection(designer: Designer, sheet: Worksheet, ranges: Bou
   // TASK 147 (battery nameBox.typedB7): a designer-driven cell jump (name box Enter, Go To)
   // drops the selection of any shape/picture/chart the way clicking a cell does — otherwise
   // the name box keeps showing the shape's name after navigation (.probe nameBox Rect1 diff).
+  // Core and compatible hosts expose these optional collections with differing declared types;
+  // deselection only needs their common all/isSelected interface.
   const drop = sheet as unknown as {
     floatingObjects?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };
     pictures?: { all(): { isSelected(): boolean; isSelected(v: boolean): void }[] };

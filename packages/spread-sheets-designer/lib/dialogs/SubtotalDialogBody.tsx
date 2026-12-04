@@ -8,10 +8,12 @@ import { uiKey } from '../resolve.ts';
 
 export const SubtotalDialogBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
+  // DialogData stores the Bounds seeded by the selection builder under a dynamic key.
   const region = data.region as Bounds;
   const labels = useMemo(() => columnLabels(sheet, region, true), [sheet, region]);
   const groupColumn = Number(data.groupColumn ?? 0);
   const { token } = theme.useToken();
+  // The dialog builder and checkbox updates maintain this array in DialogData.
   const checked = data.checked as boolean[];
   return (
     <Flex vertical gap="small" className="gc-subtotal-dialog" data-testid="subtotal-dialog">

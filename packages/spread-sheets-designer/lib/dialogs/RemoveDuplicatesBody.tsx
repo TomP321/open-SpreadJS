@@ -9,9 +9,11 @@ import { columnLabelDisplay } from './sort-dialog-labels.ts';
 
 export const RemoveDuplicatesBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
+  // DialogData stores the Bounds seeded by the selection builder under a dynamic key.
   const region = data.region as Bounds;
   const hasHeaders = data.hasHeaders === true;
   const labels = useMemo(() => columnLabels(sheet, region, hasHeaders), [sheet, region, hasHeaders]);
+  // The dialog builder and checkbox updates maintain this array in DialogData.
   const checked = data.checked as boolean[];
   const setAll = (value: boolean): void => update('checked', labels.map(() => value));
   const toggle = (index: number): void => update('checked', checked.map((value, position) => (position === index ? !value : value)));

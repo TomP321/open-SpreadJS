@@ -18,7 +18,18 @@ export function textToColumnsStep(update: (path: string, value: unknown) => void
   update('dialogTitle', T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', String(step)));
 }
 
+function renderWizardIntro(step: number, data: BodyProps['data']) {
+  if (step === 1) {
+    return <>{T('theTextWizardHasDeterminedThatYourDataIs', 'The Text Wizard has determined that your data is')} {String(data.mode) === 'Delimited' ? T('delimited', 'Delimited') : T('fixedWidth', 'Fixed width')}.<br />{T('ifThisIsCorrectChooseNextOrChooseTheDataTypeThatBestDescribesYourData', 'If this is correct, choose Next, or choose the data type that best describes your data.')}</>;
+  }
+  if (step === 2) {
+    return <>{T('thisScreenLetsYouSet', 'This screen lets you set')} {String(data.mode) === 'Delimited' ? T('theDelimitersYourDataContains', 'the delimiters your data contains') : T('fieldWidthsColumnBreaks', 'field widths (column breaks)')}.<br />{String(data.mode) === 'Delimited' ? T('youCanSeeHowYourTextIsAffectedInThePreviewBelow', 'You can see how your text is affected in the preview below.') : <>{T('linesSignifyAColumnBreak', 'Lines signify a column break.')}<br />{T('toCREATEABreakLineClickAtTheDesiredPosition', 'To CREATE a break line, click at the desired position.')}<br />{T('toDELETEABreakLineDoubleClickOnTheLine', 'To DELETE a break line, double click on the line.')}<br />{T('toMOVEABreakLineClickAndDragIt', 'To MOVE a break line, click and drag it.')}</>}</>;
+  }
+  return <>{T('thisScreenLetsYouSelectEachColumnAndSetTheDataFormat', 'This screen lets you select each column and set the Data Format.')}</>;
+}
+
 export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) => {
+  // The wizard selection builder seeds the model and UI fields in dynamic DialogData.
   const wizard = data as TextToColumnsData & { step: number; selectedColumn: number; advancedOpen?: boolean };
   const step = Number(data.step ?? 1);
   const { token } = theme.useToken();
@@ -28,17 +39,13 @@ export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) =
     const width = split.reduce((max, row) => Math.max(max, row.length), 1);
     return split.map((row) => Array.from({ length: width }, (_, index) => row[index] ?? ''));
   }, [data, texts]);
-  const formats = (wizard.formats ?? [{ format: 'General', dateType: 'MDY' }]) as TextColumnFormat[];
+  const formats: TextColumnFormat[] = wizard.formats ?? [{ format: 'General', dateType: 'MDY' }];
   return (
     <Flex vertical gap="small" className="gc-text-to-columns" data-testid="text-to-columns-wizard" data-step={step} data-mode={String(data.mode ?? 'Delimited')}>
       {/* TASK 152 (battery T2C step1 controls): the trial hosts the shared cell-clipboard pair
        * (166x36 + 164x34 textareas parked at the viewport origin) in the wizard too. */}
       <ParkedClipboardEditors second />
-      <Typography.Text className="gc-t2c-intro">{step === 1
-        ? <>{T('theTextWizardHasDeterminedThatYourDataIs', 'The Text Wizard has determined that your data is')} {String(data.mode) === 'Delimited' ? T('delimited', 'Delimited') : T('fixedWidth', 'Fixed width')}.<br />{T('ifThisIsCorrectChooseNextOrChooseTheDataTypeThatBestDescribesYourData', 'If this is correct, choose Next, or choose the data type that best describes your data.')}</>
-        : step === 2
-          ? <>{T('thisScreenLetsYouSet', 'This screen lets you set')} {String(data.mode) === 'Delimited' ? T('theDelimitersYourDataContains', 'the delimiters your data contains') : T('fieldWidthsColumnBreaks', 'field widths (column breaks)')}.<br />{String(data.mode) === 'Delimited' ? T('youCanSeeHowYourTextIsAffectedInThePreviewBelow', 'You can see how your text is affected in the preview below.') : <>{T('linesSignifyAColumnBreak', 'Lines signify a column break.')}<br />{T('toCREATEABreakLineClickAtTheDesiredPosition', 'To CREATE a break line, click at the desired position.')}<br />{T('toDELETEABreakLineDoubleClickOnTheLine', 'To DELETE a break line, double click on the line.')}<br />{T('toMOVEABreakLineClickAndDragIt', 'To MOVE a break line, click and drag it.')}</>}</>
-          : <>{T('thisScreenLetsYouSelectEachColumnAndSetTheDataFormat', 'This screen lets you select each column and set the Data Format.')}</>}</Typography.Text>
+      <Typography.Text className="gc-t2c-intro">{renderWizardIntro(step, data)}</Typography.Text>
       {step === 1 && renderTextColumnSource(data, update, wizard, texts, token)}
       {step === 2 && String(data.mode) === 'Delimited' && renderDelimitedColumns(wizard, update, fields, token)}
       {step === 2 && String(data.mode) === 'Fixed width' && renderFixedWidthColumns(wizard, update, texts)}

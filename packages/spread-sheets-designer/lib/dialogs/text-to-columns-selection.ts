@@ -25,12 +25,14 @@ export function textToColumnsDataFromSelection(designer: Designer): DialogData {
   // your data is Delimited" — the trial does not sniff the text for a delimiter at all.
   const startAddress = `${String.fromCharCode(65 + selection.col)}${selection.row + 1}`;
   const endAddress = `${String.fromCharCode(65 + selection.col + selection.colCount - 1)}${selection.row + selection.rowCount - 1}`;
+  const breaks: number[] = [];
+  const formats: TextColumnFormat[] = [{ format: 'General', dateType: 'MDY' }];
   return {
     kind: 't2c', step: 1, mode: 'Delimited', region: selection,
     dialogTitle: T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', '1'),
     delimiters: { tab: true, semicolon: false, comma: false, space: false, other: '' },
-    consecutive: false, qualifier: '"', breaks: [] as number[],
-    formats: [{ format: 'General', dateType: 'MDY' }] as TextColumnFormat[],
+    consecutive: false, qualifier: '"', breaks,
+    formats,
     selectedColumn: 0, destination: selection.rowCount === 1 && selection.colCount === 1 ? `=${startAddress}` : `=${startAddress}:${endAddress}`, advancedOpen: false,
   };
 }

@@ -1,4 +1,4 @@
-import type { Worksheet } from '../core-internals.ts';
+import type { GCRoot, Worksheet } from '../core-internals.ts';
 import type { Bounds } from '../data-engine.ts';
 
 export interface SeriesFillOptions { seriesIn: string; type: string; unit: string; trend: boolean; step: string; stop: string }
@@ -43,13 +43,14 @@ export function applySeriesFill(gc: unknown, sheet: Worksheet, scope: Bounds, op
   const stopText = String(options.stop ?? '').trim();
   const kind = options.trend ? 'auto' : String(options.type ?? 'linear');
   if (kind === 'autoFill' || kind === 'auto') {
-    const root = gc as { Spread: { Sheets: { Range: new (row: number, col: number, rowCount: number, colCount: number) => unknown; Fill: { FillType: Record<string, number>; FillSeries: Record<string, number>; FillDirection: Record<string, number> } } } };
+    // The caller supplies Designer.gc, the paired core namespace, through the existing unknown parameter.
+    const root = gc as GCRoot;
     const fill = root.Spread.Sheets.Fill;
     const start = columns
       ? { row: scope.row, col: scope.col, rowCount: 1, colCount: scope.colCount }
       : { row: scope.row, col: scope.col, rowCount: scope.rowCount, colCount: 1 };
-    sheet.fillAuto(new root.Spread.Sheets.Range(start.row, start.col, start.rowCount, start.colCount) as never,
-      new root.Spread.Sheets.Range(scope.row, scope.col, scope.rowCount, scope.colCount) as never,
+    sheet.fillAuto(new root.Spread.Sheets.Range(start.row, start.col, start.rowCount, start.colCount),
+      new root.Spread.Sheets.Range(scope.row, scope.col, scope.rowCount, scope.colCount),
       { fillType: fill.FillType.auto, series: columns ? fill.FillSeries.column : fill.FillSeries.row, direction: columns ? fill.FillDirection.down : fill.FillDirection.right });
     return;
   }
