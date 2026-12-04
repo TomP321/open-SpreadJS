@@ -16,27 +16,26 @@ import { sheetsNamespace, designerCore, type GCRoot } from './core-internals.ts'
 import { Designer, findControl } from './designer.ts';
 
 /**
- * Shared event names for initialization and file operations.
- * Bind these keys through Designer.bind; notifications carry the originating
- * Designer in their payload.
+ * Identificativi degli eventi condivisi per inizializzazione e operazioni su file.
+ * Usali con Designer.bind: il payload contiene il Designer di origine.
  * @example
- * designer.bind(Events.DesignerResetDone, () => console.log("Ready"));
+ * designer.bind(Events.DesignerResetDone, () => console.log("Pronto"));
  */
 export class DesignerEventsClass {
-  /** A file operation is beginning; payload includes designer and fileName. */
+  /** Inizio di un'operazione su file; il payload include designer e fileName. */
   static FileLoading = 'FileLoading';
-  /** A file operation has finished; payload may include an error on failure. */
+  /** Fine di un'operazione su file; in caso di fallimento il payload può contenere un errore. */
   static FileLoaded = 'FileLoaded';
-  /** Initial templates and setup are ready; payload includes designer. */
+  /** Inizializzazione e template pronti; il payload include designer. */
   static DesignerResetDone = 'DesignerResetDone';
 }
 
 /**
- * Register Designer constructors, constants and helpers on a core namespace.
- * Importing the package registers them automatically; call this for explicit setup.
- * @param gc Target core namespace; omit to use the resolved shared core.
- * @returns The same core object with its Sheets.Designer namespace installed.
- * @throws If the core Sheets namespace is missing.
+ * Registra costruttori, costanti e funzioni del Designer sul namespace del core.
+ * L’import del pacchetto li registra automaticamente; usa la funzione per una registrazione esplicita.
+ * @param {GCRoot | undefined} [gc] - Namespace di destinazione; omettilo per usare il core condiviso.
+ * @returns {GCRoot} - Lo stesso oggetto core con il namespace Sheets.Designer registrato.
+ * @throws se manca il namespace Sheets del core.
  * @example
  * installDesigner(GC);
  */

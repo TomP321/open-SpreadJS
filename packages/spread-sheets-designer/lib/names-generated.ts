@@ -1203,7 +1203,11 @@ export class CommandNames {
   static ShowScenarioPanel: string = "showScenarioPanel";
 }
 
-/** Stable name constants for template lookup. A name alone does not imply that its template is implemented. */
+/**
+ * Identificativi stabili per cercare i template; la presenza di un nome non garantisce che il template sia implementato.
+ * @example
+ * const template = getTemplate(TemplateNames.FormatDialogTemplate);
+ */
 export class TemplateNames {
   static BarcodeDialogTemplate: string = "barcodeDialogTemplate";
   static MoveChartDialogTemplate: string = "moveChartDialogTemplate";

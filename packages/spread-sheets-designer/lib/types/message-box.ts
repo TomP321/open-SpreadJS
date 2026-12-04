@@ -1,4 +1,8 @@
-/** Selects which response buttons appear in a message box. */
+/**
+ * Seleziona i pulsanti di risposta nella finestra di messaggio.
+ * @example
+ * const buttons = MessageBoxButtons.yesNoCancel;
+ */
 export enum MessageBoxButtons {
   ok = 0,
   okCancel = 1,
@@ -6,14 +10,22 @@ export enum MessageBoxButtons {
   yesNo = 3,
 }
 
-/** Severity of the message, used to choose the alert presentation. */
+/**
+ * Gravità del messaggio, usata per scegliere la presentazione dell’avviso.
+ * @example
+ * const icon = MessageBoxIcon.warning;
+ */
 export enum MessageBoxIcon {
   info = 1,
   warning = 2,
   error = 3,
 }
 
-/** Numeric message-box responses. none (dismissal) and cancel use the error callback; other answers use the success callback. */
+/**
+ * Risposte numeriche della finestra: none (chiusura) e cancel richiamano la callback di errore; le altre quella di successo.
+ * @example
+ * if (result === MessageBoxResult.no) console.log("Risposta negativa");
+ */
 export enum MessageBoxResult {
   none = 0,
   ok = 1,

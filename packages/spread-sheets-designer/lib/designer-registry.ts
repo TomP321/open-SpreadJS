@@ -22,10 +22,13 @@ export function getActive(): DesignerApi | undefined { return activeDesigner; }
 export function clearActiveDesigner(designer: DesignerApi): void { if (activeDesigner === designer) activeDesigner = undefined; }
 
 /**
- * Register a dialog definition globally under a name, replacing any previous entry.
- * @param templateName Registry key used when opening the dialog.
- * @param template Template stored by reference; an empty templateName is filled with the key.
- * @throws If the registry key or template is missing.
+ * Registra globalmente un dialogo per nome, sostituendo un eventuale template precedente.
+ * @param {string} templateName - Chiave da usare per aprire il dialogo.
+ * @param {IDialogTemplate} template - Template conservato per riferimento; se templateName è vuoto, viene valorizzato con la chiave.
+ * @returns {void}
+ * @throws se manca la chiave o il template.
+ * @example
+ * registerTemplate("editName", { templateName: "editName", content: [{ type: "TextEditor", bindingPath: "name" }] });
  */
 export function registerTemplate(templateName: string, template: IDialogTemplate): void {
   if (!templateName || !template) throw new Error('A template name and template are required');
@@ -33,9 +36,11 @@ export function registerTemplate(templateName: string, template: IDialogTemplate
   if (!template.templateName) template.templateName = templateName;
 }
 /**
- * Retrieve an editable copy of a registered dialog template.
- * @param templateName Registry key.
- * @returns A clone of the template's arrays and plain objects, or null if absent.
+ * Recupera una copia modificabile di un template registrato.
+ * @param {string} templateName - Chiave del registro.
+ * @returns {IDialogTemplate | null} - Copia degli array e degli oggetti semplici del template, o null se assente.
+ * @example
+ * const template = getTemplate(TemplateNames.FormatDialogTemplate);
  */
 export function getTemplate(templateName: string): IDialogTemplate | null {
   const found = globalTemplates.get(templateName);
@@ -45,26 +50,32 @@ export function getTemplateRaw(templateName: string): IDialogTemplate | undefine
   return globalTemplates.get(templateName);
 }
 /**
- * Open a registered template on the last-created active Designer with a cloned draft.
- * @param templateName Registry key.
- * @param bindingData Initial editor values.
- * @param successCallback Receives the current draft when the dialog is submitted.
- * @param errCallback Receives errors such as a missing Designer/template or cancellation.
- * @param validCallback Returning false on submission keeps the dialog open.
- * @param popupElement Optional element associated with the dialog.
+ * Apre un template registrato sull’ultimo Designer attivo, lavorando su una copia dei dati.
+ * @param {string} templateName - Chiave del registro.
+ * @param {DialogData} bindingData - Valori iniziali del dialogo.
+ * @param {DialogSuccessCallback} successCallback - Riceve i dati correnti alla conferma.
+ * @param {DialogErrorCallback | undefined} [errCallback] - Riceve errori, ad esempio Designer/template mancante o annullamento.
+ * @param {DialogValidCallback | undefined} [validCallback] - Restituisci false alla conferma per mantenere aperto il dialogo.
+ * @param {HTMLElement | undefined} [popupElement] - Eventuale elemento associato al dialogo.
+ * @returns {void}
+ * @example
+ * showDialog("editName", { name: "Ada" }, (data) => console.log(data.name));
  */
 export function showDialog(
   templateName: string, bindingData: DialogData, successCallback: DialogSuccessCallback,
   errCallback?: DialogErrorCallback, validCallback?: DialogValidCallback, popupElement?: HTMLElement,
 ): void;
 /**
- * Open a registered template on the last-created active Designer with a cloned draft.
- * @param templateName Registry key.
- * @param bindingData Initial editor values.
- * @param successCallback Receives the current draft when the dialog is submitted.
- * @param errCallback Receives errors such as a missing Designer/template or cancellation.
- * @param validCallback Returning false on submission keeps the dialog open.
- * @param popupElement Optional element associated with the dialog.
+ * Apre un template registrato sull’ultimo Designer attivo, lavorando su una copia dei dati.
+ * @param {string} templateName - Chiave del registro.
+ * @param {DialogData} bindingData - Valori iniziali del dialogo.
+ * @param {DesignerEventHandler} successCallback - Riceve i dati correnti alla conferma.
+ * @param {DesignerEventHandler | undefined} [errCallback] - Riceve errori, ad esempio Designer/template mancante o annullamento.
+ * @param {DesignerEventHandler | undefined} [validCallback] - Restituisci false alla conferma per mantenere aperto il dialogo.
+ * @param {HTMLElement | undefined} [popupElement] - Eventuale elemento associato al dialogo.
+ * @returns {void}
+ * @example
+ * showDialog("editName", { name: "Ada" }, (data) => console.log(data.name));
  */
 export function showDialog(
   templateName: string, bindingData: DialogData, successCallback: DesignerEventHandler,
@@ -84,35 +95,44 @@ export function showDialog(
   designer.showDialog(templateName, bindingData, successCallback as DialogSuccessCallback, errCallback as DialogErrorCallback | undefined, validCallback as DialogValidCallback | undefined, popupElement);
 }
 /**
- * Close the named dialog on the active Designer, if present.
- * @param templateName Name of the open dialog.
- * @param submitValue True submits the current dialog through validation; false cancels it.
- * @remarks A parked dialog can also be removed by name, without submitting its draft.
+ * Chiude il dialogo indicato sul Designer attivo, se presente.
+ * @param {string} templateName - Nome del dialogo aperto.
+ * @param {boolean} submitValue - true conferma il dialogo passando dalla validazione; false lo annulla.
+ * @returns {void}
+ * @remarks Puoi rimuovere per nome anche un dialogo rimasto sotto un altro, senza confermarne i dati.
+ * @example
+ * closeDialog("editName", true);
  */
 export function closeDialog(templateName: string, submitValue: boolean): void {
   activeDesigner?.closeDialog(templateName, submitValue);
 }
 /**
- * Display a message box on the active Designer; does nothing if none exists.
- * @param text Message body.
- * @param title Dialog heading.
- * @param icon Severity icon.
- * @param successCallback Receives the numeric result for OK, Yes or No.
- * @param errCallback Called on Cancel or dismissal instead of successCallback.
- * @param buttons Button arrangement; defaults to OK.
+ * Mostra una finestra di messaggio sul Designer attivo; non fa nulla se manca l’istanza.
+ * @param {string} text - Testo del messaggio.
+ * @param {string} title - Titolo della finestra.
+ * @param {MessageBoxIcon} icon - Icona di gravità.
+ * @param {MessageBoxCallback | undefined} [successCallback] - Riceve il risultato numerico di OK, Sì o No.
+ * @param {(() => void) | undefined} [errCallback] - Richiamata su Annulla o chiusura, al posto di successCallback.
+ * @param {MessageBoxButtons | undefined} [buttons] - Combinazione dei pulsanti; di default OK.
+ * @returns {void}
+ * @example
+ * showMessageBox("Salvare?", "Conferma", MessageBoxIcon.info, console.log, undefined, MessageBoxButtons.yesNo);
  */
 export function showMessageBox(
   text: string, title: string, icon: MessageBoxIcon, successCallback?: MessageBoxCallback,
   errCallback?: () => void, buttons?: MessageBoxButtons,
 ): void;
 /**
- * Display a message box on the active Designer; does nothing if none exists.
- * @param text Message body.
- * @param title Dialog heading.
- * @param icon Severity icon.
- * @param successCallback Receives the numeric result for OK, Yes or No.
- * @param errCallback Called on Cancel or dismissal instead of successCallback.
- * @param buttons Button arrangement; defaults to OK.
+ * Mostra una finestra di messaggio sul Designer attivo; non fa nulla se manca l’istanza.
+ * @param {string} text - Testo del messaggio.
+ * @param {string} title - Titolo della finestra.
+ * @param {MessageBoxIcon} icon - Icona di gravità.
+ * @param {DesignerEventHandler | undefined} [successCallback] - Riceve il risultato numerico di OK, Sì o No.
+ * @param {DesignerEventHandler | undefined} [errCallback] - Richiamata su Annulla o chiusura, al posto di successCallback.
+ * @param {MessageBoxButtons | undefined} [buttons] - Combinazione dei pulsanti; di default OK.
+ * @returns {void}
+ * @example
+ * showMessageBox("Salvare?", "Conferma", MessageBoxIcon.info, console.log, undefined, MessageBoxButtons.yesNo);
  */
 export function showMessageBox(
   text: string, title: string, icon: MessageBoxIcon, successCallback?: DesignerEventHandler,

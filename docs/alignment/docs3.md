@@ -10,7 +10,7 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - [x] 04 — Designer: tema, risorse, provider/context/hook e completamento README (2026-12-05).
 - [x] 05 — Risorse Designer EN (2026-12-05).
 - [x] 06 — Risorse Designer IT (2026-12-05).
-- [ ] 07 — Ripasso JSDoc e README già in inglese (decisioni del supervisore 23:20–23:50).
+- [x] 07 — Ripasso JSDoc e README già in inglese (decisioni del supervisore 23:20–23:50).
 
 ### Tranche 01 — esito
 
@@ -177,6 +177,18 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - File toccati: 7 (2 sorgenti solo JSDoc, 1 README, 1 nuovo test, 3 registri). Righe dei sorgenti IT: resources.ts 3399, browser.ts 29, main.ts 25; nessuna nuova eccezione B11.5. Maggiori file nel perimetro (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1618, names-generated.ts 1471, insert-shape-aspect.ts 194.
 - Inventario cumulativo: 59 export Designer, 1 EN, 2 IT, tutti coperti; ripasso JSDoc pregressi ancora da eseguire.
 - Prossima tranche: 07 — ripasso JSDoc e README già in inglese, prima di chiudere STD-11.
+
+### Tranche 07 — esito (2026-12-05)
+
+- Applicate le decisioni del supervisore 23:00, 23:20, 23:40 e 23:50: ripassati i JSDoc inglesi delle tranche 01/02 in italiano, con tag tipizzati sui parametri, ritorni e condizioni di errore e con esempi anche per tipi, enum e funzioni del registro. Le due firme di ciascun overload riportano i rispettivi tipi delle callback.
+- Riletti i tre README aziendali di riferimento e confrontati i tre README del perimetro, già in italiano e conformi per titolo, struttura, esempi e catalogo dalla tranche 04–06. Nessun ulteriore intervento necessario.
+- Verifica AST TypeScript senza commenti: identica prima/dopo in tutti i 7 sorgenti modificati. Nessuna firma o istruzione runtime modificata, nessun test toccato. Inventario verificato: 59/59 export Designer con descrizione ed esempio (4 commentati sul barrel), 1/1 EN e 2/2 IT già verificati. Nelle dichiarazioni ESM/CJS del Designer tutti i 20 simboli ripassati di competenza locale riportano JSDoc con esempio; resta l'eccezione già registrata per i 4 re-export esterni del core.
+- Baseline (commit 0d65497b): Designer 206 file / 1466 test verdi dalla tranche 04; finale 206 file / 1466 test verdi (298,40 s). I pacchetti risorse non sono stati modificati (EN 2 file / 3 test; IT 4 file / 126 test, suite verificate nelle tranche 05/06).
+- Verifiche sequenziali tutte exit 0: `npm run build -w @opensheets/spread-sheets-designer`, `npm run typecheck -w @opensheets/spread-sheets-designer`, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`, `npm run lint`. Avvisi preesistenti sulle direttive moduli UI in build e canvas jsdom nei test. `npm run coverage:api` prima/dopo exit 0 e conteggi identici: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%); report tracciato invariato.
+- Neutralità: zero occorrenze dei nomi vietati nei tre README, registri docs3 e campi testuali dei tre manifest; 53 file di testo pubblico con occorrenze, tutti fuori perimetro; 225 file tecnici esclusi con occorrenze nel perimetro. Nessuna modifica fuori perimetro.
+- File: 10 (7 sorgenti solo documentazione, 3 registri). Maggiori file nel perimetro (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154, context-menu-registry-data.ts 144, types/command.ts 124, NumberTab.tsx 123, CommandControl.tsx 119, category-functions.ts 112, types/dialog.ts 111 (nuova eccezione B11.5), localize-format-input.ts 111, resolve.ts 110.
+- **STD-11 concluso [x]** sui tre pacchetti: 62/62 export inventariati, documentati e coperti, README completi, nessun nuovo breaking. Semver della tranche: patch documentale.
+- Prossima sessione: AGT-02 — skill dei consumatori del Designer.
 
 ## AGT-02
 
