@@ -22,10 +22,10 @@ export function executeDesignerBuiltin(
   /* Trial (TASK 75 sweep): New Threaded Comment on a bare execute (no ribbon property
    * name) creates an EMPTY thread record at the active cell without opening the composer. */
   if (commandName === "NewThreadedComment" && propertyName === undefined) {
-    const s = activeSheet(d);
-    s.threadedComments.add(
-      Math.max(0, s.getActiveRowIndex()),
-      Math.max(0, s.getActiveColumnIndex()),
+    const sheet = activeSheet(d);
+    sheet.threadedComments.add(
+      Math.max(0, sheet.getActiveRowIndex()),
+      Math.max(0, sheet.getActiveColumnIndex()),
     );
     d.invalidate();
     return;

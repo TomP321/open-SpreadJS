@@ -21,15 +21,15 @@ export function executeOutlineAndValidation(d: Designer, name: string): boolean 
        * "Cannot create an outline." instead of opening a dialog. Our rule (documented
        * heuristic, the official's grouping rule is not public): the selection's first
        * column must contain at least one run of >= 2 equal adjacent non-empty values. */
-      const sheet0 = activeSheet(d);
-      const sel = (sheet0.getSelections?.() ?? [])[0] as { row?: number; col?: number; rowCount?: number; colCount?: number } | undefined;
+      const sheet = activeSheet(d);
+      const selection = (sheet.getSelections?.() ?? [])[0];
       let canOutline = false;
-      if (sel && (sel.rowCount ?? 0) >= 2 && (sel.colCount ?? 0) >= 2) {
-        let prev: unknown = null;
-        for (let r = sel.row!; r < sel.row! + sel.rowCount! - 1; r++) {
-          const value = sheet0.getValue(r, sel.col!);
-          if (value != null && value !== '' && value === prev) { canOutline = true; break; }
-          prev = value;
+      if (selection && (selection.rowCount ?? 0) >= 2 && (selection.colCount ?? 0) >= 2) {
+        let previousValue: unknown = null;
+        for (let row = selection.row; row < selection.row + selection.rowCount - 1; row++) {
+          const value: unknown = sheet.getValue(row, selection.col);
+          if (value != null && value !== '' && value === previousValue) { canOutline = true; break; }
+          previousValue = value;
         }
       }
       if (!canOutline) {

@@ -16,17 +16,17 @@ export function executeComment(d: Designer, name: string): boolean {
       d.showFormatComment();
       return true;
     case "DeleteThreadedComment": {
-      const s = activeSheet(d);
-      const p = topCell(s);
-      if (s.threadedComments.get(p.row, p.col))
-        s.threadedComments.remove(p.row, p.col);
+      const sheet = activeSheet(d);
+      const cell = topCell(sheet);
+      if (sheet.threadedComments.get(cell.row, cell.col))
+        sheet.threadedComments.remove(cell.row, cell.col);
       d.invalidate();
       return true;
     }
     case "gc.spread.contextMenu.deleteComment": {
-      const s = activeSheet(d);
-      const p = topCell(s);
-      s.comments.remove(p.row, p.col);
+      const sheet = activeSheet(d);
+      const cell = topCell(sheet);
+      sheet.comments.remove(cell.row, cell.col);
       d.invalidate();
       return true;
     }

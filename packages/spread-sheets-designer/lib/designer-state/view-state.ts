@@ -10,9 +10,7 @@ export function applyViewState(commandName: string, state: CommandState, d: Desi
       break;
     case "focusCell":
     case "focusCellMenuItem":
-      state.checked = !!(
-        d.getWorkbook().options.focusCell as { enabled?: boolean } | undefined
-      )?.enabled;
+      state.checked = !!d.getWorkbook().options.focusCell?.enabled;
       break;
     case "focusCellShowAutoHighlight":
       /* TASK 135 battery: the official ribbon state starts UNCHECKED and the execute

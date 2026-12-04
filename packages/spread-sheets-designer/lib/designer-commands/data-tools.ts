@@ -25,8 +25,8 @@ export function executeDataTool(d: Designer, name: string): boolean {
       /* TASK 135 battery: the official converts ONE column only — with a wider
        * selection it answers the message box (title "SpreadJS Designer") instead of
        * opening the wizard. */
-      const selections = (activeSheet(d).getSelections?.() ?? []) as { colCount: number }[];
-      if (selections.some((s) => (s.colCount ?? 0) > 1)) {
+      const selections = activeSheet(d).getSelections?.() ?? [];
+      if (selections.some((selection) => (selection.colCount ?? 0) > 1)) {
         d.showMessageBox(
           messageText(d, "textToColumnOneColumn", "This can convert only one column at a time.The range can be many rows tall but no more than one column wide.Try again by selecting cells in one column only."),
           "SpreadJS Designer",

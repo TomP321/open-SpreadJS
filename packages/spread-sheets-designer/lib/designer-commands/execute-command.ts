@@ -11,6 +11,7 @@ export function executeDesignerCommand(
   propertyName?: string,
   value?: unknown,
 ): boolean {
+  // getCommand has one union return type for named lookup and whole-registry access.
   const command = d.getCommand(commandName) as ICommand | undefined;
   if (!command) {
     /* Compatibility (TASK 68): the trial's commandMap routes dialog commands such as
@@ -79,7 +80,8 @@ export function executeDesignerCommand(
   } catch (error) {
     console.error(error);
     d.showMessageBox(
-      String((error as Error)?.message ?? error),
+      // Thrown values may be plain records with a message; preserve the legacy fallback.
+      String((error as { message?: unknown })?.message ?? error),
       messageText(d, "error", "Error"),
       3,
     );

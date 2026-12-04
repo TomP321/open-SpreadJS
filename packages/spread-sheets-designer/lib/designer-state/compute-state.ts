@@ -10,6 +10,7 @@ export function computeCommandState(
   d: Designer,
   commandName: string,
 ): CommandState {
+  // getCommand has one union return type for named lookup and whole-registry access.
   const command = d.getCommand(commandName) as ICommand | undefined;
   const state: CommandState = {
     enabled: commandEnabled(d, commandName),
@@ -23,6 +24,7 @@ export function computeCommandState(
   if (contextualState) Object.assign(state, contextualState);
   if (
     command?.getState &&
+    // The registry attaches this internal marker to generated getState callbacks.
     !(command.getState as { _opensheetsDefault?: boolean })._opensheetsDefault
   ) {
     // TASK 135: the default `getState` the Designer attaches mirrors `getCommandState`
@@ -41,6 +43,7 @@ export function computeCommandState(
   // "General" write leaves `formatter: {}`), which `String()` would render as
   // "[object Object]" and wrongly un-check the General gallery item. Read the pattern back.
   const rawFormat = style.formatter;
+  // The style record is unknown; formatter objects expose an optional pattern getter.
   const format =
     rawFormat && typeof rawFormat === "object"
       ? String((rawFormat as { formatString?: () => string }).formatString?.() ?? "").trim() || "General"
@@ -49,8 +52,8 @@ export function computeCommandState(
   const hasBackground = !!sheet.backgroundImage();
   applyBuiltinCommandState(commandName, state, d, sheet, style, format, span, hasBackground);
   if (["DeleteThreadedComment"].includes(commandName)) {
-    const p = topCell(sheet);
-    state.enabled = !!sheet.threadedComments.get(p.row, p.col);
+    const cell = topCell(sheet);
+    state.enabled = !!sheet.threadedComments.get(cell.row, cell.col);
   }
   if (["PreviousThreadedComment", "NextThreadedComment"].includes(commandName))
     state.enabled = sheet.threadedComments.size() > 0;

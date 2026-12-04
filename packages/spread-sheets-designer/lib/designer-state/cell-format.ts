@@ -18,11 +18,13 @@ export function applyCellFormatState(commandName: string, state: CommandState, d
       state.checked = true;
       break;
     case "backColor":
+      // CommandState declares a string; the legacy state forwards the core color verbatim.
       state.color = (style.backColor as string | undefined) ?? "transparent";
       // TASK 135 battery: the official color-picker buttons report checked=true.
       state.checked = true;
       break;
     case "foreColor":
+      // The dynamic style record does not carry the color property type.
       state.color = (style.foreColor as string | undefined) ?? "#000000";
       state.checked = true;
       break;

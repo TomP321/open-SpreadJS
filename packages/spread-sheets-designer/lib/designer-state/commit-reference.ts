@@ -1,5 +1,4 @@
 import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { Worksheet } from "../core-internals.ts";
 import { applySelection, isDefinedNameToken, parseNameBoxEntry, resolveReference } from "../dialogs/GoToDialogs.tsx";
 import { definedNames, validDefinedName } from "../defined-names.ts";
 import { absoluteNameReference } from "./absolute-reference.ts";
@@ -28,8 +27,8 @@ export function commitDesignerReference(
     // TASK 161 (`.probe/t161/nb3.mjs`, both sides): a reference beyond the sheet clamps its START to the last
     // row/column (`Z99` on a 20-column sheet lands on T99, `AA:AB` selects [-1,19,-1,2]); the extent is kept
     // (`B2:Z300` stays 299x25). Bands keep their -1 marker.
-    const R = list.sheet.getRowCount(), C = list.sheet.getColumnCount();
-    const ranges = list.ranges.map((b) => ({ ...b, row: b.row < 0 ? b.row : Math.min(b.row, R - 1), col: b.col < 0 ? b.col : Math.min(b.col, C - 1) }));
+    const rowCount = list.sheet.getRowCount(), columnCount = list.sheet.getColumnCount();
+    const ranges = list.ranges.map((bounds) => ({ ...bounds, row: bounds.row < 0 ? bounds.row : Math.min(bounds.row, rowCount - 1), col: bounds.col < 0 ? bounds.col : Math.min(bounds.col, columnCount - 1) }));
     const first = ranges[0]!;
     applySelection(d, list.sheet, ranges, { row: Math.max(0, first.row), col: Math.max(0, first.col) });
     d.invalidate();
@@ -37,10 +36,10 @@ export function commitDesignerReference(
   }
   const target = resolveReference(d, text);
   if (target && !target.name) {
-    const R = target.sheet.getRowCount(), C = target.sheet.getColumnCount(), b = target.bounds;
-    const row = Math.min(b.row, R - 1), col = Math.min(b.col, C - 1);
+    const rowCount = target.sheet.getRowCount(), columnCount = target.sheet.getColumnCount(), bounds = target.bounds;
+    const row = Math.min(bounds.row, rowCount - 1), col = Math.min(bounds.col, columnCount - 1);
     // (`B2:Z300` keeps its 299x25 extent on the trial; only the START is clamped — a single cell therefore lands on the last cell)
-    target.bounds = { row, col, rowCount: b.rowCount, colCount: b.colCount };
+    target.bounds = { row, col, rowCount: bounds.rowCount, colCount: bounds.colCount };
   }
   if (!target) {
     // TASK 147 (official battery nameBox + `.probe` define-via-namebox probe): typing a valid
@@ -55,7 +54,7 @@ export function commitDesignerReference(
       const already = definedNames(workbook).some((entry) => entry.name.toLowerCase() === text.toLowerCase() && (entry.scope === 'Workbook' || entry.scope === sheet.name()));
       if (!already) {
         try {
-          workbook.addCustomName(text, absoluteNameReference(sheet as unknown as Worksheet), 0, 0, '');
+          workbook.addCustomName(text, absoluteNameReference(sheet), 0, 0, '');
           d.invalidate();
         } catch { /* an engine rejection keeps the silent no-op (no alert) */ }
       }

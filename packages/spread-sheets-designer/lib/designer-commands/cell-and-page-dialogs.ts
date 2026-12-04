@@ -19,6 +19,7 @@ export function executeCellAndPageDialog(d: Designer, name: string, value: unkno
       d.showDefaultDimensionDialog("column");
       return true;
     case "indicatorPage":
+      // The legacy command forwards every string, including unknown tab ids, unchanged.
       d.showPageSetup(
         typeof value === "string"
           ? (value as "page" | "margins" | "header" | "print")

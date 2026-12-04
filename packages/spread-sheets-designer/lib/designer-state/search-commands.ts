@@ -11,8 +11,9 @@ export function searchDesignerCommands(
   query: string,
   limit = 8,
 ): { name: string; title: string; iconClass?: string }[] {
+  // Without a name getCommand returns the registry, but its declared return type is a union.
   const map = d.getCommand() as Record<string, ICommand> | undefined;
-  const q = query.trim().toLowerCase();
+  const normalizedQuery = query.trim().toLowerCase();
   const matches: {
     name: string;
     title: string;
@@ -33,9 +34,9 @@ export function searchDesignerCommands(
       continue;
     const lower = title.toLowerCase();
     let score = -1;
-    if (!q) score = 0;
-    else if (lower.includes(q)) score = 2;
-    else if (bestFuzzyRun(lower, q) >= Math.min(3, q.length)) score = 1;
+    if (!normalizedQuery) score = 0;
+    else if (lower.includes(normalizedQuery)) score = 2;
+    else if (bestFuzzyRun(lower, normalizedQuery) >= Math.min(3, normalizedQuery.length)) score = 1;
     if (score < 0) continue;
     matches.push({ name, title, iconClass: spec.iconClass, score });
   }
@@ -49,16 +50,16 @@ export function searchDesignerCommands(
  * noise out of Command Palette fuzzy search.
  */
 function bestFuzzyRun(title: string, query: string): number {
-  let qi = 0;
-  let best = 0;
-  let run = 0;
+  let queryIndex = 0;
+  let longestRun = 0;
+  let currentRun = 0;
   let previous = -2;
-  for (let i = 0; i < title.length && qi < query.length; i++) {
-    if (title[i] !== query[qi]) continue;
-    run = i === previous + 1 ? run + 1 : 1;
+  for (let i = 0; i < title.length && queryIndex < query.length; i++) {
+    if (title[i] !== query[queryIndex]) continue;
+    currentRun = i === previous + 1 ? currentRun + 1 : 1;
     previous = i;
-    if (run > best) best = run;
-    qi++;
+    if (currentRun > longestRun) longestRun = currentRun;
+    queryIndex++;
   }
-  return qi === query.length ? best : 0;
+  return queryIndex === query.length ? longestRun : 0;
 }
