@@ -426,3 +426,14 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   con un token opzionale colorPrimary usato solo dalla nuova prova Border.
   Nessuna asserzione, soglia, interazione o fixture di comportamento già
   esistente modificata. Le verifiche jsdom non misurano la geometria browser.
+
+### STD-05 — tranche 6 (Format Cells: Cell Button, Padding, Decoration, Mask)
+
+- `test/format-layout-theme.test.ts`: aggiunto gruppo parametrizzato con
+  quattro test, unicamente nuove asserzioni. Verifica token consumer
+  (controlHeight, padding, foreground), identità e valore degli editor
+  dopo cambio tema e assenza di aggiornamenti spuri. Azioni verificate:
+  Delete di Cell Button, Bold di Padding, Add icona di Decoration
+  ed Exclude Literal di Mask, con payload applicativi invariati.
+  Nessuna fixture, asserzione o soglia preesistente cambiata. Nessuna
+  verifica della geometria browser in jsdom.

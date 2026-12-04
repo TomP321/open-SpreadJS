@@ -131,3 +131,66 @@ describe('Format Cells content-driven themed tabs', () => {
     expect(update).toHaveBeenLastCalledWith('fill', expect.objectContaining({ gradientState: expect.objectContaining({ shading: 'Vertical' }) }));
   });
 });
+
+describe('Format Cells remaining themed editors', () => {
+  let host: HTMLDivElement;
+  let root: ReturnType<typeof createRoot>;
+  let designer: Designer;
+  const update = vi.fn();
+  const data = {
+    cellButtons: [{ caption: 'Apply', width: 36, useButtonStyle: true }],
+    labelText: 'Watermark', labelForeColor: '#ff0000', paddingTop: 8,
+    decoration: { cornerFold: { position: 1, size: 7, color: '#ff0000' }, icons: [] },
+    maskPattern: '000', maskPlaceholder: '_', maskExcludeLiteral: true,
+  };
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    designer = Object.assign(Object.create(Designer.prototype), {
+      gc: GC, resources: englishResources, getWorkbook: () => null,
+    });
+    update.mockClear();
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  function render(controlHeight: number, colorText: string): void {
+    act(() => root.render(createElement(ConfigProvider, { theme: { token: { controlHeight, colorText, paddingSM: 19 } } },
+      createElement(FormatDialogContent, { designer, data, update }))));
+  }
+
+  it.each([
+    { tab: 'Cell Button', field: 'input[aria-label="Caption"]', value: 'Apply', action: '.gc-format-button-delete',
+      path: 'cellButtons', payload: [] },
+    { tab: 'Padding', field: 'input[aria-label="Text"]', value: 'Watermark', action: 'button[aria-label="Bold"]',
+      path: 'labelBold', payload: true },
+    { tab: 'Decoration', field: '.gc-format-fold-size input', value: '7', action: '.gc-format-icon-add',
+      path: 'decoration', payload: { ...data.decoration, icons: [{ src: '', position: 1, width: 16, height: 16 }] } },
+    { tab: 'Mask', field: 'input[aria-label="Placeholder"]', value: '_', action: 'input[type=checkbox]',
+      path: 'maskExcludeLiteral', payload: false },
+  ])('preserves $tab bindings and editor identity across theme updates', ({ tab, field, value, action, path, payload }) => {
+    render(40, '#163250');
+    const tabButton = Array.from(host.querySelectorAll<HTMLElement>('[role=tab]')).find((node) => node.textContent === tab);
+    expect(tabButton).toBeDefined();
+    act(() => tabButton?.click());
+    const content = host.querySelector<HTMLElement>('.gc-format-flow');
+    const editor = content?.querySelector<HTMLInputElement>(field);
+    expect(editor?.value).toBe(value);
+    expect(content?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('40px');
+    expect(content?.style.getPropertyValue('--sjs-dialog-padding')).toBe('19px');
+    render(48, '#a07224');
+    expect(content?.querySelector(field)).toBe(editor);
+    expect(editor?.value).toBe(value);
+    expect(content?.style.getPropertyValue('--sjs-dialog-control-height')).toBe('48px');
+    expect(content?.style.getPropertyValue('--sjs-color-foreground')).toBe('#a07224');
+    expect(update).not.toHaveBeenCalled();
+    const actionControl = content?.querySelector<HTMLElement>(action);
+    expect(actionControl).not.toBeNull();
+    act(() => actionControl?.click());
+    expect(update).toHaveBeenCalledWith(path, payload);
+  });
+});

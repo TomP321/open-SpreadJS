@@ -1057,10 +1057,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const FORMAT_COLOR_PRESETS = ['#000000', '#ffffff', '#ff0000', '#00b050', '#0070c0', '#ffc000', '#7030a0', '#808080'];
 
 function ColorField({ value, onChange, label, designer }: { value: unknown; onChange: (v: string) => void; label: string; className?: string; designer: Designer }): React.ReactElement {
-  return <ColorCombo width={92} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
+  const { token } = theme.useToken();
+  return <ColorCombo width={token.controlHeight * 4} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
 }
 
 function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const buttons = (data.cellButtons ?? []) as Record<string, unknown>[];
   const [selected, setSelected] = useState(0);
   const index = Math.min(selected, Math.max(0, buttons.length - 1));
@@ -1104,10 +1106,10 @@ function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
         {/* TASK 146 (format-cells tab "Cell Button" disabled Delete/Move): the trial keeps these
          * toolbar buttons plain enabled <button>s (dimming is styling only); the click is a no-op without a button. */}
         <Button size="small" className={`gc-format-button-delete${button ? '' : ' disable'}`} onClick={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}>{T('delete', 'Delete')}</Button>
-        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="#5f5f5f" /></svg></Button>
-        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="#5f5f5f" /></svg></Button>
+        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="currentColor" /></svg></Button>
+        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="currentColor" /></svg></Button>
       </div>
-      <FormatOptionList className="gc-format-buttons-list" height={330}
+      <FormatOptionList className="gc-format-buttons-list" height={token.controlHeight * 8}
         options={buttons.map((_, i) => ({ key: String(i), label: `Cell Button ${i}`, selected: i === index }))}
         onSelect={(key) => setSelected(Number(key))} />
       <div className="gc-format-buttons-detail">
@@ -1155,6 +1157,7 @@ const LABEL_ALIGNMENTS = [
 ];
 
 function PaddingTab({ data, update, designer }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const [colorOpen, setColorOpen] = useState(false);
   const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'] as const;
   const margin = marginKeys.map((key) => Number(data[key] ?? 0));
@@ -1187,9 +1190,9 @@ function PaddingTab({ data, update, designer }: Props): React.ReactElement {
           {/* TASK 146: the trial exposes Font Color as a single icon button (an "A" with the colour
            * underline, caption on the canvas) that opens a small colour grid — not a combobox. */}
           <span className="gc-format-label-color-wrap">
-            <Button size="small" className={`gc-format-label-color${colorOpen ? ' selected' : ''}`} aria-label={T('fontColor', 'Font Color')} style={{ borderBottom: `3px solid ${normalizeHex(data.labelForeColor)}` }} onClick={() => setColorOpen(!colorOpen)}>A</Button>
+            <Button size="small" className={`gc-format-label-color${colorOpen ? ' selected' : ''}`} aria-label={T('fontColor', 'Font Color')} style={{ borderBottom: `${token.lineWidthBold}px solid ${normalizeHex(data.labelForeColor)}` }} onClick={() => setColorOpen(!colorOpen)}>A</Button>
             {colorOpen && (
-              <div className="gc-format-label-color-grid" role="listbox" aria-label={T('fontColor', 'Font Color')}>
+              <div className="gc-format-label-color-grid" style={{ zIndex: token.zIndexPopupBase }} role="listbox" aria-label={T('fontColor', 'Font Color')}>
                 {FORMAT_COLOR_PRESETS.map((hex) => <div key={hex} role="option" aria-selected={normalizeHex(data.labelForeColor).toLowerCase() === hex.toLowerCase()} className="gc-format-color-swatch" style={{ background: hex }} title={hex} onClick={() => { update('labelForeColor', hex); setColorOpen(false); }} />)}
               </div>
             )}
@@ -1313,18 +1316,19 @@ const MASK_EXAMPLES = [
 ];
 
 function MaskTab({ data, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const pattern = String(data.maskPattern ?? '');
   const placeholder = String(data.maskPlaceholder ?? '');
   return (
     <div className="gc-format-mask-layout">
       <div className="gc-format-mask-left">
         <fieldset><legend>{T('settings', 'Settings')}</legend>
-          <Label text={T('pattern', 'Pattern')} /><AntInput.TextArea className="gc-format-mask-pattern" aria-label={T('pattern', 'Pattern')} value={pattern} onChange={(event) => update('maskPattern', event.target.value)} />
+          <Label text={T('pattern', 'Pattern')} /><AntInput.TextArea className="gc-format-mask-pattern" autoSize={{ minRows: 2 }} aria-label={T('pattern', 'Pattern')} value={pattern} onChange={(event) => update('maskPattern', event.target.value)} />
           {/* TASK 146 (format-cells tab "Mask"): the trial keeps a hidden list-editor textarea
            * right after the Pattern field and another in the Keyword List panel. */}
           <textarea className="gc-format-hidden-editor" tabIndex={-1} readOnly value="" />
           <Label text={T('patternExample', 'Pattern Example')} />
-          <FormatOptionList className="gc-format-mask-examples" label={T('patternExample', 'Pattern Example')} height={120}
+          <FormatOptionList className="gc-format-mask-examples" label={T('patternExample', 'Pattern Example')} height={token.controlHeight * 4}
             options={pattern ? MASK_EXAMPLES.filter(([name]) => String(name).toLowerCase().includes(pattern.toLowerCase())).map(([name, example]) => ({
               key: name, label: (resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name) + " " + example,
               content: <Flex gap="small"><span>{resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name}</span><span>{example}</span></Flex>,
@@ -1338,7 +1342,7 @@ function MaskTab({ data, update }: Props): React.ReactElement {
       </div>
       <fieldset className="gc-format-mask-keywords"><legend>{T('keywordList', 'Keyword List')}</legend>
         <textarea className="gc-format-hidden-editor" tabIndex={-1} readOnly value="" />
-        <FormatOptionList className="gc-format-mask-keywords-list" listbox label={T('keywordList', 'Keyword List')} height={300}
+        <FormatOptionList className="gc-format-mask-keywords-list" listbox label={T('keywordList', 'Keyword List')} height={token.controlHeight * 9}
           options={pattern ? MASK_KEYWORDS.filter(([keyword]) => pattern.includes(keyword)).map(([keyword, description]) => ({
             key: keyword, label: keyword + " " + description, content: <Flex gap="small"><span>{keyword}</span><span>{description}</span></Flex>,
           })) : []} />
@@ -1380,9 +1384,8 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
   const [active, setActive] = useState(initialIndex);
   const tab = tabs[active] ?? tabs[0];
   const surfaceStyle = useDialogSurfaceStyle();
-  const flow = ['number', 'alignment', 'font', 'protection', 'border', 'fill'].includes(tab.key);
   return (
-    <div className={`gc-format-dialog-content gc-format-tab-${tab.key}${flow ? ' gc-format-flow' : ''}`} style={flow ? surfaceStyle : undefined}>
+    <div className={`gc-format-dialog-content gc-format-tab-${tab.key} gc-format-flow`} style={surfaceStyle}>
       <FormatTabStrip active={tab.key} items={tabs.map((item) => ({
         key: item.key, label: resolveText(item.text, designer.resources) || item.text,
       }))} onSelect={(key) => setActive(tabs.findIndex((item) => item.key === key))} />

@@ -91,3 +91,13 @@
   La geometria del contenitore, la selezione/hover della gallery, i glifi UI e
   il chrome dei menu e delle finestre seguono invece i token del provider.
   Il textarea tecnico nascosto conserva la precedente eccezione.
+
+- STD-05 (tranche 6), `lib/dialogs/FormatDialog.tsx` e `lib/styles.css`:
+  il canvas di Padding rappresenta una cella campione (sfondo bianco,
+  font del contenuto/etichetta, coordinate interne e colore dell'etichetta
+  propri del workbook); il contenitore e i controlli seguono invece i token.
+  I colori della palette Font Color sono valori applicativi; i bordi e la
+  selezione seguono il tema. Restano i textarea tecnici parcheggiati,
+  l'input file nativo per la selezione immagine e la sovrapposizione
+  dell'input editabile al campo Font Family (modello tastiera/DOM esistente,
+  larghezza derivata dai token).

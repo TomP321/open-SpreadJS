@@ -392,3 +392,12 @@
   `<ConfigProvider theme={{ token: { controlHeight: 48, colorPrimary: '#176a42' } }}>`
   nell'albero React del dialogo. La selezione di bordi, colori (compresi i nomi
   tema del workbook), pattern e gradienti, i callback e le firme non cambiano.
+
+- **Changed (STD-05, tranche 6):** Cell Button, Padding, Decoration e Mask
+  completano il layout a flusso di Format Cells. Prima:
+  `designer.showDialog('formatDialogTemplate', data, callback)` con
+  geometria e colori UI fissi; dopo: la stessa chiamata, con
+  `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
+  effettivamente presente nell'albero React del dialogo. Liste, gruppi,
+  campi, glifi e palette seguono il tema; le anteprime dei dati, le firme,
+  i binding, gli id, la selezione e le callback restano invariati.
