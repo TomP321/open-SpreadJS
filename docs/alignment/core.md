@@ -197,9 +197,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 11, dopo dalle suite finali. Nessun retry di test necessario; nessun server avviato.
   - Prossima sessione: continuare STD-07 (ad esempio `command-constants.ts` o il gruppo pivot residuo). Restano 13 file da fare nel perimetro core, esclusi i file assegnati a core2/core3. Nessuna nuova richiesta al supervisore.
 
+- [x] 13 – catalogo e implementazione dei comandi built-in (`command-constants.ts`, 2.062 righe iniziali). Separare gruppi contigui per responsabilità (editing, commenti, selezione, clipboard, comandi per fogli/tabelle/report, oggetti, outline, dimensionamento) e helper di undo, mantenendo ordine e identità nel registro, firme e punto di import originale. Estrarre i blocchi di ripristino/validazione di editCell e di rilevamento/scrittura serie del fill per contenere le singole implementazioni. Nessun cambio del barrel pubblico, test, configurazioni o file core2/core3. Baseline tranche 12: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: modulo originale mantenuto come aggregatore e 54 moduli interni estratti (55 file sorgente, 2.451 righe finali, massimo 100 righe). Separati tipi e risoluzione del contesto, snapshot e undo manuale, gruppi contigui di comandi e helper per editing, navigazione, commenti, clipboard, outline, oggetti mobili, tabelle/report, dimensioni e fill. Gli oggetti comando mantengono identità nel registro e ordine di inserimento; `splitResizeColumn/Row` continuano a risolvere il comando nel registro originale. Le estrazioni di editCell e fill non introducono allocazioni per cella. Barrel pubblico, test, soglie, configurazioni e file core2/core3 invariati; nessuna nuova eccezione o voce changelog (nessun effetto visibile al consumer).
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche: 110/112 definizioni comando, 34 corpi di funzioni helper e 4 inizializzazioni identici. Le due definizioni variate (editCell, fill) delegano i blocchi estratti di snapshot/ripristino/validazione e rilevamento/scrittura serie. Confronto esbuild in memoria con HEAD: stessi export, stessi 112 nomi comando e ordine, descrittori, valori canUndo, nomi e arità di execute; stessi risultati in scenari edit, fill, resize e undo/redo. Typecheck e lint preliminari hanno rilevato import mancanti e due import superflui dell'estrazione, corretti prima dei gate finali.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 12, dopo dalle suite finali; nessun retry delle suite necessario, nessun server avviato.
+  - Prossima sessione: continuare STD-07 sui 12 file rimasti (ad esempio csv, fill, IO, named-cell-templates, namespace e not-implemented). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 53 divisi, 13 sopra 100 righe da fare (inclusi possibili file dati da classificare), 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 54 divisi, 12 sopra 100 righe da fare (inclusi possibili file dati da classificare), 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -242,7 +257,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/sheet-name.ts` | 58 | diviso |
 | `calc/values.ts` | 23 | diviso |
 | `collaboration.ts` | 20 | diviso |
-| `command-constants.ts` | 2062 | da fare |
+| `command-constants.ts` | 100 | diviso |
 | `commands.ts` | 4 | diviso |
 | `comment-ui.ts` | 54 | diviso |
 | `comments.ts` | 9 | diviso |
