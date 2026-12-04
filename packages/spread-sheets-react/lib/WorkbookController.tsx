@@ -31,46 +31,57 @@ export class WorkbookController {
   }
   get mounted(): boolean { return this.workbook !== undefined; }
   private applyWorkbook(previous: SpreadSheetsProp): void {
-    const wb = this.workbook!;
+    const workbook = this.workbook!;
     for (const key of new Set([...Object.keys(previous), ...Object.keys(this.props)])) {
       if (hostProps.has(key)) continue;
-      const value = (this.props as RecordValue)[key], old = (previous as RecordValue)[key];
-      if (Object.is(value, old)) continue;
+      // Runtime props may contain unsupported keys, so the comparison must use
+      // string indexing instead of restricting keys to keyof SpreadSheetsProp.
+      const value = (this.props as RecordValue)[key], previousValue = (previous as RecordValue)[key];
+      if (Object.is(value, previousValue)) continue;
       const event = eventNames.get(key);
       if (event) {
         const binding = this.bindings.get(key);
-        if (binding) wb.unbind(`${event}.react-${key}`, binding);
+        if (binding) workbook.unbind(`${event}.react-${key}`, binding);
         this.bindings.delete(key);
         if (typeof value === 'function') {
+          // Event names are resolved dynamically; typeof verifies callability but
+          // cannot recover the event-specific callback signature from the key.
           const handler = value as (...args: never[]) => unknown;
-          wb.bind(`${event}.react-${key}`, handler); this.bindings.set(key, handler);
+          workbook.bind(`${event}.react-${key}`, handler); this.bindings.set(key, handler);
         }
-      } else if (key === 'name') (wb as unknown as RecordValue).name = value ?? '';
-      else if (key in wb.options) (wb.options as unknown as RecordValue)[key] = value ?? this.optionDefaults[key];
-      else unsupported(`SpreadSheets.${key}`);
+        continue;
+      }
+      if (key === 'name') {
+        // The prop key selects the string name; dynamic indexing lost that type.
+        workbook.name = (value ?? '') as string;
+      } else if (key in workbook.options) {
+        // Option keys are checked at runtime; the options interface has no
+        // writable string index signature for these heterogeneous values.
+        (workbook.options as unknown as RecordValue)[key] = value ?? this.optionDefaults[key];
+      } else unsupported(`SpreadSheets.${key}`);
     }
-    wb.refresh();
+    workbook.refresh();
   }
   update(props: SpreadSheetsProp): void {
     if (!this.workbook) return;
     const previous = this.props;
     this.props = props;
-    const wb = this.workbook;
+    const workbook = this.workbook;
     const before = markerChildren<WorksheetProp>(previous.children, Worksheet, 'SpreadSheets.children');
     const after = markerChildren<WorksheetProp>(this.props.children, Worksheet, 'SpreadSheets.children');
-    wb.suspendPaint();
+    workbook.suspendPaint();
     try {
       this.applyWorkbook(previous);
-      const existing = new Map(before.map((child, index) => [String(child.key ?? index), { sheet: wb.getSheet(index), props: child.props }]));
+      const existing = new Map(before.map((child, index) => [String(child.key ?? index), { sheet: workbook.getSheet(index), props: child.props }]));
       after.forEach((child, index) => {
         const prior = existing.get(String(child.key ?? index));
-        let sheet = prior?.sheet ?? (!before.length && !index ? wb.getSheet(0) : undefined);
-        if (!sheet) { wb.addSheet(wb.getSheetCount()); sheet = wb.getSheet(wb.getSheetCount() - 1); }
-        if (wb.sheets.indexOf(sheet) !== index) wb.changeSheetIndex(sheet.name(), index);
+        let sheet = prior?.sheet ?? (!before.length && !index ? workbook.getSheet(0) : undefined);
+        if (!sheet) { workbook.addSheet(workbook.getSheetCount()); sheet = workbook.getSheet(workbook.getSheetCount() - 1); }
+        if (workbook.sheets.indexOf(sheet) !== index) workbook.changeSheetIndex(sheet.name(), index);
         applyWorksheet(sheet, child.props, prior?.props ?? {}, this.sheetDefaults);
       });
-      wb.setSheetCount(after.length || 1);
-    } finally { wb.resumePaint(); }
+      workbook.setSheetCount(after.length || 1);
+    } finally { workbook.resumePaint(); }
   }
   destroy(): void { this.workbook?.destroy(); this.workbook = undefined; this.bindings.clear(); }
 }

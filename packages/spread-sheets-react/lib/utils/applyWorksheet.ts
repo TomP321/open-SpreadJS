@@ -21,13 +21,22 @@ export function applyWorksheet(sheet: GC.Spread.Sheets.Worksheet, props: Workshe
   try {
     for (const key of new Set([...Object.keys(previous), ...Object.keys(props)])) {
       if (key === 'children' || key === 'dataSource') continue;
-      const next = (props as RecordValue)[key], old = (previous as RecordValue)[key];
-      if (Object.is(next, old)) continue;
-      const value = next ?? defaults[aliases[key] ?? key];
-      if (key === 'autoGenerateColumns') sheet.autoGenerateColumns = value as boolean;
-      else if (methods[key]) invoke(sheet, methods[key], value);
-      else if ((aliases[key] ?? key) in sheet.options || key === 'selectionBackColor' || key === 'selectionBorderColor' || key === 'sheetTabColor') (sheet.options as unknown as RecordValue)[aliases[key] ?? key] = value;
-      else unsupported(`Worksheet.${key}`);
+      // Runtime keys include unsupported props, not just keyof WorksheetProp.
+      const nextValue = (props as RecordValue)[key], previousValue = (previous as RecordValue)[key];
+      if (Object.is(nextValue, previousValue)) continue;
+      const value = nextValue ?? defaults[aliases[key] ?? key];
+      if (key === 'autoGenerateColumns') {
+        // WorksheetProp and the corresponding default are boolean; the lookup
+        // by string key cannot express this correlation.
+        sheet.autoGenerateColumns = value as boolean;
+        continue;
+      }
+      if (methods[key]) invoke(sheet, methods[key], value);
+      else if ((aliases[key] ?? key) in sheet.options || key === 'selectionBackColor' || key === 'selectionBorderColor' || key === 'sheetTabColor') {
+        // Runtime option names (including aliases) have no writable string
+        // index signature on the typed options interface.
+        (sheet.options as unknown as RecordValue)[aliases[key] ?? key] = value;
+      } else unsupported(`Worksheet.${key}`);
     }
     const columns = markerChildren<ColumnProp>(props.children, Column, 'Worksheet.children');
     const oldColumns = markerChildren<ColumnProp>(previous.children, Column, 'Worksheet.children');
