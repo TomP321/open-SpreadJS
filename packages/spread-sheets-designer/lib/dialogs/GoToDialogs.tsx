@@ -28,6 +28,8 @@ import { definedNames } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio , CustomRadioGroup } from './custom-widgets.tsx';
 import { T } from './t.ts';
 import { SeriesValueFields } from './SeriesValueFields.tsx';
+import { TemplateRadio } from './TemplateRadio.tsx';
+import { SeriesTrendCheckbox } from './SeriesTrendCheckbox.tsx';
 
 /* ------------------------------------------------------- shared helpers -- */
 
@@ -731,25 +733,25 @@ export const SeriesBody: FC<SeriesBodyProps> = ({ data, update }) => {
       <div className="gc-series-groups">
         <div className="gc-dialog-groupbox gc-series-in">
           <legend>{T('seriesIn', 'Series in')}</legend>
-          <SpecialRadio label={T('rows', 'Rows')} checked={String(data.seriesIn) === 'rows'} onClick={() => update('seriesIn', 'rows')} />
-          <SpecialRadio label={T('columns', 'Columns')} checked={String(data.seriesIn) !== 'rows'} onClick={() => update('seriesIn', 'columns')} />
+          <TemplateRadio label={T('rows', 'Rows')} checked={String(data.seriesIn) === 'rows'} onSelect={() => update('seriesIn', 'rows')} />
+          <TemplateRadio label={T('columns', 'Columns')} checked={String(data.seriesIn) !== 'rows'} onSelect={() => update('seriesIn', 'columns')} />
         </div>
         <div className="gc-dialog-groupbox gc-series-type">
           <legend>{T('type', 'Type')}</legend>
-          <SpecialRadio label={T('linear', 'Linear')} checked={type === 'linear'} onClick={() => update('type', 'linear')} />
-          <SpecialRadio label={T('growth', 'Growth')} checked={type === 'growth'} onClick={() => update('type', 'growth')} />
-          <SpecialRadio label={T('date2', 'Date')} checked={type === 'date'} onClick={() => update('type', 'date')} />
-          <SpecialRadio label={T('autoFill', 'AutoFill')} checked={type === 'autoFill'} onClick={() => update('type', 'autoFill')} />
+          <TemplateRadio label={T('linear', 'Linear')} checked={type === 'linear'} onSelect={() => update('type', 'linear')} />
+          <TemplateRadio label={T('growth', 'Growth')} checked={type === 'growth'} onSelect={() => update('type', 'growth')} />
+          <TemplateRadio label={T('date2', 'Date')} checked={type === 'date'} onSelect={() => update('type', 'date')} />
+          <TemplateRadio label={T('autoFill', 'AutoFill')} checked={type === 'autoFill'} onSelect={() => update('type', 'autoFill')} />
         </div>
-        <div className={`gc-dialog-groupbox gc-series-unit${isDate ? '' : ' disabled'}`}>
+        <div className="gc-dialog-groupbox gc-series-unit">
           <legend>{T('dateUnit', 'Date unit')}</legend>
           {(['day', 'weekday', 'month', 'year'] as const).map((unit) => (
-            <SpecialRadio key={unit} label={T(unit, unit[0]!.toUpperCase() + unit.slice(1))} disabled={!isDate}
-              checked={String(data.unit ?? 'day') === unit} onClick={() => update('unit', unit)} />
+            <TemplateRadio key={unit} label={T(unit, unit[0]!.toUpperCase() + unit.slice(1))} disabled={!isDate}
+              checked={String(data.unit ?? 'day') === unit} onSelect={() => update('unit', unit)} />
           ))}
         </div>
       </div>
-      <SpecialCheck label={T('trend', 'Trend')} checked={trend} onChange={(value) => update('trend', value)} />
+      <SeriesTrendCheckbox checked={trend} onChange={(value) => update('trend', value)} />
       <SeriesValueFields disabled={trend} step={String(data.step ?? '')} stop={String(data.stop ?? '')}
         onStepChange={(value) => update('step', value)} onStopChange={(value) => update('stop', value)} />
     </div>

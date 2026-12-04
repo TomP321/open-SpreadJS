@@ -202,3 +202,11 @@
   controlli Ant Design con gli stessi nomi accessibili, valori testuali
   e binding `reference`, `step` e `stop`. Trend disabilita ancora i
   due campi Series. Nessuna migrazione di API, template o comandi.
+
+- **Changed (STD-04):** i gruppi Series in, Type, Date unit e Trend del
+  dialogo Series usano Radio e Checkbox Ant Design. Prima erano widget
+  custom; dopo sono controlli con tema Ant Design e gli stessi nomi,
+  valori e callback `seriesIn`, `type`, `unit` e `trend`. Restano
+  invariati l'ordine dei Tab stop, le frecce/Space, la disponibilità delle
+  unità solo con Type Date e la disabilitazione degli editor con Trend.
+  Nessuna migrazione dell'API, del template o del comando.

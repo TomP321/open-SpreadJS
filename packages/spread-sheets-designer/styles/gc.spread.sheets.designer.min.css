@@ -2651,8 +2651,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-series-groups { display: flex; gap: 10px; margin-bottom: 10px; }
 .gc-series-groups .gc-dialog-groupbox { border: 1px solid #d1d1d1; padding: 4px 8px 6px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .gc-series-groups .gc-dialog-groupbox > legend { font-size: 12px; padding: 0 3px; color: #242424; }
-.gc-series-unit.disabled { color: #adadad; }
-.gc-series-unit.disabled .gc-goto-radio { pointer-events: none; }
 .gc-series-steps { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; }
 .gc-series-steps .gc-template-input { min-width: 0; }
 

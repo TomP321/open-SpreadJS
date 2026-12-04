@@ -136,7 +136,7 @@ describe('Go To and Series text editors', () => {
     typeValue(step, '');
     expect(update).toHaveBeenLastCalledWith('step', '');
 
-    act(() => host.querySelector<HTMLElement>('[role="checkbox"][aria-label="Trend"]')!.click());
+    act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Trend"]')!.click());
     expect(update).toHaveBeenLastCalledWith('trend', true);
     render(true);
     expect(step.disabled).toBe(true);

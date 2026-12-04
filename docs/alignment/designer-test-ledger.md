@@ -167,3 +167,13 @@ Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchM
 | `test/specialized-dialog-inputs.test.ts` — preserves Series step and stop order, raw values and Trend disabling | Nessuna prova DOM dedicata ai campi Step/Stop | Nuova prova: ordine e nomi accessibili, valori iniziali, focus e Tab stop, binding di decimali, notazione esponenziale e vuoto come stringhe, callback Trend, disabilitazione e riabilitazione degli editor | Copertura aggiuntiva del comportamento dei controlli migrati. |
 
 `task64-dialogs.test.ts`, `task148-dialog-frame.test.ts` e le altre prove preesistenti restano intatte. Nessun nuovo setup.
+
+## STD-04 — tranche 25 (radio e Trend Series)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/specialized-dialog-inputs.test.ts` — preserves Series step and stop order, raw values and Trend disabling | Click sullo span con role=checkbox e aria-label=Trend | Click sull'input nativo type=checkbox con lo stesso aria-label; tutte le asserzioni su callback, stato e valori restano identiche | B5.2: il ruolo checkbox ora è implicito nel controllo nativo Ant Design. |
+| `test/series-choice-controls.test.ts` — preserves radio order, selected values, group-local arrow navigation and Date unit disabling | Nessuna prova DOM dedicata ai radio di Series | Nuova prova su nomi accessibili, ordine, Tab stop, radio selezionati, frecce con wrap locale, Space, Enter non intercettato, click e disabilitazione delle unità | Copertura aggiuntiva dei binding e modello di tastiera preesistente. |
+| `test/series-choice-controls.test.ts` — keeps Trend on a single row Tab stop with Space, Enter and click toggling | La prova precedente copriva solo il click Trend e gli editor | Nuova prova per nome accessibile, focus sul wrapper, input a tabindex=-1, Space/Enter e click con callback singola | Copertura aggiuntiva delle interazioni senza cambiare le aspettative precedenti. |
+
+Nessun altro test o setup modificato.

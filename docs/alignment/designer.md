@@ -29,6 +29,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 22: editor nome e azioni Format/Clear dei dialoghi New Table Style e New Pivot Table Style (Ant Design).
   - [x] tranche 23: liste elementi dei dialoghi New Table Style e New Pivot Table Style (Listy Ant Design).
   - [x] tranche 24: editor Reference di Go To e Step/Stop di Series (Input Ant Design).
+  - [x] tranche 25: gruppi radio e checkbox Trend del dialogo Series (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -334,6 +335,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati: `specialized-dialog-inputs.test.ts`, `task64-dialogs.test.ts`, `task148-dialog-frame.test.ts`, 3 file / 64 test, exit 0. Due nuove prove DOM coprono selezione di un nome, autofocus e riferimento stringa, ordine dei campi Series, focus/Tab stop, stringhe vuote e numeriche, callback Trend e disabled. Tutte le prove preesistenti e il setup restano intatti.
 - Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (128 file / 1114 test → 128 / 1116, 90.04s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, moduli designer2, versioni, tooling e drop-in invariati; nessun server.
 - STD-04 resta [~]: prossime tranche Select (incluso Stripe Size), altri controlli specializzati, tab, ribbon/pannelli e liste. `GoToDialogs.tsx` 841 → 839 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5347, Designer resources.ts 3638 (dati), ribbon/menus.tsx 3469, risorse IT resources.ts 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557. STD-07 non iniziato.
+
+### STD-04 — tranche 25, 2026-12-04 [x]
+
+- Base `dc5f717`, ramo `align/designer`, working tree pulito; baseline Designer 128 file / 1116 test. Risposte supervisore già recepite, nessuna nuova.
+- Perimetro: completare i controlli Series in/Type/Date unit e Trend con Radio e Checkbox Ant Design. Conservare nomi, ordine, binding, selezione, Tab stop dei radio standalone (nessun name di gruppo nativo preesistente), frecce con wrap per gruppo, Space, Enter e disabilitazione Date unit. Trend mantiene il wrapper tabbabile e l'attivazione Space/Enter. Nessuna modifica alla logica fill, Go To Special, API, designer2 o tooling. Il Select Stripe Size rimane da trattare separatamente perché il Select antd seleziona con Tab e non gestisce Home/End come il controllo esistente; nessuna modifica implicita a quel modello. Test nuovi e adattamento del solo selettore DOM Trend se necessario, B5.2. Gate Designer e lint root sequenziali.
+
+- I dieci radio ora riusano TemplateRadio (esteso con disabled nativo), senza modificare i radio legacy di Go To Special; Trend usa Checkbox in SeriesTrendCheckbox (30 righe) con wrapper Flex e Tab stop preesistente. Rimossi i due stili disabled esclusivi Series; colori e aspetto dei controlli da antd, layout dei gruppi da rivedere in STD-05. Il finalize ha rigenerato le tre copie CSS pubblicabili OpenSheets. Nessuna modifica alla logica fill, API, template o moduli designer2. Changelog, eccezioni e ledger aggiornati.
+- Mirati: `series-choice-controls.test.ts`, `specialized-dialog-inputs.test.ts`, `task64-dialogs.test.ts`, `task148-dialog-frame.test.ts`, `task121-keyboard.test.ts`: 5 file / 80 test, exit 0. Due nuove prove DOM verificano nomi, ordine, selezione, Tab stop, frecce con wrap locale, Space/Enter, Date unit disabled e toggling Trend. Una sola sostituzione del selettore DOM Trend (ruolo implicito dell'input nativo); tutte le asserzioni precedenti e il setup restano intatti.
+- Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (128 file / 1116 test → 129 / 1118, 104.41s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, versioni, tooling e drop-in invariati; nessun server.
+- STD-04 resta [~]: prossime tranche Select, altre UI specializzate/generiche, tab, ribbon/pannelli. `GoToDialogs.tsx` 839 → 841 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5345, Designer resources.ts 3638 (dati), ribbon/menus.tsx 3469, risorse IT resources.ts 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557. STD-07 non iniziato.
 
 ## Richieste al supervisore
 
