@@ -41,11 +41,13 @@ export function aggregateValues(
   parameter = 0,
 ): Value {
   const values = numericList(args, ctx, args instanceof IgnoreErrorArgs);
-  if (mode === 'sum') return normalizeNumber(values.reduce((sum, value) => sum + value, 0));
-  if (mode === 'product') return values.length ? numeric(values.reduce((product, value) => product * value, 1)) : 0;
-  if (mode === 'max') return values.length ? Math.max(...values) : 0;
-  if (mode === 'min') return values.length ? Math.min(...values) : 0;
-  if (mode === 'mode') return modeValue(values);
+  switch (mode) {
+    case 'sum': return normalizeNumber(values.reduce((sum, value) => sum + value, 0));
+    case 'product': return values.length ? numeric(values.reduce((product, value) => product * value, 1)) : 0;
+    case 'max': return values.length ? Math.max(...values) : 0;
+    case 'min': return values.length ? Math.min(...values) : 0;
+    case 'mode': return modeValue(values);
+  }
   const sorted = [...values].sort((a, b) => b - a);
   if (mode === 'large') return sorted[parameter - 1] ?? error(ErrorCode.num);
   return sorted[sorted.length - parameter] ?? error(ErrorCode.num);

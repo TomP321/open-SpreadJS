@@ -1,8 +1,9 @@
-import { ScalarValue, numberToText, dateToSerial, isError, ReferenceValue, CalcArray } from '../values.ts';
+import { numberToText, dateToSerial, isError, ReferenceValue, CalcArray } from '../values.ts';
 import { raiseError, Args, EvalContext } from '../evaluate.ts';
 import { entries } from './common.ts';
 
-export function scalarText(value: ScalarValue): string {
+// Missing and non-scalar values keep the established empty-text fallback.
+export function scalarText(value: unknown): string {
   if (value === null) return '';
   if (typeof value === 'string') return value;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
@@ -34,7 +35,7 @@ export function flattenText(args: Args, ctx: EvalContext, start: number): string
       }
     } else {
       if (isError(value)) raiseError(value);
-      result.push(scalarText(value as ScalarValue));
+      result.push(scalarText(value));
     }
   }
   return result;

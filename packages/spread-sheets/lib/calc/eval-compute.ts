@@ -37,6 +37,7 @@ export function computeFormula(engine: CalcEngine, cell: FormulaCell): void {
     else {
       if (isArray(result)) result = result.at(0, 0);
       engine.clearSpill(cell);
+      // Keep legacy cell payloads unchanged after array/reference/lambda handling.
       let value: ScalarValue = result === undefined ? null : (result as ScalarValue);
       if (typeof value === 'number') value = normalizeNumber(value);
       cell.value = value;

@@ -1,5 +1,5 @@
 import { define, type DefinedFunction } from './common.ts';
-import { isError, error, ErrorCode, ReferenceValue, Value, CalcArray } from '../values.ts';
+import { isError, error, ErrorCode, ReferenceValue, CalcArray } from '../values.ts';
 import { arrayCondition, selectArray } from './logical-array-condition.ts';
 import { truthy, scalarOf, safeScalar } from './logical-scalar.ts';
 import { MISSING } from '../evaluate.ts';
@@ -41,7 +41,7 @@ export const LOGICAL_IF_FUNCTIONS: DefinedFunction[] = [
           if (value.areas.length !== 1) return error(ErrorCode.value);
           const area = value.areas[0]!;
           if (area.r2 > area.r1 && area.c2 > area.c1) return error(ErrorCode.value);
-          value = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as Value;
+          value = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
         }
         if (isError(value) || value instanceof CalcArray) return error(ErrorCode.value);
         if (typeof value !== 'boolean' && typeof value !== 'number') {

@@ -22,7 +22,7 @@ export const FINANCIAL_INTEREST_FUNCTIONS: DefinedFunction[] = [
     const nperValue = args.number(2);
     const present = args.number(3);
     // TASK 124 (measured): PPMT clamps any non-zero type to 1 (PPMT(…,2)/(…,-1) == PPMT(…,1)).
-    const type = args.isMissing(5) ? 0 : args.number(5) !== 0 ? 1 : 0;
+    const type = !args.isMissing(5) && args.number(5) !== 0 ? 1 : 0;
     if (period < 1 || period > nperValue) return error(ErrorCode.num);
     const interest = ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type);
     return numericOrError(forMath(pmt(rate, nperValue, present, optional(args, 4, 0), type)) - interest);

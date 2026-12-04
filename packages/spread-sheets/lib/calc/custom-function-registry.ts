@@ -21,6 +21,8 @@ function builtinAdapter(builtIn: BuiltinFunction): Function {
   let adapter = builtinAdapters.get(builtIn.name);
   if (!adapter) {
     adapter = new Function(builtIn.name, builtIn.min, builtIn.max);
+    // The public adapter forwards raw arguments and no evaluator context; the internal
+    // builtin signature requires both typed calc arguments and a context.
     adapter.evaluate = (...args: unknown[]) =>
       builtIn.evaluate(args as never, undefined as never);
     builtinAdapters.set(builtIn.name, adapter);

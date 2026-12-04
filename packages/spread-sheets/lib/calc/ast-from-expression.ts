@@ -1,6 +1,7 @@
 import type { AstNode } from './parser.ts';
 
 export function fromExpression(expression: unknown): AstNode | undefined {
+  // Accept structural public expressions without requiring the Expression class.
   const expr = expression as Record<string, unknown> | undefined;
   if (!expr || typeof expr.type !== 'number') return undefined;
   switch (expr.type) {
@@ -13,8 +14,10 @@ export function fromExpression(expression: unknown): AstNode | undefined {
     case 5:
       return { kind: 'error', value: String(expr.value) };
     case 8:
+      // The optional sheet qualifier is passed through without coercion.
       return { kind: 'name', name: String(expr.name), sheet: expr.sheet as string | undefined };
     case 1: {
+      // A retained engine node already carries the full reference metadata.
       if (expr._node) return expr._node as AstNode;
       const row = Number(expr.row ?? 0);
       const col = Number(expr.column ?? 0);
@@ -22,6 +25,7 @@ export function fromExpression(expression: unknown): AstNode | undefined {
       const colCount = Number(expr.columnCount ?? 1);
       return {
         kind: 'ref',
+        // The reference qualifier is deliberately passed through unchanged.
         sheet: expr.sheet as string | undefined,
         r1: row,
         c1: col,
@@ -40,6 +44,7 @@ export function fromExpression(expression: unknown): AstNode | undefined {
       };
     }
     case 7: {
+      // Argument lists use the legacy array-shaped expression payload.
       const args =
         (expr.arguments as unknown[] | undefined)
           ?.map(fromExpression)
@@ -55,9 +60,10 @@ export function fromExpression(expression: unknown): AstNode | undefined {
       const operator = String(expr.operator ?? '');
       const argument = expr.argument ? fromExpression(expr.argument) : undefined;
       if (argument && (operator === '-' || operator === '+' || operator === '@'))
-        return { kind: 'unary', op: operator as '-' | '+' | '@', operand: argument };
+        return { kind: 'unary', op: operator, operand: argument };
       if (argument && operator === '%') return { kind: 'percent', operand: argument };
       if (operator === ',') {
+        // Union parts use the same array-shaped expression payload as function arguments.
         const parts =
           (expr.arguments as unknown[] | undefined)
             ?.map(fromExpression)

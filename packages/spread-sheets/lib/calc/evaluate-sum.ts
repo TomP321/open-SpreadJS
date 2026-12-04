@@ -10,15 +10,20 @@ export function sumReferenceValues(ctx: EvalContext, value: ReferenceValue): num
     const store = sheet._viewCellStore(), bound = sheet._hasBindingValues();
     for (let row = area.r1; row <= area.r2; row++) {
       for (let col = area.c1; col <= area.c2; col++) {
-        const raw = bound ? sheet.getValue(row, col) : store ? store.getValue(row, col) : null;
+        let raw: unknown;
+        if (bound) raw = sheet.getValue(row, col);
+        else raw = store ? store.getValue(row, col) : null;
         const cell = raw === undefined ? null : raw;
-        if (typeof cell === 'number') total += cell;
-        else if (cell instanceof CalcError) return cell;
-        else if (typeof cell === 'boolean') total += cell ? 1 : 0;
-        else if (cell instanceof Date) total += dateToSerial(cell);
-        else if (typeof cell === 'string') {
-          const parsed = parseNumberText(cell);
-          if (parsed !== undefined) total += parsed;
+        switch (true) {
+          case typeof cell === 'number': total += cell; break;
+          case cell instanceof CalcError: return cell;
+          case typeof cell === 'boolean': total += cell ? 1 : 0; break;
+          case cell instanceof Date: total += dateToSerial(cell); break;
+          case typeof cell === 'string': {
+            const parsed = parseNumberText(cell);
+            if (parsed !== undefined) total += parsed;
+            break;
+          }
         }
       }
     }

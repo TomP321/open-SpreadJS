@@ -39,10 +39,12 @@ export function criteriaSum(
   }
   if (mode === 'count') return values.length;
   if (!values.length) return mode === 'sum' || mode === 'max' || mode === 'min' ? 0 : error(ErrorCode.div0);
-  if (mode === 'sum') return normalizeNumber(values.reduce((sum, value) => sum + value, 0));
-  if (mode === 'average') return normalizeNumber(values.reduce((sum, value) => sum + value, 0) / values.length);
-  if (mode === 'max') return Math.max(...values);
-  return Math.min(...values);
+  switch (mode) {
+    case 'sum': return normalizeNumber(values.reduce((sum, value) => sum + value, 0));
+    case 'average': return normalizeNumber(values.reduce((sum, value) => sum + value, 0) / values.length);
+    case 'max': return Math.max(...values);
+    default: return Math.min(...values);
+  }
 }
 
 export function sumValue(value: ScalarValue): number | undefined {

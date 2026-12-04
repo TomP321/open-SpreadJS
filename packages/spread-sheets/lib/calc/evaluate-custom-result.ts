@@ -9,13 +9,15 @@ export function fromCustomResult(this: EvaluatorState, result: unknown): Value {
     if (result instanceof CalcArray || result instanceof ReferenceValue) return result;
     if (Array.isArray(result)) {
       return new CalcArray(
-        result.map((row) => (Array.isArray(row) ? (row as Value[]) : [row as Value])),
+        // Custom functions may return arbitrary array entries; preserve them
+        // verbatim in CalcArray instead of coercing or validating each element.
+        result.map((row: unknown) => (Array.isArray(row) ? (row as Value[]) : [row as Value])),
       );
     }
     if (typeof result === 'number') return normalizeNumber(result);
     if (typeof result === 'string' || typeof result === 'boolean' || result instanceof Date) return result;
     if (typeof result === 'object' && result && 'error' in result)
-      return new CalcError(String((result as { error: unknown }).error));
+      return new CalcError(String(result.error));
     return String(result);
   }
 

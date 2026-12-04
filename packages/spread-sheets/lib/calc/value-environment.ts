@@ -9,6 +9,8 @@ export interface LambdaValue {
 }
 
 export function isLambda(value: unknown): value is LambdaValue {
+  // Read the discriminator directly, preserving the original structural check
+  // (including objects with inherited or accessor-based kind properties).
   return typeof value === 'object' && value !== null && (value as LambdaValue).kind === 'lambda';
 }
 

@@ -14,7 +14,9 @@ function parseBase(text: string, base: number): number | undefined {
   let digits = '';
   for (const ch of trimmed) {
     const code = ch.charCodeAt(0);
-    const digit = code >= 48 && code <= 57 ? code - 48 : code >= 65 && code <= 90 ? code - 55 : -1;
+    let digit = -1;
+    if (code >= 48 && code <= 57) digit = code - 48;
+    else if (code >= 65 && code <= 90) digit = code - 55;
     if (digit < 0 || digit >= base) break;
     digits += ch;
   }

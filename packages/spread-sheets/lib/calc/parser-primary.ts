@@ -7,12 +7,15 @@ export function parsePrimary(this: ParserState): AstNode {
   switch (token.type) {
     case 'number':
       this.next();
+      // Number token payloads are numeric; Token.value remains open-ended.
       return { kind: 'number', value: token.value as number, raw: token.text };
     case 'string':
       this.next();
+      // The lexer supplies the decoded string payload.
       return { kind: 'string', value: token.value as string };
     case 'error':
       this.next();
+      // The lexer supplies the error literal as a string.
       return { kind: 'error', value: token.value as string };
     case 'ref':
     case 'colrange':
@@ -23,6 +26,7 @@ export function parsePrimary(this: ParserState): AstNode {
     }
     case 'sheet': {
       this.next();
+      // Sheet tokens carry their decoded name from the lexer.
       const sheet = (token.value as { name: string }).name;
       const next = this.peek();
       if (next.type === 'ref' || next.type === 'colrange' || next.type === 'rowrange') {
@@ -34,6 +38,7 @@ export function parsePrimary(this: ParserState): AstNode {
       if (next.type === 'ident' || next.type === 'structured') {
         this.next();
         if (next.type === 'structured') {
+          // The structured-token discriminator guarantees the table/spec payload.
           const info = next.value as { table: string; spec: string };
           return { kind: 'structured', table: `${sheet}!${info.table}`, spec: info.spec };
         }
@@ -56,6 +61,7 @@ export function parsePrimary(this: ParserState): AstNode {
     }
     case 'structured': {
       this.next();
+      // Structured tokens carry the table and specification strings.
       const info = token.value as { table: string; spec: string };
       return { kind: 'structured', table: info.table, spec: info.spec };
     }
@@ -64,11 +70,13 @@ export function parsePrimary(this: ParserState): AstNode {
       // sheet of that workbook is always part of the reference, so a bracketed
       // name that looks like a file but is not followed by `Sheet!` is a
       // structured column reference instead (`[Sales.Qty]` in a data view).
+      // External tokens carry the workbook file, path and original bracket spec.
       const info = token.value as { file: string; path: string; spec: string };
       this.next();
       const following = this.peek();
       if (following.type !== 'sheet') return { kind: 'structured', table: '', spec: info.spec };
       this.next();
+      // The preceding token check selects the lexer sheet-name payload.
       const sheet = (following.value as { name: string }).name;
       const reference = this.peek();
       if (reference.type !== 'ref' && reference.type !== 'colrange' && reference.type !== 'rowrange')

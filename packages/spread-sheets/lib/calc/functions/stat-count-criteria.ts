@@ -18,13 +18,13 @@ export function countIfs(args: Args, ctx: EvalContext): Value {
   const size = ranges[0]?.length ?? 0;
   let count = 0;
   for (let index = 0; index < size; index++) {
-    let ok = true;
+    let matchesAllCriteria = true;
     for (let pair = 0; pair < pairs; pair++)
       if (!criteria[pair]!.match(ranges[pair]![index] ?? null, ctx)) {
-        ok = false;
+        matchesAllCriteria = false;
         break;
       }
-    if (ok) count++;
+    if (matchesAllCriteria) count++;
   }
   return count;
 }

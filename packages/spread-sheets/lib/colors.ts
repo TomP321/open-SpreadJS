@@ -27,6 +27,7 @@ export function parseColor(input: string, palette = officeColors): RGBA | null {
     const base = parseColor(palette[theme[1]], {});
     if (!base) return null;
     const tint = clamp(Math.abs(Number(theme[2] ?? 0)) / 100);
+    // Three mapped channels plus the original alpha form a fixed-length RGBA tuple.
     return [0, 1, 2].map(i => Math.round(base[i] + ((Number(theme[2]) < 0 ? 0 : 255) - base[i]) * tint)).concat(base[3]) as RGBA;
   }
   if (color === 'transparent') return [0, 0, 0, 0];
@@ -40,7 +41,9 @@ export function parseColor(input: string, palette = officeColors): RGBA | null {
   if (!fn) return null;
   const parts = fn[2].trim().split(/\s*[,/]\s*|\s+/);
   if (parts.length < 3 || parts.length > 4 || parts.some(p => !/^[+-]?(?:\d*\.)?\d+(?:%|deg|rad|grad|turn)?$/.test(p))) return null;
-  const alpha = parts[3] ? clamp(parseFloat(parts[3]) / (parts[3].endsWith('%') ? 100 : 1)) : 1;
+  let alpha = 1;
+  if (parts[3]) alpha = clamp(parseFloat(parts[3]) / (parts[3].endsWith('%') ? 100 : 1));
+  // The length guard above guarantees three channels; append the fourth, alpha.
   if (fn[1].startsWith('rgb')) return [...parts.slice(0, 3).map(p => Math.round(clamp(p.endsWith('%') ? parseFloat(p) / 100 * 255 : parseFloat(p), 255))), alpha] as RGBA;
   let h = parseFloat(parts[0]);
   if (parts[0].endsWith('turn')) h *= 360;
@@ -49,7 +52,16 @@ export function parseColor(input: string, palette = officeColors): RGBA | null {
   h = ((h % 360) + 360) % 360 / 60;
   const s = clamp(parseFloat(parts[1]) / 100), l = clamp(parseFloat(parts[2]) / 100);
   const chroma = (1 - Math.abs(2 * l - 1)) * s, x = chroma * (1 - Math.abs(h % 2 - 1)), m = l - chroma / 2;
-  const rgb = h < 1 ? [chroma, x, 0] : h < 2 ? [x, chroma, 0] : h < 3 ? [0, chroma, x] : h < 4 ? [0, x, chroma] : h < 5 ? [x, 0, chroma] : [chroma, 0, x];
+  let rgb: [number, number, number];
+  switch (true) {
+    case h < 1: rgb = [chroma, x, 0]; break;
+    case h < 2: rgb = [x, chroma, 0]; break;
+    case h < 3: rgb = [0, chroma, x]; break;
+    case h < 4: rgb = [0, x, chroma]; break;
+    case h < 5: rgb = [x, 0, chroma]; break;
+    default: rgb = [chroma, 0, x];
+  }
+  // Mapping the three-channel tuple and appending alpha preserves its four entries.
   return [...rgb.map(c => Math.round((c + m) * 255)), alpha] as RGBA;
 }
 const cssColorCache = new Map<string, string>();

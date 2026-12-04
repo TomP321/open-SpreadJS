@@ -31,7 +31,10 @@ export function evaluateFormulaValue(engine: CalcEngine,
         const scalarResult = implicitIntersect(ctx, result);
         return scalarResult === null ? 0 : scalarResult;
       }
-      if (isArray(result)) return preserveArrayResult ? result.array : (result instanceof ExternalRangeArray ? scalar(ctx, result) : result.at(0, 0));
+      if (isArray(result)) {
+        if (preserveArrayResult) return result.array;
+        return result instanceof ExternalRangeArray ? scalar(ctx, result) : result.at(0, 0);
+      }
       if (isLambda(result)) return error(ErrorCode.value);
       return result === undefined ? null : result;
     } catch (thrown) {

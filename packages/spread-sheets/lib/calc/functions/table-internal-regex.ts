@@ -1,5 +1,5 @@
 import { Args, raiseError } from '../evaluate.ts';
-import { Value, error, ErrorCode, isError, CalcError } from '../values.ts';
+import { Value, error, ErrorCode, isError } from '../values.ts';
 import { textScalar, scalarToText, argValue } from './table-internal-scalar.ts';
 
 // ---- the REGEX family (SpreadJS docs: REGEX(text, pattern, [flags?])) ----------
@@ -26,7 +26,7 @@ export function regexTestImpl(args: Args, strict: boolean): Value {
 
 function coerceFlags(args: Args): string | undefined {
   const value = argValue(args, 2);
-  if (isError(value)) raiseError(value as CalcError);
+  if (isError(value)) raiseError(value);
   if (value === null) return '';
   if (typeof value === 'boolean') return value ? 'i' : '';
   if (typeof value === 'number') return String(Math.trunc(value)); // JS RegExp flags are letters; numbers match none, like the trial

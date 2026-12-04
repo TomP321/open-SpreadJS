@@ -12,6 +12,7 @@ export function resolveRef(this: EvaluatorState, node: RefNode, ctx: EvalContext
       sheet = found;
     }
     const cached = node._cache;
+    // cacheRef stores a ReferenceValue in the AST cache, whose payload type is unknown.
     if (cached && cached.sheet === sheet && cached.rows === sheet.getRowCount() && cached.cols === sheet.getColumnCount())
       return cached.value as Value;
     const r1c1 = this.host.isR1C1();

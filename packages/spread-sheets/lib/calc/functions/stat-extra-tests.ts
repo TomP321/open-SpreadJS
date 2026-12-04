@@ -15,24 +15,32 @@ export function tTest(args: Args, ctx: EvalContext): Value {
   const n2 = right.length;
   let statistic: number;
   let df: number;
-  if (type === 1) {
-    if (n1 !== n2) return error(ErrorCode.na);
-    const differences = left.map((value, index) => value - right[index]!);
-    const stats = varianceOf(differences);
-    if (stats.variance === 0) return error(ErrorCode.div0);
-    statistic = stats.mean / Math.sqrt(stats.variance / n1);
-    df = n1 - 1;
-  } else if (type === 2) {
-    const v1 = varianceOf(left).variance;
-    const v2 = varianceOf(right).variance;
-    df = n1 + n2 - 2;
-    statistic = (mean(left) - mean(right)) / Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df) / Math.sqrt(1 / n1 + 1 / n2);
-  } else if (type === 3) {
-    const v1 = varianceOf(left).variance / n1;
-    const v2 = varianceOf(right).variance / n2;
-    statistic = (mean(left) - mean(right)) / Math.sqrt(v1 + v2);
-    df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (n2 - 1));
-  } else return error(ErrorCode.num);
+  switch (type) {
+    case 1: {
+      if (n1 !== n2) return error(ErrorCode.na);
+      const differences = left.map((value, index) => value - right[index]!);
+      const stats = varianceOf(differences);
+      if (stats.variance === 0) return error(ErrorCode.div0);
+      statistic = stats.mean / Math.sqrt(stats.variance / n1);
+      df = n1 - 1;
+      break;
+    }
+    case 2: {
+      const v1 = varianceOf(left).variance;
+      const v2 = varianceOf(right).variance;
+      df = n1 + n2 - 2;
+      statistic = (mean(left) - mean(right)) / Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df) / Math.sqrt(1 / n1 + 1 / n2);
+      break;
+    }
+    case 3: {
+      const v1 = varianceOf(left).variance / n1;
+      const v2 = varianceOf(right).variance / n2;
+      statistic = (mean(left) - mean(right)) / Math.sqrt(v1 + v2);
+      df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (n2 - 1));
+      break;
+    }
+    default: return error(ErrorCode.num);
+  }
   const probability = tCdfTwoTailed(statistic, df);
   return normalizeNumber(tails === 1 ? probability / 2 : probability);
 }

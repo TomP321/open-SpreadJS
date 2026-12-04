@@ -13,9 +13,9 @@ export const TABLE_INTERNAL_PERCENTILE_FUNCTIONS: DefinedFunction[] = [
       for (const area of first.areas)
         for (let row = area.r1; row <= area.r2; row++)
           for (let col = area.c1; col <= area.c2; col++) {
-            const value = area.sheet._fastValue(row, col) as null | number | string | boolean | Date;
+            const value = area.sheet._fastValue(row, col);
             if (typeof value === 'number') part += value;
-            else if (typeof value === 'string') { const p = parseNumberText(value); if (p !== undefined) part += p; }
+            else if (typeof value === 'string') { const parsed = parseNumberText(value); if (parsed !== undefined) part += parsed; }
             else if (typeof value === 'boolean') part += value ? 1 : 0;
           }
     } else if (typeof first === 'number') part = first;
@@ -23,7 +23,9 @@ export const TABLE_INTERNAL_PERCENTILE_FUNCTIONS: DefinedFunction[] = [
     const second = argValue(args, 1);
     if (isError(second)) return error(ErrorCode.num);
     if (isReference(second)) return error(ErrorCode.num);
-    const total = typeof second === 'number' ? second : typeof second === 'boolean' ? (second ? 1 : 0) : 0;
+    let total = 0;
+    if (typeof second === 'number') total = second;
+    else if (typeof second === 'boolean') total = second ? 1 : 0;
     if (total === 0) return error(ErrorCode.div0);
     return part / total;
   }),

@@ -1,5 +1,5 @@
 import { EvalContext, MISSING, raise } from '../evaluate.ts';
-import { Value, ScalarValue, ReferenceValue, CalcArray, parseNumberText, ErrorCode } from '../values.ts';
+import { Value, ReferenceValue, CalcArray, parseNumberText, ErrorCode } from '../values.ts';
 
 /**
  * Cells an aggregate must leave out, asked per referenced cell.
@@ -22,12 +22,13 @@ export class NestedArgs {
   value(index: number): Value {
     return this.values[index] ?? MISSING;
   }
-  scalar(index: number): ScalarValue {
+  scalar(index: number): Value {
     const value = this.values[index];
     if (value === undefined || value === MISSING) return null;
     if (value instanceof ReferenceValue) return value.areas[0] ? null : null;
     if (value instanceof CalcArray) return value.at(0, 0);
-    return value as ScalarValue;
+    // The legacy fallback passes other Value variants through unchanged.
+    return value;
   }
   number(index: number): number {
     const value = this.scalar(index);
@@ -51,8 +52,8 @@ export class IgnoreErrorArgs extends NestedArgs {
   }
 }
 
-export function iterateWrapped(args: NestedArgs, ctx: EvalContext): Iterable<ScalarValue> {
-  function* iterate(values: Value[]): Iterable<ScalarValue> {
+export function iterateWrapped(args: NestedArgs, ctx: EvalContext): Iterable<Value> {
+  function* iterate(values: Value[]): Iterable<Value> {
     for (const value of values) {
       if (value instanceof ReferenceValue) {
         for (const area of value.areas)
@@ -63,8 +64,8 @@ export function iterateWrapped(args: NestedArgs, ctx: EvalContext): Iterable<Sca
               yield ctx.host.getCellValue(area.sheet, row, col);
             }
       } else if (value instanceof CalcArray) {
-        for (const row of value.array) for (const item of row) yield item as ScalarValue;
-      } else if (value !== MISSING) yield value as ScalarValue;
+        for (const row of value.array) for (const item of row) yield item;
+      } else if (value !== MISSING) yield value;
     }
   }
   return iterate(args.values);

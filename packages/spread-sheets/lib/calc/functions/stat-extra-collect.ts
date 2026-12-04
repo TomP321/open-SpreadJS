@@ -7,16 +7,24 @@ export function collectNumbers(args: Args, ctx: EvalContext, index: number): num
   for (const entry of entries(args, ctx, index)) {
     const value = entry.value;
     if (isError(value)) raiseError(value);
-    if (typeof value === 'number') values.push(value);
-    else if (value instanceof Date) values.push(dateToSerial(value));
-    else if (typeof value === 'boolean') {
-      // TASK 124 (measured): booleans inside references count as 1/0
-      // (LINEST(A1:A3,B1:B3) fits x={4,5,1}); a direct boolean is accepted too.
-      values.push(value ? 1 : 0);
-    } else if (typeof value === 'string') {
-      const parsed = parseNumberText(value);
-      if (parsed !== undefined) values.push(parsed);
-      else if (!entry.fromReference) raiseError(error(ErrorCode.value));
+    switch (true) {
+      case typeof value === 'number':
+        values.push(value);
+        break;
+      case value instanceof Date:
+        values.push(dateToSerial(value));
+        break;
+      case typeof value === 'boolean':
+        // TASK 124 (measured): booleans inside references count as 1/0
+        // (LINEST(A1:A3,B1:B3) fits x={4,5,1}); a direct boolean is accepted too.
+        values.push(value ? 1 : 0);
+        break;
+      case typeof value === 'string': {
+        const parsed = parseNumberText(value);
+        if (parsed !== undefined) values.push(parsed);
+        else if (!entry.fromReference) raiseError(error(ErrorCode.value));
+        break;
+      }
     }
   }
   return values;
@@ -29,14 +37,24 @@ export function collectNumbersStrict(args: Args, ctx: EvalContext, index: number
     const value = entry.value;
     if (isError(value)) raiseError(value);
     if (value === null) continue;
-    if (typeof value === 'number') values.push(value);
-    else if (value instanceof Date) values.push(dateToSerial(value));
-    else if (typeof value === 'boolean') values.push(value ? 1 : 0);
-    else if (typeof value === 'string') {
-      const parsed = parseNumberText(value);
-      if (parsed === undefined) raiseError(error(ErrorCode.value));
-      values.push(parsed);
-    } else raiseError(error(ErrorCode.value));
+    switch (true) {
+      case typeof value === 'number':
+        values.push(value);
+        break;
+      case value instanceof Date:
+        values.push(dateToSerial(value));
+        break;
+      case typeof value === 'boolean':
+        values.push(value ? 1 : 0);
+        break;
+      case typeof value === 'string': {
+        const parsed = parseNumberText(value);
+        if (parsed === undefined) raiseError(error(ErrorCode.value));
+        values.push(parsed);
+        break;
+      }
+      default: raiseError(error(ErrorCode.value));
+    }
   }
   return values;
 }

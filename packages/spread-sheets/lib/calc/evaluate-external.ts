@@ -24,6 +24,7 @@ export function resolveExternalRef(this: EvaluatorState, node: RefNode): Value {
       const line: ScalarValue[] = [];
       for (let col = c1; col <= c2; col++) {
         const value = values.get(row)?.get(col);
+        // External workbook payloads are passed through unchanged; only absent cells become 0.
         line.push(value === undefined ? 0 : (value as ScalarValue));
       }
       rows.push(line);

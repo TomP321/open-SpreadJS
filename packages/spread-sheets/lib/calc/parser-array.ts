@@ -37,14 +37,17 @@ export function parseArrayElement(this: ParserState): AstNode {
   const token = this.peek();
   if (token.type === 'number') {
     this.next();
+    // The lexer supplies a numeric payload for number tokens; Token.value is intentionally unknown.
     return { kind: 'number', value: sign * (token.value as number), raw: (sign < 0 ? '-' : '') + token.text };
   }
   if (token.type === 'string') {
     this.next();
+    // String tokens carry the decoded literal from the lexer.
     return { kind: 'string', value: token.value as string };
   }
   if (token.type === 'error') {
     this.next();
+    // Error tokens carry the error literal from the lexer.
     return { kind: 'error', value: token.value as string };
   }
   const boolean = this.booleanLiteral(token.text);

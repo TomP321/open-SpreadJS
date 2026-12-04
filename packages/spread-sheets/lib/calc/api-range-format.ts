@@ -2,6 +2,11 @@ import { Range } from '../primitives.ts';
 import { RangeReferenceRelative } from './api-expression-types.ts';
 import { columnLabel } from './parser.ts';
 
+function formatRcPart(value: number, relative: boolean): string {
+  if (!relative) return String(value + 1);
+  return value === 0 ? '' : `[${value}]`;
+}
+
 function formatRange(
   range: Range,
   baseRow: number,
@@ -15,8 +20,8 @@ function formatRange(
   const endColRelative = Boolean(relative & RangeReferenceRelative.endColRelative);
   if (useR1C1) {
     const part = (row: number, col: number, rowRel: boolean, colRel: boolean) => {
-      const rowText = rowRel ? (row === 0 ? '' : `[${row}]`) : String(row + 1);
-      const colText = colRel ? (col === 0 ? '' : `[${col}]`) : String(col + 1);
+      const rowText = formatRcPart(row, rowRel);
+      const colText = formatRcPart(col, colRel);
       return `R${rowText}C${colText}`;
     };
     const start = part(range.row - baseRow, range.col - baseCol, startRowRelative, startColRelative);

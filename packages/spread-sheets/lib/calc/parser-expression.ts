@@ -26,18 +26,23 @@ export function parseExpression(this: ParserState, minPrecedence: number, allowU
     const token = this.peek();
     let precedence = -1;
     let operator: string | undefined;
-    if (token.type === 'colon') {
-      precedence = COLON_PRECEDENCE;
-      operator = ':';
-    } else if (this.isIntersection()) {
-      precedence = INTERSECTION_PRECEDENCE;
-      operator = ' ';
-    } else if (token.type === 'op' && BINARY_PRECEDENCE[token.text] !== undefined) {
-      precedence = BINARY_PRECEDENCE[token.text]!;
-      operator = token.text;
-    } else if (allowUnion && this.isArgumentSeparator(token)) {
-      precedence = UNION_PRECEDENCE;
-      operator = 'union';
+    switch (true) {
+      case token.type === 'colon':
+        precedence = COLON_PRECEDENCE;
+        operator = ':';
+        break;
+      case Boolean(this.isIntersection()):
+        precedence = INTERSECTION_PRECEDENCE;
+        operator = ' ';
+        break;
+      case token.type === 'op' && BINARY_PRECEDENCE[token.text] !== undefined:
+        precedence = BINARY_PRECEDENCE[token.text]!;
+        operator = token.text;
+        break;
+      case Boolean(allowUnion && this.isArgumentSeparator(token)):
+        precedence = UNION_PRECEDENCE;
+        operator = 'union';
+        break;
     }
     if (!operator || precedence < minPrecedence) break;
     if (operator !== ' ') this.next();
@@ -78,7 +83,7 @@ export function parsePrefix(this: ParserState): AstNode {
   const token = this.peek();
   if (token.type === 'op' && (token.text === '-' || token.text === '+')) {
     this.next();
-    return { kind: 'unary', op: token.text as '-' | '+', operand: this.parseExpression(INTERSECTION_PRECEDENCE, false) };
+    return { kind: 'unary', op: token.text, operand: this.parseExpression(INTERSECTION_PRECEDENCE, false) };
   }
   if (token.type === 'at') {
     this.next();

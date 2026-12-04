@@ -12,8 +12,9 @@ export function callFunction(this: EvaluatorState, node: FunctionNode, ctx: Eval
     if (name === 'SUM' && node.args.length === 1) {
       const argument = node.args[0]!;
       const ref = argument.kind === 'ref' ? this.resolveRef(argument, ctx) : undefined;
-      if (ref instanceof ReferenceValue) return sumReferenceValues(ctx, ref) as Value;
+      if (ref instanceof ReferenceValue) return sumReferenceValues(ctx, ref);
     }
+    // Only this evaluation path populates the AST argument cache with Args.
     const cachedArgs = node._args as Args | undefined;
     // These functions are installed only on Evaluator.prototype; the state view
     // exposes its private members without changing the concrete instance passed to Args.

@@ -1,5 +1,6 @@
 import type { NumberOptions } from './common-number-options.ts';
 
+// Const assertion preserves the literal modes and readonly catalog entries.
 export const NUMBER_MODES = {
   sum: {
     refText: 'coerce',

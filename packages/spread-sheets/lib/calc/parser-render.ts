@@ -23,9 +23,8 @@ function render(node: AstNode, options: LexOptions): string {
     case 'string':
       return `"${node.value.replace(/"/g, '""')}"`;
     case 'boolean':
-      return language
-        ? node.value ? language.trueValue : language.falseValue
-        : node.value ? 'TRUE' : 'FALSE';
+      if (language) return node.value ? language.trueValue : language.falseValue;
+      return node.value ? 'TRUE' : 'FALSE';
     case 'error':
       return node.value;
     case 'missing':

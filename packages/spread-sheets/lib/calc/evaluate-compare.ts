@@ -27,16 +27,26 @@ export function compareValues(left: ScalarValue, right: ScalarValue): CompareRes
   const leftRank = valueRank(left);
   const rightRank = valueRank(right);
   if (leftRank !== rightRank) return leftRank < rightRank ? -1 : 1;
-  if (typeof left === 'number' && typeof right === 'number') return left === right ? 0 : left < right ? -1 : 1;
+  if (typeof left === 'number' && typeof right === 'number') {
+    if (left === right) return 0;
+    return left < right ? -1 : 1;
+  }
   if (left instanceof Date || right instanceof Date) {
-    const a = left instanceof Date ? dateToSerial(left) : (left as number);
-    const b = right instanceof Date ? dateToSerial(right) : (right as number);
-    return a === b ? 0 : a < b ? -1 : 1;
+    // Rank zero also contains extension values; keep the existing JS comparison
+    // (including their coercion), rather than introducing a numeric conversion.
+    const leftSerial = left instanceof Date ? dateToSerial(left) : (left as number);
+    const rightSerial = right instanceof Date ? dateToSerial(right) : (right as number);
+    if (leftSerial === rightSerial) return 0;
+    return leftSerial < rightSerial ? -1 : 1;
   }
   if (typeof left === 'string' && typeof right === 'string') {
     const result = compareText(left, right);
-    return result < 0 ? -1 : result > 0 ? 1 : 0;
+    if (result < 0) return -1;
+    return result > 0 ? 1 : 0;
   }
-  if (typeof left === 'boolean' && typeof right === 'boolean') return left === right ? 0 : left ? 1 : -1;
+  if (typeof left === 'boolean' && typeof right === 'boolean') {
+    if (left === right) return 0;
+    return left ? 1 : -1;
+  }
   return 0;
 }

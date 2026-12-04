@@ -9,6 +9,7 @@ export function toMatrix(ctx: EvalContext, value: Value | Missing): ScalarValue[
   if (value instanceof MissingValue) return [[null]];
   if (value instanceof CalcArray)
     return value.array.map((row) =>
+      // Only references inside an array are intersected; other legacy items pass through.
       row.map((item) => (item instanceof ReferenceValue ? implicitIntersect(ctx, item) : (item as ScalarValue))),
     );
   if (value instanceof ReferenceValue) {
@@ -29,7 +30,7 @@ export function toMatrix(ctx: EvalContext, value: Value | Missing): ScalarValue[
     return matrix;
   }
   if (isLambda(value)) raise(ErrorCode.value);
-  return [[value as ScalarValue]];
+  return [[value]];
 }
 
 /** Number of rows/columns of a matrix. */

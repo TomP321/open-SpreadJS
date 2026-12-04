@@ -1,4 +1,4 @@
-import { ScalarValue, ReferenceValue, error, ErrorCode, CalcArray, isError, CalcError } from '../values.ts';
+import { ScalarValue, ReferenceValue, error, ErrorCode, CalcArray, isError, Value } from '../values.ts';
 import { scalarText } from './text-arguments.ts';
 import { define, type DefinedFunction } from './common.ts';
 
@@ -23,15 +23,15 @@ export const TEXT_ARRAY_CONVERSION_FUNCTIONS: DefinedFunction[] = [
     // a single-cell reference resolves (error cells propagate); the optional display
     // argument must be a boolean (VALUETOTEXT(1,2) -> #VALUE!).
     const value = args.value(0);
-    let resolved: ScalarValue = value as ScalarValue;
+    let resolved: Value = value;
     if (value instanceof ReferenceValue) {
       if (value.areas.length !== 1) return error(ErrorCode.value);
       const area = value.areas[0]!;
       if (area.r2 > area.r1 || area.c2 > area.c1) return error(ErrorCode.value);
-      resolved = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
+      resolved = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
     } else if (value instanceof CalcArray) {
       if (value.rowCount > 1 || value.colCount > 1) return error(ErrorCode.value);
-      resolved = value.at(0, 0) as ScalarValue;
+      resolved = value.at(0, 0);
     }
     if (isError(resolved)) return resolved;
     if (!args.isMissing(1)) {
@@ -59,7 +59,7 @@ export const TEXT_ARRAY_CONVERSION_FUNCTIONS: DefinedFunction[] = [
     if (raw instanceof ReferenceValue && raw.areas.length === 1) {
       const area = raw.areas[0]!;
       if (area.r1 === area.r2 && area.c1 === area.c2) {
-        const cell = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
+        const cell = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
         if (isError(cell)) return cell;
         return format === 1 ? `{${arrayCellText(cell)}}` : arrayCellFlatText(cell);
       }
@@ -71,7 +71,7 @@ export const TEXT_ARRAY_CONVERSION_FUNCTIONS: DefinedFunction[] = [
       const line: string[] = [];
       for (let col = 0; col < matrix.colCount; col++) {
         const value = matrix.at(row, col);
-        const text = isError(value) ? (value as CalcError).error : arrayCellText(value);
+        const text = isError(value) ? value.error : arrayCellText(value);
         line.push(text);
         flat.push(text);
       }

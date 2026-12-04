@@ -1,5 +1,5 @@
 import { define, type DefinedFunction } from './common.ts';
-import { ScalarValue, ReferenceValue, CalcArray, isError, isArray, Value, error, ErrorCode } from '../values.ts';
+import { ScalarValue, ReferenceValue, CalcArray, isError, isArray, error, ErrorCode } from '../values.ts';
 import { scalarOf, dateSerial, valueType } from './logical-scalar.ts';
 
 export const LOGICAL_TYPE_FUNCTIONS: DefinedFunction[] = [
@@ -9,8 +9,8 @@ export const LOGICAL_TYPE_FUNCTIONS: DefinedFunction[] = [
     let value: ScalarValue;
     if (raw instanceof ReferenceValue && raw.areas.length) {
       const area = raw.areas[0]!;
-      value = ctx.host.getCellValue(area.sheet, area.r1, area.c1) as ScalarValue;
-    } else if (raw instanceof CalcArray) value = raw.at(0, 0) as ScalarValue;
+      value = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
+    } else if (raw instanceof CalcArray) value = raw.at(0, 0);
     else value = scalarOf(ctx, raw);
     if (isError(value)) return value;
     if (value === null) return 0;
@@ -34,13 +34,13 @@ export const LOGICAL_TYPE_FUNCTIONS: DefinedFunction[] = [
       const value = scalarOf(ctx, raw);
       return valueType(value);
     }
-    return valueType(raw as ScalarValue);
+    return valueType(raw);
   }),
   define('ERROR.TYPE', 1, 1, (args, ctx) => {
     // TASK 124 (measured): ERROR.TYPE scalarises its argument first: a non-intersecting
     // multi-cell reference becomes #VALUE! and answers 3; a single-cell reference resolves
     // (ERROR.TYPE(D1) -> 2).
-    let value = args.value(0) as Value;
+    let value = args.value(0);
     if (value instanceof ReferenceValue || value instanceof CalcArray) value = scalarOf(ctx, value);
     if (!isError(value)) return error(ErrorCode.na);
     const codes: Record<string, number> = {

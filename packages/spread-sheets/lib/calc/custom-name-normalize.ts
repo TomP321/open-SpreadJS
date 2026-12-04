@@ -26,12 +26,13 @@ export function normalizeNameFormula(formula: string, r1c1 = false, sheetNames?:
 function resolveSheetSpelling(node: unknown, names: string[], seen: WeakSet<object> = new WeakSet()): void {
   if (!node || typeof node !== 'object' || seen.has(node)) return;
   seen.add(node); // the parsed tree can hold cyclic engine caches
+  // Traverse dynamic AST fields, including engine caches not declared on AstNode.
   const record = node as Record<string, unknown>;
   const kind = record.kind;
   if ((kind === 'ref' || kind === 'name') && typeof record.sheet === 'string' && !record.external) {
-    const wanted = record.sheet.toLowerCase();
-    const real = names.find((n) => n.toLowerCase() === wanted);
-    if (real !== undefined) record.sheet = real;
+    const requestedSheetName = record.sheet.toLowerCase();
+    const matchingSheetName = names.find((name) => name.toLowerCase() === requestedSheetName);
+    if (matchingSheetName !== undefined) record.sheet = matchingSheetName;
   }
   for (const key of Object.keys(record)) {
     if (key === '_cache') continue;

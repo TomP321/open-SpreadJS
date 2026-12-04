@@ -10,13 +10,16 @@ export const ENGINEERING_COMPLEX_POWER_FUNCTIONS: DefinedFunction[] = [
     // #NUM!) and 0 raised to a negative power answers #NUM! (IMPOWER(0,-1) -> #NUM!).
     const powerArg = args.value(1);
     let power: number | undefined;
-    if (isError(powerArg)) power = undefined;
-    else if (typeof powerArg === 'number') power = powerArg;
-    else if (typeof powerArg === 'boolean') power = powerArg ? 1 : 0;
-    else if (powerArg === null || powerArg === undefined) power = 0;
-    else if (typeof powerArg === 'string') {
-      const parsed = complexParts(powerArg);
-      if (parsed && parsed.im === 0) power = parsed.re;
+    switch (true) {
+      case isError(powerArg): power = undefined; break;
+      case typeof powerArg === 'number': power = powerArg; break;
+      case typeof powerArg === 'boolean': power = powerArg ? 1 : 0; break;
+      case powerArg === null || powerArg === undefined: power = 0; break;
+      case typeof powerArg === 'string': {
+        const parsed = complexParts(powerArg);
+        if (parsed && parsed.im === 0) power = parsed.re;
+        break;
+      }
     }
     if (power === undefined || !Number.isFinite(power)) return error(ErrorCode.num);
     if (value.re === 0 && value.im === 0 && power < 0) return error(ErrorCode.num);

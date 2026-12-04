@@ -32,7 +32,7 @@ export function scalarOf(ctx: EvalContext, value: Value): ScalarValue {
   if (value instanceof CalcArray) return value.at(0, 0);
   if (isMissing(value) || value === MISSING) return null;
   if (isLambda(value)) return error(ErrorCode.value);
-  return value as ScalarValue;
+  return value;
 }
 
 export function truthy(value: ScalarValue): boolean | CalcError {
@@ -54,7 +54,7 @@ export function safeScalar(args: Args, index: number, ctx: EvalContext): Value {
   if (value instanceof ReferenceValue || value instanceof CalcArray) return value;
   if (isMissing(value)) return null;
   void ctx;
-  return value as ScalarValue;
+  return value;
 }
 
 export function compareEquality(a: ScalarValue, b: ScalarValue): boolean {
@@ -72,7 +72,7 @@ export function dateSerial(value: Date): number {
   return dateToSerial(value);
 }
 
-export function valueType(value: ScalarValue): number {
+export function valueType(value: Value): number {
   if (isError(value)) return 16;
   if (value === null) return 1;
   if (typeof value === 'number') return 1;

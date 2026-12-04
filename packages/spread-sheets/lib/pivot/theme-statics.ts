@@ -9,7 +9,7 @@ import { PivotTableTheme, PivotThemeJSON } from './theme.ts';
 import themesJson from './themes-data.json';
 import { asRecord } from '../object-access.ts';
 
-const THEMES = themesJson as Record<string, PivotThemeJSON>;
+const THEMES: Record<string, PivotThemeJSON> = themesJson;
 
 export class PivotTableThemes {
   constructor() { /* static-only container, like the trial */ }

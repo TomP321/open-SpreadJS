@@ -43,6 +43,7 @@ export function autoMerge(
 ): void {
   if (!range || !(range instanceof Range))
     throw new TypeError('autoMerge requires a GC.Spread.Sheets.Range.');
+  // These fixed pairs associate each coordinate/count with its minimum.
   for (const [value, minimum] of [[range.row, 0], [range.col, 0], [range.rowCount, 1], [range.colCount, 1]] as const)
     if (!Number.isSafeInteger(value) || value < minimum)
       throw new RangeError('Row, column, rowCount and colCount must be non-negative safe integers.');
@@ -81,9 +82,10 @@ export function autoMergeInfosToJSON(sheet: Worksheet): Record<string, unknown>[
 export function autoMergeInfosFromJSON(sheet: Worksheet, value: unknown): void {
   sheet._autoMerges = Array.isArray(value)
     ? value.map((raw: Record<string, unknown>) => {
-      const r = (raw?.range ?? {}) as Record<string, number>;
+      // JSON stores an open range record; the coordinates are coerced below.
+      const range = (raw?.range ?? {}) as Record<string, unknown>;
       return {
-        range: new Range(Number(r.row) || 0, Number(r.col) || 0, Number(r.rowCount) || 1, Number(r.colCount) || 1),
+        range: new Range(Number(range.row) || 0, Number(range.col) || 0, Number(range.rowCount) || 1, Number(range.colCount) || 1),
         direction: num(raw?.direction, 1),
         mode: num(raw?.mode, 0),
         sheetArea: num(raw?.sheetArea, 3),

@@ -6,7 +6,7 @@ interface StubEntry {
   kind: string;
   members: { name: string; kind: string; declarationKind?: string }[];
 }
-const entries: StubEntry[] = entriesRaw as StubEntry[];
+const entries: StubEntry[] = entriesRaw;
 
 export const STUB = Symbol.for('@opensheets/NotImplemented');
 export function notImplemented(path: string): never { throw new Error(`NotImplemented: ${path}`); }
@@ -16,51 +16,9 @@ function fallback(path: string) {
   return fn;
 }
 type Container = Record<string, unknown>;
-/**
- * Declared data properties (`CellRange.row`, `Rect.x`, ...) must have a real
- * descriptor on the class prototype: the fallback test and the coverage report
- * read it there. The values themselves live on each instance, exactly like in
- * the trial, so the prototype holds a lazy accessor: the first write (the
- * constructor assignment) stores an own enumerable field on the instance, and
- * every later read and write goes to that field directly.
- */
-export function instanceProperties(ctor: { prototype: object }, ...names: string[]): void {
-  for (const name of names) {
-    if (Object.hasOwn(ctor.prototype, name)) continue;
-    Object.defineProperty(ctor.prototype, name, {
-      configurable: true,
-      enumerable: false,
-      get(this: Container) {
-        return undefined;
-      },
-      set(this: Container, value: unknown) {
-        Object.defineProperty(this, name, { value, writable: true, enumerable: true, configurable: true });
-      },
-    });
-  }
-}
-/**
- * Declares the given names as own members of the class by installing the descriptor it
- * inherits (from a base class prototype) directly on the class prototype. Used where the
- * official contract declares the member on the derived class as well (Chart, the slicers,
- * ...): the behaviour is the base implementation, but users introspecting the class see it
- * as its own, exactly like in the reference. Names already own are left untouched.
- */
-export function ownMembers(ctor: { prototype: object }, ...names: string[]): void {
-  const target = ctor.prototype as Container;
-  for (const name of names) {
-    if (Object.hasOwn(target, name)) continue;
-    let parent = Object.getPrototypeOf(target) as Container | null;
-    while (parent) {
-      const descriptor = Object.getOwnPropertyDescriptor(parent, name);
-      if (descriptor) {
-        Object.defineProperty(target, name, descriptor);
-        break;
-      }
-      parent = Object.getPrototypeOf(parent) as Container | null;
-    }
-  }
-}
+
+export { instanceProperties, ownMembers } from './not-implemented-members.ts';
+
 /**
  * Adds `NotImplemented` fallbacks for every declared member that our classes do
  * not define. Declared data properties get throwing accessors; own instance
@@ -69,15 +27,22 @@ export function ownMembers(ctor: { prototype: object }, ...names: string[]): voi
  */
 export function installFallbacks(root: object): void {
   const resolveParent = (parts: string[]) => {
+    // Generated API paths index dynamic namespace members, not statically declared properties.
     let parent = root as Container;
     for (const part of parts) {
       if (!Object.hasOwn(parent, part)) parent[part] = {};
+      // Each intermediate API path is a namespace or a constructor with nested members.
       parent = parent[part] as Container;
     }
     return parent;
   };
   // Install classes before namespaces: classes may also contain nested namespaces.
-  const ordered = [...entries].sort((a, b) => a.path.split('.').length - b.path.split('.').length || (a.kind === 'class' ? -1 : b.kind === 'class' ? 1 : 0));
+  const ordered = [...entries].sort((left, right) => {
+    const depthDifference = left.path.split('.').length - right.path.split('.').length;
+    if (depthDifference) return depthDifference;
+    if (left.kind === 'class') return -1;
+    return right.kind === 'class' ? 1 : 0;
+  });
   for (const entry of ordered) {
     const parts = entry.path.split('.').slice(1);
     const key = parts.pop();
@@ -92,12 +57,13 @@ export function installFallbacks(root: object): void {
       }
     }
     if (entry.kind !== 'class') continue;
+    // A class contract entry resolves to a constructor with statics and prototype members.
     const ctor = parent[key] as { prototype: Container } & Container;
     for (const member of entry.members) {
       const target = member.kind === 'static' ? ctor : ctor.prototype;
       if (member.name in target) {
         if (!Object.hasOwn(target, member.name)) {
-          let parent = Object.getPrototypeOf(target) as Container | null;
+          let parent: object | null = Object.getPrototypeOf(target);
           while (parent) {
             const descriptor = Object.getOwnPropertyDescriptor(parent, member.name);
             if (descriptor) {
@@ -112,7 +78,7 @@ export function installFallbacks(root: object): void {
               } else Object.defineProperty(target, member.name, descriptor);
               break;
             }
-            parent = Object.getPrototypeOf(parent) as Container | null;
+            parent = Object.getPrototypeOf(parent);
           }
         }
         continue;

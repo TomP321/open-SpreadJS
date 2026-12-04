@@ -1,6 +1,6 @@
 import { define, type DefinedFunction } from './common.ts';
 import { gate } from './dynamic-coercion.ts';
-import { isLambda, error, ErrorCode, ScalarValue, isError, isArray, CalcArray } from '../values.ts';
+import { isLambda, error, ErrorCode, Value, isError, isArray, CalcArray } from '../values.ts';
 import { mapLambda } from './dynamic-map-functions.ts';
 
 export const DYNAMIC_MAKEARRAY_FUNCTIONS: DefinedFunction[] = [
@@ -16,12 +16,14 @@ export const DYNAMIC_MAKEARRAY_FUNCTIONS: DefinedFunction[] = [
       const lambda = args.value(2);
       if (!isLambda(lambda)) return error(ErrorCode.value);
       if (rows < 1 || cols < 1) return error(ErrorCode.value);
-      const result: ScalarValue[][] = [];
+      const result: Value[][] = [];
       for (let row = 0; row < rows; row++) {
-        const line: ScalarValue[] = [];
+        const line: Value[] = [];
         for (let col = 0; col < cols; col++) {
           const value = mapLambda(args, ctx, lambda, [row + 1, col + 1]);
-          line.push(isError(value) ? value : isArray(value) ? value.at(0, 0) : (value as ScalarValue));
+          if (isError(value)) line.push(value);
+          else if (isArray(value)) line.push(value.at(0, 0));
+          else line.push(value);
         }
         result.push(line);
       }

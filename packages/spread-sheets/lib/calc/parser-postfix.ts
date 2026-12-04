@@ -5,15 +5,21 @@ export function parsePostfix(this: ParserState): AstNode {
   let node = this.parsePrimary();
   for (;;) {
     const token = this.peek();
-    if (token.type === 'percent') {
-      this.next();
-      node = { kind: 'percent', operand: node };
-    } else if (token.type === 'spill') {
-      this.next();
-      node = { kind: 'spill', ref: node };
-    } else if (token.type === 'lparen' && !token.wsBefore) {
-      node = { kind: 'call', callee: node, args: this.parseArguments() };
-    } else break;
+    switch (token.type) {
+      case 'percent':
+        this.next();
+        node = { kind: 'percent', operand: node };
+        break;
+      case 'spill':
+        this.next();
+        node = { kind: 'spill', ref: node };
+        break;
+      case 'lparen':
+        if (token.wsBefore) return node;
+        node = { kind: 'call', callee: node, args: this.parseArguments() };
+        break;
+      default:
+        return node;
+    }
   }
-  return node;
 }

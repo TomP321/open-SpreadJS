@@ -4,9 +4,11 @@ import { error, ErrorCode } from './values.ts';
 
 export function engineOf(context: unknown): CalcEngine | undefined {
   if (!context || typeof context !== 'object') return undefined;
+  // The context accepts structural workbook/sheet objects, not just class instances.
   const record = context as { getParent?: () => Workbook };
   const parent = record.getParent?.();
-  if (parent && typeof (parent as Workbook)._calcEngine === 'function') return parent._calcEngine();
+  if (parent && typeof parent._calcEngine === 'function') return parent._calcEngine();
+  // No nominal check: direct workbook-like contexts use the same duck-typed method.
   const workbook = context as Workbook;
   if (typeof workbook._calcEngine === 'function') return workbook._calcEngine();
   return undefined;

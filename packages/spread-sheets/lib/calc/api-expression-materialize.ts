@@ -5,6 +5,7 @@ import { engineOf } from './api-context.ts';
 import { plainExpression } from './api-expression-encode.ts';
 
 function materialize(raw: unknown): Expression {
+  // Both encoders return structural expression records through an unknown boundary.
   const record = raw as Record<string, unknown>;
   const expression = new Expression(Number(record.type ?? 0));
   for (const [key, value] of Object.entries(record)) {

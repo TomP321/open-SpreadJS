@@ -1,5 +1,6 @@
 import type { LexerState } from './lexer-state.ts';
 import type { Token } from './lexer-types.ts';
+import type { RefNode } from './ast.ts';
 import { MAX_COL, MAX_ROW } from './lexer-address.ts';
 
 export function scanCellRef(this: LexerState): Token | undefined {
@@ -33,14 +34,14 @@ export function scanCellRef(this: LexerState): Token | undefined {
     || (next >= 97 && next <= 122) || next === 95 || next === 40) return undefined;
   this.pos = index;
   col--;
-  const node = {
+  const node: Token & RefNode = {
     kind: 'ref',
-    type: 'ref' as const,
+    type: 'ref',
     text: text.slice(start, index),
     start: this.pos,
     end: this.pos,
     wsBefore: false,
-    value: undefined as Token['value'], // completed below: a ref token's value is itself
+    value: undefined, // completed below: a ref token's value is itself
     r1: row - 1,
     c1: col,
     r2: row - 1,

@@ -1,14 +1,15 @@
 import { Expression } from './api-expression-types.ts';
 import { engineOf } from './api-context.ts';
-import { astToText } from './parser.ts';
+import { astToText, type AstNode } from './parser.ts';
 
-function expressionToAst(expression: Expression): unknown {
-  // `Expression` carries a `[key: string]: unknown` index signature, so the
-  // duck-typed reads below need no assertion.
-  const record: Record<string, unknown> = expression;
+function expressionToAst(expression: unknown): unknown {
+  // Public expression children are open-ended records, including plain objects.
+  // Read their fields without introducing validation or changing legacy coercions.
+  const record = expression as Record<string, unknown>;
   if (record._node) return record._node;
   const type = Number(record.type);
-  const args = (record.arguments as Expression[] | undefined)?.map(expressionToAst);
+  // Legacy expression arguments are array-shaped; retain their existing map semantics.
+  const args = (record.arguments as unknown[] | undefined)?.map(expressionToAst);
   switch (type) {
     case 2:
       return { kind: 'number', value: Number(record.value), raw: String(record.value) };
@@ -21,7 +22,7 @@ function expressionToAst(expression: Expression): unknown {
     case 11:
       return { kind: 'missing' };
     case 8:
-      return { kind: 'name', name: String(record.name), sheet: record.sheet as string | undefined };
+      return { kind: 'name', name: String(record.name), sheet: record.sheet };
     case 1: {
       const row = Number(record.row ?? 0),
         col = Number(record.column ?? 0),
@@ -29,7 +30,7 @@ function expressionToAst(expression: Expression): unknown {
         colCount = Number(record.columnCount ?? 1);
       return {
         kind: 'ref',
-        sheet: record.sheet as string | undefined,
+        sheet: record.sheet,
         r1: row,
         c1: col,
         r2: row + rowCount - 1,
@@ -46,27 +47,27 @@ function expressionToAst(expression: Expression): unknown {
     }
     case 7: {
       if (record.callee) {
-        const callee = expressionToAst(record.callee as Expression);
+        const callee = expressionToAst(record.callee);
         return callee ? { kind: 'call', callee, args } : undefined;
       }
       return { kind: 'function', name: String(record.functionName ?? ''), args: args ?? [] };
     }
     case 9: {
       const operator = String(record.operator ?? '');
-      const argument = record.argument ? expressionToAst(record.argument as Expression) : undefined;
+      const argument = record.argument ? expressionToAst(record.argument) : undefined;
       if (argument && (operator === '-' || operator === '+' || operator === '@'))
         return { kind: 'unary', op: operator, operand: argument };
       if (argument && operator === '%') return { kind: 'percent', operand: argument };
       if (operator === ',') return { kind: 'union', parts: args ?? [] };
-      const left = record.left ? expressionToAst(record.left as Expression) : undefined;
-      const right = record.right ? expressionToAst(record.right as Expression) : undefined;
+      const left = record.left ? expressionToAst(record.left) : undefined;
+      const right = record.right ? expressionToAst(record.right) : undefined;
       if (!left || !right) return undefined;
       if (operator === ':') return { kind: 'range', start: left, end: right };
       if (operator === ' ') return { kind: 'intersect', left, right };
       return { kind: 'binary', op: operator, left, right };
     }
     case 10: {
-      const inner = record.argument ? expressionToAst(record.argument as Expression) : undefined;
+      const inner = record.argument ? expressionToAst(record.argument) : undefined;
       return inner ? { kind: 'paren', inner } : undefined;
     }
     default:
@@ -87,5 +88,6 @@ export function expressionToFormula(
   const engine = engineOf(context);
   if (engine) return engine.expressionToText(expression, useR1C1);
   const ast = expressionToAst(expression);
-  return ast ? astToText(ast as never, { r1c1: useR1C1 }) : '';
+  // The open-ended public payload is decoded above; cached _node values pass through unchanged.
+  return ast ? astToText(ast as AstNode, { r1c1: useR1C1 }) : '';
 }

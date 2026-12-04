@@ -22,29 +22,35 @@ export function xmatchFunction(args: Args, ctx: EvalContext): Value {
   if (matchMode !== -1 && matchMode !== 0 && matchMode !== 1 && matchMode !== 2) return error(ErrorCode.na);
   const searchMode = args.isMissing(3) ? 1 : Math.trunc(args.number(3));
   let index = -1;
-  if (matchMode === 0) {
-    if (searchMode === -1) {
-      for (let position = values.length - 1; position >= 0; position--)
-        if (exactMatch(values[position]!, lookup, false)) {
-          index = position;
-          break;
-        }
-    } else {
-      for (let position = 0; position < values.length; position++)
-        if (exactMatch(values[position]!, lookup, false)) {
-          index = position;
-          break;
-        }
-    }
-  } else if (matchMode === 2) {
-    for (let position = 0; position < values.length; position++) {
-      const candidate = values[position]!;
-      if (typeof candidate === 'string' && typeof lookup === 'string' && wildcardToRegExp(lookup).test(candidate)) {
-        index = position;
-        break;
+  switch (matchMode) {
+    case 0: {
+      if (searchMode === -1) {
+        for (let position = values.length - 1; position >= 0; position--)
+          if (exactMatch(values[position]!, lookup, false)) {
+            index = position;
+            break;
+          }
+      } else {
+        for (let position = 0; position < values.length; position++)
+          if (exactMatch(values[position]!, lookup, false)) {
+            index = position;
+            break;
+          }
       }
+      break;
     }
-  } else if (matchMode === -1) index = approximateIndex(values, lookup, 'next-smaller');
-  else index = approximateIndex(values, lookup, 'next-larger');
+    case 2: {
+      for (let position = 0; position < values.length; position++) {
+        const candidate = values[position]!;
+        if (typeof candidate === 'string' && typeof lookup === 'string' && wildcardToRegExp(lookup).test(candidate)) {
+          index = position;
+          break;
+        }
+      }
+      break;
+    }
+    case -1: index = approximateIndex(values, lookup, 'next-smaller'); break;
+    default: index = approximateIndex(values, lookup, 'next-larger');
+  }
   return index < 0 ? error(ErrorCode.na) : index + 1;
 }

@@ -15,6 +15,7 @@ export class CalcArray {
   }
   at(row: number, col: number): ScalarValue {
     const value = this.array[row]?.[col];
+    // Legacy array entries are exposed unchanged, including non-scalar payloads.
     return value === undefined ? null : (value as ScalarValue);
   }
 }

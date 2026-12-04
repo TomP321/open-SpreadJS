@@ -21,14 +21,17 @@ export function toNumbers(array: CalcArray): number[][] {
     for (let col = 0; col < array.colCount; col++) {
       const value = array.at(row, col);
       if (isError(value)) raiseError(value);
-      if (value === null) line.push(0);
-      else if (typeof value === 'number') line.push(value);
-      else if (typeof value === 'boolean') line.push(value ? 1 : 0);
-      else if (typeof value === 'string') {
-        const parsed = parseNumberText(value);
-        if (parsed === undefined) raise(ErrorCode.value);
-        line.push(parsed);
-      } else line.push(0);
+      switch (typeof value) {
+        case 'number': line.push(value); break;
+        case 'boolean': line.push(value ? 1 : 0); break;
+        case 'string': {
+          const parsed = parseNumberText(value);
+          if (parsed === undefined) raise(ErrorCode.value);
+          line.push(parsed);
+          break;
+        }
+        default: line.push(0);
+      }
     }
     result.push(line);
   }

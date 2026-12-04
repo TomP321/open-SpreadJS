@@ -11,9 +11,9 @@ export function moveRange(engine: CalcEngine,
     rowCount: number,
     colCount: number,
   ): void {
-    const dr = toRow - fromRow,
-      dc = toCol - fromCol;
-    if (!dr && !dc) return;
+    const rowDelta = toRow - fromRow,
+      columnDelta = toCol - fromCol;
+    if (!rowDelta && !columnDelta) return;
     engine.rebuildFormulas(false);
     for (const cell of engine.formulas.values()) {
       const ast = moveRefsForRange(
@@ -24,8 +24,8 @@ export function moveRange(engine: CalcEngine,
         fromCol + colCount - 1,
         toRow,
         toCol,
-        dr,
-        dc,
+        rowDelta,
+        columnDelta,
         sheet.name(),
         cell.row,
         cell.col,
@@ -54,7 +54,8 @@ export function adjustStructure(engine: CalcEngine,
     // Cells already moved in the model; rebuild so formula coordinates match.
     engine.rebuildFormulas(false);
     const sheetName = sheet.name();
-    const cross = crossStart !== undefined && crossEnd !== undefined && Number.isFinite(crossStart) ? ([crossStart, crossEnd] as [number, number]) : undefined;
+    const cross: [number, number] | undefined =
+      crossStart !== undefined && crossEnd !== undefined && Number.isFinite(crossStart) ? [crossStart, crossEnd] : undefined;
     for (const cell of engine.formulas.values()) {
       const ast = adjustRefsForStructure(
         cell.ast,

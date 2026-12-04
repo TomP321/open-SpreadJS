@@ -8,6 +8,7 @@ export function invokeLambdaValues(this: EvaluatorState, lambda: LambdaValue, va
     for (let index = 0; index < lambda.params.length; index++)
       vars.set(lambda.params[index]!.toUpperCase(), values[index] ?? null);
     const env: EvalEnvironment = { vars, parent: lambda.context };
+    // Lambda closures store the parsed body behind the shared unknown payload type.
     return this.evaluate(lambda.body as AstNode, { ...ctx, env });
   }
 
@@ -21,5 +22,6 @@ export function invokeLambda(this: EvaluatorState, lambda: LambdaValue, argNodes
       );
     }
     const env: EvalEnvironment = { vars, parent: lambda.context };
+    // Lambda closures store the parsed body behind the shared unknown payload type.
     return this.evaluate(lambda.body as AstNode, { ...ctx, env });
   }

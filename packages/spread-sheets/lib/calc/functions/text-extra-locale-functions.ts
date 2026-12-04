@@ -31,10 +31,19 @@ function thaiInteger(value: number): string {
     for (let index = digits.length - 1; index >= 0; index--) {
       const digit = Number(digits[index]!);
       if (!digit) continue;
-      if (index === 0 && digit === 1 && digits.length > 1) text += 'เอ็ด';
-      else if (index === 1 && digit === 1) text += '';
-      else if (index === 1 && digit === 2) text += 'ยี่';
-      else text += THAI_DIGITS[digit]!;
+      switch (true) {
+        case index === 0 && digit === 1 && digits.length > 1:
+          text += 'เอ็ด';
+          break;
+        case index === 1 && digit === 1:
+          text += '';
+          break;
+        case index === 1 && digit === 2:
+          text += 'ยี่';
+          break;
+        default:
+          text += THAI_DIGITS[digit]!;
+      }
       text += THAI_PLACES[index] ?? '';
     }
     return text;
