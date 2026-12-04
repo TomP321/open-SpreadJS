@@ -37,10 +37,11 @@ export function hitTestWorkbook(this: Workbook, x: number, y: number): JsonRecor
         continue;
       }
       const overlay = view.overlay.getBoundingClientRect();
-      const left = overlay.left + Number((object as { x?: () => number }).x?.() ?? NaN);
-      const top = overlay.top + Number((object as { y?: () => number }).y?.() ?? NaN);
-      const right = left + Number((object as { width?: () => number }).width?.() ?? 0);
-      const bottom = top + Number((object as { height?: () => number }).height?.() ?? 0);
+      // Optional geometry methods let plugin objects without a host provide a model rectangle.
+      const left = overlay.left + Number(object.x?.() ?? NaN);
+      const top = overlay.top + Number(object.y?.() ?? NaN);
+      const right = left + Number(object.width?.() ?? 0);
+      const bottom = top + Number(object.height?.() ?? 0);
       if (right > left && bottom > top && clientX >= left && clientX < right && clientY >= top && clientY < bottom) {
         result.floatingObjectHitInfo = { x: clientX - left, y: clientY - top, floatingObject: object };
         result.shapeHitInfo = { x: clientX - left, y: clientY - top, shape: object };
@@ -70,12 +71,18 @@ export function hitTestWorkbook(this: Workbook, x: number, y: number): JsonRecor
       if (tab.index >= 0) {
         const target = this.sheets[tab.index];
         result.tabStripHitInfo = { sheetTab: { sheetName: target?.name() ?? '', sheetIndex: tab.index }, x, y };
-      } else if (tab.index === -4 || tab.index === -1) {
-        result.tabStripHitInfo = { sheetTab: { sheetName: tab.index === -4 ? 'allSheets' : 'newSheet', sheetIndex: -1 }, x, y };
-      } else if (tab.index === -7) {
-        result.tabStripHitInfo = { resize: true, x, y };
-      } else {
-        result.tabStripHitInfo = { navButton: tab.index === -2 ? 'prevArrow' : tab.index === -3 ? 'nextArrow' : tab.index === -5 ? 'prevButton' : 'nextButton', x, y };
+        return result;
+      }
+      switch (tab.index) {
+        case -4:
+        case -1:
+          result.tabStripHitInfo = { sheetTab: { sheetName: tab.index === -4 ? 'allSheets' : 'newSheet', sheetIndex: -1 }, x, y };
+          break;
+        case -7: result.tabStripHitInfo = { resize: true, x, y }; break;
+        case -2: result.tabStripHitInfo = { navButton: 'prevArrow', x, y }; break;
+        case -3: result.tabStripHitInfo = { navButton: 'nextArrow', x, y }; break;
+        case -5: result.tabStripHitInfo = { navButton: 'prevButton', x, y }; break;
+        default: result.tabStripHitInfo = { navButton: 'nextButton', x, y };
       }
       return result;
     }

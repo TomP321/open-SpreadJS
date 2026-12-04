@@ -68,6 +68,7 @@ export class ThreadedComment {
   }
 
   fromJSON(data: JsonRecord): void {
+    // The reply decoder accepts the stored record shape without additional validation.
     this.replies = ((data.replies as JsonRecord[] | undefined) ?? []).map(deserializeReply);
     this.resolvedValue = Boolean(data.resolved);
   }

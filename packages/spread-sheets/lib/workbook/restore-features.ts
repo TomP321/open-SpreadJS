@@ -28,7 +28,7 @@ export function restoreWorkbookFeatures(this: Workbook, json: JsonRecord, option
       String(n.formula),
       Number(n.row ?? 0),
       Number(n.col ?? 0),
-      n.comment as string | undefined,
+      n.comment as string | undefined, // Preserve the stored comment without string coercion.
       Boolean(n.isReadOnly),
     );
   }

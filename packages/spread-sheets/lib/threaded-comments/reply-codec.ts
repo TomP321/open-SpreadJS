@@ -14,6 +14,7 @@ export function deserializeReply(raw: JsonRecord): IReply {
   return {
     createdAt,
     authorId: String(raw.authorId ?? ''),
+    // Stored blocks are copied without validating or dropping partial payloads.
     message: (raw.message as IContentBlock[] | undefined)?.map((block) => ({ ...block })) ?? [],
   };
 }

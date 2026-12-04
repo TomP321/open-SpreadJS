@@ -5,14 +5,14 @@ import { managerState } from './state.ts';
 export function usedThreadRange(manager: ThreadedCommentManager): { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } {
   const state = managerState(manager);
   const out: { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } = {};
-  let any = false;
+  let hasThreads = false;
   for (const [row, byCol] of state.threads) {
     for (const col of byCol.keys()) {
-      out.minRow = any ? Math.min(out.minRow!, row) : row;
-      out.minCol = any ? Math.min(out.minCol!, col) : col;
-      out.maxRow = any ? Math.max(out.maxRow!, row) : row;
-      out.maxCol = any ? Math.max(out.maxCol!, col) : col;
-      any = true;
+      out.minRow = hasThreads ? Math.min(out.minRow!, row) : row;
+      out.minCol = hasThreads ? Math.min(out.minCol!, col) : col;
+      out.maxRow = hasThreads ? Math.max(out.maxRow!, row) : row;
+      out.maxCol = hasThreads ? Math.max(out.maxCol!, col) : col;
+      hasThreads = true;
     }
   }
   return out;

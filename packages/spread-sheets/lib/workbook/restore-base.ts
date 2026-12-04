@@ -28,6 +28,7 @@ export function resetWorkbookFromJSON(this: Workbook, json: JsonRecord): void {
   state._defaultThemes = {};
   if (json.defaultPivotTableStyle && typeof json.defaultPivotTableStyle === 'object') {
     const theme = new PivotTableTheme();
+    // The serialized style object is passed through to its own decoder.
     theme.fromJSON(json.defaultPivotTableStyle as Record<string, unknown>);
     state._defaultThemes.pivot = theme;
   } else if (typeof json.defaultPivotTableStyle === 'string') {
@@ -36,11 +37,13 @@ export function resetWorkbookFromJSON(this: Workbook, json: JsonRecord): void {
   }
   if (json.defaultSlicerStyle && typeof json.defaultSlicerStyle === 'object') {
     const style = new SlicerStyle();
+    // The serialized style object is passed through to its own decoder.
     style.fromJSON(json.defaultSlicerStyle as Record<string, unknown>);
     state._defaultThemes.slicer = style;
   }
   if (json.defaultTimelineStyle && typeof json.defaultTimelineStyle === 'object') {
     const style = new TimelineStyle();
+    // The serialized style object is passed through to its own decoder.
     style.fromJSON(json.defaultTimelineStyle as Record<string, unknown>);
     state._defaultThemes.timeline = style;
   }

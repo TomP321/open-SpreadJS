@@ -23,13 +23,13 @@ function mentionDisplayName(userId: string): string {
 }
 
 /** Loose view of a serialized block: every field is optional until validated. */
-type ContentBlockSource = {
+interface ContentBlockSource {
   type?: number;
   value?: unknown;
   userId?: unknown;
   href?: unknown;
   text?: unknown;
-};
+}
 
 /**
  * Clones a content block keeping only the fields valid for its type
@@ -49,13 +49,13 @@ export function cloneContentBlock(block: IContentBlock): IContentBlock {
     case ContentType.mention:
       return src.userId !== undefined
         ? { type: ContentType.mention, userId: String(src.userId) }
-        : { type: ContentType.mention } as IContentBlock;
+        : { type: ContentType.mention } as IContentBlock; // Partial legacy block omits the required userId.
     case ContentType.link: {
       const out: Partial<ILinkBlock> & { type: ContentType.link } = { type: ContentType.link };
       if (src.href !== undefined) out.href = String(src.href);
       if (src.text !== undefined) out.text = String(src.text);
-      return out as IContentBlock;
+      return out as IContentBlock; // Legacy links can lack href or text; preserve that shape.
     }
-    default: return { type: kind as ContentType } as IContentBlock; // unknown kind: shape preserved
+    default: return { type: kind as ContentType } as IContentBlock; // Preserve numeric unknown kinds and absent payloads from legacy data.
   }
 }

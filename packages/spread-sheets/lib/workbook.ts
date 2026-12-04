@@ -10,7 +10,7 @@ import { WorkbookRenderer } from './rendering.ts';
 import { instanceProperties, notImplemented } from './not-implemented.ts';
 import { clone, NameInfo, Style } from './primitives.ts';
 import { EventHub, type EventHandler, type EventInfo } from './events.ts';
-import { CommandManager, UndoManager, type Command } from './commands.ts';
+import { CommandManager, UndoManager } from './commands.ts';
 import { commandConstants } from './command-constants.ts';
 import { printWorkbook } from './print-doc.ts';
 import { saveWorkbookPdf, type SavePdfOptions } from './pdf/export.ts';
@@ -183,7 +183,7 @@ export class Workbook {
     // workbook level so `commandManager().execute({ cmd })` works headless;
     // the interactive view re-registers the names it owns (navigation, Delete,
     // Ctrl+Z, ...) when a renderer is attached.
-    for (const [name, command] of Object.entries(commandConstants)) this.manager.register(name, command as Command);
+    for (const [name, command] of Object.entries(commandConstants)) this.manager.register(name, command);
     for (const [name, command] of Object.entries(tableSheetCommands)) this.manager.register(name, command);
     this.setSheetCount(sheetCount);
     this.events.unbindAll();
@@ -270,6 +270,7 @@ export class Workbook {
   }
   /** Searches every sheet the condition allows, in workbook order. */
   search(searchCondition: SearchCondition): SearchResult {
+    // Null input returns null at runtime despite the public non-null SearchResult signature.
     if (searchCondition === undefined || searchCondition === null) return null as unknown as SearchResult;
     return searchWorkbook(this, searchCondition);
   }
@@ -664,7 +665,7 @@ export class Workbook {
    * behaves like Automatic; leaving Manual does not recalculate by itself.
    */
   private applyCalculationMode(): void {
-    this.calc?.setManual((this.options as JsonRecord).calculationMode === 1);
+    this.calc?.setManual(this.options.calculationMode === 1);
   }
   suspendCalcService(_ignoreDirty = false): void {
     this.batch.calc++;
@@ -751,10 +752,8 @@ export class Workbook {
      * the (persistent) view interaction, so the load must drop it explicitly — BEFORE
      * the teardown below (a repaint triggered while the sheets are already detached
      * reads `getActiveRowIndex` off the dead active sheet). */
-    (this as unknown as { _renderer?: () => { interaction?: { _clearClipboard?: () => void; _abandonEditing?: () => void } } | undefined })
-      ._renderer?.()?.interaction?._abandonEditing?.();
-    (this as unknown as { _renderer?: () => { interaction?: { _clearClipboard?: () => void } } | undefined })
-      ._renderer?.()?.interaction?._clearClipboard?.();
+    this._renderer?.()?.interaction?._abandonEditing?.();
+    this._renderer?.()?.interaction?._clearClipboard?.();
     try {
       resetWorkbookFromJSON.call(this, json);
       const importedViewSorts = new WeakMap<View, unknown[]>();
@@ -770,6 +769,7 @@ export class Workbook {
         }
         for (const rawView of list(settings.views)) {
           const viewSettings = object(rawView);
+          // View columns are imported verbatim from the serialized array.
           const view = table.addView(String(viewSettings.name), list(viewSettings.columns) as Record<string, unknown>[]);
           await view.fetch();
           if (Array.isArray(viewSettings.sortInfo)) importedViewSorts.set(view, viewSettings.sortInfo);
@@ -777,6 +777,7 @@ export class Workbook {
             groups: Array.isArray(viewSettings.groupInfo) ? viewSettings.groupInfo : undefined,
             pinnedRows: Array.isArray(viewSettings.pinnedRows) ? viewSettings.pinnedRows : undefined,
             pinnedColumns: Array.isArray(viewSettings.pinnedColumns) ? viewSettings.pinnedColumns : undefined,
+            // Keep incoming filter records intact, including condition-only entries.
             filters: Array.isArray(viewSettings.filterInfo) ? viewSettings.filterInfo as { field: string; value: unknown }[] : undefined,
           });
         }
@@ -788,7 +789,7 @@ export class Workbook {
       // Pivot slicers restore their binding/selection from this section once
       // the pivot tables themselves have been rebuilt (see _restorePivotTables).
       this._pendingPivotSlicerCaches =
-        Array.isArray(json.slicerCaches) ? json.slicerCaches as unknown[] : [];
+        Array.isArray(json.slicerCaches) ? json.slicerCaches : [];
       for (const { name, raw, table } of sheetEntries) {
         const settings = sheetSettingsFromJSON(raw, options);
         const sheet = table ? new TableSheet(name) : new Worksheet(name);
@@ -812,6 +813,7 @@ export class Workbook {
       // formula bar / status bar immediately show the NEW sheet state (bar text 'old', status
       // Ready). The load announces no public events, so the host UI learns through this hook —
       // the Designer installs `workbookReloaded` and re-renders.
+      // The Designer adds this optional hook dynamically, outside the public Workbook type.
       (this as unknown as { _hooks?: { workbookReloaded?: () => void } })._hooks?.workbookReloaded?.();
     }
   }

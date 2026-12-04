@@ -6,13 +6,16 @@ import { threadState } from './state.ts';
 export function addReply(thread: ThreadedComment, reply?: Partial<IReply> | string): IReply | null {
   const state = threadState(thread);
   const manager = thread._manager;
-  const full: IReply = typeof reply === 'string' || reply === undefined
-    ? { message: textToBlocks(typeof reply === 'string' ? reply : ''), createdAt: new Date(), authorId: manager?._currentUser() ?? '' }
-    : {
+  let full: IReply;
+  if (typeof reply === 'string' || reply === undefined) {
+    full = { message: textToBlocks(typeof reply === 'string' ? reply : ''), createdAt: new Date(), authorId: manager?._currentUser() ?? '' };
+  } else {
+    full = {
       message: reply.message ?? [],
       createdAt: reply.createdAt instanceof Date ? reply.createdAt : new Date(),
       authorId: reply.authorId ?? manager?._currentUser() ?? '',
     };
+  }
   if (manager) {
     const args = manager._changingArgs(thread, 'reply', state.replies.length, full, undefined);
     manager._fireChanging(args);

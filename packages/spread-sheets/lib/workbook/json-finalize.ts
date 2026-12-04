@@ -3,6 +3,7 @@ import { designerSerializationMode } from '../serialization-mode.ts';
 import type { Workbook } from '../workbook.ts';
 
 export function finalizeWorkbookJSON(this: Workbook, result: JsonRecord, doneTables: Set<object>): JsonRecord {
+  // A record root remains a record after shared-tree serialization.
   const serialized = serializeValueShared(result, doneTables) as JsonRecord;
   // The trial keeps both scenario keys on every workbook JSON (probe
   // f40sc7-fresh2: `scenarios` present with an undefined value until the
@@ -21,9 +22,9 @@ export function finalizeWorkbookJSON(this: Workbook, result: JsonRecord, doneTab
       serialized.dataManager = { queries: null, relationships: [], tables: [] };
     else if (!Object.hasOwn(serialized.dataManager, 'queries'))
       serialized.dataManager = { queries: null, ...serialized.dataManager };
-    const sai = serialized.scenarioAdditionalInfo as JsonRecord | undefined;
-    if (sai && typeof sai === 'object' && !Object.hasOwn(sai, 'activeScenario'))
-      serialized.scenarioAdditionalInfo = { activeScenario: null, ...sai };
+    const scenarioInfo = serialized.scenarioAdditionalInfo;
+    if (scenarioInfo && typeof scenarioInfo === 'object' && !Object.hasOwn(scenarioInfo, 'activeScenario'))
+      serialized.scenarioAdditionalInfo = { activeScenario: null, ...scenarioInfo };
   }
   return serialized;
 }

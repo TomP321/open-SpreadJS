@@ -11,6 +11,7 @@ export function restoreTableFilters(sheet: TableSheet, settings: JsonRecord, add
   // it — probe .probe/hier-probe3.json cases I/J/M).
   let filtersRestored = false;
   if (Array.isArray(addition.filters) && addition.filters.length) {
+    // Stored filter descriptors are accepted verbatim by the table-sheet filter API.
     sheet.filter(addition.filters as Parameters<TableSheet['filter']>[0]);
     filtersRestored = true;
   } else if (extras?.filters?.length) {
@@ -25,14 +26,16 @@ export function restoreTableFilters(sheet: TableSheet, settings: JsonRecord, add
     }
   }
   if (!filtersRestored && view) {
+    // No-index getColumn returns the whole view column array.
     const columns = view.getColumn() as Record<string, unknown>[];
     const rowFilter = object(settings.rowFilter ?? addition.rowFilter);
     const filters = list(rowFilter.filterItemMap).flatMap((item): {
-      field: string; values?: { value: unknown; type?: string }[]; condition?: Record<string, unknown>; paths?: unknown[];
+      field: string; values?: { value: unknown; type?: string }[]; condition?: unknown; paths?: unknown[];
     }[] => {
       const entry = object(item);
       const column = columns[Number(entry.index) - sheet._groupColumnCount()];
       const field = column?.value ?? column?.name;
+      // Each serialized filter condition is a record; keep raw descriptors for restoration.
       const conditions = list(entry.conditions) as Record<string, unknown>[];
       if (typeof field !== 'string') return [];
       const values = conditions
@@ -47,13 +50,14 @@ export function restoreTableFilters(sheet: TableSheet, settings: JsonRecord, add
         // Compiled conditions (from our filter UI) serialize via Condition.toJSON
         // and reload through Condition.fromJSON; plain descriptors stay as-is.
         if (condition.conType !== undefined || condition.item1 !== undefined || condition.item2 !== undefined)
-          return [{ field, condition: Condition.fromJSON(condition) as never }];
-        return [{ field, condition: condition as never }];
+          return [{ field, condition: Condition.fromJSON(condition) }];
+        return [{ field, condition: condition }];
       }
-      const paths = entry.paths as unknown[] | undefined;
+      const paths: unknown = entry.paths;
       if (Array.isArray(paths) && paths.length) return [{ field, paths }];
       return [];
     });
+    // Path descriptors come from SSJSON and are not narrowed by the legacy array check.
     if (filters.length) sheet.filter(filters as Parameters<TableSheet['filter']>[0]);
   }
   return filtersRestored;

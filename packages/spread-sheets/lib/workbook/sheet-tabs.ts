@@ -9,8 +9,12 @@ import { isTabSheet } from './tab-kind.ts';
 export function insertSheetTab(this: Workbook, index: number, name: string, type: number): Worksheet {
   const state = workbookState(this);
   if (type !== 0 && type !== 1 && type !== 3) throw new Error(`NotImplemented: SheetType ${type}`);
-  const sheet = type === 3 ? new ReportSheet(name, state.dataManagerInstance)
-    : type === 1 ? new GanttSheet(name) : new TableSheet(name);
+  let sheet: Worksheet;
+  switch (type) {
+    case 3: sheet = new ReportSheet(name, state.dataManagerInstance); break;
+    case 1: sheet = new GanttSheet(name); break;
+    default: sheet = new TableSheet(name);
+  }
   const tabs = state.tabSheets();
   const at = index >= 0 && index < tabs.length ? this.sheets.indexOf(tabs[index]!) : this.sheets.length;
   // The trial does not fire workbook events when a sheet tab is added.
@@ -27,9 +31,10 @@ export function insertSheetTab(this: Workbook, index: number, name: string, type
 export function activateSheetTab(this: Workbook, indexOrName: number | string): void {
   const state = workbookState(this);
   const tabs = state.tabSheets();
-  const tab = typeof indexOrName === 'number'
-    ? indexOrName >= 0 && indexOrName < tabs.length ? tabs[indexOrName] : undefined
-    : tabs.find((sheet) => sheet.name().toLowerCase() === String(indexOrName).toLowerCase());
+  let tab: Worksheet | undefined;
+  if (typeof indexOrName === 'number')
+    tab = indexOrName >= 0 && indexOrName < tabs.length ? tabs[indexOrName] : undefined;
+  else tab = tabs.find((sheet) => sheet.name().toLowerCase() === String(indexOrName).toLowerCase());
   if (!tab) return;
   const index = this.sheets.indexOf(tab);
   if (index === state.active) return;
@@ -59,9 +64,10 @@ export function clearWorkbookSheetTabs(this: Workbook): void {
 export function removeWorkbookSheetTab(this: Workbook, indexOrName: number | string): void {
   const state = workbookState(this);
   const tabs = state.tabSheets();
-  const tab = typeof indexOrName === 'number'
-    ? indexOrName >= 0 && indexOrName < tabs.length ? tabs[indexOrName] : undefined
-    : tabs.find((sheet) => sheet.name().toLowerCase() === String(indexOrName).toLowerCase());
+  let tab: Worksheet | undefined;
+  if (typeof indexOrName === 'number')
+    tab = indexOrName >= 0 && indexOrName < tabs.length ? tabs[indexOrName] : undefined;
+  else tab = tabs.find((sheet) => sheet.name().toLowerCase() === String(indexOrName).toLowerCase());
   // The trial rejects both an unknown index and an unknown name the same way.
   if (!tab) throw new Error('Index is out of range!');
   this.removeSheet(this.sheets.indexOf(tab));

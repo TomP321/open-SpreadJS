@@ -1,6 +1,6 @@
 import { Events } from '../events.ts';
 import type { JsonRecord } from '../serialization.ts';
-import { ContentType, type IContentBlock, type IMentionBlock } from './types.ts';
+import { ContentType, type IContentBlock } from './types.ts';
 import type { ThreadedComment } from './thread.ts';
 import type { ThreadedCommentManager } from './manager.ts';
 import { managerState } from './state.ts';
@@ -35,7 +35,7 @@ export function cellArgs(manager: ThreadedCommentManager, row: number, col: numb
 
 export function notifyMentions(manager: ThreadedCommentManager, blocks: IContentBlock[], thread: ThreadedComment): void {
   const state = managerState(manager);
-  const mentions = (blocks ?? []).filter((block) => block.type === ContentType.mention).map((block) => (block as IMentionBlock).userId);
+  const mentions = (blocks ?? []).filter((block) => block.type === ContentType.mention).map((block) => block.userId);
   if (!mentions.length) return;
   const sheet = state.sheet;
   if (!sheet) return;

@@ -15,11 +15,11 @@ export interface CellChange {
 export function diffSnapshots(before: Map<string, CellData>, after: Map<string, CellData>): CellChange[] {
   const changes: CellChange[] = [];
   for (const key of new Set([...before.keys(), ...after.keys()])) {
-    const b = before.get(key), a = after.get(key);
-    if (encodeCell(b) === encodeCell(a)) continue;
+    const previousCell = before.get(key), nextCell = after.get(key);
+    if (encodeCell(previousCell) === encodeCell(nextCell)) continue;
     const comma = key.indexOf(',');
     const row = Number(key.slice(0, comma)), col = Number(key.slice(comma + 1));
-    changes.push({ row, col, ...(b ? { before: b } : {}), ...(a ? { after: a } : {})});
+    changes.push({ row, col, ...(previousCell ? { before: previousCell } : {}), ...(nextCell ? { after: nextCell } : {})});
   }
   return changes;
 }

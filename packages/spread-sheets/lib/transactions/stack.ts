@@ -48,7 +48,7 @@ export function endTransaction(context: Workbook, _options: CommandOptions): voi
     const sheet = context.getSheetFromName(name);
     if (!sheet) continue;
     const changes = diffSnapshots(before, snapshotCells(sheet));
-    (frame.options as Record<string, unknown>)[`changes${name}`] = changes;
+    frame.options[`changes${name}`] = changes;
   }
 }
 
@@ -57,6 +57,7 @@ export function undoTransaction(context: Workbook, options: CommandOptions): voi
     if (!key.startsWith('changes')) continue;
     const sheet = context.getSheetFromName(key.slice('changes'.length));
     if (!sheet) continue;
+    // Undo options carry the cell-change records captured by endTransaction.
     const changes = options[key] as CellChange[];
     if (!Array.isArray(changes)) continue;
     for (const change of changes) restoreCell(sheet, change, true);

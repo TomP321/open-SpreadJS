@@ -1,4 +1,3 @@
-import type { Worksheet } from '../worksheet.ts';
 import { serializedSparklineExs } from '../features/sparkline-ex.ts';
 import { styleToJSON, type JsonRecord } from '../serialization.ts';
 import { designerSerializationMode } from '../serialization-mode.ts';
@@ -32,14 +31,14 @@ export function serializeWorkbookFeatures(this: Workbook, result: JsonRecord, op
   if (tabStyles) result.sheetTabStylesMap = tabStyles;
   const pivotCaches: Record<string, unknown> = {};
   for (const sheet of this.sheets)
-    for (const table of (sheet as Partial<Worksheet>).pivotTables?._list() ?? []) {
+    for (const table of sheet.pivotTables?._list() ?? []) {
       const cache = table._cacheJSON();
       pivotCaches[String(cache.cacheId)] = cache;
     }
   if (Object.keys(pivotCaches).length || designerSerializationMode()) result.pivotCaches = pivotCaches;
   const slicerCaches: unknown[] = [];
   for (const sheet of this.sheets)
-    slicerCaches.push(...(sheet as Partial<Worksheet>).slicers?._toPivotCachesJSON?.() ?? []);
+    slicerCaches.push(...sheet.slicers?._toPivotCachesJSON?.() ?? []);
   if (slicerCaches.length) result.slicerCaches = slicerCaches;
   const sparklineExs = serializedSparklineExs(this);
   result.sparklineExs = sparklineExs.length ? sparklineExs : undefined;

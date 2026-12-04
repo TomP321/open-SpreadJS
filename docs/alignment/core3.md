@@ -221,7 +221,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `touch.ts` | 13 | diviso |
 | `touch/strip.ts` | 133 | eccezione motivata |
 | `transactions.ts` | 31 | diviso |
-| `workbook.ts` | 837 | eccezione motivata |
+| `workbook.ts` | 839 | eccezione motivata |
 | `worksheet.ts` | 1386 | eccezione motivata |
 
 ## Tranche STD-09
@@ -347,6 +347,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm run lint`: exit 0.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su threaded-comments e transactions, eventualmente con workbook o worksheet entro una tranche coerente. Restano questi quattro gruppi di file del perimetro core3; nessuna nuova richiesta al supervisore.
+
+- [x] 9 – commenti threaded, transazioni e workbook: `threaded-comments.ts`, `transactions.ts`, `workbook.ts` e cartelle omonime (53 moduli, 2.966 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto interni; conservare firme, ordine di valutazione, coercizioni, serializzazione, hit-testing e identità dello stato. Baseline STD-09 tranche 8: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+  - Esito: 53 moduli esaminati, 26 sorgenti modificati; da 2.966 a 3.028 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 107 → 74 (residui motivati localmente: record SSJSON permissivi, tipi pubblici non corrispondenti ai valori null/undefined runtime, adattatori di stato e hook dinamici), ternari annidati complessivi 12 → 0, catene if/else con più di tre rami 1 → 0, alias oggetto interni 1 → 0. Esplicitati i rami per date e navigazione dei commenti, inserimento/attivazione dei tab, hit-test e ripristino degli ordinamenti; eliminati cast ridondanti e cast a never per righe, callback e condizioni; nomi locali più parlanti per intervallo commenti, diff celle e metadati.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri invariati in tutti i 53 moduli. Conservati coercizioni, ordine degli eventi, valutazione dei fallback, identità dei record e dello stato; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog necessaria (nessun cambio visibile al consumer). Inventario STD-07 aggiornato: workbook.ts 839 righe (eccezione preesistente), threaded-comments/manager.ts 102 invariato; gli altri moduli della tranche ≤93 righe.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche i due controlli preliminari).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su worksheet.ts e worksheet/ (1.529 righe), ultimo gruppo residuo; nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

@@ -35,9 +35,9 @@ export function workbookJSONBase(this: Workbook, options: SerializationOptions):
   /* TASK 75: the trial serialises the whole focusCell record (including its default
    * colour) once focus-cell mode is set; the generic defaults-diff would drop the
    * colour. The record itself only exists after the Focus Cell command ran. */
-  const focusCell = (this.options as JsonRecord).focusCell as JsonRecord | undefined;
+  const focusCell = this.options.focusCell;
   if (focusCell && typeof focusCell === 'object' && !Array.isArray(focusCell)) {
-    const merged: JsonRecord = { ...((workbookDefaults as JsonRecord).focusCell as JsonRecord | undefined), ...clone(focusCell) };
+    const merged: JsonRecord = { ...workbookDefaults.focusCell, ...clone(focusCell) };
     if (merged.enabled !== false) result.focusCell = merged;
   }
   result.customList = clone(this.options.customList);

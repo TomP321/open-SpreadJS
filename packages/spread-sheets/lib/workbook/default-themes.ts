@@ -6,11 +6,13 @@ import { workbookState } from './state.ts';
 
 /** Finds the built-in slicer/timeline style whose registered name matches (case-insensitive). */
 function findBuiltInSlicerStyle<T extends SlicerStyle>(catalogue: unknown, name: string): T | undefined {
+  // Style factories are installed dynamically as named catalogue members.
   const holder = catalogue as Record<string, unknown>;
   const key = String(name).toLowerCase();
   for (const entry of Object.keys(holder)) {
     const factory = holder[entry];
     if (typeof factory !== 'function' || entry === 'constructor') continue;
+    // Known catalogue factories return the style subtype chosen by the caller.
     const style = (factory as () => T).call(catalogue);
     if (style && String(style.name?.() ?? '').toLowerCase() === key) return style;
   }

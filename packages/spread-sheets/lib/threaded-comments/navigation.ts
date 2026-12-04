@@ -11,7 +11,9 @@ function moveThreadSelection(sheet: Worksheet, direction: 1 | -1): boolean {
     found = -1;
     for (let i = cells.length - 1; i >= 0; i--) if (cells[i][0] < activeRow || (cells[i][0] === activeRow && cells[i][1] < activeCol)) { found = i; break; }
   }
-  const target = found >= 0 ? cells[found] : cells[direction === 1 ? 0 : cells.length - 1];
+  let target: [number, number];
+  if (found >= 0) target = cells[found];
+  else target = cells[direction === 1 ? 0 : cells.length - 1];
   sheet.setSelection(target[0], target[1], 1, 1);
   return true;
 }

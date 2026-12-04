@@ -19,9 +19,11 @@ export function registerWorkbookSparkline(this: Workbook, sparklineEx: Sparkline
     evaluate: (...args: unknown[]) => {
       const value = fn.evaluate(...args);
       if (value instanceof SparklineExValue || value instanceof BarcodeExValue) return value;
+      // Extension functions may return opaque object payloads; keep them intact.
       return new SparklineExValue(name, (value && typeof value === 'object' ? value : { value }) as Record<string, unknown>);
     },
   };
+  // Literal keys name the optional capability hooks transferred from the source function.
   for (const flag of ['acceptsArray', 'acceptsReference', 'acceptsError', 'acceptsMissingArgument', 'isBranch', 'isContextSensitive', 'isVolatile', 'findTestArgument', 'findBranchArgument'] as const) {
     const source = (asRecord(fn))[flag];
     if (typeof source === 'function') (asRecord(registered))[flag] = source.bind(fn);
