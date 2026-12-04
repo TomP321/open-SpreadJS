@@ -3,6 +3,7 @@ import { useState, type CSSProperties, type FC } from 'react';
 import { useDesigner } from './store.ts';
 import { resolveText } from './resolve.ts';
 import { confirmNewWorkbook } from './designer-file.ts';
+import { useFileMenuText } from './backstage/useFileMenuText.ts';
 import { BackstageNavigation } from './backstage/BackstageNavigation.tsx';
 import { BigAction } from './backstage/BigAction.tsx';
 import { OpenPage } from './backstage/OpenPage.tsx';
@@ -16,7 +17,7 @@ export const Backstage: FC = () => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const [category, setCategory] = useState('New');
-  const label = (key: string): string => resolveText(`\${res.fileMenu.${key.toLowerCase()}}`, d.resources) || key;
+  const label = useFileMenuText();
 
   // The legacy host font rule also applies to nested Ant Design inputs and buttons.
   const surfaceStyle: CSSProperties & { '--designer-font': string } = {
@@ -32,7 +33,7 @@ export const Backstage: FC = () => {
     <Flex className="gc-designer-panel gc-designer-backstage" role="dialog"
       aria-label={resolveText('${res.ribbon.commands.fileMenuPanel}', d.resources) || 'File'}
       style={surfaceStyle}>
-      <BackstageNavigation category={category} onChange={setCategory} label={label} />
+      <BackstageNavigation category={category} onChange={setCategory} />
       <Flex className="gc-designer-backstage-content" vertical gap="middle"
         style={{ padding: token.paddingLG }}>
         <Typography.Title level={2}>{label(category)}</Typography.Title>

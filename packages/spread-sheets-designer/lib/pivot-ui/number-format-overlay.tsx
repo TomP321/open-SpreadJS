@@ -1,10 +1,11 @@
 import { Modal } from 'antd';
 import { type FC, useState } from 'react';
-import type { DesignerApi, DialogData } from '../designer-api.ts';
+import type { DialogData } from '../designer-api.ts';
 import { FormatDialogContent } from '../dialogs/FormatDialog.tsx';
 import { localizeFormatInput, numberFormatterFor } from '../dialogs/number-format.ts';
 import { T } from '../dialogs/t.ts';
 import { resolveText } from '../resolve.ts';
+import { useDesigner } from '../store.ts';
 
 function numberFormatFromData(data: DialogData, gc?: unknown): string {
   const category = String(data.category ?? 'General');
@@ -20,13 +21,13 @@ function numberFormatFromData(data: DialogData, gc?: unknown): string {
 
 
 export interface FormatCellsOverlayProps {
-  designer: DesignerApi;
   initial: DialogData;
   onOk: (formatter: string) => void;
   onCancel: () => void;
 }
 
-export const FormatCellsOverlay: FC<FormatCellsOverlayProps> = ({ designer, initial, onOk, onCancel }) => {
+export const FormatCellsOverlay: FC<FormatCellsOverlayProps> = ({ initial, onOk, onCancel }) => {
+  const designer = useDesigner();
   const [data, setData] = useState(initial);
   const update = (path: string | undefined, value: unknown): void =>
     setData((prev) => path ? { ...prev, [path]: value } : prev);

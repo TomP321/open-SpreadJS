@@ -2,6 +2,7 @@ import { Flex, Tabs, Typography } from 'antd';
 import { type FC, useState } from 'react';
 import { SUBTOTAL_ITEMS } from '../pivot-designer.ts';
 import { T } from '../dialogs/t.ts';
+import { DesignerContext } from '../store.ts';
 import { PivotDialogHeader } from './field-header.tsx';
 import { PivotFieldFooter } from './field-footer.tsx';
 import { PivotOptionList } from './pivot-option-list.tsx';
@@ -18,18 +19,21 @@ export const ValueFieldSettingsBody: FC<PivotBodyProps> = ({ designer, data, upd
     <PivotOptionList label={T('summarizeValuesFieldBy', 'Summarize values field by')}
       options={SUBTOTAL_ITEMS.map((item) => ({ label: T(item.labelKey, item.text), selected: Number(data.subtotal ?? 8) === item.value, onSelect: () => update('subtotal', item.value) }))} />
   </Flex>;
-  return <Flex vertical gap="small">
-    <PivotDialogHeader data={data} update={update} />
-    <Tabs size="small" destroyOnHidden activeKey={String(data.__tab ?? 'summarize')} onChange={(key) => update('__tab', key)}
-      items={[
-        { key: 'summarize', label: T('summarizeValuesBy', 'Summarize Values By'), children: summarize },
-        { key: 'values', label: T('showValueAs', 'Show Value As'), children: <ValueAs designer={designer} data={data} update={update} /> },
-      ]} />
-    <PivotFieldFooter label={T('numberFormat', 'Number Format')} onFormat={() => setFormatOpen(true)}
-      onConfirm={(ok) => designer.closeDialog(String(designer.dialog?.name ?? 'pivotValueFieldSettingsDialogTemplate'), ok)} />
-    {formatOpen && <FormatCellsOverlay designer={designer}
-      initial={format ? { category: 'Custom', formatCode: format } : { category: 'General' }}
-      onOk={(formatter) => { update('format', formatter === 'General' ? '' : formatter); setFormatOpen(false); }}
-      onCancel={() => setFormatOpen(false)} />}
-  </Flex>;
+  // Keep the dialog entry usable on its own while descendants consume the same Designer context.
+  return <DesignerContext.Provider value={designer}>
+    <Flex vertical gap="small">
+      <PivotDialogHeader data={data} update={update} />
+      <Tabs size="small" destroyOnHidden activeKey={String(data.__tab ?? 'summarize')} onChange={(key) => update('__tab', key)}
+        items={[
+          { key: 'summarize', label: T('summarizeValuesBy', 'Summarize Values By'), children: summarize },
+          { key: 'values', label: T('showValueAs', 'Show Value As'), children: <ValueAs data={data} update={update} /> },
+        ]} />
+      <PivotFieldFooter label={T('numberFormat', 'Number Format')} onFormat={() => setFormatOpen(true)}
+        onConfirm={(ok) => designer.closeDialog(String(designer.dialog?.name ?? 'pivotValueFieldSettingsDialogTemplate'), ok)} />
+      {formatOpen && <FormatCellsOverlay
+        initial={format ? { category: 'Custom', formatCode: format } : { category: 'General' }}
+        onOk={(formatter) => { update('format', formatter === 'General' ? '' : formatter); setFormatOpen(false); }}
+        onCancel={() => setFormatOpen(false)} />}
+    </Flex>
+  </DesignerContext.Provider>;
 };

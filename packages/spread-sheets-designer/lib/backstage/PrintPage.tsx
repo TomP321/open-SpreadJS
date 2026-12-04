@@ -2,7 +2,7 @@ import { Button, Flex, Typography, theme } from 'antd';
 import { useState, type FC } from 'react';
 import { useDesigner } from '../store.ts';
 import { DesignerIcon } from '../icons.tsx';
-import { printInfoOf } from '../core-internals.ts';
+import { readPrintSettings } from './print-settings-model.ts';
 import { showPageSetup } from '../designer-print.ts';
 import { BigAction } from './BigAction.tsx';
 import { NumberSpin } from './NumberSpin.tsx';
@@ -21,13 +21,7 @@ export const PrintPage: FC<BackstagePageProps> = ({ active }) => {
   const [printTo, setPrintTo] = useState('');
   const [printTick, setPrintTick] = useState(0);
   if (!active) return null;
-  const sheet = d.getWorkbook().getActiveSheet();
-  const pi = printInfoOf(sheet);
-  // GC.Spread.Sheets.Print.PrintPageOrientation: portrait = 1, landscape = 2.
-  const PO = d.gc.Spread.Sheets.Print.PrintPageOrientation;
-  const orientationLabel = Number(pi.orientation()) === Number(PO.landscape) ? 'landscape' : 'portrait';
-  const paperKind = pi.paperSize().kind();
-  const scaling = pi.fitPagesWide() > 0 || pi.fitPagesTall() > 0 ? 'fit' : 'none';
+  const { orientationLabel, paperKind, scaling } = readPrintSettings(d);
 
   const runPrint = (): void => {
     const wb = d.getWorkbook();

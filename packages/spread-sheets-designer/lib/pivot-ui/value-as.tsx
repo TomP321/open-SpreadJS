@@ -3,9 +3,11 @@ import type { FC } from 'react';
 import { SHOW_DATA_AS_ITEMS } from '../pivot-designer.ts';
 import { T } from '../dialogs/t.ts';
 import { PivotOptionList } from './pivot-option-list.tsx';
-import type { PivotBodyProps } from './types.ts';
+import { useDesigner } from '../store.ts';
+import type { PivotDataProps } from './types.ts';
 
-export const ValueAs: FC<PivotBodyProps> = ({ designer, data, update }) => {
+export const ValueAs: FC<PivotDataProps> = ({ data, update }) => {
+  const designer = useDesigner();
   const pivot = designer.activePivot();
   const showDataAs = Number(data.showDataAs ?? 0);
   const needsBase = showDataAs >= 4 && showDataAs <= 13;

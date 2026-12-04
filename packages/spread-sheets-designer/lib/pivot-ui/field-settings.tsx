@@ -2,6 +2,7 @@ import { Checkbox, Flex, Radio, Tabs, Typography } from 'antd';
 import { type FC, useState } from 'react';
 import { SUBTOTAL_ITEMS } from '../pivot-designer.ts';
 import { T } from '../dialogs/t.ts';
+import { DesignerContext } from '../store.ts';
 import { PivotDialogHeader } from './field-header.tsx';
 import { PivotFieldFooter } from './field-footer.tsx';
 import { PivotOptionList } from './pivot-option-list.tsx';
@@ -34,18 +35,21 @@ export const FieldSettingsBody: FC<PivotBodyProps> = ({ designer, data, update }
     <Checkbox className="gc-template-checkbox" checked={!!data.showNoData} onChange={(event) => update('showNoData', event.target.checked)}>{T('showItemsWithNoData', 'Show items with no data')}</Checkbox>
     <Checkbox className="gc-template-checkbox" checked={subtotals === 'top'} onChange={() => update('subtotals', subtotals === 'top' ? 'automatic' : 'top')}>{T('displaySubtotalsAtTheTopOfEachGroup', 'Display subtotals at the top of each group')}</Checkbox>
   </Flex>;
-  return <Flex vertical gap="small">
-    <PivotDialogHeader data={data} update={update} />
-    <Tabs size="small" destroyOnHidden activeKey={String(data.__tab ?? 'subtotals')} onChange={(key) => update('__tab', key)}
-      items={[
-        { key: 'subtotals', label: T('subtotals', 'Subtotals'), children: subtotalPanel },
-        { key: 'layout', label: T('layoutAmpPrint', 'Layout & Print'), children: layoutPanel },
-      ]} />
-    <PivotFieldFooter label={T('labelFormat', 'Label Format')} onFormat={() => setFormatOpen(true)}
-      onConfirm={(ok) => designer.closeDialog(String(designer.dialog?.name ?? 'pivotFieldSettingsDialogTemplate'), ok)} />
-    {formatOpen && <FormatCellsOverlay designer={designer}
-      initial={format ? { category: 'Custom', formatCode: format } : { category: 'General' }}
-      onOk={(formatter) => { update('format', formatter === 'General' ? '' : formatter); setFormatOpen(false); }}
-      onCancel={() => setFormatOpen(false)} />}
-  </Flex>;
+  // Keep the dialog entry usable on its own while descendants consume the same Designer context.
+  return <DesignerContext.Provider value={designer}>
+    <Flex vertical gap="small">
+      <PivotDialogHeader data={data} update={update} />
+      <Tabs size="small" destroyOnHidden activeKey={String(data.__tab ?? 'subtotals')} onChange={(key) => update('__tab', key)}
+        items={[
+          { key: 'subtotals', label: T('subtotals', 'Subtotals'), children: subtotalPanel },
+          { key: 'layout', label: T('layoutAmpPrint', 'Layout & Print'), children: layoutPanel },
+        ]} />
+      <PivotFieldFooter label={T('labelFormat', 'Label Format')} onFormat={() => setFormatOpen(true)}
+        onConfirm={(ok) => designer.closeDialog(String(designer.dialog?.name ?? 'pivotFieldSettingsDialogTemplate'), ok)} />
+      {formatOpen && <FormatCellsOverlay
+        initial={format ? { category: 'Custom', formatCode: format } : { category: 'General' }}
+        onOk={(formatter) => { update('format', formatter === 'General' ? '' : formatter); setFormatOpen(false); }}
+        onCancel={() => setFormatOpen(false)} />}
+    </Flex>
+  </DesignerContext.Provider>;
 };

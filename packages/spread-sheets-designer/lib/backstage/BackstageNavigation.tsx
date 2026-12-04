@@ -3,17 +3,18 @@ import type { FC } from 'react';
 import type { MenuProps } from 'antd';
 import { resolveText } from '../resolve.ts';
 import { useDesigner } from '../store.ts';
+import { useFileMenuText } from './useFileMenuText.ts';
 
 const groups = [['New'], ['Open', 'Save'], ['Import', 'Export'], ['Print'], ['Info']];
 
 interface BackstageNavigationProps {
   category: string;
   onChange: (category: string) => void;
-  label: (key: string) => string;
 }
 
-export const BackstageNavigation: FC<BackstageNavigationProps> = ({ category, onChange, label }) => {
+export const BackstageNavigation: FC<BackstageNavigationProps> = ({ category, onChange }) => {
   const d = useDesigner();
+  const label = useFileMenuText();
   const { token } = theme.useToken();
   const items: NonNullable<MenuProps['items']> = [];
   groups.forEach((group, index) => {

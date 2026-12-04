@@ -8,7 +8,6 @@
  */
 import { type FC } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
-import { pivotPanelTable } from './pivot-designer.ts';
 import { dockPaneVisible, setDockPane } from './dock-panes.ts';
 import { resolveText } from './resolve.ts';
 import { PanelFrame } from './panel-frame.tsx';
@@ -17,7 +16,7 @@ import { usePivotPanelHost } from './pivot-ui/use-pivot-panel-host.ts';
 export const PivotFieldListPanel: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
-  const { attachHost, releaseHost } = usePivotPanelHost(d, pivotPanelTable(d));
+  const { attachHost, releaseHost } = usePivotPanelHost();
   const close = (): void => {
     // Trial: the panel's X button is a manual close — the panel stops following the selection
     // until a pivot is created or the Field List command opens it again (probe t77-manualclose).

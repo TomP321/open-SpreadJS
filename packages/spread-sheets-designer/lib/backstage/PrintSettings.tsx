@@ -2,7 +2,7 @@ import { Flex, theme } from 'antd';
 import type { FC } from 'react';
 import { DesignerIcon } from '../icons.tsx';
 import { useDesigner } from '../store.ts';
-import { printInfoOf } from '../core-internals.ts';
+import { readPrintSettings } from './print-settings-model.ts';
 import { PAPER_ITEMS } from '../page-setup.ts';
 import { SettingSelect } from './SettingSelect.tsx';
 import { useBackstageText } from './useBackstageText.ts';
@@ -11,13 +11,7 @@ export const PrintSettings: FC = () => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const bs = useBackstageText();
-  const sheet = d.getWorkbook().getActiveSheet();
-  const pi = printInfoOf(sheet);
-  // GC.Spread.Sheets.Print.PrintPageOrientation: portrait = 1, landscape = 2.
-  const PO = d.gc.Spread.Sheets.Print.PrintPageOrientation;
-  const orientationLabel = Number(pi.orientation()) === Number(PO.landscape) ? 'landscape' : 'portrait';
-  const paperKind = pi.paperSize().kind();
-  const scaling = pi.fitPagesWide() > 0 || pi.fitPagesTall() > 0 ? 'fit' : 'none';
+  const { pi, PO, orientationLabel, paperKind, scaling } = readPrintSettings(d);
 
   return (
     <Flex vertical gap="small">

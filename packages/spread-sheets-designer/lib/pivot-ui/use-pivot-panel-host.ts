@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
 import type { DesignerApi } from '../designer-api.ts';
-import { activatePivotAtPanelDrop, type PivotTable } from '../pivot-designer.ts';
+import { activatePivotAtPanelDrop, pivotPanelTable, type PivotTable } from '../pivot-designer.ts';
+import { useDesigner } from '../store.ts';
 import { pivotNamespace } from '../core-internals.ts';
 import { observePivotPanelLanguage } from './localize-panel.ts';
 import { wireItemMenus } from './wire-item-menus.ts';
@@ -50,7 +51,9 @@ function mountPanelHost(d: DesignerApi, host: HTMLDivElement) {
   };
 }
 
-export function usePivotPanelHost(d: DesignerApi, pivot: PivotTable | null) {
+export function usePivotPanelHost() {
+  const d = useDesigner();
+  const pivot = pivotPanelTable(d);
   const mounted = useRef<ReturnType<typeof mountPanelHost> | null>(null);
   const pivotName = pivot?.name() ?? '';
   // The inner ref resynchronizes the existing imperative instance when the
