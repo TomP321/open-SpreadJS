@@ -27,3 +27,10 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-ganttsheet/test/public-entry.test.ts` (B11.4):
   - `binds project tasks to a Gantt tab through the public package entry`: importa le entry ESM pubbliche, verifica il namespace vuoto, creazione del Gantt tab e assenza di righe/colonne prima del binding, caricamento di una vista tipizzata con due task, riepilogo alla riga 0, nomi e durate nel progetto e nella griglia. Le dimensioni della griglia esistono a runtime ma non sono dichiarate sul tipo GanttSheet; il nuovo test usa narrowing esplicito senza cast e conserva tutte le asserzioni.
+
+## STD-11 — spread-sheets-barcode (ripresa autorizzata)
+- Nessun test preesistente modificato. In conformità alla risposta 2026-12-04 14:25, il difetto dei riferimenti a cella è documentato nel README e in docs2-status.md, senza asserire il comportamento errato come atteso.
+- Aggiunto `packages/spread-sheets-barcode/test/public-entry.test.ts` (B11.4):
+  - `exposes only a side-effect entry and evaluates the README literal formulas`: importa il package ESM pubblico e il peer tipizzato, verifica namespace vuoto, payload, tipo e record di QRCode e Code128, testo visualizzato vuoto.
+  - `evaluates %s with a literal payload through the public entry` (9 casi): EAN13, EAN8, Codabar, Code39, Code93, GS1_128, Code49, PDF417, DataMatrix; verifica nome, tipo del record, stringa, symbology e flag barcode. Per Code49 verifica il record, non una codifica conforme.
+  - `rejects an unsupported Codabar literal payload`: `#VALUE!` per il letterale HELLO.
