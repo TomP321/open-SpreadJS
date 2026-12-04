@@ -994,7 +994,23 @@ Tranche 30: `scripts/barcode-contract-docs.ts` aggiunge 11 nomi qualificati; l�
 Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Charts, completando l'inventario B11. Verifica incrociata con `packages/compat/api-inventory.json`: 493 dichiarazioni class/enum/function, 493 voci nelle mappe, nessun residuo o duplicato. Le dichiarazioni ESM/CJS contengono 493 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, extras e named export inclusi. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
-- [ ] Skill consumer del core e pack (dopo STD-11).
+- [x] Tranche unica — skill consumer del core e pack: setup senza peer, lifecycle canvas, uso delle API reali, formati/indici/batch, serializzazione e integrazione con wrapper/add-on/I/O; Failure Modes con esempi verificati. Solo documentazione e campo `files` del manifest, nessuna modifica a runtime, tipi o export. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Confronto del pack prima/dopo.
+  - Esito: aggiunta `packages/spread-sheets/skills/spread-sheets/SKILL.md` con frontmatter, setup/lifecycle, API principali, tre Failure Modes, batch, JSON, I/O, barcode, peer e provider React; terminologia neutra secondo la risposta del supervisore. Inclusa `skills` nel solo campo `files`; nessun cambio di tipi, comportamento, export, dipendenze o versione.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente immutato (performance incluse).
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test prima e dopo.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
+    - `npm run lint`: exit 0.
+    - Compilazione dei 7 esempi TS/TSX estratti dalla skill, con TypeScript 6.0.3 strict, `skipLibCheck: false`, risoluzione Bundler, JSX React e tipi `vite/client`: exit 0, fixture temporanee rimosse. Al primo tentativo senza tipi Vite il solo import CSS segnalava TS2882; esplicitato il requisito Vite nella guida, nessuna modifica a configurazioni o gate.
+    - `npm pack --dry-run --json -w @opensheets/spread-sheets`: exit 0 prima/dopo; 23 → 24 file, 12.153.165 → 12.160.380 byte unpacked. Unica aggiunta: `skills/spread-sheets/SKILL.md` (7.201 byte); manifest +14 byte per `files`. Tutti gli altri path, dimensioni e mode identici; manifest confrontato strutturalmente, unico campo cambiato `files`.
+    - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato, nessun test modificato.
+  - File maggiori di codice rimasti, invariati (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Cataloghi di dati esclusi; nessuna nuova eccezione dimensionale.
+- [x] AGT-02 concluso per il core: skill presente nell'artefatto npm, esempi compilati e gate verdi.
+
 
 ## Richieste al supervisore
 Nessuna richiesta pendente. Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta.
+
+STATO: TRACCIA COMPLETATA

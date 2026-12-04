@@ -181,3 +181,7 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/chart-contract-docs.test.ts` (1 test): innesto dei 26 JSDoc qualificati, verifica dei limiti ed esempio, confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/chart-public-options.test.ts` (6 test): orientamento esplicito e switch; metadati degli assi; normalizzazione label, marker e tratteggio; acquisizione dei valori mancanti; palette e tinte; codici per le opzioni senza rendering.
+
+## AGT-02 / skill consumer core
+
+Nessun file di test esistente modificato, aggiunto, rimosso o indebolito. Verifica dedicata: estrazione dei sette esempi TS/TSX della skill in fixture temporanee nel workspace e compilazione con TypeScript strict, risoluzione Bundler, JSX React, tipi Vite per gli import CSS e `skipLibCheck: false`, contro le dichiarazioni dei pacchetti pubblicabili. Fixture rimosse a fine verifica.
