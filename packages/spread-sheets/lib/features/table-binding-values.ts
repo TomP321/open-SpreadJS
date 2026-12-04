@@ -3,7 +3,10 @@ import { type Table } from './table-model.ts';
 
 export function tableBoundRecords(table: Table): Record<string, unknown>[] | null {
     const source = table.dataSource ?? table.sheet?.getDataSource();
-    const records = source instanceof CellBindingSource ? source.getValue(table.options.bindingPath) : table.options.bindingPath ? getPath(source, table.options.bindingPath) : source;
+    let records: unknown;
+    if (source instanceof CellBindingSource) records = source.getValue(table.options.bindingPath);
+    else if (table.options.bindingPath) records = getPath(source, table.options.bindingPath);
+    else records = source;
     return Array.isArray(records) ? records : null;
   }
 

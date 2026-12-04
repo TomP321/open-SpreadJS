@@ -408,7 +408,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/sparkline-draw.ts` | 712 → 8 | diviso |
 | `features/sparkline-ex.ts` | 780 → 21 | diviso |
 | `features/sparklines.ts` | 222 → 7 | diviso |
-| `features/table-model.ts` | 473 | eccezione motivata |
+| `features/table-model.ts` | 478 | eccezione motivata |
 | `features/table-ops.ts` | 294 → 12 | diviso |
 | `features/table-style.ts` | 422 → 13 | diviso |
 | `features/table-theme-dark.ts` | 585 | eccezione motivata |
@@ -656,6 +656,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/slicer-data.test.ts test/slicer-object.test.ts test/slicer-ui.test.ts test/pivot42-slicer.test.ts test/task102-pivot-slicers.test.ts test/task102-slicers.test.ts`: exit 0; 9 file / 385 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato. Il typecheck intermedio ha confermato che WorkbookHost non dichiara customSlicerThemes; conservata e motivata la proiezione strutturale, gate finali verdi.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; slicer.ts 240 → 248, nessun nuovo file sopra soglia. Slicer conclusi per STD-09. Prossima sessione: altro gruppo coerente di features (ad esempio modello e stili tabella). STD-09 resta in corso.
+
+- [x] Tranche 15 — modello, binding, mutazioni e stili delle tabelle (44 moduli `features/table*.ts` esclusi i quattro cataloghi statici `table-theme-{dark,light,medium,professional}.ts`; 2.339 righe iniziali): audit TypeScript, condizionali e naming, mantenendo firme, prototipi, dati raw, ordine delle operazioni e prestazioni. Baseline tranche 14: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 44 sorgenti esaminati, 20 modificati; 2.384 righe finali. Tipizzati i record di binding e restore come unknown, riutilizzato asRecord per gli slot stile strutturali, rimossi cast ridondanti dal modello e dai costruttori tema, esplicitati i rami di scelta del tema, risoluzione dello stile e naming delle colonne vuote. Naming mirato. Conservati payload raw, ordine dei controlli, getter virtuali, prototipi e geometria; nessuna nuova allocazione per cella.
+  - Audit AST sui 44 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as (esclusi as const) 50 → 35, ternari annidati 5 → 0, if/else con >3 rami 1 → 0, alias di oggetti 0 → 0. Confronto sintattico di 256 dichiarazioni/firme/ri-export: tutte invariate. Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Cataloghi statici invariati; nessuna modifica a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/table-mutations.test.ts test/task101-tables.test.ts test/task109-tables.test.ts test/task111-table-borders.test.ts test/task132-tables.test.ts test/task141-tables-calc.test.ts`: exit 0; 9 file / 272 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; table-model.ts 473 → 478, nessun nuovo file sopra soglia (gli altri moduli della tranche ≤100). Modello e stili delle tabelle conclusi per STD-09. Prossima sessione: altro gruppo coerente di features, ad esempio strumenti formula, scenari, outline e controlli. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

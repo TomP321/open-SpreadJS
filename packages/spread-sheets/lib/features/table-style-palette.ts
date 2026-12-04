@@ -33,6 +33,7 @@ export function resolveThemeStyle(style: Style | undefined, palette?: Record<str
   };
   for (const key of ['backColor', 'foreColor']) if (typeof result[key] === 'string') result[key] = color(result[key]);
   for (const key of ['borderLeft', 'borderRight', 'borderTop', 'borderBottom', 'borderHorizontal', 'borderVertical']) {
+    // Style has open unknown slots; the border keys hold structural LineBorder values.
     const border = result[key] as LineBorder | undefined;
     if (!border) continue;
     const resolved = new LineBorder(String(color(border.color)), border.style);

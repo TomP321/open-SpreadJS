@@ -1,5 +1,4 @@
 import { Style } from '../primitives.ts';
-import type { JsonRecord } from '../serialization.ts';
 import type { Table } from './tables.ts';
 import { cloneBorder, mergeStyle, styleFromProps } from './table-style.ts';
 import type { ThemeJSON } from './table-theme-data.ts';
@@ -22,7 +21,7 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
       if (table.options.highlightFirstColumn && c === 0) mergeStyle(result, role('highlightFirstColumnStyle'));
       if (table.options.highlightLastColumn && c === table.colCount - 1) mergeStyle(result, role('highlightLastColumnStyle'));
       const whole = table.tableStyle._style('wholeTableStyle', palette);
-      const borders = result as JsonRecord;
+      const borders = result;
       if (!borders.borderTop && whole?.borderTop) borders.borderTop = cloneBorder(whole.borderTop);
       if (!borders.borderBottom && whole?.borderBottom) borders.borderBottom = cloneBorder(whole.borderBottom);
       if (c === 0 && !borders.borderLeft && whole?.borderLeft) borders.borderLeft = cloneBorder(whole.borderLeft);
@@ -32,7 +31,7 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
       if (c === 0) mergeStyle(result, role('firstFooterCellStyle'));
       if (c === table.colCount - 1) mergeStyle(result, role('lastFooterCellStyle'));
       const whole = table.tableStyle._style('wholeTableStyle', palette);
-      const borders = result as JsonRecord;
+      const borders = result;
       if (!borders.borderTop && whole?.borderTop) borders.borderTop = cloneBorder(whole.borderTop);
       if (!borders.borderBottom && whole?.borderBottom) borders.borderBottom = cloneBorder(whole.borderBottom);
       if (c === 0 && !borders.borderLeft && whole?.borderLeft) borders.borderLeft = cloneBorder(whole.borderLeft);
@@ -43,11 +42,15 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
     const tableColumn = table.columns[c];
     const layout = table.layoutStyles.get(c);
     if (layout) {
-      const kind = row === header ? 'header' : row === footer ? 'footer' : 'data';
+      let kind = 'data';
+      if (row === header) kind = 'header';
+      else if (row === footer) kind = 'footer';
       const style = layout[kind];
       if (style) mergeStyle(result, typeof style === 'string' ? undefined : styleFromProps(style));
     } else if (tableColumn) {
-      const kind = row === header ? 'headerStyle' : row === footer ? 'footerStyle' : 'dataStyle';
+      let kind = 'dataStyle';
+      if (row === header) kind = 'headerStyle';
+      else if (row === footer) kind = 'footerStyle';
       const style = tableColumn.fields[kind];
       if (style instanceof Style) mergeStyle(result, style);
       else if (typeof style === 'object' && style) mergeStyle(result, styleFromProps(style));
@@ -55,7 +58,7 @@ export function _styleFor(table: Table, row: number, col: number): Style | null 
       if (row !== header && row !== footer && typeof tableColumn.fields.formatter === 'string' && result.formatter === undefined)
         result.formatter = tableColumn.fields.formatter;
     }
-    const borders = result as JsonRecord;
+    const borders = result;
     delete borders.borderHorizontal;
     delete borders.borderVertical;
     if (c !== 0) delete borders.borderLeft;

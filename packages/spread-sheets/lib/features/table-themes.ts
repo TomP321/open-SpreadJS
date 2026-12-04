@@ -33,5 +33,6 @@ for (let i = 1; i <= 24; i++) {
 
 export function themeByName(name: string): TableTheme | undefined {
   const lower = name.toLowerCase();
+  // Static catalog entries are installed dynamically and remain writable.
   return (TableThemes[lower] as TableTheme | undefined) ?? undefined;
 }

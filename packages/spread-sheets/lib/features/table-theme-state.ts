@@ -11,6 +11,7 @@ export function loadTheme(theme: TableTheme, data: ThemeJSON): void {
     theme.styles.clear();
     theme.resolved.clear();
     theme.sizes.clear();
+    // The JSON round trip starts from ThemeJSON and preserves its enumerable extension fields.
     theme.raw = JSON.parse(JSON.stringify(data)) as ThemeJSON;
     theme.themeName = data.name ?? '';
     for (const key of THEME_KEYS) {
@@ -42,6 +43,7 @@ export function setThemeValue<T extends TableTheme>(theme: T, key: string, value
       theme.raw.name = theme.themeName;
     } else if (value === undefined) {
       theme.styles.delete(key);
+      // The public setter accepts arbitrary raw keys beyond ThemeJSON.
       delete (theme.raw as Record<string, unknown>)[key];
     } else {
       // A `Tables.TableStyle` carries its font slots on the prototype, so the record
@@ -53,6 +55,7 @@ export function setThemeValue<T extends TableTheme>(theme: T, key: string, value
         theme.styles.set(key, styleFromProps(record));
         theme.resolved.clear();
         theme.paletteStyles = new WeakMap();
+        // Preserve the full serialized style under the caller-supplied key.
         (theme.raw as Record<string, unknown>)[key] = record;
         return theme;
       }
@@ -60,6 +63,7 @@ export function setThemeValue<T extends TableTheme>(theme: T, key: string, value
       theme.styles.set(key, style);
       theme.resolved.clear();
       theme.paletteStyles = new WeakMap();
+      // Dynamic style keys may be outside the known ThemeJSON slots.
       (theme.raw as Record<string, unknown>)[key] = styleToJSON(style);
     }
     return theme;

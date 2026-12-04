@@ -51,6 +51,7 @@ export class TableColumn {
       if (typeof value === 'function') continue;
       const jsonKey = key === 'value' ? 'footerValue' : key;
       if (key === 'cellType' && value && typeof value === 'object' && 'toJSON' in value)
+        // Cell types are extensible; preserve the virtual call (including errors for invalid raw values).
         result[jsonKey] = (value as { toJSON(): unknown }).toJSON();
       else result[jsonKey] = serializeValue(value);
     }
@@ -58,16 +59,19 @@ export class TableColumn {
     // `dataStyle` — merged so a hand-set dataStyle keeps its other properties.
     const formatter = this.fields.formatter;
     if (typeof formatter === 'string') {
-      const base = (result.dataStyle as JsonRecord | undefined) ?? {};
-      result.dataStyle = { ...base, formatter };
+      const base = result.dataStyle ?? {};
+      // The raw style is spread verbatim, including legacy non-object values.
+      result.dataStyle = { ...base as JsonRecord, formatter };
     }
     return result;
   }
   fromJSON(data: object): void {
+    // Deserialized column records keep dynamic extension fields.
     const json = deserializeValue(data) as JsonRecord;
     if (json.id !== undefined) this._id = Number(json.id);
     for (const key of ['name', 'dataField', 'formatter', 'cellType', 'headerStyle', 'dataStyle', 'footerStyle', 'dataAreaFormula', 'footerFormula'])
       if (json[key] !== undefined) this.fields[key] = json[key];
+    // Preserve raw property access without normalizing non-object legacy styles.
     const dataStyle = json.dataStyle as JsonRecord | undefined;
     if (dataStyle && typeof dataStyle.formatter === 'string' && this.fields.formatter === undefined) this.fields.formatter = dataStyle.formatter;
     if (json.footerValue !== undefined) this.fields.value = json.footerValue;

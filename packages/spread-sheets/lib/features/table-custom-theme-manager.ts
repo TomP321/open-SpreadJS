@@ -1,5 +1,4 @@
 import { type JsonRecord } from '../serialization.ts';
-import { type ThemeJSON } from './table-theme-data.ts';
 import { TableTheme } from './table-style.ts';
 import { CustomThemeManagerBase } from './workbook-managers.ts';
 
@@ -46,11 +45,11 @@ export class CustomTableThemeManager extends CustomThemeManagerBase {
   _fromJSON(records: unknown): void {
     const store = this._themes();
     store.clear();
-    for (const raw of (records as JsonRecord[] | undefined) ?? []) {
-      const settings = raw as JsonRecord;
+    // The saved collection contains raw theme records; keep the original iterable contract.
+    for (const settings of (records as JsonRecord[] | undefined) ?? []) {
       const name = String(settings.name ?? '');
       if (!name) continue;
-      store.set(name.toLowerCase(), new TableTheme(settings as ThemeJSON));
+      store.set(name.toLowerCase(), new TableTheme(settings));
     }
   }
 }

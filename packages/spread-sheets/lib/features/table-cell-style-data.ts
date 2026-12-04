@@ -1,5 +1,4 @@
 import { Style, type Range } from '../primitives.ts';
-import type { JsonRecord } from '../serialization.ts';
 import type { Table } from './tables.ts';
 import type { ThemeJSON } from './table-theme-data.ts';
 import { cloneBorder, mergeStyle } from './table-style.ts';
@@ -16,15 +15,15 @@ export function applyDataRowStyle(table: Table, result: Style, row: number, c: n
         delete backgrounds.borderVertical;
         mergeStyle(result, backgrounds);
       }
-      const r = row - data.row;
-      const isFirstRow = r === 0, isLastRow = r === data.rowCount - 1;
+      const rowOffset = row - data.row;
+      const isFirstRow = rowOffset === 0, isLastRow = rowOffset === data.rowCount - 1;
       if (table.options.bandRows)
-        mergeStyle(result, role(r % 2 === 0 ? 'firstRowStripStyle' : 'secondRowStripStyle'));
+        mergeStyle(result, role(rowOffset % 2 === 0 ? 'firstRowStripStyle' : 'secondRowStripStyle'));
       if (table.options.bandColumns)
         mergeStyle(result, role(c % 2 === 0 ? 'firstColumnStripStyle' : 'secondColumnStripStyle'));
       if (table.options.highlightFirstColumn && c === 0) mergeStyle(result, role('highlightFirstColumnStyle'));
       if (table.options.highlightLastColumn && c === table.colCount - 1) mergeStyle(result, role('highlightLastColumnStyle'));
-      const borders = result as JsonRecord;
+      const borders = result;
       const horizontal = whole?.borderHorizontal;
       if (horizontal) {
         borders.borderTop = cloneBorder(horizontal);

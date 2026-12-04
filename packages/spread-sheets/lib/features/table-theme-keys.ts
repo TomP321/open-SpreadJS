@@ -33,6 +33,7 @@ for (const key of [...THEME_KEYS, ...THEME_SIZES]) {
         return key.endsWith('Size') ? this.sizes.get(key) : this.styles.get(key);
       if (key.endsWith('Size')) {
         this.sizes.set(key, Number(value));
+        // The size suffix identifies a dynamic raw slot; retain the original numeric conversion.
         (this.raw as Record<string, unknown>)[key] = Number(value);
       }
       else this.setter(key, value);

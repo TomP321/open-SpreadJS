@@ -34,9 +34,9 @@ export function tableShowFooter(table: Table, value?: boolean, isFooterInserted?
 export function tableFilterButtonVisible(table: Table, tableColumnIndex?: number | boolean, value?: boolean): unknown {
     if (tableColumnIndex === undefined) {
       if (!table.options.showHeader) return false;
-      let any = false;
-      for (let c = 0; c < table.colCount; c++) if (table.filter.filterButtonVisible(c) !== false) any = true;
-      return any;
+      let hasVisibleButton = false;
+      for (let c = 0; c < table.colCount; c++) if (table.filter.filterButtonVisible(c) !== false) hasVisibleButton = true;
+      return hasVisibleButton;
     }
     if (typeof tableColumnIndex === 'boolean') {
       for (let c = 0; c < table.colCount; c++) table.filter.filterButtonVisible(c, tableColumnIndex);

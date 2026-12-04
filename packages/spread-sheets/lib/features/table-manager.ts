@@ -18,6 +18,7 @@ export class TableManager {
    * `Workbook.defaultTableTheme()`, falling back to the medium2 built-in.
    */
   _workbookTheme(): TableTheme | undefined {
+    // WorkbookHost does not expose the optional concrete workbook theme API.
     const parent = this.sheet.parent as { defaultTableTheme?: () => TableTheme | null | undefined } | undefined;
     return parent?.defaultTableTheme?.() ?? undefined;
   }
@@ -27,6 +28,7 @@ export class TableManager {
    * from `Workbook.defaultTableTheme()` when no style is given.
    */
   _themeName(name: string): TableTheme | undefined {
+    // WorkbookHost does not expose the optional concrete workbook theme manager.
     const parent = this.sheet.parent as { customTableThemes?: CustomTableThemeManager } | undefined;
     return themeByName(name) ?? parent?.customTableThemes?.get(name);
   }
@@ -81,9 +83,10 @@ export class TableManager {
   convertFromDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
   convertToDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
   _fromJSON(json: unknown): void {
-    for (const raw of Array.isArray(json) ? json : []) {
+    const records: unknown[] = Array.isArray(json) ? json : [];
+    for (const raw of records) {
       const table = new Table();
-      table.fromJSON(raw as object);
+      table.fromJSON(raw as object); // Forward raw JSON without narrowing the importer contract.
       table._attach(this.sheet);
       this.tables.push(table);
     }

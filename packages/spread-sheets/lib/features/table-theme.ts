@@ -33,13 +33,14 @@ export class TableTheme {
     return setThemeValue(this, key, value);
   }
   name(value?: string): string | this {
-    return value === undefined ? (this.themeName as string) : this.setter('name', value);
+    return value === undefined ? this.themeName : this.setter('name', value);
   }
   toJSON(): JsonRecord {
+    // The JSON round trip of this raw theme retains its open record shape.
     return JSON.parse(JSON.stringify(this.raw)) as JsonRecord;
   }
   fromJSON(data: object): void {
-    this.load(data as ThemeJSON);
+    this.load(data);
   }
 }
 installTableThemeAccessors(TableTheme);

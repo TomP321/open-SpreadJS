@@ -31,6 +31,7 @@ export function toJSON(table: Table, ): JsonRecord {
       result.layoutStyle = Object.fromEntries(
         [...table.layoutStyles].map(([index, style]) => [
           index,
+          // Layout records store raw styles; serialization consumes their original properties.
           Object.fromEntries(Object.entries(style).map(([kind, value]) => [kind, styleToJSON(value as Style)])),
         ]),
       );

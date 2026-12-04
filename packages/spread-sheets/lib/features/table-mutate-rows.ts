@@ -12,7 +12,7 @@ export function tableInsertRows(table: TableMutationState, row: number, count: n
     table._checkMoveConflict('row', table.row + pos, table.row + table.rowCount - 1, amount, table.col, table.col + table.colCount - 1);
     // TASK 132 (trial `t132-d5`): a data-bound table keeps its records in step — an
     // inserted data row splices an empty item into the source array.
-    { const records = table.boundRecords(); if (records) records.splice(pos, 0, ...Array.from({ length: amount }, () => ({} as Record<string, unknown>))); }
+    { const records = table.boundRecords(); if (records) records.splice(pos, 0, ...Array.from({ length: amount }, (): Record<string, unknown> => ({}))); }
     table._shiftDirtyRows(pos, amount, false);
     sheet._shiftRowsInColumns(table.row + pos, amount, table.col, table.col + table.colCount - 1, false);
     table._growRowCount(amount);

@@ -3,7 +3,6 @@ import { Style, Range } from '../primitives.ts';
 import { type Worksheet } from '../worksheet.ts';
 import { HideRowFilter } from './filters.ts';
 import { type JsonRecord } from '../serialization.ts';
-import { type ThemeJSON } from './table-theme-data.ts';
 import { TableColumn, TableTheme, TableThemes, themeByName } from './table-style.ts';
 import { TableSlicerData } from './slicers/table-data.ts';
 import { isValidTableName } from './table-name.ts';
@@ -81,7 +80,9 @@ export class Table {
       this.rowCount = Math.max(0, this.rowCount - 1);
     }
     if (this.options.showFooter) this.rowCount = Math.max(0, this.rowCount - 1);
-    this.tableStyle = typeof style === 'string' ? themeByName(style) ?? TableThemes.medium2 as TableTheme : style ?? (TableThemes.medium2 as TableTheme);
+    const selectedTheme = typeof style === 'string' ? themeByName(style) : style;
+    // Built-in themes are installed dynamically; keep lazy fallback to the catalog.
+    this.tableStyle = selectedTheme ?? (TableThemes.medium2 as TableTheme);
     this.filter = new HideRowFilter();
     this.filter.showFilterButton = true;
     this.resetColumns();
@@ -211,7 +212,7 @@ export class Table {
     if (value === undefined) {
       // A cleared style (`style(null)`, the gallery's Clear) reads back as null.
       if (!this.tableStyle) return null;
-      const copy = new TableTheme(this.tableStyle.toJSON() as ThemeJSON);
+      const copy = new TableTheme(this.tableStyle.toJSON());
       return copy;
     }
     this.tableStyle = typeof value === 'string' ? themeByName(value) ?? this.tableStyle : value;
@@ -277,13 +278,16 @@ export class Table {
   }
   layoutStyle(value?: JsonRecord): unknown {
     if (value === undefined) return Object.fromEntries(this.layoutStyles);
-    for (const [index, style] of Object.entries(value)) this.layoutStyles.set(Number(index), style as JsonRecord);
+    for (const [index, style] of Object.entries(value))
+      // The public layout record is open; preserve the original nested values.
+      this.layoutStyles.set(Number(index), style as JsonRecord);
     return this;
   }
   writeFooterValues(): void {
     tableWriteFooterValues(this);
   }
   getBindingSource(): object | null {
+    // Keep the raw binding source even if a caller passed a primitive via the binding API.
     return (this.dataSource as object) ?? null;
   }
   /** TASK 132: pending `getDirtyRows` snapshots keyed by data-row index. */
@@ -383,6 +387,7 @@ export class Table {
   }
 
   private _nextColumnId(): number {
+    // The fluent getter returns unknown; Math.max performs the original numeric coercion.
     return this.columns.reduce((max, column) => Math.max(max, column.id() as number), 0) + 1;
   }
 

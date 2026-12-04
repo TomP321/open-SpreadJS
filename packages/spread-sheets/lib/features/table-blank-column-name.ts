@@ -5,7 +5,8 @@ export function tableBlankColumnName(insertAt: number, offsetInBlock: number, or
     const isColumnNamed = (name: string): boolean => /^Column\d+$/i.test(name);
     const shortenBase = (name: string): string => {
       const cut = name.slice(0, -1);
-      return /^\d+$/.test(cut) ? (cut === '0' ? '' : cut.replace(/^0+(?=\d)/, '')) : cut;
+      if (!/^\d+$/.test(cut)) return cut;
+      return cut === '0' ? '' : cut.replace(/^0+(?=\d)/, '');
     };
     // `Column<n>` fallback: the trial fills the LOWEST unused counter number
     // (probe f40w-blank-mixed: a table already holding `Column2` names its next
@@ -13,9 +14,9 @@ export function tableBlankColumnName(insertAt: number, offsetInBlock: number, or
     const columnFallback = (): string => {
       const taken = new Set<number>();
       for (const name of usedNames) if (isColumnNamed(name)) taken.add(Number(trailingRun(name)));
-      let n = 1;
-      while (taken.has(n)) n++;
-      return `Column${n + offsetInBlock}`;
+      let nextNumber = 1;
+      while (taken.has(nextNumber)) nextNumber++;
+      return `Column${nextNumber + offsetInBlock}`;
     };
     const left = leftNeighborName ?? '';
     if (left === '') return columnFallback();
@@ -31,29 +32,35 @@ export function tableBlankColumnName(insertAt: number, offsetInBlock: number, or
       insertAt < originalColCount && originalBlankIndices.has(insertAt) && !isColumnNamed(originalHeaders[insertAt])
         ? originalHeaders[insertAt]
         : undefined;
-    if (insertAt >= originalColCount) {
+    switch (true) {
+    case insertAt >= originalColCount:
       // Tail append behind the last column: the trial repeats the left name's
       // number (probe f40c-insert-columns: `… 1, 2 | insert |` -> `22`).
       base = left;
       appended = trailingRun(left);
-    } else if (leftIsBlank) {
+      break;
+    case Boolean(leftIsBlank):
       // Chain from the blank directly left: `02 -> 3`, `12 -> 13`, `Column12 -> Column13`.
       base = shortenBase(left);
       appended = String(Number(lastDigit(left) || '0') + 1);
-    } else if (anchorAtPoint !== undefined) {
+      break;
+    case anchorAtPoint !== undefined:
       // A numeric blank sits at the insertion point: continue its number.
       base = left;
       appended = String(Number(lastDigit(anchorAtPoint) || '0') + 1);
-    } else if (originalBlankIndices.size > 0) {
+      break;
+    case originalBlankIndices.size > 0:
       base = left;
       appended = String(Number(lastDigit(left) || '0') + 1);
-    } else if (isColumnNamed(left) && insertAt >= originalColCount - 1) {
+      break;
+    case isColumnNamed(left) && insertAt >= originalColCount - 1:
       // Insert directly before the last `Column<n>` column: the trial repeats the
       // left number (probe f40ba-name-a1 C: `Column1, Column2 | insert | Column3`
       // -> `Column22`).
       base = left;
       appended = trailingRun(left);
-    } else {
+      break;
+    default:
       base = left;
       appended = String(insertAt + 1 + offsetInBlock);
     }

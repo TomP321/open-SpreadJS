@@ -1,5 +1,5 @@
 import type { LineBorder } from '../primitives.ts';
-import { deserializeValue, serializeValue, type JsonRecord } from '../serialization.ts';
+import { deserializeValue, serializeValue, object as asRecord, type JsonRecord } from '../serialization.ts';
 import { FONT_KEYS, setTableStyleFont, installTableStyleSlots } from './table-style-font.ts';
 
 /**
@@ -56,16 +56,21 @@ export class TableStyle {
     // `JSON.stringify(new GC.Spread.Sheets.LineBorder('black', 1))` is `{"style":1}`.
     for (const key of Object.keys(record)) {
       if (!key.startsWith('border')) continue;
-      const border = record[key] as JsonRecord;
-      if (border && typeof border === 'object' && String(border.color ?? '').toLowerCase() === 'black') delete border.color;
+      const border = record[key];
+      if (border && typeof border === 'object') {
+        const borderRecord = asRecord(border);
+        if (String(borderRecord.color ?? '').toLowerCase() === 'black') delete borderRecord.color;
+      }
     }
     for (const key of ['fontWeight', 'fontSize', 'fontFamily', 'fontStyle', 'font'] as const) {
       const value = this._fontSlots[key];
       if (value !== undefined && value !== null) record[key] = value;
     }
+    // The serializer returns unknown for all inputs; this plain record serializes to a record.
     return serializeValue(record) as JsonRecord;
   }
   fromJSON(data: object): void {
+    // TableStyle JSON is an open record, and deserialization preserves its raw slots.
     for (const [key, value] of Object.entries(deserializeValue(data) as JsonRecord)) {
       if (FONT_KEYS.includes(key)) this._fontSlots[key] = value;
       else this[key] = value;
