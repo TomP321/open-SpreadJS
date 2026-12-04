@@ -1,58 +1,73 @@
-# @opensheets/spread-sheets-designer-react
+# spread-sheets-designer-react
 
-React host for the OpenSheets Designer control, including its ribbon, panels and
-workbook. The wrapper owns the control's lifetime and exposes the live instance
-to the application.
+Un componente React per integrare il Designer di Sheetsmith nelle tue applicazioni,
+con ribbon, pannelli e workbook. Il wrapper gestisce il ciclo di vita del controllo
+e mette a disposizione la sua istanza attiva.
 
-## Installation
+## Caratteristiche principali
 
-Install the core and Designer under the peer names that the wrapper and the
-Designer import. This keeps a single shared instance of each package.
+- **Host React**: configurazione del Designer e opzioni iniziali del workbook.
+- **Tema condiviso**: eredita il tema del tuo ConfigProvider Ant Design.
+- **Accesso programmatico**: callback di inizializzazione, provider e hook.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-designer package name>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react react react-dom antd dayjs
+Sostituisci i segnaposto con i nomi completi dei pacchetti di riferimento aventi
+lo stesso suffisso. Installa il core e il Designer sotto questi alias per condividere
+una sola istanza di ciascun pacchetto.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" "<spread-sheets-designer esistente>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react
 ```
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Se la tua applicazione importa già il wrapper di riferimento, usa
+`"<spread-sheets-designer-react esistente>@npm:@opensheets/spread-sheets-designer-react"`
+al posto di `@opensheets/spread-sheets-designer-react`. Mantieni gli stessi alias
+del core e del Designer.
+
+## Peer dependencies
+
+Il progetto fornisce il Designer (che a sua volta usa il core), React e ReactDOM
+(>=18.3.1, sviluppo e test con 19.3.1), Ant Design (^6.7.2) e dayjs (^1.11.23).
+Usa versioni corrispondenti di React e ReactDOM.
+
+```bash
+npm install "react@>=18.3.1" "react-dom@>=18.3.1" "antd@^6.7.2" "dayjs@^1.11.23"
+```
+
+## Quick start
+
+Sostituisci i segnaposto negli import CSS con i nomi degli alias installati.
 
 ```tsx
 import { Designer } from '@opensheets/spread-sheets-designer-react';
-import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
-import '@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
+import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.css';
 
 export function DesignerScreen() {
   return <Designer styleInfo={{ height: 480 }} />;
 }
 ```
 
-Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1),
-Ant Design (^6.7.2), dayjs (^1.11.23), and the Designer package.
-For existing imports under the reference `spread-sheets-designer-react` package, install the
-wrapper under that name instead:
-`npm install "<existing spread-sheets-designer-react package name>@npm:@opensheets/spread-sheets-designer-react"`.
-Keep the same core and Designer aliases.
+## Comportamento da conoscere
 
-## Main exports
+- Un nuovo oggetto `config` definito aggiorna il controllo montato;
+  `spreadOptions` viene passato solo alla costruzione. Impostare `config` a
+  `undefined` non ripristina la configurazione.
+- Dimensiona l'host con `styleInfo` (larghezza e altezza al 100% di default).
+  Allo smontaggio il wrapper distrugge il controllo: non distruggerlo tu.
+  La callback di inizializzazione riceve il controllo sottostante, non il
+  componente React.
+- Usa un solo host per provider. L'hook restituisce il Designer attivo o `null`
+  prima dell'inizializzazione e dopo lo smontaggio. Fuori dal provider il context
+  vale `undefined` e l'hook lancia un errore; un host autonomo non richiede il provider.
 
-| Export | Use |
-| --- | --- |
-| `Designer`, `DesignerProp` | Mount the control and configure its host, initial workbook options and initialization callback. |
-| `DesignerProvider`, `DesignerProviderProps` | Share one hosted control with descendant consumers. |
-| `DesignerContext`, `useDesigner` | Read the live control; the hook checks that a provider exists. |
+### Tema del consumer
 
-`config` changes to a new defined object update the mounted control;
-`spreadOptions` is passed at construction only. Use `styleInfo` to size the
-host (default width and height are 100%). On unmount the wrapper destroys the
-control; callers should not destroy it themselves. The initializer receives
-the underlying control, not the React component.
-
-## Consumer theme
-
-The npm wrapper follows the effective theme of the nearest Ant Design
-`ConfigProvider`, including inherited tokens, component overrides and theme
-algorithms. No additional Designer prop or initialization callback is needed.
+Il wrapper npm segue il tema effettivo del `ConfigProvider` Ant Design più vicino,
+compresi token ereditati, personalizzazioni dei componenti e algoritmi del tema.
+Non occorrono prop aggiuntive o callback di inizializzazione.
 
 ```tsx
 import { ConfigProvider, theme } from 'antd';
@@ -67,30 +82,34 @@ export function ThemedDesigner({ dark }: { dark: boolean }) {
 }
 ```
 
-Before: the host did not forward the surrounding provider's theme, so consumers
-had to call `designer.setConfigProviderTheme(theme)` themselves.
-After: the same `<Designer />` forwards the effective configuration on mount and
-when it changes, without recreating the control or workbook. An undefined
-effective context theme restores the Designer's defaults. To switch back to the
-default theme without Ant Design remounting its own children, keep the provider
-and pass `theme={{}}` rather than removing its theme prop. The script-tag entry
-uses the standalone Designer's own Ant Design runtime and does not read an npm
-provider context.
+**Prima:** l'host non propagava il tema del provider circostante: dovevi chiamare
+`designer.setConfigProviderTheme(theme)` manualmente.
 
-## Programmatic access (functional component)
+**Dopo:** lo stesso `<Designer />` propaga la configurazione effettiva al montaggio e
+quando cambia, senza ricreare il controllo o il workbook. Un tema effettivo
+`undefined` ripristina i default del Designer. Per tornare al tema di default senza
+che Ant Design rimonti i propri figli, mantieni il provider e passa `theme={{}}`
+anziché rimuovere la prop. L'entry per script tag usa il runtime Ant Design del
+Designer standalone e non legge il context di un provider npm.
 
-The JSX and existing props (including `designerInitialized`) are unchanged.
-Instead of constructing `new Designer(props)` or keeping a ref to the React wrapper
-class, use the initializer or the new provider and hook:
+### Accesso programmatico e migrazione al componente funzionale
 
-Before (wrapper class ref, no longer supported):
+JSX e prop esistenti (compresa `designerInitialized`) rimangono invariati.
+Usa import nominati per tutti gli export, non un default import.
+
+#### SBAGLIATO ❌
+
+Non costruire il componente React con `new Designer(props)` e non usare più una ref
+alla classe del wrapper:
 
 ```tsx
 const wrapperRef = React.createRef<Designer>();
 <Designer ref={wrapperRef} />;
 ```
 
-After (access the actual Designer control):
+#### CORRETTO ✅
+
+Accedi al controllo effettivo con la callback di inizializzazione:
 
 ```tsx
 <Designer designerInitialized={designer => {
@@ -98,10 +117,8 @@ After (access the actual Designer control):
 }} />;
 ```
 
-Use named imports for all exports, not a default import. The current installation
-also supplies Ant Design and dayjs as peers.
-
-With a provider, a sibling can also access the control:
+Con il provider puoi accedere al controllo anche da un componente fratello
+(l'esempio presuppone gli import CSS del Quick start):
 
 ```tsx
 import { Designer, DesignerProvider, useDesigner } from '@opensheets/spread-sheets-designer-react';
@@ -114,45 +131,72 @@ function DesignerConsumer() {
 export function DesignerScreen() {
   return (
     <DesignerProvider>
-      <Designer />
+      <Designer styleInfo={{ height: 480 }} />
       <DesignerConsumer />
     </DesignerProvider>
   );
 }
 ```
 
-One host per provider. The hook (and exported `DesignerContext`) exposes the live
-Designer or null before initialization/after unmount. Outside a provider the raw
-context is undefined and the hook throws; a standalone `<Designer />` still works.
+## API principali
 
-## Script tags (no bundler)
+| Export | Che cosa fa | Note |
+| --- | --- | --- |
+| `Designer`, `DesignerProp` | Monta il controllo e configura host, opzioni iniziali e callback. | `spreadOptions` solo alla costruzione. |
+| `DesignerProvider`, `DesignerProviderProps` | Condivide il controllo ospitato con i discendenti. | Un host per provider. |
+| `DesignerContext`, `useDesigner` | Leggono il controllo attivo. | L'hook verifica la presenza del provider. |
 
-Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.
-Install `@opensheets/spread-sheets-designer-resources-en` as well if using the
-English resource script shown below.
+## Script tag (senza bundler)
 
-Like the official wrapper's `dist/<file-prefix>.sheets.designer.react.min.js`, this package ships
-script-tag builds with the same file names (`.js` and `.min.js`). Load React/ReactDOM, the
-reference core and the Designer bundle as globals first; this bundle installs the component on
-`GC.Spread.Sheets.Designer.React`:
+Usa React e ReactDOM 18.3.1 per questi percorsi UMD: React 19 non distribuisce più
+questi file. Installa anche `@opensheets/spread-sheets-designer-resources-en` se
+usi lo script delle risorse inglesi nell'esempio.
+
+Le build per script tag mantengono i nomi dei file del wrapper di riferimento
+(`.js` e `.min.js`). Carica prima React/ReactDOM, il core e il Designer come globali.
+Il bundle registra il componente in `GC.Spread.Sheets.Designer.React`, senza provider,
+context e hook. Adatta i percorsi HTML ai nomi dei pacchetti che hai installato
+(alias se presenti).
 
 ```html
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css" />
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
 <div id="host" style="width: 900px; height: 480px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer/dist/<file-prefix>.sheets.designer.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-resources-en/dist/<file-prefix>.sheets.designer.resource.en.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-react/dist/<file-prefix>.sheets.designer.react.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer-resources-en/dist/gc.spread.sheets.designer.resource.en.min.js"></script>
+<script src="/node_modules/@opensheets/spread-sheets-designer-react/dist/gc.spread.sheets.designer.react.min.js"></script>
 <script>
   var Designer = GC.Spread.Sheets.Designer.React.Designer;
   ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(Designer, null));
 </script>
 ```
 
-The v19 public docs show only bundler usage for this wrapper and name no script-tag global;
-we expose the historical `GC.Spread.Sheets.Designer.React` namespace (docs/STATUS.md, GAP-52-3).
+La documentazione pubblica v19 descrive solo l'uso tramite bundler per questo
+wrapper e non indica un globale per script tag; la libreria espone lo storico
+namespace `GC.Spread.Sheets.Designer.React` (docs/STATUS.md, GAP-52-3).
 
-Licence: MIT (see `LICENSE.md`).
+## Sviluppo e manutenzione della libreria
+
+Dalla radice del monorepo:
+
+```bash
+npm run build -w @opensheets/spread-sheets-designer-react
+npm run typecheck -w @opensheets/spread-sheets-designer-react
+npm test -w @opensheets/spread-sheets-designer-react -- --maxWorkers=4
+npm run lint
+```
+
+Il barrel pubblico è `lib/main.tsx`; i test Vitest sono in `test/`.
+Il playground condiviso è `apps/playground`.
+
+### Per agenti AI
+
+Consulta [`skills/spread-sheets-designer-react/SKILL.md`](skills/spread-sheets-designer-react/SKILL.md)
+per i contratti non ovvi e i pattern sbagliati/corretti. La skill è distribuita
+anche nel pacchetto npm, nella cartella `skills/`.
+
+Licenza: MIT (vedi `LICENSE.md`).

@@ -1,8 +1,8 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * `react-dom` onto the page's `window.ReactDOM` global (the wrapper source
- * does not import react-dom today; the alias keeps the script-tag contract
- * complete so a future import resolves to the same page global).
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa
+ * react-dom sul globale window.ReactDOM della pagina. Il wrapper oggi
+ * non importa react-dom; l’alias mantiene completo il contratto script tag
+ * affinché un futuro import risolva lo stesso globale della pagina.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

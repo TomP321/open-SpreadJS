@@ -31,5 +31,11 @@ console.log(`Generated ${enums.length} enums, declaration contract, and explicit
 
 const reactFile = path.join(path.dirname(createRequire(import.meta.url).resolve('@mescius/spread-sheets-react/package.json')), 'dist/gc.spread.sheets.react.d.ts');
 const reactSource = ts.createSourceFile(reactFile, fs.readFileSync(reactFile, 'utf8'), ts.ScriptTarget.Latest, true);
-const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => printer.printNode(ts.EmitHint.Unspecified, node, reactSource)).join('\n');
-fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/lib/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type { GC } from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');
+const reactPropDocs: Record<string, string> = {
+  SpreadSheetsProp: "/**\n * Stili dell’host del workbook, opzioni, callback di inizializzazione e gestori degli eventi del modello.\n * Usa workbookInitialized per accedere al workbook dopo la configurazione dei fogli.\n */",
+  WorksheetProp: "/**\n * Dimensioni dichiarative del foglio, opzioni, dati associati e marker Column annidati.\n * Il numero di righe e colonne rappresenta una dimensione, non un indice finale.\n */",
+  ColumnProp: "/**\n * Proprietà di un marker Column posizionale: larghezza in pixel,\n * formattazione, testo dell’intestazione e nome facoltativo del campo dell’origine dati.\n */",
+  IEventTypeObj: "/**\n * Primo argomento delle callback degli eventi del workbook; type è il nome dell’evento del modello.\n * Il secondo argomento contiene i dettagli specifici dell’evento.\n */",
+};
+const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => [reactPropDocs[node.name.text], printer.printNode(ts.EmitHint.Unspecified, node, reactSource)].filter(Boolean).join('\n')).join('\n');
+fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/lib/props.ts'), '// Firme pubbliche delle prop generate senza commenti del fornitore.\nimport type * as React from "react";\nimport type { GC } from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');

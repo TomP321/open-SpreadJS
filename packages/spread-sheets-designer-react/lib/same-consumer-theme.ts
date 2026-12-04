@@ -1,7 +1,7 @@
 import type { DesignerConfigProviderTheme } from '@mescius/spread-sheets-designer';
 
-// Theme configs are nested plain data with algorithm functions. Compare functions
-// and other non-data objects by identity, not by their serialized representation.
+// Le configurazioni del tema sono dati annidati con funzioni per gli algoritmi.
+// Confronta funzioni e altri oggetti non-dato per identità, non per rappresentazione serializzata.
 function equalThemeValue(previous: unknown, next: unknown): boolean {
   if (Object.is(previous, next)) return true;
   if (!previous || !next || typeof previous !== 'object' || typeof next !== 'object') return false;
@@ -20,7 +20,7 @@ function equalThemeValue(previous: unknown, next: unknown): boolean {
   );
 }
 
-/** Compare effective themes, including equal overrides recreated by nested providers. */
+/** Confronta i temi effettivi, anche quando i provider annidati ricreano personalizzazioni equivalenti. */
 export function sameConsumerTheme(previous?: DesignerConfigProviderTheme, next?: DesignerConfigProviderTheme): boolean {
   return equalThemeValue(previous, next);
 }

@@ -33,7 +33,37 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     860, fixture `templates/{h-vite-addons,z-official-addons}/src/main.ts` 118 ciascuna.
     README più grandi: root 432 righe, drop-in 159. La tranche è solo documentale;
     nessuna divisione di sorgenti richiesta.
-- [ ] STD-11 / AGT-02 docsit wrapper React e compat (inclusi commenti generati).
+- [x] STD-11 / AGT-02 docsit wrapper React e compat — README, skill, JSDoc e commenti dei generatori.
+  - Esito: i tre README seguono lo stile di tofu/bento/guacamole, in italiano;
+    titoli con suffisso del pacchetto, installazione e peer, quick start, contratti,
+    catalogo API, migrazione prima/dopo, sviluppo e indicazioni per agenti AI.
+    Le due skill mantengono il frontmatter in inglese e le sezioni Failure Mode
+    con Wrong/Correct; corpo e commenti dei wrapper in italiano. Alias e percorsi CSS
+    coerenti con gli esempi integrati. Nessun cambio di API, comportamento o test.
+  - Le quattro definizioni JSDoc delle prop erano nel barrel, non nel generatore.
+    Tradotte nel barrel e rese riproducibili nel generatore; rigenerata isolatamente
+    la sola documentazione sulle firme già versionate (il comando completo rigenera
+    anche il core, fuori perimetro). Output della rigenerazione isolata identico al
+    file aggiornato; AST senza commenti identico alla base in tutti i 30 file lib
+    modificati. Dettaglio e motivazione in `docsit-exceptions.md`.
+  - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
+    `npm test -w <ws> -- --maxWorkers=4` per i tre workspace (exit 0);
+    `npm run lint` (exit 0). Conteggi prima/dopo: `@opensheets/spread-sheets-react`
+    4 file / 14 test, `@opensheets/spread-sheets-designer-react` 5 file / 11 test,
+    `@opensheets/compat` 4 file / 255 test, tutti passati e invariati
+    (totale 13 file / 280 test). Nessun test toccato; nessun server avviato.
+  - Compilati anche 7 esempi TSX completi di README/skill (3 React, 4 Designer React)
+    con le opzioni TypeScript dei rispettivi workspace, risolvendo gli alias e
+    includendo i tipi CSS di Vite (exit 0, senza file di test aggiunti).
+  - `npm pack --dry-run --json -w <ws>`: identici insiemi di percorsi prima/dopo
+    (React 9/9, Designer React 10/10, compat privato 19/19), skill incluse;
+    `git diff --check` pulito.
+  - File più grandi (wc -l): dati generati `compat/api-inventory.json` 71132,
+    `compat/test/enum-facts.json` 3163, `spread-sheets-react/lib/props.ts` 182
+    (firme generate, eccezione); test invariati `consumer-theme.test.tsx` 129 e
+    `lifecycle.test.tsx` 118. Codice non generato: `compat/scripts/inventory.ts`
+    96, `spread-sheets-react/lib/WorkbookController.tsx` 87.
+    README più grandi: Designer React 202, React 180.
 - [ ] STD-11 / AGT-02 docsit I/O.
 - [ ] STD-11 / AGT-02 docsit add-on (eventualmente due gruppi).
 

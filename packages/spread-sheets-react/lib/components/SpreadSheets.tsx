@@ -4,12 +4,12 @@ import { WorkbookController } from '../WorkbookController.tsx';
 import { useSpreadSheets_private } from '../hooks/useSpreadSheets_private.ts';
 
 /**
- * Hosts a workbook and applies declarative Worksheet and Column children.
- * Access the initialized workbook through workbookInitialized or useSpreadSheets
- * within a SpreadSheetsProvider. The component itself no longer has a class instance.
- * One default sheet is created when no Worksheet markers are supplied. The workbook
- * is destroyed when the host unmounts; its dimensions follow the hostStyle prop
- * (100% width and height by default).
+ * Ospita un workbook e applica la configurazione dichiarativa dei figli Worksheet e Column.
+ * Accedi al workbook inizializzato con workbookInitialized o useSpreadSheets
+ * dentro uno SpreadSheetsProvider. Il componente non ha più un’istanza di classe.
+ * Se non passi marker Worksheet, viene creato un foglio di default. Il workbook
+ * viene distrutto allo smontaggio; le dimensioni seguono la prop hostStyle
+ * (larghezza e altezza al 100% di default).
  * @example
  * <SpreadSheets hostStyle={{ height: 300 }}>
  *   <Worksheet name="Data"><Column width={120} /></Worksheet>
@@ -20,7 +20,7 @@ export const SpreadSheets: FC<SpreadSheetsProp> = (props) => {
   const publishWorkbook = useSpreadSheets_private();
   const committedProps = useRef(props);
 
-  // Use the null callback for cleanup on both React 18 and React 19.
+  // Usa la callback con null per il cleanup sia in React 18 sia in React 19.
   const handleHost = useCallback((host: HTMLDivElement | null) => {
     if (host === null) {
       controller.destroy();
@@ -31,18 +31,18 @@ export const SpreadSheets: FC<SpreadSheetsProp> = (props) => {
     publishWorkbook?.(workbook);
   }, [controller, publishWorkbook]);
 
-  // STD-06 / B6 exception: sync changed props before paint, only after React commits.
-  // Changing the host ref on each render would destroy the workbook; mutating it
-  // during render would leak props from interrupted or discarded React renders.
+  // Eccezione STD-06 / B6: sincronizza le prop prima del paint, solo dopo il commit React.
+  // Cambiare la ref dell’host a ogni render distruggerebbe il workbook; mutarlo
+  // durante il render propagherebbe prop da render React interrotti o scartati.
   useLayoutEffect(() => {
     if (committedProps.current === props) return;
     committedProps.current = props;
     if (controller.mounted) controller.update(props);
   });
 
-  // The host classes and sizing preserve the wrapper's existing DOM contract.
+  // Classi e dimensioni dell’host conservano il contratto DOM del wrapper.
   const className = ['container', 'opensheets-host', props.hostClass, props.className].filter(Boolean).join(' ') || undefined;
-  // hostStyle includes the legacy object type; React consumes its CSS properties.
+  // hostStyle include il tipo object storico; React ne usa le proprietà CSS.
   const style = { width: '100%', height: '100%', overflow: 'visible', ...(props.hostStyle as CSSProperties | undefined) };
   return <div ref={handleHost} className={className} style={style} />;
 };

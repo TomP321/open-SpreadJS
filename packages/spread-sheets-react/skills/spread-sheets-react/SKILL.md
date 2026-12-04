@@ -1,56 +1,57 @@
 ---
 name: spread-sheets-react
-description: Use when integrating the OpenSheets React workbook host, declaring sheets and columns, handling workbook events, or accessing a workbook through its provider and hook.
+description: Use when integrating the Sheetsmith React workbook host, declaring sheets and columns, handling workbook events, or accessing a workbook through its provider and hook.
 ---
 
-# Integrate OpenSheets in React
+# Integrare il workbook in React
 
-## Setup
+## Installazione
 
-Install the core under the exact peer name used by the wrapper, plus the React
-and UI peers:
-
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Installa il core sotto il nome esatto della peer dependency del wrapper, insieme
+alle dipendenze di React e della UI. Sostituisci il segnaposto con il nome completo
+del pacchetto di riferimento avente lo stesso suffisso.
 
 ```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
 ```
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Usa versioni corrispondenti di React e ReactDOM. Importa i CSS del core
+dall'entry dell'applicazione, sostituendo il segnaposto con l'alias installato:
 
-Use matching React and ReactDOM versions. Import the core's stylesheet
-(`spread-sheets/styles/<file-prefix>.sheets.excel2013white.css`) from the
-application entry. Do not install a second copy of the core under a different
-name: workbook instances and add-ins must use the same peer.
+```tsx
+import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
+```
 
-For existing imports from the reference `spread-sheets-react` package, install the wrapper
-as an npm alias (`"<existing spread-sheets-react package name>@npm:@opensheets/spread-sheets-react"`)
-instead and use that name consistently. All component imports are named.
+Non installare una seconda copia del core sotto un altro nome: workbook e add-on
+devono condividere la stessa istanza. Se importi già il wrapper di riferimento,
+installalo come alias npm (`"<spread-sheets-react esistente>@npm:@opensheets/spread-sheets-react"`)
+e usa quel nome in tutti gli import. Gli import dei componenti sono nominati.
 
-## API and lifecycle
+## API e ciclo di vita
 
-- `SpreadSheets` / `SpreadSheetsProp`: canvas host, workbook options,
-  `hostStyle`, `workbookInitialized`, and model event callbacks.
-- `Worksheet` / `WorksheetProp`: declarative sheet name, dimensions and
-  optional `dataSource`. Use stable React keys when reordering sheets.
-- `Column` / `ColumnProp`: positional column settings (width in pixels,
-  header text, formatter, optional binding `dataField`). Column order starts
-  at index zero; there is no `index` prop.
-- `SpreadSheetsProvider` / `SpreadSheetsProviderProps`: scope one workbook
-  host and any sibling or descendant workbook consumers.
-- `useSpreadSheets`: returns the live workbook or null until mount and
-  after unmount. It throws outside the provider. The raw
-  `SpreadSheetsContext` returns undefined outside a provider.
-- `IEventTypeObj`: description of the model event (`type` is its name);
-  the second callback argument contains event-specific data.
+- `SpreadSheets` / `SpreadSheetsProp`: host canvas, opzioni del workbook,
+  `hostStyle`, `workbookInitialized` e callback degli eventi del modello.
+- `Worksheet` / `WorksheetProp`: nome, dimensioni e `dataSource` facoltativo
+  del foglio. Usa chiavi React stabili quando riordini i fogli.
+- `Column` / `ColumnProp`: configurazione posizionale della colonna
+  (larghezza in pixel, intestazione, formatter e `dataField` facoltativo).
+  L'indice parte da zero; non c'è una prop `index`.
+- `SpreadSheetsProvider` / `SpreadSheetsProviderProps`: racchiude un host e i
+  componenti fratelli o discendenti che usano il workbook.
+- `useSpreadSheets`: restituisce il workbook attivo o `null` prima del
+  montaggio e dopo lo smontaggio. Lancia fuori dal provider. Il context
+  `SpreadSheetsContext` vale invece `undefined` fuori dal provider.
+- `IEventTypeObj`: descrive l'evento del modello (`type` ne è il nome);
+  il secondo argomento della callback contiene i dati specifici.
 
-Only the host renders DOM. Put Worksheet markers directly inside SpreadSheets
-and Column markers inside Worksheet (fragments are accepted). No worksheets
-means one default sheet. Give the host a nonzero height, either through
-`hostStyle` or by sizing its parent. The workbook is destroyed on unmount;
-ordinary prop updates do not require constructing another workbook.
+Solo l'host renderizza il DOM. Inserisci i marker Worksheet direttamente in
+SpreadSheets e i marker Column dentro Worksheet (sono ammessi i fragment).
+Senza fogli viene creato un foglio di default. Assegna un'altezza non nulla
+all'host tramite `hostStyle` o dimensionando il padre. Il workbook viene distrutto
+allo smontaggio; aggiornare normalmente le prop non richiede di ricrearlo.
 
-## Working TSX example
+## Esempio TSX
 
 ```tsx
 import {
@@ -85,12 +86,12 @@ export function Spreadsheet() {
 }
 ```
 
-The initializer can use configured worksheets immediately. The hook works
-from a sibling of the host because both are inside the same provider. Cell
-edits do not cause context updates; the core owns spreadsheet rendering.
-For a host that needs only the initializer, omit the provider.
+La callback di inizializzazione può usare subito i fogli configurati.
+L'hook funziona anche in un fratello dell'host, perché entrambi sono nello
+stesso provider. Le modifiche alle celle non aggiornano il context: il core
+gestisce il rendering. Se ti serve soltanto la callback, ometti il provider.
 
-## Failure Mode: treating the host as a React class
+## Failure Mode: trattare l'host come una classe React
 
 **Wrong:**
 ```tsx
@@ -103,11 +104,11 @@ const wrapper = new SpreadSheets({});
   workbookInitialized={workbook => workbook.getSheet(0).setValue(0, 0, 3)} />
 ```
 
-The components are functional. Use the initializer or the provider hook
-for the underlying workbook instead of constructing the wrapper or storing
-a class ref.
+I componenti sono funzionali. Usa la callback di inizializzazione o l'hook
+del provider per ottenere il workbook sottostante, anziché costruire il
+wrapper o conservare una ref alla classe.
 
-## Failure Mode: calling the hook without a provider
+## Failure Mode: chiamare l'hook senza provider
 
 **Wrong:**
 ```tsx
@@ -125,10 +126,10 @@ a class ref.
 </SpreadSheetsProvider>
 ```
 
-Do not assume the hook result is non-null on the first render. Use a
-separate provider for each workbook.
+Non dare per scontato che il risultato dell'hook sia diverso da null al primo
+render. Usa un provider distinto per ciascun workbook.
 
-## Failure Mode: reading model data from the first event argument
+## Failure Mode: leggere i dati del modello dal primo argomento dell'evento
 
 **Wrong:**
 ```tsx
@@ -140,12 +141,12 @@ separate provider for each workbook.
 <SpreadSheets valueChanged={(event, args) => console.log(event.type, args.newValue)} />
 ```
 
-This is a model callback, not a React DOM event. Read the value from
-the second argument.
+È una callback del modello, non un evento DOM React. Leggi il valore dal
+secondo argomento.
 
-## Script-tag consumers
+## Utilizzo tramite script tag
 
-The script-tag bundle exposes only SpreadSheets, Worksheet and Column on
-`GC.Spread.Sheets.React`. Load React and ReactDOM 18.3.1 UMD globals and the
-core first. Provider, context and hook are available through the npm entry,
-not the script-tag global.
+Il bundle per script tag espone solo SpreadSheets, Worksheet e Column in
+`GC.Spread.Sheets.React`. Carica prima i globali UMD React e ReactDOM 18.3.1
+e il core. Provider, context e hook sono disponibili dall'entry npm,
+non dal globale per script tag.

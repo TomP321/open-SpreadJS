@@ -3,25 +3,25 @@ import { ConfigProvider } from 'antd';
 import type { Designer as DesignerComponent, IDesignerConfig } from '@mescius/spread-sheets-designer';
 import { DesignerHost } from './DesignerHost.tsx';
 
-/** Options for mounting a Designer and accessing its underlying control. */
+/** Opzioni per montare un Designer e accedere al controllo sottostante. */
 export interface DesignerProp {
-  /** Configuration passed to the control; a new defined value updates the existing instance. */
+  /** Configurazione del controllo; un nuovo valore definito aggiorna l’istanza esistente. */
   config?: IDesignerConfig;
-  /** CSS size and other styles for the host, overriding its default 100% width and height. */
+  /** Dimensioni e altri stili CSS dell’host, che sovrascrivono larghezza e altezza di default al 100%. */
   styleInfo?: CSSProperties;
-  /** Initial workbook options forwarded when the control is constructed. */
+  /** Opzioni iniziali del workbook passate alla costruzione del controllo. */
   spreadOptions?: Record<string, unknown>;
-  /** Receives the control after construction, before it is published to the context. */
+  /** Riceve il controllo dopo la costruzione, prima che venga pubblicato nel context. */
   designerInitialized?: (designer: DesignerComponent) => void;
   children?: ReactNode;
   className?: string;
 }
 
 /**
- * Hosts a Designer control, applying configuration and effective Ant Design
- * ConfigProvider theme changes without recreating it.
- * Access the control through designerInitialized or useDesigner inside a DesignerProvider.
- * The control is destroyed when the host unmounts; spreadOptions are construction-only.
+ * Ospita un controllo Designer, applicando le modifiche alla configurazione e al tema
+ * effettivo del ConfigProvider di Ant Design senza ricrearlo.
+ * Accedi al controllo tramite designerInitialized o useDesigner dentro un DesignerProvider.
+ * Il controllo viene distrutto allo smontaggio; spreadOptions si applica solo alla costruzione.
  * @example
  * <Designer styleInfo={{ height: 480 }} designerInitialized={designer => {
  *   designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');

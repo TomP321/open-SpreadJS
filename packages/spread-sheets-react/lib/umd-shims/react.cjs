@@ -1,10 +1,10 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: the bundler
- * resolves the `react` specifier here instead of the npm package, and this
- * file hands out the page's `window.React` global that the React UMD build
- * installed. Plain CommonJS on purpose - esbuild inlines it and its interop
- * copies every enumerable property of the global into the namespace the
- * wrapper source sees. Never imported by the TS sources, never typechecked.
+ * Shim di build per il solo bundle script tag (IIFE/UMD): il bundler
+ * risolve react qui invece del pacchetto npm e questo file fornisce
+ * il globale window.React della pagina installato dalla build UMD di React.
+ * CommonJS volutamente: esbuild lo incorpora e l’interoperabilità copia
+ * tutte le proprietà enumerabili del globale nel namespace visto dal wrapper.
+ * Non viene mai importato dai sorgenti TS né sottoposto al typecheck.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;
