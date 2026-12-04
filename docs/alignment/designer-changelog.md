@@ -164,3 +164,13 @@
   `.gc-find-result-row`, dopo tramite righe e celle della tabella semantica.
   L'ordine e i valori non cambiano; font, bordi e spaziatura seguono Ant
   Design. Nessuna migrazione della API pubblica o dei comandi di ricerca.
+
+- **Changed (STD-04):** gli editor testuali e di riferimento dei dialoghi
+  formula Sparkline e Cell Type Setting usano Input Ant Design. Prima e
+  dopo i template ricevono, per esempio,
+  `{ sparklineFunction: 'MONTHSPARKLINE', fields: { month: '1', data: 'B2:E2' }, locationRange: 'N4' }`
+  e `{ caption: 'Send', spacing: 4 }`: le modifiche dei campi continuano
+  a scrivere stringhe, inclusi i token formula e il valore vuoto. I nomi
+  accessibili, i pulsanti range e l'API restano invariati. Prima i campi
+  avevano aspetto e dimensioni legacy, dopo seguono Ant Design; nessuna
+  migrazione del codice consumer.

@@ -131,3 +131,12 @@ I test delle combo, del layout della finestra, della tastiera e dei risultati Fi
 | `test/find-results-table.test.ts` — preserves the book column for the generic result-list template | Nessun test DOM dedicato | Nuova prova: quattro colonne, dati esatti e ordine delle righe comprese quelle duplicate | Copertura aggiuntiva della variante generica, senza modificare prove precedenti. |
 
 Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchMedia ove assente e il fallback per il pseudo-elemento di getComputedStyle non implementato in jsdom, richiesti da Ant Design Table. Nessuna asserzione preesistente cambiata; i test sulle misure di shell e i comandi Find/Replace restano intatti.
+
+## STD-04 — tranche 21 (editor Sparkline e Cell Type)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/specialized-dialog-inputs.test.ts` — keeps Sparkline argument order, raw formula tokens and range bindings | Nessuna prova DOM dedicata agli editor di questo template | Nuova prova: ordine/nome degli input, default, Tab stop, callback dei token formula e della location e cattura della selezione workbook per entrambi i picker | Copertura aggiuntiva della migrazione Input; nessuna asserzione esistente modificata. |
+| `test/specialized-dialog-inputs.test.ts` — keeps Cell Type text and numeric settings as strings and excludes metadata | Nessuna prova DOM dedicata agli editor di questo template | Nuova prova: esclusione metadata, nomi, valori e callback stringa per proprietà testuali/numeriche, incluso il vuoto | Copertura aggiuntiva dei binding; nessun test preesistente modificato. |
+
+`task93-sparklines.test.ts` e tutte le altre prove sui comandi, sulle formule e sui tipi cella rimangono intatte. Nessun nuovo setup jsdom.

@@ -25,6 +25,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 18: campi valore e checkbox della Validazione dati (Ant Design).
   - [x] tranche 19: pulsante Option e quattro checkbox Find/Replace (Ant Design).
   - [x] tranche 20: liste risultati Find/Replace (Table Ant Design).
+  - [x] tranche 21: editor testuali e di riferimento Sparkline e Cell Type (Input Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -291,6 +292,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Test mirati iniziali: 3/5 passati, due nuove prove DOM bloccate da window.matchMedia assente e getComputedStyle con pseudo-elemento non implementato in jsdom. Applicata decisione supervisore 02:35 punto 7: estensione del solo setup jsdom, senza modifiche alle aspettative, mock di moduli o soppressione di log/errori. Retry mirato su find-results-table e task111-find-replace-size: 2 file / 5 test verdi. Due prove nuove coprono visibilità, conteggio, nome, colonne, duplicati, ordine, valori e assenza di Tab stop; nessuna prova preesistente modificata. Test ledger aggiornato.
 - Gate finali sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 126 / 1108, 113.61s); `npm run lint` 0; `git diff --check` 0. Core, wrapper, logica designer2, drop-in, versioni e tooling invariati; nessun server.
 - STD-04 resta [~]: prossime tranche Select generici/specializzati, tab e altri controlli. FindDialog 92 → 96 righe, DialogHost 858 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5354, Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793. STD-07 non iniziato.
+
+### STD-04 — tranche 21, 2026-12-04 [x]
+
+- Base `c476aca`, ramo `align/designer`, working tree iniziale pulito. Baseline Designer 126 file / 1108 test. Perimetro: editor testuali (anche token numerici grezzi) e range dei dialoghi formula Sparkline e Cell Type Setting; usare Input Ant Design, conservando ordine, label, binding stringa, valori di default e azioni dei range picker. Nessun cambio ai Select/checkbox specializzati, motore formule, tipi cella, API pubblica o moduli designer2. Le dimensioni legacy delle shell restano allo STD-05; Input non eredita altezza, bordo e colori del controllo legacy. Aggiungere test DOM mirati, mantenendo intatte tutte le prove esistenti; gate sequenziali Designer e lint root.
+
+- Migrazione dei campi testuali con Input Ant Design (size small), marker di esclusione CSS legacy e Flex per le righe con picker. Estratti i componenti interni FC SparklineFieldRow (36 righe) e CellTypeSettingRow (52 righe); FormulaSparklineDialogs 63 righe, CellTypeSettingDialogs 26. I token numerici Sparkline restano testuali senza parsing; i campi Cell Type continuano a scrivere stringhe anche per proprietà numeriche. Ordine, label, default, Tab stop e binding immutati. Nessun nuovo effect, Select/checkbox e logica calcolo invariati. Layout residuo, ternari/effetti preesistenti e tema generale ai rispettivi item; changelog ed eccezioni registrati.
+- Due nuove prove DOM nel file `test/specialized-dialog-inputs.test.ts`; nessuna prova preesistente modificata. Test mirato con task93-sparklines: 2 file / 7 test, exit 0. Ledger aggiornato; nessun nuovo setup.
+- Gate sequenziali finali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client di antd; tre CSS pubblicabili OpenSheets rigenerati); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (126 file / 1108 test → 127 / 1110, 98.65s); `npm run lint` 0; `git diff --check` 0. Nessun core, wrapper, moduli designer2, drop-in, versioni o tooling toccati; nessun server avviato.
+- STD-04 rimane [~]: proseguire con Select, tab e altri controlli specializzati. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5356, Designer resources.ts 3638 (dati), ribbon/menus.tsx 3469, risorse IT resources.ts 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557. STD-07 non iniziato.
 
 ## Richieste al supervisore
 
