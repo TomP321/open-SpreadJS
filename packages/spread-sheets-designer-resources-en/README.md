@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-designer-resources-en
+# spread-sheets-designer-resources-en
 
 Risorse in inglese per le etichette del ribbon, dei dialoghi e dei titoli dei comandi del Designer.
 

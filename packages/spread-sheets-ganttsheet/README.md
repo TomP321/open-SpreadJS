@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-ganttsheet
+# spread-sheets-ganttsheet
 
 Add-on per gestire fogli Gantt e pianificare attività. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-tablesheet
+# spread-sheets-tablesheet
 
 Add-on per gestire fogli tabellari con GC.Data. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

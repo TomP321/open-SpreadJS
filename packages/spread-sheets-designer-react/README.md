@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-designer-react
+# spread-sheets-designer-react
 
 Componente React per ospitare il Designer e accedere al suo workbook dalla tua applicazione.
 

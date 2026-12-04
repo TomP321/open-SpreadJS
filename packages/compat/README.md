@@ -1,4 +1,4 @@
-# @opensheets/compat
+# compat
 
 Strumenti di sviluppo per verificare le dichiarazioni pubbliche e la superficie API della libreria rispetto al componente di riferimento (19.2.5).
 Non è un pacchetto pubblicato e non serve a runtime.

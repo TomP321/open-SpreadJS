@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-io
+# spread-sheets-io
 
 Plugin per importare ed esportare file XLSX, CSV, SSJSON e SJS utilizzando l’API del workbook. La copertura delle opzioni e dei formati è parziale.
 

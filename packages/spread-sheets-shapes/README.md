@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-shapes
+# spread-sheets-shapes
 
 Add-on per inserire forme e gestirle nei fogli. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

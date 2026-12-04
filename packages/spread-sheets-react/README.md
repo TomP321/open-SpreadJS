@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-react
+# spread-sheets-react
 
 Componenti React per integrare un workbook nella tua applicazione con le props del wrapper di riferimento.
 

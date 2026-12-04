@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-designer
+# spread-sheets-designer
 
 Il Designer è l’editor per gestire un workbook completo di ribbon, barra delle formule, pannelli, barra di stato, menu e dialoghi.
 

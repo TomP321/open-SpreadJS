@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-slicers
+# spread-sheets-slicers
 
 Add-on per filtrare dati tramite slicer e timeline. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-reportsheet-addon
+# spread-sheets-reportsheet-addon
 
 Add-on per creare fogli report e template. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-resources-it
+# spread-sheets-resources-it
 
 Risorse italiane per il core: separatori decimali e delle migliaia, date, euro, nomi di mesi e giorni, stringhe di menu, filtri, commenti, pannelli, barra di stato e lista dei fogli. Attiva anche le formule in italiano.
 

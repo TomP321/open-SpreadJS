@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-barcode
+# spread-sheets-barcode
 
 Registra le formule per generare codici a barre e QR code. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

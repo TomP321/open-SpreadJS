@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets
+# spread-sheets
 
 Il core di Sheetsmith è una libreria TypeScript per fogli di calcolo web, indipendente dal framework. Espone l’API `GC.Spread.Sheets` e gestisce celle, formule, stili, rendering su canvas ed eventi.
 

@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-charts
+# spread-sheets-charts
 
 Add-on per creare e gestire grafici nei fogli. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

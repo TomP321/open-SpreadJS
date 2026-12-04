@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-designer-resources-it
+# spread-sheets-designer-resources-it
 
 Traduzione italiana delle etichette del ribbon, dei dialoghi e dei titoli dei comandi del Designer. La terminologia segue quella di Excel in italiano.
 

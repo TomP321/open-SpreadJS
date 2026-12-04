@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-pivot-addon
+# spread-sheets-pivot-addon
 
 Add-on per creare tabelle pivot e riepilogare i dati. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

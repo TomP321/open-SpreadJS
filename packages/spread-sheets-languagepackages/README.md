@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-languagepackages
+# spread-sheets-languagepackages
 
 Add-on per la gestione delle lingue del motore di calcolo. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

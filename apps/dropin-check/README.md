@@ -1,4 +1,4 @@
-# @opensheets/dropin-check
+# dropin-check
 
 App di verifica della distribuzione dei pacchetti: installa tarball locali con i nomi attesi da piccole applicazioni, le compila con TypeScript ed esegue verifiche di comportamento e rendering in Chromium.
 

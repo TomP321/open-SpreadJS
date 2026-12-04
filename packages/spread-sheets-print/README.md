@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-print
+# spread-sheets-print
 
 Add-on per la paginazione e la stampa dei fogli tramite il browser. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 

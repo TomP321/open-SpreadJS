@@ -1,4 +1,4 @@
-# @opensheets/spread-sheets-pdf
+# spread-sheets-pdf
 
 Add-on per esportare i fogli in PDF vettoriale, con font TrueType incorporati. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 
