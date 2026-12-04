@@ -6,10 +6,11 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 
 - [x] 01 — Designer: registro e API dei dialoghi, template e message box (2026-12-04).
 - [x] 02 — Designer: istanza, namespace, lifecycle ed eventi (2026-12-04).
-- [ ] 03 — Designer: ribbon, configurazione, comandi, tipi delle liste e formati.
+- [x] 03 — Designer: ribbon, configurazione, comandi, tipi delle liste e formati (2026-12-04).
 - [ ] 04 — Designer: tema, risorse, provider/context/hook e completamento README.
 - [ ] 05 — Risorse Designer EN.
 - [ ] 06 — Risorse Designer IT.
+- [ ] 07 — Ripasso JSDoc e README già in inglese (decisioni del supervisore 23:20–23:50).
 
 ### Tranche 01 — esito
 
@@ -69,6 +70,48 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - File toccati: 9 (3 sorgenti solo JSDoc, 1 README, 1 nuovo test, 4 registri). Righe dei file maggiori rimasti: Designer resources.ts 3640, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1574 (classe API già eccezione, +101 righe solo commenti), names-generated.ts 1465, insert-shape-aspect.ts 194, context-menu-registry-data.ts 144, designer-registry.ts 134. Test nuovo 108 righe; barrel 97 e install.ts 77.
 - Neutralità: grep dei nomi vietati su README Designer e quattro registri docs3 zero; zero nei campi testuali dei tre manifest. Scansione testi pubblici tracciati (README, CHANGELOG, docs, SKILL esclusi quelli operativi): 55 file con occorrenze, 2 nel perimetro (README risorse EN/IT da trattare nelle tranche 05/06) e 53 fuori. Nei file tecnici esclusi del perimetro (TS/TSX/JS/MJS/CJS/JSON e AGENTS locali, esclusi dist/cache/moduli): 223 file con occorrenze. Nessuna modifica fuori perimetro.
 - Prossima tranche: 03 — ribbon, configurazione, comandi, tipi delle liste e formati.
+
+### Tranche 03 — esito
+
+- [x] Documentati ribbon, configurazione, comandi, tipi delle liste e formati; coperti gli export dal barrel e aggiunto esempio di personalizzazione al README. Nuovi testi in italiano, patch documentale senza modifiche al contratto; ripasso dei testi pregressi programmato prima della chiusura di STD-11.
+- Baseline: commit e18edfd0, 204 file / 1460 test verdi nella tranche precedente.
+
+- JSDoc in italiano per 23 export, tutti corredati di esempio; completate anche le descrizioni delle chiamate d'istanza di config e dispatch. Verifica delle entry dei tipi ESM/CJS generate: 23/23 commenti con esempio presenti, build ripetuta dopo la rimozione del commento inglese duplicato su activeRibbonTab. Su 11 sorgenti modificati, il confronto AST TypeScript stampato senza commenti prima/dopo è identico.
+- README: titolo secondo l'ultima risposta del supervisore, esempio di configurazione ribbon e callback che scrive nel workbook, regole di merge e caso SBAGLIATO/CORRETTO, tabella delle API di questa tranche. Il riordino e la traduzione integrale del README sono previsti nel completamento/ripasso.
+- Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
+
+| Export | Test |
+| --- | --- |
+| DefaultConfig | public-config.test.ts (default invariati); config.test.ts |
+| ToolBarModeConfig | public-config.test.ts (setConfig e scheda attiva); config.test.ts |
+| CommandNames | public-config.test.ts (lookup e riferimento al comando standard) |
+| CommandType | public-config.test.ts (tipo button nella mappa) |
+| IActivationKey | public-config.test.ts (configurazione della scorciatoia) |
+| ICommand | public-config.test.ts (callback di esecuzione e stato) |
+| CommandState | public-config.test.ts (stato del comando custom) |
+| CommandMap | public-config.test.ts (mappa personalizzata e fallback) |
+| ICommandGroup | public-config.test.ts (riferimenti ai comandi standard e custom) |
+| IButtonGroup | public-config.test.ts (gruppo della scheda custom) |
+| IRibbonPanel | public-config.test.ts (id e struttura scheda) |
+| IRibbonPanelConfig | public-config.test.ts (pannelli e altezza) |
+| ISidePanel | public-config.test.ts (configurazione pannello per template) |
+| IDesignerConfig | public-config.test.ts (costruttore, merge e sostituzione) |
+| IListItemData | public-config.test.ts (voce e valore numerico) |
+| IListSubItemData | public-config.test.ts (voci annidate items) |
+| IListGroupItemData | public-config.test.ts (children del dropdown) |
+| IColorGroup | public-config.test.ts (expectTypeOf + typecheck) |
+| IconType | public-config.test.ts (expectTypeOf + typecheck) |
+| RuleType | public-config.test.ts (expectTypeOf + typecheck) |
+| FileType | public-config.test.ts (mapping e namespace) |
+| IRegistry | public-config.test.ts (expectTypeOf + typecheck) |
+| IDesignerCommandContext | public-config.test.ts (callback che scrive nel workbook) |
+
+- Neutralità: zero occorrenze dei nomi vietati nel README Designer e nei 4 registri; zero nei campi testuali dei 3 manifest. Scansione dei testi pubblici tracciati: 55 file con occorrenze, 2 nel perimetro (README risorse EN/IT, tranche 05/06) e 53 fuori. File tecnici esclusi con occorrenze nel perimetro: 223. Nessun intervento fuori perimetro.
+
+- Verifiche sequenziali tutte exit 0: `npm run build -w @opensheets/spread-sheets-designer`, `npm run typecheck -w @opensheets/spread-sheets-designer`, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4 test/public-config.test.ts` (1 file, 4 test), `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` (204 file / 1460 test baseline → 205 file / 1464 test, durata 260 s), `npm run lint`. Avvisi preesistenti sulle direttive dei moduli in build e canvas jsdom nei test, nessun fallimento.
+- `npm run coverage:api` prima/dopo exit 0 e conteggi identici: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%); report tracciato immutato.
+- File: 17 (11 sorgenti solo documentazione, 1 README, 1 test nuovo, 4 registri). Righe dei file maggiori rimasti (wc -l): Designer resources.ts 3640; risorse IT resources.ts 3399; styles.css 1642; designer.ts 1610; names-generated.ts 1471; insert-shape-aspect.ts 194; context-menu-registry-data.ts 144; designer-registry.ts 134; types/command.ts 124 (solo commenti oltre soglia, eccezione B11.5); NumberTab.tsx 123; CommandControl.tsx 119. Test nuovo 96 righe.
+- Prossima tranche: 04 — tema, risorse, provider/context/hook e completamento README.
 
 ## AGT-02
 

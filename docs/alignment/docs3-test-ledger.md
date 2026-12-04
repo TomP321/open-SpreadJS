@@ -21,3 +21,13 @@ Nuovo `packages/spread-sheets-designer/test/public-lifecycle.test.ts` (4 casi):
 
 Nessun test esistente modificato/eliminato; nessuna soglia o gate cambiati.
 - Primo gate suite intera: 203 file preesistenti verdi; un nuovo caso rosso (FileLoaded con TypeError anziché payload di successo). Verifica ambiente: `typeof window.File.prototype.text === 'undefined'` in jsdom 26. Adattato esclusivamente il nuovo file di test con fallback `FileReader` per leggere i byte reali dello stesso File, come in task108-backstage-file.test.ts (B9). Nessuna asserzione cambiata: caricamento, payload privo di errori e valore ripristinato restano obbligatori. Retry mirato 4/4 verde; suite completa ripetuta.
+
+## STD-11, tranche 03
+
+Nuovo `packages/spread-sheets-designer/test/public-config.test.ts` (4 casi):
+- configurazione custom dal barrel con schema tipizzato (ribbon, gruppi, comandi, scorciatoia, pannello), esecuzione sul workbook e stato del comando, mantenimento dei default e sostituzione dell'override con la barra compatta;
+- lista annidata di un comando e copia indipendente della configurazione;
+- mapping numerico FileType e identità dell'enum nel namespace;
+- verifica strutturale dei tipi descrittivi IColorGroup, IconType, RuleType e IRegistry via expectTypeOf e typecheck.
+
+Nessun test preesistente modificato, cancellato o saltato; nessuna soglia cambiata.

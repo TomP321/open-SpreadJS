@@ -1,6 +1,11 @@
 import type { ICommand } from "./command.ts";
 import type { IRibbonPanel, IRibbonPanelConfig } from "./ribbon.ts";
 
+/**
+ * Descrive un pannello laterale con posizione, dimensioni CSS e nome del template UI. Non tutte le opzioni hanno un comportamento dedicato.
+ * @example
+ * const panel: ISidePanel = { position: 'right', uiTemplate: 'customPanel' };
+ */
 export interface ISidePanel {
   position: "left" | "right" | "top" | "bottom" | "full" | "floating" | "popup";
   width?: string;
@@ -19,6 +24,11 @@ export interface ISidePanel {
   canStack?: boolean;
 }
 
+/**
+ * Configurazione del Designer: comandi, ribbon, menu, pannelli e scorciatoie. Le mappe si fondono con i default; gli array li sostituiscono.
+ * @example
+ * const config: IDesignerConfig = { quickAccessBar: [] };
+ */
 export interface IDesignerConfig {
   templateMap?: Record<string, string>;
   commandMap?: Record<string, ICommand>;

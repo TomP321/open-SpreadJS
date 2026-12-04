@@ -1,7 +1,8 @@
-# @opensheets/spread-sheets-designer
+# spread-sheets-designer
 
-The OpenSheets Designer component: a ribbon, property panels and a hosted workbook, created
-through `GC.Spread.Sheets.Designer.Designer`.
+Una libreria per integrare un editor di fogli di calcolo nella tua applicazione,
+con ribbon configurabile, pannelli delle proprietà e workbook integrato.
+Puoi creare l’editor tramite `GC.Spread.Sheets.Designer.Designer`.
 
 Install the UI peer dependencies alongside the package:
 
@@ -85,6 +86,85 @@ For JSON files, `await designer.openFile(file)` loads an existing file; calling
 `openFile()` launches the picker without waiting for a selection.
 `saveFile()` and `saveAs()` download workbook JSON; `newWorkbook()` resets the
 current workbook directly, without the File menu's confirmation step.
+
+## Personalizzare ribbon e comandi
+
+Puoi partire da `DefaultConfig` (ribbon completo) o da `ToolBarModeConfig` (barra
+compatta). Ogni scheda ha un id, i gruppi contengono riferimenti ai comandi per nome
+e la mappa `commandMap` associa questi nomi alle implementazioni. Usa `CommandNames`
+per riferirti ai comandi già presenti: il catalogo dei nomi non è una garanzia di
+implementazione di tutti i comandi.
+
+Per esempio, puoi sostituire il ribbon con una scheda dedicata alla tua applicazione,
+senza perdere le definizioni dei comandi standard:
+
+```ts
+import { Designer, CommandNames, DefaultConfig, type IDesignerConfig } from '@opensheets/spread-sheets-designer';
+
+const config: IDesignerConfig = {
+  commandMap: {
+    writeCell: {
+      commandName: 'writeCell',
+      type: 'button',
+      text: 'Scrivi',
+      execute: (context, _propertyName, value) => {
+        context.getWorkbook().getActiveSheet().setValue(0, 0, value);
+      },
+      getState: () => ({ enabled: true }),
+    },
+  },
+  ribbon: {
+    panels: [{
+      id: 'custom',
+      text: 'Azioni',
+      buttonGroups: [{
+        label: 'Foglio',
+        commandGroup: { commands: ['writeCell', CommandNames.FontWeight] },
+      }],
+    }],
+    ribbonHeight: 90,
+  },
+};
+
+const designer = new Designer('designer-host', config);
+designer.activeRibbonTab('custom');
+designer.executeCommand('writeCell', undefined, 'Pronto');
+```
+
+### Comportamento da conoscere
+
+Il costruttore e `setConfig(config)` fondono le mappe con i default e sostituiscono
+gli array per intero. `setConfig` riparte dai default, non dalla configurazione
+precedente; se vuoi mantenere gli override correnti, includili nella nuova
+configurazione. `getConfig()` restituisce l'oggetto corrente, non una copia.
+
+#### SBAGLIATO ❌
+
+```ts
+DefaultConfig.ribbon = []; // cambia i default anche per le altre istanze
+```
+
+#### CORRETTO ✅
+
+```ts
+designer.setConfig({ ribbon: [] }); // personalizza questa istanza
+```
+
+| Export | Che cosa fa | Note |
+| --- | --- | --- |
+| `DefaultConfig`, `ToolBarModeConfig` | Configurazioni standard e compatta | Non mutare gli oggetti condivisi |
+| `CommandNames` | Identificativi dei comandi | Non tutti i nomi sono implementati |
+| `IDesignerConfig`, `IRibbonPanelConfig`, `IRibbonPanel`, `IButtonGroup`, `ICommandGroup`, `ISidePanel` | Struttura di schede, gruppi e pannelli | La nuova configurazione sostituisce gli array |
+| `ICommand`, `CommandMap`, `CommandType`, `CommandState`, `IDesignerCommandContext`, `IActivationKey` | Definizione e stato dei comandi, contesto delle callback e descrizione dei tasti | Il contesto accede al workbook corrente |
+| `IListItemData`, `IListSubItemData`, `IListGroupItemData`, `IColorGroup` | Descrizione delle voci di menu e delle palette | Le voci possono contenere valori non testuali |
+| `IconType`, `RuleType`, `IRegistry` | Tipi descrittivi per icone colore, formati e mappe di valori | Non sono funzioni runtime |
+| `FileType` | Codici numerici dei formati di file | Non indica la disponibilità di tutti gli import/export |
+
+`designer.getCommand(name)` ritorna il comando oppure `undefined`; senza nome
+restituisce la mappa. `getCommandState(name)` calcola lo stato per il workbook
+corrente. `executeCommand(name, propertyName?, value?)` restituisce un booleano
+che indica se il comando è stato gestito (anche se apre solamente un dialogo);
+non garantisce che una modifica sia già stata applicata al foglio.
 
 ## Custom dialogs and message boxes
 

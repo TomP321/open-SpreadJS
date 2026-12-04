@@ -437,9 +437,9 @@ export class Designer implements DesignerApi {
     this.invalidate();
   }
   /**
-   * Read or select the ribbon tab.
-   * @param ribbonTabId Tab id; omit to read without opening the ribbon.
-   * @returns Current tab id. Setting it also expands the ribbon and closes the File menu.
+   * Legge o seleziona la scheda del ribbon; quando imposti un id riapre il ribbon e chiude il menu File.
+   * @param {string | undefined} [ribbonTabId] - id della scheda da attivare.
+   * @returns {string} - id della scheda attiva.
    */
   activeRibbonTab(ribbonTabId?: string): string {
     if (ribbonTabId !== undefined) {
@@ -450,9 +450,19 @@ export class Designer implements DesignerApi {
     }
     return this.activeTab;
   }
+  /**
+   * @returns {IDesignerConfig} - configurazione corrente dell'istanza (non una copia).
+   */
   getConfig(): IDesignerConfig {
     return this.config;
   }
+  /**
+   * Ricostruisce la configurazione a partire dai default, sostituendo gli array e fondendo le mappe.
+   * Se la scheda attiva viene rimossa, seleziona la prima scheda principale disponibile.
+   * @param {IDesignerConfig} config - override da applicare ai default, non alla configurazione precedente.
+   * @example
+   * designer.setConfig({ ribbon: [{ id: 'custom', text: 'Azioni', buttonGroups: [] }] });
+   */
   setConfig(config: IDesignerConfig): void {
     designerSetConfig(this, config);
   }
@@ -502,11 +512,27 @@ export class Designer implements DesignerApi {
   }
 
   /* command system -------------------------------------------------------- */
+  /**
+   * Cerca un comando nella configurazione, con fallback al catalogo standard.
+   * @param {string | undefined} [commandName] - identificativo; omettilo per leggere tutta la mappa corrente.
+   * @returns {ICommand | Record<string, ICommand> | undefined} - comando, mappa o undefined se il nome non è trovato.
+   * @example
+   * const command = designer.getCommand(CommandNames.FontWeight);
+   */
   getCommand(
     commandName?: string,
   ): ICommand | Record<string, ICommand> | undefined {
     return designerGetCommand(this, commandName);
   }
+  /**
+   * Esegue un comando tramite il dispatcher del Designer, aggiornando anche l'elenco dei comandi recenti.
+   * @param {string} commandName - identificativo da CommandNames o dalla mappa personalizzata.
+   * @param {string | undefined} [propertyName] - proprietà associata al controllo.
+   * @param {unknown} [value] - valore da inoltrare alla callback del comando.
+   * @returns {boolean} - true se il comando è gestito (anche quando apre un dialogo); false se non riconosciuto o se la callback fallisce.
+   * @example
+   * designer.executeCommand(CommandNames.FontWeight, 'fontWeight', true);
+   */
   executeCommand(
     commandName: string,
     propertyName?: string,
@@ -533,9 +559,19 @@ export class Designer implements DesignerApi {
   executeSpecial(name: string, value: unknown, propertyName?: string): boolean {
     return executeDesignerSpecial(this, name, value, propertyName);
   }
+  /**
+   * Calcola lo stato dal workbook e dalla callback getState personalizzata, se presente.
+   * @param {string} commandName - identificativo del comando.
+   * @returns {CommandState} - stato calcolato per la UI corrente.
+   */
   getCommandState(commandName: string): CommandState {
     return computeCommandState(this, commandName);
   }
+  /**
+   * Memorizza un override sul comando, se presente, e richiede un aggiornamento della UI.
+   * @param {string} commandName - identificativo del comando.
+   * @param {CommandState} state - stato da memorizzare.
+   */
   setCommandState(commandName: string, state: CommandState): void {
     designerSetCommandState(this, commandName, state);
   }

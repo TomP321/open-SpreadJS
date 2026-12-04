@@ -5,12 +5,13 @@ import type { MessageBoxIcon, MessageBoxButtons } from "./message-box.ts";
 import type { ITheme } from "./theme.ts";
 
 /**
- * The Designer instance handed to command `getState`/`execute`/`init` callbacks
- * (the official d.ts types it as the Designer class). Declared structurally
- * here, covering the public command-facing members of the class, so this
- * public type file stays a dependency-free leaf (importing the class would
- * close a cycle through `designer.ts` -> `types.ts`). `DesignerApi` in
- * designer-api.ts extends this surface.
+ * Contratto dell'istanza Designer ricevuta dalle callback getState, execute e init.
+ * Permette di accedere al workbook, ai dati, ai comandi e ai dialoghi senza
+ * dipendere direttamente dalla classe Designer (evitando un ciclo di import).
+ * @example
+ * const execute = (context: IDesignerCommandContext) => {
+ *   context.getWorkbook().getActiveSheet().setValue(0, 0, 'Pronto');
+ * };
  */
 export interface IDesignerCommandContext {
   getWorkbook(): Workbook;
