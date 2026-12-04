@@ -242,9 +242,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 14, dopo dalle suite finali. Nessun retry di test necessario; nessun server avviato.
   - Prossima sessione: continuare STD-07 su uno dei 2 file rimasti (`interaction.ts` 3.669 righe o `pivot/pivot-table.ts` 3.146 righe). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 16 – modello, layout e serializzazione della tabella pivot (`pivot/pivot-table.ts`, 3.146 righe iniziali). Separare cache, campi, filtri, slicer, gruppi, valori, stili, serializzazione e generazione del layout; mantenere classe, firme, stato, ordine e descrittori del prototipo e punto di ingresso. Nessuna modifica a test, barrel pubblico, configurazioni o file core2/core3. Baseline tranche 15: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: modulo di ingresso originale e 90 moduli interni (91 file sorgente, 4.069 righe finali; massimo 100 righe per modulo estratto). Separati cache e raggruppamenti, campi, filtri/slicer, subtotal e formati, valori e stili, restore e serializzazione, assi/header/body del layout, aggregazione e formule. L'originale mantiene classe, costruttore, campi e firme private (167 righe, eccezione B7 motivata per conservare identità e tipo nominale). Installazione una tantum dei metodi sul prototipo in ordine originale, con gli stessi descrittori; nessuna allocazione aggiuntiva per cella, nessuna modifica a barrel, test, configurazioni o perimetri core2/core3. Nessun cambio visibile al consumer, nessuna voce changelog.
+  - Evidenza meccanica: AST confrontato con HEAD: 132 membri (131 metodi e accessor), firme identiche, 128 corpi identici; nei 4 rimanenti, `position` ha solo asserzioni di tipo commentate per la vista interna, `_toJSON`, `_cacheJSON` e `buildLayout` delegano i blocchi estratti (11 blocchi confrontati, identici salvo indentazione; assemblaggio body conserva ordine di valutazione). Stessi 35 campi nello stesso ordine. Confronto esbuild in memoria: 4 export runtime, 135 chiavi del prototipo (nomi, ordine, descrittori, arità e nomi funzione) e 35 chiavi istanza identici a HEAD.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 sulla variante finale (corrette durante l'estrazione le firme di augmentation ricorsive, gli argomenti privati opzionali e l'export di un helper).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 15, dopo dalle suite finali. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: completare STD-07 con l'unico file ancora da fare (`interaction.ts`, 3.669 righe). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 2 sopra 100 righe da fare, 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 1 sopra 100 righe da fare, 7 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e il guscio nominale di PivotTable, motivato nelle eccezioni. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -409,7 +424,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `pivot/interaction.ts` | 61 | diviso |
 | `pivot/manager.ts` | 96 | diviso |
 | `pivot/panel.ts` | 12 | diviso |
-| `pivot/pivot-table.ts` | 3146 | da fare |
+| `pivot/pivot-table.ts` | 167 | eccezione motivata |
 | `pivot/source.ts` | 9 | diviso |
 | `pivot/theme.ts` | 12 | diviso |
 | `pivot/types.ts` | 13 | diviso |
