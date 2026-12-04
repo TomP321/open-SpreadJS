@@ -22,3 +22,8 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-charts/test/public-entry.test.ts` (B11.4):
   - `creates and removes a chart through the typed core after importing the public add-in`: importa le entry ESM pubbliche, verifica il namespace vuoto, il grafico creato sui dati dell'esempio (nome, tipo, posizione, larghezza), recupero e lista della collection, rifiuto del nome duplicato e rimozione effettiva.
+
+## STD-11 — spread-sheets-ganttsheet
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-ganttsheet/test/public-entry.test.ts` (B11.4):
+  - `binds project tasks to a Gantt tab through the public package entry`: importa le entry ESM pubbliche, verifica il namespace vuoto, creazione del Gantt tab e assenza di righe/colonne prima del binding, caricamento di una vista tipizzata con due task, riepilogo alla riga 0, nomi e durate nel progetto e nella griglia. Le dimensioni della griglia esistono a runtime ma non sono dichiarate sul tipo GanttSheet; il nuovo test usa narrowing esplicito senza cast e conserva tutte le asserzioni.

@@ -93,7 +93,20 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-charts`, `npm run typecheck -w @opensheets/spread-sheets-charts`, `npm test -w @opensheets/spread-sheets-charts -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (`wc -l`, lib/test): `test/addon.test.ts` 112 (preesistente, intatto), `test/public-entry.test.ts` 31, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 17. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 06 — spread-sheets-ganttsheet.
-- [ ] 06 — spread-sheets-ganttsheet
+- [x] 06 — spread-sheets-ganttsheet (2026-12-04): JSDoc originale di modulo e della verifica host, README con peer via alias, esempio TypeScript di creazione di un Gantt tab e binding di una vista dati, API di progetto, vincolo del grid non bound, ordine script-tag e migrazione del default import del core. Nessun cambio di firma o comportamento.
+  - Il barrel non esporta simboli (0 export nominati/default); l'add-in verifica il costruttore Workbook, mentre il core contiene già il modello e il rendering Gantt. JSDoc di modulo nel sorgente; le dichiarazioni aggregate ESM/CJS pubblicate contengono solamente l'import del peer e `export {};` (verificate entrambe, eccezione registrata).
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-ganttsheet/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto, esempio README con tipi del peer e binding effettivo |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, costruttore Gantt e namespace stabile |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 5 test verdi. Un nuovo test di Gantt tab, binding, righe, task e durate; nessun test preesistente modificato. Il primo typecheck del nuovo test segnalava TS2339 per getRowCount/getColumnCount, presenti a runtime ma non dichiarati sul tipo pubblico GanttSheet: narrowing esplicito delle due funzioni, senza cast, senza rimuovere alcuna asserzione e senza modificare le dichiarazioni del core.
+  - Gate seriali finali exit 0: `npm run build -w @opensheets/spread-sheets-ganttsheet`, `npm run typecheck -w @opensheets/spread-sheets-ganttsheet`, `npm test -w @opensheets/spread-sheets-ganttsheet -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 96 (preesistente, intatto), `test/public-entry.test.ts` 51, `lib/install.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 19. Nessun file di codice >100 righe.
+  - Prossima tranche: 07 — spread-sheets-languagepackages.
 - [ ] 07 — spread-sheets-languagepackages
 - [ ] 08 — spread-sheets-pdf
 - [ ] 09 — spread-sheets-pivot-addon
