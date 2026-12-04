@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
 import { resolveText, getResources, uiKey } from '../resolve.ts';
@@ -26,6 +26,8 @@ import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameF
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
+import { StandardDialogFrame } from './StandardDialogFrame.tsx';
+import { focusDialogBody, prepareDialogTabStops } from './focus-dialog-body.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -63,24 +65,16 @@ function interpolate(value: unknown, data: Record<string, unknown>, resources: u
   return out;
 }
 
-/** TASK 121: the first interactive control inside a dialog body — what the dialog focuses on open. */
-const DIALOG_FOCUSABLE_SELECTOR = [
-  '.gc-dialog-content input:not([disabled])',
-  '.gc-dialog-content textarea:not([disabled])',
-  '.gc-dialog-content select:not([disabled])',
-  '.gc-dialog-content button:not([disabled])',
-  '.gc-dialog-content [tabindex="0"]',
-  // TASK 148 (measured on the trial): toolbar buttons like Sort's "Add Level" and Remove
-  // Duplicates' "Select All" are `div[role=button][tabindex=-1]` — not Tab stops, but the trial
-  // focuses the first of them programmatically on open.
-  '.gc-dialog-content [role=button][tabindex="-1"]',
-].join(', ');
-
 /** TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
  * Function do not close on Escape even with focus inside — Cancel/Close are the only way out. */
 const DIALOGS_IGNORING_ESCAPE = ['gotoDialogTemplate', 'gotoSpecialDialogTemplate', 'insertFunctionDialogTemplate'];
 
-export function DialogHost({ designer, entry }: { designer: Designer; entry?: DialogState }): React.ReactElement {
+interface DialogHostProps {
+  designer: Designer;
+  entry?: DialogState;
+}
+
+export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const dialog = entry ?? designer.dialog!;
   const template = dialog.template;
   // TASK 148 (trial accessibility names: "New Name - Refer to:", "Create Table"): the trial's
@@ -142,12 +136,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // model (CustomSelect, the Name Manager filter) carry a tabIndex and are skipped. Runs before
   // the initial-focus effect below so a freshly opened dialog can land on an option.
   useEffect(() => {
-    const root = dialogRef.current;
-    if (!root) return;
-    for (const el of root.querySelectorAll<HTMLElement>('[role=option]:not([tabindex]), [role=radio]:not([tabindex])')) {
-      if (el.closest('.gc-custom-select, .gc-name-filter-select')) continue;
-      el.tabIndex = 0;
-    }
+    prepareDialogTabStops(dialogRef.current);
   });
   // TASK 121: initial focus, as the trial does it: opening a dialog moves focus into its body
   // (Format Cells → the selected category item, Find → the "Find what" input).
@@ -155,27 +144,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // document.activeElement is BODY on the trial, so the old "restore the previous element" cleanup
   // was our own invention and is removed.
   useEffect(() => {
-    const root = dialogRef.current;
-    // TASK 148 (real-event measurement): the trial puts the caret on the FIRST focusable control
-    // of the body in DOM order — Insert/Delete Cells opens on the first radio (not the checked
-    // one), Format Cells on the first category row (which is also the selected "General").
-    // Selected-item preference removed: it put the caret on the wrong radio in Insert Cells.
-    const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab]')) : [];
-    const first = stops[0] ?? (root ? root.querySelector<HTMLElement>('[role=tab]') : null);
-    // TASK 152 (kbd battery initialFocus): two trial dialogs ignore the first-stop rule. The CF
-    // Rules Manager opens on its first TOOLBAR cell ("New Rule...", measured div|New Rule), and the
-    // Text to Columns wizard opens on the DIALOG ELEMENT ITSELF (its role=dialog root takes the
-    // caret, so the first Tab goes to the close button).
-    if (dialog.name === 'ruleManagerDialogTemplate') (root?.querySelector<HTMLElement>('.gc-cf-tool') ?? stops[0] ?? root)?.focus();
-    else if (dialog.name.startsWith('textToColumnDialogWizardStep')) root?.focus();
-    else if (dialog.name === 'pageSetupDialog') {
-      // TASK 152 (battery pageSetup tabs[0..3].initialFocus): the trial opens Page Setup with the
-      // CANCEL footer button focused (and keeps it focused through tab clicks, whose tab divs are
-      // not focusable).
-      const cancels = [...(root?.querySelectorAll<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) button') ?? [])];
-      (cancels.find((b) => !b.matches('[data-dialog-primary], .gc-dialog-button-primary')) ?? cancels[0] ?? root)?.focus();
-    }
-    else (first ?? root?.querySelector<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) :is([data-dialog-primary], .gc-dialog-button-primary)'))?.focus();
+    focusDialogBody(dialogRef.current, dialog.name);
   }, [dialog.name]);
   // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
   // the caret (and the selection, as in the trial's single-selection lists), Space activates.
@@ -268,6 +237,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
     const rect = root.getBoundingClientRect();
     // The frame's centring rules use `!important` (they beat template overrides), so the dragged
     // position must be written as `!important` inline — an important inline declaration wins.
+    root.style.setProperty('position', 'fixed', 'important');
     root.style.setProperty('top', `${rect.top}px`, 'important');
     root.style.setProperty('left', `${rect.left}px`, 'important');
     root.style.setProperty('right', 'auto', 'important');
@@ -303,24 +273,28 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
       {content}
     </SheetDialogFrame>;
   }
-  const dialogNode = (
+  const footer = !template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />;
+  if (template.modal !== false) {
+    return <StandardDialogFrame title={title} name={dialog.name} activeTab={activeTab}
+      closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      onCancel={() => designer.closeDialog(dialog.name, false)}
+      onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
+      onPointerUp={onHeaderPointerUp} footer={footer}>
+      {content}
+    </StandardDialogFrame>;
+  }
+  return (
     <div ref={dialogRef} onKeyDown={onDialogKeyDown} tabIndex={-1} className="gc-designer-dialog gc-dialog" role="dialog" aria-label={title} data-template={dialog.name} data-active-tab={activeTab}>
         <div className="gc-dialog-header" onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp}>
           <div className="gc-dialog-title">{title}</div>
           <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
         </div>
         {content}
-        {!template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />}
+        {footer}
     </div>
   );
-  if (template.modal === false) return dialogNode;
-  return (
-    <>
-      <div className="gc-designer-dialog-overlay" data-template={dialog.name} role="presentation" />
-      {dialogNode}
-    </>
-  );
-}
+};
 
 function ComponentRenderer({ component, data, ctx, update }: {
   component: IComponentRenderType;

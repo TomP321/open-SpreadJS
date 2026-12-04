@@ -60,3 +60,13 @@
   `.gc-dialog-sheet .gc-sjs-dialog-button` e `.sjs-cancel-icon`, dopo dialogo
   per ruolo/nome e pulsanti per nome accessibile. La maschera non chiude il
   dialogo; la shell resta non trascinabile.
+
+- **Changed (STD-04):** i dialoghi modali standard del Designer usano
+  Ant Design Modal, con titolo, mask non dismissibile e pulsante Close
+  accessibile. Prima e dopo l'uso pubblico rimane
+  `designer.showDialog(templateName, data, onConfirm)`, con gli stessi
+  ID/template, azioni, focus iniziale, tastiera e trascinamento del titolo.
+  Per automazioni DOM, prima `.gc-designer-dialog .gc-dialog-close` e
+  `.gc-dialog-header`, dopo un dialogo per ruolo/nome, il pulsante Close
+  per nome accessibile e il titolo referenziato da aria-labelledby.
+  La shell modeless e i body specializzati conservano ancora il proprio layout.

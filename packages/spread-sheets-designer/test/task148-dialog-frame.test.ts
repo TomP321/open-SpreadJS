@@ -66,19 +66,20 @@ function fakeDesigner(template: any, data: any = {}, name = 't148Dialog'): any {
 }
 
 describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
-  it('renders the overlay as an EMPTY element before a modal dialog (opaque colour + opacity .3)', () => {
-    mount(fakeDesigner({ templateName: 't148', title: 'T', content: [{ type: 'TextEditor', bindingPath: 'v' }] }));
-    const overlay = host.querySelector('.gc-designer-dialog-overlay');
-    const dialog = host.querySelector('.gc-designer-dialog');
-    expect(overlay).not.toBeNull();
+  it('renders a named modal with a non-dismissable mask and a working close command', () => {
+    const designer = fakeDesigner({ templateName: 't148', title: 'T', content: [{ type: 'TextEditor', bindingPath: 'v' }] });
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog).not.toBeNull();
-    expect(overlay!.parentElement).toBe(dialog!.parentElement); // siblings, not nested
-    expect(overlay!.compareDocumentPosition(dialog!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // overlay first
-    expect(overlay!.children.length).toBe(0); // :empty — the dialog is NOT inside it
-    const rule = ruleFor('.gc-designer-dialog-overlay:empty');
-    expect(rule).toContain('background: #f0f0f0');
-    expect(rule).toContain('opacity: .3');
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay:empty { background: #141414; opacity: .3; }');
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('T');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(host.querySelector('.gc-designer-modal-mask')).not.toBeNull();
+    act(() => dialog.parentElement!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    expect(close).not.toBeNull();
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
 
   it('mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open)', () => {
@@ -489,8 +490,9 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
 
   it('pointerdown+move on the header switches the dialog to explicit left/top and follows 1:1', () => {
     mount(dragDesigner());
-    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
+    const header = title.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
     Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
     Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
     act(() => {
@@ -507,13 +509,14 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
     act(() => pointer(header, 'pointermove', 300, 300));
     expect(dialog.style.left).toBe('60px');
     // the header carries the trial `cursor: move` handle styling
-    expect(one).toMatch(/\.gc-designer-dialog:not\(\.gc-dialog-sheet\) > \.gc-dialog-header \{ cursor: move; user-select: none; touch-action: none; \}/);
+    expect(one).toMatch(/\.gc-dialog-drag-handle \{ cursor: move; user-select: none; touch-action: none; \}/);
   });
 
   it('the drag clamps the dialog fully inside the viewport at a 10px margin (trial edges 10,10 / vw-10, vh-10)', () => {
     mount(dragDesigner());
-    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
+    const header = title.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
     Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
     Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
     act(() => {
@@ -537,8 +540,8 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
   });
   it('pointerdown on the close button does not start a drag', () => {
     mount(dragDesigner());
-    const normal = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const close = normal.querySelector<HTMLElement>('.gc-dialog-close')!;
+    const normal = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const close = normal.querySelector<HTMLElement>('button[aria-label="Close"]')!;
     act(() => {
       pointer(close, 'pointerdown', 100, 100);
       pointer(close, 'pointermove', 200, 200);

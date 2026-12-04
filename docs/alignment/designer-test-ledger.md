@@ -38,3 +38,14 @@ Il secondo file passa a jsdom per il montaggio; nessun altro test di entrambi i 
 | `test/task148-dialog-frame.test.ts` — sheet-chrome dialogs never drag | Selettori `.gc-dialog-sheet` e `.gc-dialog-header` | Dialogo per ruolo e header dal riferimento aria-labelledby; identici pointerdown/move, identico atteso `style.left === ''` | B5.2: cambia solo il modo di raggiungere la shell sostituita, non la prova di assenza del drag. |
 
 Nessuna modifica a `paste-modes.test.ts`, `task121-keyboard.test.ts` o ai test del template/config.
+
+## STD-04 — tranche 10 (shell modale standard)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — renders the overlay as an EMPTY element before a modal dialog (opaque colour + opacity .3) | Overlay vuoto/sibling prima della shell; regex del colore e opacità legacy (light/dark) | Dialogo per ruolo/nome, aria-modal, mask presente, click esterno non chiude, Close per nome con callback esatto `('t148Dialog', false)` | B5.2: la struttura e il colore della maschera sono gestiti da Ant Design; verificati modalità e comportamento della chiusura. |
+| `test/task148-dialog-frame.test.ts` — pointerdown+move on the header switches the dialog to explicit left/top and follows 1:1 | Root/classe header legacy, regola CSS del cursore; attesi left/top, margin/right, important e rilascio del drag | Root per ruolo, titolo da aria-labelledby e handle interno; regola CSS equivalente per il nuovo handle; tutti gli attesi del drag invariati | B5.2: solo il modo di raggiungere la shell e la regola di stile cambiano. |
+| `test/task148-dialog-frame.test.ts` — the drag clamps the dialog fully inside the viewport at a 10px margin (trial edges 10,10 / vw-10, vh-10) | Root e header per classi legacy; clamp 10px e viewport meno dimensioni/margine | Root per ruolo e handle nel titolo accessibile; identici eventi, dimensioni e attesi | B5.2: adeguamento selettori, comportamento invariato. |
+| `test/task148-dialog-frame.test.ts` — pointerdown on the close button does not start a drag | Shell e close per classi legacy; left resta vuoto | Shell per ruolo e close per nome; stessi eventi e stesso atteso | B5.2: controllo sostituito da Ant Design Close. |
+
+Nessuna modifica a task130 (nome accessibile), task121 (tastiera), task152, stacking o test API/workbook. Le prove CSS dei controlli/host legacy non ancora migrati restano intatte.

@@ -14,7 +14,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 7: MessageBoxHost e test accessibilità shell (decisione 00:55 punto 5).
   - [x] tranche 8: footer generico DialogHost (pulsanti Ant Design, stati e azioni).
   - [x] tranche 9: shell DialogHost variante sheet (Paste Special).
-  - [ ] tranche successive: shell DialogHost generico (involucro, close, modale/modeless), controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
+  - [x] tranche 10: shell DialogHost modale standard (Modal, close, drag e focus).
+  - [ ] tranche successive: shell modeless, controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -164,6 +165,17 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Test mirati: task148, task121, paste-modes 3 file / 67 test, 0. Nel primo test sostituita l'asserzione esclusivamente DOM dell'overlay con verifica di ruolo/nome, mask, focus, comandi e tastiera; nel test di assenza drag aggiornati i soli selettori senza cambiare l'atteso. Ledger aggiornato; restano invariati test template, comportamento workbook e API.
 - Gate finali sequenziali sul workspace `@opensheets/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client antd); typecheck 0; test --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 70.61s); lint root 0; git diff --check 0. Core, wrapper, configurazioni e drop-in non toccati; nessun server avviato.
 - STD-04 resta [~]: prossima tranche shell DialogHost standard/modale e modeless (904 righe) con close, drag, stack e focus. File TS/TSX maggiori rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
+
+### STD-04 — tranche 10, 2026-12-04 [x]
+
+- Base `9f73ed5`, ramo `align/designer`, working tree iniziale pulito. Baseline Designer 125 file / 1106 test; risposte 00:20 e 00:55 già applicate.
+- Perimetro: involucro modale standard di DialogHost, titolo/close Ant Design Modal, drag, maschera, tastiera e focus. La variante modeless resta separata: deve mantenere interazione con la griglia e semantica non modale. I controlli del body restano legacy e conservano layout/selector scope per i template. Nessuna modifica al contratto di configurazione, API, core, gate o tooling.
+- Adeguare solo le prove DOM/geometria esclusiva della shell nei limiti B5.2; preservare gli attesi del drag, dei callback, dello stacking e della tastiera. Gate Designer e lint root in sequenza.
+
+- `StandardDialogFrame` (68 righe) compone Ant Design Modal con titolo, close localizzato, destroyOnHidden, mask non dismissibile, footer migrato e titolo trascinabile. Il nuovo root identifica il template e rientra nelle guardie delle scorciatoie della griglia; il wrapper del body preserva i selettori e dimensioni dei controlli specializzati, senza la posizione/ombra legacy della shell. Estratto il focus del body (46 righe) con le stesse eccezioni per template e la preparazione dei Tab stop prima del focus anche se il mount del contenuto Modal è differito. Nessun nuovo useEffect o key; effetti preesistenti riservati a STD-06. Clamp e callback invariati. Z-index e stili di transizione registrati nelle eccezioni; tre stylesheet pubblicabili rigenerati dal finalize.
+- Nel primo mirato task130 falliva il nome accessibile: attesi Settings/Warning, ottenuti Settings/Settings. La dipendenza @rc-component/util usa intenzionalmente lo stesso `test-id` per ogni useId in NODE_ENV=test. Corretto nel codice con un id React univoco della shell e associazione del titolo nello scope del dialogo montato; nessuna modifica al test task130. Retry: 4 file / 81 test verdi (task148, task121, task130, task152). In task148 aggiornati solo quattro test B5.2 (struttura/colore mask e selettori drag/close); attesi di drag e callback invariati. Ledger e changelog della traccia aggiornati.
+- Gate finali sequenziali `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 74.91s); `npm run lint` 0; `git diff --check` 0. Core, wrapper, configurazioni e scenari drop-in non toccati. Nessun server, gate visuali completi al supervisore. Alcuni probe storici designer-compare (es. t146-batt/t138-batt) usano selettori legacy di shell/close: non modificati né eseguiti; al gate d'integrazione il supervisore valuterà l'adeguamento al ruolo/nome dove B5 lo consente.
+- STD-04 resta [~]: prossima tranche shell modeless (Find/Replace, interazione col foglio e semantica non modale), poi controlli generici. DialogHost scende da 904 a 878 righe; maggiori sorgenti rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
 
 ## Richieste al supervisore
 

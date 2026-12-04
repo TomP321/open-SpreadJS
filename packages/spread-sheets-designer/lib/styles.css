@@ -5376,3 +5376,14 @@ textarea.gc-dialog-input:hover { border-color: var(--sjs-color-stroke); }
 .gc-format-hidden-editor { visibility: visible; pointer-events: auto; opacity: 0; }
 /* Footer buttons the trial greys by PAINT only (T2C "< Back" on step 1): same look as the real
  * :disabled (4780/4781) but the <button> stays enabled, focusable and hoverable. */
+
+/* The Ant Design modal owns positioning, surface, header, close and footer.
+ * Keep the template-specific dimensions/descendant selectors on the legacy body
+ * only, until its controls are migrated. */
+.gc-designer-modal .gc-designer-dialog.gc-dialog-template-body:not(.gc-dialog-sheet) {
+  position: static !important; inset: auto !important; margin: 0 !important;
+  max-width: 100% !important; border: 0; background: transparent;
+  box-shadow: none !important; border-radius: 0;
+}
+.gc-designer-modal .gc-designer-dialog.gc-dialog-template-body::before { display: none; }
+.gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }
