@@ -271,3 +271,19 @@ Nuovo file `test/specialized-dialog-tables.test.ts`: prima mancavano prove DOM d
 - «keeps the icon option map and removes only the selected row»: modifica URL e rimozione dalla mappa.
 - «preserves other style properties when editing the tab state map»: tre stati, modifica colore, preservazione degli altri attributi.
 Motivo: verifica aggiuntiva B5.1/B5.5 dopo migrazione dei controlli. Nessuna asserzione preesistente modificata, nessuna modifica a soglie, setup o gate.
+
+### STD-04 — tranche 35 (Format Cells)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task146-dialog-structure.test.ts` — Font Family is an editable combo: combobox + named input + caret button | Il caret era cercato per role=button esplicito e classe gc-custom-select-arrow | Cercato per ruolo implicito button, nome Font Family ed esclusione del combobox; le altre asserzioni sul campo e sul combobox restano | B5.2: sostituzione CustomSelect con DialogCombo. Il primo mirato otteneva undefined dal selettore legacy. |
+| `test/task146-dialog-structure.test.ts` — Bold/Italic/Font Color are icon buttons with no DOM letters | Bold/Italic con textContent vuoto (glifi CSS); Color tag BUTTON, aria-label, nessun combobox | Bold/Italic button nominati con aria-pressed=false; le tre asserzioni sul Color rimangono identiche | B5.2: i glifi non sono più pseudo-elementi CSS, i nuovi pulsanti hanno nome e stato. Il primo mirato otteneva B anziché stringa vuota. |
+
+Nuovo file `test/format-dialog-controls.test.ts`:
+- Input dei decimali, clamp a 30, Decrease, checkbox separatore e callback/stato.
+- Spinner con valore iniziale NaN: draft stabile e modifica valida, senza ciclo di render (Object.is mantiene la semantica precedente del dependency array).
+- Combo Horizontal: Tab senza commit, scelta Center con binding numerico. Prima prova nuova fallita perché la fixture non caricava le risorse inglesi (opzione Center assente); fixture corretta con englishResources, nessuna asserzione preesistente cambiata.
+- Table Decoration: editing dimensione numerica della riga e azioni Add/Delete con binding dell'array.
+- Picker Font: scelta del token Accent 1 (non conversione in esadecimale) e tracciamento del campo touched.
+- Fill Effect: cambiamento shading confinato alla Modal, Cancel senza callback, riapertura con draft originale, conferma gradiente verticale.
+Il modello di tastiera del tab principale, frecce e blur della categoria, campioni dei numeri, stati disabilitati e hidden editors restano coperti dai test esistenti invariati, inclusi task121, task148, task156 e task146. Nessuna modifica ad asserzioni workbook, API, gate, soglie o setup.

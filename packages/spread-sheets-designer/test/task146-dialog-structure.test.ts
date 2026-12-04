@@ -82,16 +82,16 @@ describe('TASK 146 Format Cells Padding tab (battery format-cells/formatCells ta
     const { host, cleanup } = renderTab('padding');
     const combo = host.querySelector('.gc-format-label-font-family-combo [role=combobox]')!;
     const field = host.querySelector('input.gc-format-label-font-family')!;
-    const caret = Array.from(host.querySelectorAll('[role=button]')).find((e) => e.getAttribute('aria-label') === 'Font Family' && e.classList.contains('gc-custom-select-arrow'));
+    const caret = host.querySelector('button[aria-label="Font Family"]:not([role=combobox])');
     expect(combo.getAttribute('aria-label')).toBe('Font Family');
     expect(field.getAttribute('aria-label')).toBe('Font Family');
     expect(caret).toBeTruthy();
     cleanup();
   });
-  it('Bold/Italic/Font Color are icon buttons with no DOM letters', () => {
+  it('Bold/Italic/Font Color expose named buttons and toggle states', () => {
     const { host, cleanup } = renderTab('padding');
-    expect((host.querySelector('.gc-format-label-bold') as HTMLElement).textContent).toBe('');
-    expect((host.querySelector('.gc-format-label-italic') as HTMLElement).textContent).toBe('');
+    expect(host.querySelector('button[aria-label="Bold"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('button[aria-label="Italic"]')?.getAttribute('aria-pressed')).toBe('false');
     const color = host.querySelector('.gc-format-label-color')!;
     expect(color.tagName).toBe('BUTTON');
     expect(color.getAttribute('aria-label')).toBe('Font Color');

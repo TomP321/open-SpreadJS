@@ -27,7 +27,7 @@ export function focusDialogBody(root: HTMLDivElement | null, name: string): void
   // of the body in DOM order — Insert/Delete Cells opens on the first radio (not the checked
   // one), Format Cells on the first category row (which is also the selected "General").
   // Selected-item preference removed: it put the caret on the wrong radio in Insert Cells.
-  const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab]')) : [];
+  const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab], [data-dialog-focus-ignore]')) : [];
   const first = stops[0] ?? (root ? root.querySelector<HTMLElement>('[role=tab]') : null);
   // TASK 152 (kbd battery initialFocus): two trial dialogs ignore the first-stop rule. The CF
   // Rules Manager opens on its first TOOLBAR cell ("New Rule...", measured div|New Rule), and the

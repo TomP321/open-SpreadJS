@@ -286,3 +286,12 @@
   `icons`/`styles`, gli indici `selected`, `seriesType.<index>` e
   `seriesAxis.<index>`, i valori di `state` e `range`, i callback e le
   anteprime grafiche; nessun cambio del codice consumer.
+
+- **Changed (STD-04):** Format Cells adotta Input/TextArea, Button,
+  Checkbox, radio, combo, liste, Table e Modal Ant Design. Prima: editor,
+  spinner, tab e popup custom o HTML nativi; dopo: controlli tematizzabili,
+  con gli stessi nomi accessibili, regole di navigazione e conferma esplicita.
+  Restano l'API e il template `formatDialogTemplate`, i binding delle dieci
+  schede (inclusi `category`, `font`, `border`, `fill`, `cellButtons`,
+  `decoration` e `maskPattern`), i token colore del workbook, le anteprime
+  e la semantica dei formati Excel. Nessuna migrazione del codice consumer.
