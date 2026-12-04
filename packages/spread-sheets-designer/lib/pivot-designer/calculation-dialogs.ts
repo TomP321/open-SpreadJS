@@ -10,7 +10,7 @@ import { solveOrderEntries } from "./solve-order.ts";
 export function showReportFilterPages(d: Designer): void {
   const pivot = dialogPivot(d);
   if (!pivot) return;
-  const filterFields = pivot.getFieldsByArea(d.gc.Spread.Pivot.PivotTableFieldType.filterField as never);
+  const filterFields = pivot.getFieldsByArea(d.gc.Spread.Pivot.PivotTableFieldType.filterField);
   /* Trial (probe 3 vs probe 11): with a report-filter field the command opens its confirmation
    * dialog; a pivot without one changes nothing on either side and no dialog appears. */
   if (!filterFields.length) return;

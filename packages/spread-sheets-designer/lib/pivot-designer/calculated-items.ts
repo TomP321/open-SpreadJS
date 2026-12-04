@@ -8,15 +8,15 @@ export function applyCalcItemAdd(d: Designer, sourceName: string, name: string, 
   const pivot = dialogPivot(d);
   const source = String(sourceName ?? '').trim();
   const item = String(name ?? '').trim();
-  const src = String(formula ?? '').trim();
-  if (!pivot || !source || !item || !src) return null;
+  const formulaText = String(formula ?? '').trim();
+  if (!pivot || !source || !item || !formulaText) return null;
   if (pivot.getCalcItems(source).some((entry) => String(entry.calcItemName) === item)) {
     d.showMessageBox(messageText(d, 'calcDup', `Calculated item or field could not be created because another calculated item or field with the same name already exists: "{0}".`, [item]), messageText(d, 'insertCalcItem', 'Insert Calculated Item'), 2);
     return null;
   }
   d.getWorkbook().suspendPaint();
   try {
-    pivot.addCalcItem(source, item, src);
+    pivot.addCalcItem(source, item, formulaText);
   } finally {
     d.getWorkbook().resumePaint();
   }

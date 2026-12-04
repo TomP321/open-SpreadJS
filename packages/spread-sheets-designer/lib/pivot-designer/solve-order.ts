@@ -32,9 +32,9 @@ export function moveCalcItem(d: Designer, entry: { sourceName: string; calcItemN
   const swap = direction === 'up' ? index - 1 : index + 1;
   if (swap < 0 || swap >= items.length) return;
   const next = items.slice();
-  const tmp = next[index];
+  const movedItem = next[index];
   next[index] = next[swap];
-  next[swap] = tmp;
+  next[swap] = movedItem;
   d.getWorkbook().suspendPaint();
   try {
     for (const item of items) pivot.removeCalcItem(item.sourceName, item.calcItemName);

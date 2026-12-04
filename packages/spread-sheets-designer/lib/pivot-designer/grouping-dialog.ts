@@ -14,19 +14,21 @@ export function showPivotGrouping(d: Designer): void {
   const field = pivotActiveFieldName(d) || pivot.getFieldsByArea().find(f => f.pivotArea === 1 || f.pivotArea === 2)?.fieldName || '';
   if (!field) return;
   const info = pivot.getField(field);
-  const kind = info?.dataType === 2 ? 'date' : info?.dataType === 0 ? 'number' : '';
+  let kind = '';
+  if (info?.dataType === 2) kind = 'date';
+  else if (info?.dataType === 0) kind = 'number';
   if (!kind) {
     d.showMessageBox(T('groupingNotSupported', 'Grouping is available for date and number fields.'), T('grouping', 'Grouping'), 1);
     return;
   }
-  const fmt = (v: unknown): string => v instanceof Date ? `${v.getMonth() + 1}/${v.getDate()}/${v.getFullYear()}` : String(v ?? '');
+  const formatBound = (bound: unknown): string => bound instanceof Date ? `${bound.getMonth() + 1}/${bound.getDate()}/${bound.getFullYear()}` : String(bound ?? '');
   // The trial pre-fills "By" with a rounded step of about 15 buckets.
   let by = '10';
   if (kind === 'number') {
-    const s = Number(info?.start), e = Number(info?.end);
-    if (Number.isFinite(s) && Number.isFinite(e) && e > s) {
-      const raw = (e - s) / 15, m = Math.pow(10, Math.floor(Math.log10(raw)));
-      by = String([m, 2 * m, 5 * m, 10 * m].find(f => raw <= f) ?? 10 * m);
+    const start = Number(info?.start), end = Number(info?.end);
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+      const raw = (end - start) / 15, magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+      by = String([magnitude, 2 * magnitude, 5 * magnitude, 10 * magnitude].find(step => raw <= step) ?? 10 * magnitude);
     }
   }
   d.showDialog('pivotGroupingDialogTemplate', {
@@ -34,7 +36,7 @@ export function showPivotGrouping(d: Designer): void {
     kind,
     fieldName: field,
     startEnabled: true, endEnabled: true,
-    start: fmt(info?.start), end: fmt(info?.end),
+    start: formatBound(info?.start), end: formatBound(info?.end),
     bys: [false, false, false, false, true, true, true],
     by,
     interval: '1',

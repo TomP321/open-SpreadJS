@@ -37,7 +37,8 @@ export function listPivotFormulas(d: Designer): boolean {
   set(row++, 0, 'Calculated Field');
   /* Trial: only the calculated-FIELD header row carries the thin bottom border (probe 12:
    * `style: {borderBottom: {style: 1}}` on 1,0/1,1/1,2; the item header row has none). */
-  for (const [col, text] of [[0, 'Solve Order'], [1, 'Field'], [2, 'Formula']] as [number, string][]) {
+  const fieldHeaders: [number, string][] = [[0, 'Solve Order'], [1, 'Field'], [2, 'Formula']];
+  for (const [col, text] of fieldHeaders) {
     set(row, col, text);
     rangeWriter(sheet.getRange(row, col, 1, 1)).setBorder({ style: 1 }, { bottom: true });
   }
@@ -45,7 +46,8 @@ export function listPivotFormulas(d: Designer): boolean {
   fields.forEach((field, i) => { set(row, 0, i); set(row, 1, field.name); set(row, 2, field.formula); row++; });
   row++;
   set(row++, 0, 'Calculated Item');
-  for (const [col, text] of [[0, 'Solve Order'], [1, 'Item'], [2, 'Formula']] as [number, string][]) set(row, col, text);
+  const itemHeaders: [number, string][] = [[0, 'Solve Order'], [1, 'Item'], [2, 'Formula']];
+  for (const [col, text] of itemHeaders) set(row, col, text);
   row++;
   items.forEach((item) => { set(row, 0, item.order); set(row, 1, item.label); set(row, 2, item.formula); row++; });
   row += 2;

@@ -9,6 +9,7 @@ import { setDockPane } from "../dock-panes.ts";
 /* --------------------------------------------------------- create / move --- */
 
 /** The trial's defaults for a dialog-created pivot: outline layout, Light16. */
+// Preserve the literal types and readonly contract of the defaults.
 export const PIVOT_DIALOG_DEFAULTS = { layout: 1, theme: 'light16' } as const;
 
 /** Create the pivot described by the Create PivotTable dialog payload. */
@@ -36,7 +37,7 @@ export function createPivot(d: Designer, data: { source: string; placement: stri
     row = 2;
     col = 0;
   }
-  sheet.pivotTables.add(name, source, row, col, PIVOT_DIALOG_DEFAULTS.layout as never, PIVOT_DIALOG_DEFAULTS.theme);
+  sheet.pivotTables.add(name, source, row, col, PIVOT_DIALOG_DEFAULTS.layout, PIVOT_DIALOG_DEFAULTS.theme);
   wb.setActiveSheet(sheet.name());
   // The trial leaves the selection on the pivot's top-left cell (contextual tabs appear).
   sheet.setActiveCell(row, col);

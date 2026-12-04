@@ -2,14 +2,14 @@ import type { DesignerApi as Designer } from "../designer-api.ts";
 import { pivotPanelTable } from "./active-pivot.ts";
 import { T } from "../dialogs/t.ts";
 import { pivotInternals } from "../core-internals.ts";
-import { reapply } from "./pivot-mutation.ts";
+import { pivotCommandView, reapply } from "./pivot-mutation.ts";
 import type { PivotTable } from "./types.ts";
 
 export function showValueFieldSettings(d: Designer, fieldName: string): void {
   const pivot = pivotPanelTable(d);
   if (!pivot) return;
   const info = pivot.getField(fieldName);
-  const shown = pivot.showDataAs(fieldName) as { showDataAs?: number; baseFieldName?: string; baseFieldItem?: string } | undefined;
+  const shown = pivot.showDataAs(fieldName);
   d.showDialog('pivotValueFieldSettingsDialogTemplate', {
     dialogTitle: T('valueFieldSettings', 'Value Field Settings'),
     sourceName: info?.sourceName ?? fieldName,
@@ -38,21 +38,21 @@ export function applyValueFieldSettings(d: Designer, fieldName: string, data: Re
       pivot.updateFieldName(fieldName, custom);
       name = custom;
     }
-    pivot.subtotalType(name, Number(data.subtotal ?? 8) as never);
+    pivot.subtotalType(name, Number(data.subtotal ?? 8));
     const showDataAs = Number(data.showDataAs ?? 0);
-    if (showDataAs === 0) pivot.showDataAs(name, null as never);
+    if (showDataAs === 0) pivotCommandView(pivot).showDataAs(name, null);
     else {
       const fields = pivot.getSourceFields().map((field) => field.name);
       pivot.showDataAs(name, {
-        showDataAs: showDataAs as never,
+        showDataAs: showDataAs,
         baseFieldName: data.baseField ? String(data.baseField) : fields[0],
         baseFieldItem: data.baseItem ? String(data.baseItem) : '(all)',
-      } as never);
+      });
     }
     const bridge = pivotInternals(pivot);
     /* TASK 116: apply the format only when the user actually changed it (the untouched
      * initial '' must not wipe the automatic "0.00%" of the percent show-as modes). */
-    if (typeof bridge._fieldFormatter === 'function' && data.format !== undefined && String(data.format) !== String((data as Record<string, unknown>).initialFormat ?? '')) bridge._fieldFormatter(name, String(data.format ?? '') || null);
+    if (typeof bridge._fieldFormatter === 'function' && data.format !== undefined && String(data.format) !== String(data.initialFormat ?? '')) bridge._fieldFormatter(name, String(data.format ?? '') || null);
     reapply(pivot);
   } finally {
     d.getWorkbook().resumePaint();
@@ -62,7 +62,7 @@ export function applyValueFieldSettings(d: Designer, fieldName: string, data: Re
 
 function subtotalOfType(pivot: PivotTable, fieldName: string): number {
   try {
-    const value = pivot.subtotalType(fieldName) as number | undefined;
+    const value: unknown = pivot.subtotalType(fieldName);
     return typeof value === 'number' ? value : 8;
   } catch {
     return 8;

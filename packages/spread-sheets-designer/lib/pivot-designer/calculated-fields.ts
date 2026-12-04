@@ -3,24 +3,24 @@ import { dialogPivot } from "./active-pivot.ts";
 import { calcFieldEntries } from "./field-entries.ts";
 import { messageText } from "../resolve.ts";
 
-const sumSubtotal = (d: Designer): number => d.gc.Pivot.SubtotalType.sum;
+const sumSubtotal = (d: Designer) => d.gc.Pivot.SubtotalType.sum;
 
-const valueArea = (d: Designer): number => d.gc.Spread.Pivot.PivotTableFieldType.valueField;
+const valueArea = (d: Designer) => d.gc.Spread.Pivot.PivotTableFieldType.valueField;
 
 /** Trial: Add creates the calculated value field; returns the display name it materialised. */
 export function applyCalcFieldAdd(d: Designer, name: string, formula: string): string | null {
   const pivot = dialogPivot(d);
   const field = String(name ?? '').trim();
-  const src = String(formula ?? '').trim();
-  if (!pivot || !field || !src) return null;
+  const formulaText = String(formula ?? '').trim();
+  if (!pivot || !field || !formulaText) return null;
   if (calcFieldEntries(pivot).some((item) => item.name === field || item.name === `Sum of ${field}`)) {
     d.showMessageBox(messageText(d, 'calcDup', `Calculated item or field could not be created because another calculated item or field with the same name already exists: "{0}".`, [field]), messageText(d, 'insertCalcField', 'Insert Calculated Field'), 2);
     return null;
   }
   d.getWorkbook().suspendPaint();
   try {
-    pivot.addCalcField(field, src);
-    pivot.add(field, `Sum of ${field}`, valueArea(d) as never, sumSubtotal(d) as never);
+    pivot.addCalcField(field, formulaText);
+    pivot.add(field, `Sum of ${field}`, valueArea(d), sumSubtotal(d));
   } finally {
     d.getWorkbook().resumePaint();
   }
@@ -33,13 +33,13 @@ export function applyCalcFieldModify(d: Designer, name: string, formula: string)
   const pivot = dialogPivot(d);
   const field = String(name ?? '').trim();
   if (!pivot || !field) return null;
-  const src = String(formula ?? '').trim();
+  const formulaText = String(formula ?? '').trim();
   d.getWorkbook().suspendPaint();
   try {
     pivot.removeCalcField(field);
     pivot.removeCalcField(`Sum of ${field}`);
-    pivot.addCalcField(field, src);
-    pivot.add(field, `Sum of ${field}`, valueArea(d) as never, sumSubtotal(d) as never);
+    pivot.addCalcField(field, formulaText);
+    pivot.add(field, `Sum of ${field}`, valueArea(d), sumSubtotal(d));
   } finally {
     d.getWorkbook().resumePaint();
   }

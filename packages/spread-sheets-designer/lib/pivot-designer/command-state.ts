@@ -21,7 +21,7 @@ export function pivotCommandEnabled(d: Designer, name: string): boolean | undefi
     case CommandNames.PivotTableValueFieldSetting: return !!pivotActiveFieldName(d);
     case CommandNames.PivotTableClearAll: return pivot.getFieldsByArea().length > 0;
     case CommandNames.PivotTableExpandField:
-    case CommandNames.PivotTableCollapseField: return !!pivotActiveFieldName(d) && pivot.getFieldsByArea(1 as never).length > 0;
+    case CommandNames.PivotTableCollapseField: return !!pivotActiveFieldName(d) && pivot.getFieldsByArea(1).length > 0;
     default: return true;
   }
 }

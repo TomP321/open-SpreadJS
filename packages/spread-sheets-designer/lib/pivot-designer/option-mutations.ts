@@ -1,5 +1,5 @@
 import type { DesignerApi as Designer } from "../designer-api.ts";
-import { withPivot, pivotOptions, reapply } from "./pivot-mutation.ts";
+import { withPivot, pivotOptions, pivotCommandView, reapply } from "./pivot-mutation.ts";
 import type { PivotTable } from "./types.ts";
 import { pivotActiveFieldName } from "./active-field.ts";
 
@@ -24,14 +24,14 @@ export function applyOption2(d: Designer, run: (pivot: PivotTable) => void): boo
 }
 
 export function applyLayout(d: Designer, layout: number): boolean {
-  return withPivot(d, (pivot) => pivot.layoutType(layout as never));
+  return withPivot(d, (pivot) => pivot.layoutType(layout));
 }
 
 export function applySubtotalType(d: Designer, subtotal: number): boolean {
   return withPivot(d, (pivot) => {
     const field = pivotActiveFieldName(d);
     if (!field) return;
-    pivot.subtotalType(field, subtotal as never);
+    pivot.subtotalType(field, subtotal);
     reapply(pivot);
   });
 }
@@ -40,7 +40,7 @@ export function applyDimensionSubtotals(d: Designer, show: boolean, position: nu
   return withPivot(d, (pivot) => {
     const field = pivotActiveFieldName(d);
     if (!field) return;
-    pivot.dimensionSubtotals(field, { show, position } as never);
+    pivotCommandView(pivot).dimensionSubtotals(field, { show, position });
     reapply(pivot);
   });
 }

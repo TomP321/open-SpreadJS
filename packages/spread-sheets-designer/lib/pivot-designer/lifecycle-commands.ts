@@ -2,7 +2,7 @@ import type { DesignerApi as Designer } from "../designer-api.ts";
 import { CommandNames } from "../names-generated.ts";
 import { activePivot, pivotPanelTable } from "./active-pivot.ts";
 import { setDockPane } from "../dock-panes.ts";
-import { withPivot } from "./pivot-mutation.ts";
+import { pivotCommandView, withPivot } from "./pivot-mutation.ts";
 
 export function executePivotLifecycle(d: Designer, name: string, value: unknown): boolean | undefined {
   switch (name) {
@@ -46,7 +46,7 @@ export function executePivotLifecycle(d: Designer, name: string, value: unknown)
       return true;
     case CommandNames.PivotTableClearAll:
       return withPivot(d, (pivot) => {
-        for (const field of pivot.getFieldsByArea()) pivot.updateField(field.fieldName, -1 as never);
+        for (const field of pivot.getFieldsByArea()) pivotCommandView(pivot).updateField(field.fieldName, -1);
       });
     case CommandNames.PivotTableClearFilters:
       return withPivot(d, (pivot) => {
