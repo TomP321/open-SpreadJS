@@ -4,20 +4,11 @@ import { useDesigner, useDesignerVersion } from './store.ts';
 import { resolveText } from './resolve.ts';
 import { buildPaletteGroups, PALETTE_SUGGESTIONS, type PaletteItem } from './command-palette-model.ts';
 import { CommandPaletteResults } from './command-palette-results.tsx';
+import { PaletteSearchIcon } from './palette-search-icon.tsx';
 
 // Keep the existing internal import points for the grouping model.
 export { buildPaletteGroups, PALETTE_GROUPS } from './command-palette-model.ts';
 export type { PaletteGroup, PaletteItem } from './command-palette-model.ts';
-
-const PaletteSearchIcon: FC = () => {
-  const { token } = theme.useToken();
-  return (
-    <svg width={token.fontSizeLG} height={token.fontSizeLG} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-      <circle cx="7" cy="7" r="4.6" />
-      <path d="M10.6 10.6 14 14" />
-    </svg>
-  );
-};
 
 export const CommandPalette: FC = () => {
   const designer = useDesigner();

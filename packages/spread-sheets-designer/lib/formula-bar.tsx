@@ -4,9 +4,7 @@ import { GC as core } from '@mescius/spread-sheets';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { extendView, internals, shapesOf, sheetsNamespace, type SheetInternals } from './core-internals.ts';
 import { columnName } from './app-helpers.ts';
-import { parseNameBoxEntry, resolveReference } from './dialogs/GoToDialogs.tsx';
-
-import { messageText } from './resolve.ts';
+import { useFormulaBarName } from './use-formula-bar-name.ts';
 import { FormulaNameBox } from './formula-name-box.tsx';
 import { FormulaBarActions } from './formula-bar-actions.tsx';
 
@@ -86,7 +84,7 @@ export const FormulaBar: React.FC = () => {
   const selected = shapesOf(sheet).all().filter((shape) => shape.isSelected());
   const displayName = selected.length === 1 ? String(selected[0].name()) : selected.length > 1 ? `${selected.length} Shapes` : trackedName ?? reference;
   const formula = formulaBarText(sheet, row, col);
-  const [nameValue, setNameValue] = useState(displayName);
+  const { nameValue, setNameValue, syncName, handleNameCommit } = useFormulaBarName(displayName);
   const [formulaValue, setFormulaValue] = useState(formula);
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -181,10 +179,6 @@ export const FormulaBar: React.FC = () => {
     setEditing(false);
     event.currentTarget.blur();
   };
-  // TASK 147 (battery nameBox.typedInvalid): the trial restores the box to the text it SHOWED
-  // before the invalid edit (which can be a defined NAME like "MyName", not the cell reference),
-  // so the last committed box text is tracked separately from the recomputed display name.
-  const committedName = useRef(displayName);
   const lastRef = useRef(`${reference}:${row}:${col}:${displayName}:${formula}`);
   // This inner ref runs after the editor DOM has committed. Version and cell
   // guards retain the original refresh order without an effect or a remount.
@@ -205,8 +199,7 @@ export const FormulaBar: React.FC = () => {
     const key = `${reference}:${row}:${col}:${displayName}:${formula}`;
     if (lastRef.current !== key) {
       lastRef.current = key;
-      committedName.current = displayName;
-      setNameValue(displayName);
+      syncName();
       if (!editing) setFormulaValue(formula);
     }
     const insertion = d._formulaInsertion;
@@ -235,26 +228,6 @@ export const FormulaBar: React.FC = () => {
   // TASK 91: syntax colouring for `=`/`{=` content, rendered behind the (transparent-text) input.
   const colored = isFormulaText(formulaValue);
   const segments = useMemo(() => (colored ? colorSegments(formulaValue) : []), [colored, formulaValue]);
-  const handleNameCommit = (): void => {
-    // TASK 147/159/161: navigate or define a name, restoring the last valid text on invalid input.
-    const plainReference = !!parseNameBoxEntry(d, nameValue) || (() => {
-      const target = resolveReference(d, nameValue);
-      return !!target && !target.name;
-    })();
-    if (!d.commitReference(nameValue)) {
-      d.showMessageBox(messageText(d, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(d, 'designerDialogTitle', 'SpreadJS Designer'), 3);
-      setNameValue(committedName.current);
-    } else if (nameValue !== '') {
-      if (plainReference) {
-        const now = d.getWorkbook().getActiveSheet();
-        const address = `${columnName(Math.max(0, now.getActiveColumnIndex()))}${Math.max(0, now.getActiveRowIndex()) + 1}`;
-        committedName.current = address;
-        setNameValue(address);
-      } else {
-        committedName.current = nameValue;
-      }
-    }
-  };
   return (
     <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" ref={mountBar} style={panelStyle}>
       <div className="gc-designer-panel" style={{ height: '100%' }}>
