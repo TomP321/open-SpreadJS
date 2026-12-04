@@ -1,3 +1,4 @@
+import type { SortState } from '../sheet-state.ts';
 import type { Worksheet } from '../worksheet.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { object, mergeOptions } from '../serialization.ts';
@@ -10,17 +11,24 @@ import { isRealPasswordVerifier } from '../protection.ts';
 export function resetForLoad(sheet: Worksheet, json: JsonRecord): void {
     sheet._ioThemeColors = undefined;
     sheet._printInfo = undefined;
+    // A present printInfo is copied as the permissive serialized settings record.
     sheet._printInfoJSON = json.printInfo ? { ...(json.printInfo as Record<string, unknown>) } : undefined;
     autoMergeInfosFromJSON(sheet, json.autoMergeRangeInfos);
     const background = json.backgroundImage;
-    sheet._backgroundImage =
-      background && typeof background === 'object'
-        ? {
-          src: (background as Record<string, unknown>).src ? String((background as Record<string, unknown>).src) : null,
-          layout: (background as Record<string, unknown>).layout === 'repeat' ? 'repeat' : (background as Record<string, unknown>).layout === 'none' ? 'none' : undefined,
-          paintOrder: (background as Record<string, unknown>).paintOrder === 'over-content' ? 'over-content' : (background as Record<string, unknown>).paintOrder === 'normal' ? 'normal' : undefined,
-        }
-        : { src: typeof background === 'string' && background ? background : null };
+    if (background && typeof background === 'object') {
+      // The JSON object branch reads dynamic background-image members.
+      const imageRecord = background as JsonRecord;
+      const src = imageRecord.src ? String(imageRecord.src) : null;
+      let layout: 'repeat' | 'none' | undefined;
+      if (imageRecord.layout === 'repeat') layout = 'repeat';
+      else if (imageRecord.layout === 'none') layout = 'none';
+      let paintOrder: 'over-content' | 'normal' | undefined;
+      if (imageRecord.paintOrder === 'over-content') paintOrder = 'over-content';
+      else if (imageRecord.paintOrder === 'normal') paintOrder = 'normal';
+      sheet._backgroundImage = { src, layout, paintOrder };
+    } else {
+      sheet._backgroundImage = { src: typeof background === 'string' && background ? background : null };
+    }
     sheet.areas.clear();
     sheet.viewCellStore = undefined;
     sheet.viewAreaCache = undefined;
@@ -44,12 +52,14 @@ export function resetForLoad(sheet: Worksheet, json: JsonRecord): void {
     });
     for (const [key, value] of Object.entries(object(json.defaults))) {
       // TASK 146 (defaultRowHeight battery): the boolean marker rides along for a faithful re-serialisation.
+      // The compatibility marker is dynamically stored, not a declared Worksheet member.
       if (key === '_isExcelDefaultColumnWidth' && typeof value === 'boolean') (sheet as { _isExcelDefaultColumnWidth?: boolean })._isExcelDefaultColumnWidth = value;
       else if (key in sheet.dimensions && typeof value === 'number') Reflect.set(sheet.defaults, key, value);
     }
     sheet.activeRow = Number(json.activeRow ?? 0);
     sheet.activeCol = Number(json.activeCol ?? 0);
-    if (json.sortState) sheet.sortStateValue = { ...(json.sortState as Record<string, unknown>) } as never;
+    // Loaded sort state is copied without normalizing its backward-compatible JSON members.
+    if (json.sortState) sheet.sortStateValue = { ...(json.sortState as SortState) };
     sheet.settings = {
       visible: 1,
       zoomFactor: 1,
@@ -79,6 +89,7 @@ export function resetForLoad(sheet: Worksheet, json: JsonRecord): void {
     /* Trial (TASK 75 sweep): the serialized flag corresponds to the sheet OPTION; load
      * it AFTER the options rebuild above (the round-2 placement was wiped by the reset). */
     if (json.printLineVisible === true) sheet.options.printLineVisible = true;
+    // Serialized protection options also carry the optional verifier fields.
     const storedProtection = sheet.options.protectionOptions as JsonRecord | undefined;
     if (storedProtection && (storedProtection.hashValue !== undefined || storedProtection.saltValue !== undefined || storedProtection.algorithmName !== undefined)) {
       const verifier: JsonRecord = {};

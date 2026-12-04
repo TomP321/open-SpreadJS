@@ -32,6 +32,7 @@ export function worksheetToJSON(sheet: Worksheet, options: SerializationOptions 
     if (sharedFormulas) result.sharedFormulas = sharedFormulas;
     // TASK 119: `doneTables` lets `workbook.toJSON`'s own tree pass stop at the cell tables
     // instead of walking a sheet's whole 1M-node table a second time.
+    // The shared walker preserves the object root of the sheet record.
     return serializeValueShared(serializeValueShared(result, doneTables), doneTables) as JsonRecord;
 }
 

@@ -18,6 +18,7 @@ export function featuresFromJSON(sheet: Worksheet, json: JsonRecord): void {
         String(n.formula),
         Number(n.row ?? 0),
         Number(n.col ?? 0),
+        // The optional comment is passed through from the serialized name record.
         n.comment as string | undefined,
         Boolean(n.isReadOnly),
       );
@@ -27,6 +28,7 @@ export function featuresFromJSON(sheet: Worksheet, json: JsonRecord): void {
       c.fromJSON(object(raw));
       sheet.comments.set(c.rowIndex(), c.colIndex(), c);
     }
+    // The object checks establish the serialized comment-record branches.
     if (json.c && typeof json.c === 'object') sheet.comments._fromSheetJSON(json.c as JsonRecord);
     if (json.threadedComments && typeof json.threadedComments === 'object')
       sheet.threadedComments.fromJSON(json.threadedComments as JsonRecord);
@@ -46,8 +48,11 @@ export function featuresFromJSON(sheet: Worksheet, json: JsonRecord): void {
     sheet.dataCharts._fromShapesJSON(list(json.shapes).map(object).filter(o => Number(o.shapeType) === 9));
     sheet.sparklineCells.clear();
     for (const raw of list(json.sparklineGroups)) {
-      const g = object(raw), setting = new SparklineSetting(object(g.setting) as Record<string, string | number | boolean>), group = new SparklineGroup(Number(g.sparklineType), setting);
-      for (const data of list(g.sparklines)) { const spark = Sparkline.fromJSON(object(data), group.sparklineType, setting); spark._sheet = sheet; group.add(spark); sheet.sparklineCells.set(`${spark.row}:${spark.column}`, spark); }
+      const groupRecord = object(raw);
+      // Sparkline settings carry primitive values under dynamic keys in the JSON schema.
+      const setting = new SparklineSetting(object(groupRecord.setting) as Record<string, string | number | boolean>);
+      const group = new SparklineGroup(Number(groupRecord.sparklineType), setting);
+      for (const data of list(groupRecord.sparklines)) { const spark = Sparkline.fromJSON(object(data), group.sparklineType, setting); spark._sheet = sheet; group.add(spark); sheet.sparklineCells.set(`${spark.row}:${spark.column}`, spark); }
     }
     sheet.conditionalFormats.fromJSON(json.conditionalFormats ?? {});
     sheet.cellStates._fromJSON(json.cellStates);
@@ -60,6 +65,7 @@ export function featuresFromJSON(sheet: Worksheet, json: JsonRecord): void {
       const filter = filterFromJSON(json.rowFilter);
       sheet.rowFilterValue = filter;
       filter._attach(sheet);
+      // Stored filter rows are numeric indices; preserve the permissive loader and nullish fallback.
       for (const row of ((json.rowFilter as JsonRecord).filteredOutRows as number[] | undefined) ?? [])
         sheet.setRowVisible(row, false);
     } else sheet.rowFilterValue = null;

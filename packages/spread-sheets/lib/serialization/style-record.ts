@@ -9,22 +9,20 @@ export function buildStyleRecord(style: Style): Record<string, unknown> {
   // when it runs once per style member per cell in a 1M-cell export).
   for (const key of STYLE_JSON_KEYS) {
     const v = style[key];
-    if (Object.prototype.propertyIsEnumerable.call(style, key) && v !== undefined)
-      result[key] =
-        v instanceof GeneralFormatter
-          ? (v as GeneralFormatter).formatString()
-          : v && typeof v === 'object' && typeof (v as { toJSON?: unknown }).toJSON === 'function'
-            ? (v as { toJSON(): unknown }).toJSON()
-            : v && typeof v === 'object'
-              ? serializeValue(v)
-              : v;
+    if (Object.prototype.propertyIsEnumerable.call(style, key) && v !== undefined) {
+      if (v instanceof GeneralFormatter) result[key] = v.formatString();
+      else if (v && typeof v === 'object') {
+        // Style slots may implement the toJSON protocol without a shared interface.
+        const serializable = v as { toJSON?: () => unknown };
+        result[key] = typeof serializable.toJSON === 'function' ? serializable.toJSON() : serializeValue(v);
+      } else result[key] = v;
+    }
   }
   // TASK 138 (battery `e-type-*-commit`, Windows): the trial keeps the typed value's automatic
   // number format in its Style's private `_autoFormatter` slot (measured own keys `_id`,
   // `_autoFormatter`) and serializes it as `autoFormatter`: `{}` for a plain value,
   // `{"formatCached":"0%"}` for a typed `50%`. Loading keeps the round trip (either spelling).
-  const autoFormatter = (style as { _autoFormatter?: unknown; autoFormatter?: unknown })._autoFormatter
-    ?? (style as { autoFormatter?: unknown }).autoFormatter;
+  const autoFormatter = style._autoFormatter ?? style.autoFormatter;
   if (autoFormatter !== undefined) result.autoFormatter = serializeValue(autoFormatter);
   // TASK 138 (battery `f-ctrl-b`/`e-type-*-commit`/`e-ctrl-d`, Windows): the trial's style
   // serializer writes the `name` and `fontForColumnWidth` MEMBERS of every style record it emits,
@@ -34,13 +32,14 @@ export function buildStyleRecord(style: Style): Record<string, unknown> {
   // skipped whole (probe: `setStyle(r, c, new Style())` leaves the cell record empty), so the
   // fillers are added only to a non-empty record.
   if (Object.keys(result).length) {
-    if (!Object.hasOwn(result, 'name')) result.name = (style as { name?: unknown }).name;
+    if (!Object.hasOwn(result, 'name')) result.name = style.name;
     if (!Object.hasOwn(result, 'fontForColumnWidth'))
-      result.fontForColumnWidth = (style as { fontForColumnWidth?: unknown }).fontForColumnWidth;
+      result.fontForColumnWidth = style.fontForColumnWidth;
   }
   // TASK 136 (battery key ui-comment-date-copy): when the paste auto-format lives in the
   // AutoFormatter slot the trial serialises it there (`autoFormatter.formatCached`) and writes no
   // top-level `formatter` — ours keeps the runtime formatter for rendering and mirrors the record.
+  // The serialized auto-formatter record carries the optional cached format.
   const auto = result.autoFormatter as { formatCached?: string } | undefined;
   if (auto && typeof auto === 'object' && auto.formatCached !== undefined && result.formatter === auto.formatCached) delete result.formatter;
   // Trial (TASK 75 sweep): a serialized cellType carries no `name`/`fontForColumnWidth`
@@ -58,7 +57,7 @@ export function buildStyleRecord(style: Style): Record<string, unknown> {
      * composition — re-parsing it would add members the trial never writes ("Bold" as fontStyle
      * must not materialize a fontWeight; a garbage fontSize "abcpt" must not materialize a
      * fontFamily). */
-    const ownLonghand = ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'].some((key) => (style as Record<string, unknown>)[key] !== undefined);
+    const ownLonghand = ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'].some((key) => style[key] !== undefined);
     if (!ownLonghand) {
       if (font.fontStyle !== undefined && result.fontStyle === undefined) result.fontStyle = font.fontStyle;
       if (font.fontWeight !== undefined && result.fontWeight === undefined) result.fontWeight = font.fontWeight;

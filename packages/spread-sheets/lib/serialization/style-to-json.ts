@@ -3,7 +3,7 @@ import { canonicalizeStyleSlots } from './style-slots.ts';
 import { hashSlots, sameSlots } from './style-hash.ts';
 import { buildStyleRecord } from './style-record.ts';
 
-type StyleInternEntry = { slots: unknown[]; record: Record<string, unknown> };
+interface StyleInternEntry { slots: unknown[]; record: Record<string, unknown> }
 const styleRecordInterns = new WeakMap<object, Map<number, StyleInternEntry[]>>();
 
 /**
@@ -45,6 +45,7 @@ export function styleToJSON(
   // TASK 136 (battery keys ui-cut-paste-follow/ui-cut-span): the trial carries an empty style
   // instance on cut-moved cells but never serialises it — an all-default style serialises to nothing.
   if (Object.keys(result).length === 0) {
+    // Preserve the existing undefined cache entry without widening the public WeakMap type.
     cache?.set(style, undefined as unknown as Record<string, unknown>);
     return undefined;
   }

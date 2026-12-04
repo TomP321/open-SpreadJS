@@ -3,6 +3,7 @@ import { type JsonRecord } from '../serialization.ts';
 import { fillLoadedNulls } from './loaded-nulls.ts';
 
 export function axesToJSON(sheet: Worksheet, result: JsonRecord): void {
+    // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     for (const [axis, key] of [
       [sheet.rows, 'rows'],
       [sheet.cols, 'columns'],
@@ -36,6 +37,7 @@ export function axesToJSON(sheet: Worksheet, result: JsonRecord): void {
           if (column.visible !== undefined) entry.visible = column.visible;
           if (typeof column.size === 'number' && entry.size === undefined) entry.size = column.size;
           if (column.cellType) {
+            // Bound cell types implement the serialization protocol structurally.
             const type = column.cellType as { typeName?: string; toJSON?(): unknown };
             entry.cellType = type.toJSON ? type.toJSON() : { typeName: type.typeName };
           }

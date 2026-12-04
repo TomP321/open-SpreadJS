@@ -22,7 +22,7 @@ export function ownedSheetJSON(raw: unknown, options: SerializationOptions): Jso
     const value = json[key];
     if (value === null || typeof value !== 'object') continue;
     if (!areas && (key === 'data' || key === 'rowHeaderData' || key === 'colHeaderData'))
-      copy[key] = Array.isArray(value) ? (value as unknown[]).slice() : { ...(value as JsonRecord) };
+      copy[key] = Array.isArray(value) ? value.slice() : { ...value };
     else copy[key] = clone(value);
   }
   return copy;

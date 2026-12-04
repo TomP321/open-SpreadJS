@@ -16,6 +16,7 @@ export function areasToJSON(sheet: Worksheet, result: JsonRecord, options: Seria
     // each distinct source Style object is built once and handed out shared (toJSON consumers
     // treat it as read-only) — the export profile showed 11% re-serialising the same styles.
     const styleCache = new WeakMap<object, Record<string, unknown>>();
+    // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     for (const [area, key] of [
       [VIEW, 'data'],
       [SheetArea.rowHeader, 'rowHeaderData'],

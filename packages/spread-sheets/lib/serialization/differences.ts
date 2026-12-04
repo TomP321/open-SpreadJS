@@ -1,4 +1,4 @@
-import { object } from './json-record.ts';
+import { object, type JsonRecord } from './json-record.ts';
 
 export function differences(actual: unknown, expected: unknown, path = '$'): string[] {
   if (Object.is(actual, expected)) return [];
@@ -9,8 +9,8 @@ export function differences(actual: unknown, expected: unknown, path = '$'): str
      * `undefined`) serialises to `null` in the file, so against a parsed fixture the two
      * spellings are the SAME member. (The Designer battery compares LIVE objects on both
      * sides and keeps the distinction — there the trial really answers `undefined`.) */
-    const read = (o: object, key: string): unknown =>
-      Array.isArray(o) && !Object.hasOwn(o, key) ? null : (o as Record<string, unknown>)[key];
+    const read = (o: JsonRecord, key: string): unknown =>
+      Array.isArray(o) && !Object.hasOwn(o, key) ? null : o[key];
     return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((key) =>
       differences(read(a, key), read(b, key), `${path}.${key}`),
     );

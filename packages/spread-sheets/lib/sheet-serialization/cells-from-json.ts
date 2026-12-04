@@ -17,6 +17,7 @@ export function cellsFromJSON(data: AreaData, raw: JsonRecord, styleFromRecord: 
           // generic (deep-cloning) value deserialiser over it too doubled the per-cell import work.
           const src = object(node);
           let cell: CellData;
+          // These deserialized records carry CellData members without a static schema.
           if (src.typeName === 'SparklineExValue') cell = deserializeValue(node) as CellData;
           else {
             // TASK 119: a cell node is a handful of keys; the plain-text ones (99 % of the values
@@ -29,9 +30,10 @@ export function cellsFromJSON(data: AreaData, raw: JsonRecord, styleFromRecord: 
               const v = src[key];
               copy[key] = plainText(v) ? v : deserializeValue(v);
             }
+            // Dynamic keys were copied using the cell-record decoding rules above.
             cell = copy as CellData;
           }
-          const srcStyle = src.style as unknown;
+          const srcStyle = src.style;
           if (srcStyle !== undefined) {
             if (typeof srcStyle === 'object' && srcStyle !== null) {
               // TASK 119: materialise ONE Style instance per source style record. In-workbook
@@ -40,10 +42,11 @@ export function cellsFromJSON(data: AreaData, raw: JsonRecord, styleFromRecord: 
               // into one per distinct format and lets the renderer's style caches hit.
               // TASK 145: equality now also extends across content-equal but distinct record
               // objects (see `styleContentCache` above).
-              cell.style = styleFromRecord(srcStyle as object);
+              cell.style = styleFromRecord(srcStyle);
             } else cell.style = styleFromJSON(srcStyle);
           }
           if (cell.formula !== undefined && typeof cell.formula === 'object') {
+            // The on-disk shared-formula record overloads the runtime formula slot.
             const group = sharedGroups.get(String((cell.formula as JsonRecord).si));
             const text = group && expandSharedFormula(group.text, group.baseRow, group.baseColumn, +r, +c);
             if (text) cell.formula = text;

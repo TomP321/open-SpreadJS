@@ -14,6 +14,7 @@ export function deserializeValue(value: unknown): unknown {
   }
   if (Array.isArray(value)) return value.map(deserializeValue);
   if (value && typeof value === 'object') {
+    // The object branch recognizes dynamic serialized value tags by name.
     const record = value as JsonRecord;
     if (record.typeName === 'SparklineExValue' && typeof record.name === 'string') {
       const payload = object(deserializeValue(record.value));

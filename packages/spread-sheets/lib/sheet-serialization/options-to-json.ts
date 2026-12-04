@@ -9,6 +9,7 @@ export function optionsToJSON(sheet: Worksheet, result: JsonRecord, options: Ser
     // The password verifier serialises inside `protectionOptions` (trial probe:
     // `{ algorithmName: 'SHA-512', hashValue, saltValue, spinCount }`) while the
     // live options keep only user-configured keys.
+    // protectionOptions is a dictionary in the serialized options record.
     if (sheet._passwordVerifier)
       result.protectionOptions = { ...(result.protectionOptions as JsonRecord | undefined), ...sheet._passwordVerifier };
     if (!options.ignoreStyle && sheet.namedStyles.size)
@@ -23,12 +24,13 @@ export function optionsToJSON(sheet: Worksheet, result: JsonRecord, options: Ser
     // customized the trial serialises the whole defaults object — the untouched values included —
     // plus its `_isExcelDefaultColumnWidth` marker.
     if (Object.keys(defaults).length) {
+      // The compatibility marker is stored dynamically on the Worksheet instance.
       result.defaults = {
         _isExcelDefaultColumnWidth: (sheet as { _isExcelDefaultColumnWidth?: boolean })._isExcelDefaultColumnWidth === true,
-        colHeaderRowHeight: sheet.dimensions.colHeaderRowHeight as number,
-        colWidth: sheet.dimensions.colWidth as number,
-        rowHeaderColWidth: sheet.dimensions.rowHeaderColWidth as number,
-        rowHeight: sheet.dimensions.rowHeight as number,
+        colHeaderRowHeight: sheet.dimensions.colHeaderRowHeight,
+        colWidth: sheet.dimensions.colWidth,
+        rowHeaderColWidth: sheet.dimensions.rowHeaderColWidth,
+        rowHeight: sheet.dimensions.rowHeight,
       };
     }
     // Designer-build parity (TASK 75): the Designer core always serialises print

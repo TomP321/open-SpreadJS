@@ -30,37 +30,45 @@ export function canonicalizeStyleSlots(style: Style): unknown[] | null {
   const slots: unknown[] = [];
   for (const name in style) {
     if (!styleSlotSet.has(name)) continue;
-    const v = (style as Record<string, unknown>)[name];
+    const v = style[name];
     if (v === undefined) continue;
     let tag: string;
     let value: unknown;
-    if (v === null) {
-      tag = 'N';
-      value = NULL_SLOT;
-    } else if (v instanceof GeneralFormatter) {
-      tag = 'S';
-      value = (v as GeneralFormatter).formatString();
-    } else if (typeof v === 'object') {
-      if (typeof (v as { toJSON?: unknown }).toJSON !== 'function') return null;
-      const j = (v as { toJSON(): unknown }).toJSON();
-      if (j === null) {
-        tag = 'JN';
+    switch (true) {
+      case v === null:
+        tag = 'N';
         value = NULL_SLOT;
-      } else {
-        const t = typeof j;
-        if (t !== 'string' && t !== 'number' && t !== 'boolean') return null;
-        tag = `J${t[0]}`;
-        value = String(j);
+        break;
+      case v instanceof GeneralFormatter:
+        tag = 'S';
+        value = v.formatString();
+        break;
+      case typeof v === 'object': {
+        // A slot may implement toJSON structurally, without a shared interface.
+        const serializable = v as { toJSON?: () => unknown };
+        if (typeof serializable.toJSON !== 'function') return null;
+        const j = serializable.toJSON();
+        if (j === null) {
+          tag = 'JN';
+          value = NULL_SLOT;
+        } else {
+          const t = typeof j;
+          if (t !== 'string' && t !== 'number' && t !== 'boolean') return null;
+          tag = `J${t[0]}`;
+          value = String(j);
+        }
+        break;
       }
-    } else {
-      const type = typeof v;
-      if (type !== 'string' && type !== 'number' && type !== 'boolean') return null;
-      if (type === 'number' && (v as number) !== (v as number)) {
-        tag = 'n';
-        value = NAN_SLOT; // the old key string spelled NaN identically for every value
-      } else {
-        tag = type[0];
-        value = v;
+      default: {
+        const type = typeof v;
+        if (type !== 'string' && type !== 'number' && type !== 'boolean') return null;
+        if (type === 'number' && v !== v) {
+          tag = 'n';
+          value = NAN_SLOT; // the old key string spelled NaN identically for every value
+        } else {
+          tag = type[0];
+          value = v;
+        }
       }
     }
     slots.push(name, tag, value);

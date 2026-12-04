@@ -18,9 +18,11 @@ export function coalesceSharedFormulas(table: JsonRecord): JsonRecord | undefine
   const groups = new Map<string, Group>();
   const rowKeys = Object.keys(table).sort((a, b) => Number(a) - Number(b));
   for (const r of rowKeys) {
+    // The dataTable row and cell nodes have dynamic numeric keys in the JSON record.
     const rowNode = table[r] as JsonRecord | undefined;
     if (!rowNode) continue;
     for (const c of Object.keys(rowNode).sort((x, y) => Number(x) - Number(y))) {
+      // Every present cell is a serialized record; absent cells remain undefined.
       const node = rowNode[c] as JsonRecord | undefined;
       if (!node || typeof node.formula !== 'string' || node.arrayInfo) continue;
       const pattern = canonicalPattern(node.formula, Number(r), Number(c));
@@ -46,6 +48,7 @@ export function coalesceSharedFormulas(table: JsonRecord): JsonRecord | undefine
     if (group.cells.length < 2) continue;
     shared ??= {};
     for (const cell of group.cells) {
+      // These coordinates were collected from existing row and cell records above.
       const rowNode = table[String(cell.row)] as JsonRecord;
       (rowNode[String(cell.col)] as JsonRecord).formula = { si };
     }

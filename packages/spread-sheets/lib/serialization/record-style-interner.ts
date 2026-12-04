@@ -29,9 +29,11 @@ export function recordStyleInterner(identity: WeakMap<object, Style | string>): 
   };
   return (srcStyle: object): Style => {
     const shared = identity.get(srcStyle);
+    // The object-record cache holds materialized Style instances; string styles bypass it.
     if (shared !== undefined) return shared as Style;
     scratch.length = 0;
     let hash = 2166136261;
+    // The caller supplies an enumerable style record, indexed by its serialized slot names.
     const record = srcStyle as JsonRecord;
     // JSON records and Style instances both expose their content as own enumerable members and
     // nothing enumerable on their prototypes — a direct for-in matches `Object.keys` here without
@@ -42,28 +44,36 @@ export function recordStyleInterner(identity: WeakMap<object, Style | string>): 
       const t = typeof v;
       let tag: string;
       let value: unknown;
-      if (v === null) {
-        tag = 'N';
-        value = LOAD_NULL;
-      } else if (t === 'object') {
-        tag = 'O';
-        value = JSON.stringify(v);
-      } else if (t === 'number' && v !== v) {
-        tag = 'number';
-        value = LOAD_NULL; // JSON can never hold NaN; a user-built tree may — merge them like null
-      } else {
-        tag = t;
-        value = v;
+      switch (true) {
+        case v === null:
+          tag = 'N';
+          value = LOAD_NULL;
+          break;
+        case t === 'object':
+          tag = 'O';
+          value = JSON.stringify(v);
+          break;
+        case t === 'number' && v !== v:
+          tag = 'number';
+          value = LOAD_NULL; // JSON can never hold NaN; a user-built tree may — merge them like null
+          break;
+        default:
+          tag = t;
+          value = v;
       }
       scratch.push(name, tag, value);
       let c = codeFor(name);
       hash = (Math.imul(hash ^ c, 16777619)) >>> 0;
       c = codeFor(tag);
       hash = (Math.imul(hash ^ c, 16777619)) >>> 0;
-      if (typeof value === 'string') for (let j = 0; j < value.length; j++) hash = (Math.imul(hash ^ value.charCodeAt(j), 16777619)) >>> 0;
-      else if (typeof value === 'number') hash = (Math.imul(hash ^ (value | 0), 16777619)) >>> 0;
-      else if (typeof value === 'boolean') hash = (Math.imul(hash ^ (value ? 1 : 2), 16777619)) >>> 0;
-      else hash = (Math.imul(hash ^ 3, 16777619)) >>> 0;
+      switch (typeof value) {
+        case 'string':
+          for (let j = 0; j < value.length; j++) hash = (Math.imul(hash ^ value.charCodeAt(j), 16777619)) >>> 0;
+          break;
+        case 'number': hash = (Math.imul(hash ^ (value | 0), 16777619)) >>> 0; break;
+        case 'boolean': hash = (Math.imul(hash ^ (value ? 1 : 2), 16777619)) >>> 0; break;
+        default: hash = (Math.imul(hash ^ 3, 16777619)) >>> 0;
+      }
     }
     const bucket = buckets.get(hash);
     if (bucket)
@@ -72,6 +82,7 @@ export function recordStyleInterner(identity: WeakMap<object, Style | string>): 
           identity.set(srcStyle, entry.style);
           return entry.style;
         }
+    // Object input cannot select the named-style string branch of styleFromJSON.
     const style = styleFromJSON(srcStyle) as Style;
     if (bucket) bucket.push({ slots: scratch.slice(), style });
     else buckets.set(hash, [{ slots: scratch.slice(), style }]);

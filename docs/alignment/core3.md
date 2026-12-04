@@ -203,7 +203,8 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-layout.ts` | 13 | diviso |
 | `sheet-print.ts` | 16 | diviso |
 | `sheet-selection.ts` | 14 | diviso |
-| `sheet-serialization.ts` | 47 | diviso |
+| `sheet-serialization.ts` | 48 | diviso |
+| `sheet-serialization/reset-for-load.ts` | 103 | eccezione motivata |
 | `sheet-shared-formulas.ts` | 13 | diviso |
 | `sheet-shifts.ts` | 13 | diviso |
 | `sheet-state.ts` | 19 | diviso |
@@ -315,6 +316,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm run lint`: exit 0.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su serializzazione e stato del foglio (o altro gruppo coerente P–Z non ancora trattato). Nessuna nuova richiesta al supervisore.
+
+- [x] 7 – serializzazione e stato: `serialization.ts`, `serialization/`, `sheet-serialization.ts`, `sheet-state.ts`, `sheet-common.ts` e relative cartelle (2.203 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto; preservare firme, ordine di valutazione, coercizioni, round-trip SSJSON e identità dello stato. Baseline STD-09 tranche 6: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+  - Esito: 56 moduli esaminati, 30 sorgenti modificati; da 2.203 a 2.299 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 88 → 54 (residui motivati localmente: record JSON dinamici, tuple, slot di estensione e contratto hit-test), ternari annidati complessivi 17 → 0, catene if/else con più di tre rami 5 → 0, alias oggetto interno 1 → 0. Dispatch esplicito dei tag degli stili e dei membri delle celle; chiariti i rami relativi allo sfondo, ai default e ai band del viewport. Sostituito il cast `as never` del sort state con il tipo effettivo.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri di classe invariati in tutti i 56 moduli; solo StyleInternEntry, tipo privato del memo di serializzazione, passa da alias a interface. Conservati i tag/hash, le coercizioni, i buchi nelle liste, il riuso dei record, il ricevitore delle chiamate toJSON e l'ordine delle guardie; nessuna nuova allocazione o indirezione per cella. Nessuna modifica al barrel pubblico, test o configurazioni; nessuna voce changelog (nessun cambio visibile al consumer). Inventario STD-07 aggiornato: sheet-serialization.ts 48 righe e reset-for-load.ts 103 (eccezione motivata nel registro dedicato); gli altri moduli ≤92.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su sheet-cells, sheet-layout e sheet-selection (o altro gruppo coerente residuo). Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

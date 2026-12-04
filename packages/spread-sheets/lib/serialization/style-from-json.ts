@@ -11,6 +11,7 @@ export function styleFromJSON(value: unknown): Style | string {
   // here, so storing the own slots directly is behaviour-identical (same key insertion order,
   // same descriptors); only `font` keeps the real accessor, whose setter parses the shorthand
   // and caches the raw value.
+  // Object.create installs the Style prototype; the slots are populated dynamically below.
   const style = Object.create(Style.prototype) as Style & Record<string, unknown>;
   for (const key of Object.keys(record)) {
     if (key === 'font') {
@@ -21,6 +22,7 @@ export function styleFromJSON(value: unknown): Style | string {
   }
   // TASK 136 (battery key ui-comment-date-copy): an official record carrying the format only in
   // the AutoFormatter slot must still format the cell — mirror it into the runtime formatter.
+  // The permissive loaded slot may carry a serialized cached format.
   const auto = style.autoFormatter as { formatCached?: string } | undefined;
   if (auto && typeof auto === 'object' && auto.formatCached !== undefined && style.formatter === undefined) style.formatter = auto.formatCached;
   for (const key of ['borderLeft', 'borderRight', 'borderTop', 'borderBottom', 'diagonalDown', 'diagonalUp'])
@@ -32,6 +34,7 @@ export function styleFromJSON(value: unknown): Style | string {
       // The colour is not written back out: `LineBorder.toJSON` drops the default colour, which is
       // what keeps a gallery border (`{style:1}`) round-tripping unchanged (TASK 111).
       style[key] = new LineBorder(String(border.color ?? 'black'), Number(border.style ?? 0));
+      // This slot has just been populated through the dynamic Style index.
       if (border.level !== undefined) (style[key] as LineBorder).level = Number(border.level);
     }
   return style;

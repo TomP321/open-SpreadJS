@@ -14,25 +14,33 @@ export function cellTableToJSON(sheet: Worksheet, data: AreaData, options: Seria
       const emitCell = (r: number, c: number, cell: CellData): void => {
         const node: JsonRecord = {};
         for (const property of Object.keys(cell)) {
+          // CellData's own enumerable fields include dynamically loaded JSON members.
           const value = (cell as Record<string, unknown>)[property];
-          if (property === 'style') {
-            // TASK 119: `styleCache` shares one record per source `Style` object (and `undefined`
-            // members are dropped, exactly like the final tree pass used to drop them).
-            if (!options.ignoreStyle) {
-              const sj = styleToJSON(cell.style, styleCache);
-              if (sj !== undefined) node.style = sj;
+          switch (true) {
+            case property === 'style': {
+              // TASK 119: `styleCache` shares one record per source `Style` object (and `undefined`
+              // members are dropped, exactly like the final tree pass used to drop them).
+              if (!options.ignoreStyle) {
+                const sj = styleToJSON(cell.style, styleCache);
+                if (sj !== undefined) node.style = sj;
+              }
+              break;
             }
-          } else if (property === 'formula') {
-            if (!options.ignoreFormula && value !== undefined) node.formula = value;
-          } else if (property === 'validator') {
-            // Validators are serialised once per range in sheet.validations.
-          } else if (property === 'tag' && value === null) {
-            /* TASK 144 (battery `clear`/`clearAll`: `tag` official=(missing) ours=null): a
-             * cleared cell ANSWERS null from getTag() (TASK 134 `A.clear_tag`) but the trial
-             * never serialises the null tag — the key stays absent. */
-          } else {
-            const sv = serializeValue(value);
-            if (sv !== undefined) node[property] = sv;
+            case property === 'formula':
+              if (!options.ignoreFormula && value !== undefined) node.formula = value;
+              break;
+            case property === 'validator':
+              // Validators are serialised once per range in sheet.validations.
+              break;
+            case property === 'tag' && value === null:
+              /* TASK 144 (battery `clear`/`clearAll`: `tag` official=(missing) ours=null): a
+               * cleared cell ANSWERS null from getTag() (TASK 134 `A.clear_tag`) but the trial
+               * never serialises the null tag — the key stays absent. */
+              break;
+            default: {
+              const sv = serializeValue(value);
+              if (sv !== undefined) node[property] = sv;
+            }
           }
         }
         if (options._ioArrayInfo && node.formula && !node.arrayInfo) {

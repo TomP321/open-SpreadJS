@@ -27,11 +27,11 @@ export function serializeValueShared(root: unknown, skip?: Set<object>): unknown
     if (value instanceof CalcError) return trialErrorJSON(value);
     if (value instanceof LineBorder) {
       const json = value.toJSON();
-      seen.set(value as object, json);
+      seen.set(value, json);
       return json;
     }
-    if (t !== 'object') return value;
-    const node = value as object;
+    if (typeof value !== 'object') return value;
+    const node = value;
     if (skip?.has(node)) return node;
     const hit = seen.get(node);
     if (hit !== undefined) return hit;
@@ -53,6 +53,7 @@ export function serializeValueShared(root: unknown, skip?: Set<object>): unknown
     }
     const out: Record<string, unknown> = {};
     seen.set(node, out);
+    // Plain serialized objects are string-keyed records of unknown values.
     for (const [k, v] of Object.entries(value as Record<string, unknown>))
       if (v !== undefined) out[k] = walk(v);
     return out;

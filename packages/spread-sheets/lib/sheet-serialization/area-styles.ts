@@ -5,6 +5,7 @@ import { fillLoadedNulls } from './loaded-nulls.ts';
 
 export function areaStylesToJSON(sheet: Worksheet, data: AreaData, serialized: JsonRecord, options: SerializationOptions, styleCache: WeakMap<object, Record<string, unknown>>, doneTables: Set<object>): void {
       if (!options.ignoreStyle) {
+        // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
         for (const [styles, name] of [
           [data.rowStyles, 'rowDataArray'],
           [data.colStyles, 'columnDataArray'],
@@ -31,11 +32,12 @@ export function areaStylesToJSON(sheet: Worksheet, data: AreaData, serialized: J
            * members — the tree pass below must not prune them (they are value-less, like a cell
            * style's, and the trial's records carry them the same way). */
           const ds = styleToJSON(data.defaultStyle, styleCache);
+          // The object branch of styleToJSON returns a record of serialized style slots.
           const builtin =
             ds !== null && typeof ds === 'object' && (ds as JsonRecord).themeFont === 'Body' &&
             Object.keys(ds as JsonRecord).every((k) => k === 'themeFont' || (ds as JsonRecord)[k] === undefined);
           if (ds !== undefined && (!builtin || sheet._defaultNodeRealized)) {
-            if (ds !== null && typeof ds === 'object') doneTables.add(ds as object);
+            if (ds !== null && typeof ds === 'object') doneTables.add(ds);
             defaultNode.style = ds;
           }
         }

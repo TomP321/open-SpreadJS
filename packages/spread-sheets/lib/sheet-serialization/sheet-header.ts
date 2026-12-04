@@ -29,8 +29,13 @@ export function sheetHeaderToJSON(sheet: Worksheet): JsonRecord {
       'frozenTrailingColCount',
       'showRowOutline',
       'showColumnOutline',
-    ])
-      put(key, sheet.settings[key], key === 'zoomFactor' ? 1 : key.startsWith('show') ? true : 0);
+    ]) {
+      const setting = sheet.settings[key];
+      let defaultValue: number | boolean = 0;
+      if (key === 'zoomFactor') defaultValue = 1;
+      else if (key.startsWith('show')) defaultValue = true;
+      put(key, setting, defaultValue);
+    }
     // Stick-to-edge is the second argument of the public frozen-trailing setters.
     // Like the trial, it is only serialised once it differs from the default `true`.
     put('frozenTrailingRowStickToEdge', sheet.settings.frozenTrailingRowStickToEdge ?? true, true);

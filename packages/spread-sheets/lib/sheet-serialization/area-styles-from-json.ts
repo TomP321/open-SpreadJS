@@ -5,6 +5,7 @@ import { Style } from '../primitives.ts';
 import { markLoadedNull } from './loaded-nulls.ts';
 
 export function areaStylesFromJSON(sheet: Worksheet, data: AreaData, raw: JsonRecord, styleFromRecord: (record: object) => Style): void {
+      // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
       for (const [map, name] of [
         [data.rowStyles, 'rowDataArray'],
         [data.colStyles, 'columnDataArray'],
@@ -15,7 +16,7 @@ export function areaStylesFromJSON(sheet: Worksheet, data: AreaData, raw: JsonRe
           else if (node && object(node).style !== undefined) {
             // TASK 145: object records go through the interning fast path.
             const rowStyle = object(node).style;
-            map.set(+i, typeof rowStyle === 'object' && rowStyle !== null ? styleFromRecord(rowStyle as object) : styleFromJSON(rowStyle));
+            map.set(+i, typeof rowStyle === 'object' && rowStyle !== null ? styleFromRecord(rowStyle) : styleFromJSON(rowStyle));
           }
         }
       const node = object(raw.defaultDataNode);

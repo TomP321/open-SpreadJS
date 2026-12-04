@@ -9,9 +9,13 @@ import { getPath } from '../features/binding.ts';
  */
 export function boundView(sheet: Worksheet, row: number): Record<string, unknown> {
   const record = sheet.source?.[row];
-  const view: Record<string, unknown> = record && typeof record === 'object' ? { ...(record as Record<string, unknown>) } : {};
-  for (const [, column] of sheet.boundColumns)
-    view[column.name] = typeof column.value === 'function' ? column.value(record) ?? null : record === undefined ? null : getPath(record, column.name) ?? null;
+  const view: Record<string, unknown> = record && typeof record === 'object' ? { ...record } : {};
+  for (const [, column] of sheet.boundColumns) {
+    const columnName = column.name;
+    if (typeof column.value === 'function') view[columnName] = column.value(record) ?? null;
+    else if (record === undefined) view[columnName] = null;
+    else view[columnName] = getPath(record, column.name) ?? null;
+  }
   return view;
 }
 
@@ -38,6 +42,7 @@ export function getDataItem(sheet: Worksheet, row: number): unknown {
   // answers an augmented COPY carrying each column's value (a `value`-function
   // column shows its computed result) — the live record is never written by the read.
   if (item !== undefined && item !== null) {
+    // Keep the original in-operator semantics for bound records supplied by consumers.
     const missing = [...sheet.boundColumns.values()].filter((column) => !(column.name in (item as object)));
     return missing.length ? boundView(sheet, row) : item;
   }

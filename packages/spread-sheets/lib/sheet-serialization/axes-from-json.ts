@@ -4,6 +4,7 @@ import { cellTypeFromJSON } from '../features/cell-types.ts';
 import { markLoadedNull } from './loaded-nulls.ts';
 
 export function axesFromJSON(sheet: Worksheet, json: JsonRecord): void {
+    // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     for (const [axis, key] of [
       [sheet.rows, 'rows'],
       [sheet.cols, 'columns'],

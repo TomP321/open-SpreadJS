@@ -10,6 +10,7 @@ const VIEW = SheetArea.viewport;
 
 export function areasFromJSON(sheet: Worksheet, json: JsonRecord): void {
     const sharedGroups = sharedGroupsFromJSON(json);
+    // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     for (const [area, key] of [
       [VIEW, 'data'],
       [SheetArea.rowHeader, 'rowHeaderData'],

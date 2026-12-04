@@ -11,6 +11,7 @@ export function rangesToJSON(sheet: Worksheet, result: JsonRecord): void {
     // empty nodes serialize as `{}` and survive the fill's undo.
     const rowDefaults = sheet.areas.get(VIEW)?.rowDefaults;
     const defaultData: Record<string, unknown> = {};
+    if (rowDefaults) // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     if (rowDefaults) for (const [row, node] of rowDefaults) defaultData[row] = node.tag !== undefined ? { tag: serializeValue(node.tag) } : {};
     result.defaultData = defaultData;
     result.leftCellIndex = sheet.settings.leftCellIndex;

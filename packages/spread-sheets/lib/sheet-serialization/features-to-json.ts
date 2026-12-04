@@ -11,6 +11,7 @@ export function featuresToJSON(sheet: Worksheet, result: JsonRecord, doneTables:
     // the outline records are plain JSON already — hand them to the shared-tree pass untouched so
     // the sparse `items` holes survive (the generic walker would materialize `undefined` as null,
     // which the trial does not show in its normalized JSON).
+    // Both results were just populated with object records by the outline serializers.
     doneTables.add(result.rowOutlines as object);
     doneTables.add(result.columnOutlines as object);
     if (sheet.validationRecords.length)
@@ -36,6 +37,7 @@ export function featuresToJSON(sheet: Worksheet, result: JsonRecord, doneTables:
         return json;
       });
     if (sheet.pivotTables._hasAny()) result.pivotTables = sheet.pivotTables._list().map((table: { _toJSON(): Record<string, unknown> }) => table._toJSON());
+    // group() without a setter argument returns the owning group (the signature also covers chaining).
     if (sheet.sparklineCells.size) result.sparklineGroups = [...new Set([...sheet.sparklineCells.values()].map(s => s.group() as SparklineGroup))].map(g => g.toJSON());
     if (sheet.rowFilterValue) result.rowFilter = sheet.rowFilterValue.toJSON();
     if (!sheet.sparklineCells.size) delete result.sparklineGroups;

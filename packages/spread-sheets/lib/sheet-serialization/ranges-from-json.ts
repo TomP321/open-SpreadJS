@@ -7,6 +7,7 @@ const { SheetArea } = GC.Spread.Sheets;
 const VIEW = SheetArea.viewport;
 
 export function rangesFromJSON(sheet: Worksheet, json: JsonRecord): void {
+    // Keep each pair a typed tuple to preserve the axis/area and serialized-key types.
     for (const [area, key] of [
       [VIEW, 'spans'],
       [SheetArea.rowHeader, 'rowHeaderSpan'],
