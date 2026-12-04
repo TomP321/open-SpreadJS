@@ -60,6 +60,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 11: famiglia Conditional Formatting (New Formatting Rule, Rules Manager e quick rules), flusso e token consumer.
   - [x] tranche 12: famiglia InsertDialogs (Barcode, Move Chart, Insert Slicer e Page Setup), layout flessibile e token consumer.
   - [x] tranche 13: famiglia Go To, Go To Special e Series, layout a flusso e token consumer.
+  - [x] tranche 14: famiglie Table/Pivot Style, Name Manager e Function, layout flessibile a token consumer.
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
@@ -635,6 +636,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati 7 file / 54 test (0); aggiunte tre prove DOM di cambio tema. Sostituiti esclusivamente i tre pin geometrici dei rientri dei controlli già migrati, secondo B5.2; tutte le asserzioni comportamentali preesistenti intatte. Ledger e changelog aggiornati.
 - Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccante direttive use client); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (153 file / 1220 test → 154 / 1223, 143.67s; warning jsdom canvas noto); `npm run lint` 0; `git diff --check` 0. Nessun server, gate visuale, core, versione, lock, configurazione o file designer2/3/wrappers modificato. Geometria effettiva browser non misurata.
 - STD-05 resta [~]: prossime famiglie Name Manager, Function, Table/Pivot Style, residui e app/sheet-area; cablaggio provider assegnato a designer (risposta 12), coordinamento wrapper ancora aperto. Maggiori sorgenti rimasti (wc -l): styles.css 4118, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1406, config.ts 1274, pivot-designer.ts 1266 (designer2); GoToDialogs 731. STD-07 non iniziato.
+
+### STD-05 — tranche 14, 2026-12-04 [x]
+
+- Base `d5b7802`, working tree pulito; baseline Designer 154 file / 1223 test. Completare Table/Pivot Style, Name Manager e Insert Function/Function Arguments: liste, gruppi, righe e colonne adattabili, dimensioni e colori dei contenitori dai token. Preservare focus, ruoli, selezione, binding, callback e anteprime dei dati del workbook, senza modificare il painter condiviso delle gallery. New/Edit Name resta con i template residui. Nessun intervento sui file designer2/3 o wrapper; gate sequenziali Designer e lint root.
+
+
+- Table/Pivot Style usano gruppi nominati con bordo e spazi dai token, colonne Flex con wrap, liste a misura del controlHeight, anteprima scrollabile e dimensioni della preview dai token. Il painter dei dati del workbook e della gallery resta invariato. Name Manager ha toolbar/filtro adattabili e tabella scrollabile anche in orizzontale; Insert Function e Function Arguments hanno liste e campi a larghezze flessibili e testi che vanno a capo. Rimossi soltanto layout e geometrie legacy di queste famiglie; tre copie CSS pubblicabili OpenSheets rigenerate dal finalize, cmp 0. API pubblica, template, azioni, binding e modello di tastiera invariati; nessun file designer2/3 o wrapper modificato.
+- Mirati: 4 file / 12 test (0). Quattro nuove prove DOM di cambio ConfigProvider; nessuna asserzione o fixture preesistente modificata. Aggiornati changelog, ledger ed eccezioni.
+- Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (154 file / 1223 test → 155 / 1227, 143.88s; warning jsdom canvas noto); `npm run lint` 0; `git diff --check` 0. Nessun server, gate visuale, core, versione, lock o tooling modificati. Geometria effettiva browser non misurata.
+- STD-05 resta [~]: completare New/Edit Name e le restanti famiglie di template, Save File, Message Box, editor specifici e app/sheet-area, quindi cablaggio del provider assegnato a designer (risposta 12; coordinamento wrapper ancora aperto). STD-07 non iniziato. Maggiori sorgenti rimasti (wc -l): styles.css 4096, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1406, config.ts 1274, pivot-designer.ts 1266 (designer2); TableStyleDialogs 486, FunctionDialogs 113.
 
 ## Richieste al supervisore
 

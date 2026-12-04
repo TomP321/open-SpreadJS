@@ -786,7 +786,6 @@
 .gc-header-label { width: 120px; }
 .gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 560px; height: 440px; min-height: 440px; margin-top: 130px; }
 /* The trial's New Name window is small and compact. */
 .gc-designer-dialog[data-template="newNameTemplate"] { width: 388px; height: 291px; min-height: 291px; margin-top: 214px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
@@ -797,7 +796,6 @@
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
 .gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
-.gc-function-list { height: 180px; }
 .gc-insert-table-range, .gc-name-editor, .gc-name-comment { width: 280px; }
 .gc-comment-text { min-height: 150px; }
 
@@ -1764,23 +1762,16 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-ribbon-dropdown .gc-designer-function-flyout-list .gc-designer-function-item { height: 24px !important; min-height: 24px !important; }
 .gc-designer-function-flyout-list .gc-designer-ribbon-text { line-height: 22px; }
 
-/* Compact dialog chrome (the trial's dialogs use a 34px title bar). */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-header { height: 34px; flex: 0 0 34px; padding-top: 2px; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-close,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-close,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-close { width: 35px; height: 34px; right: 0; top: 0; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-footer { flex: 0 0 50px; height: 50px; align-items: flex-start; padding: 10px 14px 0 0; }
-
-/* Function dialogs size to their Ant Design content; scroll on short viewports. */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"],
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] { height: auto; max-height: 75vh; }
-
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 610px; height: 375px; min-height: 375px; margin-top: 173px; }
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-content { padding: 10px 14px 0; overflow: hidden; }
+/* Name and function dialogs use the same token-driven surface as other editors. */
+.gc-dialog-template-body:is([data-template="insertFunctionDialogTemplate"], [data-template="nameManagerDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 20); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="moreFunctionDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 16); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="insertFunctionDialogTemplate"], [data-template="moreFunctionDialogTemplate"], [data-template="nameManagerDialogTemplate"]) > .gc-dialog-content {
+  padding: var(--sjs-dialog-padding); margin: 0; overflow: visible;
+}
 .gc-range-select { display: flex; align-items: center; box-sizing: border-box; width: 280px; height: 28px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; padding: 1px; }
 .gc-range-select:focus-within { border-color: #217346; }
 .gc-designer-labelLine { border: 0; border-top: 1px solid #e1e1e1; margin: 0 0 10px; padding: 0; height: 0; }
@@ -2125,24 +2116,15 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-paste-tile > .gc-designer-ribbon-icon { width: 24px; height: 24px; flex: 0 0 24px; }
 .gc-designer-paste-tile > .gc-designer-ribbon-icon > svg { width: 24px; height: 24px; }
 .gc-designer-paste-tile:not(.gc-designer-paste-tile-disabled) { opacity: 1; }
-/* TASK 65 */
-/* New Table Style dialog (Format Table gallery footer): 589 x 422, a name row,
- * the Table Element list (24 px rows, 394 x 208), Format/Clear under it, and a
- * right column with the 121 x 101 preview canvas and the stripe-size combo. */
-.gc-designer-dialog[data-template="tableStyleDialogTemplate"] { width: 589px; height: 422px; min-height: 422px; }
-.gc-designer-dialog[data-template="tableStyleDialogTemplate"] .gc-dialog-content { padding: 10px 12px; }
-.gc-table-style-dialog { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
-.gc-table-style-name { display: flex; align-items: center; gap: 8px; width: 100%; }
-.gc-table-style-name .gc-dialog-label { flex: 0 0 auto; }
-.gc-table-style-name-input { flex: 1 1 auto; }
-.gc-table-style-elements { flex: 0 0 418px; margin: 0; border: 1px solid #d0d0d0; padding: 6px 10px 10px; }
-.gc-table-style-elements legend, .gc-table-style-preview legend, .gc-table-style-stripe legend { padding: 0 4px; font-size: 12px; }
-.gc-table-style-list { width: 394px; max-width: 100%; height: 208px; box-sizing: border-box; }
-.gc-table-style-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
-.gc-table-style-right { flex: 1 1 135px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gc-table-style-preview, .gc-table-style-stripe { margin: 0; border: 1px solid #d0d0d0; padding: 5px; }
-.gc-table-style-preview canvas { display: block; }
-.gc-table-style-stripe-size { width: 118px; }
+/* Table style editors wrap their element list and preview to the available width. */
+.gc-dialog-template-body:is([data-template="tableStyleDialogTemplate"], [data-template="pivoTtableStyleDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 20); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="tableStyleDialogTemplate"], [data-template="pivoTtableStyleDialogTemplate"]) > .gc-dialog-content {
+  padding: var(--sjs-dialog-padding); margin: 0; overflow: visible;
+}
+.gc-table-style-dialog fieldset legend { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.gc-table-style-preview canvas { flex: none; margin-inline: auto; }
 /* The gallery's Custom section tile: same box as a built-in table tile. */
 .gc-designer-custom-table-tile { display: flex; align-items: center; justify-content: center; }
 .gc-designer-custom-table-tile canvas { pointer-events: none; }
@@ -2860,10 +2842,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-sparkline-field-editor { flex: 1 1 auto; min-width: 0; }
 .gc-sparkline-field-editor .gc-template-input { width: 180px; min-width: 0; flex: 0 1 auto; }
 .gc-sparklines-formula-check { margin-top: 8px; }
-/* TASK 93: the New/Modify Pivot Table Style dialog is 589x417 in the trial
-   (the table variant above is 589x422); the 25-item list scrolls. */
-.gc-designer-dialog[data-template="pivoTtableStyleDialogTemplate"] { width: 589px; height: 417px; min-height: 417px; }
-.gc-designer-dialog[data-template="pivoTtableStyleDialogTemplate"] .gc-dialog-content { padding: 10px 12px; }
 /* TASK 94 */
 /* Format Cells tab strip: the trial keeps the fixed per-tab widths (the F50 nth-child
    rules) and lets a caption wider than the box overflow into its own 10px padding —

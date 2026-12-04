@@ -469,3 +469,13 @@
   Dopo: la stessa chiamata presenta gruppi a flusso con spazi da token.
   Anche `gotoDialogTemplate` e `fillSeriesDialogTemplate` conservano
   API, azioni, nomi, binding e tastiera; nessuna migrazione necessaria.
+
+- **STD-05, tranche 14 — Changed:** Table/Pivot Style, Name Manager e
+  Insert Function/Function Arguments seguono i colori e le misure del
+  ConfigProvider effettivo, con colonne adattabili e liste scrollabili.
+  Prima: `designer.showDialog('tableStyleDialogTemplate', data, callback)`
+  presentava misure fisse e bordi propri per gli elementi e l'anteprima.
+  Dopo: la stessa chiamata usa superfici a token e gruppi che vanno a capo.
+  Anche `pivoTtableStyleDialogTemplate`, `nameManagerDialogTemplate`,
+  `insertFunctionDialogTemplate` e `moreFunctionDialogTemplate`
+  mantengono API, nomi, binding, azioni e tastiera. Nessuna migrazione API.

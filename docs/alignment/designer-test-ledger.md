@@ -523,3 +523,11 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   gruppi, larghezza flessibile degli editor, selezioni e stati disabled,
   identità, focus e valori dei campi, assenza di modifiche del draft.
   Geometria effettiva browser non misurata.
+
+- STD-05, tranche 14 — nuovo `test/style-name-function-layout-theme.test.ts`:
+  quattro prove DOM del cambio ConfigProvider (Table Style, Pivot Style,
+  Name Manager, ricerca e argomenti delle funzioni). Verificano che dimensioni
+  dei gruppi, lista, canvas e editor seguano i token, senza perdere identità,
+  focus, selezione, valori del draft e dati live del workbook; nessun
+  aggiornamento del draft causato dal tema. Nessun test preesistente cambiato.
+  Geometria effettiva browser non misurata.

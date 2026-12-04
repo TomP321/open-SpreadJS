@@ -1,4 +1,4 @@
-import { Button } from 'antd';
+import { Button, Flex } from 'antd';
 import type { FC } from 'react';
 import { T } from './t.ts';
 
@@ -8,8 +8,8 @@ interface StyleElementActionsProps {
 }
 
 export const StyleElementActions: FC<StyleElementActionsProps> = ({ onFormat, onClear }) => (
-  <div className="gc-table-style-buttons">
+  <Flex gap="small" justify="center" wrap className="gc-table-style-buttons">
     <Button size="small" onClick={onFormat}>{T('format3', 'Format')}</Button>
     <Button size="small" onClick={onClear}>{T('clear', 'Clear')}</Button>
-  </div>
+  </Flex>
 );

@@ -11,6 +11,7 @@
  *    registers it with `workbook.customTableThemes.add(…)`; the gallery then lists
  *    it in a "Custom" section and applies it like a built-in theme.
  * Every pixel of the preview is our own vector drawing (dashes/bands), never a copy. */
+import { Flex, theme } from 'antd';
 import React, { useEffect, useRef, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
@@ -19,6 +20,7 @@ import { T } from './t.ts';
 import { StyleNameField } from './StyleNameField.tsx';
 import { StyleElementActions } from './StyleElementActions.tsx';
 import { StyleElementList } from './StyleElementList.tsx';
+import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 
 /** The table-theme style key of every element of the trial's element list. */
 export const TABLE_STYLE_ELEMENTS: { label: string; key: string; stripe?: string }[] = [  { label: 'Whole Table', key: 'wholeTableStyle' },
@@ -278,36 +280,41 @@ export function tableStyleDraft(designer: Designer): TableStyleDraft | undefined
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const element = TABLE_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? TABLE_STYLE_ELEMENTS[0];
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes };
   return (
-    <div className="gc-table-style-dialog">
+    <Flex vertical gap="middle" className="gc-table-style-dialog" style={{ minWidth: 0 }}>
       <StyleNameField inputId="gc-table-style-name-input" value={String(data.name ?? '')}
         onChange={(value) => update('name', value)} />
-      <fieldset className="gc-table-style-elements">
-        <legend>{T('tableElement', 'Table Element:')}</legend>
-        <StyleElementList label={T('tableElement', 'Table Element:')} elements={TABLE_STYLE_ELEMENTS}
-          selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
-        <StyleElementActions onFormat={() => designer.editTableStyleElement(element.key)}
-          onClear={() => designer.clearTableStyleElement(element.key)} />
-      </fieldset>
-      <div className="gc-table-style-right">
-        <fieldset className="gc-table-style-preview">
-          <legend>{T('preview2', 'Preview')}</legend>
-          <TablePreview theme={preview} selected={element.key} width={121} height={101} />
-        </fieldset>
-        {element.stripe && (
-          <fieldset className="gc-table-style-stripe">
-            <legend>{T('stripeSize', 'Stripe Size')}</legend>
-            <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
-              value={String(sizes[element.stripe] ?? 1)}
-              options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
-          </fieldset>
-        )}
-      </div>
-    </div>
+      <Flex gap="middle" wrap align="start">
+        <Flex vertical style={{ flex: `1 1 ${token.controlHeight * 10}px`, minWidth: 0 }}>
+          <TemplateGroupBox className="gc-table-style-elements" label={T('tableElement', 'Table Element:')}>
+            <StyleElementList label={T('tableElement', 'Table Element:')} elements={TABLE_STYLE_ELEMENTS}
+              selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
+            <StyleElementActions onFormat={() => designer.editTableStyleElement(element.key)}
+              onClear={() => designer.clearTableStyleElement(element.key)} />
+          </TemplateGroupBox>
+        </Flex>
+        <Flex vertical gap="small" className="gc-table-style-right"
+          style={{ flex: `1 1 ${token.controlHeight * 5}px`, minWidth: 0 }}>
+          <TemplateGroupBox className="gc-table-style-preview" label={T('preview2', 'Preview')}>
+            <Flex style={{ overflow: 'auto' }}>
+              <TablePreview theme={preview} selected={element.key} width={token.controlHeight * 4} height={token.controlHeight * 3} />
+            </Flex>
+          </TemplateGroupBox>
+          {element.stripe && (
+            <TemplateGroupBox className="gc-table-style-stripe" label={T('stripeSize', 'Stripe Size')}>
+              <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
+                value={String(sizes[element.stripe] ?? 1)}
+                options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
+            </TemplateGroupBox>
+          )}
+        </Flex>
+      </Flex>
+    </Flex>
   );
 };
 
@@ -427,36 +434,41 @@ export function pivotElementStyle(theme: unknown, key: string): TableElementStyl
 interface PivotProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 export const NewPivotStyleBody: FC<PivotProps> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const element = PIVOT_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? PIVOT_STYLE_ELEMENTS[0];
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes, matches: pivotPreviewCellMatches };
   return (
-    <div className="gc-table-style-dialog">
+    <Flex vertical gap="middle" className="gc-table-style-dialog" style={{ minWidth: 0 }}>
       <StyleNameField inputId="gc-pivot-style-name-input" value={String(data.name ?? '')}
         onChange={(value) => update('name', value)} />
-      <fieldset className="gc-table-style-elements">
-        <legend>{T('pivotTableElement', 'Pivot Table Element:')}</legend>
-        <StyleElementList label={T('pivotTableElement', 'Pivot Table Element:')} elements={PIVOT_STYLE_ELEMENTS}
-          selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
-        <StyleElementActions onFormat={() => designer.editPivotStyleElement(element.key)}
-          onClear={() => designer.clearPivotStyleElement(element.key)} />
-      </fieldset>
-      <div className="gc-table-style-right">
-        <fieldset className="gc-table-style-preview">
-          <legend>{T('preview2', 'Preview')}</legend>
-          <TablePreview theme={preview} selected={element.key} width={121} height={101} />
-        </fieldset>
-        {element.stripe && (
-          <fieldset className="gc-table-style-stripe">
-            <legend>{T('stripeSize', 'Stripe Size')}</legend>
-            <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
-              value={String(sizes[element.stripe] ?? 1)}
-              options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
-          </fieldset>
-        )}
-      </div>
-    </div>
+      <Flex gap="middle" wrap align="start">
+        <Flex vertical style={{ flex: `1 1 ${token.controlHeight * 10}px`, minWidth: 0 }}>
+          <TemplateGroupBox className="gc-table-style-elements" label={T('pivotTableElement', 'Pivot Table Element:')}>
+            <StyleElementList label={T('pivotTableElement', 'Pivot Table Element:')} elements={PIVOT_STYLE_ELEMENTS}
+              selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
+            <StyleElementActions onFormat={() => designer.editPivotStyleElement(element.key)}
+              onClear={() => designer.clearPivotStyleElement(element.key)} />
+          </TemplateGroupBox>
+        </Flex>
+        <Flex vertical gap="small" className="gc-table-style-right"
+          style={{ flex: `1 1 ${token.controlHeight * 5}px`, minWidth: 0 }}>
+          <TemplateGroupBox className="gc-table-style-preview" label={T('preview2', 'Preview')}>
+            <Flex style={{ overflow: 'auto' }}>
+              <TablePreview theme={preview} selected={element.key} width={token.controlHeight * 4} height={token.controlHeight * 3} />
+            </Flex>
+          </TemplateGroupBox>
+          {element.stripe && (
+            <TemplateGroupBox className="gc-table-style-stripe" label={T('stripeSize', 'Stripe Size')}>
+              <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
+                value={String(sizes[element.stripe] ?? 1)}
+                options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
+            </TemplateGroupBox>
+          )}
+        </Flex>
+      </Flex>
+    </Flex>
   );
 };
 

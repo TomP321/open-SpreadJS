@@ -148,3 +148,11 @@
   degli SVG schematici di Move Chart, margini e ordine di stampa restano
   coordinate di disegno (viewBox), non dimensioni di layout: la misura
   esterna e i colori dei glifi seguono i token consumer.
+
+- STD-05, tranche 14 — `lib/dialogs/TableStyleDialogs.tsx`: il painter
+  condiviso con la gallery rappresenta lo stile del workbook; colore di
+  riempimento, testo, bordi, fallback della griglia campione e coordinate
+  di disegno sono dati/anteprima (B5), non skin dei controlli React. I
+  contenitori, gruppi e dimensioni esterne della preview del dialogo
+  seguono invece i token del consumer. Nessun cambio al painter o alle
+  chiamate delle gallery assegnate a designer3.
