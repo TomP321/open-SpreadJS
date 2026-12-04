@@ -85,6 +85,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con gruppo coerente di file P–Z ancora da fare (ad esempio range, structures e touch). Restano 17 file da trattare. Nessuna nuova richiesta al supervisore.
 
+- [x] 6 – range, structures e touch: `range.ts`, `structures.ts`, `touch.ts` (1.619 righe). Separare HTML delle celle/range, strutture sparse per responsabilità e modello/DOM del touch toolstrip; mantenere i punti di import, i membri delle classi e i percorsi caldi senza nuove allocazioni o indirezioni per cella. Baseline: tranche 5 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255). Nessuna modifica a test, API o configurazioni.
+
+  - Esito: 3 file originari (563/654/402 righe) diventano 264/5/13 righe; 27 moduli interni estratti (30 sorgenti toccati), 1.756 righe finali. Separati tabella HTML, celle, testo, bordi, dimensioni degli assi, installazione degli accessor e traslazione formule; le sette classi delle strutture sparse, merge ordinato, shift strutturale e stato/serializzazione dell'asse; modello, contatori, item predefiniti, montaggio, posizione e paint del touch toolstrip. Restano sopra soglia `range.ts` (264), `structures/axis-layout.ts` (138) e `touch/strip.ts` (132), motivate nel registro delle eccezioni.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 2/5/6 export per nome nei tre moduli originali; firme, dichiarazioni e ordine dei membri delle 11 classi invariati, inclusi i membri privati. Percorsi caldi di memorizzazione/lettura, iterazione sparsa, Fenwick e hit-testing immutati; i nuovi helper di shift operano sul ricevitore originale solo per le operazioni strutturali. Nessun nuovo oggetto per cella, nessun cambiamento a barrel pubblico, test, configurazioni o altri pacchetti; nessuna modifica percepibile dal consumer, quindi nessuna voce di changelog.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z, ad esempio serializzazione (`serialization.ts`, `sheet-serialization.ts`, `sheet-shared-formulas.ts`, eventualmente `sheet-state.ts`). Restano 14 file da trattare. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -96,7 +111,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `print-doc.ts` | 39 | diviso |
 | `print.ts` | 22 | diviso |
 | `print/print-info.ts` | 287 | eccezione motivata |
-| `range.ts` | 563 | da fare |
+| `range.ts` | 264 | eccezione motivata |
 | `rendering-draw.ts` | 20 | diviso |
 | `rendering-geometry.ts` | 10 | diviso |
 | `rendering-tabs.ts` | 11 | diviso |
@@ -116,12 +131,14 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-shared-formulas.ts` | 101 | da fare |
 | `sheet-shifts.ts` | 868 | da fare |
 | `sheet-state.ts` | 404 | da fare |
-| `structures.ts` | 654 | da fare |
+| `structures.ts` | 5 | diviso |
+| `structures/axis-layout.ts` | 138 | eccezione motivata |
 | `tablesheet/index.ts` | 519 | eccezione motivata |
 | `tablesheet/panel.ts` | 231 | eccezione motivata |
 | `tablesheet/rendering.ts` | 30 | diviso |
 | `threaded-comments.ts` | 658 | da fare |
-| `touch.ts` | 402 | da fare |
+| `touch.ts` | 13 | diviso |
+| `touch/strip.ts` | 132 | eccezione motivata |
 | `transactions.ts` | 158 | da fare |
 | `workbook.ts` | 1654 | da fare |
 | `worksheet.ts` | 1467 | da fare |
