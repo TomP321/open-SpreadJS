@@ -31,3 +31,11 @@ Nuovo `packages/spread-sheets-designer/test/public-config.test.ts` (4 casi):
 - verifica strutturale dei tipi descrittivi IColorGroup, IconType, RuleType e IRegistry via expectTypeOf e typecheck.
 
 Nessun test preesistente modificato, cancellato o saltato; nessuna soglia cambiata.
+
+## STD-11, tranche 04
+
+Nuovo `packages/spread-sheets-designer/test/public-resources-types.test.ts` (2 casi):
+- catalogo inglese dal barrel, fusione ricorsiva delle risorse, sostituzione di array e conservazione delle chiavi omesse senza mutare il catalogo inglese;
+- verifica strutturale via expectTypeOf e typecheck: compatibilità del tema pubblico con ThemeConfig, firme di tema storico, corrispondenza ITheme/ThemeTokens, props del provider e tipo ristretto dei controlli e della revisione.
+
+I test già presenti `designer-provider.test.ts` e `designer-config-provider-theme.test.ts` coprono montaggio, scope, sottoscrizioni, precedenza dei temi e override storici. Nessun test esistente modificato, cancellato o saltato; nessuna soglia cambiata.

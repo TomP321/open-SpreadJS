@@ -1,5 +1,10 @@
-/** Host CSS variable names retained for custom extensions using the historical ITheme API.
- * @remarks Built-in Designer controls use Ant Design tokens instead. */
+/**
+ * Nomi delle variabili CSS sul contenitore per le estensioni che usano ITheme.
+ * @remarks I controlli integrati usano invece i token di Ant Design.
+ * @example
+ * const variable = ThemeTokens.colorForeground;
+ * console.log(host.style.getPropertyValue(variable));
+ */
 export enum ThemeTokens {
   colorForeground = "--sjs-color-foreground",
   colorForegroundDisabled = "--sjs-color-foreground-disabled",

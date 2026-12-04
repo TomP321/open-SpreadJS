@@ -7,7 +7,7 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - [x] 01 — Designer: registro e API dei dialoghi, template e message box (2026-12-04).
 - [x] 02 — Designer: istanza, namespace, lifecycle ed eventi (2026-12-04).
 - [x] 03 — Designer: ribbon, configurazione, comandi, tipi delle liste e formati (2026-12-04).
-- [ ] 04 — Designer: tema, risorse, provider/context/hook e completamento README.
+- [x] 04 — Designer: tema, risorse, provider/context/hook e completamento README (2026-12-05).
 - [ ] 05 — Risorse Designer EN.
 - [ ] 06 — Risorse Designer IT.
 - [ ] 07 — Ripasso JSDoc e README già in inglese (decisioni del supervisore 23:20–23:50).
@@ -112,6 +112,35 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - `npm run coverage:api` prima/dopo exit 0 e conteggi identici: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%); report tracciato immutato.
 - File: 17 (11 sorgenti solo documentazione, 1 README, 1 test nuovo, 4 registri). Righe dei file maggiori rimasti (wc -l): Designer resources.ts 3640; risorse IT resources.ts 3399; styles.css 1642; designer.ts 1610; names-generated.ts 1471; insert-shape-aspect.ts 194; context-menu-registry-data.ts 144; designer-registry.ts 134; types/command.ts 124 (solo commenti oltre soglia, eccezione B11.5); NumberTab.tsx 123; CommandControl.tsx 119. Test nuovo 96 righe.
 - Prossima tranche: 04 — tema, risorse, provider/context/hook e completamento README.
+
+### Tranche 04 — esito
+
+- Documentazione originale italiana dei 12 export residui (tema, risorse, context/provider/hook), con esempi; anche i metodi d'istanza per il tema sono documentati in italiano. JSDoc con esempio 12/12 verificati nelle dichiarazioni ESM e CJS generate. Il confronto AST TypeScript stampato senza commenti è identico per tutti i 9 sorgenti modificati; nessuna modifica a firme, runtime o dipendenze.
+- README del Designer integralmente in italiano, secondo la struttura e il tono dei tre riferimenti aziendali: caratteristiche, installazione e peer, quick start, contratti non ovvi, esempi, catalogo dei 59 export, migrazione, sviluppo e agenti AI. Documentati alias core, script tag autosufficiente, precedenza ConfigProvider del consumer → tema imperativo → default Ant Design, ruolo distinto di ITheme, merge/localizzazione e assenza di aggiornamento automatico degli editor esistenti, responsabilità sul lifecycle del provider. Prima/dopo per gli allineamenti già integrati (named import, peer, tema/UI, wrapper FC con accesso tramite callback/hook); nessun nuovo breaking.
+- Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
+
+| Export | Test |
+| --- | --- |
+| DesignerConfigProviderTheme | public-resources-types.test.ts (compatibilità strutturale e firma); designer-config-provider-theme.test.ts (tema, precedenza, reset) |
+| ITheme | public-resources-types.test.ts (firme e chiavi); designer-config-provider-theme.test.ts (merge, copia e reset) |
+| ThemeTokens | designer-config-provider-theme.test.ts (override CSS e reset di tutte le chiavi); public-resources-types.test.ts |
+| englishResources | public-resources-types.test.ts (catalogo inglese invariato); resources.test.ts |
+| getResources | public-resources-types.test.ts (risorse condivise e override); resources.test.ts |
+| setResources | public-resources-types.test.ts (merge ricorsivo, array sostituiti, chiavi omesse conservate); resources.test.ts |
+| DesignerContext | designer-provider.test.ts (scope annidato) |
+| DesignerProvider | designer-provider.test.ts (montaggio, nesting e ownership in StrictMode) |
+| DesignerProviderProps | public-resources-types.test.ts (contratto props via expectTypeOf e typecheck); designer-provider.test.ts |
+| useDesignerControls | designer-provider.test.ts (scope, scrittura reale sul workbook, nessuna sottoscrizione, throw); public-resources-types.test.ts |
+| DesignerControls | public-resources-types.test.ts (tipo restituito, accesso workbook senza destroy); designer-provider.test.ts |
+| useDesignerVersion | designer-provider.test.ts (revisione UI, sottoscrizione e cleanup, throw); public-resources-types.test.ts |
+
+- Totale cumulativo inventario Designer: 59/59 export (15 + 9 + 23 + 12). Restano il ripasso JSDoc pregressi della tranche 07 e i due pacchetti di lingua.
+- Neutralità: zero occorrenze dei nomi vietati nel README Designer e nei quattro registri, zero nei campi testuali dei tre manifest. Scansione dei testi pubblici tracciati: 55 file con occorrenze, 2 nel perimetro (README risorse EN/IT da trattare nelle tranche 05/06), 53 fuori; 223 file tecnici esclusi con occorrenze nel perimetro. Nessun intervento fuori perimetro.
+- Baseline 205 file / 1464 test (commit 39932ab2). Test mirati 1 file / 2 test verdi; suite Designer completa 206 file / 1466 test verdi (+1 file, +2 test; 271,10 s). Nessun test precedente modificato.
+- Verifiche sequenziali tutte exit 0: `npm run build -w @opensheets/spread-sheets-designer`, `npm run typecheck -w @opensheets/spread-sheets-designer`, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4 test/public-resources-types.test.ts`, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`, `npm run lint`. Avvisi preesistenti sulle direttive dei moduli UI in build e canvas jsdom nei test.
+- `npm run coverage:api` prima/dopo exit 0 e conteggi invariati: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%); report tracciato invariato.
+- File toccati: 15 (9 sorgenti solo JSDoc, 1 README, 1 test nuovo, 4 registri). Maggiori file sorgente rimasti (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1618, names-generated.ts 1471, insert-shape-aspect.ts 194, context-menu-registry-data.ts 144, designer-registry.ts 134, types/command.ts 124, NumberTab.tsx 123, CommandControl.tsx 119, category-functions.ts 112, localize-format-input.ts 111, resolve.ts 110 (sopra soglia per i soli commenti aggiunti, eccezione B11.5).
+- Prossima tranche: 05 — Risorse Designer EN.
 
 ## AGT-02
 

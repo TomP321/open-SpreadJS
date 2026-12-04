@@ -34,10 +34,26 @@ export function mergeResources(base: Record<string, unknown>, override: Record<s
 
 let resources: Record<string, unknown> = mergeResources({}, englishResources);
 
+/**
+ * Legge il catalogo delle risorse condiviso dopo le personalizzazioni.
+ * @returns {Record<string, unknown>} - Oggetto corrente (non una copia).
+ * @example
+ * console.log(getResources().title);
+ */
 export function getResources(): Record<string, unknown> {
   return resources;
 }
 
+/**
+ * Fonde nuove risorse nel catalogo condiviso senza eliminare le chiavi omesse.
+ * Gli oggetti annidati vengono fusi, gli array sostituiti.
+ * @remarks Non aggiorna automaticamente le istanze già create. In inizializzazione
+ * le risorse presenti nel namespace del core prevalgono sulle chiavi in comune.
+ * @param {Record<string, unknown>} value - Risorse da aggiungere o sovrascrivere.
+ * @returns {void}
+ * @example
+ * setResources({ custom: { greeting: 'Ciao' } });
+ */
 export function setResources(value: Record<string, unknown>): void {
   resources = mergeResources(resources, value ?? {});
 }

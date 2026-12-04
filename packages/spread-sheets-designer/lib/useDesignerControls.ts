@@ -2,8 +2,10 @@ import type { DesignerApi } from './designer-api.ts';
 import { useDesigner } from './store.ts';
 
 /**
- * Programmatic controls exposed by the Designer hook.
- * Internal ribbon, dialog and lifecycle state are deliberately not exposed.
+ * Controlli programmatici restituiti dall'hook useDesignerControls.
+ * Il tipo non espone lo stato interno di ribbon, dialoghi e ciclo di vita.
+ * @example
+ * const controls: DesignerControls = useDesignerControls();
  */
 export type DesignerControls = Pick<DesignerApi,
   | 'getWorkbook'
@@ -22,12 +24,12 @@ export type DesignerControls = Pick<DesignerApi,
 >;
 
 /**
- * Gets the programmatic controls of the nearest DesignerProvider.
- * The reference stays stable for the lifetime of the instance and does not
- * subscribe to Designer updates. Use useDesignerVersion when rendering
- * information that must refresh with the Designer UI.
- * @returns The scoped Designer controls.
- * @throws If called outside a DesignerProvider or DesignerContext.
+ * Accede ai controlli programmatici del DesignerProvider più vicino.
+ * Il riferimento rimane stabile per tutta la vita dell'istanza e non sottoscrive
+ * gli aggiornamenti. Usa useDesignerVersion per renderizzare informazioni
+ * che devono aggiornarsi insieme alla UI del Designer.
+ * @returns {DesignerControls} - Controlli dell'istanza nel contesto.
+ * @throws se chiamato fuori da DesignerProvider o DesignerContext valorizzato.
  * @example
  * const controls = useDesignerControls();
  * controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello');
