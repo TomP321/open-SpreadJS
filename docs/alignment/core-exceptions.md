@@ -6,3 +6,4 @@
 | `packages/spread-sheets/lib/calc/function-catalog.ts` | STD-07 / B7 (613 righe) | Catalogo statico unitario di metadati dei suggerimenti formula (descrizioni, parametri e indice dei gruppi ripetuti), con relativo tipo; nessuna logica eseguibile. |
 | `packages/spread-sheets/lib/calc/functions/common-number-modes.ts` | STD-07 / B7 (120 righe) | Solo tabella statica delle modalità di coercizione delle funzioni; separata da raccolta numeri e opzioni, resta unitaria per mantenere struttura e chiavi. |
 | `packages/spread-sheets/lib/calc/italian-language-data.ts` | STD-07 / B7 (451 righe) | Solo dati statici di localizzazione (separatori, letterali e tabella dei nomi di funzione); registrazione idempotente separata nel modulo originario. |
+| `packages/spread-sheets/lib/generated/enums.ts` | STD-07 / B7 (3678 righe) | Dichiarazioni enum generate, dati del contratto; il supervisore (2026-12-04 01:05) dispone di non dividere `lib/generated/`. |

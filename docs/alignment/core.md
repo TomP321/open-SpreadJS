@@ -68,20 +68,37 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 3, dopo dalle suite di questa tranche. Nessun server avviato.
   - Prossima sessione: continuare STD-07 dai moduli rimanenti del calc (lexer/parser, motore e valutatore); conservare identità delle classi e firma pubblica. Nessuna nuova richiesta al supervisore.
 
+- [x] 5 – dipendenze, valutazione e introspezione del grafo calc, validazione nomi (`calc/{engine-deps,engine-eval,engine-introspect,custom-names}.ts`, 1.688 righe iniziali). Separare registrazione/indici, formula e spill, scansione cicli e raccolta precedenti per responsabilità; mantenere punti di import, tipi, cache e percorsi caldi invariati. Baseline tranche 4: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Decisione supervisore 2026-12-04 01:05 applicata (risolta): `features/`, `datacharts/`, `gantt/` e `pdf/` sono assegnati a core2; non modificare nemmeno gli import di quei file. `generated/` è dati generati, eccezione B7.
+
+  - Esito: 4 moduli originari mantenuti come punti di import, 32 nuovi moduli interni (36 file sorgente, 1.805 righe finali, massimo 95 righe). Separati registrazione delle dipendenze, indici e query, invalidazione e ricostruzione del grafo, valutazione e spill, scansione Tarjan e iterazioni circolari, introspezione e normalizzazione dei nomi. Nessuna modifica a API, barrel pubblico, test o configurazioni, nessun file di core2 toccato, nessuna voce changelog necessaria.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 61 dichiarazioni originali identiche salvo `export` interno e l'estrazione dei due blocchi in `scanCycles` e `walkPrecedents` (ricomponendo i blocchi estratti il testo delle dichiarazioni coincide). Nomi degli export dei quattro moduli originali invariati; stessi aggiornamenti delle cache, stessi percorsi caldi e allocazioni del grafo. Unica nuova eccezione: enum generati, su decisione supervisore.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 4, dopo dalle suite di questa tranche. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-07 sui moduli calc residui, preservando identità delle classi e firma pubblica; 70 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 23 divisi, 170 sopra 100 righe da fare (inclusi possibili file dati/generati da classificare), 4 eccezioni motivate B7. Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 27 divisi, 70 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
 | `auto-format.ts` | 135 | da fare |
 | `calc/api.ts` | 469 | da fare |
 | `calc/ast.ts` | 10 | diviso |
-| `calc/custom-names.ts` | 110 | da fare |
+| `calc/custom-names.ts` | 76 | diviso |
 | `calc/engine-ast.ts` | 11 | diviso |
-| `calc/engine-deps.ts` | 769 | da fare |
-| `calc/engine-eval.ts` | 480 | da fare |
-| `calc/engine-introspect.ts` | 329 | da fare |
+| `calc/engine-deps.ts` | 23 | diviso |
+| `calc/engine-eval.ts` | 17 | diviso |
+| `calc/engine-introspect.ts` | 15 | diviso |
 | `calc/engine-structured.ts` | 13 | diviso |
 | `calc/engine.ts` | 1126 | da fare |
 | `calc/evaluate.ts` | 1048 | da fare |
@@ -120,113 +137,113 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `csv.ts` | 284 | da fare |
 | `culture.ts` | 225 | da fare |
 | `data/index.ts` | 1221 | da fare |
-| `datacharts/binding.ts` | 436 | da fare |
-| `datacharts/config-panel.ts` | 193 | da fare |
-| `datacharts/data-chart.ts` | 512 | da fare |
-| `datacharts/manager.ts` | 127 | da fare |
-| `datacharts/paint-extra.ts` | 471 | da fare |
-| `datacharts/paint.ts` | 1128 | da fare |
-| `datacharts/types.ts` | 465 | da fare |
+| `datacharts/binding.ts` | 436 | assegnato a core2 |
+| `datacharts/config-panel.ts` | 193 | assegnato a core2 |
+| `datacharts/data-chart.ts` | 512 | assegnato a core2 |
+| `datacharts/manager.ts` | 127 | assegnato a core2 |
+| `datacharts/paint-extra.ts` | 471 | assegnato a core2 |
+| `datacharts/paint.ts` | 1128 | assegnato a core2 |
+| `datacharts/types.ts` | 465 | assegnato a core2 |
 | `events.ts` | 253 | da fare |
 | `external-refs.ts` | 250 | da fare |
-| `features/barcode-args.ts` | 324 | da fare |
-| `features/barcode-datamatrix.ts` | 400 | da fare |
-| `features/barcode-ex.ts` | 166 | da fare |
-| `features/barcode-linear.ts` | 437 | da fare |
-| `features/barcode-pdf417.ts` | 328 | da fare |
-| `features/barcode.ts` | 625 | da fare |
-| `features/cell-extras.ts` | 375 | da fare |
-| `features/cell-types.ts` | 1191 | da fare |
-| `features/cf-base.ts` | 185 | da fare |
-| `features/charts/accessors.ts` | 293 | da fare |
-| `features/charts/chart-space.ts` | 446 | da fare |
-| `features/charts/chart.ts` | 685 | da fare |
-| `features/charts/color-schemes.ts` | 107 | da fare |
-| `features/charts/data-charts.ts` | 238 | da fare |
-| `features/charts/defaults.ts` | 122 | da fare |
-| `features/charts/dlabels.ts` | 141 | da fare |
-| `features/charts/paint-data-charts.ts` | 322 | da fare |
-| `features/charts/paint-decorations.ts` | 383 | da fare |
-| `features/charts/paint-model.ts` | 284 | da fare |
-| `features/charts/paint-series.ts` | 559 | da fare |
-| `features/charts/paint.ts` | 470 | da fare |
-| `features/charts/series.ts` | 572 | da fare |
-| `features/charts/trendlines.ts` | 334 | da fare |
-| `features/conditional-formatting.ts` | 1466 | da fare |
-| `features/conditions.ts` | 658 | da fare |
-| `features/context-menu.ts` | 101 | da fare |
-| `features/controls.ts` | 263 | da fare |
-| `features/data-ranges.ts` | 274 | da fare |
-| `features/data-validation.ts` | 368 | da fare |
-| `features/filter-menu.ts` | 384 | da fare |
-| `features/filters.ts` | 631 | da fare |
-| `features/floating-objects.ts` | 217 | da fare |
-| `features/formula-color.ts` | 106 | da fare |
-| `features/formula-hints.ts` | 113 | da fare |
-| `features/formula-panel.ts` | 266 | da fare |
-| `features/glyphs.ts` | 742 | da fare |
-| `features/input-mask.ts` | 189 | da fare |
-| `features/menu-icons.ts` | 382 | da fare |
-| `features/outline-column.ts` | 213 | da fare |
-| `features/outlines.ts` | 501 | da fare |
-| `features/paste-excel.ts` | 475 | da fare |
-| `features/scenario-panel.ts` | 305 | da fare |
-| `features/scenarios.ts` | 394 | da fare |
-| `features/shape-geometry.ts` | 1431 | da fare |
-| `features/shapes.ts` | 1827 | da fare |
-| `features/slicers/collection.ts` | 224 | da fare |
-| `features/slicers/dom-slicer.ts` | 164 | da fare |
-| `features/slicers/general-data.ts` | 438 | da fare |
-| `features/slicers/install.ts` | 192 | da fare |
-| `features/slicers/paint.ts` | 475 | da fare |
-| `features/slicers/pivot-slicer.ts` | 666 | da fare |
-| `features/slicers/slicer.ts` | 264 | da fare |
-| `features/slicers/state.ts` | 176 | da fare |
-| `features/slicers/styles.ts` | 243 | da fare |
-| `features/slicers/table-data.ts` | 186 | da fare |
-| `features/slicers/timeline-view.ts` | 658 | da fare |
-| `features/slicers/view.ts` | 425 | da fare |
-| `features/sparkline-draw.ts` | 712 | da fare |
-| `features/sparkline-ex.ts` | 780 | da fare |
-| `features/sparklines.ts` | 222 | da fare |
-| `features/table-ops.ts` | 294 | da fare |
-| `features/table-style.ts` | 422 | da fare |
-| `features/table-theme-dark.ts` | 585 | da fare |
-| `features/table-theme-data.ts` | 160 | da fare |
-| `features/table-theme-light.ts` | 1392 | da fare |
-| `features/table-theme-medium.ts` | 2155 | da fare |
-| `features/table-theme-professional.ts` | 604 | da fare |
-| `features/tables.ts` | 1146 | da fare |
-| `features/threaded-comment-panel.ts` | 735 | da fare |
-| `features/used-range.ts` | 101 | da fare |
-| `features/workbook-managers.ts` | 318 | da fare |
+| `features/barcode-args.ts` | 324 | assegnato a core2 |
+| `features/barcode-datamatrix.ts` | 400 | assegnato a core2 |
+| `features/barcode-ex.ts` | 166 | assegnato a core2 |
+| `features/barcode-linear.ts` | 437 | assegnato a core2 |
+| `features/barcode-pdf417.ts` | 328 | assegnato a core2 |
+| `features/barcode.ts` | 625 | assegnato a core2 |
+| `features/cell-extras.ts` | 375 | assegnato a core2 |
+| `features/cell-types.ts` | 1191 | assegnato a core2 |
+| `features/cf-base.ts` | 185 | assegnato a core2 |
+| `features/charts/accessors.ts` | 293 | assegnato a core2 |
+| `features/charts/chart-space.ts` | 446 | assegnato a core2 |
+| `features/charts/chart.ts` | 685 | assegnato a core2 |
+| `features/charts/color-schemes.ts` | 107 | assegnato a core2 |
+| `features/charts/data-charts.ts` | 238 | assegnato a core2 |
+| `features/charts/defaults.ts` | 122 | assegnato a core2 |
+| `features/charts/dlabels.ts` | 141 | assegnato a core2 |
+| `features/charts/paint-data-charts.ts` | 322 | assegnato a core2 |
+| `features/charts/paint-decorations.ts` | 383 | assegnato a core2 |
+| `features/charts/paint-model.ts` | 284 | assegnato a core2 |
+| `features/charts/paint-series.ts` | 559 | assegnato a core2 |
+| `features/charts/paint.ts` | 470 | assegnato a core2 |
+| `features/charts/series.ts` | 572 | assegnato a core2 |
+| `features/charts/trendlines.ts` | 334 | assegnato a core2 |
+| `features/conditional-formatting.ts` | 1466 | assegnato a core2 |
+| `features/conditions.ts` | 658 | assegnato a core2 |
+| `features/context-menu.ts` | 101 | assegnato a core2 |
+| `features/controls.ts` | 263 | assegnato a core2 |
+| `features/data-ranges.ts` | 274 | assegnato a core2 |
+| `features/data-validation.ts` | 368 | assegnato a core2 |
+| `features/filter-menu.ts` | 384 | assegnato a core2 |
+| `features/filters.ts` | 631 | assegnato a core2 |
+| `features/floating-objects.ts` | 217 | assegnato a core2 |
+| `features/formula-color.ts` | 106 | assegnato a core2 |
+| `features/formula-hints.ts` | 113 | assegnato a core2 |
+| `features/formula-panel.ts` | 266 | assegnato a core2 |
+| `features/glyphs.ts` | 742 | assegnato a core2 |
+| `features/input-mask.ts` | 189 | assegnato a core2 |
+| `features/menu-icons.ts` | 382 | assegnato a core2 |
+| `features/outline-column.ts` | 213 | assegnato a core2 |
+| `features/outlines.ts` | 501 | assegnato a core2 |
+| `features/paste-excel.ts` | 475 | assegnato a core2 |
+| `features/scenario-panel.ts` | 305 | assegnato a core2 |
+| `features/scenarios.ts` | 394 | assegnato a core2 |
+| `features/shape-geometry.ts` | 1431 | assegnato a core2 |
+| `features/shapes.ts` | 1827 | assegnato a core2 |
+| `features/slicers/collection.ts` | 224 | assegnato a core2 |
+| `features/slicers/dom-slicer.ts` | 164 | assegnato a core2 |
+| `features/slicers/general-data.ts` | 438 | assegnato a core2 |
+| `features/slicers/install.ts` | 192 | assegnato a core2 |
+| `features/slicers/paint.ts` | 475 | assegnato a core2 |
+| `features/slicers/pivot-slicer.ts` | 666 | assegnato a core2 |
+| `features/slicers/slicer.ts` | 264 | assegnato a core2 |
+| `features/slicers/state.ts` | 176 | assegnato a core2 |
+| `features/slicers/styles.ts` | 243 | assegnato a core2 |
+| `features/slicers/table-data.ts` | 186 | assegnato a core2 |
+| `features/slicers/timeline-view.ts` | 658 | assegnato a core2 |
+| `features/slicers/view.ts` | 425 | assegnato a core2 |
+| `features/sparkline-draw.ts` | 712 | assegnato a core2 |
+| `features/sparkline-ex.ts` | 780 | assegnato a core2 |
+| `features/sparklines.ts` | 222 | assegnato a core2 |
+| `features/table-ops.ts` | 294 | assegnato a core2 |
+| `features/table-style.ts` | 422 | assegnato a core2 |
+| `features/table-theme-dark.ts` | 585 | assegnato a core2 |
+| `features/table-theme-data.ts` | 160 | assegnato a core2 |
+| `features/table-theme-light.ts` | 1392 | assegnato a core2 |
+| `features/table-theme-medium.ts` | 2155 | assegnato a core2 |
+| `features/table-theme-professional.ts` | 604 | assegnato a core2 |
+| `features/tables.ts` | 1146 | assegnato a core2 |
+| `features/threaded-comment-panel.ts` | 735 | assegnato a core2 |
+| `features/used-range.ts` | 101 | assegnato a core2 |
+| `features/workbook-managers.ts` | 318 | assegnato a core2 |
 | `fill-auto.ts` | 273 | da fare |
 | `fill-objects.ts` | 106 | da fare |
 | `formatter.ts` | 1295 | da fare |
-| `gantt/appearance.ts` | 234 | da fare |
-| `gantt/mapping.ts` | 109 | da fare |
-| `gantt/project.ts` | 804 | da fare |
-| `gantt/sheet/index.ts` | 919 | da fare |
-| `gantt/view/arrows.ts` | 226 | da fare |
-| `gantt/view/chart.ts` | 617 | da fare |
-| `gantt/view/tiers.ts` | 199 | da fare |
-| `gantt/work-time.ts` | 130 | da fare |
+| `gantt/appearance.ts` | 234 | assegnato a core2 |
+| `gantt/mapping.ts` | 109 | assegnato a core2 |
+| `gantt/project.ts` | 804 | assegnato a core2 |
+| `gantt/sheet/index.ts` | 919 | assegnato a core2 |
+| `gantt/view/arrows.ts` | 226 | assegnato a core2 |
+| `gantt/view/chart.ts` | 617 | assegnato a core2 |
+| `gantt/view/tiers.ts` | 199 | assegnato a core2 |
+| `gantt/work-time.ts` | 130 | assegnato a core2 |
 | `general-fit.ts` | 153 | da fare |
-| `generated/enums.ts` | 3678 | da fare |
+| `generated/enums.ts` | 3678 | eccezione motivata |
 | `interaction.ts` | 3669 | da fare |
 | `io-core.ts` | 136 | da fare |
 | `named-cell-templates.ts` | 145 | da fare |
 | `namespace.ts` | 404 | da fare |
 | `not-implemented.ts` | 125 | da fare |
-| `pdf/export.ts` | 209 | da fare |
-| `pdf/fonts-manager.ts` | 319 | da fare |
-| `pdf/pdf-context.ts` | 690 | da fare |
-| `pdf/pdf-embedded.ts` | 243 | da fare |
-| `pdf/pdf-fonts.ts` | 232 | da fare |
-| `pdf/pdf-resources.ts` | 329 | da fare |
-| `pdf/pdf-writer.ts` | 299 | da fare |
-| `pdf/truetype-subset.ts` | 465 | da fare |
-| `pdf/truetype.ts` | 422 | da fare |
+| `pdf/export.ts` | 209 | assegnato a core2 |
+| `pdf/fonts-manager.ts` | 319 | assegnato a core2 |
+| `pdf/pdf-context.ts` | 690 | assegnato a core2 |
+| `pdf/pdf-embedded.ts` | 243 | assegnato a core2 |
+| `pdf/pdf-fonts.ts` | 232 | assegnato a core2 |
+| `pdf/pdf-resources.ts` | 329 | assegnato a core2 |
+| `pdf/pdf-writer.ts` | 299 | assegnato a core2 |
+| `pdf/truetype-subset.ts` | 465 | assegnato a core2 |
+| `pdf/truetype.ts` | 422 | assegnato a core2 |
 | `pivot/calc.ts` | 324 | da fare |
 | `pivot/engine.ts` | 428 | da fare |
 | `pivot/grouping.ts` | 235 | da fare |
