@@ -762,22 +762,6 @@
 /* M6b dialogs */
 .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
 .gc-dialog-textarea.gc-template-input { resize: vertical; }
-/* Task 61: the trial sizes of the context-menu dialogs. */
-.gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
-.gc-designer-dialog[data-template="richTextDialogTemplate"] { width: 668px; height: 432px; min-height: 432px; margin-top: 144px; }
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] { width: 414px; height: 168px; min-height: 168px; margin-top: 276px; }
-.gc-designer-dialog[data-template="headerCellsDialogTemplate"] { width: 738px; height: 717px; min-height: 717px; margin-top: 0; }
-.gc-designer-dialog[data-template="outlineColumnDialogTemplate"] { width: 377px; height: 189px; min-height: 189px; margin-top: 266px; }
-.gc-designer-dialog[data-template="cellTemplateDialogTemplate"] { width: 320px; height: 200px; min-height: 200px; margin-top: 260px; }
-/* Compact dialogs: the trial keeps the title and the button row tight. */
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-header-row { align-items: center; gap: 8px; }
-.gc-header-label { width: 120px; }
-.gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
 
 /* M6b layout calibration */
@@ -1245,31 +1229,18 @@
 .gc-designer-paste-option:hover { border-color: #cbe1f2; background: #eaf4fd; }
 .gc-designer-context-menu .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #aaa; cursor: default; }
 
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] { width: 328px; height: 254px; min-height: 254px; margin-top: 0; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-content { padding: 0 14px; }
 
 .gc-tab-menu-icon { position: absolute; left: 7px; width: 16px; height: 16px; fill: none; stroke: #666; stroke-width: 1; }
 .gc-tab-color-menu input[type="color"] { width: 1px; height: 1px; opacity: 0; }
 .gc-designer-context-menu-tab .gc-designer-context-item { font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; color: #444; line-height: 16px; padding-left: 33px; }
 .gc-designer-context-menu-tab .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #aaa; }
 
-.gc-designer-dialog-overlay[data-template="moveOrCopySheetDialog"] { align-items: center; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { height: 34px; min-height: 34px; flex: 0 0 34px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-content { padding: 10px 14px 0; flex: 1 1 auto; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-text { height: 14px; min-height: 14px; line-height: 14px; margin: 0; padding: 0; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox { height: 20px; min-height: 20px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-footer { height: 46px; min-height: 46px; flex: 0 0 46px; padding: 8px 14px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-button { height: 30px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { padding-top: 2px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-title { font-weight: 500; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-footer { gap: 10px; padding-right: 18px; }
 .gc-designer-context-menu-tab .gc-designer-context-item { line-height: normal; }
 .gc-designer-context-menu-tab .gc-designer-context-item > span:first-of-type { height: 16px; }
 .gc-designer-context-menu-tab .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #b1b1b1; opacity: 1; }
 .gc-designer-context-menu-tab .gc-tab-menu-icon { left: 5px; top: 5px; transform: none; }
 .gc-designer-context-menu-tab .gc-designer-context-arrow { border: 0; width: 4px; height: 7px; background: #000; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translate(2px, 0.5px); }
 .gc-designer-context-menu-tab { border-radius: 0; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox input { width: 16px; height: 16px; }
 .gc-tab-color-spectrum { width: 200px; height: 160px; cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .gc-tab-color-editor .gc-tab-color-lightness { height: auto; align-self: stretch; }
 
@@ -1704,9 +1675,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data,
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-location { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] { width: 390px; height: 178px; min-height: 178px; }
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-url,
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-tooltip { flex: 1; width: auto; }
 
 /* Formulas tab function galleries ---------------------------------------- */
 /* Trial metrics: plain text rows (no icons), 28px in a gallery and 24px inside
@@ -2908,11 +2876,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview { background: #1e1e1e; }
 .gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview-canvas { background: #fff; }
 
-/* TASK 108 (trial probe): Group.../Ungroup... — a small card, Rows/Columns radios, OK/Cancel centered. */
-.gc-designer-dialog[data-template="group"], .gc-designer-dialog[data-template="ungroup"] { width: 204px; height: 188px; min-height: 188px; }
-.gc-designer-dialog[data-template="group"] .gc-dialog-footer, .gc-designer-dialog[data-template="ungroup"] .gc-dialog-footer { justify-content: center; padding: 0 12px 10px; flex-basis: 44px; }
-.gc-outline-axis { display: flex; flex-direction: column; gap: 6px; }
-.gc-outline-axis .gc-dialog-radio { min-height: 20px; }
 
 /* TASK 111 */
 /* Fill Effect: theme-driven fields and responsive preview groups. */
@@ -4013,3 +3976,19 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-compact-flow > .gc-dialog-content > .gc-template-input { width: 100%; min-width: 0; }
 .gc-dialog-compact-flow .gc-template-checkbox { align-self: flex-start; max-width: 100%; margin-inline: 0; overflow-wrap: anywhere; }
 .gc-dialog-compact-flow .gc-goal-seek-value { font-weight: 600; flex: 1 1 auto; min-width: 0; }
+
+/* Contextual cell and sheet templates use the same reflow as compact forms. */
+.gc-dialog-compact-flow .gc-template-row > :is(.gc-template-combo, .gc-template-column) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%;
+}
+.gc-dialog-compact-flow .gc-template-row > :is(.gc-rich-text-size, .gc-outline-maxlevel, .gc-header-index) {
+  width: auto; max-width: 100%;
+}
+.gc-dialog-compact-flow .gc-template-column > :is(.gc-template-input, .gc-template-combo) {
+  width: 100%; min-width: 0;
+}
+.gc-dialog-compact-flow .gc-rich-text-content { min-height: calc(var(--sjs-dialog-control-height) * 6); }
+.gc-dialog-compact-flow .gc-header-tabs { height: auto; min-width: 0; gap: var(--sjs-dialog-gap); }
+.gc-dialog-compact-flow .gc-header-tabs .gc-dialog-tab-panel {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}

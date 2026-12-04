@@ -499,3 +499,14 @@
   spazi e campi adattabili. Step/Pause restano disabilitati nel footer
   Goal Seek Status, senza posizionamento assoluto. Nessuna migrazione API:
   nomi dei template, dati, binding, azioni e tastiera invariati.
+
+- **STD-05, tranche 17 — Changed:** i template contestuali di celle e
+  fogli (tag, valore predefinito, Rich Text, Transform Cells, Header Cells,
+  Outline Column, Cell Template, New Cell Style, Shape Hyperlink,
+  Group/Ungroup, Rename Sheet, Move/Copy e Unhide) seguono le misure
+  e gli spazi del ConfigProvider effettivo.
+  Prima: `designer.showDialog('headerCellsDialogTemplate', data, callback)`
+  usava una cornice e una griglia di proprietà a larghezze fisse.
+  Dopo: stessa chiamata, corpo scrollabile, colonne adattabili e campi
+  dimensionati dai token. Nessuna migrazione API: nomi, binding, valori,
+  azioni e tastiera invariati.

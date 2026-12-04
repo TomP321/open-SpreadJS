@@ -559,3 +559,10 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   i campi password mascherati, i valori Goal Seek Status e gli stati disabled
   di Step/Pause nel footer. Nessun test preesistente modificato.
   Geometria effettiva browser non misurata.
+
+- STD-05, tranche 17 — nuovo `test/contextual-dialog-layout-theme.test.ts`:
+  quindici prove DOM sul cambio ConfigProvider, dimensionamento a
+  controlHeight, corpo scrollabile a contenuto, persistenza di identità,
+  focus e draft degli editor; binding dei radio Group/Ungroup, selezione
+  e focus delle liste Move/Copy e Unhide. Nessuna asserzione o fixture
+  preesistente modificata. Geometria effettiva browser non misurata.
