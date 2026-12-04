@@ -2,7 +2,7 @@
  * combo/list dropdowns, the group overflow menus, the Editing menu, function
  * galleries, the shape Size menu, the color menus, the Table and Cell Styles
  * galleries and the theme galleries. */
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useDesigner, useDesignerVersion } from "../store.ts";
 import type { DesignerApi as Designer, RibbonMenuState } from "../designer-api.ts";
 import type {
@@ -10,15 +10,11 @@ import type {
   ICommand,
   ICommandGroup,
 } from "../types.ts";
-import { printInfoInternals, printInfoOf, shapesOf } from "../core-internals.ts";
 import { DesignerIcon } from "../icons.tsx";
 import {
   cellStyleGroups,
   customCellStyles,
 } from "../commands/actions.ts";
-import { currentMarginPreset, currentPaperName } from "../designer-state.ts";
-import { paintCanvas } from "../dialogs/DataDialogs.tsx";
-import { MARGIN_PRESETS, PAPER_ITEMS } from "../page-setup.ts";
 import { functionGalleryCategories } from "../function-library.ts";
 import { FunctionGalleryMenu } from "./function-controls/FunctionGalleryMenu.tsx";
 import {
@@ -42,7 +38,6 @@ import {
   GroupFlyoutContext,
   groupItems,
   nodeKey,
-  ShapeStyleTileControl,
 } from "./controls.tsx";
 import { ComboMenu } from "./combo-controls/ComboMenu.tsx";
 import { dismissRibbonMenu } from "./menu-dismissal.ts";
@@ -73,6 +68,12 @@ import { RibbonCommandMenu } from "./menu-controls/RibbonCommandMenu.tsx";
 import { HistoryListMenu } from "./menu-controls/HistoryListMenu.tsx";
 import { ListDropdownMenu } from "./menu-controls/ListDropdownMenu.tsx";
 import { PasteGalleryMenu } from "./paste-controls/PasteGalleryMenu.tsx";
+import { ShapeSizeMenu } from "./shape-controls/ShapeSizeMenu.tsx";
+import { ShapeStylesMoreMenu } from "./shape-controls/ShapeStylesMoreMenu.tsx";
+import { PaperSizeMenu } from "./page-controls/PaperSizeMenu.tsx";
+import { MarginsMenu } from "./page-controls/MarginsMenu.tsx";
+export { MarginsMenu } from "./page-controls/MarginsMenu.tsx";
+export { MARGIN_CANVAS_W, MARGIN_CANVAS_H, MARGIN_CARD_H, marginCardGeometry, paintMarginsCards } from "./page-controls/margins-painter.ts";
 export { HISTORY_LABELS, historyLabels, historyUndoSteps } from "./menu-controls/history-model.ts";
 export { MENU_ONLY_ICON } from "./menu-controls/menu-only-icons.ts";
 
@@ -165,7 +166,6 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
     {
       insertShape: { width: 350, maxHeight: undefined },
       shapeFormatInsertShapes: { width: 350, maxHeight: undefined },
-      shapeSize: { width: 132 },
       insertFormControlShape: { width: 200 },
       sparklineGallery: { width: 490 },
       // TASK 74: Chart Design gallery popups (outer rects measured on the trial,
@@ -262,7 +262,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   // Native Ant Design command lists grow with their captions and consumer font size.
   const isCommandList = !isColor && !isCombo && !isGroupMenu && !gallery && !isGallery
     && !["namedCellTemplates", "dataBar", "colorScalesList", "iconSetList", "pasteAll",
-      "shapeStylesMore", "margins", "paperSize"].includes(menu.command);
+      "margins"].includes(menu.command);
   // Combo popups match the trial: as wide as the combo box itself (TASK 51: fitPageWidth 83.36px).
   // The trial also allows a few narrow non-combo popups below the 120px CSS floor.
   const narrowWidths: Record<string, number> = {
@@ -406,108 +406,6 @@ function findGroup(
   return panel?.buttonGroups.find((group) => group.label === label);
 }
 
-/** Inline "Size" panel of the Shape Format tab (trial: Height/Width spinners,
- * lock-aspect checkbox, "Size" caption), applied live to the selected shapes. */
-function ShapeSizeMenu(): React.ReactElement {
-  const d = useDesigner();
-  const sheet = d.getWorkbook().getActiveSheet();
-  const selected = shapesOf(sheet)
-    .all()
-    .filter((shape) => shape.isSelected());
-  const first = selected[0];
-  const [height, setHeight] = useState(() =>
-    String(Math.round(Number(first?.height() ?? 0))),
-  );
-  const [width, setWidth] = useState(() =>
-    String(Math.round(Number(first?.width() ?? 0))),
-  );
-  const [lock, setLock] = useState(false);
-  const ratio =
-    first && Number(first.height()) > 0
-      ? Number(first.width()) / Number(first.height())
-      : 1;
-  const apply = (key: "height" | "width", raw: string): void => {
-    const value = Number(raw);
-    if (!Number.isFinite(value) || value <= 0) return;
-    for (const shape of selected) {
-      if (key === "height") {
-        shape.height(value);
-        if (lock) shape.width(Math.max(1, Math.round(value * ratio)));
-      } else {
-        shape.width(value);
-        if (lock) shape.height(Math.max(1, Math.round(value / ratio)));
-      }
-    }
-    d.invalidate();
-  };
-  const field = (
-    label: string,
-    key: "height" | "width",
-    value: string,
-    set: (v: string) => void,
-  ) => (
-    <div
-      className="gc-designer-ribbon-dropdown-item gc-shape-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "3px 8px",
-      }}
-    >
-      <span style={{ width: 42 }}>{label}</span>
-      <input
-        className="gc-designer-text-input"
-        type="number"
-        min={1}
-        value={value}
-        style={{ width: 56 }}
-        onChange={(event) => {
-          set(event.target.value);
-          apply(key, event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter")
-            apply(key, (event.target as HTMLInputElement).value);
-        }}
-      />
-    </div>
-  );
-  return (
-    <div
-      className="gc-shape-size-menu"
-      role="group"
-      aria-label={mt(d, "size", "Size")}
-    >
-      {field(mt(d, "height", "Height"), "height", height, setHeight)}
-      {field(mt(d, "width", "Width"), "width", width, setWidth)}
-      <div
-        className="gc-shape-size-lock"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          padding: "3px 8px",
-        }}
-      >
-        <input
-          type="checkbox"
-          checked={lock}
-          onChange={(event) => setLock(event.target.checked)}
-          aria-label={mt(d, "lockAspect", "Lock aspect ratio")}
-        />
-        <span>{mt(d, "lockAspect", "Lock aspect ratio")}</span>
-      </div>
-      <div
-        className="gc-designer-ribbon-dropdown-group-title"
-        style={{ textAlign: "center", padding: "2px 8px 6px" }}
-      >
-        {mt(d, "size", "Size")}
-      </div>
-    </div>
-  );
-}
-
 function GroupMenu({ command }: { command: string }): React.ReactElement {
   const d = useDesigner();
   const [, panelId, ...labelParts] = command.split(":");
@@ -542,19 +440,6 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
   );
 }
 
-/** Dropdown opened by the Shape Styles spinner: the full quick-style row (TASK 55). */
-function ShapeStylesMoreMenu(): React.ReactElement {
-  return (
-    <div className="gc-designer-ribbon-menu-list sd-shape-styles-menu">
-      <div className="sd-shape-styles-row">
-        {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-          <ShapeStyleTileControl key={n} name={`shapeStyle${n}`} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function EditingMenu(): React.ReactElement {
   const items = [
     "editingAutoSum",
@@ -565,297 +450,6 @@ function EditingMenu(): React.ReactElement {
   ];
   return (
     <RibbonCommandMenu nodes={items} renderGallery={renderMenuGallery} />
-  );
-}
-
-/**
- * Page Setup "Margins" gallery. TASK 160 (`.probe/t160` re-probe, both sides): the trial
- * paints the WHOLE card list — thumbnails, preset names, the six-value grids and the two
- * separator rules — into ONE canvas spread-template row (260x255, three 85 px cards), so
- * the gallery carries no DOM text except the "Custom Margins..." row; the old DOM rows were
- * the "visually equal, DOM-text probes differ" gap recorded by TASK 158.
- * Measured law (light/dark): page frame x 19..56, y rel 13..68, 1 px #666666, white interior;
- * blue margin rules #81BEFC at round(inches x 11.43) px inside the frame edges; the ACTIVE
- * preset carries a selection box x 9..65, y 12..68, fill #ebebeb (dark #383838) + #969696
- * border; hover paints a full-card band #f5f5f5 (dark #3d3d3d); canvas separators #d1d1d1
- * (dark #666666) at y 84 and 169; name at x 75 (11 px semibold #242424, dark #ffffff), value
- * grid columns x 75/125/171/221 with baselines rel 32/47/62 (15 px pitch).
- */
-export const MARGIN_CANVAS_W = 260;
-export const MARGIN_CANVAS_H = 255;
-export const MARGIN_CARD_H = 85;
-
-/** The trial's card law: rule offsets inside the page frame, centi-inch -> CSS px. */
-export function marginCardGeometry(values: { top: number; bottom: number; left: number; right: number; header?: number; footer?: number }): {
-  x0: number; x1: number; y0: number; y1: number; left: number; right: number; top: number; bottom: number;
-} {
-  const x0 = 19, x1 = 56, y0 = 13, y1 = 68;
-  const px = (centiInch: number): number => Math.round((centiInch / 100) * 11.43);
-  return { x0, x1, y0, y1, left: x0 + px(values.left), right: x1 - px(values.right), top: y0 + px(values.top), bottom: y1 - px(values.bottom) };
-}
-
-type MarginPalette = { bg: string; hover: string; selFill: string; selLine: string; sep: string; frame: string; page: string; ink: string; rule: string };
-
-export function paintMarginsCards(
-  canvas: HTMLCanvasElement,
-  presets: Array<{ name: string; values: { top: number; bottom: number; left: number; right: number; header: number; footer: number } }>,
-  labels: string[][][],
-  activeIndex: number,
-  hoveredIndex: number,
-  dark: boolean,
-): void {
-  const pal: MarginPalette = dark
-    ? { bg: '#292929', hover: '#3d3d3d', selFill: '#383838', selLine: '#969696', sep: '#666666', frame: '#666666', page: '#ffffff', ink: '#ffffff', rule: '#81befc' }
-    : { bg: '#ffffff', hover: '#f5f5f5', selFill: '#ebebeb', selLine: '#969696', sep: '#d1d1d1', frame: '#666666', page: '#ffffff', ink: '#242424', rule: '#81befc' };
-  const height = presets.length * MARGIN_CARD_H;
-  paintCanvas(canvas, (ctx) => {
-    ctx.fillStyle = pal.bg;
-    ctx.fillRect(0, 0, MARGIN_CANVAS_W, height);
-    presets.forEach((preset, index) => {
-      const top = index * MARGIN_CARD_H;
-      if (hoveredIndex === index) {
-        ctx.fillStyle = pal.hover;
-        ctx.fillRect(0, top, MARGIN_CANVAS_W, MARGIN_CARD_H);
-      }
-      if (activeIndex === index) {
-        ctx.fillStyle = pal.selFill;
-        ctx.fillRect(9, top + 12, 57, 57);
-        ctx.fillStyle = pal.selLine;
-        ctx.fillRect(9, top + 12, 57, 1);
-        ctx.fillRect(9, top + 68, 57, 1);
-        ctx.fillRect(9, top + 12, 1, 57);
-        ctx.fillRect(65, top + 12, 1, 57);
-      }
-      const g = marginCardGeometry(preset.values);
-      ctx.fillStyle = pal.page;
-      ctx.fillRect(g.x0, top + g.y0, g.x1 - g.x0 + 1, g.y1 - g.y0 + 1);
-      ctx.fillStyle = pal.frame;
-      ctx.fillRect(g.x0, top + g.y0, g.x1 - g.x0 + 1, 1);
-      ctx.fillRect(g.x0, top + g.y1, g.x1 - g.x0 + 1, 1);
-      ctx.fillRect(g.x0, top + g.y0, 1, g.y1 - g.y0 + 1);
-      ctx.fillRect(g.x1, top + g.y0, 1, g.y1 - g.y0 + 1);
-      ctx.fillStyle = pal.rule;
-      ctx.fillRect(g.left, top + g.y0 + 1, 1, g.y1 - g.y0 - 1);
-      ctx.fillRect(g.right, top + g.y0 + 1, 1, g.y1 - g.y0 - 1);
-      ctx.fillRect(g.x0 + 1, top + g.top, g.x1 - g.x0 - 1, 1);
-      ctx.fillRect(g.x0 + 1, top + g.bottom, g.x1 - g.x0 - 1, 1);
-      if (/Custom/.test(preset.name)) {
-        /* The trial's Custom card: a 5-point star outline drawn on the page centre
-           (measured: 14x16 px, centre rel (38, 36.5)) — our own star path. */
-        ctx.strokeStyle = pal.frame;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (let point = 0; point < 10; point++) {
-          const angle = -Math.PI / 2 + (point * Math.PI) / 5;
-          const radius = point % 2 === 0 ? 8 : 3.4;
-          const x = 38 + Math.cos(angle) * radius;
-          const y = top + 36.5 + Math.sin(angle) * radius;
-          if (point === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.stroke();
-      }
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = pal.ink;
-      ctx.font = '600 11px Calibri, Carlito, sans-serif';
-      ctx.fillText(preset.name, 75, top + 14);
-      ctx.font = '11px Calibri, Carlito, sans-serif';
-      const rows = labels[index] ?? [];
-      rows.forEach((pair, rowIndex) => {
-        const baseline = top + 32 + rowIndex * 15;
-        ctx.fillText(pair[0], 75, baseline);
-        ctx.fillText(pair[1], 125, baseline);
-        ctx.fillText(pair[2], 171, baseline);
-        ctx.fillText(pair[3], 221, baseline);
-      });
-    });
-    ctx.fillStyle = pal.sep;
-    for (let line = 1; line < presets.length; line++) ctx.fillRect(0, line * MARGIN_CARD_H - 1, MARGIN_CANVAS_W, 1);
-  });
-}
-
-export function MarginsMenu(): React.ReactElement {
-  const d = useDesigner();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [hovered, setHovered] = useState(-1);
-  const sheet = d.getWorkbook().getActiveSheet() as never;
-  const presetName = currentMarginPreset(sheet);
-  const presets = (["Normal", "Wide", "Narrow"] as const).map((name) => ({
-    name,
-    command: name,
-    values: MARGIN_PRESETS[name],
-  }));
-  /* TASK 160 (`.probe/t160` trial probe): when the sheet's margins match no preset the trial
-   * appends a 4th "Custom Margins" card (canvas 260x340) — the star-icon page, the sheet's own
-   * values, and the selection box (it IS the active state). Clicking it closes the menu and
-   * changes nothing (measured: margins unchanged, no dialog). The trial's NaN value spellings
-   * after a partial `margin({left})` set are a trial data quirk, not copied. */
-  const customValues = presetName === "Custom" ? printInfoInternals(printInfoOf(sheet))._marginEffective() as { top: number; bottom: number; left: number; right: number; header: number; footer: number } : null;
-  const cards = customValues
-    ? [...presets, { name: "Custom Margins", command: "", values: customValues }]
-    : presets;
-  const activeIndex = cards.findIndex((card) => card.name === (presetName === "Custom" ? "Custom Margins" : presetName));
-  const canvasHeight = cards.length * MARGIN_CARD_H;
-  const inch = (value: number): string => `${(Number(value) / 100).toString()}"`;
-  const run = (preset: string): void => {
-    if (preset) d.executeCommand("marginSelector", "marginSelector", preset);
-    d.openMenu = null;
-    d.invalidate();
-  };
-  const cardAt = (event: React.MouseEvent): number => {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const index = Math.floor((event.clientY - rect.top) / MARGIN_CARD_H);
-    return index >= 0 && index < cards.length ? index : -1;
-  };
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dark = !!canvas.closest('[data-theme="dark"]');
-    const labelRows = cards.map((card) => [
-      [mt(d, "top", "Top:"), inch(card.values.top), mt(d, "bottom", "Bottom:"), inch(card.values.bottom)],
-      [mt(d, "left", "Left:"), inch(card.values.left), mt(d, "right", "Right:"), inch(card.values.right)],
-      [mt(d, "header", "Header:"), inch(card.values.header), mt(d, "footer", "Footer:"), inch(card.values.footer)],
-    ]);
-    paintMarginsCards(canvas, cards, labelRows, activeIndex, hovered, dark);
-  });
-  return (
-    /* TASK 160 (`.probe/t160` geometry, both sides): trial stack inside the 270x302 popup is
-     * canvas 260x255 + 1 px gap + 3 px separator + 1 px gap + 30 px Custom Margins row. The
-     * shared menu-list CSS carries a 2 px block padding; zero it for this gallery so the
-     * popup's own 5/7 px insets produce the trial's exact 302 px height. */
-    <div className="gc-designer-ribbon-menu-list sd-margins-menu sd-margins-gallery" role="menu" style={{ padding: 0 }}>
-      {/* Trial scaffolding (probed live): the cards live in a spread-template container whose
-          canvas sits in a TABLE/TR/TD row; DOM-text probes of the gallery therefore see no
-          preset captions on EITHER side. */}
-      <div className="gc-designer-component-spread-template-container gc-designer-list-content-item-focusable gc">
-        <table style={{ borderCollapse: "collapse", borderSpacing: 0, lineHeight: 0 }}>
-          <tbody>
-            <tr>
-              <td style={{ padding: 0 }}>
-                <canvas
-                  ref={canvasRef}
-                  className="gc-designer-margins-canvas"
-                  data-w={MARGIN_CANVAS_W}
-                  data-h={canvasHeight}
-                  style={{ width: MARGIN_CANVAS_W, height: canvasHeight, display: "block" }}
-                  onMouseMove={(event) => setHovered(cardAt(event))}
-                  onMouseLeave={() => setHovered(-1)}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    const index = cardAt(event);
-                    if (index >= 0) run(cards[index].command);
-                  }}
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div className="gc-designer-ribbon-separator-horizontal" />
-      <div
-        className="gc-designer-ribbon-list-item-container gc-designer-combo-icon-item gc-designer-list-content-item-focusable"
-        role="menuitem"
-        data-command="menu.customMargins"
-        onClick={(event) => {
-          event.stopPropagation();
-          d.executeCommand("customMargins", "customMargins");
-          d.openMenu = null;
-          d.invalidate();
-        }}
-      >
-        <div className="gc-designer-ribbon-list-item-center">
-          <div className="gc-designer-ribbon-text">
-            {resource(d, "${res.ribbon.commands.customMargins}") ||
-              "Custom Margins..."}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Page Setup "Size" gallery (trial layout): checkbox column, paper display
- * name and the physical size on a second line; the list scrolls inside the
- * fixed-height menu.
- */
-function PaperSizeMenu(): React.ReactElement {
-  const d = useDesigner();
-  const current = currentPaperName(d.getWorkbook().getActiveSheet() as never);
-  return (
-    <div className="gc-designer-ribbon-menu-list sd-paper-menu" role="menu">
-      {PAPER_ITEMS.map((item) => {
-        // Task 55 pair check: like the trial, a fresh sheet (default kind, never chosen from
-        // this menu) shows all boxes empty; a check appears only after an explicit selection.
-        const selected =
-          item.text === current && (item.text !== "Letter" || d._paperTouched);
-        // TASK 69: the trial's Size menu shows a proportional page outline per paper, not a checkbox.
-        const dims = item.size.match(/([\d.]+)\u2033?\u00d7([\d.]+)/);
-        let wIn = dims ? Number.parseFloat(dims[1]) : 8.5;
-        let hIn = dims ? Number.parseFloat(dims[2]) : 11;
-        // TASK 153 (DPR3 crop pair): the trial draws Tabloid and A3 landscape (long side horizontal).
-        if (item.text === "Tabloid" || item.text === "A3") [wIn, hIn] = [hIn, wIn];
-        // TASK 153: fit the outline into the 24x40 box on BOTH axes (the old k=36/max overflowed
-        // the width and clipped every page into a horizontal band).
-        const k = Math.min(21 / wIn, 36 / hIn);
-        const paperName = localizedText(
-          d.resources,
-          item.text,
-          "ribbon.papers",
-        );
-        return (
-          <div
-            key={item.text}
-            className={`sd-paper-item${selected ? " gc-designer-ribbon-list-item-selected" : ""}`}
-            role="menuitem"
-            aria-label={`${paperName} ${item.size}`}
-            title={`${paperName} ${item.size}`}
-            data-command={`menu.paperKind.${item.text}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              d.executeCommand(
-                "paperKindSelector",
-                "paperKindSelector",
-                item.text,
-              );
-              d.openMenu = null;
-              d.invalidate();
-            }}
-          >
-            <span className="sd-paper-check">
-              <svg
-                className="sd-paper-page"
-                width="24"
-                height="40"
-                viewBox="0 0 24 40"
-                role="presentation"
-              >
-                <rect
-                  x={(24 - wIn * k) / 2}
-                  y={(40 - hIn * k) / 2}
-                  width={wIn * k}
-                  height={hIn * k}
-                  fill="#ffffff"
-                  stroke="#8a8a8a"
-                  strokeWidth={1.8}
-                />
-              </svg>
-            </span>
-            <span className="sd-paper-text">
-              <span className="sd-paper-name">{paperName}</span>
-              <span className="sd-paper-size">{item.size}</span>
-            </span>
-            <span
-              className="gc-designer-ribbon-list-item-container sd-gallery-hit"
-              aria-hidden="true"
-            >
-              {paperName}
-            </span>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

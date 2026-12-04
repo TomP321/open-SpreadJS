@@ -78,3 +78,8 @@
 ## STD-04, tranche 17 — gallery Paste
 
 - Nuovo `test/ribbon-paste-gallery-antd.test.ts`: sette prove montate verificano le tre sezioni e tutte le quindici tile nell’ordine configurato, nomi risorsa, icone, tab stop, separatore e Paste Special; dispatch senza parametri aggiuntivi da ciascuna sezione e da Paste Special, stato live di visibilità/enablement, chiusura alla scelta, Escape e pointerdown esterno senza dispatch. Restano invariate le prove esistenti sui modi di incolla, effetti sul workbook, icone e dismiss. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 18 — Shape Size, Shape Styles More e Page Setup
+
+- `test/task160-margins-canvas.test.ts` — «DOM: one 260x255 canvas in the trial spread-template TABLE/TR scaffold; no preset captions in the DOM»: prima `host.querySelector('.gc-designer-ribbon-separator-horizontal')` truthy; dopo `host.querySelector('[role="separator"]')` truthy. Motivo B5.2: Divider Ant Design sostituisce la classe privata; tutte le altre asserzioni su scaffold, dimensioni, testi, geometria, pittura, hover, click e stato Custom sono intatte.
+- Nuovo `test/ribbon-page-shape-controls-antd.test.ts`: sei prove montate su RibbonMenu per modifica live di altezza/larghezza di più forme selezionate senza toccare le altre, rifiuto dei valori non positivi/vuoti, lock del rapporto, Escape, Invio e incremento da freccia, tutte le dieci carte nell'ordine dei dati con nomi risorsa e distinzione Letter iniziale/esplicito, payload/dismiss Paper Size, focus e dispatch Custom Margins separato, sette comandi Shape Styles More con menu ancora aperto dopo l'azione. I test preesistenti dei comandi Page Layout e del canvas non cambiano comportamento né asserzioni di valore.

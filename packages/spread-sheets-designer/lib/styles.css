@@ -185,25 +185,6 @@
 .gc-designer-ribbon-list-item-arrow { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #444; margin-right: 6px; }
 .gc-designer-ribbon-separator-horizontal { height: 3px; width: 100%; margin: 1px 0; border-top: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
 .gc-designer-ribbon-menu-group-title { font-weight: 600; padding: 4px 7px 2px; color: #555; font-size: 11px; }
-/* Page Setup Margins gallery (thumbnail + margin value grid). */
-.sd-margins-menu { padding: 2px 0; }
-.sd-margins-item { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; height: 84px; padding: 6px 10px; box-sizing: border-box; cursor: default; user-select: none; }
-.sd-margins-item:hover { background: var(--sjs-color-background-hover); }
-/* 1px preset-name hit target inside the Margins/Size gallery cards (TASK 51): addressable by caption,
-   layout-neutral and below the 4px visibility floor the menu inventory uses for list rows. */
-.sd-gallery-hit { position: absolute; left: 10px; top: 50%; width: 1px; height: 1px; min-height: 0; display: block; padding: 0; margin: 0; overflow: hidden; border-radius: 0; background: transparent; color: transparent; font-size: 0; }
-.sd-margins-page { width: 40px; height: 52px; box-sizing: border-box; background: #fff; border: 1px solid #b3b3b3; display: flex; }
-.sd-margins-content { flex: 1 1 auto; border: 1px solid #7faddd; }
-.sd-margins-name { font-size: 13px; color: #444; margin-bottom: 3px; }
-.sd-margins-grid { display: grid; grid-template-columns: 44px 44px 48px 44px; column-gap: 6px; font-size: 12px; color: #333; }
-/* Page Setup Size gallery (checkbox + name + physical size). */
-.sd-paper-menu { padding: 2px 0; max-height: 408px; overflow-y: auto; }
-.sd-paper-item { position: relative; height: 49.5px; display: flex; align-items: center; gap: 8px; padding: 0 10px; cursor: default; user-select: none; }
-.sd-paper-item:hover { background: var(--sjs-color-background-hover); }
-.sd-paper-check { flex: 0 0 16px; display: flex; align-items: center; justify-content: center; }
-.sd-paper-text { display: flex; flex-direction: column; }
-.sd-paper-name { font-size: 13px; color: #333; line-height: 16px; }
-.sd-paper-size { font-size: 12px; color: #999; line-height: 15px; }
 .gc-designer-submenu { position: absolute; left: calc(100% + 1px); top: -4px; z-index: 10001; }
 .gc-designer-color-menu-title { font-size: 12px; font-weight: 600; padding: 4px 2px; }
 
@@ -1881,8 +1862,6 @@
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container:last-child { min-height: 30px; height: 30px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-left { width: 24px; height: 24px; flex: 0 0 24px; margin: 0 8px; }
 /* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
-.sd-shape-styles-menu { padding: 4px; }
-.sd-shape-styles-row { display: flex; gap: 2px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center { flex-grow: 0; min-width: 0; }
@@ -2117,8 +2096,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
-.sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
 /* TASK 68 — dialog pairwise sweep fixes: sizes, layouts and new dialogs measured
  * against the running v19 trial (?side=official). */
@@ -2363,8 +2340,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
-.sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
 /* TASK 77: PivotTable Analyze ▸ Fields, Items & Sets dialogs and the Show Report Filter Pages
  * confirmation. Dialog boxes sized to the trial's measured geometry (measured on the running
@@ -2398,8 +2373,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
-.sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
 /* TASK 77: PivotTable Analyze ▸ Fields, Items & Sets dialogs and the Show Report Filter Pages
  * confirmation. Dialog boxes sized to the trial's measured geometry (measured on the running
@@ -2474,8 +2447,6 @@
 .gc-designer-container[data-theme="dark"] .gc-designer-group-dropdown-title { color: var(--sjs-color-foreground); }
 
 /* Color-picker and gallery labels ------------------------------------------ */
-.gc-designer-container[data-theme="dark"] .sd-margins-name, .gc-designer-container[data-theme="dark"] .sd-margins-grid,
-.gc-designer-container[data-theme="dark"] .sd-paper-name { color: var(--sjs-color-foreground); }
 
 /* Formula bar --------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-formula-bar-splitter i { background: var(--sjs-color-stroke); }
@@ -3487,7 +3458,6 @@
 
 /* TASK 153 (paperSize dropdown, DPR3 pair vs the trial): the trial's Size list is 142 px wide at
    the same anchor; ours measured 146 px (418 vs 412 right edge). Trim the row padding to match. */
-.sd-paper-item { padding: 0 7px; }
 
 /* TASK 153: CF tile galleries re-measured against the trial DOM — Data Bars and Color Scales
    tiles are 30x38 with a 24x24 preview and NO gap (3 columns / 5 columns), Icon Sets tiles are
