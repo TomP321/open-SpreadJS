@@ -4,24 +4,24 @@ import { textScalar, argValue, isReference, scalarToText } from './table-interna
 import { define, type DefinedFunction } from './common.ts';
 
 function prefixSuffix(args: Args, start: boolean): Value {
-  const a = textScalar(args, 0);
-  const b = textScalar(args, 1);
-  if (!a.ok) return a.error;
-  if (!b.ok) return b.error;
+  const text = textScalar(args, 0);
+  const pattern = textScalar(args, 1);
+  if (!text.ok) return text.error;
+  if (!pattern.ok) return pattern.error;
   if (!args.isMissing(2)) {
     const tail = argValue(args, 2);
     if (isError(tail)) return tail;
     if (isReference(tail)) return error(ErrorCode.value);
     if (typeof tail === 'number' && Math.abs(tail) >= 1e10) return error(ErrorCode.na); // measured (0,-1,1e10) -> #N/A
   }
-  const x = scalarToText(a.value);
-  const y = scalarToText(b.value);
-  return start ? x.startsWith(y) : x.endsWith(y);
+  const source = scalarToText(text.value);
+  const search = scalarToText(pattern.value);
+  return start ? source.startsWith(search) : source.endsWith(search);
 }
 
 function uuidV4(): string {
   const bytes = new Uint8Array(16);
-  const cryptoObject = (globalThis as { crypto?: { getRandomValues?: (b: Uint8Array) => void } }).crypto;
+  const cryptoObject = globalThis.crypto;
   if (cryptoObject?.getRandomValues) cryptoObject.getRandomValues(bytes);
   else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
   bytes[6] = (bytes[6]! & 0x0f) | 0x40;

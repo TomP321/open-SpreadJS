@@ -11,6 +11,7 @@ export class ExternalRangeArray extends CalcArray {
 
 /** Resolves a reference in scalar position using implicit intersection. */
 export function implicitIntersect(ctx: EvalContext, value: Value): ScalarValue {
+  // The implicit-intersection operator preserves non-reference operands verbatim.
   if (!isReference(value)) return value as ScalarValue;
   const areas = value.areas;
   if (!areas.length) return error(ErrorCode.value);

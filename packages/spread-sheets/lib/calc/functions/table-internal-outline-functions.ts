@@ -38,7 +38,7 @@ export const TABLE_INTERNAL_OUTLINE_FUNCTIONS: DefinedFunction[] = [
     if (typeof first === 'number') {
       const others = [1, 2].map((index) => (args.isMissing(index) ? 1 : argValue(args, index)));
       if (others.some((value) => isError(value))) return error(ErrorCode.value);
-      const all = [first, ...others] as number[];
+      const all = [first, ...others];
       if (all.every((value) => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value < 1e9)) return 1;
       return error(ErrorCode.value);
     }

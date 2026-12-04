@@ -9,14 +9,15 @@ export function scalar(ctx: EvalContext, value: Value | Missing): ScalarValue {
   // External multi-cell ranges intersect like internal references (trial probe
   // `io2:update-after`: a 2x2 external range in scalar position answers #VALUE!).
   if (value instanceof ExternalRangeArray) {
-    const b = value.bounds;
-    if (b.r1 === b.r2 && b.c1 <= ctx.col && ctx.col <= b.c2) return scalar(ctx, value.array[0]![ctx.col - b.c1] as Value);
-    if (b.c1 === b.c2 && b.r1 <= ctx.row && ctx.row <= b.r2) return scalar(ctx, value.array[ctx.row - b.r1]![0] as Value);
+    const bounds = value.bounds;
+    // The intersection bounds guarantee the addressed entry in the loaded range.
+    if (bounds.r1 === bounds.r2 && bounds.c1 <= ctx.col && ctx.col <= bounds.c2) return scalar(ctx, value.array[0]![ctx.col - bounds.c1]!);
+    if (bounds.c1 === bounds.c2 && bounds.r1 <= ctx.row && ctx.row <= bounds.r2) return scalar(ctx, value.array[ctx.row - bounds.r1]![0]!);
     return error(ErrorCode.value);
   }
   if (value instanceof CalcArray) return value.at(0, 0);
   if (isLambda(value)) return error(ErrorCode.value);
-  return value as ScalarValue;
+  return value;
 }
 
 export function toNumber(ctx: EvalContext, value: Value | Missing): number {

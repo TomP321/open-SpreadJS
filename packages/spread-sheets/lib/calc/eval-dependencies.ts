@@ -26,7 +26,7 @@ export function evaluateFormula(engine: CalcEngine, key: string, done: Set<strin
         return;
       }
     }
-    type Frame = { cell: FormulaCell; deps: FormulaCell[]; index: number; defer: boolean };
+    interface Frame { cell: FormulaCell; deps: FormulaCell[]; index: number; defer: boolean }
     const stack: Frame[] = [];
     const visiting = new Set<string>();
     const push = (cell: FormulaCell) => {

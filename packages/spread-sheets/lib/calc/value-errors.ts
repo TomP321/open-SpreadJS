@@ -1,4 +1,5 @@
 /** Error values used by the engine. */
+// Literal types are required for the ErrorCodeValue union below.
 export const ErrorCode = {
   null: '#NULL!',
   div0: '#DIV/0!',

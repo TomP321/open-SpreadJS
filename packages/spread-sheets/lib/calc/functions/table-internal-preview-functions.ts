@@ -14,6 +14,7 @@ export class PreviewValue {
 function previewSpill(kind: string, args: Args): Value {
   const items: unknown[] = [];
   for (let index = 0; index < args.count; index++) items.push(new PreviewValue(kind, args.value(index)));
+  // Preview spills deliberately return a plain array, outside the scalar Value model.
   return items as unknown as Value;
 }
 

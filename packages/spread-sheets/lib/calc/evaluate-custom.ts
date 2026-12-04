@@ -24,13 +24,13 @@ export function callCustomFunction(this: EvaluatorState, fn: CustomFunctionLike,
           else if (args.node(i).kind === 'missing') values.push(MISSING);
           else values.push(undefined);
         }
-        const evaluate = fn.evaluate.bind(fn) as (...items: unknown[]) => unknown;
+        const evaluate = fn.evaluate.bind(fn);
         const result = this.runCustom(fn, evaluate, ctx, values);
         return this.fromCustomResult(result);
       }
       const values: unknown[] = [];
       for (let i = 0; i < node.args.length; i++) values.push(this.customArgument(fn, args, i, ctx));
-      const evaluate = fn.evaluate.bind(fn) as (...items: unknown[]) => unknown;
+      const evaluate = fn.evaluate.bind(fn);
       const result = this.runCustom(fn, evaluate, ctx, values);
       return this.fromCustomResult(result);
     } catch (thrown) {
