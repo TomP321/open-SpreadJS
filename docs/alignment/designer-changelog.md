@@ -412,3 +412,14 @@
   `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
   nell'albero React effettivo. Firme, template, dati e binding delle opzioni,
   selezioni, callback e tastiera non cambiano.
+
+- **STD-05 (Data dialogs):** Sort e Sort Options, Remove Duplicates, Text to
+  Columns, Subtotal e Validation Highlight adottano contenitori flessibili,
+  collezioni scrollabili e token Ant Design del provider effettivo. Prima
+  gli stessi template (`customSortDialogTemplate`, `removeDuplicatesTemplate`,
+  `textToColumnDialogWizardStep1Template`, `subTotalDialogTemplate` e
+  `dataValidationDialogTemplate`, sezione Highlight Style) consumavano
+  rettangoli e colori CSS fissi; dopo gli stessi nomi, binding e chiamate
+  `designer.showDialog(...)` seguono il tema e lo spazio disponibile. Nessuna
+  migrazione API; l'anteprima canvas continua a supportare le selezioni e il
+  righello di larghezza fissa.

@@ -108,3 +108,12 @@
   `settings-model.ts` rimangono intatte (designer2 e test del modello);
   non sono più utilizzate per dimensionare la UI. I colori selezionati
   con ColorCombo e le mappe icone/stili sono dati del workbook, non tema UI.
+
+- STD-05 (tranche 8), `lib/dialogs/DataDialogs.tsx` (PreviewGrid): il
+  righello e la griglia di anteprima Text to Columns sono canvas interattivi,
+  senza equivalente Ant Design per la modifica delle interruzioni. I colori
+  di bordo, testo e selezione seguono i token; le metriche del righello e
+  del testo delle celle restano coordinate di disegno/hit-test condivise,
+  non dimensioni della UI React. Lo scroll orizzontale è considerato
+  nell'hit-test; i colori scelti per l'evidenziazione dati sono valori del
+  workbook e non si sostituiscono con token UI.

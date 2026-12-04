@@ -447,3 +447,13 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   tema, binding del draft e assenza di scrittura sul workbook. Nessuna
   asserzione preesistente modificata, inclusi i pin del modello e delle
   classi wide-group. Geometria effettiva in browser non misurata in jsdom.
+
+### STD-05 — tranche 8 (Data dialogs)
+
+- Nuovo `test/data-layout-theme.test.ts`: cinque prove sui token dei
+  contenitori Sort, Remove Duplicates e Subtotal, sui bordi/altezza della
+  preview Text to Columns, sull'identità degli editor e dei draft durante
+  il cambio di tema e sull'inserimento di una separazione tramite il
+  righello dopo scroll orizzontale. Nessuna asserzione o fixture
+  preesistente modificata; la geometria effettiva in browser non è
+  misurata in jsdom.

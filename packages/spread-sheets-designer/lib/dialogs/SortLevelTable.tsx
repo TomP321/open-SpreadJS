@@ -12,10 +12,10 @@ interface SortLevelTableProps extends SortLevelColumnProps {
 export const SortLevelTable: FC<SortLevelTableProps> = ({ levels, selected, onSelect, ...columnProps }) => {
   const { token } = theme.useToken();
   const columns = useSortLevelTableColumns(columnProps);
-  return <div className="gc-custom-sort-list">
+  return <div className="gc-custom-sort-list" style={{ overflow: 'auto', maxHeight: token.controlHeight * 9 }}>
     <Table columns={columns} dataSource={levels.map((level, index) => ({ ...level, index }))}
       rowKey="index" pagination={false} size="small" tableLayout="fixed"
-      locale={{ emptyText: null }}
+      style={{ minWidth: token.controlHeight * 15 }} locale={{ emptyText: null }}
       onRow={(level) => ({
         style: { background: level.index === selected ? token.controlItemBgActive : undefined },
         onClick: () => onSelect(level.index),
