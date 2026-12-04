@@ -5,11 +5,14 @@
  * filter menu does (and stays consistent with it).
  */
 import {} from '../../primitives.ts';
-import { Condition } from '../conditions.ts';
-import { GeneralSlicerData, shortDate } from './general-data.ts';
-import { SLICER_BLANK_TEXT, type ISlicerConditional, type SlicerCell } from './types.ts';
+import { GeneralSlicerData } from './general-data.ts';
+import type { ISlicerConditional } from './types.ts';
 import type { Table } from '../tables.ts';
 import type { Worksheet } from '../../worksheet.ts';
+import { buildNames, buildMatrix } from './table-data-matrix.ts';
+import { tableSlicerDataGetSelectedIndexes, tableSlicerDataSyncToTable, tableSlicerDataClearFromTable } from './table-data-filter.ts';
+import { tableSlicerDataRefresh, tableSlicerDataOnCellChanged } from './table-data-refresh.ts';
+import { tableVisibleRows } from './table-data-visible-rows.ts';
 
 export class TableSlicerData extends GeneralSlicerData {
   private tableRef: Table;
@@ -30,9 +33,7 @@ export class TableSlicerData extends GeneralSlicerData {
   }
 
   refresh(): void {
-    this.data = buildMatrix(this.tableRef);
-    this.columnNames = buildNames(this.tableRef);
-    this.onFiltered();
+    tableSlicerDataRefresh(this);
   }
 
   override doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
@@ -47,16 +48,7 @@ export class TableSlicerData extends GeneralSlicerData {
 
   /** Exclusive indexes the table filter currently keeps for the column. */
   getSelectedIndexes(columnName: string): number[] | null {
-    const colIndex = this.tableColumnIndex(columnName);
-    if (colIndex < 0) return null;
-    const items = this.rowFilter()?.getFilterItems(colIndex) ?? [];
-    if (!items.length) return null;
-    const expected = items.map(item => String((item.toJSON() as { expected?: unknown }).expected ?? '').toLowerCase());
-    const out: number[] = [];
-    this.getExclusiveData(columnName).forEach((text, index) => {
-      if (expected.includes(displayTextOf(text).toLowerCase())) out.push(index);
-    });
-    return out;
+    return tableSlicerDataGetSelectedIndexes(this, columnName);
   }
 
   /**
@@ -80,21 +72,7 @@ export class TableSlicerData extends GeneralSlicerData {
     const colIndex = this.tableColumnIndex(columnName);
     if (!filter || typeof filter.getFilterItems !== 'function' || colIndex < 0)
       return super.rowsKeptExcept(columnName);
-    const kept = new Set<number>();
-    for (let row = 0; row < this.data.length; row++) {
-      let ok = true;
-      for (let c = 0; c < this.columnNames.length && ok; c++) {
-        if (c === colIndex) continue;
-        const conditions = filter.getFilterItems(c) ?? [];
-        if (!conditions.length) continue;
-        const cell = this.data[row]?.[c] as { text?: string; value?: unknown } | undefined;
-        const text = String(cell?.text ?? cell?.value ?? '').toLowerCase();
-        ok = conditions.some(condition =>
-          String((condition.toJSON() as { expected?: unknown }).expected ?? '').toLowerCase() === text);
-      }
-      if (ok) kept.add(row);
-    }
-    return kept;
+    return tableVisibleRows(this, filter, colIndex);
   }
 
   rowFilter() {
@@ -107,33 +85,15 @@ export class TableSlicerData extends GeneralSlicerData {
 
   /** Re-read table cells (sheet edits) and re-apply every slicer column. */
   _onCellChanged(row: number, col: number): void {
-    const data = this.tableRef.dataRange();
-    if (!data.contains(row, col)) return;
-    this.refresh();
+    tableSlicerDataOnCellChanged(this, row, col);
   }
 
   private syncToTable(columnName: string): void {
-    const filter = this.rowFilter();
-    const colIndex = this.tableColumnIndex(columnName);
-    if (!filter || colIndex < 0) return;
-    const texts = this.getExclusiveData(columnName);
-    const selected = this.getFilteredIndexes(columnName);
-    const conditions = selected.map((index: number) => conditionFor(texts[index]));
-    if (selected.length && selected.length < texts.length) {
-      filter.addFilterItem(colIndex, conditions);
-      filter.filter(colIndex);
-    } else {
-      filter.removeFilterItems(colIndex);
-      filter.filter();
-    }
+    tableSlicerDataSyncToTable(this, columnName);
   }
 
   private clearFromTable(columnName: string): void {
-    const filter = this.rowFilter();
-    const colIndex = this.tableColumnIndex(columnName);
-    if (!filter || colIndex < 0) return;
-    filter.removeFilterItems(colIndex);
-    filter.filter();
+    tableSlicerDataClearFromTable(this, columnName);
   }
 
   /** Map a sheet row inside the data range to the slicer data row. */
@@ -143,44 +103,5 @@ export class TableSlicerData extends GeneralSlicerData {
   }
 }
 
-function buildNames(table: Table): string[] {
-  return table.columns.map((column, index) => String(column.name() ?? `Column${index + 1}`));
-}
-
-function buildMatrix(table: Table): SlicerCell[][] {
-  const sheet = table.sheet as Worksheet;
-  if (!sheet) return [];
-  const names = buildNames(table);
-  const data = table.dataRange();
-  const rows: SlicerCell[][] = [];
-  for (let r = 0; r < data.rowCount; r++) {
-    const row: SlicerCell[] = [];
-    for (let c = 0; c < names.length; c++) {
-      const value = sheet.getValue(data.row + r, data.col + c);
-      row.push({ value, text: displayText(value) });
-    }
-    rows.push(row);
-  }
-  return rows;
-}
-
-/** Display text for a cell value, matching the trial's slicer item labels. */
-export function displayText(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '';
-  if (value instanceof Date) return shortDate(value);
-  return String(value);
-}
-
-/** Item labels show "(blank)" for empty cells; the filter condition keeps "". */
-export function displayTextOf(text: string): string {
-  return text === '' ? SLICER_BLANK_TEXT : text;
-}
-
-function conditionFor(text: string): Condition {
-  return new Condition(2 /* textCondition */, {
-    compareType: 0 /* equalsTo */,
-    expected: text === SLICER_BLANK_TEXT ? '' : text,
-    useWildCards: false,
-    ignoreCase: true,
-  });
-}
+export { displayText } from './table-data-matrix.ts';
+export { displayTextOf } from './table-data-matrix.ts';

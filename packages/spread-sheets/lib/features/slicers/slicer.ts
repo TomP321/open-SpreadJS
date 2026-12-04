@@ -5,19 +5,19 @@
  * The visual layer lives in `view.ts`; item/state helpers in `state.ts`.
  */
 import { FloatingObject } from '../floating-objects.ts';
-import { Events } from '../../events.ts';
 import { Point } from '../../primitives.ts';
-import { GC } from '../../generated/enums.ts';
 import { SlicerStyle } from './styles.ts';
-import { DEFAULT_SLICER_STYLE, builtInSlicerStyle, slicerItems, slicerToJson, slicerFromJson, imageSource } from './state.ts';
+import { slicerItems, slicerToJson, slicerFromJson, imageSource } from './state.ts';
 import { renderSlicerView, paintSlicerInto } from './view.ts';
 import type { GeneralSlicerData } from './general-data.ts';
 import { SLICER_DEFAULT_HEIGHT, SLICER_DEFAULT_WIDTH, SLICER_DEFAULT_X, SLICER_DEFAULT_Y, type SlicerItem } from './types.ts';
 import type { Worksheet } from '../../worksheet.ts';
 import type { WorkbookRenderer } from '../../rendering.ts';
 import type { JsonRecord } from '../../serialization.ts';
-
-const SortState = GC.Spread.Sheets.SortState;
+import { slicerResolvedStyle } from './slicer-style-resolution.ts';
+import { slicerBindData, slicerRefresh } from './slicer-data-binding.ts';
+import { slicerEmit } from './slicer-events.ts';
+import { slicerDefaults } from './slicer-defaults.ts';
 
 export class Slicer extends FloatingObject {
   override typeName = '2';
@@ -31,31 +31,14 @@ export class Slicer extends FloatingObject {
     super(name || 'slicer1', SLICER_DEFAULT_X, SLICER_DEFAULT_Y, SLICER_DEFAULT_WIDTH, SLICER_DEFAULT_HEIGHT);
     this.slicerData = slicerData ?? null;
     this.columnNameValue = columnName || '';
-    this.customProps = {
-      type: 'table',
-      captionName: this.columnNameValue,
-      disableResizingAndMoving: false,
-      showHeader: true,
-      multiSelect: false,
-      itemHeight: 21,
-      columnCount: 1,
-      sortState: SortState.ascending,
-      showNoDataItems: true,
-      showNoDataItemsInLast: true,
-      visuallyNoDataItems: true,
-      style: DEFAULT_SLICER_STYLE,
-      alt: '',
-      canPrint: true,
-    };
+    this.customProps = slicerDefaults(this.columnNameValue);
     // Slicer-specific anchor defaults differ from plain floating objects.
     this.props.dynamicMove = false;
     this.props.dynamicSize = false;
   }
 
   private emit(propertyName: string): void {
-    const sheet = this._sheet;
-    if (!sheet) return;
-    sheet._emit(Events.SlicerChanged, { sheet, sheetName: sheet.name(), slicer: this, propertyName });
+    slicerEmit(this, propertyName);
   }
 
   private attr(key: string, value?: unknown, shouldCallback?: boolean): unknown {
@@ -75,10 +58,7 @@ export class Slicer extends FloatingObject {
   /** Attach this slicer to a worksheet (called by the collection). */
   _bindSheet(sheet?: Worksheet): void { this._sheet = sheet; }
   bindData(data: GeneralSlicerData | null, columnName: string): void {
-    this.slicerData = data;
-    this.columnNameValue = columnName;
-    if (this.customProps.captionName === undefined || this.customProps.captionName === '') this.customProps.captionName = columnName;
-    this.customProps.slicerCacheName = this.nameInFormula();
+    slicerBindData(this, data, columnName);
   }
   captionName(value?: string, shouldCallback?: boolean): string | this { return this.opt('captionName', value, shouldCallback); }
   columnCount(value?: number, shouldCallback?: boolean): number | this {
@@ -228,15 +208,11 @@ export class Slicer extends FloatingObject {
   getStyleName(): string | undefined { return this.customProps.style as string | undefined; }
 
   resolvedStyle(): SlicerStyle {
-    if (this.styleObject) return this.styleObject;
-    const name = String(this.customProps.style ?? DEFAULT_SLICER_STYLE);
-    const custom = (this._sheet?.parent as { customSlicerThemes?: { get(n: string): SlicerStyle | undefined } } | undefined)?.customSlicerThemes?.get?.(name);
-    return custom ?? builtInSlicerStyle(name) ?? builtInSlicerStyle(DEFAULT_SLICER_STYLE)!;
+    return slicerResolvedStyle(this);
   }
 
   refresh(): void {
-    this.slicerData?.refresh();
-    this._sheet?._view()?.schedule();
+    slicerRefresh(this);
   }
 
   /** Public item list (trial: every exclusive value, text-ascending, unaffected by the flags). */

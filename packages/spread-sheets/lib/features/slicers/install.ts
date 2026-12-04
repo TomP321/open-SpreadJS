@@ -9,41 +9,13 @@
  * Renderer/workbook bindings are only touched inside functions because the
  * core modules form import cycles that may still be evaluating at import time.
  */
-import { GC } from '../../generated/enums.ts';
 import type { WorkbookRenderer } from '../../rendering.ts';
 import type { Workbook } from '../../workbook.ts';
-import { SlicerCollection } from './collection.ts';
-import { Slicer } from './slicer.ts';
-import { GeneralSlicerData } from './general-data.ts';
-import { TableSlicerData } from './table-data.ts';
-import { ItemSlicer, DOMTableSlicer } from './dom-slicer.ts';
-import { SlicerBorder, SlicerStyle, SlicerStyleInfo, SlicerStyles, TimelineStyle, TimelineStyles } from './styles.ts';
 import { CustomSlicerThemeManager, CustomTimelineThemeManager } from './themes-manager.ts';
 import type { JsonRecord } from '../../serialization.ts';
-import type { Worksheet } from '../../worksheet.ts';
 import { asRecord } from '../../object-access.ts';
-
-const sheetsNamespace = GC.Spread.Sheets as Record<string, Record<string, unknown>>;
-const topNamespace = GC.Spread as Record<string, Record<string, unknown>>;
-const slicersNamespace = (sheetsNamespace.Slicers ??= {});
-const topSlicersNamespace = (topNamespace.Slicers ??= {});
-
-function registerNamespace(): void {
-  slicersNamespace.Slicer = Slicer;
-  slicersNamespace.SlicerCollection = SlicerCollection;
-  slicersNamespace.SlicerBorder = SlicerBorder;
-  slicersNamespace.SlicerStyle = SlicerStyle;
-  slicersNamespace.SlicerStyleInfo = SlicerStyleInfo;
-  slicersNamespace.SlicerStyles = SlicerStyles;
-  slicersNamespace.TimelineStyle = TimelineStyle;
-  slicersNamespace.TimelineStyles = TimelineStyles;
-  slicersNamespace.TableSlicerData = TableSlicerData;
-  slicersNamespace.ItemSlicer = ItemSlicer;
-  slicersNamespace.DOMTableSlicer = DOMTableSlicer;
-  slicersNamespace.CustomSlicerThemeManager = CustomSlicerThemeManager;
-  slicersNamespace.CustomTimelineThemeManager = CustomTimelineThemeManager;
-  topSlicersNamespace.GeneralSlicerData = GeneralSlicerData;
-}
+import { applySlicerCaches, collectSlicerCaches } from './install-caches.ts';
+import { registerNamespace } from './install-namespace.ts';
 
 // ---- renderer hook: paint all slicers after the regular frame paint.
 let rendererInstalled = false;
@@ -56,6 +28,7 @@ export function bindSlicerHosts(workbook: typeof Workbook, renderer: typeof Work
   RendererClass = renderer;
   installSlicers();
 }
+
 function installRendererHook(): void {
   if (rendererInstalled) return;
   if (!RendererClass) return; // bound later by index.ts
@@ -82,6 +55,7 @@ function paintSheetSlicers(view: WorkbookRenderer): void {
 
 // ---- workbook-level members (installed lazily; see the header comment).
 let workbookInstalled = false;
+
 function installWorkbookMembers(): void {
   if (workbookInstalled) return;
   if (!WorkbookClass) return; // bound later by index.ts
@@ -111,74 +85,6 @@ function installWorkbookMembers(): void {
     applySlicerCaches(this, args[0] as JsonRecord);
     return result;
   };
-}
-
-/** Trial: sortState / showNoDataItems / showNoDataItemsInLast / visuallyNoDataItems
- *  are persisted in the workbook-level tableSlicerCaches, not on the slicer. */
-function applySlicerCaches(workbook: Workbook, json: JsonRecord | undefined): void {
-  const caches = Array.isArray(json?.tableSlicerCaches) ? (json.tableSlicerCaches as JsonRecord[]) : [];
-  if (!caches.length) return;
-  const byCacheName = new Map(caches.map(cache => [String(cache.name ?? ''), cache]));
-  const sheets = asRecord(workbook).sheets as Worksheet[] | undefined ?? [];
-  for (const sheet of sheets) {
-    for (const slicer of (sheet?.slicers?.all() ?? [])) {
-      const cache = byCacheName.get(slicer.nameInFormula());
-      if (!cache) continue;
-      if (typeof cache.sortOrder === 'number') slicer.customProps.sortState = cache.sortOrder;
-      if (typeof cache.showNoDataItems === 'boolean') slicer.customProps.showNoDataItems = cache.showNoDataItems;
-      if (typeof cache.showNoDataItemsInLast === 'boolean') slicer.customProps.showNoDataItemsInLast = cache.showNoDataItemsInLast;
-      if (typeof cache.visuallyNoDataItems === 'boolean') slicer.customProps.visuallyNoDataItems = cache.visuallyNoDataItems;
-    }
-  }
-}
-
-/** Trial parity: each table gets an opaque id referenced by its slicer cache. */
-function slicerTableId(table: object): string {
-  const holder = table as { _slicerTableId?: string };
-  if (holder._slicerTableId) return holder._slicerTableId;
-  const name = String((table as { name: () => string }).name?.() ?? '');
-  let hash = 2166136261;
-  for (const ch of name + ':' + Math.random().toString(36).slice(2)) {
-    hash ^= ch.charCodeAt(0);
-    hash = Math.imul(hash, 16777619) >>> 0;
-  }
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let id = '';
-  let value = hash;
-  while (id.length < 8) { id += alphabet[value % 62]; value = Math.imul(value, 1103515245) + 12345; value >>>= 0; }
-  holder._slicerTableId = id;
-  return id;
-}
-
-function collectSlicerCaches(workbook: Workbook): JsonRecord[] {
-  const out: JsonRecord[] = [];
-  const seen = new Set<string>();
-  const sheets = asRecord(workbook).sheets as Worksheet[] | undefined ?? [];
-  for (const sheet of sheets) {
-    if (!sheet) continue;
-    for (const slicer of (sheet.slicers?.all() ?? [])) {
-      // `tableSlicerCaches` covers table slicers only; pivot slicers/timelines
-      // serialize into the workbook `slicerCaches` section instead (trial).
-      if (!(slicer.slicerData instanceof TableSlicerData)) continue;
-      const name = slicer.nameInFormula();
-      if (seen.has(name)) continue;
-      seen.add(name);
-      const table = (slicer.slicerData instanceof TableSlicerData ? slicer.slicerData : null)?.getTable();
-      const tableId = table ? slicerTableId(table) : '';
-      out.push({
-        name,
-        sourceName: slicer.sourceName(),
-        tableName: table ? String(table.name()) : '',
-        tableId,
-        columnName: slicer.columnName(),
-        sortOrder: Number(slicer.sortState()),
-        showNoDataItems: slicer.showNoDataItems() !== false,
-        showNoDataItemsInLast: slicer.showNoDataItemsInLast() !== false,
-        visuallyNoDataItems: slicer.visuallyNoDataItems() !== false,
-      });
-    }
-  }
-  return out;
 }
 
 /** Idempotent; called from the SlicerCollection constructor and a microtask. */

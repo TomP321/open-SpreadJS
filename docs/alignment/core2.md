@@ -273,6 +273,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 46 file >100 righe complessivi, 16 da fare e 30 eccezioni motivate. Formule, scenari e struttura gerarchica conclusi; prossima sessione ancora STD-07.
 
+- [x] Tranche 18 — modello, dati, stili e registrazione slicer: `features/slicers/collection.ts` (224), `general-data.ts` (438), `install.ts` (192), `slicer.ts` (264), `state.ts` (176), `styles.ts` (243), `table-data.ts` (186): 1.723 righe iniziali. Separare aggregazione, indici/filtri, mutazioni dati, binding tabella, factory e ripristino, stili, serializzazione e hook di installazione. Conservare entry point, firme, prototipi, sequenza delle operazioni e registrazione differita. Baseline tranche 17: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: sette entry point conservati e 39 moduli interni estratti (46 file sorgente, 2.135 righe finali). Separati conversioni di cella, indici distinti, filtri e visibilità, aggregazione e mutazioni di righe/colonne; matrice e sincronizzazione con i filtri tabellari; factory, lookup, ripristino JSON e cache della collezione; default, binding, eventi e risoluzione degli stili di Slicer; liste, selezione, JSON e immagine; classi di stile/bordo, font e cataloghi; registrazione namespace, cache workbook e hook differiti.
+  - Verifica AST: tutti i 28 nomi esportati nei sette moduli iniziali invariati (2 + 2 + 2 + 1 + 9 + 9 + 3), 62 dichiarazioni/istruzioni top-level non-classe conservate salvo gli export interni. Tutti i 210 membri delle dieci classi conservati: 170 identici, 38 corpi delegati confrontati riconducendo la vista interna allo stesso receiver, due membri parzialmente estratti (oggetto dei default del costruttore Slicer e calcolo delle righe visibili in TableSlicerData dopo il fallback con super). Restano invariati firma, identità, prototipo, campi, dispatch e sequenza delle operazioni; nessuna duplicazione di stato né allocazioni aggiuntive per cella. Nessun cambio al barrel pubblico, ai test (nemmeno import), ai gate, alle configurazioni o al comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `features/slicers/general-data.ts` (205) e `slicer.ts` (240) conservano le classi pubbliche estensibili dopo estrazione delle responsabilità autonome; `collection.ts` e `table-data.ts` (107 ciascuno) contano rispettivamente circa 64 e 60 righe di codice della classe al netto di commenti, import e vuote. Vedi `core2-exceptions.md`. Tutti gli altri file della tranche ≤100 righe (massimo 98).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo ripristinato integralmente il commento iniziale di install.ts e corretti gli import value del registro namespace).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 43 file >100 righe complessivi, 9 da fare e 34 eccezioni motivate. Prossima sessione ancora STD-07: sottogruppo restante slicer (pivot/timeline, DOM, paint e view), oppure feature residue.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -343,16 +359,16 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/shape-group.ts` | 291 | eccezione motivata |
 | `features/shape-model.ts` | 247 | eccezione motivata |
 | `features/shapes.ts` | 1827 → 16 | diviso |
-| `features/slicers/collection.ts` | 224 | da fare |
+| `features/slicers/collection.ts` | 224 → 107 | eccezione motivata |
 | `features/slicers/dom-slicer.ts` | 164 | da fare |
-| `features/slicers/general-data.ts` | 438 | da fare |
-| `features/slicers/install.ts` | 192 | da fare |
+| `features/slicers/general-data.ts` | 438 → 205 | eccezione motivata |
+| `features/slicers/install.ts` | 192 → 98 | diviso |
 | `features/slicers/paint.ts` | 475 | da fare |
 | `features/slicers/pivot-slicer.ts` | 666 | da fare |
-| `features/slicers/slicer.ts` | 264 | da fare |
-| `features/slicers/state.ts` | 176 | da fare |
-| `features/slicers/styles.ts` | 243 | da fare |
-| `features/slicers/table-data.ts` | 186 | da fare |
+| `features/slicers/slicer.ts` | 264 → 240 | eccezione motivata |
+| `features/slicers/state.ts` | 176 → 13 | diviso |
+| `features/slicers/styles.ts` | 243 → 16 | diviso |
+| `features/slicers/table-data.ts` | 186 → 107 | eccezione motivata |
 | `features/slicers/timeline-view.ts` | 658 | da fare |
 | `features/slicers/view.ts` | 425 | da fare |
 | `features/sparkline-draw.ts` | 712 → 8 | diviso |
