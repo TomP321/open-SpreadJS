@@ -1,4 +1,5 @@
 import React, { useEffect, type FC } from 'react';
+import { theme } from 'antd';
 import { useDesigner, useDesignerVersion } from '../store.ts';
 import { internals, type Worksheet } from '../core-internals.ts';
 
@@ -7,6 +8,7 @@ export const DrawOverlay: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
   const tool = d.drawTool;
+  const { token } = theme.useToken();
   useEffect(() => {
     const cancel = (event: KeyboardEvent): void => { if (event.key === 'Escape' && d.drawTool) { d.drawTool = null; d.invalidate(); } };
     document.addEventListener('keydown', cancel);
@@ -29,6 +31,8 @@ export const DrawOverlay: FC = () => {
     const preview = document.createElement('div');
     preview.className = 'opensheets-draw-preview';
     preview.style.position = 'fixed';
+    preview.style.border = `${token.lineWidth}px dashed ${token.colorPrimary}`;
+    preview.style.background = token.colorFillSecondary;
     document.body.append(preview);
     const move = (moveEvent: PointerEvent): void => {
       const left = Math.min(origin.x, moveEvent.clientX);

@@ -1,5 +1,5 @@
 import { Button, Flex, Tabs, Typography, theme } from 'antd';
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 import { useDesigner, useDesignerVersion } from '../store.ts';
 import { shapesOf, extendView } from '../core-internals.ts';
 import { resolveText } from '../resolve.ts';
@@ -25,9 +25,16 @@ export const ShapeFormatPanel: FC = () => {
   const line = typeof shape.line === 'function' ? shape.line() : { visible: false };
   const apply = (patch: Record<string, unknown>): void => d.runUndoable('applyShapeStyle', { data: { name, ...patch } });
   const title = text('title', 'Format Shape');
+  const style: CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily, fontFamily: token.fontFamily,
+    fontSize: token.fontSize, lineHeight: token.lineHeight, color: token.colorText,
+    background: token.colorBgContainer,
+    borderInlineStart: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+    boxShadow: token.boxShadowSecondary, padding: token.paddingSM,
+  };
   return (
     <Flex vertical className="gc-format-shape-panel" role="complementary" aria-label={title} data-shape={name}
-      style={{ background: token.colorBgContainer, borderInlineStart: `1px solid ${token.colorBorderSecondary}`, boxShadow: token.boxShadowSecondary, padding: token.paddingSM }}>
+      style={style}>
       <Flex align="center" justify="space-between">
         <Typography.Text strong>{title}</Typography.Text>
         <Button type="text" icon={<PanelCloseGlyph />} aria-label={resolveText('${res.close}', d.resources) || 'Close'}

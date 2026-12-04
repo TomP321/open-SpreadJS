@@ -1014,7 +1014,7 @@
 .gc-list-control-item-icon { width: 20px; height: 20px; margin: 4px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
-.opensheets-draw-preview { border: 1px dashed #4472c4; background: rgba(68, 114, 196, 0.08); pointer-events: none; z-index: 9600; }
+.opensheets-draw-preview { pointer-events: none; z-index: 9600; }
 .gc-format-shape-panel {
   position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; max-width: 100%; z-index: 400; overflow-y: auto;
 }
@@ -1880,17 +1880,10 @@
  * flyout-hosting menu. */
 .gc-designer-ribbon-dropdown:has(.gc-designer-submenu) { overflow: visible; }
 
-/* TASK 109 (paired Playwright measurement pivot-designer.spec.ts, font probe
- * .probe/t109/font-probe.mjs, and computed-style reads on the trial panel DOM): the trial
- * renders the WHOLE pivot panel with its system stack `-apple-system, …, Helvetica, Arial`
- * (12/16px -> Arial/Liberation metrics: 'PivotTable Fields' 130.4 x 17, 'Choose fields to
- * add to report' 157.4, 'Filters' 32.7), while our Calibri-first stack resolves to the
- * metric-compatible substitute (111 x 19 etc.). The trial's pivot DIALOGS conversely use
- * Calibri-family metrics (12px 'Source Name:' at 68). Both stacks are plain font-family
- * choices for OUR elements; no official CSS was read. */
+/* The add-on panel inherits the consumer font from the Designer's dock frame. */
 .gc-designer-pivot-table-fields,
 .gc-designer-pivot-table-fields .gc-panel-all,
-.gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: inherit; }
 
 /* TASK 109: the Insert ▸ Charts dialog (trial box measured 658x568, category rows 30px
  * with a 30x22 own-vector icon, the two preview boxes ~195x125, the selected one framed

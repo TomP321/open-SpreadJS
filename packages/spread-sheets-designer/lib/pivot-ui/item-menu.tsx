@@ -1,5 +1,5 @@
 import { Menu, theme, type MenuProps } from 'antd';
-import { type FC, useCallback, useRef } from 'react';
+import { type CSSProperties, type FC, useCallback, useRef } from 'react';
 import { useDesigner, useDesignerVersion } from '../store.ts';
 import { activePivot, pivotPanelTable } from '../pivot-designer.ts';
 import { placeMenu } from '../menu-placement.ts';
@@ -25,13 +25,19 @@ export const PivotItemMenu: FC = () => {
       if (event.key === 'Escape') dismiss();
     };
     const bounds = { innerWidth: window.innerWidth, innerHeight: window.innerHeight, minTop: 44 };
-    const place = placeMenu(open.x, open.y, element.offsetWidth, element.offsetHeight, bounds);
-    element.style.left = `${place.left}px`;
-    element.style.top = `${place.top}px`;
+    const updatePosition = (): void => {
+      const place = placeMenu(open.x, open.y, element.offsetWidth, element.offsetHeight, bounds);
+      element.style.left = `${place.left}px`;
+      element.style.top = `${place.top}px`;
+    };
+    updatePosition();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null;
+    observer?.observe(element);
     element.querySelector<HTMLElement>('[role=menuitem]:not([aria-disabled=true])')?.focus();
     document.addEventListener('click', onDocClick, true);
     document.addEventListener('keydown', onKey);
     cleanup.current = () => {
+      observer?.disconnect();
       document.removeEventListener('click', onDocClick, true);
       document.removeEventListener('keydown', onKey);
     };
@@ -67,6 +73,11 @@ export const PivotItemMenu: FC = () => {
     if (item.separator) items.push({ type: 'divider', key: `sep-${item.command}` });
     items.push({ key: item.command, label: localizedText(d.resources, item.text, 'pivotPanel'), disabled: !enabled[item.command] });
   }
+  const surface: CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily, fontFamily: token.fontFamily,
+    fontSize: token.fontSize, lineHeight: token.lineHeight, color: token.colorText,
+    boxShadow: token.boxShadowSecondary, background: token.colorBgElevated, borderRadius: token.borderRadiusLG,
+  };
   return (
     <div className="gc-designer-pivot-item-menu" ref={mountMenu} onMouseDown={(event) => event.stopPropagation()}
       onClickCapture={(event) => {
@@ -74,7 +85,7 @@ export const PivotItemMenu: FC = () => {
           d._pivotItemMenu = null; d.invalidate();
         }
       }}
-      style={{ boxShadow: token.boxShadowSecondary, background: token.colorBgElevated, borderRadius: token.borderRadiusLG }}>
+      style={surface}>
       <Menu mode="vertical" aria-label="Pivot field settings" selectable={false}
         items={items} onClick={({ key }) => run(key)}
         style={{ borderInlineEnd: 0, borderRadius: token.borderRadiusLG }} />

@@ -116,3 +116,7 @@
 ## STD-05, tranche 4
 
 - Nuovo `test/popup-theme.test.ts`: due prove montate di cambio live del ConfigProvider (incluso darkAlgorithm) per font, colore, superficie, radius e dimensioni dei glifi, senza rimontare la command palette o il menu contestuale. Conservati query, highlight e focus della palette, highlight da tastiera del menu, azione Hide sul foglio cliccato e dismiss. Nessuna modifica ai test preesistenti.
+
+## STD-05, tranche 5
+
+- Nuovo `test/insert-pivot-theme.test.ts`: tre prove montate di cambio ConfigProvider, con darkAlgorithm, per Format Shape e gallery Insert (font, superficie, padding, bordo, stessa forma e avvio Form Control), overlay di trascinamento (colori effettivi dei token, dimensioni e completamento), menu pivot e opzioni (font, superficie, radius, bordo, campo/voce selezionati e dispatch). Nessun test preesistente modificato.
