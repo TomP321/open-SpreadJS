@@ -15,7 +15,9 @@ import { HiddenEmptyCellsBody, SelectDataBody } from './SelectDataDialogs.tsx';
 import { NewTableStyleBody, NewPivotStyleBody } from './TableStyleDialogs.tsx';
 import { FormulaSparklineBody } from './FormulaSparklineDialogs.tsx';
 import { CellTypeSettingBody } from './CellTypeSettingDialogs.tsx';
-import { BarcodeBody, HyperlinkPlaceBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, RangePickButton, SlicerFieldList } from './InsertDialogs.tsx';
+import { BarcodeBody, HyperlinkPlaceBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, SlicerFieldList } from './InsertDialogs.tsx';
+import { RangePickButton } from './RangePickButton.tsx';
+import { RangePickerEditor } from './RangePickerEditor.tsx';
 import { ColorCombo } from './ColorCombo.tsx';
 import { FindOptions, FindOptionsRow, FindResultsSection } from './FindDialog.tsx';
 import { SettingsBody } from './SettingsDialog.tsx';
@@ -119,7 +121,11 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
       if (event.key === 'Enter' && !event.defaultPrevented) {
         const enterTarget = event.target;
         if (enterTarget instanceof HTMLElement
-          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) return;
+          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) {
+          // Migrated standalone range buttons keep the former div's default-Enter behaviour.
+          if (!enterTarget.hasAttribute('data-dialog-default-enter')) return;
+          event.preventDefault();
+        }
         // TASK 152 (kbd battery, enterClosed): the trial's Go To, Go To Special and Remove Duplicates
         // have NO working default button — Enter with the caret on their editors/radios/toolbar cells
         // does nothing (measured false on all three), while every other dialog submits its primary.
@@ -385,26 +391,9 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'ZoomMagnification':
       return <ZoomMagnification designer={ctx.designer} data={data} update={update} />;
     case 'RangePickButton':
-      return <RangePickButton component={component} data={data} ctx={ctx} update={update} />;
+      return <RangePickButton component={component} designer={ctx.designer} update={update} />;
     case 'RangePickerEditor':
-      /* TASK 146 (functions/defineName ctrl "button|New Name - Refer to:"): the trial's
-       * refer-to editor is a range-select — the field plus a picker caret. */
-      return (
-        <span className="gc-range-picker-editor">
-          <input className={`gc-dialog-input${cls}`} type="text" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />
-          {/* TASK 152 (kbd defineName/cfNewRule walks): the trial's RangePickerEditor picker is NOT a
-           * Tab stop (focus goes input → textarea/combo), unlike the Insert Table picker. */}
-          <button type="button" tabIndex={-1} className="gc-range-pick-button" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} onClick={() => {
-            const range = ctx.designer.getWorkbook().getActiveSheet().getSelections?.()?.find(Boolean);
-            if (range) set(`${String.fromCharCode(65 + Math.max(0, range.col))}${Math.max(0, range.row) + 1}:${String.fromCharCode(65 + Math.max(0, range.col + Math.max(1, range.colCount) - 1))}${Math.max(0, range.row + Math.max(1, range.rowCount) - 1)}`);
-          }}>
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1" y="2" width="14" height="12" rx="1" fill="#dfeaf7" stroke="#4f81bd" />
-              <path d="M1 6h14M6 6v8M1 10h5M11 2v12" stroke="#4f81bd" strokeWidth="0.8" />
-            </svg>
-          </button>
-        </span>
-      );
+      return <RangePickerEditor designer={ctx.designer} className={component.className} label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} value={String(value ?? '')} onChange={set} />;
     case 'BarcodeBody':
       return <BarcodeBody data={data} update={update} />;
     case 'MoveChartBody':

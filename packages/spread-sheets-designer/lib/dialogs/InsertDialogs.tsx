@@ -1,6 +1,5 @@
-/* TASK 68 dialog bodies: the small custom controls the trial uses in the
- * Create/camera/sparkline/barcode dialogs (range-picker button), the Barcode
- * dialog (common fields + per-type options), Move Chart and Insert Slicer.
+/* TASK 68 dialog bodies: Barcode (common fields + per-type options),
+ * Move Chart and Insert Slicer.
  * All artwork here is drawn by us (plain SVG paths). */
 import React from 'react';
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect, TrialSpinner } from './custom-widgets.tsx';
@@ -8,46 +7,7 @@ import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { PAPER_ITEMS } from '../page-setup.ts';
 import { definedNames } from '../defined-names.ts';
 import { T } from './t.ts';
-import { resolveText, uiKey } from '../resolve.ts';
-
-/** The trial's range-picker button: captures the current sheet selection into the field. */
-export function RangePickButton({ component, data, ctx, update }: {
-  component: { bindingPath?: string; placeholder?: string; ariaLabel?: string };
-  data: DialogData;
-  ctx: { designer: Designer };
-  update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
-  const pick = (): void => {
-    const sheet = ctx.designer.getWorkbook().getActiveSheet();
-    const range = sheet.getSelections?.()?.find(Boolean);
-    if (!range) return;
-    const name = (col: number): string => {
-      let label = '';
-      for (let n = col; n >= 0; n = Math.floor(n / 26) - 1) label = String.fromCharCode(65 + (n % 26)) + label;
-      return label;
-    };
-    const endCol = range.col + Math.max(0, range.colCount) - 1;
-    const endRow = range.row + Math.max(0, range.rowCount) - 1;
-    const reference = range.row === endRow && range.col === endCol
-      ? `${name(range.col)}${range.row + 1}`
-      : `${name(range.col)}${range.row + 1}:${name(endCol)}${endRow + 1}`;
-    update(component.bindingPath, reference);
-    void data;
-  };
-  // TASK 148 (real-event DOM probe on the trial): the Create Table range editor's button carries
-  // the DIALOG TITLE as its accessible name (`aria-label="Create Table"`); the template passes it
-  // through `placeholder` so only that dialog's picker is named.
-  return (
-    <div role="button" tabIndex={0} className="gc-range-pick-button" title={T('cellRange', 'Cell range')}
-      aria-label={(component.ariaLabel ?? component.placeholder) ? resolveText(String(component.ariaLabel ?? component.placeholder), ctx.designer.resources) || undefined : undefined} onClick={pick}>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <rect x="1" y="2" width="14" height="12" rx="1" fill="#dfeaf7" stroke="#4f81bd" />
-        <path d="M1 6h14M6 6v8M1 10h5M11 2v12" stroke="#4f81bd" strokeWidth="0.8" />
-        <path d="M8 7l5 2-2 .6.9 1.8-.9.5-.9-1.8L8 11z" fill="#202020" stroke="#fff" strokeWidth="0.5" />
-      </svg>
-    </div>
-  );
-}
+import { uiKey } from '../resolve.ts';
 
 /** TASK 149 (probe6-hlink, official): the "Or select a place in this document:" picker of the
  *  hyperlink dialog — group captions plus the sheet list under "Cell Reference" and the defined

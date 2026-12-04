@@ -18,7 +18,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 11: shell DialogHost modeless (Find/Replace e template con modal: false).
   - [!] tranche 12: editor generici TextEditor, TextArea e NumberEditor — ResizeObserver obbligatorio per Input.TextArea antd, non disponibile in jsdom; ripristinata.
   - [x] tranche 13: editor generici TextEditor e NumberEditor (Input antd), esclusa TextArea.
-  - [ ] tranche successive: range picker e altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
+  - [x] tranche 14: RangePickButton e RangePickerEditor (Input/Button Ant Design).
+  - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -211,6 +212,19 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Primo mirato: 5 file / 78 test verdi (task148, task121, task149, task152, task159); dopo revisione della specificità CSS e della verifica comportamentale, task152 22/22 verde. Un solo test B5.2 aggiornato: preserva gli attesi cromatici per i controlli legacy, verifica nel DOM nome/tipo password, focus, valori iniziali, aggiornamento password e numero (12.5 e vuoto → 0). Nessuna modifica ad altri test; ledger, eccezioni e changelog aggiornati.
 - Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti sulle direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 70.20s); `npm run lint` 0; `git diff --check` 0. Nessun server né gate completo; core e altri workspace invariati.
 - STD-04 resta [~]: prossima tranche range picker o altri controlli generici indipendenti; TextArea attende risposta ResizeObserver (richiesta aperta tranche 12). DialogHost passa da 877 a 878 righe; STD-07 non ancora iniziato. Maggiori sorgenti rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
+
+### STD-04 — tranche 14, 2026-12-04 [x]
+
+- Base `9f83e1d`, ramo `align/designer`, working tree pulito. Baseline Designer 125 file / 1106 test; nessuna nuova risposta su ResizeObserver.
+- Perimetro: coppia di controlli dei template RangePickButton e RangePickerEditor, inclusi i riusi diretti del primo nel dialogo Formula Sparkline. Input, Button e Flex Ant Design, icona vettoriale a currentColor. Conservare binding, conversioni del riferimento esistenti, nomi, Tab stop distinti, focus, Enter/Escape, callback e configurazioni; niente cambi agli altri range picker specializzati, API, comandi o tooling. Eliminare i colori e le misure esclusive del vecchio editor composito (Create Table e New Name); mantenere il layout degli altri template.
+- Gli adeguamenti dei test sono limitati ai soli aspetti DOM/visivi B5.2 e registrati nel ledger; gate Designer e lint root sequenziali. TextArea resta sospesa.
+
+- Estratti `RangePickButton` (47 righe), `RangePickerEditor` (27) e il Button condiviso `RangePickerTrigger` (16). La shell composita usa Flex e Input small; icona originale a currentColor, stili di controllo esclusivi rimossi, Flex può restringersi. Rimangono i nomi e i binding, gli aggiornamenti sono gli stessi; il picker autonomo conserva tabIndex 0 e Enter predefinito del dialogo tramite marker, quello composito tabIndex -1. Formula Sparkline usa il nuovo pulsante; non migrati gli altri controlli del body. API, configurazioni dei template, comandi, lifecycle e altri workspace invariati.
+- Decisione di perimetro: non correggere due particolarità preesistenti della conversione/binding dei picker in STD-04. RangePickerEditor calcola la riga finale senza aggiungere 1 (es. selezione B2:C5 → B2:C4); RangePickButton usa `bindingPath` anche quando alcuni template built-in dichiarano solo `target`. Conservate le espressioni originali e registrato il comportamento: un eventuale fix funzionale sarà un task distinto. Nessun nuovo hook o export pubblico.
+- Mirato iniziale: 4 file verdi, 1 fallito (91/92): la nuova asserzione sostitutiva della geometria New Name assumeva erroneamente un end-row one-based (B2:C5 invece di B2:C4). Verificato a fronte del sorgente HEAD: la formula nuova e quella precedente sono identiche, quindi la nuova prova caratterizza B2:C4, non cambia alcun atteso comportamentale preesistente. Retry su task148, task159, task152, task121 e task146: 5 file/92 test verdi. Tre sole prove visuali task148 aggiornate secondo B5.2, tutte le altre asserzioni legacy e tutti gli altri test intatti; ledger, eccezioni e changelog aggiornati.
+
+- Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd, finalize rigenera i tre stylesheet pubblicati); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 89.38s); `npm run lint` 0; `git diff --check` 0. Nessun server né gate d'integrazione, core e altri workspace invariati.
+- STD-04 resta [~]: prossima tranche controlli generici indipendenti (es. Button, checkbox/radio); TextArea attende decisione sul setup ResizeObserver. DialogHost 878 → 867 righe; file maggiori della traccia (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

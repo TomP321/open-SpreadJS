@@ -91,3 +91,15 @@
   immediato (vuoto → 0). Il legacy stile CSS dei campi non è più applicato
   ai due editor; le classi di layout dei template rimangono. TextArea e i
   picker compositi non sono ancora migrati.
+
+- **Changed (STD-04):** i template `RangePickButton` e
+  `RangePickerEditor` usano Button e Input Ant Design, con Flex per
+  l'editor composito; colore, bordo e dimensioni del controllo seguono
+  il tema Ant Design. Prima e dopo, per esempio,
+  `{ type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:' }`
+  e `{ type: 'RangePickButton', bindingPath: 'range', placeholder: 'Pick range' }`
+  conservano la medesima configurazione, binding e azioni nel dialogo.
+  Per automazioni DOM, prima `.gc-range-pick-button`, dopo il pulsante
+  individuato per ruolo e nome accessibile; il picker autonomo resta un
+  Tab stop, quello composito no. Nessuna modifica ai nomi dei template,
+  al contratto pubblico o ai range picker specializzati.

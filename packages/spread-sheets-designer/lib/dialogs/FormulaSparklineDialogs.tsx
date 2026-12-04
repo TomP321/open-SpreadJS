@@ -11,7 +11,7 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { DialogData } from '../designer-api.ts';
 import { SPARK_DIALOG_SPECS, type SparkField } from '../sparkline-dialog-specs.ts';
 import { CustomSelect } from './custom-widgets.tsx';
-import { RangePickButton } from './InsertDialogs.tsx';
+import { RangePickButton } from './RangePickButton.tsx';
 
 interface Props { designer: Designer; data: DialogData; update: (path: string | undefined, value: unknown) => void }
 
@@ -42,7 +42,7 @@ export function FormulaSparklineBody({ designer, data, update }: Props): React.R
           <input id={`gc-spark-${field.key}`} className={`gc-dialog-input gc-formula-sparkline-input${field.kind === 'range' ? ' range-input' : ''}`}
             type="text" value={values[field.key] ?? field.def} onChange={(event) => set(field.key, event.target.value)} aria-label={field.label.replace(/:$/, '')} />
           {field.kind === 'range' && (
-            <RangePickButton component={{ bindingPath: `fields.${field.key}` }} data={data} ctx={{ designer }} update={update} />
+            <RangePickButton component={{ bindingPath: `fields.${field.key}` }} designer={designer} update={update} />
           )}
         </span>
       )}
@@ -56,7 +56,7 @@ export function FormulaSparklineBody({ designer, data, update }: Props): React.R
         <span style={pickIcon}>
           <input id="gc-spark-location" className="gc-dialog-input gc-formula-sparkline-input range-input" type="text"
             value={String(data.locationRange ?? '')} onChange={(event) => update('locationRange', event.target.value)} aria-label="Location Range" />
-          <RangePickButton component={{ bindingPath: 'locationRange' }} data={data} ctx={{ designer }} update={update} />
+          <RangePickButton component={{ bindingPath: 'locationRange' }} designer={designer} update={update} />
         </span>
       </div>
     </div>
