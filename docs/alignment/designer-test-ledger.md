@@ -11,3 +11,13 @@ File: `packages/spread-sheets-designer/test/task128-file-ui.test.ts`. Decisione 
 | single-type kinds show NO File Type combo (trial: only the name row + extension suffix), Cancel (Escape) resolves null | Assenza di select, presenza input, suffissi .ssjson/.csv/.js/.pdf, Escape → null | Assenza di role combobox con stesso nome, query nel portal; stesse altre asserzioni ed evento Escape | Il nuovo controllo è in un portal, non un select nativo. |
 
 Setup dei tre test SaveFileHost: stub locale di `ResizeObserver` (assente in jsdom, necessario per montare Select), rimosso al teardown; unmount esplicito dei due host Excel per evitare portal residui. Nessun test di geometria coinvolto, nessun cambiamento alle asserzioni di comportamento. Le altre 11 prove del file restano intatte.
+
+## STD-04 — tranche 7 (MessageBox)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task130-designer-a11y.test.ts` — dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official) | Lettura del sorgente dei due host, ricerca letterale del ruolo e aria-label, assenza di aria-modal | Montaggio di DialogHost e MessageBoxHost; due elementi role=dialog, nomi accessibili esattamente Settings e Warning (risoluzione di aria-label o aria-labelledby, anche da risorsa) | Decisione 00:55 punto 5: markup antd non è più vincolato alla parità DOM; verificato il contratto accessibile sul DOM reale. |
+| `test/dialog-close-hover.test.ts` — turns the close button red with a white glyph in the light theme | Ricerca della regola condivisa (virgola prima del selettore MessageBox) e tre dichiarazioni colore/radius | Ricerca della stessa regola ora con selettore singolo; medesime tre dichiarazioni | Rimossa solo la parte relativa al controllo migrato; la verifica cromatica del DialogHost legacy rimane identica. |
+| `test/dialog-close-hover.test.ts` — applies to message boxes too and is shipped in the built stylesheet | Presenza selettore hover MessageBox nel CSS sorgente; selettore e rosso nel CSS pubblicato | Montaggio Modal, close raggiungibile per ruolo/nome e callback 0, Escape → 0, OK → 1, focus sul primario e ritorno al trigger; identiche verifiche sul CSS pubblicato per il DialogHost legacy | B5.2: l'hover cromatico della MessageBox è ora gestito da antd. La verifica del controllo passa dal colore al comportamento; le asserzioni sugli stili ancora pubblicati non cambiano. |
+
+Il secondo file passa a jsdom per il montaggio; nessun altro test di entrambi i file modificato. Totale invariato: 12 test.

@@ -9,7 +9,7 @@
  *  - the name box is `role=combobox aria-label="Name Box" aria-expanded aria-autocomplete=list`;
  *  - the fx buttons announce "Cancel Edit" / "Commit Edit" / "Insert Function";
  *  - the formula text box is unnamed and NOT in the Tab order;
- *  - dialogs are role=dialog + aria-label only — the trial has no aria-modal / aria-labelledby.
+ *  - dialogs expose role=dialog and a name matching the title (B5).
  */
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -18,6 +18,9 @@ import { GC } from '@mescius/spread-sheets';
 import { DesignerContext } from '../lib/store.ts';
 import { FormulaBar } from '../lib/app.tsx';
 import { DropdownControl, ComboBoxControl, ColorPickerControl } from '../lib/ribbon/controls.tsx';
+import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
+import { MessageBoxHost } from '../lib/dialogs/MessageBoxHost.tsx';
+import { MessageBoxButtons, MessageBoxIcon } from '../lib/types.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
@@ -137,18 +140,31 @@ describe('TASK 130 formula bar ARIA', () => {
 });
 
 describe('TASK 130 dialog ARIA', () => {
-  it('dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official)', async () => {
-    const { readFile } = await import('node:fs/promises');
-    const path = await import('node:path');
-    const base = path.join(process.cwd(), 'lib', 'dialogs');
-    const dialog = await readFile(path.join(base, 'DialogHost.tsx'), 'utf8');
-    // The rendered attributes are checked behaviourally in the browser probes; here we lock
-    // the source contract so a future edit cannot re-introduce the extra aria-modal.
-    expect(dialog).toContain('role="dialog"');
-    expect(dialog).toContain('aria-label=');
-    expect(dialog).not.toMatch(/aria-modal=\{/);
-    const message = await readFile(path.join(base, 'MessageBoxHost.tsx'), 'utf8');
-    expect(message).toContain('role="dialog"');
-    expect(message).not.toMatch(/aria-modal=\{?/);
+  it('mounted dialog roots expose role=dialog and the title as accessible name', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    const designer = {
+      resources: { ok: 'OK', cancel: 'Cancel', messageTitle: 'Warning' },
+      dialog: { name: 'a11yTest', template: { title: 'Settings', content: [] }, data: {} },
+      messageBox: { title: '${res.messageTitle}', text: 'Check your settings', buttons: MessageBoxButtons.okCancel, icon: MessageBoxIcon.warning, nonce: 1 },
+      closeDialog: () => undefined,
+      closeMessageBox: () => undefined,
+    };
+    try {
+      // The mounted hosts need only the dialog state and closing callbacks from Designer.
+      act(() => root.render(React.createElement(React.Fragment, null,
+        React.createElement(DialogHost, { designer: designer as never }),
+        React.createElement(MessageBoxHost, { designer: designer as never }),
+      )));
+      const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+      expect(dialogs).toHaveLength(2);
+      const names = dialogs.map((dialog) => dialog.getAttribute('aria-label') ??
+        dialog.getAttribute('aria-labelledby')?.split(/\s+/).map((id) => document.getElementById(id)?.textContent).join(' '));
+      expect(names).toEqual(expect.arrayContaining(['Settings', 'Warning']));
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
   });
 });

@@ -33,3 +33,11 @@
   Per automazioni DOM, prima `select[aria-label="File Type:"]` e opzioni native,
   dopo combobox accessibile con nome File Type: e popup di opzioni; aprire il
   popup e selezionare l'opzione tramite ruolo/nome.
+
+- **Changed (STD-04):** le MessageBox del Designer usano Ant Design Modal,
+  Alert e Button, con colori e struttura antd e nome accessibile dal titolo.
+  Prima e dopo l'API resta
+  `designer.showMessageBox(text, title, MessageBoxIcon.warning, onResult, onCancel, MessageBoxButtons.yesNoCancel)`;
+  i risultati dei pulsanti, i callback, Escape e chiusura restano invariati.
+  Per automazioni DOM: prima selettori CSS interni `.gc-designer-messagebox .gc-dialog-button`
+  e `.gc-dialog-close`, dopo dialogo per ruolo/nome e pulsanti per nome accessibile.

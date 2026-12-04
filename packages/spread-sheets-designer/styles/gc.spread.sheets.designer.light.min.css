@@ -566,7 +566,7 @@
 .gc-designer-backstage-info-text { font-size: 14px; line-height: 22px; }
 
 /* Dialogs ---------------------------------------------------------------- */
-.gc-designer-dialog-overlay, .gc-designer-messagebox-overlay {
+.gc-designer-dialog-overlay {
   position: absolute; inset: 0; z-index: 11000; background: rgba(240, 240, 240, .3); /* nested (sheet) overlay keeps rgba; see the :empty rule at the end of this file for the sibling overlay */ display: flex;
   align-items: flex-start; justify-content: center;
 }
@@ -659,16 +659,6 @@
 .gc-find-result-row { display: grid; grid-template-columns: 80px 100px 70px 1fr; height: 24px; line-height: 24px; padding: 0 6px; }
 .gc-find-result-row:nth-child(odd) { background: #fafafa; }
 .gc-find-button { min-width: 90px; }
-
-/* Message boxes ---------------------------------------------------------- */
-.gc-designer-messagebox { width: 460px; min-height: 180px; margin-top: 240px; }
-.gc-messagebox-header { display: flex; align-items: center; gap: 12px; padding: 16px 18px 8px; }
-.gc-messagebox-icon { width: 28px; height: 28px; border-radius: 50%; background: #0078d4; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; } /* TASK 108: the trial's info icon is blue, not green */
-.gc-messagebox-icon-2 { background: #d88b00; }
-.gc-messagebox-icon-triangle { background: transparent; } /* TASK 108: SVG triangle instead of the circle */
-.gc-messagebox-icon-3 { background: #c42b1c; }
-.gc-messagebox-title { font-size: 15px; font-weight: 600; flex: 1 1 auto; }
-.gc-messagebox-text { padding: 8px 58px 16px; font-size: 13px; line-height: 20px; white-space: pre-wrap; flex: 1 1 auto; }
 
 /* Toolbar mode ----------------------------------------------------------- */
 .gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid #e1e1e1; flex: 0 0 auto; }
@@ -3448,11 +3438,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * two-class template rules, dynamic inline styles (cell-style previews, selected font colours)
  * still win over this rule because they are inline. */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog,
-.gc-designer-container[data-theme="dark"] .gc-messagebox,
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog *,
-.gc-designer-container[data-theme="dark"] .gc-messagebox * { color: var(--sjs-color-foreground); }
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay,
-.gc-designer-container[data-theme="dark"] .gc-designer-messagebox-overlay { background: rgba(20, 20, 20, .3); } /* nested overlay keeps rgba; sibling overlay (TASK 148) gets opaque colour + opacity .3 at the end of this file */
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog * { color: var(--sjs-color-foreground); }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay { background: rgba(20, 20, 20, .3); } /* nested overlay keeps rgba; sibling overlay (TASK 148) gets opaque colour + opacity .3 at the end of this file */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; } /* TASK 148: the trial's close BUTTON computes color #000 in both themes; the light glyph in dark mode comes from the SVG stroke below. */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-input, .gc-designer-container[data-theme="dark"] .gc-dialog-select { border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
@@ -3869,21 +3856,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview-canvas { background: #fff; }
 
 /* TASK 108 */
-/* Message boxes (official probe): a small card, title centered at the top with the X close,
-   the icon beside the message text, and the buttons centered in the footer. */
-.gc-designer-messagebox {
-  margin: auto; width: 340px; min-height: 156px;
-  background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke);
-  box-shadow: var(--sjs-shadow-8); border-radius: 8px;
-  display: flex; flex-direction: column; font-size: 12px;
-}
-.gc-designer-messagebox-overlay { align-items: center; }
-.gc-messagebox-header { height: 48px; align-items: flex-start; justify-content: center; position: relative; padding: 10px 18px 8px; }
-.gc-messagebox-header .gc-messagebox-title { font-size: 14.5px; font-weight: 400; line-height: 18px; flex: 0 1 auto; }
-.gc-messagebox-body { flex: 1 1 auto; display: flex; align-items: flex-start; gap: 14px; padding: 4px 20px 10px; min-height: 0; }
-.gc-messagebox-body .gc-messagebox-icon { flex: 0 0 auto; margin-top: 1px; }
-.gc-messagebox-body .gc-messagebox-text { flex: 1 1 auto; padding: 0; }
-.gc-designer-messagebox .gc-dialog-footer { flex: 0 0 auto; justify-content: center; padding: 0 12px 16px; }
 .gc-remove-duplicates .gc-rd-buttons { display: flex; border: 1px solid #d1d1d1; border-radius: 4px; padding: 0 6px; gap: 8px; width: auto; }
 .gc-remove-duplicates .gc-rd-header-spacer { flex: 0 0 12px; }
 .gc-remove-duplicates .gc-rd-buttons .gc-dialog-checkbox { flex: 0 0 auto; min-height: 0; }
@@ -4020,7 +3992,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-dialog-secondary:focus-visible,
 .gc-dialog-tab:focus-visible,
 .gc-dialog-close:focus-visible,
-.gc-messagebox .gc-dialog-close:focus-visible,
 .gc-custom-select-field:focus-visible {
   outline: none;
 }
@@ -4215,8 +4186,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * Data Validation all turn the 35x34 close button RED rgb(255,0,0) with a WHITE glyph and a 0 8px 0 0 corner on hover).
  * Ours went light grey, and in Format Cells not at all (its own background rule out-ranked the generic hover). Light theme only:
  * the dark-theme hover was not measured. */
-.gc-designer-container:not([data-theme="dark"]) .gc-designer-dialog .gc-dialog-close:hover,
-.gc-designer-container:not([data-theme="dark"]) .gc-messagebox .gc-dialog-close:hover {
+.gc-designer-container:not([data-theme="dark"]) .gc-designer-dialog .gc-dialog-close:hover {
   background: #ff0000;
   color: #ffffff;
   border-radius: 0 8px 0 0;
@@ -4377,7 +4347,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog .gc-dialog-footer .gc-dialog-button { display: inline-flex; align-items: center; white-space: nowrap; }
 .gc-designer-dialog .gc-dialog-footer .gc-dialog-button > .gc-dialog-button-text { padding: 0 1em; }
 /* TASK 148: the overlay is a plain viewport-fixed blocker (trial: position fixed, no close on outside click). */
-.gc-designer-dialog-overlay, .gc-designer-messagebox-overlay { position: fixed !important; inset: 0 !important; }
+.gc-designer-dialog-overlay { position: fixed !important; inset: 0 !important; }
 /* TASK 148: with `height` fixed and the dialog centered, the legacy per-template `min-height` only adds noise. */
 .gc-designer-dialog { min-height: 0 !important; }
 /* TASK 148 geometry pass (all values = trial measurements at 1400x900 and 1920x1080): */
@@ -4499,8 +4469,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* TASK 148 round 3: the tabs are non-focusable divs now (the trial's are un-tabbable spans);
  * without the button UA rules the caption needs flex centring. */
 .gc-designer-dialog .gc-dialog-tab { display: inline-flex; align-items: center; }
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close svg path,
-.gc-designer-container[data-theme="dark"] .gc-messagebox .gc-dialog-close svg path { stroke: #d6d6d6; }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close svg path { stroke: #d6d6d6; }
 /* Combos and range buttons (measured both themes): the combo FIELD keeps the arrow cursor
  * (`cursor: auto`), the 19x22 dropdown button is the pointer; trial list rows are not pointer either. */
 .gc-custom-select-field { cursor: auto; }
@@ -4964,10 +4933,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  *     white/dark double box-shadow; the No Color button is transparent, 11px, cursor pointer. */
 /* Dark close button: red hover/pressed with white glyph (measured every dialog, dark theme). */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close:hover,
-.gc-designer-container[data-theme="dark"] .gc-messagebox .gc-dialog-close:hover,
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close:hover { background: #ff0000; color: #ffffff; border-radius: 0 8px 0 0; }
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close:hover svg path,
-.gc-designer-container[data-theme="dark"] .gc-messagebox .gc-dialog-close:hover svg path { stroke: #ffffff; stroke-width: 1.6; }
+.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close:hover svg path { stroke: #ffffff; stroke-width: 1.6; }
 /* Native radios inside dialogs compute #000 even in dark (trial); keep the ring/dot visuals (4651/4652). */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button { color: #000; }
 /* Hover/pressed stroke on text fields, password fields and secondary buttons (both themes).
