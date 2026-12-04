@@ -40,6 +40,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con un gruppo coerente del perimetro ancora da fare (ad esempio data e tablesheet). Nessuna nuova richiesta al supervisore.
 
+- [x] 3 – TableSheet: modello del foglio, panel e rendering (`tablesheet/index.ts`, `tablesheet/panel.ts`, `tablesheet/rendering.ts`, 1.787 righe; cartella 1.832). Estrarre opzioni, serializzazione, gestione di filtri e raggruppamenti, costruzione e gestione del panel, passaggi di disegno. Conservare i punti di import, i membri delle classi e i cicli caldi senza allocazioni/indirezioni per cella; nessuna modifica ai test o alle API. Baseline: tranche 2 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: 3 moduli originari da 834/684/269 a 519/231/30 righe, 30 moduli interni estratti (33 sorgenti toccati); cartella da 1.832 a 2.152 righe. Separati default e tipi, condizioni di filtro, binding, template, serializzazione, visibilità ed espansione dei gruppi, ordinamento; scheletro e layout del panel, mini-workbook, drag, gruppi ed editor riepiloghi; disegno di tab band, intestazioni di colonna/riga e outline. Entrambe le classi restano nei propri punti di import con stato privato, deleghe e flussi residui (eccezioni motivate). Tutti i nuovi moduli ≤100 righe.
+  - Evidenza AST prima/dopo rispetto a HEAD iniziale: export identici per nome (6 da index, 1 da panel, 2 da rendering); firme, dichiarazioni dei campi e ordine dei membri di TableSheet (100) e TableSheetPanel (49) identici. I due adattatori di stato sono commentati e restituiscono il ricevitore originale; i cicli di rendering sono stati spostati interi, senza introdurre chiamate o allocazioni per cella. Nessuna modifica al barrel pubblico, ai test, alle configurazioni o ad altri pacchetti; nessuna voce di changelog (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante l'estrazione aggiunta all'interfaccia interna la firma già esistente di `_hasOutlineColumn`).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con data (o gruppo coerente di file P–Z ancora da fare). Nessuna richiesta nuova al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -68,9 +83,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-shifts.ts` | 868 | da fare |
 | `sheet-state.ts` | 404 | da fare |
 | `structures.ts` | 654 | da fare |
-| `tablesheet/index.ts` | 834 | da fare |
-| `tablesheet/panel.ts` | 684 | da fare |
-| `tablesheet/rendering.ts` | 269 | da fare |
+| `tablesheet/index.ts` | 519 | eccezione motivata |
+| `tablesheet/panel.ts` | 231 | eccezione motivata |
+| `tablesheet/rendering.ts` | 30 | diviso |
 | `threaded-comments.ts` | 658 | da fare |
 | `touch.ts` | 402 | da fare |
 | `transactions.ts` | 158 | da fare |
