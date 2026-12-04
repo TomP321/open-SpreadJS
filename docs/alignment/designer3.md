@@ -267,4 +267,3 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 - STD-04: rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
 
-STATO: TRACCIA COMPLETATA
