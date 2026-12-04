@@ -148,3 +148,8 @@
 ## STD-06, tranche 4
 
 - Nuovo `test/ribbon-lifecycle.test.ts`: tre prove montate in StrictMode verificano clamp dopo mount e cambio anchor, stack parent/child con unico listener Escape, pressione sull'owner e marker di toggle, cleanup al detach; comparsa dei tab contestuali, priorità Chart Design, mantenimento della scelta manuale, riattivazione solo alla ricomparsa e fallback Shape Format/Home senza attivare Sparkline. Nessun test preesistente modificato.
+
+
+## STD-06, tranche 5 (risposta supervisore 16:00)
+
+- Nuovo `test/ribbon-width-lifecycle.test.ts`: due prove montate della sottoscrizione di useRibbonWidth. In StrictMode verifica larghezza dell'host, aggiornamento da ResizeObserver, fallback a innerWidth e aggiornamento da window.resize, sostituzione host/observer, cleanup al detach e corrispondenza dei listener aggiunti/rimossi; senza ResizeObserver verifica che resize continui ad aggiornare la larghezza. Nessuna modifica ai test preesistenti.

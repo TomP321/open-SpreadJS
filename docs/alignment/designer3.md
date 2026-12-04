@@ -272,7 +272,7 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 - STD-05 — **risolta** (risposta supervisore 12:50, assegnato alla traccia designer): il catalogo condiviso `lib/icons.tsx` (traccia designer) conserva colori semantici dei pittogrammi File. Le loro dimensioni sono ora tokenizzate e Back segue il colore del testo. Valutare nel proprio perimetro quali glifi semantici debbano diventare monocromatici da token, senza cambiare preview/dati workbook.
 
-- STD-06 — da coordinare: `lib/app-helpers.ts` (fuori perimetro delle superfici assegnate) contiene ancora `useRibbonWidth` con un effect per ResizeObserver/resize, usato da ClassicPanel. Convertirlo nella traccia proprietaria o integrare una sottoscrizione con useSyncExternalStore; mantenere soglie di collasso e fallback viewport. Nessun intervento su quel file in designer3.
+- STD-06 — **risolta** (risposta supervisore 16:00, applicata nella tranche 5): assegnata la sola funzione `useRibbonWidth` di `lib/app-helpers.ts` e i relativi import. Sottoscrizione con useSyncExternalStore, mantenendo soglie di collasso e fallback viewport; resto del file invariato.
 
 ## STD-05 [x] — tema del consumer
 
@@ -411,6 +411,17 @@ Rimuovere i tre effect residui: chiusura dei popup via pointerdown capture/Escap
 - Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (172,08 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 544, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 322, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. Nuovo hook 39 righe.
 - STD-06 concluso per il perimetro designer3. Prossima sessione: STD-08 (una famiglia coerente di componenti; FC, context e rimozione prop drilling nei limiti del perimetro).
+
+### Tranche 5 — sottoscrizione larghezza ribbon (risposta supervisore 16:00) [x] (2026-12-04)
+
+Riaperto STD-06 per la sola funzione `useRibbonWidth` di `lib/app-helpers.ts`, assegnata esplicitamente alla traccia dalla risposta delle 16:00 e ancora con useEffect. Sostituire la sottoscrizione a ResizeObserver e window.resize con useSyncExternalStore, mantenendo lettura host.clientWidth, fallback viewport/1440, soglie di collasso e cleanup React 18/19. Non modificare il resto del file. Nuova prova montata in StrictMode; test preesistenti intatti. Baseline 179 file / 1359 test. CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline secondo risposta 12:50. STD-09 riprenderà dalla tranche 3 nella sessione successiva.
+
+**Esito:** sostituiti useState/useEffect con useSyncExternalStore e callback stabili per lettura e sottoscrizione. ResizeObserver sullo stesso host, listener resize della finestra e relativo cleanup; fallback a innerWidth e 1440 invariati, nessuna modifica al renderer o alle soglie di ClassicPanel. Il resto di app-helpers.ts non è stato toccato. Verifica statica: zero useEffect/useLayoutEffect nelle superfici assegnate, incluso l'helper. Nessuna eccezione nuova, nessun cambio API e nessuna voce changelog.
+
+- Verifica mirata: 1 file / 2 test verdi (StrictMode, variazioni larghezza host e viewport, cambio host, cleanup, fallback senza ResizeObserver). Suite completa: 180 file / 1361 test passati (prima 179 / 1359, +2 prove); nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (170,49 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline secondo risposta 12:50; nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 2895 (condiviso), context-menu-registry-data.ts 144 (catalogo), ribbon/shell/CommandControl.tsx 119 (eccezione), ribbon/label-resources.ts 107 (dati), command-palette.tsx 99, ribbon/page-controls/margins-painter.ts 98. app-helpers.ts 332 righe: assegnata solo la funzione di 19 righe, divisione integrale fuori perimetro.
+- STD-06 definitivamente concluso nel perimetro assegnato; richiesta al supervisore risolta. Nella prossima sessione riprendere STD-09 dalla tranche 3, con nuova baseline 180 file / 1361 test.
 
 ## STD-08 [x] — context, hook e componenti
 

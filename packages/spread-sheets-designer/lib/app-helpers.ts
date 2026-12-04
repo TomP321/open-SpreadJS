@@ -4,7 +4,7 @@
  * every UI module resolves `Designer` to the structural `DesignerApi` so no
  * component module imports the class file.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { useDesigner } from './store.ts';
 import type { DesignerApi as Designer } from './designer-api.ts';
 import type { ICommand, IRibbonPanel } from './types.ts';
@@ -285,18 +285,23 @@ export function currentRibbon(d: Designer): { panels: IRibbonPanel[]; ribbonHeig
 }
 
 export function useRibbonWidth(): number {
-  const d = useDesigner();
-  const read = (): number => (typeof d.host.clientWidth === 'number' && d.host.clientWidth > 0 ? d.host.clientWidth : (typeof window !== 'undefined' ? window.innerWidth : 1440));
-  const [width, setWidth] = useState(read);
-  useEffect(() => {
-    const update = (): void => setWidth(read());
-    update();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
-    observer?.observe(d.host);
-    window.addEventListener('resize', update);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', update); };
-  }, [d]);
-  return width;
+  const designer = useDesigner();
+  const readWidth = useCallback((): number => {
+    const hostWidth = designer.host.clientWidth;
+    if (typeof hostWidth === 'number' && hostWidth > 0) return hostWidth;
+    return typeof window !== 'undefined' ? window.innerWidth : 1440;
+  }, [designer]);
+  const subscribe = useCallback((notify: () => void) => {
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(notify) : null;
+    const resizeWindow = typeof window !== 'undefined' ? window : null;
+    observer?.observe(designer.host);
+    resizeWindow?.addEventListener('resize', notify);
+    return () => {
+      observer?.disconnect();
+      resizeWindow?.removeEventListener('resize', notify);
+    };
+  }, [designer]);
+  return useSyncExternalStore(subscribe, readWidth, readWidth);
 }
 
 /**
