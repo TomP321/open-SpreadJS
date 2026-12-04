@@ -35,7 +35,10 @@ export const pivotDisplayOptionsMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotDisplayOptionsApi {
+  /** Reads or stores the include-empty-items flag. @remarks Metadata only; layout does not consult this flag. */
   showNoData(cacheFieldName: string, isShow: boolean): boolean;
+  /** Reads or places the value field grouping on an axis at a zero-based index and relayouts. */
   dataPosition(positionType?: DataPosition, positionIndex?: number, display?: boolean): IDataPosition | void;
+  /** Reads or updates the collapsed state of a named field item; setting it relayouts. */
   collapse(fieldName: string, item: string, isCollapse?: boolean): boolean | void;
 }

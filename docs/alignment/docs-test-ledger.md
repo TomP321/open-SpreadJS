@@ -96,3 +96,8 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/tablesheet-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc qualificati, disambiguazione di Sheets.RowColumnStates da GC.Data.RowColumnStates, confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/tablesheet-enums.test.ts` (3 test): gruppo e variazione di larghezza dell'header tramite GroupOutlinePosition, conservazione del descrittore GroupSort; confronto bit active/dirty e hover non gestito; valori pubblici ActionType, GroupLayoutMode, ShowSourceOptions e GroupSort. Le asserzioni sui codici non implicano supporto delle modalità non implementate.
+
+## STD-11 / tranche 18
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/pivot-class-contract-docs.test.ts` (1 test): innesto dei 10 JSDoc qualificati, inclusa la classe nel namespace unito PivotTable; esclusione del nome omonimo nel namespace GC.Pivot, confronto AST senza commenti. Le dieci classi sono già esercitate dai test comportamentali indicati nel registro.

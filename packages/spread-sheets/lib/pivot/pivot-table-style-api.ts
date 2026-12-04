@@ -18,6 +18,8 @@ export const pivotStyleApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotStyleApiApi {
+  /** Resolves the theme slot for the area as a worksheet style; does not read back custom area overrides. */
   getStyle(pivotArea: IPivotArea): Style | undefined;
+  /** Appends a style override for matching cells and rewrites the report. */
   setStyle(pivotArea: IPivotArea, style: Style): void;
 }

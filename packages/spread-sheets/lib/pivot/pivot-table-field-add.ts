@@ -42,5 +42,6 @@ export const pivotFieldAddMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotFieldAddApi {
+  /** Places a source field in an area at a zero-based index; omitted or negative index appends. The value area allows repeated source fields. */
   add(sourceName: string, displayName: string, area: number, subtotal?: SubtotalType, index?: number): void;
 }

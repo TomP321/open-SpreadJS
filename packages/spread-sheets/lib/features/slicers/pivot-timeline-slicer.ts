@@ -13,7 +13,13 @@ import { timelineToJson, timelineFromListJson } from './pivot-timeline-json.ts';
 
 import { TimelineLevel, initTimelineDefaults } from './pivot-timeline-defaults.ts';
 
-/** Pivot timeline: a date-range slicer drawn as a scrollable block timeline. */
+/**
+ * Scrollable date-range filter for a pivot source field, with year, quarter,
+ * month and day buckets. Create it through the worksheet's slicer collection
+ * with the timeline slicer kind to bind its data.
+ * @remarks Pivot-region style and stripe settings are stored but do not drive
+ * timeline rendering; use the timeline's style method for appearance.
+ */
 export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   timelineData: PivotTimelineData | null = null;
   /** Selection bounds as timestamps; null = everything selected. */
@@ -60,6 +66,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     this.initExtent();
   }
 
+  /** Refreshes date bounds, initializes an unset selection and reapplies the current selection. */
   override refresh(): void {
     this.timelineData?.refresh();
     this.initExtent();
@@ -67,6 +74,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     this._sheet?._view()?.schedule();
   }
 
+  /** Reads or changes the bucket granularity; unsupported codes leave it unchanged. */
   level(value?: number): unknown {
     if (value === undefined) return Number(this.customProps.level ?? TimelineLevel.months);
     const level = Number(value);
@@ -77,6 +85,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     return this;
   }
 
+  /** Gets or sets the leftmost displayed date; undefined until explicitly set. */
   scrollPosition(value?: Date): unknown {
     // The trial reports `undefined` until a scroll position has been set.
     if (value === undefined) return this._scrollSet === null ? undefined : new Date(this._scrollSet);

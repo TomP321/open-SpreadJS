@@ -25,6 +25,7 @@ export const pivotAppearanceMethods = {
 } satisfies ThisType<PivotTableState>;
 export interface PivotAppearanceApi {
   layoutType(type?: PivotTableLayoutType): PivotTableLayoutType;
+  /** Reads the current theme or applies a registered name or theme; unresolved names are ignored. */
   theme(theme?: string | PivotTableTheme): void | PivotTableTheme;
   getThemeName(): string | undefined;
 }

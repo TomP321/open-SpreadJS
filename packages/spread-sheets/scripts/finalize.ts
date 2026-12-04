@@ -16,12 +16,13 @@ import { domControlsContractDocs } from './dom-controls-contract-docs.ts';
 import { slicerContractDocs } from './slicer-contract-docs.ts';
 import { dataContractDocs } from './data-contract-docs.ts';
 import { tableSheetContractDocs } from './tablesheet-contract-docs.ts';
+import { pivotClassContractDocs } from './pivot-class-contract-docs.ts';
 
 // Vite's single-entry declaration bundling uses package.json's types path.
 for (const ext of ['d.ts', 'd.cts']) {
   fs.renameSync(`dist/gc.spread.sheets.${ext}`, `dist/gc.spread.sheets.internals.${ext}`);
 }
-const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs()]));
+const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs()]));
 // Only `productInfo` is declared beyond the vendor contract (it is measured on the trial
 // runtime). The barcode layer's `_registerBarcodeFunctions` hook is deliberately undeclared
 // and non-enumerable so the public surface equals the d.ts (TASK 73).

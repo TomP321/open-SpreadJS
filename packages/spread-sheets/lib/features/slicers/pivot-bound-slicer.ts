@@ -23,10 +23,12 @@ export abstract class PivotBoundSlicer extends Slicer {
     return pivotConnectionTargets(this);
   }
 
+  /** Connects an existing pivot by name and applies the current selection; throws if it is not found. */
   connectPivotTable(ptName: string): void {
     connectPivotSlicer(this, ptName);
   }
 
+  /** Stops future selection updates without clearing the report’s current filter. */
   disconnectPivotTable(ptName: string): void {
     disconnectPivotSlicer(this, ptName);
   }
@@ -97,34 +99,63 @@ export abstract class PivotBoundSlicer extends Slicer {
     return this;
   }
 
+  /** Reads or stores a region style; not applied to slicer rendering. */
   blankRowStyle(value?: unknown): unknown { return this.pivotStyle('blankRowStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   columnSubheading1Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading1Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   columnSubheading2Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading2Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   columnSubheading3Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading3Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   firstColumnStyle(value?: unknown): unknown { return this.pivotStyle('firstColumnStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   firstHeaderCellStyle(value?: unknown): unknown { return this.pivotStyle('firstHeaderCellStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   firstRowStripeStyle(value?: unknown): unknown { return this.pivotStyle('firstRowStripeStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   firstColumnStripeStyle(value?: unknown): unknown { return this.pivotStyle('firstColumnStripeStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   grandTotalColumnStyle(value?: unknown): unknown { return this.pivotStyle('grandTotalColumnStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   grandTotalRowStyle(value?: unknown): unknown { return this.pivotStyle('grandTotalRowStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   headerRowStyle(value?: unknown): unknown { return this.pivotStyle('headerRowStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   reportFilterLabelsStyle(value?: unknown): unknown { return this.pivotStyle('reportFilterLabelsStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   reportFilterValuesStyle(value?: unknown): unknown { return this.pivotStyle('reportFilterValuesStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   rowSubheading1Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading1Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   rowSubheading2Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading2Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   rowSubheading3Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading3Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   secondColumnStripeStyle(value?: unknown): unknown { return this.pivotStyle('secondColumnStripeStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   secondRowStripeStyle(value?: unknown): unknown { return this.pivotStyle('secondRowStripeStyle', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalColumn1Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn1Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalColumn2Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn2Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalColumn3Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn3Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalRow1Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow1Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalRow2Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow2Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   subtotalRow3Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow3Style', value); }
+  /** Reads or stores a region style; not applied to slicer rendering. */
   wholeTableStyle(value?: unknown): unknown { return this.pivotStyle('wholeTableStyle', value); }
+  /** Reads or stores a stripe size; not applied to slicer rendering. */
   firstColumnStripSize(value?: number): unknown { return this.stripSize('firstColumnStripSize', value); }
+  /** Reads or stores a stripe size; not applied to slicer rendering. */
   firstRowStripSize(value?: number): unknown { return this.stripSize('firstRowStripSize', value); }
+  /** Reads or stores a stripe size; not applied to slicer rendering. */
   secondColumnStripSize(value?: number): unknown { return this.stripSize('secondColumnStripSize', value); }
+  /** Reads or stores a stripe size; not applied to slicer rendering. */
   secondRowStripSize(value?: number): unknown { return this.stripSize('secondRowStripSize', value); }
 
   protected connectionToJson(json: JsonRecord): JsonRecord {

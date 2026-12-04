@@ -207,6 +207,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 18 — core: le 10 classi Pivot (tabella, manager, viste, pannello, temi/stili e slicer pivot/timeline). JSDoc originali, coordinate, lifecycle, effetti sul foglio e limiti effettivi; innesto nel contratto e inventario test. I 26 enum Pivot restano per una tranche dedicata. Baseline: core 287 file/6.822 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 10 classi B11 documentate, 26 moduli di libreria modificati soltanto nei commenti. Precisati coordinate, aggiornamento delle celle, lifecycle, configurazioni delle viste e limiti effettivi di filtri, calcoli, stili e connessioni. JSDoc pubblicati nelle dichiarazioni ESM/CJS (256 ciascuna), confronto AST identico. Un nuovo test documentale; le dieci classi erano già coperte da test comportamentali. Nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 287 file/6.822 test → 288 file/6.823 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry di gate falliti, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: pivot/manager.ts (108 righe, prima 97).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -496,6 +508,17 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.GroupSort` | `tablesheet-enums.test.ts` (codici e conservazione del descrittore, non ordinamento per modalità) |
 | `GC.Spread.Sheets.RowColumnStates` | `tablesheet-enums.test.ts` (bit attivo/dirty e hover non supportato) |
 
+| `GC.Spread.Pivot.PivotTable` | `pivot.test.ts`, `task102-pivot.test.ts`, `task116-pivot-core.test.ts`, `pivot42.test.ts` (layout, aggregazione, cache, filtri, calcoli e raggruppamenti) |
+| `GC.Spread.Pivot.PivotTable.PivotTableViewManager` | `task102-pivot.test.ts`, `pivot42.test.ts` (save/add/get/remove/apply, ripristino configurazione) |
+| `GC.Spread.Sheets.PivotTableManager` | `task102-pivot.test.ts`, `pivot.test.ts` (add/get/find/remove, customList, aree) |
+| `GC.Spread.Pivot.PivotPanel` | `pivot42-panel.test.ts`, `task102-pivot.test.ts` (campi, sezioni, defer, lookup, lifecycle) |
+| `GC.Spread.Pivot.PivotTableStyle` | `pivot.test.ts`, `task102-pivot.test.ts` (font e JSON) |
+| `GC.Spread.Pivot.PivotTableTheme` | `task102-pivot.test.ts`, `pivot.test.ts` (slot, dimensioni, JSON e applicazione) |
+| `GC.Spread.Pivot.PivotTableThemes` | `task102-pivot.test.ts`, `pivot.test.ts` (85 temi, contenuto e lookup) |
+| `GC.Spread.Pivot.CustomPivotTableThemeManager` | `task102-pivot.test.ts`, `pivot.test.ts` (registrazione, lookup, rimozione e update) |
+| `GC.Spread.Pivot.PivotTableItemSlicer` | `pivot42-slicer.test.ts`, `task102-pivot-slicers.test.ts` (binding, filtri, connessioni, stile e JSON) |
+| `GC.Spread.Pivot.PivotTableTimelineSlicer` | `pivot42-slicer.test.ts`, `task102-pivot-slicers.test.ts` (selezioni date, connessioni, livelli, scroll, stile e JSON) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -530,6 +553,8 @@ Tranche 16: `scripts/data-contract-docs.ts` aggiunge 6 nomi qualificati, coprend
 
 Tranche 17: `scripts/tablesheet-contract-docs.ts` aggiunge 9 nomi qualificati, completando il namespace TableSheet e distinguendo RowColumnStates da GC.Data. Le dichiarazioni ESM/CJS contengono 246 JSDoc ciascuna: confronto AST identico al contratto privo di commenti inclusi extras e named export. I 4 moduli di libreria hanno AST identico a HEAD precedente.
 
+
+Tranche 18: `scripts/pivot-class-contract-docs.ts` aggiunge 10 nomi qualificati, incluso il namespace unito PivotTable.PivotTableViewManager. Le dichiarazioni ESM/CJS contengono 256 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. I 26 moduli di libreria hanno AST identico a HEAD precedente. I 26 enum GC.Pivot e GC.Spread.Pivot restano da documentare.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

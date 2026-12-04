@@ -27,7 +27,7 @@ export const pivotCalcItemApiMethods = {
     this._buildCache();
     this._apply();
   },
-  /** The trial keeps the stored priority on update (verified v19.2.5). */
+  /** Updates the formula of an existing item; the priority argument is not applied. */
   updateCalcItem(sourceName: string, calcItemName: string, formula: string, priority?: number): void {
     const model = this.fieldFor(sourceName);
     const existing = model?.calcItems?.get(calcItemName);
@@ -38,9 +38,10 @@ export const pivotCalcItemApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotCalcItemApiApi {
+  /** Registers a calculated item for an existing field; an existing item name is not replaced. */
   addCalcItem(sourceName: string, calcItemName: string, formula: string): void;
   getCalcItems(sourceName?: string): ICalcItemInfo[];
   removeCalcItem(sourceName: string, calcItemName: string): void;
-  /** The trial keeps the stored priority on update (verified v19.2.5). */
+  /** Updates the formula of an existing item; the priority argument is not applied. */
   updateCalcItem(sourceName: string, calcItemName: string, formula: string, priority?: number): void;
 }
