@@ -84,3 +84,12 @@ Nessun altro test modificato; il test sorgente sui tipi dei template Create Tabl
 | `test/task148-dialog-frame.test.ts` — New Name: 72px label column, bound Refer-to editor, 96px Comment (beats the generic 120px textarea min-height) | Asserzioni di layout della label, binding/interazioni Refer-to, regex CSS altezza Comment 96px | Test rinominato «New Name: 72px label column, bound Refer-to and multiline Comment editors»: invariati label e Refer-to; campo multilinea individuato per nome accessibile, valore iniziale, Tab stop, focus, modifica su due righe e binding, Enter non chiude, Escape annulla | B5.2: altezza/misure del vecchio textarea sostituite da verifiche d'interazione con Ant Design. |
 
 Setup ambiente `test/setup-env.ts` registrato in `vitest.config.ts` (decisione 02:35 punto 7): aggiunge solo ResizeObserver quando assente in jsdom. Nessun'altra asserzione o fixture modificata.
+
+## STD-04 — tranche 16 (CheckBox e Button generici)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — template / Go To Special / Page Setup check-box rows carry the trial tabindex 0 wrapper (walk hits them) | Nel template Protect Sheet, selettore `.gc-custom-checkbox` del wrapper, attributo tabindex=0 | Nel medesimo template, checkbox per ruolo e nome "Select locked cells", tabIndex=0 e focus iniziale; click e Enter aggiornano checked e binding, Enter non conferma | B5.2: il Tab stop ora è sull'input nativo anziché sul wrapper. Il comportamento della tastiera resta coperto, con verifica aggiuntiva del binding. |
+| `test/task121-keyboard.test.ts` — Space toggles a check box without submitting the dialog | Selettore `[role=checkbox]` e stato `aria-checked` false → true su Space | Checkbox nativo per tipo e nome "X", proprietà checked false → true su Space; stessa asserzione di mancata conferma | B5.2: Ant Design usa il ruolo e lo stato impliciti dell’input nativo; sequenza e attesi comportamentali invariati. |
+
+Gli altri test restano intatti.

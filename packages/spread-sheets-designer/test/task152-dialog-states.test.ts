@@ -82,10 +82,20 @@ describe('trial radio groups: one native group per option set (battery kbd walks
     expect(inputs[0]!.name).toBe(inputs[1]!.name);
     expect(inputs[0]!.tabIndex).toBe(0);
   });
-  it('template / Go To Special / Page Setup check-box rows carry the trial tabindex 0 wrapper (walk hits them)', () => {
-    mount(fakeDesigner({ templateName: 'protectSheetDialogTemplate', title: 'P', modal: true, content: [{ type: 'CheckBox', bindingPath: 'lock', text: 'Select locked cells' }], buttons: [] }, {}, 'protectSheetDialogTemplate'));
-    const wrap = host.querySelector('.gc-custom-checkbox')!;
-    expect(wrap.getAttribute('tabindex')).toBe('0');
+  it('template checkbox has one tab stop, an accessible name and a bound value', () => {
+    const designer = fakeDesigner({ templateName: 'protectSheetDialogTemplate', title: 'P', modal: true, content: [{ type: 'CheckBox', bindingPath: 'lock', text: 'Select locked cells' }], buttons: [] }, { lock: false }, 'protectSheetDialogTemplate');
+    mount(designer);
+    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Select locked cells"]')!;
+    expect(checkbox.tabIndex).toBe(0);
+    expect(document.activeElement).toBe(checkbox);
+    expect(checkbox.checked).toBe(false);
+    act(() => checkbox.click());
+    expect(checkbox.checked).toBe(true);
+    expect(designer.dialog.data.lock).toBe(true);
+    act(() => checkbox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(checkbox.checked).toBe(false);
+    expect(designer.dialog.data.lock).toBe(false);
+    expect(designer.closeDialog).not.toHaveBeenCalled();
   });
 });
 

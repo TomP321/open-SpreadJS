@@ -111,3 +111,15 @@
   Valori multilinea, binding, nome accessibile e tastiera invariati; l'altezza
   fissa del Comment di New Name non è più parte dell'aspetto del controllo.
   Gli editor specializzati non sono inclusi in questa migrazione.
+
+- **Changed (STD-04):** nei template generici, `CheckBox` e `Button`
+  ora usano Checkbox e Button Ant Design; colori, bordi e focus seguono
+  il tema Ant Design anziché le regole legacy. Prima e dopo,
+  `{ type: 'CheckBox', bindingPath: 'copy', text: 'Create a copy' }`
+  e `{ type: 'Button', bindingPath: 'action', command: 'reset', text: 'Reset' }`
+  mantengono la stessa configurazione e i medesimi aggiornamenti di
+  `dialog.data`. Per le automazioni DOM, prima il Tab stop del checkbox
+  era il wrapper `.gc-custom-checkbox`, dopo è il checkbox nativo
+  individuato per ruolo e nome. Space/Enter sul checkbox cambiano il
+  valore senza confermare il dialogo. Nessuna modifica all'API dei
+  template; controlli specializzati e radio non inclusi.

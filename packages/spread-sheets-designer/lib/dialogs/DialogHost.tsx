@@ -1,4 +1,4 @@
-import { Input } from 'antd';
+import { Button, Input } from 'antd';
 import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
@@ -28,6 +28,7 @@ import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
+import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 import { StandardDialogFrame } from './StandardDialogFrame.tsx';
 import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
@@ -350,9 +351,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <CustomSelect className={`gc-dialog-select${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
     }
     case 'CheckBox':
-      // TASK 152 (batt kbd protectSheet/removeDuplicates walks): the trial's template check-box
-      // rows are Tab stops (`div.gc-check-box-container[tabindex=0]`) — ours were click-only.
-      return <CustomCheckbox className={cls.trim()} tabStop checked={!!value} onChange={(next) => set(next)} label={interpolate(component.text, data, resources)} />;
+      return <TemplateCheckbox className={cls.trim()} checked={!!value} onChange={set} label={interpolate(component.text, data, resources)} />;
     case 'Radio':
       // With `value` the whole group shares one bindingPath, so the options are mutually exclusive.
       return <CustomRadio className={cls.trim()} checked={component.value === undefined ? !!value : String(value) === String(component.value)} onChange={() => set(component.value === undefined ? true : component.value)} label={interpolate(component.text, data, resources)} />;
@@ -369,7 +368,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
         </span>
       );
     case 'Button':
-      return <button className={`gc-dialog-secondary${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</button>;
+      return <Button size="small" className={`gc-dialog-secondary gc-template-button${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</Button>;
     case 'List':
       // TASK 121: the options are keyboard stops; the dialog-wide arrow/Space model in
       // DialogHost moves the caret with the selection, Space activates, Enter is the default.

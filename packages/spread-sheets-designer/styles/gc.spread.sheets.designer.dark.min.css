@@ -621,8 +621,8 @@
 .gc-dialog-list-item:hover { background: var(--sjs-color-background-hover); }
 .gc-dialog-list-item.selected { background: var(--sjs-color-background-selected); color: inherit; }
 .gc-unhide-sheet-list { width: 320px; height: 180px; }
-.gc-dialog-secondary { height: 26px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); font-size: 12px; color: var(--sjs-color-foreground); padding: 1px 6px; cursor: pointer; box-sizing: border-box; }
-.gc-dialog-secondary:hover { background: var(--sjs-color-background-hover); }
+.gc-dialog-secondary:where(:not(.gc-template-button)) { height: 26px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); font-size: 12px; color: var(--sjs-color-foreground); padding: 1px 6px; cursor: pointer; box-sizing: border-box; }
+.gc-dialog-secondary:where(:not(.gc-template-button)):hover { background: var(--sjs-color-background-hover); }
 .gc-dialog-label-line { height: 1px; background: #e1e1e1; margin: 4px 0; }
 .gc-dialog-border-preview { width: 160px; height: 90px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
 .gc-dialog-border-preview span { width: 90px; height: 46px; border: 1px solid #333; }
@@ -2994,11 +2994,11 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * are restyled to the trial's controls: a square/round bordered box with our own
  * check glyph and centre dot (pure CSS borders + a stroked path, no bitmaps). This
  * removes the OS-native (2000s) look even where the element stays a native input. */
-.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-cf-check input[type="checkbox"], .gc-designer-dialog input[type="checkbox"], .gc-designer-dialog input[type="radio"] { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
+.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-cf-check input[type="checkbox"], .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)), .gc-designer-dialog input[type="radio"] { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
 .gc-dialog-radio input[type="radio"], .gc-designer-dialog input[type="radio"] { border-radius: 50%; }
-.gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-cf-check input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-cf-check input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
 .gc-dialog-radio input[type="radio"]:checked::after, .gc-designer-dialog input[type="radio"]:checked::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #3273c3; }
-.gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:disabled, .gc-designer-dialog input[type="radio"]:disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
+.gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):disabled, .gc-designer-dialog input[type="radio"]:disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
 /* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
    opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
    re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
@@ -3067,6 +3067,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set:last-of-type { margin-top: 8px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-radio { display: flex; height: 19px; min-height: 0; margin-left: 9px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-checkbox { height: 19px; margin-left: 8px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-checkbox { margin-left: 8px; }
 
 /* TASK 74 */
 /* Contextual tabs (Table Design / Chart Design / Sparkline / Shape Design):
@@ -3977,7 +3978,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-dialog-input:where(:not(.gc-template-input)):focus-visible,
 .gc-dialog-textarea:where(:not(.gc-template-input)):focus-visible,
 .gc-dialog-button:focus-visible,
-.gc-dialog-secondary:focus-visible,
+.gc-dialog-secondary:where(:not(.gc-template-button)):focus-visible,
 .gc-dialog-tab:focus-visible,
 .gc-dialog-close:focus-visible,
 .gc-custom-select-field:focus-visible {
@@ -4399,6 +4400,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Protect Sheet: the trial keeps ONE checkbox column at x=24 with a 20px pitch and a 250px password box. */
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
+.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-template-checkbox { display: flex; width: fit-content; margin-left: 10px; }
 /* Find & Replace: the trial height on the Replace tab is 240.7px; the editors are 380px wide. */
 .gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"] { height: 240.7px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px !important; }
@@ -4906,8 +4908,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Round 5: only FOOTER secondary buttons lighten their stroke on hover (measured: the trial's
  * "Option" footer toggle → #757575 dark); BODY/content buttons (Custom Header, Print Preview,
  * Format..., CF toolbar) KEEP their rest stroke on hover in both themes. */
-.gc-dialog-footer .gc-dialog-secondary:hover { border-color: var(--sjs-color-stroke-hover); }
-.gc-designer-container[data-theme="dark"] .gc-dialog-footer .gc-dialog-secondary:hover { border-color: #757575; }
+.gc-dialog-footer .gc-dialog-secondary:where(:not(.gc-template-button)):hover { border-color: var(--sjs-color-stroke-hover); }
+.gc-designer-container[data-theme="dark"] .gc-dialog-footer .gc-dialog-secondary:where(:not(.gc-template-button)):hover { border-color: #757575; }
 /* Toolbar buttons (Select All / Name Manager / CF manager): pressed repaint, never dim. */
 .gc-designer-dialog .gc-image-button:active { background: #ebebeb; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-image-button:active { background: #383838; }
@@ -5309,7 +5311,7 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-content .gc-spinner .gc-designer-input-group-addon i[role=button]:first-child { border-bottom: 1px solid var(--sjs-color-stroke); }
 .gc-format-spinner-buttons button:first-child { border-bottom: 1px solid var(--sjs-color-stroke); }
 .gc-format-spinner-buttons button { font-size: 12px; }
-.gc-designer-dialog button.gc-dialog-secondary:hover { background: var(--sjs-color-background-hover); }
+.gc-designer-dialog button.gc-dialog-secondary:where(:not(.gc-template-button)):hover { background: var(--sjs-color-background-hover); }
 .gc-cf-rule-types { margin: -3px 0 0 0; }
 .gc-cf-scale-col { top: 393px; }
 .gc-cf-scale-col .gc-cf-scale-select { margin-bottom: 7px; }

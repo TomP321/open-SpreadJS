@@ -115,10 +115,10 @@ describe('DialogHost keyboard model', () => {
     const designer = fakeDesigner({ title: 'T', content: [{ type: 'CheckBox', bindingPath: 'flag', text: 'X' }] });
     const root = createRoot(host);
     act(() => root.render(React.createElement(DialogHost, { designer })));
-    const box = host.querySelector<HTMLElement>('[role=checkbox]')!;
-    expect(box.getAttribute('aria-checked')).toBe('false');
+    const box = host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="X"]')!;
+    expect(box.checked).toBe(false);
     key(box, ' ');
-    expect(host.querySelector('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
+    expect(box.checked).toBe(true);
     expect(designer.closeDialog).not.toHaveBeenCalled();
     act(() => root.unmount());
   });

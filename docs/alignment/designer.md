@@ -20,6 +20,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 13: editor generici TextEditor e NumberEditor (Input antd), esclusa TextArea.
   - [x] tranche 14: RangePickButton e RangePickerEditor (Input/Button Ant Design).
   - [x] tranche 15: ripresa TextArea generico e setup ResizeObserver jsdom autorizzato (decisione 02:35 punto 7).
+  - [x] tranche 16: CheckBox e Button generici dei template (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -236,6 +237,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Test mirati (task148, task159, task128, task121, task152): 5 file / 90 test, exit 0; i due casi task159 precedentemente bloccati ora sono verdi. Un'unica prova visuale task148 aggiornata B5.2: la regex altezza Comment 96px lascia posto a verifica del nome, valore iniziale, Tab stop, focus, binding multilinea, Enter senza submit ed Escape con annullamento. Attesi label e Refer-to invariati; ledger aggiornato.
 - Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd; rigenerati i tre stylesheet pubblicabili), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 84.37s), `npm run lint` 0; `git diff --check` 0. Core e altri workspace invariati; nessun server o gate d'integrazione.
 - STD-04 resta [~]: prossimo gruppo controlli generici Button/checkbox/radio o altri coerenti; TextArea sbloccato. DialogHost 867 righe invariato; maggiori sorgenti rimasti (wc -l): lib/styles.css 5369, Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
+
+### STD-04 — tranche 16, 2026-12-04 [x]
+
+- Base `c5aba10`, ramo `align/designer`, working tree pulito. Baseline Designer 125 file / 1106 test; nessuna nuova risposta del supervisore.
+- Perimetro: CheckBox e Button generici dei template; preservare binding, etichette, click, il singolo Tab stop del checkbox, Space/Enter senza submit per il checkbox, comportamento del comando del Button. Radio/GroupBox e controlli specializzati rimangono separati per la gestione dei gruppi e della tastiera. Escludere gli stili legacy dei nuovi controlli, conservare quelli dei controlli non migrati e le classi di layout. Nessuna modifica a API, core, template, tooling o gate. Adattare soltanto selettori DOM/asserzioni visive B5.2 con ledger; gate sequenziali Designer e lint root.
+
+- Estratto `TemplateCheckbox` (27 righe), con Checkbox Ant Design controllato, nome accessibile e stato nativo, singolo Tab stop e gestore Space/Enter che non conferma il dialogo. Il Button generico usa Button small Ant Design mantenendo esattamente la scrittura del comando nel binding. I marker separano le regole di aspetto legacy (senza cambiare specificità per i controlli non migrati); conservato il layout specifico dei template. Nessun nuovo effect, export pubblico, modifica alla configurazione o al comportamento dei comandi. Changelog ed eccezioni aggiornati; i tre CSS pubblicabili sono rigenerati dal finalize.
+- Primo mirato task121/task152/task148: 3 file / 74 test, 0. Il primo typecheck ha rilevato TS2322 sulla prop role di Checkbox (non prevista dai tipi pubblici antd): rimossa la prop ridondante, utilizzati ruolo/stato impliciti dell'input nativo e aria-label. Due soli test B5.2 adeguati ai selettori/attributi del DOM nativo: task152 mantiene Tab stop e aggiunge verifica focus/binding/Enter, task121 mantiene identici gli attesi di Space e mancato submit leggendo checked anziché aria-checked. Ledger aggiornato. Nessuna modifica ai test dei comandi, workbook o delle configurazioni.
+- Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 92.18s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, tooling e drop-in invariati, nessun server.
+- STD-04 resta [~]: prossima tranche Radio/GroupBox o ComboBox generici; i controlli specializzati restano separati. DialogHost 867 → 866 righe, maggiori sorgenti rimasti (wc -l): lib/styles.css 5371, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
 
 ## Richieste al supervisore
 
