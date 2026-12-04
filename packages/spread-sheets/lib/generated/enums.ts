@@ -400,6 +400,7 @@ export enum SubtotalsPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Workbook option selecting which header axes allow a drag-to-move gesture. @remarks Not implemented by the grid interaction layer; the numeric option is retained. */
 export enum AllowDragHeaderToMove {
 "none" = 0,
 "column" = 1,
@@ -410,6 +411,7 @@ export enum AllowDragHeaderToMove {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls the sheet-list button in the tab strip: never, always, or only when tabs overflow. The horizontal strip also requires tabNavigationVisible. */
 export enum AllSheetsListVisibility {
 "hide" = 0,
 "show" = 1,
@@ -419,6 +421,7 @@ export enum AllSheetsListVisibility {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses whether automatic fitting should include header cells. @remarks Not implemented: the current fitting routines measure worksheet cells regardless of this workbook option. */
 export enum AutoFitType {
 "cell" = 0,
 "cellWithHeader" = 1,
@@ -2411,6 +2414,7 @@ export enum GroupSort {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects blank, numeric or alphabetic automatic header labels. @remarks Not implemented by the worksheet header painter, which falls back to column letters and one-based row numbers. */
 export enum HeaderAutoText {
 "blank" = 0,
 "numbers" = 1,
@@ -2420,6 +2424,7 @@ export enum HeaderAutoText {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Header inclusion bit flags for CellRange.toHtml; only whole-axis selections include extra headers. A range inside a header area exports that area directly. */
 export enum HeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -2909,6 +2914,7 @@ export enum ReferenceStyle {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects normal or split resizing for an axis. @remarks Not implemented: interactive resize does not distinguish these workbook option values. */
 export enum ResizeMode {
 "normal" = 0,
 "split" = 1,
@@ -2917,6 +2923,7 @@ export enum ResizeMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls the intended marker for a zero-sized row or column. @remarks Not implemented as a distinct marker style by the core renderer. */
 export enum ResizeZeroIndicator {
 "default" = 0,
 "enhanced" = 1,
@@ -2940,6 +2947,7 @@ export enum RowColumnStates {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Scrollbar appearance preference. @remarks Not implemented as separate skins by the core scrollbar renderer. */
 export enum ScrollbarAppearance {
 "skin" = 0,
 "mobile" = 1,
@@ -2988,6 +2996,7 @@ export enum SearchOrder {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selection interaction policy: single cell, one range or multiple ranges. Drag extension is blocked for single; modifier-assisted independent ranges require multiRange. Programmatic selection is not restricted by this option. */
 export enum SelectionPolicy {
 "single" = 0,
 "range" = 1,
@@ -2997,6 +3006,7 @@ export enum SelectionPolicy {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Unit of interactive selection: a cell range, whole rows or whole columns. The latter two expand ranges to the sheet axes; programmatic setSelection does not apply this expansion. */
 export enum SelectionUnit {
 "cell" = 0,
 "row" = 1,
@@ -3529,6 +3539,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifies the grid body and its row, column and corner header areas. Cell coordinates within an area are zero-based; the corner has no addressable cells. */
 export enum SheetArea {
 "corner" = 0,
 "colHeader" = 1,
@@ -3539,6 +3550,7 @@ export enum SheetArea {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Numeric keys for per-sheet tab style records, distinguishing hover, selected, active, protected and normal. @remarks The current tab painter does not apply these stored custom styles. */
 export enum SheetTabState {
 "hover" = 1,
 "selected" = 2,
@@ -3550,6 +3562,7 @@ export enum SheetTabState {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Visibility values accepted by Worksheet.visible. @remarks Only hidden (zero) is excluded by tab drawing and activation; veryHidden is stored but is treated as visible. */
 export enum SheetTabVisible {
 "hidden" = 0,
 "visible" = 1,
@@ -3559,6 +3572,7 @@ export enum SheetTabVisible {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the specialized sheet created by Workbook.addSheetTab: data-backed TableSheet, GanttSheet or ReportSheet. Ordinary worksheets are managed by the separate sheet APIs. */
 export enum SheetType {
 "tableSheet" = 0,
 "ganttSheet" = 1,
@@ -3568,6 +3582,7 @@ export enum SheetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses which resize gestures should display a size tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
 export enum ShowResizeTip {
 "none" = 0,
 "column" = 1,
@@ -3578,6 +3593,7 @@ export enum ShowResizeTip {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses which scrollbar drags should display a position tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
 export enum ShowScrollTip {
 "none" = 0,
 "horizontal" = 1,
@@ -3749,6 +3765,7 @@ export enum ShowSourceOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Docking edge for sheet tabs. Top, left and right reserve their own band; the adjustable tabStripRatio splitter is available only at the bottom. */
 export enum TabStripPosition {
 "bottom" = 0,
 "top" = 1,

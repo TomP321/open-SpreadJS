@@ -144,3 +144,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/gantt-contract-docs.test.ts` (1 test): innesto dei 20 JSDoc qualificati GanttSheet, testo dei limiti e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/gantt-public-options.test.ts` (2 test): indice DayOfWeek nella schedulazione a intervalli del calendario; TimescaleUnit e TimescaleTierMode nei label delle bande e GanttGridlineType nella linea della data corrente.
+
+## STD-11 / tranche 26
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/workbook-metadata-contract-docs.test.ts` (1 test): innesto dei 19 JSDoc qualificati, distinzione dell'enum ResizeMode, limite del painter tab e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/workbook-metadata-options.test.ts` (4 test): proprietà custom e stili per stato con round-trip e rimozione; persistenza delle preferenze di layout anche non applicate e geometria dei tab; aree delle celle e HTML con intestazioni, policy/unit e selezione API; visibilità e cambio di foglio attivo.

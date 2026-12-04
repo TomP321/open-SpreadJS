@@ -303,6 +303,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 2 test verdi, 1 nuovo test documentale fallito per JSDoc Calendar associato per errore a CalendarSettings; corretto il commento, retry dei 3 nuovi test verde. Nessun retry delle suite esistenti, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 26 — core: metadati workbook (CustomDocPropsManager, SheetTabStyleManager) ed enum di navigazione/layout, intestazioni, selezione e ridimensionamento (17 enum B11). JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti. Baseline: core 303 file/6.850 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
+  - Esito: 19 simboli B11 (2 classi e 17 enum), 3 moduli di libreria modificati solo nei commenti; 418 JSDoc in ESM/CJS con AST invariato. Documentati i metadati e le preferenze UI, distinguendo i comportamenti parziali e non applicati. 2 nuovi file/5 test; nessun test preesistente modificato. Residuo inventario B11: 16 classi, 55 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuto dopo rifinitura JSDoc, exit 0).
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0; primo tentativo TS2554 nel nuovo test (costruttore Worksheet con 3 argomenti), corretto usando setRowCount/setColumnCount senza toccare test esistenti.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 303 file/6.850 test → 305 file/6.855 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry delle suite esistenti, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -757,6 +769,26 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.GanttSheet.TimescaleUnit` | `gantt-public-options.test.ts`, `gantt-tiers.test.ts` (unità calendario e tick) |
 | `GC.Spread.Sheets.GanttSheet.WorkWeek` | `gantt-calendar.test.ts`, `gantt-work-time.test.ts`, `task102-gantt-model.test.ts` (sette giorni, intervalli e validazione) |
 
+| `GC.Spread.Sheets.CustomDocPropsManager` | task105-workbook.test.ts, workbook-metadata-options.test.ts (inserimento, link ignorati, round-trip, rimozione) |
+| `GC.Spread.Sheets.SheetTabStyleManager` | task105-workbook.test.ts, workbook-metadata-options.test.ts (stili clonati, round-trip, rimozione) |
+| `GC.Spread.Sheets.AllowDragHeaderToMove` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.AllSheetsListVisibility` | workbook-metadata-options.test.ts (persistenza opzione) |
+| `GC.Spread.Sheets.AutoFitType` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.HeaderAutoText` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.HeaderOptions` | range.test.ts, workbook-metadata-options.test.ts (inclusione/esclusione intestazioni HTML) |
+| `GC.Spread.Sheets.ResizeMode` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.ResizeZeroIndicator` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.ScrollbarAppearance` | workbook-metadata-options.test.ts (persistenza opzione non applicata) |
+| `GC.Spread.Sheets.SelectionPolicy` | task105-worksheet.test.ts, workbook-metadata-options.test.ts (setter/getter e selezione programmatica) |
+| `GC.Spread.Sheets.SelectionUnit` | task105-worksheet.test.ts, workbook-metadata-options.test.ts (setter/getter e selezione programmatica) |
+| `GC.Spread.Sheets.SheetArea` | range.test.ts, workbook-metadata-options.test.ts (aree indipendenti e HTML) |
+| `GC.Spread.Sheets.SheetTabState` | workbook-metadata-options.test.ts (chiave dello stile nel manager e nel JSON) |
+| `GC.Spread.Sheets.SheetTabVisible` | workbook-metadata-options.test.ts (visible/hidden/veryHidden e attivazione) |
+| `GC.Spread.Sheets.SheetType` | workbook-sheet-tabs.test.ts, gantt-sheet.test.ts, task99-stubs.test.ts (creazione di TableSheet, GanttSheet e ReportSheet) |
+| `GC.Spread.Sheets.ShowResizeTip` | workbook-metadata-options.test.ts (persistenza opzione) |
+| `GC.Spread.Sheets.ShowScrollTip` | workbook-metadata-options.test.ts (persistenza opzione) |
+| `GC.Spread.Sheets.TabStripPosition` | rendering.test.ts, workbook-metadata-options.test.ts (geometria della banda e round-trip) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -807,6 +839,8 @@ Tranche 23: `scripts/sparkline-contract-docs.ts` aggiunge 31 nomi qualificati; 3
 Tranche 24: `scripts/datachart-contract-docs.ts` aggiunge 30 nomi qualificati, completando il namespace DataCharts. Le dichiarazioni ESM/CJS contengono 379 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche i quattro moduli di libreria hanno AST identico a HEAD precedente.
 
 Tranche 25: `scripts/gantt-contract-docs.ts` aggiunge 20 nomi qualificati; 399 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche gli 11 moduli di libreria modificati hanno AST identico a HEAD precedente. Completato il namespace GanttSheet.
+
+Tranche 26: `scripts/workbook-metadata-contract-docs.ts` aggiunge 19 nomi qualificati, distinguendo Sheets.ResizeMode dall’omonimo Shapes.ResizeMode. Entrambe le dichiarazioni pubblicate ESM/CJS contengono 418 JSDoc; AST identico al contratto privo di commenti, extras e named export inclusi. I tre moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

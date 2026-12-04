@@ -4,8 +4,10 @@ import type { JsonRecord } from '../serialization.ts';
 import type { SheetTabStyle, SheetTabStyles, SheetNameTabStyleMap } from './workbook-manager-types.ts';
 
 /**
- * `GC.Spread.Sheets.SheetTabStyleManager` — the workbook's per-sheet tab styles.
- * `wb.sheetTabStyles` is one of these.
+ * Stores workbook tab styles by sheet name and numeric SheetTabState.
+ * @remarks Styles survive JSON round-trips but are not applied by the tab painter.
+ * @example
+ * workbook.sheetTabStyles.add(GC.Spread.Sheets.SheetTabState.normal, { backColor: 'gold' }, ['Sheet1']);
  */
 export class SheetTabStyleManager {
   private readonly styles = new Map<string, Map<number, SheetTabStyle>>();
@@ -19,11 +21,13 @@ export class SheetTabStyleManager {
     if (!bucket) this.styles.set(name, (bucket = new Map()));
     return bucket;
   }
+  /** Store a cloned style for the specified names, or every current sheet if names are omitted or empty. */
   add(state: number, style?: SheetTabStyle, sheetNames?: string[]): void {
     if (!style) return;
     const names = sheetNames?.length ? sheetNames : this._sheetNames();
     for (const name of names) this._bucket(String(name)).set(Number(state), clone(style));
   }
+  /** Return a detached copy of the stored styles, optionally filtered by sheet names. */
   all(sheetNames?: string[]): SheetNameTabStyleMap {
     let wanted: string[] | undefined;
     if (sheetNames !== undefined) {
@@ -41,6 +45,7 @@ export class SheetTabStyleManager {
     }
     return result;
   }
+  /** Delete one state for the given names, or all stored names if omitted or empty. */
   remove(state: number, sheetNames?: string[]): void {
     const names = sheetNames?.length ? sheetNames : [...this.styles.keys()];
     for (const name of names) {
@@ -50,7 +55,7 @@ export class SheetTabStyleManager {
       if (!bucket.size) this.styles.delete(String(name));
     }
   }
-  /** The trial clears the whole map, whatever sheet names are passed. */
+  /** Clear the entire style map; there is no per-sheet clear operation. */
   clear(): void {
     this.styles.clear();
   }
