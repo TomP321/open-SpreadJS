@@ -1,8 +1,8 @@
 
 /**
- * `GC.Spread.Common.Events` (TASK 44). Trial reflection: constructible class
- * with no instance members; holds the static user-event name
- * `CurrentUserChanged` (trial: `typeof === 'string'`, length 18).
+ * Catalog of common event names, separate from sheet and workbook events.
+ * @remarks Partial: CurrentUserChanged is exposed as a constant; UserManager
+ * currently dispatches identity changes under the string 'currentChanged'.
  */
 export class CommonEvents {
   static CurrentUserChanged = 'CurrentUserChanged';

@@ -27,6 +27,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; file di dati esclusi. Nuova eccezione dimensionale solo documentale: formatter-base.ts (104 righe).
+- [x] Tranche 3 — core: dispatch dei comandi, storico undo/redo, transazioni, eventi e identità utente (9 simboli da inventario API). Commenti originali nelle dichiarazioni, inclusi enum e funzioni; test di uso delle scorciatoie e di pubblicazione JSDoc. Baseline: core 259 file/6.774 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di comportamento o firma.
+  - Esito: 9 simboli documentati in 7 moduli di libreria (solo commenti); chiariti i risultati reali dei comandi, i limiti di undo/redo e della transazione di celle, gli eventi di selezione interattiva e il limite del nome evento UserManager. Aggiunti 2 test (scorciatoia tramite Key e innesto JSDoc), nessun test preesistente modificato. Propagazione dei commenti di dichiarazione, anche per enum e funzioni, senza cambiare il contratto.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 259 file/6.774 test → 261 file/6.776 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: user-manager.ts 117 (prima 99).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -62,10 +74,21 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.ThemeFonts` | `themes.test.ts`, `task105-features.test.ts` (catalogo, font e fallback) |
 | `GC.Spread.Sheets.Themes` | `themes.test.ts` (catalogo e font), `wb46.test.ts` |
 | `GC.Spread.Sheets.CustomThemeManagerBase` | `task105-features.test.ts` (costruzione diretta fallisce, manager concreto e JSON) |
+| `GC.Spread.Commands.CommandManager` | `commands.test.ts`, `commands-sweep.test.ts` (registrazione, contesto, dispatch, shortcut) |
+| `GC.Spread.Commands.UndoManager` | `commands.test.ts`, `task139-undo-cells.test.ts`, `task139-undo-structure.test.ts` |
+| `GC.Spread.Commands.Key` | `command-key.test.ts` (codice Enter, registrazione e rimozione shortcut) |
+| `GC.Spread.Common.Events` | `commands-sweep.test.ts`, `task105-features.test.ts` (costante CurrentUserChanged) |
+| `GC.Spread.Common.UserManager` | `task105-features.test.ts` (provider e identità), `threaded-comments.test.ts` (guest) |
+| `GC.Spread.Sheets.Events` | `selection-user-events.test.ts`, `data-features.test.ts` (binding ed emissione) |
+| `GC.Spread.Sheets.Commands.startTransaction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.Commands.endTransaction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.Commands.undoTransaction` | `commands-sweep.test.ts` |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
+
+Tranche 3: `scripts/command-contract-docs.ts` estende la mappa con 9 nomi qualificati, distinti anche per le due classi Events. L'estrattore accetta dichiarazioni enum annidate e funzioni; l'innesto consulta solo i nomi qualificati. Il prodotto di build contiene 29 JSDoc in ciascuna delle dichiarazioni ESM/CJS; il confronto AST senza commenti conferma identità del contratto, e i 7 moduli di libreria sono identici al commit precedente al netto dei commenti.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

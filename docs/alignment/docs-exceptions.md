@@ -10,3 +10,9 @@
 
 - `lib/formatter-base.ts` (104 righe, prima 99): supera ~100 righe soltanto per il JSDoc del costruttore callable; struttura e codice invariati (B11.5).
 - Come nella tranche 1, la pubblicazione dei commenti è limitata alle dichiarazioni di classe. `FormatterBase` e le tre tabelle `ThemeColors`, `ThemeFonts`, `Themes` sono implementate come costanti/valori costruttori, ma dichiarate come classi nel contratto; l'estrattore seleziona il JSDoc della dichiarazione originale senza introdurre tipi o membri.
+
+## STD-11, tranche 3
+
+- `lib/user-manager.ts` (117 righe, prima 99): crescita esclusivamente documentale, ammessa da B11.5. `lib/event-names.ts` e `lib/generated/enums.ts` sono cataloghi di dati già oltre soglia; aggiunti soltanto commenti.
+- I membri restano documentati nel sorgente. L'innesto dei JSDoc nel contratto include ora le dichiarazioni di enum e funzione, oltre alle classi, senza modificare la sintassi priva di commenti.
+- `GC.Spread.Common.Events.CurrentUserChanged`: la costante pubblica esiste ma l'implementazione di UserManager emette `currentChanged`. Il limite è documentato, non corretto in questa tranche per mantenere il comportamento.

@@ -1,3 +1,8 @@
+/**
+ * Names used when binding handlers to workbooks and worksheets.
+ * The catalog includes names for optional features; presence of a name alone
+ * does not guarantee that every associated operation emits an event.
+ */
 export class Events {
   static ActiveSheetChanged = 'ActiveSheetChanged';
   static ActiveSheetChanging = 'ActiveSheetChanging';
@@ -72,7 +77,9 @@ export class Events {
   static RowOperation = 'RowOperation';
   static ScenarioChanged = 'ScenarioChanged';
   static ScenarioChanging = 'ScenarioChanging';
+  /** Emitted for an interactive selection change, not for a direct setSelection call. */
   static SelectionChanged = 'SelectionChanged';
+  /** Reports a pending interactive selection; set the event info cancel flag to stop it. */
   static SelectionChanging = 'SelectionChanging';
   static ShapeChanged = 'ShapeChanged';
   static ShapeRemoved = 'ShapeRemoved';

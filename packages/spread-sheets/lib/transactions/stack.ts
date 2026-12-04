@@ -31,6 +31,13 @@ function transactionSheets(workbook: Workbook, options: CommandOptions): Workshe
   return out;
 }
 
+/**
+ * Begins recording cell changes for a custom command by capturing sparse
+ * viewport cell records for the existing sheets named in options.sheetName.
+ * @remarks Partial: does not capture structural changes or sheet renames.
+ * @param context Workbook whose sheets are captured.
+ * @param options Command options; sheetName may name one sheet or an array of sheets.
+ */
 export function startTransaction(context: Workbook, options: CommandOptions): void {
   const stack = frames(context);
   const snapshots = new Map<string, Map<string, CellData>>();
@@ -38,6 +45,10 @@ export function startTransaction(context: Workbook, options: CommandOptions): vo
   stack.push({ options, snapshots });
 }
 
+/**
+ * Closes the most recently opened transaction. Only the outermost frame
+ * records a diff, on the same options object supplied to startTransaction.
+ */
 export function endTransaction(context: Workbook, _options: CommandOptions): void {
   const stack = openTransactions.get(context);
   if (!stack || !stack.length) return;
@@ -52,6 +63,11 @@ export function endTransaction(context: Workbook, _options: CommandOptions): voi
   }
 }
 
+/**
+ * Restores the previous cell records captured on the command options, including
+ * formula and style state, and queues recalculation and repaint. Missing sheets
+ * or options without recorded changes have no effect.
+ */
 export function undoTransaction(context: Workbook, options: CommandOptions): void {
   for (const key of Object.keys(options)) {
     if (!key.startsWith('changes')) continue;

@@ -22,20 +22,26 @@ export function modelContractDocs(): Map<string, string> {
   return docs;
 }
 
-/** Extract our declaration comment, including class-like values implemented as constructors or tables. */
+/** Extract documentation from our declarations, including nested generated enums and callable class-like values. */
 export function originalDeclarationDoc(name: string, file: string): string {
   const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
-  const declaration = source.statements.find(node => {
-    if (ts.isClassDeclaration(node)) return node.name?.text === name;
-    return ts.isVariableStatement(node)
-      && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === name);
-  });
+  function findDeclaration(node: ts.Node): ts.Node | undefined {
+    if (ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isEnumDeclaration(node)) {
+      return node.name?.text === name ? node : undefined;
+    }
+    if (ts.isVariableStatement(node)
+      && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === name)) {
+      return node;
+    }
+    return ts.forEachChild(node, findDeclaration);
+  }
+  const declaration = findDeclaration(source);
   const comment = declaration && ts.getJSDocCommentsAndTags(declaration).find(ts.isJSDoc);
-  if (!comment) throw new Error(`Missing original class documentation: ${name}`);
+  if (!comment) throw new Error(`Missing original declaration documentation: ${name}`);
   return comment.getText(source);
 }
 
-/** Insert class documentation by qualified name into the already comment-free contract. */
+/** Insert declaration documentation by qualified name into the already comment-free contract. */
 export function annotateContract(contract: string, docs: ReadonlyMap<string, string>): string {
   const source = ts.createSourceFile('contract.d.ts', contract, ts.ScriptTarget.Latest, true);
   const insertions: { position: number; text: string }[] = [];
@@ -45,7 +51,7 @@ export function annotateContract(contract: string, docs: ReadonlyMap<string, str
       if (node.body) visit(node.body, namespace + node.name.text + '.');
       return;
     }
-    if (ts.isClassDeclaration(node) && node.name) {
+    if ((ts.isClassDeclaration(node) || ts.isEnumDeclaration(node) || ts.isFunctionDeclaration(node)) && node.name) {
       const comment = docs.get(namespace + node.name.text);
       if (comment) {
         const position = node.getStart(source);

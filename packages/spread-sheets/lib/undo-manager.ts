@@ -1,5 +1,11 @@
 import type { HistoryEntry, CommandOptions } from './command-types.ts';
 
+/**
+ * History of reversible commands, normally accessed through a workbook.
+ * Direct model writes are not automatically recorded as commands.
+ * @example
+ * if (workbook.undoManager().canUndo()) workbook.undoManager().undo();
+ */
 export class UndoManager {
   private undos: HistoryEntry[] = [];
   private redos: HistoryEntry[] = [];
@@ -12,9 +18,11 @@ export class UndoManager {
    * The CommandManager installs this gate from the workbook options.
    */
   operationGate?: () => boolean;
+  /** Checks whether the redo stack contains entries, not whether operations are enabled. */
   canRedo(): boolean {
     return this.redos.length > 0;
   }
+  /** Checks whether the undo stack contains entries, even when allowUndo is false. */
   canUndo(): boolean {
     return this.undos.length > 0;
   }
@@ -22,12 +30,15 @@ export class UndoManager {
     this.undos = [];
     this.redos = [];
   }
+  /** Returns a new array of the recorded option objects, oldest entry first. */
   getRedoStack(): CommandOptions[] {
     return this.redos.map((e) => e.options);
   }
+  /** Returns a new array of recorded options, with the most recent entry last. */
   getUndoStack(): CommandOptions[] {
     return this.undos.map((e) => e.options);
   }
+  /** Gets or sets the undo entry limit; setting it trims old undo entries immediately. */
   maxSize(): number;
   maxSize(value: number): this;
   maxSize(value?: number): number | this {
@@ -46,9 +57,11 @@ export class UndoManager {
   // (empty stack or `allowUndo=false` gate) and otherwise the recorded command's own result —
   // `true` for the core built-ins, `undefined` for commands the Designer registers itself
   // (TASK 139 batteries `g2.addRows_api`, `g4.undo_on_empty`, `g4.allowUndo_off`, `dsn.*`).
+  /** Replays the latest undo entry; returns true for an empty or disabled history. */
   undo(): boolean {
     return this.run(this.undos, this.redos, 'undo') as unknown as boolean;
   }
+  /** Replays the latest redo entry; returns true for an empty or disabled history. */
   redo(): boolean {
     return this.run(this.redos, this.undos, 'redo') as unknown as boolean;
   }

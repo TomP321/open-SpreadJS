@@ -244,6 +244,7 @@ export enum AsyncFunctionEvaluateMode {
 }
 export namespace Spread {
 export namespace Commands {
+/** Numeric keyboard codes for command shortcut registration, not DOM KeyboardEvent.key strings. */
 export enum Key {
 "left" = 37,
 "right" = 39,

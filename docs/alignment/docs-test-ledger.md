@@ -8,3 +8,9 @@ Nessun test preesistente modificato, rimosso o indebolito. B11 autorizza l'aggiu
 ## STD-11 / tranche 2
 Nessun test preesistente modificato, rimosso o indebolito. Tutti gli 11 simboli della tranche hanno copertura comportamentale preesistente (inventario nel registro).
 - Nuovo `packages/spread-sheets/test/formatting-contract-docs.test.ts` (1 test): annotazione delle 11 classi, incluse le dichiarazioni sorgente a forma di valore costruttore, verifica del namespace e uguaglianza AST del contratto senza commenti.
+
+## STD-11 / tranche 3
+
+Nessuna modifica a test preesistenti.
+- Nuovo `packages/spread-sheets/test/command-key.test.ts` (1 test): uso del valore pubblico Key.enter nella registrazione e rimozione di una combinazione con modificatore.
+- Nuovo `packages/spread-sheets/test/command-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc nel namespace corretto, anche per enum, funzione e classi omonime; equivalenza AST del contratto senza commenti.

@@ -6,6 +6,12 @@ export interface CommandContext {
   options?: { allowUndo?: boolean };
   undoManager?(): UndoManager;
 }
+/**
+ * Registry for named commands and keyboard shortcuts. Obtain the workbook's
+ * manager to execute commands against its model and record undoable operations.
+ * @example
+ * workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 });
+ */
 export class CommandManager {
   private commands = new Map<string, Command>();
   readonly shortcuts = new Map<string, string>();
@@ -14,6 +20,10 @@ export class CommandManager {
     this.history = context.undoManager?.() ?? new UndoManager();
     this.history.operationGate = () => this.context.options?.allowUndo !== false;
   }
+  /**
+   * Installs or replaces a command by name, optionally associating a numeric key
+   * and modifier combination. The command decides how to undo its own effects.
+   */
   register(
     name: string,
     command: Command,
@@ -27,6 +37,11 @@ export class CommandManager {
     Object.defineProperty(this, name, { configurable: true, enumerable: true, value: command });
     if (key !== undefined) this.setShortcutKey(name, key, ctrl, shift, alt, meta);
   }
+  /**
+   * Calls the named command with the manager's context and the supplied options.
+   * An undoable command is recorded unless it returns false or marks no change.
+   * @returns The command result at runtime, or undefined for an unknown name.
+   */
   execute(options: CommandOptions): boolean {
     const command = this.commands.get(options.cmd);
     // The public boolean signature does not express the legacy missing-command result.
@@ -62,6 +77,10 @@ export class CommandManager {
     // Public signature is boolean, but the legacy runtime forwards the raw command result.
     return result as boolean;
   }
+  /**
+   * Associates a command with a numeric key and modifiers. Omit the name to
+   * clear that chord, or omit the key to remove every chord for the given name.
+   */
   setShortcutKey(
     name: string | undefined,
     key?: number,

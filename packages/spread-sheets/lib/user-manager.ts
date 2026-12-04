@@ -17,12 +17,19 @@ export interface IUserManagerOptions {
 
 const GUEST_NAME = 'Guest';
 
+/**
+ * Global identity and directory configuration for threaded comments and mentions.
+ * The configured providers and current user are shared by workbooks in this runtime.
+ * @example
+ * GC.Spread.Common.UserManager.current('editor-1');
+ */
 export class UserManager {
   private static handlers = new Map<string, Set<Handler>>();
   private static configured: Partial<IUserManagerOptions> = {};
   private static currentId?: string;
   private static known = new Map<string, IUser>();
 
+  /** Adds a handler for a common event; identity changes currently use 'currentChanged'. */
   static bind(event: string, handler: Handler): void {
     let set = UserManager.handlers.get(event);
     if (!set) UserManager.handlers.set(event, (set = new Set()));
@@ -31,9 +38,14 @@ export class UserManager {
   static unbind(event: string, handler: Handler): void {
     UserManager.handlers.get(event)?.delete(handler);
   }
+  /** Installs asynchronous lookup providers; fetching by id uses the configured provider before the local cache. */
   static configure(options: IUserManagerOptions): void {
     UserManager.configured = { ...UserManager.configured, ...options };
   }
+  /**
+   * Gets the current id (initializing a guest id if needed), or sets it and
+   * notifies registered identity-change handlers.
+   */
   static current(userId?: string): string | undefined {
     if (userId !== undefined) {
       UserManager.currentId = userId;
@@ -52,6 +64,11 @@ export class UserManager {
       _cacheUser(user);
     }
   }
+  /**
+   * Looks up a user asynchronously and caches a successful provider result for
+   * comment rendering. Without a provider, uses registered users and guest fallback.
+   * @returns The resolved user, or undefined when no match is available.
+   */
   static get(userId: string): Promise<IUser | undefined> {
     const guestId = UserManager.guestId();
     if (UserManager.configured.get) {
@@ -73,6 +90,7 @@ export class UserManager {
     }
     return Promise.resolve(undefined);
   }
+  /** Searches through the provider, or matches locally known names ignoring case. */
   static search(query: string): Promise<IUser[] | undefined> {
     if (UserManager.configured.search) return UserManager.configured.search(query);
     const needle = String(query ?? '').toLowerCase();
