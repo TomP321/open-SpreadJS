@@ -28,6 +28,9 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 8: routing dei comandi e stato dei controlli, ricerca comandi e risoluzione name box (`designer-commands.ts`, `designer-state.ts`: 1.582 righe). Estratti 49 moduli (max 88 righe) per responsabilità: esecuzione e fallback, focus, contratto dei comandi, famiglie di dialoghi e azioni, calcolo dello stato per dominio, ricerca e riferimenti. I due aggregatori conservano i punti di import (8 e 13 righe). I dispatcher invocano le famiglie nell’ordine originale, interrompendosi al primo comando gestito; nello stato vengono passati i valori già letti, senza ulteriori accessi al modello. Confronto AST: tutti i 217 + 115 rami `case` identici (commenti inclusi) e nello stesso ordine; 6 + 10 dichiarazioni non dispatcher identiche salvo export interni, tutti i 4 + 9 nomi esportati invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design, nessun errore TS); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [x] Tranche 9: modello pivot e comandi/configurazione ribbon pivot (`pivot-designer.ts`, `pivot-ribbon.ts`: 1.828 righe). Estratti 46 moduli (max 88 righe) per responsabilità: selezione, riferimenti, comandi, mutazioni del modello, impostazioni, raggruppamento, campi e item calcolati, stato, cataloghi e gruppi ribbon. I due aggregatori conservano i punti di import (65 e 13 righe); il dispatcher mantiene l'ordine originale e distingue il comando non gestito (`undefined`) da un risultato booleano. Confronto AST: 72 + 7 dichiarazioni non ricomposte identiche salvo export interni; tutti i 67 rami `case`, le 55 specifiche ribbon e gli 8 gruppi Analyze identici e nello stesso ordine; tutti i 54 + 2 nomi esportati invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
+  - Baseline verificata al commit precedente `8862db9`: 125 file / 1.106 test. Esecuzione avviata prima dell'estrazione e conclusa durante il lavoro: exit 0, stessi conteggi.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design, nessun errore TS); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 - [ ] Tranche successive: altri file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
@@ -64,11 +67,11 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `find.ts` | 247 | 86 | diviso |
 | `function-library.ts` | 575 | 575 | da fare |
 | `page-setup.ts` | 326 | 14 | diviso |
-| `pivot-designer.ts` | 1266 | 1266 | da fare |
-| `pivot-ribbon.ts` | 562 | 562 | da fare |
+| `pivot-designer.ts` | 1266 | 65 | diviso |
+| `pivot-ribbon.ts` | 562 | 13 | diviso |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 26 divisi, 2 eccezioni motivate, 4 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
+Riepilogo: 28 divisi, 2 eccezioni motivate, 2 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
