@@ -14,4 +14,5 @@ export interface FormulaEditorOptions {
   formatWidthLimit?: number | 'auto';
 }
 
+// Preserve the public command type alias; changing to an interface would change augmentation semantics.
 export type FormulaEditorCommand = { execute(context: FormulaEditor): unknown };

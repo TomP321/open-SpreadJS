@@ -29,7 +29,9 @@ export class FormulaHints {
     } else {
       if (!help) return;
       const call = activeFormulaCall(text, caret); if (!call) return;
-      const name = call.name; const custom = this.wb.getCustomFunction(name) as { description?: () => { parameters?: { name: string }[] } } | undefined;
+      const name = call.name;
+      // Registered custom functions expose the optional description hook through an unknown return type.
+      const custom = this.wb.getCustomFunction(name) as { description?: () => { parameters?: { name: string }[] } } | undefined;
       const customParams = this.extra().find(d => d.name?.toUpperCase() === name)?.parameters?.map(p => p.name) ?? custom?.description?.().parameters?.map(p => p.name);
       const entry = customParams ? undefined : functionCatalog[name];
       const params = customParams ?? entry?.parameters; if (!params) return;

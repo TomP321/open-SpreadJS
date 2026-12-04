@@ -5,6 +5,16 @@ import { StatusItem } from './status-item.ts';
 import { statusBarRender } from './status-bar-render.ts';
 import { statusBarUpdate } from './status-bar-update.ts';
 
+function defaultItemValue(name: string): string | number | undefined {
+  switch (name) {
+    case 'cellMode': return 'Ready';
+    case 'progress': return 0;
+    case 'zoomSlider': return 100;
+    case 'zoomPanel': return '100%';
+    default: return undefined;
+  }
+}
+
 export class StatusBar {
   private items: StatusItem[];
   private workbook?: Workbook;
@@ -18,7 +28,7 @@ export class StatusBar {
   constructor(host: HTMLElement, options?: { items?: StatusItem[] }) {
     this.host = hostElement(host); this.original = [...host.childNodes]; controls.set(host, this); this.view = document.createElement('div'); this.view.className = 'opensheets-status-bar'; this.host.replaceChildren(this.view);
     const defaultNames: Record<string, string> = { cellMode: 'Cell Mode', progress: 'Progress', average: 'Average', count: 'Count', numericalCount: 'Numerical Count', min: 'Min', max: 'Max', sum: 'Sum', zoomSlider: 'Zoom Slider', zoomPanel: 'Zoom' };
-    this.items = options?.items ?? ['cellMode', 'progress', 'calcProgress', 'average', 'count', 'numericalCount', 'min', 'max', 'sum', 'zoomSlider', 'zoomPanel'].map(name => new StatusItem(name, { menuContent: defaultNames[name], align: name === 'cellMode' || name === 'progress' ? 'left' : 'right', visible: !['numericalCount', 'min', 'max'].includes(name), value: name === 'cellMode' ? 'Ready' : name === 'progress' ? 0 : name === 'zoomSlider' ? 100 : name === 'zoomPanel' ? '100%' : undefined })); this.render();
+    this.items = options?.items ?? ['cellMode', 'progress', 'calcProgress', 'average', 'count', 'numericalCount', 'min', 'max', 'sum', 'zoomSlider', 'zoomPanel'].map(name => new StatusItem(name, { menuContent: defaultNames[name], align: name === 'cellMode' || name === 'progress' ? 'left' : 'right', visible: !['numericalCount', 'min', 'max'].includes(name), value: defaultItemValue(name) })); this.render();
   }
   private render(): void {
     statusBarRender(this);

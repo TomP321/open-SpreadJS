@@ -6,13 +6,14 @@ export function formulaTextBoxRefresh(receiver: FormulaTextBox, ignoreEditing = 
   // Internal view of the original receiver; private fields and prototype methods remain on it.
   const state = receiver as unknown as FormulaTextBoxState;
     if (!state.wb || !state.input || !ignoreEditing && document.activeElement === state.input) return;
-    const s = state.wb.getActiveSheet(), row = s.getActiveRowIndex(), col = s.getActiveColumnIndex();
-    const formula = s.getFormula(row, col), array = s._arrayFormula(row, col);
+    const sheet = state.wb.getActiveSheet(), row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+    const formula = sheet.getFormula(row, col), array = sheet._arrayFormula(row, col);
     // TASK 91: formula cells keep the leading `=`; array formulas get the trial's `{=...}` braces.
     // Non-formula cells show the trial's bar text: the `General` text of the VALUE (the trial
     // shows `396.5` in the bar even when the cell format is `#,##0.00`), not the formatted text.
-    const general = new GeneralFormatter('General').format(s.getValue(row, col));
-    state.text(formula ? `${array ? '{' : ''}=${formula}${array ? '}' : ''}` : general === '' ? s.getText(row, col) : general);
+    const general = new GeneralFormatter('General').format(sheet.getValue(row, col));
+    if (formula) state.text(array ? `{=${formula}}` : `=${formula}`);
+    else state.text(general === '' ? sheet.getText(row, col) : general);
   }
 
 export function formulaTextBoxKey(receiver: FormulaTextBox, event: KeyboardEvent): void {

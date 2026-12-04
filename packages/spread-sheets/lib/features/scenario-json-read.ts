@@ -14,17 +14,19 @@ export function scenarioManagerFromJSON(receiver: ScenarioManager, scenarios: un
     state.active = null;
     state.workbook._scenariosCapturing = false;
     if (scenarios && typeof scenarios === 'object') {
+      // Restore reads the original raw records; it must not sanitize legacy payloads.
       for (const [name, raw] of Object.entries(scenarios as Record<string, Record<string, unknown>>)) {
         const scenario: RuntimeScenario = {
           name,
-          userId: typeof (raw as { userId?: unknown }).userId === 'string' ? (raw as { userId: string }).userId : guid(),
+          userId: typeof raw.userId === 'string' ? raw.userId : guid(),
           overrides: new Map<string, RuntimeGroup>(),
         };
-        for (const group of (raw as { overrides?: unknown[] }).overrides ?? []) {
-          const entry = group as { sheetName?: string; comment?: string; hidden?: boolean; locked?: boolean };
+        // The raw overrides collection and its optional fields are part of persisted scenario data.
+        for (const group of (raw.overrides as unknown[] | undefined) ?? []) {
+          const entry = group as { sheetName?: string; comment?: string; hidden?: boolean; locked?: boolean; cells?: { ref: string; value: ScenarioOverrideValue }[] };
           if (!entry || typeof entry.sheetName !== 'string') continue;
           const cells = new Map<string, ScenarioOverrideValue>();
-          for (const cell of (entry as { cells?: { ref: string; value: ScenarioOverrideValue }[] }).cells ?? [])
+          for (const cell of entry.cells ?? [])
             if (cell && typeof cell.ref === 'string') cells.set(cell.ref, cell.value);
           for (const [ref, value] of dataTableCells(entry)) cells.set(ref, value);
           scenario.overrides.set(entry.sheetName, { sheetName: entry.sheetName, comment: entry.comment, hidden: entry.hidden, locked: entry.locked, cells });
@@ -33,6 +35,7 @@ export function scenarioManagerFromJSON(receiver: ScenarioManager, scenarios: un
         state.definitions.add(name);
       }
     }
+    // Additional JSON retains the optional applied names and nested raw base values verbatim.
     const info = additional as { appliedScenarios?: Record<string, unknown>; baseValues?: Record<string, Record<string, Record<string, { value?: unknown }>>>; activeScenario?: string } | null;
     if (info && typeof info === 'object') {
       if (info.appliedScenarios && typeof info.appliedScenarios === 'object')
@@ -42,7 +45,7 @@ export function scenarioManagerFromJSON(receiver: ScenarioManager, scenarios: un
           const cells = state.ensureBase(sheetName);
           for (const [rowKey, columns] of Object.entries(rows ?? {}))
             for (const [colKey, entry] of Object.entries(columns ?? {}))
-              cells.set(scenarioRef(Number(rowKey), Number(colKey)), (entry as { value?: unknown }).value);
+              cells.set(scenarioRef(Number(rowKey), Number(colKey)), entry.value);
         }
       }
       if (typeof info.activeScenario === 'string' && state.runtime.has(info.activeScenario)) {

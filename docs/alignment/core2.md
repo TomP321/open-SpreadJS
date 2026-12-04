@@ -376,7 +376,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/floating-objects.ts` | 217 → 3 | diviso |
 | `features/formula-color.ts` | 106 → 75 | diviso |
 | `features/formula-hints.ts` | 113 → 73 | diviso |
-| `features/formula-panel.ts` | 266 → 155 | eccezione motivata |
+| `features/formula-panel.ts` | 266 → 156 | eccezione motivata |
 | `features/glyphs.ts` | 742 → 4 | diviso |
 | `features/input-mask.ts` | 189 → 4 | diviso |
 | `features/menu-icons.ts` | 382 → 1 | diviso |
@@ -671,6 +671,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/table-mutations.test.ts test/task101-tables.test.ts test/task109-tables.test.ts test/task111-table-borders.test.ts test/task132-tables.test.ts test/task141-tables-calc.test.ts`: exit 0; 9 file / 272 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; table-model.ts 473 → 478, nessun nuovo file sopra soglia (gli altri moduli della tranche ≤100). Modello e stili delle tabelle conclusi per STD-09. Prossima sessione: altro gruppo coerente di features, ad esempio strumenti formula, scenari, outline e controlli. STD-09 resta in corso.
+
+- [x] Tranche 16 — strumenti formula, scenari, outline e controlli (moduli `features/formula*.ts`, `scenario*.ts`, `outline*.ts`, `control*.ts`, `status-*.ts`, `name-box.ts`; 2.926 righe iniziali): audit di tipi, condizionali e naming; conservare API, semantica dei record raw, eventi, gerarchia e rendering. Baseline tranche 15: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 66 sorgenti esaminati, 21 modificati; 2.972 righe finali. Esplicitati i rami di parsing delle chiamate formula, testo delle formule array, albero/shift outline, percorso delle icone scenario e valori iniziali della status bar. Ridotti cast ridondanti nei record scenario, OutlineInfo e status bar; conservati i valori raw di cella e restore, la precedenza dei delimitatori, le geometrie, le chiamate ai getter e il dispatch. Naming mirato; nessuna nuova allocazione per cella.
+  - Audit AST sui 66 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as (esclusi as const) 148 → 139, ternari annidati (incluse sottoespressioni aritmetiche e template) 15 → 0, if/else con >3 rami 1 → 0, alias di oggetti 2 → 1 (alias pubblico FormulaEditorCommand, motivato). Confronto sintattico di 391 dichiarazioni/firme/ri-export: 390 identici, unica differenza la conversione del tipo interno FormulaEditorCommandTarget in interface con gli stessi membri. Le asserzioni residue sono motivate nel sorgente e in core2-exceptions.md; nessuna modifica a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/formula-color.test.ts test/formula-hints.test.ts test/formula-point.test.ts test/formula-panel-io.test.ts test/task102-formulapanel-calcengine.test.ts test/scenarios-data-outlines.test.ts test/outlines.test.ts test/task158-outline-strip.test.ts test/m5-controls.test.ts test/task100-statusbar-inputmask.test.ts test/task103-statusbar-format.test.ts`: exit 0; 14 file / 255 test passati.
+    - `git diff --check`: exit 0. Prima sequenza anch'essa interamente verde; ripetuta dopo l'eliminazione del ternario residuo in outline-shift.ts. Nessun retry per fallimento, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; formula-panel.ts 155 → 156, nessun nuovo file sopra soglia. Strumenti formula, scenari, outline e controlli conclusi per STD-09. Prossima sessione: gruppo residuo dei moduli features (paste Excel, commenti threaded, gestori workbook, context menu, used range e aggregatori non ancora auditati; circa 2.146 righe); verificare l'inventario finale delle coperture STD-09 e i cataloghi statici. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

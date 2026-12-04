@@ -28,9 +28,10 @@ export function formulaTextBoxWorkbook(receiver: FormulaTextBox, value?: Workboo
         }
         state.showSuggestions();
       }, { signal });
-      state.input.addEventListener('keydown', e => state.key(e as KeyboardEvent), { signal });
+      // The union of DOM host types selects the generic Event overload; keydown/keyup carry KeyboardEvent.
+      state.input.addEventListener('keydown', event => state.key(event as KeyboardEvent), { signal });
       state.input.addEventListener('click', () => state.showSuggestions(), { signal });
-      state.input.addEventListener('keyup', e => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes((e as KeyboardEvent).key)) state.showSuggestions(); }, { signal });
+      state.input.addEventListener('keyup', event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes((event as KeyboardEvent).key)) state.showSuggestions(); }, { signal });
       state.input.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== state.input) state.hints?.close(); }, 100); }, { signal });
     }
     state.hints?.close();

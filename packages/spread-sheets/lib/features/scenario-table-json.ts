@@ -14,11 +14,12 @@ export function dataTableJSON(group: RuntimeGroup): Record<string, Record<string
 
 export function dataTableCells(group: unknown): Map<string, ScenarioOverrideValue> {
   const cells = new Map<string, ScenarioOverrideValue>();
-  const table = (group as { dataTable?: Record<string, Record<string, { value?: unknown }>> }).dataTable;
+  // Serialized scenario data carries raw override values; preserve the existing optional reads.
+  const table = (group as { dataTable?: Record<string, Record<string, { value?: ScenarioOverrideValue }>> }).dataTable;
   if (!table || typeof table !== 'object') return cells;
   for (const [rowKey, columns] of Object.entries(table))
     for (const [colKey, entry] of Object.entries(columns ?? {}))
-      cells.set(scenarioRef(Number(rowKey), Number(colKey)), (entry as { value?: ScenarioOverrideValue } | undefined)?.value);
+      cells.set(scenarioRef(Number(rowKey), Number(colKey)), entry?.value);
   return cells;
 }
 

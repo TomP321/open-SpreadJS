@@ -21,6 +21,7 @@ export function outlineToJSON(receiver: Outline): JsonRecord {
 export function outlineFromJSON(receiver: Outline, data: unknown): void {
   // Internal view of the original receiver; private state and prototype members stay on the class.
   const state = receiver as unknown as OutlineState;
+    // The restore path reads the raw object directly, retaining its original property-access semantics.
     const json = data as JsonRecord;
     const direction = Number(json.direction);
     state.directionValue = Number.isFinite(direction) ? direction : 1;
@@ -30,6 +31,7 @@ export function outlineFromJSON(receiver: Outline, data: unknown): void {
         state.items.push(null);
         continue;
       }
+      // Deserialization returns unknown; outline item fields are interpreted below without new validation.
       const item = deserializeValue(raw) as JsonRecord;
       state.items.push({
         level: Number(item.level ?? -1),

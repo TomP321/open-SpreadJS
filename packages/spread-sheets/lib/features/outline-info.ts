@@ -15,9 +15,10 @@ export class OutlineInfo {
     this.level = level;
   }
   addChild(child: object): void {
+    // The public signature accepts object; children are structural OutlineInfo instances at runtime.
     const info = child as OutlineInfo;
     info.parent = this;
-    this.children.push(child as OutlineInfo);
+    this.children.push(info);
   }
   contains(index: number): boolean {
     return index >= this.start && index <= this.end;

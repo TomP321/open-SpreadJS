@@ -5,13 +5,13 @@ import type { FormulaEditor } from './formula-panel.ts';
  * The command methods live on `FormulaEditor` but are private to the class, so the
  * command objects reach them through this single, documented module seam.
  */
-type FormulaEditorCommandTarget = {
+interface FormulaEditorCommandTarget {
   closeHints(): void;
   commitToActiveCell(): void;
   exitEdit(): void;
   openHints(): void;
   toggleReferences(): void;
-};
+}
 
 const commandTarget = (editor: FormulaEditor): FormulaEditorCommandTarget =>
   editor as unknown as FormulaEditorCommandTarget;

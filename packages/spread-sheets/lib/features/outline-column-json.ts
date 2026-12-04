@@ -23,6 +23,7 @@ export function outlineColumnEnsureLoaded(receiver: OutlineColumn): void {
   const state = receiver as unknown as OutlineColumnState;
     if (state._loaded) return;
     state._loaded = true;
+    // extraJSON is open; the stored outline column bag has this shape on restore.
     const stored = state.sheet.extraJSON.outlineColumnOptions as StoredOutlineJSON | undefined;
     if (!stored || typeof stored !== 'object') return;
     const { data, ...rest } = stored;

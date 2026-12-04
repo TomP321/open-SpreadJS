@@ -1,4 +1,4 @@
-import { type ScenarioOverrideValue, type IScenarioOverrides, type IScenario, type RuntimeGroup, type RuntimeScenario } from './scenario-types.ts';
+import { type ScenarioOverrideValue, type IScenario, type RuntimeGroup, type RuntimeScenario } from './scenario-types.ts';
 import { guid } from './scenario-address.ts';
 import { dataTableCells } from './scenario-table-json.ts';
 import type { ScenarioManager } from './scenarios.ts';
@@ -7,11 +7,11 @@ import { type ScenarioManagerState } from './scenarios-state.ts';
 export function scenarioManagerSet(receiver: ScenarioManager, scenario: IScenario): void {
   // Internal view of the original receiver; private state and prototype members stay on the class.
   const state = receiver as unknown as ScenarioManagerState;
-    const name = String((scenario as IScenario | null)?.name ?? '');
+    const name = String(scenario?.name ?? '');
     const live = state.runtime.get(name);
     if (live) {
       const groups = new Map<string, RuntimeGroup>();
-      for (const group of (scenario.overrides ?? []) as IScenarioOverrides[]) {
+      for (const group of scenario.overrides ?? []) {
         if (!group || typeof group.sheetName !== 'string') continue;
         const entry = groups.get(group.sheetName) ?? { sheetName: group.sheetName, cells: new Map<string, ScenarioOverrideValue>() };
         entry.comment = group.comment;

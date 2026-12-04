@@ -12,7 +12,8 @@ export function outlineShift(receiver: Outline, index: number, amount: number, r
       const item = state.items[i];
       if (!item) continue;
       if (remove && i >= index && i < index + amount) continue;
-      const target = i >= index + (remove ? amount : 0) ? i + (remove ? -amount : amount) : i;
+      let target = i;
+      if (i >= index + (remove ? amount : 0)) target += remove ? -amount : amount;
       next[target] = item;
     }
     if (!remove && !state.suspended) {

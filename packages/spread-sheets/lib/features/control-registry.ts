@@ -10,6 +10,7 @@ export const controls = new WeakMap<HTMLElement, object>();
 
 export function hostElement(host: HTMLElement | string): HTMLElement { const element = typeof host === 'string' ? document.getElementById(host) : host; if (!element) throw new Error('Control host not found'); return element; }
 
+// The caller selects the expected control type; the registry stores heterogeneous objects by host.
 export function findControl<T>(host: HTMLElement | string): T | undefined { return controls.get(hostElement(host)) as T | undefined; }
 
 /**

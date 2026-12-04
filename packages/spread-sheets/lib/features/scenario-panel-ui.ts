@@ -31,15 +31,16 @@ export function icon(name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  const d =
-    name === 'add' ? 'M8 3v10M3 8h10'
-    : name === 'restore' ? 'M13 8a5 5 0 1 1-1.5-3.6M12 1.5V5h-3.5'
-    : name === 'delete' ? 'M4 4l8 8M12 4l-8 8'
-    : name === 'up' ? 'M3 10l5-5 5 5'
-    : name === 'down' ? 'M3 6l5 5 5-5'
-    : name === 'trash' ? 'M3 4h10M6 4V3h4v1M5 4l.6 8h4.8L11 4'
-    : 'M4 4l8 8M12 4l-8 8';
-  path.setAttribute('d', d);
+  let pathData: string;
+  switch (name) {
+    case 'add': pathData = 'M8 3v10M3 8h10'; break;
+    case 'restore': pathData = 'M13 8a5 5 0 1 1-1.5-3.6M12 1.5V5h-3.5'; break;
+    case 'up': pathData = 'M3 10l5-5 5 5'; break;
+    case 'down': pathData = 'M3 6l5 5 5-5'; break;
+    case 'trash': pathData = 'M3 4h10M6 4V3h4v1M5 4l.6 8h4.8L11 4'; break;
+    default: pathData = 'M4 4l8 8M12 4l-8 8';
+  }
+  path.setAttribute('d', pathData);
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', 'currentColor');
   path.setAttribute('stroke-width', '1.4');

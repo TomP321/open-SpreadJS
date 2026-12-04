@@ -39,6 +39,7 @@ export class FormulaEditor {
   private bound = (_event: ModelEvent, info: EventInfo) => {
     // ActiveCell is only reassigned after SelectionChanged fires, so follow the
     // event's new selection top-left (falls back to the active cell).
+    // EventInfo is intentionally open; SelectionChanged supplies this structural range payload.
     const selection = (info.newSelections as { row: number; column?: number; col?: number }[] | undefined)?.[0];
     const col = selection?.column ?? selection?.col;
     if (selection && col !== undefined) this.readCell(selection.row, col);

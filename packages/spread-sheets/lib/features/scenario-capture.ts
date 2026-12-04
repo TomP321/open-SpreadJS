@@ -12,6 +12,7 @@ export function scenarioManagerGetBaseValues(receiver: ScenarioManager): IScenar
       if (!cells.size) continue;
       result.push({
         sheetName,
+        // Preserve the raw base values when projecting into the public ScenarioOverrideValue union.
         cells: [...cells.entries()].map(([ref, value]) => ({ ref, value: value as ScenarioOverrideValue })),
       });
     }
@@ -42,6 +43,7 @@ export function scenarioManagerCaptureEnd(receiver: ScenarioManager, sheet: Work
       group = { sheetName: sheet.name(), cells: new Map<string, ScenarioOverrideValue>() };
       scenario.overrides.set(sheet.name(), group);
     }
+    // Worksheet.getValue is unknown; capture the original value without narrowing or coercion.
     group.cells.set(ref, sheet.getValue(row, col) as ScenarioOverrideValue);
   }
 
