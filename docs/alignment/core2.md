@@ -97,6 +97,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 65 file >100 righe complessivi, 64 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (rimangono in charts le classi chart e series; in datacharts il modello, il manager e il pannello).
 
+- [x] Tranche 7 — tipi cella, accessori e maschere di input: `features/cell-types.ts` (1191), `cell-extras.ts` (375), `input-mask.ts` (189): 1.755 righe iniziali. Separare classi e helper per tipo di cella, formattazione e parsing, disegno di checkbox/accessori, disposizione pulsanti, grammatica e applicazione maschere. Conservare i punti di ingresso, le firme, i prototipi e l'ordine delle operazioni; nessun intervento fuori perimetro. Baseline tranche 6: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 3 entry point conservati e 41 moduli interni estratti (44 file sorgente, 1.934 righe finali). Classi dei tipi cella distinte per responsabilità; formattazione e parsing, disegno testo/checkbox/toggle, editor DOM e autofit estratti; accessori divisi in insets, normalizzazione, misura/layout, glyph, paint, watermark e decoration; maschere divise in registro, grammatica, validazione, date e applicazione.
+  - Verifica AST: 43 nomi esportati invariati nei tre entry point (22 + 15 + 6); 80 dichiarazioni/istruzioni top-level originali identiche al netto del modificatore export. Tutti i membri delle classi Base (31) e CheckBox (18) sono conservati sul prototipo/istanza originari, con 8 soli corpi delegati a helper: firme identiche e 55 istruzioni complessive estratte nello stesso ordine (per il paint checkbox, uso del riferimento al record privato props). Nessun cambio al barrel pubblico, test (neppure agli import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezione motivata: `features/cell-type-base.ts` (122 righe, 94 escludendo import, commenti e vuote) mantiene unitaria la classe pubblica estensibile, dopo estrazione della logica per parsing, disegno, misure ed editor. Ulteriore suddivisione delle firme e dei callback in classi altererebbe il prototipo o introdurrebbe deleghe non significative. Tutti gli altri file della tranche ≤100 righe (massimo 95).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/cell-extras.test.ts test/cell-types-api.test.ts test/task100-celltypes.test.ts test/task100-statusbar-inputmask.test.ts`: exit 0; 7 file / 209 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 63 file >100 righe complessivi, 61 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -116,8 +132,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/barcode-linear.ts` | 437 → 14 | diviso |
 | `features/barcode-pdf417.ts` | 328 → 64 | diviso |
 | `features/barcode.ts` | 625 → 23 | diviso |
-| `features/cell-extras.ts` | 375 | da fare |
-| `features/cell-types.ts` | 1191 | da fare |
+| `features/cell-extras.ts` | 375 → 21 | diviso |
+| `features/cell-type-base.ts` | 122 | eccezione motivata |
+| `features/cell-types.ts` | 1191 → 17 | diviso |
 | `features/cf-base.ts` | 185 | da fare |
 | `features/charts/accessors.ts` | 293 → 9 | diviso |
 | `features/charts/chart-space.ts` | 446 → 17 | diviso |
@@ -146,7 +163,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/formula-hints.ts` | 113 | da fare |
 | `features/formula-panel.ts` | 266 | da fare |
 | `features/glyphs.ts` | 742 | da fare |
-| `features/input-mask.ts` | 189 | da fare |
+| `features/input-mask.ts` | 189 → 4 | diviso |
 | `features/menu-icons.ts` | 382 | da fare |
 | `features/outline-column.ts` | 213 | da fare |
 | `features/outlines.ts` | 501 | da fare |
