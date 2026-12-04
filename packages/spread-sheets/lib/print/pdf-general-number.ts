@@ -9,8 +9,9 @@
  */
 export function pdfGeneralNumber(value: unknown, rawText: string, style: object, availableWidth: number, measure: (text: string) => number, decimalSeparator = '.'): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return rawText;
-  const fmt = (style as { formatter?: unknown }).formatter;
-  if (fmt != null && String(fmt).trim() !== '' && String(fmt).trim().toLowerCase() !== 'general') return rawText;
+  // A plain style object can carry an optional formatter without declaring its shape.
+  const formatter = (style as { formatter?: unknown }).formatter;
+  if (formatter != null && String(formatter).trim() !== '' && String(formatter).trim().toLowerCase() !== 'general') return rawText;
   const loc = (s: string): string => (decimalSeparator === '.' ? s : s.replace(/\./g, decimalSeparator));
   const raw = String(value);
   const digits = (raw.replace(/[-+]/g, '').match(/\d/g) ?? []).join('').replace(/^0+/, '').length;

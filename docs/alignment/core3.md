@@ -185,7 +185,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `data/view.ts` | 250 | eccezione motivata |
 | `print-doc.ts` | 39 | diviso |
 | `print.ts` | 22 | diviso |
-| `print/print-info.ts` | 287 | eccezione motivata |
+| `print/print-info.ts` | 300 | eccezione motivata |
 | `range.ts` | 264 | eccezione motivata |
 | `rendering-draw.ts` | 20 | diviso |
 | `rendering-geometry.ts` | 10 | diviso |
@@ -267,6 +267,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 sulla stampa (`print.ts`, `print-doc.ts`, `print/`) o altro gruppo coerente dei file P–Z non ancora trattati. Nessuna nuova richiesta al supervisore.
+
+- [x] 4 – stampa: `print.ts`, `print-doc.ts`, `print/` (42 moduli, 2.170 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e tipi oggetto interni; chiarire i nomi locali nei blocchi interessati. Preservare firme, ordine di valutazione, coercizioni, layout e percorsi caldi; nessuna modifica a test o configurazioni. Baseline STD-09 tranche 3: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255.
+
+  - Esito: 42 moduli esaminati, 19 sorgenti modificati; da 2.170 a 2.243 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 54 → 27 (residui motivati localmente, comprese le tuple const), ternari annidati complessivi 16 → 0 (anche nei rami parentetici), catene if/else con più di tre rami 2 → 0. Eliminati cast ridondanti su CellData, Style e CultureInfo, semplificati i cast strutturali sui sottotipi, mantenuti quelli che preservano lettura permissiva, overload e tipi pubblici. Esplicitati i rami di allineamento, clipping e spill, priorità header/footer, coercizione delle opzioni e chiavi della print area. Nomi locali resi espliciti nei blocchi interessati. L'alias callable PlainAccessor è preservato per il contratto (eccezione B7).
+  - Evidenza AST rispetto a HEAD iniziale: export, firme, dichiarazioni e ordine dei membri delle classi invariati in tutti i 42 moduli. Conservati coercizioni e fallback (anche null auto e valori non numerici serializzati), ordine e short-circuit delle guardie, accessi ai contesti canvas, geometria e identità del ricevitore; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test o configurazioni; nessuna voce di changelog necessaria (nessuna variazione visibile al consumer). Inventario STD-07 aggiornato: print/print-info.ts passa da 287 a 300 righe; tutti gli altri moduli di stampa ≤94.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su rendering (`rendering*.ts`, `rendering/`) o altro gruppo coerente P–Z non ancora trattato. Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

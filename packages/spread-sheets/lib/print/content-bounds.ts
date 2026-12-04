@@ -19,12 +19,13 @@ export function contentBounds(sheet: Worksheet): { row1: number; col1: number; r
     if (c >= 0 && c < cols.count && c > col2) col2 = c;
   };
   for (const [r, c, cell] of sheet.area().cells.entries())
-    if (cell.value != null || (cell as { formula?: string }).formula || (cell as { style?: unknown }).style) put(r, c);
+    if (cell.value != null || cell.formula || cell.style) put(r, c);
   // Bound sheets hold their rows in a data view, not in the cell store;
   // their `_usedRange()` override answers the view extent. A plain sheet's
   // `_usedRange()` always answers at least (0,0), which must not be taken
   // as content (probe m: an empty sheet prints no pages).
-  if (typeof (sheet as unknown as { getDataView?: unknown }).getDataView === 'function') {
+  // Bound-sheet subclasses optionally expose this hook; Worksheet itself does not.
+  if (typeof (sheet as Worksheet & { getDataView?: unknown }).getDataView === 'function') {
     const bound = sheet._usedRange();
     put(bound.row, bound.col);
   }
@@ -48,13 +49,13 @@ export function contentBounds(sheet: Worksheet): { row1: number; col1: number; r
     const ctx = measureContext(sheet);
     for (const [r, c, cell] of sheet.area().cells.entries()) {
       if (r < 0 || c < 0 || r > row2 || c > col2) continue;
-      const style = sheet.getActualStyle(r, c) as { wordWrap?: boolean; hAlign?: number } | undefined;
+      const style = sheet.getActualStyle(r, c);
       if (!style || style.wordWrap) continue;
       const text = sheet.getText(r, c);
       if (!text) continue;
       const align = printTextAlign(style, cell.value);
       if (align === 'right') continue;
-      ctx.font = canvasFont(style as Record<string, unknown>);
+      ctx.font = canvasFont(style);
       const natural = cols.prefixSum(c) + cols.getSize(c);
       let edge = Math.max(natural, cols.prefixSum(c) + 2 + ctx.measureText(text).width + 2);
       if (align === 'center') {

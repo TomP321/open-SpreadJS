@@ -22,8 +22,8 @@ export function paintOverflow(ctx: PrintTargetContext, sheet: Worksheet, scale: 
     // the band must NOT be painted here (probe `v2-official-center.pdf`: the
     // band page carries nothing but the spill tail).
     const spillWidth = (row: number, col: number): { text: string; w: number; align: string } | null => {
-      const style = (sheet.getStyle(row, col) ?? new Style()) as Style;
-      if ((style as { wordWrap?: boolean }).wordWrap) return null;
+      const style = sheet.getStyle(row, col) ?? new Style();
+      if (style.wordWrap) return null;
       const value = sheet.getValue(row, col);
       const text = pdfText(sheet.getText(row, col), value, style, colLayout.getSize(col) * scale);
       if (!text) return null;

@@ -68,7 +68,7 @@ export async function printWorkbookAsync(workbook: Workbook, sheetIndex?: number
       doc.body.appendChild(wrapper);
     });
   }
-  const contentWindow = frame.contentWindow as (Window & { print?(): void }) | null;
+  const contentWindow = frame.contentWindow;
   try {
     contentWindow?.focus?.();
     contentWindow?.print?.();

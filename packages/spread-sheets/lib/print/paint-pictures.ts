@@ -15,7 +15,8 @@ export function paintPictures(ctx: PrintTargetContext, sheet: Worksheet, scale: 
     ctx.clip();
     for (const pic of sheet.pictures.all()) {
       if (pic.isVisible() === false) continue;
-      const src = (pic as unknown as { src?: () => unknown }).src?.();
+      // Only the picture subtype exposes src(); keep the optional call on the original object.
+      const src = (pic as typeof pic & { src?: () => unknown }).src?.();
       const image = typeof src === 'string' ? images[src] : undefined;
       if (!image) continue;
       const px = Number(pic.x()), py = Number(pic.y());

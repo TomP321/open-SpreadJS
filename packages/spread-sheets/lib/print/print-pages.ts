@@ -14,7 +14,7 @@ export interface PrintSheetPages {
 export function collectPrintPages(workbook: Workbook, sheetIndexes: number[]): PrintSheetPages[] {
   const result: PrintSheetPages[] = [];
   for (const index of sheetIndexes) {
-    const sheet = workbook.getSheet(index) as Worksheet | null;
+    const sheet = workbook.getSheet(index);
     if (!sheet) continue;
     const models = sheetPrintModels(sheet);
     const pageRange = String(sheet.printInfo().pageRange() ?? '');
@@ -36,7 +36,8 @@ export function sheetPrintModels(sheet: Worksheet): PageModel[] {
     paginator.paginate();
     return paginator._models();
   };
-  const report = sheet as unknown as { _printPageIndices?: () => number[] | undefined; currentPage?: (value?: number) => number };
+  // These optional hooks belong to the ReportSheet subtype, not the base Worksheet contract.
+  const report = sheet as Worksheet & { _printPageIndices?: () => number[] | undefined; currentPage?: (value?: number) => number };
   const indexes = report._printPageIndices?.();
   if (!indexes?.length) return paginate();
   const restore = report.currentPage?.();

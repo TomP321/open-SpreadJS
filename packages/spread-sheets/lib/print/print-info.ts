@@ -115,10 +115,12 @@ export class PrintInfo {
   margin(value: Partial<PrintMargins>): this;
   margin(value?: Partial<PrintMargins>): PrintMargins | this {
     if (value === undefined)
+      // The compatibility getter is typed as complete but returns the assigned partial margins verbatim.
       return this._marginRaw ? { ...this._marginRaw } as PrintMargins : { ...PRINT_INFO_DEFAULTS.margin };
     // The reference stores the assigned object verbatim: later calls replace
     // it entirely (a partial assignment does not merge with the previous one).
     const next: Partial<PrintMargins> = {};
+    // The defaults contain exactly the margin keys; Object.keys widens them to string.
     for (const key of Object.keys(PRINT_INFO_DEFAULTS.margin) as (keyof PrintMargins)[])
       if (value[key] !== undefined) next[key] = Number(value[key]);
     this._marginRaw = next;
@@ -142,6 +144,7 @@ export class PrintInfo {
     if (value === undefined) return structuredClone(this._pageHeaderFooter ?? { normal: cloneHeaderFooter(undefined) });
     // The reference stores the assigned object verbatim (TASK 117 probe: the
     // getter and the JSON echo exactly the given keys — no padding).
+    // Compatibility exposes complete sections even when the caller assigned partial ones.
     this._pageHeaderFooter = structuredClone(value) as PageCustomHeaderFooterOptions;
     this._touched.add('pageHeaderFooter');
     this._change?.();
@@ -166,8 +169,13 @@ export class PrintInfo {
   }
   private _rangeGet(key: 'rowStart' | 'rowEnd' | 'columnStart' | 'columnEnd'): number {
     const area = this._printArea();
-    if (area) return area[key === 'rowStart' ? 'row1' : key === 'rowEnd' ? 'row2' : key === 'columnStart' ? 'col1' : 'col2'];
-    return this._range[key];
+    if (!area) return this._range[key];
+    switch (key) {
+      case 'rowStart': return area.row1;
+      case 'rowEnd': return area.row2;
+      case 'columnStart': return area.col1;
+      default: return area.col2;
+    }
   }
   private _rangeAccessor(key: 'rowStart' | 'rowEnd' | 'columnStart' | 'columnEnd'): { (): number; (value: number): PrintInfo } {
     const readWrite = (value?: number): number | this => {
@@ -194,6 +202,7 @@ export class PrintInfo {
       }
       return this;
     };
+    // The arrow implements both overloads via the undefined guard; keep its lexical receiver and descriptor.
     return readWrite as { (): number; (value: number): PrintInfo };
   }
   rowStart = this._rangeAccessor('rowStart');
@@ -215,17 +224,21 @@ export class PrintInfo {
         this._touched.add(key);
       }
     if (json.margin) {
+      // SSJSON carries a partial margin record; retain the existing permissive spread semantics.
       this._marginRaw = { ...PRINT_INFO_DEFAULTS.margin, ...(json.margin as Partial<PrintMargins>) };
       this._touched.add('margin');
     }
     if (json.paperSize) {
+      // The paper-size reader accepts the stored partial record and owns its coercions.
       this._paperSize = PaperSize._fromJSON(json.paperSize as Partial<{ width: number; height: number; kind: number }>);
       this._touched.add('paperSize');
     }
     if (json.pageHeaderFooter) {
+      // SSJSON stores the section payload verbatim; do not pad or validate it on load.
       this._pageHeaderFooter = structuredClone(json.pageHeaderFooter) as PageCustomHeaderFooterOptions;
       this._touched.add('pageHeaderFooter');
     }
+    // Preserve the known range-key union for indexing the internal range record.
     for (const key of ['rowStart', 'rowEnd', 'columnStart', 'columnEnd'] as const)
       if (json[key] !== undefined) {
         this._range[key] = Number(json[key]);

@@ -4,16 +4,20 @@ import type { PrintTargetContext, RectXYWH } from './target-context.ts';
 
 function borderStyleOf(border: unknown): number {
   if (border instanceof LineBorder) return Number(border.style) || 0;
-  if (border && typeof border === 'object') return Number((border as LineBorder).style) || 0;
+  // Imported borders can be plain records rather than LineBorder instances.
+  if (border && typeof border === 'object') return Number((border as { style?: unknown }).style) || 0;
   return 0;
 }
 function borderColorOf(border: unknown, fallback: string): string {
   if (border instanceof LineBorder) return resolveColor(String(border.color ?? fallback));
-  if (border && typeof border === 'object') return resolveColor(String((border as LineBorder).color ?? fallback));
+  // Imported borders can carry an optional colour without the LineBorder prototype.
+  if (border && typeof border === 'object') return resolveColor(String((border as { color?: unknown }).color ?? fallback));
   return fallback;
 }
 function borderWidth(style: number): number {
-  return style === 6 ? 4 : [2, 8, 10, 12, 13].includes(style) ? 3 : [5, 9, 11].includes(style) ? 2 : 1;
+  if (style === 6) return 4;
+  if ([2, 8, 10, 12, 13].includes(style)) return 3;
+  return [5, 9, 11].includes(style) ? 2 : 1;
 }
 
 const DASH_PATTERNS: Record<number, number[]> = {

@@ -8,12 +8,14 @@ export function paintVisibleLines(ctx: PrintTargetContext, lines: string[], tx: 
     // p4 shows only the visible tail `12,44` of the spilled `TOTALE …`, and
     // `v2-official-zoom150.pdf` p1 cuts `Cliente…` at the page edge). Paint
     // the same visible substring.
-    const fullW = ctx.measureText(line).width;
-    const boxStart = ctx.textAlign === 'center' ? tx - fullW / 2 : ctx.textAlign === 'right' ? tx - fullW : tx;
+    const fullWidth = ctx.measureText(line).width;
+    let boxStart: number;
+    if (ctx.textAlign === 'center') boxStart = tx - fullWidth / 2;
+    else boxStart = ctx.textAlign === 'right' ? tx - fullWidth : tx;
     let shown = line;
     let shownX = tx;
-    let shownW = fullW;
-    if (line && (boxStart < clipX - 0.01 || boxStart + fullW > clipRight + 0.01)) {
+    let shownW = fullWidth;
+    if (line && (boxStart < clipX - 0.01 || boxStart + fullWidth > clipRight + 0.01)) {
       const xs: number[] = [0];
       for (let i = 0; i < line.length; i++) xs.push(ctx.measureText(line.slice(0, i + 1)).width);
       let i0 = -1;
@@ -31,8 +33,10 @@ export function paintVisibleLines(ctx: PrintTargetContext, lines: string[], tx: 
     ctx.fillText(shown, shownX, ty);
     if (String(style.textDecoration ?? '').includes('underline')) {
       const w = Math.min(shownW, Math.max(0, clipRight - clipX) - inset * 2);
-      const sx = ctx.textAlign === 'center' ? shownX - w / 2 : ctx.textAlign === 'right' ? shownX - w : shownX;
-      ctx.fillRect(sx, ty + lineHeight / 2 - 1, w, 1);
+      let underlineX: number;
+      if (ctx.textAlign === 'center') underlineX = shownX - w / 2;
+      else underlineX = ctx.textAlign === 'right' ? shownX - w : shownX;
+      ctx.fillRect(underlineX, ty + lineHeight / 2 - 1, w, 1);
     }
     ty += lineHeight;
   }

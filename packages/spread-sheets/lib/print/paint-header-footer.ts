@@ -18,10 +18,10 @@ export function paintPageHeaderFooter(
   margin: { top: number; bottom: number; left: number; right: number; header: number; footer: number },
 ): void {
   const options = pi.pageHeaderFooter();
-  const scope =
-    (page.pageNumberInSheet === 1 && pi.differentFirstPage() ? options.first : undefined) ??
-    (pi.differentOddAndEvenPages() ? (label.pageNumber % 2 === 1 ? options.odd : options.even) : undefined) ??
-    options.normal;
+  let scope = page.pageNumberInSheet === 1 && pi.differentFirstPage() ? options.first : undefined;
+  if ((scope === null || scope === undefined) && pi.differentOddAndEvenPages())
+    scope = label.pageNumber % 2 === 1 ? options.odd : options.even;
+  scope ??= options.normal;
   if (!scope) return;
   const now = new Date();
   const context = {
@@ -46,13 +46,16 @@ export function paintPageHeaderFooter(
   for (let b = 0; b < bands.length; b++) {
     const [section, bandY] = bands[b];
     if (!section || !fits[b]) continue;
+    // The literal keys also form the corresponding image property names.
     for (const key of ['left', 'center', 'right'] as const) {
       const text = String(section[key] ?? '');
       const image = images[String(section[`${key}Image`] ?? '')];
       const segments = expandHeaderFooter(text, context);
       ctx.font = '11pt Calibri';
       const width = segments.reduce((n, s) => n + ctx.measureText(s.text).width, 0);
-      const anchor = key === 'left' ? area.x : key === 'center' ? area.x + area.width / 2 - width / 2 : area.x + area.width - width;
+      let anchor: number;
+      if (key === 'left') anchor = area.x;
+      else anchor = key === 'center' ? area.x + area.width / 2 - width / 2 : area.x + area.width - width;
       if (image) ctx.drawImage(image, anchor, bandY - 2);
       if (segments.length) {
         // Footer baseline sits ABOVE its band line (probe: footer text box

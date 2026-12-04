@@ -37,10 +37,18 @@ export function drawCellText(
   // clipped (TASK 117 probe `v2-official-inv.pdf`: `Articolo numero …` wraps
   // to three lines in a one-line row and only the first line appears, its box
   // starting at the cell's top edge; any other vAlign is ignored then).
-  const ty = style.wordWrap && total > rect.height
-    ? rect.y + lineHeight / 2
-    : vAlign === 0 ? rect.y + inset + lineHeight / 2 : vAlign === 1 ? rect.y + rect.height / 2 - total / 2 + lineHeight / 2 : rect.y + rect.height - inset - total + lineHeight / 2;
-  const tx = ctx.textAlign === 'center' ? rect.x + rect.width / 2 : ctx.textAlign === 'right' ? rect.x + rect.width - inset : rect.x + inset;
+  let textY: number;
+  if (style.wordWrap && total > rect.height) textY = rect.y + lineHeight / 2;
+  else {
+    switch (vAlign) {
+      case 0: textY = rect.y + inset + lineHeight / 2; break;
+      case 1: textY = rect.y + rect.height / 2 - total / 2 + lineHeight / 2; break;
+      default: textY = rect.y + rect.height - inset - total + lineHeight / 2;
+    }
+  }
+  let textX: number;
+  if (ctx.textAlign === 'center') textX = rect.x + rect.width / 2;
+  else textX = ctx.textAlign === 'right' ? rect.x + rect.width - inset : rect.x + inset;
   // Clip box: the cell, extended by whatever overflow the neighbouring cells
   // allow (TASK 117 probe `v2-official-inv.pdf`: the reference prints the
   // spill and never clips it at the cell edge; a cell with a value blocks the
@@ -48,19 +56,30 @@ export function drawCellText(
   let clipX = rect.x;
   let clipRight = rect.x + rect.width;
   if (!style.wordWrap && lines.length === 1) {
-    const w = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    const boxL = ctx.textAlign === 'center' ? tx - w / 2 : ctx.textAlign === 'right' ? tx - w : tx;
-    const boxR = ctx.textAlign === 'center' ? tx + w / 2 : ctx.textAlign === 'right' ? tx : tx + w;
+    const textWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    let boxLeft: number;
+    if (ctx.textAlign === 'center') boxLeft = textX - textWidth / 2;
+    else boxLeft = ctx.textAlign === 'right' ? textX - textWidth : textX;
+    let boxRight: number;
+    if (ctx.textAlign === 'center') boxRight = textX + textWidth / 2;
+    else boxRight = ctx.textAlign === 'right' ? textX : textX + textWidth;
     const leftFree = !anchor || !printCellHasContent(sheet, anchor.row, anchor.col - 1);
     const rightFree = !anchor || !printCellHasContent(sheet, anchor.row, anchor.col + anchor.colCount);
-    let freeL = false;
-    let freeR = false;
-    if (forcedSpill) { freeL = forcedSpill.left !== 0; freeR = forcedSpill.right !== 0; }
-    else if (align === 'right') freeL = leftFree;
-    else if (align === 'left') freeR = rightFree;
-    else if (leftFree && rightFree) { freeL = true; freeR = true; }
-    if (boxL < clipX && freeL) clipX = boxL - inset;
-    if (boxR > clipRight && freeR) clipRight = boxR + inset;
+    let spillLeft = false;
+    let spillRight = false;
+    if (forcedSpill) {
+      spillLeft = forcedSpill.left !== 0;
+      spillRight = forcedSpill.right !== 0;
+    } else {
+      switch (align) {
+        case 'right': spillLeft = leftFree; break;
+        case 'left': spillRight = rightFree; break;
+        default:
+          if (leftFree && rightFree) { spillLeft = true; spillRight = true; }
+      }
+    }
+    if (boxLeft < clipX && spillLeft) clipX = boxLeft - inset;
+    if (boxRight > clipRight && spillRight) clipRight = boxRight + inset;
   }
   if (pageArea) {
     clipX = Math.max(clipX, pageArea.x);
@@ -70,6 +89,6 @@ export function drawCellText(
   ctx.beginPath();
   ctx.rect(clipX, rect.y, Math.max(0, clipRight - clipX), rect.height);
   ctx.clip();
-  paintVisibleLines(ctx, lines, tx, ty, lineHeight, clipX, clipRight, inset, style);
+  paintVisibleLines(ctx, lines, textX, textY, lineHeight, clipX, clipRight, inset, style);
   ctx.restore();
 }

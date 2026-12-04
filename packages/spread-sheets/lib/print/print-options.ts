@@ -6,6 +6,7 @@ const Print = GC.Spread.Sheets.Print;
 
 const SECTION_KEYS: (keyof PageSectionOptions)[] = ['left', 'center', 'right', 'leftImage', 'centerImage', 'rightImage'];
 function cloneSection(section: Partial<PageSectionOptions> | undefined): PageSectionOptions {
+  // Every required section key is assigned by the loop below before returning.
   const base = {} as PageSectionOptions;
   for (const key of SECTION_KEYS) base[key] = String(section?.[key] ?? '');
   return base;
@@ -39,7 +40,9 @@ export const PRINT_INFO_DEFAULTS = {
   showRowHeader: Print.PrintVisibilityType.inherit,
   useMax: true,
   zoomFactor: 1,
+  // Preserve the published element type even though the default array is empty.
   watermark: [] as WatermarkItem[],
+  // Retain the exported defaults' named PrintMargins type.
   margin: { top: 75, bottom: 75, left: 70, right: 70, header: 30, footer: 30 } as PrintMargins,
 };
 

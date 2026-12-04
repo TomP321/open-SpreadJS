@@ -1,7 +1,7 @@
 import type { Worksheet } from '../worksheet.ts';
 import type { PageModel } from './page-model.ts';
 import type { PrintTargetContext } from './target-context.ts';
-import { CultureManager, type CultureInfo } from '../culture.ts';
+import { CultureManager } from '../culture.ts';
 import type { Style } from '../primitives.ts';
 import type { PageImageMap } from './print-images.ts';
 import { pdfGeneralNumber } from './pdf-general-number.ts';
@@ -34,7 +34,7 @@ export function paintPrintPage(
   if (bgImage && bgInfo?.option && bgInfo.option.paintOrder !== 'over-content') drawBackgroundImage(ctx, bgImage, bgInfo.option, area);
   const layout = paintLayout(sheet, page, pi);
   // `General` number shortening (PDF export only, see `pdfGeneralNumber`).
-  const decSep = String(((CultureManager.getCultureInfo(CultureManager.culture()) as CultureInfo | undefined)?.NumberFormat as { numberDecimalSeparator?: string } | undefined)?.numberDecimalSeparator ?? '.');
+  const decSep = String(CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat?.numberDecimalSeparator ?? '.');
   const cellFont = (style: Style): string => {
     let font = typeof style.font === 'string' && style.font ? style.font : '';
     if (!font) {

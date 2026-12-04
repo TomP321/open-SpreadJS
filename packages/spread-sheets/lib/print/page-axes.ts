@@ -12,7 +12,9 @@ export function paginateAxes(sheet: Worksheet, pi: PrintInfo, bounds: { row1: nu
   const showColHeader = resolveVisibility(pi.showColumnHeader(), sheet.options.colHeaderVisible !== false);
   const rowHeaderWidth = showRowHeader ? sheet.dimensions.rowHeaderColWidth : 0;
   const colHeaderHeight = showColHeader ? sheet.dimensions.colHeaderRowHeight : 0;
+  // The const assertion preserves the fixed two-element readonly row tuple type.
   const repeatRowRange = pi.repeatRowStart() >= 0 && pi.repeatRowEnd() >= pi.repeatRowStart() ? [pi.repeatRowStart(), pi.repeatRowEnd()] as const : null;
+  // Likewise, retain the readonly column tuple rather than a variable-length array.
   const repeatColRange = pi.repeatColumnStart() >= 0 && pi.repeatColumnEnd() >= pi.repeatColumnStart() ? [pi.repeatColumnStart(), pi.repeatColumnEnd()] as const : null;
   const inRange = (i: number, range: readonly [number, number] | null): boolean => !!range && i >= range[0] && i <= range[1];
   // Skip repeated rows/columns when splitting the page body.

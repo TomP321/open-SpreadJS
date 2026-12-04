@@ -10,12 +10,14 @@ export function collectPrintImages(sheet: Worksheet): string[] {
   // Printed pictures are embedded too (TASK 117: the trial's PDF carries one
   // image XObject per page for every anchored picture).
   for (const pic of sheet.pictures.all()) {
-    const src = (pic as unknown as { src?: () => unknown }).src?.();
+    // Only the picture subtype exposes src(); keep the optional call on the original object.
+    const src = (pic as typeof pic & { src?: () => unknown }).src?.();
     if (typeof src === 'string' && src) sources.push(src);
   }
   for (const scope of Object.values(pi.pageHeaderFooter())) {
     if (!scope) continue;
     for (const part of [scope.header, scope.footer])
+      // Preserve the image-slot literal keys for indexing the partial section.
       for (const key of ['leftImage', 'centerImage', 'rightImage'] as const)
         if (part?.[key]) sources.push(part[key]);
   }
