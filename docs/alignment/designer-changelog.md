@@ -441,3 +441,13 @@
   adattabile e tema consumer. Nomi, binding, callback, tastiera e API
   invariati; nessuna migrazione. I colori espliciti degli stili del
   workbook non sono sostituiti dal tema.
+
+- **Changed (STD-05, tranche 11):** New Formatting Rule, Conditional
+  Formatting Rules Manager e quick rules adottano i token del provider
+  Ant Design effettivo. Prima: `designer.showDialog('newFormattingRuleDialogTemplate', data, callback)`
+  usava dimensioni e offset fissi variabili per tipo, con editor e
+  anteprime vincolati a geometrie legacy; dopo: stessa chiamata, corpo
+  adattabile, colonne a flusso e liste scrollabili. Anche
+  `ruleManagerDialogTemplate` e `conditionalFormatQuickRuleDialogTemplate`
+  mantengono nomi, binding, callback e tastiera; nessuna migrazione API.
+  I colori espliciti delle regole e dei preset restano dati del workbook.

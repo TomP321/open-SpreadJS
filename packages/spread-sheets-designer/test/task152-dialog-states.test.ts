@@ -220,10 +220,18 @@ describe('Alt accelerators: the official dialog react to NONE', () => {
 });
 
 describe('CF New Formatting Rule (rework to the trial layout)', () => {
-  it('the dialog keeps its top-left corner while resizing per rule type (trial x=468 for every width)', () => {
-    // Every side needs !important: the t148 rule `.gc-designer-dialog:not(.gc-dialog-sheet)` pins
-    // `inset: 0 !important`; a plain `left: 50%` lost and pushed the dialog off-screen (x=-232).
-    expect(one).toMatch(/\.gc-designer-dialog\[data-template="newFormattingRuleDialogTemplate"\] \{ left: calc\(50% - 232px\) !important; right: auto !important; top: calc\(50% - 288px\) !important; bottom: auto !important; \}/);
+  it('the rule dialog has a consistent token-based width across rule types and an accessible title', () => {
+    const name = 'newFormattingRuleDialogTemplate';
+    const layout = ruleFor(`.gc-dialog-template-body[data-template="${name}"]`);
+    expect(layout).toContain('width: calc(var(--sjs-dialog-control-height) * 19)');
+    expect(layout).toContain('height: auto; min-height: 0');
+    const designer = fakeDesigner({ templateName: name, title: 'New Formatting Rule', modal: true,
+      content: [{ type: 'NewFormattingRuleEditor' }], buttons: [] }, { type: 0 }, name);
+    mount(designer);
+    const dialog = host.querySelector('[role=dialog]')!;
+    expect(dialog).not.toBeNull();
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('New Formatting Rule');
+    expect(dialog.querySelector('[role=listbox]')?.getAttribute('aria-label')).toBe('Select a Rule Type:');
   });
   it('clicking a rule-type row BLURS to BODY (battery types[*].initialFocus official {"tag":"BODY"})', () => {
     const designer: any = { resources: {}, editConditionalRuleStyle: () => undefined };

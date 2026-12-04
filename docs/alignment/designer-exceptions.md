@@ -132,3 +132,13 @@
   In `CellStatesDialogs.tsx` le proprietà visive dei campioni di stile
   costituiscono dati del workbook, non skin UI; il contorno e la spaziatura
   adottano i token.
+
+- STD-05 (tranche 11), `lib/dialogs/ConditionalFormattingDialogs.tsx`,
+  `CfQuickRuleDialog.tsx` e `useCfManagerTableColumns.tsx`: i colori delle
+  scale, delle regole e dei preset sono dati di formattazione del workbook,
+  non colori del tema della UI; le cornici, la spaziatura e le parti prive
+  di un colore esplicito nell'anteprima quick rule seguono i token.
+  I glifi originali della toolbar restano SVG con coordinate intrinseche
+  e dimensione relativa al font. Il textarea tecnico parcheggiato, non
+  visibile e non tabbabile, conserva il contratto dell'editor nascosto
+  condiviso; non costituisce skin di un controllo visibile.

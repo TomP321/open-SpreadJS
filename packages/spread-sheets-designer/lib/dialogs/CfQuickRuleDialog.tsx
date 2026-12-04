@@ -9,7 +9,8 @@
  * Only the trial's wording and geometry are reproduced — the markup, CSS and the
  * preset preview are our own. */
 import React, { type FC } from 'react';
-import { Input, Space } from 'antd';
+import { Flex, Input, Space, Typography, theme, type GlobalToken } from 'antd';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { DialogCombo } from './DialogCombo.tsx';
@@ -99,14 +100,14 @@ const L = (props: { children: React.ReactNode; className?: string }): React.Reac
 
 /** The live preview of the preset the "with" combo selects: our own 20 px square that
  *  paints the rule's fill, text colour and border (no bitmap, drawn from the style). */
-function quickPreviewCss(style: Record<string, unknown> | undefined): React.CSSProperties {
+function quickPreviewCss(style: Record<string, unknown> | undefined, token: GlobalToken): React.CSSProperties {
   const border = (style?.borderLeft ?? style?.borderTop) as { color?: string; style?: number } | undefined;
   const css: React.CSSProperties = {
-    background: (style?.backColor as string | undefined) ?? '#ffffff',
-    color: (style?.foreColor as string | undefined) ?? '#000000',
-    border: `1px solid ${border && Number(border.style) && border.color ? border.color : '#d1d1d1'}`,
+    background: (style?.backColor as string | undefined) ?? token.colorBgContainer,
+    color: (style?.foreColor as string | undefined) ?? token.colorText,
+    border: `1px solid ${border && Number(border.style) && border.color ? border.color : token.colorBorder}`,
   };
-  if (border && Number(border.style)) css.boxShadow = `inset 0 0 0 1px ${border.color ?? '#8B0000'}`;
+  if (border && Number(border.style)) css.boxShadow = `inset 0 0 0 1px ${border.color ?? token.colorBorder}`;
   return css;
 }
 
@@ -115,6 +116,8 @@ const Sel = (props: { value: unknown; options: { text: string; value: unknown }[
 
 /** Body of a Conditional Format quick-rule dialog. */
 export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
+  const surface = useDialogSurfaceStyle();
   const kind = String(data.kind ?? 'greaterThan') as QuickRuleKind;
   const spec = CF_QUICK_SPECS[kind] ?? CF_QUICK_SPECS.greaterThan;
   const preset = Math.max(0, Math.min(CF_QUICK_STYLES.length - 1, Number(data.preset ?? 0)));
@@ -132,9 +135,9 @@ export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
       <RangePickerTrigger aria-label={label} tabIndex={-1} data-dialog-default-enter />
     </Space.Compact>;
   return (
-    <div className={`gc-cf-quick gc-cf-quick-${kind}`}>
-      <div className="gc-cf-quick-prompt">{T(spec.promptKey, spec.prompt)}</div>
-      <div className="gc-cf-quick-line">
+    <Flex vertical gap="small" className={`gc-cf-quick gc-cf-quick-${kind}`} style={surface}>
+      <Typography.Text strong className="gc-cf-quick-prompt">{T(spec.promptKey, spec.prompt)}</Typography.Text>
+      <Flex align="center" wrap gap="small" className="gc-cf-quick-line">
         {(spec.editor === 'value' || spec.editor === 'text') && valueInput('value1', caption)}
         {spec.editor === 'twoValues' && <>
           {/* TASK 149 (ex/cf-between pair, official DOM probe): the trial names BOTH value inputs
@@ -158,7 +161,7 @@ export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
             onChange={(next) => update('duplicateMode', String(next))} />
         )}
         {spec.editor === 'average' && <L className="gc-cf-quick-range">{T('forTheSelectedRange', 'for the selected range')}</L>}
-        {spec.editor !== 'average' && <span className="gc-cf-quick-preview" style={quickPreviewCss(style)} aria-hidden="true" />}
+        {spec.editor !== 'average' && <span className="gc-cf-quick-preview" style={quickPreviewCss(style, token)} aria-hidden="true" />}
         <L className="gc-cf-quick-with">{T('withWord', 'with')}</L>
         {/* TASK 149 (enum/cf-greater, official): the trial's format-style combo carries NO accessible
          * name (the word "with" is plain prompt text next to it); our combo was naming itself "with". */}
@@ -171,7 +174,7 @@ export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
             if (index === CF_QUICK_CUSTOM_INDEX) { designer.pickConditionalQuickRuleStyle(); return; }
             update('preset', index);
           }} />
-      </div>
-    </div>
+      </Flex>
+    </Flex>
   );
 };

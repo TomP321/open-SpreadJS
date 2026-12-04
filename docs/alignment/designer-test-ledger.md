@@ -475,3 +475,20 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   liste, bordo dei gruppi, identità e focus degli editor, mantenimento di
   selezione/binding e dei colori del workbook. Nessuna fixture o asserzione
   preesistente modificata; geometria effettiva browser non misurata in jsdom.
+
+### STD-05 — tranche 11 (Conditional Formatting)
+
+- `test/task152-dialog-states.test.ts`, «the dialog keeps its top-left
+  corner while resizing per rule type (trial x=468 for every width)»:
+  prima regex su left/top fissi (232/288px) della shell legacy.
+  Dopo «the rule dialog has a consistent token-based width across rule
+  types and an accessible title»: un'unica larghezza da controlHeight,
+  altezza a contenuto, verifica DOM del ruolo dialog e nome accessibile
+  «New Formatting Rule», e listbox «Select a Rule Type:». B5.2:
+  sostituzione del pin puramente geometrico della shell già migrata ad
+  Ant Design Modal; nessuna asserzione di tastiera, selezione, binding
+  o azione viene modificata.
+- Nuovo `test/conditional-layout-theme.test.ts`: tre prove DOM verificano
+  cambio tema, token di dimensione, viewport del manager, identità e
+  focus dei campi, selezione, valori, gradiente e preset senza riscrivere
+  i dati del workbook. Geometria effettiva browser non misurata.
