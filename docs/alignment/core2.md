@@ -67,6 +67,21 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario; nessun server avviato.
   - Inventario verificato con `wc -l`: 77 file >100 righe complessivi, 76 da fare e 1 eccezione motivata. Tranche successiva ancora STD-07.
 
+- [x] Tranche 5 — rendering grafici: `features/charts/paint-data-charts.ts` (322), `paint-decorations.ts` (383), `paint-series.ts` (559), `paint.ts` (470), `trendlines.ts` (334): 2.068 righe iniziali. Separare plot per famiglia, decorazioni, assi, legenda, layout e regressioni; entry point, firme e ordine operazioni canvas invariati. Baseline tranche 4: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255. Il modello paint-model resta per la tranche seguente.
+
+  - Esito: 5 entry point conservati e 44 moduli interni estratti (49 file sorgente, 2.295 righe finali, massimo 95 righe). Separati il layout del grafico e le bande degli assi, griglia e titoli degli assi, voci e icone della legenda; plot per famiglia, coordinate, marker ed etichette; decorazioni (trendline ed error bar) e regressioni lineare/polinomiale, media mobile e formattazione delle equazioni.
+  - Verifica AST: 19 nomi esportati invariati nei cinque entry point (1 + 2 + 2 + 4 + 10); 74 dichiarazioni top-level originali identiche su 77 (al netto del modificatore export). In `paintChart`, `drawAxes` e `drawLegend` i soli blocchi di layout, tracciamento assi e icona legenda sono estratti in helper, con ordine delle operazioni e ritorno anticipato per scatter/bubble preservati. Nessun cambio a barrel pubblici, classi, test (neppure agli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-trendlines.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 9 file / 143 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 72 file >100 righe complessivi, 71 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (modello paint e accessori grafici, oppure altro gruppo coerente).
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -96,13 +111,13 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/data-charts.ts` | 238 | da fare |
 | `features/charts/defaults.ts` | 122 | da fare |
 | `features/charts/dlabels.ts` | 141 | da fare |
-| `features/charts/paint-data-charts.ts` | 322 | da fare |
-| `features/charts/paint-decorations.ts` | 383 | da fare |
+| `features/charts/paint-data-charts.ts` | 322 → 60 | diviso |
+| `features/charts/paint-decorations.ts` | 383 → 26 | diviso |
 | `features/charts/paint-model.ts` | 284 | da fare |
-| `features/charts/paint-series.ts` | 559 | da fare |
-| `features/charts/paint.ts` | 470 | da fare |
+| `features/charts/paint-series.ts` | 559 → 30 | diviso |
+| `features/charts/paint.ts` | 470 → 86 | diviso |
 | `features/charts/series.ts` | 572 | da fare |
-| `features/charts/trendlines.ts` | 334 | da fare |
+| `features/charts/trendlines.ts` | 334 → 52 | diviso |
 | `features/conditional-formatting.ts` | 1466 | da fare |
 | `features/conditions.ts` | 658 | da fare |
 | `features/context-menu.ts` | 101 | da fare |
