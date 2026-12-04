@@ -5,6 +5,7 @@ import { evaluateFormula } from '../calc/api.ts';
 
 export function conditionExpected(this: Condition, evaluator: unknown, baseRow: number, baseColumn: number): unknown {
   const state = conditionState(this);
+  // The public evaluator is unknown; retain the original engine dispatch and catch fallback.
   const sheet = evaluator as EvalHost | undefined;
   const value = state.args.expected;
   const formula = state.args.formula;

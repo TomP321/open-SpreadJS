@@ -2,7 +2,7 @@ import { type JsonRecord } from '../serialization.ts';
 import type { Condition } from './conditions.ts';
 import type { Range } from '../primitives.ts';
 
-export type ConditionState = {
+export interface ConditionState {
   conType: number;
   args: JsonRecord;
   cmp?: number;
@@ -15,7 +15,7 @@ export type ConditionState = {
   precise_: boolean;
   treatNullAsZero_: boolean;
   filterRange_?: Range;
-};
+}
 
 // This view accesses existing private/protected members on the original receiver, without copying its state.
 export function conditionState(value: Condition): ConditionState {

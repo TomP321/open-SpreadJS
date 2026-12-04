@@ -41,11 +41,13 @@ export function readIconSetJSON(this: IconSetRule, json: JsonRecord): void {
     }
   }
   if (json.iconCriteria !== undefined) {
+    // Import supplies criterion records; retain the existing map dispatch and raw value handling.
     this.criteria = (json.iconCriteria as JsonRecord[]).map(
       (raw) => new IconCriterion(!!raw.isGreaterThanOrEqualTo, Number(raw.iconValueType), raw.iconValue ?? raw.value),
     );
   }
   if (json.icons !== undefined) {
+    // Import supplies icon records; preserve the existing map dispatch (no new normalization).
     this.iconInfos = (json.icons as JsonRecord[]).map((raw) => ({
       iconSetType: Number(raw.iconSetType),
       iconIndex: Number(raw.iconIndex),

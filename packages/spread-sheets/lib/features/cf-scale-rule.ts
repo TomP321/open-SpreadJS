@@ -71,7 +71,7 @@ export class ScaleRule extends ConditionRuleBase {
   maxType(value?: number): unknown { return this.prop('maxTypeValue', value); }
   maxValue(value?: number): unknown { return this.prop('maxValueValue', value); }
   maxColor(value?: string): unknown { return this.prop('maxColorValue', value); }
-  override stopIfTrue(value?: boolean): boolean | this { return super.stopIfTrue(value) as boolean | this; }
+  override stopIfTrue(value?: boolean): boolean | this { return super.stopIfTrue(value); }
   override evaluate(): Style | null {
     return null;
   }

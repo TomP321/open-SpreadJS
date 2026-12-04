@@ -6,8 +6,8 @@ import { scaleValue } from './cf-scale-statistics.ts';
 
 export function dataBarVisual(this: ConditionalFormats, barRule: DataBarRule, values: number[], value: number, visual: CFRuleVisual | null): CFRuleVisual {
   const state = conditionalFormatsState(this);
-  const min = scaleValue(state.sheet as { getValue(r: number, c: number): unknown }, barRule, values, Number(barRule.minType()), Number(barRule.minValue()), true);
-  const max = scaleValue(state.sheet as { getValue(r: number, c: number): unknown }, barRule, values, Number(barRule.maxType()), Number(barRule.maxValue()), false);
+  const min = scaleValue(state.sheet, barRule, values, Number(barRule.minType()), Number(barRule.minValue()), true);
+  const max = scaleValue(state.sheet, barRule, values, Number(barRule.maxType()), Number(barRule.maxValue()), false);
   const span = max - min;
   const fraction = span === 0 ? 1 : Math.max(0, Math.min(1, (value - min) / span));
   // Trial behaviour (task 56, `.probe/t56` scans of the official data bars): a scale that
@@ -18,7 +18,9 @@ export function dataBarVisual(this: ConditionalFormats, barRule: DataBarRule, va
   const anchor = anchored ? 0 : min;
   const signed = span === 0 ? 1 : (value - anchor) / span;
   const midpoint = Number(barRule.axisPosition()) === 1;
-  const axis = midpoint ? 0.5 : anchored ? Math.max(0, Math.min(1, -min / span)) : 0;
+  let axis = 0;
+  if (midpoint) axis = 0.5;
+  else if (anchored) axis = Math.max(0, Math.min(1, -min / span));
   const negative = signed < 0;
   visual = {
     ...(visual ?? {}),
@@ -31,8 +33,10 @@ export function dataBarVisual(this: ConditionalFormats, barRule: DataBarRule, va
       color: String(barRule.color()),
       gradient: barRule.gradient() !== false,
       showBorder: barRule.showBorder() === true,
+      // No-argument color getters return the raw color, not a fluent setter receiver.
       borderColor: barRule.borderColor() as string | undefined,
       negativeColor: barRule.useNegativeFillColor() ? String(barRule.negativeFillColor() ?? '#ff0000') : '#ff0000',
+      // Keep the same raw getter fallback; coercing it would change unset colors.
       negativeBorderColor: barRule.useNegativeBorderColor()
         ? String(barRule.negativeBorderColor() ?? barRule.borderColor() ?? '')
         : (barRule.borderColor() as string | undefined),

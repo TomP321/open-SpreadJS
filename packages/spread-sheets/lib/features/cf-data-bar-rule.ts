@@ -20,6 +20,7 @@ export class DataBarRule extends ScaleRule {
     // TASK 115: the trial's DataBarRule reports `null` (not a default) for the scale slots it
     // never uses — mid* and the min/max colours stay null unless explicitly set (probe off-cf1:
     // reading a 2-cfvo dataBar gives minColor/midColor/midType/midValue/maxColor === null).
+    // Preserve runtime null in unused slots without widening the published field types.
     this.midTypeValue = null as unknown as number;
     this.midValueValue = null as unknown as number | string;
     this.midColorValue = null as unknown as string;

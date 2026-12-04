@@ -19,6 +19,7 @@ export class IconSetRule extends ScaleRule {
     // TASK 115: the trial's IconSetRule never exposes the scale slots (its icons use `iconCriteria`) —
     // the min*/mid*/max* getters report null, except midValue 50 and maxType autoMax(7)
     // (probe: fresh addIconSetRule('3TrafficLights1') and Excel-made iconSet import agree).
+    // Preserve runtime null in unused slots without widening the published field types.
     this.minTypeValue = null as unknown as number;
     this.minValueValue = null as unknown as number | string;
     this.minColorValue = null as unknown as string;

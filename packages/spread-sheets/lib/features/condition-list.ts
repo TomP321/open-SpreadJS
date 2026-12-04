@@ -5,6 +5,7 @@ import { evaluateFormula } from '../calc/api.ts';
 
 export function conditionValidList(this: Condition, evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
   const state = conditionState(this);
+  // The public evaluator is unknown; retain the original range and engine dispatch.
   const sheet = evaluator as EvalHost | undefined;
   const formula = state.args.formula;
   if (typeof formula === 'string' && formula) {
@@ -45,6 +46,7 @@ export function flattenValues(value: unknown): unknown[] {
   if (Array.isArray(value)) return value.flatMap(flattenValues);
   if (value instanceof Date) return [value];
   if (typeof value === 'object') {
+    // Formula results may expose optional array/error/value fields through their prototype.
     const record = value as { toArray?: () => unknown[][]; error?: string; value?: unknown };
     if (typeof record.toArray === 'function') return flattenValues(record.toArray());
     if (record.error) return [value];

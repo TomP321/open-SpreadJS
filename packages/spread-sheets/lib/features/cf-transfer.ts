@@ -41,9 +41,9 @@ export function transferRules(this: ConditionalFormats, from: Range, deltaR: num
     if (clone) host.addRule(clone);
   }
   conditionalFormatsState(host)._epochBump();
-  (conditionalFormatsState(host).sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
+  conditionalFormatsState(host).sheet.invalidateLayout?.();
   if (host !== this) {
     state._epochBump();
-    (state.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
+    state.sheet.invalidateLayout?.();
   }
 }

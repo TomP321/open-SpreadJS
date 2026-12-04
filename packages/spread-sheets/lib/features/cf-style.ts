@@ -16,7 +16,8 @@ export function conditionalStyleFor(this: ConditionalFormats, row: number, colum
   for (const rule of matching) {
     let style = rule.evaluate(state.sheet, row, column, value);
     if (!style && (rule.ruleType() === RuleType.top10Rule || rule.ruleType() === RuleType.uniqueRule || rule.ruleType() === RuleType.duplicateRule || rule.ruleType() === RuleType.averageRule || rule.ruleType() === RuleType.dateOccurringRule))
-      if (rangeRuleMatches(state.sheet as { getValue(r: number, c: number): unknown }, rule, row, column, value)) style = (rule.style() as Style | undefined) ?? new Style();
+      // The no-argument style accessor returns the style, not the fluent setter receiver.
+      if (rangeRuleMatches(state.sheet, rule, row, column, value)) style = (rule.style() as Style | undefined) ?? new Style();
     if (style) result = Object.assign(result ?? new Style(), style);
     if (rule.stopIfTrue()) break;
   }

@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Condition } from './conditions.ts';
 import { type JsonRecord, deserializeValue } from '../serialization.ts';
 import { conditionState } from './condition-state.ts';
@@ -14,8 +15,10 @@ export function readConditionJSON(this: Condition, json: JsonRecord): void {
   if (json.customValueType !== undefined) state.args.customValueType = Number(json.customValueType);
   if (json.integerValue !== undefined) state.args.integerValue = !!json.integerValue;
   if (json.ignoreBlank !== undefined) state.ignoreBlank_ = !!json.ignoreBlank;
-  for (const raw of Array.isArray(json.ranges) ? json.ranges : []) {
-    const range = raw as JsonRecord;
+  const ranges: unknown[] = Array.isArray(json.ranges) ? json.ranges : [];
+  for (const raw of ranges) {
+    // Restore uses raw range records; validation would change malformed-input behavior.
+    const range = asRecord(raw);
     state.ranges_.push(
       new Range(Number(range.row), Number(range.col), Number(range.rowCount), Number(range.colCount)),
     );

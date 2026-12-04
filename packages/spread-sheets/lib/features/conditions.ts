@@ -3,6 +3,7 @@
  * validation and row filters. Conditions compare a candidate value with a
  * literal, another cell, a formula or a list source.
  */
+import { asRecord } from '../object-access.ts';
 import { evaluateCondition } from './condition-evaluate.ts';
 import { type JsonRecord, deserializeValue } from '../serialization.ts';
 import { Range } from '../primitives.ts';
@@ -26,6 +27,7 @@ export class Condition {
     if (args.compareType !== undefined) this.cmp = Number(args.compareType);
     if (args.ignoreCase !== undefined) this.ignoreCase_ = !!args.ignoreCase;
     if (args.useWildCards !== undefined) this.wildCards_ = !!args.useWildCards;
+    // Public args carry condition instances; keep raw operands rather than introducing validation.
     if (args.item1 !== undefined) this.one = args.item1 as Condition;
     if (args.item2 !== undefined) this.two = args.item2 as Condition;
   }
@@ -77,16 +79,19 @@ export class Condition {
     return new Condition(ConditionType.dateExCondition!, { expectTypeId: 1, expected: year });
   }
   static fromJSON(data: unknown): Condition {
-    const json = data && typeof data === 'object' ? (data as JsonRecord) : {};
-    const condition = new Condition(Number(json.conType ?? 0), deserializeValue(json) as JsonRecord);
+    // Object inputs remain raw JSON records, including custom record shapes.
+    const json = data && typeof data === 'object' ? asRecord(data) : {};
+    // Deserialization preserves the condition record shape for the public constructor.
+    const condition = new Condition(Number(json.conType ?? 0), asRecord(deserializeValue(json)));
     condition.readJSON(json);
     return condition;
   }
 
   private cachedValue<T>(key: string, get: () => T): T {
+    // Cache values are stored under the caller-selected key; the caller supplies the expected type.
     if (this.args[key] !== undefined) return this.args[key] as T;
     const value = get();
-    this.args[key] = value as unknown;
+    this.args[key] = value;
     return value;
   }
 

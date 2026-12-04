@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { Condition } from './conditions.ts';
 import { conditionState } from './condition-state.ts';
 import { asText } from './condition-conversion.ts';
@@ -23,8 +24,10 @@ export function evaluateFormulaCondition(this: Condition, evaluator: unknown, ba
   const formula = String(state.args.formula ?? '');
   if (!formula) return false;
   try {
+    // The public evaluator parameter is unknown; preserve the engine call and catch fallback.
     const result = evaluateFormula(evaluator as Worksheet, formula.startsWith('=') ? formula : `=${formula}`, baseRow, baseColumn);
-    return !!result && !(result as { error?: string }).error;
+    // Formula results include error records as well as scalars; preserve raw property access.
+    return !!result && !asRecord(result).error;
   } catch {
     return false;
   }

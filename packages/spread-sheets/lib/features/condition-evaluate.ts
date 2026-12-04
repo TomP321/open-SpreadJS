@@ -52,6 +52,7 @@ export function evaluateCondition(this: Condition, evaluator: unknown, baseRow: 
       return values.some((value) => asText(value) === text);
     }
     case ConditionType.colorCondition: {
+      // The public evaluator is unknown; keep structural optional dispatch to the style hook.
       const style = (evaluator as Worksheet)?.getActualStyle?.(baseRow, baseColumn);
       const color = style?.[state.cmp === 1 ? 'foreColor' : 'backColor'];
       return typeof color === 'string' && resolveColor(color) === resolveColor(String(state.args.expected));

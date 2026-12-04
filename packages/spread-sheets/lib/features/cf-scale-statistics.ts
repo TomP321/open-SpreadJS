@@ -23,7 +23,7 @@ export function percentile(values: number[], pct: number): number {
   return values[low]! + (values[high]! - values[low]!) * (position - low);
 }
 
-export function scaleValue(sheet: { getValue(r: number, c: number): unknown }, rule: ScaleRule, values: number[], type: number, rawValue: number | string, isMin: boolean): number {
+export function scaleValue(sheet: { getValue(r: number, c: number): unknown }, rule: ScaleRule, values: number[], type: number, rawValue: unknown, isMin: boolean): number {
   const range = rule.ranges()[0];
   const value = typeof rawValue === 'string' && rawValue.startsWith('=') ? Number(new Condition(1, {expected:rawValue}).getExpected(sheet, range?.row ?? 0, range?.col ?? 0)) : Number(rawValue);
   switch (type) {

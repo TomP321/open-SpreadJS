@@ -2,6 +2,7 @@
  * Conditional formatting rules: cell-value, text, formula, date, top/bottom,
  * unique/duplicate, average, two-/three-colour scales, data bars and icon sets.
  */
+import { asRecord } from '../object-access.ts';
 import { conditionalVisualFor } from './cf-visual.ts';
 import { ConditionRuleBase, RuleType } from './cf-base.ts';
 import { Range, Style } from '../primitives.ts';
@@ -41,12 +42,15 @@ export class ConditionalFormats {
   }
   /** Invalidates the sheet-level formatter cache (rules may carry formatters). */
   private _epochBump(): void {
-    (this.sheet as { _formatterEpoch?: number })._formatterEpoch = ((this.sheet as { _formatterEpoch?: number })._formatterEpoch ?? 0) + 1;
+    // The sheet is typed unknown at the public constructor boundary; the epoch is an internal field.
+    const sheet = this.sheet as { _formatterEpoch?: number };
+    sheet._formatterEpoch = (sheet._formatterEpoch ?? 0) + 1;
   }
   addRule(rule: ConditionRuleBase): ConditionRuleBase {
     this.assignPriority(rule);
     this.rules.push(rule);
     this._epochBump();
+    // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
     return rule;
   }
@@ -140,7 +144,7 @@ export class ConditionalFormats {
     // `(iconSetType, ranges)` pair AND the older `(iconSetType, filterConditionType, ranges)`
     // call shape used in many samples — the LAST array argument is the ranges either way,
     // and string icon-set names (`'3TrafficLights1'`) are stored verbatim. It never throws.
-    const ranges = args.filter((a): a is Range[] => Array.isArray(a)).pop() as Range[] | undefined;
+    const ranges = args.filter((arg): arg is Range[] => Array.isArray(arg)).pop();
     return this.addRule(new IconSetRule(iconSetType, ranges ?? []));
   }
   addRowStateRule(state: number, style: Style | Style[], ranges: Range[]): ConditionRuleBase {
@@ -154,11 +158,13 @@ export class ConditionalFormats {
     return this.addRule(rule);
   }
   addSparklineRule(type: number, options?: unknown, ranges?: Range[]): SparklineRule {
+    // addRule returns the base type but this call supplies a SparklineRule; keep virtual dispatch.
     return this.addRule(new SparklineRule(type, options, ranges)) as SparklineRule;
   }
   clearRule(): void {
     this.rules = [];
     this._epochBump();
+    // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
   }
   containsRule(rule: ConditionRuleBase, row: number, column: number): boolean {
@@ -182,6 +188,7 @@ export class ConditionalFormats {
     this._epochBump();
     this.rules.forEach((item, i) => item._setPriority(i + 1));
     this._epochBump();
+    // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
   }
   removeRuleByRange(row: number, column: number, rowCount: number, columnCount: number): void {
@@ -191,6 +198,7 @@ export class ConditionalFormats {
     );
     this.rules.forEach((item, i) => item._setPriority(i + 1));
     this._epochBump();
+    // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
   }
   /** Adjusts rule ranges after inserted/removed rows or columns. */
@@ -211,10 +219,13 @@ export class ConditionalFormats {
     return { rules: this.rules.map((rule) => rule.toJSON()) };
   }
   fromJSON(data: unknown): void {
-    const json = data as JsonRecord;
+    // Restore consumes the supplied rule record without introducing new input validation.
+    const json = asRecord(data);
     this.rules = [];
-    for (const raw of Array.isArray(json.rules) ? json.rules : []) {
-      const rule = ruleFromJSON(raw as JsonRecord);
+    const rules: unknown[] = Array.isArray(json.rules) ? json.rules : [];
+    for (const raw of rules) {
+      // The rules array contains serialized rule records; preserve raw field access.
+      const rule = ruleFromJSON(asRecord(raw));
       if (rule) this.rules.push(rule);
     }
     this._epochBump();

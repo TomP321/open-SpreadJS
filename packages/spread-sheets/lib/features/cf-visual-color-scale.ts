@@ -8,15 +8,15 @@ import { scaleValue } from './cf-scale-statistics.ts';
 
 export function colorScaleVisual(this: ConditionalFormats, type: number, scale: ScaleRule, values: number[], value: number, min: number, max: number, visual: CFRuleVisual | null): CFRuleVisual {
   const state = conditionalFormatsState(this);
-  const t = (value - min) / (max - min);
+  const fraction = (value - min) / (max - min);
   if (type === RuleType.twoScaleRule)
     // TASK 115 (trial probe, live Designer 2026-11-26): a TWO-colour scale normalises
     // its endpoint colours (min 'red' answers 'rgba(255,0,0,1)') and floors the channel
     // mix (0.5 between red and green answers 127, not 128); the verbatim stored string
     // is a THREE-scale outer-anchor behaviour only.
-    visual = { ...(visual ?? {}), backColor: mixColor(String(scale.minColor()), String(scale.maxColor()), t, Math.floor) };
+    visual = { ...(visual ?? {}), backColor: mixColor(String(scale.minColor()), String(scale.maxColor()), fraction, Math.floor) };
   else {
-    const mid = scaleValue(state.sheet as { getValue(r: number, c: number): unknown }, scale, values, Number(scale.midType()), scale.midValue() as number | string, false);
+    const mid = scaleValue(state.sheet, scale, values, Number(scale.midType()), scale.midValue(), false);
     // TASK 115 (official trial probe): the three cfvo anchors are (value, colour) pairs
     // that the reference SORTS by value before interpolating — `num 1 / max / percent 25`
     // on data 1..5 renders red@1, mid@2, max@5 (percent < data max), which positional

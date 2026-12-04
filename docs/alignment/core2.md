@@ -344,8 +344,8 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/cell-type-base.ts` | 126 | eccezione motivata |
 | `features/cell-types.ts` | 1191 → 17 | diviso |
 | `features/cf-base.ts` | 185 → 6 | diviso |
-| `features/cf-data-bar-rule.ts` | 108 | eccezione motivata |
-| `features/cf-normal-rule.ts` | 190 | eccezione motivata |
+| `features/cf-data-bar-rule.ts` | 109 | eccezione motivata |
+| `features/cf-normal-rule.ts` | 194 | eccezione motivata |
 | `features/cf-rule-base.ts` | 126 | eccezione motivata |
 | `features/charts/accessors.ts` | 293 → 9 | diviso |
 | `features/charts/chart-space.ts` | 446 → 17 | diviso |
@@ -361,8 +361,8 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/paint.ts` | 470 → 86 | diviso |
 | `features/charts/series.ts` | 572 → 85 | diviso |
 | `features/charts/trendlines.ts` | 334 → 52 | diviso |
-| `features/conditional-formatting.ts` | 1466 → 222 | eccezione motivata |
-| `features/conditions.ts` | 658 → 196 | eccezione motivata |
+| `features/conditional-formatting.ts` | 1466 → 233 | eccezione motivata |
+| `features/conditions.ts` | 658 → 201 | eccezione motivata |
 | `features/context-menu.ts` | 101 → 70 | diviso |
 | `features/controls.ts` | 263 → 13 | diviso |
 | `features/data-range-manager.ts` | 109 | eccezione motivata |
@@ -518,6 +518,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/cell-extras.test.ts test/cell-types-api.test.ts test/task100-celltypes.test.ts test/task100-statusbar-inputmask.test.ts`: exit 0; 7 file / 209 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; cell-type-base.ts 122 → 126 righe. Tipi cella, accessori, stati e maschere conclusi per STD-09; prossima sessione: altro sottogruppo coerente (ad esempio conditional formatting e conditions). STD-09 resta in corso.
+
+- [x] Tranche 6 — condizioni e formattazione condizionale (tutti i moduli `features/cf-*.ts` e `features/condition*.ts`, 2.776 righe iniziali): audit TypeScript, condizionali e naming; conservare firme, prototipi, semantica Excel e ordine della serializzazione. Baseline tranche 5: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 56 file esaminati, 36 sorgenti modificati, 2.852 righe finali. Riutilizzato asRecord per gli accessi dinamici ai record; le viste private dello stato sono ora interface e il contratto strutturale del foglio è tipizzato una sola volta nella vista. Rimosse asserzioni ridondanti, inferenze any nella lettura di array JSON e ternari annidati nelle finestre calendario, nel confronto temporale e nei visual delle regole. Switch per la selezione delle regole e la serializzazione, naming mirato dei valori e offset. Conservati null/undefined, valori raw, dispatch virtuale, ordine delle chiavi e confronti Excel, senza nuove validazioni o allocazioni per cella.
+  - Audit AST sui 56 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 113 → 86, ternari annidati 10 → 0, if/else con >3 rami 2 → 0, alias di oggetti 6 → 0. Confronto sintattico: 12 classi / 239 membri e firme, 18 ri-export e 64 firme di funzioni invariati; il solo helper interno scaleValue estende rawValue a unknown (non esposto dal barrel), perché accetta già i valori raw dei getter senza modificarli. Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna modifica a test, percorsi import dei test, gate o configurazioni; nessuna voce changelog consumer.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/task100-conditionalformatting.test.ts test/task100-datavalidation.test.ts test/task108-validation-edit.test.ts test/task134-cf-dv.test.ts test/task140-cf-scale.test.ts`: exit 0; 8 file / 204 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia. Aggiornate le righe dei quattro file già in eccezione (conditional-formatting.ts 233, conditions.ts 201, cf-normal-rule.ts 194, cf-data-bar-rule.ts 109). Condizioni e formattazione condizionale concluse per STD-09; prossima sessione: un altro sottogruppo coerente, ad esempio filtri, validazione e accesso ai dati. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

@@ -20,21 +20,24 @@ export function conditionalVisualFor(this: ConditionalFormats, row: number, colu
   for (const rule of matching) {
     const type = rule.ruleType();
     if (type === RuleType.twoScaleRule || type === RuleType.threeScaleRule) {
+      // The rule discriminator selects the scale contract, including custom subclasses.
       const scale = rule as ScaleRule;
-      const values = numericValues(state.sheet as { getValue(r: number, c: number): unknown }, scale.ranges());
+      const values = numericValues(state.sheet, scale.ranges());
       if (!values.length || typeof value !== 'number') continue;
-      const min = scaleValue(state.sheet as { getValue(r: number, c: number): unknown }, scale, values, Number(scale.minType()), scale.minValue() as number | string, true);
-      const max = scaleValue(state.sheet as { getValue(r: number, c: number): unknown }, scale, values, Number(scale.maxType()), scale.maxValue() as number | string, false);
+      const min = scaleValue(state.sheet, scale, values, Number(scale.minType()), scale.minValue(), true);
+      const max = scaleValue(state.sheet, scale, values, Number(scale.maxType()), scale.maxValue(), false);
       if (max === min) { visual = { ...(visual ?? {}), backColor: String(scale.minColor()) }; continue; }
       visual = colorScaleVisual.call(this, type, scale, values, value, min, max, visual);
     } else if (type === RuleType.dataBarRule) {
+      // The rule discriminator selects the data-bar contract, including custom subclasses.
       const barRule = rule as DataBarRule;
-      const values = numericValues(state.sheet as { getValue(r: number, c: number): unknown }, barRule.ranges());
+      const values = numericValues(state.sheet, barRule.ranges());
       if (!values.length || typeof value !== 'number') continue;
       visual = dataBarVisual.call(this, barRule, values, value, visual);
     } else if (type === RuleType.iconSetRule) {
+      // The rule discriminator selects the icon-set contract, including custom subclasses.
       const icon = rule as IconSetRule;
-      const values = numericValues(state.sheet as { getValue(r: number, c: number): unknown }, icon.ranges());
+      const values = numericValues(state.sheet, icon.ranges());
       if (!values.length || typeof value !== 'number') continue;
       visual = iconSetVisual(icon, values, value, visual);
     }

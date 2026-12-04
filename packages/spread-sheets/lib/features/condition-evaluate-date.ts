@@ -44,16 +44,12 @@ export function evaluateTimeCondition(this: Condition, evaluator: unknown, baseR
   // evaluated that way the trial's boundary results match. Known gap: the trial's
   // single-comparison time forms store 4/2 (see battery 5 `timeCon`), whose boundary
   // semantics could not be pinned down on the trial without ambiguity.
-  const cmp = state.cmp ?? DateCompare.equalsTo;
-  return cmp === DateCompare.equalsTo
-    ? actualFraction === expectedFraction
-    : cmp === DateCompare.notEqualsTo
-      ? actualFraction !== expectedFraction
-      : cmp === DateCompare.before
-        ? actualFraction < expectedFraction
-        : cmp === DateCompare.beforeEqualsTo
-          ? actualFraction <= expectedFraction
-          : cmp === DateCompare.after
-            ? actualFraction > expectedFraction
-            : actualFraction >= expectedFraction;
+  switch (state.cmp ?? DateCompare.equalsTo) {
+    case DateCompare.equalsTo: return actualFraction === expectedFraction;
+    case DateCompare.notEqualsTo: return actualFraction !== expectedFraction;
+    case DateCompare.before: return actualFraction < expectedFraction;
+    case DateCompare.beforeEqualsTo: return actualFraction <= expectedFraction;
+    case DateCompare.after: return actualFraction > expectedFraction;
+    default: return actualFraction >= expectedFraction;
+  }
 }

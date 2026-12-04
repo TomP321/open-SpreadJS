@@ -115,18 +115,21 @@ export class NormalConditionRule extends ConditionRuleBase {
     return this;
   }
   type(value?: number): number | this {
+    // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialType() as number;
     this.typeValue = value;
     this.syncCondition();
     return this;
   }
   rank(value?: number): number | this {
+    // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialRank() as number;
     this.rankValue = value;
     this.syncCondition();
     return this;
   }
   isPercent(value?: boolean): boolean | this {
+    // Unspecified percent stays undefined at runtime despite the published boolean signature.
     if (value === undefined) return this.percentValue as boolean;
     this.percentValue = !!value;
     return this;
@@ -163,10 +166,11 @@ export class NormalConditionRule extends ConditionRuleBase {
   override evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
     if (this.ruleTypeValue === RuleType.formulaRule) {
       const range = this.rangesValue[0];
+      // Evaluator is unknown in the public API; formula rules call the sheet hooks structurally.
       const sheet = evaluator as { getParent?: () => { _calcEngine?: () => { translateFormula?: (text: string, rows: number, columns: number) => string } } } | undefined;
       const engine = sheet?.getParent?.()._calcEngine?.();
-      const dr = range ? baseRow - range.row : 0, dc = range ? baseColumn - range.col : 0;
-      const text = engine?.translateFormula?.(this.formulaValue, dr, dc) ?? this.formulaValue;
+      const rowOffset = range ? baseRow - range.row : 0, columnOffset = range ? baseColumn - range.col : 0;
+      const text = engine?.translateFormula?.(this.formulaValue, rowOffset, columnOffset) ?? this.formulaValue;
       const condition = new Condition(CFType.formulaCondition, { formula: text });
       return condition.evaluate(evaluator, baseRow, baseColumn, actual) ? (this.styleValue ?? new Style()) : null;
     }

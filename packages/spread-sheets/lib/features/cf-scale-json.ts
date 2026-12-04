@@ -32,6 +32,7 @@ export function writeScaleRuleJSON(this: ScaleRule, result: JsonRecord): JsonRec
 
 export function readScaleRuleJSON(this: ScaleRule, json: JsonRecord): void {
   const state = scaleRuleState(this);
+  // Restore raw operands and null sentinels verbatim; public scale fields remain non-null typed.
   if (json.minType !== undefined) this.minTypeValue = json.minType === null ? (null as unknown as number) : Number(json.minType);
   if (json.minValue !== undefined) { this.minValueValue = json.minValue as number | string; state._minValueSet = true; }
   if (json.minColor !== undefined) this.minColorValue = json.minColor === null ? (null as unknown as string) : String(json.minColor);

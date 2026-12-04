@@ -2,25 +2,25 @@ import { TextCompare, Compare } from './condition-enums.ts';
 import { asNumber, asText } from './condition-conversion.ts';
 
 export function textMatches(actual: string, expected: string, operator: number, ignoreCase = true): boolean {
-  const a = ignoreCase ? actual.toLowerCase() : actual;
-  const b = ignoreCase ? expected.toLowerCase() : expected;
+  const actualValue = ignoreCase ? actual.toLowerCase() : actual;
+  const expectedValue = ignoreCase ? expected.toLowerCase() : expected;
   switch (operator) {
     case TextCompare.equalsTo:
-      return a === b;
+      return actualValue === expectedValue;
     case TextCompare.notEqualsTo:
-      return a !== b;
+      return actualValue !== expectedValue;
     case TextCompare.beginsWith:
-      return a.startsWith(b);
+      return actualValue.startsWith(expectedValue);
     case TextCompare.doesNotBeginWith:
-      return !a.startsWith(b);
+      return !actualValue.startsWith(expectedValue);
     case TextCompare.endsWith:
-      return a.endsWith(b);
+      return actualValue.endsWith(expectedValue);
     case TextCompare.doesNotEndWith:
-      return !a.endsWith(b);
+      return !actualValue.endsWith(expectedValue);
     case TextCompare.contains:
-      return a.includes(b);
+      return actualValue.includes(expectedValue);
     case TextCompare.doesNotContain:
-      return !a.includes(b);
+      return !actualValue.includes(expectedValue);
     default:
       return false;
   }
@@ -28,32 +28,32 @@ export function textMatches(actual: string, expected: string, operator: number, 
 
 export function compareValues(actual: unknown, expected: unknown, operator: number): boolean {
   if (actual instanceof Date || expected instanceof Date) {
-    const a = actual instanceof Date ? actual.getTime() : asNumber(actual);
-    const b = expected instanceof Date ? expected.getTime() : asNumber(expected);
-    if (Number.isNaN(a) || Number.isNaN(b)) return false;
-    return compareNumbers(a, b, operator);
+    const actualValue = actual instanceof Date ? actual.getTime() : asNumber(actual);
+    const expectedValue = expected instanceof Date ? expected.getTime() : asNumber(expected);
+    if (Number.isNaN(actualValue) || Number.isNaN(expectedValue)) return false;
+    return compareNumbers(actualValue, expectedValue, operator);
   }
   if (typeof actual === 'number' || typeof expected === 'number') {
-    const a = asNumber(actual);
-    const b = asNumber(expected);
-    if (Number.isNaN(a) || Number.isNaN(b)) return false;
-    return compareNumbers(a, b, operator);
+    const actualValue = asNumber(actual);
+    const expectedValue = asNumber(expected);
+    if (Number.isNaN(actualValue) || Number.isNaN(expectedValue)) return false;
+    return compareNumbers(actualValue, expectedValue, operator);
   }
-  const a = asText(actual).toLowerCase();
-  const b = asText(expected).toLowerCase();
+  const actualValue = asText(actual).toLowerCase();
+  const expectedValue = asText(expected).toLowerCase();
   switch (operator) {
     case Compare.equalsTo:
-      return a === b;
+      return actualValue === expectedValue;
     case Compare.notEqualsTo:
-      return a !== b;
+      return actualValue !== expectedValue;
     case Compare.greaterThan:
-      return a > b;
+      return actualValue > expectedValue;
     case Compare.greaterThanOrEqualsTo:
-      return a >= b;
+      return actualValue >= expectedValue;
     case Compare.lessThan:
-      return a < b;
+      return actualValue < expectedValue;
     case Compare.lessThanOrEqualsTo:
-      return a <= b;
+      return actualValue <= expectedValue;
     default:
       return false;
   }

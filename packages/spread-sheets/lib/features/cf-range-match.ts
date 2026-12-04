@@ -7,6 +7,7 @@ export function rangeRuleMatches(sheet: { getValue(r: number, c: number): unknow
   const type = rule.ruleType();
   const numeric = numericValues(sheet, rule.ranges());
   if (type === RuleType.top10Rule) {
+    // The numeric rule discriminator, not instanceof, selects the normal-rule contract.
     const normal = rule as NormalConditionRule;
     const rank = Number(normal.rankValue);
     if (typeof value !== 'number') return false;
@@ -27,6 +28,7 @@ export function rangeRuleMatches(sheet: { getValue(r: number, c: number): unknow
     if (typeof value !== 'number' || !numeric.length) return false;
     const mean = numeric.reduce((a, b) => a + b, 0) / numeric.length;
     const sd = Math.sqrt(numeric.reduce((a, b) => a + (b - mean) ** 2, 0) / numeric.length);
+    // The numeric rule discriminator, not instanceof, selects the normal-rule contract.
     const average = rule as NormalConditionRule;
     switch (Number(average.typeValue)) {
       case CF.AverageConditionType.above: return value > mean;
@@ -43,8 +45,11 @@ export function rangeRuleMatches(sheet: { getValue(r: number, c: number): unknow
     }
   }
   if (type === RuleType.dateOccurringRule) {
+    // The numeric rule discriminator, not instanceof, selects the normal-rule contract.
     const normal = rule as NormalConditionRule;
-    const date = value instanceof Date ? value : typeof value === 'number' ? new Date(Math.round((value - 25569) * 86400000)) : null;
+    let date: Date | null = null;
+    if (value instanceof Date) date = value;
+    else if (typeof value === 'number') date = new Date(Math.round((value - 25569) * 86400000));
     if (!date) return false;
     const now = new Date();
     const day = 86400000;
