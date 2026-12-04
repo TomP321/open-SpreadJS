@@ -1,3 +1,4 @@
+import { Input } from 'antd';
 import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
@@ -328,11 +329,11 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <div className={`gc-dialog-column${cls}`} style={component.width ? { width: String(component.width) } : undefined}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</div>;
     case 'TextEditor':
       // TASK 87: with no explicit placeholder the aria falls back to `dialogs.<uiKey(binding)>`.
-      return <input className={`gc-dialog-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
+      return <Input size="small" className={`gc-dialog-input gc-template-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
     case 'TextArea':
       return <textarea className={`gc-dialog-input gc-dialog-textarea${cls}`} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : undefined} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />;
     case 'NumberEditor':
-      return <input className={`gc-dialog-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
+      return <Input size="small" className={`gc-dialog-input gc-template-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
     case 'ComboBox': {
       const items = ((component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? []);
       // TASK 87: item captions may be `${res.…}` placeholders so a language package translates them.

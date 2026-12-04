@@ -608,8 +608,9 @@
 .gc-dialog-container { display: flex; flex-direction: column; gap: 8px; }
 /* TASK 148: trial dialog editors: 24px tall, 1px #d1d1d1 (token) border with a 4px radius,
  * 1px/5px padding, foreground-colored text and NO focus ring (the trial shows none). */
-.gc-dialog-input, .gc-dialog-select { height: 24px; box-sizing: border-box; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; padding: 1px 5px; font-size: 12px; color: var(--sjs-color-foreground); background: var(--sjs-color-background); min-width: 80px; }
+.gc-dialog-input:where(:not(.gc-template-input)), .gc-dialog-select { height: 24px; box-sizing: border-box; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; padding: 1px 5px; font-size: 12px; color: var(--sjs-color-foreground); background: var(--sjs-color-background); min-width: 80px; }
 .gc-dialog-number { width: 80px; }
+.gc-dialog-number.gc-template-input { width: min(100%, 80px); }
 .gc-dialog-checkbox, .gc-dialog-radio { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; }
 .gc-dialog-checkbox input, .gc-dialog-radio input { margin: 0; }
 .gc-dialog-color { display: flex; align-items: center; gap: 6px; }
@@ -1411,7 +1412,7 @@
 .gc-validation-tabs .gc-dialog-tab.selected::after { bottom: 0; }
 .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { margin: 8px 0 4px; }
 .gc-validation-tabs .gc-dialog-textarea { width: 100%; min-height: 100px; resize: none; }
-.gc-validation-tabs .gc-dialog-input, .gc-validation-tabs .gc-dialog-select { height: 24px; }
+.gc-validation-tabs .gc-dialog-input:where(:not(.gc-template-input)), .gc-validation-tabs .gc-dialog-select { height: 24px; }
 .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-input, .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-select { width: 250px; }
 .gc-validation-criteria fieldset { height: 16px; border: 0; border-top: 1px solid #d1d1d1; padding: 0; margin: 0 0 12px; }
 .gc-validation-criteria legend { padding-right: 4px; }
@@ -1930,7 +1931,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column-set { align-items: center; margin-bottom: 4px; gap: 10px; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-text { flex: 0 0 46%; white-space: nowrap; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input,
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-select { flex: 1; width: auto; height: 24px; }
+.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-select { flex: 1; width: auto; }
+.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)),
+.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-select { height: 24px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] { width: 349px; height: 248px; min-height: 248px; }
@@ -3439,7 +3442,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay { background: rgba(20, 20, 20, .3); } /* nested overlay keeps rgba; sibling overlay (TASK 148) gets opaque colour + opacity .3 at the end of this file */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; } /* TASK 148: the trial's close BUTTON computes color #000 in both themes; the light glyph in dark mode comes from the SVG stroke below. */
 .gc-designer-container[data-theme="dark"] .gc-dialog-close:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-container[data-theme="dark"] .gc-dialog-input, .gc-designer-container[data-theme="dark"] .gc-dialog-select { border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
+.gc-designer-container[data-theme="dark"] .gc-dialog-input:where(:not(.gc-template-input)), .gc-designer-container[data-theme="dark"] .gc-dialog-select { border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-color input[type="color"] { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-label-line { background: var(--sjs-color-stroke-disabled); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-border-preview { border-color: var(--sjs-color-stroke); }
@@ -3551,7 +3554,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set { gap: 0; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set:not(.gc-find-options-row):not(:first-child) { margin-top: 7px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set > .gc-dialog-text.gc-dialog-label { flex: 0 0 80px; width: 80px; line-height: 14px; padding: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { height: 24px; padding: 1px 5px; border-radius: 4px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input:where(:not(.gc-template-input)) { height: 24px; padding: 1px 5px; border-radius: 4px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-row { padding: 0; margin-top: 0; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-button { height: 25px; padding: 4px 6px; font-size: 13.3333px; border-radius: 4px; margin-right: 2.5px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer { height: 45.7px; flex: 0 0 45.7px; align-items: stretch; gap: 10px; padding: 8px; }
@@ -3972,7 +3975,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    show NO focus ring at all — the outline stays `none` on inputs, buttons, tabs, options,
    check boxes and the close button in both themes — so the rings are dropped here. The controls
    are still all Tab stops with the same walk order; only the painted ring differs. */
-.gc-dialog-input:focus-visible,
+.gc-dialog-input:where(:not(.gc-template-input)):focus-visible,
 .gc-dialog-textarea:focus-visible,
 .gc-dialog-button:focus-visible,
 .gc-dialog-secondary:focus-visible,
@@ -4633,7 +4636,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * (185x28, 1px #d1d1d1, radius 4, padding 1) with a borderless 159x16 white input and a bare
  * 22x22 transparent button; the row sits at x=9 (dialog content is 4px wider left than ours). */
 .gc-create-table-range-row { width: 185px; height: 28px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); box-sizing: border-box; padding: 1px; margin-left: -5px; }
-.gc-create-table-range-row .gc-insert-table-range { border: 0; border-radius: 0; border-color: currentColor; background: var(--sjs-color-background); height: 16px; box-sizing: border-box; padding: 1px 2px; font-size: 12px; flex: 0 0 159px; width: 159px; }
+.gc-create-table-range-row .gc-insert-table-range { flex: 0 0 159px; width: 159px; }
+.gc-create-table-range-row .gc-insert-table-range:where(:not(.gc-template-input)) { border: 0; border-radius: 0; border-color: currentColor; background: var(--sjs-color-background); height: 16px; box-sizing: border-box; padding: 1px 2px; font-size: 12px; }
 .gc-create-table-range-row .gc-range-pick-button { background: transparent; border: 0; width: 22px; height: 22px; font-size: 12px; color: var(--sjs-color-foreground); }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 3px; }
 .gc-create-table-range-row .gc-range-pick-button { margin-left: 0; }
@@ -4913,13 +4917,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-dialog-close:hover svg path { stroke: #ffffff; stroke-width: 1.6; }
 /* Native radios inside dialogs compute #000 even in dark (trial); keep the ring/dot visuals (4651/4652). */
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button { color: #000; }
-/* Hover/pressed stroke on text fields, password fields and secondary buttons (both themes).
+/* Hover/pressed stroke on legacy text fields and secondary buttons (both themes).
  * Round 6: the trial's range-picker/search editors (insert-table range, refer-to, function search)
  * follow the TEXT colour and are EXCLUDED here (they computed the hover stroke instead). */
-.gc-dialog-input:not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover, .gc-dialog-select:hover, .gc-designer-dialog input[type="password"]:hover { border-color: var(--sjs-color-stroke-hover); }
-.gc-designer-container[data-theme="dark"] .gc-dialog-input:not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover,
-.gc-designer-container[data-theme="dark"] .gc-dialog-select:hover,
-.gc-designer-container[data-theme="dark"] .gc-designer-dialog input[type="password"]:hover { border-color: #757575; }
+.gc-dialog-input:where(:not(.gc-template-input)):not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover, .gc-dialog-select:hover { border-color: var(--sjs-color-stroke-hover); }
+.gc-designer-container[data-theme="dark"] .gc-dialog-input:where(:not(.gc-template-input)):not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover,
+.gc-designer-container[data-theme="dark"] .gc-dialog-select:hover { border-color: #757575; }
 /* Round 5: only FOOTER secondary buttons lighten their stroke on hover (measured: the trial's
  * "Option" footer toggle → #757575 dark); BODY/content buttons (Custom Header, Print Preview,
  * Format..., CF toolbar) KEEP their rest stroke on hover in both themes. */
@@ -5279,8 +5282,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-dialog-content .gc-spinner .gc-designer-input-group-addon i[role=button]:active { background: #383838; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button:disabled { color: #545454; }
 textarea.gc-dialog-input:hover { border-color: var(--sjs-color-stroke); }
-.gc-insert-table-range { border-color: currentColor; }
-.gc-designer-dialog input.gc-name-refers:hover, .gc-designer-dialog input.gc-insert-table-range:hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
+.gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
+.gc-designer-dialog input.gc-name-refers:hover, .gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
 .gc-goto-special .gc-custom-checkbox > [role=checkbox] { cursor: default; }
 .gc-cf-editor .gc-custom-select:not(.disabled):hover > .gc-custom-select-field { border-color: var(--sjs-color-stroke-hover); }
 .gc-cf-rule-types { width: 100%; margin: 5px 0 0 0; }

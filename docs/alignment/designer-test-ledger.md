@@ -58,3 +58,11 @@ Nessuna modifica a task130 (nome accessibile), task121 (tastiera), task152, stac
 | `test/task111-find-replace-size.test.ts` — exposes the active tab on the dialog root (DialogHost) | Lettura del sorgente DialogHost e regex `data-active-tab={activeTab}` | Lettura del sorgente ModelessDialogFrame con la stessa regex; la verifica DOM dell'attributo è anche nella prova task148 | Il markup della shell modeless è stato estratto. Le asserzioni sulle dimensioni e sul tab attivo non cambiano. |
 
 Nessun altro test modificato. Le regole cromatiche/di geometria ancora usate dai dialoghi specializzati legacy restano intatte.
+
+## STD-04 — tranche 13 (TextEditor e NumberEditor)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — fields darken their stroke on hover: light -> #c7c7c7 token, dark -> #757575 (both measured) | Regex CSS light/dark per campi generici, select e password, con esclusioni range/search | Test rinominato «legacy fields darken their stroke on hover; migrated text and numeric editors preserve their bindings»: stessi attesi colore delle regole legacy, esclusione dei due Input migrati; DOM montato con password per etichetta, tipo e valore iniziale, focus, campo numerico con valore iniziale 5; modifica password e numero con binding 12.5 e vuoto → 0 | B5.2: il controllo sostituito eredita l'aspetto Ant Design, non deve essere vincolato ai colori legacy; restano gli attesi cromatici per gli altri controlli, aggiunte verifiche operative dei due editor. |
+
+Nessun altro test modificato; 125 file / 1106 test prima e dopo.

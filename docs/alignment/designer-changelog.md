@@ -80,3 +80,14 @@
   Per automazioni DOM, prima `.gc-designer-dialog .gc-dialog-close`,
   dopo dialogo per ruolo/nome e pulsante Close per nome accessibile;
   il body conserva i selettori dei template non ancora migrati.
+
+- **Changed (STD-04):** gli editor generici dei template `TextEditor`
+  (testo/password) e `NumberEditor` usano Ant Design Input; l'aspetto
+  del campo, incluso il focus, segue Ant Design. Prima e dopo, ad esempio,
+  `{ type: 'TextEditor', bindingPath: 'password', placeholder: 'Password' }`
+  e `{ type: 'NumberEditor', bindingPath: 'size' }` restano configurazioni
+  valide per `designer.showDialog(templateName, data, onConfirm)`.
+  Restano anche i valori, le etichette localizzate e il binding numerico
+  immediato (vuoto → 0). Il legacy stile CSS dei campi non è più applicato
+  ai due editor; le classi di layout dei template rimangono. TextArea e i
+  picker compositi non sono ancora migrati.

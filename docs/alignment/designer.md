@@ -17,6 +17,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 10: shell DialogHost modale standard (Modal, close, drag e focus).
   - [x] tranche 11: shell DialogHost modeless (Find/Replace e template con modal: false).
   - [!] tranche 12: editor generici TextEditor, TextArea e NumberEditor — ResizeObserver obbligatorio per Input.TextArea antd, non disponibile in jsdom; ripristinata.
+  - [x] tranche 13: editor generici TextEditor e NumberEditor (Input antd), esclusa TextArea.
   - [ ] tranche successive: range picker e altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -200,6 +201,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Ripristinati integralmente DialogHost.tsx, lib/styles.css e task152-dialog-states.test.ts (git checkout non disponibile per index.lock in filesystem read-only; usato `git show HEAD:<file>` per ripristinare esattamente i byte). `git diff --exit-code -- packages/spread-sheets-designer`: 0. Nessuna voce di changelog/eccezioni/test-ledger per cambi ripristinati. Prossima tranche indipendente: TextEditor/NumberEditor senza multilinea, oppure riprendere tutti e tre gli editor se arriva l'autorizzazione al setup jsdom. Non riprovare Input.TextArea senza soluzione ambientale.
 
 - Gate sequenziali dopo ripristino: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client non bloccanti); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 80.74s); `npm run lint` 0; `git diff --check` 0. Core e altri workspace invariati, nessun server avviato. Maggiori sorgenti rimasti (wc -l): resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-04 resta [~]; STD-07 non iniziato.
+
+### STD-04 — tranche 13, 2026-12-04 [x]
+
+- Base `940c489`, ramo `align/designer`, working tree pulito. Nessuna nuova risposta del supervisore; baseline Designer 125 file / 1106 test.
+- Perimetro: ripresa indipendente di TextEditor (testo/password) e NumberEditor con Input Ant Design; TextArea resta sospesa per ResizeObserver. Conservare classi di layout dei template, tipo nativo dei campi, nomi accessibili, conversione numerica immediata (vuoto → 0), binding, focus, tastiera e callback. Escludere i nuovi campi dalle regole legacy di colore/bordo/focus e lasciare intatte quelle degli editor non migrati. API, comandi, gate e tooling invariati; eventuali adeguamenti CSS nei test solo B5.2, con ledger.
+
+- I due editor generici ora rendono Input Ant Design di taglia small, con type nativi text/password/number. Le espressioni di binding, risoluzione aria-label, conversione immediata e pubblicazione di dialog.data restano identiche. Le classi di layout dei template sono mantenute; il marker interno `gc-template-input` separa le regole legacy di bordo/hover/focus, padding e font senza aumentare la specificità dei selettori dei controlli non migrati (uso di :where). Rimangono dimensioni di layout preesistenti e il contenitore composito Create Table: revisione con i range picker/STD-05. Nessun nuovo hook, API, modifica a tooling o dipendenze. Rigenerati i tre CSS pubblicabili OpenSheets dal finalize.
+- Primo mirato: 5 file / 78 test verdi (task148, task121, task149, task152, task159); dopo revisione della specificità CSS e della verifica comportamentale, task152 22/22 verde. Un solo test B5.2 aggiornato: preserva gli attesi cromatici per i controlli legacy, verifica nel DOM nome/tipo password, focus, valori iniziali, aggiornamento password e numero (12.5 e vuoto → 0). Nessuna modifica ad altri test; ledger, eccezioni e changelog aggiornati.
+- Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti sulle direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 70.20s); `npm run lint` 0; `git diff --check` 0. Nessun server né gate completo; core e altri workspace invariati.
+- STD-04 resta [~]: prossima tranche range picker o altri controlli generici indipendenti; TextArea attende risposta ResizeObserver (richiesta aperta tranche 12). DialogHost passa da 877 a 878 righe; STD-07 non ancora iniziato. Maggiori sorgenti rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
 
 ## Richieste al supervisore
 
