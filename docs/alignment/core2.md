@@ -175,6 +175,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry di test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 52 file >100 righe complessivi, 47 da fare e 5 eccezioni motivate. Gantt concluso; prossima sessione ancora STD-07.
 
+- [x] Tranche 12 — condizioni e formattazione condizionale: `features/cf-base.ts` (185), `conditions.ts` (658), `conditional-formatting.ts` (1466): 2.309 righe iniziali. Separare conversioni, valutazione per famiglia, serializzazione, modelli delle regole, trasferimento range e visual condizionali; preservare entry point, firme, prototipi e ordine delle operazioni. Baseline tranche 11: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 3 entry point conservati, 53 moduli interni estratti (56 file sorgente, 2.776 righe finali). Separati enum, conversioni, comparazioni, finestre data, sorgenti formula/lista, predicati numerici/testo/data/statistici e JSON di Condition; per la formattazione condizionale, modelli di regola, operandi, costruttori condition, serializzazione per tipo, range, trasferimento, statistiche, stili e visual (scale, data bar, icon set).
+  - Verifica AST: 33 nomi esportati invariati nei tre entry point (9 + 3 + 21); 54 dichiarazioni top-level originali identiche su 60 (al netto del modificatore export); le sei classi con corpi estratti mantengono tutti i 185 membri e firme, di cui 162 membri identici e 23 con corpo delegato. Per 21 metodi il corpo estratto è identico dopo riconduzione della vista di stato allo stesso receiver; nei due dispatcher di valutazione e visual verificati setup, condizioni, 7 corpi dei case e 3 corpi dei rami visual, con stessa sequenza, early return, continue e stopIfTrue. Le viste interne accedono alla stessa istanza senza copie o nuovi campi, preservando prototipi e membri privati/protected. Nessuna modifica al barrel pubblico, test (nemmeno agli import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `features/cf-rule-base.ts` (126), `conditions.ts` (196), `cf-normal-rule.ts` (190), `cf-data-bar-rule.ts` (108), `conditional-formatting.ts` (222) conservano le classi originali con campi, firme, accessor e override; estratte le responsabilità autonome. Vedi `core2-exceptions.md`. Tutti gli altri file della tranche ≤100 righe (massimo 90).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/task100-conditionalformatting.test.ts test/task100-datavalidation.test.ts test/task134-cf-dv.test.ts test/task140-cf-scale.test.ts`: exit 0; 7 file / 196 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 54 file >100 righe complessivi, 44 da fare e 10 eccezioni motivate. Prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -197,7 +213,10 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/cell-extras.ts` | 375 → 21 | diviso |
 | `features/cell-type-base.ts` | 122 | eccezione motivata |
 | `features/cell-types.ts` | 1191 → 17 | diviso |
-| `features/cf-base.ts` | 185 | da fare |
+| `features/cf-base.ts` | 185 → 6 | diviso |
+| `features/cf-data-bar-rule.ts` | 108 | eccezione motivata |
+| `features/cf-normal-rule.ts` | 190 | eccezione motivata |
+| `features/cf-rule-base.ts` | 126 | eccezione motivata |
 | `features/charts/accessors.ts` | 293 → 9 | diviso |
 | `features/charts/chart-space.ts` | 446 → 17 | diviso |
 | `features/charts/chart.ts` | 685 | da fare |
@@ -212,8 +231,8 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/paint.ts` | 470 → 86 | diviso |
 | `features/charts/series.ts` | 572 | da fare |
 | `features/charts/trendlines.ts` | 334 → 52 | diviso |
-| `features/conditional-formatting.ts` | 1466 | da fare |
-| `features/conditions.ts` | 658 | da fare |
+| `features/conditional-formatting.ts` | 1466 → 222 | eccezione motivata |
+| `features/conditions.ts` | 658 → 196 | eccezione motivata |
 | `features/context-menu.ts` | 101 | da fare |
 | `features/controls.ts` | 263 | da fare |
 | `features/data-ranges.ts` | 274 | da fare |
