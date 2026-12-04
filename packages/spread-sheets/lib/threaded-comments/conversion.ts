@@ -4,9 +4,8 @@ import { blocksToText, cloneContentBlock } from './blocks.ts';
 import { ThreadedComment } from './thread.ts';
 
 /**
- * Converts classic (SJS note) comment data into the threaded reply shape
- * (trial probe `tc:conv`: converting a classic note yields `{message:[], createdAt:null}` -
- * the note text is not part of the threaded blocks in the trial).
+ * Read message blocks and timestamp from a legacy record.
+ * @remarks Partial: a plain classic note's text is not converted into blocks; absent timestamp is null.
  */
 export function fromSJSThreadedComment(commentData: JsonRecord): { message: IContentBlock[]; createdAt: Date | null } {
   const raw = commentData ?? {};
@@ -24,10 +23,8 @@ function legacyCreatedAt(raw: JsonRecord): Date | null {
 }
 
 /**
- * Converts a threaded comment (instance or serialized data) back toward the
- * classic record shape using a legacy-user id map (`context.idToUUIDMap`),
- * mirroring the purpose of the trial helper (the trial throws without a
- * context; ours degrades to an empty map).
+ * Flatten the first reply into a classic comment record, optionally mapping its author id.
+ * @remarks Partial: subsequent replies are omitted; without a context the original author id is retained.
  */
 export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, context?: { idToUUIDMap?: Record<string, string> }): JsonRecord {
   const data = comment instanceof ThreadedComment ? comment.toJSON() : comment ?? {};
@@ -45,7 +42,7 @@ export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, cont
   };
 }
 
-/** Normalizes any reply-like value into a plain `IReply` (trial helper exposed on the namespace). */
+/** Build a plain reply with cloned blocks, defaulting the missing author id to empty and timestamp to now. */
 export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IReply {
   return {
     message: (reply?.message ?? []).map(cloneContentBlock),
@@ -54,7 +51,7 @@ export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IRep
   };
 }
 
-/** The visible text of a reply (trial helper name; used for legacy comment bridging). */
+/** Flatten a reply into display text, including mention names and link labels. */
 export function replyToCapabilityCommentText(reply: Partial<IReply> | IReply): string {
   return blocksToText((reply?.message ?? []));
 }

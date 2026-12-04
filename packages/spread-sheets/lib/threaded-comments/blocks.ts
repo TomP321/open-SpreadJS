@@ -36,10 +36,8 @@ interface ContentBlockSource {
 }
 
 /**
- * Clones a content block keeping only the fields valid for its type
- * (trial probe `tc:conv`: `{type:0,value:'v'}` stays complete, the unknown
- * `text` field on a type-1 block is dropped). Blocks missing their payload
- * fields keep the partial shape, exactly like the trial round-trip.
+ * Clone a content block using only the fields associated with its discriminator.
+ * Missing legacy payload fields remain absent rather than being filled with invented values.
  */
 export function cloneContentBlock(block: IContentBlock): IContentBlock {
   if (!block || typeof block !== 'object') return block;

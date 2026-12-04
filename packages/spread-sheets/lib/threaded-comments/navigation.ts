@@ -18,12 +18,14 @@ function moveThreadSelection(sheet: Worksheet, direction: 1 | -1): boolean {
   return true;
 }
 
+/** Select the next thread cell in row-major order, wrapping at the end; undo navigates backwards. */
 export class NavigateNextThreadedCommentAction {
   constructor(private sheet: Worksheet) {}
   execute(): boolean { return moveThreadSelection(this.sheet, 1); }
   undo(): boolean { return moveThreadSelection(this.sheet, -1); }
 }
 
+/** Select the previous thread cell in row-major order, wrapping at the start; undo navigates forwards. */
 export class NavigatePreviousThreadedCommentAction {
   constructor(private sheet: Worksheet) {}
   execute(): boolean { return moveThreadSelection(this.sheet, -1); }

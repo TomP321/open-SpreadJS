@@ -41,3 +41,9 @@
 - `lib/features/table-manager.ts` (116 righe, prima 100) supera la soglia esclusivamente per JSDoc (B11.5); nessun cambio di codice. `table-model.ts` (518, prima 478), `data-range.ts` (113, prima 102) e `data-range-manager.ts` (122, prima 109) erano già sopra soglia. `lib/generated/enums.ts` resta catalogo esentato.
 - Limiti documentati, non corretti: Table.sort e isTableLayoutDirty non implementati; conversioni DataTable identity; opzioni useFooterDropDownList/expandBoundRows solo persistite; metadati cellType/value di TableColumn parziali; fontStyle del costruttore TableStyle ignorato; CellBindingSource non seleziona record di un array; DataRange ha provider di sola lettura per la modifica diretta del foglio, non ricostruisce callback dal JSON e non implementa identificatori stringa o callback di stile/span/modifiche strutturali/undo.
 - Commenti dei membri nel sorgente; dichiarazioni pubblicate con soli JSDoc a livello di dichiarazione, firme immutate.
+
+## STD-11, tranche 8
+
+- `lib/threaded-comments/manager.ts` (115 righe, prima 102), `lib/features/threaded-comment-panel.ts` (216, prima 208) erano già oltre soglia; la crescita è solo documentale. `lib/generated/enums.ts` resta catalogo esentato. Nessuna nuova eccezione dimensionale.
+- Limiti documentati, non corretti: box delle note con stili/posizione/lock/autosize parziali (proprietà memorizzate, non tutte applicate), serializzazione ridotta, clear senza eventi individuali, enum MentionContextType non incluso nel payload degli eventi di menzione, pannello thread senza paginazione incrementale, conversione legacy con perdita del testo della nota classica o delle risposte successive alla prima.
+- I commenti dei membri restano nel sorgente; dichiarazioni ESM/CJS con JSDoc a livello dichiarativo senza alterare il contratto. Le 17 azioni/classi/helper/enum aggiuntivi del namespace runtime sono documentati e testati ma non aggiunti ai tipi pubblicati.

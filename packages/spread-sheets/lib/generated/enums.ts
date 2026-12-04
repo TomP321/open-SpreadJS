@@ -1271,6 +1271,7 @@ export enum PermissionTypes {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
+/** Interaction states for a classic note: active opens a blank editor, edit opens existing text, normal is idle. */
 export enum CommentState {
 "active" = 1,
 "edit" = 2,
@@ -1282,6 +1283,7 @@ export enum CommentState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
+/** Determines whether an idle classic note remains visible or appears when its cell is hovered. */
 export enum DisplayMode {
 "alwaysShown" = 1,
 "hoverShown" = 2,
@@ -2507,6 +2509,7 @@ export enum ListType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifies a threaded-comment mention context. @remarks Partial: mention events do not currently include this context value. */
 export enum MentionContextType {
 "threadedComment" = "threadedComment",
 }

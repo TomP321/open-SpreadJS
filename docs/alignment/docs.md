@@ -87,6 +87,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: table-manager.ts (116 righe, prima 100).
+- [x] Tranche 8 — core: note classiche, thread, pannello commenti e relativi enum (10 simboli B11), azioni/helper runtime associati. JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti; nessuna modifica di firma o comportamento. Baseline: core 269 file/6.790 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
+  - Esito: documentati 10 simboli dell'inventario e 17 classi/azioni/helper/enum runtime associati, con 16 moduli di libreria modificati solo nei commenti. Esplicitati i limiti del rendering note, degli eventi, della paginazione e della conversione delle conversazioni. Aggiunti 2 file/4 test, nessun test preesistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 269 file/6.790 test → 271 file/6.794 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -202,6 +214,33 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Bindings.CellBindingSource` | `task132-binding.test.ts`, `task105-features.test.ts` |
 | `GC.Spread.Sheets.DataRange.DataRange` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
 | `GC.Spread.Sheets.DataRange.DataRangeManager` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
+| `GC.Spread.Sheets.Comments.Comment` | `task101-comments.test.ts`, `data-features.test.ts`, `task157-comment-commands.test.ts` |
+| `GC.Spread.Sheets.Comments.CommentManager` | `task101-comments.test.ts`, `data-features.test.ts` |
+| `GC.Spread.Sheets.Comments.Padding` | `task101-comments.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.Comments.CommentState` | `comment-namespace.test.ts` (stati serializzati) |
+| `GC.Spread.Sheets.Comments.DisplayMode` | `comment-ui.test.ts` (visibilità e connettore) |
+| `GC.Spread.Sheets.MentionContextType` | `comment-namespace.test.ts` (costante; limite del payload evento) |
+| `GC.Spread.Sheets.ThreadedComments.ContentType` | `threaded-comments.test.ts`, `comment-namespace.test.ts` (blocchi link, testo e menzione) |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedComment` | `threaded-comments.test.ts`, `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentManager` | `threaded-comments.test.ts`, `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentPanel` | `task95-panel.test.ts`, `panel46.test.ts` |
+| `GC.Spread.Sheets.Comments.CommentDeleteUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.Comments.CommentPropertyUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentFilterType` | `commands-sweep.test.ts`, `panel46.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.Reply` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.NavigateNextThreadedCommentAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.NavigatePreviousThreadedCommentAction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.cloneContentBlock` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.fromSJSThreadedComment` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.replyToIReply` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.replyToCapabilityCommentText` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.ThreadedComments.toSJSThreadedComment` | `comment-namespace.test.ts` (primo reply, mapping autore e link) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -216,6 +255,8 @@ Tranche 5: `scripts/conditional-formatting-contract-docs.ts` aggiunge 20 nomi qu
 Tranche 6: `scripts/filter-outline-contract-docs.ts` aggiunge 9 nomi qualificati. I tipi pubblicati ESM/CJS contengono 81 JSDoc ciascuno: confronto AST al netto dei commenti identico al contratto generato; anche i 5 moduli di libreria sono identici al commit precedente al netto dei commenti.
 
 Tranche 7: `scripts/table-binding-contract-docs.ts` aggiunge 11 nomi qualificati; i tipi pubblicati ESM/CJS contengono 92 JSDoc ciascuno, con AST identico al contratto privo di commenti (inclusi extra e named export). Anche gli 11 moduli di libreria hanno AST identico a HEAD precedente.
+
+Tranche 8: `scripts/comment-contract-docs.ts` aggiunge 10 nomi qualificati; i tipi pubblicati ESM/CJS contengono 102 JSDoc ciascuno, con AST identico al contratto privo di commenti (extra e named export inclusi). I 16 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

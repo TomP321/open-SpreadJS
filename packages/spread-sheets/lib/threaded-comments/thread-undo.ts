@@ -3,6 +3,7 @@ import type { IReply } from './types.ts';
 import { snapshotThread, restoreThread, type ThreadLocation } from './undo-state.ts';
 import type { JsonRecord } from '../serialization.ts';
 
+/** Record the previous conversation at a zero-based cell, create a thread, and restore the snapshot on undo. */
 export class AddThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }
@@ -10,6 +11,7 @@ export class AddThreadedCommentUndoAction {
   undo(): boolean { restoreThread(this.sheet, this.at.row, this.at.col, this.before); return true; }
 }
 
+/** Snapshot a conversation before deletion so undo can restore its replies and resolved state. */
 export class RemoveThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }
@@ -17,6 +19,7 @@ export class RemoveThreadedCommentUndoAction {
   undo(): boolean { restoreThread(this.sheet, this.at.row, this.at.col, this.before); return true; }
 }
 
+/** Snapshot a conversation before loading replacement JSON; execute is a no-op without data or an existing thread. */
 export class UpdateThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }

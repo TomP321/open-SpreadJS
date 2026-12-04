@@ -38,3 +38,9 @@ Nessun test preesistente modificato. Classi e altri enum esercitati nei test pre
 Nessun test preesistente modificato. Le 10 classi sono esercitate dai test comportamentali indicati nell'inventario.
 - Nuovo `packages/spread-sheets/test/table-remove-options.test.ts` (4 test): tutte le combinazioni dei flag pubblici di rimozione, con verifica della cancellazione della tabella e della conservazione indipendente del valore e dello stile diretto.
 - Nuovo `packages/spread-sheets/test/table-binding-contract-docs.test.ts` (1 test): innesto degli 11 JSDoc qualificati e confronto AST senza commenti, esclusione dell'omonimo fuori namespace.
+
+## STD-11 / tranche 8
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/comment-contract-docs.test.ts` (1 test): estrazione e innesto dei 10 JSDoc originali nel nome qualificato corretto e confronto del contratto senza commenti.
+- Nuovo `packages/spread-sheets/test/comment-namespace.test.ts` (3 test): stati delle note e JSON, identificatore di contesto e payload dell'evento menzione, conversione del primo reply con mapping autore e rendering testuale del link.

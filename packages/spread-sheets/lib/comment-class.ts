@@ -4,6 +4,14 @@ import { Events } from './events.ts';
 import { COMMENT_DEFAULTS } from './comment-defaults.ts';
 import { installCommentMethods } from './comment-install-methods.ts';
 
+/**
+ * A classic single-text note attached to a worksheet cell, separate from a threaded conversation.
+ * Use the sheet's comments manager to place it; changing stored text emits CommentChanged.
+ * Appearance options are stored on the note; the current overlay uses only a subset of them.
+ * @example
+ * const note = sheet.comments.add(0, 0, 'Check this total');
+ * note.text('Total checked');
+ */
 export class Comment {
   private content: string;
   private row = 0;
@@ -29,6 +37,7 @@ export class Comment {
     this.explicit.add(key);
     return this;
   }
+  /** Read or replace note text; an attached note emits CommentChanged only when the text changes. */
   text(): string;
   text(value: string): this;
   text(value?: string, options?: JsonRecord): string | this {
@@ -43,16 +52,15 @@ export class Comment {
       this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue, viaCommand: options?.viaCommand === true ? true : undefined });
     return this;
   }
+  /** Zero-based worksheet row, assigned by the manager. */
   rowIndex(): number { return this.row; }
+  /** Zero-based worksheet column, assigned by the manager. */
   colIndex(): number { return this.col; }
-  /** Clone of the comment including its stored properties and cell position (trial `Comment.prototype.clone`). */
-  /**
-   * Assigns a stable anonymous author id used when bridging the note into
-   * threaded comments (trial exposes `assignId` on `Comment.prototype`).
-   */
+  /** Assign a new anonymous author identifier to this note. */
   assignId(): void {
     this.authorId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
   }
+  /** Copy text, position and appearance without attaching the copy to a worksheet; object-valued props are shared. */
   clone(): Comment {
     const copy = new Comment(this.content);
     for (const [key, value] of Object.entries(this.props)) copy.props[key] = value;

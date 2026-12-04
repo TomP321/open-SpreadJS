@@ -1,14 +1,11 @@
-/** Type of a threaded-comment content block. */
+/** Discriminator for reply content blocks: text carries value, mention carries userId, link carries text and href. */
 export enum ContentType {
   text = 0,
   mention = 1,
   link = 2,
 }
 
-/**
- * Thread list filter kinds exposed by the trial panel runtime
- * (probe `tc:extras`: `{None:0, MentionsMe:1, ActiveOnly:2, ResolvedOnly:4}`).
- */
+/** Bit flags for filtering the panel's thread list by mentions and resolution state. */
 export enum ThreadedCommentFilterType {
   None = 0,
   MentionsMe = 1,
