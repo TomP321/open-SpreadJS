@@ -1,124 +1,159 @@
-# apps/dropin-check — drop-in packaging gate (TASK 52)
+# dropin-check
 
-Checks that the published `@opensheets/*` packages are a drop-in for the package names an
-application imports (reference package names): it installs them into fresh sample applications, builds those
-applications with `tsc --noEmit` against the installed typings, runs them headlessly, and compares
-the result with the same application code run against the official trial packages.
+Un gate di verifica dei pacchetti `@opensheets/*` prima della pubblicazione (TASK 52).
+Installa i tarball in applicazioni temporanee sotto i nomi dei pacchetti di riferimento,
+compila il codice applicativo, verifica i tipi con `tsc --noEmit` ed esegue le app
+in un browser headless. Registra anche i risultati delle app equivalenti con la
+versione di prova del componente di riferimento.
 
-```sh
-npm run build                                   # every package must have its dist/ built
-npm run dropin:check -- --pack                     # npm pack all public packages, then run the gate
-npm run dropin:check                               # reuse the tarballs already in .probe/t52/tarballs
+## Installazione
+
+Dalla radice del monorepo:
+
+```bash
+npm ci
+npm run build
+npm run setup:compare
+```
+
+## Peer dependencies
+
+Le app di esempio installano le dipendenze richieste dai rispettivi pacchetti
+(core condiviso, React, ReactDOM, Ant Design e dayjs dove previsti).
+Il gate utilizza anche TypeScript, Vite, esbuild e Playwright.
+
+## Quick start
+
+```bash
+npm run dropin:check -- --pack
+npm run dropin:check
 node apps/dropin-check/scripts/dropin-check.mjs --pack --only a-vite-core,e-umd-script
 ```
 
-`npm run dropin:check` is an **optional** gate: it is not part of `npm test` (the supervisor
-decides when it runs). It needs the network the first time it runs, because the sample apps pull
-`vite`, `react`, `esbuild` and the third-party dependencies of our packages from the npm registry
-(the npm cache is kept in `.probe/t52/npm-cache`). Nothing is published or uploaded: our own
-packages always come from the local tarballs in `.probe/t52/tarballs`.
+Il primo comando prepara tutti i tarball e li verifica; il secondo riutilizza
+quelli già presenti in `.probe/t52/tarballs`. Con `--only` puoi selezionare
+gli scenari da eseguire. Il gate è opzionale e non fa parte di `npm test`;
+il supervisore decide quando eseguirlo.
 
-## What runs
+## Comportamento da conoscere
 
-In the illustrative examples, OpenSheets names stand for the installed alias names. In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+La prima esecuzione richiede la rete per scaricare da npm le dipendenze delle
+app temporanee. La cache npm del gate è in `.probe/t52/npm-cache`. I pacchetti
+della libreria provengono sempre dai tarball locali: nulla viene pubblicato.
 
-| Run | Application shape | Gated |
+### Le due modalità di installazione
+
+Per usare la libreria nella tua applicazione, sostituisci il segnaposto con il
+nome completo del pacchetto di riferimento già importato nella tua app
+(stesso suffisso):
+
+```json
+{ "dependencies": { "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0" } }
+```
+
+npm non accetta un alias `npm:` verso un tarball locale
+(`aliases only work for registry deps`, verificato in `.probe/t52/experiments/inst1`).
+Il gate utilizza invece una dipendenza `file:`:
+
+```json
+{ "dependencies": { "<spread-sheets esistente>": "file:.probe/t52/tarballs/opensheets-spread-sheets-0.1.1.tgz" } }
+```
+
+La chiave della dipendenza, il contenuto dei pacchetti e i percorsi degli
+import sono identici. Il gate verifica tutto tranne la risoluzione dal registry.
+
+### Scenari
+
+Nei percorsi usa sempre il nome effettivamente installato come alias.
+
+| Scenario | Che cosa verifica | Gate |
 | --- | --- | --- |
-| `a-vite-core` | plain Vite + TypeScript: `import * as GC from '@opensheets/spread-sheets'` + a theme CSS import | yes |
-| `b-vite-react` | React app: `<SpreadSheets><Worksheet><Column/></Worksheet></SpreadSheets>` | yes |
-| `c-vite-designer` | `new GC.Spread.Sheets.Designer.Designer(host)` (side-effect imports of the designer + English resources) | gap GAP-52-1 |
-| `c-vite-designer-bridged` | the same app with the alias bridge described under GAP-52-1 | yes |
-| `d-cjs-node` | CommonJS: `require('@opensheets/spread-sheets')` run under Node, and the same entry bundled for the browser | yes |
-| `e-umd-script` | `<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js">`, `window.GC`, plus the IO plugin | yes |
-| `c-umd-ours` | our designer browser bundle through script tags (`window.GC`) | yes |
-| `g-vite-barcode` | barcode add-in: aliased core + the reference `spread-sheets-barcode` package, `=BC_QRCODE("x")` evaluates the barcode record | yes |
-| `h-vite-addons` | all add-ins (TASK 76): core + io + barcode + charts + shapes + print + pdf + languagepackages + ganttsheet + pivot + reportsheet + slicers + tablesheet, all aliased to our packages; chart, shape, slicer, pivot and print preview asserted | yes |
-| `g-vite-barcode-official`, `h-vite-addons-official` | the same app code against the official trial packages | reference only |
-| `e-umd-official`, `b-vite-react-official`, `c-vite-designer-official`, `c-umd-official` | the same page/app code against the official trial packages | reference only (the trial is watermarked and unlicensed) |
+| `a-vite-core` | Vite + TypeScript, import namespace del core e CSS del tema | Sì |
+| `b-vite-react` | `<SpreadSheets><Worksheet><Column/></Worksheet></SpreadSheets>` | Sì |
+| `c-vite-designer` | `new GC.Spread.Sheets.Designer.Designer(host)` con import del Designer e delle risorse inglesi | Sì |
+| `d-cjs-node` | CommonJS: `require()` del core in Node e bundle della stessa entry per il browser | Sì |
+| `e-umd-script` | `<script>` con `dist/gc.spread.sheets.all.min.js`, `window.GC` e plugin I/O | Sì |
+| `f-umd-react` | Wrapper React con React e ReactDOM 18 UMD | Sì |
+| `c-umd-ours` | Designer tramite script tag (`window.GC`) | Sì |
+| `g-vite-barcode` | Core e add-on barcode via alias, formula `=BC_QRCODE("x")` | Sì |
+| `h-vite-addons` | Core e add-on I/O, barcode, charts, shapes, print, pdf, languagepackages, ganttsheet, pivot, reportsheet, slicers e tablesheet; verifica grafici, forme, slicer, pivot e anteprima di stampa | Sì |
+| `g-vite-barcode-official`, `h-vite-addons-official` | Stesso codice con i pacchetti di riferimento | Solo confronto |
+| `e-umd-official`, `b-vite-react-official`, `f-umd-react-official`, `c-vite-designer-official`, `c-umd-official` | Stessa pagina/app con la versione di prova di riferimento (watermark, senza licenza) | Solo confronto |
 
-Every gated run asserts a sheet with values, a computed formula, a chart, painted canvas pixels, and
-that the workbook the app holds is an instance of the core it imported (`GC.Spread.Sheets.findControl`
-/ `instanceof`), and records a screenshot plus the exact `node_modules` path each aliased package
-resolved to (`.probe/t52/screenshots/`, `.probe/t52/dropin-report.json`).
+Gli identificatori degli scenari sono quelli dello script, non nomi di pacchetti.
+Lo script verifica i dati del foglio, le formule, i grafici, il rendering canvas
+e, negli scenari previsti, l'identità del workbook rispetto al core importato
+(`GC.Spread.Sheets.findControl`, `instanceof`).
+Registra screenshot e percorsi risolti dei pacchetti in
+`.probe/t52/screenshots/` e `.probe/t52/dropin-report.json`.
 
-## Gating thresholds
+### Soglie del gate
 
-* Data assertions are exact (`formulaValue`, `chartCount`, `sheetName`, `getText`, `ioMethods`).
-* Rendering is asserted through painted pixels: the runner reads every canvas and counts pixels that
-  differ from the canvas' own background colour (`canvasPaintedPixels >= 2000`; measured 155 022 …
-  167 931 on the working runs, 0 when nothing painted).
-* The designer UI is gated structurally, not by element counts, because our DOM and the trial DOM do
-  not carry the same number of controls: ≥ 1 `.gc-designer-container`, ≥ 1 canvas, ≥ 8 of the 9
-  default ribbon tab labels (`File Home Insert Page Layout Formulas Data Review View Settings`, read
-  through `innerText`), ≥ 100 registered commands, and the `Bold` ribbon label returned by
-  `Designer.getResources()`. Element counts (ours 55 controls / 4 canvases, trial 66 / 11) and
-  command counts (ours 559, trial 972) are recorded as comparison data, not thresholds: visual
-  parity of the designer belongs to `apps/compare`, which owns the pixel gates. No existing gate was
-  changed or relaxed.
-* Reference runs are never gated: a failing official reference is recorded (that is how GAP-52-4 was
-  found) but does not fail this check.
+- Le asserzioni sui dati sono esatte (`formulaValue`, `chartCount`,
+  `sheetName`, `getText`, `ioMethods`).
+- Il runner verifica che il canvas sia disegnato contando i pixel diversi
+  dal suo sfondo (`canvasPaintedPixels >= 2000`). Nelle misure storiche
+  gli scenari funzionanti riportavano 155.022–167.931 pixel, contro 0 in assenza di disegno.
+- Il Designer ha un gate strutturale: almeno un `.gc-designer-container`,
+  un canvas, 8 dei 9 tab del ribbon (`File Home Insert Page Layout Formulas
+  Data Review View Settings`, letti con `innerText`), 100 comandi registrati
+  e l'etichetta `Bold` nelle risorse. Il numero di controlli, canvas e comandi
+  viene registrato per confronto, non è una soglia di equivalenza visiva.
+- Le esecuzioni con i pacchetti di riferimento non sono vincolanti:
+  eventuali errori vengono registrati e non fanno fallire il gate.
 
-## The two install recipes
+Non modificare le soglie o le asserzioni per far passare una verifica.
+I confronti visivi sono separati, nelle app di confronto del monorepo.
 
-`AGENTS.md` promises the registry alias (replace `<existing spread-sheets package name>` with the app’s existing full package name, matching the suffix):
+### Differenze e problemi noti
 
-```json
-{ "dependencies": { "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0" } }
-```
+- **GAP-52-1 (risolto):** il Designer importava il core con un nome diverso da
+  quello installato dall'app. npm non deduplicava le due istanze
+  (`.probe/t52/experiments/inst2`, identità `Workbook` falsa). Il vecchio
+  scenario `c-vite-designer-bridged` usava un bridge Vite; ora il Designer usa
+  il nome della peer dependency condiviso con l'app, come I/O e wrapper.
+  Lo scenario `c-vite-designer` verifica che non esistano due istanze.
+- **GAP-52-2 (risolto):** il Designer richiedeva `globalThis.GC` anche con bundler
+  e lanciava `GC.Spread.Sheets.Workbook is required before creating a Designer`.
+  Non serve più il bridge che esponeva il core come globale.
+- **GAP-52-3 (risolto per la libreria):** inizialmente i wrapper React
+  pubblicavano solo ESM e CommonJS. Ora esistono anche i bundle script-tag;
+  lo scenario `f-umd-react` verifica il wrapper del core.
+- **GAP-52-4:** durante le misure iniziali il Designer di riferimento non si
+  avviava tramite script tag, nemmeno caricando i 13 add-on corrispondenti
+  (errori `reading 'DR'` e `GC.Spread.Sheets.Designer.Designer is not a constructor`).
+  Il confronto via bundler `c-vite-designer-official` era funzionante.
+  La libreria supporta entrambe le modalità.
 
-npm refuses `npm:` aliases for local tarballs - `npm install "<existing x package name>@npm:@opensheets/x@file:…tgz"`
-fails with *"aliases only work for registry deps"* (measured, `.probe/t52/experiments/inst1`), so the
-samples map the tarballs onto the same names with `file:` specs:
+Altre osservazioni storiche utili durante il debug:
 
-```json
-{ "dependencies": { "<existing spread-sheets package name>": "file:.probe/t52/tarballs/opensheets-spread-sheets-0.1.0.tgz" } }
-```
+- Il core di riferimento caricato tramite script tag creava un workbook con zero
+  fogli senza un'origine localhost reale. Il runner usa quindi
+  `http://127.0.0.1:5189/...` tramite intercettazione `page.route()`:
+  nessun server occupa quella porta. Inoltre il core di riferimento richiedeva
+  gli add-on charts e shapes per `sheet.charts`, mentre il core della libreria
+  include già il rendering dei grafici (`.probe/t52/probe-official-umd*.mjs`).
+- Nel confronto con tutti gli add-on (TASK 76, `.probe/t76/bisect*.mjs`), via
+  bundler il paginator di riferimento lanciava `…e2 is not a function`,
+  `sheet.slicers.add(...)` non registrava slicer e `=BC_QRCODE("Drop In")`
+  non restituiva un record barcode (`getValue(...).name` nullo). La formula
+  funzionava con il solo add-on barcode e anche con tutti e dodici gli add-on
+  in un bundle esbuild semplice: il risultato dipendeva dall'interoperabilità CJS.
+  Il namespace `GC.Pivot` (`SubtotalType`) era disponibile soltanto nei bundle
+  script-tag di riferimento; l'esempio conserva il subtotale predefinito.
+  Questi esiti riguardavano solo il confronto non vincolante. Nello scenario
+  con i pacchetti della libreria funzionavano slicer, paginazione (due pagine
+  con interruzione di riga manuale) e barcode.
 
-Alias keys, package contents and every import path in the application code are identical in both
-recipes. Once `@opensheets/*` is on a registry the alias recipe is the one an application uses; this
-gate verifies everything except npm's registry lookup itself.
+## Sviluppo e manutenzione
 
-## Recorded gaps
+Lo script è in [`scripts/dropin-check.mjs`](scripts/dropin-check.mjs);
+in `templates/` trovi le fixture delle app. Per le normali verifiche della
+libreria usa dalla radice `npm run build`, `npm run typecheck`,
+`npm test --workspaces --if-present -- --maxWorkers=4` e `npm run lint`.
 
-* **GAP-52-1** - `packages/spread-sheets-designer` imports the core as `@opensheets/spread-sheets`.
-  npm does not dedupe an aliased node against a plain-name dependency edge (measured in
-  `.probe/t52/experiments/inst2`: two core copies, `Workbook` identity `false`), so a pure
-  reference alias install installs `GC.Spread.Sheets.Designer` onto the *other* core copy and the
-  application's own `GC` never gets it. Mitigation proven here: an alias bridge - map
-  `@opensheets/spread-sheets` (plus its `dist/<file-prefix>.sheets.internals.js` subpath) onto
-  `node_modules/<existing spread-sheets package name>`, which the generated `vite.config.bridged.mjs` +
-  `.bridged/core-bridge.js` do for `c-vite-designer-bridged`. Proper fix (in the designer package,
-  which is owned by the concurrent designer task): import the core under the name the application
-  installs, as `packages/spread-sheets-io`, `-react`, `-designer-react` and
-  `-designer-resources-en` now do.
-* **GAP-52-2** - the `Designer` constructor reads `globalThis.GC`; a bundler application that only
-  imports the core never sets that global, and the constructor then throws
-  `GC.Spread.Sheets.Workbook is required before creating a Designer`. The bridge exposes the
-  aliased core as `globalThis.GC`, which is why the bridged run works.
-* **GAP-52-3** - the official React wrappers ship script-tag UMDs (`dist/<file-prefix>.sheets.react.min.js`,
-  `…​.designer.react.min.js`). Our React wrappers keep React external and publish ESM + CJS only, so
-  a script-tags-only application cannot use them (bundler applications are unaffected).
-* **GAP-52-4** - the official trial designer could not be booted through standalone `<script>` tags
-  in this environment even with all 13 official add-on bundles served (`reading 'DR'`, then
-  `GC.Spread.Sheets.Designer.Designer is not a constructor`); the official designer reference runs
-  through the bundler instead (`c-vite-designer-official`, green). Our designer boots both ways.
+### Per agenti AI
 
-Two trial behaviours were measured while writing the harness and are worth knowing when a sample is
-debugged (`.probe/t52/probe-official-umd*.mjs`): the official trial core loaded by `<script>`
-creates a workbook with **zero sheets** unless the page has a real localhost origin, and the official
-trial base package has no `sheet.charts` (its `-charts` add-on, which itself needs `-shapes` first,
-is required) while our core provides charts itself. Because of the first point every page here is
-addressed as `http://127.0.0.1:5189/...` and answered through `page.route()` interception - no server
-binds that port.
-
-Three more trial behaviours were measured for the (h) all-add-ins reference twin (TASK 76, triage
-scripts `.probe/t76/bisect*.mjs`): under **bundler** loading (the identical `main.ts` built with the
-official packages via npm aliases) the official trial's `Print.WorksheetPaginator.paginate()` throws
-(`…e2 is not a function`), `sheet.slicers.add(...)` registers nothing (`slicers.all()` stays empty),
-and `=BC_QRCODE("Drop In")` yields no barcode record (`getValue(...).name` is null) — although the
-same formula works with only the barcode add-in loaded ((g) twin, gated green) and even with all
-twelve add-ins in a plain esbuild bundle: the trial's calc-function wiring depends on the bundler's
-CJS interop details. The root `GC.Pivot` namespace (`SubtotalType`) exists only in the trial's
-script-tag bundles, not in the bundler-resolved module, so the sample keeps the default subtotal.
-These affect only the reference run (never gated); our aliased packages answer the same script with
-a working slicer, paginator (2 pages across the manual row break) and barcode.
+Consulta [AGENTS.md](../../AGENTS.md) e [CLAUDE.md](../../CLAUDE.md) per i vincoli
+clean-room e di integrità dei test. Questo è un workspace privato, non una libreria
+pubblicata: i contratti per i consumer sono nei README e nelle skill dei pacchetti.

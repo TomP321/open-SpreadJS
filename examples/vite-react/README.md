@@ -1,22 +1,20 @@
-# example: vite-react — OpenSheets in a React app (official wrapper props)
+# vite-react
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Un'applicazione React che utilizza `SpreadSheets`, `Worksheet` e `Column`
+con le props del wrapper di riferimento. Gli alias npm collegano i pacchetti
+di Sheetsmith senza modificare i percorsi degli import.
 
-React application using `<SpreadSheets>`, `<Worksheet>` and `<Column>` from
-the reference `spread-sheets-react` package — the exact props of the official wrapper
-(`<file-prefix>.sheets.react.d.ts` contract). Nothing in the source mentions
-OpenSheets; the alias does the switch — see
-[docs/MIGRATION.md](../../docs/MIGRATION.md).
+## Installazione
 
-## In your own app (registry install)
-
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Per usare la stessa configurazione nella tua app, sostituisci i segnaposto con
+i nomi completi dei pacchetti che importi già (stesso suffisso).
+Vedi la [guida alla migrazione](../../docs/MIGRATION.md).
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<spread-sheets-react esistente>": "npm:@opensheets/spread-sheets-react@^0.1.0",
     "antd": "^6.7.2",
     "dayjs": "^1.11.23",
     "react": "^18.3.1",
@@ -25,25 +23,66 @@ Replace each `<existing … package name>` placeholder with the full package nam
 }
 ```
 
-```sh
-npm install && npm run build
+```bash
+npm install
 ```
 
-## In this workspace (offline)
+## Peer dependencies
 
-```sh
-npm ci                            # repo root
-npm run build --workspace opensheets-example-vite-react
+Porta nel tuo progetto le istanze di React e ReactDOM (>= 18.3.1), Ant Design
+(^6.7.2) e dayjs (^1.11.23). Il wrapper e l'app devono risolvere la stessa
+istanza del core (`instanceof` e `findControl` mantengono l'identità).
+
+## Quick start
+
+Nel tuo componente React usa le colonne come figli del foglio:
+
+```tsx
+import { SpreadSheets, Worksheet, Column } from '<spread-sheets-react esistente>';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
+
+export function Spreadsheet() {
+  return (
+    <SpreadSheets hostStyle={{ height: 400 }}>
+      <Worksheet name="Inventory" dataSource={[{ item: 'Penna', qty: 12 }]}>
+        <Column dataField="item" headerText="Articolo" width={160} />
+        <Column dataField="qty" headerText="Quantità" width={90} />
+      </Worksheet>
+    </SpreadSheets>
+  );
+}
 ```
 
-Both aliased names are `file:` specs onto the workspace packages, so the React
-wrapper and your code resolve **one** core instance (`instanceof` /
-`findControl` identity holds).
+Sostituisci i segnaposto con i nomi degli alias installati.
 
-## What it demonstrates
+In [`src/App.tsx`](src/App.tsx) trovi un `Worksheet` con `dataSource` e colonne
+configurate con `dataField`, `headerText`, `formatter`, `width`, oltre ai
+callback `workbookInitialized` e `cellClick`. Le modifiche alle celle non
+causano re-render di React. Per l'uso senza bundler vedi
+[script-tag-umd](../script-tag-umd/README.md).
 
-A `dataSource`-bound `<Worksheet>` with `<Column dataField headerText
-formatter width>` — the exact official `ColumnProp` — plus
-`workbookInitialized` / `cellClick` handlers. Cell edits never re-render React.
-Script-tag (`<script>` UMD) usage of the same wrapper is in
-`examples/script-tag-umd`.
+## Comportamento da conoscere
+
+Nel workspace entrambi gli alias sono dipendenze `file:` verso i pacchetti locali.
+
+## Sviluppo e manutenzione
+
+Dalla radice del repository:
+
+```bash
+npm ci
+npm run build
+npm run build -w opensheets-example-vite-react
+npm run typecheck -w opensheets-example-vite-react
+npm run dev -w opensheets-example-vite-react
+```
+
+Nella tua app Vite puoi usare `npm run dev` per lo sviluppo e `npm run build`
+per ottenere il bundle di produzione in `dist/`.
+
+### Per agenti AI
+
+Per il contratto d'uso consulta i README dei pacchetti in [`packages/`](../../packages)
+e le rispettive skill, dove disponibili. Per modificare il repository, segui
+[`AGENTS.md`](../../AGENTS.md) e le convenzioni in `.claude/skills/riskapp-*`.
