@@ -219,6 +219,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry di gate falliti, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: pivot/manager.ts (108 righe, prima 97).
+- [x] Tranche 19 — core: i 26 enum GC.Pivot e GC.Spread.Pivot (filtri, aggregazioni, raggruppamenti, layout, pannello e aree). JSDoc originali, limiti effettivi e innesto nel contratto; inventario test e nuovi test per i codici non esercitati. Baseline: core 288 file/6.823 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: documentati tutti i 26 enum B11 del namespace Pivot, in un solo catalogo di libreria modificato esclusivamente nei commenti. Precisati supporto e limiti di raggruppamento, filtri (incluso il limite bottom del layout), trasformazioni, aree e opzioni. 282 JSDoc dichiarativi in ESM/CJS, AST invariato. Tre nuovi file/7 test, nessun test precedente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 288 file/6.823 test → 291 file/6.830 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. I due lanci mirati durante la scrittura dei nuovi test hanno evidenziato gli offset del report, la necessità di collocare il campo raggruppato e impostare un tema esplicito, e il limite bottom del layout; i nuovi test caratterizzano il codice reale, senza cambiare codice funzionale o test preesistenti.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -519,6 +531,33 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Pivot.PivotTableItemSlicer` | `pivot42-slicer.test.ts`, `task102-pivot-slicers.test.ts` (binding, filtri, connessioni, stile e JSON) |
 | `GC.Spread.Pivot.PivotTableTimelineSlicer` | `pivot42-slicer.test.ts`, `task102-pivot-slicers.test.ts` (selezioni date, connessioni, livelli, scroll, stile e JSON) |
 
+| `GC.Pivot.DataPosition` | `pivot.test.ts` (posizione valori) |
+| `GC.Pivot.DateGroupType` | `pivot-enums.test.ts`, `pivot42.test.ts` (gruppi date) |
+| `GC.Pivot.PivotAdvancedDateFilterBy` | `pivot-enums.test.ts` (codici pubblici, non implementato) |
+| `GC.Pivot.PivotCaptionFilterOperator` | `pivot-enums.test.ts` (filtro prefisso) |
+| `GC.Pivot.PivotConditionType` | `pivot-enums.test.ts` (caption, value, top10; data non implementata) |
+| `GC.Pivot.PivotDataType` | `pivot.test.ts`, `pivot42.test.ts` (inferenza tipo) |
+| `GC.Pivot.PivotDateFilterOperator` | `pivot-enums.test.ts` (codici pubblici, non implementato) |
+| `GC.Pivot.PivotShowDataAs` | `pivot-enums.test.ts`, `task116-pivot-core.test.ts` (rapporti e modalità relative non implementate) |
+| `GC.Pivot.PivotShowDataAsBaseItemType` | `pivot-enums.test.ts` (conservazione descrittore, non valutato) |
+| `GC.Pivot.PivotSourceFieldType` | `pivot-enums.test.ts`, `pivot42.test.ts` (campo raggruppato) |
+| `GC.Pivot.PivotTop10FilterOperator` | `pivot-enums.test.ts` (evaluator bottom, descrittore e limite del layout) |
+| `GC.Pivot.PivotTop10FilterType` | `pivot-enums.test.ts` (count e limite bottom) |
+| `GC.Pivot.PivotValueFilterOperator` | `pivot-enums.test.ts`, `pivot.test.ts` (filtro aggregato e JSON) |
+| `GC.Pivot.SortType` | `pivot.test.ts` (ordinamento) |
+| `GC.Pivot.SubtotalType` | `pivot.test.ts`, `task116-pivot-core.test.ts` (aggregazioni) |
+| `GC.Spread.Pivot.CalcItemAggregation` | `pivot-enums.test.ts`, `pivot42.test.ts` (esclusione calcoli) |
+| `GC.Spread.Pivot.DisplayFields` | `pivot-enums.test.ts` (flag JSON, non layout) |
+| `GC.Spread.Pivot.GrandTotalPosition` | `pivot.test.ts` (totali) |
+| `GC.Spread.Pivot.PivotAreaAxisType` | `pivot-enums.test.ts` (codici pubblici, non implementato) |
+| `GC.Spread.Pivot.PivotAreaReference` | `pivot-enums.test.ts` (codici pubblici, non implementato) |
+| `GC.Spread.Pivot.PivotAreaType` | `pivot-enums.test.ts` (lookup temi ed esclusione button) |
+| `GC.Spread.Pivot.PivotPanelLayoutType` | `pivot-panel-enums.test.ts`, `pivot42-panel.test.ts` (classe layout senza rimontaggio) |
+| `GC.Spread.Pivot.PivotPanelSection` | `pivot-panel-enums.test.ts`, `pivot42-panel.test.ts` (bitmask visibilità) |
+| `GC.Spread.Pivot.PivotTableFieldType` | `pivot.test.ts`, `pivot-enums.test.ts` (ruoli) |
+| `GC.Spread.Pivot.PivotTableLayoutType` | `pivot.test.ts`, `pivot42.test.ts` (layout e viste) |
+| `GC.Spread.Pivot.SubtotalsPosition` | `pivot.test.ts`, `task102-pivot.test.ts` (posizioni subtotali) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -555,6 +594,8 @@ Tranche 17: `scripts/tablesheet-contract-docs.ts` aggiunge 9 nomi qualificati, c
 
 
 Tranche 18: `scripts/pivot-class-contract-docs.ts` aggiunge 10 nomi qualificati, incluso il namespace unito PivotTable.PivotTableViewManager. Le dichiarazioni ESM/CJS contengono 256 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. I 26 moduli di libreria hanno AST identico a HEAD precedente. I 26 enum GC.Pivot e GC.Spread.Pivot restano da documentare.
+
+Tranche 19: `scripts/pivot-enum-contract-docs.ts` aggiunge 26 nomi qualificati (15 GC.Pivot, 11 GC.Spread.Pivot). Le dichiarazioni ESM/CJS contengono 282 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente. Completati gli enum e le classi del namespace Pivot.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

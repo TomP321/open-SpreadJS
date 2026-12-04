@@ -100,3 +100,8 @@
 - `lib/pivot/manager.ts` (108 righe, prima 97): nuova eccezione B11, solo JSDoc; `lib/pivot/panel-class.ts` (114, prima 101), `lib/pivot/pivot-table.ts` (177, prima 168), `lib/features/slicers/pivot-bound-slicer.ts` (168, prima 137), `lib/features/slicers/pivot-timeline-slicer.ts` (182, prima 173) erano già oltre soglia. Nessun codice aggiunto o spostato nei moduli di libreria.
 - Limiti documentati, non corretti: il manager verifica nomi duplicati nella lista del foglio, get/find possono restituire undefined/null; il pannello mantiene il registro host fino a destroy; autoSortState e showNoData sono flag senza effetto sul layout, updateCalcItem ignora la nuova priorità, showDataAs non applica il formato percentuale; getStyle non legge gli override di area; gli slot pivot/stripe degli slicer sono solo metadati, il disconnect mantiene il filtro e un refresh timeline conserva la selezione già impostata.
 - JSDoc dei membri nel sorgente, JSDoc dichiarativi nei due tipi pubblicati, senza mutare firme.
+
+## STD-11, tranche 19
+
+- `lib/generated/enums.ts` (3.841 righe, prima 3.815): catalogo dati già esentato dalla soglia STD-07, crescita di 26 righe esclusivamente documentale. Nessuna nuova eccezione dimensionale.
+- Limiti documentati, non corretti: le unità data inferiori al giorno ricadono nei bucket giornalieri; filtri data specifici e riferimento/asse area non implementati; confronti inclusivi caption invertiti; il filtro bottom usa il ranking su dati già filtrati nel secondo passaggio del layout, e con tipo sum la soglia è calcolata dai punteggi discendenti; configurazione ordine dei filtri pagina solo metadato; showDataAs relativo non applicato; area button priva di slot o di matching dedicato.

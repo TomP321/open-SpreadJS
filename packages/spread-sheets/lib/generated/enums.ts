@@ -32,6 +32,7 @@ export enum ViewArea {
 }
 }
 export namespace Pivot {
+/** Axis for placing the value-field grouping; use with dataPosition and a zero-based insertion index. */
 export enum DataPosition {
 "row" = 0,
 "col" = 1,
@@ -39,6 +40,7 @@ export enum DataPosition {
 }
 }
 export namespace Pivot {
+/** Calendar bucket for a grouped source field. @remarks Partial: days, months, quarters and years are implemented; time-of-day units fall back to day buckets. */
 export enum DateGroupType {
 "seconds" = 0,
 "minutes" = 1,
@@ -50,6 +52,7 @@ export enum DateGroupType {
 }
 }
 export namespace Pivot {
+/** Calendar component for advanced date filter descriptors. @remarks Not implemented: the pivot filter evaluator does not interpret these components. */
 export enum PivotAdvancedDateFilterBy {
 "month" = 1,
 "quarter" = 2,
@@ -57,6 +60,7 @@ export enum PivotAdvancedDateFilterBy {
 }
 }
 export namespace Pivot {
+/** Comparison of pivot item labels. Numeric-looking labels compare numerically; prefix/suffix checks are case-sensitive. @remarks Partial: inclusive greater/less comparisons are reversed in the current evaluator. */
 export enum PivotCaptionFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -75,6 +79,7 @@ export enum PivotCaptionFilterOperator {
 }
 }
 export namespace Pivot {
+/** Identifies a caption, date, aggregate-value or ranked-item filter payload. @remarks Partial: date-specific evaluation is not implemented. */
 export enum PivotConditionType {
 "caption" = 0,
 "date" = 1,
@@ -83,6 +88,7 @@ export enum PivotConditionType {
 }
 }
 export namespace Pivot {
+/** Type inferred from nonempty source values for cache storage, sorting and field placement; mixed values are classified as strings. */
 export enum PivotDataType {
 "number" = 0,
 "string" = 1,
@@ -90,6 +96,7 @@ export enum PivotDataType {
 }
 }
 export namespace Pivot {
+/** Date comparison and calendar-window codes for pivot filters. @remarks Not implemented: date conditions do not have a dedicated evaluator. */
 export enum PivotDateFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -135,6 +142,7 @@ export enum PivotDateFilterOperator {
 }
 }
 export namespace Pivot {
+/** Transformation of displayed aggregate values. @remarks Partial: normal and percentages of total, row or column are implemented; other modes retain the raw aggregate. Ratios do not set a percentage format. */
 export enum PivotShowDataAs {
 "normal" = 0,
 "percentOfTotal" = 1,
@@ -154,6 +162,7 @@ export enum PivotShowDataAs {
 }
 }
 export namespace Pivot {
+/** Base item selection for a relative value transformation. @remarks Not implemented: the setting is stored but relative transformations are not evaluated. */
 export enum PivotShowDataAsBaseItemType {
 "item" = 0,
 "next" = 1,
@@ -161,18 +170,21 @@ export enum PivotShowDataAsBaseItemType {
 }
 }
 export namespace Pivot {
+/** Marks calculated and grouped source fields in getSourceFields; ordinary source columns have no fieldType. */
 export enum PivotSourceFieldType {
 "isCalcField" = 0,
 "isGroupField" = 1,
 }
 }
 export namespace Pivot {
+/** Selects the highest or lowest ranked items by aggregate value. @remarks Partial: bottom ranking can select an excluded item when layout re-evaluates scores against already filtered rows. */
 export enum PivotTop10FilterOperator {
 "top" = 1,
 "bottom" = -1,
 }
 }
 export namespace Pivot {
+/** Determines the number of items retained: rounded count, percentage of item count (rounded up), or percentage of aggregate sum. @remarks Partial: the sum cutoff is computed from descending scores even for bottom filters. */
 export enum PivotTop10FilterType {
 "count" = 0,
 "percent" = 1,
@@ -180,6 +192,7 @@ export enum PivotTop10FilterType {
 }
 }
 export namespace Pivot {
+/** Numeric aggregate comparison for value filters; between includes both bounds and null aggregates are excluded. */
 export enum PivotValueFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -192,6 +205,7 @@ export enum PivotValueFilterOperator {
 }
 }
 export namespace Pivot {
+/** Ordering of pivot items. Supply customSortList or customSortCallback for a custom order; the custom code alone falls back to ascending. */
 export enum SortType {
 "asc" = 0,
 "desc" = 1,
@@ -199,6 +213,7 @@ export enum SortType {
 }
 }
 export namespace Pivot {
+/** Aggregate applied to a value field or dimension subtotal, including counts, numerical summaries and sample/population statistics. */
 export enum SubtotalType {
 "average" = 0,
 "count" = 1,
@@ -277,6 +292,7 @@ export enum Key {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Controls whether calculated items contribute to aggregates; exclude also leaves calculated-item cells without a value. */
 export enum CalcItemAggregation {
 "include" = 0,
 "exclude" = 1,
@@ -285,6 +301,7 @@ export enum CalcItemAggregation {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Order of report filter placement. @remarks Partial: the option is retained in JSON as pageOverThenDown, but does not change the layout. */
 export enum DisplayFields {
 "downThenOver" = 0,
 "overThenDown" = 1,
@@ -293,6 +310,7 @@ export enum DisplayFields {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Selects which row and column grand totals are emitted, or disables both. */
 export enum GrandTotalPosition {
 "none" = 0,
 "row" = 1,
@@ -303,6 +321,7 @@ export enum GrandTotalPosition {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Row or column axis code for pivot area descriptors. @remarks Not implemented: the core does not use this enum for area matching. */
 export enum PivotAreaAxisType {
 "row" = 0,
 "col" = 1,
@@ -311,6 +330,7 @@ export enum PivotAreaAxisType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Reference representation codes for pivot areas. @remarks Not implemented: no core operation switches between these modes. */
 export enum PivotAreaReference {
 "cellReference" = 0,
 "getPivotData" = 1,
@@ -319,6 +339,7 @@ export enum PivotAreaReference {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Region selector for pivot cell styles and area matching. @remarks Partial: button has no theme slot or dedicated matching rule; all, corner and topRight use the available report cell kinds. */
 export enum PivotAreaType {
 "all" = 0,
 "button" = 1,
@@ -329,6 +350,7 @@ export enum PivotAreaType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Stacked or flowing arrangement of the field panel; setting it switches the CSS layout class without rebuilding the panel. */
 export enum PivotPanelLayoutType {
 "stack" = 0,
 "flow" = 1,
@@ -337,6 +359,7 @@ export enum PivotPanelLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Bitmask of field list, field placement areas and saved-view list; combine flags with bitwise OR for sectionVisibility. */
 export enum PivotPanelSection {
 "fields" = 1,
 "area" = 2,
@@ -346,6 +369,7 @@ export enum PivotPanelSection {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Role of a source field in a report: page filter, row grouping, column grouping or aggregated value. */
 export enum PivotTableFieldType {
 "filterField" = 0,
 "rowField" = 1,
@@ -356,6 +380,7 @@ export enum PivotTableFieldType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Structure of row labels in the report: shared compact column, outlined columns or tabular columns. */
 export enum PivotTableLayoutType {
 "compact" = 0,
 "outline" = 1,
@@ -365,6 +390,7 @@ export enum PivotTableLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Placement of dimension subtotal rows before or after their detail rows, or no subtotal rows. */
 export enum SubtotalsPosition {
 "none" = 0,
 "top" = 1,

@@ -101,3 +101,10 @@ Nessun test preesistente modificato, rimosso o indebolito.
 
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/pivot-class-contract-docs.test.ts` (1 test): innesto dei 10 JSDoc qualificati, inclusa la classe nel namespace unito PivotTable; esclusione del nome omonimo nel namespace GC.Pivot, confronto AST senza commenti. Le dieci classi sono già esercitate dai test comportamentali indicati nel registro.
+
+## STD-11 / tranche 19
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/pivot-enum-contract-docs.test.ts` (1 test): innesto dei 26 enum qualificati in entrambi i namespace, esclusione del SortType omonimo estraneo e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/pivot-enums.test.ts` (5 test): filtri caption/value/top10 tramite le costanti pubbliche, gruppi date e metadati, rapporti numerici e opzioni relative non applicate, esclusione calcoli e flag JSON del layout filtri, codici non implementati e lookup degli stili. Nel nuovo test di caratterizzazione il filtro bottom restituisce Alice nell'evaluator isolato ma il layout mostra Carol, a causa della valutazione ripetuta sui record già filtrati; si documenta il limite preesistente, senza modificare algoritmi o test preesistenti.
+- Nuovo `packages/spread-sheets/test/pivot-panel-enums.test.ts` (1 test): combinazione dei flag di visibilità e cambio classe di layout senza ricreazione del DOM.
