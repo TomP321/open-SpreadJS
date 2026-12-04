@@ -797,7 +797,6 @@
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
 .gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
-.gc-designer-dialog[data-template="pageSetupDialog"] { width: 480px; height: 480px; min-height: 480px; margin-top: 110px; }
 .gc-function-list { height: 180px; }
 .gc-insert-table-range, .gc-name-editor, .gc-name-comment { width: 280px; }
 .gc-comment-text { min-height: 150px; }
@@ -1738,15 +1737,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-format-shape-field input[type=color] { width: 60px; height: 22px; padding: 0; border: 1px solid #c8c8c8; }
 .gc-designer-context-menu-shape .gc-designer-context-item { display: flex; align-items: center; }
 
-/* Insert-tab dialog geometry measured from the trial. */
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] { width: 660px; height: 393px; min-height: 393px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-content { display: flex; gap: 26px; padding: 6px 16px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column { flex: 1; min-width: 0; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column-set { align-items: center; margin-bottom: 4px; gap: 10px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-text { flex: 0 0 46%; white-space: nowrap; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input,
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-barcode-combo { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)) { height: 24px; }
+/* Other Insert-tab dialogs. */
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data,
@@ -2273,50 +2264,34 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-create-table-range { flex: 1 1 auto; width: auto; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
-/* Barcode: 660x281 with the common fields only (options appear per type). */
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] { width: 660px; height: 281px; min-height: 281px; }
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] .gc-dialog-content { padding: 8px 16px 0; }
-.gc-barcode-body { display: flex; flex-direction: column; gap: 6px; }
-.gc-barcode-body .gc-barcode-row { align-items: center; gap: 10px; }
-.gc-barcode-body .gc-dialog-label { flex: 0 0 118px; white-space: nowrap; }
-.gc-barcode-body .gc-barcode-input { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-barcode-body .gc-barcode-combo { flex: 1 1 auto; min-width: 0; }
-.gc-barcode-columns { display: flex; gap: 34px; }
-.gc-barcode-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gc-barcode-options { margin-top: 6px; }
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
-
-/* Move Chart: thumbnails + the two radio options (438x282). */
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] { width: 438px; height: 282px; min-height: 282px; margin-top: 190px; }
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] .gc-dialog-content { padding: 12px 16px 0; }
-.gc-move-chart-body { display: flex; flex-direction: column; gap: 26px; margin-top: 18px; }
-.gc-move-chart-option { display: flex; align-items: center; gap: 12px; }
-.gc-move-chart-thumb { width: 36px; height: 30px; flex: 0 0 auto; }
-.gc-move-chart-name { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-move-chart-sheet { flex: 1 1 auto; min-width: 0; }
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
-
-/* Insert Slicer: tall list box (292x496). */
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] { width: 292px; height: 496px; min-height: 496px; margin-top: 80px; }
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] .gc-dialog-content { padding: 10px 12px 0; }
-.gc-slicer-field-list { max-height: 404px; overflow-y: auto; }
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
-
-/* Page Setup: the trial's 564x552 window with the re-done Page tab. */
-.gc-designer-dialog[data-template="pageSetupDialog"] { width: 564px; height: 552px; min-height: 552px; margin-top: 90px; }
-.gc-page-setup-page { padding: 6px 4px 0; }
-.gc-page-setup-page .gc-dialog-groupbox { margin: 4px 0 10px; }
-.gc-page-orientation-row { display: flex; align-items: center; gap: 40px; }
-.gc-page-orientation-icon { width: 15px; height: 17px; margin: 0 8px 0 4px; vertical-align: middle; }
-.gc-page-scaling-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.gc-page-adjust, .gc-page-fit-wide, .gc-page-fit-tall { width: 52px; height: 22px; }
-.gc-page-separator { margin: 4px 0 12px; border-top: 1px solid #e1e1e1; }
-.gc-page-field-row { align-items: center; gap: 8px; margin-bottom: 10px; }
-.gc-page-field-row .gc-dialog-label { flex: 0 0 118px; }
-.gc-page-setup-page .gc-page-size { flex: 1 1 auto; width: auto; }
-.gc-page-quality, .gc-page-first-number { width: 84px; }
-.gc-page-first-number { height: 22px; }
-.gc-page-preview-row { display: flex; justify-content: flex-end; }
+/* Insert dialogs: body dimensions and layout follow the dialog token surface. */
+.gc-dialog-template-body:is([data-template="barcodeDialogTemplate"], [data-template="pageSetupDialog"]) {
+  width: calc(var(--sjs-dialog-control-height) * 21); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="moveChartDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 15); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="insertSlicerDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 10); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="barcodeDialogTemplate"], [data-template="moveChartDialogTemplate"], [data-template="insertSlicerDialogTemplate"], [data-template="pageSetupDialog"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important; background: transparent;
+}
+.gc-barcode-body, .gc-barcode-column, .gc-move-chart-body {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); min-width: 0;
+}
+.gc-barcode-columns, .gc-barcode-row, .gc-move-chart-option {
+  display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-gap); align-items: center; min-width: 0;
+}
+.gc-barcode-columns { align-items: flex-start; }
+.gc-barcode-column { flex: 1 1 calc(var(--sjs-dialog-control-height) * 9); }
+.gc-barcode-row .gc-dialog-label { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); overflow-wrap: anywhere; }
+.gc-barcode-row :is(.gc-barcode-input, .gc-barcode-combo), .gc-move-chart-option :is(.gc-move-chart-name, .gc-move-chart-sheet) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%; width: auto;
+}
+.gc-move-chart-thumb { flex: none; }
+.gc-page-preview-row { display: flex; justify-content: flex-end; flex-wrap: wrap; }
 
 /* Row Height / Column Width: match the trial's compact widths. */
 .gc-designer-dialog[data-template="rowHeightDialogTemplate"] { width: 232px; height: 122px; min-height: 122px; margin-top: 280px; }
@@ -2385,11 +2360,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    TASK 68 global dialog-radio restyle is defined later and shrank it to 13px (label shifted 4px
    left vs the trial; pivot-designer.spec item-1 gate). Re-assert with equal specificity, last. */
 .gc-insert-pivot-dialog input.gc-radio-button { width: 16px; height: 14px; margin: 0 0 0 1px; }
-/* TASK 70 — Page Setup > Header/Footer: the trial's two Custom... buttons are separate innerText
-   lines (canvas-block layout); ours were inline-block siblings glued into one text line, which
-   changed the dialog's token set vs the trial. Flex makes the items block-level (own text lines)
-   while keeping the trial's centered side-by-side look (gap measured ~25px on the trial). */
-.gc-hf-button-row { display: flex; justify-content: center; gap: 25px; }
 /* TASK 70 — Create Table dialog: the trial's outer dialog is 196..203px wide; ours rendered 204
    which lands in the next 12px size bucket. One pixel class narrower matches the trial band. */
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 200px; }
@@ -3848,40 +3818,44 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* ---- radio groups: the trial wraps each group in div[role=radiogroup].gc-radio-group. ---- */
 .gc-designer-dialog .gc-radio-group { min-width: 0; }
 
-/* ---- Page Setup: tabs container + all four tab bodies at the trial's dialog coordinates. ---- */
-.gc-designer-dialog[data-template="pageSetupDialog"] .gc-dialog-content { overflow: visible; padding: 0; margin: 0; }
-.gc-page-setup-tabs { position: static; }
-.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }
-.gc-page-setup-tabs > .gc-dialog-tab-bar { position: absolute; left: 14px; top: 45px; width: 536px; display: flex; }
+/* Page Setup: the Ant Design tabs and each panel stay in normal document flow. */
+.gc-page-setup-tabs { height: auto; min-width: 0; }
+.gc-page-setup-tabs :is(.gc-dialog-tab-panel, [role="tabpanel"]) { min-width: 0; }
 .gc-page-setup-page, .gc-page-margins, .gc-page-hf, .gc-page-sheet {
-  display: flex; flex-direction: column; gap: 8px; max-height: 100%; overflow-y: auto; padding: 0 8px;
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); min-width: 0;
 }
+.gc-ps-orientation, .gc-ps-scaling, .gc-ps-scale-row, .gc-ps-row, .gc-margin-field, .gc-sheet-pick {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-ps-scaling { align-items: flex-start; }
+.gc-ps-scaling-radios, .gc-ps-scaling-fields, .gc-hf-checks, .gc-sheet-checks, .gc-ps-order {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-ps-scaling-fields { flex: 1 1 calc(var(--sjs-dialog-control-height) * 9); }
+.gc-ps-spin-adjust, .gc-ps-spin-wide, .gc-ps-spin-tall { width: calc(var(--sjs-dialog-control-height) * 4); max-width: 100%; }
+.gc-ps-row .gc-ps-label-text, .gc-sheet-pick .gc-ps-label-text {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); overflow-wrap: anywhere;
+}
+.gc-ps-row :is(.gc-page-size, .gc-ps-spin-quality, .gc-ps-spin-first), .gc-page-range-input {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0; max-width: 100%;
+}
+.gc-ps-margins-fields { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-container-gap); }
+.gc-margin-field { flex: 1 1 calc(var(--sjs-dialog-control-height) * 8); }
+.gc-margin-label { flex: 1 1 calc(var(--sjs-dialog-control-height) * 2); }
+.gc-ps-spin-margin { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%; }
+.gc-page-margins .gc-margin-preview { align-self: center; max-width: 100%; }
+.gc-hf-preview {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+  min-height: calc(var(--sjs-dialog-control-height) * 2); gap: var(--sjs-dialog-column-gap);
+  padding: var(--sjs-dialog-padding); border: 1px solid var(--sjs-color-stroke);
+  border-radius: var(--sjs-border-radius-m); background: var(--sjs-color-background-2);
+}
+.gc-hf-preview > span { overflow-wrap: anywhere; min-width: 0; }
+.gc-hf-preview-center { text-align: center; }
+.gc-hf-preview-right { text-align: right; }
+.gc-hf-button-row { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sjs-dialog-gap); }
 .gc-designer-dialog .gc-designer-labelLine { border: 0; border-top: 1px solid var(--sjs-color-stroke); height: auto; margin: 0; padding: 0; }
 .gc-designer-dialog .gc-designer-labelLine > .gc-designer-labelLine-text { display: block; float: left; margin: -7px 0 0; padding: 0 3px 0 0; background: var(--sjs-color-background); color: var(--sjs-color-foreground); font-size: 12px; line-height: 14px; height: 14px; }
-.gc-ps-orientation { display: flex; flex-wrap: wrap; gap: 16px; }
-.gc-ps-scaling { display: flex; align-items: start; gap: 8px; flex-wrap: wrap; }
-.gc-ps-scaling-radios { display: flex; flex-direction: column; gap: 12px; }
-.gc-ps-scaling-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.gc-ps-scale-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.gc-ps-spin-adjust, .gc-ps-spin-wide, .gc-ps-spin-tall { width: 120px; }
-.gc-ps-spin-text { white-space: nowrap; }
-.gc-ps-row { display: flex; align-items: center; gap: 8px; }
-.gc-ps-row .gc-ps-label-text { flex: 0 0 110px; }
-.gc-ps-row .gc-page-size, .gc-ps-spin-quality, .gc-ps-spin-first { flex: 1; min-width: 0; }
-.gc-ps-margins-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.gc-margin-field { display: flex; align-items: center; gap: 8px; }
-.gc-margin-label { flex: 0 0 45px; }
-.gc-ps-spin-margin { flex: 1; min-width: 0; }
-.gc-page-margins .gc-margin-preview { align-self: center; }
-.gc-page-hf .gc-hf-preview { position: relative; height: 60px; box-sizing: border-box; background: #ffffff; padding: 6px 8px 0; flex-shrink: 0; }
-.gc-page-hf .gc-hf-preview::before { content: ''; position: absolute; inset: 5px; border: 1px solid #000000; pointer-events: none; }
-.gc-page-hf .gc-hf-preview-header::before { border-bottom-width: 0; }
-.gc-page-hf .gc-hf-preview-footer::before { border-top-width: 0; }
-.gc-hf-checks, .gc-sheet-checks, .gc-ps-order { display: flex; flex-direction: column; gap: 4px; }
-.gc-sheet-pick { display: flex; align-items: center; gap: 8px; }
-.gc-sheet-pick .gc-ps-label-text { flex: 0 0 145px; }
-.gc-page-range-input { flex: 1; min-width: 0; }
-.gc-page-sheet .gc-page-order-icon { width: 44px; height: 24px; }
 
 .gc-cf-editor-typename { margin-bottom: var(--sjs-dialog-container-gap); }
 
@@ -3948,7 +3922,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-content .gc-spinner .gc-designer-input-group-addon { top: -1px; }
 .gc-dialog-content .gc-spinner .gc-designer-input-group-addon i[role=button]:first-child { border-bottom: 1px solid var(--sjs-color-stroke); }
 .gc-designer-dialog button.gc-dialog-secondary:where(:not(.gc-template-button)):hover { background: var(--sjs-color-background-hover); }
-.gc-page-setup-tabs > .gc-dialog-tab-bar { top: 44px; }
 /* The trial's parked editors are opacity-0 REAL inputs (hover matched); visibility:hidden made
  * ours invisible to :hover (battery T2C/cfNewRule "textarea hover: official=true ours=false"). */
 .gc-cf-manager-editor, .gc-parked-clipboard-editor { visibility: visible; pointer-events: auto; opacity: 0; }

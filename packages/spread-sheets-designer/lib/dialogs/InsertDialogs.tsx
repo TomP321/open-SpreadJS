@@ -3,6 +3,7 @@
  * All artwork here is drawn by us (plain SVG paths). */
 import React from 'react';
 import { Button, Checkbox, Divider, Flex, Input, Typography, theme } from 'antd';
+import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
@@ -114,7 +115,7 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
         {render(['Quiet Zone Bottom', 'quietBottom', 'number'])}
       </div>
     </div>
-    {type && <fieldset className="gc-dialog-groupbox gc-barcode-options"><legend>{T('barcodeOptions', 'Barcode Options')}</legend>
+    {type && <TemplateGroupBox className="gc-dialog-groupbox gc-barcode-options" label={T('barcodeOptions', 'Barcode Options')}>
       <div className="gc-barcode-columns">
         <div className="gc-barcode-column">{(isQr ? barcodeQrOptions.slice(0, 2) : barcodeLineOptions.slice(0, 2)).map(render)}</div>
         <div className="gc-barcode-column">{(isQr ? barcodeQrOptions.slice(2) : barcodeLineOptions.slice(2, 4)).map(render)}</div>
@@ -123,7 +124,7 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
         <div className="gc-barcode-column">{barcodeLineOptions.slice(4, 7).map(render)}</div>
         <div className="gc-barcode-column">{barcodeLineOptions.slice(7).map(render)}</div>
       </div>}
-    </fieldset>}
+    </TemplateGroupBox>}
   </div>;
 }
 
@@ -134,26 +135,27 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
  */
 export function MoveChartBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
   const mode = String(data.mode ?? 'object');
+  const { token } = theme.useToken();
   return <CustomRadioGroup className="gc-move-chart-body" name="gc-move-chart-mode">
     <div className="gc-move-chart-option">
-      <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
-        <rect x="4" y="1" width="28" height="20" fill="#fff" stroke="#9a9a9a" />
-        <rect x="8" y="12" width="4" height="6" fill="#5b9bd5" />
-        <rect x="15" y="8" width="4" height="10" fill="#70ad47" />
-        <rect x="22" y="10" width="4" height="8" fill="#5b9bd5" />
-        <path d="M1 22h34v7H1z" fill="#fff" stroke="#9a9a9a" />
+      <svg className="gc-move-chart-thumb" style={{ width: token.controlHeight, height: token.controlHeight }} viewBox="0 0 36 30" aria-hidden="true">
+        <rect x="4" y="1" width="28" height="20" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <rect x="8" y="12" width="4" height="6" fill={token.colorPrimary} />
+        <rect x="15" y="8" width="4" height="10" fill={token.colorSuccess} />
+        <rect x="22" y="10" width="4" height="8" fill={token.colorPrimary} />
+        <path d="M1 22h34v7H1z" fill={token.colorBgContainer} stroke={token.colorBorder} />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode === 'new'} label={T('newSheet', 'New sheet:')} onSelect={() => update('mode', 'new')} />
       <Input size="small" className="gc-move-chart-name" type="text" aria-label={T('newSheetName', 'New sheet name')} disabled={mode !== 'new'} value={String(data.newSheetName ?? '')} onChange={(event) => update('newSheetName', event.target.value)} />
     </div>
     <div className="gc-move-chart-option">
-      <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
-        <rect x="2" y="2" width="32" height="26" fill="#fff" stroke="#9a9a9a" />
-        <path d="M2 9h32M2 16h32M2 23h32M12 2v26M22 2v26" stroke="#d0d0d0" />
-        <rect x="8" y="6" width="18" height="13" fill="#fff" stroke="#9a9a9a" />
-        <rect x="11" y="12" width="3" height="5" fill="#5b9bd5" />
-        <rect x="16" y="9" width="3" height="8" fill="#70ad47" />
-        <rect x="21" y="11" width="3" height="6" fill="#5b9bd5" />
+      <svg className="gc-move-chart-thumb" style={{ width: token.controlHeight, height: token.controlHeight }} viewBox="0 0 36 30" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="26" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <path d="M2 9h32M2 16h32M2 23h32M12 2v26M22 2v26" stroke={token.colorBorderSecondary} />
+        <rect x="8" y="6" width="18" height="13" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <rect x="11" y="12" width="3" height="5" fill={token.colorPrimary} />
+        <rect x="16" y="9" width="3" height="8" fill={token.colorSuccess} />
+        <rect x="21" y="11" width="3" height="6" fill={token.colorPrimary} />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode !== 'new'} onSelect={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
       <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
@@ -170,7 +172,8 @@ export function SlicerFieldList({ data, update }: { data: DialogData; update: (p
   const fields = (data.fields as { id: string; pivot: string; field: string; checked?: boolean }[]) ?? [];
   const { token } = theme.useToken();
   return <Flex vertical gap="small" className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}
-    style={{ background: token.colorBgContainer, padding: token.paddingSM }}>
+    style={{ background: token.colorBgContainer, padding: token.paddingSM, maxHeight: token.controlHeight * 12,
+      overflowY: 'auto', border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius }}>
     {fields.map((item, index) => (
       <Checkbox key={item.id} className="gc-template-checkbox" aria-label={item.field} checked={!!item.checked}
         skipGroup onChange={(event) => {
@@ -238,6 +241,7 @@ export function PageMargins({ data, ctx, update }: {
   update: (path: string | undefined, value: unknown) => void;
 }): React.ReactElement {
   const draft = (data.draft ?? {}) as Record<string, Record<string, number>> & Record<string, unknown>;
+  const { token } = theme.useToken();
   const margin = (key: string): number => Number(draft.margins?.[key] ?? 0);
   const field = (key: string, label: string): React.ReactElement => (
     <div className="gc-margin-field" key={key}><span className="gc-margin-label">{psLabel(label)}</span>
@@ -253,10 +257,10 @@ export function PageMargins({ data, ctx, update }: {
       {field('bottom', 'Bottom:')}
       {field('footer', 'Footer:')}
     </div>
-    <svg className="gc-margin-preview" viewBox="0 0 92 127" width="92" height="127" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="91" height="126" fill="#fff" stroke="#1f1f1f" />
-      <rect x="6.5" y="17.5" width="80" height="92" fill="none" stroke="#b5b5b5" />
-      <path d="M6.5 33.5h80M6.5 41.5h80M6.5 49.5h80M6.5 57.5h80M6.5 65.5h80M6.5 73.5h80M6.5 81.5h80M6.5 89.5h80M6.5 97.5h80M26.5 33.5v64M46.5 33.5v64M66.5 33.5v64" stroke="#d5d5d5" />
+    <svg className="gc-margin-preview" viewBox="0 0 92 127" width={token.controlHeight * 3} height={token.controlHeight * 4} aria-hidden="true">
+      <rect x="0.5" y="0.5" width="91" height="126" fill={token.colorBgContainer} stroke={token.colorText} />
+      <rect x="6.5" y="17.5" width="80" height="92" fill="none" stroke={token.colorBorder} />
+      <path d="M6.5 33.5h80M6.5 41.5h80M6.5 49.5h80M6.5 57.5h80M6.5 65.5h80M6.5 73.5h80M6.5 81.5h80M6.5 89.5h80M6.5 97.5h80M26.5 33.5v64M46.5 33.5v64M66.5 33.5v64" stroke={token.colorBorderSecondary} />
     </svg>
     <Typography.Text strong>{T('centerOnPage', 'Center on page')}</Typography.Text>
     <TemplateCheckbox className="gc-ps-check gc-ps-center-h" label={T('horizontally', 'Horizontally')} checked={!!draft.centerH} onChange={(v) => update('draft.centerH', v)} />
@@ -385,6 +389,7 @@ export function PageSheetTab({ data, ctx, update }: {
   update: (path: string | undefined, value: unknown) => void;
 }): React.ReactElement {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
+  const { token } = theme.useToken();
   const pickRow = (path: string, label: string): React.ReactElement => (
     <div className={`gc-sheet-pick gc-sheet-pick-${String(path.split('.')[1])}`} key={path}>
       <span className="gc-ps-label-text">{psLabel(label)}</span>
@@ -396,12 +401,12 @@ export function PageSheetTab({ data, ctx, update }: {
     </div>
   );
   const orderIcon = (horizontal: boolean): React.ReactElement => (
-    <svg className="gc-page-order-icon" viewBox="0 0 44 24" aria-hidden="true">
-      {[2, 17, 32].map((x) => <g key={x}><rect x={x} y="2" width="10" height="20" fill="#fff" stroke="#9a9a9a" />{[6, 10, 14, 18].map((y) => <path key={y} d={`M${x} ${y}h10`} stroke="#d5d5d5" />)}</g>)}
+    <svg className="gc-page-order-icon" style={{ width: token.controlHeight * 2, height: token.controlHeight }} viewBox="0 0 44 24" aria-hidden="true">
+      {[2, 17, 32].map((x) => <g key={x}><rect x={x} y="2" width="10" height="20" fill={token.colorBgContainer} stroke={token.colorBorder} />{[6, 10, 14, 18].map((y) => <path key={y} d={`M${x} ${y}h10`} stroke={token.colorBorderSecondary} />)}</g>)}
       {horizontal
-        ? <path d="M8 8v8h24" fill="none" stroke="#2e8b87" strokeWidth="2" />
-        : <path d="M7 6v12M7 6h0" fill="none" stroke="#2e8b87" strokeWidth="2" />}
-      <path d={horizontal ? 'M28 14l4 2-4 2z' : 'M7 4l3 4H4z'} fill="#2e8b87" />
+        ? <path d="M8 8v8h24" fill="none" stroke={token.colorPrimary} strokeWidth="2" />
+        : <path d="M7 6v12M7 6h0" fill="none" stroke={token.colorPrimary} strokeWidth="2" />}
+      <path d={horizontal ? 'M28 14l4 2-4 2z' : 'M7 4l3 4H4z'} fill={token.colorPrimary} />
     </svg>
   );
   return <div className="gc-page-sheet">

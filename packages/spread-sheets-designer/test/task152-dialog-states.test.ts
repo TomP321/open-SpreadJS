@@ -310,7 +310,21 @@ describe('Page Setup controls and remaining layout', () => {
       expect(s.match(new RegExp(`aria-label="${label}"`, 'g'))).toHaveLength(2);
     }
   });
-  it('CSS pins remaining tab/panel geometry', () => {
-    expect(one).toContain('.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }');
+  it('Page Setup tabs size to content and expose the named tabs and active panel', () => {
+    expect(ruleFor('.gc-page-setup-tabs')).toContain('height: auto');
+    expect(ruleFor('.gc-page-setup-tabs')).not.toContain('position: absolute');
+    mount(fakeDesigner({
+      templateName: 'pageSetupDialog', title: 'Page Setup', modal: true,
+      content: [{ type: 'TabControl', className: 'gc-page-setup-tabs', items: [
+        { key: 'page', text: 'Page', children: [{ type: 'PageSetupPage' }] },
+        { key: 'margins', text: 'Margins', children: [{ type: 'PageMargins' }] },
+      ] }], buttons: [],
+    }, { draft: {} }, 'pageSetupDialog'));
+    const tabs = host.querySelector('[role=tablist]')!;
+    expect(tabs).not.toBeNull();
+    expect([...tabs.querySelectorAll('[role=tab]')].map((tab) => tab.textContent)).toEqual(['Page', 'Margins']);
+    expect(host.querySelector('[role=tabpanel] input[aria-label="Portrait"]')).not.toBeNull();
+    act(() => tabs.querySelectorAll<HTMLElement>('[role=tab]')[1]!.click());
+    expect(host.querySelector('[role=tabpanel] input[aria-label="Top:"]')).not.toBeNull();
   });
 });

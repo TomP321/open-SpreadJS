@@ -451,3 +451,13 @@
   `ruleManagerDialogTemplate` e `conditionalFormatQuickRuleDialogTemplate`
   mantengono nomi, binding, callback e tastiera; nessuna migrazione API.
   I colori espliciti delle regole e dei preset restano dati del workbook.
+
+- **STD-05, tranche 12 — Changed:** Barcode, Move Chart, Insert Slicer e
+  Page Setup seguono la dimensione dei controlli, gli spazi e i colori
+  del `ConfigProvider` effettivo; colonne e schede non dipendono più
+  dai rettangoli fissi legacy. Prima: `designer.showDialog('pageSetupDialog', data, callback)`
+  usava tab e pannelli con offset e dimensioni in pixel fissi.
+  Dopo: stessa chiamata, tab e pannelli in flusso e anteprime a token.
+  Analogamente `barcodeDialogTemplate`, `moveChartDialogTemplate`
+  e `insertSlicerDialogTemplate` mantengono API, nomi, binding,
+  callback e tastiera. Nessuna migrazione API; colori del barcode come dati.

@@ -142,3 +142,9 @@
   e dimensione relativa al font. Il textarea tecnico parcheggiato, non
   visibile e non tabbabile, conserva il contratto dell'editor nascosto
   condiviso; non costituisce skin di un controllo visibile.
+
+- STD-05, tranche 12 — `lib/dialogs/InsertDialogs.tsx`: il colore esplicito
+  del barcode proviene dal draft, non dal tema UI. Le coordinate intrinseche
+  degli SVG schematici di Move Chart, margini e ordine di stampa restano
+  coordinate di disegno (viewBox), non dimensioni di layout: la misura
+  esterna e i colori dei glifi seguono i token consumer.

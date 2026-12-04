@@ -492,3 +492,19 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   cambio tema, token di dimensione, viewport del manager, identità e
   focus dei campi, selezione, valori, gradiente e preset senza riscrivere
   i dati del workbook. Geometria effettiva browser non misurata.
+
+### STD-05 — tranche 12 (Insert e Page Setup)
+
+- `test/task152-dialog-states.test.ts`, «CSS pins remaining tab/panel geometry»:
+  prima un'unica asserzione sulla regola CSS di posizionamento assoluto
+  (left 14px, top 85px, width 536px, height 415px).
+  Dopo «Page Setup tabs size to content and expose the named tabs and active panel»:
+  verifica altezza a contenuto, assenza del posizionamento assoluto del contenitore,
+  ruoli tablist/tab/tabpanel, nomi Page e Margins e presenza dei rispettivi campi
+  Portrait e Top: dopo il cambio scheda. B5.2: il test precedente misurava
+  esclusivamente geometria legacy del controllo schede già migrato ad antd;
+  tutte le asserzioni comportamentali preesistenti rimangono intatte.
+- Nuovo `test/insert-layout-theme.test.ts`: tre prove DOM verificano la variazione
+  dei token di bordo e dimensione in Barcode, Move Chart, Slicer e Page Margins,
+  preservando valori, focus, identità dei campi e assenza di aggiornamenti del draft.
+  Geometria effettiva browser non misurata.
