@@ -1,6 +1,7 @@
 // Generated from public API enum facts; no vendor implementation or comments.
 export namespace GC {
 export namespace Data {
+/** Bit flags for row and column state metadata. TableSheet hasRowState currently recognizes active, selected, dirty, inserted and updated only. */
 export enum RowColumnStates {
 "hover" = 1,
 "readonly" = 4,
@@ -15,6 +16,7 @@ export enum RowColumnStates {
 }
 }
 export namespace Data {
+/** Direction of a view state rule. @remarks Partial: custom rules store the direction but the renderer does not apply it. */
 export enum StateRuleDirection {
 "none" = 0,
 "row" = 1,
@@ -23,6 +25,7 @@ export enum StateRuleDirection {
 }
 }
 export namespace Data {
+/** Area codes for view style rules: column header or data viewport. @remarks Partial: custom rules store the area but the renderer does not apply it. */
 export enum ViewArea {
 "colHeader" = 1,
 "viewport" = 3,

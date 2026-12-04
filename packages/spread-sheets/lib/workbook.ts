@@ -325,6 +325,7 @@ export class Workbook {
     return this.host!;
   }
   private dataManagerInstance = new DataManager();
+  /** Return the workbook-owned data registry shared by its TableSheets. */
   dataManager(): DataManager { return this.dataManagerInstance; }
   /** The sheet tabs in strip order. */
   private tabSheets(): SheetTab[] { return this.sheets.filter(isTabSheet); }

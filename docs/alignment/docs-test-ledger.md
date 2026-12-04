@@ -84,3 +84,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/slicer-contract-docs.test.ts` (1 test): estrazione e innesto dei 18 JSDoc qualificati di entrambi i namespace Slicers, esclusione di una classe omonima estranea, confronto AST senza commenti. I 18 simboli sono già coperti da test di comportamento (inventario nel registro).
+
+## STD-11 / tranche 16
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/data-contract-docs.test.ts` (1 test): innesto di 6 JSDoc qualificati di GC.Data senza interferire con Sheets.RowColumnStates o Sheets.Table e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/data-state-enums.test.ts` (1 test): combinazione dei flag di stato, conservazione degli enum direzione/area come metadati nelle regole della vista, rimozione della regola e dati immutati; non implica supporto di rendering.

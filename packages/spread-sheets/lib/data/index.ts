@@ -3,15 +3,26 @@ import { Table } from './table.ts';
 import { View } from './view.ts';
 import type { Options, Relationship } from './types.ts';
 
+/**
+ * Registry of named data tables and the field relationships used by their views.
+ * Use the workbook's data manager when sharing data with a TableSheet.
+ * @example
+ * const table = workbook.dataManager().addTable('sales', { data: [{ amount: 10 }] });
+ * const view = table.addView('detail');
+ * await view.fetch();
+ */
 export class DataManager {
   tables: Record<string, Table> = {};
   relationships: Relationship[] = [];
+  /** Register a table without loading its records; an existing name is replaced. */
   addTable(name: string, options: Options): Table {
     const table = new Table(name, options, this);
     this.tables[name] = table;
     return table;
   }
+  /** Remove the named registry entry without removing its relationships. */
   removeTable(name: string): void { delete this.tables[name]; }
+  /** Associate two tables by field equality, with separate aliases for forward and reverse lookup. */
   addRelationship(
     sourceTable: Table, sourceFieldName: string, sourceRelationshipName: string,
     targetTable: Table, targetFieldName: string, targetRelationshipName: string,
@@ -20,6 +31,7 @@ export class DataManager {
     this.relationships.push(relationship);
     return relationship;
   }
+  /** Remove the first relationship whose source-side alias matches name. */
   removeRelationship(name: string): void {
     const index = this.relationships.findIndex(relationship => relationship.sourceRelationshipName === name);
     if (index !== -1) this.relationships.splice(index, 1);
