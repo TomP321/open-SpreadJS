@@ -12,6 +12,14 @@ function errorFileResult(): { errorCode: number; errorMessage: string } {
   return { errorCode: 1, errorMessage: 'error file' };
 }
 
+/**
+ * Loads referenced cells from external files using parsers registered by the optional I/O package.
+ * @param refList External references with zero-based source ranges.
+ * @param getFile Synchronous file lookup by filePath or, if absent, name. Exceptions propagate to the caller.
+ * @param getPartialValuesSuccessCallback Receives a sparse file -> sheet -> row -> column value map.
+ * @param getPartialValuesErrorCallback Receives a file-format error when parsing fails or no parser is registered.
+ * @remarks An empty list or a list for which no file is returned invokes neither callback.
+ */
 export function getPartialValues(
   refList: ExternalReferenceLike[],
   getFile: (filePath: string) => File | Blob | null | undefined,

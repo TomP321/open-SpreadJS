@@ -339,6 +339,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 29 — core: collaborazione offline, integrazione I/O e lookup di tipi legacy (1 classe, 6 enum, 3 funzioni B11). JSDoc originali, limiti di replay, permessi non applicati, parser opzionale, codici di formato e lookup; innesto nel contratto e test mancanti. Baseline: core 310 file/6.865 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 10 simboli documentati, sei moduli di libreria modificati soltanto nei commenti; 456 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico. Chiariti i limiti della collaborazione locale (solo replay di valori, permessi non applicati, nessuna sincronizzazione), del parser opzionale, della cache font e del lookup globale. Aggiunti due file/4 test, nessun test esistente modificato. Residuo B11: 15 classi, 21 enum, 1 funzione (Barcode e Charts, dichiarati nel core ma forniti dagli add-on).
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 310 file/6.865 test → 312 file/6.869 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Lancio mirato: nuovo test documentale inizialmente fallito sulla ricerca di getTypeFromString; estesa l'estrazione alle proprietà funzione annidate, retry 4/4 passati. Nessun retry dei gate completi e nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -843,6 +855,17 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.UsedRangeType` | worksheet-data-state.test.ts, task79-style-store.test.ts (bounding box per tipo, whole-axis e combinazioni) |
 | `GC.Spread.Sheets.ValueType` | model.test.ts (richText restituisce null) |
 
+| `GC.Spread.Sheets.Collaboration.Collaboration` | collaboration.test.ts, integration-public-options.test.ts (batch, snapshot, replay, permessi non applicati) |
+| `GC.Spread.Sheets.Collaboration.BrowsingMode` | collaboration.test.ts, integration-public-options.test.ts (modo view senza blocco scritture) |
+| `GC.Spread.Sheets.Collaboration.OpType` | collaboration.test.ts, integration-public-options.test.ts (replay valori, operazioni strutturali ignorate) |
+| `GC.Spread.Sheets.Collaboration.PermissionTypes` | collaboration.test.ts, integration-public-options.test.ts (maschera memorizzata) |
+| `GC.Spread.Sheets.FileType` | integration-public-options.test.ts (codici pubblici, import non disponibile nel core) |
+| `GC.Spread.Sheets.OpenMode` | integration-public-options.test.ts (codici pubblici, open non disponibile nel core) |
+| `GC.Spread.Sheets.IO.ErrorCode` | integration-public-options.test.ts, formula-panel-io.test.ts (codice errore formato per parser assente o fallito) |
+| `GC.Spread.Sheets.IO.getPartialValues` | formula-panel-io.test.ts, integration-public-options.test.ts (callback, range, parser opzionale) |
+| `GC.Spread.Sheets.IO.registerMaxDigitWidth` | formula-panel-io.test.ts (cache senza effetti su auto-fit) |
+| `GC.Spread.Sheets.getTypeFromString` | core46.test.ts (lookup globale limitato e case-sensitive) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -899,6 +922,8 @@ Tranche 26: `scripts/workbook-metadata-contract-docs.ts` aggiunge 19 nomi qualif
 Tranche 27: `scripts/style-enum-contract-docs.ts` aggiunge 14 nomi qualificati, distinguendo i due HyperlinkTargetType e gli enum di stile omonimi di altri namespace. Le dichiarazioni ESM/CJS contengono 432 JSDoc ciascuna; confronto AST identico al contratto senza commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente.
 
 Tranche 28: `scripts/cell-mutation-contract-docs.ts` aggiunge 14 nomi qualificati. Le dichiarazioni ESM/CJS contengono 446 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente.
+
+Tranche 29: `scripts/integration-contract-docs.ts` aggiunge 10 nomi qualificati; l’estrattore accetta anche proprietà con arrow function documentata. Le dichiarazioni pubblicate ESM/CJS contengono 456 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

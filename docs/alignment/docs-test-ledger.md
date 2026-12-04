@@ -163,3 +163,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/cell-mutation-contract-docs.test.ts` (1 test): innesto dei 14 JSDoc qualificati, testo dei limiti e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/cell-mutation-options.test.ts` (3 test): cancellazione selettiva del tracking senza ripristino dei valori, intestazioni HTML whole-axis per le quattro opzioni, codici pubblici di inserimento/trasformazione/paste operation e InvalidOperationType senza dichiarare funzionalità assenti.
 - Nuovo `packages/spread-sheets/test/clipboard-public-options.test.ts` (1 test): azioni copy/cut/reset e paste all negli eventi della clipboard, spostamento della cella e svuotamento della sorgente.
+
+## STD-11 / tranche 29
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/integration-contract-docs.test.ts` (1 test): innesto dei dieci JSDoc qualificati, inclusa la funzione esposta come proprietà, dichiarazione dei limiti e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/integration-public-options.test.ts` (3 test): persistenza dei flag di collaborazione senza enforcement e replay che ignora operazioni non supportate; codici di file e apertura, assenza di open/import nel core; codice di errore quando manca il parser.

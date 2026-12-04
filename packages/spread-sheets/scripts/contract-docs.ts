@@ -37,10 +37,14 @@ export function originalDeclarationDoc(name: string, file: string): string {
   }
   function findDeclaration(node: ts.Node): ts.Node | undefined {
     if (ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isEnumDeclaration(node)) {
-      return node.name?.text === declarationName && matchesNamespace(node) ? node : undefined;
+      if (node.name?.text === declarationName && matchesNamespace(node)) return node;
     }
     if (ts.isVariableStatement(node)
       && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === declarationName) && matchesNamespace(node)) {
+      return node;
+    }
+    if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)
+      && node.name.text === declarationName && matchesNamespace(node) && ts.isArrowFunction(node.initializer)) {
       return node;
     }
     return ts.forEachChild(node, findDeclaration);

@@ -1092,6 +1092,7 @@ export enum ClipboardPasteOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Stores the workbook browsing preference for collaboration. The local model does not enforce view-only access. */
 export enum BrowsingMode {
 "edit" = 0,
 "view" = 1,
@@ -1102,6 +1103,7 @@ export enum BrowsingMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Identifies collaboration changes. Only setValueForRemoteOp is recorded and replayed by the core; all other codes have no replay implementation. */
 export enum OpType {
 "addSheet" = 1,
 "removeSheet" = 2,
@@ -1321,6 +1323,7 @@ export enum OpType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Combinable flags describing allowed operations in view mode; stored as metadata, not enforced by the core. */
 export enum PermissionTypes {
 "allowNonDataModifyingOperations" = 1,
 "allowHideRowsOrColumns" = 2,
@@ -2262,6 +2265,7 @@ export enum EditorStatus {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifies Excel, workbook JSON and CSV formats for import/export provided by the optional I/O package, not the standalone core. */
 export enum FileType {
 "excel" = 0,
 "ssjson" = 1,
@@ -2558,6 +2562,7 @@ export enum InvalidOperationType {
 export namespace Spread {
 export namespace Sheets {
 export namespace IO {
+/** File-operation error categories. The core partial-values reader reports fileFormatError for missing parsers or parser failures; other codes are for the optional I/O layer. */
 export enum ErrorCode {
 "fileIOError" = 0,
 "fileFormatError" = 1,
@@ -2665,6 +2670,7 @@ export enum NumbersFitMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Open strategy codes for file loading. The standalone core has no file-open method; lazy and incremental loading are not implemented here. */
 export enum OpenMode {
 "normal" = 0,
 "lazy" = 1,
