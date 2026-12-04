@@ -206,9 +206,20 @@ Migrare Height/Width e Lock aspect ratio a InputNumber e Checkbox, il layout Sha
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4132, ribbon/menus.tsx 2146, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: gallery Table Styles e/o Cell Styles; restano Conditional Formatting, Named Cell Templates e shell ribbon.
 
+### Tranche 19 — ribbon: Table Styles e Cell Styles [x] (2026-12-04)
+
+Migrare tutte le 60 opzioni Table Styles e le sezioni Cell Styles (stili, cell type, number format e custom), più i tre launcher New Table Style, New Cell Style e Manage Cell States, a Button, Tooltip, Flex, Typography e Divider Ant Design. Conservare ordine, risorse, valori canonici, preview come contenuto del workbook, dispatch, dismiss e dialoghi esistenti. La shell ancorata conserva il clamp Table Styles e limita entrambe le gallery allo spazio disponibile; nessun cambio API/config. Baseline 146 file / 1225 test. CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline. Rimuovere solo CSS dei controlli migrati, non i dati grafici delle preview.
+
+**Esito:** migrate tutte le 60 opzioni Table Styles, tutti i gruppi Cell Styles (58 preset, inclusi i dieci cell type) e le sezioni custom a Button, Tooltip, Flex, Typography e Divider. Conservati titoli/ordine, nomi risorsa, valori canonici e custom, preview e dispatch, i tre launcher con dismiss prima del dialogo, focus ed Escape. Le gallery si adattano alla larghezza dell'host e scorrono entro il clamp condiviso; il painter dei temi custom resta quello del dialogo. Nessun cambio API/config. `menus.tsx` da 2146 a 1697 righe, dieci moduli interni da 14–44 righe più il renderer vettoriale preesistente di 174 righe; rimosse 53 righe di CSS esclusivo, lasciate quelle delle miniature.
+
+- Verifiche mirate: 4 file / 40 test passati. Suite completa 147 file / 1233 test passati (prima 146 / 1225, +8). Nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (118,24 s); `npm run lint` inizialmente 1 per l'import DesignerIcon rimasto inutilizzato, rimosso senza effetti runtime, retry 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4079, ribbon/menus.tsx 1697, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: Conditional Formatting oppure Named Cell Templates; resta la shell ribbon.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; Shape Size, Shape Styles More e Page Setup completati; restano shell, Table/Cell Styles, Conditional Formatting e Named Cell Templates)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; Shape Size, Shape Styles More e Page Setup completati; Table/Cell Styles completati; restano shell, Conditional Formatting e Named Cell Templates)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

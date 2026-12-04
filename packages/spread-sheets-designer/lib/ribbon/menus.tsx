@@ -10,11 +10,6 @@ import type {
   ICommand,
   ICommandGroup,
 } from "../types.ts";
-import { DesignerIcon } from "../icons.tsx";
-import {
-  cellStyleGroups,
-  customCellStyles,
-} from "../commands/actions.ts";
 import { functionGalleryCategories } from "../function-library.ts";
 import { FunctionGalleryMenu } from "./function-controls/FunctionGalleryMenu.tsx";
 import {
@@ -28,7 +23,7 @@ import {
   currentRibbon,
   resource,
 } from "../app-helpers.ts";
-import { localizedText, resolveText, uiKey } from "../resolve.ts";
+import { resolveText, uiKey } from "../resolve.ts";
 import { ribbonGroupLabelResources } from "./label-resources.ts";
 
 /** TASK 87: labels rendered inside ribbon popups (`ribbon.menus` subtree). */
@@ -41,11 +36,8 @@ import {
 } from "./controls.tsx";
 import { ComboMenu } from "./combo-controls/ComboMenu.tsx";
 import { dismissRibbonMenu } from "./menu-dismissal.ts";
-import {
-  customTableThemeTiles,
-  TablePreview,
-  type PreviewTheme,
-} from "../dialogs/TableStyleDialogs.tsx";
+import { TableGallery } from "./style-controls/TableGallery.tsx";
+import { CellStylesGallery } from "./style-controls/CellStylesGallery.tsx";
 import { PivotStyleGalleryMenu, ThemeGalleryMenu } from "./theme-galleries.tsx";
 import {
   ChartPreviewGallery,
@@ -245,6 +237,8 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   if (!isGroupMenu && flipWidth && left + flipWidth > hostRect.width - 6)
     left = Math.max(6, hostRect.width - flipWidth - (isGallery ? 10 : 6));
   const formatTableMaxHeight = galleryMaxHeightFor(hostRect.height, top);
+  const styleGalleryWidth = Math.min(menu.command === "cellStyles" ? 644 : 520,
+    availableWidth > 0 ? availableWidth : Infinity);
   /* TASK 158 (`.probe/t158/v26.json`, both sides at a 956px host): the trial Shapes gallery is a
    * fixed-height scroll box — natural 610 px, and the TASK 113 clamp (`host − top − 26`) only
    * kicks in when the host is shorter than that. Ours capped it at the 576 px measured on the
@@ -298,26 +292,20 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
         top,
         minWidth: explicitWidth && !isGallery && !isCommandList ? explicitWidth : undefined,
         maxWidth: isCommandList && availableWidth > 0 ? availableWidth : isGallery
-          ? menu.command === "cellStyles"
-            ? 644
-            : 520
+          ? styleGalleryWidth
           : galleryWidth || maxWidth,
         maxHeight: isGallery
-          ? menu.command === "formatTable2"
-            ? formatTableMaxHeight
-            : "none"
+          ? formatTableMaxHeight
           : (insertGalleryMaxHeight ?? galleryHeight),
-        overflowY: menu.command === "formatTable2" || insertGalleryMaxHeight ? "auto" : undefined,
+        overflowY: isGallery || insertGalleryMaxHeight ? "auto" : undefined,
         width: isCommandList ? "max-content" : isGallery
-          ? menu.command === "cellStyles"
-            ? 644
-            : 520
+          ? styleGalleryWidth
           : explicitWidth,
         zIndex: 10000,
       }}
       role="menu"
       aria-label={
-        (isChartPreviewGallery(menu.command) || menu.command === "pasteAll")
+        (isChartPreviewGallery(menu.command) || menu.command === "pasteAll" || isGallery)
           ? commandTitle(d, command, menu.command) || undefined
           : undefined
       }
@@ -576,443 +564,6 @@ function renderMenuGallery(name: string): React.ReactNode {
   if (["dataBar", "colorScalesList", "iconSetList"].includes(name))
     return <ConditionalFormattingFlyout command={name} />;
   return null;
-}
-
-const tableThemes = Array.from({ length: 60 }, (_, index) =>
-  index < 21
-    ? `light${index + 1}`
-    : index < 49
-      ? `medium${index - 20}`
-      : `dark${index - 48}`,
-);
-
-function TableGallery(): React.ReactElement {
-  const d = useDesigner();
-  // TASK 65: custom table styles created by the New Table Style dialog get their own
-  // "Custom" section above Light, exactly like the trial's gallery.
-  const customs = customTableThemeTiles(d);
-  const sections = [
-    ...(customs.length ? [{ title: "Custom", themes: [] as string[] }] : []),
-    { title: "Light", themes: tableThemes.slice(0, 21) },
-    { title: "Medium", themes: tableThemes.slice(21, 49) },
-    { title: "Dark", themes: tableThemes.slice(49) },
-  ];
-  return (
-    <div className="gc-designer-gallery gc-designer-table-gallery">
-      {sections.map((section) => (
-        <div
-          key={section.title}
-          className="gc-designer-gallery-section gc-designer-table-section"
-        >
-          <div className="gc-designer-gallery-title">
-            {mt(d, section.title.toLowerCase(), section.title)}
-          </div>
-          <div className="gc-designer-gallery-grid">
-            {section.title === "Custom" &&
-              customs.map((tile) => (
-                <CustomTableThemeTile
-                  key={tile.name}
-                  name={tile.name}
-                  preview={tile.theme}
-                />
-              ))}
-            {section.themes.map((theme) => (
-              <TableThemeTile key={theme} theme={theme} />
-            ))}
-          </div>
-        </div>
-      ))}
-      <div
-        className="gc-designer-gallery-footer"
-        onClick={() => {
-          d.openMenu = null;
-          d.invalidate();
-          d.showNewTableStyleDialog();
-        }}
-      >
-        <DesignerIcon
-          className="ribbon-button-new-table-style-element"
-          size={16}
-        />{" "}
-        <span>
-          {resource(d, "${res.ribbon.home.newTableStyle}") ||
-            "New Table Style..."}
-        </span>
-      </div>
-    </div>
-  );
-}
-/** One custom-theme tile: the theme drawn by the dialog's own preview painter. */
-function CustomTableThemeTile({
-  name,
-  preview,
-}: {
-  name: string;
-  preview: PreviewTheme;
-}): React.ReactElement {
-  const d = useDesigner();
-  return (
-    <div
-      className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-gallery-tile gc-designer-table-tile gc-designer-custom-table-tile"
-      role="menuitemradio"
-      title={name}
-      data-value={name}
-      onClick={() => {
-        d.executeCommand(
-          "formatTableListContent",
-          "formatTableListContent",
-          name,
-        );
-        d.openMenu = null;
-        d.invalidate();
-      }}
-    >
-      <TablePreview theme={preview} width={59} height={44} />
-    </div>
-  );
-}
-function TableThemeTile({ theme }: { theme: string }): React.ReactElement {
-  const d = useDesigner();
-  // TASK 111: the trial's tile tooltips are the display-cased theme names ('Light1' ... 'Dark11')
-  // while the stored/applied theme id stays lower-case (matching the serialized table `style`).
-  const display = theme.charAt(0).toUpperCase() + theme.slice(1);
-  // TASK 55: the trial previews mini tables whose rows carry hairline "text" dashes; variants
-  // every third style additionally band the columns (own drawing, no copied artwork).
-  const n = Number(/(\d+)$/.exec(theme)?.[1] ?? "0");
-  const solidHeader = !theme.startsWith("light");
-  const classes = `gc-designer-table-preview ${theme}${solidHeader ? " sd-solid-header" : ""}${n % 3 === 1 ? " sd-col-bands" : ""}`;
-  return (
-    <div
-      /* TASK 156 item 4 (`.probe/t156/dbg-tt.mjs`, official DOM): the trial's style-gallery tiles
-       * are focusable `gc-list-control-item gc-designer-list-content-item-focusable` rows with
-       * role=menuitemradio; our own tile classes keep the measured look (sizes re-pinned in
-       * styles.css so the shared list-item rule cannot shrink them). */
-      className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-gallery-tile gc-designer-table-tile"
-      role="menuitemradio"
-      title={display}
-      data-value={theme}
-      onClick={() => {
-        d.executeCommand(
-          "formatTableListContent",
-          "formatTableListContent",
-          theme,
-        );
-        d.openMenu = null;
-        d.invalidate();
-      }}
-    >
-      <div className={classes} data-theme={theme}>
-        <div className="gc-designer-table-preview-header" />
-        <div className="gc-designer-table-preview-row" />
-        <div className="gc-designer-table-preview-row alt" />
-        <div className="gc-designer-table-preview-row" />
-        <div className="gc-designer-table-preview-row alt" />
-        <div className="gc-designer-table-preview-row" />
-      </div>
-    </div>
-  );
-}
-
-/** Gallery icons for the cell-type tiles: every glyph is drawn by hand (SVG shapes), per the
- *  clean-room rules. Positions/sizes follow the official layout (16px icon left, label right). */
-function CellTypeIcon({ name }: { name: string }): React.ReactElement {
-  const stroke = { stroke: "#5b5b5b", strokeWidth: 1, fill: "none" } as const;
-  let body: React.ReactNode;
-  switch (name) {
-    case "Color":
-      body = (
-        <g>
-          <rect x={1} y={1} width={6} height={6} fill="#e03b3b" />
-          <rect x={8} y={1} width={6} height={6} fill="#2e9e3f" />
-          <rect x={1} y={8} width={6} height={6} fill="#2f5fc4" />
-          <rect x={8} y={8} width={6} height={6} fill="#e6b422" />
-        </g>
-      );
-      break;
-    case "DateTime":
-      body = (
-        <g>
-          <rect x={1.5} y={2.5} width={10} height={11} {...stroke} />
-          <path d="M1.5 5.5h10" {...stroke} />
-          <path d="M4 1v3M9 1v3" {...stroke} />
-          <rect x={3.5} y={7.5} width={2} height={2} fill="#5b5b5b" />
-          <rect x={7} y={7.5} width={2} height={2} fill="#5b5b5b" />
-          <circle cx={12.5} cy={12.5} r={3} {...stroke} fill="#ffffff" />
-          <path d="M12.5 11v1.5h1.2" {...stroke} />
-        </g>
-      );
-      break;
-    case "DateRange":
-      body = (
-        <g>
-          <rect x={2.5} y={1.5} width={11} height={10} {...stroke} />
-          <path d="M2.5 4.5h11" {...stroke} />
-          <path d="M5 0.5v3M11 0.5v3" {...stroke} />
-          <path
-            d="M2 14h10M2 14l2-1.5M2 14l2 1.5M12 14l-2-1.5M12 14l-2 1.5"
-            {...stroke}
-          />
-        </g>
-      );
-      break;
-    case "Time":
-      body = (
-        <g>
-          <circle cx={8} cy={8} r={6.5} {...stroke} />
-          <path d="M8 4.5V8l2.8 1.8" {...stroke} />
-        </g>
-      );
-      break;
-    case "Calculator":
-      body = (
-        <g>
-          <rect x={3} y={1.5} width={10} height={13} rx={1.5} {...stroke} />
-          <rect
-            x={4.8}
-            y={3.3}
-            width={6.4}
-            height={2.6}
-            fill="#c9d7ea"
-            stroke="#5b5b5b"
-            strokeWidth={0.6}
-          />
-          <g fill="#5b5b5b">
-            <rect x={5} y={7.6} width={1.8} height={1.8} />
-            <rect x={8} y={7.6} width={1.8} height={1.8} />
-            <rect x={11} y={7.6} width={1.2} height={5.4} />
-            <rect x={5} y={10.4} width={1.8} height={1.8} />
-            <rect x={8} y={10.4} width={1.8} height={1.8} />
-            <rect x={5} y={13.2} width={4.8} height={1.2} />
-          </g>
-        </g>
-      );
-      break;
-    case "Month":
-      body = (
-        <g>
-          <rect x={1.5} y={2.5} width={13} height={12} {...stroke} />
-          <path d="M1.5 5.5h13" {...stroke} />
-          <path d="M4.5 1v3M11.5 1v3" {...stroke} />
-          <g fill="#5b5b5b">
-            <rect x={3.5} y={7.2} width={1.6} height={1.6} />
-            <rect x={7.2} y={7.2} width={1.6} height={1.6} />
-            <rect x={10.9} y={7.2} width={1.6} height={1.6} />
-            <rect x={3.5} y={10.6} width={1.6} height={1.6} />
-            <rect x={7.2} y={10.6} width={1.6} height={1.6} />
-          </g>
-        </g>
-      );
-      break;
-    case "Slider":
-      body = (
-        <g>
-          <path d="M1.5 8h13" {...stroke} />
-          <rect x={1.5} y={2} width={2} height={12} {...stroke} />
-          <circle
-            cx={6}
-            cy={8}
-            r={3}
-            fill="#4a86e8"
-            stroke="#3567b2"
-            strokeWidth={1}
-          />
-        </g>
-      );
-      break;
-    case "NumberRange":
-      body = (
-        <g>
-          <path d="M1.5 8h13" {...stroke} />
-          <circle
-            cx={5}
-            cy={8}
-            r={2.6}
-            fill="#4a86e8"
-            stroke="#3567b2"
-            strokeWidth={1}
-          />
-          <circle
-            cx={11}
-            cy={8}
-            r={2.6}
-            fill="#4a86e8"
-            stroke="#3567b2"
-            strokeWidth={1}
-          />
-          <path d="M5 8h6" stroke="#3567b2" strokeWidth={1.6} />
-        </g>
-      );
-      break;
-    case "OKCancel":
-      body = (
-        <g>
-          <path
-            d="M1.5 8l2.5 2.8L8.5 4"
-            stroke="#2e9e3f"
-            strokeWidth={1.8}
-            fill="none"
-          />
-          <path
-            d="M9.5 6.5l5 5M14.5 6.5l-5 5"
-            stroke="#c0392b"
-            strokeWidth={1.6}
-            fill="none"
-          />
-        </g>
-      );
-      break;
-    case "Clear":
-      body = (
-        <g>
-          <path d="M4 13.5L1 10.5 8.5 3l5 5-6.5 6.5H14" {...stroke} />
-          <path d="M6 5.5l5 5" {...stroke} />
-        </g>
-      );
-      break;
-    default:
-      body = <circle cx={8} cy={8} r={6} {...stroke} />;
-  }
-  return (
-    <svg
-      className="gc-designer-cell-type-icon"
-      viewBox="0 0 16 16"
-      width={16}
-      height={16}
-      aria-hidden="true"
-    >
-      {body}
-    </svg>
-  );
-}
-
-function CellStylesGallery(): React.ReactElement {
-  const d = useDesigner();
-  const custom = customCellStyles(d);
-  const apply = (value: string): void => {
-    d.executeCommand("cellStylesListContent", "cellStylesListContent", value);
-    d.openMenu = null;
-    d.invalidate();
-  };
-  /** TASK 87: built-in style/group captions (the payload names stay English data). */
-  const cs = (en: string): string =>
-    localizedText(d.resources, en, "ribbon.cellStyles");
-  return (
-    <div className="gc-designer-gallery gc-designer-cell-styles-gallery gc-designer-list">
-      {custom.length > 0 && (
-        <div key="Custom" className="gc-designer-gallery-section">
-          <div className="gc-designer-gallery-title">
-            {mt(d, "custom", "Custom")}
-          </div>
-          <div className="gc-designer-cell-style-grid gc-designer-cell-style-grid-6">
-            {custom.map((style) => (
-              <div
-                key={style.name}
-                className="gc-designer-cell-style-tile"
-                title={cs(style.name)}
-                data-value={style.name}
-                onClick={() => apply(style.name)}
-              >
-                <div
-                  className="gc-designer-cell-style-preview"
-                  style={{
-                    background: style.backColor ?? "#ffffff",
-                    color: style.foreColor ?? "#000000",
-                    font: style.font ?? undefined,
-                  }}
-                >
-                  {style.name}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {cellStyleGroups.map((group) => (
-        <div key={group.name} className="gc-designer-gallery-section">
-          <div className="gc-designer-gallery-title">{cs(group.name)}</div>
-          <div
-            className={`gc-designer-cell-style-grid gc-designer-cell-style-grid-${group.columns}`}
-          >
-            {group.styles.map((style) => {
-              const value = (style.style ?? {}) as Record<string, unknown>;
-              const payload = String(
-                (style as { value?: string }).value ?? style.name,
-              );
-              const previewCss = (
-                style as { previewCss?: Record<string, string> }
-              ).previewCss;
-              const plain = !!(style as { plain?: boolean }).plain;
-              const textStyle: React.CSSProperties = {
-                background:
-                  (value.backColor as string | undefined) ?? "#ffffff",
-                color: (value.foreColor as string | undefined) ?? "#000000",
-                fontWeight:
-                  (value.fontWeight as string | undefined) ?? "normal",
-                fontStyle: (value.fontStyle as string | undefined) ?? "normal",
-                textDecoration:
-                  (value.textDecoration as string | undefined) ?? "none",
-                fontSize: value.fontSize ? String(value.fontSize) : undefined,
-                fontFamily: value.fontFamily
-                  ? `${String(value.fontFamily)}, 'Segoe UI', sans-serif`
-                  : undefined,
-                ...(previewCss ?? {}),
-              };
-              return (
-                <div
-                  key={style.name}
-                  className={`gc-list-control-item gc-cell-style-symbol gc-designer-list-content-item-focusable gc-designer-cell-style-tile${["Title", "Heading 1"].includes(style.name) ? " gc-cell-style-symbol-tall" : ""}${style.kind === "cellType" ? " gc-designer-cell-type-tile" : ""}`}
-                  title={cs(style.display ?? style.name)}
-                  data-value={payload}
-                  onClick={() => apply(payload)}
-                >
-                  {style.kind === "cellType" ? (
-                    <span className="gc-designer-cell-type-row">
-                      <CellTypeIcon name={style.name} />
-                      <span className="gc-designer-cell-type-label">
-                        {cs(style.name)}
-                      </span>
-                    </span>
-                  ) : (
-                    <div
-                      className={`gc-designer-cell-style-preview${plain || previewCss ? " sd-style-plain" : ""}`}
-                      style={textStyle}
-                    >
-                      {style.preview ? cs(style.preview) : "Aa"}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-      <div
-        className="gc-designer-gallery-footer"
-        onClick={() => {
-          d.openMenu = null;
-          d.invalidate();
-          d.showNewCellStyleDialog();
-        }}
-      >
-        <DesignerIcon className="gallery-new-cell-style" size={16} />
-        <span>
-          {resource(d, "${res.ribbon.home.newCellStyle}") ||
-            "New Cell Style..."}
-        </span>
-      </div>
-      <div
-        className="gc-designer-gallery-footer"
-        onClick={() => {
-          d.openMenu = null;
-          d.invalidate();
-          d.showManageCellStatesDialog();
-        }}
-      >
-        <DesignerIcon className="gallery-manage-cell-states" size={16} />
-        <span>{mt(d, "manageCellStates", "Manage Cell States")}</span>
-      </div>
-    </div>
-  );
 }
 
 /* --- Conditional Formatting gallery flyouts (TASK 55) ----------------------------------

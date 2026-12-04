@@ -189,19 +189,6 @@
 .gc-designer-color-menu-title { font-size: 12px; font-weight: 600; padding: 4px 2px; }
 
 /* Galleries -------------------------------------------------------------- */
-.gc-designer-gallery { width: 510px; overflow-y: auto; padding: 0; }
-.gc-designer-gallery-section { width: 510px; margin: 0 0 1px; }
-.gc-designer-table-section .gc-designer-gallery-grid { padding-left: 1px; margin-top: 1px; }
-.gc-designer-gallery-title { font-size: 12px; font-weight: 600; height: 21.6px; line-height: 21.6px; padding: 0 6px; }
-.gc-designer-table-section .gc-designer-gallery-grid { display: grid; grid-template-columns: repeat(7, 69px); grid-auto-rows: 54px; gap: 2px; }
-.gc-designer-gallery-tile { width: 69px; height: 54px; padding: 4px; border: 1px solid transparent; border-radius: 2px; cursor: default; }
-/* TASK 156: table tiles also carry the trial's `gc-list-control-item` class — re-pin the
- * measured tile size so the shared 28px list-row rule cannot shrink them.
- * TASK 157 item 7 (`.probe/t157/k16-styles2.mjs`, `k82-styles-single.mjs`, 19.2.5 trial): the
- * gallery's outer rows measure 69x54 (border-box) with the trial's 65x50 intermediate and the
- * 61x46 preview inside — 2 px insets. */
-.gc-designer-gallery-tile.gc-list-control-item { width: 69px; height: 54px; box-sizing: border-box; padding: 2px; border-width: 1px; }
-.gc-designer-gallery-tile:hover { border-color: var(--sjs-color-brand-background); background: #f2f8f4; }
 .gc-designer-table-preview { width: 61px; height: 46px; display: flex; flex-direction: column; border: 1px solid #bfbfbf; }
 .gc-designer-table-preview-header { height: 8px; background: #5b9bd5; }
 .gc-designer-table-preview-row { height: 6.5px; background: #fff; border-top: 1px solid #e0e0e0; }
@@ -367,15 +354,6 @@
 .gc-designer-table-preview.sd-solid-header .gc-designer-table-preview-header { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 5px, transparent 5px 9px); background-size: calc(100% - 6px) 1.5px; background-repeat: no-repeat; background-position: 3px 50%; }
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-header, .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: 100% 100%; background-repeat: repeat; background-position: 0 0; }
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, rgba(110, 110, 110, 0.65) 0 5px, transparent 5px 9px), repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: calc(100% - 6px) 1.5px, 100% 100%; background-repeat: no-repeat, repeat; background-position: 3px 55%, 0 0; }
-.gc-designer-table-gallery .gc-designer-gallery-footer { width: 510px; height: 37px; line-height: 36px; border-top: 1px solid var(--sjs-color-stroke); padding: 0 6px; font-size: 12px; }
-.gc-designer-gallery-footer-icon { display: inline-block; width: 16px; height: 16px; vertical-align: middle; margin-right: 4px; background: linear-gradient(to bottom, #9dc3e6 0 4px, #fff 4px 16px); border: 1px solid #9dc3e6; }
-.gc-designer-cell-styles-gallery { width: 634px; min-height: 542px; }
-.gc-designer-cell-style-grid { display: grid; grid-template-columns: repeat(6, 95px); gap: 2px; }
-.gc-designer-cell-style-tile { display: flex; flex-direction: column; padding: 2px; border: 1px solid transparent; border-radius: 2px; cursor: default; }
-.gc-designer-cell-style-tile:hover { border-color: var(--sjs-color-brand-background); background: #f2f8f4; }
-.gc-designer-cell-style-preview { height: 36px; border: 1px solid #e1e1e1; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.gc-designer-cell-style-name { font-size: 11px; text-align: center; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 /* Formula bar ------------------------------------------------------------ */
 .gc-designer-formula-panel { flex: 0 0 37px; }
 .gc-designer-formula-panel .gc-designer-panel { height: 37px; }
@@ -1015,31 +993,6 @@
 
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { padding: 0 4px; }
 
-/* Complete Cell Styles gallery */
-.gc-designer-cell-styles-gallery { width: 644px; height: 512px; min-height: 512px; overflow-y: auto; }
-.gc-designer-cell-styles-gallery .gc-designer-gallery-section { width: 634px; margin: 0 0 1px 0; padding-left: 5px; }
-.gc-designer-cell-styles-gallery .gc-designer-gallery-title { height: 21.6px; line-height: 21.6px; padding: 0 0; font-weight: 600; }
-.gc-designer-cell-style-grid { display: grid; gap: 0; }
-.gc-designer-cell-style-grid-6 { grid-template-columns: repeat(6, 101px); grid-auto-rows: 30px; }
-.gc-designer-cell-style-grid-5 { grid-template-columns: repeat(5, 103px); grid-auto-rows: 26px; }
-.gc-designer-cell-style-tile { width: 101px; height: 30px; padding: 2px; border: 1px solid transparent; border-radius: 0; box-sizing: border-box; cursor: default; }
-.gc-designer-cell-style-grid-5 .gc-designer-cell-style-tile { width: 103px; height: 26px; }
-/* TASK 157 item 7 (`.probe/t157/k61-styles-gallery.mjs`, 19.2.5 trial): the Titles & Headings
- * tiles "Title" and "Heading 1" are one row taller than the others (101x34, preview 30). */
-.gc-cell-style-symbol-tall { height: 34px; }
-.gc-cell-style-symbol-tall .gc-designer-cell-style-preview { height: 30px; }
-.gc-designer-cell-style-tile:hover { border-color: var(--sjs-color-brand-background); background: #f2f8f4; }
-.gc-designer-cell-type-tile { display: flex; align-items: center; padding-left: 4px; }
-/* Task 55: the trial draws a bordered chip around each cell-type tile, like the style previews. */
-.gc-designer-cell-type-tile .gc-designer-cell-type-row { border: 1px solid #e1e1e1; height: 26px; box-sizing: border-box; padding: 0 4px; }
-/* Titles and Headings / Number Format previews: styled text, no border, left aligned (trial). */
-.gc-designer-cell-style-preview.sd-style-plain { border-color: transparent; justify-content: flex-start; padding: 0 2px; }
-.gc-designer-cell-type-row { display: flex; align-items: center; gap: 4px; width: 100%; overflow: hidden; }
-.gc-designer-cell-type-icon { flex: none; }
-.gc-designer-cell-type-label { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gc-designer-cell-style-preview { width: 97px; height: 26px; border: 1px solid #e1e1e1; display: flex; align-items: center; justify-content: center; font-size: 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
-.gc-designer-cell-styles-gallery .gc-designer-gallery-footer { height: 30px; line-height: 30px; border-top: 0; padding: 0 5px; }
-
 /* Page layout text internals */
 
 /* The Page Layout panel uses a composited scroller in the trial. */
@@ -1313,12 +1266,6 @@
   justify-content: center; padding-left: 2px; border-radius: 2px; cursor: default; user-select: none;
 }
 .gc-list-control-item:hover { background: var(--sjs-color-background-hover); }
-/* TASK 157 item 7 (`.probe/t157/k61-styles-gallery.mjs`, 19.2.5 trial): the Cell Styles gallery
- * tiles are 101x30 (Title/Heading 1: 101x34) even though they carry the trial's
- * `gc-list-control-item` class — re-pin them after that shared rule. */
-.gc-designer-cell-style-tile.gc-list-control-item { width: 101px; height: 30px; box-sizing: border-box; border-radius: 0; }
-.gc-designer-cell-style-grid-5 .gc-designer-cell-style-tile.gc-list-control-item { width: 103px; height: 26px; }
-.gc-cell-style-symbol-tall.gc-list-control-item { height: 34px; }
 .gc-list-control-item-icon { width: 20px; height: 20px; margin: 4px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
