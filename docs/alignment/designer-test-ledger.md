@@ -140,3 +140,12 @@ Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchM
 | `test/specialized-dialog-inputs.test.ts` — keeps Cell Type text and numeric settings as strings and excludes metadata | Nessuna prova DOM dedicata agli editor di questo template | Nuova prova: esclusione metadata, nomi, valori e callback stringa per proprietà testuali/numeriche, incluso il vuoto | Copertura aggiuntiva dei binding; nessun test preesistente modificato. |
 
 `task93-sparklines.test.ts` e tutte le altre prove sui comandi, sulle formule e sui tipi cella rimangono intatte. Nessun nuovo setup jsdom.
+
+## STD-04 — tranche 22 (Name e Format/Clear stili tabella/pivot)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/style-dialog-controls.test.ts` — preserves name binding and selected element actions for table style | Nessuna prova DOM dedicata a Name/Format/Clear | Nuova prova: label associata, ID, valore iniziale, focus, Tab stop, callback name, selezione elemento e callback Format/Clear per la chiave iniziale e quella successiva, senza chiamare le azioni pivot | Copertura aggiuntiva del comportamento dei controlli migrati; nessun atteso esistente modificato. |
+| `test/style-dialog-controls.test.ts` — preserves name binding and selected element actions for pivot style | Nessuna prova DOM dedicata a Name/Format/Clear | Stesse verifiche per la variante pivot, incluse chiavi specifiche e assenza di chiamate delle azioni tabella | Copertura aggiuntiva dei controlli pivot; nessuna modifica ai test esistenti. |
+
+`task65-dialogs.test.ts`, `task93-pivot-styles.test.ts` e gli altri test di workbook, comandi e API restano invariati. Nessun nuovo setup jsdom.

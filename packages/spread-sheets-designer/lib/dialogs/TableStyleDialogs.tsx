@@ -11,12 +11,14 @@
  *    registers it with `workbook.customTableThemes.add(…)`; the gallery then lists
  *    it in a "Custom" section and applies it like a built-in theme.
  * Every pixel of the preview is our own vector drawing (dashes/bands), never a copy. */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
 import { CustomSelect } from './custom-widgets.tsx';
 import { uiKey } from '../resolve.ts';
 import { T } from './t.ts';
+import { StyleNameField } from './StyleNameField.tsx';
+import { StyleElementActions } from './StyleElementActions.tsx';
 
 /** The table-theme style key of every element of the trial's element list. */
 export const TABLE_STYLE_ELEMENTS: { label: string; key: string; stripe?: string }[] = [  { label: 'Whole Table', key: 'wholeTableStyle' },
@@ -275,17 +277,15 @@ export function tableStyleDraft(designer: Designer): TableStyleDraft | undefined
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
-export function NewTableStyleBody({ designer, data, update }: Props): React.ReactElement {
+export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
   const element = TABLE_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? TABLE_STYLE_ELEMENTS[0];
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes };
   return (
     <div className="gc-table-style-dialog">
-      <div className="gc-table-style-name">
-        <label className="gc-dialog-label" htmlFor="gc-table-style-name-input">{T('name2', 'Name:')}</label>
-        <input id="gc-table-style-name-input" className="gc-dialog-input gc-table-style-name-input" value={String(data.name ?? '')} onChange={(event) => update('name', event.target.value)} />
-      </div>
+      <StyleNameField inputId="gc-table-style-name-input" value={String(data.name ?? '')}
+        onChange={(value) => update('name', value)} />
       <fieldset className="gc-table-style-elements">
         <legend>{T('tableElement', 'Table Element:')}</legend>
         <div className="gc-table-style-list" role="listbox" aria-label={T('tableElement', 'Table Element:')}>
@@ -296,10 +296,8 @@ export function NewTableStyleBody({ designer, data, update }: Props): React.Reac
               onClick={() => update('element', index)}>{T(uiKey(item.label), item.label) || item.label}</div>
           ))}
         </div>
-        <div className="gc-table-style-buttons">
-          <button type="button" className="gc-dialog-secondary gc-table-style-format" onClick={() => designer.editTableStyleElement(element.key)}>{T('format3', 'Format')}</button>
-          <button type="button" className="gc-dialog-secondary gc-table-style-clear" onClick={() => designer.clearTableStyleElement(element.key)}>{T('clear', 'Clear')}</button>
-        </div>
+        <StyleElementActions onFormat={() => designer.editTableStyleElement(element.key)}
+          onClear={() => designer.clearTableStyleElement(element.key)} />
       </fieldset>
       <div className="gc-table-style-right">
         <fieldset className="gc-table-style-preview">
@@ -317,7 +315,7 @@ export function NewTableStyleBody({ designer, data, update }: Props): React.Reac
       </div>
     </div>
   );
-}
+};
 
 /** The `Format Table` gallery's Custom section tiles (same painter, 61 x 46). */
 export function customTableThemeTiles(designer: Designer): { name: string; theme: PreviewTheme }[] {
@@ -434,17 +432,15 @@ export function pivotElementStyle(theme: unknown, key: string): TableElementStyl
 
 interface PivotProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
-export function NewPivotStyleBody({ designer, data, update }: PivotProps): React.ReactElement {
+export const NewPivotStyleBody: FC<PivotProps> = ({ designer, data, update }) => {
   const element = PIVOT_STYLE_ELEMENTS[Math.max(0, Number(data.element ?? 0))] ?? PIVOT_STYLE_ELEMENTS[0];
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const preview: PreviewTheme = { styles, sizes, matches: pivotPreviewCellMatches };
   return (
     <div className="gc-table-style-dialog">
-      <div className="gc-table-style-name">
-        <label className="gc-dialog-label" htmlFor="gc-pivot-style-name-input">{T('name2', 'Name:')}</label>
-        <input id="gc-pivot-style-name-input" className="gc-dialog-input gc-table-style-name-input" value={String(data.name ?? '')} onChange={(event) => update('name', event.target.value)} />
-      </div>
+      <StyleNameField inputId="gc-pivot-style-name-input" value={String(data.name ?? '')}
+        onChange={(value) => update('name', value)} />
       <fieldset className="gc-table-style-elements">
         <legend>{T('pivotTableElement', 'Pivot Table Element:')}</legend>
         <div className="gc-table-style-list" role="listbox" aria-label={T('pivotTableElement', 'Pivot Table Element:')}>
@@ -455,10 +451,8 @@ export function NewPivotStyleBody({ designer, data, update }: PivotProps): React
               onClick={() => update('element', index)}>{T(uiKey(item.label), item.label) || item.label}</div>
           ))}
         </div>
-        <div className="gc-table-style-buttons">
-          <button type="button" className="gc-dialog-secondary gc-table-style-format" onClick={() => designer.editPivotStyleElement(element.key)}>{T('format3', 'Format')}</button>
-          <button type="button" className="gc-dialog-secondary gc-table-style-clear" onClick={() => designer.clearPivotStyleElement(element.key)}>{T('clear', 'Clear')}</button>
-        </div>
+        <StyleElementActions onFormat={() => designer.editPivotStyleElement(element.key)}
+          onClear={() => designer.clearPivotStyleElement(element.key)} />
       </fieldset>
       <div className="gc-table-style-right">
         <fieldset className="gc-table-style-preview">
@@ -476,7 +470,7 @@ export function NewPivotStyleBody({ designer, data, update }: PivotProps): React
       </div>
     </div>
   );
-}
+};
 
 /** The pivot gallery's Custom section tiles (same painter as the dialog preview). */
 export function customPivotThemeTiles(designer: Designer): { name: string; theme: PreviewTheme }[] {

@@ -174,3 +174,13 @@
   accessibili, i pulsanti range e l'API restano invariati. Prima i campi
   avevano aspetto e dimensioni legacy, dopo seguono Ant Design; nessuna
   migrazione del codice consumer.
+
+- **Changed (STD-04):** il campo Name e i pulsanti Format/Clear dei
+  dialoghi New Table Style e New Pivot Table Style usano Input e Button
+  Ant Design. Prima e dopo, `designer.showNewTableStyleDialog()` e
+  `designer.showNewPivotTableStyleDialog()` mantengono i binding
+  `name` e `element` e le azioni sull'elemento di stile selezionato.
+  Prima le automazioni DOM dei pulsanti potevano usare
+  `.gc-table-style-format` / `.gc-table-style-clear`, dopo usare
+  pulsante per ruolo e nome accessibile; il campo Name conserva
+  l'associazione alla label. Nessuna modifica al contratto pubblico.

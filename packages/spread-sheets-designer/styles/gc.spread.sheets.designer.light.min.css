@@ -2702,7 +2702,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-table-style-list-item.selected { background: #e8e8e8; }
 .gc-table-style-list-item.styled { font-weight: 600; }
 .gc-table-style-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
-.gc-table-style-buttons .gc-dialog-secondary { min-width: 74px; }
 .gc-table-style-right { flex: 1 1 135px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .gc-table-style-preview, .gc-table-style-stripe { margin: 0; border: 1px solid #d0d0d0; padding: 5px; }
 .gc-table-style-preview canvas { display: block; }
