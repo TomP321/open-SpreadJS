@@ -217,9 +217,20 @@ Migrare tutte le 60 opzioni Table Styles e le sezioni Cell Styles (stili, cell t
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4079, ribbon/menus.tsx 1697, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: Conditional Formatting oppure Named Cell Templates; resta la shell ribbon.
 
+### Tranche 20 — ribbon: Conditional Formatting [x] (2026-12-04)
+
+Migrare tutte le 44 tile delle gallery Data Bars, Color Scales e Icon Sets e le tre azioni More Rules a Button, Tooltip, Flex, Typography e Divider Ant Design. Conservare gruppi, ordine, risorse, nomi accessibili, id e dispatch immediato, dismiss e flyout annidati; mantenere integralmente i disegni SVG e le relative prove. Baseline 147 file / 1233 test. Nessun cambio API/config o ai dialoghi. CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline; rimuovere solo CSS esclusivo dei controlli migrati.
+
+**Esito:** migrate le 12 opzioni Data Bars, 12 Color Scales e 20 Icon Sets, con tutti i gruppi e le tre azioni More Rules, a Button, Tooltip, Flex, Typography e Divider. Conservati ordine, risorse, nomi accessibili, id, selezione e dispatch immediato senza payload aggiuntivo, hover, dismiss, focus e ritorno dal flyout annidato. I tre renderer SVG e i dati dei preset sono estratti senza ridisegnarli; le prove task153 restano intatte. Le gallery possono andare a capo e scorrere all’interno dell’host. Nessun cambio API/config. `menus.tsx` da 1697 a 1114 righe, sette moduli interni da 20–78 righe e renderer IconSetPreview preesistente di 266 righe; rimosse 34 righe di CSS esclusivo.
+
+- Verifiche mirate: 6 file / 93 test preesistenti e 1 file / 8 nuovi test passati. Suite completa: 148 file / 1241 test (prima 147 / 1233, +8). Nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (132,96 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4045, ribbon/menus.tsx 1114, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: Named Cell Templates; resta la shell ribbon.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; Shape Size, Shape Styles More e Page Setup completati; Table/Cell Styles completati; restano shell, Conditional Formatting e Named Cell Templates)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; Shape Size, Shape Styles More e Page Setup completati; Table/Cell Styles e Conditional Formatting completati; restano shell e Named Cell Templates)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

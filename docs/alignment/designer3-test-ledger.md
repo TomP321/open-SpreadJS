@@ -87,3 +87,7 @@
 ## STD-04, tranche 19 — Table Styles e Cell Styles
 
 - Nuovo `test/ribbon-style-galleries-antd.test.ts`: otto prove montate su RibbonMenu verificano tutte le 60 opzioni Table Styles e i gruppi Cell Styles nell'ordine dei dati, nomi risorsa e payload canonici (inclusi cell type), anteprime e payload dei temi/stili custom registrati sul workbook reale, apertura dei tre dialoghi dopo dismiss, clamp per host stretto, focus, Escape e chiusura esterna senza dispatch. Restano intatte le prove preesistenti su effetti workbook, stili e clamp. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 20 — Conditional Formatting
+
+- Nuovo `test/ribbon-conditional-galleries-antd.test.ts`: otto prove montate verificano tutte le 44 tile ordinate nei gruppi originali, nomi accessibili, identificatori canonici e dispatch/dismiss, separatore e tre azioni More Rules, apertura del flyout misto su hover senza eseguire il comando padre, accettazione del pointerdown/click interno, focus e frecce destra/sinistra con ripristino del focus, Escape e dismiss esterno senza dispatch. Le prove preesistenti dei comandi sul workbook, dei dialoghi e del renderer SVG (task153) restano intatte. Nessuna asserzione preesistente modificata.

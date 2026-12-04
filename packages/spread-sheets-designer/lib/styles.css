@@ -1823,24 +1823,6 @@
    A 1px box (pitch 3) lost 2 px and shifted every lower row. */
 .gc-designer-condition-menu .gc-designer-ribbon-separator-horizontal { height: 3px; margin: 0 0 1px; border: 0; background: linear-gradient(var(--sjs-color-stroke) 0 1px, transparent 1px); }
 
-/* TASK 55 — Conditional Formatting gallery flyouts (Color Scales reference measured from
-   official/menu-Home__ribbon.conditionFormat-sub0.png: bold group caption, 5 tiles per row
-   of 3-colour bands, separator, "More Rules..." row). */
-.sd-cf-flyout { display: flex; flex-direction: column; }
-.sd-cf-flyout .gc-designer-ribbon-menu-group-title { font-weight: 700; color: #444; font-size: 12px; padding: 6px 4px 4px; }
-.sd-cf-tile-row { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 4px 2px; }
-.sd-cf-tile-grid { display: grid; grid-template-columns: repeat(5, 28px); gap: 4px 2px; padding: 2px 6px 4px; }
-.sd-cf-tile { border: 1px solid transparent; padding: 1px; cursor: default; }
-.sd-cf-tile:hover { border-color: var(--sjs-color-brand-background); background: #f2f8f4; }
-.sd-cf-iconsets { width: 176px; }
-.sd-cf-databar { width: 118px; }
-.sd-cf-databar-row { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px 2px; justify-content: center; }
-.sd-cf-colorscales { width: 160px; }
-.sd-cf-iconset-row { display: grid; grid-template-columns: repeat(2, 66px); gap: 4px 4px; }
-.sd-cf-more { height: 26px; line-height: 22px; padding: 2px 8px; font-size: 12px; }
-.sd-cf-databar .gc-designer-ribbon-separator-horizontal, .sd-cf-iconsets .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 3px 0; border: 0; background: #d1d1d1; }
-.sd-cf-colorscales .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 4px 0 2px; border: 0; background: #d1d1d1; }
-
 /* TASK 55 — Named Cell Templates gallery: captioned preview cards in bold-title sections
    (trial layout: 5 cards per row, 105x56 preview with the caption underneath). */
 .sd-named-templates { padding: 2px 6px 6px; }
@@ -3406,22 +3388,6 @@
 /* TASK 153 (paperSize dropdown, DPR3 pair vs the trial): the trial's Size list is 142 px wide at
    the same anchor; ours measured 146 px (418 vs 412 right edge). Trim the row padding to match. */
 
-/* TASK 153: CF tile galleries re-measured against the trial DOM — Data Bars and Color Scales
-   tiles are 30x38 with a 24x24 preview and NO gap (3 columns / 5 columns), Icon Sets tiles are
-   104x24 in two columns (ours used 34x31 / 28x28 tiles with 4px gaps, which made the Icon Sets
-   flyout 497px tall against the trial's 415 and shrank every mark). */
-.sd-cf-preview,
-.sd-cf-iconset-preview { display: block; }
-.sd-cf-databar-row { grid-template-columns: repeat(3, 30px); gap: 0; }
-.sd-cf-colorscales .sd-cf-tile-grid { grid-template-columns: repeat(5, 30px); gap: 0; }
-.sd-cf-databar .sd-cf-tile,
-.sd-cf-colorscales .sd-cf-tile { padding: 6px 2px; }
-.sd-cf-iconsets { width: 214px; }
-.sd-cf-iconset-row { grid-template-columns: repeat(2, 104px); gap: 0; }
-.sd-cf-iconsets .sd-cf-tile { padding: 0; }
-/* The trial's gallery section captions are 20px tall (ours 24), which over the four Icon Sets
-   groups and the two Data Bars groups is the whole height difference. */
-.sd-cf-flyout .gc-designer-ribbon-menu-group-title { height: 20px; min-height: 20px; line-height: 20px; }
 /* TASK 152 — Insert Chart dialog: the trial's list-control geometry and states.
  * Measured on `?side=official&platform=win` (`.probe/t152/dom.json`, `detail-official-{light,dark}.json`,
  * `hov.mjs` hover sweep), dialog-relative, both viewports:
