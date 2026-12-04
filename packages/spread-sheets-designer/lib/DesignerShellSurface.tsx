@@ -1,5 +1,5 @@
 import { Flex, theme } from 'antd';
-import type { CSSProperties, FC, PropsWithChildren } from 'react';
+import type { CSSProperties, FC, PropsWithChildren, Ref } from 'react';
 
 interface DesignerShellStyle extends CSSProperties {
   '--designer-font': string;
@@ -8,7 +8,7 @@ interface DesignerShellStyle extends CSSProperties {
 
 /** Scope the consumer's typography and layout surface to the React shell.
  * The workbook canvas and legacy imperative host own separate theme state. */
-export const DesignerShellSurface: FC<PropsWithChildren> = ({ children }) => {
+export const DesignerShellSurface: FC<PropsWithChildren<{ shellRef?: Ref<HTMLDivElement> }>> = ({ children, shellRef }) => {
   const { token } = theme.useToken();
   const style: DesignerShellStyle = {
     '--designer-font': token.fontFamily,
@@ -19,7 +19,7 @@ export const DesignerShellSurface: FC<PropsWithChildren> = ({ children }) => {
     background: token.colorBgLayout,
   };
   return (
-    <Flex vertical className="gc-designer-panel-container-vertical gc-designer-host" role="main" style={style}>
+    <Flex ref={shellRef} vertical className="gc-designer-panel-container-vertical gc-designer-host" role="main" style={style}>
       {children}
     </Flex>
   );

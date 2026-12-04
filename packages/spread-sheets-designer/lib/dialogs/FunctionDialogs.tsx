@@ -8,7 +8,7 @@
  * `Formula = NAME(...)` and writes the formula into the active cell on OK.
  */
 import { Button, Flex, Input, Typography, theme } from 'antd';
-import { useEffect, useMemo, useState, type FC } from 'react';
+import { useCallback, useMemo, useState, type FC } from 'react';
 import { FunctionOptionList } from './FunctionOptionList.tsx';
 import { FunctionArgumentField } from './FunctionArgumentField.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
@@ -90,14 +90,17 @@ export const FunctionArgumentsBody: FC<FunctionDialogProps> = ({ designer, data,
   const parameters = useMemo(() => functionArgumentRows(name), [name]);
   const args = useMemo(() => parameters.map((_, index) => String((data.args ?? [])[index] ?? '')), [parameters, data.args]);
   const [picking, setPicking] = useState(-1);
-  useEffect(() => {
+  // The callback detaches before re-arming with the latest argument values.
+  const bindPicker = useCallback((element: HTMLDivElement | null): void => {
+    if (!element) {
+      designer.functionArgumentPicker(-1, () => undefined);
+      return;
+    }
     designer.functionArgumentPicker(picking, (address) => update('args', args.map((value, index) => (index === picking ? `=${address}` : value))));
-    return () => designer.functionArgumentPicker(-1, () => undefined);
-    // Re-arm the picker with the current argument values after each edit.
   }, [picking, designer, args, update]);
   const setArg = (index: number, value: string): void => update('args', args.map((current, at) => (at === index ? value : current)));
   return (
-    <Flex vertical gap="middle" style={{ minWidth: 0 }}>
+    <Flex ref={bindPicker} vertical gap="middle" style={{ minWidth: 0 }}>
       <Typography.Title level={5}>{functionDisplayName(name)}</Typography.Title>
       <Flex vertical gap="small">
         {parameters.map((parameter, index) => (

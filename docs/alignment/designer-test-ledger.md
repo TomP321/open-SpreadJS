@@ -637,3 +637,16 @@ reale con canvas stub già disponibile:
   dopo la distruzione dell'istanza.
 
 Nessuna asserzione o fixture preesistente modificata (B5.1–B5.5).
+
+## STD-06 — tranche 2 (lifecycle shell e Function Arguments)
+
+Nuovo `test/designer-shell-lifecycle.test.ts`, due regressioni sul Designer reale:
+- «keeps one global shortcut listener across renders and releases it on destroy»:
+  F9/Shift+F9 producono una sola chiamata a calculate per evento anche dopo
+  l'aggiornamento del tema; dopo destroy nessuna chiamata, host foglio rimosso.
+- «handles F10 in both capture phases before the target and releases both listeners»:
+  keydown/keypress sono intercettati prima del target e portano il focus alla
+  shell; dopo destroy gli eventi raggiungono il target senza essere consumati.
+
+Nessuna asserzione o fixture preesistente modificata. Restano invariati anche
+i test del picker degli argomenti, della tastiera e del tema della shell.

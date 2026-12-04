@@ -2,7 +2,7 @@
  * panels, the status bar and the floating hosts (menus, dialogs, overlays).
  * Every control lives in its own module (ribbon/, context-menu, panels); this
  * file only wires them together and keeps the historical re-exports. */
-import React, { useEffect } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { DesignerContext, useDesignerVersion } from './store.ts';
 import { DesignerShellSurface } from './DesignerShellSurface.tsx';
 import type { DesignerApi as Designer } from './designer-api.ts';
@@ -38,7 +38,11 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
   // Format Cells dialog (the trial handles the chords even while the cell editor
   // has focus, so only our own dialog inputs keep the keystroke). The chord table
   // itself lives in `designerKeyChord` (unit-tested in task111-shortcuts).
-  useEffect(() => {
+  const releaseKeyboard = useRef<(() => void) | null>(null);
+  const bindShell = useCallback((element: HTMLDivElement | null): void => {
+    releaseKeyboard.current?.();
+    releaseKeyboard.current = null;
+    if (!element) return;
     const onKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
     // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
     // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
@@ -46,10 +50,10 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
     document.addEventListener('keydown', onKey);
     document.addEventListener('keydown', onCapture, true);
     document.addEventListener('keypress', onCapture, true);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
+    releaseKeyboard.current = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
   }, [designer]);
   return (
-    <DesignerShellSurface>
+    <DesignerShellSurface shellRef={bindShell}>
       <Ribbon />
       {!designer.collapsed && <FormulaBar />}
       <div className="gc-designer-dock-row">

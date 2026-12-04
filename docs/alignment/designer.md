@@ -71,6 +71,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] fix gate: typecheck dei pacchetti risorse EN/IT (risposta 14).
 - [~] STD-06 — lifecycle
   - [x] tranche 1: tutte le anteprime canvas dei dialoghi (grafici, stili tabella/pivot, Format Cells e Text to Columns).
+  - [x] tranche 2: lifecycle della shell, host del foglio e range picker Function Arguments tramite ref callback.
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
 - [ ] STD-07 — inventario e divisioni
@@ -743,7 +744,18 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccante use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (162 file / 1272 test → 162 / 1272, 143.92s; noto warning canvas jsdom in FormatDialog); `npm run lint` 0; `git diff --check` 0. Nessun core, wrapper, file designer2/3, test, versione, lock, tooling o server toccato. I tre CSS generati dal build esclusi dal commit e ripristinati secondo risposta 13c.
 - STD-06 resta [~]: rimangono 10 effetti propri (7 DialogHost, 1 FunctionDialogs, 1 app.tsx, 1 sheet-area.tsx), come rilevato con rg. Prossima tranche: lifecycle del DialogHost e FunctionDialogs oppure shell (senza modificare i file di altri proprietari). Maggiori file propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1402, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 730. STD-07 non iniziato.
 
+### STD-06 — tranche 2, 2026-12-04 [x]
+
+- Base `a67417e`, baseline Designer 162 file / 1272 test. Working tree iniziale: tre CSS pubblicabili generati (cmp con lib/styles.css 0; risposta 13c: esclusi). Eliminare gli effetti di montaggio della shell (listener globali tastiera, stesse fasi/callback), del contenitore del foglio (stesso host imperativo), e del range picker di Function Arguments (ultimi argomenti, disarmo al detach). Ref callback con ramo null compatibile con React 18/19; preservare focus, sottoscrizioni, eventi, workbook, API e markup. Resta separata la tranche DialogHost (stato, focus e TabControl). Gate sequenziali Designer e lint root; nessun file di altre tracce.
+
+- Sostituiti tre effetti con callback ref: shell con cleanup esplicito dei tre listener document (keydown bubble, keydown/keypress capture) e identità stabile sul designer; SheetArea aggancia l'host imperativo solo se necessario, senza ricreare il workbook; Function Arguments disarma il picker al detach e lo riaggancia con i valori correnti. Ramo null compatibile con React 18, verificato qui con React 19. Nessun cambio al barrel o al contratto pubblico.
+- Mirati: 4 file / 8 test (0), incluse due nuove regressioni sul Designer reale (F9/Shift+F9 dopo render e destroy; F10 keydown/keypress in capture e cleanup). Nessuna asserzione preesistente modificata; ledger aggiornato, nessuna voce changelog necessaria.
+- Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (162 file / 1272 test → 163 / 1274, 144.87s; noto warning jsdom canvas); `npm run lint` 0; `git diff --check` 0. Tre CSS pubblicabili rigenerati e coincidenti con lib/styles.css (cmp 0), esclusi dal commit secondo risposta 13c. Nessun core, wrapper, file designer2/3, tooling, lock, versione o server toccato.
+- STD-06 resta [~]: rimangono sette effetti in DialogHost/TabControl (rg sui file propri), prossima tranche. L'effetto di useRibbonWidth in app-helpers.ts riguarda il ribbon (richiesta di coordinamento sotto). Maggiori sorgenti propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1402, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 730; FunctionDialogs 116, sheet-area 112, app 81, DesignerShellSurface 26. STD-07 non iniziato.
+
 ## Richieste al supervisore
+
+- STD-06 (aperta per integrazione designer3): il clone conserva un effetto in `lib/app-helpers.ts:useRibbonWidth` (ResizeObserver e window.resize), helper del ribbon. La risposta 12 limita questa traccia ai dialoghi e alla shell, senza app-helpers.ts; verificare che la traccia designer3 elimini tale effetto con useSyncExternalStore o assegnarlo esplicitamente. Nessuna modifica condivisa qui.
 
 - STD-05 (risolta — risposta 14, fix gate): estensione della deroga TS2430 ai due workspace di risorse EN/IT; typecheck e prove negative verificati, senza modificare il contratto pubblico.
 
