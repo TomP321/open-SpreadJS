@@ -50,7 +50,13 @@ export async function exportWorkbook(
     d.showMessageBox(messageText(d, 'pluginMissing', '{0} requires a plugin that is not installed.\nInstall the corresponding SpreadJS plugin to use this feature.', [messageText(d, 'export', 'Export')]), messageText(d, 'export', 'Export'), 3);
     return;
   }
-  const options: Record<string, unknown> = { fileType: kind === 'excel' ? 0 : kind === 'json' ? 1 : 2 };
+  let fileType: number;
+  switch (kind) {
+    case 'excel': fileType = 0; break;
+    case 'json': fileType = 1; break;
+    default: fileType = 2;
+  }
+  const options: Record<string, unknown> = { fileType };
   options.includeStyles = flags.includeStyles !== false;
   options.includeFormulas = flags.includeFormulas !== false;
   for (const key of ['includeUnusedNames', 'saveAsView', 'includeBindingSource', 'includeEmptyRegionCells', 'includeAutoMergedCells', 'includeLosslessEditing', 'rowHeadersAsFrozenColumns', 'columnHeadersAsFrozenRows']) if (flags[key]) options[key] = true;
@@ -70,7 +76,12 @@ export async function exportWorkbook(
     // TASK 128 (`.probe/t128-probe25-official.json` vs `.probe/t128-probe24.json`): the
     // backstage CSV download is the API CSV export prefixed with a UTF-8 BOM.
     if (kind === 'csv') blob = new Blob(['\uFEFF', blob], { type: blob.type });
-    const suffix = kind === 'excel' ? String(flags.excelFileType || 'XLSX').toLowerCase() : kind === 'csv' ? 'csv' : 'ssjson';
+    let suffix: string;
+    switch (kind) {
+      case 'excel': suffix = String(flags.excelFileType || 'XLSX').toLowerCase(); break;
+      case 'csv': suffix = 'csv'; break;
+      default: suffix = 'ssjson';
+    }
     downloadBlob(blob, `${name}.${suffix}`);
     d.fileMenuOpen = false;
     d.invalidate();

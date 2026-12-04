@@ -62,7 +62,7 @@ export class FindReplaceController {
     const active = wb.getActiveSheet();
     const activeRow = active.getActiveRowIndex(), activeCol = active.getActiveColumnIndex();
     let index = this.lastIndex++ % results.length;
-    const current = results.findIndex((r) => r.sheetIndex === wb.getActiveSheetIndex() && r.row === activeRow && r.col === activeCol);
+    const current = results.findIndex((result) => result.sheetIndex === wb.getActiveSheetIndex() && result.row === activeRow && result.col === activeCol);
     if (current >= 0) index = (current + 1) % results.length;
     const match = results[index]!;
     wb.setActiveSheetIndex(match.sheetIndex);

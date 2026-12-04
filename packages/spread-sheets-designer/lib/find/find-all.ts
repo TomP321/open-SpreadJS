@@ -15,8 +15,9 @@ export function findAll(designer: Designer, data: SearchOptions, collected: (dat
     }
     return results;
   }
-  (data as Record<string, unknown>).resultsShown = true;
-  (data as Record<string, unknown>).resultsLabel = msg(designer, 'cellsFound', '{0} cell(s) found', results.length);
+  const dialogData: SearchOptions & { resultsShown?: boolean } = data;
+  dialogData.resultsShown = true;
+  dialogData.resultsLabel = msg(designer, 'cellsFound', '{0} cell(s) found', results.length);
   /* TASK 149 (ex/find-findall-ok/cancel, official): the trial lands a 1x1 selection AND the active
    * cell on the first found cell (even when the dialog is cancelled afterwards — the move already
    * happened), in the match's sheet. */

@@ -12,6 +12,6 @@ export function bindFileModifiedEvents(d: Designer, events: WorkbookEvents): voi
     events.RowHeightChanged, events.ColumnWidthChanged, events.ClipboardPasted,
     events.DragFillBlockCompleted, events.FloatingObjectChanged, events.FloatingObjectRemoved,
   ]) {
-    try { d.getWorkbook().bind(type as string, markFileModified); d._workbookHandlers.push([type as string, markFileModified]); } catch { /* ignore */ }
+    try { d.getWorkbook().bind(type, markFileModified); d._workbookHandlers.push([type, markFileModified]); } catch { /* ignore */ }
   }
 }

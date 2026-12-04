@@ -6,7 +6,7 @@ interface FormulaCommitCommand {
   row: number;
   col: number;
   value?: string;
-  before?: string;
+  before: string;
   /** TASK 91: array-formula range when the committed cell is an array-formula anchor (`{=...}` text). */
   array?: { rowCount: number; colCount: number };
   sheetKey: number;
@@ -32,7 +32,7 @@ export function installFormulaCommit(d: Designer): void {
     execute: (_ctx: unknown, options: FormulaCommitCommand, isUndo: boolean) => {
       const sheet = d._undoSheets.get(options.sheetKey);
       if (!sheet) return false;
-      if (isUndo) { sheet.fromJSON(JSON.parse(options.before as string)); }
+      if (isUndo) { sheet.fromJSON(JSON.parse(options.before)); }
       else {
         const text = String(options.value ?? '');
         if (text.startsWith('{=') && text.endsWith('}')) { // TASK 91: array formula committed from the bar

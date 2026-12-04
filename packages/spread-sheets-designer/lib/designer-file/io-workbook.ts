@@ -12,7 +12,8 @@ type IoWorkbook = GC.Spread.Sheets.Workbook & {
 };
 
 export function ioWorkbook(d: Designer): IoWorkbook {
-  return d.getWorkbook() as unknown as IoWorkbook;
+  // The add-in accepts Blob and option records beyond the core's narrower method signatures.
+  return d.getWorkbook() as IoWorkbook;
 }
 
 /** True when the IO add-in's workbook methods are available. */

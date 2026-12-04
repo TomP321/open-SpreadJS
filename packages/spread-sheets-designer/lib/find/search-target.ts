@@ -6,8 +6,9 @@ import { internals } from '../core-internals.ts';
 export function targetText(data: SearchOptions, sheet: Worksheet, row: number, col: number): string | null {
   switch (data.lookIn) {
     case 'values': return sheet.getText(row, col) ?? null;
-    case 'comments': { const comment = sheet.comments?.get?.(row, col) as { text?(): string } | undefined; return comment ? String(comment.text?.() ?? '') : null; }
+    case 'comments': { const comment = sheet.comments?.get?.(row, col); return comment ? String(comment.text?.() ?? '') : null; }
     case 'threadedComments': {
+      // Content blocks form a union; this view preserves the field-based lookup across all variants.
       const thread = sheet.threadedComments?.get?.(row, col) as { all?(): { message?: { value?: string; text?: string; href?: string }[] }[] } | undefined;
       if (!thread) return null;
       return (thread.all?.() ?? []).map((reply) => (reply.message ?? []).map((block) => String(block.value ?? block.text ?? block.href ?? '')).join('')).join('\n');
@@ -19,8 +20,9 @@ export function targetText(data: SearchOptions, sheet: Worksheet, row: number, c
 
 /** Write a replaced match back to the target the `Look in:` mode searched (TASK 146). */
 export function writeTarget(data: SearchOptions, sheet: Worksheet, row: number, col: number, re: RegExp, next: string, replacement: string): void {
-  if (data.lookIn === 'comments') { const comment = sheet.comments?.get?.(row, col) as { text?(v: string): unknown } | undefined; comment?.text?.(next); return; }
+  if (data.lookIn === 'comments') { const comment = sheet.comments?.get?.(row, col); comment?.text?.(next); return; }
   if (data.lookIn === 'threadedComments') {
+    // Content blocks form a union; this view preserves field-based writes without changing the kind.
     const thread = sheet.threadedComments?.get?.(row, col) as { all?(): { message?: { value?: string; text?: string }[] }[] } | undefined;
     for (const reply of thread?.all?.() ?? []) {
       for (const block of reply.message ?? []) {

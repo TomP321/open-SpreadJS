@@ -8,7 +8,12 @@ import { messageText } from '../resolve.ts';
 
 /** Backstage ▸ Import (official: Excel File / CSV File / SpreadJS JSON). */
 export async function importWorkbook(d: Designer, kind: 'excel' | 'csv' | 'json', flags: Record<string, unknown> = {}): Promise<void> {
-  const accept = kind === 'excel' ? '.xlsx,.xlsm,.xls,.xlsb,.xltx,.xltm' : kind === 'csv' ? '.csv,.txt' : '.json,.ssjson';
+  let accept: string;
+  switch (kind) {
+    case 'excel': accept = '.xlsx,.xlsm,.xls,.xlsb,.xltx,.xltm'; break;
+    case 'csv': accept = '.csv,.txt'; break;
+    default: accept = '.json,.ssjson';
+  }
   const file = await pickFile(accept);
   if (!file) return;
   if (!(await confirmFileModified(d))) return;
@@ -19,7 +24,13 @@ export async function importWorkbook(d: Designer, kind: 'excel' | 'csv' | 'json'
     d.showMessageBox(messageText(d, 'pluginMissing', '{0} requires a plugin that is not installed.\nInstall the corresponding SpreadJS plugin to use this feature.', [messageText(d, 'import', 'Import')]), messageText(d, 'import', 'Import'), 3);
     return;
   }
-  const options: Record<string, unknown> = { fileType: kind === 'excel' ? 0 : kind === 'csv' ? 2 : 1 };
+  let fileType: number;
+  switch (kind) {
+    case 'excel': fileType = 0; break;
+    case 'csv': fileType = 2; break;
+    default: fileType = 1;
+  }
+  const options: Record<string, unknown> = { fileType };
   for (const key of ['incrementalLoad', 'lazyLoad', 'calcOnDemand', 'dynamicReferences', 'convertSheetTableToDataTable', 'frozenRowsAsColumnHeaders', 'frozenColumnsAsRowHeaders']) if (flags[key]) options[key] = true;
   options.includeStyles = flags.includeStyles !== false;
   options.includeFormulas = flags.includeFormulas !== false;

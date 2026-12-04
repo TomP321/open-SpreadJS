@@ -33,6 +33,7 @@ export function bindSelectionEvents(d: Designer, events: WorkbookEvents): void {
   // selection flag because its hit-testing lives on the chart's own host element, so the
   // designer closes it here.
   const closeObjectSelection = (event: unknown, args?: SelectionChangedArgs): void => {
+    // Legacy args-only event dispatch puts the selection payload in the first parameter.
     const info = args?.byUser !== undefined ? args : (event as SelectionChangedArgs);
     if (info?.byUser !== true) return;
     for (const chart of chartsOf(info.sheet ?? activeSheet(d)).all()) if (chart.isSelected?.()) chart.isSelected(false);
@@ -44,6 +45,7 @@ export function bindSelectionEvents(d: Designer, events: WorkbookEvents): void {
    * were always undefined: the format painter never painted on a user click, and the "select a
    * range on the sheet" flow (chart/conditional-formatting picking) never completed. */
   d.getWorkbook().bind(events.SelectionChanged, (event: unknown, args?: SelectionChangedArgs) => {
+    // Legacy args-only event dispatch puts the selection payload in the first parameter.
     const info = args?.byUser !== undefined || args?.sheet !== undefined ? args : (event as SelectionChangedArgs);
     const painter = d._formatPainterStyle;
     // Trial (TASK 75 r3 probe): an API-driven selection change does NOT consume the

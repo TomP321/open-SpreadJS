@@ -11,6 +11,7 @@ type ValidationEditArgs = {
   sheet?: GC.Spread.Sheets.Worksheet;
   row: number;
   col: number;
+  value?: unknown;
   validator?: GC.Spread.Sheets.DataValidation.DefaultDataValidator & { showErrorMessage?(): boolean };
 };
 
@@ -39,7 +40,7 @@ export function bindValidationEvents(d: Designer, events: WorkbookEvents): void 
     const validator = args?.validator;
     if (!validator || Number(validator.errorStyle?.() ?? 0) !== 2) return;
     if (typeof validator.showErrorMessage !== 'function' || !validator.showErrorMessage()) return;
-    const value = (args as { value?: unknown })?.value;
+    const value = args?.value;
     if (typeof value === 'string' && value.startsWith('=')) return;
     const title = String(validator.errorTitle?.() ?? '') || messageText(d, 'designerDialogTitle', 'SpreadJS Designer');
     const custom = String(validator.errorMessage?.() ?? '');

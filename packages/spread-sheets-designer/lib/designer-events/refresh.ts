@@ -18,14 +18,14 @@ export function bindRefreshEvents(d: Designer, events: WorkbookEvents): void {
     // public selection event — the core announces it only through `EnterCellInternal`, and the trial
     // re-reads the name box + formula bar from it. Without this listener ours kept showing a stale
     // "B2" after the sheet moved the active cell programmatically (the trial showed the new "E4").
-    (events as unknown as { EnterCellInternal?: string }).EnterCellInternal,
+    events.EnterCellInternal,
     // TASK 159 (name box probe `.probe/f159/nb9o.mjs` vs `nb9.mjs`): a programmatic `setSelection` that moves the
     // active cell announces only `ActiveCellChanged` — the trial's name box follows it at once, ours kept the old text.
-    (events as unknown as { ActiveCellChanged?: string }).ActiveCellChanged,
+    events.ActiveCellChanged,
     // TASK 158 (battery `zoom_label`/`zoom_wheel`): the trial's status bar (value + slider knob)
     // follows EVERY zoom change — the grid's Ctrl+wheel gesture and the public `sheet.zoom()`
     // included — so the internal zoom announcement has to invalidate the Designer too.
-    (events as unknown as { ZoomChangedInternal?: string }).ZoomChangedInternal,
+    events.ZoomChangedInternal,
   ].filter((name): name is string => Boolean(name));
   for (const type of types) {
     const handler = (): void => schedule();

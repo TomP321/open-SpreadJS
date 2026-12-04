@@ -33,6 +33,7 @@ export async function openFile(d: Designer, file?: File): Promise<void> {
     emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name });
   } catch (error) {
     emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name, error });
+    // A thrown value can be any shape; preserve its optional message lookup without coercing it first.
     d.showMessageBox(messageText(d, 'openFailed', 'Cannot open the specified file.\n{0}', [String((error as Error)?.message ?? error)]), messageText(d, 'open', 'Open'), 3);
   }
 }

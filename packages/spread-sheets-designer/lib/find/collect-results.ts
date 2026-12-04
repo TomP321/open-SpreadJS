@@ -17,8 +17,8 @@ export function collectResults(designer: Designer, data: SearchOptions, scopeSel
     const rows = sheet.getRowCount();
     const cols = sheet.getColumnCount();
     const order = data.searchOrder === 'columns'
-      ? Array.from({ length: cols }, (_, col) => Array.from({ length: rows }, (_, row) => [row, col] as const)).flat()
-      : Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => [row, col] as const)).flat();
+      ? Array.from({ length: cols }, (_, col) => Array.from({ length: rows }, (_, row): readonly [number, number] => [row, col])).flat()
+      : Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col): readonly [number, number] => [row, col])).flat();
     for (const [row, col] of order) {
       if (data.ignoreHidden && !(sheet.getRowVisible?.(row) && sheet.getColumnVisible?.(col))) continue;
       if (scopeSelection && !matchesSelection(sheet, row, col)) continue;

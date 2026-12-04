@@ -10,7 +10,7 @@ export function bindShapeAndButtonEvents(d: Designer, events: WorkbookEvents): v
   // TASK 158 (battery `shape_text`): double-clicking a shape enters its inline text editor,
   // like the trial's; the core owns the hit test and announces the gesture here.
   const shapeDoubleClick = (): void => { beginShapeTextEdit(d); };
-  const shapeDoubleClickType = (events as unknown as { ShapeDoubleClickInternal?: string }).ShapeDoubleClickInternal;
+  const shapeDoubleClickType = events.ShapeDoubleClickInternal;
   if (shapeDoubleClickType) {
     try { d.getWorkbook().bind(shapeDoubleClickType, shapeDoubleClick); d._workbookHandlers.push([shapeDoubleClickType, shapeDoubleClick]); } catch { /* ignore */ }
   }
