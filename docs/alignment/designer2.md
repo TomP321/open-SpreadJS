@@ -16,6 +16,9 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 4: menu contestuali e comandi delle tab contestuali (`context-menu-items.ts`, `context-menu-registry.ts`, `contextual-actions.ts`, `contextual-ribbon.ts`: 2.094 righe). Estratti 47 moduli per contesto (intestazioni, angolo, celle, commenti, chart), registro, selezione, modelli tabella/chart/sparkline, comandi e cataloghi ribbon; i moduli originali preservano i punti di import. Max 93 righe di codice nei nuovi moduli, salvo il catalogo di soli dati `context-menu-registry/entries.ts` (144 righe, eccezione B7). Confronto AST: nessuna differenza negli export dei quattro moduli; identiche le dichiarazioni spostate, le 45 istruzioni dei quattro contesti (commenti inclusi), le 7 istruzioni di inizializzazione del menu, i 35 rami del dispatcher e le 106 specifiche dei comandi, nello stesso ordine. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline verificata al commit precedente `d8818b0`: 125 file / 1.106 test. Esecuzione avviata prima dell'estrazione e conclusa durante il lavoro: exit 0, stessi conteggi.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [x] Tranche 5: bridge tipizzato verso il core e modelli dei dati, nomi definiti e impostazioni stampa (`core-internals.ts`, `data-engine.ts`, `defined-names.ts`, `page-setup.ts`: 1.846 righe). Estratti 44 moduli (max 97 righe) per responsabilità: contratti e viste tipizzate per dominio, regione/sort/duplicati, separazione e conversione campi, subtotali e outline, nomi definiti, lettura/scrittura draft e indirizzi di stampa. I quattro aggregatori conservano i punti di import; la registrazione barcode resta nel primo modulo caricato del bridge. Confronto AST: 176 dichiarazioni/istruzioni top-level identiche (salvo export interni), inclusi i commenti interni; tutti i 146 nomi esportati dai moduli originali invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 - [ ] Tranche successive: altri file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
@@ -37,9 +40,9 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `context-menu-registry/entries.ts` | — | 144 | eccezione motivata |
 | `contextual-actions.ts` | 992 | 41 | diviso |
 | `contextual-ribbon.ts` | 430 | 31 | diviso |
-| `core-internals.ts` | 706 | 706 | da fare |
-| `data-engine.ts` | 653 | 653 | da fare |
-| `defined-names.ts` | 161 | 161 | da fare |
+| `core-internals.ts` | 706 | 49 | diviso |
+| `data-engine.ts` | 653 | 18 | diviso |
+| `defined-names.ts` | 161 | 6 | diviso |
 | `designer-api.ts` | 513 | 513 | da fare |
 | `designer-commands.ts` | 909 | 909 | da fare |
 | `designer-conditional-formatting.ts` | 557 | 557 | da fare |
@@ -51,12 +54,12 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `designer-undo.ts` | 237 | 237 | da fare |
 | `find.ts` | 247 | 247 | da fare |
 | `function-library.ts` | 575 | 575 | da fare |
-| `page-setup.ts` | 326 | 326 | da fare |
+| `page-setup.ts` | 326 | 14 | diviso |
 | `pivot-designer.ts` | 1266 | 1266 | da fare |
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 12 divisi, 2 eccezioni motivate, 18 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
+Riepilogo: 16 divisi, 2 eccezioni motivate, 14 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.
