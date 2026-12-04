@@ -16,6 +16,7 @@ import { FormatSpinner as Spinner } from './FormatSpinner.tsx';
 import { FormatOptionList } from './FormatOptionList.tsx';
 import { DecorationIconTable } from './DecorationIconTable.tsx';
 import { FormatTabStrip } from './FormatTabStrip.tsx';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { ColorCombo } from './ColorCombo.tsx';
 import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState, type GradientState } from './fill-effect.ts';
 import { T } from './t.ts';
@@ -101,6 +102,7 @@ function Label({ text, className }: { text: string; className?: string }): React
 const TYPE_LISTS: Record<string, string[]> = { Date: DATE_TYPES, Time: TIME_TYPES, Fraction: FRACTION_TYPES, Special: SPECIAL_TYPES };
 
 function NumberTab({ designer, data, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const category = String(data.category ?? 'General');
   const decimals = Math.round(Number(data.decimals ?? 2));
   const separator = !!data.separator;
@@ -145,59 +147,61 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
 
   return (
     <div className="gc-format-number-layout">
-      <div className="gc-num-cat-label">{fmt(designer, 'category', 'Category:')}</div>
-      {/* The trial frames the category list in its own bordered box (150x382, bottom edge
-          46px below the last item); the role=listbox list is the inner 336px column. */}
-      <div className="gc-num-cat-frame">
-        {/* TASK 121 (measured on the trial): every category option is its own Tab stop (`ti=0`),
-          * ArrowUp/Down moves the selection (and the sample), Enter is the dialog default (OK). */}
-        <FormatOptionList className="gc-num-cat-list" itemClass="gc-num-cat-item" listbox keyboard height={336}
-          label={fmt(designer, 'category', 'Category:')} onSelect={choose}
-          options={CATEGORIES.map((name) => ({
-            key: name, label: CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name,
-            selected: category === name,
-          }))} />
-      </div>
-      <fieldset className="gc-num-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend><div className="gc-num-sample-text">{sampleText}</div></fieldset>
-      {(category === 'General' || category === 'Text') && <div className="gc-num-comment">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
-      {hasSpinner && <>
-        <div className="gc-num-label gc-num-dec-label">{fmt(designer, 'decimalPlaces', 'Decimal places:')}</div>
-        <Spinner className="gc-num-dec-spinner" ariaLabel={fmt(designer, 'decimalPlaces', 'Decimal places:')} min={0} max={30} value={decimals} onChange={(v) => update('decimals', v)} />
-      </>}
-      {category === 'Number' && <Check className="gc-num-sep" text={T('use1000Separator', 'Use 1000 Separator(,)')} checked={separator} onChange={(v) => update('separator', v)} />}
-      {(category === 'Currency' || category === 'Accounting') && <>
-        <div className="gc-num-label gc-num-sym-label">{fmt(designer, 'symbol', 'Symbol:')}</div>
-        <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text: symbolLabel(designer, text), value: String(i) }))} />
-      </>}
-      {negativeList !== undefined && <>
-        <div className="gc-num-label gc-num-neg-label">{fmt(designer, 'negativeNumbers', 'Negative numbers:')}</div>
-        <FormatOptionList className="gc-num-list gc-num-neg-list" itemClass="gc-num-list-row" height={132}
-          options={negativeLabels.map((label, i) => ({ key: String(i), label, selected: negative === i, className: i % 2 === 1 ? 'negative-item' : undefined }))}
-          onSelect={(key) => update('negative', Number(key))} />
-      </>}
-      {typeItems && <>
-        <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
-        <FormatOptionList className="gc-num-list gc-num-type-list" itemClass="gc-num-list-row" height={132}
-          options={typeItems.map((label, i) => ({ key: String(i), label: T(uiKey(label), label), selected: type === i }))}
-          onSelect={(key) => update('type', Number(key))} />
-      </>}
-      {(category === 'Date' || category === 'Time' || category === 'Special') && <>
-        <div className="gc-num-label gc-num-locale-label">{T('localeLocation', 'locale (location):')}</div>
-        <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text: displayName(designer, text), value: String(i) }))} />
-      </>}
-      {category === 'Custom' && <>
-        <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
-        <div className="gc-num-custom">
-          {/* TASK 111: on a General cell the trial's Type box shows the literal `General` (our data keeps
-            * an empty code so an untouched dialog still writes no change; the fallback is display-only). */}
-          <AntInput size="small" className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code || 'General'} onChange={(event) => update('formatCode', event.target.value)} />
-          <FormatOptionList className="gc-num-custom-list" itemClass="gc-num-list-row" listbox height={124}
-            options={CUSTOM_CODES.map((item) => ({ key: item, label: item, selected: code === item }))}
-            onSelect={(item) => update('formatCode', item)} />
-          <Button size="small" htmlType="button" className="gc-num-delete" disabled={!code || CUSTOM_CODES.includes(code)} onClick={() => update('formatCode', '')}>{resolveText('${res.delete}', designer.resources) || 'Delete'}</Button>
+      <Flex vertical gap="small" className="gc-format-category-column">
+        <div className="gc-num-cat-label">{fmt(designer, 'category', 'Category:')}</div>
+        <div className="gc-num-cat-frame">
+          {/* TASK 121 (measured on the trial): every category option is its own Tab stop (`ti=0`),
+            * ArrowUp/Down moves the selection (and the sample), Enter is the dialog default (OK). */}
+          <FormatOptionList className="gc-num-cat-list" itemClass="gc-num-cat-item" listbox keyboard height={token.controlHeight * 10}
+            label={fmt(designer, 'category', 'Category:')} onSelect={choose}
+            options={CATEGORIES.map((name) => ({
+              key: name, label: CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name,
+              selected: category === name,
+            }))} />
         </div>
-      </>}
-      {showDesc && <div className="gc-num-desc">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+      </Flex>
+      <Flex vertical gap="small" className="gc-format-detail-column">
+        <fieldset className="gc-num-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend><div className="gc-num-sample-text">{sampleText}</div></fieldset>
+        {(category === 'General' || category === 'Text') && <div className="gc-num-comment">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+        {hasSpinner && <>
+          <div className="gc-num-label gc-num-dec-label">{fmt(designer, 'decimalPlaces', 'Decimal places:')}</div>
+          <Spinner className="gc-num-dec-spinner" ariaLabel={fmt(designer, 'decimalPlaces', 'Decimal places:')} min={0} max={30} value={decimals} onChange={(v) => update('decimals', v)} />
+        </>}
+        {category === 'Number' && <Check className="gc-num-sep" text={T('use1000Separator', 'Use 1000 Separator(,)')} checked={separator} onChange={(v) => update('separator', v)} />}
+        {(category === 'Currency' || category === 'Accounting') && <>
+          <div className="gc-num-label gc-num-sym-label">{fmt(designer, 'symbol', 'Symbol:')}</div>
+          <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text: symbolLabel(designer, text), value: String(i) }))} />
+        </>}
+        {negativeList !== undefined && <>
+          <div className="gc-num-label gc-num-neg-label">{fmt(designer, 'negativeNumbers', 'Negative numbers:')}</div>
+          <FormatOptionList className="gc-num-list gc-num-neg-list" itemClass="gc-num-list-row" height={token.controlHeight * 4}
+            options={negativeLabels.map((label, i) => ({ key: String(i), label, selected: negative === i, className: i % 2 === 1 ? 'negative-item' : undefined }))}
+            onSelect={(key) => update('negative', Number(key))} />
+        </>}
+        {typeItems && <>
+          <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
+          <FormatOptionList className="gc-num-list gc-num-type-list" itemClass="gc-num-list-row" height={token.controlHeight * 4}
+            options={typeItems.map((label, i) => ({ key: String(i), label: T(uiKey(label), label), selected: type === i }))}
+            onSelect={(key) => update('type', Number(key))} />
+        </>}
+        {(category === 'Date' || category === 'Time' || category === 'Special') && <>
+          <div className="gc-num-label gc-num-locale-label">{T('localeLocation', 'locale (location):')}</div>
+          <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text: displayName(designer, text), value: String(i) }))} />
+        </>}
+        {category === 'Custom' && <>
+          <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
+          <div className="gc-num-custom">
+            {/* TASK 111: on a General cell the trial's Type box shows the literal `General` (our data keeps
+              * an empty code so an untouched dialog still writes no change; the fallback is display-only). */}
+            <AntInput size="small" className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code || 'General'} onChange={(event) => update('formatCode', event.target.value)} />
+            <FormatOptionList className="gc-num-custom-list" itemClass="gc-num-list-row" listbox height={token.controlHeight * 4}
+              options={CUSTOM_CODES.map((item) => ({ key: item, label: item, selected: code === item }))}
+              onSelect={(item) => update('formatCode', item)} />
+            <Button size="small" htmlType="button" className="gc-num-delete" disabled={!code || CUSTOM_CODES.includes(code)} onClick={() => update('formatCode', '')}>{resolveText('${res.delete}', designer.resources) || 'Delete'}</Button>
+          </div>
+        </>}
+        {showDesc && <div className="gc-num-desc">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+      </Flex>
     </div>
   );
 }
@@ -207,6 +211,7 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
  * a line rotating around the arc centre, and a red diamond marker at the current angle.
  * Clicking or dragging along the arc sets an integer angle clamped to [-90, 90]. */
 function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: number) => void }): React.ReactElement {
+  const { token } = theme.useToken();
   const CX = 11.5, CY = 74.5, R = 67;
   const dragging = useRef(false);
   const setFrom = (event: React.PointerEvent<SVGSVGElement>): void => {
@@ -223,9 +228,9 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
     const x = CX + R * Math.cos(rad), y = CY - R * Math.sin(rad);
     if (a % 45 === 0) {
       const side = 5.02;
-      marks.push(<rect key={a} x={x - side / 2} y={y - side / 2} width={side} height={side} transform={`rotate(45 ${x} ${y})`} fill="#242424" />);
+      marks.push(<rect key={a} x={x - side / 2} y={y - side / 2} width={side} height={side} transform={`rotate(45 ${x} ${y})`} fill={token.colorText} />);
     } else {
-      marks.push(<circle key={a} cx={x} cy={y} r={1.2} fill="#242424" />);
+      marks.push(<circle key={a} cx={x} cy={y} r={1.2} fill={token.colorText} />);
     }
   }
   const markerX = CX + R;
@@ -240,8 +245,8 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
     >
       {marks}
       <g transform={`rotate(${-angle} ${CX} ${CY})`}>
-        <text x={CX - 2.5} y={CY + 3} fontSize="12" fill="#242424">{`${T('text', 'Text')} \u2014\u2014\u2014`}</text>
-        <rect x={markerX - 2.51} y={CY + 1 - 2.51} width="5.02" height="5.02" transform={`rotate(45 ${markerX} ${CY + 1})`} fill="#ff0000" />
+        <text x={CX - 2.5} y={CY + 3} fontSize={token.fontSizeSM} fill={token.colorText}>{`${T('text', 'Text')} \u2014\u2014\u2014`}</text>
+        <rect x={markerX - 2.51} y={CY + 1 - 2.51} width="5.02" height="5.02" transform={`rotate(45 ${markerX} ${CY + 1})`} fill={token.colorPrimary} />
       </g>
     </svg>
   );
@@ -281,23 +286,26 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
   const direction = data.textDirection;
   return (
     <div className="gc-format-alignment-layout">
-      <div className="gc-align-head gc-align-head-ta"><span>{T('textAlignment', 'Text alignment')}</span></div>
-      <div className="gc-align-lbl gc-align-lbl-h">{fmt(designer, 'horizontalAlignment', 'Horizontal:')}</div>
-      <Select className="gc-format-align-combo gc-format-halign" aria-label={fmt(designer, 'horizontalAlignment', 'Horizontal:')} value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
-      <div className="gc-align-lbl gc-align-lbl-v">{fmt(designer, 'verticalAlignment', 'Vertical:')}</div>
-      <Select className="gc-format-align-combo gc-format-valign" aria-label={fmt(designer, 'verticalAlignment', 'Vertical:')} value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
-      <div className="gc-align-lbl gc-align-lbl-i">{fmt(designer, 'indent', 'Indent:')}</div>
-      <Spinner className="gc-format-indent-spinner" ariaLabel={fmt(designer, 'indent', 'Indent:')} value={Number(data.indent ?? 0)} min={0} max={255} onChange={(v) => update('indent', v)} />
-      <div className="gc-align-head gc-align-head-tc"><span>{T('textControl', 'Text control')}</span></div>
-      <Check className="gc-align-check-wrap" text={fmt(designer, 'wrapText', 'Wrap text')} checked={bool('wrapText')} onChange={(v) => update('wrapText', v)} />
-      <Check className="gc-align-check-shrink" text={fmt(designer, 'shrink', 'Shrink to fit')} checked={bool('shrinkToFit')} onChange={(v) => update('shrinkToFit', v)} />
-      <Check className="gc-align-check-merge" text={fmt(designer, 'merge', 'Merge cells')} checked={bool('mergeCells')} onChange={(v) => update('mergeCells', v)} />
-      <Check className="gc-align-check-ellipsis" text={T('showEllipsis', 'Show Ellipsis')} checked={bool('showEllipsis')} onChange={(v) => update('showEllipsis', v)} />
-      <div className="gc-align-head gc-align-head-rtl"><span>{T('rightToLeft', 'Right-to-left')}</span></div>
-      <div className="gc-align-lbl gc-align-lbl-d">{fmt(designer, 'textDirection', 'Text direction:')}</div>
-      <Select className="gc-format-align-combo gc-format-direction" aria-label={fmt(designer, 'textDirection', 'Text direction:')} value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
-      <div className="gc-format-orientation-group">
-        <div className="gc-format-orientation-title">{fmt(designer, 'orientation', 'Orientation')}</div>
+      <Flex vertical gap="small" className="gc-format-detail-column">
+        <div className="gc-align-head gc-align-head-ta"><span>{T('textAlignment', 'Text alignment')}</span></div>
+        <div className="gc-align-lbl gc-align-lbl-h">{fmt(designer, 'horizontalAlignment', 'Horizontal:')}</div>
+        <Select className="gc-format-align-combo gc-format-halign" aria-label={fmt(designer, 'horizontalAlignment', 'Horizontal:')} value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
+        <div className="gc-align-lbl gc-align-lbl-v">{fmt(designer, 'verticalAlignment', 'Vertical:')}</div>
+        <Select className="gc-format-align-combo gc-format-valign" aria-label={fmt(designer, 'verticalAlignment', 'Vertical:')} value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
+        <div className="gc-align-lbl gc-align-lbl-i">{fmt(designer, 'indent', 'Indent:')}</div>
+        <Spinner className="gc-format-indent-spinner" ariaLabel={fmt(designer, 'indent', 'Indent:')} value={Number(data.indent ?? 0)} min={0} max={255} onChange={(v) => update('indent', v)} />
+        <div className="gc-align-head gc-align-head-tc"><span>{T('textControl', 'Text control')}</span></div>
+        <Check className="gc-align-check-wrap" text={fmt(designer, 'wrapText', 'Wrap text')} checked={bool('wrapText')} onChange={(v) => update('wrapText', v)} />
+        <Check className="gc-align-check-shrink" text={fmt(designer, 'shrink', 'Shrink to fit')} checked={bool('shrinkToFit')} onChange={(v) => update('shrinkToFit', v)} />
+        <Check className="gc-align-check-merge" text={fmt(designer, 'merge', 'Merge cells')} checked={bool('mergeCells')} onChange={(v) => update('mergeCells', v)} />
+        <Check className="gc-align-check-ellipsis" text={T('showEllipsis', 'Show Ellipsis')} checked={bool('showEllipsis')} onChange={(v) => update('showEllipsis', v)} />
+        <div className="gc-align-head gc-align-head-rtl"><span>{T('rightToLeft', 'Right-to-left')}</span></div>
+        <div className="gc-align-lbl gc-align-lbl-d">{fmt(designer, 'textDirection', 'Text direction:')}</div>
+        <Select className="gc-format-align-combo gc-format-direction" aria-label={fmt(designer, 'textDirection', 'Text direction:')} value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
+      </Flex>
+      <fieldset className="gc-format-orientation-group">
+        <legend className="gc-format-orientation-title">{fmt(designer, 'orientation', 'Orientation')}</legend>
+        <Flex gap="small" align="stretch" wrap>
         {/* TASK 146 (format-cells tab "Alignment"): the trial exposes the vertical-text widget as a
          * button named "Text" whose innerText is the single string "T e x t" (letters stacked by
          * vertical writing mode); our own rendering reproduces both. */}
@@ -305,9 +313,10 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
           <span className="gc-format-vertical-text-inner">T e x t</span>
         </Button>
         <OrientationDial angle={angle} onChange={setAngle} />
+        </Flex>
         <Spinner className="gc-format-degrees-spinner" ariaLabel={fmt(designer, 'degrees', 'Degrees')} value={angle} min={-90} max={90} onChange={setAngle} />
         <div className="gc-format-degrees-label">{fmt(designer, 'degrees', 'Degrees')}</div>
-      </div>
+      </fieldset>
     </div>
   );
 }
@@ -421,6 +430,7 @@ function readFontState(data: Record<string, unknown>): FontState {
 }
 
 function FontTab({ data, update, designer }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const state = readFontState(data);
   const gc = designer.gc;
   // Like the trial, OK writes only the font members the user actually touched on this tab.
@@ -431,33 +441,47 @@ function FontTab({ data, update, designer }: Props): React.ReactElement {
   const previewFont = `${state.style.includes('Italic') ? 'italic' : 'normal'} ${state.style.startsWith('Bold') ? 'bold' : 'normal'} ${state.size || '11'}pt ${state.family || 'Calibri'}`;
   return (
     <div className="gc-format-font-layout">
-      <div className="gc-font-lbl gc-font-lbl-family">{fmt(designer, 'font', 'Font')}:</div>
-      <AntInput size="small" className="gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
-      <FormatOptionList className="gc-font-list gc-font-family-list" itemClass="gc-font-list-item"
-        label={`${fmt(designer, 'font', 'Font')}:`} height={132} onSelect={(name) => edit({ family: name })}
-        options={FONT_LISTS.map((name) => ({ key: name, label: name, style: { fontFamily: name }, selected: state.family === name }))} />
-      <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>
-      {/* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial's Font style is a
-       *  list-EDITOR — typing a style is accepted and committed (probed "Italic"/"Bold Italic"). */}
-      <AntInput size="small" className="gc-font-input gc-font-style-input" aria-label={fmt(designer, 'fontStyle', 'Font style:')} value={state.style} onChange={(event) => edit({ style: event.target.value })} />
-      <FormatOptionList className="gc-font-list gc-font-style-list" itemClass="gc-font-list-item"
-        label={fmt(designer, 'fontStyle', 'Font style:')} height={132} onSelect={(name) => edit({ style: name })}
-        options={FONT_STYLES.map((name) => ({ key: name, label: displayName(designer, name), selected: state.style === name }))} />
-      <div className="gc-font-lbl gc-font-lbl-size">{fmt(designer, 'size', 'Size:')}</div>
-      <AntInput size="small" className="gc-font-input gc-font-size-input" aria-label={fmt(designer, 'size', 'Size:')} value={state.size} onChange={(event) => edit({ size: event.target.value.trim() })} />
-      <FormatOptionList className="gc-font-list gc-font-size-list" itemClass="gc-font-list-item"
-        label={fmt(designer, 'size', 'Size:')} height={132} onSelect={(name) => edit({ size: name })}
-        options={FONT_SIZES.map((name) => ({ key: name, label: name, selected: state.size === name }))} />
-      <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
-      <Select className="gc-format-align-combo gc-font-underline" aria-label={fmt(designer, 'underline', 'Underline:')} value={state.underline} onChange={(v) => edit({ underline: Number(v) })} items={UNDERLINE_ITEMS.map((text, i) => ({ text: i === 0 ? fmt(designer, 'none', text) : text, value: String(i) }))} />
-      <fieldset className="gc-font-effects"><legend>{fmt(designer, 'effects', 'Effects')}</legend>
-        <Check className="gc-font-strike" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
-      </fieldset>
-      <div className="gc-font-lbl gc-font-lbl-color">{fmt(designer, 'color', 'Color:')}</div>
-      <ColorDropdown className="gc-font-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'color', 'Color:')} onChange={(v) => edit({ color: v })} />
-      <fieldset className="gc-font-preview-group"><legend>{fmt(designer, 'preview', 'Preview')}</legend>
-        <div className="gc-font-preview" style={{ font: previewFont, color: paletteColor(gc, state.color === '' ? '#000000' : state.color), textDecoration: state.strike ? 'line-through' : 'none' }}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</div>
-      </fieldset>
+      <Flex gap="small" wrap>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-family">{fmt(designer, 'font', 'Font')}:</div>
+          <AntInput size="small" className="gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
+          <FormatOptionList className="gc-font-list gc-font-family-list" itemClass="gc-font-list-item"
+            label={`${fmt(designer, 'font', 'Font')}:`} height={token.controlHeight * 4} onSelect={(name) => edit({ family: name })}
+            options={FONT_LISTS.map((name) => ({ key: name, label: name, style: { fontFamily: name }, selected: state.family === name }))} />
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>
+          {/* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial's Font style is a
+           *  list-EDITOR — typing a style is accepted and committed (probed "Italic"/"Bold Italic"). */}
+          <AntInput size="small" className="gc-font-input gc-font-style-input" aria-label={fmt(designer, 'fontStyle', 'Font style:')} value={state.style} onChange={(event) => edit({ style: event.target.value })} />
+          <FormatOptionList className="gc-font-list gc-font-style-list" itemClass="gc-font-list-item"
+            label={fmt(designer, 'fontStyle', 'Font style:')} height={token.controlHeight * 4} onSelect={(name) => edit({ style: name })}
+            options={FONT_STYLES.map((name) => ({ key: name, label: displayName(designer, name), selected: state.style === name }))} />
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-size">{fmt(designer, 'size', 'Size:')}</div>
+          <AntInput size="small" className="gc-font-input gc-font-size-input" aria-label={fmt(designer, 'size', 'Size:')} value={state.size} onChange={(event) => edit({ size: event.target.value.trim() })} />
+          <FormatOptionList className="gc-font-list gc-font-size-list" itemClass="gc-font-list-item"
+            label={fmt(designer, 'size', 'Size:')} height={token.controlHeight * 4} onSelect={(name) => edit({ size: name })}
+            options={FONT_SIZES.map((name) => ({ key: name, label: name, selected: state.size === name }))} />
+        </Flex>
+      </Flex>
+      <Flex gap="small" wrap>
+        <Flex vertical gap="small" className="gc-format-font-detail">
+          <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
+          <Select className="gc-format-align-combo gc-font-underline" aria-label={fmt(designer, 'underline', 'Underline:')} value={state.underline} onChange={(v) => edit({ underline: Number(v) })} items={UNDERLINE_ITEMS.map((text, i) => ({ text: i === 0 ? fmt(designer, 'none', text) : text, value: String(i) }))} />
+          <fieldset className="gc-font-effects"><legend>{fmt(designer, 'effects', 'Effects')}</legend>
+            <Check className="gc-font-strike" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
+          </fieldset>
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-detail">
+          <div className="gc-font-lbl gc-font-lbl-color">{fmt(designer, 'color', 'Color:')}</div>
+          <ColorDropdown className="gc-font-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'color', 'Color:')} onChange={(v) => edit({ color: v })} />
+          <fieldset className="gc-font-preview-group"><legend>{fmt(designer, 'preview', 'Preview')}</legend>
+            <div className="gc-font-preview" style={{ font: previewFont, color: paletteColor(gc, state.color === '' ? '#000000' : state.color), textDecoration: state.strike ? 'line-through' : 'none' }}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</div>
+          </fieldset>
+        </Flex>
+      </Flex>
     </div>
   );
 }
@@ -1338,8 +1362,10 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
   const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.key === initial));
   const [active, setActive] = useState(initialIndex);
   const tab = tabs[active] ?? tabs[0];
+  const surfaceStyle = useDialogSurfaceStyle();
+  const flow = ['number', 'alignment', 'font', 'protection'].includes(tab.key);
   return (
-    <div className={`gc-format-dialog-content gc-format-tab-${tab.key}`}>
+    <div className={`gc-format-dialog-content gc-format-tab-${tab.key}${flow ? ' gc-format-flow' : ''}`} style={flow ? surfaceStyle : undefined}>
       <FormatTabStrip active={tab.key} items={tabs.map((item) => ({
         key: item.key, label: resolveText(item.text, designer.resources) || item.text,
       }))} onSelect={(key) => setActive(tabs.findIndex((item) => item.key === key))} />

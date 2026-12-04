@@ -407,3 +407,11 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   selezione del foglio con nome quotato e conservazione del binding.
   Nessun altro test preesistente modificato. Le verifiche jsdom coprono
   contenuto e token, non misure effettive di layout browser.
+
+### STD-05 — tranche 4 (Format Cells: Number, Alignment, Font, Protection)
+
+- Nuovo `test/format-layout-theme.test.ts`: quattro casi parametrizzati
+  montano le schede con ConfigProvider, verificano i token del corpo e il
+  loro aggiornamento senza rimontare gli editor o modificare valori e binding;
+  confermano anche l'anteprima numerica e l'azione Locked. Nessun test
+  preesistente modificato. La verifica jsdom non misura geometrie browser.

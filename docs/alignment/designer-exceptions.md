@@ -75,3 +75,11 @@
   gli stili di bordo, spazio e testo vengono dai token consumer. Le larghezze
   esplicite di `Column.width` sono dati del template e restano rispettate entro
   il limite del contenitore; non sono misure del tema.
+
+- STD-05 (tranche 4), `lib/dialogs/FormatDialog.tsx`: le coordinate interne
+  SVG del dial di orientamento restano coordinate del disegno e del calcolo
+  pointer → angolo, non misure di layout del dialogo; i colori UI del dial
+  seguono i token. Il rosso delle alternative numero negative e i font/colori
+  del campione Font rappresentano i dati del formato cella, non il tema React
+  (B5). Le altre sei schede e i popup colore/gradiente condivisi saranno
+  migrati per famiglia, senza modificare il frame pivot assegnato a designer3.

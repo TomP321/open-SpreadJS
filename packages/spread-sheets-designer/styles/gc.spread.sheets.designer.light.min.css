@@ -965,65 +965,17 @@
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button { width: 82.2px; height: 29.7px; font-size: 13.3333px; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { width: 80px; }
 .gc-format-dialog-content { width: 666px; height: 490px; padding-left: 8px; box-sizing: border-box; position: relative; }
-/* Subpixel-AA parity with the trial (measured per region from the paired gate screenshots):
-   the trial's Chromium draws the Protection/Alignment/Border tab bodies, the Number-tab list
-   boxes and sample displays, and the Font-tab preview glyphs as GRAYSCALE text (their surfaces
-   are composited), while plain labels, the Font-tab family/style/size lists, the tab strip and
-   the OK/Cancel footer keep LCD subpixel AA. A zero-move GPU promotion on these (already
-   positioned or flow) containers reproduces exactly that split; measured gate effects:
-   Protection 3.4%->0.8%, Alignment 4.0%->2.9%, Border -0.3%; applying it to Font/Fill bodies
-   instead regressed them by ~1% each, so they stay LCD. */
-.gc-format-dialog-content.gc-format-tab-protection,
-.gc-format-dialog-content.gc-format-tab-alignment,
-.gc-num-cat-list,
-.gc-num-neg-list,
-.gc-num-custom-list,
-.gc-num-sample-text,
-.gc-num-comment,
-.gc-num-desc,
+/* Legacy Border preview compositing (until its layout is migrated). */
 .gc-bd-note,
 .gc-bd-radius-text,
 .gc-bd-radius-apply-label,
 .gc-bd-radius-corner-label,
-.gc-bd-corner-editor,
-.gc-font-preview { transform: translateZ(0); }
+.gc-bd-corner-editor { transform: translateZ(0); }
 .gc-format-tab-bar { flex: 0 0 auto; align-items: center; }
 .gc-format-tab-content { width: 650px; height: 404px; margin-top: 10px; position: relative; }
 .gc-format-mask-content { margin-top: 0; height: 447.7px; }
-.gc-format-number-layout { width: 650px; height: 404px; position: absolute; left: 10px; top: 0; }
 
-/* Number tab (task 43): trial coordinates minus the (24,85) dialog origin (F35 convention). */
-.gc-num-cat-label { position: absolute; left: 0; top: 0; width: 150px; font-size: 12px; height: 16px; line-height: normal; color: #242424; } /* the trial's element is 16px tall with normal line-height: the text baseline sits 1px lower than line-height:16px centering would put it */
-.gc-num-cat-frame  { position: absolute; left: 0; top: 21px; width: 152px; height: 382px; box-sizing: border-box; }
-.gc-num-cat-list { position: absolute; left: 0; top: 0; width: 150px; height: 336px; box-sizing: border-box; overflow-y: auto; }
-.gc-num-cat-item  { height: 28px; padding: 0 4px 0 12px; white-space: nowrap; }
-.gc-num-sample { position: absolute; left: 162px; top: 15px; width: 466px; height: 59px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; overflow: visible; }
-.gc-num-sample legend { margin-left: 3px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-num-sample-text { margin: 10px 6px 0 5px; height: 24px; line-height: 24px; font-size: 12px; color: #242424; overflow: hidden; white-space: pre; }
-.gc-num-comment { position: absolute; left: 165px; top: 79px; width: 460px; font-size: 12px; line-height: 14px; color: #242424; }
 .gc-num-label { position: absolute; left: 165px; width: 130px; font-size: 12px; line-height: 24px; color: #242424; }
-.gc-num-dec-label { top: 89px; }
-.gc-num-sym-label { top: 116px; }
-.gc-num-dec-spinner { left: 295px; top: 89px; width: 150px; }
-.gc-format-align-combo.gc-num-sym-combo { left: 295px; top: 116px; width: 150px; }
-.gc-num-sep { left: 166px; top: 121px; }
-.gc-num-neg-label { top: 146px; line-height: 14px; width: 460px; }
-.gc-num-neg-label.currency { top: 143px; }
-.gc-num-list  { position: absolute; left: 165px; box-sizing: border-box; overflow-y: auto; }
-.gc-num-neg-list { width: 460px; height: 130px; top: 165px; }
-.gc-num-neg-list.currency { top: 162px; }
-.gc-num-list-row  { height: 30px; padding: 0 4px; white-space: nowrap; }
-.gc-num-list-row.negative-item { color: #ff0000; }
-.gc-num-type-label { top: 82px; line-height: 25px; width: 460px; }
-.gc-num-type-list { top: 115px; width: 460px; height: 132px; }
-.gc-num-locale-label { top: 253px; line-height: 25px; width: 460px; }
-.gc-format-align-combo.gc-num-locale-combo { left: 165px; top: 281px; width: 400px; }
-.gc-num-custom { position: absolute; left: 165px; top: 110px; width: 460px; height: 150px; }
-.gc-num-custom-input  { width: 460px; height: 24px; box-sizing: border-box; padding: 0 4px; }
-.gc-num-custom-list  { width: 460px; height: 124px; box-sizing: border-box; overflow-y: auto; }
-.gc-num-delete  { position: absolute; left: 545px; top: 275px; width: 80px; height: 27px; box-sizing: border-box; }
-.gc-num-desc { position: absolute; left: 0; top: 404px; width: 630px; padding-top: 6px; font-size: 12px; line-height: 14px; color: #242424; }
-
 .gc-format-category-pane { position: absolute; left: 10px; top: 0; width: 150px; height: 404px; }
 .gc-format-category-label { height: 16px; line-height: 16px; padding: 0; }
 .gc-format-category-list { position: absolute; left: 0; top: 21px; width: 150px; height: 382px; box-sizing: border-box; padding: 0; overflow: auto; }
@@ -1038,51 +990,17 @@
 .gc-format-number-row .gc-format-code-input { width: 300px; }
 .gc-format-custom-list { max-height: 280px; overflow: auto; border: 1px solid #d1d1d1; }
 .gc-format-description { position: absolute; left: 20px; top: 409px; width: 620px; padding: 0; font-size: 12px; line-height: 14px; white-space: normal; }
-/* Alignment tab — geometry measured from the running trial's tab-content area (650 wide). */
-.gc-format-alignment-layout { position: absolute; left: 0; top: 0; width: 650px; height: 404px; }
-.gc-align-head { position: absolute; left: 12px; width: 406px; height: 25.7px; box-sizing: border-box; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-align-head::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: #d1d1d1; }
-.gc-align-head span { position: relative; background: #fff; padding-right: 4px; }
-.gc-align-head-ta { top: 0; }
-.gc-align-head-tc { top: 93.7px; }
-.gc-align-head-rtl { top: 249.4px; }
-.gc-align-lbl { position: absolute; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-align-lbl-h { left: 40px; top: 28.7px; width: 60px; }
-.gc-align-lbl-v { left: 40px; top: 61.7px; width: 60px; }
-.gc-align-lbl-i { left: 270px; top: 45.7px; width: 70px; }
-.gc-align-lbl-d { left: 40px; top: 287.1px; width: 80px; }
-.gc-format-align-combo { position: absolute; width: 160px; }
-.gc-format-halign { left: 100.5px; top: 25.7px; }
-.gc-format-valign { left: 100.5px; top: 59.7px; }
-.gc-format-direction { left: 120.5px; top: 285.1px; }
-.gc-format-indent-spinner { left: 340px; top: 43.7px; }
-.gc-format-degrees-spinner { left: 10px; top: 185px; }
-.gc-align-check { position: absolute; left: 41.5px; display: flex; align-items: flex-start; height: 20px; cursor: default; font-size: 12px; color: #242424; }
-.gc-align-check-box { flex: 0 0 16px; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #666666; border-radius: 2px; background: #fff; margin-top: 1px; }
-.gc-align-check.checked .gc-align-check-box { border-color: #6e6e6e; }
-.gc-align-check-label { margin-left: 4.3px; line-height: 18px; }
-.gc-align-check-wrap { top: 129.4px; }
-.gc-align-check-shrink { top: 159.4px; }
-.gc-align-check-merge { top: 189.4px; }
-.gc-align-check-ellipsis { top: 219.4px; }
-.gc-format-orientation-group { position: absolute; left: 450px; top: 0; width: 162px; height: 232px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-.gc-format-orientation-title { position: absolute; left: 4px; top: -8px; padding: 0 4px; background: #fff; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-format-vertical-text  { position: absolute; left: 12px; top: 23px; width: 32px; height: 152px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.gc-format-vertical-text span  { height: 14px; }
-.gc-format-orientation-dial { position: absolute; left: 51px; top: 23px; box-sizing: border-box; border: 1px solid #ccc; display: block; }
-.gc-format-degrees-label { position: absolute; left: 100px; top: 185px; width: 45px; height: 25px; line-height: 25px; font-size: 12px; color: #242424; }
-.gc-format-align-left, .gc-format-font-left, .gc-format-border-layout, .gc-format-fill-layout, .gc-format-protection-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout, .gc-format-cell-button-layout { width: 280px; display: flex; flex-direction: column; gap: 7px; }
+.gc-format-align-left, .gc-format-font-left, .gc-format-border-layout, .gc-format-fill-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout, .gc-format-cell-button-layout { width: 280px; display: flex; flex-direction: column; gap: 7px; }
 .gc-format-field { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .gc-format-field .gc-dialog-label { min-width: 70px; }
 .gc-format-align-select, .gc-format-direction-select { width: 150px; height: 24px; }
 .gc-format-indent-input, .gc-format-orientation-input { width: 60px; height: 24px; }
 .gc-format-orientation-preview { width: 150px; height: 110px; border: 1px solid #d1d1d1; display: flex; align-items: center; justify-content: center; background: #fafafa; }
-.gc-format-font-layout { display: flex; gap: 40px; padding: 8px 10px; }
 .gc-format-font-family { width: 180px; height: 24px; }
 .gc-format-font-style, .gc-format-font-size, .gc-format-font-underline { width: 120px; height: 24px; }
 .gc-format-color { width: 80px; height: 24px; padding: 0; }
 .gc-format-font-preview { width: 240px; height: 110px; border: 1px solid #d1d1d1; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.gc-format-border-layout, .gc-format-fill-layout, .gc-format-protection-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout { width: 380px; padding: 8px 10px; }
+.gc-format-border-layout, .gc-format-fill-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout { width: 380px; padding: 8px 10px; }
 .gc-format-line-style { width: 160px; height: 24px; }
 .gc-format-border-buttons { display: flex; gap: 8px; }
 .gc-format-border-preset { width: 80px; height: 26px; }
@@ -2145,31 +2063,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-num-colordd { position: absolute; box-sizing: border-box; height: 24px; }
 .gc-num-colordd-swatch { flex: 1; height: 16px; border: 1px solid #a0a0a0; box-sizing: border-box; }
 
-/* ---- Font tab ---- */
-.gc-format-font-layout { width: 650px; height: 328px; position: absolute; left: 10px; top: 0; }
-.gc-font-lbl { position: absolute; font-size: 12px; line-height: 14px; height: 14px; color: #242424; }
-.gc-font-lbl-family { left: 0; top: 0; width: 280px; }
-.gc-font-lbl-style { left: 280px; top: 0; width: 175px; }
-.gc-font-lbl-size { left: 455px; top: 0; width: 175px; }
-.gc-font-lbl-underline { left: 0; top: 184px; width: 270px; }
-.gc-font-lbl-color { left: 280px; top: 181px; width: 350px; }
-.gc-font-input  { position: absolute; box-sizing: border-box; height: 24px; padding: 0 4px; min-width: 0; }
-.gc-font-family-input { left: 0; top: 17px; width: 270px; }
-.gc-font-style-input { left: 280px; top: 17px; width: 165px; }
-.gc-font-size-input { left: 455px; top: 17px; width: 175px; }
-.gc-font-list  { position: absolute; top: 41px; height: 130px; box-sizing: border-box; overflow-y: auto; }
-.gc-font-family-list { left: 0; width: 270px; }
-.gc-font-style-list { left: 280px; width: 165px; }
-.gc-font-size-list { left: 455px; width: 175px; }
-.gc-font-list-item  { height: 28px; padding: 0 4px; white-space: nowrap; }
-.gc-font-underline { position: absolute; left: 0; top: 198px; width: 270px; height: 24px; box-sizing: border-box; }
-.gc-font-effects { position: absolute; left: 0; top: 227px; width: 270px; height: 98px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; }
-.gc-font-effects legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-font-strike { left: 5px !important; top: 30px !important; }
-.gc-font-color-dd { left: 280px; top: 198px; width: 350px; }
-.gc-font-preview-group { position: absolute; left: 280px; top: 227px; width: 350px; height: 101px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; margin: 0; padding: 0; }
-.gc-font-preview-group legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
-.gc-font-preview { margin: 10px 8px 0; height: 61px; display: flex; align-items: center; justify-content: center; font-size: 12pt; color: #000000; overflow: hidden; }
 .gc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- Border tab ---- */
@@ -2247,22 +2140,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-fill-sample legend { margin-left: 4px; padding: 0 4px; font-size: 12px; line-height: 14px; color: #242424; }
 .gc-fill-sample-box { margin: 9px 12px 0; height: 60px; box-sizing: border-box; }
 
-/* ---- Protection tab ---- */
-.gc-format-protection-layout { width: 650px; height: 122px; position: absolute; left: 10px; top: 0; }
-.gc-format-protection-layout .gc-prot-locked { left: 1px; top: 0; }
-.gc-format-protection-layout .gc-prot-hidden { left: 1px; top: 20px; }
-.gc-format-protection-layout .gc-prot-allowedit { left: 1px; top: 40px; }
-.gc-prot-note { position: absolute; left: 0; font-size: 12px; line-height: 14px; color: #242424; width: 630px; }
-.gc-prot-note1 { top: 70px; }
-.gc-prot-note2 { top: 108px; }
-
 /* Trial tab-content heights differ per tab; the shell stays fixed. */
-.gc-format-tab-font .gc-format-tab-content { height: 328px; }
 .gc-format-tab-border .gc-format-tab-content { height: 319.4px; }
 .gc-format-tab-fill .gc-format-tab-content { height: 435px; }
-.gc-format-tab-protection .gc-format-tab-content { height: 122px; }
 
-.gc-format-protection-layout .gc-align-check-box { height: 19px; }
 
 /* Chromium offsets a fieldset's content box by its legend; these groups position children
  * in dialog coordinates (trial-faithful), so their legends leave the flow. */
@@ -2273,7 +2154,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-bd-group, .gc-bd-radius-group { border-top-color: transparent; }
 .gc-bd-group::before, .gc-bd-radius-group::before { content: ''; position: absolute; top: 5px; left: 4px; right: -1px; height: 1px; background: #d1d1d1; }
 .gc-bd-group > legend, .gc-bd-radius-group > legend { position: absolute; top: 0; left: -2px; background: #fff; padding: 0 4px; }
-.gc-format-spinner.gc-num-dec-spinner { width: 150px; }
 
 /* TASK 55 — Conditional Formatting flyout pass 2. Trial measurements (LIVE DOM probe,
    .probe/t55/tmp-measure-official2.mjs): menu 185.72x324, 4px padding; rows 5x40, then
@@ -2674,7 +2554,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    measures it); after the F68 CustomSelect conversion the generic `.gc-custom-select { position:
    relative }` (defined later) beat that rule and dropped the combo into flow (+10px right). Re-assert
    the absolute position with one class of higher specificity. */
-.gc-custom-select.gc-font-underline { position: absolute; }
 /* TASK 70 — collapsed group flyouts (Editing at 1280): the trial stacks the vertical item column
    at a fixed 26px pitch (24px rows + 1px margins, no gaps, no distribution); ours distributed
    the leftover height with `space-evenly` (+2px per gap -> +6px box height vs the trial gate).
@@ -3110,14 +2989,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * LABEL width (Number: local x24..63 of the 14..74 tab), not the full tab box; left inset 10 matches
  * the trial's tab padding-left. */
 
-/* Format Cells > Number tab layout (trial coordinates, dark palette) -------- */
-.gc-designer-container[data-theme="dark"] .gc-num-cat-label, .gc-designer-container[data-theme="dark"] .gc-num-cat-item,
-.gc-designer-container[data-theme="dark"] .gc-num-sample legend, .gc-designer-container[data-theme="dark"] .gc-num-sample-text,
-.gc-designer-container[data-theme="dark"] .gc-num-comment, .gc-designer-container[data-theme="dark"] .gc-num-label,
-.gc-designer-container[data-theme="dark"] .gc-num-list-row, .gc-designer-container[data-theme="dark"] .gc-num-desc,
-.gc-designer-container[data-theme="dark"] .gc-num-cat-frame, .gc-designer-container[data-theme="dark"] .gc-num-list,
-.gc-designer-container[data-theme="dark"] .gc-num-sample { border-color: var(--sjs-color-stroke); }
-
 /* Custom combo boxes (TASK 68) in the dark palette --------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-custom-select-field { background: var(--sjs-color-background); border-color: var(--sjs-color-stroke); color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { background: var(--sjs-color-background-disabled); color: var(--sjs-color-foreground-disabled); }
@@ -3236,22 +3107,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-ribbon-big-command .gc-designer-fixed-caption-wrap { white-space: normal; overflow-wrap: normal; word-break: normal; min-width: min-content; line-height: 14px; }
 
 /* TASK 98 */
-/* Format Cells Font tab — final geometry alignment measured black-box against the trial
-   (paired probes 2026-11-23): the trial list windows are 132 px tall with 30 px item
-   pitch (ours were 130/28), and its Preview fieldset measures 346x96 at x=607 while the
-   Color bar spans 350 px at x=605 (ours had the fieldset flush at 280/350/101).
-   The Font/Style/Size list-editors, the full-width Color combo and the bordered Effects
-   fieldset were already at parity (task 90); only these three measurements still differed. */
-.gc-font-list  { top: 42px; height: 132px; }
-.gc-font-list-item  { height: 30px; }
-/* The trial's Preview wrapper (.gc-font-preview) is 350x101 at the Color-bar width and
-   holds the bordered fieldset inset 2 px left/right at its top (346x96, bottom 5 px free).
-   Keep our wrapper flush for the paired geometry spec and move the visible border onto the
-   inset box via an own pseudo-element. */
-.gc-font-preview-group { border: 0; }
-.gc-font-preview-group::before { content: ''; position: absolute; left: 2px; top: 0; width: 346px; height: 96px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
-.gc-font-preview-group legend { margin-left: 8px; background: #fff; }
-
 /* TASK 107 -------------------------------------------------------------------
  * Ribbon colour galleries (Home ▸ Font ▸ Background Colour / Font Colour, and the
  * colour submenus of the Styles galleries): the trial's popup is 230x266 with a 220
@@ -3643,7 +3498,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * widgets: the Font Family editable combo shows its value in the named input (the combo's own text
  * span is hidden so it is not duplicated), the B/I toggles and the Font Color button render their
  * glyphs as CSS art (no DOM letters), and Font Color opens a small standard-colour grid. */
-.gc-format-vertical-text-inner { writing-mode: vertical-rl; line-height: 15px; letter-spacing: 1px; }
 .gc-format-padding-preview-content { display: none; }
 .gc-format-label-font-family-wrap { position: relative; display: inline-flex; width: 108px; flex-shrink: 0; }
 .gc-format-label-font-family { position: absolute; left: 0; top: 0; width: calc(100% - 32px); }
@@ -4290,18 +4144,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * so the Vertical/Text-direction combos fell into the flow (measured at x=274.5/454.5 instead of the
  * trial's 114/134). Re-assert the absolute placement; the existing offsets are already trial-correct
  * (container origin (13.5, 85.7)). */
-/* Alignment checkbox rows (trial: 16x19 box at container-x 41.5, 30px pitch from container-y 129.4;
- * caption outside the role box — the shared CustomCheckbox markup, absolutely placed here). */
-.gc-align-check-wrap { top: 129.4px; }
-.gc-align-check-shrink { top: 159.4px; }
-.gc-align-check-merge { top: 189.4px; }
-.gc-align-check-ellipsis { top: 219.4px; }
-/* Font tab: rows are 28px on a 30px pitch (measured 127/157/…); no listbox roles (the trial's
- * three galleries expose only the role=option rows). */
-.gc-font-list .gc-font-list-item  { height: 28px; margin-bottom: 2px; }
 .gc-designer-container[data-theme="dark"] .gc-dialog-list-item.selected:hover { background: #3d3d3d; }
-/* The trial's Strikethrough row: box 16x19 at 31,357, caption outside. */
-.gc-font-strike-row { position: absolute; left: 31px; top: 357px; height: 20px; }
 /* Border tab: the line-style cells are 60x16 radio cells — black plate + 1px #ffffff hairline
  * (Thin uses a #000000 plate line), ink #242424, cursor auto; the None cell inverts to a white
  * plate with the "None" word in black and cursor default (measured `fcTabs.tab3`). */
@@ -4503,9 +4346,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 
 /* Format dialog: layout for Ant Design step controls. */
 .gc-format-spinner { position: relative; width: 80px; }
-.gc-format-spinner.gc-num-dec-spinner, .gc-format-spinner.gc-format-indent-spinner, .gc-format-spinner.gc-format-degrees-spinner { position: absolute; }
-.gc-format-number-layout .gc-num-sep, .gc-format-font-layout .gc-font-strike, .gc-format-protection-layout > div[class^="gc-prot-"] { position: absolute; }
-.gc-format-alignment-layout > div[class^="gc-align-check-"] { position: absolute; left: 41.5px; }
 .gc-format-spinner-input { flex: 1; min-width: 0; }
 .gc-format-spinner-buttons { flex: 0 0 22px; }
 .gc-format-spinner-buttons button { height: 12px; padding: 0; }
@@ -4558,4 +4398,59 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-template-body[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color,
 .gc-dialog-template-body[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color > * {
   max-width: 100%; min-width: 0;
+}
+
+/* Format Cells: content-driven tabs. Other tabs retain their legacy layout until migrated. */
+.gc-dialog-template-body[data-template="formatDialogTemplate"]:has(.gc-format-flow) {
+  width: auto; height: auto; min-height: 0; margin: 0; border: 0;
+}
+.gc-dialog-template-body[data-template="formatDialogTemplate"]:has(.gc-format-flow) > .gc-dialog-content {
+  overflow: visible; padding: 0 !important; margin: 0 !important;
+}
+.gc-format-dialog-content.gc-format-flow {
+  width: calc(var(--sjs-dialog-control-height) * 22);
+  max-width: 100%; height: auto; padding: 0;
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+}
+.gc-format-flow .gc-format-tab-content { width: 100%; height: auto; margin: 0; min-width: 0; }
+.gc-format-flow :is(.gc-format-number-layout, .gc-format-alignment-layout) {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sjs-dialog-gap);
+}
+.gc-format-flow :is(.gc-format-category-column, .gc-format-orientation-group) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0; max-width: 100%;
+}
+.gc-format-flow .gc-format-detail-column {
+  flex: 2 1 calc(var(--sjs-dialog-control-height) * 12); min-width: 0; max-width: 100%;
+}
+.gc-format-flow :is(.gc-format-font-editor, .gc-format-font-detail) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0;
+}
+.gc-format-flow .gc-format-font-detail { flex-basis: calc(var(--sjs-dialog-control-height) * 10); }
+.gc-format-flow fieldset {
+  min-width: 0; margin: 0; padding: var(--sjs-dialog-padding);
+  border: 1px solid var(--sjs-color-stroke); border-radius: var(--sjs-border-radius-m);
+}
+.gc-format-flow legend { padding-inline: var(--sjs-dialog-column-gap); color: inherit; }
+.gc-format-flow .gc-num-sample-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gc-format-flow .gc-num-label { position: static; width: auto; color: inherit; font: inherit; }
+.gc-format-flow .gc-num-custom, .gc-format-flow .gc-format-protection-layout, .gc-format-flow .gc-format-font-layout {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+}
+/* Red is the number-format preview data, not a UI theme color. */
+.gc-format-flow .gc-num-list-row.negative-item { color: #ff0000; }
+.gc-format-flow .gc-num-delete { align-self: flex-end; }
+.gc-format-flow .gc-align-head { font-weight: 600; border-bottom: 1px solid var(--sjs-color-stroke); }
+.gc-format-flow .gc-format-orientation-group {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+}
+.gc-format-flow .gc-format-vertical-text { height: auto; }
+.gc-format-flow .gc-format-vertical-text-inner { writing-mode: vertical-rl; }
+.gc-format-flow .gc-format-orientation-dial { border: 1px solid var(--sjs-color-stroke); }
+.gc-format-flow .gc-num-colordd { position: static; height: auto; }
+.gc-format-flow .gc-format-spinner { width: calc(var(--sjs-dialog-control-height) * 4); max-width: 100%; }
+.gc-format-flow .gc-format-spinner-buttons { flex-basis: var(--sjs-dialog-control-height-sm); }
+.gc-format-flow .gc-format-spinner-buttons button { height: calc(var(--sjs-dialog-control-height-sm) / 2); }
+.gc-format-flow .gc-font-preview {
+  display: flex; justify-content: center; align-items: center;
+  min-height: calc(var(--sjs-dialog-control-height) * 2); overflow-wrap: anywhere;
 }

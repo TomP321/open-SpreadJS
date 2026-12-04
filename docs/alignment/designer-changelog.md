@@ -371,3 +371,14 @@
   ad esempio `<ConfigProvider theme={{ token: { controlHeight: 40 } }}>`
   nell'albero React che ospita il dialogo. API, template, opzioni, risultati,
   binding, navigazione e azioni rimangono invariati.
+
+- **Changed (STD-05, tranche 4):** le schede Number, Alignment, Font e
+  Protection di Format Cells non dipendono più da rettangoli assoluti:
+  colonne e gruppi vanno a capo, liste e spinner seguono la dimensione dei
+  controlli, bordi, testo e spaziature seguono il tema consumer.
+  Prima: `designer.showDialog('formatDialogTemplate', data, callback)`
+  con un corpo di geometria fissa; dopo: la stessa chiamata, con i token
+  del `<ConfigProvider theme={{ token: { controlHeight: 40, paddingSM: 19 } }}>`
+  effettivamente presente nell'albero del dialogo. Firme, categorie,
+  anteprime del formato, valori, callback e modello tastiera invariati.
+  Le altre schede e i popup condivisi restano nella prossima tranche.
