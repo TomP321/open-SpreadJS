@@ -19,22 +19,29 @@ export function registerRef(engine: CalcEngine, cell: FormulaCell, node: RefNode
     let c1 = node.c1Rel && r1c1 ? originCol + node.c1 : node.c1;
     let r2 = node.r2Rel && r1c1 ? originRow + node.r2 : node.r2;
     let c2 = node.c2Rel && r1c1 ? originCol + node.c2 : node.c2;
-    if (node.wholeRow) {
-      c1 = 0;
-      c2 = Math.max(0, sheet.getColumnCount() - 1);
-    } else if (node.wholeCol) {
-      r1 = 0;
-      r2 = Math.max(0, sheet.getRowCount() - 1);
-    } else if (node.rowOnly) {
-      c1 = 0;
-      c2 = Math.max(0, sheet.getColumnCount() - 1);
-    } else if (node.colOnly) {
-      r1 = 0;
-      r2 = Math.max(0, sheet.getRowCount() - 1);
+    switch (true) {
+      case Boolean(node.wholeRow):
+        c1 = 0;
+        c2 = Math.max(0, sheet.getColumnCount() - 1);
+        break;
+      case Boolean(node.wholeCol):
+        r1 = 0;
+        r2 = Math.max(0, sheet.getRowCount() - 1);
+        break;
+      case Boolean(node.rowOnly):
+        c1 = 0;
+        c2 = Math.max(0, sheet.getColumnCount() - 1);
+        break;
+      case Boolean(node.colOnly):
+        r1 = 0;
+        r2 = Math.max(0, sheet.getRowCount() - 1);
+        break;
     }
     if (r1 > r2) [r1, r2] = [r2, r1];
     if (c1 > c2) [c1, c2] = [c2, c1];
     if (r1 < 0 || c1 < 0) return;
-    const whole = node.wholeCol || node.colOnly ? 'col' : node.wholeRow || node.rowOnly ? 'row' : undefined;
+    let whole: 'col' | 'row' | undefined;
+    if (node.wholeCol || node.colOnly) whole = 'col';
+    else if (node.wholeRow || node.rowOnly) whole = 'row';
     engine.addRangeDependency(cell, sheet, r1, c1, r2, c2, whole);
 }

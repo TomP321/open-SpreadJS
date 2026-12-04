@@ -31,15 +31,23 @@ export function removeFormula(engine: CalcEngine, key: string): void {
       const entry = engine.rangeEntries.get(id);
       engine.rangeEntries.delete(id);
       if (!entry) continue;
-      if (entry.r1 === entry.r2) engine.singleRowRanges.get(entry.sheetId)?.get(entry.r1)?.delete(entry);
-      else if (entry.c1 === entry.c2) engine.columnRanges.get(entry.sheetId)?.get(entry.c1)?.delete(entry);
-      else if (entry.long) {
-        const list = engine.longRanges.get(entry.sheetId)!;
-        const position = list.indexOf(entry);
-        if (position >= 0) list.splice(position, 1);
-      } else {
-        const buckets = engine.rowBuckets.get(entry.sheetId)!;
-        for (let row = entry.r1; row <= entry.r2; row += BUCKET) buckets.get(Math.floor(row / BUCKET))?.delete(entry);
+      switch (true) {
+        case entry.r1 === entry.r2:
+          engine.singleRowRanges.get(entry.sheetId)?.get(entry.r1)?.delete(entry);
+          break;
+        case entry.c1 === entry.c2:
+          engine.columnRanges.get(entry.sheetId)?.get(entry.c1)?.delete(entry);
+          break;
+        case Boolean(entry.long): {
+          const list = engine.longRanges.get(entry.sheetId)!;
+          const position = list.indexOf(entry);
+          if (position >= 0) list.splice(position, 1);
+          break;
+        }
+        default: {
+          const buckets = engine.rowBuckets.get(entry.sheetId)!;
+          for (let row = entry.r1; row <= entry.r2; row += BUCKET) buckets.get(Math.floor(row / BUCKET))?.delete(entry);
+        }
       }
     }
     engine.cycleCells.delete(key);

@@ -21,7 +21,7 @@ export const engineHostValuesMethods: EngineHostValuesMethods & ThisType<CalcEng
     if (value instanceof CalcError) return value;
     if (value instanceof CalcArray) return value.at(0, 0);
     if (value && typeof value === 'object' && 'error' in value)
-      return new CalcError(String((value as { error: unknown }).error));
+      return new CalcError(String(value.error));
     return String(value);
   },
 

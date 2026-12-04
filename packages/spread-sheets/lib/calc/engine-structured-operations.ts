@@ -24,9 +24,11 @@ export const engineStructuredOperationsMethods: EngineStructuredOperationsMethod
   },
 
   implicitTableName(sheet: Worksheet, row: number, col: number): string {
-    const tables = (sheet.tables?.all() ?? []) as Array<{ name(): unknown; range(): { contains(row: number, col: number): boolean } }>;
-    const inside = tables.find((table) => table.range().contains(row, col));
-    return inside ? String(inside.name()) : tables.length === 1 ? String(tables[0]!.name()) : '';
+    const tables = sheet.tables?.all() ?? [];
+    const containingTable = tables.find((table) => table.range().contains(row, col));
+    if (containingTable) return String(containingTable.name());
+    if (tables.length === 1) return String(tables[0]!.name());
+    return '';
   },
 
   resolveStructuredAreas(

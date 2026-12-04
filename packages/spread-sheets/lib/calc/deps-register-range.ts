@@ -30,26 +30,34 @@ export function addRangeDependency(
       long: r2 - r1 + 1 > LONG_RANGE_ROWS,
     };
     engine.rangeEntries.set(entry.id, entry);
-    if (r1 === r2) {
-      let rows = engine.singleRowRanges.get(ownId);
-      if (!rows) engine.singleRowRanges.set(ownId, (rows = new Map()));
-      let set = rows.get(r1);
-      if (!set) rows.set(r1, (set = new Set()));
-      set.add(entry);
-    } else if (c1 === c2) {
-      let columns = engine.columnRanges.get(ownId);
-      if (!columns) engine.columnRanges.set(ownId, (columns = new Map()));
-      let set = columns.get(c1);
-      if (!set) columns.set(c1, (set = new Set()));
-      set.add(entry);
-    } else if (entry.long) engine.longRanges.get(ownId)!.push(entry);
-    else {
-      const buckets = engine.rowBuckets.get(ownId)!;
-      for (let row = r1; row <= r2; row += BUCKET) {
-        const bucket = Math.floor(row / BUCKET);
-        let set = buckets.get(bucket);
-        if (!set) buckets.set(bucket, (set = new Set()));
+    switch (true) {
+      case r1 === r2: {
+        let rows = engine.singleRowRanges.get(ownId);
+        if (!rows) engine.singleRowRanges.set(ownId, (rows = new Map()));
+        let set = rows.get(r1);
+        if (!set) rows.set(r1, (set = new Set()));
         set.add(entry);
+        break;
+      }
+      case c1 === c2: {
+        let columns = engine.columnRanges.get(ownId);
+        if (!columns) engine.columnRanges.set(ownId, (columns = new Map()));
+        let set = columns.get(c1);
+        if (!set) columns.set(c1, (set = new Set()));
+        set.add(entry);
+        break;
+      }
+      case Boolean(entry.long):
+        engine.longRanges.get(ownId)!.push(entry);
+        break;
+      default: {
+        const buckets = engine.rowBuckets.get(ownId)!;
+        for (let row = r1; row <= r2; row += BUCKET) {
+          const bucket = Math.floor(row / BUCKET);
+          let set = buckets.get(bucket);
+          if (!set) buckets.set(bucket, (set = new Set()));
+          set.add(entry);
+        }
       }
     }
 }

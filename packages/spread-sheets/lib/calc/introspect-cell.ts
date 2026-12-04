@@ -27,7 +27,7 @@ export function formulaInformationOf(
 ): FormulaInfo {
   const info: FormulaInfo = {};
   const cell = formulaCellAt(engine, sheet, row, col);
-  const text = cell ? cell.text : storedFormula !== undefined && storedFormula !== null ? storedFormula : null;
+  const text = cell ? cell.text : (storedFormula ?? null);
   if (text === null) return info;
   info.hasFormula = true;
   info.isArrayFormula = Boolean(sheet._arrayFormula(row, col));

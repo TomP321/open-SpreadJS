@@ -539,9 +539,24 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: STD-09 prosegue sui 124 moduli residui del calc (7.181 righe; ad esempio lexer/parser/AST oppure engine/deps), poi pivot e radice A–N. Tutto `calc/functions/` è revisionato. Nessuna richiesta nuova al supervisore.
 
+- [x] 5 – Motore calc, registrazione e invalidazione delle dipendenze, introspezione (`calc/{engine*,deps*,introspect*}.ts`, 53 file, 2.704 righe iniziali). Revisionare cast, ternari annidati, catene condizionali e naming, conservando identità dei metodi, ordine dei controlli e indici/cache nei percorsi caldi. Nessuna modifica ai test, configurazioni, API o file delle altre tracce. Baseline STD-09/4: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 53 moduli revisionati, 8 modificati (2.732 righe finali, massimo 95 per file). Eliminati quattro cast con narrowing, tipo di tupla esplicito e tipi già esistenti; i due cast residui sono motivati localmente per il contesto dinamico e il riconoscimento strutturale del foglio. Rimossi i ternari annidati, convertite in switch le tre catene condizionali di quattro rami nella registrazione/rimozione degli indici e dei riferimenti senza cambiare precedenza, truthiness o ordine delle guardie. Resi più descrittivi i nomi dei delta di spostamento e della tabella contenente la cella. Nessuna modifica a cache, allocazioni, firme pubbliche, barrel, test, configurazioni o file delle altre tracce; nessuna nuova eccezione né voce changelog.
+  - Evidenza AST (TypeScript, 53 moduli): `AnyKeyword` 0 → 0, `AsExpression` 6 → 2 (entrambi motivati), condizionali annidati 3 → 0, alias di oggetto 0 → 0, catene if/else oltre tre rami 3 → 0.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: completare STD-09 sui 71 moduli residui del calc (lexer/parser/AST/API, nomi e lingua; 4.477 righe incluse le due tabelle dati B7), poi pivot e radice A–N. Nessuna richiesta nuova al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 4 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 5 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -550,7 +565,8 @@ Rilevazione AST dopo la tranche 4 sui sorgenti TypeScript tracciati del perimetr
 | calc/functions (condivise, database, dinamiche, ingegneria, logica, ricerca e add-on) | 75 | 3868 | 0 | 8 | 0 | 0 | revisionato (tranche 3; cast motivati) |
 | calc/functions (table-internal) | 12 | 539 | 0 | 3 | 0 | 0 | revisionato (tranche 4; cast motivati) |
 | calc (valutazione, coercizione, valori e structured) | 52 | 2328 | 0 | 23 | 0 | 0 | revisionato (tranche 4; cast motivati) |
-| calc (escluse functions e moduli già revisionati) | 124 | 7181 | 0 | 52 | 12 | 0 | da fare |
+| calc (motore, dipendenze, introspezione) | 53 | 2732 | 0 | 2 | 0 | 0 | revisionato (tranche 5; cast motivati) |
+| calc (escluse functions e moduli già revisionati) | 71 | 4477 | 0 | 46 | 9 | 0 | da fare |
 | pivot | 174 | 7507 | 0 | 206 | 42 | 2 | da fare |
 | radice A–N | 303 | 13820 | 0 | 329 | 82 | 5 | da fare |
 

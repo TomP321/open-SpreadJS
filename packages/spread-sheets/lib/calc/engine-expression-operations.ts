@@ -37,8 +37,10 @@ export const engineExpressionOperationsMethods: EngineExpressionOperationsMethod
   },
 
   resolveContextSheet(context: Worksheet | object): Worksheet | undefined {
-    if (context && typeof (context as Worksheet).getRowCount === 'function') return context as Worksheet;
+    // The context may be a worksheet-like object or a descriptor with dynamic keys.
     const record = context as Record<string, unknown>;
+    // Preserve the structural worksheet check (rather than imposing instanceof).
+    if (context && typeof record.getRowCount === 'function') return context as Worksheet;
     const name = record.sheetName ?? record.name;
     if (typeof name === 'string') return this.sheetFromName(name);
     return this.workbook.sheets[0];
