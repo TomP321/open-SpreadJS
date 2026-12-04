@@ -19,7 +19,7 @@ export function functionMenuItems(command: string, category: string): NonNullabl
 }
 
 export function moreFunctionMenuItems(
-  designer: DesignerApi, popupStyle: CSSProperties, openCategory: (category: string) => void,
+  designer: DesignerApi, popupStyle: CSSProperties, onOpenCategory: (category: string) => void,
 ): NonNullable<MenuProps['items']> {
   return moreFunctionCategories.map((entry) => {
     const label = resource(designer, entry.label);
@@ -29,7 +29,7 @@ export function moreFunctionMenuItems(
       'data-command': 'ribbon.moreFunctions',
       'data-value': entry.category,
       popupStyle,
-      onTitleClick: () => openCategory(entry.category),
+      onTitleClick: () => onOpenCategory(entry.category),
       children: functionMenuItems('moreFunctions', entry.category),
     };
   });

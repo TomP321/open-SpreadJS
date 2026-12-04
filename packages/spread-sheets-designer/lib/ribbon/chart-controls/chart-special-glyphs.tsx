@@ -16,9 +16,9 @@ export const stockMark = (x: number, high: number, low: number, close: number, o
 /* Radar geometry: pentagon web + data polygon. */
 export const RADAR_POINTS = (radii: number[]) => {
   const cx = 16.5, cy = 17;
-  return radii.map((r, i) => {
-    const a = (-90 + i * 72) * Math.PI / 180;
-    return [+(cx + r * Math.cos(a)).toFixed(2), +(cy + r * Math.sin(a)).toFixed(2)] as [number, number];
+  return radii.map((radius, index): [number, number] => {
+    const angle = (-90 + index * 72) * Math.PI / 180;
+    return [+(cx + radius * Math.cos(angle)).toFixed(2), +(cy + radius * Math.sin(angle)).toFixed(2)];
   });
 };
 export const radarWeb = <>

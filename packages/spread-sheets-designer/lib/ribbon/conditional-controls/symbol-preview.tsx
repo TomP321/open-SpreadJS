@@ -11,40 +11,39 @@ export function symbolPreview(id: string): React.ReactNode {
             {circled && (
               <circle cx={8 + i * 12} cy={6} r={4.8} fill={c} stroke="none" />
             )}
-            {i === 0 ? (
-              <path
-                d={`M${5 + i * 12} 6l2 2.4 3.4-4.4`}
-                fill="none"
-                stroke={circled ? "#ffffff" : c}
-                strokeWidth={1.6}
-              />
-            ) : i === 1 ? (
-              <>
-                <rect
-                  x={7 + i * 12}
-                  y={2.4}
-                  width={1.9}
-                  height={5}
-                  fill={circled ? "#ffffff" : c}
-                />
-                <rect
-                  x={7 + i * 12}
-                  y={8.6}
-                  width={1.9}
-                  height={1.9}
-                  fill={circled ? "#ffffff" : c}
-                />
-              </>
-            ) : (
-              <path
-                d={`M${5.5 + i * 12} 3.5l5 5m0-5l-5 5`}
-                stroke={circled ? "#ffffff" : c}
-                strokeWidth={1.6}
-                fill="none"
-              />
-            )}
+            {renderSymbol(i, circled ? "#ffffff" : c)}
           </g>
         ))}
       </>
     );
+}
+
+function renderSymbol(index: number, color: string): React.ReactNode {
+  switch (index) {
+    case 0:
+      return (
+        <path
+          d={`M${5 + index * 12} 6l2 2.4 3.4-4.4`}
+          fill="none"
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      );
+    case 1:
+      return (
+        <>
+          <rect x={7 + index * 12} y={2.4} width={1.9} height={5} fill={color} />
+          <rect x={7 + index * 12} y={8.6} width={1.9} height={1.9} fill={color} />
+        </>
+      );
+    default:
+      return (
+        <path
+          d={`M${5.5 + index * 12} 3.5l5 5m0-5l-5 5`}
+          stroke={color}
+          strokeWidth={1.6}
+          fill="none"
+        />
+      );
+  }
 }

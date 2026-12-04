@@ -38,7 +38,9 @@ function tokenName(token: string): string {
   const tint = Number(tinted?.[2] ?? 0);
   const accent = /^accent (\d)$/.exec(base);
   const name = accent ? ACCENT_NAMES[Number(accent[1]) - 1] : 'Gray';
-  return tint < 0 ? `Dark ${name}` : tint > 0 ? `Light ${name}` : name;
+  if (tint < 0) return `Dark ${name}`;
+  if (tint > 0) return `Light ${name}`;
+  return name;
 }
 
 /** Second tooltip line of a Change Colors row: the names of its six bands. */

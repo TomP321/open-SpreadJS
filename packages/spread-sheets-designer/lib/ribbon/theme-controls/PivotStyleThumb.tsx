@@ -49,7 +49,8 @@ export interface PivotStyleThumbProps {
 }
 
 export const PivotStyleThumb: React.FC<PivotStyleThumbProps> = ({ json, scheme }) => {
-  // Theme JSON uses dynamic keys for the style slots.
+  // Theme JSON is typed as unknown by slot; the pivot serializer supplies style objects.
+  // Preserve the existing nullish fallback and property access for sparse slots.
   const slot = (name: string): Record<string, unknown> => (json[name] ?? {}) as Record<string, unknown>;
   const header = pivotColor(slot('headerRowStyle').backColor, scheme);
   const firstColumn = pivotColor(slot('firstColumnStyle').backColor, scheme);

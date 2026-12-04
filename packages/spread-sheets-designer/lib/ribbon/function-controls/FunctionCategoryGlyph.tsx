@@ -8,7 +8,7 @@ interface FunctionCategoryGlyphProps {
 /** Original vector artwork for the category, with its dimensions and colors inherited from the consumer. */
 export const FunctionCategoryGlyph: FC<FunctionCategoryGlyphProps> = ({ category }) => {
   const { token } = theme.useToken();
-  const frame = { width: token.fontSizeLG, height: token.fontSizeLG, viewBox: '0 0 18 18', 'aria-hidden': true } as const;
+  const frame = { width: token.fontSizeLG, height: token.fontSizeLG, viewBox: '0 0 18 18', 'aria-hidden': true };
   switch (category) {
     case 'Statistical':
       return (

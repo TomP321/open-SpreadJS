@@ -27,7 +27,7 @@ export const PivotStyleGalleryMenu: FC = () => {
   });
   const customs = customPivotThemeTiles(designer);
   const [tileMenu, setTileMenu] = useState<PivotTileContext | null>(null);
-  const pick = (value: string): void => {
+  const handlePick = (value: string): void => {
     designer.openMenu = null;
     if (!pivot) return;
     designer.executeSpecial('pivotTableStyle', value);
@@ -38,7 +38,7 @@ export const PivotStyleGalleryMenu: FC = () => {
     event.stopPropagation();
     setTileMenu({ name, builtIn, x: event.clientX, y: event.clientY });
   };
-  const runCommand = (command: string): void => {
+  const handleCommand = (command: string): void => {
     designer.openMenu = null;
     designer.executeSpecial(command, null);
     designer.invalidate();
@@ -51,7 +51,7 @@ export const PivotStyleGalleryMenu: FC = () => {
           <Flex wrap="wrap" gap={token.paddingXXS}>
             {customs.map((item) => (
               <PivotStyleTile key={item.name} value={item.name} display={item.name} builtIn={false}
-                selected={item.name.toLowerCase() === String(current).toLowerCase()} onPick={pick} onContext={handleContext}>
+                selected={item.name.toLowerCase() === String(current).toLowerCase()} onPick={handlePick} onContext={handleContext}>
                 <TablePreview theme={{ ...item.theme }} width={61} height={49} />
               </PivotStyleTile>
             ))}
@@ -66,7 +66,7 @@ export const PivotStyleGalleryMenu: FC = () => {
               <PivotStyleTile key={key} value={key} builtIn
                 selected={(key === 'light0' ? 'None' : holder[key]!.name()).toLowerCase() === String(current).toLowerCase()}
                 display={key === 'light0' ? resource(designer, '${res.settings.none}') || 'None' : holder[key]!.name()}
-                onPick={pick} onContext={handleContext}>
+                onPick={handlePick} onContext={handleContext}>
                 <PivotStyleThumb json={holder[key]!.toJSON()} scheme={scheme} />
               </PivotStyleTile>
             ))}
@@ -74,9 +74,9 @@ export const PivotStyleGalleryMenu: FC = () => {
         </Flex>
       ))}
       <Divider style={{ margin: 0 }} />
-      <Button type="text" role="menuitem" onClick={() => runCommand('newPivotTableStyle')}>{resource(designer, '${res.ribbon.commands.newPivotTableStyleText}') || 'New Pivot Table Style...'}</Button>
-      <Button type="text" role="menuitem" onClick={() => runCommand('clearPivotTableStyle')}>{resource(designer, '${res.ribbon.commands.clearPivotTableStyle}') || 'Clear'}</Button>
-      {tileMenu && <PivotTileContextMenu target={tileMenu} onPick={pick} onClose={() => setTileMenu(null)} />}
+      <Button type="text" role="menuitem" onClick={() => handleCommand('newPivotTableStyle')}>{resource(designer, '${res.ribbon.commands.newPivotTableStyleText}') || 'New Pivot Table Style...'}</Button>
+      <Button type="text" role="menuitem" onClick={() => handleCommand('clearPivotTableStyle')}>{resource(designer, '${res.ribbon.commands.clearPivotTableStyle}') || 'Clear'}</Button>
+      {tileMenu && <PivotTileContextMenu target={tileMenu} onPick={handlePick} onClose={() => setTileMenu(null)} />}
     </Flex>
   );
 };

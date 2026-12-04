@@ -7,7 +7,7 @@ import { ChartStyleThumb } from './ChartStyleThumb.tsx';
 
 export const ChartStyleGallery: FC = () => {
   const designer = useDesigner();
-  const pick = (value: number): void => {
+  const handlePick = (value: number): void => {
     designer.executeCommand('chartStyle', 'chartStyle', value);
     designer.openMenu = null;
     designer.invalidate();
@@ -16,7 +16,7 @@ export const ChartStyleGallery: FC = () => {
     <Flex wrap="wrap">
       {chartStylePresets.map((preset, index) => (
         <ChartGalleryTile key={index} role="option" label={`style${index + 1}`}
-          data-command="ribbon.chartStyle" data-value={`style${index}`} onClick={() => pick(index + 1)}>
+          data-command="ribbon.chartStyle" data-value={`style${index}`} onClick={() => handlePick(index + 1)}>
           <ChartStyleThumb preset={preset} />
         </ChartGalleryTile>
       ))}

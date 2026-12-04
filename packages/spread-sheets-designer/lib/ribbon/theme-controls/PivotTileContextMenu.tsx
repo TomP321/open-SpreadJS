@@ -24,11 +24,11 @@ export const PivotTileContextMenu: FC<PivotTileContextMenuProps> = ({ target, on
     unsubscribe.current?.();
     unsubscribe.current = null;
     if (!element) return;
-    const close = (event: MouseEvent): void => {
+    const handleOutsideClick = (event: MouseEvent): void => {
       if (event.target instanceof Node && !element.contains(event.target)) onClose();
     };
-    document.addEventListener('mousedown', close, true);
-    unsubscribe.current = () => document.removeEventListener('mousedown', close, true);
+    document.addEventListener('mousedown', handleOutsideClick, true);
+    unsubscribe.current = () => document.removeEventListener('mousedown', handleOutsideClick, true);
   }, [onClose]);
   const actions = [
     { key: 'apply', label: resource(designer, '${res.apply}') || 'Apply', run: () => onPick(target.name) },

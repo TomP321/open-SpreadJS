@@ -59,3 +59,6 @@
 
 - STD-09 — `ribbon/colors.ts`: cast di un valore tema dinamico verso la forma strutturale opzionale RGB/getColor (API tema eterogenea); controlli interni sui tipi di tutti i membri utilizzati, fallback invariato anche per valori non conformi.
 - STD-09 — `ribbon/shell/useRibbonPopupRef.ts`: cast EventTarget a HTMLElement per la firma esistente di dismissRibbonMenu; il pointer target nel Designer è un elemento DOM (anche SVG) e l'helper usa soltanto closest/contains. Non restringere con instanceof HTMLElement, che escluderebbe le icone SVG e altererebbe la chiusura dei menu.
+
+- STD-09 — `ribbon/theme-controls/ThemeGalleryMenu.tsx`: tre cast doppi (via unknown) necessari per enumerare le statiche Themes, ThemeColors e ThemeFonts per nome display; i tipi pubblici sono classi senza firma di indice per i registri dinamici di istanze. Conservati Object.entries, ordine e insieme di voci, con commenti puntuali.
+- STD-09 — `ribbon/theme-controls/PivotStyleThumb.tsx`: cast degli slot dinamici di JSON da unknown a record; la serializzazione delle style pivot produce oggetti con campi dinamici, mantenendo il fallback nullish e la lettura delle proprietà anche negli slot sparsi.

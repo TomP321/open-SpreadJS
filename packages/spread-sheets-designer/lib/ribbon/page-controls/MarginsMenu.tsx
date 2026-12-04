@@ -14,7 +14,8 @@ export const MarginsMenu: FC = () => {
   const [hovered, setHovered] = useState(-1);
   const sheet = designer.getWorkbook().getActiveSheet();
   const presetName = currentMarginPreset(sheet);
-  const presets = (['Normal', 'Wide', 'Narrow'] as const).map(name => ({
+  const presetNames: (keyof typeof MARGIN_PRESETS)[] = ['Normal', 'Wide', 'Narrow'];
+  const presets = presetNames.map(name => ({
     name, command: name, values: MARGIN_PRESETS[name],
   }));
   const effective = printInfoInternals(printInfoOf(sheet))._marginEffective();

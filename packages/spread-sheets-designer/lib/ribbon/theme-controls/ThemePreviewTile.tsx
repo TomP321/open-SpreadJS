@@ -12,7 +12,8 @@ export interface ThemePreviewTileProps {
 /** Preview colors and fonts are workbook data, not UI theme tokens. */
 export const ThemePreviewTile: FC<ThemePreviewTileProps> = ({ name, colors, font, onPick }) => {
   const { token } = theme.useToken();
-  const swatches = colors && (['Background 1', 'Text 1', 'Background 2', 'Text 2', 'Accent 1', 'Accent 2', 'Accent 3', 'Accent 4', 'Accent 5', 'Accent 6'] as const).map((slot) => colors.getColor(slot));
+  const colorSlots = ['Background 1', 'Text 1', 'Background 2', 'Text 2', 'Accent 1', 'Accent 2', 'Accent 3', 'Accent 4', 'Accent 5', 'Accent 6'];
+  const swatches = colors && colorSlots.map((slot) => colors.getColor(slot));
   return (
     <Button type="text" size="small" block role="menuitem" title={name} aria-label={name}
       data-value={name} onClick={() => onPick(name)}

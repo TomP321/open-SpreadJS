@@ -28,6 +28,7 @@ export const BuiltInCellStyleTile: FC<BuiltInCellStyleTileProps> = ({ style }) =
     fontFamily: value.fontFamily ? `${String(value.fontFamily)}, 'Segoe UI', sans-serif` : undefined,
     ...style.previewCss,
   };
+  const previewText = style.kind !== 'cellType' && style.preview ? label(style.preview) : 'Aa';
   return (
     <CellStyleTile label={label(style.display ?? style.name)} value={style.value ?? style.name}>
       {style.kind === 'cellType' ? (
@@ -36,7 +37,7 @@ export const BuiltInCellStyleTile: FC<BuiltInCellStyleTileProps> = ({ style }) =
           <Typography.Text ellipsis>{label(style.name)}</Typography.Text>
         </Flex>
       ) : (
-        <CellStylePreview text={style.preview ? label(style.preview) : 'Aa'} preview={preview}
+        <CellStylePreview text={previewText} preview={preview}
           plain={style.plain || !!style.previewCss} />
       )}
     </CellStyleTile>

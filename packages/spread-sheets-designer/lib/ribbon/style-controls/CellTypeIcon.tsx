@@ -7,7 +7,7 @@ import { cellTypeControlGlyph } from './cell-type-control-glyph.tsx';
 interface CellTypeIconProps { name: string }
 
 export const CellTypeIcon: FC<CellTypeIconProps> = ({ name }) => {
-  const stroke = { stroke: "#5b5b5b", strokeWidth: 1, fill: "none" } as const;
+  const stroke = { stroke: "#5b5b5b", strokeWidth: 1, fill: "none" };
   const body = cellTypeValueGlyph(name, stroke) ?? cellTypeControlGlyph(name, stroke);
   return (
     <svg

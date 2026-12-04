@@ -13,28 +13,6 @@ import { boxPreview } from './box-preview.tsx';
 interface IconSetPreviewProps { id: string }
 
 export const IconSetPreview: React.FC<IconSetPreviewProps> = ({ id }) => {
-  let body: React.ReactNode = null;
-  if (id.includes("Arrows")) {
-    body = arrowPreview(id);
-  } else if (id === "iconSet3Triangles") {
-    body = trianglePreview();
-  } else if (id.includes("TrafficLights") || id === "iconSetFourRedToBlack") {
-    body = trafficLightPreview(id);
-  } else if (id === "iconSetThreeSigns") {
-    body = signPreview();
-  } else if (id.includes("Symbols")) {
-    body = symbolPreview(id);
-  } else if (id === "iconSetThreeFlags") {
-    body = flagPreview();
-  } else if (id === "iconSetThreeStars") {
-    body = starPreview();
-  } else if (id.includes("Ratings")) {
-    body = ratingPreview(id);
-  } else if (id === "iconSetFiveQuarters") {
-    body = quarterPreview();
-  } else if (id === "iconSetFiveBoxes") {
-    body = boxPreview();
-  }
   return (
     <svg
       className="sd-cf-iconset-preview"
@@ -43,7 +21,23 @@ export const IconSetPreview: React.FC<IconSetPreviewProps> = ({ id }) => {
       height={22}
       aria-hidden="true"
     >
-      {body}
+      {renderIconSet(id)}
     </svg>
   );
 };
+
+function renderIconSet(id: string): React.ReactNode {
+  switch (true) {
+    case id.includes("Arrows"): return arrowPreview(id);
+    case id === "iconSet3Triangles": return trianglePreview();
+    case id.includes("TrafficLights") || id === "iconSetFourRedToBlack": return trafficLightPreview(id);
+    case id === "iconSetThreeSigns": return signPreview();
+    case id.includes("Symbols"): return symbolPreview(id);
+    case id === "iconSetThreeFlags": return flagPreview();
+    case id === "iconSetThreeStars": return starPreview();
+    case id.includes("Ratings"): return ratingPreview(id);
+    case id === "iconSetFiveQuarters": return quarterPreview();
+    case id === "iconSetFiveBoxes": return boxPreview();
+    default: return null;
+  }
+}

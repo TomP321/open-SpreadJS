@@ -16,7 +16,7 @@ import { paintCanvas } from "../../dialogs/DataDialogs.tsx";
 import { MARGIN_CANVAS_W, MARGIN_CARD_H, marginCardGeometry } from "./margins-geometry.ts";
 export { MARGIN_CANVAS_W, MARGIN_CANVAS_H, MARGIN_CARD_H, marginCardGeometry } from "./margins-geometry.ts";
 
-type MarginPalette = { bg: string; hover: string; selFill: string; selLine: string; sep: string; frame: string; page: string; ink: string; rule: string };
+interface MarginPalette { bg: string; hover: string; selFill: string; selLine: string; sep: string; frame: string; page: string; ink: string; rule: string }
 
 export function paintMarginsCards(
   canvas: HTMLCanvasElement,

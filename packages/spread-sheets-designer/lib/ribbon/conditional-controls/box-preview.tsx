@@ -2,6 +2,7 @@ import type React from 'react';
 import { ICONSET_TONE } from './iconset-tone.ts';
 
 export function boxPreview(): React.ReactNode {
+    const colors = [ICONSET_TONE.blue, ICONSET_TONE.blue, ICONSET_TONE.blue, "#dfe6ee", "#f4f6f8"];
     return (
       <>
         {Array.from({ length: 5 }, (_, i) => (
@@ -11,7 +12,7 @@ export function boxPreview(): React.ReactNode {
             y={2}
             width={8}
             height={8}
-            fill={i < 3 ? ICONSET_TONE.blue : i === 3 ? "#dfe6ee" : "#f4f6f8"}
+            fill={colors[i]}
             stroke="#8f8f8f"
             strokeWidth={1}
           />

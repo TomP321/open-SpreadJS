@@ -8,7 +8,7 @@ import { QuickLayoutThumb } from './QuickLayoutThumb.tsx';
 
 export const QuickLayoutGallery: FC = () => {
   const designer = useDesigner();
-  const pick = (value: number): void => {
+  const handlePick = (value: number): void => {
     designer.executeCommand('quickLayout', 'quickLayoutListContent', value);
     designer.openMenu = null;
     designer.invalidate();
@@ -18,7 +18,7 @@ export const QuickLayoutGallery: FC = () => {
       {quickLayoutPresets.map((preset, index) => (
         <ChartGalleryTile key={index} role="option" label={`Layout${index + 1}`}
           hint={quickLayoutTooltips[index]} data-command="ribbon.quickLayoutListContent"
-          data-value={`layout${index + 1}`} onClick={() => pick(index + 1)}>
+          data-value={`layout${index + 1}`} onClick={() => handlePick(index + 1)}>
           <QuickLayoutThumb preset={preset} />
         </ChartGalleryTile>
       ))}

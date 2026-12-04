@@ -14,20 +14,11 @@ export function arrowPreview(id: string): React.ReactNode {
     color: string,
     dir: "u" | "r" | "d" | "ur" | "dr",
   ): React.ReactElement => {
-    const d =
-      dir === "u"
-        ? `M${x} 10.5V2.5m-2.4 2.6L${x} 1.2l2.4 3.9`
-        : dir === "d"
-          ? `M${x} 1.5v8m-2.4-2.6L${x} 10.8l2.4-3.9`
-          : dir === "r"
-            ? `M${x - 4} 6h8m-2.6-2.4L${x + 4.2} 6l-3.8 2.4`
-            : dir === "ur"
-              ? `M${x - 3} 9L${x + 3} 3m0 0h-3m3 0v3`
-              : `M${x - 3} 3l6 6m0 0v-3m0 3h-3`;
+    const path = arrowPath(x, dir);
     return (
       <path
         key={x}
-        d={d}
+        d={path}
         fill="none"
         stroke={color}
         strokeWidth={2}
@@ -37,14 +28,28 @@ export function arrowPreview(id: string): React.ReactNode {
     );
   };
     const colored = id.includes("Colored");
-    const n = id.includes("Five") ? 5 : id.includes("Four") ? 4 : 3;
+    let count = 3;
+    if (id.includes("Five")) count = 5;
+    else if (id.includes("Four")) count = 4;
     // Official: greens at the top, golds in the middle, deep red last; grays are one dark grey.
-    const cols = colored
-      ? n === 3
-        ? [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.red]
-        : n === 4
-          ? [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.red]
-          : [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.red]
-      : Array(n).fill(ICONSET_TONE.gray);
-    return <>{DIRS[n].map((dir, i) => arrow((n === 5 ? 4 : 6) + i * 10, cols[i], dir))}</>;
+    const colors = colored ? coloredArrowPalette(count) : Array<string>(count).fill(ICONSET_TONE.gray);
+    return <>{DIRS[count].map((direction, index) => arrow((count === 5 ? 4 : 6) + index * 10, colors[index], direction))}</>;
+}
+
+function arrowPath(x: number, direction: "u" | "r" | "d" | "ur" | "dr"): string {
+  switch (direction) {
+    case "u": return `M${x} 10.5V2.5m-2.4 2.6L${x} 1.2l2.4 3.9`;
+    case "d": return `M${x} 1.5v8m-2.4-2.6L${x} 10.8l2.4-3.9`;
+    case "r": return `M${x - 4} 6h8m-2.6-2.4L${x + 4.2} 6l-3.8 2.4`;
+    case "ur": return `M${x - 3} 9L${x + 3} 3m0 0h-3m3 0v3`;
+    default: return `M${x - 3} 3l6 6m0 0v-3m0 3h-3`;
+  }
+}
+
+function coloredArrowPalette(count: number): string[] {
+  switch (count) {
+    case 3: return [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.red];
+    case 4: return [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.red];
+    default: return [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.gold, ICONSET_TONE.red];
+  }
 }

@@ -13,7 +13,7 @@ export const ThemeGalleryMenu: FC<ThemeGalleryMenuProps> = ({ command }) => {
   const designer = useDesigner();
   const sheets = designer.gc.Spread.Sheets;
   const { token } = theme.useToken();
-  const pick = (name: string): void => {
+  const handlePick = (name: string): void => {
     designer.openMenu = null;
     if (command === 'ThemeSetting') designer.applyWorkbookTheme(name);
     else if (command === 'ThemeColors') designer.applyThemeColors(name);
@@ -21,30 +21,31 @@ export const ThemeGalleryMenu: FC<ThemeGalleryMenuProps> = ({ command }) => {
     designer.invalidate();
   };
   if (command === 'ThemeSetting') {
-    // The public statics are indexed by display name but typed as classes.
+    // The public statics are typed as classes, but their enumerable values are theme instances;
+    // the display-name index signature is absent from the API type.
     const themes = sheets.Themes as unknown as Record<string, GC.Spread.Sheets.Theme>;
     return (
       <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeSetting}') || 'Themes'} gap={token.paddingXXS}>
         {Object.entries(themes).map(([name, workbookTheme]) => (
-          <ThemePreviewTile key={name} name={name} colors={workbookTheme.colors()} font={workbookTheme.font()} onPick={pick} />
+          <ThemePreviewTile key={name} name={name} colors={workbookTheme.colors()} font={workbookTheme.font()} onPick={handlePick} />
         ))}
       </Flex>
     );
   }
   if (command === 'ThemeColors') {
-    // Same named static registry, for color schemes.
+    // The class type omits the display-name index signature for enumerable ColorScheme instances.
     const colors = sheets.ThemeColors as unknown as Record<string, GC.Spread.Sheets.ColorScheme>;
     return (
       <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeColors}') || 'Theme Colors'} gap={token.paddingXXS}>
-        {Object.entries(colors).map(([name, scheme]) => <ThemePreviewTile key={name} name={name} colors={scheme} onPick={pick} />)}
+        {Object.entries(colors).map(([name, scheme]) => <ThemePreviewTile key={name} name={name} colors={scheme} onPick={handlePick} />)}
       </Flex>
     );
   }
-  // Same named static registry, for font schemes.
+  // The class type omits the display-name index signature for enumerable ThemeFont instances.
   const fonts = sheets.ThemeFonts as unknown as Record<string, GC.Spread.Sheets.ThemeFont>;
   return (
     <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeFonts}') || 'Theme Fonts'} gap={token.paddingXXS}>
-      {Object.entries(fonts).map(([name, font]) => <ThemePreviewTile key={name} name={name} font={font} onPick={pick} />)}
+      {Object.entries(fonts).map(([name, font]) => <ThemePreviewTile key={name} name={name} font={font} onPick={handlePick} />)}
     </Flex>
   );
 };
