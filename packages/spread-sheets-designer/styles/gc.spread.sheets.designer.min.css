@@ -2082,44 +2082,23 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="customSortDialogTemplate"] .gc-dialog-footer { flex-basis: 56px; padding-bottom: 7px; }
 .gc-designer-dialog[data-template="customSortDialogTemplate"] .gc-dialog-button { width: 80px; height: 30px; border-radius: 4px; }
 .gc-custom-sort-dialog { display: flex; flex-direction: column; height: 100%; }
-.gc-custom-sort-toolbar { display: flex; align-items: center; gap: 0; height: 36px; flex: 0 0 36px; }
+.gc-custom-sort-toolbar { flex: 0 0 auto; }
 .gc-image-button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border: 1px solid #d1d1d1; background: #fff; font-size: 12px; cursor: default; user-select: none; box-sizing: border-box; }
 .gc-image-button:hover { background: #f5f5f5; }
 .gc-image-button.disable { color: #a6a6a6; pointer-events: none; border-color: #e5e5e5; }
 .gc-image-button.icon-only { padding: 0 5px; min-width: 28px; justify-content: center; }
 .gc-image-button svg { flex: 0 0 auto; color: #217346; }
-.gc-custom-sort-toolbar .gc-image-button + .gc-image-button { margin-left: 0; /* TASK 148: the trial gap between Sort toolbar buttons is the flex gap 5px alone (measured x 14,106.4,212.1,311.1,344.1,377.1). */ }
 .gc-custom-sort-header-spacer { flex: 1 1 auto; }
 .gc-custom-sort-headers { flex: 0 0 auto; }
-.gc-custom-sort-list { flex: 1 1 auto; border-top: 1px solid #d1d1d1; overflow-y: auto; margin-top: 5px; }
-.gc-custom-sort-row { display: grid; grid-template-columns: 281fr 231fr 231fr; align-items: center; min-height: 30px; border-bottom: 1px solid #efefef; font-size: 12px; }
-.gc-custom-sort-row.selected { background: #3273c3; }
-.gc-custom-sort-row.selected .gc-custom-sort-label { color: #fff; }
-.gc-custom-sort-row.gc-custom-sort-head { min-height: 21px; background: #fff; border-bottom: 1px solid #d1d1d1; font-size: 12px; color: #242424; }
-.gc-custom-sort-head span { text-align: left; padding-left: 10px; font-weight: 400; }
-.gc-custom-sort-by { display: flex; align-items: center; gap: 6px; padding-left: 8px; }
-.gc-custom-sort-label { width: 62px; flex: 0 0 auto; }
-.gc-custom-sort-row .gc-dialog-select { height: 24px; }
-.gc-custom-sort-row .gc-sort-column { width: 180px; }
-.gc-custom-sort-row .gc-sort-on { width: 210px; margin-left: 5px; }
-.gc-custom-sort-row .gc-sort-order { width: 207px; margin-left: 5px; }
-.gc-sort-color-order { display: flex; align-items: center; margin-left: 5px; }
-.gc-sort-color-order .gc-sort-color { width: 120px; }
-.gc-sort-color-order .gc-sort-order { width: 82px; }
-.gc-sort-options-overlay { position: fixed; inset: 0; z-index: 11001; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .12); }
-.gc-sort-options-dialog { background: #fff; width: 260px; box-shadow: 0 0 6px rgba(0, 0, 0, .2); display: flex; flex-direction: column; }
-.gc-sort-options-dialog .gc-dialog-footer { flex-basis: 46px; }
+.gc-custom-sort-list { flex: 1 1 auto; overflow-y: auto; margin-top: 5px; }
 
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] { width: 508px; height: 301px; min-height: 301px; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-button { width: 80px; height: 30px; border-radius: 4px; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-button + .gc-dialog-button { width: 82px; }
 .gc-remove-duplicates { display: flex; flex-direction: column; }
 .gc-rd-note { margin-bottom: 4px; }
-.gc-rd-buttons { align-items: center; height: 28px; /* TASK 148: the trial row is a 28px pill (26px buttons + border), buttons land at y=70. */ }
-.gc-rd-buttons .gc-image-button svg { color: #444; }
 .gc-rd-header-spacer { flex: 1 1 auto; }
 .gc-rd-list { border: 1px solid #d1d1d1; width: 320px; height: 128px; overflow-y: auto; box-sizing: border-box; padding: 8px 0 8px 10px; display: flex; flex-direction: column; }
-.gc-rd-item { height: 20px; min-height: 20px; gap: 8px; }
 
 .gc-designer-dialog[data-template="textToColumnDialogWizardStep1Template"] { width: 548px; height: 525px; min-height: 525px; }
 .gc-text-to-columns { display: flex; flex-direction: column; height: 100%; }
@@ -2131,13 +2110,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-t2c-line { display: flex; gap: 8px; padding: 0 6px; line-height: 16px; }
 .gc-t2c-line-number { width: 14px; text-align: right; color: #242424; }
 .gc-t2c-columns { display: flex; gap: 24px; margin-top: 6px; }
-.gc-t2c-delimiters { display: grid; grid-template-columns: auto auto; grid-auto-flow: column; grid-template-rows: repeat(5, 20px); gap: 0 18px; align-content: start; min-width: 100px; }
-.gc-t2c-delimiters .gc-dialog-checkbox { min-height: 20px; height: 20px; gap: 6px; }
-.gc-t2c-other { width: 34px; height: 20px; margin-left: 4px; padding: 0 2px; } /* TASK 108: the trial puts the Other box on the OTHER row (row 5), not at the grid's auto-flow head */
+.gc-t2c-delimiters { display: grid; grid-template-columns: auto auto; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 0 8px; align-content: start; min-width: 100px; }
+.gc-t2c-other { width: 3em; }
 .gc-t2c-delimiters .gc-t2c-other { grid-column: 2; grid-row: 5; }
 .gc-t2c-qualifier { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 .gc-t2c-qualifier-row { display: flex; align-items: center; gap: 8px; }
-.gc-t2c-qualifier-combo { width: 60px; }
+.gc-t2c-qualifier-combo { min-width: 7em; }
 .gc-t2c-preview-group { margin: 12px 0 8px; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 130px; }
 .gc-t2c-grid { border-top: 1px solid #e1e1e1; font-family: Calibri, sans-serif; font-size: 12px; }
 .gc-t2c-grid-row { display: flex; }
@@ -2152,16 +2130,14 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-t2c-fixed-line { margin: 0; font: inherit; line-height: 17px; padding-left: 8px; white-space: pre; }
 .gc-t2c-format { margin: 6px 0; display: flex; flex-direction: column; gap: 2px; }
 .gc-t2c-date-row { display: flex; align-items: center; gap: 8px; }
-.gc-t2c-date-type { width: 54px; }
-.gc-t2c-format-help { position: absolute; left: 250px; top: 30px; width: 250px; font-size: 12px; line-height: 15px; }
-.gc-t2c-format { position: relative; }
+.gc-t2c-date-type { min-width: 7em; }
+.gc-t2c-format-help { overflow-wrap: anywhere; }
 .gc-t2c-advanced { width: 80px; margin-top: 10px; }
 .gc-t2c-advanced-panel { display: flex; gap: 16px; padding: 6px 8px; border: 1px solid #e1e1e1; margin: 4px 0; }
-.gc-t2c-advanced-field { gap: 6px; }
-.gc-t2c-advanced-field .gc-dialog-input { width: 34px; }
+.gc-t2c-advanced-field { display: flex; align-items: center; gap: 6px; }
+.gc-t2c-advanced-field input { width: 3em; }
 .gc-t2c-destination-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .gc-t2c-destination { width: 320px; }
-.gc-t2c-destination-glyph { width: 20px; height: 18px; border: 1px solid #b3b3b3; background: linear-gradient(135deg, #dbe7f4 60%, #217346 60%); cursor: pointer; }
 .gc-t2c-footer { flex: 0 0 46px; }
 .gc-t2c-footer .gc-dialog-button { width: 82px; height: 30px; border-radius: 4px; }
 .gc-t2c-footer .gc-dialog-button.disable { color: #a6a6a6; }
@@ -2176,23 +2152,15 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-button:nth-child(3) { width: 82px; }
 .gc-subtotal-dialog { display: flex; flex-direction: column; height: 100%; }
 .gc-subtotal-dialog .gc-dialog-label { padding: 2px 0; }
-.gc-subtotal-dialog .gc-dialog-select { width: 100%; height: 24px; margin-bottom: 4px; }
+.gc-subtotal-dialog :is(.gc-subtotal-group, .gc-subtotal-function) { width: 100%; margin-bottom: 4px; }
 .gc-subtotal-columns { height: 100px; border: 0; display: flex; flex-direction: column; gap: 0; overflow-y: auto; }
-.gc-subtotal-columns .gc-dialog-checkbox { height: 22px; min-height: 22px; }
-.gc-subtotal-dialog > .gc-dialog-checkbox { min-height: 20px; }
-.gc-subtotal-dialog > .gc-dialog-checkbox:nth-last-of-type(3) { margin-top: auto; }
 
 .gc-dv-highlight { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; }
 .gc-dv-row { align-items: center; gap: 0; }
 .gc-dv-row > .gc-dialog-text { width: 100px; padding: 0; }
-.gc-dv-row .gc-dialog-select { width: 150px; height: 24px; }
+.gc-dv-row :is(.gc-dv-highlight-type, .gc-dv-highlight-position) { min-width: 12em; }
 .gc-dv-row .gc-dialog-color input[type="color"] { width: 150px; height: 23px; }
 .gc-dv-select-icon { width: 150px; }
-.gc-dv-icon-overlay { position: fixed; inset: 0; z-index: 11001; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .12); }
-.gc-dv-icon-dialog { background: #fff; width: 320px; box-shadow: 0 0 6px rgba(0, 0, 0, .2); display: flex; flex-direction: column; }
-.gc-dv-icon-grid { display: grid; grid-template-columns: repeat(4, 56px); gap: 6px; padding: 14px; justify-content: center; }
-.gc-dv-icon-item { width: 52px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; cursor: pointer; }
-.gc-dv-icon-item:hover { border-color: #217346; }
 
 /* Format Cells: Padding / Cell Button / Decoration / Mask tabs (task 62), geometry from the trial. */
 .gc-format-buttons-layout, .gc-format-padding-layout, .gc-format-decoration-layout, .gc-format-mask-layout { position: absolute; inset: 0; width: auto; padding: 0; display: block; gap: 0; }
@@ -2583,11 +2551,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-checkbox.checked svg { display: block; }
 
 /* Sort dialog: bordered level list, column rules, no solid-blue row. */
-.gc-custom-sort-list { border: 1px solid #d1d1d1; }
-.gc-custom-sort-row > :nth-child(-n + 3) { border-right: 1px solid #d1d1d1; min-width: 0; height: 100%; align-self: stretch; display: flex; align-items: center; }
-.gc-custom-sort-row.selected { background: #fff; }
-.gc-custom-sort-row.selected .gc-custom-sort-label { color: #242424; }
-.gc-custom-sort-row .gc-custom-select { flex: 1 1 auto; min-width: 0; }
 
 /* Name Box dropdown (defined names). */
 .gc-name-box-dropdown { position: fixed; z-index: 9999; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #7a7a7a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
@@ -3791,11 +3754,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-backstage-preview-canvas { background: #fff; }
 
 /* TASK 108 */
-.gc-remove-duplicates .gc-rd-buttons { display: flex; border: 1px solid #d1d1d1; border-radius: 4px; padding: 0 6px; gap: 8px; width: auto; }
 .gc-remove-duplicates .gc-rd-header-spacer { flex: 0 0 12px; }
-.gc-remove-duplicates .gc-rd-buttons .gc-dialog-checkbox { flex: 0 0 auto; min-height: 0; }
 .gc-rd-list { width: auto; height: 128px; margin-top: 2px; }
-.gc-rd-item { height: 17px; min-height: 17px; }
 /* TASK 108 (trial probe): Group.../Ungroup... — a small card, Rows/Columns radios, OK/Cancel centered. */
 .gc-designer-dialog[data-template="group"], .gc-designer-dialog[data-template="ungroup"] { width: 204px; height: 188px; min-height: 188px; }
 .gc-designer-dialog[data-template="group"] .gc-dialog-footer, .gc-designer-dialog[data-template="ungroup"] .gc-dialog-footer { justify-content: center; padding: 0 12px 10px; flex-basis: 44px; }
@@ -4281,10 +4241,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-validation-tabs .gc-dialog-tab { height: 30px; }
 .gc-validation-tabs .gc-dialog-tab:first-child { padding-left: 10px; }
 .gc-validation-tabs .gc-dialog-tab-panel { padding: 4px 0 0 10px; }
-.gc-custom-sort-row .gc-custom-select { flex: 0 0 auto; }
-.gc-custom-sort-row .gc-sort-column { width: 180px; flex: 0 0 auto; }
-.gc-custom-sort-row .gc-sort-on { width: 210px; flex: 0 0 auto; }
-.gc-custom-sort-row .gc-sort-order { width: 207px; flex: 0 0 auto; }
 /* New Name: keep the legacy row layout. */
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 280px; }
 /* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
@@ -4405,30 +4361,16 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-name-toolbar > button:nth-child(2), .gc-name-toolbar > [role=button]:nth-child(2) { min-width: 70px; }
 .gc-name-filter-field { cursor: auto; }
 .gc-name-filter-arrow { width: 19px; }
-.gc-custom-sort-toolbar { gap: 5px; }
-.gc-custom-sort-toolbar > .gc-image-button, .gc-rd-buttons > .gc-image-button { margin: 0; }
-.gc-rd-buttons { gap: 7px; }
-.gc-rd-buttons > .gc-image-button + .gc-image-button { margin-left: 2px; }
 .gc-rd-buttons .gc-rd-header-spacer { display: none; }
-.gc-custom-sort-toolbar .gc-image-button:nth-child(1) { min-width: 87.4px; }
-.gc-custom-sort-toolbar .gc-image-button:nth-child(2) { min-width: 100.7px; }
-.gc-custom-sort-toolbar .gc-image-button:nth-child(3) { min-width: 94px; }
-.gc-custom-sort-toolbar .gc-image-button:nth-child(6) { min-width: 102px; }
 /* Sort dialog: the trial row is a 281/231/231 grid (x of the combos 103.3/301/532 at 1400x900),
  * label 70px at x=25, combo wrappers 180/210/207 with margin-left 5; our CustomSelect wrapper is a
  * flex box so the field must stretch to the wrapper width (it collapsed to 64px otherwise). */
-.gc-custom-sort-row { grid-template-columns: 281px 231px 231px; }
-.gc-custom-sort-label { width: 70px; }
-.gc-custom-sort-by { padding-left: 10px; gap: 8px; }
 .gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }
 /* Remove Duplicates (trial DOM: the rows use the same skinned 16x19 check boxes as the rest of the
  * dialogs, pitch 20, and the row buttons are 97/122 wide at x=20/127). Skinning the native inputs
  * keeps them keyboard-operable exactly like the trial's custom widget. */
-.gc-rd-buttons > .gc-image-button:nth-child(1) { min-width: 97px; }
-.gc-rd-buttons > .gc-image-button:nth-child(2) { min-width: 122px; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-note { height: 24px; line-height: 12px; }
-.gc-rd-item { height: 20px; min-height: 20px; }
 /* New Name: keep the legacy label column; editors now use Ant Design. */
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set { gap: 8px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }
@@ -4479,7 +4421,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * (the trial's Option button stays at x=409 on both tabs). */
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { width: 480px; flex: 0 0 480px; }
 /* Sort header check box: the trial's row ends 3px further left (x=636.6). */
-.gc-custom-sort-toolbar .gc-custom-checkbox { margin-right: 3px; }
 /* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
 /* TASK 148 round 3 (battery): the trial's New Name content padding is the generic 10px; the rows
  * land at y=47/75/103/138 (Name input carries a 2px top offset, 4px gaps, the Refer-to row is a
@@ -4525,7 +4466,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Remove Duplicates: the column list rows sit at y=130 on a 20px pitch (trial), the role box at
  * x=24 inside the row; the header check aligns with the 26px buttons at y=74. */
 .gc-rd-list { padding-top: 16px; padding-left: 8px; }
-.gc-rd-item { height: 20px; min-height: 20px; align-items: center; padding: 0 1px; }
 .gc-rd-header-check { margin-left: -1px; }
 
 .gc-create-table-range-row .gc-insert-table-range { flex: 1 1 auto; min-width: 0; width: auto; }
@@ -4701,15 +4641,13 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-text-to-columns .gc-t2c-type { margin: 2px 0 0; padding: 0 6px 6px; width: 520px; height: 117px; min-height: 117px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
 .gc-text-to-columns .gc-t2c-type > legend { margin: 0 0 0 6px; padding: 0 2px; height: 14px; line-height: 14px; font-size: 12px; }
 .gc-text-to-columns .gc-t2c-desc { margin: 10px 0 0; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-text-to-columns .gc-t2c-type-cols { display: flex; margin: 10px 0 0 10px; width: 488px; height: 48px; }
-.gc-text-to-columns .gc-t2c-radio-col { flex: 0 0 82px; width: 82px; }
-.gc-text-to-columns .gc-radio-group { display: flex; flex-direction: column; width: 82px; height: 48px; }
-.gc-text-to-columns .gc-radio-group .gc-custom-radio { height: 24px; }
-.gc-text-to-columns .gc-t2c-hint-col { flex: 0 0 358px; width: 357.2px; padding-left: 25px; font-size: 12px; line-height: 22px; color: #242424; }
+.gc-text-to-columns .gc-t2c-type-cols { display: flex; gap: 8px; margin: 10px 0 0 10px; }
+.gc-text-to-columns .gc-t2c-radio-col { flex: 0 0 auto; }
+.gc-text-to-columns .gc-radio-group { display: flex; flex-direction: column; }
+.gc-text-to-columns .gc-t2c-hint-col { flex: 1; min-width: 0; }
 .gc-text-to-columns .gc-t2c-preview-label { margin: 49px 8px 0; height: 14px; line-height: 14px; font-size: 12px; }
 .gc-text-to-columns .gc-t2c-step1-preview { box-sizing: border-box; width: 502px; height: 111px; margin: 4px 0 0 8px; border: 1px solid #d1d1d1; border-radius: 0; font-size: 12px; }
 .gc-designer-container[data-theme="dark"] .gc-text-to-columns .gc-t2c-type { border-color: #666666; }
-.gc-designer-container[data-theme="dark"] .gc-text-to-columns .gc-t2c-hint-col { color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-text-to-columns .gc-t2c-step1-preview { border-color: #666666; }
 
 /* TASK 152 — Conditional Formatting dialogs (`.probe/t152/dom.json`, `batt-official-*-1400.json`

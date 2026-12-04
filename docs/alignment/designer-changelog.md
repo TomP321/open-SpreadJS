@@ -257,3 +257,13 @@
   More Colors, liste e pattern con selezione accessibile. Restano i nomi dei
   template, le opzioni, i tipi dei valori, il draft e l'applicazione tramite OK.
   Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Sort, Remove Duplicates, Text to Columns, Subtotal e
+  Validation Highlight usano Button, Input, Checkbox, Radio, DialogCombo,
+  Table e Modal Ant Design. Prima: controlli custom e campi HTML, liste
+  e finestre secondarie con stile proprietario; dopo: controlli tematizzabili,
+  tabella editabile dei livelli e popup con ruoli e nomi accessibili.
+  Restano gli stessi template, le opzioni, i binding (`levels`, `checked`,
+  `delimiters`, `formats`, `destination`, `fn`, `highlightImage`), le
+  anteprime canvas, la conferma esplicita e l'applicazione dei comandi al workbook.
+  Nessuna migrazione del codice consumer.

@@ -270,18 +270,17 @@ describe('dialog toolbar buttons: transparent, trial metrics, focus on open', ()
     expect(r).toContain('padding: 0');
     expect(one).toContain('.gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }');
     expect(one).toContain('.gc-designer-dialog .gc-image-button > span { padding: 3px; }');
-    expect(one).toContain('.gc-custom-sort-toolbar { gap: 5px; }');
-    for (const w of ['87.4px', '100.7px', '94px', '102px', '97px', '122px']) expect(one).toContain(`min-width: ${w}`);
   });
-  it('Sort toolbar buttons are div[role=button][tabindex=-1] like the trial (never Tab stops, focus() on open yes)', () => {
+  it('Sort toolbar buttons have accessible names and are never Tab stops', () => {
     const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
     const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
     const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
-    const html = renderToStaticMarkup(React.createElement(SortDialogBody, { designer, data, update: () => undefined } as any));
-    expect(html).toContain('Add Level');
-    expect(html).toContain('Options...');
-    const tiCount = [...html.matchAll(/gc-image-button[^>]*tabindex="-1"/g)].length + [...html.matchAll(/tabindex="-1"[^>]*gc-image-button/g)].length;
-    expect(tiCount).toBeGreaterThanOrEqual(6);
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SortDialogBody, { designer, data, update: () => undefined })));
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.gc-custom-sort-toolbar button'));
+    expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual(['Add Level', 'Delete Level', 'Copy Level', 'Move Up', 'Move Down', 'Options...']);
+    expect(buttons.every((button) => button.tabIndex === -1)).toBe(true);
   });
   it('opening the Sort dialog focuses "Add Level" (trial firstActive), not the header check box', () => {
     const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
@@ -291,11 +290,17 @@ describe('dialog toolbar buttons: transparent, trial metrics, focus on open', ()
     (designer as any).gc = {};
     mount(designer);
     const active = document.activeElement as HTMLElement;
-    expect(active.classList.contains('gc-image-button')).toBe(true);
+    expect(active.tagName).toBe('BUTTON');
     expect(active.textContent).toContain('Add Level');
   });
-  it('Sort combos: the CustomSelect field stretches to its fixed wrapper (trial 180/210/207px) in the 281/231/231 grid', () => {
-    expect(one).toContain('.gc-custom-sort-row { grid-template-columns: 281px 231px 231px; }');
+  it('Sort combos expose the three named fields in column order', () => {
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), resources: {} };
+    const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SortDialogBody, { designer, data, update: () => undefined })));
+    expect(Array.from(host.querySelectorAll('[role=combobox]'), (field) => field.getAttribute('aria-label'))).toEqual(['Sort by', 'SortOn', 'SortOrder']);
     expect(one).toContain('.gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }');
   });
 });
@@ -378,14 +383,13 @@ describe('widget parity', () => {
     const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
     const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
     const data = { hasHeaders: false, checked: [true, true, true], region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
-    const html = renderToStaticMarkup(React.createElement(RemoveDuplicatesBody, { designer, data, update: () => undefined } as any));
-    // TASK 148 (real-event DOM probe on the trial): every row is the shared 16x19 `div[role=checkbox]`
-    // (tabIndex -1) with the label OUTSIDE the role element, keyed `checkbox:ColumnA` by the battery.
-    expect(html).toContain('role="checkbox"');
-    expect(html).toContain('aria-label="ColumnA"');
-    expect(html).toContain('aria-label="My data has headers"');
-    expect(html).toContain('tabindex="-1"');
-    expect(html).not.toContain('<input type="checkbox"');
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(RemoveDuplicatesBody, { designer, data, update: () => undefined })));
+    const checkboxes = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checkboxes.map((checkbox) => checkbox.getAttribute('aria-label'))).toEqual(['My data has headers', 'ColumnA', 'ColumnB', 'ColumnC']);
+    expect(checkboxes.every((checkbox) => checkbox.tabIndex === 0)).toBe(true);
+    expect(checkboxes.map((checkbox) => checkbox.checked)).toEqual([false, true, true, true]);
   });
   it('New Name: 72px label column, bound Refer-to and multiline Comment editors', () => {
     expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
