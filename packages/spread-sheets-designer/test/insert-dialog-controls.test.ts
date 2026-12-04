@@ -137,6 +137,61 @@ describe('Ant Design Insert and Page Setup controls', () => {
     expect(onText).toHaveBeenLastCalledWith('Auto');
   });
 
+  it('keeps all Insert combo option sets and their original value bindings', () => {
+    const update = vi.fn();
+    function choose(label: string, keys: string[], expectedOptions?: string[]): void {
+      const field = host.querySelector<HTMLElement>(`[role=combobox][aria-label="${label}"]`);
+      if (!field) throw new Error('Missing combo: ' + label);
+      press(field, 'ArrowDown');
+      const list = document.getElementById(field.getAttribute('aria-controls') ?? '');
+      expect(list?.getAttribute('aria-label')).toBe(label);
+      if (expectedOptions) {
+        expect(Array.from(list!.querySelectorAll('[role=option]')).map((item) => item.textContent)).toEqual(expectedOptions);
+      }
+      for (const key of keys) press(field, key);
+      expect(field.getAttribute('aria-expanded')).toBe('false');
+    }
+    act(() => root.render(createElement(BarcodeBody, { data: { barcodeType: 'QRCODE', errorLevel: 'M', model: '1', version: 'auto', mask: 'auto' }, update })));
+    choose('Barcode Type', ['ArrowDown', 'Enter'], ['', 'QRCODE', 'EAN13', 'EAN8', 'CODABAR', 'CODE39', 'CODE93', 'CODE128', 'GS1_128', 'CODE49', 'PDF417', 'DATAMATRIX']);
+    expect(update).toHaveBeenLastCalledWith('barcodeType', 'EAN13');
+    choose('Error Correction Level', ['End', 'Enter'], ['L', 'M', 'Q', 'H']);
+    expect(update).toHaveBeenLastCalledWith('errorLevel', 'H');
+    choose('Model', ['End', 'Enter'], ['1', '2']);
+    expect(update).toHaveBeenLastCalledWith('model', '2');
+    choose('Version', ['End', 'Enter'], ['auto', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+    expect(update).toHaveBeenLastCalledWith('version', '10');
+    choose('Mask', ['End', 'Enter'], ['auto', '0', '1', '2', '3', '4', '5', '6', '7']);
+    expect(update).toHaveBeenLastCalledWith('mask', '7');
+    act(() => root.render(createElement(BarcodeBody, { data: { barcodeType: 'EAN13', connection: 'false' }, update })));
+    choose('Connection', ['End', 'Enter'], ['false', 'true']);
+    expect(update).toHaveBeenLastCalledWith('connection', 'true');
+    choose('Charset', ['End', 'Enter'], ['UTF-8', 'ISO-8859-1', 'ASCII', 'Shift-JIS', 'GB2312']);
+    expect(update).toHaveBeenLastCalledWith('charset', 'GB2312');
+    choose('Show Label', ['End', 'Enter'], ['false', 'true']);
+    expect(update).toHaveBeenLastCalledWith('showLabel', 'true');
+    choose('Label Position', ['End', 'Enter'], ['Top', 'Bottom', 'Left', 'Right']);
+    expect(update).toHaveBeenLastCalledWith('labelPosition', 'Right');
+    choose('Add On Label Position', ['End', 'Enter'], ['Top', 'Bottom']);
+    expect(update).toHaveBeenLastCalledWith('addOnLabelPosition', 'Bottom');
+    choose('Text Align', ['End', 'Enter'], ['Left', 'Center', 'Right']);
+    expect(update).toHaveBeenLastCalledWith('textAlign', 'Right');
+    act(() => root.render(createElement(MoveChartBody, { data: { mode: 'object', sheets: ['Data', 'Report'], sheetName: 'Data' }, update })));
+    choose('Object in', ['End', 'Enter'], ['Data', 'Report']);
+    expect(update).toHaveBeenLastCalledWith('sheetName', 'Report');
+    act(() => root.render(createElement(MoveChartBody, { data: { mode: 'new', sheets: ['Data'], sheetName: 'Data' }, update })));
+    expect(host.querySelector('[role=combobox][aria-label="Object in"]')).toHaveProperty('disabled', true);
+    const { designer } = fixture();
+    const ctx = { designer };
+    act(() => root.render(createElement(PageSetupPage, { data: { draft: {} }, ctx, update })));
+    choose('Paper size:', ['End', 'Enter'], ['Letter', 'Tabloid', 'Legal', 'Statement', 'Executive', 'A3', 'A4', 'A5', 'B4 (JIS)', 'B5 (JIS)']);
+    expect(update).toHaveBeenLastCalledWith('draft.paperName', 'B5 (JIS)');
+    act(() => root.render(createElement(PageHeaderFooter, { data: { draft: {} }, ctx, update })));
+    choose('Header:', ['ArrowDown', 'Enter']);
+    expect(update).toHaveBeenLastCalledWith('draft.header', { left: '', center: 'Page &P', right: '' });
+    choose('Footer:', ['ArrowDown', 'ArrowDown', 'Enter']);
+    expect(update).toHaveBeenLastCalledWith('draft.footer', { left: '', center: 'Page &P of &N', right: '' });
+  });
+
   it('keeps Page Setup draft updates, named range pickers, print and header/footer actions', () => {
     const { workbook, designer, print } = fixture();
     workbook.getActiveSheet().setSelection(1, 1, 2, 2);

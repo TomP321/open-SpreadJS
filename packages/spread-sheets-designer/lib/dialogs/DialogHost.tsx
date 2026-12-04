@@ -173,7 +173,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const onDialogKeyDown = (event: React.KeyboardEvent): void => {
     const target = event.target as HTMLElement;
     if (!target.matches('[role=option], [role=radio]')) return;
-    if (target.closest('.gc-custom-select, .gc-name-filter-select')) return;
+    if (target.closest('.gc-custom-select, .gc-name-filter-select, [data-dialog-combo-options]')) return;
     const role = target.getAttribute('role');
     const siblings = target.parentElement ? Array.from(target.parentElement.children).filter((sibling) => sibling.getAttribute('role') === role) : [];
     const at = siblings.indexOf(target);

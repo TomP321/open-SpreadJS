@@ -16,7 +16,7 @@ const DIALOG_FOCUSABLE_SELECTOR = [
 export function prepareDialogTabStops(root: HTMLDivElement | null): void {
   if (!root) return;
   for (const element of root.querySelectorAll<HTMLElement>('[role=option]:not([tabindex]), [role=radio]:not([tabindex])')) {
-    if (element.closest('.gc-custom-select, .gc-name-filter-select')) continue;
+    if (element.closest('.gc-custom-select, .gc-name-filter-select, [data-dialog-combo-options]')) continue;
     element.tabIndex = 0;
   }
 }

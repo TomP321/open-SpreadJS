@@ -8,7 +8,8 @@ import { TemplateRadio } from './TemplateRadio.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 import { HyperlinkPlaceList } from './HyperlinkPlaceList.tsx';
 import { PageSetupSpinner } from './PageSetupSpinner.tsx';
-import { CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
+import { CustomRadioGroup } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { PAPER_ITEMS } from '../page-setup.ts';
 import { definedNames } from '../defined-names.ts';
@@ -68,7 +69,7 @@ const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({ field: [label, path, 
   let editor: React.ReactNode;
   switch (kind) {
     case 'combo':
-      editor = <CustomSelect className="gc-dialog-select" ariaLabel={label} value={value}
+      editor = <DialogCombo className="gc-barcode-combo" ariaLabel={label} value={value}
         options={(options ?? []).map((option) => ({ text: option, value: option }))} onChange={(next) => change(String(next))} />;
       break;
     case 'color':
@@ -106,7 +107,7 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
       <div className="gc-barcode-column">
         <div className="gc-dialog-column-set gc-barcode-row">
           <span className="gc-dialog-label">{T('barcodeType', 'Barcode Type')}</span>
-          <CustomSelect className="gc-dialog-select gc-barcode-type" ariaLabel="Barcode Type" value={type} options={[{ text: '', value: '' }, ...barcodeTypeItems.map((item) => ({ text: item, value: item }))]} onChange={(next) => update('barcodeType', String(next))} />
+          <DialogCombo className="gc-barcode-combo gc-barcode-type" ariaLabel="Barcode Type" value={type} options={[{ text: '', value: '' }, ...barcodeTypeItems.map((item) => ({ text: item, value: item }))]} onChange={(next) => update('barcodeType', String(next))} />
         </div>
         {render(['Background Color', 'backColor', 'color'])}
         {render(['Quiet Zone Right', 'quietRight', 'number'])}
@@ -155,7 +156,7 @@ export function MoveChartBody({ data, update }: { data: DialogData; update: (pat
         <rect x="21" y="11" width="3" height="6" fill="#5b9bd5" />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode !== 'new'} onSelect={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
-      <CustomSelect className="gc-dialog-select gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
+      <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
     </div>
   </CustomRadioGroup>;
 }
@@ -216,7 +217,7 @@ export function PageSetupPage({ data, ctx, update }: {
     <Divider />
     <div className="gc-ps-row gc-ps-paper-row">
       <span className="gc-ps-label-text">{T('paperSize', 'Paper size:')}</span>
-      <CustomSelect className="gc-dialog-select gc-page-size" ariaLabel={T('paperSize', 'Paper size:')} value={String(draft.paperName ?? 'Letter')} options={PAPER_ITEMS.map((item) => ({ text: item.text, value: item.text }))} onChange={(next) => update('draft.paperName', String(next))} />
+      <DialogCombo className="gc-page-size" ariaLabel={T('paperSize', 'Paper size:')} value={String(draft.paperName ?? 'Letter')} options={PAPER_ITEMS.map((item) => ({ text: item.text, value: item.text }))} onChange={(next) => update('draft.paperName', String(next))} />
     </div>
     <div className="gc-ps-row gc-ps-quality-row">
       <span className="gc-ps-label-text">{T('printQuality', 'Print quality:')}</span>
@@ -348,7 +349,7 @@ export function PageHeaderFooter({ data, ctx, update }: {
     const match = presets.find((preset) => preset.left === (current.left ?? '') && preset.center === (current.center ?? '') && preset.right === (current.right ?? ''));
     const value = match ? match.label : (hfText(side) ? 'custom' : '(none)');
     const options = match ? presets.map((preset) => ({ text: preset.label, value: preset.label })) : [{ text: T('custom2', 'custom'), value: 'custom' }, ...presets.map((preset) => ({ text: preset.label, value: preset.label }))];
-    return <CustomSelect className={`gc-dialog-select gc-hf-select gc-hf-${side}-select`} ariaLabel={side === 'header' ? T('header', 'Header:') : T('footer', 'Footer:')} value={value} options={options}
+    return <DialogCombo className={`gc-hf-select gc-hf-${side}-select`} ariaLabel={side === 'header' ? T('header', 'Header:') : T('footer', 'Footer:')} value={value} options={options}
       onChange={(next) => {
         const preset = presets.find((item) => item.label === String(next));
         if (preset) update(`draft.${side}`, { left: preset.left, center: preset.center, right: preset.right });

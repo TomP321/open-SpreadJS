@@ -1929,9 +1929,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column-set { align-items: center; margin-bottom: 4px; gap: 10px; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-text { flex: 0 0 46%; white-space: nowrap; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input,
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-select { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)),
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-select { height: 24px; }
+.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-barcode-combo { flex: 1; width: auto; }
+.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)) { height: 24px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] { width: 349px; height: 248px; min-height: 248px; }
@@ -2849,7 +2848,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-barcode-body .gc-barcode-row { align-items: center; gap: 10px; }
 .gc-barcode-body .gc-dialog-label { flex: 0 0 118px; white-space: nowrap; }
 .gc-barcode-body .gc-barcode-input { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-barcode-body .gc-dialog-select { flex: 1 1 auto; width: auto; height: 24px; }
+.gc-barcode-body .gc-barcode-combo { flex: 1 1 auto; min-width: 0; }
 .gc-barcode-columns { display: flex; gap: 34px; }
 .gc-barcode-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .gc-barcode-options { margin-top: 6px; }
@@ -2862,7 +2861,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-move-chart-option { display: flex; align-items: center; gap: 12px; }
 .gc-move-chart-thumb { width: 36px; height: 30px; flex: 0 0 auto; }
 .gc-move-chart-name { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-move-chart-sheet { flex: 1 1 auto; width: auto; height: 24px; }
+.gc-move-chart-sheet { flex: 1 1 auto; min-width: 0; }
 .gc-designer-dialog[data-template="moveChartDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
 
 /* Insert Slicer: tall list box (292x496). */

@@ -240,4 +240,12 @@
   con azioni Increase/Decrease, testo Auto, picker di range nominati e
   layout a flusso. Binding, stringhe Barcode, opzioni di stampa, nomi dei
   template e azioni sul workbook invariati. Nessuna migrazione dell'API.
-  Le combo legacy restano temporaneamente in attesa dell'adattatore tastiera.
+  Le combo residue sono completate nella voce successiva.
+
+- **Changed (STD-04):** le combo di Barcode, Move Chart e Page Setup
+  sono ora composte da controlli Ant Design (Dropdown, Button e Listy),
+  invece del dropdown custom. Il modello di tastiera resta invariato:
+  frecce, Home/End, selezione esplicita con Enter/Space, Tab ed Escape senza
+  conferma. Le opzioni, i binding (`barcodeType`, parametri Barcode,
+  `sheetName`, `draft.paperName`, `draft.header`/`draft.footer`), i template
+  e le API restano invariati; nessuna migrazione del codice consumer.
