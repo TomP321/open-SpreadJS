@@ -285,7 +285,13 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - STD-11: tutte le 15 tranche concluse [x] dopo le riprese autorizzate. Resta la richiesta sul generatore compat fuori perimetro, affidata al supervisore (sotto); nessun lavoro STD-11 ulteriore eseguibile in docs2. Prossima sessione: AGT-02, tranche 01 — spread-sheets-react.
 
 ## AGT-02
-- [ ] Tutti i 15 workspace sopra elencati (dopo STD-11).
+- [x] 01 — spread-sheets-react (2026-12-04): pubblicata `skills/spread-sheets-react/SKILL.md` con frontmatter, setup peer/alias, API degli undici export, composizione e dimensionamento, esempio TSX completo con provider, inizializzatore, callback e comando di edit, lifecycle e tre Failure Mode Wrong/Correct (wrapper classe, hook fuori dal provider, argomento evento), contratto script-tag. Aggiunto solo `"skills"` a `files` del manifest; nessuna modifica a runtime o firme.
+  - Esempio completo e tre snippet Correct estratti dalla skill in un file TSX temporaneo sotto `test/`, compilati con `npm run typecheck -w @opensheets/spread-sheets-react` contro l'entry pubblica costruita (exit 0); file temporaneo rimosso. Comportamenti coperti da `test/public-exports.test.tsx` (callback e prop, contesto), `test/provider.test.tsx` (hook, mancato provider, null/unmount e assenza di re-render su edit), `test/lifecycle.test.tsx` (inizializzazione, marker, styling, binding e aggiornamenti) e `test/strict-mode.test.tsx` (lifecycle StrictMode). Nessun nuovo test permanente necessario; nessun test esistente toccato.
+  - Baseline e verifiche finali seriali, exit 0: `npm run build -w @opensheets/spread-sheets-react` (prima e dopo), `npm run typecheck -w @opensheets/spread-sheets-react`, `npm test -w @opensheets/spread-sheets-react -- --maxWorkers=4` (prima e dopo: 4 file / 14 test verdi), `npm run lint`.
+  - `npm pack --dry-run --json -w @opensheets/spread-sheets-react` prima/dopo exit 0: 8 → 9 file, dimensione unpacked 61.198 → 66.234 byte. Unico nuovo percorso `skills/spread-sheets-react/SKILL.md` (5.022 byte); manifest modificato solo in files (+14 byte), tutti gli altri sette file identici per percorso, dimensione e SHA-256. Nessun altro contenuto pubblicato modificato.
+  - File maggiori (wc -l): `lib/props.ts` 166 (generato, invariato), `test/lifecycle.test.tsx` 118 (intatto), `lib/WorkbookController.tsx` 87; nuova skill 147 righe di documentazione. Nessun nuovo file di codice.
+  - Prossima tranche: 02 — spread-sheets-designer-react.
+- [ ] 02–15 — restanti workspace nell'ordine STD-11.
 
 ## Richieste al supervisore
 
