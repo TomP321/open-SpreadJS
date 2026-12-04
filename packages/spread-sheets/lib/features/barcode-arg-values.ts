@@ -1,3 +1,5 @@
+import { asRecord } from '../object-access.ts';
+
 /**
  * The subset of the calc evaluator's `Args` the barcode argument layer reads.
  * The real `Args` class satisfies it structurally; cell-type value lists build it directly.
@@ -13,9 +15,9 @@ export function argValue(args: BarcodeArgsSource, index: number): unknown {
   const raw = args.safe(index);
   if (raw === null || raw === undefined) return undefined;
   if (typeof raw === 'object') {
-    const record = raw as { error?: string };
+    const record = asRecord(raw);
     if (typeof record.error === 'string') return undefined;
-    const inner = (raw as { value?: unknown }).value;
+    const inner = record.value;
     return typeof inner === 'object' && inner !== null ? String(inner) : inner;
   }
   return raw;

@@ -38,7 +38,8 @@ function code128Encode(text: string): { start: number; values: number[] } | null
     if (run >= 5 && !atEnd && (run - 1) % 2 === 0 && run - 1 >= 4) {
       // Odd run in the middle: leave the first digit plain, then use C.
       const char = chars[i];
-      values.push(base === 'A' ? (code128AValue(char) as number) : (code128BValue(char) as number));
+      // A nonempty digit run guarantees that the digit has a value in both subsets.
+      values.push((base === 'A' ? code128AValue(char) : code128BValue(char)) as number);
       i++;
       values.push(CODE128_CODE_C);
       for (let k = 0; k < run - 1; k += 2) values.push(Number(chars[i + k] + chars[i + k + 1]));

@@ -21,17 +21,17 @@ export function barcodeLayout(spec: BarcodePaintSpec, x: number, y: number, w: n
     // Official reserves ~16 % of the cell height (16 px of 100) for the label
     // and starts the bars 1 px below the cell top.
     const labelReserve = showLabel ? Math.min(16, Math.max(6, Math.round(h * 0.16))) : 0;
-    const barH = Math.max(2, h - labelReserve - 1);
+    const barHeight = Math.max(2, h - labelReserve - 1);
     const sideInset = Math.min(10, Math.max(0, Math.floor(w * 0.15)));
     const module = (w - 2 * sideInset) / total;
-    const drawW = module * total;
-    const startX = x + (w - drawW) / 2 + quiet.left * module;
+    const drawWidth = module * total;
+    const startX = x + (w - drawWidth) / 2 + quiet.left * module;
     const topY = showLabel && labelAbove(spec) ? y + labelReserve : y + 1;
-    const layout: BarcodeLayout = { x: startX, y: topY, width: module * dark, height: barH, module, rowHeight: barH, runs, quiet, clip };
+    const layout: BarcodeLayout = { x: startX, y: topY, width: module * dark, height: barHeight, module, rowHeight: barHeight, runs, quiet, clip };
     if (showLabel) {
-      const labelH = Math.max(9, labelReserve - 1);
-      const top = labelAbove(spec) ? y : topY + barH;
-      layout.label = { text: barcodeLabel(spec), cx: x + w / 2, baseline: top + labelH * 0.72, top, height: labelH };
+      const labelHeight = Math.max(9, labelReserve - 1);
+      const top = labelAbove(spec) ? y : topY + barHeight;
+      layout.label = { text: barcodeLabel(spec), cx: x + w / 2, baseline: top + labelHeight * 0.72, top, height: labelHeight };
     }
     return layout;
   }
@@ -42,7 +42,9 @@ export function barcodeLayout(spec: BarcodePaintSpec, x: number, y: number, w: n
   const rows = grid.length;
   const cols = grid[0]?.length ?? rows;
   // Official insets measured on a 124x100 cell: DataMatrix 12 px, PDF417 3 px.
-  const inset = spec.symbology === 'PDF417' ? 3 : spec.symbology === 'QRCODE' ? 2 : 12;
+  let inset = 12;
+  if (spec.symbology === 'PDF417') inset = 3;
+  else if (spec.symbology === 'QRCODE') inset = 2;
   const totalCols = cols + quiet.left + quiet.right;
   const totalRows = rows + quiet.top + quiet.bottom;
   if (spec.symbology === 'PDF417') {

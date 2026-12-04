@@ -488,6 +488,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 aggiornato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; data-chart.ts 251 → 253. DataCharts concluso per STD-09; prossima sessione: sottogruppo coerente di features. STD-09 resta in corso.
 
+- [x] Tranche 4 — barcode (tutti i moduli `features/barcode*.ts`, 2.314 righe iniziali): audit TypeScript, condizionali e naming mirato, preservando algoritmi di codifica, validazione, rappresentazione delle classi e rendering. Baseline tranche 3: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 49 file esaminati, 12 sorgenti modificati, 2.335 righe finali. Riutilizzato asRecord nelle letture dinamiche del valore e degli argomenti, tipizzati gli insiemi di valori numerici ammessi senza aggiungere controlli runtime. Esplicitati i ternari nella geometria, nei rapporti larghezza/altezza e nella selezione della sequenza Code 39; convertite in switch le catene UTF-8 e la macchina a stati della compattazione testuale PDF417, preservando ordine dei confronti, latch/shift e incremento dell'indice. Naming mirato per geometria, scaling e indice della compattazione; mantenute le notazioni consolidate dei codici e degli algoritmi matematici.
+  - Audit AST sui 49 sorgenti prima/dopo: `any` 0 → 0, asserzioni `as` 13 → 4, ternari annidati 4 → 0, if/else con >3 rami 7 → 0, alias di oggetti 0 → 0. Confronto sintattico di 134 dichiarazioni/firme e ri-export invariato; asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna variazione a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: primo avvio exit 133 (Trace/breakpoint trap, interruzione del processo prima del riepilogo dei test); ripetizione identica, senza modifiche: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/barcode.test.ts test/barcode46.test.ts test/task101-barcode.test.ts test/task124-barcode.test.ts`: exit 0; 7 file / 261 test passati.
+    - `git diff --check`: exit 0. Nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra 100 righe (massimo barcode 100). Barcode concluso per STD-09; prossima sessione: altro sottogruppo coerente di features, ad esempio cell types ed extras. STD-09 resta in corso.
+
 ## Richieste al supervisore
 
 Nessuna.

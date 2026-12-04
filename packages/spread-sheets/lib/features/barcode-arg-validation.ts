@@ -1,6 +1,8 @@
 import { asNumber, asText } from './barcode-arg-values.ts';
 import { gs1Check, ean8Check } from './barcode-arg-check-digit.ts';
 import { pdf417ArgsAccepted } from './barcode-arg-pdf417.ts';
+
+const acceptsNumber = (value: unknown, allowed: readonly (number | undefined)[]): boolean => allowed.includes(asNumber(value));
 /**
  * Trial-observed argument validation.  Returns `true` when the trial paints the symbol and
  * `false` when it answers `#VALUE!` for the same call.
@@ -12,13 +14,13 @@ export function barcodeArgsAccepted(symbology: string, record: Record<string, un
       // Codabar alphabet (the trial paints `1234-5678`, `+12345678`, `12:34`, `12$34`,
       // `123.456`, `12/34` and rejects `HELLO`/`AB`).
       if (!/^[0-9\-$:/.+]*$/.test(text)) return false;
-      if (record.nwRatio !== undefined && ![2, 3].includes(asNumber(record.nwRatio) as number)) return false;
+      if (record.nwRatio !== undefined && !acceptsNumber(record.nwRatio, [2, 3])) return false;
       return true;
     case 'CODE39': {
       const fullAscii = !!record.fullASCII;
       const alphabet = fullAscii ? /^[ -~]*$/ : /^[0-9A-Z\-.$/+% ]*$/;
       if (!alphabet.test(text)) return false;
-      if (record.nwRatio !== undefined && ![2, 3].includes(asNumber(record.nwRatio) as number)) return false;
+      if (record.nwRatio !== undefined && !acceptsNumber(record.nwRatio, [2, 3])) return false;
       return true;
     }
     case 'CODE93':
@@ -46,7 +48,7 @@ export function barcodeArgsAccepted(symbology: string, record: Record<string, un
     case 'GS1_128':
       return /^[\x00-\x7F]*$/.test(text);
     case 'CODE128':
-      if (record.codeSet !== undefined && ![0, 1, 2, 3, 4].includes(asNumber(record.codeSet) as number)) return false;
+      if (record.codeSet !== undefined && !acceptsNumber(record.codeSet, [0, 1, 2, 3, 4])) return false;
       return /^[\x00-\x7F]*$/.test(text);
     case 'DATAMATRIX':
       // Only the `ECC200` mode string is accepted.  The trial answers `#VALUE!` for numeric

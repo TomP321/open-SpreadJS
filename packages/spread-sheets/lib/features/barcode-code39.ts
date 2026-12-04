@@ -29,7 +29,8 @@ function code39Widths(char: string): number[] | null {
   } else {
     const index = CODE39_ALPHABET.indexOf(char);
     if (index < 0) return null;
-    pair = index <= 9 ? (index === 0 ? 10 : index) : ((index - 10) % 10) + 1;
+    if (index <= 9) pair = index === 0 ? 10 : index;
+    else pair = ((index - 10) % 10) + 1;
     group = index <= 9 ? 0 : Math.min(3, Math.floor((index - 10) / 10) + 1);
   }
   const [wide1, wide2] = CODE39_PAIRS[pair - 1];

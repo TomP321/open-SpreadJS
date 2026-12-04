@@ -46,10 +46,12 @@ export const toUtf8Bytes = (text: string): number[] => {
   const out: number[] = [];
   for (const char of text) {
     const code = char.codePointAt(0)!;
-    if (code < 0x80) out.push(code);
-    else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 63));
-    else if (code < 0x10000) out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
-    else out.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    switch (true) {
+      case code < 0x80: out.push(code); break;
+      case code < 0x800: out.push(0xc0 | (code >> 6), 0x80 | (code & 63)); break;
+      case code < 0x10000: out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63)); break;
+      default: out.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    }
   }
   return out;
 };
