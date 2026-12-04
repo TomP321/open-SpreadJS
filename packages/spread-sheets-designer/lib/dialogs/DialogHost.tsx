@@ -24,6 +24,7 @@ import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTable
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
+import { DialogFooter } from './DialogFooter.tsx';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -127,7 +128,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
         // does nothing (measured false on all three), while every other dialog submits its primary.
         if (dialog.name === 'gotoDialogTemplate' || dialog.name === 'gotoSpecialDialogTemplate' || dialog.name === 'removeDuplicatesTemplate') return;
         const dialogRoot = dialogRef.current;
-        const primary = dialogRoot?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary:not([disabled])');
+        const primary = dialogRoot?.querySelector<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) :is([data-dialog-primary], .gc-dialog-button-primary):not([disabled])');
         if (primary) primary.click();
         else designer.closeDialog(dialog.name, true);
       }
@@ -170,10 +171,10 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
       // TASK 152 (battery pageSetup tabs[0..3].initialFocus): the trial opens Page Setup with the
       // CANCEL footer button focused (and keeps it focused through tab clicks, whose tab divs are
       // not focusable).
-      const cancels = [...(root?.querySelectorAll<HTMLElement>('.gc-dialog-footer .gc-dialog-button') ?? [])];
-      (cancels.find((b) => !b.classList.contains('gc-dialog-button-primary')) ?? cancels[0] ?? root)?.focus();
+      const cancels = [...(root?.querySelectorAll<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) button') ?? [])];
+      (cancels.find((b) => !b.matches('[data-dialog-primary], .gc-dialog-button-primary')) ?? cancels[0] ?? root)?.focus();
     }
-    else (first ?? root?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary'))?.focus();
+    else (first ?? root?.querySelector<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) :is([data-dialog-primary], .gc-dialog-button-primary)'))?.focus();
   }, [dialog.name]);
   // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
   // the caret (and the selection, as in the trial's single-selection lists), Space activates.
@@ -235,7 +236,6 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // "Replace All"/"Replace" buttons before "Find All") — removing them changed the DOM.
   const activeTab = data.activeTab == null ? undefined : String(data.activeTab);
   const buttons = allButtons;
-  const footerButtons = allButtons.map((button) => ({ button, hidden: button.visibleWhen !== undefined && button.visibleWhen !== activeTab }));
   /* TASK 146: the footer action, shared by the designer buttons and the sheet-dialog span buttons. */
   const footerClick = (button: typeof buttons[number]): void => {
     let close = button.closeAfterClick !== false;
@@ -313,24 +313,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
             <span className="gc-sjs-footer-left">{buttons.filter((button) => button.buttonType !== 'Ok' && button.buttonType !== 'Cancel').map((button, index) => <span key={index} className={`gc-sjs-dialog-button${button.className ? ` ${button.className}` : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span>)}</span>
             <span className="gc-sjs-footer-right">{buttons.filter((button) => button.buttonType === 'Ok' || button.buttonType === 'Cancel').map((button, index) => <React.Fragment key={index}>{index > 0 ? ' ' : ''}<span className={`gc-sjs-dialog-button${button.buttonType === 'Ok' ? ' gc-sjs-dialog-button-ok' : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span></React.Fragment>)}</span>
           </div>
-        ) : <div className="gc-dialog-footer">
-          {footerButtons.map(({ button, hidden }, index) => (
-            <button
-              key={index}
-              aria-label={resolveText(button.text, designer.resources)}
-              aria-hidden={hidden || undefined}
-              style={hidden ? { display: 'none' } : undefined}
-              className={`gc-dialog-button${(button.primaryWhen !== undefined ? !!button.primaryWhen(data) : button.buttonType === 'Ok' || (button.primaryWhenTab !== undefined && (Array.isArray(button.primaryWhenTab) ? button.primaryWhenTab.includes(activeTab ?? '') : button.primaryWhenTab === activeTab))) ? ' gc-dialog-button-primary' : ''}${button.styledDisabledWhen && button.styledDisabledWhen(data) ? ' gc-dialog-button-styled-disabled' : ''}${button.className ? ` ${button.className}` : ''}`}
-              disabled={!!button.disabled || (button.disabledWhen ? !!button.disabledWhen(data) : false)}
-              onClick={() => footerClick(button)}
-            >
-              {/* TASK 148: the trial wraps the footer-button caption in a span with `padding: 0 1em`
-                * (measured: button w = text + 2em + 1px/6px padding + 1px border, min 80px) — the same
-                * span makes Cancel 82.2 / Find Next 97.7 / Replace All 107.3 px wide. */}
-              <span className="gc-dialog-button-text">{resolveText(button.text, designer.resources)}</span>
-            </button>
-          ))}
-        </div>)}
+        ) : <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />)}
     </div>
   );
   // TASK 148 (trial DOM structure): sheet dialogs keep the nested centring overlay; modal dialogs

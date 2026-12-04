@@ -4345,7 +4345,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * caption in a `padding: 0 1em` span (Cancel 82.2px, Find Next 97.7px, Replace All 107.3px,
  * OK/Close 80px via `min-width: 80px`). */
 .gc-designer-dialog .gc-dialog-footer .gc-dialog-button { display: inline-flex; align-items: center; white-space: nowrap; }
-.gc-designer-dialog .gc-dialog-footer .gc-dialog-button > .gc-dialog-button-text { padding: 0 1em; }
 /* TASK 148: the overlay is a plain viewport-fixed blocker (trial: position fixed, no close on outside click). */
 .gc-designer-dialog-overlay { position: fixed !important; inset: 0 !important; }
 /* TASK 148: with `height` fixed and the dialog centered, the legacy per-template `min-height` only adds noise. */
@@ -5389,7 +5388,3 @@ textarea.gc-dialog-input:hover { border-color: var(--sjs-color-stroke); }
 .gc-format-hidden-editor { visibility: visible; pointer-events: auto; opacity: 0; }
 /* Footer buttons the trial greys by PAINT only (T2C "< Back" on step 1): same look as the real
  * :disabled (4780/4781) but the <button> stays enabled, focusable and hoverable. */
-.gc-designer-container .gc-dialog-footer .gc-dialog-button.gc-dialog-button-styled-disabled { background: #f0f0f0; color: #bdbdbd; cursor: not-allowed; }
-.gc-designer-container .gc-dialog-footer .gc-dialog-button.gc-dialog-button-styled-disabled:hover { background: #f0f0f0; }
-.gc-designer-container[data-theme="dark"] .gc-dialog-footer .gc-dialog-button.gc-dialog-button-styled-disabled { background: #141414; color: #b3b3b3; border-color: #666666; }
-.gc-designer-container[data-theme="dark"] .gc-dialog-footer .gc-dialog-button.gc-dialog-button-styled-disabled:hover { background: #141414; }

@@ -12,7 +12,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 5: completamento dichiarazione dei peer nei consumer interni (playground, designer-compare, esempi vite-designer/vite-react) e verifica della praticabilità dei subpath antd.
   - [x] tranche 6: applicare decisione 00:55 sul typecheck e riprendere il dialogo Save File (Modal, Input, Select, Button antd).
   - [x] tranche 7: MessageBoxHost e test accessibilità shell (decisione 00:55 punto 5).
-  - [ ] tranche successive: shell DialogHost generico, controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
+  - [x] tranche 8: footer generico DialogHost (pulsanti Ant Design, stati e azioni).
+  - [ ] tranche successive: shell DialogHost generico (involucro, close, variante sheet), controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -140,6 +141,17 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Verifiche finali sequenziali del solo workspace toccato, `@opensheets/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client di antd), typecheck 0, test con --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 76.06s); lint root 0 e git diff --check 0. Core, wrapper, gate, scenari drop-in e tooling invariati. Niente server. Changelog della traccia aggiornato.
 - STD-04 resta [~]. Prossima tranche: shell DialogHost (930 righe) con gestione delle varianti modale/modeless/sheet, piano dei test legato al trascinamento, allo stack e alla tastiera. File più grandi rimasti nel perimetro: resources.ts Designer 3638 righe e risorse IT 3397, ribbon/menus.tsx 3469, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
 
+
+### STD-04 — tranche 8, 2026-12-04 [x]
+
+- Base `48f6aaa`, ramo `align/designer`, working tree iniziale pulito; risposte 00:20 e 00:55 già applicate. Baseline Designer 125 file / 1106 test (tranche 7).
+- Perimetro coerente: footer standard di DialogHost (modale e modeless), pulsanti Ant Design, visibilità, primary dinamica, disabilitazione, callback e default Enter. La variante sheet, la shell, il close, il drag e lo stacking restano alla tranche successiva: richiedono una migrazione coordinata del frame e della gestione del focus. Nessun cambio di API, di configurazione, di gate o di altri workspace.
+- Il footer usa token Ant Design; le regole di stile legacy rimangono dove servono ai dialoghi specializzati non ancora migrati (non applicate ai nuovi pulsanti). I test di tastiera mantengono gli attesi, con adattamento dei soli selettori B5.2.
+
+- `DialogFooter` (22 righe) compone `DialogFooterButton` (50 righe) con Flex e Button antd; padding, font e stato visivo del Back seguono i token. Restano identici il click handler, le condizioni `visibleWhen`, `primaryWhen`/ `primaryWhenTab`, `disabledWhen` e `styledDisabledWhen` (visuale, non disabilitazione semantica), i nomi localizzati e le azioni di tastiera. Il footer cresce con i pulsanti; i nuovi controlli non usano le classi di stile legacy. Conservati i selettori legacy per i footer specializzati annidati, rimossi solo gli stili esclusivi del footer standard; CSS pubblicati rigenerati dal finalize.
+- Test mirati (tranche in corso): task121 e task148 2 file / 52 test, 0. Adattati due selettori e sostituita una prova esclusivamente geometrica con verifica dei callback e della differenza tra disabilitazione visiva ed effettiva; ledger e changelog aggiornati. Nessuna asserzione di comportamento rimossa.
+- Gate finali sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client antd); typecheck 0; test --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 72.35s); lint root 0; git diff --check 0. Core, wrapper, configurazioni e drop-in non toccati; nessun server.
+- STD-04 resta [~]: prossima tranche shell DialogHost (913 righe) con variante sheet, close, stack, focus e drag. File TS/TSX maggiori rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
 
 ## Richieste al supervisore
 

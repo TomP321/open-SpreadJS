@@ -41,3 +41,12 @@
   i risultati dei pulsanti, i callback, Escape e chiusura restano invariati.
   Per automazioni DOM: prima selettori CSS interni `.gc-designer-messagebox .gc-dialog-button`
   e `.gc-dialog-close`, dopo dialogo per ruolo/nome e pulsanti per nome accessibile.
+
+- **Changed (STD-04):** i footer standard dei dialoghi del Designer usano Ant
+  Design Button e Flex, con pulsanti primari, layout e stati visivi del tema antd.
+  Prima e dopo `IDialogTemplate.buttons` mantiene la stessa interfaccia, ad esempio
+  `{ text: 'OK', buttonType: 'Ok', closeAfterClick: true }`; restano invocazione dei
+  callback, valori restituiti, visibilità per tab, disabilitazione e azione di Invio.
+  Le automazioni che usavano `.gc-dialog-footer .gc-dialog-button` devono cercare
+  il pulsante per ruolo e nome accessibile all'interno del dialogo.
+  La variante sheet e i footer dei dialoghi specializzati sono ancora legacy.

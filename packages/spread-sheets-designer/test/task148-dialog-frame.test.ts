@@ -117,8 +117,31 @@ describe('dialog frame: header, close, content, tabs paint the trial chrome', ()
     expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; }');
     expect(one).toMatch(/\.gc-designer-container\[data-theme="dark"\] \.gc-designer-dialog \.gc-dialog-close svg path[^{]*\{ stroke: #d6d6d6; \}/);
   });
-  it('the trial shows NO pressed transform on dialog buttons (the old sub-pixel translate is gone)', () => {
-    expect(one).not.toMatch(/formatDialogTemplate"\] \.gc-dialog-button[^{]*\{[^}]*translate\(/);
+  it('footer buttons honour named actions and distinguish visual from actual disabling', () => {
+    const back = vi.fn(() => false);
+    const next = vi.fn(() => false);
+    const designer = fakeDesigner({
+      title: 'Wizard',
+      content: [],
+      buttons: [
+        { text: 'Back', styledDisabledWhen: () => true, click: back },
+        { text: 'Next', disabledWhen: () => true, click: next },
+        { text: 'Finish', buttonType: 'Ok', primaryWhen: () => true },
+      ],
+    });
+    mount(designer);
+    const backButton = host.querySelector<HTMLButtonElement>('button[aria-label="Back"]')!;
+    const nextButton = host.querySelector<HTMLButtonElement>('button[aria-label="Next"]')!;
+    const finishButton = host.querySelector<HTMLButtonElement>('button[aria-label="Finish"]')!;
+    expect(backButton.disabled).toBe(false);
+    expect(nextButton.disabled).toBe(true);
+    act(() => backButton.click());
+    expect(back).toHaveBeenCalledTimes(1);
+    act(() => nextButton.click());
+    expect(next).not.toHaveBeenCalled();
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => finishButton.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', true);
   });
 });
 
@@ -276,7 +299,7 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
       ],
     };
     mount(fakeDesigner(template, { activeTab: 'find' }, 'findDialogTemplate'));
-    const buttons = [...host.querySelectorAll('.gc-dialog-footer button')] as HTMLButtonElement[];
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>('[role="dialog"] [data-dialog-footer] button[aria-label]')];
     expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Replace All', 'Replace', 'Find All', 'Find Next', 'Close']);
     expect(buttons[0]!.style.display).toBe('none');
     expect(buttons[1]!.style.display).toBe('none');
