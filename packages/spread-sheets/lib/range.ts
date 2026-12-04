@@ -31,12 +31,15 @@ export class CellRange {
   declare borderRadius: Accessor;
   declare borderRight: Accessor;
   declare borderTop: Accessor;
+  /** Configure painted buttons and their commands; a glyph does not itself perform an action. */
   declare cellButtons: Accessor;
   declare cellPadding: Accessor;
   declare cellType: Accessor;
+  /** Configure corner folds and image decorations; corner positions can be combined as bit flags. */
   declare decoration: Accessor;
   declare diagonalDown: Accessor;
   declare diagonalUp: Accessor;
+  /** @remarks Partial: stores and serializes dropdown definitions without launching their editors. */
   declare dropDowns: Accessor;
   declare font: Accessor;
   declare fontFamily: Accessor;
@@ -47,10 +50,13 @@ export class CellRange {
   declare formatter: Accessor;
   declare hAlign: Accessor;
   declare hidden: Accessor;
+  /** @remarks Partial: stores the requested input-method mode; does not change the browser IME. */
   declare imeMode: Accessor;
   declare isVerticalText: Accessor;
+  /** Configure alignment, visibility, font and margins of the cell watermark text. */
   declare labelOptions: Accessor;
   declare locked: Accessor;
+  /** Configure the mask object (pattern and placeholder/literal options) used by the interactive editor; does not validate existing cell values. */
   declare mask: Accessor;
   declare name: Accessor;
   declare parentName: Accessor;

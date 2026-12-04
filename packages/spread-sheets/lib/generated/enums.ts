@@ -431,6 +431,7 @@ export enum SelectionMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the cell-button glyph or custom image; the icon alone does not execute a command. */
 export enum ButtonImageType {
 "none" = 0,
 "custom" = 1,
@@ -456,6 +457,7 @@ export enum ButtonImageType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Places a cell button in the left or right band of the padded cell contents. */
 export enum ButtonPosition {
 "left" = 0,
 "right" = 1,
@@ -464,6 +466,7 @@ export enum ButtonPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls when a cell button is drawn: always, on the active or edited cell, or only during editing. */
 export enum ButtonVisibility {
 "always" = 0,
 "onSelected" = 1,
@@ -508,6 +511,7 @@ export enum CalculationType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the requested calendar picker granularity. @remarks Configuration only: the core does not open these pickers. */
 export enum CalendarPage {
 "year" = 1,
 "month" = 2,
@@ -517,6 +521,7 @@ export enum CalendarPage {
 }
 export namespace Spread {
 export namespace Sheets {
+/** First weekday requested for a calendar picker, numbered Monday (1) through Sunday (7). @remarks Configuration only: no picker UI. */
 export enum CalendarStartDay {
 "monday" = 1,
 "tuesday" = 2,
@@ -530,6 +535,7 @@ export enum CalendarStartDay {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Places a cell button caption before (left) or after (right) its image. */
 export enum CaptionAlignment {
 "left" = 0,
 "right" = 1,
@@ -1670,6 +1676,7 @@ export enum CopyToOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit flags for corner-fold decoration; combine flags to draw folds at multiple corners of a cell. */
 export enum CornerPosition {
 "leftTop" = 1,
 "rightTop" = 2,
@@ -2127,6 +2134,7 @@ export enum HighlightType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Requests string or array values for a dropdown list. @remarks Configuration only: the core does not implement this list editor. */
 export enum DropdownListValue {
 "string" = 0,
 "array" = 1,
@@ -2135,6 +2143,7 @@ export enum DropdownListValue {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the kind of editor described by a Style.dropDowns entry. @remarks Configuration only: stored and serialized; the picker does not open automatically. */
 export enum DropDownType {
 "colorPicker" = 0,
 "dateTimePicker" = 1,
@@ -2150,6 +2159,7 @@ export enum DropDownType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Tracks sheet editing state: ready is idle, enter and edit both count as editing. */
 export enum EditorStatus {
 "ready" = 0,
 "enter" = 1,
@@ -2370,6 +2380,7 @@ export enum HyperlinkTargetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Positions an image decoration at a cell edge. @remarks Partial: text-relative positions use the cell edge; outsideRight currently uses the inside right edge. */
 export enum IconPosition {
 "left" = 0,
 "right" = 1,
@@ -2392,6 +2403,7 @@ export enum ImageLayout {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Records the requested input-method mode in a cell style. @remarks Partial: the cell-type IME hook does not change browser IME state. */
 export enum ImeMode {
 "auto" = 1,
 "active" = 2,
@@ -2445,6 +2457,7 @@ export enum ErrorCode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Positions watermark text in one of six locations within the cell, taking label margins into account. */
 export enum LabelAlignment {
 "topLeft" = 0,
 "topCenter" = 1,
@@ -2457,6 +2470,7 @@ export enum LabelAlignment {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls watermark painting: always visible, always hidden, or visible only when the cell has no value. */
 export enum LabelVisibility {
 "visible" = 0,
 "hidden" = 1,
@@ -2466,6 +2480,7 @@ export enum LabelVisibility {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Specifies horizontal or vertical layout for list and slider dropdown options. @remarks Configuration only: these dropdown widgets are not implemented in the core. */
 export enum LayoutDirection {
 "horizontal" = 0,
 "vertical" = 1,
@@ -2474,6 +2489,7 @@ export enum LayoutDirection {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Describes inline, popup or tree presentation of a dropdown list. @remarks Configuration only: the core does not render these lists. */
 export enum LayoutDisplayAs {
 "inline" = 0,
 "popup" = 1,

@@ -111,6 +111,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuove eccezioni esclusivamente documentali: cell-type-checkbox-list.ts e cell-type-combo-box.ts (110 righe ciascuno).
+- [x] Tranche 10 — core: pulsanti, decorazioni e label di cella, configurazione dropdown, stato editor e InputMask (16 enum, 3 funzioni). JSDoc originali e limiti di rendering, configurazioni solo serializzate, registry delle maschere e validazione; test mancanti e innesto nel contratto senza cambio di tipi. Baseline: core 273 file/6.797 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
+  - Esito: 19 simboli B11 documentati (16 enum, 3 funzioni), e 6 membri di CellRange chiariti; 4 moduli di libreria modificati soltanto nei commenti. Esplicitati i limiti dei dropdown, IME, posizionamento delle icone e maschere; 2 nuovi file/4 test, nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 273 file/6.797 test → 275 file/6.801 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale: input-mask-validation.ts 97 righe, range.ts già eccezione (284 righe).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -280,6 +292,25 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.CellTypes.Picture` | `cell-type-display.test.ts` (configurazione e ripristino JSON, estensione runtime) |
 | `GC.Spread.Sheets.CellState.CellStateManager` | `tablesheet.test.ts` (template, add, clear, JSON, rendering) |
 | `GC.Spread.Sheets.CellStatesType` | `tablesheet.test.ts` (hover applicato dal renderer) |
+| `GC.Spread.Sheets.ButtonImageType` | `cell-extra-enums.test.ts` (risoluzione immagine/glyph e visibilità) |
+| `GC.Spread.Sheets.ButtonPosition` | `cell-extra-enums.test.ts` (layout sinistro/destro) |
+| `GC.Spread.Sheets.ButtonVisibility` | `cell-extra-enums.test.ts` (stato selezionato, in editing e inattivo) |
+| `GC.Spread.Sheets.CalendarPage` | `cell-extra-enums.test.ts` (round-trip delle opzioni, nessuna UI picker) |
+| `GC.Spread.Sheets.CalendarStartDay` | `cell-extra-enums.test.ts` (round-trip delle opzioni) |
+| `GC.Spread.Sheets.CaptionAlignment` | `cell-extra-enums.test.ts` (risoluzione del lato della didascalia) |
+| `GC.Spread.Sheets.CornerPosition` | `cell-extra-enums.test.ts` (combinazione dei flag e coordinate dei corner fold) |
+| `GC.Spread.Sheets.DropdownListValue` | `cell-extra-enums.test.ts` (round-trip delle opzioni lista) |
+| `GC.Spread.Sheets.DropDownType` | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (round-trip/JSON) |
+| `GC.Spread.Sheets.EditorStatus` | `worksheet-data-state.test.ts` (ciclo di editing e isEditing) |
+| `GC.Spread.Sheets.IconPosition` | `cell-extra-enums.test.ts` (round-trip della posizione nella decorazione) |
+| `GC.Spread.Sheets.ImeMode` | `cell-extra-enums.test.ts`, `task105-cellrange-style.test.ts` (metadati dello stile; hook no-op in `task100-celltypes.test.ts`) |
+| `GC.Spread.Sheets.LabelAlignment` | `cell-extra-enums.test.ts` (coordinate della label) |
+| `GC.Spread.Sheets.LabelVisibility` | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (paint con/senza valore e visibilità) |
+| `GC.Spread.Sheets.LayoutDirection` | `cell-extra-enums.test.ts` (round-trip del layout lista) |
+| `GC.Spread.Sheets.LayoutDisplayAs` | `cell-extra-enums.test.ts` (round-trip del layout lista) |
+| `GC.Spread.Sheets.InputMask.getNamedPatterns` | `task100-statusbar-inputmask.test.ts` (elenco e rimozione) |
+| `GC.Spread.Sheets.InputMask.namedPattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (registrazione, lookup e rimozione) |
+| `GC.Spread.Sheets.InputMask.validatePattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (grammatica, quantificatori, date e messaggi di errore) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -298,6 +329,8 @@ Tranche 7: `scripts/table-binding-contract-docs.ts` aggiunge 11 nomi qualificati
 Tranche 8: `scripts/comment-contract-docs.ts` aggiunge 10 nomi qualificati; i tipi pubblicati ESM/CJS contengono 102 JSDoc ciascuno, con AST identico al contratto privo di commenti (extra e named export inclusi). I 16 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 Tranche 9: `scripts/cell-type-contract-docs.ts` aggiunge 26 nomi qualificati; l'estrattore accetta il percorso completo della dichiarazione sorgente per gli enum omonimi. I tipi pubblicati ESM/CJS contengono 128 JSDoc ciascuno: AST identico al contratto privo di commenti, extras ed export inclusi; i 17 moduli di libreria modificati hanno AST identico a HEAD precedente. Picture rimane un'estensione runtime senza nuovo tipo pubblicato.
+
+Tranche 10: `scripts/cell-extras-contract-docs.ts` aggiunge 19 nomi qualificati; 147 JSDoc nelle due dichiarazioni pubblicate ESM/CJS, AST identico al contratto privo di commenti inclusi extras e named export. I quattro moduli di libreria modificati hanno AST identico a HEAD precedente. I membri CellRange restano documentati nel sorgente. Le configurazioni dropdown non hanno un editor implementato nel core: i test verificano il round-trip, non ne implicano il supporto UI.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

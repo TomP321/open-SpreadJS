@@ -50,3 +50,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/cell-type-contract-docs.test.ts` (1 test): innesto dei 26 JSDoc originali, disambiguazione di SelectionMode, esclusione degli omonimi fuori namespace e confronto AST privo di commenti.
 - Nuovo `packages/spread-sheets/test/cell-type-display.test.ts` (2 test): lookup ComboBox per testo, indice e valore, compresi valori assenti; configurazione e ripristino JSON del tipo Picture runtime.
+
+## STD-11 / tranche 10
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/cell-extras-contract-docs.test.ts` (1 test): innesto dei 19 JSDoc originali per nome qualificato e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/cell-extra-enums.test.ts` (3 test): visibilità, risoluzione e layout dei pulsanti con enum pubblici; corner fold combinati e coordinate della label; round-trip JSON dei metadati dropdown, IME e icone senza implicare il supporto dei picker.

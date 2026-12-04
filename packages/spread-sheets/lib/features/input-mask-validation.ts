@@ -63,6 +63,12 @@ function scanMaskGrammar(input: string): boolean {
   }
   return restriction;
 }
+/**
+ * Check mask syntax and whether it has a restriction; does not check a cell value.
+ * @param pattern Mask grammar, including registered names or direct date/time field tokens.
+ * @returns Success or an explanatory message for a rejected pattern.
+ * @remarks Date checks detect duplicate field families, not real calendar dates.
+ */
 export function validatePattern(pattern: string): { success: boolean; message?: string } {
   if (!pattern) return { success: false, message: 'Empty Pattern' };
   if (isDatePattern(pattern)) {
