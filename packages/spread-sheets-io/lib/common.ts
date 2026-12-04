@@ -1,4 +1,5 @@
 export type RecordValue = Record<string, unknown>;
+// JSON records have dynamic keys; the object guard preserves the original record identity.
 export const obj = (value: unknown): RecordValue => value && typeof value === 'object' ? value as RecordValue : {};
 export const arr = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 export interface Rect { row: number; col: number; rowCount: number; colCount: number }
@@ -48,8 +49,8 @@ export function normalFormula(f: string): string { return f.replace(/^=/,'').rep
 export function shiftFormula(formula: string, dr: number, dc: number, signature = false): string {
   const re = /"(?:[^"]|"")*"|'(?:[^']|'')*'!|[A-Za-z_][A-Za-z\d_.]*!|(?:\[[^\]]*\])|(?<![\w.])(?:(\$?)([A-Za-z]{1,3})(\$?)(\d+)|(\$?)([A-Za-z]{1,3}):(\$?)([A-Za-z]{1,3})|(\$?)(\d+):(\$?)(\d+))(?![\w.(])/g;
   return formula.replace(re, (all: string, ca: string,c: string,ra: string,r: string,c1a: string,c1: string,c2a: string,c2: string,r1a: string,r1: string,r2a: string,r2: string) => {
-    const col = (s: string,a: string) => { let n = 0; for (const ch of s.toUpperCase()) n=n*26+ch.charCodeAt(0)-64; n=n-1+(a?0:dc); return signature?`{C${a}${n}}`:n<0||n>16383 ? '#REF!' : a+columnName(n); };
-    const row = (s: string,a: string) => { const n = +s+(a?0:dr); return signature?`{R${a}${n}}`:n<1||n>1048576 ? '#REF!' : a+n; };
+    const col = (s: string,a: string) => { let n = 0; for (const ch of s.toUpperCase()) n=n*26+ch.charCodeAt(0)-64; n=n-1+(a?0:dc); if(signature)return `{C${a}${n}}`; return n<0||n>16383 ? '#REF!' : a+columnName(n); };
+    const row = (s: string,a: string) => { const n = +s+(a?0:dr); if(signature)return `{R${a}${n}}`; return n<1||n>1048576 ? '#REF!' : a+n; };
     if (c) {const cc=col(c,ca),rr=row(r,ra); return cc==='#REF!'||rr==='#REF!' ? '#REF!' : cc+rr;}
     if (c1) return `${col(c1,c1a)}:${col(c2,c2a)}`;
     if (r1) return `${row(r1,r1a)}:${row(r2,r2a)}`;

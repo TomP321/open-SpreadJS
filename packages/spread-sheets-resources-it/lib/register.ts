@@ -49,7 +49,9 @@ interface CoreView {
  * resource package must not break the page it is loaded on.
  */
 export function registerItalian(gc: unknown): boolean {
-  const common = (gc as CoreView | null | undefined)?.Spread?.Common;
+  // The host namespace is supplied dynamically and can belong to a foreign core.
+  const host = gc as CoreView | null | undefined;
+  const common = host?.Spread?.Common;
   const manager = common?.CultureManager;
   if (!manager || typeof manager.addCultureInfo !== 'function' || typeof manager.getCultureInfo !== 'function') {
     console.warn('[opensheets/spread-sheets-resources-it] no spreadsheet core found; import/load @mescius/spread-sheets (aliased to @opensheets/spread-sheets) before this resources package.');
@@ -63,7 +65,7 @@ export function registerItalian(gc: unknown): boolean {
   // so an Italian application gets Italian UI strings AND Italian formulas (`=SOMMA(A1;A2)`)
   // from one import. A core without the language-package API simply keeps English formulas.
   try {
-    (gc as CoreView)?.Spread?.CalcEngine?.LanguagePackages?.languagePackages?.('it');
+    host?.Spread?.CalcEngine?.LanguagePackages?.languagePackages?.('it');
   } catch {
     /* a foreign core's stub must not break the resources registration */
   }
@@ -74,23 +76,24 @@ export function registerItalian(gc: unknown): boolean {
 function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): object {
   if (typeof CultureInfoClass !== 'function')
     throw new Error('[opensheets/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with');
-  const info = new CultureInfoClass() as Record<string, unknown>;
+  const info = new CultureInfoClass() as Record<string, unknown>; // Host class exposes dynamically named culture fields.
   Object.assign(info, {
     id: cultureData.id,
     displayName: cultureData.displayName,
     paperKind: cultureData.paperKind,
     instanceType: cultureData.instanceType,
   });
-  for (const field of ['DateTimeFormat', 'NumberFormat', 'TextFormat', 'LocalNumberFormat'] as const) {
+  const formatFields: ('DateTimeFormat' | 'NumberFormat' | 'TextFormat' | 'LocalNumberFormat')[] = ['DateTimeFormat', 'NumberFormat', 'TextFormat', 'LocalNumberFormat'];
+  for (const field of formatFields) {
     const target = info[field];
-    if (target && typeof target === 'object') Object.assign(target as Record<string, unknown>, cultureData[field]);
+    if (target && typeof target === 'object') Object.assign(target, cultureData[field]);
     else info[field] = { ...cultureData[field] };
   }
   info.predefinedFormats = { ...cultureData.predefinedFormats };
   // Our core names cultures through the internal `_setName`; the public d.ts
   // documents assigning `culture.name = function () { ... }`, so both work.
-  const setName = (info as { _setName?: (name: string) => void })._setName;
+  const setName = info._setName;
   if (typeof setName === 'function') setName.call(info, cultureDisplayName);
-  else (info as { name: () => string }).name = () => cultureDisplayName;
+  else info.name = () => cultureDisplayName;
   return info;
 }

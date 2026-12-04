@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
-import { repoRoot, officialDeclaration, writeInventory } from './inventory.js';
+import { repoRoot, officialDeclaration, writeInventory } from './inventory.ts';
 
 const inventory = writeInventory();
 const generated = path.join(repoRoot, 'packages/spread-sheets/lib/generated');

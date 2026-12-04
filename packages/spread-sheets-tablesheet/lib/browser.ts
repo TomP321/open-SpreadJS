@@ -16,6 +16,7 @@ if (typeof module === 'object' && module && typeof require === 'function') {
 }
 else if (typeof define === 'function' && define.amd) define(['@mescius/spread-sheets'], install);
 else {
+  // The script-tag host injects GC; it is not part of the standard globalThis type.
   const GC = (globalThis as typeof globalThis & { GC?: unknown }).GC;
   if (!GC) throw new Error('Load the spreadsheet core before the tablesheet plugin');
   install(GC);
