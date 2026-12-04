@@ -468,7 +468,7 @@ Estrarre le opzioni delle tre gallery Insert in componenti FC che leggono dirett
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 546, ribbon/controls.tsx 495, context-menu-items.ts 494, formula-bar.tsx 295, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217. Undici file di codice toccati.
 - STD-08 concluso per il perimetro designer3 (5 tranche). Prossima sessione: STD-07, con inventario da wc -l e una tranche coerente secondo B7; poi STD-09.
 
-## STD-07 [~] — suddivisione dei file monolitici
+## STD-07 [x] — suddivisione dei file monolitici
 
 Inventario (file assegnati sopra ~100 righe, conteggio wc -l; per i file divisi è riportato anche il conteggio attuale).
 
@@ -476,17 +476,18 @@ Inventario (file assegnati sopra ~100 righe, conteggio wc -l; per i file divisi 
 |---|---:|---|
 | ribbon/menus.tsx | 546 → 12 | diviso |
 | ribbon/controls.tsx | 495 → 24 | diviso |
-| context-menu-items.ts | 494 | da fare |
-| formula-bar.tsx | 295 | da fare |
+| context-menu-items.ts | 494 → 71 | diviso |
+| formula-bar.tsx | 295 → 86 | diviso |
 | ribbon/chart-controls/chart-preview-glyphs.tsx | 288 → 20 | diviso |
 | ribbon/conditional-controls/IconSetPreview.tsx | 266 → 49 | diviso |
 | ribbon/named-template-controls/status-previews.tsx | 217 → 10 | diviso |
-| context-menu-registry.ts | 178 | da fare |
+| context-menu-registry.ts | 178 → 37 | diviso |
+| context-menu-registry-data.ts | 144 | eccezione motivata (catalogo dati) |
 | ribbon/named-template-controls/interaction-previews.tsx | 175 → 8 | diviso |
 | ribbon/style-controls/CellTypeIcon.tsx | 174 → 22 | diviso |
 | ribbon/page-controls/margins-painter.ts | 108 → 98 | diviso |
 | ribbon/label-resources.ts | 107 | eccezione motivata (mappa dati) |
-| insert-ui/sparkline-painter.ts | 101 | da fare |
+| insert-ui/sparkline-painter.ts | 101 → 94 | diviso |
 | ribbon/shell/CommandControl.tsx | 119 | eccezione motivata (dispatch unitario) |
 | ribbon/shell/MenuPopupContents.tsx | 110 | eccezione motivata (dispatch unitario) |
 | styles.css | 2895 | eccezione motivata (foglio CSS condiviso) |
@@ -500,3 +501,14 @@ Suddividere le responsabilità del renderer ribbon, del popup e delle anteprime 
 - Typecheck preliminare 2 (TS2322: inferenza di overflowY dopo estrazione dello style popup), corretto annotando il tipo di ritorno CSSProperties. Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (179 file / 1359 test prima e dopo, 175,78 s; messaggi jsdom canvas non bloccanti); `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 8,32 s); `npm run lint` 0; `git diff --check` 0. Nessun server avviato. CSS pubblicabili riportati alla baseline.
 - Maggiori file rimasti nel perimetro (wc -l): styles.css 2895 (condiviso), context-menu-items.ts 494, formula-bar.tsx 295, context-menu-registry.ts 178, ribbon/shell/CommandControl.tsx 119 (eccezione), ribbon/shell/MenuPopupContents.tsx 110 (eccezione), ribbon/label-resources.ts 107 (dati), insert-ui/sparkline-painter.ts 101.
 - STD-07 resta [~]: prossima sessione, context menu, formula bar e painter sparkline (tutti i residui `da fare` dell'inventario). Nessun cambio percepibile dal consumer, nessuna voce changelog.
+
+### Tranche 2 — menu contestuali, formula bar e sparkline [x] (2026-12-04)
+
+Trattare tutti i residui dell'inventario: separare i builder dei menu per area, il patching menuData, le operazioni sui tab e il catalogo della registry; isolare layout, sottoscrizioni, sincronizzazione e bridge editor della formula bar; estrarre la cornice del painter sparkline. Conservare export interni, ordine delle voci, callback, ref e DOM, coordinate e stile del disegno. Nessun cambio API, test o formattazione generale. Baseline 179 file / 1359 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo i gate secondo risposta 12:50.
+
+
+**Esito:** divisi i quattro file residui (1068 righe originarie). Builder contestuali separati per area e responsabilità (clipboard, tab, tabelle, commenti, link, patch menuData); registry separata dal catalogo dati. Formula bar: layout/resize, testo, modello, iscrizioni workbook, bridge editor e ref di sincronizzazione estratti, mantenendo il JSX e la semantica di commit/smontaggio. Cornice plot delle miniature sparkline isolata dal dispatcher dei disegni. 4 file esistenti + 22 nuovi moduli (26 file di codice); nessuna modifica ai test, al barrel pubblico o al comportamento. Nessuna voce changelog.
+
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0 (anche preliminare); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (179 file / 1359 test prima e dopo, 188,26 s; messaggi jsdom canvas non bloccanti); `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,73 s); `npm run lint` 0; `git diff --check` 0. Nessun server avviato. CSS pubblicabili riportati alla baseline.
+- Maggiori file rimasti nel perimetro (wc -l): styles.css 2895 (condiviso), context-menu-registry-data.ts 144 (catalogo), ribbon/shell/CommandControl.tsx 119 (eccezione), ribbon/shell/MenuPopupContents.tsx 110 (eccezione), ribbon/label-resources.ts 107 (dati). Maggiori file di codice non esentati: command-palette.tsx 99, ribbon/page-controls/margins-painter.ts 98, ribbon/menu-controls/RibbonCommandMenu.tsx e insert-ui/shape-painter.ts 95.
+- STD-07 concluso: l'inventario non contiene più file da fare; le sole eccedenze sono quelle motivate. Prossima sessione: prima tranche STD-09 (stile TypeScript nel perimetro assegnato).

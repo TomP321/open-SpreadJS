@@ -54,3 +54,5 @@
 - STD-07 — `ribbon/shell/CommandControl.tsx` (119 righe, 15 import): unica responsabilità, scegliere la variante di controllo per un comando già risolto; ogni renderer e il modello di risoluzione sono esterni. Suddividere ancora la catena di dispatch richiederebbe sentinelle o duplicazione dei criteri.
 - STD-07 — `ribbon/shell/MenuPopupContents.tsx` (110 righe, 23 import): selezione unitaria e ordinata del contenuto popup, circa 86 righe al netto degli import; i renderer sono tutti separati, e spezzare ancora il dispatch rischierebbe alterarne le precedenze.
 - STD-07 — `styles.css` (2895 righe): foglio CSS strutturale condiviso fra tracce; non è un monolite TypeScript e la separazione in fogli richiederebbe intervenire su ordine/import e regole non assegnate. Le eccezioni del layout e delle anteprime sono già registrate in B5/STD-05.
+
+- STD-07 — `context-menu-registry-data.ts` (144 righe): catalogo statico di definizioni menuData e relativo tipo, estratto senza cambiare ordine o contenuti; eccezione B7 per file di soli dati. Il codice di registrazione/lookup resta in `context-menu-registry.ts` (37 righe).
