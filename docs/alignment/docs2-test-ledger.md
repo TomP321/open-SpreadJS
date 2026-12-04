@@ -74,3 +74,8 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-tablesheet/test/public-entry.test.ts` (B11.4):
   - `binds, sorts and filters a TableSheet through the typed public entry`: entry ESM senza export, creazione tab e binding della vista dell'esempio README, lookup e conteggio tab, record iniziali, ordinamento discendente con query, filtro e reset con valori e conteggi effettivi, rimozione del tab. `View.getRowData` esiste nel runtime ma non è nel tipo pubblico: narrowing esplicito dopo il primo typecheck, nessuna asserzione rimossa.
+
+## STD-11 — spread-sheets-pivot-addon (ripresa autorizzata)
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-pivot-addon/test/public-entry.test.ts` (B11.4, risposta supervisore 16:00):
+  - `summarizes and refreshes sales using the actual pivot content range`: entry ESM pubblica senza export, creazione pivot su tabella Sales, campo riga e aggregazione somma; verifica range page null e content (1,4,4,2) con ancora (0,4), riga vuota riservata, griglia aggregata prima/dopo refresh e rimozione. Comportamento verificato manualmente prima della scrittura del test nuovo; nessun adattamento dei test preesistenti.

@@ -1,25 +1,13 @@
-/**
- * Host handshake shared by the three distributions (ESM, CJS, script-tag UMD).
- *
- * All of the pivot-table engine (`worksheet.pivotTables` and its machinery) lives in the core, so the add-in
- * contract here is only "find the core and stay harmless". Unlike the barcode add-in — whose
- * `BC_*` layer the core keeps behind the hidden `_registerBarcodeFunctions` hook — this
- * feature needs no activation, and `install` is a verified no-op. If a future core build
- * gates the feature the way it gates `BC_*`, this is the single place that would call the
- * corresponding hidden hook.
- */
-
-/** The part of the core namespace the add-ins probe for a usable host. */
+/** Minimal host namespace used to check availability of the spreadsheet peer. */
 interface CoreView {
   Spread?: { Sheets?: { Workbook?: unknown } };
 }
 
 /**
- * Verifies that `gc` is an OpenSheets core (or any SpreadJS-shaped core: every feature this
- * package represents is already there, so no foreign-core special case exists). Returns
- * `true` when a core was found, `false` when the host loaded nothing — never throws: an
- * add-on must not break the host page, so a missing core produces a warning that names the
- * fix instead.
+ * Checks the host for a Workbook constructor. Pivot support already lives
+ * in the core, so no features need to be registered.
+ * @param gc Namespace provided by the module loader or browser global.
+ * @returns True when the constructor exists; otherwise warns and returns false.
  */
 export function install(gc: unknown): boolean {
   // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.

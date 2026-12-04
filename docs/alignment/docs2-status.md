@@ -7,3 +7,5 @@
   ```
 
   Riproduzione eseguita nella traccia docs2; il supervisore ha separato il fix dall'allineamento (risposta del 2026-12-04 14:25). README con Known limitations e esempi di letterali funzionanti. Nessun test cristallizza il difetto. Riportare il limite anche nella futura skill AGT-02.
+
+- **Pivot — geometria con ancora alla riga 0 (comportamento osservato, da confrontare in black-box):** creando un pivot compatto all'ancora (0,4) senza page fields, OpenSheets riserva una riga sopra il contenuto, dunque `getRange().page` è null e `getRange().content` vale (1,4,4,2) per l'esempio Sales del README. Leggere la griglia a partire dal range effettivo, non dall'ancora. Riproduzione: `npm test -w @opensheets/spread-sheets-pivot-addon -- --maxWorkers=4 public-entry.test.ts` dopo build del core e dell'add-in; il test verifica anche le somme 15/20/35 e, dopo refresh, 45/20/65. Documentato in Behaviour notes come da risposta supervisore del 2026-12-04 16:00; non si afferma la parità con il riferimento.
