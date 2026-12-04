@@ -3,7 +3,7 @@ import { formatDate, parseDate } from './mapping-date.ts';
 
 export type Duration = { value: number; unit: DurationUnit; time: number };
 
-/** Converts common values used by Gantt data bindings. */
+/** Converts bound task fields to and from display values using the supplied duration settings. */
 export class GanttMapping {
   constructor(private settings = new CalendarSettings()) {}
   formatBoolean(value: boolean): string { return value ? 'true' : 'false'; }
@@ -45,8 +45,9 @@ export class GanttMapping {
     return `${number} ${labels[index]}`;
   }
   /**
-   * Parses a trial-observed duration string: a leading number, an optional unit word, and any
-   * trailing text that is ignored. Unknown or missing unit words fall back to the default unit.
+   * Parses a leading number with optional unit, a number, or a partial duration object.
+   * Missing or unknown text units use the default; trailing text is ignored.
+   * @returns A duration with time in milliseconds, or null for unparseable input.
    */
   parseDuration(input: unknown): Duration | null {
     if (input == null) return null;

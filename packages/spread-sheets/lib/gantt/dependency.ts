@@ -18,6 +18,7 @@ export class TaskDependency<T = unknown> {
   declare from: T;
   declare to: T;
   declare type: TaskDependencyType;
+  /** @remarks Stored on the link but not included in scheduling calculations. */
   lag?: Duration | null;
   constructor(from?: T, to?: T, type: TaskDependencyType = 'FS') {
     if (from !== undefined) this.from = from;

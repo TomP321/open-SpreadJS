@@ -23,12 +23,13 @@ import { reportScenarioContractDocs } from './report-scenario-contract-docs.ts';
 import { printContractDocs } from './print-contract-docs.ts';
 import { sparklineContractDocs } from './sparkline-contract-docs.ts';
 import { dataChartContractDocs } from './datachart-contract-docs.ts';
+import { ganttContractDocs } from './gantt-contract-docs.ts';
 
 // Vite's single-entry declaration bundling uses package.json's types path.
 for (const ext of ['d.ts', 'd.cts']) {
   fs.renameSync(`dist/gc.spread.sheets.${ext}`, `dist/gc.spread.sheets.internals.${ext}`);
 }
-const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs(), ...pivotEnumContractDocs(), ...calcContractDocs(), ...reportScenarioContractDocs(), ...printContractDocs(), ...sparklineContractDocs(), ...dataChartContractDocs()]));
+const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs(), ...pivotEnumContractDocs(), ...calcContractDocs(), ...reportScenarioContractDocs(), ...printContractDocs(), ...sparklineContractDocs(), ...dataChartContractDocs(), ...ganttContractDocs()]));
 // Only `productInfo` is declared beyond the vendor contract (it is measured on the trial
 // runtime). The barcode layer's `_registerBarcodeFunctions` hook is deliberately undeclared
 // and non-enumerable so the public surface equals the d.ts (TASK 73).

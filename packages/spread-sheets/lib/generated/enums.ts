@@ -2341,6 +2341,7 @@ export enum FilterActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Zero-based local weekday index for work-week arrays and calendar settings, starting with Sunday. */
 export enum DayOfWeek {
 "Sunday" = 0,
 "Monday" = 1,
@@ -2356,6 +2357,7 @@ export enum DayOfWeek {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Chart-line pattern codes. @remarks Row/current-date lines use a dash pattern for dotted; other nonempty patterns draw solid. */
 export enum GanttGridlineType {
 "empty" = 0,
 "thin" = 1,
@@ -2369,6 +2371,7 @@ export enum GanttGridlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Selects the visible timescale bands. @remarks The canvas always draws two bands; topMiddleBottom uses top and bottom. */
 export enum TimescaleTierMode {
 "middle" = 1,
 "middleBottom" = 2,
@@ -2380,6 +2383,7 @@ export enum TimescaleTierMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Calendar tick spacing for a tier; hours and minutes currently share day-column boundaries. */
 export enum TimescaleUnit {
 "years" = 1,
 "halfYears" = 2,

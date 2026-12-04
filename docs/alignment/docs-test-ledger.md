@@ -138,3 +138,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/datachart-contract-docs.test.ts` (1 test): innesto dei 30 JSDoc qualificati DataCharts, testo dei limiti e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/datachart-public-options.test.ts` (3 test): aggregazione/bucket data/filtri/ordinamento e serie VALUE_NAMES con gli enum del namespace pubblico; formato scalato e font canvas; snapshot indipendente e round-trip JSON delle opzioni, incluse quelle solo memorizzate e non interpretate dal painter.
+
+## STD-11 / tranche 25
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/gantt-contract-docs.test.ts` (1 test): innesto dei 20 JSDoc qualificati GanttSheet, testo dei limiti e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/gantt-public-options.test.ts` (2 test): indice DayOfWeek nella schedulazione a intervalli del calendario; TimescaleUnit e TimescaleTierMode nei label delle bande e GanttGridlineType nella linea della data corrente.

@@ -9,7 +9,10 @@ export interface TaskbarRuleTask {
   finishDisplayed?: Date;
 }
 
-/** Base class for custom task bar appearance rules. */
+/**
+ * Base taskbar rule with a name, matching predicate and displayed date bounds. The base predicate never matches.
+ * @remarks Rules are model/JSON data; the chart painter currently uses fixed styles rather than evaluating them.
+ */
 export class TaskbarStyleRule {
   // TASK 102: declared data properties. The prototype carries the standard lazy accessors;
   // instances store the values the constructor or `fromJSON` supplies (shadowing them).
@@ -26,6 +29,7 @@ export class TaskbarStyleRule {
   getToDate(task: Task | TaskbarRuleTask): Date | undefined {
     return task.finishDisplayed ?? task.finish ?? undefined;
   }
+  /** Replaces only the style; does not restore name, typeName or custom behavior. */
   fromJSON(styleSetting: unknown): void {
     // The JSON setter accepts partial style settings without normalizing or validating the stored style.
     const value = styleSetting as { style?: Record<string, unknown> } | null | undefined;

@@ -15,15 +15,25 @@ import { runSort } from './project-sort.ts';
 import { runSchedule } from './project-schedule.ts';
 export { Task } from './task.ts';
 export type { TaskData, TaskScheduleMode, ITaskDependency } from './project-types.ts';
-/** A project owns its task outline and schedules its dependency graph. */
+/**
+ * Holds the task hierarchy and schedules its dependencies against a working calendar.
+ * @example
+ * const plan = new GC.Spread.Sheets.GanttSheet.Project("Release");
+ * plan.addTasks([{ name: "Design", duration: { value: 2, unit: "Day" } },
+ *   { name: "Build", duration: { value: 3, unit: "Day" } }]);
+ * plan.getTask(2).predecessors = "1";
+ * plan.resumeSchedule();
+ */
 export class Project {
   currentDate = new Date(new Date().setHours(8, 0, 0, 0));
   statusDate: Date | null = null;
   layout = new TaskbarLayout();
+  /** Rule collection for model customization; the chart painter does not evaluate rules. */
   taskStyleRules: Collection<TaskbarStyleRule>;
   readonly timescale = new Timescale();
   private calendarValue = Calendar.standard.copyTo('Standard');
   get calendar(): Calendar { return this.calendarValue; }
+  /** Replaces the working calendar and triggers a scheduling pass. */
   set calendar(value: Calendar) { this.calendarValue = value; this.schedule(true); }
   readonly calendarSettings = new CalendarSettings();
   readonly mapping = new GanttMapping(this.calendarSettings);
@@ -36,6 +46,7 @@ export class Project {
   private linkList: TaskDependency<Task>[] = [];
   /** Successor adjacency index kept in sync with `linkList` for O(1) graph walks. */
   private linkIndex = new Map<Task, TaskDependency<Task>[]>();
+  /** A shallow snapshot of links; the link objects themselves remain shared. */
   get dependencies(): TaskDependency<Task>[] { return this.linkList.slice(); }
   private startValue = new Date(new Date().setHours(8, 0, 0, 0));
   /** Row order of tasks after `sort`; null entries are blank rows the trial shows in grids. */
@@ -57,11 +68,15 @@ export class Project {
     this.schedule(true);
   }
   get startDate(): Date { return this.startValue; }
+  /** Changes the scheduling origin and triggers a pass. */
   set startDate(value: Date) { this.startValue = value; this.schedule(true); }
   get finishDate(): OptionalDate { return this.root.finish; }
+  /** Includes the root summary task at index zero. */
   get count(): number { return this._tasks.length; }
   get tasksSorted(): (Task | null)[] { return this.sortedValue ? this.rowOrder.slice() : this._tasks.slice(); }
+  /** Looks up a task by outline number (0 is the root), not its sorted row position. */
   getTask(taskNumber: number): Task { return this._tasks[taskNumber]; }
+  /** Looks up a zero-based display row; blank or missing rows return undefined at runtime. */
   getTaskByRow(rowIndex: number): Task {
     // Public lookup is typed Task even when the runtime returns undefined for a missing row.
     return ((this.sortedValue ? this.rowOrder : this._tasks)[rowIndex] ?? undefined) as Task;
@@ -74,6 +89,7 @@ export class Project {
   dayTime(date: Date, time: { hour: number; minute: number }): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.hour, time.minute, 0, 0);
   }
+  /** Appends task records or a number of default tasks; returns the inserted tasks. */
   addTasks(data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
     return this.addAt(this._tasks.length, data, level);
   }
@@ -83,6 +99,7 @@ export class Project {
    * takes over the level of the row it pushes down (`invalidLevel` otherwise).
    */
   private addAt(position: number, data: number | TaskData | TaskData[], level?: number): Task[] { return runAddAt.call(this, position, data, level); }
+  /** Adds validated links; self, ancestor, foreign and cyclic links are rejected. Lag is not scheduled. */
   addDependency(dependencies: TaskDependency<Task> | ITaskDependency | Array<TaskDependency<Task> | ITaskDependency>): void { runAddDependency.call(this, dependencies); }
   removeDependency(dependencies: TaskDependency<Task> | TaskDependency<Task>[]): void { runRemoveDependency.call(this, dependencies); }
   /**
@@ -100,10 +117,12 @@ export class Project {
   private addLink(link: TaskDependency<Task>): void { runAddLink.call(this, link); }
   private dropLink(link: TaskDependency<Task>): void { runDropLink.call(this, link); }
   private reindexLinks(): void { runReindexLinks.call(this); }
+  /** Inserts before a positive task number, or appends at count; root cannot be displaced. */
   insertTasks(taskNumber: number, data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
     if (!Number.isInteger(taskNumber) || taskNumber < 1 || taskNumber > this._tasks.length) throw new Error('invalidId');
     return this.addAt(taskNumber, data, level);
   }
+  /** @remarks Uses the outline number directly, even when display rows are sorted. */
   insertTasksByRow(rowIndex: number, data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
     return this.insertTasks(rowIndex, data, level);
   }
@@ -130,10 +149,13 @@ export class Project {
   outdentTasksByRange(taskNumber: number, count = 1): void {
     this.outdentTasks(Array.from({ length: count }, (_, i) => taskNumber + i));
   }
+  /** Sorts display rows; renumber rewrites outline order and requires keepStructure. */
   sort(fields: string[], ascendingStates?: boolean[], keepStructure = true, renumber = false): void { runSort.call(this, fields, ascendingStates, keepStructure, renumber); }
   /** Rebuilds parent links, numbering and rows from the level column, then schedules. */
   private rebuild(force: boolean): void { runRebuild.call(this, force); }
+  /** Nestable suspension of dependency propagation; individual edited task geometry can still update. */
   suspendSchedule(): void { this.suspended++; }
+  /** Releases one suspension; at depth zero forces a pass, including deferred link edits. */
   resumeSchedule(): void {
     if (this.suspended > 0) this.suspended--;
     if (!this.suspended) this.schedule(true);
