@@ -207,6 +207,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 53 file >100 righe complessivi, 39 da fare e 14 eccezioni motivate. Prossima sessione ancora STD-07.
 
+- [x] Tranche 14 — modello, serie e configurazione grafici: `features/charts/chart.ts` (685), `series.ts` (572), `datacharts/data-chart.ts` (512), `config-panel.ts` (193), `manager.ts` (127): 2.089 righe iniziali. Separare conversioni serie, stili, modello/range, JSON, geometria, rendering e pannello; conservare entry point, firme, prototipi e ordine di esecuzione. Baseline tranche 13: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: cinque entry point conservati e 51 moduli interni estratti (56 file sorgente, 2.526 righe finali). Separati modello delle serie e gruppi/assi, getter per famiglia, conversioni trendline/error bar, stili e opzioni; normalizzazione dei riferimenti, rebuild, orientamento, layout differito, combo, stili/label, JSON e rendering Chart; configurazione e tipi DataChart, ancore, JSON, elemento DOM e tooltip, gestione shift/ID/JSON del manager; host e widget del pannello, selezione tipo, proprietà e template.
+  - Verifica AST: 22 nomi esportati invariati nei cinque entry point (4 + 8 + 6 + 1 + 3); tutte le 48 dichiarazioni top-level originali non-classe identiche, salvo il modificatore export. Le cinque classi conservano tutti i 134 membri/firme/campi (57 + 6 + 41 + 15 + 15): 107 membri identici e 27 con corpo trasferito, verificati statement per statement, ricomponendo i blocchi di rendering di DataChart e template del pannello. Le viste interne accedono allo stesso receiver senza copiare lo stato, conservando prototipo, private/protected, callback, sequenza delle operazioni e wiring instanceProperties/ownMembers. Nessun cambio ai barrel pubblici, ai test (neppure gli import), ai gate o alle configurazioni; nessuna voce changelog consumer.
+  - Eccezioni motivate: `features/charts/chart.ts` (347) e `datacharts/data-chart.ts` (251) conservano le classi pubbliche e i rispettivi accessor, override e membri sul prototipo originale dopo estrazione delle responsabilità autonome (vedi `core2-exceptions.md`). Tutti gli altri file della tranche ≤100 righe (massimo 98).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0 (durante lo sviluppo rimosso l'import inutilizzato markerSymbol da series-type.ts; nessun cambio al codice eseguibile).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-series.test.ts test/chart-accessors.test.ts test/chart-frame.test.ts test/chart-headless.test.ts test/chart-selection.test.ts test/charts.test.ts test/datacharts.test.ts test/datacharts-binding.test.ts test/datacharts-paint.test.ts test/t80-datacharts-surface.test.ts test/task102-charts.test.ts test/task102-datacharts-datarange-menu.test.ts`: exit 0; 15 file / 271 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario; nessun server avviato.
+  - Inventario verificato con `wc -l`: 50 file >100 righe complessivi, 34 da fare e 16 eccezioni motivate. Datacharts e features/charts conclusi; prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -214,9 +230,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | File | Righe | Stato |
 | --- | ---: | --- |
 | `datacharts/binding.ts` | 436 → 15 | diviso |
-| `datacharts/config-panel.ts` | 193 | da fare |
-| `datacharts/data-chart.ts` | 512 | da fare |
-| `datacharts/manager.ts` | 127 | da fare |
+| `datacharts/config-panel.ts` | 193 → 92 | diviso |
+| `datacharts/data-chart.ts` | 512 → 251 | eccezione motivata |
+| `datacharts/manager.ts` | 127 → 98 | diviso |
 | `datacharts/paint-extra.ts` | 471 → 10 | diviso |
 | `datacharts/paint.ts` | 1128 → 17 | diviso |
 | `datacharts/types.ts` | 465 → 20 | diviso |
@@ -235,7 +251,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/cf-rule-base.ts` | 126 | eccezione motivata |
 | `features/charts/accessors.ts` | 293 → 9 | diviso |
 | `features/charts/chart-space.ts` | 446 → 17 | diviso |
-| `features/charts/chart.ts` | 685 | da fare |
+| `features/charts/chart.ts` | 685 → 347 | eccezione motivata |
 | `features/charts/color-schemes.ts` | 107 → 9 | diviso |
 | `features/charts/data-charts.ts` | 238 → 79 | diviso |
 | `features/charts/defaults.ts` | 122 → 7 | diviso |
@@ -245,7 +261,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/paint-model.ts` | 284 → 36 | diviso |
 | `features/charts/paint-series.ts` | 559 → 30 | diviso |
 | `features/charts/paint.ts` | 470 → 86 | diviso |
-| `features/charts/series.ts` | 572 | da fare |
+| `features/charts/series.ts` | 572 → 85 | diviso |
 | `features/charts/trendlines.ts` | 334 → 52 | diviso |
 | `features/conditional-formatting.ts` | 1466 → 222 | eccezione motivata |
 | `features/conditions.ts` | 658 → 196 | eccezione motivata |
