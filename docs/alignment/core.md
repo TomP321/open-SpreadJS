@@ -117,13 +117,28 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 6, dopo dalla variante finale. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: proseguire STD-07 dal motore `calc/engine.ts` e dai moduli collegati; 65 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
 
+- [x] 8 – stato e metodi di `CalcEngine`, riferimenti a workbook esterni e formato automatico delle celle (`calc/engine.ts`, `external-refs.ts`, `auto-format.ts`; 1.511 righe iniziali). Separare tipi e responsabilità del motore, conservando istanze, firme, ordine e descrittori del prototipo con installazione una tantum di gruppi di metodi; mantenere i moduli di ingresso. Nessuna modifica ai test o al barrel; nessuna allocazione per istanza aggiuntiva. Baseline tranche 7: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli originari mantenuti come punti di import e 33 moduli interni estratti (36 file sorgente, 1.895 righe finali, massimo 100 righe). Separati stato/tipi, host, compilazione e registrazione delle formule, indici/dipendenze, riferimenti esterni, ricalcolo manuale e topologico, operazioni strutturali, registry e introspezione; nel formato automatico, helper di cultura e cache; nei riferimenti esterni, sintassi, tipi, aggiornamento e serializzazione. I gruppi di metodi del motore hanno interfacce esplicite, collegate alla classe tramite module augmentation e installazione una tantum sul prototipo con i descrittori originali. Stato e costruttore restano sulla stessa classe, senza deleghe o allocazioni per istanza nelle hot path. Nessuna nuova eccezione, modifica a test, soglie, configurazioni, barrel pubblico o file core2; nessuna voce di changelog necessaria.
+  - Evidenza meccanica: confronto AST con HEAD, 46 membri di stato/costruttore identici; 110 metodi/accessor del motore con corpi, nomi, ordine, parametri e ritorni invariati (salvo `this` esplicito nei due metodi con default dipendente dall'istanza, eliminato in compilazione); 11 membri dello store esterno identici o deleganti a blocchi ricomposti identici, 6 dichiarazioni non-classe dei riferimenti esterni e 17 del formato automatico identiche salvo export interni. Confronto esbuild in memoria HEAD/variante finale: stessi export runtime dei tre punti di ingresso, ordine, nomi, arità, costruttibilità e descrittori dei prototipi, chiavi delle istanze.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 7, dopo dalla variante finale. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: STD-07 prosegue nei moduli della radice (ad esempio formattazione, cultura, temi), senza anticipare STD-09; 62 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 32 divisi, 65 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 35 divisi, 62 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
-| `auto-format.ts` | 135 | da fare |
+| `auto-format.ts` | 88 | diviso |
 | `calc/api.ts` | 79 | diviso |
 | `calc/ast.ts` | 10 | diviso |
 | `calc/custom-names.ts` | 76 | diviso |
@@ -132,7 +147,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/engine-eval.ts` | 17 | diviso |
 | `calc/engine-introspect.ts` | 15 | diviso |
 | `calc/engine-structured.ts` | 13 | diviso |
-| `calc/engine.ts` | 1126 | da fare |
+| `calc/engine.ts` | 92 | diviso |
 | `calc/evaluate.ts` | 17 | diviso |
 | `calc/function-catalog.ts` | 613 | eccezione motivata |
 | `calc/functions-api.ts` | 6 | diviso |
@@ -177,7 +192,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `datacharts/paint.ts` | 1128 | assegnato a core2 |
 | `datacharts/types.ts` | 465 | assegnato a core2 |
 | `events.ts` | 253 | da fare |
-| `external-refs.ts` | 250 | da fare |
+| `external-refs.ts` | 100 | diviso |
 | `features/barcode-args.ts` | 324 | assegnato a core2 |
 | `features/barcode-datamatrix.ts` | 400 | assegnato a core2 |
 | `features/barcode-ex.ts` | 166 | assegnato a core2 |

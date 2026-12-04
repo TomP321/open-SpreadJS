@@ -1,4 +1,6 @@
 import { CultureManager } from './culture.ts';
+import { escape, isGrouped, decimals, currencySymbol } from './auto-format-culture.ts';
+export { autoFormatterCache, storedAutoFormatter } from './auto-format-cache.ts';
 
 /**
  * TASK 138 (battery `e-type-*-commit`, Windows, measured value by value on the trial through the
@@ -39,42 +41,11 @@ const DATE_DMY = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(
 const DATE_MD = /^(\d{1,2})[/.-](\d{1,2})$/;
 const TRAILING_CLOCK = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?$/i;
 
-/** The culture's separators (the trial reads the typed text through the CURRENT culture). */
-function separators(): { dec: string; grp: string } {
-  const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as
-    | { NumberDecimalSeparator?: string; NumberGroupSeparator?: string }
-    | undefined;
-  return { dec: format?.NumberDecimalSeparator ?? '.', grp: format?.NumberGroupSeparator ?? ',' };
-}
-const escape = (token: string): string => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** `1,234` is a GROUPED integer under en-US and a decimal under it-it — the trial decides with the
- *  current culture's separators (battery `e-type-group-commit`, Windows: `1,234` → `#,##0`). */
-function isGrouped(text: string): boolean {
-  const { dec, grp } = separators();
-  return new RegExp(`^-?\\d{1,3}(?:${escape(grp)}\\d{3})+(?:${escape(dec)}\\d+)?$`).test(text);
-}
-
-/** Decimal digits the typed text carries, counted after the culture's decimal separator. */
-function decimals(text: string): number {
-  const { dec } = separators();
-  const clean = text.replace(/\s+$/, '').replace(/%$/, '');
-  const at = clean.lastIndexOf(dec);
-  if (at < 0) return 0;
-  const digits = clean.slice(at + 1);
-  return /^\d+$/.test(digits) ? digits.length : 0;
-}
-
 /** `h:mm`/`h:mm:ss`, plus the meridiem part when the text carries one. */
 function timePattern(text: string): string {
   const clock = TRAILING_CLOCK.exec(text);
   const seconds = clock?.[3] !== undefined && clock?.[3] !== '';
   return `h:mm${seconds ? ':ss' : ''}${clock?.[4] ? ' tt' : ''}`;
-}
-
-/** The culture's currency symbol (en-US `$`); the trial only recognises ITS own symbol. */
-function currencySymbol(): string {
-  const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as { CurrencySymbol?: string } | undefined;
-  return format?.CurrencySymbol ?? '$';
 }
 
 /**
@@ -114,22 +85,4 @@ export function autoFormatOfText(text: string, value: unknown): string | undefin
   if (CLOCK.test(typed)) return timePattern(typed);
   if (DATE_MD.test(typed)) return 'd-mmm';
   return undefined;
-}
-
-/** The cached automatic format inside a stored cell style record (either spelling). */
-export function autoFormatterCache(style: unknown): string | undefined {
-  if (!style || typeof style !== 'object') return undefined;
-  const cache = (style as { _autoFormatter?: { formatCached?: unknown }; autoFormatter?: { formatCached?: unknown } })._autoFormatter
-    ?? (style as { autoFormatter?: { formatCached?: unknown } }).autoFormatter;
-  return typeof cache?.formatCached === 'string' && cache.formatCached ? cache.formatCached : undefined;
-}
-
-/**
- * The cell's cached automatic number format (written by the edit-commit path in
- * `command-constants.ts`), read straight from the stored cell style: the trial keeps it out of
- * `getFormatter()`/`getActualStyle().formatter` and applies it only while producing the cell text.
- */
-export function storedAutoFormatter(sheet: { cell(row: number, col: number, area?: number): { style?: unknown } | undefined }, row: number, col: number): string | undefined {
-  if (row < 0 || col < 0) return undefined;
-  return autoFormatterCache(sheet.cell(row, col)?.style);
 }
