@@ -8,7 +8,9 @@ export const { SheetArea, CopyToOptions } = GC.Spread.Sheets;
 
 export const VIEW = SheetArea.viewport;
 
-export function sheetAt(context: Workbook, options: CommandOptions): Worksheet | undefined {
+export function sheetAt(commandContext: unknown, options: CommandOptions): Worksheet | undefined {
+  // Built-ins receive the manager's workbook through the public unknown command context.
+  const context = commandContext as Workbook;
   const name = options.sheetName;
   if (Array.isArray(name)) return context.getSheetFromName(String(name[0]));
   if (typeof name === 'string') return context.getSheetFromName(name);

@@ -15,6 +15,7 @@ export const navigationCommands: Record<string, SweepCommand> = {
   navigationNextSheet: {
     canUndo: false,
     execute(context, _options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook;
       const index = wb.getActiveSheetIndex();
       if (index >= wb.getSheetCount() - 1) return undefined; // trial: null when there is no next sheet
@@ -27,6 +28,7 @@ export const navigationCommands: Record<string, SweepCommand> = {
   navigationPreviousSheet: {
     canUndo: false,
     execute(context, _options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook;
       const index = wb.getActiveSheetIndex();
       if (index <= 0) return undefined; // trial: null when there is no previous sheet

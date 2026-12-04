@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { floatingUndoSelection } from './command-floating-model.ts';
@@ -7,9 +6,10 @@ export const resizeFloatingCommands: Record<string, SweepCommand> = {
   resizeFloatingObjects: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         for (const [name, w, h, x, y] of (options._sizes as [string, number, number, number, number][]) || []) {
           const item = sheet.floatingObjects.get(name);
           if (item) { item.x(x); item.y(y); item.width(w); item.height(h); }
@@ -17,6 +17,7 @@ export const resizeFloatingCommands: Record<string, SweepCommand> = {
         floatingUndoSelection(sheet);
         return true;
       }
+      // Floating-object names arrive in the open command options, preserving the existing selection fallback.
       const names = options.floatingObjects as string[] | undefined;
       if (!Array.isArray(names) || !names.length) return false;
       // TASK 139 (battery `g3.shape_resize_cmd` + trial probe): the documented option shape is

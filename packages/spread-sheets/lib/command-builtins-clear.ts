@@ -8,10 +8,11 @@ export const clearCommands: Record<string, SweepCommand> = {
   clear: {
     canUndo: false,
     execute(context, options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
       if (!sheet) return false;
-      const rects = options.range && isRange(options.range)
-        ? [[options.range.row, options.range.col, options.range.rowCount, options.range.colCount] as [number, number, number, number]]
+      const rects: [number, number, number, number][] = options.range && isRange(options.range)
+        ? [[options.range.row, options.range.col, options.range.rowCount, options.range.colCount]]
         : selectionRects(sheet);
       if (!rects.length) return false;
       // Trial: `clear` is undoable even though its `canUndo` is false - the
@@ -30,6 +31,7 @@ export const clearCommands: Record<string, SweepCommand> = {
   clearAndEditing: {
     canUndo: false,
     execute(context, options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
       if (!sheet) return false;
       // TASK 139 (battery `g1.clearAndEditing`, official dBase=[] and no undo entry): headless

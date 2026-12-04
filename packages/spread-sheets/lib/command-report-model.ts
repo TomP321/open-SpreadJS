@@ -1,17 +1,16 @@
 import type { CommandOptions } from './commands.ts';
-import type { Workbook } from './workbook.ts';
 import { ReportSheet } from './report/index.ts';
 import { sheetAt, isRange } from './command-context.ts';
 
 export function reportAt(context: unknown, options: CommandOptions): ReportSheet | undefined {
-  const sheet = sheetAt(context as Workbook, options);
+  const sheet = sheetAt(context, options);
   return sheet instanceof ReportSheet ? sheet : undefined;
 }
 
 /** Existing record cells of a report inside the command's `selections` (whole sheet when absent). */
 export function reportSelectionCells(sheet: ReportSheet, selections: unknown): [number, number][] {
-  const rects = Array.isArray(selections)
-    ? selections.filter(isRange).map((r) => [r.row, r.col, Math.max(1, r.rowCount), Math.max(1, r.colCount)] as [number, number, number, number])
+  const rects: [number, number, number, number][] | undefined = Array.isArray(selections)
+    ? selections.filter(isRange).map((r) => [r.row, r.col, Math.max(1, r.rowCount), Math.max(1, r.colCount)])
     : undefined;
   const out: [number, number][] = [];
   for (const [row, col] of sheet._recordCells())
@@ -24,12 +23,13 @@ export function reportSetCollapseAll(context: unknown, options: CommandOptions, 
   const sheet = reportAt(context, options);
   if (!sheet) return false;
   if (isUndo) {
+    // Replay reads the saved command-specific state from the open options record.
     for (const [row, col] of (options._touched as [number, number][]) || [])
       if (sheet.getCollapseState(row, col) === collapse) sheet.toggleCollapseState(row, col, collapse ? 'Expanded' : 'Collapsed');
     return true;
   }
-  const rects = Array.isArray(options.selections)
-    ? (options.selections as unknown[]).filter(isRange).map((r) => [r.row, r.col, Math.max(1, r.rowCount), Math.max(1, r.colCount)] as [number, number, number, number])
+  const rects: [number, number, number, number][] | undefined = Array.isArray(options.selections)
+    ? options.selections.filter(isRange).map((r) => [r.row, r.col, Math.max(1, r.rowCount), Math.max(1, r.colCount)])
     : undefined;
   const touched: [number, number][] = [];
   for (const [row, col] of sheet._groupInstances()) {

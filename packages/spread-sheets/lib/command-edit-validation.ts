@@ -9,6 +9,7 @@ export function validateEdit(sheet: Worksheet, options: CommandOptions, row: num
   // rejection (model + recalc, no announcements, no undo entry) exactly like the trial does
   // while its alert is open. Information alerts (errorStyle 2) commit the value; formulas
   // validate on their result, skipped here.
+  // The validator getter returns unknown; legacy validation probes these optional methods.
   const validator = sheet.getDataValidator(row, col) as { showErrorMessage?: () => boolean; errorStyle?: () => number } | null;
   if (!isUndo && validator && validator.showErrorMessage?.() && (validator.errorStyle?.() ?? 0) !== 2
     && !(typeof options.newValue === 'string' && options.newValue.startsWith('='))

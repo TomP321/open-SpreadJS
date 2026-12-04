@@ -1,5 +1,4 @@
 import type { CommandOptions } from './commands.ts';
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 
@@ -15,7 +14,7 @@ export function editorCommand(name: string): SweepCommand {
   return {
     canUndo: false,
     execute(context: unknown, options: CommandOptions): boolean {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       const row = num(options.row) ?? sheet.getActiveRowIndex();
       const col = num(options.col) ?? sheet.getActiveColumnIndex();

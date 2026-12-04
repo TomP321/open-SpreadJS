@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { TableSheet } from './tablesheet/index.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
@@ -11,10 +10,12 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
   DefineColumn: {
     canUndo: true,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!(sheet instanceof TableSheet)) return false;
-      const view = sheet.getDataView() as { addColumn?: (name: string) => void } | undefined;
-      const name = typeof options.name === 'string' ? options.name : typeof options.columnName === 'string' ? options.columnName : undefined;
+      const view = sheet.getDataView();
+      let name: string | undefined;
+      if (typeof options.name === 'string') name = options.name;
+      else if (typeof options.columnName === 'string') name = options.columnName;
       if (!view || typeof view.addColumn !== 'function' || !name) return false;
       view.addColumn(name);
       return true;
@@ -23,8 +24,9 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
   ModifyColumn: {
     canUndo: true,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!(sheet instanceof TableSheet)) return false;
+      // The command accesses the existing private column-info array on the view.
       const view = sheet.getDataView() as unknown as { columnInfos?: { name: string; caption?: string }[] };
       const index = num(options.col) ?? num(options.index);
       const info = index === undefined ? undefined : view?.columnInfos?.[index];
@@ -39,10 +41,12 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
   RemoveColumn: {
     canUndo: true,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!(sheet instanceof TableSheet)) return false;
-      const view = sheet.getDataView() as { removeColumn?: (name: string) => void } | undefined;
-      const name = typeof options.name === 'string' ? options.name : typeof options.columnName === 'string' ? options.columnName : undefined;
+      const view = sheet.getDataView();
+      let name: string | undefined;
+      if (typeof options.name === 'string') name = options.name;
+      else if (typeof options.columnName === 'string') name = options.columnName;
       if (!view || typeof view.removeColumn !== 'function' || !name) return false;
       view.removeColumn(name);
       return true;

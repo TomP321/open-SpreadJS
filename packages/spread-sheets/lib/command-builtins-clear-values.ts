@@ -11,9 +11,10 @@ export const clearValuesCommands: Record<string, SweepCommand> = {
   clearValues: {
     canUndo: true,
     execute(context, options, isUndo) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
       if (!sheet) return false;
-      const ranges = Array.isArray(options.ranges) ? (options.ranges as unknown[]).filter(isRange) : [];
+      const ranges = Array.isArray(options.ranges) ? options.ranges.filter(isRange) : [];
       // TASK 139 (battery `g1.clearValues_selection`: without a `ranges` option the official
       // command changes nothing — no selection fallback — yet still records a `clearValues`
       // undo step): succeed as a recorded no-op.
@@ -53,6 +54,7 @@ export const clearValuesCommands: Record<string, SweepCommand> = {
         // TASK 143 (Mac battery `m-undo-delete`, re-confirmed on `?platform=win`): the trial's
         // undo replay of a Delete/Backspace clear re-announces the clear `RangeChanged` per
         // selected rectangle, right after the restore's recalculation burst.
+        // Undo snapshots are stored in the open command options by the initial execution.
         const areas = (options._undoAreas ?? []) as { sheetName: string; changes: { row: number; col: number }[] }[];
         for (const [row, col, rowCount, colCount] of rects) {
           const changedCells = areas.flatMap((area) => area.sheetName === sheet.name() ? area.changes : [])

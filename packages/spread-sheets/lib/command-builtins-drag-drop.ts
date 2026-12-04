@@ -8,6 +8,7 @@ export const dragDropCommands: Record<string, SweepCommand> = {
   dragDrop: {
     canUndo: true,
     execute(context, options, isUndo) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
       const fromRow = num(options.fromRow), fromColumn = num(options.fromColumn);
       const toRow = num(options.toRow), toColumn = num(options.toColumn);

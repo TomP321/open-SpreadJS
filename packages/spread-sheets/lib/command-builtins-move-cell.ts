@@ -7,6 +7,7 @@ export const moveCellCommands: Record<string, SweepCommand> = {
   moveSheet: {
     canUndo: false,
     execute(context, options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook;
       const targetIndex = num(options.targetIndex);
       const sheet = wb.getSheetFromName(String(options.sheetName));
@@ -17,7 +18,7 @@ export const moveCellCommands: Record<string, SweepCommand> = {
   moveToNextCell: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, 0, 1);
@@ -27,7 +28,7 @@ export const moveCellCommands: Record<string, SweepCommand> = {
   moveToNextCellThenControl: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, 0, 1);
@@ -37,7 +38,7 @@ export const moveCellCommands: Record<string, SweepCommand> = {
   moveToPreviousCell: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, 0, -1);
@@ -47,7 +48,7 @@ export const moveCellCommands: Record<string, SweepCommand> = {
   moveToPreviousCellThenControl: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, 0, -1);

@@ -7,10 +7,13 @@ export const axisFitCommands: Record<string, SweepCommand> = {
   autoFitColumn: {
     canUndo: true,
     execute(context, options, isUndo) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
+      // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
       const columns = options.columns as { col?: number }[] | undefined;
       if (!sheet || !Array.isArray(columns) || !columns.length) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         if (options._sizes) restoreAxisSizes(sheet, options._sizes as [number, number | undefined][], 'col');
         return true;
       }
@@ -38,10 +41,13 @@ export const axisFitCommands: Record<string, SweepCommand> = {
   autoFitRow: {
     canUndo: true,
     execute(context, options, isUndo) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
+      // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
       const rows = options.rows as { row?: number }[] | undefined;
       if (!sheet || !Array.isArray(rows) || !rows.length) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         if (options._sizes) restoreAxisSizes(sheet, options._sizes as [number, number | undefined][], 'row');
         return true;
       }

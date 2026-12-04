@@ -1,4 +1,4 @@
-import type { Workbook } from './workbook.ts';
+import type { IReply } from './threaded-comments.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 
@@ -12,7 +12,7 @@ export const threadedCommentCommands: Record<string, SweepCommand> = {
   addThreadedComment: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       if (isUndo === true) { sheet.threadedComments.remove(row, col); return true; }
@@ -24,11 +24,12 @@ export const threadedCommentCommands: Record<string, SweepCommand> = {
   removeThreadedComment: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       if (isUndo === true) {
-        const replies = Array.isArray(options.replies) ? options.replies as never : undefined;
+        // Undo stores the thread’s reply records in the open options payload.
+        const replies = Array.isArray(options.replies) ? options.replies as IReply[] : undefined;
         sheet.threadedComments.add(row, col, replies);
         return true;
       }

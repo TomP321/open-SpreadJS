@@ -4,7 +4,7 @@ import type { ChangeSetOp, CollaborationType } from './collaboration-types.ts';
 import { cloneValue } from './collaboration-value.ts';
 
 /** `OpType.setValueForRemoteOp` (core d.ts enum, value 75). */
-export const SET_VALUE_OP = Enums.Spread.Sheets.Collaboration.OpType.setValueForRemoteOp as number;
+export const SET_VALUE_OP: number = Enums.Spread.Sheets.Collaboration.OpType.setValueForRemoteOp;
 
 interface CollaborationState {
   workbook: Workbook;
@@ -40,7 +40,7 @@ const collaborationMethods = {
   },
 
   toSnapshot(): object {
-    return structuredClone(this.workbook.toJSON()) as object;
+    return structuredClone(this.workbook.toJSON());
   },
 
   /** @internal Registered collaboration types (introspection for tests). */

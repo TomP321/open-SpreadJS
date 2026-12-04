@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { navigateActive } from './command-navigation-model.ts';
@@ -7,7 +6,7 @@ export const commitInputCommands: Record<string, SweepCommand> = {
   clipboardPaste: {
     canUndo: true,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet || !Array.isArray(options.pastedRanges) || !options.pastedRanges.length) return false; // trial: false without the option set
       // Trial observation (`cmd:clip-text`, `cmd:clip-range`): the command runs
       // but pastes nothing from `clipboardText`/`fromRanges` alone - the trial's
@@ -19,7 +18,7 @@ export const commitInputCommands: Record<string, SweepCommand> = {
   commitArrayFormula: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (sheet?.isEditing()) sheet.endEdit();
       return true; // trial: true even with no pending edit
     },
@@ -27,7 +26,7 @@ export const commitInputCommands: Record<string, SweepCommand> = {
   commitInput: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet?.isEditing()) return false; // trial: false on a fresh workbook
       sheet.endEdit();
       return true;
@@ -36,7 +35,7 @@ export const commitInputCommands: Record<string, SweepCommand> = {
   commitInputNavigationDown: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, 1, 0);
@@ -46,7 +45,7 @@ export const commitInputCommands: Record<string, SweepCommand> = {
   commitInputNavigationUp: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
       if (sheet.isEditing()) sheet.endEdit();
       navigateActive(sheet, -1, 0);

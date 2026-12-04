@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { outlineLevels, outlineRestoreLevels } from './command-outline-model.ts';
@@ -7,7 +6,7 @@ export const outlineAddCommands: Record<string, SweepCommand> = {
   outlineColumn: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const index = num(options.index), count = num(options.count);
       if (!sheet || index === undefined || count === undefined || count <= 0) return false;
       if (isUndo) return outlineRestoreLevels(sheet.columnOutlines, options);
@@ -19,7 +18,7 @@ export const outlineAddCommands: Record<string, SweepCommand> = {
   outlineRow: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const index = num(options.index), count = num(options.count);
       if (!sheet || index === undefined || count === undefined || count <= 0) return false;
       if (isUndo) return outlineRestoreLevels(sheet.rowOutlines, options);

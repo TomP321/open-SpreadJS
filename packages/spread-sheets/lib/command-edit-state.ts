@@ -8,6 +8,7 @@ import { captureEditStyle } from './command-edit-style.ts';
 export function restoreEditState(wb: Workbook, sheet: Worksheet, options: CommandOptions): void {
   const restoreSel = object(options._beforeSel);
   if (Array.isArray(restoreSel.sel)) {
+    // The selection snapshot written by captureEditState stores rows of coordinates.
     const ranges = (restoreSel.sel as unknown[][]).map((s) => new Range(Number(s[0]), Number(s[1]), Number(s[2]), Number(s[3])));
     if (ranges.length) {
       sheet.setSelection(ranges[0].row, ranges[0].col, ranges[0].rowCount, ranges[0].colCount);

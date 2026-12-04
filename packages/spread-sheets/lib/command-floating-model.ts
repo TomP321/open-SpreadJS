@@ -19,7 +19,7 @@ export function readdFloating(sheet: Worksheet, data: Record<string, unknown>): 
   const item = data.src !== undefined
     ? new Picture(String(data.name), String(data.src), Number(data.x), Number(data.y), Number(data.width), Number(data.height))
     : new FloatingObject(String(data.name), Number(data.x), Number(data.y), Number(data.width), Number(data.height));
-  item.fromJSON(data as never);
+  item.fromJSON(data);
   sheet.floatingObjects.add(item);
   return item;
 }

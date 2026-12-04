@@ -1,5 +1,4 @@
 import { Comment } from './comments.ts';
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 
@@ -16,7 +15,7 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
   changeComment: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       const comment = sheet.comments.get(row, col);
@@ -44,7 +43,7 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
   insertComment: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       // Headless (no UI session): the trial's `insertComment` changes nothing and records NOTHING
       // (`.probe/t157/k47-comment-commands.mjs` D_insertComment, `k56` A_plain: the trial's undo
@@ -60,7 +59,7 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
   deleteComment: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       const comment = sheet.comments.get(row, col);

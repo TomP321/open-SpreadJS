@@ -1,5 +1,4 @@
 import { Range } from './primitives.ts';
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num, isRange } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { findTable } from './command-table-lookup.ts';
@@ -8,7 +7,7 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
   tableInsertColumns: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const table = findTable(sheet, options.tableName);
       const col = num(options.col) ?? num(options.column);
       const count = num(options.count);
@@ -23,7 +22,7 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
   tableInsertRows: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const table = findTable(sheet, options.tableName);
       const row = num(options.row);
       const count = num(options.count);
@@ -43,28 +42,31 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
   tableResize: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const table = findTable(sheet, options.tableName);
       if (!sheet || !table || !isRange(options.resizeToRange)) return false;
       // TASK 139 (battery `g3.tableResize_cmd`, official exec=true/recorded): the trial resizes
       // through the public `tables.resize` path; undo re-applies the remembered range.
       const before = table.range();
+      // Replay reads the saved command-specific state from the open options record.
       const previous = options._beforeRange as Range | undefined;
       if (isUndo) {
         if (!previous) return false;
-        sheet.tables.resize(table as never, previous);
+        sheet.tables.resize(table, previous);
         return true;
       }
       options._beforeRange = new Range(before.row, before.col, before.rowCount, before.colCount);
-      sheet.tables.resize(table as never, options.resizeToRange);
+      sheet.tables.resize(table, options.resizeToRange);
       return true;
     },
   },
   tableSubmitChanges: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
+      // Probe the optional TableSheet capabilities on a base worksheet without changing the dispatch.
       const submit = (sheet as { submitChanges?: () => Promise<void> } | undefined)?.submitChanges;
+      // Probe the optional TableSheet capabilities on a base worksheet without changing the dispatch.
       if (typeof submit !== 'function' || typeof (sheet as { setDataView?: unknown }).setDataView !== 'function') return false;
       void submit();
       return true;

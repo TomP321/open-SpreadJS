@@ -17,10 +17,12 @@ export const copyCommands: Record<string, SweepCommand> = {
   copySheet: {
     canUndo: false,
     execute(context, options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook;
       const source = wb.getSheetFromName(String(options.sheetName));
       const targetIndex = num(options.targetIndex), newName = options.newName;
       if (!source || targetIndex === undefined || typeof newName !== 'string' || !newName || wb.getSheetFromName(newName)) return false;
+      // Use the actual sheet subclass constructor; Function does not express its construct signature.
       const duplicate = new (source.constructor as unknown as new (name: string) => Worksheet)(newName);
       duplicate.fromJSON(source.toJSON());
       duplicate.name(newName); // `fromJSON` restores the source sheet name; rename before attaching

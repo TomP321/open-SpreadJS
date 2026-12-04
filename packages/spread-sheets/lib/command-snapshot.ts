@@ -24,6 +24,7 @@ export function withUndoSnapshot(
   mutate: () => boolean,
   onReplay?: (undo: boolean) => void,
 ): boolean {
+  // Undo snapshots are stored in the open command options by the initial execution.
   const saved = options._undoAreas as UndoArea[] | undefined;
   if (saved) {
     for (const entry of saved) {

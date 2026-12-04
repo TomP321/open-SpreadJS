@@ -29,6 +29,7 @@ export class CommandManager {
   }
   execute(options: CommandOptions): boolean {
     const command = this.commands.get(options.cmd);
+    // The public boolean signature does not express the legacy missing-command result.
     if (!command) return undefined as unknown as boolean; // trial: unknown commands return null (probed via `collapseRowOutline`, `DefineColumn`, ...)
     // The trial passes the built-in command's raw return through: some
     // commands return `undefined` (JSON `null`), one returns an options
@@ -46,7 +47,7 @@ export class CommandManager {
     // stays for custom commands.
     // TASK 139 (battery `g4.allowUndo_off`): the trial records undoable commands even with
     // `options.allowUndo = false` — the option blocks the OPERATIONS (see UndoManager.operationGate).
-    if (command.canUndo && (options as { _noChange?: boolean })._noChange !== true)
+    if (command.canUndo && options._noChange !== true)
       this.history.add({
         // Shallow copy only: options may legitimately carry live objects
         // (sheet instances, Range arrays), which a deep clone would recurse into.
@@ -54,10 +55,11 @@ export class CommandManager {
         // the trial's getUndoStack labels the entry with the command name the ACTION was recorded
         // under; `_historyCmd` lets a delegating command (e.g. the Designer's `__designerUndoable`
         // bridge) store the trial's name instead of its own.
-        options: { ...options, cmd: typeof (options as { _historyCmd?: unknown })._historyCmd === 'string' ? (options as unknown as { _historyCmd: string })._historyCmd : options.cmd },
+        options: { ...options, cmd: typeof options._historyCmd === 'string' ? options._historyCmd : options.cmd },
         undo: () => lenientStyleWriteScope(() => command.execute(this.context, options, true)),
         redo: () => lenientStyleWriteScope(() => command.execute(this.context, options, false)),
       });
+    // Public signature is boolean, but the legacy runtime forwards the raw command result.
     return result as boolean;
   }
   setShortcutKey(

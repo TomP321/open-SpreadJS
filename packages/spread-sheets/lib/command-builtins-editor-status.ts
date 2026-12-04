@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 
@@ -6,7 +5,7 @@ export const editorStatusCommands: Record<string, SweepCommand> = {
   cancelInput: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (sheet?.isEditing()) sheet.endEdit(true);
       return undefined; // trial: null on a fresh workbook
     },
@@ -14,7 +13,8 @@ export const editorStatusCommands: Record<string, SweepCommand> = {
   changeEditorStatus: {
     canUndo: false,
     execute(context, options) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
+      // The optional interaction hook is a runtime/private renderer capability, not part of the exposed view type.
       const view = sheet?._view() as { interaction?: { setEditorStatus?: () => void } } | undefined;
       if (!sheet?.isEditing() || !view?.interaction?.setEditorStatus) return false;
       view.interaction.setEditorStatus();
@@ -28,7 +28,7 @@ export const editorStatusCommands: Record<string, SweepCommand> = {
        * answers `changeFormulaReference` with null (no change) for every option shape, headless
        * AND while a cell is being edited; its F4 key does nothing either. Excel's $-toggle is not
        * implemented by the trial, so the command stays an observable no-op here too. */
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet?.isEditing()) return undefined; // trial: null unless a cell is being edited (F4)
       return undefined;
     },

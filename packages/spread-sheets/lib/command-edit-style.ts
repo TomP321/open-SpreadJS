@@ -23,7 +23,9 @@ import type { Worksheet } from './worksheet.ts';
  * cell style-free.
  */
 function editAutoFormatterPayload(text: unknown, value: unknown): Record<string, unknown> | undefined {
-  const source = typeof text === 'string' ? text : typeof value === 'string' ? value : undefined;
+  let source: string | undefined;
+  if (typeof text === 'string') source = text;
+  else if (typeof value === 'string') source = value;
   if (source === undefined) return undefined;
   const cache = autoFormatOfText(source, value);
   return cache ? { formatCached: cache } : {};
@@ -33,7 +35,7 @@ function editAutoFormatterPayload(text: unknown, value: unknown): Record<string,
 export function captureEditStyle(sheet: Worksheet, row: number, col: number): Style | string | undefined {
   const record = sheet._getCellStyleRecord(row, col);
   if (record === undefined || typeof record === 'string') return record;
-  return typeof record.clone === 'function' ? (record.clone() as Style) : Object.assign(new Style(), record);
+  return typeof record.clone === 'function' ? record.clone() : Object.assign(new Style(), record);
 }
 
 /**
@@ -47,15 +49,20 @@ export function writeAutoFormatter(sheet: Worksheet, row: number, col: number, t
   if (payload === undefined) return false;
   const previous = sheet._getCellStyleRecord(row, col);
   if (typeof previous === 'string') return false; // named-style reference: left untouched (not measured on the trial)
-  const next = (previous ? (typeof previous.clone === 'function' ? previous.clone() : Object.assign(new Style(), previous)) : new Style()) as Style & Record<string, unknown>;
+  let nextStyle: Style;
+  if (!previous) nextStyle = new Style();
+  else if (typeof previous.clone === 'function') nextStyle = previous.clone();
+  else nextStyle = Object.assign(new Style(), previous);
+  // The internal automatic formatter slot is absent from the public Style type.
+  const next = nextStyle as Style & Record<string, unknown>;
   next._autoFormatter = payload;
-  sheet.setStyle(row, col, next as never);
+  sheet.setStyle(row, col, next);
   return true;
 }
 
 /** TASK 138/139 (`e-undo`, `g1.editCell_value` `u1`): roll the style record back to exactly what the cell had before the edit. */
 export function restoreEditStyle(sheet: Worksheet, row: number, col: number, style: Style | string | undefined): void {
   if (typeof style === 'string') sheet._setCellStyleRecord(row, col, style);
-  else if (style === undefined) sheet.setStyle(row, col, null as never);
-  else sheet.setStyle(row, col, style as never);
+  else if (style === undefined) sheet.setStyle(row, col, null);
+  else sheet.setStyle(row, col, style);
 }

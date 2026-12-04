@@ -5,7 +5,7 @@ import type { CollaborationPermission, CollaborationPresence, CollaborationUser,
 import { SET_VALUE_OP, installCollaborationMethods } from './collaboration-methods.ts';
 
 export class Collaboration {
-  private permission: CollaborationPermission = { mode: Enums.Spread.Sheets.Collaboration.BrowsingMode.edit as number };
+  private permission: CollaborationPermission = { mode: Enums.Spread.Sheets.Collaboration.BrowsingMode.edit };
   private presences: CollaborationPresence[] = [];
   private user?: CollaborationUser;
   private handlers: ((changeSet: ChangeSet) => void)[] = [];
@@ -33,7 +33,7 @@ export class Collaboration {
 
   fromSnapshot(snapshot: object): void {
     if (snapshot === undefined || snapshot === null) return;
-    void this.workbook.fromJSON(structuredClone(snapshot) as never);
+    void this.workbook.fromJSON(structuredClone(snapshot));
   }
 
   getPermission(): CollaborationPermission {

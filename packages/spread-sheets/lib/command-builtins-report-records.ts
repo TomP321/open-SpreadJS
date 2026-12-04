@@ -9,6 +9,7 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       const sheet = reportAt(context, options);
       if (!sheet) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         const state = options._reportState as { json: Record<string, unknown>; changes: unknown } | undefined;
         if (!state) return false;
         sheet._restoreUndoState(state);
@@ -28,6 +29,7 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       const sheet = reportAt(context, options);
       if (!sheet) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         const state = options._reportState as { json: Record<string, unknown>; changes: unknown } | undefined;
         if (!state) return false;
         sheet._restoreUndoState(state);
@@ -47,6 +49,7 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       const sheet = reportAt(context, options);
       if (!sheet) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         for (const entry of (options._resetValues as { row: number; col: number; value: unknown }[]) || [])
           sheet.updateCellValue(entry.row, entry.col, entry.value);
         return true;

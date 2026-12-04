@@ -8,6 +8,7 @@ export const fillCommands: Record<string, SweepCommand> = {
   fill: {
     canUndo: true,
     execute(context, options, isUndo) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       const wb = context as Workbook, sheet = sheetAt(wb, options);
       if (!sheet || !isRange(options.startRange) || !isRange(options.fillRange)) return undefined; // trial: null without Range instances
       const start = options.startRange, fill = options.fillRange;

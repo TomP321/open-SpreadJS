@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { saveAxisSizes, restoreAxisSizes } from './command-axis-sizes.ts';
@@ -7,8 +6,9 @@ export const resizeRowCommands: Record<string, SweepCommand> = {
   resizeRow: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const size = num(options.size);
+      // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
       const rows = Array.isArray(options.rows) ? (options.rows as { firstRow?: number; lastRow?: number }[]) : [];
       if (!sheet || size === undefined || size < 0 || !rows.length) return false;
       const entries: number[] = [];
@@ -20,6 +20,7 @@ export const resizeRowCommands: Record<string, SweepCommand> = {
       }
       if (!entries.length) return false;
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         if (options._sizes) restoreAxisSizes(sheet, options._sizes as [number, number | undefined][], 'row');
         return true;
       }

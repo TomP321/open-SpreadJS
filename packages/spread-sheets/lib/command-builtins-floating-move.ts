@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { floatingUndoSelection } from './command-floating-model.ts';
@@ -7,11 +6,13 @@ export const floatingMoveCommands: Record<string, SweepCommand> = {
   moveFloatingObjects: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       if (!sheet) return false;
+      // Floating-object names arrive in the open command options, preserving the existing selection fallback.
       const names = options.floatingObjects as string[] | undefined;
       const offsetX = num(options.offsetX), offsetY = num(options.offsetY);
       if (isUndo) {
+        // Replay reads the saved command-specific state from the open options record.
         for (const [name, x, y] of (options._positions as [string, number, number][]) || []) {
           const item = sheet.floatingObjects.get(name);
           if (item) { item.x(x); item.y(y); }

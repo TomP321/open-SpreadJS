@@ -6,6 +6,7 @@ export const undoZoomCommands: Record<string, SweepCommand> = {
   undo: {
     canUndo: false,
     execute(context) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       (context as Workbook).undoManager().undo();
       return true; // trial: true even with an empty history (probe `cmd:undo-redo-solo`)
     },
@@ -13,7 +14,7 @@ export const undoZoomCommands: Record<string, SweepCommand> = {
   zoom: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const factor = num(options.zoomFactor);
       if (!sheet || factor === undefined || factor <= 0) return false;
       if (isUndo) { sheet.zoom(Number(options._previousZoom)); return true; }

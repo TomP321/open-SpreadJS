@@ -23,12 +23,14 @@ export const selectionCommands: Record<string, SweepCommand> = {
       // `Workbook.nextControl` element was focused) -> `{ ignoreCancelDefault:
       // false }`; `wb:ctrl-plain` (no control anywhere) -> `{
       // ignoreCancelDefault: true }`.
+      // Built-ins receive the owning workbook via the public unknown command context.
       return { ignoreCancelDefault: !focusControl(context as Workbook, options, 1) };
     },
   },
   selectPreviousControl: {
     canUndo: false,
     execute(context, options) {
+      // Built-ins receive the owning workbook via the public unknown command context.
       return { ignoreCancelDefault: !focusControl(context as Workbook, options, -1) };
     },
   },

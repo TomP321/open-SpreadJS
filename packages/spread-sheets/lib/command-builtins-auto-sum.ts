@@ -1,4 +1,3 @@
-import type { Workbook } from './workbook.ts';
 import { sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 
@@ -14,9 +13,10 @@ export const autoSumCommands: Record<string, SweepCommand> = {
   insertSumFunction: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const row = num(options.row), col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return undefined;
+      // The optional interaction hook is a runtime/private renderer capability, not part of the exposed view type.
       const interaction = (sheet._view() as { interaction?: {
         runSumFunctionChord?: (redo: boolean) => boolean;
         insertSumFormula?: (row: number, col: number, formula: string) => boolean;

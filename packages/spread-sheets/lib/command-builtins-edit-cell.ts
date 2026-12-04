@@ -13,8 +13,9 @@ export const editCellCommands: Record<string, SweepCommand> = {
   editCell: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const wb = context as Workbook;
-      const sheet = typeof options.sheetName === 'string' ? wb.getSheetFromName(options.sheetName) : wb.getActiveSheet();
+      // Built-ins receive the owning workbook via the public unknown command context.
+      const workbook = context as Workbook;
+      const sheet = typeof options.sheetName === 'string' ? workbook.getSheetFromName(options.sheetName) : workbook.getActiveSheet();
       if (!sheet) return false;
       const row = Number(options.row), col = Number(options.col);
       coordinate(row);
@@ -42,7 +43,7 @@ export const editCellCommands: Record<string, SweepCommand> = {
        * `autoFormat: false` is the documented switch OFF: the raw text is stored and no marker is
        * written (`{"value":"50%"}`, no style). A non-string value (number, Date) is stored verbatim
        * with no marker (battery `g1.editCell_number`). */
-      const editAsText = typeof options.newValue === 'string' && (options.newValue as string).length > 0 && options.autoFormat !== false;
+      const editAsText = typeof options.newValue === 'string' && options.newValue.length > 0 && options.autoFormat !== false;
       const textForFormat = editAsText ? options.newValue : undefined;
       /* TASK 138 (battery `e-type-formula-commit`, Windows): a FORMULA commit announces the cell's
        * evaluation (`RangeChanged` action=6) BEFORE the write's `CellChanged` (measured live:
@@ -56,23 +57,24 @@ export const editCellCommands: Record<string, SweepCommand> = {
       if (!formulaCommit) sheet.suspendCalcService();
       try {
         if (isUndo) {
-          restoreEditState(wb, sheet, options);
+          restoreEditState(workbook, sheet, options);
           // TASK 138 (`e-undo`): the transaction rolls back in REVERSE order — the automatic-format
           // style first (its own `CellChanged`), then the value (`CellChanged` + `ValueChanged`).
           // TASK 139 (battery `g1.editCell_value` official `u1.dJson` `style (missing)`): the slot
           // the execute materialised is dropped again, so the cell serializes as it did before.
+          // The open edit snapshot stores the original style record captured before execution.
           if (options._autoFormatted) restoreEditStyle(sheet, row, col, before.style as Style | string | undefined);
           if (typeof before.formula === 'string') {
             sheet.setFormula(row, col, before.formula);
             sheet._setCalculatedValue(row, col, before.value);
           } else { sheet.setFormula(row, col, null); sheet.setValue(row, col, before.value); }
-        } else if (formulaCommit) sheet.setFormula(row, col, options.newValue as string);
+        } else if (formulaCommit) sheet.setFormula(row, col, options.newValue as string); // formulaCommit records the earlier string guard.
         else {
           if (sheet.getFormula(row, col) !== null) sheet.setFormula(row, col, null);
-          sheet.setValue(row, col, editAsText ? parseEditText(sheet, row, col, options.newValue as string) : options.newValue);
+          sheet.setValue(row, col, editAsText ? parseEditText(sheet, row, col, options.newValue as string) : options.newValue); // editAsText records the earlier string guard.
           sheet._autoExpandTables(row, col, previousValue);
         }
-        if (!isUndo && replayed) restoreEditState(wb, sheet, options); // TASK 139 (`g1.editCell_value` official `r1`): the redo replay re-applies the recorded selection
+        if (!isUndo && replayed) restoreEditState(workbook, sheet, options); // TASK 139 (`g1.editCell_value` official `r1`): the redo replay re-applies the recorded selection
         options._applied = true;
         const newValue = sheet.getValue(row, col);
         // A formula commit announces the result as the evaluation's `RangeChanged` only — the

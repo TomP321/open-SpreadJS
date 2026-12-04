@@ -19,33 +19,35 @@ export function navigateActive(sheet: Worksheet, rowStep: number, colStep: numbe
 }
 
 export function step(context: unknown, options: CommandOptions, rowStep: number, colStep: number, extend: boolean): boolean {
-  const sheet = sheetAt(context as Workbook, options);
+  const sheet = sheetAt(context, options);
   if (!sheet) return false;
   return navigateActive(sheet, rowStep, colStep, extend);
 }
 
 export function page(context: unknown, options: CommandOptions, direction: number, extend: boolean): boolean {
-  const sheet = sheetAt(context as Workbook, options);
+  const sheet = sheetAt(context, options);
   if (!sheet) return false;
-  const view = sheet._view() as { rows?: { length: number } } | undefined;
+  const view = sheet._view();
   const span = Math.max(1, (view?.rows?.length ?? 16) - 2);
   return navigateActive(sheet, direction * span, 0, extend);
 }
 
 export function edge(context: unknown, options: CommandOptions, kind: string, extend: boolean): boolean {
-  const sheet = sheetAt(context as Workbook, options);
+  const sheet = sheetAt(context, options);
   if (!sheet) return false;
   const base = sheet.getSelections()[0] ?? { row: 0, column: 0, rowCount: 1, colCount: 1 };
   const activeRow = sheet.getActiveRowIndex(), activeCol = sheet.getActiveColumnIndex();
   let row = activeRow, col = activeCol;
-  if (kind === 'top') row = 0;
-  else if (kind === 'bottom') row = sheet.getRowCount() - 1;
-  else if (kind === 'home') col = 0;
-  else if (kind === 'end') col = sheet.getColumnCount() - 1;
-  else if (kind === 'first') { row = 0; col = 0; }
-  else if (kind === 'last') { row = sheet.getRowCount() - 1; col = sheet.getColumnCount() - 1; }
-  else if (kind === 'edge-up') row = 0;
-  else if (kind === 'edge-right') col = sheet.getColumnCount() - 1;
+  switch (kind) {
+    case 'top':
+    case 'edge-up': row = 0; break;
+    case 'bottom': row = sheet.getRowCount() - 1; break;
+    case 'home': col = 0; break;
+    case 'end':
+    case 'edge-right': col = sheet.getColumnCount() - 1; break;
+    case 'first': row = 0; col = 0; break;
+    case 'last': row = sheet.getRowCount() - 1; col = sheet.getColumnCount() - 1; break;
+  }
   if (!extend) { sheet.setSelection(row, col, 1, 1); return true; }
   const rowStart = Math.min(base.row, row), rowEnd = Math.max(base.row + base.rowCount - 1, row);
   const colStart = Math.min(base.col, col), colEnd = Math.max(base.col + base.colCount - 1, col);
@@ -55,6 +57,7 @@ export function edge(context: unknown, options: CommandOptions, kind: string, ex
 
 export function focusControl(workbook: Workbook, options: CommandOptions, direction: number): boolean {
   const sheet = sheetAt(workbook, options);
+  // The optional interaction hook is a runtime/private renderer capability, not part of the exposed view type.
   const view = sheet?._view() as { interaction?: { focusControl?: (direction: number) => boolean | void } } | undefined;
   const handled = view?.interaction?.focusControl?.(direction);
   if (handled) return true;

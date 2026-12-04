@@ -28,7 +28,11 @@ export function fillCells(sheet: Worksheet, start: Range, fill: Range, autoFillT
         }
         continue;
       }
-      const series = autoFillType === 1 || autoFillType === 3 ? seriesLines.get(vertical ? start.col + mod(col - start.col, Math.max(1, start.colCount)) : start.row + mod(row - start.row, Math.max(1, start.rowCount))) : null;
+      let series: ReturnType<typeof seriesLines.get> | null = null;
+      if (autoFillType === 1 || autoFillType === 3) {
+        const lineIndex = vertical ? start.col + mod(col - start.col, Math.max(1, start.colCount)) : start.row + mod(row - start.row, Math.max(1, start.rowCount));
+        series = seriesLines.get(lineIndex);
+      }
       if (series) {
         sheet.setFormula(row, col, null);
         sheet.setValue(row, col, series.at(vertical ? row - start.row : col - start.col) ?? null);

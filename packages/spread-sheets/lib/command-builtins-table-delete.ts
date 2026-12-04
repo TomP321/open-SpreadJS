@@ -1,5 +1,4 @@
 import { Style } from './primitives.ts';
-import type { Workbook } from './workbook.ts';
 import { VIEW, sheetAt, num } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
 import { findTable } from './command-table-lookup.ts';
@@ -8,7 +7,7 @@ export const tableDeleteCommands: Record<string, SweepCommand> = {
   tableDeleteColumns: {
     canUndo: true,
     execute(context, options, isUndo) {
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const table = findTable(sheet, options.tableName);
       const col = num(options.col) ?? num(options.column);
       const count = num(options.count);
@@ -20,6 +19,7 @@ export const tableDeleteCommands: Record<string, SweepCommand> = {
         // calling the public `insertColumns` at the same index would fail its bounds check
         // (the deleted index no longer names an existing column), so the command snapshots
         // the affected cells and restores them after the insert.
+        // Replay reads the saved command-specific state from the open options record.
         const state = options._undoColumns as { amount: number; cells: { row: number; col: number; value?: unknown; formula?: string; style?: unknown }[] } | undefined;
         if (!state) return false;
         const dataCount = table.dataRange().colCount;
@@ -29,7 +29,7 @@ export const tableDeleteCommands: Record<string, SweepCommand> = {
           for (const cell of state.cells) {
             if (typeof cell.formula === 'string') sheet._setFormula(cell.row, cell.col, cell.formula);
             else if (cell.value !== undefined) sheet.setValue(cell.row, cell.col, cell.value);
-            if (cell.style instanceof Style) sheet.setStyle(cell.row, cell.col, (cell.style as Style).clone());
+            if (cell.style instanceof Style) sheet.setStyle(cell.row, cell.col, cell.style.clone());
           }
           table._syncNamesFromHeader();
         } catch { return false; }
@@ -37,6 +37,7 @@ export const tableDeleteCommands: Record<string, SweepCommand> = {
         // `tables.0.rowFilter.sortInfo {} added`): the trial's undo of this command leaves an
         // empty sort record on the table filter — the only residue that makes its
         // `undoRestores` false. Mirror the observable artifact.
+        // Restore the legacy empty sort marker in the filter’s private state.
         (table.filter as unknown as { sort?: unknown }).sort = {};
         return true;
       }
@@ -66,7 +67,7 @@ export const tableDeleteCommands: Record<string, SweepCommand> = {
       // header/last-row variants, with and without selection) on plain range tables - the
       // command needs its UI-internal state. We mirror the observable outcome; row removal
       // for regular tables goes through `Worksheet.deleteRows` and the context-menu paths.
-      const sheet = sheetAt(context as Workbook, options);
+      const sheet = sheetAt(context, options);
       const table = findTable(sheet, options.tableName);
       if (!table) return false;
       return false;
