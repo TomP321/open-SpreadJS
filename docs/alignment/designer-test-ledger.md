@@ -260,3 +260,14 @@ Nuovo file `test/conditional-dialog-controls.test.ts` (6 prove DOM):
 Nessuna modifica alle asserzioni sui comandi, al workbook o ai gate; il setup non cambia.
 
 - `test/task146-dialog-structure.test.ts`, «Move Up/Move Down carry no disabled/aria-disabled state»: prima cercava esclusivamente elementi con attributo esplicito `[role=button]`; dopo trova anche il ruolo implicito del tag `button`, sempre per nome. Attese `disabled` assente e `aria-disabled` null intatte. B5.2: il primo gate completo ha ottenuto undefined dal selettore legacy, non un diverso stato del controllo.
+
+### STD-04 — tranche 34 (dialoghi specializzati con tabelle)
+
+Nuovo file `test/specialized-dialog-tables.test.ts`: prima mancavano prove DOM dirette dei controlli migrati; dopo:
+- «selects Cell States rows and preserves the manager actions»: nome tabella, range, Tab stop, selezione, callback Add/Remove.
+- «retains the numeric cell-state type, range binding and picker/format callbacks»: combo e binding numerico, modifica range e callback.
+- «preserves chart category Tab stops and arrow selection»: 13 opzioni, stato selezionato, Tab stop, cambio categoria e focus con ArrowDown.
+- «keeps the Custom Combination series index, type name and numeric axis binding»: nome tabella, due serie, callback con indice e tipo, toggle asse numerico.
+- «keeps the icon option map and removes only the selected row»: modifica URL e rimozione dalla mappa.
+- «preserves other style properties when editing the tab state map»: tre stati, modifica colore, preservazione degli altri attributi.
+Motivo: verifica aggiuntiva B5.1/B5.5 dopo migrazione dei controlli. Nessuna asserzione preesistente modificata, nessuna modifica a soglie, setup o gate.

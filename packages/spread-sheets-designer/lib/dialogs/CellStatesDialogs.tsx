@@ -9,12 +9,16 @@
  *  - Like the trial, both dialogs work on a copy: the sheet's `cellStates` only change
  *    when the manager's OK commits them, through the public `cellStates.clear` +
  *    `cellStates.add` API (`GC.Spread.Sheets.Range`/`Style`/`SheetArea.viewport`). */
+import { Button, Input } from 'antd';
+import type { FC } from 'react';
 import React from 'react';
 import type { GC } from '@mescius/spread-sheets';
-import { CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
+import { CellStatesTable } from './CellStatesTable.tsx';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView, type Worksheet } from '../core-internals.ts';
-import { getResources, resolveText, uiKey } from '../resolve.ts';
+import { getResources, resolveText } from '../resolve.ts';
 import { T } from './t.ts';
 /** TASK 87: deferred dialog-label placeholder (resolved when the option renders). */
 
@@ -126,46 +130,27 @@ export function cellStateSwatchCss(style: Record<string, unknown>): React.CSSPro
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 /** The manager body: the toolstrip, the three-column list and its selection. */
-export function CellStatesManagerBody({ designer, data, update }: Props): React.ReactElement {
+export const CellStatesManagerBody: FC<Props> = ({ designer, data, update }) => {
   const rows = (data.rows ?? []) as CellStateRow[];
   const selected = Number(data.selected ?? -1);
   return (
     <div className="gc-cell-states-manager">
       <div className="gc-cell-states-title">{T('cellStateList', 'Cell State list:')}</div>
       <div className="gc-cell-states-toolbar">
-        <button type="button" className="gc-dialog-secondary gc-cell-states-add" onClick={() => designer.addCellState()}>
-          <span className="gc-cell-states-icon add" aria-hidden="true" />{T('addCellStates', 'Add Cell States')}
-        </button>
-        <button type="button" className="gc-dialog-secondary gc-cell-states-remove" onClick={() => designer.removeCellState()}>
-          <span className="gc-cell-states-icon remove" aria-hidden="true" />{T('removeCellState', 'Remove Cell State')}
-        </button>
+        <Button size="small" icon={<span aria-hidden="true">+</span>} onClick={() => designer.addCellState()}>
+          {T('addCellStates', 'Add Cell States')}
+        </Button>
+        <Button size="small" icon={<span aria-hidden="true">−</span>} onClick={() => designer.removeCellState()}>
+          {T('removeCellState', 'Remove Cell State')}
+        </Button>
       </div>
-      <div className="gc-cell-states-list" role="table" aria-label={T('cellStateList', 'Cell State list:')}>
-        <div className="gc-cell-states-row gc-cell-states-head" role="row">
-          <span role="columnheader" className="gc-cell-states-range">{T('range', 'Range')}</span>
-          <span role="columnheader" className="gc-cell-states-style">{T('style', 'Style')}</span>
-          <span role="columnheader" className="gc-cell-states-state">{T('state', 'State')}</span>
-        </div>
-        <div className="gc-cell-states-body">
-          {rows.map((row, index) => (
-            <div key={index} role="row" aria-selected={index === selected} tabIndex={0}
-              className={`gc-cell-states-row${index === selected ? ' selected' : ''}`}
-              onClick={() => update('selected', index)}>
-              <span role="cell" className="gc-cell-states-range">{rangeText(row)}</span>
-              <span role="cell" className="gc-cell-states-style">
-                <span className="gc-cell-states-swatch" style={cellStateSwatchCss(row.style)}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
-              </span>
-              <span role="cell" className="gc-cell-states-state">{T(uiKey(cellStateTypeLabel(row.state)), cellStateTypeLabel(row.state)) || cellStateTypeLabel(row.state)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <CellStatesTable rows={rows} selected={selected} onSelect={(index) => update('selected', index)} />
     </div>
   );
-}
+};
 
 /** The Create Cell States body (opened by the manager's "Add Cell States"). */
-export function CreateCellStateBody({ designer, data, update }: Props): React.ReactElement {
+export const CreateCellStateBody: FC<Props> = ({ designer, data, update }) => {
   const style = (data.style ?? {}) as Record<string, unknown>;
   const keys = Object.keys(style);
   const styled = keys.some((key) => ['backColor', 'foreColor', 'font', 'fontFamily', 'fontWeight', 'fontSize'].includes(key) && style[key] !== undefined && style[key] !== '');
@@ -173,15 +158,15 @@ export function CreateCellStateBody({ designer, data, update }: Props): React.Re
     <div className="gc-create-cell-state">
       <div className="gc-create-cell-state-type">
         <label className="gc-dialog-label">{T('selectACellStateType', 'Select a cell state type')}</label>
-        <CustomSelect className="gc-dialog-select" ariaLabel="Select a cell state type"
+        <DialogCombo style={{ flex: 1, minWidth: 0 }} ariaLabel="Select a cell state type"
           value={String(data.state ?? 1)} options={CELL_STATE_TYPES.map((item) => ({ text: resolveText(item.label, getResources()) || item.label, value: item.value }))} onChange={(next) => update('state', Number(next))} />
       </div>
       <fieldset className="gc-create-cell-state-range">
         <legend>{T('chooseRange', 'Choose Range')}</legend>
         <div className="gc-create-cell-state-range-row">
           <label className="gc-dialog-label" htmlFor="gc-cell-state-range">{T('range2', 'Range:')}</label>
-          <input id="gc-cell-state-range" className="gc-dialog-input" aria-label={T('range2', 'Range:')} value={String(data.range ?? '')} onChange={(event) => update('range', event.target.value)} />
-          <button type="button" className="gc-cell-states-picker" aria-label={T('rangePicker', 'Range Picker')} onClick={() => designer.pickCellStateRange()}><span aria-hidden="true" /></button>
+          <Input size="small" id="gc-cell-state-range" aria-label={T('range2', 'Range:')} value={String(data.range ?? '')} onChange={(event) => update('range', event.target.value)} />
+          <RangePickerTrigger aria-label={T('rangePicker', 'Range Picker')} onClick={() => designer.pickCellStateRange()} />
         </div>
       </fieldset>
       <fieldset className="gc-create-cell-state-style">
@@ -189,9 +174,9 @@ export function CreateCellStateBody({ designer, data, update }: Props): React.Re
         <div className="gc-create-cell-state-style-row">
           <span className="gc-dialog-label">{T('preview', 'Preview:')}</span>
           <span className="gc-cell-states-swatch gc-create-cell-state-swatch" style={styled ? cellStateSwatchCss(style) : undefined}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
-          <button type="button" className="gc-dialog-secondary gc-create-cell-state-format" onClick={() => designer.editCellStateStyle()}>{T('format', 'Format...')}</button>
+          <Button size="small" onClick={() => designer.editCellStateStyle()}>{T('format', 'Format...')}</Button>
         </div>
       </fieldset>
     </div>
   );
-}
+};

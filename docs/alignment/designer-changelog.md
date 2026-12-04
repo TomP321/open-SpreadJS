@@ -276,3 +276,13 @@
   Template, nomi, binding (tipo e valori della regola, preset, colori,
   indice e priorità, Stop If True), callback e comandi workbook restano
   invariati. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Manage/Create Cell States, Change/Insert Chart Type
+  (Custom Combination) e gli editor Built-in File Icons e Sheet Tab Styles
+  usano Table, Input, Button, Checkbox, DialogCombo e Listy Ant Design.
+  Prima: tabelle e controlli HTML/custom con stile proprietario; dopo:
+  tabelle tematizzabili, campi e azioni accessibili per nome, lista categorie
+  Change Chart Type con selezione da tastiera. Restano i template, le mappe
+  `icons`/`styles`, gli indici `selected`, `seriesType.<index>` e
+  `seriesAxis.<index>`, i valori di `state` e `range`, i callback e le
+  anteprime grafiche; nessun cambio del codice consumer.

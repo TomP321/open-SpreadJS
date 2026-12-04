@@ -10,9 +10,11 @@
  * measured tile box; series changes go through the public `chart.series()` API
  * with a per-series `chartType`/`axisGroup`, exactly like the trial's insert. */
 import React, { useEffect, useRef } from 'react';
+import { Button } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { chartsNamespace } from '../core-internals.ts';
-import { CustomSelect } from './custom-widgets.tsx';
+import { ChartCategoryList } from './ChartCategoryList.tsx';
+import { SeriesPlanTable } from './SeriesPlanTable.tsx';
 import { uiKey } from '../resolve.ts';
 import { T } from './t.ts';
 
@@ -297,67 +299,26 @@ export function ChangeChartTypeBody({ designer, data, update }: Props): React.Re
   };
   return (
     <div className="gc-chart-type-dialog">
-      <div className="gc-chart-type-categories gc-insert-chart-categories" role="listbox" aria-label={T('chartCategory', 'Chart category')}>
-        {CHART_TYPE_CATEGORIES.map((name) => (
-          <div key={name} role="option" aria-selected={name === category}
-            className={`gc-chart-type-category gc-insert-chart-category${name === category ? ' selected' : ''}`}
-            onClick={() => update('category', name)}>
-            <span className="gc-insert-chart-category-icon"><ChartTileArt kind={CHART_CATEGORY_ICONS[name] ?? 'column'} sm /></span>
-            <span>{name}</span>
-          </div>
-        ))}
-      </div>
+      <ChartCategoryList selected={category} onSelect={(name) => update('category', name)} />
       <div className="gc-chart-type-right">
         <div className="gc-chart-type-tiles">
           {tiles.map((item, index) => (
-            <button key={item.label} type="button" title={T(uiKey(item.label), item.label)}
-              className={`gc-chart-type-tile${index === tileIndex ? ' selected' : ''}`}
+            <Button key={item.label} title={T(uiKey(item.label), item.label)}
+              type={index === tileIndex ? 'primary' : 'default'} className="gc-change-chart-type-tile"
               onClick={() => {
                 update('tile', index);
                 /* Trial: a Combo preset seeds the series table (see comboSeriesRows). */
                 if (category === 'Combo' && item.plan) update('comboBase', item.plan);
               }}>
               <ChartTileArt kind={item.kind} />
-            </button>
+            </Button>
           ))}
         </div>
         <div className="gc-chart-type-caption">{tile ? T(uiKey(tile.label), tile.label) : ''}</div>
         <div className="gc-chart-type-separator" />
         {tile?.custom && (
-          <SeriesPlanTable designer={designer} series={series} update={update} typeNameOf={typeNameOf} />
+          <SeriesPlanTable displayName={(name) => displayName(designer, name)} series={series} update={update} typeNameOf={typeNameOf} />
         )}
-      </div>
-    </div>
-  );
-}
-
-/** The Custom Combination series editor, shared by the Change Chart Type dialog and the
- *  TASK 109 Insert Chart dialog (trial caption + one row per series). */
-function SeriesPlanTable({ designer, series, update, typeNameOf }: {
-  designer: Designer; series: ChartSeriesPlan[]; update: (path: string | undefined, value: unknown) => void; typeNameOf: (value: number) => string;
-}): React.ReactElement {
-  void designer;
-  return (
-    <div className="gc-chart-type-custom">
-      <div className="gc-chart-type-custom-title">{T('chooseTheChartTypeAndAxisForYourDataSeries', 'Choose the chart type and axis for your data series:')}</div>
-      <div className="gc-chart-type-series" role="table" aria-label={T('dataSeries', 'Data series')}>
-        <div className="gc-chart-type-series-row gc-chart-type-series-head" role="row">
-          <span role="columnheader">{T('seriesName', 'Series Name')}</span><span role="columnheader">{T('chartType', 'Chart Type')}</span><span role="columnheader">{T('secondaryAxis', 'Secondary Axis')}</span>
-        </div>
-        {series.map((row, index) => (
-          <div className="gc-chart-type-series-row" role="row" key={index}>
-            <span role="cell" className="gc-chart-type-series-name">{displayName(designer, row.name)}</span>
-            <span role="cell">
-              <CustomSelect className="gc-dialog-select" ariaLabel={`Chart type for ${row.name}`}
-                value={typeNameOf(row.chartType)}
-                options={SERIES_CHART_TYPES.map((option) => ({ text: T(uiKey(option.label), option.label), value: option.typeName }))} onChange={(next) => update(`seriesType.${index}`, String(next))} />
-            </span>
-            <span role="cell" className="gc-chart-type-series-axis">
-              <input type="checkbox" aria-label={`Secondary axis for ${row.name}`} checked={row.axisGroup === 1}
-                onChange={(event) => update(`seriesAxis.${index}`, event.target.checked ? 1 : 0)} />
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -534,7 +495,7 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
               </div>
             </div>
           </div>
-          {category === 'Combo' && <SeriesPlanTable designer={designer} series={comboRows} update={update} typeNameOf={typeNameOf} />}
+          {category === 'Combo' && <SeriesPlanTable displayName={(name) => displayName(designer, name)} series={comboRows} update={update} typeNameOf={typeNameOf} />}
         </div>
       </div>
     </div>
