@@ -1,15 +1,15 @@
 import { Flex, Menu, theme } from 'antd';
-import { useRef, useState, type FC, type ReactNode, type KeyboardEvent } from 'react';
+import { useRef, useState, type FC, type KeyboardEvent } from 'react';
 import { useDesigner } from '../../store.ts';
 import { hasFlyout, ribbonMenuEntries, runRibbonMenuCommand, type MenuNode, type RibbonMenuCommand } from './ribbon-menu-model.ts';
 import { ribbonMenuItems } from './ribbon-menu-items.tsx';
 import { RibbonCommandFlyout } from './RibbonCommandFlyout.tsx';
 import { ColorMenu } from '../color-controls/ColorMenu.tsx';
+import { ConditionalFormattingFlyout } from '../conditional-controls/ConditionalFormattingFlyout.tsx';
 
 interface RibbonCommandMenuProps {
   nodes: MenuNode[];
   textOnly?: boolean;
-  renderGallery: (name: string) => ReactNode;
   onBack?: () => void;
 }
 
@@ -19,7 +19,7 @@ interface OpenFlyout {
   focus: boolean;
 }
 
-export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly = false, renderGallery, onBack }) => {
+export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly = false, onBack }) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   const container = useRef<HTMLDivElement>(null);
@@ -76,10 +76,20 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
         style={{ borderInlineEnd: 0 }} />
       {active && open && container.current && <RibbonCommandFlyout key={active.key} anchor={open.anchor} container={container.current}
         title={active.title} focus={open.focus} onBack={goBack}>
-        {active.color ? <ColorMenu command={active.name} /> : renderGallery(active.name) ?? (
-          <RibbonCommandMenu nodes={active.children} renderGallery={renderGallery} onBack={goBack} />
-        )}
+        <RibbonCommandFlyoutContent entry={active} onBack={goBack} />
       </RibbonCommandFlyout>}
     </Flex>
   );
+};
+
+interface RibbonCommandFlyoutContentProps {
+  entry: RibbonMenuCommand;
+  onBack: () => void;
+}
+
+const RibbonCommandFlyoutContent: FC<RibbonCommandFlyoutContentProps> = ({ entry, onBack }) => {
+  if (entry.color) return <ColorMenu command={entry.name} />;
+  if (['dataBar', 'colorScalesList', 'iconSetList'].includes(entry.name))
+    return <ConditionalFormattingFlyout command={entry.name} />;
+  return <RibbonCommandMenu nodes={entry.children} onBack={onBack} />;
 };

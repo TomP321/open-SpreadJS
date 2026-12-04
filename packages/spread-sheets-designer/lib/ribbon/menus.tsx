@@ -4,7 +4,7 @@
  * galleries and the theme galleries. */
 import { Flex, Typography, theme } from "antd";
 import { RibbonPopupSurface } from "./shell/RibbonPopupSurface.tsx";
-import React from "react";
+import type { FC } from "react";
 import { useDesigner, useDesignerVersion } from "../store.ts";
 import type { DesignerApi as Designer, RibbonMenuState } from "../designer-api.ts";
 import type {
@@ -87,7 +87,7 @@ export function galleryMaxHeightFor(hostHeight: number, top: number): number {
   return Math.max(200, hostHeight - top - 26);
 }
 
-export function RibbonMenu(): React.ReactElement | null {
+export const RibbonMenu: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
   const menu = d.openMenu;
@@ -103,10 +103,15 @@ export function RibbonMenu(): React.ReactElement | null {
       ))}
     </>
   );
-}
+};
 
 /** One ribbon dropdown popup (the leaf or one link of the open chain above). */
-function MenuPopup({ menu, isLeaf }: { menu: RibbonMenuState; isLeaf: boolean }): React.ReactElement {
+interface MenuPopupProps {
+  menu: RibbonMenuState;
+  isLeaf: boolean;
+}
+
+const MenuPopup: FC<MenuPopupProps> = ({ menu, isLeaf }) => {
   const d = useDesigner();
   const hostRef = useRibbonPopupRef(menu, isLeaf);
   const command = commandOf(d, menu.command);
@@ -330,13 +335,12 @@ function MenuPopup({ menu, isLeaf }: { menu: RibbonMenuState; isLeaf: boolean })
         <MenuList
           node={pruneAddChartElementMenu(d, node)}
           command={command}
-          level={0}
         />
       ) : Array.isArray(command?.dropdownList) &&
         command.dropdownList.length ? (
         <ListDropdownMenu command={menu.command} />
       ) : menu.command === "pasteAll" ? (
-        <PasteGalleryMenu node={node} renderGallery={renderMenuGallery} />
+        <PasteGalleryMenu node={node} />
       ) : menu.command === "shapeStylesMore" ? (
         <ShapeStylesMoreMenu />
       ) : menu.command === "margins" ? (
@@ -347,13 +351,12 @@ function MenuPopup({ menu, isLeaf }: { menu: RibbonMenuState; isLeaf: boolean })
         <MenuList
           node={node}
           command={command}
-          level={0}
           textOnly={TEXT_ONLY_ICONS_MENUS.has(menu.command)}
         />
       )}
     </RibbonPopupSurface>
   );
-}
+};
 
 function findGroup(
   d: Designer,
@@ -368,7 +371,11 @@ function findGroup(
   return panel?.buttonGroups.find((group) => group.label === label);
 }
 
-function GroupMenu({ command }: { command: string }): React.ReactElement {
+interface GroupMenuProps {
+  command: string;
+}
+
+const GroupMenu: FC<GroupMenuProps> = ({ command }) => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const [, panelId, ...labelParts] = command.split(":");
@@ -403,9 +410,9 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
       </Typography.Text>
     </Flex>
   );
-}
+};
 
-function EditingMenu(): React.ReactElement {
+const EditingMenu: FC = () => {
   const items = [
     "editingAutoSum",
     "editingFillDown",
@@ -414,9 +421,9 @@ function EditingMenu(): React.ReactElement {
     "editingFind",
   ];
   return (
-    <RibbonCommandMenu nodes={items} renderGallery={renderMenuGallery} />
+    <RibbonCommandMenu nodes={items} />
   );
-}
+};
 
 function findNode(
   d: Designer,
@@ -525,20 +532,15 @@ export function pruneAddChartElementMenu(
   return mapChildren(node as ICommandGroup);
 }
 
-function MenuList({ node, command, textOnly = false }: {
+interface MenuListProps {
   node?: ICommandGroup | string;
   command?: ICommand;
-  level: number;
   textOnly?: boolean;
-}): React.ReactElement {
+}
+
+const MenuList: FC<MenuListProps> = ({ node, command, textOnly = false }) => {
   const nodes = typeof node === "object"
     ? [...(node.children ?? []), ...(node.commands ?? [])]
     : command?.subCommands ?? [];
-  return <RibbonCommandMenu nodes={nodes} textOnly={textOnly} renderGallery={renderMenuGallery} />;
-}
-
-function renderMenuGallery(name: string): React.ReactNode {
-  if (["dataBar", "colorScalesList", "iconSetList"].includes(name))
-    return <ConditionalFormattingFlyout command={name} />;
-  return null;
-}
+  return <RibbonCommandMenu nodes={nodes} textOnly={textOnly} />;
+};

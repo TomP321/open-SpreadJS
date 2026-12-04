@@ -2,7 +2,7 @@
  * config tree (ConfigNode) and render each command with the control variant
  * the trial uses (button, big button, checkbox, combo, color picker, spinner,
  * dropdown split button, theme launchers). */
-import React from "react";
+import type { FC } from "react";
 import { useDesigner } from "../store.ts";
 import type {
   IButtonGroup,
@@ -86,11 +86,13 @@ export function groupItems(group: IButtonGroup): {
   };
 }
 
-export function ClassicPanel({
-  panel,
-}: {
+interface ClassicPanelProps {
   panel: IRibbonPanel;
-}): React.ReactElement {
+}
+
+export const ClassicPanel: FC<ClassicPanelProps> = ({
+  panel,
+}) => {
   const width = useRibbonWidth();
   const rules = ribbonCollapseThresholds[panel.id] ?? [];
   const collapsed = new Set(
@@ -101,41 +103,47 @@ export function ClassicPanel({
   );
   return (
     <>
-      {panel.buttonGroups.map((group, index) => {
-        if (!collapsed.has(group.label ?? ""))
-          return (
-            <ClassicGroup
-              key={`${group.label ?? group.buttonGroupName ?? "group"}-${index}`}
-              group={group}
-            />
-          );
-        const sameThumbnail = folded.filter(
-          (candidate) =>
-            candidate.thumbnailClass &&
-            candidate.thumbnailClass === group.thumbnailClass,
-        );
-        const suffix =
-          sameThumbnail.length > 1
-            ? `-${sameThumbnail.indexOf(group) + 1}`
-            : "";
-        return (
-          <CollapsedGroup
-            key={`collapsed-${group.label ?? index}`}
-            group={group}
-            panelId={panel.id}
-            suffix={suffix}
-          />
-        );
-      })}
+      {panel.buttonGroups.map((group, index) => (
+        <ClassicPanelGroup
+          key={collapsed.has(group.label ?? "") ? `collapsed-${group.label ?? index}` : `${group.label ?? group.buttonGroupName ?? "group"}-${index}`}
+          group={group}
+          panelId={panel.id}
+          collapsed={collapsed.has(group.label ?? "")}
+          folded={folded}
+        />
+      ))}
     </>
   );
+};
+
+interface ClassicPanelGroupProps {
+  group: IButtonGroup;
+  panelId: string;
+  collapsed: boolean;
+  folded: IButtonGroup[];
 }
 
-export function ClassicGroup({
-  group,
-}: {
+const ClassicPanelGroup: FC<ClassicPanelGroupProps> = ({ group, panelId, collapsed, folded }) => {
+  if (!collapsed) return <ClassicGroup group={group} />;
+  const sameThumbnail = folded.filter(
+    (candidate) =>
+      candidate.thumbnailClass &&
+      candidate.thumbnailClass === group.thumbnailClass,
+  );
+  const suffix =
+    sameThumbnail.length > 1
+      ? `-${sameThumbnail.indexOf(group) + 1}`
+      : "";
+  return <CollapsedGroup group={group} panelId={panelId} suffix={suffix} />;
+};
+
+interface ClassicGroupProps {
   group: IButtonGroup;
-}): React.ReactElement {
+}
+
+export const ClassicGroup: FC<ClassicGroupProps> = ({
+  group,
+}) => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const layout = groupItems(group);
@@ -183,7 +191,7 @@ export function ClassicGroup({
       )}
     </div>
   );
-}
+};
 
 export const collapsedGroupMetrics: Record<
   string,
@@ -225,15 +233,17 @@ export const collapsedGroupMetrics: Record<
   "Sheet Settings": { width: 75, height: 86, twoLine: true },
   "Threaded Comments": { width: 75, height: 86, twoLine: true },
 };
-export function CollapsedGroup({
-  group,
-  panelId,
-  suffix = "",
-}: {
+interface CollapsedGroupProps {
   group: IButtonGroup;
   panelId: string;
   suffix?: string;
-}): React.ReactElement {
+}
+
+export const CollapsedGroup: FC<CollapsedGroupProps> = ({
+  group,
+  panelId,
+  suffix = "",
+}) => {
   const d = useDesigner();
   const commandId = `ribbon.ribbonGroupId.${group.thumbnailGroupId ?? group.label ?? "group"}${suffix}`;
   const metrics = collapsedGroupMetrics[group.label ?? ""] ?? {
@@ -244,7 +254,7 @@ export function CollapsedGroup({
     <CollapsedGroupTrigger group={group} commandId={commandId} metrics={metrics}
       menuKey={`group:${panelId}:${group.label ?? ""}`} shown={groupLabel(d, group)} />
   );
-}
+};
 
 export function nodeKey(node: ICommandGroup | string, index: number): string {
   if (typeof node === "string") return `${node}-${index}`;
@@ -255,13 +265,15 @@ export function nodeKey(node: ICommandGroup | string, index: number): string {
  * followed by a two-arrow spinner that opens the whole quick-style gallery. */
 const SHAPE_STYLE_RE = /^shapeStyle[1-7]$/;
 
-export function ConfigNode({
-  node,
-  rootLevel,
-}: {
+interface ConfigNodeProps {
   node: ICommandGroup | string;
   rootLevel?: boolean;
-}): React.ReactElement | null {
+}
+
+export const ConfigNode: FC<ConfigNodeProps> = ({
+  node,
+  rootLevel,
+}) => {
   const d = useDesigner();
   if (typeof node === "string") {
     if (node === "separator")
@@ -316,15 +328,17 @@ export function ConfigNode({
   }
   if (commandName) return <CommandControl name={commandName} />;
   return null;
-}
+};
 
-export function CommandControl({
-  name,
-  node,
-}: {
+interface CommandControlProps {
   name: string;
   node?: ICommandGroup;
-}): React.ReactElement | null {
+}
+
+export const CommandControl: FC<CommandControlProps> = ({
+  name,
+  node,
+}) => {
   const d = useDesigner();
   const command = commandOf(d, name);
   if (!command) return null;
@@ -431,18 +445,20 @@ export function CommandControl({
       disabled={disabled}
     />
   );
-}
+};
 
 export { DropdownControl } from "./dropdown-controls/DropdownControl.tsx";
 export { isTrialLargeSplit } from "./dropdown-controls/large-split-commands.ts";
 
 /* Toolbar mode ----------------------------------------------------------- */
 
-export function ToolbarPanel({
-  panel,
-}: {
+interface ToolbarPanelProps {
   panel: IRibbonPanel;
-}): React.ReactElement {
+}
+
+export const ToolbarPanel: FC<ToolbarPanelProps> = ({
+  panel,
+}) => {
   const d = useDesigner();
   return (
     <>
@@ -457,12 +473,14 @@ export function ToolbarPanel({
       </Tooltip>
     </>
   );
-}
-export function ToolbarGroup({
-  group,
-}: {
+};
+interface ToolbarGroupProps {
   group: IButtonGroup;
-}): React.ReactElement {
+}
+
+export const ToolbarGroup: FC<ToolbarGroupProps> = ({
+  group,
+}) => {
   const layout = groupItems(group);
   return (
     <div
@@ -474,4 +492,4 @@ export function ToolbarGroup({
       ))}
     </div>
   );
-}
+};
