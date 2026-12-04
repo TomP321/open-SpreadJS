@@ -3,6 +3,18 @@ import { dateArg, basisArg, isErr, validSerial, roundDate, numericResult } from 
 import { error, ErrorCode } from '../values.ts';
 import { basisDays, yearBasis } from './financial-bond-calendar.ts';
 
+function depreciationCoefficient(wholeLife: number): number {
+  switch (true) {
+    case wholeLife < 4: return 1;
+    case wholeLife < 5: return 1.5;
+    case wholeLife < 6: return 2;
+    case wholeLife < 11: return 2.5;
+    case wholeLife < 16: return 3;
+    case wholeLife < 21: return 3.5;
+    default: return 4;
+  }
+}
+
 export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
   define('AMORLINC', 6, 7, (args) => {
     const cost = args.number(0);
@@ -52,7 +64,7 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     const wholeLife = Math.round(life);
     if (wholeLife < 1 || Math.abs(life - wholeLife) > 1e-9) return error(ErrorCode.num);
     if (firstPeriod <= purchased) return error(ErrorCode.num);
-    const coefficient = wholeLife < 4 ? 1 : wholeLife < 5 ? 1.5 : wholeLife < 6 ? 2 : wholeLife < 11 ? 2.5 : wholeLife < 16 ? 3 : wholeLife < 21 ? 3.5 : 4;
+    const coefficient = depreciationCoefficient(wholeLife);
     const rateApplied = rate * coefficient;
     const purchasedDate = roundDate(purchased);
     const firstPeriodDate = roundDate(firstPeriod);

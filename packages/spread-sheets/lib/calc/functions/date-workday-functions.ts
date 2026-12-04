@@ -20,7 +20,7 @@ export const DATE_WORKDAY_FUNCTIONS: DefinedFunction[] = [
     if (isError(start)) return start;
     const end = dateArg(args, 1);
     if (isError(end)) return end;
-    const weekend = args.isMissing(2) ? 1 : (args.value(2) as number | string);
+    const weekend = args.isMissing(2) ? 1 : args.value(2);
     let mask: boolean[];
     try {
       const code = typeof weekend === 'string' ? weekend : Math.trunc(args.number(2));
@@ -46,7 +46,7 @@ export const DATE_WORKDAY_FUNCTIONS: DefinedFunction[] = [
   define('WORKDAY.INTL', 2, 4, (args, ctx) => {
     const start = dateArg(args, 0);
     if (isError(start)) return start;
-    const weekend = args.isMissing(2) ? 1 : (args.value(2) as number | string);
+    const weekend = args.isMissing(2) ? 1 : args.value(2);
     let mask: boolean[];
     try {
       const code = typeof weekend === 'string' ? weekend : Math.trunc(args.number(2));

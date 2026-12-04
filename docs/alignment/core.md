@@ -4,7 +4,7 @@ Branch: `align/core` (base ec36e81, working tree iniziale pulito).
 Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di registrazione invariati.
 
 - [x] STD-07 – Suddivisione file monolitici (tranche 1–17; nessun file da fare nel perimetro core)
-- [ ] STD-09 – Stile TypeScript (dopo STD-07)
+- [~] STD-09 – Stile TypeScript
 
 ## Tranche STD-07
 
@@ -476,6 +476,35 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `transactions.ts` | 158 | assegnato a core3 |
 | `workbook.ts` | 1654 | assegnato a core3 |
 | `worksheet.ts` | 1467 | assegnato a core3 |
+
+## Tranche STD-09
+
+- [x] 1 – funzioni calc di data, finanza e testo (`calc/functions/{date*,financial*,text*}.ts`, 56 file, 2.681 righe iniziali). Rimuovere asserzioni superflue, motivare quelle necessarie, eliminare ternari annidati e adeguare i condizionali a più rami dove sensato. Conservare ordine di valutazione/coercizione, formati Excel e firme pubbliche; nessuna modifica a test, barrel, configurazioni o file core2/core3. Baseline tranche STD-07/17: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 56 moduli revisionati, 11 modificati (2.707 righe finali, massimo 89 per file). Eliminati cast ridondanti riusando i tipi di Worksheet, EvalHost, CalcArray e il narrowing di CalcError; il formatter interno `scalarText` accetta `unknown` e mantiene il fallback già esistente per i valori non scalari. WEBSERVICE tratta il valore letto dall'host come `unknown`, mantenendo le stesse guardie. Ternari annidati sostituiti con condizionali espliciti/switch; due catene di oltre tre rami convertite in switch, mantenendo l'ordine. Nessun cambiamento al barrel, ai tipi pubblicati o alla semantica Excel; nessuna voce changelog, nessun test modificato, nessuna nuova eccezione.
+  - Evidenza AST (TypeScript, 56 moduli): `AnyKeyword` 0 → 0, `AsExpression` 18 → 0, condizionali annidati 8 → 0, alias di oggetto 0 → 0. Conservati i controlli opzionali e l'ordine di coercizione; nessuna nuova allocazione nel percorso di valutazione. I nomi brevi convenzionali delle funzioni matematiche e dei parametri Excel restano dove descrivono le formule.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-09 nel resto di `calc/functions/` (ad esempio gruppi math/stat), poi motore calc, pivot e radice A–N. Nessuna richiesta nuova al supervisore.
+
+## Inventario STD-09
+
+Rilevazione AST dopo la tranche 1 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+
+| Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| calc/functions (data, finanza, testo) | 56 | 2707 | 0 | 0 | 0 | 0 | revisionato (tranche 1) |
+| calc/functions (resto) | 166 | 7878 | 0 | 42 | 23 | 0 | da fare |
+| calc (escluse functions) | 176 | 9471 | 0 | 83 | 19 | 1 | da fare |
+| pivot | 174 | 7507 | 0 | 206 | 42 | 2 | da fare |
+| radice A–N | 303 | 13820 | 0 | 329 | 82 | 5 | da fare |
 
 ## Richieste al supervisore
 

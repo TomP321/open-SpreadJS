@@ -1,6 +1,6 @@
 import { define, type DefinedFunction } from './common.ts';
 import { textArg, flattenText } from './text-arguments.ts';
-import { CalcArray, ReferenceValue, isError, Value } from '../values.ts';
+import { CalcArray, ReferenceValue, isError } from '../values.ts';
 
 export const TEXT_CONCAT_FUNCTIONS: DefinedFunction[] = [
   define('CONCATENATE', 1, 255, (args) => {
@@ -22,8 +22,8 @@ export const TEXT_CONCAT_FUNCTIONS: DefinedFunction[] = [
       if (!single) delimiter = '';
       else {
         const area = areas[0]!;
-        const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
-        if (isError(cell)) return cell as Value;
+        const cell = area.sheet._fastValue?.(area.r1, area.c1);
+        if (isError(cell)) return cell;
         delimiter = cell === null || cell === undefined ? '' : textArg(args, 0);
       }
     } else delimiter = textArg(args, 0);

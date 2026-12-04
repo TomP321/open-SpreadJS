@@ -26,17 +26,6 @@ const EURO_RATES: Record<string, number> = {
   TRL: 1906032.5,
 };
 
-/** Duck-typed view of the pivot objects GETPIVOTDATA reads (see src/pivot). */
-interface PivotDataLike {
-  _getDataFieldValue(
-    dataName: string, pairs: readonly (readonly [string, string | number])[], refRow?: number, refCol?: number,
-  ): number | null | undefined;
-}
-
-interface PivotManagerLike {
-  findPivotTable(row: number, col: number): PivotDataLike | null | undefined;
-}
-
 /** GETPIVOTDATA(data_name, pivot_table, [field1, item1], ...) — TASK 42 item 3. */
 function getPivotData(args: Args, ctx: EvalContext): Value {
   // TASK 124 (measured): a reference data_field answers #REF! (GETPIVOTDATA(A1:A3,1,2) and
@@ -44,25 +33,29 @@ function getPivotData(args: Args, ctx: EvalContext): Value {
   if (isReference(args.value(0))) return error(ErrorCode.ref);
   const first = args.scalar(0);
   if (first instanceof CalcError) return first;
-  const dataName = first === null ? '' : typeof first === 'string' ? first : String(first);
+  let dataName: string;
+  if (first === null) dataName = '';
+  else dataName = typeof first === 'string' ? first : String(first);
   const ref = args.value(1);
   if (ref instanceof CalcError) return ref;
   if (!isReference(ref)) return error(ErrorCode.ref);
   const area = ref.areas[0]!;
   if (ref.areas.length !== 1 || area.r1 !== area.r2 || area.c1 !== area.c2) return error(ErrorCode.value);
-  const manager = (area.sheet as unknown as { pivotTables?: PivotManagerLike }).pivotTables;
+  const manager = area.sheet.pivotTables;
   const pivot = manager?.findPivotTable(area.r1, area.c1);
   if (!pivot) return error(ErrorCode.ref);
   const rest = args.count - 2;
   if (rest % 2 !== 0) return error(ErrorCode.value);
   const pairs: (readonly [string, string | number])[] = [];
-  for (let i = 0; i < rest; i += 2) {
-    const field = args.scalar(2 + i);
+  for (let pairIndex = 0; pairIndex < rest; pairIndex += 2) {
+    const field = args.scalar(2 + pairIndex);
     if (field instanceof CalcError) return field;
     if (field === null || field === '') return error(ErrorCode.ref);
-    const item = args.scalar(3 + i);
+    const item = args.scalar(3 + pairIndex);
     if (item instanceof CalcError) return item;
-    const itemValue: string | number = typeof item === 'number' ? item : item === null ? '' : String(item);
+    let itemValue: string | number;
+    if (typeof item === 'number') itemValue = item;
+    else itemValue = item === null ? '' : String(item);
     pairs.push([typeof field === 'string' ? field : String(field), itemValue]);
   }
   void ctx;

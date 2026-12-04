@@ -1,5 +1,5 @@
 import { define, type DefinedFunction } from './common.ts';
-import { error, ErrorCode, ReferenceValue, isError, isReference, type Value } from '../values.ts';
+import { error, ErrorCode, ReferenceValue, isError, isReference } from '../values.ts';
 import { textArg } from './text.ts';
 
 export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
@@ -12,12 +12,12 @@ export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): multi-cell references answer #VALUE!, a single-cell reference is
     // scalarized so its error propagates (WEBSERVICE(D1) -> #DIV/0!), the scalar 0 answers
     // #VALUE! and every other operand returns '' (no network in the trial battery).
-    let value = args.value(0);
+    let value: unknown = args.value(0);
     if (value instanceof ReferenceValue) {
       const areas = value.areas;
       if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
         const area = areas[0]!;
-        value = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1) ?? value;
+        value = area.sheet._fastValue?.(area.r1, area.c1) ?? value;
       }
     }
     if (isError(value)) return value;
@@ -33,8 +33,8 @@ export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
       const areas = first.areas;
       if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
         const area = areas[0]!;
-        const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
-        if (isError(cell)) return cell as Value;
+        const cell = area.sheet._fastValue?.(area.r1, area.c1);
+        if (isError(cell)) return cell;
       }
     } else if (isError(first)) return first;
     return error(ErrorCode.value);

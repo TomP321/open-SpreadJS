@@ -1,5 +1,5 @@
 import { Args } from '../evaluate.ts';
-import { CalcError, ReferenceValue, Value, error, ErrorCode, dateToSerial, parseNumberText, CalcArray, serialToDate, normalizeNumber } from '../values.ts';
+import { CalcError, ReferenceValue, error, ErrorCode, dateToSerial, parseNumberText, CalcArray, serialToDate, normalizeNumber } from '../values.ts';
 
 // TASK 124 (measured on the trial): every date argument of the bond/discount
 // functions is a strict scalar — a multi-cell range answers #VALUE!, text that is
@@ -12,12 +12,12 @@ export function dateArg(args: Args, index: number): number | CalcError {
   if (value instanceof ReferenceValue) {
     const areas = value.areas;
     if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
-      value = args.environment().host.getCellValue(areas[0]!.sheet, areas[0]!.r1, areas[0]!.c1) as Value;
+      value = args.environment().host.getCellValue(areas[0]!.sheet, areas[0]!.r1, areas[0]!.c1);
     } else return error(ErrorCode.value);
   }
   if (value instanceof CalcError) return value;
   if (isReferenceLike(value)) return error(ErrorCode.value);
-  if (value === null || (value as unknown) === undefined) return error(ErrorCode.value);
+  if (value === null || value === undefined) return error(ErrorCode.value);
   if (typeof value === 'number') return Number.isFinite(value) ? value : error(ErrorCode.num);
   if (value instanceof Date) return dateToSerial(value);
   if (typeof value === 'boolean') return value ? 1 : 0;
@@ -50,7 +50,7 @@ export function roundDate(serial: number): Date {
 }
 
 export function isErr(value: unknown): value is CalcError {
-  return typeof value === 'object' && value !== null && 'error' in (value as object);
+  return typeof value === 'object' && value !== null && 'error' in value;
 }
 
 export function numericResult(value: number): number | CalcError {

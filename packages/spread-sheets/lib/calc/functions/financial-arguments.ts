@@ -7,16 +7,27 @@ export function collectValues(args: Args, ctx: EvalContext, index: number): numb
   for (const entry of entries(args, ctx, index)) {
     const value = entry.value;
     if (isError(value)) raiseError(value);
-    if (value === null) values.push(0);
-    else if (typeof value === 'number') values.push(value);
-    else if (value instanceof Date) values.push(dateToSerial(value));
-    else if (typeof value === 'boolean') values.push(value ? 1 : 0);
-    else if (typeof value === 'string') {
-      const parsed = parseNumberText(value);
-      if (parsed !== undefined) values.push(parsed);
-      // TASK 124 (measured): a DIRECT text argument that is not a number answers #VALUE!
-      // (IRR("foo") -> #VALUE!), while text inside references/arrays is ignored.
-      else if (!entry.fromReference) raiseError(error(ErrorCode.value));
+    switch (true) {
+      case value === null:
+        values.push(0);
+        break;
+      case typeof value === 'number':
+        values.push(value);
+        break;
+      case value instanceof Date:
+        values.push(dateToSerial(value));
+        break;
+      case typeof value === 'boolean':
+        values.push(value ? 1 : 0);
+        break;
+      case typeof value === 'string': {
+        const parsed = parseNumberText(value);
+        if (parsed !== undefined) values.push(parsed);
+        // TASK 124 (measured): a DIRECT text argument that is not a number answers #VALUE!
+        // (IRR("foo") -> #VALUE!), while text inside references/arrays is ignored.
+        else if (!entry.fromReference) raiseError(error(ErrorCode.value));
+        break;
+      }
     }
   }
   return values;
