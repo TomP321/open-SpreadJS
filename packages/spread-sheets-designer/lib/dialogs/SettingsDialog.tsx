@@ -22,6 +22,7 @@ import { ColorCombo } from './ColorCombo.tsx';
 import { resolveText } from '../resolve.ts';
 import { SettingsGroup } from './SettingsGroup.tsx';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
+import { SettingsDialogContext, useSettingsDialogContext, type SettingsDialogData } from './settings-dialog-context.ts';
 
 /** TASK 87: every caption from `settings-model.ts` is a `${'${res.settings.<key>}'}` placeholder;
  *  resolve it against the loaded language package (English values are byte-identical). */
@@ -29,32 +30,18 @@ const rt = (designer: Designer, value: string): string => resolveText(value, des
 /** Placeholder builder for literals first introduced by this file. */
 const st = (key: string): string => `\${res.settings.${key}}`;
 
-export interface SettingsDialogData {
-  tabOption?: string;
-  subTabOption?: string;
-  values?: Record<string, SettingValue>;
-  /** Custom Lists tab: the list currently highlighted in the left gallery. */
-  customListIndex?: number;
-  customListText?: string;
-  /** Custom Lists tab: the user lists edited in the dialog (built-ins aside). */
-  customLists?: string[][];
-  /** Named Patterns tab. */
-  patternName?: string;
-  patternValue?: string;
-  /** Named Patterns tab: the patterns edited in the dialog. */
-  patterns?: { name: string; pattern: string }[];
-}
+export type { SettingsDialogData } from './settings-dialog-context.ts';
 
 const isOn = (value: SettingValue | undefined): boolean => value === true || value === 'true';
 
 interface FieldControlProps {
   field: SettingField;
   value: SettingValue | undefined;
-  designer: Designer;
   onChange: (value: SettingValue) => void;
 }
 
-const FieldControl: FC<FieldControlProps> = ({ field, value, designer, onChange }) => {
+const FieldControl: FC<FieldControlProps> = ({ field, value, onChange }) => {
+  const { designer } = useSettingsDialogContext();
   const { token } = theme.useToken();
   switch (field.kind) {
     case 'checkbox':
@@ -104,13 +91,12 @@ const FieldControl: FC<FieldControlProps> = ({ field, value, designer, onChange 
 
 interface FieldRowProps {
   field: SettingField;
-  value: SettingValue | undefined;
-  designer: Designer;
-  onAction: (field: SettingField) => void;
-  onChange: (value: SettingValue) => void;
 }
 
-const FieldRow: FC<FieldRowProps> = ({ field, value, designer, onAction, onChange }) => {
+const FieldRow: FC<FieldRowProps> = ({ field }) => {
+  const { data, designer, onAction, setValue } = useSettingsDialogContext();
+  const value = data.values?.[field.key];
+  const onChange = (next: SettingValue): void => setValue(field.key, next);
   if (field.kind === 'button') {
     return (
       <div className={`gc-setting-line gc-setting-line-button${field.indent ? ' gc-setting-indent' : ''}`}>
@@ -149,33 +135,23 @@ const FieldRow: FC<FieldRowProps> = ({ field, value, designer, onAction, onChang
       </div>
     );
   }
-  return <FieldControl field={field} value={value} designer={designer} onChange={onChange} />;
+  return <FieldControl field={field} value={value} onChange={onChange} />;
 };
 
 interface GroupBlockProps {
   group: SettingGroup;
-  data: SettingsDialogData;
-  designer: Designer;
-  onAction: (field: SettingField) => void;
-  setValue: (key: string, value: SettingValue) => void;
 }
 
-const GroupBlock: FC<GroupBlockProps> = ({ group, data, designer, onAction, setValue }) => {
-  const body = group.fields.map((field) => (
-    <FieldRow key={field.key} field={field} value={data.values?.[field.key]} designer={designer} onAction={onAction} onChange={(value) => setValue(field.key, value)} />
-  ));
+const GroupBlock: FC<GroupBlockProps> = ({ group }) => {
+  const { designer } = useSettingsDialogContext();
+  const body = group.fields.map((field) => <FieldRow key={field.key} field={field} />);
   if (!group.title) return <Flex vertical gap="small" className="gc-setting-group gc-setting-plain">{body}</Flex>;
   return <SettingsGroup title={rt(designer, group.title)} bordered={group.bordered}>{body}</SettingsGroup>;
 };
 
 /** Custom Lists tab, laid out like the trial's: lists, entries and two buttons. */
-interface CustomListTabProps {
-  designer: Designer;
-  data: SettingsDialogData;
-  update: (path: string | undefined, value: unknown) => void;
-}
-
-const CustomListTab: FC<CustomListTabProps> = ({ designer, data, update }) => {
+const CustomListTab: FC = () => {
+  const { designer, data, update } = useSettingsDialogContext();
   const { token } = theme.useToken();
   const workbook = designer.getWorkbook();
   const user = useMemo(() => data.customLists ?? userCustomLists(workbook), [data.customLists]);
@@ -226,13 +202,8 @@ const CustomListTab: FC<CustomListTabProps> = ({ designer, data, update }) => {
 };
 
 /** Named Patterns tab over the public `InputMask.namedPattern()` API. */
-interface NamedPatternTabProps {
-  designer: Designer;
-  data: SettingsDialogData;
-  update: (path: string | undefined, value: unknown) => void;
-}
-
-const NamedPatternTab: FC<NamedPatternTabProps> = ({ designer, data, update }) => {
+const NamedPatternTab: FC = () => {
+  const { designer, data, update } = useSettingsDialogContext();
   const { token } = theme.useToken();
   const inputMask = designer.gc.Spread.Sheets.InputMask;
   const patterns = useMemo(() => data.patterns ?? (inputMask?.getNamedPatterns?.() as { name: string; pattern: string }[] ?? []), [data.patterns, inputMask]);
@@ -278,16 +249,11 @@ const NamedPatternTab: FC<NamedPatternTabProps> = ({ designer, data, update }) =
  * the whole tab and both columns start below it, top-aligned. */
 interface SettingRowProps {
   row: SettingRowModel;
-  data: SettingsDialogData;
-  designer: Designer;
-  onAction: (field: SettingField) => void;
-  setValue: (key: string, value: SettingValue) => void;
 }
 
-const SettingRow: FC<SettingRowProps> = ({ row, data, designer, onAction, setValue }) => {
-  const field = (f: SettingField) => (
-    <FieldRow key={f.key} field={f} value={data.values?.[f.key]} designer={designer} onAction={onAction} onChange={(value) => setValue(f.key, value)} />
-  );
+const SettingRow: FC<SettingRowProps> = ({ row }) => {
+  const { designer } = useSettingsDialogContext();
+  const field = (f: SettingField) => <FieldRow key={f.key} field={f} />;
   const left = row.groups[0];
   const wide = row.groups.length === 1 && !!row.right?.length && !!left?.title;
   if (wide && left?.title) {
@@ -302,8 +268,8 @@ const SettingRow: FC<SettingRowProps> = ({ row, data, designer, onAction, setVal
   }
   return (
     <Flex className="gc-setting-row" wrap gap="middle" align="start">
-      {row.groups.map((group, at) => <GroupBlock key={at} group={group} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
-      {row.right?.length ? <Flex className="gc-setting-row-right" vertical gap="small">{row.right.map((group, at) => <GroupBlock key={at} group={group} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}</Flex> : null}
+      {row.groups.map((group, at) => <GroupBlock key={at} group={group} />)}
+      {row.right?.length ? <Flex className="gc-setting-row-right" vertical gap="small">{row.right.map((group, at) => <GroupBlock key={at} group={group} />)}</Flex> : null}
     </Flex>
   );
 };
@@ -311,16 +277,12 @@ const SettingRow: FC<SettingRowProps> = ({ row, data, designer, onAction, setVal
 interface TabBodyProps {
   tab: SettingTab;
   subTab: string;
-  designer: Designer;
-  data: SettingsDialogData;
-  update: (path: string | undefined, value: unknown) => void;
-  onAction: (field: SettingField) => void;
-  setValue: (key: string, value: SettingValue) => void;
 }
 
-const TabBody: FC<TabBodyProps> = ({ tab, subTab, designer, data, update, onAction, setValue }) => {
-  if (tab.key === 'customList') return <CustomListTab designer={designer} data={data} update={update} />;
-  if (tab.key === 'namedPattern') return <NamedPatternTab designer={designer} data={data} update={update} />;
+const TabBody: FC<TabBodyProps> = ({ tab, subTab }) => {
+  const { designer, update } = useSettingsDialogContext();
+  if (tab.key === 'customList') return <CustomListTab />;
+  if (tab.key === 'namedPattern') return <NamedPatternTab />;
   const rows = tab.subTabs?.length ? (tab.subTabs.find((entry) => entry.key === subTab)?.rows ?? []) : tab.rows;
   return (
     <Flex className="gc-setting-tab" vertical gap="middle">
@@ -332,7 +294,7 @@ const TabBody: FC<TabBodyProps> = ({ tab, subTab, designer, data, update, onActi
           ))}
         </Flex>
       ) : null}
-      {rows.map((row, index) => <SettingRow key={index} row={row} data={data} designer={designer} onAction={onAction} setValue={setValue} />)}
+      {rows.map((row, index) => <SettingRow key={index} row={row} />)}
     </Flex>
   );
 };
@@ -369,7 +331,9 @@ export const SettingsBody: FC<SettingsBodyProps> = ({ designer, data, update, ta
             onClick={() => update('tabOption', tab.key)}>{rt(designer, tab.text)}</Button>
         ))}
       </Flex>
-      <TabBody tab={active} subTab={subTab} designer={designer} data={data} update={update} onAction={onAction} setValue={setValue} />
+      <SettingsDialogContext.Provider value={{ designer, data, update, onAction, setValue }}>
+        <TabBody tab={active} subTab={subTab} />
+      </SettingsDialogContext.Provider>
     </Flex>
   );
 };

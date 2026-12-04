@@ -17,12 +17,13 @@ import { FormatOptionList } from './FormatOptionList.tsx';
 import { DecorationIconTable } from './DecorationIconTable.tsx';
 import { FormatTabStrip } from './FormatTabStrip.tsx';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
+import { FormatDialogContext, useFormatDialogContext, type FormatDialogProps } from './format-dialog-context.ts';
 import { ColorCombo } from './ColorCombo.tsx';
 import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState, type GradientState } from './fill-effect.ts';
 import { T } from './t.ts';
 import { cultureDecimalSeparator } from '../status-bar.tsx';
 
-export interface FormatDialogProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+export type { FormatDialogProps } from './format-dialog-context.ts';
 
 const CATEGORIES = NUMBER_CATEGORIES;
 
@@ -103,7 +104,8 @@ const Label: FC<LabelProps> = ({ text, className }) => {
  * with the formatter the state stands for — the same codes numberFormatterFor() writes. */
 const TYPE_LISTS: Record<string, string[]> = { Date: DATE_TYPES, Time: TIME_TYPES, Fraction: FRACTION_TYPES, Special: SPECIAL_TYPES };
 
-const NumberTab: FC<FormatDialogProps> = ({ designer, data, update }) => {
+const NumberTab: FC = () => {
+  const { designer, data, update } = useFormatDialogContext();
   const { token } = theme.useToken();
   const category = String(data.category ?? 'General');
   const decimals = Math.round(Number(data.decimals ?? 2));
@@ -277,7 +279,8 @@ const TEXT_DIRECTION_ITEMS = [
  * an Orientation box: vertical-text toggle, half-dial and Degrees spinner, all two-way synced.
  * Vertical text and a rotation angle are mutually exclusive, exactly like the trial: picking one
  * resets the other (vertical text clears the angle to 0, any angle edit clears the toggle). */
-const AlignmentTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const AlignmentTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const bool = (key: string): boolean => !!data[key];
   const loc = (items: { text: string; value: string }[]): { text: string; value: string }[] => items.map((item) => ({ ...item, text: resolveText(item.text, designer.resources) }));
   const angle = Number(data.orientation ?? 0);
@@ -438,7 +441,8 @@ function readFontState(data: Record<string, unknown>): FontState {
   return { family: String(data.fontFamily ?? 'Calibri'), style: String(data.fontStyle ?? 'Normal'), size: String(data.fontSize ?? '11'), underline: Number(data.underlineIndex ?? 0), strike: !!data.strikethrough, color: String(data.color ?? '#000000'), touched: [] };
 }
 
-const FontTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const FontTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const { token } = theme.useToken();
   const state = readFontState(data);
   const gc = designer.gc;
@@ -668,7 +672,8 @@ const EdgeButtonIcon: FC<EdgeButtonIconProps> = ({ edge, disabled }) => {
   return gridIcon(16, [1.5, 8.5, 15.5], grid, extra);
 };
 
-const BorderTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const BorderTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const state = readBorderState(data);
   const gc = designer.gc;
   const multi = !!data.selectionMulti;
@@ -854,7 +859,8 @@ const PatternPreview: FC<PatternPreviewProps> = ({ type, fg, bg, width, height }
   );
 };
 
-const FillTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const FillTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const state = readFillState(data);
   const gc = designer.gc;
   const edit = (patch: Partial<FillState>): void => update('fill', { ...state, ...patch });
@@ -1042,7 +1048,8 @@ const FillEffectPopup: FC<FillEffectPopupProps> = ({ gc, designer, initial, onPi
  * Trial layout: three checkboxes (Locked checked, Hidden unchecked, Allow Edit in Cell
  * checked) at 20px pitch and the two note paragraphs. Allow Edit in Cell writes the
  * `allowEditInCell` member (TASK 149 ex/fc-protection-allowedit-ok probe) — see applyFormatCells. */
-const ProtectionTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const ProtectionTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   return (
     <div className="gc-format-protection-layout">
       <Check className="gc-prot-locked" text={fmt(designer, 'locked', 'Locked')} checked={data.locked !== false} onChange={(v) => update('locked', v)} />
@@ -1087,7 +1094,8 @@ const ColorField: FC<ColorFieldProps> = ({ value, onChange, label, designer }) =
   return <ColorCombo width={token.controlHeight * 4} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
 };
 
-const CellButtonTab: FC<FormatDialogProps> = ({ data, designer, update }) => {
+const CellButtonTab: FC = () => {
+  const { data, designer, update } = useFormatDialogContext();
   const { token } = theme.useToken();
   const buttons = (data.cellButtons ?? []) as Record<string, unknown>[];
   const [selected, setSelected] = useState(0);
@@ -1182,7 +1190,8 @@ const LABEL_ALIGNMENTS = [
   { text: '${res.dialogs.bottomLeft}', value: '3' }, { text: '${res.dialogs.bottomCenter}', value: '4' }, { text: '${res.dialogs.bottomRight}', value: '5' },
 ];
 
-const PaddingTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const PaddingTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const { token } = theme.useToken();
   const [colorOpen, setColorOpen] = useState(false);
   const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'] as const;
@@ -1291,7 +1300,8 @@ const ICON_POSITIONS = [
   { text: '${res.dialogs.rightOfText}', value: '3' }, { text: '${res.dialogs.outsideLeft}', value: '4' }, { text: '${res.dialogs.outsideRight}', value: '5' },
 ];
 
-const DecorationTab: FC<FormatDialogProps> = ({ data, update, designer }) => {
+const DecorationTab: FC = () => {
+  const { data, update, designer } = useFormatDialogContext();
   const decoration = (data.decoration ?? {}) as { cornerFold?: { position?: number; size?: number; color?: string }; icons?: { src?: string; position?: number; width?: number; height?: number }[] };
   const fold = decoration.cornerFold ?? {};
   const position = Number(fold.position ?? 0);
@@ -1341,7 +1351,8 @@ const MASK_EXAMPLES = [
   ['Id-Card', '000-99-9999'], ['Date', 'yyyy-MM-dd'], ['Time', 'hh:mm:ss tt'], ['Phone', '0(1\\-)?(3[4-5])?0(31\\-0)(4)'],
 ];
 
-const MaskTab: FC<FormatDialogProps> = ({ data, update }) => {
+const MaskTab: FC = () => {
+  const { data, update } = useFormatDialogContext();
   const { token } = theme.useToken();
   const pattern = String(data.maskPattern ?? '');
   const placeholder = String(data.maskPlaceholder ?? '');
@@ -1415,18 +1426,20 @@ export const FormatDialogContent: FC<FormatDialogProps> = ({ designer, data, upd
       <FormatTabStrip active={tab.key} items={tabs.map((item) => ({
         key: item.key, label: resolveText(item.text, designer.resources) || item.text,
       }))} onSelect={(key) => setActive(tabs.findIndex((item) => item.key === key))} />
-      <div className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`} role="tabpanel">
-        {tab.key === 'number' && <NumberTab designer={designer} data={data} update={update} />}
-        {tab.key === 'alignment' && <AlignmentTab designer={designer} data={data} update={update} />}
-        {tab.key === 'font' && <FontTab designer={designer} data={data} update={update} />}
-        {tab.key === 'border' && <BorderTab designer={designer} data={data} update={update} />}
-        {tab.key === 'fill' && <FillTab designer={designer} data={data} update={update} />}
-        {tab.key === 'protection' && <ProtectionTab designer={designer} data={data} update={update} />}
-        {tab.key === 'cellButton' && <CellButtonTab designer={designer} data={data} update={update} />}
-        {tab.key === 'padding' && <PaddingTab designer={designer} data={data} update={update} />}
-        {tab.key === 'decoration' && <DecorationTab designer={designer} data={data} update={update} />}
-        {tab.key === 'mask' && <MaskTab designer={designer} data={data} update={update} />}
-      </div>
+      <FormatDialogContext.Provider value={{ designer, data, update }}>
+        <div className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`} role="tabpanel">
+          {tab.key === 'number' && <NumberTab />}
+          {tab.key === 'alignment' && <AlignmentTab />}
+          {tab.key === 'font' && <FontTab />}
+          {tab.key === 'border' && <BorderTab />}
+          {tab.key === 'fill' && <FillTab />}
+          {tab.key === 'protection' && <ProtectionTab />}
+          {tab.key === 'cellButton' && <CellButtonTab />}
+          {tab.key === 'padding' && <PaddingTab />}
+          {tab.key === 'decoration' && <DecorationTab />}
+          {tab.key === 'mask' && <MaskTab />}
+        </div>
+      </FormatDialogContext.Provider>
     </div>
   );
 };

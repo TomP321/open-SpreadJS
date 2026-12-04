@@ -691,3 +691,17 @@ Nuovo `test/template-render-context.test.ts`, una regressione in StrictMode:
   la selezione relativa, lascia il primo editor montato e il suo valore invariato.
 
 Nessuna asserzione o fixture preesistente modificata.
+
+## STD-08 — tranche 3 (context delle composizioni specializzate)
+
+Nuovo `test/specialized-dialog-context.test.ts`, due regressioni in StrictMode:
+- «scopes Settings rows and actions to their dialog and reads replacement drafts»:
+  due SettingsBody indipendenti; lettura e modifica della riga numerica,
+  preservazione degli altri valori della bozza, sostituzione della bozza senza
+  rimontaggio dell'input, azione Manage Icons sul solo Designer interessato.
+- «scopes Format Cells tab edits and replacement data to their own dialog»:
+  due FormatDialogContent sullo stesso Designer; modifica dei decimali nella
+  seconda istanza tramite callback controllata, sostituzione esterna della
+  prima bozza, input preservato e valori/azioni isolati.
+
+Nessuna asserzione o fixture preesistente modificata.
