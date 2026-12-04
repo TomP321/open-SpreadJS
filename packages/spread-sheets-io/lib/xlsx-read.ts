@@ -29,13 +29,13 @@ export function readXlsx(bytes:Uint8Array,options:IoOptions={}):XlsxResult {
     const path=resolvePart(bookPath,rel.target),xml=xmlFile(files,path);if(!xml)throw new Error('Missing sheet');
     if(!rel.type.endsWith('/worksheet')){warnings.push(`${sn.attrs.name}: non-worksheet sheet is retained in archive but cannot be displayed`);continue;}
     sheetPaths.push(path);sheetPathsByName[String(sn.attrs.name)]=path;inlineStrings.push([]);const index=sheets.length,data:RecordValue={},rows:RecordValue={},columns:RecordValue={},rowStyles:RecordValue={},colStyles:RecordValue={},rowOutline:unknown[]=[],colOutline:unknown[]=[];
-    // Only the current row/cell has an XML tree. Metadata is parsed separately.
+    // Solo la riga/cella corrente ha un albero XML; i metadati sono analizzati separatamente.
     const meta=parseXml(xml.replace(/<(?:\w+:)?sheetData\b[^>]*>[\s\S]*?<\/(?:\w+:)?sheetData>/,'<sheetData/>'));
     const sheetView=child(child(meta,'sheetViews'),'sheetView'),format=child(meta,'sheetFormatPr')?.attrs??{},dimension=child(meta,'dimension')?.attrs.ref;
     const dim=dimension?range(dimension):{row:0,col:0,rowCount:200,colCount:20};
     let visibility=1;if(sn.attrs.state==='veryHidden')visibility=2;else if(sn.attrs.state==='hidden')visibility=0;
     const s:RecordValue={name:sn.attrs.name,index,order:index,visible:visibility,isSelected:bool(sheetView?.attrs.tabSelected,index===json.activeSheetIndex),rowCount:Math.max(1,dim.row+dim.rowCount),columnCount:Math.max(1,dim.col+dim.colCount),theme:'Office2007',data:{dataTable:data},rows,columns,rowOutlines:outline(rowOutline),columnOutlines:outline(colOutline)};
-    const defaults:RecordValue={};if(format.defaultRowHeight)defaults.rowHeight=+format.defaultRowHeight*4/3;if(format.defaultColWidth)defaults.colWidth=Math.round(+format.defaultColWidth*7);else defaults.colWidth=64;s.defaults=defaults; // TASK 115 (excf probe): with no defaultColWidth the trial's cells measure 64px
+    const defaults:RecordValue={};if(format.defaultRowHeight)defaults.rowHeight=+format.defaultRowHeight*4/3;if(format.defaultColWidth)defaults.colWidth=Math.round(+format.defaultColWidth*7);else defaults.colWidth=64;s.defaults=defaults; // TASK 115 (excf probe): senza defaultColWidth le celle di riferimento misurano 64px
     if(options.includeStyles!==false&&styles.styles[0])obj(s.data).defaultDataNode={style:styles.styles[0]};
     const shared=new Map<string,{formula:string;row:number;col:number}>(),pending:{cell:RecordValue;si:string;row:number;col:number}[]=[];
     let lastRow=-1;
@@ -66,13 +66,13 @@ export function readXlsx(bytes:Uint8Array,options:IoOptions={}):XlsxResult {
     for(const link of children(child(meta,'hyperlinks'),'hyperlink')){const a=link.attrs,rel=sheetRels.find(r=>r.id===a['r:id']),url=rel?.target??(a.location?'#'+a.location:'');const rect=range(a.ref);for(let r=rect.row;r<rect.row+rect.rowCount;r++)for(let c=rect.col;c<rect.col+rect.colCount;c++)putCell(data,r,c).hyperlink={url,tooltip:a.tooltip??'',target:0,command:'',drawUnderline:true,isVisited:false};}
     const cp=related(files,path,'comments');if(cp)s.comments=readComments(xmlFile(files,cp));
     const tcp=related(files,path,'threadedComment');if(tcp){const tc=readThreadedComments(xmlFile(files,tcp),related(files,bookPath,'people')?xmlFile(files,related(files,bookPath,'people')):undefined);if(Object.keys(tc).length){s.threadedComments=tc;
-      // Excel mirrors each thread into the legacy comment pool ('[Threaded comment]…');
-      // the official replaces that mirror with the thread — drop it the same way (TASK 115).
+      // Excel duplica ogni thread nella raccolta dei commenti legacy ('[Threaded comment]…');
+      // il riferimento sostituisce la copia con il thread, quindi va scartata allo stesso modo (TASK 115).
       if(arr(s.comments).length){const at=new Set(Object.entries(tc).flatMap(([r,by])=>Object.keys(obj(by)).map(c=>r+','+c)));s.comments=arr(s.comments).filter((cm)=>!at.has(`${obj(cm).rowIndex},${obj(cm).colIndex}`)||!/^\[Threaded comment\]/.test(String(obj(cm).text??'')));}}}
     const dvs=readValidations(child(meta,'dataValidations'));if(dvs.length)s.validations=dvs;
     if(options.includeStyles!==false){const cfj=readConditional(children(meta,'conditionalFormatting'),styles,warnings);resolveScaleExtremes(cfj,data);s.conditionalFormats=cfj;}
     const tablePaths=children(child(meta,'tableParts'),'tablePart').map(n=>sheetRels.find(r=>r.id===n.attrs['r:id'])).filter((r):r is Relationship=>!!r&&!r.external).map(r=>resolvePart(path,r.target));if(tablePaths.length)s.tables=tablePaths.map(p=>readTable(xmlFile(files,p),warnings));
-    // TASK 115: chart + picture anchors live on the sheet's drawing layer.
+    // TASK 115: gli ancoraggi di grafici e immagini risiedono nel layer di disegno del foglio.
     const drawingPath=related(files,path,'drawing');
     if(drawingPath&&files[drawingPath]){
       const drawn=readSheetDrawing(xmlFile(files,drawingPath),drawingPath,relationships(files,drawingPath),files,p=>xmlFile(files,p),s,warnings);

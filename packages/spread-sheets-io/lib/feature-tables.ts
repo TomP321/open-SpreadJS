@@ -3,7 +3,7 @@ import { child, children, declaration, parseXml, tag, textOf, type XmlNode } fro
 import { MAIN } from './zip.ts';
 import { comparison, escapeFormula } from './feature-formulas.ts';
 export function writeAutoFilter(raw:unknown,override?:Rect):string {
-  // The core's serialized filter includes a rectangular range.
+  // Il filtro serializzato del core include un intervallo rettangolare.
   const f=obj(raw),rect=override??f.range as Rect|undefined;if(!rect)return '';
   const conditions=arr(f.filterItemMap).map(item=>{const it=obj(item);const cs=arr(it.conditions).map(obj);const allEquals=cs.every(c=>Number(c.compareType??0)===0);return tag('filterColumn',{colId:it.index},allEquals?tag('filters',{},cs.map(c=>tag('filter',{val:c.expected})).join('')):tag('customFilters',{and:0},cs.slice(0,2).map(c=>tag('customFilter',{operator:comparison[Number(c.compareType??0)],val:c.expected})).join('')));}).join('');
   return tag('autoFilter',{ref:rangeAddress(rect)},conditions);
@@ -14,7 +14,7 @@ export function readAutoFilter(n:XmlNode|undefined,table=false):RecordValue|unde
   const items=children(n,'filterColumn').map(c=>{const filters=child(c,'filters');const vals=filters?children(filters,'filter'):children(child(c,'customFilters'),'customFilter');return {index:+c.attrs.colId,conditions:vals.map(v=>({conType:2,compareType:Math.max(0,comparison.indexOf(v.attrs.operator??'equal')),expected:v.attrs.val}))};});if(items.length){result.filterItemMap=items;result.filteredColumns=items.map(x=>x.index);}return result;
 }
 export function writeTable(raw:unknown,id:number,warnings:string[]):string {
-  // Table JSON stores the four Rect fields at its top level.
+  // Il JSON della tabella contiene i quattro campi di Rect al primo livello.
   const t=obj(raw),rect=t as unknown as Rect,cols=arr(t.columns),style=String(t.style??'medium2'),hasHeader=t.showHeader!==false,hasFooter=t.showFooter===true;
   if(t.layoutStyle)warnings.push(`Table ${t.name}: per-column layout styles are not mapped`);
   const cs=cols.map((v,i)=>{const c=obj(v);return tag('tableColumn',{id:c.id??i+1,name:c.name??'Column'+(i+1),totalsRowLabel:c.footerValue},(c.dataAreaFormula?tag('calculatedColumnFormula',{},escapeFormula(normalFormula(String(c.dataAreaFormula)))):'')+(c.footerFormula?tag('totalsRowFormula',{},escapeFormula(normalFormula(String(c.footerFormula)))):''));}).join('');

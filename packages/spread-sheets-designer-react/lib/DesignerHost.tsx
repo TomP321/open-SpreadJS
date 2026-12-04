@@ -9,14 +9,14 @@ interface DesignerHostProps extends DesignerProp {
   consumerTheme?: DesignerConfigProviderTheme;
 }
 
-// Shared lifecycle for the npm host and the standalone script-tag entry.
+// Ciclo di vita condiviso tra host npm ed entry standalone per script tag.
 export const DesignerHost: FC<DesignerHostProps> = (props) => {
   const { config, styleInfo, children, className, consumerTheme } = props;
   const instance = useRef<DesignerComponent | null>(null);
   const committedProps = useRef(props);
   const publishDesigner = useDesigner_private();
 
-  // Use the null callback for cleanup on both React 18 and React 19.
+  // Usa la callback con null per il cleanup sia in React 18 sia in React 19.
   const handleHost = useCallback((host: HTMLDivElement | null) => {
     if (host === null) {
       instance.current?.destroy();
@@ -38,9 +38,9 @@ export const DesignerHost: FC<DesignerHostProps> = (props) => {
     }
   }, [publishDesigner]);
 
-  // STD-06 / B6 exception: sync changed config and theme before paint, only after commit.
-  // Replacing the host ref on each update would recreate the Designer; changing
-  // either in render would leak updates from discarded React renders.
+  // Eccezione STD-06 / B6: sincronizza config e tema prima del paint, solo dopo il commit.
+  // Sostituire la ref dell’host a ogni aggiornamento ricreerebbe il Designer;
+  // modificarli durante il render propagherebbe aggiornamenti da render React scartati.
   useLayoutEffect(() => {
     const previous = committedProps.current;
     committedProps.current = props;
@@ -55,7 +55,7 @@ export const DesignerHost: FC<DesignerHostProps> = (props) => {
   return <div ref={handleHost} className={className} style={{ width: '100%', height: '100%', ...styleInfo }}>{children}</div>;
 };
 
-// Earlier compatible Designer peers only expose the original theme bridge.
+// Le versioni compatibili precedenti del Designer espongono solo il collegamento al tema originale.
 function applyConsumerTheme(designer: DesignerComponent, theme?: DesignerConfigProviderTheme): void {
   if (typeof designer.setConsumerConfigProviderTheme === 'function') designer.setConsumerConfigProviderTheme(theme);
   else designer.setConfigProviderTheme(theme);

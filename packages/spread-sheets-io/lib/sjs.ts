@@ -1,5 +1,5 @@
-/** SJS is a ZIP of JSON workbook/sheet parts. The public save/open protocol
- * and black-box public API output establish this schema; no vendor code is used. */
+/** SJS è uno ZIP di parti JSON del workbook e dei fogli. Il protocollo pubblico save/open
+ * e le osservazioni black-box tramite API pubbliche definiscono lo schema; nessun codice del fornitore. */
 import { address, arr, obj, relsPath, type IoOptions, type IoState, type RecordValue } from './common.ts';
 import { child, children, declaration, escapeXml, parseXml, tag, textOf } from './xml.ts';
 import { MAIN, REL, readZip, writeZip, xmlFile, relationships, relationshipXml } from './zip.ts';
@@ -70,7 +70,7 @@ export function readSjs(bytes:Uint8Array,options:IoOptions={}):XlsxResult {
   files['xl/styles.xml']=writer.xml();
   files['_rels/.rels']=relationshipXml([{id:'rId1',type:REL+'/officeDocument',target:'xl/workbook.xml'}]);
   files['[Content_Types].xml']=declaration+tag('Types',{xmlns:'http://schemas.openxmlformats.org/package/2006/content-types'},tag('Default',{Extension:'xml',ContentType:'application/xml'})+tag('Default',{Extension:'rels',ContentType:'application/vnd.openxmlformats-package.relationships+xml'}));
-  // Legacy VML relationship targets use .vml although their JSON parts do not.
+  // Le destinazioni delle relazioni VML legacy usano .vml, a differenza delle loro parti JSON.
   for(const path of Object.keys(files).filter(p=>p.endsWith('.rels'))){const root=parseXml(String(files[path]));for(const n of children(root,'Relationship'))if(n.attrs.Target?.endsWith('.vml')){const base=path.replace(/_rels\/([^/]+)\.rels$/,'$1');const target=new URL(n.attrs.Target,'https://sjs/'+base).pathname.slice(1),xml=target.replace(/\.vml$/,'.xml');if(files[xml]){files[target]=files[xml];delete files[xml];}}}
   const result=readXlsx(writeZip(files),options),sheets=Object.values(obj(result.json.sheets)).map(obj);
   Object.assign(result.json,obj(book.lossless));result.json.version='19.2.5';

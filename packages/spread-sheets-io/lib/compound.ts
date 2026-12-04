@@ -1,4 +1,4 @@
-/** MS-CFB sectors, FAT and mini-FAT. Only streams are exposed to the IO layer. */
+/** Settori MS-CFB, FAT e mini-FAT. Solo i flussi vengono esposti al layer I/O. */
 const FREE=0xffffffff, END=0xfffffffe, FAT=0xfffffffd, DIF=0xfffffffc;
 const signature=new Uint8Array([0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]);
 export function isCompound(bytes:Uint8Array):boolean {return signature.every((n,i)=>bytes[i]===n);}
@@ -39,7 +39,7 @@ export function writeCompound(streams:Map<string,Uint8Array>):Uint8Array {
   const mf=new Uint8Array(Math.ceil(miniLinks.length/128)*512);mf.fill(255);const mfv=new DataView(mf.buffer);miniLinks.forEach((n,i)=>mfv.setUint32(i*4,n,true));const miniFatStart=allocate(mf);
   const directory=new Uint8Array(Math.ceil(entries.length/4)*512),dv=new DataView(directory.buffer);
   entries.forEach((e,i)=>{const p=i*128;for(let c=0;c<e.name.length;c++)dv.setUint16(p+c*2,e.name.charCodeAt(c),true);dv.setUint16(p+64,(e.name.length+1)*2,true);dv.setUint8(p+66,e.type);dv.setUint8(p+67,1);for(const o of [68,72,76])dv.setUint32(p+o,FREE,true);dv.setUint32(p+116,e.start,true);dv.setUint32(p+120,e.length,true);});
-  // Balanced directory search tree, sorted by the CFB length/uppercase order.
+  // Albero di ricerca bilanciato delle directory, ordinato per lunghezza/maiuscole secondo CFB.
   const ids=entries.map((_,i)=>i).slice(1).sort((a,b)=>entries[a].name.length-entries[b].name.length||entries[a].name.toUpperCase().localeCompare(entries[b].name.toUpperCase()));
   function tree(a:number[]):number {if(!a.length)return FREE;const mid=Math.floor(a.length/2),id=a[mid];dv.setUint32(id*128+68,tree(a.slice(0,mid)),true);dv.setUint32(id*128+72,tree(a.slice(mid+1)),true);return id;}
   dv.setUint32(76,tree(ids),true);const dirStart=allocate(directory);

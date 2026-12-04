@@ -1,7 +1,7 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * `react/jsx-runtime` onto the page's `window.React` (the React UMD build has
- * no separate runtime module, so `jsx`/`jsxs` delegate to `React.createElement`).
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa
+ * react/jsx-runtime sul globale window.React della pagina (la build UMD
+ * React non ha un modulo runtime separato: jsx/jsxs delegano a React.createElement).
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

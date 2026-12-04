@@ -3,10 +3,11 @@ import type { GC } from '@mescius/spread-sheets';
 import { SpreadSheetsContext } from '../contexts/SpreadSheetsContext.ts';
 
 /**
- * Reads the workbook belonging to the enclosing SpreadSheetsProvider.
- * @returns The live workbook, or null before initialization or after unmount.
- * @throws If called outside a SpreadSheetsProvider.
- * @example const workbook = useSpreadSheets();
+ * Legge il workbook dello SpreadSheetsProvider che contiene il componente.
+ * @returns {GC.Spread.Sheets.Workbook | null} - Il workbook attivo, o null prima dell’inizializzazione o dopo lo smontaggio.
+ * @throws se chiamato fuori da uno SpreadSheetsProvider.
+ * @example
+ * const workbook = useSpreadSheets();
  */
 export function useSpreadSheets(): GC.Spread.Sheets.Workbook | null {
   const workbook = useContext(SpreadSheetsContext);

@@ -1,32 +1,48 @@
-# @opensheets/spread-sheets-pdf
+# spread-sheets-pdf
 
-Vector PDF export add-in for OpenSheets. The spreadsheet core already contains
-the PDF writer and font registry. Loading this add-in checks the shared core
-host; it does not register new methods or create another workbook instance.
-Repeated loading is harmless.
+Un add-on per esportare in PDF vettoriale le pagine stampabili di un workbook. Il generatore PDF e
+il registro dei font sono già implementati nel core; questo modulo verifica che l’istanza condivisa
+sia disponibile.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in and its peer for the reference `spread-sheets` package using npm aliases
-for OpenSheets:
+- **Esportazione asincrona**: restituisce i dati PDF tramite callback.
+- **Impaginazione**: riutilizza le impostazioni di stampa del foglio.
+- **Font**: registrazione di font TrueType e famiglia di fallback.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-pdf package name>@npm:@opensheets/spread-sheets-pdf@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-pdf@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect,
-then use the PDF API of the spreadsheet core.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-pdf esistente>@npm:@opensheets/spread-sheets-pdf@^0.1.0"`
+al posto di `@opensheets/spread-sheets-pdf`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Create a workbook, populate a sheet, and export that sheet to a PDF Blob.
-Wait for completion before destroying the workbook. The example does not
-need a DOM host.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
+
+L’import verifica il costruttore `Workbook`: non registra nuovi metodi, non crea workbook e non
+modifica il core, anche se ripetuto.
+
+## Quick start
+
+Popola un foglio ed esportalo in un Blob PDF. L’esempio non richiede un host DOM; attendi il
+completamento prima di distruggere il workbook. Il download, la visualizzazione o l’upload sono
+responsabilità della tua applicazione. Nel codice sostituisci il segnaposto dell’import del core con
+l’alias installato (e il nome dell’add-on se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
@@ -36,7 +52,6 @@ async function createPdf(): Promise<Blob> {
       ['Item', 'Quantity'],
       ['Notebook', 3],
     ]);
-
     return await new Promise<Blob>((resolve, reject) => {
       workbook.savePDF(resolve, reject, { title: 'Inventory' }, 0);
     });
@@ -46,72 +61,110 @@ async function createPdf(): Promise<Blob> {
 }
 ```
 
-The function returns PDF data; downloading or displaying it is the
-application's responsibility.
+## Comportamento da conoscere
 
-## Main API
+- `savePDF` restituisce `void`: ricevi il Blob (`application/pdf`, negli ambienti che supportano
+  Blob) nella callback di successo o un oggetto con `errorCode` e `errorMessage` in quella di
+  errore. Mantieni vivo il workbook fino al completamento.
+- Configura le opzioni di stampa prima dell’esportazione: il PDF usa lo stesso renderer e la stessa
+  paginazione della stampa. Ometti `sheetIndex` per esportare tutti i fogli visibili, o specifica un
+  indice da 0 a `getSheetCount() - 1`. Un indice non valido arriva alla callback di errore; una
+  destinazione di stampa vuota può produrre un PDF valido di zero pagine.
+- I metadati opzionali includono `title`, `author`, `subject`, `keywords` e `creator`.
+- Registro dei font e fallback sono condivisi dai workbook che usano la stessa istanza del core.
+  Registra dati TrueType validi (byte o programma codificato in base64) prima di selezionare la
+  famiglia di fallback, non soltanto un nome o URL. La registrazione non modifica il font della
+  cella né installa il font nel browser. Rimuovi il fallback quando non serve più, tenendo conto
+  degli altri workbook.
+- Senza un font appropriato o fallback vengono usati font PDF integrati con copertura limitata: i
+  caratteri non supportati possono diventare punti interrogativi. Operazioni di disegno non
+  supportate possono essere approssimate e segnalate in console anche quando l’esportazione riesce.
+  L’add-on non include file di font.
 
-Access these members through the core namespace, not the PDF add-in:
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Esporta il workbook esistente in risposta a un’azione
+dell’utente, non durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-| API | Usage |
-| --- | --- |
-| `workbook.savePDF(success, error, options?, sheetIndex?)` | Export printable pages asynchronously; success receives an `application/pdf` Blob, failure receives an object with `errorCode` and `errorMessage`. |
-| `sheet.printInfo()` | Configure pagination, paper size, margins and print ranges before export. |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Register TrueType font data for a family with at least one of `normal`, `bold`, `italic` or `boldItalic`; invalid data is rejected. |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Select a registered fallback family for text whose font cannot be resolved; pass an empty string to clear the setting. |
+## API principali
 
-Omit `sheetIndex` to export all visible sheets, or pass a zero-based sheet
-index to select one. An invalid index is reported through the error callback.
-An empty printable target can produce a valid PDF with zero pages.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-The optional PDF metadata object supports `title`, `author`, `subject`,
-`keywords` and `creator`. Font registration and fallback settings are shared
-across workbooks using the same core instance.
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.savePDF(success, error, options?, sheetIndex?)` | Esporta le pagine stampabili | Asincrono, ritorna `void` |
+| `sheet.printInfo()` | Configura la stampa | Formato carta, margini, intervalli, paginazione |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere |
 
-## Known limitations
+## Migrazione dagli import precedenti
 
-The export uses the spreadsheet print renderer with a PDF drawing target.
-Unsupported drawing operations can be approximated and reported in the
-developer console. Without an appropriate registered TrueType font or
-fallback, text uses built-in PDF fonts with limited character coverage;
-characters outside the supported encoding can appear as question marks.
-The add-in does not supply additional fonts.
+L’API del workbook e l’import laterale dell’add-on non cambiano. Se usavi
+l’import di default del core, usa invece un import namespace o nominato.
 
-## Migration from earlier imports
-
-The side-effect import is unchanged. Replace the former default import of
-the spreadsheet core with a namespace or named import:
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-pdf';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-pdf';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-pdf';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file sono quelli del componente di riferimento.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.sheets.pdf.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.sheets.pdf.cjs` | CommonJS entry |
-| `dist/<file-prefix>.sheets.pdf.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/<file-prefix>.sheets.pdf.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.pdf.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.pdf.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.pdf.min.js` | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.pdf.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
 
-For browser script tags, load the OpenSheets core first:
+Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
+agli alias installati):
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-pdf/dist/<file-prefix>.sheets.pdf.min.js"></script>
 ```
 
-Without a core global the browser entry throws a load-order error; a
-supplied namespace without a workbook constructor produces a diagnostic
-warning.
+Se manca il globale `GC` l’entry browser lancia un errore di ordine di
+caricamento; se manca il costruttore Workbook emette un avviso.
 
-Licence: MIT (see `LICENSE.md`).
+## Sviluppo e manutenzione della libreria
+
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-pdf
+npm run typecheck -w @opensheets/spread-sheets-pdf
+npm test -w @opensheets/spread-sheets-pdf -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel per la registrazione o verifica del core;
+  `lib/install.ts` contiene il controllo interno, `lib/browser.ts` l’entry
+  per gli script tag.
+- I test Vitest in `test/` verificano il comportamento dell’add-on.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-pdf/SKILL.md](skills/spread-sheets-pdf/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

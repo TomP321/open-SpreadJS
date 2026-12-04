@@ -1,8 +1,9 @@
 /**
- * Script-tag entry, built as `dist/<file-prefix>.sheets.shapes.min.js` (the official file name).
- * Mirrors the trial's load recipe: `<script>` the core, then this file; the add-in attaches
- * to the `window.GC` it finds. CommonJS/AMD consumers of this same file are handled like the
- * IO and barcode add-ins do it, and bundlers should import the package entry instead.
+ * Entry per script tag, compilata come `dist/<file-prefix>.sheets.shapes.min.js`
+ * (con il nome file del componente di riferimento). Carica prima il core,
+ * poi questo file: l’add-on usa il globale `window.GC` del core.
+ * CommonJS e AMD sono gestiti come negli add-on I/O e barcode;
+ * con un bundler importa invece l’entry del pacchetto.
  */
 import { install } from './install.ts';
 
@@ -16,7 +17,7 @@ if (typeof module === 'object' && module && typeof require === 'function') {
 }
 else if (typeof define === 'function' && define.amd) define(['@mescius/spread-sheets'], install);
 else {
-  // The script-tag host injects GC; it is not part of the standard globalThis type.
+  // Il caricamento via script tag fornisce GC, assente dal tipo standard di globalThis.
   const GC = (globalThis as typeof globalThis & { GC?: unknown }).GC;
   if (!GC) throw new Error('Load the spreadsheet core before the shapes plugin');
   install(GC);

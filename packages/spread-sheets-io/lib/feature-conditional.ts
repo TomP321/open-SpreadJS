@@ -17,10 +17,10 @@ const timePeriods=['today','yesterday','tomorrow','last7Days','thisMonth','lastM
 const scaleTypes=['num','min','max','percent','percentile','autoMin','formula','autoMax'];
 const iconSets=['3Arrows','3ArrowsGray','3Triangles','3Stars','3Flags','3TrafficLights1','3TrafficLights2','3Signs','3Symbols','3Symbols2','4Arrows','4ArrowsGray','4RedToBlack','4Rating','4TrafficLights','5Arrows','5ArrowsGray','5Rating','5Quarters','5Boxes'];
 export function writeConditional(values:unknown,styles:StyleWriter,warnings:string[]):string {
-  // TASK 115: cfRule priorities must be unique across a sheet (Excel repairs duplicates).
-  // toJSON only stores an explicit priority when it differs from 1, so the array-index
-  // fallback collided when rule 0 carried a stored priority — allocate the smallest
-  // unused positive integer instead.
+  // TASK 115: le priorità di cfRule devono essere univoche nel foglio (Excel ripara i duplicati).
+  // toJSON salva una priorità esplicita solo se diversa da 1: l'indice nell'array usato come
+  // fallback collideva quando la regola 0 aveva una priorità esplicita. Si assegna invece
+  // il minimo intero positivo non ancora usato.
   const ruleList = arr(obj(values).rules);
   const taken = new Set<number>();
   ruleList.forEach((v) => { const p = Number(obj(v).priority); if (Number.isInteger(p) && p > 0) taken.add(p); });
@@ -47,7 +47,7 @@ export function writeConditional(values:unknown,styles:StyleWriter,warnings:stri
     case 13:{a.type='iconSet';let name='';if(typeof r.iconSetType==='string'){if(iconSets.includes(r.iconSetType))name=r.iconSetType;}else name=iconSets[Number(r.iconSetType??0)]||'';if(!name){warnings.push('Custom icon set is not mapped');return '';}const criteria=arr(r.iconCriteria??r.criteria);const count=+name[0];body=tag('iconSet',{iconSet:name,showValue:r.showIconOnly?0:1,reverse:r.reverseIconOrder?1:0},Array.from({length:count},(_,j)=>{const c=obj(criteria[j-1]);return tag('cfvo',{type:j===0?'percent':iconValueTypes[Number(c.iconValueType??4)],val:j===0?0:(c.iconValue ?? c.value) ?? j*100/count,gte:c.isGreaterThanOrEqualTo===false?0:1});}).join(''));}break;
     default:{warnings.push(`Conditional rule type ${t} is not mapped`);return '';}
     }
-    // Workbook JSON rule ranges have the core's Rect shape.
+    // Gli intervalli delle regole nel JSON del workbook hanno la struttura Rect del core.
     return tag('conditionalFormatting',{sqref:arr(r.ranges).map(x=>rangeAddress(x as Rect)).join(' ')},tag('cfRule',a,body));
   }).join('');
 }
@@ -70,9 +70,9 @@ export function readConditional(nodes:XmlNode[],styles:ReadStyles,warnings:strin
     rules.push(r);
   }return rules.length?{rules}:{};
 }
-/** TASK 115: a colorScale/dataBar cfvo of type `min`/`max` refers to the lowest/highest value in
- *  the rule's ranges — the trial materialises the resolved NUMBER into the slot on import
- *  (probe off-cf1: mid cfvo `type="max"` over H1:H5 = 1..5 reports midValue 5). */
+/** TASK 115: un cfvo di colorScale/dataBar di tipo `min`/`max` rappresenta il minimo/massimo negli
+ *  intervalli della regola; il componente di riferimento salva il NUMERO risolto nel campo all'importazione
+ *  (probe off-cf1: il cfvo mediano `type="max"` su H1:H5 = 1..5 restituisce midValue 5). */
 export function resolveScaleExtremes(cf:RecordValue,data:RecordValue):void {
   for(const rv of arr(cf.rules)){const r=obj(rv);const t=Number(r.ruleType);if(t!==10&&t!==11&&t!==12)continue;
     for(const k of ['min','mid','max']){const st=Number(r[k+'Type']);if(st!==1&&st!==2)continue;

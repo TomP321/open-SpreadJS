@@ -6,20 +6,20 @@ import { base64ToBytes } from './drawing-base64.ts';
 import { chartPartXml } from './chart-write.ts';
 /* ------------------------------------------------------------------ export */
 export interface DrawingSink {
-  /** Add a package part (chart/drawing XML or media bytes). */
+  /** Aggiunge una parte al pacchetto (XML di grafico/disegno o byte multimediali). */
   file(path: string, content: string | Uint8Array): void;
-  /** Register a `[Content_Types]` Override. */
+  /** Registra un Override in `[Content_Types]`. */
   override(path: string, type: string): void;
-  /** Register a `[Content_Types]` Default for a file extension. */
+  /** Registra un Default in `[Content_Types]` per un'estensione di file. */
   default(ext: string, type: string): void;
-  /** Next chart part number (1-based, workbook-unique). */
+  /** Numero della prossima parte grafico (base uno, univoco nel workbook). */
   nextChart(): number;
-  /** Next media image number (1-based, workbook-unique). */
+  /** Numero della prossima immagine (base uno, univoco nel workbook). */
   nextImage(): number;
 }
 /**
- * Build `xl/drawings/drawingN.xml` (+ chart/media parts) for one sheet's JSON.
- * Returns undefined when the sheet has neither charts nor pictures.
+ * Costruisce `xl/drawings/drawingN.xml` (e parti grafiche/multimediali) dal JSON di un foglio.
+ * Restituisce undefined se il foglio non contiene né grafici né immagini.
  */
 export function writeSheetDrawing(s: RecordValue, sink: DrawingSink, warnings: string[]): { xml: string; rels: Relationship[] } | undefined {
   const isChartShape = (sh: RecordValue) => Number(sh.shapeType) === 8 || Number(obj(obj(sh.shapeData).graphicFrame).shapeType) === 8;
@@ -30,7 +30,7 @@ export function writeSheetDrawing(s: RecordValue, sink: DrawingSink, warnings: s
   const anchors: string[] = [];
   const rels: Relationship[] = [];
   let id = 1;
-  // Absolute px of an anchor corner (for the xfrm the trial writes on every frame).
+  // Coordinate assolute in pixel dell'angolo di ancoraggio (per xfrm, scritto su ogni frame dal riferimento).
   const defCol = Math.round(Number(obj(s.defaults).colWidth ?? 62));
   const defRow = Math.round(Number(obj(s.defaults).rowHeight ?? 20));
   for (const sh of charts) {

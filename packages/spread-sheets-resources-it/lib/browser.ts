@@ -1,9 +1,9 @@
 /**
- * Script-tag entry, built as `dist/<file-prefix>.sheets.resources.it.min.js` (the
- * official resources-package file name). Load recipe: `<script>` the core, then
- * this file — it registers `it-it` (culture + UI strings) on the `window.GC` the
- * core set. CommonJS/AMD consumers of the same file go through the core peer,
- * and bundlers should import the package entry instead.
+ * Entry per script tag, compilata come `dist/<file-prefix>.sheets.resources.it.min.js`
+ * (con il nome file del componente di riferimento). Carica prima il core,
+ * poi questo file: registra `it-it` (cultura e testi UI) sul globale
+ * `window.GC` del core. CommonJS e AMD usano il peer del core;
+ * con un bundler importa invece l’entry del pacchetto.
  */
 import { registerItalian, resources } from './register.ts';
 
@@ -17,7 +17,7 @@ if (typeof module === 'object' && module && typeof require === 'function') {
 }
 else if (typeof define === 'function' && define.amd) define(['@mescius/spread-sheets'], core => { registerItalian(core); return resources; });
 else {
-  // The script-tag host injects GC; it is not part of the standard globalThis type.
+  // Il caricamento via script tag fornisce GC, assente dal tipo standard di globalThis.
   const GC = (globalThis as typeof globalThis & { GC?: unknown }).GC;
   if (!GC) throw new Error('Load the spreadsheet core before the it-it resources plugin');
   registerItalian(GC);

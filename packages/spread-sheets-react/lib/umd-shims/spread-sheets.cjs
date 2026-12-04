@@ -1,7 +1,7 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * the core under the reference `spread-sheets` package name onto the page's `window.GC` global installed by
- * the core's browser bundle in `dist/` script tag. See react.cjs.
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa
+ * il core, sotto il nome di riferimento spread-sheets, sul globale window.GC
+ * della pagina, installato dal bundle browser del core in dist/. Vedi react.cjs.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

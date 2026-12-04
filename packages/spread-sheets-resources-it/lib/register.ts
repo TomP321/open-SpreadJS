@@ -1,19 +1,19 @@
 /**
- * Shared registration for the package and script-tag entries. The bundles
- * include the culture and string tables from the core source so consumers
- * need no access to internal files of their installed core.
+ * Registrazione condivisa dalle entry del pacchetto e per script tag.
+ * I bundle includono le tabelle di cultura e testi dai sorgenti del core,
+ * così chi usa il pacchetto non deve accedere ai file interni del core installato.
  */
 import cultureData from '../../spread-sheets/lib/it-it-formats.json';
 import stringTable from '../../spread-sheets/lib/it-it-strings.json';
 
-/** Lowercase registration key ("it-it") for culture and resource lookups. */
+/** Chiave di registrazione minuscola ("it-it") per cercare cultura e risorse. */
 export const cultureName = 'it-it';
-/** Culture name ("it-IT") used when constructing an Italian CultureInfo. */
+/** Nome della cultura ("it-IT") usato per creare un CultureInfo italiano. */
 export const cultureDisplayName = 'it-IT';
 
-/** Italian culture data: number and date conventions and predefined cell formats. Treat as read-only. */
+/** Dati della cultura italiana: convenzioni per numeri e date e formati di cella predefiniti. Da trattare come sola lettura. */
 export const culture = cultureData;
-/** Italian UI strings grouped by namespace, such as contextMenu, filter and comments. Treat as read-only. */
+/** Testi UI italiani raggruppati per namespace, es. contextMenu, filter e comments. Da trattare come sola lettura. */
 export const resources = stringTable;
 
 interface CultureManagerLike {
@@ -31,15 +31,15 @@ interface CoreView {
 }
 
 /**
- * Registers Italian UI resources, preserving an existing Italian CultureInfo.
- * Also attempts to select the Italian calculation language; does not select
- * the UI culture. Repeated registration is supported.
- * @param gc - Host core namespace containing Spread.Common.CultureManager.
- * @returns True if registered; false with a warning if the manager is missing or incompatible.
- * @throws If the host needs a new CultureInfo but provides no constructor, or registration fails.
+ * Registra le risorse UI italiane, conservando un eventuale CultureInfo italiano.
+ * Tenta anche di selezionare la lingua italiana delle formule senza cambiare
+ * la cultura UI. Puoi ripetere la registrazione.
+ * @param {unknown} gc - namespace del core contenente Spread.Common.CultureManager.
+ * @returns {boolean} - true se registrato; false con avviso se il manager è assente o incompatibile.
+ * @throws se serve un nuovo CultureInfo ma manca il costruttore, o se la registrazione fallisce.
  */
 export function registerItalian(gc: unknown): boolean {
-  // The host namespace is supplied dynamically and can belong to a foreign core.
+  // Il namespace arriva dinamicamente e può appartenere a un core esterno.
   const host = gc as CoreView | null | undefined;
   const common = host?.Spread?.Common;
   const manager = common?.CultureManager;
@@ -51,22 +51,22 @@ export function registerItalian(gc: unknown): boolean {
   const registered = manager.getResources(cultureName);
   const language = registered && typeof registered === 'object' ? { ...registered, ...resources } : { ...resources };
   manager.addCultureInfo(cultureName, cultureInfo, language);
-  // TASK 89 item 6: loading this package also activates the Italian CALC LANGUAGE PACKAGE,
-  // so an Italian application gets Italian UI strings AND Italian formulas (`=SOMMA(A1;A2)`)
-  // from one import. A core without the language-package API simply keeps English formulas.
+  // TASK 89 punto 6: il caricamento attiva anche la lingua italiana delle formule,
+  // così un’app italiana ottiene testi UI e formule italiane (`=SOMMA(A1;A2)`)
+  // con un solo import. Un core senza API dei language package mantiene le formule inglesi.
   try {
     host?.Spread?.CalcEngine?.LanguagePackages?.languagePackages?.('it');
   } catch {
-    /* a foreign core's stub must not break the resources registration */
+    /* uno stub di un core esterno non deve impedire la registrazione delle risorse */
   }
   return true;
 }
 
-/** Fills a host-provided `CultureInfo` instance from our culture data. */
+/** Popola un’istanza di `CultureInfo` del core con i nostri dati di cultura. */
 function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): object {
   if (typeof CultureInfoClass !== 'function')
     throw new Error('[opensheets/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with');
-  const info = new CultureInfoClass() as Record<string, unknown>; // Host class exposes dynamically named culture fields.
+  const info = new CultureInfoClass() as Record<string, unknown>; // La classe del core espone campi di cultura con nomi dinamici.
   Object.assign(info, {
     id: cultureData.id,
     displayName: cultureData.displayName,
@@ -80,8 +80,8 @@ function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): obj
     else info[field] = { ...cultureData[field] };
   }
   info.predefinedFormats = { ...cultureData.predefinedFormats };
-  // Our core names cultures through the internal `_setName`; the public d.ts
-  // documents assigning `culture.name = function () { ... }`, so both work.
+  // Il nostro core assegna il nome con il metodo interno `_setName`;
+  // è supportata anche l’assegnazione pubblica `culture.name = function () { ... }`.
   const setName = info._setName;
   if (typeof setName === 'function') setName.call(info, cultureDisplayName);
   else info.name = () => cultureDisplayName;

@@ -1,10 +1,11 @@
 /**
- * Auto Shapes add-in entry. Import for its side effect: checking the spreadsheet
- * peer is loaded. The shape model and worksheet collection belong to the core,
- * so loading this module adds no symbols and does not modify existing shapes.
+ * Entry dell’add-on per le forme automatiche. Importalo per verificare che il
+ * peer del core sia caricato. Modelli e collezioni delle forme appartengono
+ * al core; l’import non aggiunge simboli e non modifica le forme esistenti.
+ * Sostituisci il segnaposto con l’alias installato per il core.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-shapes';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const sheet = workbook.getActiveSheet();

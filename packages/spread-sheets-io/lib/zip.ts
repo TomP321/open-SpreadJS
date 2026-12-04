@@ -7,7 +7,7 @@ export interface Relationship { id: string; type: string; target: string; extern
 export function xmlFile(files: Record<string,Uint8Array>, path: string): string { const b=files[path]; return b?strFromU8(b):''; }
 export function readZip(bytes: Uint8Array): Record<string,Uint8Array> {
   if(bytes[0]!==80||bytes[1]!==75)throw new Error('Not a ZIP file');
-  // Filter before decompression so hostile sizes cannot allocate unbounded memory.
+  // Filtra prima della decompressione per evitare allocazioni di memoria illimitate con dimensioni ostili.
   let total=0;
   return unzipSync(bytes,{filter: f=>{total+=f.originalSize;if(total>1024*1024*1024||f.originalSize>512*1024*1024)throw new Error('Package exceeds size limit');if(f.name.startsWith('/')||f.name.split('/').includes('..'))throw new Error('Unsafe ZIP path');return !f.name.endsWith('/');}});
 }
@@ -18,7 +18,7 @@ export function relationships(files: Record<string,Uint8Array>, part: string): R
 }
 export function relationshipXml(rels: Relationship[]): string { return declaration+tag('Relationships',{xmlns:'http://schemas.openxmlformats.org/package/2006/relationships'},rels.map(r=>tag('Relationship',{Id:r.id,Type:r.type,Target:r.target,TargetMode:r.external?'External':undefined})).join('')); }
 export function related(files: Record<string,Uint8Array>, base: string, kind: string): string { const r=relationships(files,base).find(r=>r.type.endsWith('/'+kind));return r&&!r.external?resolvePart(base,r.target):''; }
-/** Structural validation used by fixtures and import; never dereferences external links. */
+/** Validazione strutturale usata da fixture e importazione; non dereferenzia mai link esterni. */
 export function validatePackage(files: Record<string,Uint8Array>): void {
   const types=xmlFile(files,'[Content_Types].xml');if(!types||parseXml(types).name!=='Types')throw new Error('Missing content types');
   const office=related(files,'','officeDocument');if(!office||!files[office])throw new Error('Missing workbook');

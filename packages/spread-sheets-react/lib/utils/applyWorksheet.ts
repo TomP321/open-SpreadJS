@@ -21,20 +21,20 @@ export function applyWorksheet(sheet: GC.Spread.Sheets.Worksheet, props: Workshe
   try {
     for (const key of new Set([...Object.keys(previous), ...Object.keys(props)])) {
       if (key === 'children' || key === 'dataSource') continue;
-      // Runtime keys include unsupported props, not just keyof WorksheetProp.
+      // Le chiavi a runtime includono prop non supportate, non solo keyof WorksheetProp.
       const nextValue = (props as RecordValue)[key], previousValue = (previous as RecordValue)[key];
       if (Object.is(nextValue, previousValue)) continue;
       const value = nextValue ?? defaults[aliases[key] ?? key];
       if (key === 'autoGenerateColumns') {
-        // WorksheetProp and the corresponding default are boolean; the lookup
-        // by string key cannot express this correlation.
+        // WorksheetProp e il default corrispondente sono booleani; l’accesso
+        // tramite chiave stringa non può esprimere questa correlazione.
         sheet.autoGenerateColumns = value as boolean;
         continue;
       }
       if (methods[key]) invoke(sheet, methods[key], value);
       else if ((aliases[key] ?? key) in sheet.options || key === 'selectionBackColor' || key === 'selectionBorderColor' || key === 'sheetTabColor') {
-        // Runtime option names (including aliases) have no writable string
-        // index signature on the typed options interface.
+        // I nomi delle opzioni a runtime (inclusi gli alias) non hanno una firma
+        // di indicizzazione stringa scrivibile nell’interfaccia tipizzata.
         (sheet.options as unknown as RecordValue)[aliases[key] ?? key] = value;
       } else unsupported(`Worksheet.${key}`);
     }

@@ -1,8 +1,8 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * the Designer under the reference `spread-sheets-designer` package name onto the page's
- * `window.GC.Spread.Sheets.Designer` namespace installed by the designer's
- * script-tag bundle. Named imports (`Designer`) resolve to its properties.
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa
+ * il Designer, sotto il nome di riferimento spread-sheets-designer, sul namespace
+ * window.GC.Spread.Sheets.Designer installato dal bundle script tag del Designer.
+ * Gli import nominati (Designer) risolvono le sue proprietà.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

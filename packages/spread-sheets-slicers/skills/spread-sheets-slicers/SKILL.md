@@ -1,60 +1,67 @@
 ---
 name: spread-sheets-slicers
-description: Use when integrating OpenSheets table slicers, pivot item slicers or date timelines, installing the slicers add-in with its core peer, filtering table rows by distinct values, or troubleshooting missing sources and browser load order.
+description: Use when integrating Sheetsmith table slicers, pivot item slicers or date timelines, installing the slicers add-in with its core peer, filtering table rows by distinct values, or troubleshooting missing sources and browser load order.
 ---
 
-# Integrate OpenSheets slicers
+# Filtri interattivi e timeline
 
-## Setup
+Add-on opzionale per slicer di tabelle e pivot, con timeline per i campi data delle pivot. Il core implementa già gli oggetti e i modelli di filtro.
 
-Install the add-in and its workbook peer under the names expected by the
-consumer imports:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-slicers package name>@npm:@opensheets/spread-sheets-slicers"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-slicers@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect:
-it checks the core's Workbook constructor. Slicer models, collections and
-filtering already live in the core; the import alone neither creates slicers
-nor changes a workbook. Repeated loading is safe.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-slicers esistente>@npm:@opensheets/spread-sheets-slicers@^0.1.0"`
+al posto di `@opensheets/spread-sheets-slicers`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
 
-For script tags, load the OpenSheets core's
-`dist/<file-prefix>.sheets.all.min.js` before the slicers add-in's
-`dist/<file-prefix>.sheets.slicers.min.js`, from their respective alias packages.
-Without the core global the browser entry throws; an incompatible namespace
-without the Workbook constructor triggers a diagnostic warning.
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
-Use the worksheet's slicer collection and type selectors from
-`GC.Spread.Sheets.Slicers`.
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+Carica `dist/<file-prefix>.sheets.all.min.js` prima di
+`dist/<file-prefix>.sheets.slicers.min.js`.
 
-| API | Purpose |
-| --- | --- |
-| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Create a slicer bound to a named source and field on the sheet. The default type is `Slicers.SlicerType.table`. |
-| `Slicers.SlicerType.pivotTable` | Bind a slicer to a field of a pivot table. |
-| `Slicers.SlicerType.pivotTimeline` | Bind a timeline to a date field of a pivot table. |
-| `slicer.sourceName()`, `captionName(value?)` | Read the bound field name or read/update the caption. |
-| `slicer.width(value?)`, `height(value?)` | Read or update dimensions in pixels. |
-| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Find a named slicer (undefined if absent), or list slicers with optional source and field selectors. |
-| `sheet.slicers.remove(name)`, `clear()` | Remove a named slicer or empty the collection. |
-| `table.getSlicerData()` | Access the table's shared slicer filtering model. |
-| `data.getExclusiveData(columnName)` | Get the distinct values for a column. |
-| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Select values or clear the column filter. |
+## API principali
 
-Create the table or pivot table before binding its slicer. The target name
-must be the table/pivot name, not the worksheet name. Table slicers sharing
-a source table use the same filtering model.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Crea uno slicer per una sorgente e un campo esistenti | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
+| `Slicers.SlicerType.pivotTable`, `pivotTimeline` | Seleziona elementi pivot o timeline di date | Target = nome pivot |
+| `slicer.sourceName()`, `captionName(value?)` | Legge il campo associato e legge/imposta la didascalia | |
+| `slicer.width(value?)`, `height(value?)` | Legge o aggiorna le dimensioni | Pixel |
+| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Ricerca per nome o elenca per sorgente/campo | get restituisce undefined se assente |
+| `sheet.slicers.remove(name)`, `clear()` | Rimuove uno slicer o svuota la collezione | |
+| `table.getSlicerData()` | Accede al modello condiviso | Della tabella |
+| `data.getExclusiveData(columnName)` | Legge i valori distinti | Indici da zero |
+| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro | Per colonna |
+
+## Esempio TypeScript
+
+Crea uno slicer per la colonna Region di una tabella. Imposta didascalia e larghezza, filtra tramite il modello condiviso, poi azzera il filtro e rimuovi lo slicer.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-slicers';
 
 const workbook = new GC.Spread.Sheets.Workbook();
@@ -78,20 +85,15 @@ try {
 }
 ```
 
-The table's first row holds the headers. The filter keeps the selected
-distinct values visible, including all matching data rows. Clear the
-filter explicitly when finished. This example uses the model without a
-DOM host. For interactive controls, construct the workbook with a mounted,
-sized HTML element and destroy it on teardown.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Inizializza tabelle e slicer sul workbook esistente durante l’inizializzazione o da un evento, non ad ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-In React, load the add-in at application startup. Use the live workbook
-from the SpreadSheets initializer or call `useSpreadSheets` inside
-its provider (check for null). Initialize source tables and slicers on that
-workbook in initialization or event handlers, not on every render. The
-wrapper owns the workbook lifecycle; the slicers add-in does not provide
-a React component or its own provider.
+## Failure Mode: importare gli slicer dall’add-on
 
-## Failure Mode: importing slicer symbols from the add-in
+Il namespace Slicers appartiene al core.
 
 **Wrong:**
 
@@ -102,18 +104,14 @@ import { Slicers } from '@opensheets/spread-sheets-slicers';
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-slicers';
 const { Slicers } = GC.Spread.Sheets;
 ```
 
-Use the namespace or named core import instead of the former core default
-import. The add-in is side-effect-only.
+## Failure Mode: passare al filtro gli indici delle righe del foglio
 
-## Failure Mode: passing worksheet row indexes to the filter
-
-Assume `table` is the Sales table from the example. East occurs in
-worksheet rows 1 and 3, but its distinct-value index is 0.
+Supponendo che table sia Sales dell’esempio, East compare nelle righe 1 e 3, ma il suo indice nella lista dei valori distinti è 0.
 
 **Wrong:**
 
@@ -133,12 +131,11 @@ if (eastIndex !== -1) {
 data.doUnfilter('Region');
 ```
 
-Resolve the zero-based index from the current list of distinct values
-rather than using worksheet coordinates or hardcoding an index.
+Ricava l’indice dalla lista corrente, senza codificarlo a mano.
 
-## Failure Mode: binding a timeline to an ordinary table
+## Failure Mode: collegare una timeline a una tabella ordinaria
 
-On a fresh worksheet, prepare data with a date field:
+Su un nuovo foglio, prepara dati con un campo data:
 
 ```ts
 sheet.setArray(0, 0, [
@@ -164,7 +161,14 @@ const timeline = sheet.slicers.add('Dates', 'Summary', 'Date', undefined, Slicer
 console.log(sheet.slicers.all('Summary').length); // 2
 ```
 
-The timeline expects a pivot source with a date field; the ordinary Sales
-table is only the input data for that pivot. An unknown pivot target
-throws. The Regions slicer and Dates timeline are distinct entries in
-the same collection.
+La tabella Sales alimenta la pivot. Lo slicer Regions e la timeline Dates sono due elementi distinti della stessa collezione; una pivot sconosciuta causa un errore.
+
+## Altri contratti e limiti
+
+- Crea la tabella o pivot prima di collegare lo slicer. Il nome della sorgente è quello della tabella o pivot, non del foglio; una sorgente sconosciuta lancia un errore.
+- La prima riga della tabella contiene le intestazioni. Gli slicer della stessa tabella condividono il modello di filtro, che mantiene visibili tutte le righe con i valori selezionati. Rimuovi esplicitamente il filtro quando hai finito.
+- Gli indici del filtro sono quelli dei valori distinti nella lista corrente, non le coordinate delle righe del foglio.
+- Una timeline richiede un campo data di una pivot; una tabella ordinaria può essere la sorgente dati della pivot, non della timeline.
+- Il modello funziona senza host DOM; per controlli interattivi passa un elemento HTML montato e dimensionato al costruttore del workbook e distruggilo allo smontaggio.
+
+Per i formati distribuiti e la migrazione degli import, vedi il `README.md`.

@@ -2,20 +2,20 @@ import { useState, type FC, type ReactNode } from 'react';
 import type { GC } from '@mescius/spread-sheets';
 import { SpreadSheetsContext, SpreadSheetsWriterContext } from '../contexts/SpreadSheetsContext.ts';
 
-/** Children containing one SpreadSheets host and any workbook consumers. */
+/** Figli che contengono un solo host SpreadSheets e i componenti che ne usano il workbook. */
 export interface SpreadSheetsProviderProps {
   children?: ReactNode;
 }
 
 /**
- * Makes a single SpreadSheets workbook available to descendants through useSpreadSheets.
- * Use a separate provider for each workbook. Standalone hosts may omit the provider.
+ * Mette a disposizione dei discendenti un solo workbook SpreadSheets tramite useSpreadSheets.
+ * Usa un provider distinto per ciascun workbook. Un host autonomo può ometterlo.
  * @example
  * <SpreadSheetsProvider>
  *   <SpreadSheets />
  *   <WorkbookConsumer />
  * </SpreadSheetsProvider>
- * // WorkbookConsumer calls useSpreadSheets() to read the live workbook.
+ * // WorkbookConsumer chiama useSpreadSheets() per leggere il workbook attivo.
  */
 export const SpreadSheetsProvider: FC<SpreadSheetsProviderProps> = ({ children }) => {
   const [workbook, setWorkbook] = useState<GC.Spread.Sheets.Workbook | null>(null);

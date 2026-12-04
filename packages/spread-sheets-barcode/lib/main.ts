@@ -1,11 +1,11 @@
 /**
- * Install-time entry for barcode formulas. Import this module for its side
- * effect: it enables the BC_* functions on the spreadsheet core peer.
- * Barcode evaluation and drawing remain in the core; repeated registration
- * leaves the same functions available. This module exports no symbols.
+ * Entry dell’add-on: importala per il suo effetto di inizializzazione.
+ * Abilita le formule BC_* sul core peer. Calcolo e disegno restano nel core; registrazioni
+ * ripetute non duplicano le funzioni.
+ * Il modulo non esporta simboli. Sostituisci il segnaposto con l’alias del core installato.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-barcode';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * workbook.getActiveSheet().setFormula(0, 0, '=BC_QRCODE("Inventory-42")');

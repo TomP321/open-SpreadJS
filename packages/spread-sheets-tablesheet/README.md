@@ -1,34 +1,43 @@
-# @opensheets/spread-sheets-tablesheet
+# spread-sheets-tablesheet
 
-Optional OpenSheets add-in for data-bound table sheets. A TableSheet tab
-displays a data manager view as a spreadsheet grid, with sorting, filtering,
-grouping and row editing. The spreadsheet core implements the data model,
-sheet and panel; this package verifies the host without activating a separate
-engine or modifying workbook state. Repeated loads are safe.
+Add-on opzionale per TableSheet, un tab che visualizza una vista del data manager come griglia con ordinamento, filtri, raggruppamento e modifica dei record. Il core implementa già modello, foglio e pannello.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in and its peer for the reference `spread-sheets` package using npm aliases
-for OpenSheets:
+- **Data manager e viste**: scegli i campi dei dati da visualizzare.
+- **Operazioni sui record**: ordina, filtra, raggruppa e modifica le righe.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-tablesheet package name>@npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-tablesheet@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect;
-access the TableSheet API from the core.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-tablesheet esistente>@npm:@opensheets/spread-sheets-tablesheet@^0.1.0"`
+al posto di `@opensheets/spread-sheets-tablesheet`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Create a local data table, fetch a view and bind it to a TableSheet tab.
-Sort and filter its records by field name. This example works without a DOM
-host; to show the grid, supply an HTML host to the Workbook constructor
-and retain the workbook until the application no longer needs it.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
+
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
+
+## Quick start
+
+Crea una tabella dati locale, carica una vista e collegala a un tab TableSheet. Ordina e filtra i record per nome del campo. L’esempio funziona senza host DOM; per mostrare la griglia passa un elemento HTML montato e dimensionato al costruttore e mantieni il workbook attivo finché serve.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-tablesheet';
 
 const { Workbook, SheetType, TableSheet } = GC.Spread.Sheets;
@@ -52,7 +61,7 @@ async function showPeople() {
     }
     sheet.setDataView(view);
     sheet.sort([{ field: 'id', ascending: false }]);
-    console.log(sheet.sort()[0]?.ascending); // false (descending)
+    console.log(sheet.sort()[0]?.ascending); // false (decrescente)
     sheet.filter([{ field: 'name', values: [{ value: 'Ada' }] }]);
     console.log(view.visibleLength()); // 1
     sheet.removeFilter();
@@ -65,65 +74,99 @@ async function showPeople() {
 await showPeople();
 ```
 
-Fetch the data view before relying on its rows. A bound TableSheet is not a
-regular worksheet table created with `sheet.tables.add`: the view supplies
-its records and columns. The grid includes an extra row for insertion;
-use `view.visibleLength()` to count visible records rather than counting grid rows.
+## Comportamento da conoscere
 
-## Main API
+- Carica la vista con `fetch()` prima di accedere alle righe o collegarla al foglio.
+- Un TableSheet è un tab collegato a una vista; non è una tabella di un foglio ordinario creata con `sheet.tables.add(...)`. La vista fornisce record e colonne. Verifica il tipo del tab prima di invocare i metodi specifici.
+- I descrittori di ordinamento e filtro usano i nomi dei campi dello schema/vista, non gli indici delle colonne. Gli indici di riga della vista partono da zero e seguono l’ordine corrente (che cambia con ordinamento e filtri).
+- La griglia include una riga di inserimento: per contare i record visibili usa `view.visibleLength()`, non il numero di righe della griglia né il totale dei record della sorgente.
 
-These are core APIs, not exports of the add-in.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Carica e collega la vista durante l’inizializzazione o da un evento, non ad ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-| API | Purpose |
-| --- | --- |
-| `workbook.dataManager().addTable(name, options)` | Define a data source and its schema. |
-| `table.addView(name, columns)`, `view.fetch()` | Choose fields or column definitions and load the records asynchronously. |
-| `workbook.addSheetTab(index, name, SheetType.tableSheet)` | Create a table sheet at a zero-based tab index. |
-| `sheet.setDataView(view)`, `getDataView()` | Bind or retrieve the active data view. |
-| `sheet.sort(sorts)`, `removeSort()` | Order records by fields or reset the sort. |
-| `sheet.filter(filters)`, `removeFilter()` | Restrict visible records or clear the filter. |
-| `sheet.groupBy(groups)` | Group the bound records by field. |
-| `sheet.addRow(data)`, `removeRow(row)` | Add or remove records through the view. |
-| `sheet.getChanges()`, `submitChanges()`, `cancelChanges()` | Inspect pending changes, submit or discard them. |
-| `workbook.getSheetTab(name)`, `removeSheetTab(name)` | Look up or remove a table sheet tab. |
+## API principali
 
-Sort and filter descriptors address fields by name, not worksheet column
-indexes. View row indexes are zero-based and reflect the current view order.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Migration from earlier imports
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.dataManager().addTable(name, options)` | Definisce i record sorgente e lo schema | |
+| `table.addView(name, columns)` | Seleziona campi o definizioni di colonna | |
+| `await view.fetch()` | Carica i record | Asincrono, prima del binding |
+| `workbook.addSheetTab(index, name, SheetType.tableSheet)` | Crea un TableSheet | Indice tab da zero |
+| `sheet.setDataView(view)`, `getDataView()` | Collega o legge la vista | |
+| `sheet.sort(sorts?)`, `removeSort()` | Legge/imposta ordinamento o lo azzera | Per nome del campo |
+| `sheet.filter(filters?)`, `removeFilter()` | Legge/imposta filtri o li azzera | Per nome del campo |
+| `view.visibleLength()` | Conta i record visibili | |
+| `sheet.groupBy(groups)` | Raggruppa i record | Per campo |
+| `sheet.addRow(data)`, `removeRow(row)` | Aggiunge o rimuove record | Tramite la vista |
+| `sheet.getChanges()`, `submitChanges()`, `cancelChanges()` | Ispeziona, invia o annulla modifiche pendenti | |
+| `workbook.getSheetTab(name)`, `removeSheetTab(name)` | Cerca o rimuove il tab | Per nome |
 
-The side-effect import and TableSheet APIs are unchanged. Replace the former
-core default import with a namespace or named import:
+## Migrazione dagli import precedenti
+
+L’API e l’import del pacchetto non cambiano. Se usavi l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-tablesheet';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-tablesheet';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-tablesheet';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.sheets.tablesheet.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.sheets.tablesheet.cjs` | CommonJS entry |
-| `dist/<file-prefix>.sheets.tablesheet.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/<file-prefix>.sheets.tablesheet.d.ts` / `.d.cts` | Side-effect type declarations |
-
-For script-tag use, load the OpenSheets core first:
+| `dist/<file-prefix>.sheets.tablesheet.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.tablesheet.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.tablesheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| `dist/<file-prefix>.sheets.tablesheet.min.js` | Script tag (compatibile AMD/CommonJS) |
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-tablesheet/dist/<file-prefix>.sheets.tablesheet.min.js"></script>
 ```
 
-The browser entry throws if the core global is absent. A supplied namespace
-without a Workbook constructor produces a warning.
+## Sviluppo e manutenzione della libreria
 
-Licence: MIT (see `LICENSE.md`).
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-tablesheet
+npm run typecheck -w @opensheets/spread-sheets-tablesheet
+npm test -w @opensheets/spread-sheets-tablesheet -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel; `lib/install.ts` contiene
+  il controllo del core, `lib/browser.ts` l’entry per gli script tag.
+- I test Vitest in `test/` verificano il comportamento del pacchetto.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-tablesheet/SKILL.md](skills/spread-sheets-tablesheet/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

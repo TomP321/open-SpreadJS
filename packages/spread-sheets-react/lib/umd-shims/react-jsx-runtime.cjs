@@ -1,9 +1,9 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps
- * `react/jsx-runtime` (emitted when TypeScript compiles with the automatic
- * JSX runtime) onto the page's `window.React` global. The React UMD build has
- * no separate runtime module, so `jsx`/`jsxs` delegate to `React.createElement`
- * with the children the automatic transform passed inside `props`.
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa
+ * react/jsx-runtime (emesso da TypeScript con il runtime JSX automatico)
+ * sul globale window.React della pagina. La build UMD React non ha
+ * un modulo runtime separato: jsx/jsxs delegano a React.createElement
+ * con i children inclusi in props dalla trasformazione automatica.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

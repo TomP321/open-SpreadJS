@@ -1,7 +1,7 @@
 const XML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;', '\r': '&#13;' };
 export function escapeXml(value: unknown): string {
   const text = String(value ?? '');
-  // TASK 119: one pass over a single alternation beats six sequential replaces (export profile).
+  // TASK 119: un passaggio su una sola alternanza è più rapido di sei sostituzioni consecutive (profilo export).
   return /[&<>"'\r]/.test(text) ? text.replace(/[&<>"'\r]/g, (ch) => XML_ESCAPES[ch]) : text;
 }
 export function unescapeXml(text: string): string {
@@ -13,7 +13,7 @@ export function unescapeXml(text: string): string {
   });
 }
 export function attrs(text: string): Record<string, string> {
-  // Object.create(null) has no precise dictionary return type in the standard library.
+  // Object.create(null) non ha un tipo di ritorno preciso per dizionari nella libreria standard.
   const result: Record<string, string> = Object.create(null) as Record<string,string>;
   for (const m of text.matchAll(/([^\s=<>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) result[m[1]] = unescapeXml(m[2] ?? m[3]);
   return result;

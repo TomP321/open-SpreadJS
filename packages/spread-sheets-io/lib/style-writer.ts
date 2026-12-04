@@ -28,18 +28,18 @@ export class StyleWriter {
   private original='';private byObject=new WeakMap<object,number>();
   constructor(private theme:string[]=defaultTheme,xml=''){
     this.original=xml;
-    // Const assertion retains the section/item/target tuple types.
+    // L'asserzione const conserva i tipi delle tuple sezione/elemento/destinazione.
     for(const [sectionName,item,target]of [['fonts','font',this.fonts],['fills','fill',this.fills],['borders','border',this.borders],['cellXfs','xf',this.xfs],['dxfs','dxf',this.dxfs]]as const)target.push(...elements(section(xml,sectionName),item));
     if(xml){const r=readStyles(xml,theme);r.styles.forEach((s,i)=>this.styles.set(key(s),i));for(const n of children(child(parseXml(xml),'numFmts'),'numFmt'))this.formats[+n.attrs.numFmtId]=n.attrs.formatCode;}
-    // TASK 115 (off-fmt styles.xml): the trial's Normal font (index 0) is `<sz 11/><color theme="1"/>`+Calibri+minor;
-    // keep that exact seed so unstyled cells keep the default Text-1 colour after re-import.
+    // TASK 115 (off-fmt styles.xml): il font Normal di riferimento (indice 0) è `<sz 11/><color theme="1"/>`+Calibri+minor;
+    // mantieni quell'inizializzazione perché le celle senza stile conservino il colore Text-1 dopo la reimportazione.
     if(!this.fonts.length)this.fonts.push(fontXml({themeFont:'Body',foreColor:'Text 1'},theme));if(!this.fills.length)this.fills.push(fillXml({},theme),tag('fill',{},tag('patternFill',{patternType:'gray125'})));if(!this.borders.length)this.borders.push(borderXml({},theme));if(!this.xfs.length)this.xfs.push(tag('xf',{numFmtId:0,fontId:0,fillId:0,borderId:0,xfId:0},tag('alignment',{vertical:'top'})));this.styles.set(key({}),0);
   }
   private intern(list:string[],xml:string):number {const i=list.indexOf(xml);if(i>=0)return i;list.push(xml);return list.length-1;}
   private formatId(format:unknown):number {if(!format||format==='General')return 0;const b=Object.entries(builtinFormats).find(([,f])=>f===format);if(b)return +b[0];const old=Object.entries(this.formats).find(([,f])=>f===format);if(old)return +old[0];let id=164;while(this.formats[id]!==undefined)id++;this.formats[id]=String(format);return id;}
   add(s:RecordValue):number {
-    // TASK 119: identity fast path — the writer hands the SAME merged style object for every
-    // cell of a column; the key()/intern round-trip then ran 1,000,000 times for the same xf.
+    // TASK 119: percorso rapido per identità, il writer passa lo STESSO oggetto stile combinato per ogni
+    // cella della colonna; key()/intern veniva quindi eseguito 1.000.000 di volte per lo stesso xf.
     const byObj=this.byObject.get(s);if(byObj!==undefined)return byObj;
     const k=key(s),old=this.styles.get(k);if(old!==undefined){this.byObject.set(s,old);return old;}
     const fontId=this.intern(this.fonts,fontXml(s,this.theme)),fillId=this.intern(this.fills,fillXml(s,this.theme)),borderId=this.intern(this.borders,borderXml(s,this.theme)),numFmtId=this.formatId(s.formatter);

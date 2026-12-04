@@ -10,9 +10,9 @@ export function writeValidations(values:unknown):string {
     const firstFormula = () => type===3&&typeof f1==='string'&&!f1.startsWith('=')?'"'+f1.replace(/"/g,'""')+'"':formulaValue(f1);
     return {xml:tag('dataValidation',{type:validationTypes[type],operator:type!==3&&type!==7&&type!==0?comparison[op]:undefined,sqref:String(d.ranges??'A1').replace(/,\s*/g,' '),allowBlank:d.ignoreBlank!==false,showDropDown:d.inCellDropdown===false?1:undefined,showErrorMessage:d.showErrorMessage!==false,showInputMessage:d.showInputMessage!==false,errorStyle:['stop','warning','information'][Number(d.errorStyle??0)],errorTitle:d.errorTitle,error:d.errorMessage,promptTitle:d.inputTitle,prompt:d.inputMessage},(f1===undefined?'':tag('formula1',{},escapeFormula(firstFormula())))+(f2===undefined?'':tag('formula2',{},escapeFormula(formulaValue(f2))))),attrs:String(d.ranges??'A1')};
   });
-  // TASK 115: the official writes ONE `<dataValidation>` per validator with a merged sqref
-  // (`J1:J5`), while the core serialises one record per cell. Group identical validations and
-  // merge their ranges into maximal spans so the bytes match the trial's export.
+  // TASK 115: il componente di riferimento scrive UN `<dataValidation>` per validatore con sqref unificato
+  // (`J1:J5`), mentre il core serializza un record per cella. Raggruppa le validazioni identiche e
+  // unisci gli intervalli in estensioni massime, in modo che i byte coincidano con l'esportazione di riferimento.
   const groups=new Map<string,{attrs:string[],xml:string}>();
   for(const n of nodes){const key=n.xml.replace(/sqref="[^"]*"\s*/,'');const g=groups.get(key);if(g)g.attrs.push(n.attrs);else groups.set(key,{attrs:[n.attrs],xml:n.xml});}
   const merged=[...groups.values()].map(g=>{const rects=g.attrs.flatMap(a=>a.split(/[, ]+/).filter(Boolean)).map(a=>{const m=/^\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/.exec(a)!;const c1=colNumber(m[1]),r1=+m[2]-1;if(!m[3])return {row:r1,col:c1,rowCount:1,colCount:1};return {row:r1,col:c1,rowCount:+m[4]-r1,colCount:colNumber(m[3])-c1+1};});

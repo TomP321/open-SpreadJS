@@ -1,27 +1,24 @@
 /**
- * Host handshake shared by the three distributions (ESM, CJS, script-tag UMD).
- *
- * All of the chart layer (`worksheet.charts` and its machinery) lives in the core, so the add-in
- * contract here is only "find the core and stay harmless". Unlike the barcode add-in — whose
- * `BC_*` layer the core keeps behind the hidden `_registerBarcodeFunctions` hook — this
- * feature needs no activation, and `install` is a verified no-op. If a future core build
- * gates the feature the way it gates `BC_*`, this is the single place that would call the
- * corresponding hidden hook.
+ * Verifica dell’host condivisa da ESM, CJS e UMD/script tag.
+ * La collezione worksheet.charts e i grafici sono nel core; a differenza delle formule BC_*,
+ * non richiedono attivazione. `install` non modifica l’host. Se una build
+ * futura richiederà un’attivazione, questo sarà il punto in cui invocare
+ * il relativo hook interno (per BC_* è `_registerBarcodeFunctions`).
  */
 
-/** The part of the core namespace the add-ins probe for a usable host. */
+/** Parte del namespace del core da verificare per individuare un host valido. */
 interface CoreView {
   Spread?: { Sheets?: { Workbook?: unknown } };
 }
 
 /**
- * Check for a workbook constructor on the supplied core namespace. No chart
- * registration is needed, and repeated successful checks do not change the host.
- * @param gc - Namespace supplied by the package import, module loader or browser global.
- * @returns True if a workbook constructor is present; otherwise warns and returns false.
+ * Verifica che il namespace fornito esponga il costruttore Workbook.
+ * La registrazione dei grafici non è necessaria; verifiche ripetute non modificano l’host.
+ * @param {unknown} gc - Namespace fornito dal loader o dal globale del browser.
+ * @returns {boolean} - True se il costruttore esiste, altrimenti false con avviso.
  */
 export function install(gc: unknown): boolean {
-  // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.
+  // L’host fornisce un namespace non tipizzato: verifica i membri opzionali senza imporre una classe concreta.
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
     console.warn('[opensheets/spread-sheets-charts] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the charts add-in after it, and the chart layer will be there.');

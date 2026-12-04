@@ -6,7 +6,7 @@ import { bytesToBase64 } from './drawing-base64.ts';
 import { importChartSpace } from './chart-read.ts';
 /* ------------------------------------------------------------------ import */
 export interface DrawingImport { shapes: RecordValue[]; floatingObjects: RecordValue[] }
-/** Read one sheet's drawing layer into core-JSON `shapes`/`floatingObjects` entries. */
+/** Legge il layer di disegno di un foglio nelle voci `shapes`/`floatingObjects` del JSON del core. */
 export function readSheetDrawing(drawingXml: string, drawingPath: string, drawingRels: Relationship[], files: Record<string, Uint8Array>, xmlOf: (path: string) => string, s: RecordValue, warnings: string[]): DrawingImport {
   const out: DrawingImport = { shapes: [], floatingObjects: [] };
   const root = parseXml(drawingXml);

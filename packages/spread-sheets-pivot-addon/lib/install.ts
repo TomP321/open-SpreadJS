@@ -1,16 +1,16 @@
-/** Minimal host namespace used to check availability of the spreadsheet peer. */
+/** Vista minima del namespace per verificare la disponibilità del core peer. */
 interface CoreView {
   Spread?: { Sheets?: { Workbook?: unknown } };
 }
 
 /**
- * Checks the host for a Workbook constructor. Pivot support already lives
- * in the core, so no features need to be registered.
- * @param gc Namespace provided by the module loader or browser global.
- * @returns True when the constructor exists; otherwise warns and returns false.
+ * Verifica che il namespace fornito esponga il costruttore Workbook.
+ * Le pivot sono già nel core; non serve registrare funzionalità.
+ * @param {unknown} gc - Namespace fornito dal loader o dal globale del browser.
+ * @returns {boolean} - True se il costruttore esiste, altrimenti false con avviso.
  */
 export function install(gc: unknown): boolean {
-  // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.
+  // L’host fornisce un namespace non tipizzato: verifica i membri opzionali senza imporre una classe concreta.
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
     console.warn('[opensheets/spread-sheets-pivot-addon] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the pivot-addon add-in after it, and the pivot-table engine will be there.');

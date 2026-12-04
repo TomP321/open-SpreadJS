@@ -1,17 +1,17 @@
-/** Shared host check for the ESM, CommonJS and browser entries. */
+/** Controllo del peer condiviso dalle entry ESM, CommonJS e browser. */
 
-/** The part of the core namespace the add-ins probe for a usable host. */
+/** Parte del namespace del core necessaria per verificare il peer. */
 interface CoreView {
   Spread?: { Sheets?: { Workbook?: unknown } };
 }
 
 /**
- * Checks for the workbook constructor; slicer support itself lives in the core.
- * @param gc Namespace supplied by the consuming module or browser host.
- * @returns True if the constructor exists; otherwise warns and returns false.
+ * Verifica la presenza del costruttore Workbook: gli slicer sono già nel core.
+ * @param {unknown} gc - namespace fornito dal peer o dal loader del browser.
+ * @returns {boolean} - true se il costruttore esiste; altrimenti emette un avviso e restituisce false.
  */
 export function install(gc: unknown): boolean {
-  // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.
+  // Il namespace arriva senza tipo: verifica i membri opzionali senza imporre una classe concreta del core.
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
     console.warn('[opensheets/spread-sheets-slicers] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the slicers add-in after it, and the slicer/timeline layer will be there.');

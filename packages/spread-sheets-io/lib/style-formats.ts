@@ -3,8 +3,8 @@ export const builtinFormats: Record<number,string> = {
 };
 const dateFormats = new Map<string, boolean>();
 export function isDateFormat(format: string): boolean {
-  // TASK 119: called for every numeric cell of every imported sheet (1M for a 50k x 20 workbook)
-  // with one of a handful of distinct format strings — a pure function, so memoise it.
+  // TASK 119: chiamata per ogni cella numerica di ogni foglio importato (1M per un workbook 50k x 20)
+  // con poche stringhe di formato distinte. È una funzione pura, quindi se ne memorizza il risultato.
   const hit = dateFormats.get(format);
   if (hit !== undefined) return hit;
   const s=format.replace(/"[^"]*"|\\.|_.|\*.|\[(?![hms]+\])[^\]]*\]/gi,'');

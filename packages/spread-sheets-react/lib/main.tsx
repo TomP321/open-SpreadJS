@@ -2,23 +2,23 @@ export { SpreadSheets } from './components.tsx';
 export { Worksheet } from './components.tsx';
 export { Column } from './components.tsx';
 /**
- * Workbook host styling, options, initialization callback and model event handlers.
- * Use workbookInitialized for imperative access after the worksheets are configured.
+ * Stili dell’host del workbook, opzioni, callback di inizializzazione e gestori degli eventi del modello.
+ * Usa workbookInitialized per accedere al workbook dopo la configurazione dei fogli.
  */
 export type { SpreadSheetsProp } from './props.ts';
 /**
- * Declarative sheet dimensions, options, binding data and nested Column markers.
- * Row and column counts are sizes, not final indices.
+ * Dimensioni dichiarative del foglio, opzioni, dati associati e marker Column annidati.
+ * Il numero di righe e colonne rappresenta una dimensione, non un indice finale.
  */
 export type { WorksheetProp } from './props.ts';
 /**
- * Properties for a positional Column marker, including width in pixels,
- * display formatting, header text and the optional data-source field name.
+ * Proprietà di un marker Column posizionale: larghezza in pixel,
+ * formattazione, testo dell’intestazione e nome facoltativo del campo dell’origine dati.
  */
 export type { ColumnProp } from './props.ts';
 /**
- * First argument of workbook event callbacks; type is the model event name.
- * The second callback argument carries event-specific details.
+ * Primo argomento delle callback degli eventi del workbook; type è il nome dell’evento del modello.
+ * Il secondo argomento contiene i dettagli specifici dell’evento.
  */
 export type { IEventTypeObj } from './props.ts';
 export { SpreadSheetsContext } from './contexts/SpreadSheetsContext.ts';

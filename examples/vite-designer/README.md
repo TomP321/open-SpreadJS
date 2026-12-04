@@ -1,20 +1,21 @@
-# example: vite-designer — the reference Designer in a Vite app
+# vite-designer
 
-Full Designer component (ribbon, formula bar, status bar, property panels,
-dialogs, context menus) installed under the official names through the npm
-alias — the application code is the official designer recipe, unchanged. See
-[docs/MIGRATION.md](../../docs/MIGRATION.md).
+Un'applicazione Vite che monta il Designer completo: ribbon, barra della formula,
+barra di stato, pannelli delle proprietà, dialoghi e menu contestuali. Il codice
+usa i nomi dei pacchetti di riferimento; gli alias npm installano Sheetsmith.
 
-## In your own app (registry install)
+## Installazione
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Per usare la stessa configurazione nella tua app, sostituisci i segnaposto con
+i nomi completi dei pacchetti che importi già (stesso suffisso).
+Vedi la [guida alla migrazione](../../docs/MIGRATION.md).
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0",
+    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<spread-sheets-designer esistente>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
+    "<spread-sheets-designer-resources-en esistente>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0",
     "antd": "^6.7.2",
     "dayjs": "^1.11.23",
     "react": "^18.3.1",
@@ -23,29 +24,67 @@ Replace each `<existing … package name>` placeholder with the full package nam
 }
 ```
 
-```sh
-npm install && npm run build
+```bash
+npm install
 ```
 
-## In this workspace (offline)
+## Peer dependencies
 
-```sh
-npm ci                            # repo root
-npm run build --workspace opensheets-example-vite-designer
+Il Designer utilizza il core condiviso dall'app e richiede React e ReactDOM
+(>= 18.3.1), Ant Design (^6.7.2) e dayjs (^1.11.23). Usa lo stesso nome
+del core negli import dell'app e nelle peer dependency.
+
+## Quick start
+
+Crea un elemento `<div id="designer-host" style="height: 600px"></div>`.
+Nel codice sostituisci i segnaposto con i nomi degli alias installati:
+
+```ts
+import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
+import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
+import { Designer } from '<spread-sheets-designer esistente>';
+import '<spread-sheets-designer-resources-en esistente>';
+import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.css';
+
+const designer = new Designer(document.getElementById('designer-host')!);
+designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Totale');
 ```
 
-All three aliased names are `file:` specs onto the workspace packages. The
-Designer imports the core as the reference `spread-sheets` package — the same name your app
-installs — so npm resolves **one** core copy and the Designer hosts the
-workbooks your `GC` created (no bridge configuration needed; the old
-GAP-52-1/GAP-52-2 workarounds are obsolete).
+In [`src/main.ts`](src/main.ts) trovi un esempio di
+`new Designer(host, config, workbook)` associato a un'istanza di `Workbook` già esistente
+(non a un JSON). Il Designer sposta l'host del workbook nell'area del foglio.
+L'esempio include l'import delle risorse inglesi per effetto collaterale e dei CSS,
+le chiamate `designer.getWorkbook()`, `designer.activeRibbonTab()`,
+`findControl(host)` e il rilascio del Designer con `destroy()` alla chiusura della pagina.
 
-## What it demonstrates
+Se usi React, puoi anche montare il wrapper `Designer` dal pacchetto
+`@opensheets/spread-sheets-designer-react` (con `config`, `initData` e
+`designerInitialized`). L'aspetto dei controlli Ant Design differisce da
+quello del componente di riferimento.
 
-`new Designer(host, config, workbook)` bound to an existing **Workbook instance**
-(the official bind pattern — the Designer moves the workbook's host into its
-sheet area), the English resources side-effect import, the
-designer stylesheet, `designer.getWorkbook()` / `designer.activeRibbonTab()` /
-`findControl(host)` and `destroy()` on unload. The React wrapper
-(the reference `spread-sheets-designer-react` package `<Designer config initData
-designerInitialized/>`) works the same way.
+## Comportamento da conoscere
+
+Nel workspace i tre alias sono dipendenze `file:` verso i pacchetti locali.
+Il Designer risolve lo stesso core dell'app: non servono più i bridge dei vecchi
+GAP-52-1/GAP-52-2.
+
+## Sviluppo e manutenzione
+
+Dalla radice del repository:
+
+```bash
+npm ci
+npm run build
+npm run build -w opensheets-example-vite-designer
+npm run typecheck -w opensheets-example-vite-designer
+npm run dev -w opensheets-example-vite-designer
+```
+
+Nella tua app Vite puoi usare `npm run dev` per lo sviluppo e `npm run build`
+per ottenere il bundle di produzione in `dist/`.
+
+### Per agenti AI
+
+Per il contratto d'uso consulta i README dei pacchetti in [`packages/`](../../packages)
+e le rispettive skill, dove disponibili. Per modificare il repository, segui
+[`AGENTS.md`](../../AGENTS.md) e le convenzioni in `.claude/skills/riskapp-*`.

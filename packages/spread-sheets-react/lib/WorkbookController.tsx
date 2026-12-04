@@ -34,8 +34,8 @@ export class WorkbookController {
     const workbook = this.workbook!;
     for (const key of new Set([...Object.keys(previous), ...Object.keys(this.props)])) {
       if (hostProps.has(key)) continue;
-      // Runtime props may contain unsupported keys, so the comparison must use
-      // string indexing instead of restricting keys to keyof SpreadSheetsProp.
+      // Le prop a runtime possono contenere chiavi non supportate: per il confronto
+      // serve l’accesso per stringa, senza limitare le chiavi a keyof SpreadSheetsProp.
       const value = (this.props as RecordValue)[key], previousValue = (previous as RecordValue)[key];
       if (Object.is(value, previousValue)) continue;
       const event = eventNames.get(key);
@@ -44,19 +44,19 @@ export class WorkbookController {
         if (binding) workbook.unbind(`${event}.react-${key}`, binding);
         this.bindings.delete(key);
         if (typeof value === 'function') {
-          // Event names are resolved dynamically; typeof verifies callability but
-          // cannot recover the event-specific callback signature from the key.
+          // I nomi degli eventi si risolvono dinamicamente; typeof verifica che la funzione
+          // sia invocabile ma non ricava dalla chiave la firma della callback specifica.
           const handler = value as (...args: never[]) => unknown;
           workbook.bind(`${event}.react-${key}`, handler); this.bindings.set(key, handler);
         }
         continue;
       }
       if (key === 'name') {
-        // The prop key selects the string name; dynamic indexing lost that type.
+        // La chiave della prop seleziona il nome stringa; l’accesso dinamico ne perde il tipo.
         workbook.name = (value ?? '') as string;
       } else if (key in workbook.options) {
-        // Option keys are checked at runtime; the options interface has no
-        // writable string index signature for these heterogeneous values.
+        // Le chiavi delle opzioni sono verificate a runtime; l’interfaccia non ha
+        // una firma di indicizzazione stringa scrivibile per questi valori eterogenei.
         (workbook.options as unknown as RecordValue)[key] = value ?? this.optionDefaults[key];
       } else unsupported(`SpreadSheets.${key}`);
     }

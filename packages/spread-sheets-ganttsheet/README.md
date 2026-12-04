@@ -1,34 +1,47 @@
-# @opensheets/spread-sheets-ganttsheet
+# spread-sheets-ganttsheet
 
-Gantt sheet add-in for OpenSheets. It provides the package entry for project
-planning applications that load the Gantt add-in separately. The actual Gantt
-sheet, scheduling model and canvas rendering belong to the spreadsheet core.
-Loading this add-in checks the core host without activating or replacing
-features, and repeated loads leave the namespace unchanged.
+Un add-on per le applicazioni di pianificazione che caricano separatamente i fogli di Gantt. Il tipo
+di foglio, il modello dei progetti, la schedulazione e il rendering su canvas sono già implementati
+nel core.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in alongside its peer for the reference `spread-sheets` package using npm aliases
-for OpenSheets:
+- **Gestione delle attività**: progetto, dipendenze, calendario e scala temporale.
+- **Associazione dei dati**: popola la griglia del progetto da una vista.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-ganttsheet package name>@npm:@opensheets/spread-sheets-ganttsheet@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-ganttsheet@^0.1.0
 ```
 
-The package has no named or default exports. Import it for its side effect;
-access the Gantt API through `GC.Spread.Sheets` in the core.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-ganttsheet esistente>@npm:@opensheets/spread-sheets-ganttsheet@^0.1.0"`
+al posto di `@opensheets/spread-sheets-ganttsheet`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Create a Gantt tab and bind a fetched data view containing task names and
-durations. The example uses a workbook without a DOM host; to display the
-chart, construct the workbook with a host element instead and keep it alive
-until the application no longer needs it.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
+
+Il modulo verifica il costruttore `Workbook` senza attivare o sostituire funzionalità. Import
+ripetuti non creano attività e non modificano il namespace.
+
+## Quick start
+
+Crea una scheda Gantt e associa una vista dei dati con nomi e durate delle attività. L’esempio non
+richiede un host DOM; per visualizzare il Gantt passa al costruttore un elemento montato e
+dimensionato. Nel codice sostituisci il segnaposto dell’import del core con
+l’alias installato (e il nome dell’add-on se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-ganttsheet';
 
 const { Workbook, SheetType, GanttSheet } = GC.Spread.Sheets;
@@ -54,8 +67,9 @@ async function createPlan() {
       throw new Error('Expected a Gantt sheet');
     }
     sheet.bindGanttView(view);
-    console.log(sheet.project.count); // 3: project summary + two tasks
+    console.log(sheet.project.count); // 3: riepilogo e due attività
     console.log(sheet.getTaskByRow(1).name); // Design
+    console.log(sheet.getTaskByRow(2).name); // Build
   } finally {
     workbook.destroy();
   }
@@ -64,63 +78,110 @@ async function createPlan() {
 await createPlan();
 ```
 
-An unbound Gantt sheet can schedule tasks through its project model but has no
-task grid rows or columns. Bind a data view before expecting the grid to show
-your plan. Binding or refreshing the view rebuilds the project's task list.
+## Comportamento da conoscere
 
-## Main API
+- Un foglio Gantt non associato a una vista può schedulare attività tramite il modello del progetto,
+  ma non ha righe o colonne nella griglia. Carica la vista con `fetch()` e associala prima di
+  aspettarti di vedere il piano.
+- L’associazione o l’aggiornamento della vista ricostruisce l’elenco delle attività (sostituisce
+  quelle diverse dal riepilogo, non le aggiunge). Non riutilizzare i riferimenti alle vecchie
+  attività dopo un aggiornamento.
+- Le colonne della vista, come `name` e `duration`, sono associate ai campi delle attività. Durate
+  come `2d` e `1w` vengono interpretate secondo il mapping del progetto e le impostazioni del
+  calendario.
+- `getTaskByRow` usa l’ordine corrente di visualizzazione, non un identificativo persistente delle
+  attività; la riga 0 è il riepilogo del progetto. L’ordinamento può modificare le posizioni.
 
-These are core APIs, not exports of the add-in.
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Crea la scheda Gantt e associa la vista una volta per
+workbook, non a ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-| API | Purpose |
-| --- | --- |
-| `workbook.addSheetTab(index, name, SheetType.ganttSheet)` | Add a Gantt tab at the specified zero-based tab index. |
-| `GanttSheet.GanttSheet` | Gantt sheet constructor in `GC.Spread.Sheets.GanttSheet`. |
-| `sheet.bindGanttView(view, options?)` | Populate the project from the view; options include the default scheduling mode and whether to show the Gantt column. |
-| `sheet.project` | Project model with tasks, dependencies, calendar and timescale. |
-| `project.addTasks(data)` | Append tasks to the scheduling model. |
-| `project.suspendSchedule()` / `project.resumeSchedule()` | Batch scheduling changes and run the scheduling pass when resumed. |
-| `sheet.getTaskByRow(rowIndex)` | Look up a task by zero-based row in the project's current display order; row 0 is the project summary. |
+## API principali
 
-Gantt-specific types and model APIs are provided by
-`GC.Spread.Sheets.GanttSheet`, including `Project`, `Task` and `Calendar`.
-Durations such as `2d` and `1w` are interpreted through the project mapping and
-calendar settings.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Migration from earlier imports
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.dataManager().addTable(name, options)` | Definisce sorgente e schema | Dati delle attività |
+| `table.addView(name, columns)` / `await view.fetch()` | Seleziona e carica i campi | Prima dell’associazione |
+| `workbook.addSheetTab(index, name, SheetType.ganttSheet)` | Aggiunge una scheda Gantt | Indice a partire da zero |
+| `GanttSheet.GanttSheet` | Costruttore del foglio Gantt | Usalo per restringere il tipo della scheda |
+| `sheet.bindGanttView(view, options?)` | Popola progetto e griglia | Opzioni: `defaultMode`, `enableGanttColumn` |
+| `sheet.project` | Modello del progetto | Riepilogo, attività, dipendenze, calendario e scala |
+| `project.addTasks(data)` | Aggiunge attività al modello | Non associa la griglia |
+| `project.suspendSchedule()` / `project.resumeSchedule()` | Raggruppa le modifiche di schedulazione | Bilancia ogni sospensione; ricalcolo alla ripresa |
+| `sheet.getTaskByRow(rowIndex)` | Legge un’attività per riga | Riga 0 = riepilogo |
+| `GanttSheet.Project`, `Task`, `Calendar` | Tipi e API del modello | Namespace `GC.Spread.Sheets.GanttSheet` |
 
-The side-effect import is unchanged. Replace the former default import of
-the spreadsheet core with a namespace or named import:
+## Migrazione dagli import precedenti
+
+L’API del workbook e l’import laterale dell’add-on non cambiano. Se usavi
+l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-ganttsheet';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-ganttsheet';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-ganttsheet';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file sono quelli del componente di riferimento.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.sheets.ganttsheet.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.sheets.ganttsheet.cjs` | CommonJS entry |
-| `dist/<file-prefix>.sheets.ganttsheet.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/<file-prefix>.sheets.ganttsheet.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.ganttsheet.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.ganttsheet.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.ganttsheet.min.js` | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.ganttsheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
 
-For browser script tags, load the OpenSheets core first:
+Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
+agli alias installati):
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-ganttsheet/dist/<file-prefix>.sheets.ganttsheet.min.js"></script>
 ```
 
-Without a core global the browser entry throws a load-order error; a supplied
-namespace without a workbook constructor emits a diagnostic warning.
+Se manca il globale `GC` l’entry browser lancia un errore di ordine di
+caricamento; se manca il costruttore Workbook emette un avviso.
 
-Licence: MIT (see `LICENSE.md`).
+## Sviluppo e manutenzione della libreria
+
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-ganttsheet
+npm run typecheck -w @opensheets/spread-sheets-ganttsheet
+npm test -w @opensheets/spread-sheets-ganttsheet -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel per la registrazione o verifica del core;
+  `lib/install.ts` contiene il controllo interno, `lib/browser.ts` l’entry
+  per gli script tag.
+- I test Vitest in `test/` verificano il comportamento dell’add-on.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-ganttsheet/SKILL.md](skills/spread-sheets-ganttsheet/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

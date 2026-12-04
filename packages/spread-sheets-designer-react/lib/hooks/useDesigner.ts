@@ -2,9 +2,9 @@ import { useContext } from 'react';
 import { DesignerContext } from '../contexts/DesignerContext.ts';
 
 /**
- * Reads the control belonging to the enclosing DesignerProvider.
- * @returns The live Designer, or null before initialization or after unmount.
- * @throws If called outside a DesignerProvider.
+ * Legge il controllo del DesignerProvider che contiene il componente.
+ * @returns {Designer | null} - Il Designer attivo, o null prima dell’inizializzazione o dopo lo smontaggio.
+ * @throws se chiamato fuori da un DesignerProvider.
  * @example
  * const designer = useDesigner();
  * const workbook = designer?.getWorkbook();

@@ -3,20 +3,20 @@ import { child, children, parseXml, type XmlNode } from './xml.ts';
 import { builtinFormats } from './style-formats.ts';
 import { defaultTheme, readColor } from './style-colors.ts';
 import { borderStyles, hAligns, vAligns } from './style-enums.ts';
-/* TASK 155 item 10 (probe `.probe/t155/o2.json`, battery `__runO2`, export→import round trip read
- * through the public API): the trial resolves an imported font into its four long-hands and reports
- * THOSE — `bold 11pt Calibri` becomes `fontSize()="14.6667px"`, `fontWeight()="bold"`,
+/* TASK 155 punto 10 (probe `.probe/t155/o2.json`, batteria `__runO2`, round trip export→import letto
+ * via API pubblica): il componente di riferimento scompone il font importato in quattro proprietà e restituisce
+ * QUELLE: `bold 11pt Calibri` diventa `fontSize()="14.6667px"`, `fontWeight()="bold"`,
  * `fontStyle()="normal"`, `fontFamily()="Calibri"`, `font()="normal bold 14.6667px Calibri"`;
- * `20px Arial` -> `normal normal 20px Arial`, `italic 12pt "Times New Roman"` ->
- * `italic normal 16px 'Times New Roman'`, a bare `bold` -> `normal bold 14.6667px Calibri` and a
- * bare `14pt` -> `normal normal 18.6667px Calibri`. Sizes are reported in CSS pixels (points are
- * multiplied by 4/3), anything the file leaves out is filled from the workbook's Normal font
- * (11pt Calibri = 14.6667px, weight and style `normal`), and a multi-word family is quoted. */
-const IMPORT_NORMAL_PX = Number(((11 * 4) / 3).toFixed(4)); // 14.6667px, the trial's Normal font size
+ * `20px Arial` → `normal normal 20px Arial`, `italic 12pt "Times New Roman"` →
+ * `italic normal 16px 'Times New Roman'`, solo `bold` → `normal bold 14.6667px Calibri` e
+ * solo `14pt` → `normal normal 18.6667px Calibri`. Le dimensioni sono in pixel CSS (i punti si
+ * moltiplicano per 4/3); le proprietà mancanti nel file provengono dal font Normal del workbook
+ * (11pt Calibri = 14.6667px, peso e stile `normal`) e le famiglie con più parole sono tra virgolette. */
+const IMPORT_NORMAL_PX = Number(((11 * 4) / 3).toFixed(4)); // 14.6667px, dimensione del font Normal di riferimento
 function importedFontSize(value: string): string {
   const n = parseFloat(value);
   if (!Number.isFinite(n) || n <= 0) return `${IMPORT_NORMAL_PX}px`;
-  // XLSX `<sz val>` is in points; a unit already carried by the value is respected.
+  // XLSX `<sz val>` è in punti; si rispetta l'unità se già specificata nel valore.
   let px = n;
   if (!/px$/i.test(value)) px = /pc$/i.test(value) ? n * 16 : n * (4 / 3);
   return `${Number(px.toFixed(4))}px`;
@@ -50,17 +50,17 @@ export function readStyles(xml:string,theme:string[]=defaultTheme): ReadStyles {
   const formats:Record<number,string>={...builtinFormats};for(const n of children(child(root,'numFmts'),'numFmt'))formats[+n.attrs.numFmtId]=n.attrs.formatCode;
   const all=children(child(root,'cellXfs'),'xf');const effectiveFormats:string[]=[];
   const styles=all.map(n=>{const a=n.attrs;const s:RecordValue={vAlign:2,...fonts[+(a.fontId??0)],...fills[+(a.fillId??0)],...borders[+(a.borderId??0)]};
-    // TASK 115 (official trial probe, off-fmt.xlsx + `.probe/t115` import dump): a cell xf whose font
-    // carries no colour is stored as EXPLICIT auto by the trial (`getStyle(0,0).foreColor === null` on
-    // the imported cell style) — such cells never inherit the sheet default's `Text 1` colour, while
-    // cells without any own xf do. Mark those styles with `foreColor: null` to reproduce both.
+    // TASK 115 (probe off-fmt.xlsx + dump di importazione `.probe/t115`): un xf di cella con font
+    // senza colore viene salvato come automatico ESPLICITO dal riferimento (`getStyle(0,0).foreColor === null`
+    // nello stile importato); tali celle non ereditano il colore `Text 1` predefinito, al contrario di
+    // quelle senza xf proprio. Usa `foreColor: null` per riprodurre entrambi i comportamenti.
     const fi=+(a.fontId??0);if(fontNodes[fi]&&readColor(child(fontNodes[fi],'color'),theme)===undefined)s.foreColor=null;
     const format=formats[+(a.numFmtId??0)]??'General';effectiveFormats.push(format);if(format!=='General')s.formatter=format;
     const al=child(n,'alignment');if(al){const a=al.attrs;if(a.horizontal)s.hAlign=Math.max(0,hAligns.indexOf(a.horizontal));if(a.vertical)s.vAlign=Math.max(0,vAligns.indexOf(a.vertical));if(a.wrapText!==undefined)s.wordWrap=bool(a.wrapText);if(a.shrinkToFit!==undefined)s.shrinkToFit=bool(a.shrinkToFit);if(a.indent)s.textIndent=+a.indent;if(a.textRotation){const rotation=+a.textRotation;if(rotation===255)s.textOrientation=255;else s.textOrientation=rotation>90?90-rotation:rotation;}}
     const protection=child(n,'protection');if(protection?.attrs.locked!==undefined)s.locked=bool(protection.attrs.locked);if(protection?.attrs.hidden!==undefined)s.hidden=bool(protection.attrs.hidden);if(bool(a.quotePrefix))s.quotePrefix=true;
     return s;});
-  // TASK 115 (excf probe): Excel CF dxf fills carry the colour in <bgColor> with NO patternType
-  // (trial applies it as backColor); normal cell fills keep the strict solid+fgColor semantics.
+  // TASK 115 (probe excf): i riempimenti dxf della formattazione condizionale Excel hanno il colore in <bgColor> SENZA patternType
+  // (il riferimento lo applica come backColor); i normali riempimenti seguono la semantica rigorosa solid+fgColor.
   const dxfFill=(n:XmlNode|undefined):RecordValue=>{const p=child(n,'patternFill');const c=readColor(child(p,'fgColor'),theme)??readColor(child(p,'bgColor'),theme);return c?{backColor:c}:{};};
   const dxfs=children(child(root,'dxfs'),'dxf').map(n=>({...readFont(child(n,'font'),theme),...dxfFill(child(n,'fill')),...readBorder(child(n,'border'),theme),...(child(n,'numFmt')?{formatter:child(n,'numFmt')!.attrs.formatCode}:{})}));
   return {styles:styles.length?styles:[{}],formats:effectiveFormats.length?effectiveFormats:['General'],dxfs,theme};

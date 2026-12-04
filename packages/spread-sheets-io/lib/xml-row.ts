@@ -2,14 +2,14 @@ import { type XmlNode } from './xml.ts';
 import { unescapeXml } from './xml-text.ts';
 import { attrsLite, shortName, openTag } from './xml-scan-tag.ts';
 /**
- * TASK 119: the row reader for a worksheet's `<sheetData>` — the same XmlNode `parseXmlFast`
- * answers for `<row …><c …><v>…</v><f …>…</f></c></row>`, built in one pass without the
- * generic tree machinery (no per-fragment re-scan, no node for text-only children) and without
- * an allocation per scanned tag: the cell tag — the one a million cells hit — is read by the
- * inlined loop below, which writes the attributes it needs straight into the attribute record.
- * Returns undefined for anything outside that shape (other children than `c` in the row, `is`/
- * inline strings or nested elements in a cell, stray text, trailing junk), and the caller falls
- * back to `parseXmlFast`/`parseXml` for the row.
+ * TASK 119: lettore di righe per `<sheetData>` di un foglio, restituisce lo stesso XmlNode di `parseXmlFast`
+ * per `<row …><c …><v>…</v><f …>…</f></c></row>`, in un passaggio senza il meccanismo generico
+ * dell'albero (nessuna nuova scansione per frammento, nessun nodo per figli di solo testo) e senza
+ * allocazione per tag scansionato: il tag cella, incontrato da un milione di celle, è letto dal
+ * ciclo in linea sottostante, che scrive gli attributi necessari direttamente nel record.
+ * Restituisce undefined per contenuti al di fuori di questa struttura (figli di riga diversi da `c`,
+ * `is`/stringhe inline o elementi annidati nella cella, testo estraneo, contenuto residuo); il chiamante
+ * usa quindi `parseXmlFast`/`parseXml` per la riga.
  */
 export function scanRowXml(xml: string): XmlNode | undefined {
   const head = openTag(xml, 0);
@@ -29,7 +29,7 @@ export function scanRowXml(xml: string): XmlNode | undefined {
       return row;
     }
     if (next === '!' || next === '?') return undefined;
-    // --- `<c r="B5" s="12" t="s">` / `<c/>`: read in place (attributes are copied per name) ---
+    // --- `<c r="B5" s="12" t="s">` / `<c/>`: lettura sul posto (attributi copiati per nome) ---
     let j = lt + 1, quote = '', name = '';
     while (j < n) {
       const ch = xml[j];
@@ -65,8 +65,8 @@ export function scanRowXml(xml: string): XmlNode | undefined {
       const kid = openTag(xml, clt);
       if (!kid || (kid.name !== 'v' && kid.name !== 'f')) return undefined;
       if (kid.selfClosing) { node.children.push({ name: kid.name, attrs: kid.attrs, children: [], text: '' }); p = kid.end; continue; }
-      // the matching `</v>`/`</f>` in place: anything else (a nested element, an unterminated or
-      // mismatched tag, no closing tag at all) falls back to the generic reader.
+      // Il corrispondente `</v>`/`</f>` sul posto; per altro (elemento annidato, tag non terminato
+      // o non corrispondente, nessun tag di chiusura) si ricorre al lettore generico.
       const klt = xml.indexOf('<', kid.end);
       if (klt < 0 || xml[klt + 1] !== '/') return undefined;
       const kgt = xml.indexOf('>', klt);

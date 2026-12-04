@@ -1,11 +1,11 @@
 import { obj, range, type RecordValue } from './common.ts';
 import { tag } from './xml.ts';
 import { escape } from './drawing-common.ts';
-/** Cached value of a sheet-JSON cell (data table keyed by stringified row/col). */
+/** Valore in cache di una cella nel JSON del foglio (tabella dati indicizzata per riga/colonna come stringhe). */
 function cellValue(cells: RecordValue, row: number, col: number): unknown {
   return obj(obj(cells[String(row)])[String(col)]).value;
 }
-/** Values behind a `Sheet!$A$1:$B$2` reference (other sheets yield undefined slots). */
+/** Valori del riferimento `Sheet!$A$1:$B$2` (per altri fogli restituisce elementi undefined). */
 export function refValues(f: string, cells: RecordValue): { sheet: string, values: unknown[] } | undefined {
   const m = /^(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_.]*))!\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/.exec(f.trim());
   if (!m) return undefined;
@@ -25,7 +25,7 @@ const refXml = (wrapper: string, kind: 'str' | 'num', f: string, values: unknown
   return `<c:${wrapper}><c:${ref}><c:f>${escape(f)}</c:f>${cacheXml(kind, values)}</c:${ref}></c:${wrapper}>`;
 };
 
-/** One `c:ser` element from the internal chart-space series record. */
+/** Un elemento `c:ser` a partire dal record interno della serie in chartSpace. */
 interface ChartReference { f?: unknown }
 interface ChartSeries extends RecordValue {
   tx?: { strRef?: ChartReference; txData?: { f?: { formula?: unknown } } };

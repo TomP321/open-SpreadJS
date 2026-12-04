@@ -1,60 +1,67 @@
 ---
 name: spread-sheets-shapes
-description: Use when integrating OpenSheets worksheet auto shapes, installing the shapes add-in with its core peer, adding or editing named shape objects, changing their stacking order, or troubleshooting duplicate names and browser load order.
+description: Use when integrating Sheetsmith worksheet auto shapes, installing the shapes add-in with its core peer, adding or editing named shape objects, changing their stacking order, or troubleshooting duplicate names and browser load order.
 ---
 
-# Integrate OpenSheets worksheet shapes
+# Forme nei fogli
 
-## Setup
+Add-on opzionale per le forme automatiche nei fogli. Collezioni, modelli e rendering sono già implementati dal core.
 
-Install the shapes add-in together with its core peer using npm aliases:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-shapes package name>@npm:@opensheets/spread-sheets-shapes"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-shapes@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect:
-it checks for the core's Workbook constructor. The core already implements
-shape models, worksheet collections and drawing; importing the add-in
-does not create shapes or change the workbook. Repeated loading is safe.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-shapes esistente>@npm:@opensheets/spread-sheets-shapes@^0.1.0"`
+al posto di `@opensheets/spread-sheets-shapes`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
 
-For browser script tags, load the core's
-`dist/<file-prefix>.sheets.all.min.js` before the shapes add-in's
-`dist/<file-prefix>.sheets.shapes.min.js`, from their respective alias packages.
-Loading without the core global throws a load-order error; an incompatible
-namespace without the Workbook constructor produces a diagnostic warning.
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
-Use the worksheet's `shapes` collection and the geometry presets exposed
-by `GC.Spread.Sheets.Shapes`.
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+Carica `dist/<file-prefix>.sheets.all.min.js` prima di
+`dist/<file-prefix>.sheets.shapes.min.js`.
 
-| API | Purpose |
-| --- | --- |
-| `Shapes.AutoShapeType.rectangle` | Preset geometry for a rectangle. |
-| `sheet.shapes.add(name, type, x, y, width, height)` | Create a shape at sheet coordinates with dimensions in pixels. |
-| `shape.name()`, `shape.type()` | Read the shape's name and geometry type. |
-| `shape.x()`, `shape.y()`, `shape.width()`, `shape.height()` | Read the bounds in pixels. |
-| `shape.text(value?)`, `shape.width(value?)` | Read or update the text and width of an auto shape. |
-| `sheet.shapes.get(name)` | Retrieve a named shape, including group members; undefined when absent. |
-| `sheet.shapes.all()` | List top-level entries, including group handles rather than their members. |
-| `sheet.shapes.zIndex(name, index)` | Move a top-level entry to a zero-based stacking index. |
-| `sheet.shapes.remove(name)`, `sheet.shapes.clear()` | Remove a named entry or empty the collection. Removing a group also removes its members. |
+## API principali
 
-Names must be unique within the worksheet. Text accessors apply to
-text-bearing shapes, not all specialized shape handles (such as pictures
-or groups). Use the published two-argument `zIndex` signature to change
-stacking order. Do not assume additional runtime methods are declared in
-the public TypeScript API.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `Shapes.AutoShapeType` | Seleziona una geometria predefinita | Es. rectangle |
+| `sheet.shapes.add(name, type, x, y, width, height)` | Crea una forma | Coordinate e dimensioni in pixel |
+| `shape.name()`, `type()` | Legge nome e tipo | |
+| `shape.x()`, `y()`, `width()`, `height()` | Legge posizione e dimensioni | Pixel |
+| `shape.text(value?)`, `width(value?)` | Legge o aggiorna testo e larghezza | Per forme automatiche |
+| `sheet.shapes.get(name)` | Ricerca una forma, anche membro di un gruppo | undefined se assente |
+| `sheet.shapes.all()` | Elenca le forme al livello superiore | Include i gruppi, non i singoli membri |
+| `sheet.shapes.zIndex(name, index)` | Sposta una forma nell’ordine di sovrapposizione | Indice da zero al livello superiore |
+| `sheet.shapes.remove(name)`, `clear()` | Rimuove una forma o svuota la collezione | Rimuovere un gruppo rimuove anche i membri |
+
+## Esempio TypeScript
+
+Crea un rettangolo con testo sopra un foglio, ridimensionalo, recuperalo per nome e rimuovilo. Il modello non richiede un host DOM; per visualizzarlo passa un host HTML al costruttore del workbook e distruggilo al termine.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-shapes';
 
 const { Workbook, Shapes } = GC.Spread.Sheets;
@@ -71,19 +78,15 @@ try {
 }
 ```
 
-The four numeric geometry arguments are pixel coordinates and dimensions,
-not zero-based row/column indexes. This example runs without a DOM host.
-For a visible workbook, construct it with a mounted, sized HTML element
-and destroy it at teardown.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Aggiungi o cerca le forme nel workbook esistente durante l’inizializzazione o da un evento, non ad ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-In React, load the add-in once at application startup. Use the live workbook
-from the SpreadSheets initializer or `useSpreadSheets` inside its provider
-(guard against null). Add or find shapes on that workbook in initialization
-or event handlers, rather than creating a new workbook or adding shapes on
-every render. The wrapper owns its workbook lifecycle. This add-in does
-not provide a React shape component.
+## Failure Mode: importare le forme dall’add-on
 
-## Failure Mode: importing shape symbols from the add-in
+Il namespace Shapes appartiene al core.
 
 **Wrong:**
 
@@ -94,18 +97,16 @@ import { Shapes } from '@opensheets/spread-sheets-shapes';
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-shapes';
 const { Shapes } = GC.Spread.Sheets;
 ```
 
-The add-in is side-effect-only. Use a namespace or named import for the
-core instead of the former default export.
+I frammenti successivi assumono sheet inizializzato e Shapes importato dal core.
 
-The following snippets assume `sheet` is an initialized worksheet and
-`Shapes` is the namespace obtained from the core above.
+## Failure Mode: creare due forme con lo stesso nome
 
-## Failure Mode: creating two shapes with the same name
+Il secondo inserimento lancia un errore, non aggiorna l’oggetto.
 
 **Wrong:**
 
@@ -113,8 +114,6 @@ The following snippets assume `sheet` is an initialized worksheet and
 sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
 sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
 ```
-
-The second insertion throws. It does not update the original object.
 
 **Correct:**
 
@@ -125,12 +124,11 @@ const box = sheet.shapes.get('Box') ?? sheet.shapes.add(
 console.log(box.name());
 ```
 
-Look up the object before adding it when initialization might run twice.
-Use a different name for a second object.
+Cerca prima per nome se l’inizializzazione può avvenire più volte. Usa un nome diverso per una seconda forma.
 
-## Failure Mode: treating the stacking index as one-based
+## Failure Mode: confondere l’indice di sovrapposizione con un numero da uno
 
-On an empty worksheet, create two shapes in this order:
+Su un foglio vuoto crea due forme in quest’ordine:
 
 ```ts
 const first = sheet.shapes.add('First', Shapes.AutoShapeType.rectangle, 10, 10, 100, 50);
@@ -140,7 +138,7 @@ const second = sheet.shapes.add('Second', Shapes.AutoShapeType.rectangle, 20, 20
 **Wrong:**
 
 ```ts
-// Index 0 is the first position, not the last.
+// L’indice 0 è la prima posizione, non l’ultima.
 sheet.shapes.zIndex('First', 0);
 ```
 
@@ -152,6 +150,13 @@ console.log(sheet.shapes.all()[0] === second); // true
 console.log(sheet.shapes.all()[1] === first); // true
 ```
 
-Use zero-based indexes on the top-level shape collection. In this
-two-entry example, index 1 places First after Second without removing or
-recreating either shape.
+L’indice 1 posiziona First dopo Second senza rimuovere o ricreare le forme.
+
+## Altri contratti e limiti
+
+- Usa un nome univoco per ogni forma nel foglio: un inserimento con un nome già presente lancia un errore.
+- Le coordinate e le dimensioni geometriche sono in pixel, non indici di riga e colonna.
+- I metodi per il testo si applicano alle forme che lo supportano, non a tutti i tipi specializzati (es. immagini o gruppi).
+- Usa la firma pubblica a due argomenti di `zIndex` per cambiare l’ordine; non assumere che altre funzioni disponibili a runtime siano dichiarate nell’API TypeScript.
+
+Per i formati distribuiti e la migrazione degli import, vedi il `README.md`.

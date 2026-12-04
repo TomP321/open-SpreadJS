@@ -2,15 +2,15 @@ import { type XmlNode } from './xml.ts';
 import { unescapeXml } from './xml-text.ts';
 import { attrsLite, shortName } from './xml-scan-tag.ts';
 /**
- * TASK 119: index-based scanner producing the same XmlNode tree as `parseXml` for
- * well-formed documents. Returns undefined (the caller falls back to `parseXml`) for
- * anything the scanner will not guess at — comments, CDATA, processing instructions,
- * entities beyond unescapeXml's set, mismatched or unterminated tags. Used for the
- * millions of row/cell fragments of big worksheets, where the regex pipeline dominated
- * import time.
+ * TASK 119: scanner a indici che produce lo stesso albero XmlNode di `parseXml` per
+ * documenti ben formati. Restituisce undefined (il chiamante usa `parseXml`) per
+ * ciò che lo scanner non interpreta: commenti, CDATA, istruzioni di elaborazione,
+ * entità oltre quelle di unescapeXml, tag non corrispondenti o non terminati. È usato per
+ * i milioni di frammenti riga/cella dei fogli grandi, dove la pipeline regex dominava
+ * il tempo di importazione.
  */
 export function parseXmlFast(xml: string): XmlNode | undefined {
-  // Object.create(null) returns an untyped dictionary; XML attribute values are strings.
+  // Object.create(null) restituisce un dizionario non tipizzato; gli attributi XML sono stringhe.
   const root: XmlNode = { name: '', attrs: Object.create(null) as Record<string, string>, children: [], text: '' };
   const stack: XmlNode[] = [root];
   let i = 0;

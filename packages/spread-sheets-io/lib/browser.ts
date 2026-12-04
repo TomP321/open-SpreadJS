@@ -6,7 +6,7 @@ if(typeof module==='object'&&module&&typeof require==='function'){
   install(require('@mescius/spread-sheets'));module.exports={};
 }else if(typeof define==='function'&&define.amd)define(['@mescius/spread-sheets'],install);
 else {
-  // Script-tag host provides GC on the global object, outside TypeScript's DOM types.
+  // L'host script-tag espone GC sull'oggetto globale, al di fuori dei tipi DOM di TypeScript.
   const GC=(globalThis as typeof globalThis&{GC?:IoGC}).GC;
   if(!GC)throw new Error('Load the spreadsheet core before the IO plugin');
   install(GC);

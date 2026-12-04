@@ -1,6 +1,6 @@
 /**
- * Build-time shim for the script-tag (IIFE/UMD) bundle only: maps `react`
- * onto the page's `window.React` global. See the react wrapper's umd-shims.
+ * Shim di build per il solo bundle script tag (IIFE/UMD): mappa react
+ * sul globale window.React della pagina. Vedi gli umd-shims del wrapper React.
  */
 var root;
 if (typeof globalThis !== 'undefined') root = globalThis;

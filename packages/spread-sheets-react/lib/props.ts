@@ -1,9 +1,17 @@
-// Generated public prop signatures, without vendor comments.
+// Firme pubbliche delle prop generate senza commenti del fornitore.
 import type * as React from "react";
 import type { GC } from "@mescius/spread-sheets";
+/**
+ * Primo argomento delle callback degli eventi del workbook; type è il nome dell’evento del modello.
+ * Il secondo argomento contiene i dettagli specifici dell’evento.
+ */
 export interface IEventTypeObj {
     type: string;
 }
+/**
+ * Stili dell’host del workbook, opzioni, callback di inizializzazione e gestori degli eventi del modello.
+ * Usa workbookInitialized per accedere al workbook dopo la configurazione dei fogli.
+ */
 export interface SpreadSheetsProp {
     name?: string;
     allowUserZoom?: boolean;
@@ -117,6 +125,10 @@ export interface SpreadSheetsProp {
     slicerChanged?: (type: IEventTypeObj, args: GC.Spread.Sheets.ISlicerChangedEventArgs) => void;
     children?: React.ReactNode;
 }
+/**
+ * Dimensioni dichiarative del foglio, opzioni, dati associati e marker Column annidati.
+ * Il numero di righe e colonne rappresenta una dimensione, non un indice finale.
+ */
 export interface WorksheetProp {
     frozenColumnCount?: number;
     frozenRowCount?: number;
@@ -151,6 +163,10 @@ export interface WorksheetProp {
     columnOutlineInfo?: any[];
     children?: React.ReactNode;
 }
+/**
+ * Proprietà di un marker Column posizionale: larghezza in pixel,
+ * formattazione, testo dell’intestazione e nome facoltativo del campo dell’origine dati.
+ */
 export interface ColumnProp {
     width?: number;
     visible?: boolean;

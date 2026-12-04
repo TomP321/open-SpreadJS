@@ -1,33 +1,43 @@
-# @opensheets/spread-sheets-reportsheet-addon
+# spread-sheets-reportsheet-addon
 
-Optional report-sheet add-in for OpenSheets. The core already implements
-report tabs, their templates, data bindings and paginated previews.
-Loading this package checks the host without registering a separate
-engine or changing any workbook. Repeated loading is safe.
+Add-on opzionale per i fogli report. Il core implementa già i tab report, i template, il collegamento ai dati e le anteprime paginate.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in alongside its peer for the reference `spread-sheets` package using npm
-aliases for OpenSheets:
+- **Template con binding ai dati**: espandi record di una tabella caricata.
+- **Anteprime paginate**: genera fogli statici a partire dalle singole pagine.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-reportsheet-addon package name>@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-reportsheet-addon@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect
-and access the report APIs through the core.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-reportsheet-addon esistente>@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"`
+al posto di `@opensheets/spread-sheets-reportsheet-addon`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Expand an orders list from a fetched data table, paginate it two records
-at a time and generate independent worksheets for the pages. This example
-uses no DOM host; pass an HTML host element to the Workbook constructor
-for a visible report.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
+
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
+
+## Quick start
+
+Carica tre record, espandi un elenco da un template in colonna A e suddividilo in pagine da due record. Genera fogli indipendenti per le pagine. Per visualizzare il report passa un host HTML al costruttore del workbook.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
@@ -61,67 +71,97 @@ try {
 }
 ```
 
-## Main API
+## Comportamento da conoscere
 
-| API | Purpose |
-| --- | --- |
-| `workbook.dataManager().addTable(name, options).fetch()` | Load source records before expanding the template. |
-| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Create a report tab attached to the workbook's data manager. |
-| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Report preview and source template classes. |
-| `report.getTemplate().setTemplateCell(row, col, settings)` | Describe a cell binding or expansion at zero-based coordinates. |
-| `template.setPaginationSetting(settings)` | Configure page divisions; the example identifies the expansion cell by A1 address. |
-| `report.refresh()`, `renderMode(mode)` | Regenerate the report or switch between `Design`, `Preview` and `PaginatedPreview`. |
-| `report.getRange()`, `getValue(row, col)` | Inspect the rendered area and values. |
-| `report.getPagesCount()`, `currentPage(index?)` | Read the number of pages and query/select a zero-based page index. |
-| `report.generatePageSheets(addToSpread, nameGenerator?)` | Create static worksheets from a paginated preview; pass false to leave them outside the workbook. |
+- Carica i dati prima di espandere il template. Modifica le celle del template, non l’anteprima generata, e chiama `refresh()` per rigenerare il report.
+- Configura la paginazione e passa a `PaginatedPreview` prima di generare i fogli: negli altri modi `generatePageSheets` restituisce un array vuoto.
+- Gli indici di tab, cella e pagina partono da zero; `paginationDataCell` usa invece la notazione A1. Nell’anteprima paginata i valori si riferiscono alla pagina selezionata.
+- `generatePageSheets(false)` lascia invariato il numero di fogli e di tab e ripristina la pagina selezionata. Passa `true` per aggiungere i fogli al workbook. Il conteggio iniziale dei fogli comprende anche i report.
 
-## Behaviour notes
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Carica i dati in modo asincrono e crea il report durante l’inizializzazione o da un evento, non durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-- Fetch the source records before rendering. Change bound cells on the
-  template, not the generated preview, and refresh after editing the
-  template; regenerating rebuilds the displayed report.
-- Set the pagination settings and switch to `PaginatedPreview` before
-  generating page worksheets. In other render modes, `generatePageSheets`
-  returns an empty array.
-- With `generatePageSheets(false)`, the workbook sheet and tab counts
-  remain unchanged and the selected preview page is restored. Use
-  `true` to append generated worksheets to the parent workbook.
-  Do not assume that the pre-generation sheet count excludes report tabs.
+## API principali
 
-## Migration from earlier imports
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-The side-effect import and report API are unchanged. Replace earlier default
-imports of the core with namespace or named imports:
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.dataManager().addTable(name, options).fetch()` | Carica i record | Prima di espandere il template |
+| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Crea un tab report | Usa il data manager del workbook |
+| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Anteprima e template sorgente | Classi del core |
+| `report.getTemplate()` | Accede al template modificabile | |
+| `template.setTemplateCell(row, col, settings)` | Definisce binding ed espansione della cella | Coordinate da zero |
+| `template.setPaginationSetting(settings)` | Configura la paginazione | Cella da espandere in notazione A1 |
+| `report.refresh()`, `renderMode(mode)` | Rigenera il report o cambia modalità | `Design`, `Preview`, `PaginatedPreview` |
+| `report.getRange()`, `getValue(row, col)` | Legge area e valori visualizzati | |
+| `report.getPagesCount()`, `currentPage(index?)` | Legge il numero di pagine e legge/imposta quella corrente | Indice da zero |
+| `report.generatePageSheets(addToSpread, nameGenerator?)` | Genera fogli statici dall’anteprima paginata | Con false restano fuori dal workbook |
+
+## Migrazione dagli import precedenti
+
+L’API e l’import del pacchetto non cambiano. Se usavi l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-reportsheet-addon';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-reportsheet-addon';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-reportsheet-addon';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.report.reportsheet.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.report.reportsheet.cjs` | CommonJS entry |
-| `dist/<file-prefix>.report.reportsheet.min.js` | Browser script tag |
-| `dist/<file-prefix>.report.reportsheet.d.ts` / `.d.cts` | Side-effect type declarations |
-
-For script-tag use, load the OpenSheets core first:
+| `dist/<file-prefix>.report.reportsheet.esm.js` | ESM |
+| `dist/<file-prefix>.report.reportsheet.cjs` | CommonJS |
+| `dist/<file-prefix>.report.reportsheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| `dist/<file-prefix>.report.reportsheet.min.js` | Script tag (compatibile AMD/CommonJS) |
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-reportsheet-addon/dist/<file-prefix>.report.reportsheet.min.js"></script>
 ```
 
-A missing core global causes a load-order error in the browser entry;
-a supplied namespace without a Workbook constructor produces a warning.
+## Sviluppo e manutenzione della libreria
 
-Licence: MIT (see `LICENSE.md`).
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-reportsheet-addon
+npm run typecheck -w @opensheets/spread-sheets-reportsheet-addon
+npm test -w @opensheets/spread-sheets-reportsheet-addon -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel; `lib/install.ts` contiene
+  il controllo del core, `lib/browser.ts` l’entry per gli script tag.
+- I test Vitest in `test/` verificano il comportamento del pacchetto.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-reportsheet-addon/SKILL.md](skills/spread-sheets-reportsheet-addon/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

@@ -2,7 +2,7 @@ import { attrs, escapeXml, unescapeXml } from './xml-text.ts';
 export { attrs, escapeXml, unescapeXml } from './xml-text.ts';
 export { parseXmlFast } from './xml-fast.ts';
 export { scanRowXml } from './xml-row.ts';
-/** Small namespace-tolerant XML reader. Worksheet rows are scanned independently. */
+/** Piccolo lettore XML tollerante dei namespace. Le righe del foglio sono analizzate indipendentemente. */
 export interface XmlNode { name: string; attrs: Record<string, string>; children: XmlNode[]; text: string }
 export function parseXml(xml: string): XmlNode {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error('DTD is unsupported');

@@ -2,14 +2,14 @@ import { useState, type FC, type ReactNode } from 'react';
 import type { Designer as DesignerComponent } from '@mescius/spread-sheets-designer';
 import { DesignerContext, DesignerWriterContext } from '../contexts/DesignerContext.ts';
 
-/** Children containing one Designer host and any consumers of that instance. */
+/** Figli che contengono un solo host Designer e i componenti che ne usano l’istanza. */
 export interface DesignerProviderProps {
   children?: ReactNode;
 }
 
 /**
- * Exposes a single Designer instance to descendants through useDesigner.
- * Use one provider per Designer. Standalone hosts do not need a provider.
+ * Espone una sola istanza Designer ai discendenti tramite useDesigner.
+ * Usa un provider per ciascun Designer. Un host autonomo non richiede un provider.
  * @example
  * <DesignerProvider>
  *   <Designer />

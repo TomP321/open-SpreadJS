@@ -1,13 +1,11 @@
 /**
- * Side-effect entry for the OpenSheets Gantt sheet add-in.
- *
- * The spreadsheet core already owns the Gantt sheet, task scheduler and
- * rendering. Import this module alongside the core to verify the host is
- * available; repeated imports do not add or replace any namespace members.
- * There are no public exports from this package.
+ * Entry dell’add-on: importala per il suo effetto di inizializzazione.
+ * Verifica la disponibilità del core peer, che contiene foglio Gantt, scheduler e rendering.
+ * Import ripetuti non modificano il namespace.
+ * Il modulo non esporta simboli. Sostituisci il segnaposto con l’alias del core installato.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-ganttsheet';
  * const sheet = new GC.Spread.Sheets.GanttSheet.GanttSheet('Plan');
  */

@@ -1,9 +1,9 @@
 import { arr, obj, shiftFormula, type IoOptions, type RecordValue } from './common.ts';
-/* TASK 93: export view options (official semantics measured on the trial,
-   black-box: header content is prepended to the data region, formulas shift,
-   frozen counts become the inserted header size; auto-merged equal runs
-   become real mergeCells; saveAsView writes the rendered text for
-   formula/template format-string formatters). */
+/* TASK 93: opzioni di esportazione vista (semantica misurata sul componente di riferimento
+   in black-box): il contenuto delle intestazioni precede l'area dati, le formule si traslano,
+   il conteggio delle righe/colonne bloccate diventa la dimensione delle intestazioni inserite;
+   le sequenze uguali unite automaticamente diventano mergeCells effettive; saveAsView scrive
+   il testo visualizzato dai formatter basati su formule/template nelle stringhe di formato. */
 function headerCellsPresent(dt:RecordValue,mode:'row'|'col'):boolean {
   if(mode==='row'){for(const cell of Object.values(obj(dt['0'])))if(obj(cell).value!==undefined)return true;}
   else{for(const row of Object.values(dt))if(obj(obj(row)['0']).value!==undefined)return true;}

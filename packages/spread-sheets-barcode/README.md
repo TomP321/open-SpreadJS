@@ -1,34 +1,47 @@
-# @opensheets/spread-sheets-barcode
+# spread-sheets-barcode
 
-Barcode formula add-in for OpenSheets. It enables the `BC_*` calculations
-that store barcode records in spreadsheet cells. The encoders and canvas
-rendering live in the spreadsheet core; without this add-in, the core's
-formula engine returns `#NAME?` for these functions. Loading the add-in
-more than once does not register duplicate functions.
+Un add-on per utilizzare le formule `BC_*` nelle celle di un foglio. Gli encoder e il rendering su
+canvas sono nel core: senza questo modulo le formule restituiscono `#NAME?`.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in with its peer for the reference `spread-sheets` package using npm aliases
-for OpenSheets:
+- **Codifiche**: QR Code, EAN, Codabar, Code 39/93/128, GS1-128, PDF417 e Data Matrix.
+- **Valori di cella**: record con il testo da codificare, anziché semplici stringhe.
+- **Registrazione idempotente**: puoi caricare il modulo più volte senza duplicare le funzioni.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-barcode package name>@npm:@opensheets/spread-sheets-barcode@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-barcode@^0.1.0
 ```
 
-Import the add-in for registration only. It has no named or default exports;
-use the workbook and worksheet APIs from the same core peer.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-barcode esistente>@npm:@opensheets/spread-sheets-barcode@^0.1.0"`
+al posto di `@opensheets/spread-sheets-barcode`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Set formulas using literal strings as payloads. The following example
-evaluates two barcode cells without a DOM host. To display them, supply a
-host element when constructing the workbook and keep the workbook alive
-until the view is no longer needed.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
+
+L’import abilita le formule `BC_*` sul core tramite un hook interno di registrazione: non
+richiamarlo direttamente. Senza registrazione le formule restituiscono `#NAME?`.
+
+## Quick start
+
+Imposta le formule con stringhe letterali come argomenti. L’esempio calcola due celle senza un
+elemento DOM; per visualizzarle passa un elemento host al costruttore del workbook. Nel codice
+sostituisci il segnaposto dell’import del core con
+l’alias installato (e il nome dell’add-on se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-barcode';
 
 const workbook = new GC.Spread.Sheets.Workbook();
@@ -37,82 +50,120 @@ try {
   sheet.setFormula(0, 0, '=BC_QRCODE("Inventory-42")');
   sheet.setFormula(0, 1, '=BC_CODE128("Abc-123")');
   console.log(sheet.getValue(0, 0));
-  // Barcode record with name BC_QRCODE and payload Inventory-42
+  // { name: 'BC_QRCODE', typeName: 'SparklineExValue',
+  //   value: { text: 'Inventory-42', type: 'QRCode', isBarcode: true }, ... }
 } finally {
   workbook.destroy();
 }
 ```
 
-## Main API
+## Comportamento da conoscere
 
-Use `worksheet.setFormula(row, column, formula)` (zero-based coordinates).
-The supported formula names are:
+- Usa `worksheet.setFormula(row, column, formula)` con indici di riga e colonna a partire da zero.
+- Una formula valida produce un record con il nome della formula, `typeName: 'SparklineExValue'` e
+  un valore annidato con `text` (testo da codificare), `type` (codifica) e `isBarcode: true`.
+  Leggilo con `getValue`: `getText` restituisce una stringa vuota perché la cella disegna il codice
+  a barre. Controlla che il risultato non sia un errore di formula prima di leggere il record.
+- Argomenti non validi possono restituire `#VALUE!`: per esempio `=BC_CODABAR("HELLO")`.
+- **Riferimenti a singole celle**: l’implementazione può ignorare il valore riferito o restituire
+  `#VALUE!`. Con `Inventory-42` in A1, `=BC_QRCODE(A1)` memorizza un testo vuoto; con
+  `4006381333931` in A2, `=BC_EAN13(A2)` restituisce `#VALUE!`. Usa gli argomenti letterali
+  verificati invece di affidarti agli aggiornamenti tramite riferimenti.
+- **Code 49**: la formula genera il record, ma il rendering usa una matrice segnaposto, non un
+  encoder conforme allo standard. Il successo del calcolo non garantisce la leggibilità con uno
+  scanner.
 
-| Encoding | Formula |
-| --- | --- |
-| QR Code | `BC_QRCODE` |
-| EAN-13 / EAN-8 | `BC_EAN13`, `BC_EAN8` |
-| Codabar | `BC_CODABAR` |
-| Code 39 / 93 / 128 | `BC_CODE39`, `BC_CODE93`, `BC_CODE128` |
-| GS1-128 | `BC_GS1_128` |
-| Code 49 | `BC_CODE49` (rendering placeholder; see below) |
-| PDF417 / Data Matrix | `BC_PDF417`, `BC_DATAMATRIX` |
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Per visualizzare i codici a barre usa il workbook montato
+su un elemento host.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-A successful formula stores a record with the formula name, typeName
-`SparklineExValue` and a nested value containing the payload (`text`),
-encoding type and `isBarcode: true`. Use `worksheet.getValue(row, column)`
-to inspect it. The displayed cell text is empty because the cell draws the
-barcode rather than showing the record as text. Invalid payloads can return
-`#VALUE!`; for example, `=BC_CODABAR("HELLO")` is rejected.
+## API principali
 
-The registration handshake is internal to the packages and is not a
-consumer-callable API.
+Le formule si usano con `worksheet.setFormula`; l’add-on non esporta simboli.
 
-## Known limitations
+| Formula | Che cosa fa | Note |
+| --- | --- | --- |
+| `BC_QRCODE` | QR Code | `=BC_QRCODE("Inventory-42")` |
+| `BC_EAN13` | EAN-13 | `=BC_EAN13("4006381333931")` |
+| `BC_EAN8` | EAN-8 | `=BC_EAN8("96385074")` |
+| `BC_CODABAR` | Codabar | `=BC_CODABAR("12345678")` |
+| `BC_CODE39` | Code 39 | `=BC_CODE39("ABC123")` |
+| `BC_CODE93` | Code 93 | `=BC_CODE93("ABC123")` |
+| `BC_CODE128` | Code 128 | `=BC_CODE128("Abc-123")` |
+| `BC_GS1_128` | GS1-128 | `=BC_GS1_128("00310279198643")` |
+| `BC_CODE49` | Code 49 | `=BC_CODE49("1234")` (rendering segnaposto) |
+| `BC_PDF417` | PDF417 | `=BC_PDF417("PDF417 test 12345")` |
+| `BC_DATAMATRIX` | Data Matrix | `=BC_DATAMATRIX("hello")` |
 
-- **Single-cell reference payloads:** a barcode formula may ignore the
-  referenced cell's value or return `#VALUE!`. For example, with
-  `Inventory-42` in A1, `=BC_QRCODE(A1)` stores an empty payload instead
-  of that string. With `4006381333931` in A2, `=BC_EAN13(A2)` returns
-  `#VALUE!` instead of encoding the value. Use verified literal arguments
-  as in the example above rather than relying on reference-based updates.
-- **Code 49:** the formula stores a barcode record, but rendering uses a
-  placeholder matrix instead of a standards-compliant Code 49 encoder.
+## Migrazione dagli import precedenti
 
-## Migration from earlier imports
+L’API del workbook e l’import laterale dell’add-on non cambiano. Se usavi
+l’import di default del core, usa invece un import namespace o nominato.
 
-The side-effect import and workbook API are unchanged. Replace the earlier
-default import of the core with a namespace or named import:
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-barcode';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-barcode';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-barcode';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file sono quelli del componente di riferimento.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.sheets.barcode.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.sheets.barcode.cjs` | CommonJS entry |
-| `dist/<file-prefix>.sheets.barcode.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/<file-prefix>.sheets.barcode.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.sheets.barcode.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.barcode.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.barcode.min.js` | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.barcode.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
 
-For script tags, load the core before the add-in:
+Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
+agli alias installati):
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-barcode/dist/<file-prefix>.sheets.barcode.min.js"></script>
 ```
 
-Without a core global the browser entry throws a load-order error; a host
-without the internal barcode registration hook emits a warning.
+Se manca il globale `GC` l’entry browser lancia un errore di ordine di
+caricamento; se manca l’hook interno di registrazione emette un avviso.
 
-Licence: MIT (see `LICENSE.md`).
+## Sviluppo e manutenzione della libreria
+
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-barcode
+npm run typecheck -w @opensheets/spread-sheets-barcode
+npm test -w @opensheets/spread-sheets-barcode -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel per la registrazione o verifica del core;
+  `lib/install.ts` contiene il controllo interno, `lib/browser.ts` l’entry
+  per gli script tag.
+- I test Vitest in `test/` verificano il comportamento dell’add-on.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-barcode/SKILL.md](skills/spread-sheets-barcode/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

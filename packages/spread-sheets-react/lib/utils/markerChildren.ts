@@ -6,11 +6,11 @@ export function markerChildren<P>(children: React.ReactNode, marker: unknown, pa
   React.Children.forEach(children, child => {
     if (!React.isValidElement(child)) return;
     if (child.type === React.Fragment) {
-      // React.isValidElement leaves props unknown; a Fragment carries children.
+      // React.isValidElement lascia le prop unknown; un Fragment contiene children.
       result.push(...markerChildren<P>((child.props as { children?: React.ReactNode }).children, marker, path));
     } else if (child.type === marker) {
-      // Checking the marker identity establishes P at runtime, but ReactElement
-      // does not narrow its props type when its type field is compared.
+      // Verificare l’identità del marker determina P a runtime, ma ReactElement
+      // non restringe il tipo delle prop quando si confronta il campo type.
       result.push(child as React.ReactElement<P>);
     } else unsupported(path);
   });
