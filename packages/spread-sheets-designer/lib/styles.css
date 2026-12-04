@@ -552,12 +552,6 @@
 
 /* Combo dropdown menus */
 .gc-designer-combo-icon-item { height: 30px !important; min-height: 30px !important; padding: 0 !important; margin-bottom: 2px; }
-/* Menus whose items carry no icon at all drop the 16px icon column and start text flush left,
-   like the trial's Breaks / What-If Analysis / Freeze Panes lists (TASK 51). */
-.gc-designer-ribbon-menu-list.sd-no-icons .gc-designer-ribbon-list-item-left { display: none; }
-/* Page Layout > Orientation rows: the trial uses 41px rows with a 24px icon. */
-.gc-designer-ribbon-menu-list .sd-orientation-item { height: 41px; }
-.sd-orientation-item .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 .gc-designer-combo-icon-item .gc-designer-ribbon-list-item-left { margin: 0 4px 0 5px; }
 .gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding: 3px 5px; }
 .gc-designer-combo-icon-item .gc-designer-ribbon-text { padding: 2px 4px; line-height: 18px; }
@@ -1045,28 +1039,14 @@
 
 /* Conditional-format menu item metrics */
 .gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { min-height: 30px; height: 30px; padding: 0 2px; }
-.gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-large { min-height: 40px; height: 40px; }
-.gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding: 10px 5px; }
 
 .gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { margin-bottom: 2px; }
-/* TASK 63 item 7: the trial's Borders flyout sits its 16px icons 10px from the popup's
-   left edge (measured x281 in the 271px popup) while keeping the label column at x304;
-   we rebalance the icon-slot margins (3 + 7 instead of 5 + 5) to land the same spot. */
-.gc-designer-ribbon-dropdown.sd-border-menu .gc-designer-ribbon-list-item-left { margin-left: 3px; margin-right: 7px; }
 
 /* Conditional-format menu text metrics */
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding: 12px 5px 10px 10px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-container:not(.gc-designer-ribbon-list-item-large) .gc-designer-ribbon-list-item-center { padding: 5px 5px 3px 2px; }
 
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding-top: 11px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-container:not(.gc-designer-ribbon-list-item-large) .gc-designer-ribbon-list-item-center { padding-top: 4px; }
 
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding-top: 10.5px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-container:not(.gc-designer-ribbon-list-item-large) .gc-designer-ribbon-list-item-center { padding-top: 3.5px; }
 
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding-top: 10px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-container:not(.gc-designer-ribbon-list-item-large) .gc-designer-ribbon-list-item-center { padding-top: 3px; }
 
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { padding: 0 4px; }
 
@@ -1933,43 +1913,16 @@
 .gc-designer-submenu { overflow: visible; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container { min-height: 40px; height: 40px; margin-bottom: 2px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container:last-child { min-height: 30px; height: 30px; }
-/* Task 55 pair check: the trial's Clear Rules flyout is 202x74 (two 36px rows, no padding). */
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-list-item-container,
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-list-item-container:last-child { min-height: 36px; height: 36px; margin-bottom: 0; }
-.gc-designer-condition-menu .sd-clear-sub { padding: 0; }
-/* TASK 55 pass 2: the trial's Clear Rules flyout has no icon gutter; ours must not reserve one,
-   so both captions fit the trial's measured 202px width without clipping. */
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-list-item-left,
-.gc-designer-condition-menu .gc-designer-submenu.sd-clear-sub .gc-designer-ribbon-list-item-left { width: 0; min-width: 0; flex: 0 0 0; margin: 0; overflow: hidden; }
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-menu-spacer { display: none; }
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-list-item-container { padding-left: 24px; }
-/* The fixed trial width must not shrink the captions (they are nowrap) — let the center keep
-   its natural width inside the 202px panel. */
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-list-item-center { flex: 0 0 auto; }
-.gc-designer-condition-menu .sd-clear-sub .gc-designer-ribbon-text { padding: 0 2px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-left { width: 24px; height: 24px; flex: 0 0 24px; margin: 0 8px; }
-/* Task 55: the trial's Merge dropdown rows keep normal height but show a 24px icon. */
-.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 /* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
 .sd-shape-styles-menu { padding: 4px; }
 .sd-shape-styles-row { display: flex; gap: 2px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large { min-height: 40px; height: 40px; }
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center { flex-grow: 0; min-width: 0; }
-/* TASK 58: tall-row geometry measured against the trial DOM (menu-relative x):
-   icon column 10..34 (left margin 3/4), center x=38 padding 3px 5px, text ink x=47
-   (line-height 18 keeps the same baseline band y=16..34), arrow = 12x12 box at
-   x=166.7 vertically centered (chevron ink centered inside it). */
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-left { width: 24px; height: 24px; flex: 0 0 24px; margin: 0 4px 0 3px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center { padding: 0 2px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-center { padding: 3px 5px; }
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
 .gc-designer-condition-menu .gc-designer-ribbon-list-item-arrow { border-left-color: #666666; margin-right: 1px; margin-left: auto; } /* TASK 57: trial arrow sits ~5px from the menu edge */
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-arrow { width: 12px; height: 12px; border: 0; margin-left: auto; box-sizing: border-box; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-large .gc-designer-ribbon-list-item-arrow::before { content: ""; display: block; width: 0; height: 0; margin: 2px auto; border-left: 5px solid #666666; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 /* TASK 58: the trial's CF-menu separator occupies 5px of pitch — a 3px box (1px hairline
    painted at its TOP row, rest transparent) with 0 top / 1px bottom margins — the 2px
    space above it comes from the item's own 2px bottom gap (official DOM:
@@ -2205,9 +2158,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-orientation-item { min-height: 40px; }
-.sd-orientation-item .gc-designer-ribbon-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-.sd-orientation-item .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 .sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
 .sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 /* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
@@ -2468,9 +2418,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-orientation-item { min-height: 40px; }
-.sd-orientation-item .gc-designer-ribbon-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-.sd-orientation-item .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 .sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
 .sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
@@ -2506,9 +2453,6 @@
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
-.sd-orientation-item { min-height: 40px; }
-.sd-orientation-item .gc-designer-ribbon-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-.sd-orientation-item .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 .sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
 .sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
@@ -3601,17 +3545,6 @@
    the same anchor; ours measured 146 px (418 vs 412 right edge). Trim the row padding to match. */
 .sd-paper-item { padding: 0 7px; }
 
-/* TASK 153 — menu glyph sizes re-measured on both sides (DPR3 pairs, .probe/t153/r4 + r5).
-   Cell Editors: the trial's two parent rows are 40px tall with a 24px glyph (flyout 159.7x94);
-   ours drew the same rows at 16px inside a 153.7x94 flyout. Merge & Center: the opposite — the
-   trial's four rows are 30px with a 16px glyph inside the same 139.7x138 box ours already
-   matched, so the 24px icon box (Task 55) is replaced by the measured 16px. */
-.gc-designer-cell-editors-menu [data-command="menu.cellType"] > .gc-designer-ribbon-list-item-left,
-.gc-designer-cell-editors-menu [data-command="menu.cellDropdowns"] > .gc-designer-ribbon-list-item-left,
-.gc-designer-cell-editors-menu [data-command="menu.cellType"] > .gc-designer-ribbon-list-item-left .gc-designer-ribbon-icon,
-.gc-designer-cell-editors-menu [data-command="menu.cellDropdowns"] > .gc-designer-ribbon-list-item-left .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon,
-.gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon svg { width: 16px; height: 16px; flex-basis: 16px; }
 /* TASK 153: CF tile galleries re-measured against the trial DOM — Data Bars and Color Scales
    tiles are 30x38 with a 24x24 preview and NO gap (3 columns / 5 columns), Icon Sets tiles are
    104x24 in two columns (ours used 34x31 / 28x28 tiles with 4px gaps, which made the Icon Sets

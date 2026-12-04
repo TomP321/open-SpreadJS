@@ -33,7 +33,6 @@ import {
 } from "../insert-ui.tsx";
 import {
   commandOf,
-  commandText,
   commandTitle,
   currentRibbon,
   resource,
@@ -75,31 +74,17 @@ import {
   QuickLayoutGallery,
 } from "./chart-design-galleries.tsx";
 
+import { RibbonCommandMenu } from "./menu-controls/RibbonCommandMenu.tsx";
+import { HistoryListMenu } from "./menu-controls/HistoryListMenu.tsx";
+import { ListDropdownMenu } from "./menu-controls/ListDropdownMenu.tsx";
+export { HISTORY_LABELS, historyLabels, historyUndoSteps } from "./menu-controls/history-model.ts";
+export { MENU_ONLY_ICON } from "./menu-controls/menu-only-icons.ts";
+
 /** Dropdowns whose items the trial renders flush-left with no icon column (TASK 51). */
 const TEXT_ONLY_ICONS_MENUS = new Set([
   "breaks",
   "whatIfAnalysis",
   "viewportFreezePanes",
-]);
-
-const submenuWidths: Record<string, number> = {
-  highlightCellsRules: 169.06,
-  topBottomRules: 160.38,
-  dataBar: 126,
-  colorScalesList: 170,
-  iconSetList: 230,
-  clearRules: 202.06,
-};
-/** Submenu parents the trial renders as tall rows with a big (32px) left icon (TASK 55:
- *  the five category rows of the Conditional Formatting menu). */
-const LARGE_ICON_SUBMENU_ITEMS = new Set([
-  "highlightCellsRules",
-  "topBottomRules",
-  "dataBar",
-  "colorScalesList",
-  "iconSetList",
-  "cellType",
-  "cellDropdowns",
 ]);
 
 const mk = (key: string): string => `\${res.ribbon.menus.${key}}`;
@@ -147,79 +132,6 @@ export function RibbonMenu(): React.ReactElement | null {
         <MenuPopup key={m.nonce} menu={m} />
       ))}
     </>
-  );
-}
-
-export const HISTORY_LABELS: Record<string, string> = {
-  'Designer.setFontWeight': 'Bold',
-  'Designer.setFontStyle': 'Italic',
-  'Designer.setUnderline': 'Underline',
-  'Designer.mergeCenter': 'Merge Cells',
-  'Designer.setFormatter': 'Format Cells',
-  // TASK 157 item 8 (`.probe/t157/k87-undo-index.mjs`, 19.2.5 trial): the trial's list rows carry
-  // ONE label for the whole Number group — Increase/Decrease Decimal rows read "Format Cells".
-  'Designer.increaseDecimal': 'Format Cells',
-  'Designer.decreaseDecimal': 'Format Cells',
-  'Designer.setBorder': 'Borders',
-  'Designer.setWordWrap': 'Wrap Text',
-  'Designer.setHAlign': 'Alignment',
-  'Designer.setIndent': 'Increase Indent',
-  'Designer.formatAsTable': 'Format as Table',
-  'Designer.addAndSetStyleByName': 'Cell Styles',
-  tableToRange: 'Convert to Range',
-  'gc.spread.contextMenu.insertRows': 'Insert Sheet Rows',
-  'gc.spread.contextMenu.deleteRows': 'Delete Sheet Rows',
-  'gc.spread.contextMenu.insertColumns': 'Insert Sheet Columns',
-  'gc.spread.contextMenu.deleteColumns': 'Delete Sheet Columns',
-  'Designer.hideRows': 'Hide Rows',
-  editCell: 'Edit Cell',
-};
-
-/**
- * TASK 157 item 8 (`.probe/t157/k98-undo-final.mjs`, `k99-undo-distinct.mjs`, clicks dispatched on
- * the trial's row elements): the Undo/Redo list shows one row PER stack entry — newest entry on
- * top — labelled with the trial's own caption for that command (the whole Number group reads
- * "Format Cells"), and clicking the row at display depth d walks `d + 1` undo steps.
- */
-export function historyLabels(entries: { cmd: string }[]): string[] {
-  return entries.map((entry) => HISTORY_LABELS[entry.cmd] ?? entry.cmd);
-}
-export function historyUndoSteps(entries: unknown[], entryIndex: number): number {
-  return entries.length - entryIndex; // display depth d = length-1-index -> d+1 steps
-}
-
-function HistoryListMenu({ menu }: { menu: RibbonMenuState }): React.ReactElement {
-  const d = useDesigner();
-  const undo = menu.command === "undoList";
-  const entries = (undo ? d.getWorkbook().undoManager().getUndoStack() : d.getWorkbook().undoManager().getRedoStack()) as { cmd: string }[];
-  const manager = d.getWorkbook().undoManager();
-  /* Trial order + semantics (`.probe/t157/k98-undo-final.mjs`, `k99-undo-distinct.mjs`, clicks
-   * dispatched straight on the row element, 19.2.5 trial): the newest entry is the TOP row and a
-   * row shows ITS OWN command's label (the Number group — Percent/Comma/Increase/Decrease — all
-   * read "Format Cells"); clicking the row at display depth d walks exactly `d + 1` undo steps
-   * (top row: 1, bottom/oldest row: the whole stack). */
-  const labelOf = (entry: { cmd: string }): string => HISTORY_LABELS[entry.cmd] ?? entry.cmd;
-  const rows = entries.map((entry, index) => ({ entry, index, depth: historyUndoSteps(entries, index) - 1 })).reverse();
-  return (
-    <div className="gc-designer-ribbon-menu gc-designer-ribbon-menu-list" style={{ width: 102 }}>
-      {rows.map(({ entry, depth }) => (
-        <div
-          key={`${depth}:${entry.cmd}`}
-          className="gc-list-control-item gc-designer-list-content-item-focusable gc-designer-undo-list-item"
-          role="menuitem"
-          style={{ width: 92, height: 28, padding: "2px 5px", boxSizing: "border-box" }}
-          aria-label={labelOf(entry)}
-          onClick={() => {
-            const steps = depth + 1;
-            for (let i = 0; i < steps; i++) if (undo) manager.undo(); else manager.redo();
-            d.openMenu = null;
-            d.invalidate();
-          }}
-        >
-          <div className="gc-list-control-item-text">{labelOf(entry)}</div>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -293,8 +205,10 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   if (menu.command === "undoList" || menu.command === "redoList")
     return (
       <div
-        className="gc-designer-ribbon-menu-host"
-        style={{ position: "absolute", left, top, zIndex: 30, width: 92 }}
+        ref={hostRef}
+        className="gc-designer-ribbon-dropdown gc-designer-ribbon-menu-host"
+        style={{ position: "absolute", left, top, zIndex: 10000, width: "max-content",
+          maxWidth: hostRect.width > 12 ? hostRect.width - 12 : undefined }}
       >
         <HistoryListMenu menu={menu} />
       </div>
@@ -349,6 +263,10 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   const isColor = command?.type === "colorPicker";
   const isCombo =
     command?.type === "comboBox" || command?.type === "editableSelect";
+  // Native Ant Design command lists grow with their captions and consumer font size.
+  const isCommandList = !isColor && !isCombo && !isGroupMenu && !gallery && !isGallery
+    && !["namedCellTemplates", "dataBar", "colorScalesList", "iconSetList", "pasteAll",
+      "shapeStylesMore", "margins", "paperSize"].includes(menu.command);
   // Combo popups match the trial: as wide as the combo box itself (TASK 51: fitPageWidth 83.36px).
   // The trial also allows a few narrow non-combo popups below the 120px CSS floor.
   const narrowWidths: Record<string, number> = {
@@ -375,15 +293,15 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   return (
     <div
       ref={hostRef}
-      className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "cellEditors" ? " gc-designer-cell-editors-menu" : ""}${menu.command === "mergeCenter" ? " gc-designer-merge-menu" : ""}${menu.command === "border" ? " sd-border-menu" : ""}${menu.command === "orientation" ? " sd-orientation-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${menu.command === "margins" ? " gc-designer-ribbon-margins" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
+      className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${menu.command === "margins" ? " gc-designer-ribbon-margins" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
       // TASK 113: the trial clamps the Format Table gallery to the space left under the
       // ribbon (see `galleryMaxHeightFor`) and scrolls inside when clamped. The fixed 512 px
       // cap from TASK 111 was a regression against the 0.5 % gate at 800 px height.
       style={{
         left,
         top,
-        minWidth: explicitWidth && !isGallery ? explicitWidth : undefined,
-        maxWidth: isGallery
+        minWidth: explicitWidth && !isGallery && !isCommandList ? explicitWidth : undefined,
+        maxWidth: isCommandList && availableWidth > 0 ? availableWidth : isGallery
           ? menu.command === "cellStyles"
             ? 644
             : 520
@@ -394,7 +312,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
             : "none"
           : (insertGalleryMaxHeight ?? galleryHeight),
         overflowY: menu.command === "formatTable2" || insertGalleryMaxHeight ? "auto" : undefined,
-        width: isGallery
+        width: isCommandList ? "max-content" : isGallery
           ? menu.command === "cellStyles"
             ? 644
             : 520
@@ -814,65 +732,6 @@ function FunctionGalleryList({
   );
 }
 
-const functionCategoryCommands = new Set([
-  "formulaFinancial",
-  "logicalFormula",
-  "formulaText",
-  "formulaDateTime",
-  "formulaLookupReference",
-  "formulaMathTrig",
-]);
-function ListDropdownMenu({
-  command,
-}: {
-  command: string;
-}): React.ReactElement {
-  const d = useDesigner();
-  const item = commandOf(d, command);
-  const state = d.getCommandState(command);
-  const list = item?.dropdownList ?? [];
-  return (
-    <div className="gc-designer-ribbon-menu-list" role="menu">
-      {list.map((entry, index) => {
-        const value = String(entry.value ?? entry.text ?? "");
-        const selected = String(state.value ?? "") === value;
-        return (
-          <div
-            key={index}
-            className={`gc-designer-ribbon-list-item-container gc-designer-combo-icon-item gc-designer-list-content-item-focusable${selected ? " gc-designer-ribbon-list-item-selected" : ""}`}
-            role="menuitem"
-            aria-label={resource(d, String(entry.text ?? value))}
-            onClick={() => {
-              d.openMenu = null;
-              if (functionCategoryCommands.has(command))
-                d.insertFunctionText(value);
-              else if (command === "moreFunctions") d.showInsertFunction();
-              else
-                d.executeCommand(command, command, entry.value ?? entry.text);
-              d.invalidate();
-            }}
-          >
-            <div className="gc-designer-ribbon-list-item-left">
-              <div
-                className={`gc-designer-ribbon-icon ${entry.iconClass ?? ""}`}
-              >
-                {entry.iconClass ? (
-                  <DesignerIcon className={entry.iconClass} />
-                ) : null}
-              </div>
-            </div>
-            <div className="gc-designer-ribbon-list-item-center">
-              <div className="gc-designer-ribbon-text">
-                {resource(d, String(entry.text ?? value))}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Dropdown opened by the Shape Styles spinner: the full quick-style row (TASK 55). */
 function ShapeStylesMoreMenu(): React.ReactElement {
   return (
@@ -895,11 +754,7 @@ function EditingMenu(): React.ReactElement {
     "editingFind",
   ];
   return (
-    <div className="gc-designer-ribbon-menu-list">
-      {items.map((name) => (
-        <MenuItem key={name} node={name} level={0} />
-      ))}
-    </div>
+    <RibbonCommandMenu nodes={items} renderGallery={renderMenuGallery} />
   );
 }
 
@@ -1393,249 +1248,27 @@ export function pruneAddChartElementMenu(
   return mapChildren(node as ICommandGroup);
 }
 
-function MenuList({
-  node,
-  command,
-  level,
-  textOnly = false,
-}: {
+function MenuList({ node, command, textOnly = false }: {
   node?: ICommandGroup | string;
   command?: ICommand;
   level: number;
   textOnly?: boolean;
 }): React.ReactElement {
-  const items =
-    typeof node === "object" && node
-      ? [...(node.children ?? []), ...(node.commands ?? [])]
-      : (command?.subCommands ?? []);
-  if (items.length) {
-    return (
-      <div
-        className={`gc-designer-ribbon-menu-list${textOnly ? " sd-no-icons" : ""}`}
-      >
-        {items.map((child, index) => (
-          <MenuItem key={`${level}-${index}`} node={child} level={level} />
-        ))}
-      </div>
-    );
-  }
-  return <div className="gc-designer-ribbon-menu-list" />;
+  const nodes = typeof node === "object"
+    ? [...(node.children ?? []), ...(node.commands ?? [])]
+    : command?.subCommands ?? [];
+  return <RibbonCommandMenu nodes={nodes} textOnly={textOnly} renderGallery={renderMenuGallery} />;
 }
 
-/* TASK 153: glyphs that belong ONLY to the dropdown rows (measured on the trial's Home-tab
- * dropdowns), not to any ribbon button — keyed by command name. */
-export const MENU_ONLY_ICON: Record<string, string> = {
-  clearAll: "ribbon-button-clear-all-menu",
-  clearFormat: "ribbon-button-clear-format-menu",
-  customSortEditing: "ribbon-button-custom-sort-menu",
-  find: "ribbon-button-find-menu",
-  replace: "ribbon-button-find-menu",
-  goto: "ribbon-button-goto-menu",
-  angleCounterclockwise: "ribbon-button-angle-ccw-menu",
-  angleClockwise: "ribbon-button-angle-cw-menu",
-  verticalText: "ribbon-button-vertical-text-menu",
-  rotateTextUp: "ribbon-button-rotate-text-up-menu",
-  rotateTextDown: "ribbon-button-rotate-text-down-menu",
-  formatCellAlignment: "ribbon-button-format-cell-alignment-menu",
-  // Cell Editors ▸ Cell Type / Cell Dropdowns rows (the trial paints a glyph on each row).
-  ribbonButtonButtonCellType: "menu-celltype-button",
-  checkboxCellType: "menu-celltype-checkbox",
-  comboBoxCellType: "menu-celltype-combobox",
-  fileUploadCellType: "menu-celltype-fileupload",
-  hyperlinkCellType: "menu-celltype-hyperlink",
-  rangeTemplateCellType: "menu-celltype-rangetemplate",
-  dataObjectCellType: "menu-celltype-dataobject",
-  diagonalCellType: "menu-celltype-diagonal",
-  checkboxListCellType: "menu-celltype-checkboxlist",
-  radioListCellType: "menu-celltype-radiolist",
-  buttonListCellType: "menu-celltype-buttonlist",
-  clearCellType: "menu-celltype-clear",
-  calculatorCellType: "menu-celldropdown-calculator",
-  colorPickerCellType: "menu-celldropdown-colorpicker",
-  dateTimePickerCellType: "menu-celldropdown-datetimepicker",
-  listCellType: "menu-celldropdown-list",
-  monthPickerCellType: "menu-celldropdown-monthpicker",
-  sliderCellType: "menu-celldropdown-slider",
-  timePickerCellType: "menu-celldropdown-timepicker",
-  workflowList: "menu-celldropdown-workflowlist",
-  multiColumnPicker: "menu-celldropdown-multicolumn",
-  clearCellDropdown: "menu-celldropdown-clear",
-};
-
-function MenuItem({
-  node,
-  level,
-}: {
-  node: ICommandGroup | string;
-  level: number;
-}): React.ReactElement | null {
-  const d = useDesigner();
-  const [openSub, setOpenSub] = useState(false);
-  if (typeof node === "object" && node.type === "separator")
-    return <div className="gc-designer-ribbon-separator-horizontal" />;
-  if (typeof node === "string" && node === "separator")
-    return <div className="gc-designer-ribbon-separator-horizontal" />;
-  const name =
-    typeof node === "string"
-      ? node
-      : typeof node.command === "string"
-        ? node.command
-        : undefined;
-  if (
-    typeof node === "object" &&
-    node.command &&
-    typeof node.command === "object"
-  ) {
-    const title = resource(
-      d,
-      node.command.title ?? node.command.commandName ?? "",
-    );
-    return <div className="gc-designer-ribbon-menu-group-title">{title}</div>;
-  }
-  if (typeof node === "object" && !name && (node.children || node.commands)) {
-    return (
-      <>
-        {(
-          (node.children ?? node.commands ?? []) as (ICommandGroup | string)[]
-        ).map((c, i) => (
-          <MenuItem key={i} node={c} level={level} />
-        ))}
-      </>
-    );
-  }
-  if (!name) return null;
-  const command = commandOf(d, name);
-  const state = d.getCommandState(name);
-  if (state.visible === false) return null;
-  const title = commandTitle(d, command, name);
-  const text =
-    command?.text && !command.text.startsWith("=")
-      ? commandText(d, command) || commandTitle(d, command, name)
-      : commandTitle(d, command, name);
-  // Radio-style rows (Calculation Options): the trial shows a green check only on the selected one.
-  const isRadioRow =
-    name === "calculationOptionAutomatic" ||
-    name === "calculationOptionPartial" ||
-    name === "calculationOptionManual";
-  const iconClass = isRadioRow
-    ? state.checked
-      ? "context-check-green"
-      : undefined
-    : MENU_ONLY_ICON[name] ?? command?.iconClass;
-  const children =
-    typeof node === "object"
-      ? (node.children ?? node.commands)
-      : (command?.subCommands as never);
-  const isColorItem = command?.type === "colorPicker";
-  const hasChildren =
-    (!!children && (children as never[]).length > 0) || isColorItem;
-  /* TASK 116 (measured on the trial's Insert ▸ Table / PivotTable flyouts): the row is a split
-   * control — icon+label half RUNS the command, the small triangle is decoration (sub-menu
-   * trigger only when the command actually has children). `dropdownArrow` marks those rows that
-   * show the trial's triangle without owning a submenu (insertTableFromDataTable,
-   * insertPivotTableFromDataTable): clicking them must execute the command. */
-  const isSub = hasChildren || command?.dropdownArrow === true;
-  // Trial (TASK 55): every item that opens a submenu shows the right-pointing arrow,
-  // including "Clear Rules". Tall rows (and the 32px icon column) are only used by the
-  // category entries of the Conditional Formatting menu.
-  const largeSub = isSub && LARGE_ICON_SUBMENU_ITEMS.has(name);
-  const disabled = state.enabled === false;
-  // TASK 55 pass 2: a submenu that would overflow the viewport opens to the LEFT of its row
-  // instead (the trial keeps every flyout fully visible on screen).
-  const flipSubmenuIntoView = (el: HTMLDivElement | null): void => {
-    if (!el) return;
-    const box = el.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    if (box.right > vw - 2)
-      el.style.left = `calc(100% + 1px - ${Math.ceil(box.right - vw + 6)}px)`;
-  };
-  return (
-    <div
-      className={`gc-designer-ribbon-list-item-container${largeSub ? " gc-designer-ribbon-list-item-large" : ""}${name === "orientationPortrait" || name === "orientationLandscape" ? " sd-orientation-item" : ""} gc-designer-list-content-item-focusable${state.checked ? " gc-designer-ribbon-list-item-selected" : ""}${disabled ? " gc-designer-ribbon-list-item-disabled" : ""}`}
-      role="menuitem"
-      title={title}
-      aria-label={title}
-      data-command={`menu.${name}`}
-      onMouseEnter={() => {
-        if (hasChildren) setOpenSub(true);
-      }}
-      onMouseLeave={() => {
-        if (hasChildren) setOpenSub(false);
-      }}
-      onClick={(event) => {
-        event.stopPropagation();
-        if (disabled) return;
-        if (hasChildren) {
-          setOpenSub(!openSub);
-          return;
-        }
-        if (name === "formatTableListContent") {
-          d.openMenu = { ...d.openMenu!, command: "formatTable2" };
-          d.invalidate();
-          return;
-        }
-        if (name === "cellStylesListContent") {
-          d.openMenu = { ...d.openMenu!, command: "cellStyles" };
-          d.invalidate();
-          return;
-        }
-        d.executeCommand(name, name);
-        d.openMenu = null;
-        d.invalidate();
-      }}
-    >
-      <div className="gc-designer-ribbon-list-item-left">
-        <div className={`gc-designer-ribbon-icon ${iconClass ?? ""}`}>
-          {iconClass ? (
-            <DesignerIcon className={iconClass} size={largeSub ? 24 : 16} />
-          ) : (
-            <span className="gc-designer-menu-spacer" />
-          )}
-        </div>
-      </div>
-      <div className="gc-designer-ribbon-list-item-center">
-        <div className="gc-designer-ribbon-text">{text}</div>
-      </div>
-      {isSub && <div className="gc-designer-ribbon-list-item-arrow" />}
-      {isSub &&
-        openSub &&
-        !isColorItem &&
-        children &&
-        (children as never[]).length > 0 && (
-          <div
-            className={`gc-designer-ribbon-dropdown gc-designer-submenu${name === "clearRules" ? " sd-clear-sub" : ""}`}
-            ref={flipSubmenuIntoView}
-            style={{
-              left: "calc(100% + 1px)",
-              top: 0,
-              ...(submenuWidths[name]
-                ? { width: submenuWidths[name], maxWidth: submenuWidths[name] }
-                : {}),
-            }}
-            role="menu"
-          >
-            {["dataBar", "colorScalesList", "iconSetList"].includes(name) ? (
-              <ConditionalFormattingFlyout command={name} />
-            ) : (
-              (children as (ICommandGroup | string)[]).map((c, i) => (
-                <MenuItem key={i} node={c} level={level + 1} />
-              ))
-            )}
-          </div>
-        )}
-      {isColorItem && openSub && (
-        <div
-          className="gc-designer-ribbon-dropdown gc-designer-submenu"
-          style={{ left: "calc(100% + 1px)", top: -4 }}
-          role="menu"
-        >
-          <ColorMenu command={name} />
-        </div>
-      )}
-    </div>
-  );
+function MenuItem({ node }: { node: ICommandGroup | string; level: number }): React.ReactElement {
+  return <RibbonCommandMenu nodes={[node]} renderGallery={renderMenuGallery} />;
 }
 
+function renderMenuGallery(name: string): React.ReactNode {
+  if (["dataBar", "colorScalesList", "iconSetList"].includes(name))
+    return <ConditionalFormattingFlyout command={name} />;
+  return null;
+}
 
 const tableThemes = Array.from({ length: 60 }, (_, index) =>
   index < 21

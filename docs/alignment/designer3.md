@@ -161,9 +161,21 @@ Migrare tutti i trigger dropdown/split (grandi, orizzontali, overflow), thumbnai
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4285, ribbon/menus.tsx 3205, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: corpi dei menu ribbon (MenuList/MenuItem e relativi sottomenus); restano shell e altre gallery/menu.
 
+### Tranche 15 — ribbon: liste comandi, sottomenus e cronologia [x] (2026-12-04)
+
+Migrare i corpi generici MenuList/MenuItem (inclusi Editing, Add Chart Element, menu configurabili e righe riusate dalle gallery), le liste dropdownList e Undo/Redo a Menu Ant Design, conservando id, nomi, icone, visibilità, enablement, checked, comando/payload, hover/click e navigazione. I flyout misti (palette colore e preview Conditional Formatting) mantengono la shell ancorata del ribbon; il corpo delle gallery specializzate, Shape Size, Paste e Functions restano per tranche dedicate. Baseline 142 file / 1190 test. Nessuna modifica API/config; CSS condivisi con le gallery residue conservati, CSS esclusivo da rimuovere. I tre CSS pubblicabili sono già rigenerati all'avvio e saranno riportati alla baseline dopo verifica.
+
+
+**Esito:** migrati MenuList/MenuItem (Editing, Add Chart Element, menu configurabili e riuso delle righe nei menu misti), dropdownList e Undo/Redo a Menu Ant Design. Conservati testi risorsa, icone, separatori e titoli, visibilità/enablement/checked, id, dispatch, payload e ordine/profondità delle cronologie. I sottomenus sono Menu Ant Design dentro la superficie ancorata comune (anche ColorMenu e CF): hover/click e coordinatore di dismiss preservati, entrata/ritorno con frecce e focus. Le liste si dimensionano in base ai testi e al tema entro l'host. Il pointerdown sulle voci di cronologia resta all'interno del popup e non lo chiude prima del dispatch. Nessun cambiamento API/config. `menus.tsx` da 3205 a 2838 righe, otto moduli interni da 34–85 righe; rimossi 67 righi netti di CSS esclusivo, lasciando le regole dei menu/gallery ancora legacy.
+
+- Verifiche mirate: 4 file / 72 test esistenti verdi, incluse palette annidata, icone, pruning Chart e storia; 5/5 nuove prove al primo giro, poi aggiunta una verifica del modello (gruppi, heading e children). Primo typecheck 2 per il narrowing di `ICommandGroup.command`; corretto con controllo esplicito del tipo senza cast. Suite completa: 143 file / 1196 test passati (prima 142 / 1190, +6). Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (131,58 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4218, ribbon/menus.tsx 2838, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: gallery Paste, Function lists/More Functions oppure Shape Size/preset Page Setup; restano gallery Table/Cell Styles/Conditional Formatting/Named Templates e shell ribbon.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; restano shell, corpi dei menu e altre gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; restano shell, Functions, Shape Size, Paste e altre gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu
