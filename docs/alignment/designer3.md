@@ -586,9 +586,9 @@ Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, ecceden
 | Designer lib/app-helpers.ts | 332 | da fare |
 | Designer lib/sparkline-dialog-specs.ts | 201 | da fare |
 | Designer lib/sheet-area.tsx | 112 | da fare |
-| Designer lib/resources.ts | 3638 | eccezione motivata (dati) |
+| Designer lib/resources.ts | 3640 | eccezione motivata (dati) |
 | Designer lib/names-generated.ts | 1464 | eccezione motivata (dati) |
-| resources-it lib/resources.ts | 3397 | eccezione motivata (stringhe) |
+| resources-it lib/resources.ts | 3399 | eccezione motivata (stringhe) |
 
 App (85), store (30), theme-default (25) e il codice dei due pacchetti risorse (max 28) sono già sotto soglia; restano da revisionare per STD-09. Le eccezioni dati sono vincolate dalla risposta 17:15 e B7.
 
@@ -602,3 +602,13 @@ Suddividere `icons.tsx` (3142 righe) per famiglie di icone e responsabilità: pr
 - Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 221,75 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,39 s); `git diff --check` 0. CSS pubblicabili invariati. Nessun server avviato.
 - 62 file di codice (1 modificato, 61 nuovi); max dei nuovi file: `icons/view.tsx` e `icons/tab-pieces.tsx` 95, `icons/page-layout.tsx` 94, `icons/insert-objects.tsx` 88. Maggiori file assegnati rimasti (wc -l): Designer resources.ts 3638 (dati), resources-it resources.ts 3397 (dati), styles.css 2527 (condiviso), designer.ts 1816, names-generated.ts 1464 (dati), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504.
 - STD-07 terza fase resta [~]: prossima tranche `designer.ts` (classe, logica estratta e deleghe; API invariata). Le restanti radici e i due pacchetti risorse sono da trattare secondo inventario; STD-09 non avviato in questa terza fase.
+
+### Fix gate — STD-07, risorse della barra della formula [x] (2026-12-04)
+
+Prima della tranche successiva correggere il gate dopo `be2bc49`: resources-it, TASK 122 "every literal helper key resolves in the Italian tree", 1 fallito / 124 passati. Causa: `formula-bar-actions.tsx` (introdotto in STD-04, commit `e9838f9`, non modificato dal refactor icone) richiede `panels.cancelEdit` e `panels.commitEdit`, assenti in entrambi i cataloghi. Aggiungere solo le due chiavi EN/IT, con gli stessi fallback inglesi esistenti e traduzione italiana; nessuna modifica al test, al renderer o al gate. Il refactor icone resta invariato. Questa correzione è la sola tranche della sessione.
+
+**Esito:** ripristinata la completezza dei cataloghi con quattro sole righe di dati (due EN, due IT). I nomi accessibili inglesi rimangono identici ai fallback; quelli italiani sono ora localizzati. Nessun cambio ai comandi o al contratto delle funzioni, nessuna modifica dei test/gate e nessun rollback del catalogo icone. Effetto consumer annotato nel changelog di traccia.
+
+- TASK 122 mirato: 112/112 passati. Gate completi, consecutivi: `npm run build -w @opensheets/<ws>`, `npm run typecheck -w @opensheets/<ws>`, `npm test -w @opensheets/<ws> -- --maxWorkers=4` tutti exit 0 per Designer (200 file / 1442 test, invariati; 219,30 s), resources-it (3 file / 125 test, prima 124 passati + 1 fallito; 8,02 s), resources-en (1 file / 2 test, invariati; 7,66 s). `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 8,53 s); `git diff --check` 0. Warning bundler e canvas jsdom non bloccanti; CSS pubblicabili invariati, nessun server avviato.
+- File maggiori (wc -l): Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), designer.ts 1816, names-generated.ts 1464 (dati), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504. Inventario aggiornato; nessuna nuova eccedenza di codice.
+- STD-07 terza fase resta [~]; gate della tranche 1 corretto. Prossima sessione: `designer.ts`; STD-09 terza fase ancora da fare.
