@@ -14,6 +14,34 @@ Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use
 Ant Design (^6.7.2), dayjs (^1.11.23), and the Designer package.
 Drop-in alias: `{ "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0" }`.
 
+## Programmatic access (functional component)
+
+The JSX and existing props (including `designerInitialized`) are unchanged.
+Instead of constructing `new Designer(props)` or keeping a ref to the React wrapper
+class, use the initializer or the new provider and hook:
+
+```tsx
+import { Designer, DesignerProvider, useDesigner } from '@opensheets/spread-sheets-designer-react';
+
+function DesignerConsumer() {
+  const designer = useDesigner();
+  return <span>{designer ? 'Designer ready' : 'Initializing…'}</span>;
+}
+
+export function DesignerScreen() {
+  return (
+    <DesignerProvider>
+      <Designer />
+      <DesignerConsumer />
+    </DesignerProvider>
+  );
+}
+```
+
+One host per provider. The hook (and exported `DesignerContext`) exposes the live
+Designer or null before initialization/after unmount. The hook throws outside a
+provider; a standalone `<Designer />` still works.
+
 ## Script tags (no bundler)
 
 Use React and ReactDOM 18.3.1 for the UMD paths below; React 19 no longer ships these UMD files.

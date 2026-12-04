@@ -27,8 +27,12 @@ it('uses one default sheet and has declarative marker components', () => {
   act(() => root.render(<SpreadSheets workbookInitialized={value => { workbook = value; }} />));
   expect(workbook!.sheets).toHaveLength(1);
   act(() => root.unmount());
-  expect(new Worksheet({}).render()).toBeNull();
-  expect(new Column({}).render()).toBeNull();
+  const markerRoot = createRoot(host);
+  act(() => markerRoot.render(<Worksheet />));
+  expect(host.childNodes.length).toBe(0);
+  act(() => markerRoot.render(<Column />));
+  expect(host.childNodes.length).toBe(0);
+  act(() => markerRoot.unmount());
 });
 
 it('fills its parent with the host element, the way the official wrapper does, unless hostStyle overrides it', () => {
