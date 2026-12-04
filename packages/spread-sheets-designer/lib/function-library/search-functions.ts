@@ -8,23 +8,28 @@ import { allFunctions } from './all-functions.ts';
  * containing it, then the ones whose description mentions it.
  */
 export function searchFunctions(search: string): string[] {
-  const needle = String(search ?? '').trim().toLowerCase();
-  if (!needle) return [...allFunctions];
+  const query = String(search ?? '').trim().toLowerCase();
+  if (!query) return [...allFunctions];
   const language = activeCalcLanguage();
-  const prefix: string[] = [];
-  const inside: string[] = [];
-  const described: string[] = [];
+  const prefixMatches: string[] = [];
+  const substringMatches: string[] = [];
+  const descriptionMatches: string[] = [];
   for (const name of allFunctions) {
-    const lower = name.toLowerCase();
-    const localized = language ? (language.englishToFunction(name) ?? name).toLowerCase() : lower;
-    if (lower.startsWith(needle) || localized.startsWith(needle)) prefix.push(name);
-    else if (lower.includes(needle) || localized.includes(needle)) inside.push(name);
-    else if ((functionCatalog[name]?.description ?? '').toLowerCase().includes(needle)) described.push(name);
+    const canonicalName = name.toLowerCase();
+    const localized = language ? (language.englishToFunction(name) ?? name).toLowerCase() : canonicalName;
+    if (canonicalName.startsWith(query) || localized.startsWith(query)) prefixMatches.push(name);
+    else if (canonicalName.includes(query) || localized.includes(query)) substringMatches.push(name);
+    else if ((functionCatalog[name]?.description ?? '').toLowerCase().includes(query)) descriptionMatches.push(name);
   }
   // TASK 108 (Italian probe): each group is ordered by the VISIBLE name — in Italian
   // `MEDIA` precedes `MEDIA.DEV` although the catalogue order (canonical English) puts
   // AVEDEV first; alphabetical English order (the trial's `average` probe) is unchanged.
   const display = (name: string): string => (language ? (language.englishToFunction(name) ?? name) : name).toLowerCase();
-  for (const group of [prefix, inside, described]) group.sort((a, b) => (display(a) < display(b) ? -1 : display(a) > display(b) ? 1 : 0));
-  return [...prefix, ...inside, ...described];
+  for (const group of [prefixMatches, substringMatches, descriptionMatches]) {
+    group.sort((left, right) => {
+      if (display(left) < display(right)) return -1;
+      return display(left) > display(right) ? 1 : 0;
+    });
+  }
+  return [...prefixMatches, ...substringMatches, ...descriptionMatches];
 }

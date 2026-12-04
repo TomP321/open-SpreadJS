@@ -1,6 +1,6 @@
 import type { Worksheet } from '../core-internals.ts';
 import { internals, recordView } from '../core-internals.ts';
-import type { SettingsOwner, SettingValue } from './types.ts';
+import type { SettingsOwner, SettingValue, WorksheetSettingOptions } from './types.ts';
 import { numeric } from './option-values.ts';
 import { getWorksheetSetting } from './worksheet-get.ts';
 import { setWorksheetSetting } from './worksheet-set.ts';
@@ -11,10 +11,10 @@ import { setWorksheetSetting } from './worksheet-set.ts';
  * setters; the trial documents stick-to-edge as `true` by default.
  */
 export function worksheetSettingsOwner(sheet: Worksheet): SettingsOwner {
-  const options = recordView(sheet.options ?? {});
+  const options: WorksheetSettingOptions = recordView(sheet.options ?? {});
   const defaults = recordView(sheet.defaults ?? {});
   // `options.gridline` is a live object in the core, so read and write it in place.
-  const gridline = (): Record<string, unknown> => (options.gridline ?? {}) as Record<string, unknown>;
+  const gridline = (): Record<string, unknown> => recordView(options.gridline ?? {});
   // The dialog shows the index of the first scrolling cell relative to the
   // frozen band, which is the second argument of the public frozen setters.
   // The reference exposes no getter for the frozen anchor (it is the second
@@ -32,13 +32,13 @@ export function worksheetSettingsOwner(sheet: Worksheet): SettingsOwner {
     return stored?.[axis === 'column' ? 'frozenTrailingColumnStickToEdge' : 'frozenTrailingRowStickToEdge'] !== false;
   };
   // Internal (non-contract) view used for `settings` and `tabColor` reads/writes.
-  const si = internals(sheet);
+  const sheetInternals = internals(sheet);
   return {
     get(key: string): SettingValue {
-      return getWorksheetSetting(key, sheet, options, defaults, gridline, anchor, stick, si);
+      return getWorksheetSetting(key, sheet, options, defaults, gridline, anchor, stick, sheetInternals);
     },
     set(key: string, value: SettingValue): void {
-      setWorksheetSetting(key, value, sheet, options, defaults, gridline, si);
+      setWorksheetSetting(key, value, sheet, options, defaults, gridline, sheetInternals);
     },
   };
 }

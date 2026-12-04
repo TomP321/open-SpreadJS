@@ -1,6 +1,6 @@
 import { functionCatalog } from '@mescius/spread-sheets/dist/gc.spread.sheets.internals.js';
 import type { LanguagePackage } from '@mescius/spread-sheets/dist/gc.spread.sheets.internals.js';
-import { designerCore } from '../core-internals.ts';
+import { designerCore, recordView } from '../core-internals.ts';
 import { getPath, getResources } from '../resolve.ts';
 
 /* ---------------------------------------------------------------------------
@@ -19,6 +19,7 @@ interface LanguagePackagesAccess {
 }
 
 function languagePackagesAccess(): LanguagePackagesAccess | undefined {
+  // The paired core exposes these internal language-package hooks outside its public contract.
   const calcEngine = designerCore()?.Spread?.CalcEngine as { LanguagePackages?: LanguagePackagesAccess } | undefined;
   return calcEngine?.LanguagePackages;
 }
@@ -48,15 +49,15 @@ export function syncCalcLanguageDescriptions(language: LanguagePackage): void {
   syncedDescriptions.set(language, subtree);
   const dotted = new Map<string, string>();
   for (const key of Object.keys(functionCatalog)) {
-    const under = key.replace(/\./g, '_');
-    if (under !== key) dotted.set(under, key);
+    const resourceKey = key.replace(/\./g, '_');
+    if (resourceKey !== key) dotted.set(resourceKey, key);
   }
-  const map: Record<string, string> = {};
-  for (const [key, text] of Object.entries(subtree as Record<string, unknown>)) {
+  const descriptions: Record<string, string> = {};
+  for (const [key, text] of Object.entries(recordView(subtree))) {
     if (typeof text !== 'string' || text === '') continue;
-    map[dotted.get(key) ?? key] = text;
+    descriptions[dotted.get(key) ?? key] = text;
   }
-  languagePackagesAccess()?._addDescriptions?.(language.languageName, map);
+  languagePackagesAccess()?._addDescriptions?.(language.languageName, descriptions);
 }
 
 /** Eager entry point used at Designer startup (no-op while no package is active). */

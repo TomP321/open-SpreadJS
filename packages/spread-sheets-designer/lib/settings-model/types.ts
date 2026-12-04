@@ -1,4 +1,13 @@
+import type { Worksheet } from '../core-internals.ts';
+
 export type SettingValue = boolean | number | string;
+
+/** Known option members used by the worksheet settings adapters, alongside dynamic keys. */
+export interface WorksheetSettingOptions extends Record<string, unknown> {
+  addColumnButtonOption?: Worksheet['options']['addColumnButtonOption'];
+  addRowButtonOption?: Worksheet['options']['addRowButtonOption'];
+  gridline?: Worksheet['options']['gridline'];
+}
 
 export interface SettingOption { text: string; value: SettingValue }
 

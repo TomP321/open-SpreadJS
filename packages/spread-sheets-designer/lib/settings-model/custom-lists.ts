@@ -10,8 +10,11 @@ export const BUILT_IN_CUSTOM_LISTS: string[][] = [
 
 /** The workbook's own lists (`options.customList`); the four built-ins are implicit. */
 export function userCustomLists(workbook: Workbook): string[][] {
-  const stored = workbook?.options?.customList;
-  return Array.isArray(stored) ? stored.filter((items: unknown) => Array.isArray(items) && items.length > 0).map((items: unknown[]) => items.map(String)) : [];
+  const stored: unknown = workbook?.options?.customList;
+  if (!Array.isArray(stored)) return [];
+  return stored
+    .filter((items: unknown): items is unknown[] => Array.isArray(items) && items.length > 0)
+    .map((items) => items.map(String));
 }
 
 /** Gallery caption of a list: the trial joins the entries with commas. */

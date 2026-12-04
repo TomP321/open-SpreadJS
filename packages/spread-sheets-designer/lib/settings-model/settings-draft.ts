@@ -10,16 +10,16 @@ export function settingFields(tabs: SettingTab[]): SettingField[] {
       }
     };
     walk(tab.rows);
-    for (const sub of tab.subTabs ?? []) walk(sub.rows);
+    for (const subTab of tab.subTabs ?? []) walk(subTab.rows);
   }
   return fields;
 }
 
 /** Snapshot of every editable value of a dialog. */
 export function readSettings(owner: SettingsOwner, tabs: SettingTab[]): Record<string, SettingValue> {
-  const data: Record<string, SettingValue> = {};
-  for (const field of settingFields(tabs)) if (field.kind !== 'button') data[field.key] = owner.get(field.key);
-  return data;
+  const draft: Record<string, SettingValue> = {};
+  for (const field of settingFields(tabs)) if (field.kind !== 'button') draft[field.key] = owner.get(field.key);
+  return draft;
 }
 
 /** Writes back only what the user changed. */

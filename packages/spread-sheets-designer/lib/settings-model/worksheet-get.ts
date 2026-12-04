@@ -1,16 +1,16 @@
 import type { Worksheet, SheetInternals } from '../core-internals.ts';
-import type { SettingValue } from './types.ts';
+import type { SettingValue, WorksheetSettingOptions } from './types.ts';
 import { numeric, scalar, COL_HEADER_AREA, ROW_HEADER_AREA } from './option-values.ts';
 
 export function getWorksheetSetting(
   key: string,
   sheet: Worksheet,
-  options: Record<string, unknown>,
+  options: WorksheetSettingOptions,
   defaults: Record<string, unknown>,
   gridline: () => Record<string, unknown>,
   anchor: (axis: 'column' | 'row') => number,
   stick: (axis: 'column' | 'row') => boolean,
-  si: SheetInternals,
+  sheetInternals: SheetInternals,
 ): SettingValue {
   switch (key) {
     case 'colCount': return sheet.getColumnCount();
@@ -24,8 +24,8 @@ export function getWorksheetSetting(
     case 'frozenTrailingColumnStickToEdge': return stick('column');
     case 'frozenTrailingRowStickToEdge': return stick('row');
     case 'selectionPolicy': return numeric(sheet.selectionPolicy?.(), 2);
-    case 'addColumnButtonVisible': return (options.addColumnButtonOption as { visible?: boolean } | undefined)?.visible === true;
-    case 'addRowButtonVisible': return (options.addRowButtonOption as { visible?: boolean } | undefined)?.visible === true;
+    case 'addColumnButtonVisible': return options.addColumnButtonOption?.visible === true;
+    case 'addRowButtonVisible': return options.addRowButtonOption?.visible === true;
     case 'colHeaderRowCount': return numeric(sheet.getRowCount?.(COL_HEADER_AREA) ?? options.colHeaderRowCount, 1);
     case 'colHeaderAutoText': return numeric(options.colHeaderAutoText, 2);
     case 'colHeaderAutoTextIndex': return numeric(options.colHeaderAutoTextIndex, -1);
@@ -37,7 +37,7 @@ export function getWorksheetSetting(
     case 'showHorizontalGridline': return gridline().showHorizontalGridline !== false;
     case 'showVerticalGridline': return gridline().showVerticalGridline !== false;
     case 'gridlineColor': return String(gridline().color ?? 'rgb(212, 212, 212)');
-    case 'sheetTabColor': return String(options.sheetTabColor ?? si.tabColor?.() ?? '');
+    case 'sheetTabColor': return String(options.sheetTabColor ?? sheetInternals.tabColor?.() ?? '');
     case 'sheetTabStateStyles': return '';
     default: return scalar(options[key]);
   }
