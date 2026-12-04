@@ -79,7 +79,20 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Inventario baseline: 0 export; `test/addon.test.ts` verifica registrazione CommonJS, ESM, script-tag, idempotenza, QRCode/Code128 con letterali, errore Codabar e host incompatibile; `test/core-only.test.ts` verifica #NAME? prima della registrazione per tutte le 11 formule e hook non pubblico.
   - File maggiori rimasti (lib/test, wc -l): `test/addon.test.ts` 111 (preesistente, intatto), `test/core-only.test.ts` 39, `lib/install.ts` 30, `lib/browser.ts` 23, `lib/main.ts` 23.
   - Prossima tranche: 05 — spread-sheets-charts.
-- [ ] 05 — spread-sheets-charts
+- [x] 05 — spread-sheets-charts (2026-12-04): JSDoc originale di modulo e della verifica host, README con peer via alias, esempio TypeScript di creazione e rimozione del grafico su dati reali, API principali, vincoli di nome/tipo, caricamento browser e migrazione del default import del core. Nessun cambio di firme o comportamento.
+  - Il barrel non esporta simboli (0 export nominati/default). L'add-in verifica soltanto l'esistenza del costruttore Workbook; il core espone già le chart. JSDoc di modulo nel sorgente; le dichiarazioni ESM/CJS pubblicate contengono il solo import del peer e `export {};`, senza nuovi export artificiali.
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-charts/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto, esempio README con tipi del peer e chart effettivo |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, chart collection e namespace stabile |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 5 test verdi. Un nuovo test di creazione, recupero, nome duplicato e rimozione chart dalla superficie tipizzata pubblica; nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-charts`, `npm run typecheck -w @opensheets/spread-sheets-charts`, `npm test -w @opensheets/spread-sheets-charts -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (`wc -l`, lib/test): `test/addon.test.ts` 112 (preesistente, intatto), `test/public-entry.test.ts` 31, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 17. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 06 — spread-sheets-ganttsheet.
 - [ ] 06 — spread-sheets-ganttsheet
 - [ ] 07 — spread-sheets-languagepackages
 - [ ] 08 — spread-sheets-pdf

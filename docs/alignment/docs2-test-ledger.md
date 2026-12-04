@@ -17,3 +17,8 @@
   - `round trips $extension through the published ESM side-effect entry` (3 casi: XLSX, SSJSON, CSV): namespace privo di export, Blob con MIME atteso, tipo di payload della callback e round-trip di stringa e numero.
   - `opens a named %s file using the public workbook methods` (2 casi: SJS da save, XLSX da export): Blob SJS ZIP, routing tramite estensione del File, payload callback e valore ricaricato.
   - `reports an unsupported import option through the error callback`: codice e messaggio NotImplemented per `frozenColumnsAsRowHeaders`.
+
+## STD-11 — spread-sheets-charts
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-charts/test/public-entry.test.ts` (B11.4):
+  - `creates and removes a chart through the typed core after importing the public add-in`: importa le entry ESM pubbliche, verifica il namespace vuoto, il grafico creato sui dati dell'esempio (nome, tipo, posizione, larghezza), recupero e lista della collection, rifiuto del nome duplicato e rimozione effettiva.
