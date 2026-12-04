@@ -1309,6 +1309,47 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
   classica tipizzi contro i tipi installati (`.d.cts`) e giri sotto Node e nel browser.
 - Se con quella riga `tsc --noEmit` dello scenario segnala errori nei NOSTRI tipi, si correggono i tipi (non lo scenario).
 
+### B11 – STD-11 e AGT-02: perimetro e criteri (2026-12-04)
+La traccia `docs` li esegue sui pacchetti non-Designer; il Designer segue quando le tracce `designer`/`designer3` sono integrate.
+
+**STD-11** — cosa significa «ogni export documentato e testato» (B11)
+1. **Export pubblico** = ciò che un consumer può importare dal barrel `lib/main.ts(x)` di ogni pacchetto; per il core, anche le
+   classi, gli enum e le funzioni pubbliche appese al namespace `GC` (il contratto dei tipi in `packages/compat/api-inventory.json`
+   ne è l'elenco).
+2. **JSDoc ORIGINALE, parole nostre.** VIETATO copiare, tradurre o parafrasare riga per riga la documentazione, i commenti o i
+   file `.d.ts` del prodotto di riferimento (clean-room): si descrive ciò che fa IL NOSTRO codice leggendo la nostra implementazione
+   e i nostri test.
+   - Simboli dei barrel (componenti, provider, hook, funzioni, tipi, costanti): blocco JSDoc con descrizione, `@param`/`@returns`
+     dove non ovvi, e un `@example` breve per componenti, provider e hook.
+   - Core: ogni CLASSE/ENUM/funzione pubblica del namespace ha un JSDoc a livello di dichiarazione (che cosa rappresenta, quando si
+     usa; un esempio minimo per le classi principali: Workbook, Worksheet, CellRange, Style, i manager). I MEMBRI: una riga di
+     JSDoc dove il nome e la firma non bastano, dove il comportamento ha un vincolo (unità, indici 0-based, effetti su
+     undo/eventi/ricalcolo) e SEMPRE dove il membro non è implementato o è parziale (dichiaralo: `@remarks Not implemented` ecc.,
+     coerente con `docs/API_COVERAGE.md`). Non serve un commento vuoto di forma su getter/setter ovvi.
+   - I tipi pubblicati del core sono generati dal contratto (`packages/spread-sheets/scripts/contract.ts`, senza commenti del
+     fornitore): se è fattibile senza cambiare NESSUN tipo, fai arrivare i nostri JSDoc di classe anche nel `.d.ts` pubblicato
+     (tabella di documentazione nostra letta dal generatore). Se non è fattibile in modo pulito, lascia i JSDoc nel sorgente e
+     scrivilo nelle eccezioni: la conformità dei tipi (`packages/compat`) non deve cambiare di una virgola.
+3. **README di ogni pacchetto**: a cosa serve, installazione con i peer, esempio minimo TS/TSX che funziona, API principali,
+   e — dove c'è stato un breaking in questo allineamento (niente default export, wrapper `FC` con provider/hook, peer) — «prima/dopo».
+4. **Test**: inventario `export → file di test che lo esercita` nel registro. Ogni export dei barrel deve avere almeno un test;
+   logica pura e hook con Vitest. Aggiungi i test mancanti (test nuovi, veri: niente `skip`/`todo`, niente asserzioni vuote).
+   I test esistenti non si toccano. `npm run coverage:api` deve dare numeri uguali o migliori (riportali prima/dopo).
+5. STD-07 vale anche qui: i JSDoc non devono riportare sopra soglia file che le tracce precedenti hanno diviso; se un file supera
+   ~100 righe SOLO per i commenti di documentazione, è un'eccezione ammessa (scrivila), non spezzarlo di nuovo.
+Tranche: un pacchetto o un'area del core per tranche (es. «core: Workbook/Worksheet», «core: stili e formati», «add-on»).
+
+**AGT-02** — skill dei consumatori (dopo STD-11)
+In ogni pacchetto pubblicabile del tuo perimetro: `skills/<dominio>/SKILL.md` con frontmatter `name` e `description`, secondo le
+guide Sensei `lib-docs` in `.claude/skills/` (setup e peer, API principali, uso React/provider dove c'è, add-on, I/O, e i casi
+d'errore tipici in forma «Wrong / Correct»). Gli esempi devono corrispondere all'API reale (compilali o coprili con un test).
+Aggiungi `skills` al campo `files` del `package.json` del pacchetto e verifica con
+`npm pack --dry-run --json -w <ws>` che le skill siano nel tarball e che nient'altro sia cambiato nel contenuto pubblicato.
+Il campo `files` è l'UNICA modifica ammessa ai `package.json`.
+
+- Tracce `core2` (merge `f43bc9f0`) integrata con gate completi verdi su TypeScript 6.0.3: STD-07 e STD-09 sono completi su tutto il core.
+- DEP-11 chiuso con TypeScript 6.0.3 (B10, B10 bis).
+
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
 - Quale template/versione create-riskapp-app e configurazione condivisa è autorizzata per il workspace multipacchetto? Sensei non esporta preset.

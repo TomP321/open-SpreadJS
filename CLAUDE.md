@@ -162,14 +162,14 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] CFG-06 – Ripulire confezionamento e build stale (P2; clean Vite al primo passaggio, 19/19 pack riproducibili, gate verdi)
 - [~] STD-05 – Tema e layout da ConfigProvider (P1; in corso su align/designer)
 - [~] STD-06 – Rimuovere useEffect (P1; wrapper React fatti e integrati; Designer da fare)
-- [~] STD-07 – Suddividere file monolitici (P1; integrati: I/O, add-on, compat, core (tracce core e core3), logica Designer, wrapper; restano core2 e i file UI del Designer)
+- [~] STD-07 – Suddividere file monolitici (P1; integrati: I/O, add-on, compat, TUTTO il core (core, core2, core3), logica Designer, wrapper; restano i file UI del Designer)
 - [~] STD-08 – Adottare context + hook + componenti (P1; wrapper React fatti e integrati; Designer da fare)
-- [~] STD-09 – Adeguare stile TypeScript e naming (P1; integrati come STD-07; restano core2 e i file UI del Designer)
+- [~] STD-09 – Adeguare stile TypeScript e naming (P1; integrati come STD-07; restano i file UI del Designer)
 - [ ] STD-10 – Allineare date e formattazione (P1)
-- [ ] STD-11 – Documentare e testare export pubblici (P1)
+- [~] STD-11 – Documentare e testare export pubblici (P1; criteri in B11; pacchetti non-Designer in corso su align/docs)
 - [x] STD-12 – Adeguare workflow/release (P1; Unreleased, migrazioni e DoD documentati, gate verdi)
 - [x] AGT-01 – Predisporre istruzioni agentiche (P1; 9 skill Sensei 0.2.0 verificate, 4 AGENTS locali, gate verdi)
-- [ ] AGT-02 – Pubblicare skill dei consumatori (P1)
+- [~] AGT-02 – Pubblicare skill dei consumatori (P1; dopo STD-11, stessa traccia align/docs)
 
 ### Come riprendere
 Leggi `docs/ALIGNMENT-PLAN.md`, verifica branch e stato reale, parti dal primo item non [x] seguendo l’ordine consigliato **solo dopo autorizzazione alla fase 5**; aggiorna questo blocco e il piano a ogni item chiuso.
