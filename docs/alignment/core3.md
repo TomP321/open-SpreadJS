@@ -130,6 +130,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con gruppo coerente dei sette file P–Z ancora da trattare (ad esempio sheet-print, sheet-selection e sheet-shifts). Nessuna nuova richiesta al supervisore.
 
+- [x] 9 – selezione, presentazione, spostamenti e transazioni: `sheet-print.ts`, `sheet-selection.ts`, `sheet-shifts.ts`, `transactions.ts` (1.569 righe). Separare proprietà del foglio, eventi di selezione, resize/shift, clear, trasferimenti e snapshot/undo per responsabilità; mantenere i punti di import, le firme e i cicli di trasferimento interi. Baseline: tranche 8 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255). Nessuna modifica a test/API.
+
+  - Esito: i quattro file originari (256/287/868/158 righe) diventano 16/14/13/31 righe; 48 moduli interni estratti (52 sorgenti toccati), 1.778 righe finali. Separati opzioni di stampa, interruzioni pagina, immagine, tema, visibilità e zoom; espansione dei merge, selezione, presenza, cella attiva e clipboard; resize, riferimenti, shift degli assi, clear e metadati, validazione e fasi di trasferimento (celle, stili/span, commenti, binding, ricalcolo e passaggi cross-sheet); snapshot, diff, restore e stack delle transazioni. Tutti i moduli estratti ≤89 righe; nessuna nuova eccezione.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 23/14/7/7 export nello stesso ordine, 60 dichiarazioni originali identiche (salvo export interni e spazi finali), firme identiche delle quattro funzioni con corpi suddivisi. Gli 11 blocchi estratti da sheet-shifts, inclusi cicli e try/finally, sono presenti testualmente nei nuovi moduli; chiamate ai nuovi helper per operazione/passaggio, mai per cella nei cicli. Conservati snapshot, ordine delle mutazioni/notifiche e sospensione del calcolo; lo stack WeakMap delle transazioni resta unico. Nessuna modifica a barrel pubblico, test, configurazioni o altre tracce; nessuna voce di changelog (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con workbook/worksheet o threaded-comments. Restano tre file da trattare (workbook.ts, worksheet.ts, threaded-comments.ts). Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -155,11 +170,11 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-cells.ts` | 54 | diviso |
 | `sheet-common.ts` | 14 | diviso |
 | `sheet-layout.ts` | 13 | diviso |
-| `sheet-print.ts` | 256 | da fare |
-| `sheet-selection.ts` | 287 | da fare |
+| `sheet-print.ts` | 16 | diviso |
+| `sheet-selection.ts` | 14 | diviso |
 | `sheet-serialization.ts` | 47 | diviso |
 | `sheet-shared-formulas.ts` | 13 | diviso |
-| `sheet-shifts.ts` | 868 | da fare |
+| `sheet-shifts.ts` | 13 | diviso |
 | `sheet-state.ts` | 19 | diviso |
 | `structures.ts` | 5 | diviso |
 | `structures/axis-layout.ts` | 138 | eccezione motivata |
@@ -169,7 +184,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `threaded-comments.ts` | 658 | da fare |
 | `touch.ts` | 13 | diviso |
 | `touch/strip.ts` | 132 | eccezione motivata |
-| `transactions.ts` | 158 | da fare |
+| `transactions.ts` | 31 | diviso |
 | `workbook.ts` | 1654 | da fare |
 | `worksheet.ts` | 1467 | da fare |
 
