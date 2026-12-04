@@ -772,7 +772,8 @@
 .gc-designer-context-shortcut { color: #777; font-size: 11px; margin-left: 24px; }
 
 /* M6b dialogs */
-.gc-dialog-textarea { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
+.gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
+.gc-dialog-textarea.gc-template-input { resize: vertical; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 160px; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] { width: 438px; height: 529px; min-height: 529px; margin-top: 96px; }
 /* Task 61: the trial sizes of the context-menu dialogs. */
@@ -805,7 +806,6 @@
 .gc-designer-dialog[data-template="newNameTemplate"] { width: 388px; height: 291px; min-height: 291px; margin-top: 214px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-comment { height: 56px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 240px; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 520px; height: 540px; min-height: 540px; margin-top: 90px; }
 .gc-designer-dialog[data-template="customSortDialogTemplate"] { width: 520px; height: 360px; min-height: 360px; margin-top: 150px; }
@@ -1411,7 +1411,8 @@
 .gc-validation-tabs .gc-dialog-tab:first-child { padding-left: 0; }
 .gc-validation-tabs .gc-dialog-tab.selected::after { bottom: 0; }
 .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { margin: 8px 0 4px; }
-.gc-validation-tabs .gc-dialog-textarea { width: 100%; min-height: 100px; resize: none; }
+.gc-validation-tabs .gc-dialog-textarea { width: 100%; resize: none; }
+.gc-validation-tabs .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 100px; }
 .gc-validation-tabs .gc-dialog-input:where(:not(.gc-template-input)), .gc-validation-tabs .gc-dialog-select { height: 24px; }
 .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-input, .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-select { width: 250px; }
 .gc-validation-criteria fieldset { height: 16px; border: 0; border-top: 1px solid #d1d1d1; padding: 0; margin: 0 0 12px; }
@@ -3974,7 +3975,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    check boxes and the close button in both themes — so the rings are dropped here. The controls
    are still all Tab stops with the same walk order; only the painted ring differs. */
 .gc-dialog-input:where(:not(.gc-template-input)):focus-visible,
-.gc-dialog-textarea:focus-visible,
+.gc-dialog-textarea:where(:not(.gc-template-input)):focus-visible,
 .gc-dialog-button:focus-visible,
 .gc-dialog-secondary:focus-visible,
 .gc-dialog-tab:focus-visible,
@@ -4348,9 +4349,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-sort-row .gc-sort-column { width: 180px; flex: 0 0 auto; }
 .gc-custom-sort-row .gc-sort-on { width: 210px; flex: 0 0 auto; }
 .gc-custom-sort-row .gc-sort-order { width: 207px; flex: 0 0 auto; }
-/* New Name: the trial keeps one 80px label column (controls start at x=94) and a 96px Comment box. */
+/* New Name: keep the legacy row layout. */
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 280px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-comment { height: 96px; width: 280px; }
 /* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
  * image buttons keep the plain look with radius 4 and the pointer cursor; the trial dims only via
  * `opacity: .6` (Name Manager Edit/Delete) or not at all (Sort Move Up/Down) — never via text or
@@ -4503,10 +4503,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-note { height: 24px; line-height: 12px; }
 .gc-rd-item { height: 20px; min-height: 20px; }
-/* New Name: keep the legacy label column and Comment box; the range editor now uses Flex. */
+/* New Name: keep the legacy label column; editors now use Ant Design. */
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set { gap: 8px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-comment { height: 96px; min-height: 96px; max-height: 96px; }
 /* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
  * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
@@ -5262,7 +5261,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-custom-select:not(.disabled):hover > .gc-custom-select-field > .gc-custom-select-arrow { background: #3d3d3d; }
 .gc-designer-container[data-theme="dark"] .gc-dialog-content .gc-spinner .gc-designer-input-group-addon i[role=button]:active { background: #383838; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button:disabled { color: #545454; }
-textarea.gc-dialog-input:hover { border-color: var(--sjs-color-stroke); }
+textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: var(--sjs-color-stroke); }
 .gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
 .gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
 .gc-goto-special .gc-custom-checkbox > [role=checkbox] { cursor: default; }

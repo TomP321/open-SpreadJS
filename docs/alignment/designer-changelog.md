@@ -103,3 +103,11 @@
   individuato per ruolo e nome accessibile; il picker autonomo resta un
   Tab stop, quello composito no. Nessuna modifica ai nomi dei template,
   al contratto pubblico o ai range picker specializzati.
+
+- **Changed (STD-04):** i campi multilinea nei template generici usano
+  Input.TextArea di Ant Design e ne ereditano bordo, font, padding e focus.
+  Prima e dopo, `{ type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:' }`
+  resta una configurazione valida per `designer.showDialog(templateName, data, onConfirm)`.
+  Valori multilinea, binding, nome accessibile e tastiera invariati; l'altezza
+  fissa del Comment di New Name non è più parte dell'aspetto del controllo.
+  Gli editor specializzati non sono inclusi in questa migrazione.

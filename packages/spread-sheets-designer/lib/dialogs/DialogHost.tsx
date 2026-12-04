@@ -337,7 +337,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       // TASK 87: with no explicit placeholder the aria falls back to `dialogs.<uiKey(binding)>`.
       return <Input size="small" className={`gc-dialog-input gc-template-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
     case 'TextArea':
-      return <textarea className={`gc-dialog-input gc-dialog-textarea${cls}`} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : undefined} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />;
+      return <Input.TextArea size="small" rows={4} className={`gc-dialog-input gc-template-input gc-dialog-textarea${cls}`} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : undefined} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />;
     case 'NumberEditor':
       return <Input size="small" className={`gc-dialog-input gc-template-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
     case 'ComboBox': {

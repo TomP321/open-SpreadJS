@@ -76,3 +76,11 @@ Nessun altro test modificato; 125 file / 1106 test prima e dopo.
 | `test/task148-dialog-frame.test.ts` — CSS pins: Create Table range container, New Name 280x26 editor, Insert Function 510x30 row, dialog-root outline, dark disabled combo | Quattro asserzioni di misura/bordo dei due range editor, più regole CSS dei controlli legacy | Input e button per nome accessibile Create Table/Refer to:, valori iniziali, tabIndex 0/-1. Tutte le altre regole CSS e gli attesi sui controlli legacy intatti | B5.2: geometria e colore del composito migrato sostituiti dal contratto semantico. |
 
 Nessun altro test modificato; il test sorgente sui tipi dei template Create Table, i test task159 sui nomi accessibili reali e tutti i test workbook/comandi rimangono intatti.
+
+## STD-04 — tranche 15 (TextArea)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — New Name: 72px label column, bound Refer-to editor, 96px Comment (beats the generic 120px textarea min-height) | Asserzioni di layout della label, binding/interazioni Refer-to, regex CSS altezza Comment 96px | Test rinominato «New Name: 72px label column, bound Refer-to and multiline Comment editors»: invariati label e Refer-to; campo multilinea individuato per nome accessibile, valore iniziale, Tab stop, focus, modifica su due righe e binding, Enter non chiude, Escape annulla | B5.2: altezza/misure del vecchio textarea sostituite da verifiche d'interazione con Ant Design. |
+
+Setup ambiente `test/setup-env.ts` registrato in `vitest.config.ts` (decisione 02:35 punto 7): aggiunge solo ResizeObserver quando assente in jsdom. Nessun'altra asserzione o fixture modificata.

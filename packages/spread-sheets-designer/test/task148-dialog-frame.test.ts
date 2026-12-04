@@ -355,11 +355,12 @@ describe('widget parity', () => {
     expect(html).toContain('tabindex="-1"');
     expect(html).not.toContain('<input type="checkbox"');
   });
-  it('New Name: 72px label column, bound Refer-to editor, 96px Comment (beats the generic 120px textarea min-height)', () => {
+  it('New Name: 72px label column, bound Refer-to and multiline Comment editors', () => {
     expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
     const designer = fakeDesigner({ title: 'Name', content: [
       { type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:', className: 'gc-name-refers' },
-    ] }, { refersTo: '=A1' });
+      { type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:', className: 'gc-name-comment' },
+    ] }, { refersTo: '=A1', comment: 'Original comment' });
     const getSelections = vi.fn(() => [{ row: 1, col: 1, rowCount: 4, colCount: 2 }]);
     designer.getWorkbook = () => ({ getActiveSheet: () => ({ getSelections }) });
     mount(designer);
@@ -379,7 +380,22 @@ describe('widget parity', () => {
     expect(field.value).toBe('B2:C4');
     expect(designer.dialog.data.refersTo).toBe('B2:C4');
     expect(designer.closeDialog).not.toHaveBeenCalled();
-    expect(one).toMatch(/\.gc-name-comment \{ height: 96px; min-height: 96px; max-height: 96px; \}/);
+    const comment = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Comment:"]')!;
+    expect(comment.value).toBe('Original comment');
+    expect(comment.tabIndex).toBe(0);
+    const setComment = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    act(() => {
+      comment.focus();
+      setComment.call(comment, 'First line\nSecond line');
+      comment.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(comment);
+    expect(comment.value).toBe('First line\nSecond line');
+    expect(designer.dialog.data.comment).toBe('First line\nSecond line');
+    act(() => comment.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => comment.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
 });
 
