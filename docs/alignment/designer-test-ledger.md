@@ -375,3 +375,11 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   `.gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }`
   (era stato aggiunto min-width nella stessa regola); conservata la regola
   e applicata separatamente la misura al Flex, senza cambiare l'asserzione.
+
+## STD-05 — tranche 2
+
+- Nuovo `test/template-layout-theme.test.ts`: due prove DOM per i cambi di
+  token del GroupBox (bordo, raggio, padding, font, aggiornamento dark senza
+  rimontaggio o perdita del binding radio) e per le primitive generiche
+  (spaziature token, larghezza dichiarata limitata dal contenitore,
+  tipografia e separatore). Nessun test preesistente modificato.

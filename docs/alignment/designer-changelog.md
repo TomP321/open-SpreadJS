@@ -351,3 +351,14 @@
   `setTheme/getTheme` restano per le parti legacy. La propagazione del provider
   dal consumer al Designer costruito in una root React separata è un intervento
   di integrazione ancora da completare con la traccia wrappers.
+
+- **Changed (STD-05, tranche 2):** i template dei dialoghi generici usano la
+  tipografia, le spaziature, i bordi dei gruppi e i separatori del ConfigProvider.
+  Zoom, Insert/Delete Cells e Create Sparklines adottano un body a dimensione
+  dipendente dal contenuto, non una geometria fissa. Prima: ad esempio un
+  `{ type: 'GroupBox', text: 'Options', children: [...] }` era impaginato con
+  colori e misure legacy; dopo: la stessa dichiarazione segue
+  `<ConfigProvider theme={{ token: { borderRadius: 11, paddingSM: 19, fontSize: 20 } }}>`
+  nell'albero React che ospita il dialogo. Nessun cambio a firme, binding,
+  className dichiarative dei template, nomi accessibili o modello tastiera.
+  Le misure specifiche dei dialoghi specializzati restano da migrare.

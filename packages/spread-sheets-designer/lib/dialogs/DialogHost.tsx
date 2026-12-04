@@ -1,4 +1,4 @@
-import { Button, Flex, Input, Radio } from 'antd';
+import { Button, Divider, Flex, Input, Radio, theme } from 'antd';
 import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
@@ -36,6 +36,7 @@ import { DialogCombo } from './DialogCombo.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
+import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 import { ValidationCheckbox } from './ValidationCheckbox.tsx';
 import { ValidationRangeField } from './ValidationRangeField.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
@@ -318,20 +319,21 @@ function ComponentRenderer({ component, data, ctx, update }: {
   ctx: DialogContext;
   update: (path: string | undefined, value: unknown) => void;
 }): React.ReactElement | null {
+  const { token } = theme.useToken();
   const resources = ctx.designer.resources;
   const value = getPath(data, component.bindingPath);
   const set = (next: unknown): void => update(component.bindingPath, next);
   const cls = component.className ? ` ${component.className}` : '';
   switch (component.type) {
     case 'TextBlock':
-      return <div className={`gc-dialog-text${cls}`}>{interpolate(component.text, data, resources)}</div>;
+      return <Flex className={`gc-dialog-text${cls}`} style={{ display: 'block', color: token.colorText, fontSize: token.fontSize, lineHeight: token.lineHeight, paddingBlock: 0, overflowWrap: 'anywhere' }}>{interpolate(component.text, data, resources)}</Flex>;
     case 'LabelLine':
-      return <div className={`gc-dialog-label-line${cls}`}><span /></div>;
+      return <Divider className={`gc-template-divider${cls}`} style={{ marginBlock: token.marginSM, borderColor: token.colorBorderSecondary }} />;
     case 'ColumnSet':
-      return <div className={`gc-dialog-column-set${cls}`}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</div>;
+      return <Flex className={`gc-dialog-column-set gc-template-row${cls}`} wrap style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</Flex>;
     case 'FlexContainer':
     case 'Container':
-      return <div className={`gc-dialog-container${cls}`}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />) : interpolate(component.text, data, resources)}</div>;
+      return <Flex vertical className={`gc-dialog-container gc-template-container${cls}`} style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />) : interpolate(component.text, data, resources)}</Flex>;
     case 'GroupBox': {
       const children = component.children ?? [];
       const radios = children.filter((child) => child.type === 'Radio');
@@ -340,15 +342,15 @@ function ComponentRenderer({ component, data, ctx, update }: {
       const kids = children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />);
       const label = interpolate(component.text, data, resources);
       // Mixed bindings retain their individual checked states rather than being coerced into one value.
-      if (commonBinding) return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{label}</legend>
+      if (commonBinding) return <TemplateGroupBox className={`gc-dialog-groupbox${cls}`} label={label}>
         <Radio.Group orientation="vertical" aria-label={label} value={String(getPath(data, binding))}>{kids}</Radio.Group>
-      </fieldset>;
-      return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{label}</legend>{
+      </TemplateGroupBox>;
+      return <TemplateGroupBox className={`gc-dialog-groupbox${cls}`} label={label}>{
         radios.length ? <CustomRadioGroup>{kids}</CustomRadioGroup> : kids
-      }</fieldset>;
+      }</TemplateGroupBox>;
     }
     case 'Column':
-      return <div className={`gc-dialog-column${cls}`} style={component.width ? { width: String(component.width) } : undefined}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</div>;
+      return <Flex vertical className={`gc-dialog-column gc-template-column${cls}`} style={{ minWidth: 0, maxWidth: '100%', width: component.width ? String(component.width) : undefined }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</Flex>;
     case 'TextEditor':
       // TASK 87: with no explicit placeholder the aria falls back to `dialogs.<uiKey(binding)>`.
       return <Input size="small" className={`gc-dialog-input gc-template-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
@@ -619,25 +621,27 @@ export const ValidationCriteria: FC<ValidationCriteriaProps> = ({ designer, data
 
 /** Official Zoom dialog body: magnification radio group with a Custom row. */
 function ZoomMagnification({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+  const { token } = theme.useToken();
   const choice = String(data.choice ?? '100');
   const options: [string, string][] = [['200', '200%'], ['100', '100%'], ['75', '75%'], ['50', '50%'], ['25', '25%'], ['fit', dh(designer, 'fitSelection', 'Fit selection')]];
   return (
-    <div className="gc-zoom-radio-group-inner">
+    <Flex vertical gap="small" className="gc-zoom-radio-group-inner">
       {options.map(([value, label]) => (
         <TemplateRadio key={value} className="gc-zoom-radio gc-radio" checked={choice === value} onSelect={() => update('choice', value)} label={label} />
       ))}
-      <span className="gc-zoom-custom-row">
+      <Flex wrap gap="small" align="center" className="gc-zoom-custom-row">
         <TemplateRadio className="gc-zoom-radio gc-zoom-custom-radio gc-radio" checked={choice === 'custom'} onSelect={() => update('choice', 'custom')} label={dh(designer, 'customZoom', "Custom:")} />
         <Input size="small"
           className="gc-zoom-custom-input"
+          style={{ width: token.controlHeight * 2, maxWidth: '100%' }}
           type="number"
           disabled={choice !== 'custom'}
           value={Number(data.custom ?? 100)}
           onChange={(event) => { update('custom', event.target.value === '' ? 0 : Number(event.target.value)); if (choice !== 'custom') update('choice', 'custom'); }}
         />
-        <span className="gc-dialog-text gc-zoom-percent-sign">%</span>
-      </span>
-    </div>
+        <span className="gc-zoom-percent-sign">%</span>
+      </Flex>
+    </Flex>
   );
 }
 

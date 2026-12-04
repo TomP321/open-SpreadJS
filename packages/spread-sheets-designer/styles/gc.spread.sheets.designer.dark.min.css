@@ -773,7 +773,6 @@
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 160px; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] { width: 438px; height: 529px; min-height: 529px; margin-top: 96px; }
 /* Task 61: the trial sizes of the context-menu dialogs. */
-.gc-designer-dialog[data-template="insertCellsDialogTemplate"], .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] { width: 228px; height: 257px; min-height: 257px; margin-top: 232px; }
 .gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
 .gc-designer-dialog[data-template="richTextDialogTemplate"] { width: 668px; height: 432px; min-height: 432px; margin-top: 144px; }
@@ -808,7 +807,6 @@
 .gc-designer-dialog[data-template="textToColumnDialogWizardStep2DelimitedTemplate"] { width: 440px; height: 300px; min-height: 300px; margin-top: 170px; }
 .gc-designer-dialog[data-template="subtotalDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 170px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] { width: 360px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
 .gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
 .gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
@@ -1866,9 +1864,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)) { height: 24px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
 .gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='createSparklinesDialogTemplate'] { width: 349px; height: 248px; min-height: 248px; }
-.gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data-group,
-.gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-location-group { border: 1px solid #d0d0d0; border-radius: 2px; margin: 4px 0 8px; padding: 4px 10px 8px; }
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data,
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-location { flex: 1; width: auto; }
 .gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] { width: 390px; height: 178px; min-height: 178px; }
@@ -2549,15 +2544,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* TASK 68 — dialog pairwise sweep fixes: sizes, layouts and new dialogs measured
  * against the running v19 trial (?side=official). */
 
-/* Zoom: the trial's narrow single-column dialog. */
-.gc-designer-dialog[data-template="zoomDialogTemplate"] { width: 202px; height: 298px; min-height: 298px; margin-top: 180px; }
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-magnification-label { display: none; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-dialog-content { padding: 8px 10px 0; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-group { margin: 0; padding: 4px 10px 8px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-radio-group-inner { display: flex; flex-direction: column; gap: 6px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-custom-row { display: flex; align-items: center; gap: 6px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-custom-input { width: 52px; }
-.gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
 /* Standard Height / Standard Width (defaultRowHeight / defaultColumnWidth). */
 .gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] { width: 280px; height: 122px; min-height: 122px; margin-top: 280px; }
@@ -2573,7 +2560,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-dialog-label { flex: 0 0 110px; text-align: right; }
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-cell,
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-changing { flex: 1 1 auto; width: auto; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-separator { margin: 12px 0; }
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-iterations,
 .gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-tolerance { width: 120px; flex: 0 0 120px; }
 
@@ -3347,13 +3333,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-color-picker .gc-designer-color-picker-group + .gc-designer-color-picker-group { margin-top: 6px; }
 .gc-designer-color-menu-footer-row { display: flex; flex-direction: column; }
 
-/* Insert / Delete cells (Home > Cells > Insert|Delete > ...Cells..., context menu): the official frames the four options in a
- * 1px light-grey group box 196px wide, 15px from the dialog edge, one option per 24px line (ours is 140px tall so it fits
- * the fixed dialog body instead of being clipped). */
-.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group,
-.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group {
-  box-sizing: border-box; min-height: 140px; margin: 0 -5px; padding: 6px 5px 10px; border: 1px solid #d1d1d1;
-}
 /* TASK 109 */
 /* Conditional Format quick-rule dialogs (Greater Than…, Between…, Top 10 Items…, A Date
    Occurring…, Duplicate Values…, Above/Below Average…). Sizes are the trial's measured
@@ -4056,7 +4035,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * 15 — except the Link-Color row (10) — and the two-line "Visited Link Color:" cell makes that row
  * 26 tall; the tab content starts 20px under the strip. (Measured y: 45, 84, 123, 162, 196, tabs 237,
  * tab content 287, Address row 316.) */
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { gap: 0; height: 24px; }
+.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { gap: 0; height: 24px; flex-wrap: nowrap; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 100px; width: 100px; line-height: 12px; padding: 5px 0 0; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(4) { height: 24px; margin-bottom: 10px; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(5) { height: 26px; }
@@ -4068,7 +4047,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * dialog floats above the sheet (z-index 2000) and the grid stays usable; the footer buttons the
  * trial keeps mounted-but-hidden on the other tab belong to the dialog's option definitions. */
 .gc-designer-dialog[data-template="findDialogTemplate"] { z-index: 2000; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set { height: 24px; }
+.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set { height: 24px; flex-wrap: nowrap; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 86px; line-height: 12px; padding-top: 5px; }
 .gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-checkbox { margin: 0 8px 0 0; min-height: 24px; }
 /* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
@@ -4120,10 +4099,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-radio input.gc-radio-button:focus, .gc-custom-radio input.gc-radio-button:focus-visible { outline: none; }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button::before { border-color: #c8c8c8; background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button:checked::after { background: var(--sjs-color-foreground); }
-/* the fieldset's padding (the legend rides its border, so it stays put) lands the first
- * input row at the trial y=73 */
-.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group,
-.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group { padding-top: 9px; }
 
 /* Remove Duplicates: the column list rows sit at y=130 on a 20px pitch (trial), the role box at
  * x=24 inside the row; the header check aligns with the 26px buttons at y=74. */
@@ -4651,3 +4626,18 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-format-label-bold, .gc-format-label-italic { padding: 0; }
 .gc-format-button-field > div:not(.gc-dialog-label) { min-width: 0; flex: 1; }
 .gc-fill-effect-colors .gc-template-radio, .gc-fe-shading .gc-template-radio { display: flex; }
+
+/* Defaults for the generic template layout; specialist layout overrides
+ * retain their precedence until each dialog family is migrated. */
+:where(.gc-dialog-token-surface) .gc-template-row { gap: var(--sjs-dialog-gap); }
+:where(.gc-dialog-token-surface) .gc-template-container { gap: var(--sjs-dialog-container-gap); }
+:where(.gc-dialog-token-surface) .gc-template-column { gap: var(--sjs-dialog-column-gap); }
+
+/* Simple template groups size themselves from their content rather than a fixed
+ * dialog rectangle. Only the migrated template bodies use this flow. */
+.gc-dialog-template-body:is([data-template="zoomDialogTemplate"], [data-template="insertCellsDialogTemplate"], [data-template="deleteCellsDialogTemplate"], [data-template="createSparklinesDialogTemplate"]) {
+  width: fit-content; height: auto;
+}
+.gc-dialog-template-body:is([data-template="zoomDialogTemplate"], [data-template="insertCellsDialogTemplate"], [data-template="deleteCellsDialogTemplate"], [data-template="createSparklinesDialogTemplate"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); margin: 0; padding: var(--sjs-dialog-padding);
+}

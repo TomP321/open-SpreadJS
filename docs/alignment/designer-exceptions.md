@@ -67,3 +67,11 @@
   migrati. Non rimuovere CSS condiviso con pivot-dialogs prima dell'integrazione.
   Le misure specifiche dei layout interni e i colori hardcoded residui sono
   lavoro STD-05 ancora da fare, non eccezioni definitive.
+
+- STD-05, tranche 2 — `lib/dialogs/TemplateGroupBox.tsx`: il fieldset/legend
+  nativo conserva la semantica di gruppo nominato anche per i template con
+  binding indipendenti; Ant Design non offre l'equivalente di una fieldset
+  con legend e contenuti eterogenei. La disposizione interna è Flex e tutti
+  gli stili di bordo, spazio e testo vengono dai token consumer. Le larghezze
+  esplicite di `Column.width` sono dati del template e restano rispettate entro
+  il limite del contenitore; non sono misure del tema.
