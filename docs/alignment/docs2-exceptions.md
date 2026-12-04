@@ -11,3 +11,5 @@
 - `packages/spread-sheets-barcode/test/addon.test.ts` (111 righe): suite preesistente lasciata intatta per B11.4.
 - `packages/spread-sheets-languagepackages/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc di modulo nel sorgente, dichiarazioni ESM/CJS aggregate limitate all'import del peer e `export {};`. Il contratto di selezione della lingua appartiene al core, fuori perimetro docs2, ed è descritto nel README.
 - `packages/spread-sheets-languagepackages/test/addon.test.ts` (133 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
+- `packages/spread-sheets-pdf/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. I metodi di esportazione e gestione font appartengono al core (fuori perimetro docs2), descritti nel README.
+- `packages/spread-sheets-pdf/test/addon.test.ts` (106 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.

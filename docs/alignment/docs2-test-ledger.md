@@ -39,3 +39,10 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-languagepackages/test/public-entry.test.ts` (B11.4):
   - `exposes a side-effect-only entry and localizes formulas through the typed core`: importa le entry ESM pubbliche, verifica namespace vuoto e nessuna attivazione automatica, seleziona l'italiano e valuta la formula dell'esempio README (SOMMA, punto e virgola, virgola decimale), controlla il valore 2.5 e la visualizzazione localizzata, verifica che il nome non registrato non cambi la lingua attiva e che il reset con stringa vuota ripristini la formula in inglese preservando il valore.
+
+## STD-11 — spread-sheets-pdf
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-pdf/test/public-entry.test.ts` (B11.4):
+  - `exports a populated sheet to a PDF Blob through the public package entry`: entry ESM pubblica senza export, esempio README con dati, Blob effettivo, MIME, header PDF 1.7, titolo, numero di pagine e EOF.
+  - `reports an invalid sheet index to the error callback`: indice fuori intervallo con codice 2 e messaggio, rifiuto di un'eventuale callback di successo.
+  - `configures a shared PDF font fallback and rejects missing font faces`: impostazione fallback, rifiuto di registrazione senza facce e reset. Nella prima esecuzione, il solo nuovo caso falliva per un refuso nella regex del messaggio (virgolette intorno a "font"); renderla esatta e più specifica (nomi delle quattro facce) conserva e rafforza l'asserzione, senza alcun cambio di comportamento atteso o dei test preesistenti.

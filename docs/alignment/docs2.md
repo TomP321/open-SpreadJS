@@ -138,7 +138,22 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-languagepackages`, `npm run typecheck -w @opensheets/spread-sheets-languagepackages`, `npm test -w @opensheets/spread-sheets-languagepackages -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 133 (preesistente, intatto), `lib/install.ts` 33, `test/public-entry.test.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 18. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 08 — spread-sheets-pdf.
-- [ ] 08 — spread-sheets-pdf
+- [x] 08 — spread-sheets-pdf (2026-12-04): JSDoc originale di modulo e verifica host; README con peer via alias, esempio TypeScript di esportazione PDF asincrona di un foglio popolato con metadati, API di stampa e font, limiti di rendering e copertura caratteri, ordine script-tag e migrazione del default import del core. Nessun cambio di firma o comportamento.
+  - Il barrel è side-effect-only (0 export nominati/default); l'add-in verifica il costruttore Workbook, il core contiene già il PDF writer e il registro font. JSDoc di modulo nel sorgente; le dichiarazioni aggregate ESM/CJS contengono il solo import del peer e `export {};` (verificate entrambe, eccezione registrata).
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-pdf/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto ed esempio README con tipi del peer |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, metodi PDF e namespace stabile |
+    | `Workbook.savePDF` | public-entry.test.ts — Blob, MIME, header, titolo, numero pagine, EOF e callback di errore per indice non valido; addon.test.ts — esistenza metodo |
+    | `Sheets.PDF.PDFFontsManager` | public-entry.test.ts — fallback, rifiuto registrazione senza facce, reset; addon.test.ts — esistenza manager |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 7 test verdi. Tre nuovi test, nessun test preesistente modificato. Prima esecuzione: 6 verdi / 1 fallito (solo regex del nuovo test font, refuso nelle virgolette del diagnostico; correzione con messaggio più specifico, nessuna asserzione indebolita; evidenza nel test ledger).
+  - Gate seriali finali exit 0: `npm run build -w @opensheets/spread-sheets-pdf`, `npm run typecheck -w @opensheets/spread-sheets-pdf`, `npm test -w @opensheets/spread-sheets-pdf -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 106 (preesistente, intatto), `test/public-entry.test.ts` 55, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 19. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 09 — spread-sheets-pivot-addon.
 - [ ] 09 — spread-sheets-pivot-addon
 - [ ] 10 — spread-sheets-print
 - [ ] 11 — spread-sheets-reportsheet-addon
