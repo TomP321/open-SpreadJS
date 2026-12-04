@@ -1,6 +1,7 @@
 import type { JsonRecord } from '../../serialization.ts';
 import type { SlicerBorderStyle } from './types.ts';
 
+// Literal slot names are shared with the style accessors.
 export const SLICER_BORDER_KEYS = ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'] as const;
 
 export class SlicerBorder {
@@ -9,6 +10,7 @@ export class SlicerBorder {
     this.props = { borderWidth, borderStyle, borderColor };
   }
   private prop<T>(key: string, value?: T): T | this {
+    // The raw property bag is shared by typed fluent accessors; preserve the stored value.
     if (value === undefined) return this.props[key] as T;
     this.props[key] = value;
     return this;

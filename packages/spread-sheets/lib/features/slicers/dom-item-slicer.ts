@@ -18,6 +18,7 @@ export class ItemSlicer implements ISlicerListener {
     slicerData?.attachListener(this);
   }
   private prop<T>(key: string, value?: T): T | this {
+    // The raw property bag is shared by typed fluent accessors; preserve the stored value.
     if (value === undefined) return this.props[key] as T;
     this.props[key] = value;
     this.refreshDOM();
@@ -40,6 +41,7 @@ export class ItemSlicer implements ISlicerListener {
   showNoDataItemsInLast(value?: boolean): boolean | this { return this.prop('showNoDataItemsInLast', value); }
   visuallyNoDataItems(value?: boolean): boolean | this { return this.prop('visuallyNoDataItems', value); }
   style(value?: string | SlicerStyle): string | SlicerStyle | this { return this.prop('style', value); }
+  // The style slot is raw (also accepts a SlicerStyle); preserve the existing getter contract.
   getStyleName(): string | undefined { return this.props.style as string; }
   isLocked(): boolean { return false; }
   disableResizingAndMoving(): boolean { return false; }

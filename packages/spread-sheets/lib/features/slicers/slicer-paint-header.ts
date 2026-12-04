@@ -1,14 +1,14 @@
+import { asRecord } from '../../object-access.ts';
 import { SlicerStyle, resolveSlicerColor } from './styles.ts';
 import type { PaintState } from './slicer-paint-list.ts';
 import type { SlicerLayout } from './slicer-grid-layout.ts';
-import type { JsonRecord } from '../../serialization.ts';
 import { canvasFont, mixHex } from './slicer-paint-style.ts';
 import { ellipsis } from './slicer-paint-text.ts';
 import { paintMultiIcon, paintFunnel } from './slicer-paint-icons.ts';
 import { SLICER_ITEM_LEFT, SLICER_HEADER_HEIGHT } from './types.ts';
 
 export function paintHeader(ctx: CanvasRenderingContext2D, style: SlicerStyle, state: PaintState, width: number, layout: SlicerLayout): void {
-  const json = style.info('headerStyle')?.raw() as JsonRecord | undefined;
+  const json = style.info('headerStyle')?.raw();
   ctx.font = canvasFont(json, state.zoom, 'bold 11pt calibri');
   ctx.fillStyle = resolveSlicerColor(String(json?.foreColor ?? 'black'));
   ctx.textBaseline = 'middle';
@@ -45,8 +45,8 @@ function paintIconBox(ctx: CanvasRenderingContext2D, x: number): void {
  * dark3/other1 #d2d2d2, light4 #ffdf80; drawn 2px from the item margin.
  */
 function paintHeaderLine(ctx: CanvasRenderingContext2D, style: SlicerStyle, width: number): void {
-  const json = style.info('headerStyle')?.raw() as JsonRecord | undefined;
-  const bottom = json?.borderBottom as JsonRecord | undefined;
+  const json = style.info('headerStyle')?.raw();
+  const bottom = asRecord(json?.borderBottom);
   const token = resolveSlicerColor(String(bottom?.borderColor ?? ''));
   const color = /^#[0-9a-fA-F]{6}$/.test(token) ? mixHex(token, '#ffffff', 0.5) : '#adcdea';
   ctx.fillStyle = color;

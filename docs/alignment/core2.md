@@ -399,7 +399,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/slicers/pivot-bound-slicer.ts` | 137 | eccezione motivata |
 | `features/slicers/pivot-timeline-slicer.ts` | 173 | eccezione motivata |
 | `features/slicers/pivot-slicer.ts` | 666 → 38 | diviso |
-| `features/slicers/slicer.ts` | 264 → 240 | eccezione motivata |
+| `features/slicers/slicer.ts` | 264 → 248 | eccezione motivata |
 | `features/slicers/state.ts` | 176 → 13 | diviso |
 | `features/slicers/styles.ts` | 243 → 16 | diviso |
 | `features/slicers/table-data.ts` | 186 → 108 | eccezione motivata |
@@ -641,6 +641,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/slicer-data.test.ts test/slicer-object.test.ts test/slicer-ui.test.ts test/pivot42-slicer.test.ts test/task102-pivot-slicers.test.ts test/task102-slicers.test.ts`: exit 0; 9 file / 385 test passati.
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia. Aggiornate le righe di pivot-bound-slicer.ts (137), pivot-timeline-slicer.ts (173), table-data.ts (108), install.ts (100). Prossima sessione: i restanti moduli slicer (modello Slicer, DOM, state, stile, paint e timeline). STD-09 resta in corso.
+
+- [x] Tranche 14 — slicer: modello Slicer, DOM, state, stile, paint e timeline (61 moduli TypeScript residui di `features/slicers/`, 2.751 righe iniziali): audit tipi, condizionali e naming mirato. Preservare firme pubbliche, valori raw, ordine di dispatch e geometrie; baseline tranche 13: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 61 sorgenti esaminati, 25 modificati; 2.814 righe finali. Tipizzato il lettore strutturale interno delle voci slicer (eliminando i cast degli adattatori DOM) e il callback privato generico delle coordinate; riutilizzato asRecord per gli accessi raw a JSON e cataloghi dinamici, rimossi cast ridondanti. Esplicitati i rami di hit-test, selezione del colore/stile e ordinamento; naming mirato. Conservati dispatch, ordine delle operazioni canvas, bag raw, geometrie e fallback originali, senza allocazioni aggiuntive per cella.
+  - Audit AST sui 61 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 85 → 47, ternari annidati 4 → 0, if/else con >3 rami 2 → 0, alias di oggetti 0 → 0. Confronto sintattico di 355 dichiarazioni/firme/ri-export: 352 identici, due differenze interne (coord privato e input strutturale di orderedEntries, non esposto dal barrel), una annotazione esplicita di viewState equivalente al tipo inferito originario. Firme pubbliche e prototipi invariati. Asserzioni residue motivate nel sorgente e in core2-exceptions.md. Nessuna modifica a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/slicer-data.test.ts test/slicer-object.test.ts test/slicer-ui.test.ts test/pivot42-slicer.test.ts test/task102-pivot-slicers.test.ts test/task102-slicers.test.ts`: exit 0; 9 file / 385 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato. Il typecheck intermedio ha confermato che WorkbookHost non dichiara customSlicerThemes; conservata e motivata la proiezione strutturale, gate finali verdi.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; slicer.ts 240 → 248, nessun nuovo file sopra soglia. Slicer conclusi per STD-09. Prossima sessione: altro gruppo coerente di features (ad esempio modello e stili tabella). STD-09 resta in corso.
 
 ## Richieste al supervisore
 

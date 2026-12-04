@@ -13,7 +13,8 @@ export function attachPointerHandlers(slicer: Slicer, root: HTMLElement): void {
     const rect = root.getBoundingClientRect();
     const x = (event.clientX - rect.left) / zoom;
     const y = (event.clientY - rect.top) / zoom;
-    const handle = (event.target as HTMLElement).dataset?.direction as string | undefined;
+    // Pointer events originate from the slicer DOM, including its resize handles.
+    const handle = (event.target as HTMLElement).dataset?.direction;
     if (handle && slicer.allowResize() && !slicer.disableResizingAndMoving()) {
       event.stopPropagation();
       startGeometryDrag(slicer, event, handle);
@@ -21,21 +22,32 @@ export function attachPointerHandlers(slicer: Slicer, root: HTMLElement): void {
     }
     const hit = hitTest(slicer, x, y);
     event.stopPropagation();
-    if (hit.kind === 'item') {
-      handleItemClick(slicer, hit.index, event);
-    } else if (hit.kind === 'clear') {
-      slicer.slicerData?.doUnfilter(slicer.columnName());
-    } else if (hit.kind === 'multi') {
-      slicer.multiSelect(!slicer.multiSelect());
-    } else if (hit.kind === 'header' && slicer.allowMove() && !slicer.disableResizingAndMoving()) {
-      selectOnly(slicer);
-      startGeometryDrag(slicer, event, 'move');
-    } else if (hit.kind === 'body') {
-      selectOnly(slicer);
-    } else if (hit.kind === 'sb-up' || hit.kind === 'sb-down') {
-      setFirst(slicer, slicer.viewState.first + (hit.kind === 'sb-down' ? 1 : -1));
-    } else if (hit.kind === 'sb-thumb') {
-      startThumbDrag(slicer, event);
+    switch (hit.kind) {
+      case 'item':
+        handleItemClick(slicer, hit.index, event);
+        break;
+      case 'clear':
+        slicer.slicerData?.doUnfilter(slicer.columnName());
+        break;
+      case 'multi':
+        slicer.multiSelect(!slicer.multiSelect());
+        break;
+      case 'header':
+        if (slicer.allowMove() && !slicer.disableResizingAndMoving()) {
+          selectOnly(slicer);
+          startGeometryDrag(slicer, event, 'move');
+        }
+        break;
+      case 'body':
+        selectOnly(slicer);
+        break;
+      case 'sb-up':
+      case 'sb-down':
+        setFirst(slicer, slicer.viewState.first + (hit.kind === 'sb-down' ? 1 : -1));
+        break;
+      case 'sb-thumb':
+        startThumbDrag(slicer, event);
+        break;
     }
     repaint(slicer);
   });
@@ -48,7 +60,7 @@ export function attachPointerHandlers(slicer: Slicer, root: HTMLElement): void {
     const hit = hitTest(slicer, (event.clientX - rect.left) / zoom, (event.clientY - rect.top) / zoom);
     const state = slicer.viewState;
     const hoverItem = hit.kind === 'item' ? hit.index : -1;
-    const hoverIcon = hit.kind === 'clear' ? 'clear' : hit.kind === 'multi' ? 'multi' : 'none';
+    const hoverIcon = hit.kind === 'clear' || hit.kind === 'multi' ? hit.kind : 'none';
     if (hoverItem !== state.hoverItem || hoverIcon !== state.hoverIcon) {
       state.hoverItem = hoverItem;
       state.hoverIcon = hoverIcon;

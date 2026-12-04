@@ -14,7 +14,15 @@ const SortState = GC.Spread.Sheets.SortState;
  *    when showNoDataItems(false) and pushed to the end when
  *    showNoDataItemsInLast(true) (the trial default).
  */
-export function orderedEntries(slicer: Slicer, all = true): { index: number; text: string }[] {
+interface EntrySource {
+  slicerData: Slicer['slicerData'];
+  columnName(): string;
+  sortState(): unknown;
+  showNoDataItems(): unknown;
+  showNoDataItemsInLast(): unknown;
+}
+
+export function orderedEntries(slicer: EntrySource, all = true): { index: number; text: string }[] {
   const data = slicer.slicerData;
   const column = slicer.columnName();
   if (!data) return [];
@@ -38,9 +46,10 @@ export function orderedEntries(slicer: Slicer, all = true): { index: number; tex
 }
 
 function compareText(a: string, b: string): number {
-  const al = a.toLowerCase();
-  const bl = b.toLowerCase();
-  return al === bl ? 0 : al < bl ? -1 : 1;
+  const left = a.toLowerCase();
+  const right = b.toLowerCase();
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
 }
 
 export function slicerItems(slicer: Slicer, all = true): SlicerItem[] {

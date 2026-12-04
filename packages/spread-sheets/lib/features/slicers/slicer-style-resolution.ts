@@ -8,6 +8,7 @@ export function slicerResolvedStyle(receiver: Slicer): SlicerStyle {
   const state = receiver as unknown as SlicerModelState;
   if (state.styleObject) return state.styleObject;
   const name = String(state.customProps.style ?? DEFAULT_SLICER_STYLE);
+  // WorkbookHost is structural and does not include the optional installed theme manager.
   const custom = (state._sheet?.parent as { customSlicerThemes?: { get(n: string): SlicerStyle | undefined } } | undefined)?.customSlicerThemes?.get?.(name);
   return custom ?? builtInSlicerStyle(name) ?? builtInSlicerStyle(DEFAULT_SLICER_STYLE)!;
 }

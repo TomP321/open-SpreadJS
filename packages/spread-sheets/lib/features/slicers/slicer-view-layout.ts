@@ -53,6 +53,7 @@ export function renderSlicerView(slicer: Slicer, view: WorkbookRenderer): void {
 }
 
 function slicerLayer(view: WorkbookRenderer): HTMLElement {
+  // The renderer owns this lazily attached DOM layer at runtime.
   const holder = view as unknown as { __slicerLayer?: HTMLElement };
   let layer = holder.__slicerLayer;
   if (layer && layer.isConnected) return layer;

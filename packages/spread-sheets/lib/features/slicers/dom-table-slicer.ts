@@ -20,6 +20,7 @@ export class DOMTableSlicer extends FloatingObject {
     };
   }
   private prop<T>(key: string, value?: T): T | this {
+    // The raw property bag is shared by typed fluent accessors; preserve the stored value.
     if (value === undefined) return this.innerProps[key] as T;
     this.innerProps[key] = value;
     this._sheet?._view()?.schedule();
@@ -30,6 +31,7 @@ export class DOMTableSlicer extends FloatingObject {
   disableResizingAndMoving(value?: boolean): boolean | this { return this.prop('disableResizingAndMoving', value); }
   itemHeight(value?: number): number | this { return this.prop('itemHeight', value); }
   override name(value?: string): string | this {
+    // The inherited fluent getter has an unknown return type.
     if (value === undefined) return super.name() as string;
     super.name(value);
     return this;

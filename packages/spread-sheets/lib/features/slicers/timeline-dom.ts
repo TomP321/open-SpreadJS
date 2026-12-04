@@ -3,7 +3,6 @@ import type { WorkbookRenderer } from '../../rendering.ts';
 import { attach } from './timeline-pointer.ts';
 import { currentBuckets } from './timeline-layout.ts';
 import { paintTimeline } from './timeline-paint.ts';
-import type { SlicerStyle } from './styles.ts';
 
 /* ------------------------------------------------------------------ DOM view */
 export interface TimelineView {
@@ -63,13 +62,14 @@ export function renderTimelineView(
   ui.signature = signature;
   ui.ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, dpr, dpr);
   ui.ctx.clearRect(-1 / zoom, -1 / zoom, Number(slicer.width()) + 2 / zoom, Number(slicer.height()) + 2 / zoom);
-  paintTimeline(ui.ctx, slicer.resolvedStyle() as SlicerStyle, slicer, {
+  paintTimeline(ui.ctx, slicer.resolvedStyle(), slicer, {
     zoom, width: Number(slicer.width()), height: Number(slicer.height()), selected: !!slicer.isSelected(),
   });
   return ui;
 }
 
 function timelineLayer(view: WorkbookRenderer): HTMLElement {
+  // The renderer owns this lazily attached DOM layer at runtime.
   const holder = view as unknown as { __timelineLayer?: HTMLElement };
   let layer = holder.__timelineLayer;
   if (layer && layer.isConnected) return layer;

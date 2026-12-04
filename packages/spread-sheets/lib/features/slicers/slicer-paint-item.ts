@@ -12,9 +12,9 @@ export function itemKey(item: SlicerItem, hovered: boolean, visualNoData = true)
   // hoveredSelectedItemWithDataStyle / ... (capital only after the "hovered" prefix).
   // Trial: with visuallyNoDataItems(false) the no-data slots are not applied.
   const data = item.noData && visualNoData ? 'WithNoData' : 'WithData';
-  const name = item.selected
-    ? (hovered ? 'hoveredSelectedItem' : 'selectedItem')
-    : (hovered ? 'hoveredUnSelectedItem' : 'unSelectedItem');
+  let name: string;
+  if (item.selected) name = hovered ? 'hoveredSelectedItem' : 'selectedItem';
+  else name = hovered ? 'hoveredUnSelectedItem' : 'unSelectedItem';
   return `${name}${data}Style`;
 }
 

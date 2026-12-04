@@ -11,7 +11,7 @@ export function refreshItemSlicerDom(receiver: ItemSlicer): void {
     if (typeof state.element.querySelector !== 'function') return;
     const entries = orderedEntries({ slicerData: state.slicerData, columnName: () => state.columnName,
       sortState: () => state.props.sortState, showNoDataItems: () => state.props.showNoDataItems,
-      showNoDataItemsInLast: () => state.props.showNoDataItemsInLast !== false } as never, false);
+      showNoDataItemsInLast: () => state.props.showNoDataItemsInLast !== false }, false);
     const selected = state.slicerData.getSelectedIndexes?.(state.columnName) ?? null;
     const header = String(state.props.captionName ?? state.columnName);
     const itemHeight = Number(state.props.itemHeight ?? 21) + 6;

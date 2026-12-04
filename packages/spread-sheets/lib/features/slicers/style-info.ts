@@ -27,8 +27,9 @@ export class SlicerStyleInfo {
     set('fontFamily', fontFamily);
   }
   private prop<T>(key: string, value?: T): T | this {
+    // The raw property bag is shared by typed fluent accessors; preserve the stored value.
     if (value === undefined) return this.props[key] as T;
-    this.props[key] = value instanceof SlicerBorder ? value.toJSON() as T : value;
+    this.props[key] = value instanceof SlicerBorder ? value.toJSON() : value;
     return this;
   }
   backColor(value?: string | null): string | null | this { return this.prop('backColor', value); }

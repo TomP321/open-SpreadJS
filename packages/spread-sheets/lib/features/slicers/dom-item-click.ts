@@ -7,7 +7,7 @@ export function clickItemSlicer(receiver: ItemSlicer, displayIndex: number): voi
   const state = receiver as unknown as ItemSlicerDomState;
     const entries = orderedEntries({ slicerData: state.slicerData, columnName: () => state.columnName,
       sortState: () => state.props.sortState, showNoDataItems: () => true,
-      showNoDataItemsInLast: () => true } as never);
+      showNoDataItemsInLast: () => true });
     const entry = entries[displayIndex];
     if (!entry || !state.slicerData) return;
     const current = state.slicerData.getSelectedIndexes(state.columnName);

@@ -1,3 +1,4 @@
+import { asRecord } from '../../object-access.ts';
 import type { JsonRecord } from '../../serialization.ts';
 import { SlicerStyleInfo } from './style-info.ts';
 
@@ -15,6 +16,7 @@ export class SlicerStyle {
   ];
   constructor() { /* accessors populate the bag */ }
   name(value?: string): string | undefined | this {
+    // Name is stored in the shared raw bag; the public getter retains its declared type.
     if (value === undefined) return this.bag.name as string | undefined;
     this.bag.name = value;
     return this;
@@ -30,7 +32,7 @@ export class SlicerStyle {
     if (!stored) return undefined;
     if (stored instanceof SlicerStyleInfo) return stored;
     const info = new SlicerStyleInfo();
-    info.fromJSON(stored as JsonRecord);
+    info.fromJSON(asRecord(stored));
     this.bag[key] = info;
     return info;
   }
@@ -60,7 +62,8 @@ export class SlicerStyle {
   }
   toJSON(): JsonRecord {
     const result: JsonRecord = {};
-    if (this.bag.name !== undefined) result.name = this.bag.name as string;
+    if (this.bag.name !== undefined) result.name = this.bag.name;
+    // Subclasses supply their own static slot list; keep constructor dispatch.
     for (const key of (this.constructor as typeof SlicerStyle).keys) {
       const stored = this.bag[key];
       if (!stored) continue;
@@ -72,7 +75,8 @@ export class SlicerStyle {
     this.bag = {};
     if (!data || typeof data !== 'object') return;
     if (typeof data.name === 'string') this.bag.name = data.name;
-    for (const key of (this.constructor as typeof SlicerStyle).keys) if (data[key]) this.bag[key] = { ...(data[key] as JsonRecord) };
+    // Subclasses supply their own static slot list; keep constructor dispatch.
+    for (const key of (this.constructor as typeof SlicerStyle).keys) if (data[key]) this.bag[key] = { ...asRecord(data[key]) };
   }
   static _fromBuiltin(json: JsonRecord): SlicerStyle {
     const style = new SlicerStyle();

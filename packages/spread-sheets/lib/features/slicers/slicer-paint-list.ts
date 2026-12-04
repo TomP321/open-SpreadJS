@@ -49,8 +49,9 @@ export function paintSlicer(ctx: CanvasRenderingContext2D, style: SlicerStyle, s
     const rect = layout.button(index);
     const key = itemKey(item, state.hoverItem === state.first + index, state.visualNoData !== false);
     const parts = resolveParts(style, key);
-    const rawBack = parts.back as unknown;
+    const rawBack = parts.back;
     const isGrad = !!rawBack && typeof rawBack === 'object';
+    // Raw gradient stops retain their original optional array shape.
     const stops = isGrad ? (rawBack as { stops?: { color: string }[] }).stops ?? [] : [];
     const solidColor = isGrad ? undefined : resolveSlicerColor(rawBack ?? 'transparent') || '#ffffff';
     const topColor = isGrad ? stops[0]?.color ?? '#ffffff' : solidColor;

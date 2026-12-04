@@ -43,8 +43,8 @@ function currentExclusive(slicer: Slicer): number[] {
 function toggleItem(slicer: Slicer, displayIndex: number): void {
   const entry = orderedEntries(slicer, false)[displayIndex];
   if (!entry) return;
-  const sel = currentExclusive(slicer);
-  const next = sel.includes(entry.index) ? sel.filter(index => index !== entry.index) : [...sel, entry.index];
+  const selection = currentExclusive(slicer);
+  const next = selection.includes(entry.index) ? selection.filter(index => index !== entry.index) : [...selection, entry.index];
   applySelection(slicer, next);
 }
 
@@ -56,6 +56,7 @@ function toggleItem(slicer: Slicer, displayIndex: number): void {
 function startDragSelect(slicer: Slicer, displayIndex: number, event: PointerEvent): boolean {
   if (!slicer.multiSelect() || !slicer.slicerData) return false;
   const zoom = slicer._sheet?._view()?.zoom ?? 1;
+  // This handler is attached to the slicer HTMLElement.
   const root = event.currentTarget as HTMLElement;
   const layout = slicerLayout(Number(slicer.width()), Number(slicer.height()), Number(slicer.itemHeight()),
     Number(slicer.columnCount()), slicer.getVisibleItems().length, slicer.showHeader() !== false);
