@@ -95,7 +95,8 @@ export class Interaction {
       if (this.armedComment && this.armedComment.row === row && this.armedComment.col === col) this._commentCopyReset(row, col);
     });
     this.hints = new FormulaHints(view.workbook, editor, (start, end, value) => { editor.setRangeText(value, start, end, 'end'); editor.dispatchEvent(new Event('input', { bubbles: true })); editor.focus(); });
-    // The internal state view exposes the same instance to the extracted listener installers.
+    // The extracted listener installers need private fields invisible on the nominal Interaction type.
+    // The structural state view describes the very same instance without changing field visibility.
     const state = this as unknown as InteractionState;
     bindGridPointer.call(state, view, root, overlay, signal);
     bindWheel(view, root, signal);

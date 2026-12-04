@@ -15,9 +15,9 @@ export const interactionDoubleClickMethods = {
      * text editor instead of the cell editor under it — the shape becomes the selection and the
      * Designer (which owns the contentEditable overlay) opens it from this internal event. */
     const shapePoint = this.point(event);
-    const shape = s.shapes?.hitTest?.(shapePoint.x, shapePoint.y) as { isSelected(value?: boolean): unknown } | undefined;
+    const shape = s.shapes?.hitTest?.(shapePoint.x, shapePoint.y);
     if (shape) {
-      for (const item of [...s.floatingObjects.all(), ...s.pictures.all(), ...(s.shapes?.all() ?? [])]) (item as { isSelected(value?: boolean): unknown }).isSelected(false);
+      for (const item of [...s.floatingObjects.all(), ...s.pictures.all(), ...(s.shapes?.all() ?? [])]) item.isSelected(false);
       shape.isSelected(true);
       s._emit(Events.ShapeDoubleClickInternal, { sheet: s, sheetName: s.sheetName });
       this.view.schedule();

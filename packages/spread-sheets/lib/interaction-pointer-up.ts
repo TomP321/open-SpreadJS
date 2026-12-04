@@ -57,13 +57,20 @@ export const interactionPointerUpMethods = {
     const drag = this.drag; this.drag = undefined; this.touch = undefined; this.cancelTouchPress();
     if (this.view.resizeGuide) { this.view.resizeGuide = undefined; this.view.schedule(); }
     if (!drag) return;
-    if (drag.kind === 'resizeRow' || drag.kind === 'resizeCol') {
-      const s = this.view.sheet!, row = drag.kind === 'resizeRow', index = row ? drag.start.row : drag.start.col;
-      const next = (row ? s.getRowHeight(index) : s.getColumnWidth(index)) ?? 0;
-      this.recordResize(row, index, drag.initial, next);
-    } else if (drag.kind === 'fill') this.fill(drag.range, drag.last, event.ctrlKey);
-    else if (drag.kind === 'move') this.move(drag.range, drag.last.row - drag.start.row, drag.last.col - drag.start.col);
-    else if (drag.kind === 'resizeTable' && drag.original && !drag.original.equals(drag.range)) this.recordTableResize(String(drag.table), drag.original, drag.range);
+    switch (drag.kind) {
+      case 'resizeRow':
+      case 'resizeCol': {
+        const s = this.view.sheet!, row = drag.kind === 'resizeRow', index = row ? drag.start.row : drag.start.col;
+        const next = (row ? s.getRowHeight(index) : s.getColumnWidth(index)) ?? 0;
+        this.recordResize(row, index, drag.initial, next);
+        break;
+      }
+      case 'fill': this.fill(drag.range, drag.last, event.ctrlKey); break;
+      case 'move': this.move(drag.range, drag.last.row - drag.start.row, drag.last.col - drag.start.col); break;
+      case 'resizeTable':
+        if (drag.original && !drag.original.equals(drag.range)) this.recordTableResize(String(drag.table), drag.original, drag.range);
+        break;
+    }
     this.view.overlay.title = '';
   },
 } satisfies ThisType<InteractionState>;

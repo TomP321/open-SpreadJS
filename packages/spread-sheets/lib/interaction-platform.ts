@@ -1,6 +1,7 @@
 /** macOS / iOS: the platform whose "delete" key is Backspace and whose multi-select modifier is Cmd. */
 export function isMacPlatform(): boolean {
-  const nav = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
+  // Chromium exposes optional UA data absent from the standard DOM declarations.
+  const nav: (Navigator & { userAgentData?: { platform?: string } }) | undefined = typeof navigator === 'undefined' ? undefined : navigator;
   if (!nav) return false;
   return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform ?? nav.platform ?? '') || /Macintosh|Mac OS X/.test(nav.userAgent ?? '');
 }
@@ -28,6 +29,6 @@ export function isGeckoRuntime(): boolean {
 /** TASK 125: the trial keys its wheel pipeline off the UA string, not the engine (see the wheel
  *  handler): Firefox claims it with "Firefox" in the UA. */
 export function isFirefoxUserAgent(): boolean {
-  const nav = (typeof navigator === 'undefined' ? undefined : navigator) as Navigator | undefined;
+  const nav = typeof navigator === 'undefined' ? undefined : navigator;
   return !!nav && /firefox/i.test(nav.userAgent ?? '');
 }

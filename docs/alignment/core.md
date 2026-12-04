@@ -4,7 +4,7 @@ Branch: `align/core` (base ec36e81, working tree iniziale pulito).
 Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di registrazione invariati.
 
 - [x] STD-07 – Suddivisione file monolitici (tranche 1–17; nessun file da fare nel perimetro core)
-- [~] STD-09 – Stile TypeScript
+- [x] STD-09 – Stile TypeScript (tranche 1–13; tutti gli 875 moduli del perimetro revisionati)
 
 ## Tranche STD-07
 
@@ -274,7 +274,7 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
 
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 0 da fare, 8 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e i gusci nominali di PivotTable e Interaction, motivati nelle eccezioni. STD-07 concluso; STD-09 dalla prossima sessione.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 0 da fare, 8 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e i gusci nominali di PivotTable e Interaction, motivati nelle eccezioni. STD-07 concluso. Soglia indicativa ~100 confermata anche dopo STD-09: stat-criteria.ts 103, panel-class.ts ed evaluate-reference.ts 101 righe (già trattati nelle tranche STD-09 precedenti).
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -418,7 +418,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `gantt/work-time.ts` | 130 | assegnato a core2 |
 | `general-fit.ts` | 33 | diviso |
 | `generated/enums.ts` | 3678 | eccezione motivata |
-| `interaction.ts` | 215 | eccezione motivata |
+| `interaction.ts` | 216 | eccezione motivata |
 | `io-core.ts` | 46 | diviso |
 | `named-cell-templates.ts` | 55 | diviso |
 | `namespace.ts` | 47 | diviso |
@@ -661,13 +661,28 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
   - Prossima sessione: completare STD-09 nei 63 moduli interaction residui (2.780 righe), ossia puntatori, tastiera/navigazione, touch, tab, scroll, registrazione dei comandi e guscio/state/metodi. Il gruppo della tranche 12 è identificabile con i file `interaction-{abandon-edit,api,auto-sum,bind-clipboard,bind-editor,cell-button,cell-control-hit,clipboard*,comment-copy-reset,commit-fill,context-menu,copy*,date-chord,edit*,end-edit,fill*,formula*,handle-cell-type-hit,handle-editing-key,menu-command,open-filter,paste*,position-editor,prepare-paste-cells,series,show-menu,start-edit,store-clipboard,translate-formula,undoable-mutation,validation*,write-fill-selection}.ts`. Nessuna richiesta nuova al supervisore.
 
 
+- [x] 13 – Puntatori, tastiera, touch, tab e infrastruttura residua di interaction (63 moduli, 2.780 righe iniziali). Revisione STD-09 di cast, condizionali, alias e naming, preservando ordine di valutazione, eventi, firme e percorsi caldi. Nessuna modifica a test, barrel, configurazioni o file delle altre tracce. Baseline STD-09/12: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4. L’audit AST conclusivo su tutti gli 875 moduli del perimetro ha inoltre rilevato una sola catena a quattro rami sfuggita alla tranche 1, in `calc/functions/text-search.ts`: correggerla puntualmente prima della chiusura di STD-09, senza ampliare la revisione agli altri gruppi.
+
+  - Esito: 63 moduli interaction revisionati (2.859 righe finali), 26 modificati; aggiunta la sola correzione di chiusura di text-search.ts (49 righe), per 27 file sorgente modificati complessivi. Rimossi cast ridondanti con tipi esistenti, tuple e annotazioni strutturali; motivati quelli residui per target DOM, estensioni add-on, record dinamici degli stili, hook Designer e vista dei campi privati. Convertiti due alias oggetto interni in interface; eliminati ternari annidati e catene condizionali oltre tre rami per navigazione, puntatori, touch, tab e registrazione comandi. Nomi espliciti per coordinate, margini e selezioni. Conservati ordine delle guardie e fallback lazy, payload/eventi, identità delle istanze, semantica legacy, firme pubbliche e allocazioni dei percorsi caldi. Nessuna modifica ai test, al barrel pubblico, alle configurazioni o ai file delle altre tracce; nessuna voce changelog o nuova eccezione.
+  - Evidenza AST (TypeScript, 63 moduli interaction, HEAD/working tree): AnyKeyword 0 → 0, AsExpression 35 → 14 (motivati), condizionali annidati 29 → 0, alias oggetto 2 → 0, catene if/else oltre tre rami 5 → 0. Audit totale del perimetro dopo la correzione puntuale del wildcard matcher: 875 moduli, 42.195 righe, 0 any espliciti, 0 ternari annidati, 0 catene oltre tre rami e 3 alias di contratto pubblico già esentati. Rilevazione wc -l: massimo 100 righe fra i moduli interaction salvo il guscio nominale Interaction (216 righe, eccezione preesistente e inventario aggiornato). Nessun nuovo file sopra soglia.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2): tutti i gate verdi anche sulla prima variante interaction; ripetuti integralmente dopo la correzione conclusiva di text-search.ts:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry per test falliti, nessun server avviato.
+  - STD-09 concluso per il perimetro 03:15; STD-07 già concluso, nessun item residuo o richiesta pendente. L'integrazione delle altre tracce e i gate completi sono in carico al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 12 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST sulla variante finale della tranche 13 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| calc/functions (data, finanza, testo) | 56 | 2707 | 0 | 0 | 0 | 0 | revisionato (tranche 1) |
+| calc/functions (data, finanza, testo) | 56 | 2708 | 0 | 0 | 0 | 0 | revisionato (tranche 1; correzione puntuale finale nella tranche 13) |
 | calc/functions (matematica, statistica, speciali) | 79 | 3621 | 0 | 0 | 0 | 0 | revisionato (tranche 2) |
 | calc/functions (condivise, database, dinamiche, ingegneria, logica, ricerca e add-on) | 75 | 3868 | 0 | 8 | 0 | 0 | revisionato (tranche 3; cast motivati) |
 | calc/functions (table-internal) | 12 | 539 | 0 | 3 | 0 | 0 | revisionato (tranche 4; cast motivati) |
@@ -680,8 +695,12 @@ Rilevazione AST dopo la tranche 12 sui sorgenti TypeScript tracciati del perimet
 | radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici) | 62 | 3161 | 0 | 24 | 0 | 0 | revisionato (tranche 10; cast motivati) |
 | radice (servizi residui tranne interaction) | 69 | 3276 | 0 | 28 | 0 | 1 | revisionato (tranche 11; cast motivati, alias di contratto esentato) |
 | radice (interaction: editing, clipboard, controlli cella, menu e fill) | 46 | 2009 | 0 | 20 | 0 | 0 | revisionato (tranche 12; cast motivati) |
-| radice (interaction: puntatori, tastiera, touch e infrastruttura residua) | 63 | 2780 | 0 | 35 | 29 | 2 | da fare |
+| radice (interaction: puntatori, tastiera, touch e infrastruttura residua) | 63 | 2859 | 0 | 14 | 0 | 0 | revisionato (tranche 13; cast motivati) |
+
+Totale del perimetro 03:15 (esclusi i dati generati e le altre tracce): 875 moduli, 42.195 righe, 0 any espliciti, 347 cast revisionati/motivati, 0 ternari annidati, 3 alias oggetto già esentati per contratto pubblico. Audit AST delle catene if/else oltre tre rami: 1 residua prima della correzione puntuale di text-search.ts → 0.
 
 ## Richieste al supervisore
 
 Nessuna richiesta pendente. Ripartizione core/core2 (risposta 2026-12-04 01:05): risolta nella tranche 5. Nuova ripartizione core/core2/core3 (risposta 2026-12-04 03:15): risolta nella tranche 11, inventario aggiornato.
+
+STATO: TRACCIA COMPLETATA

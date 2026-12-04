@@ -40,14 +40,14 @@ export const interactionSelectAllMethods = {
     const table = s.tables.find(activeRow, activeCol);
     if (table) {
       const full = table.range();
-      const dataRange = (table as unknown as { dataRange?: () => Range }).dataRange
-        ? (table as unknown as { dataRange: () => Range }).dataRange()
-        : full;
+      const dataRange = table.dataRange ? table.dataRange() : full;
       const same = (a: Range | undefined, b: Range): boolean => !!a && a.row === b.row && a.col === b.col && a.rowCount === b.rowCount && a.colCount === b.colCount;
-      if (same(one, wholeRange())) apply(dataRange, activeRow, activeCol);
-      else if (same(one, dataRange)) apply(full, activeRow, activeCol);
-      else if (same(one, full)) apply(wholeRange(), activeRow, activeCol);
-      else apply(dataRange, activeRow, activeCol);
+      switch (true) {
+        case same(one, wholeRange()): apply(dataRange, activeRow, activeCol); break;
+        case same(one, dataRange): apply(full, activeRow, activeCol); break;
+        case same(one, full): apply(wholeRange(), activeRow, activeCol); break;
+        default: apply(dataRange, activeRow, activeCol);
+      }
       return;
     }
     let region = this.currentRegion(activeRow, activeCol);

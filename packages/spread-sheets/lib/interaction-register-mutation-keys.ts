@@ -21,7 +21,8 @@ export function registerMutationKeys(this: InteractionState, cm: CommandManager)
   // implements, exactly like the trial's.
   // TASK 112 (Windows Ctrl+D / Ctrl+R, measured on the trial): fill the selection from the
   // top (D) or left (R) cell of the block; formulas move relatively; undoable as one step.
-  for (const [name, key, vertical] of [['fillDown', 68, true], ['fillRight', 82, false]] as const) {
+  const fillKeys: [string, number, boolean][] = [['fillDown', 68, true], ['fillRight', 82, false]];
+  for (const [name, key, vertical] of fillKeys) {
     // The undo entry is the fill transaction itself (one step for the whole block), so the key
     // command itself must not add a second one.
     cm.register(name, { canUndo: false, execute: () => { this._fillSelection(vertical); return true; } }, key, true);

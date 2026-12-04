@@ -33,8 +33,12 @@ export const interactionNavigateMethods = {
       }
       if ((previous.col < 0 && dc) || (previous.row < 0 && dr)) return;
     }
-    let row = extend && previous && this.drag?.kind !== 'select' ? this.anchor.row === previous.row ? previous.row + previous.rowCount - 1 : previous.row : s.getActiveRowIndex();
-    let col = extend && previous ? this.anchor.col === previous.col ? previous.col + previous.colCount - 1 : previous.col : s.getActiveColumnIndex();
+    let row: number;
+    if (extend && previous && this.drag?.kind !== 'select') row = this.anchor.row === previous.row ? previous.row + previous.rowCount - 1 : previous.row;
+    else row = s.getActiveRowIndex();
+    let col: number;
+    if (extend && previous) col = this.anchor.col === previous.col ? previous.col + previous.colCount - 1 : previous.col;
+    else col = s.getActiveColumnIndex();
     if (edge) {
       const limit = dr ? s.getRowCount() : s.getColumnCount(), direction = Math.sign(dr || dc);
       let index = dr ? row : col;
@@ -48,8 +52,10 @@ export const interactionNavigateMethods = {
       if (dr) row = index; else col = index;
     } else {
       const span = s.getSpan(row, col);
-      row = span && dr ? dr > 0 ? span.row + span.rowCount : span.row - 1 : row + dr;
-      col = span && dc ? dc > 0 ? span.col + span.colCount : span.col - 1 : col + dc;
+      if (span && dr) row = dr > 0 ? span.row + span.rowCount : span.row - 1;
+      else row += dr;
+      if (span && dc) col = dc > 0 ? span.col + span.colCount : span.col - 1;
+      else col += dc;
     }
     row = Math.max(0, Math.min(s.getRowCount() - 1, row)); col = Math.max(0, Math.min(s.getColumnCount() - 1, col));
     const raxis = s._rowLayout(), caxis = s._columnLayout();

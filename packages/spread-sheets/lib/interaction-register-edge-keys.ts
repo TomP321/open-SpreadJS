@@ -20,15 +20,21 @@ export function registerEdgeKeys(this: InteractionState, cm: CommandManager, com
     const block = s.getSelections().at(-1);
     if (!extend && block && block.row >= 0 && block.col >= 0 && (block.rowCount > 1 || block.colCount > 1) && block.contains(row, col)) {
       const br1 = block.row + block.rowCount - 1, bc1 = block.col + block.colCount - 1;
-      const tr = dr > 0 ? br1 : dr < 0 ? block.row : row;
-      const tc = dc > 0 ? bc1 : dc < 0 ? block.col : col;
-      s._userMoveActiveCell(tr, tc);
-      this.anchor = { row: tr, col: tc };
-      this.view.showCell(tr, tc);
+      let targetRow = row, targetCol = col;
+      if (dr > 0) targetRow = br1; else if (dr < 0) targetRow = block.row;
+      if (dc > 0) targetCol = bc1; else if (dc < 0) targetCol = block.col;
+      s._userMoveActiveCell(targetRow, targetCol);
+      this.anchor = { row: targetRow, col: targetCol };
+      this.view.showCell(targetRow, targetCol);
       return true;
     }
     const inRange = (r: number, c: number) => r >= 0 && r < rows && c >= 0 && c < cols;
-    const edgeCell = () => ({ row: dr > 0 ? rows - 1 : dr < 0 ? 0 : row, col: dc > 0 ? cols - 1 : dc < 0 ? 0 : col });
+    const edgeCell = () => {
+      let edgeRow = row, edgeCol = col;
+      if (dr > 0) edgeRow = rows - 1; else if (dr < 0) edgeRow = 0;
+      if (dc > 0) edgeCol = cols - 1; else if (dc < 0) edgeCol = 0;
+      return { row: edgeRow, col: edgeCol };
+    };
     // TASK 138 (battery `n-ctrl-down-hidden`/`n-ctrl-up`, Windows): the trial's data-edge jump
     // never LANDS on a hidden row/column — a hidden cell counts neither as data to stop at nor
     // as a run member; the jump runs over hidden rows/columns to the next visible filled cell.
@@ -59,13 +65,15 @@ export function registerEdgeKeys(this: InteractionState, cm: CommandManager, com
       if (last && last.row >= 0 && last.col >= 0 && last.contains(row, col)) {
         const top = last.row, bottom = last.row + last.rowCount - 1, left = last.col, right = last.col + last.colCount - 1;
         let range: Range;
-        if (dr < 0 && top === row && row < bottom) range = new Range(top, left, row - top + 1, right - left + 1);
-        else if (dr > 0 && bottom === row && top < row) range = new Range(row, left, bottom - row + 1, right - left + 1);
-        else if (dc < 0 && left === col && col < right) range = new Range(top, left, bottom - top + 1, col - left + 1);
-        else if (dc > 0 && right === col && left < col) range = new Range(top, col, bottom - top + 1, right - col + 1);
-        else {
-          const uTop = Math.min(top, r), uBottom = Math.max(bottom, r), uLeft = Math.min(left, c), uRight = Math.max(right, c);
-          range = new Range(uTop, uLeft, uBottom - uTop + 1, uRight - uLeft + 1);
+        switch (true) {
+          case dr < 0 && top === row && row < bottom: range = new Range(top, left, row - top + 1, right - left + 1); break;
+          case dr > 0 && bottom === row && top < row: range = new Range(row, left, bottom - row + 1, right - left + 1); break;
+          case dc < 0 && left === col && col < right: range = new Range(top, left, bottom - top + 1, col - left + 1); break;
+          case dc > 0 && right === col && left < col: range = new Range(top, col, bottom - top + 1, right - col + 1); break;
+          default: {
+            const unionTop = Math.min(top, r), unionBottom = Math.max(bottom, r), unionLeft = Math.min(left, c), unionRight = Math.max(right, c);
+            range = new Range(unionTop, unionLeft, unionBottom - unionTop + 1, unionRight - unionLeft + 1);
+          }
         }
         commandExtend(s, range);
         this.anchor = { row, col };
@@ -81,8 +89,8 @@ export function registerEdgeKeys(this: InteractionState, cm: CommandManager, com
     this.view.showCell(r, c);
     return true;
   };
-  for (const [key, dr, dc] of [[37, 0, -1], [38, -1, 0], [39, 0, 1], [40, 1, 0]] as const) for (const extend of [false, true]) {
-    const direction = key === 37 ? 'Left' : key === 38 ? 'Up' : key === 39 ? 'Right' : 'Down';
+  const directions: [number, number, number, string][] = [[37, 0, -1, 'Left'], [38, -1, 0, 'Up'], [39, 0, 1, 'Right'], [40, 1, 0, 'Down']];
+  for (const [key, dr, dc, direction] of directions) for (const extend of [false, true]) {
     cm.register(`navigationEdge${direction}${extend ? 'Selection' : ''}`, { execute: () => edgeJump(dr, dc, extend) }, key, true, extend);
   }
 }

@@ -11,7 +11,8 @@ export function moveGridDrag(this: InteractionState, s: Worksheet, drag: Drag, x
     // pointer − axisStart, clamped by the min size), not a delta from the grab offset — a
     // grab 4 px left of the boundary ends with the column 4 px narrower than a delta drag.
     const slot = (row ? this.view.rows : this.view.cols).find(r => r.index === index);
-    const size = Math.max(0, Math.round(slot ? ((row ? y : x) - slot.position) / this.view.zoom : drag.initial));
+    const pointerPosition = row ? y : x;
+    const size = Math.max(0, Math.round(slot ? (pointerPosition - slot.position) / this.view.zoom : drag.initial));
     const info = { ...this.info(drag.start), [row ? 'rowList' : 'colList']: [index], header: false, newSize: size, cancel: false };
     s._emit(row ? Events.RowHeightChanging : Events.ColumnWidthChanging, info);
     if (!info.cancel) { if (row) s.setRowHeight(index, size); else s.setColumnWidth(index, size); }
@@ -40,10 +41,12 @@ export function moveGridDrag(this: InteractionState, s: Worksheet, drag: Drag, x
     const R = s.getRowCount(), C = s.getColumnCount();
     const anchor = drag.extend && this.anchor ? this.anchor : drag.start;
     let range: Range;
-    if (drag.start.row < 0 && drag.start.col < 0) range = new Range(-1, -1, R, C);
-    else if (drag.start.col < 0) { const a = Math.min(anchor.row, drag.last.row), b = Math.max(anchor.row, drag.last.row); range = new Range(a, -1, b - a + 1, C); }
-    else if (drag.start.row < 0) { const a = Math.min(anchor.col, drag.last.col), b = Math.max(anchor.col, drag.last.col); range = new Range(-1, a, R, b - a + 1); }
-    else range = new Range(Math.min(anchor.row, drag.last.row), Math.min(anchor.col, drag.last.col), Math.abs(drag.last.row - anchor.row) + 1, Math.abs(drag.last.col - anchor.col) + 1);
+    switch (true) {
+      case drag.start.row < 0 && drag.start.col < 0: range = new Range(-1, -1, R, C); break;
+      case drag.start.col < 0: { const firstRow = Math.min(anchor.row, drag.last.row), lastRow = Math.max(anchor.row, drag.last.row); range = new Range(firstRow, -1, lastRow - firstRow + 1, C); break; }
+      case drag.start.row < 0: { const firstCol = Math.min(anchor.col, drag.last.col), lastCol = Math.max(anchor.col, drag.last.col); range = new Range(-1, firstCol, R, lastCol - firstCol + 1); break; }
+      default: range = new Range(Math.min(anchor.row, drag.last.row), Math.min(anchor.col, drag.last.col), Math.abs(drag.last.row - anchor.row) + 1, Math.abs(drag.last.col - anchor.col) + 1);
+    }
     const before = s.getSelections(); if (before.length > 1) before.pop(); else before.length = 0;
     s._setUserSelections([...before, range], this.anchor.row, this.anchor.col); this.applySelectionUnit();
   }

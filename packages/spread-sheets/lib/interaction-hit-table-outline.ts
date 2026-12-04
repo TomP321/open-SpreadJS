@@ -18,8 +18,9 @@ export function hitTableOutline(this: InteractionState, s: Worksheet, hit: GridH
     && s._groupColumnHasOutline(hit.col)) {
     const col = this.view.cols.find(item => item.index === hit.col);
     const row = this.view.rows.find(item => item.index === hit.row);
-    const top = hit.row < 0 ? (this.view.headerHeight - 16 * this.view.zoom) / 2
-      : row ? row.position + (row.size - 16 * this.view.zoom) / 2 : -1;
+    let top = -1;
+    if (hit.row < 0) top = (this.view.headerHeight - 16 * this.view.zoom) / 2;
+    else if (row) top = row.position + (row.size - 16 * this.view.zoom) / 2;
     if (col && x >= col.position + 6 * this.view.zoom && x < col.position + 22 * this.view.zoom
       && y >= top && y < top + 16 * this.view.zoom) {
       s._toggleGroupOutline(hit.row, hit.col);

@@ -27,7 +27,7 @@ export const interactionKeydownMethods = {
      * the selection untouched and Ctrl+B is ignored; on Windows/Linux only Ctrl fires — Cmd+A
      * does nothing. A chord registered with an explicit meta flag is still matched exactly. */
     const mac = isMacPlatform();
-    const commandModifier = mac ? (event.metaKey && !event.ctrlKey ? 1 : 0) : (event.ctrlKey && !event.metaKey ? 1 : 0);
+    const commandModifier = +!!(mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey);
     // TASK 110 (measured on the trial, Mac-simulated AND plain pages): a chord carrying the
     // FOREIGN platform modifier is ignored entirely — Cmd+Arrow / Cmd+A / Cmd+Shift+Arrow do
     // nothing on a Windows/Linux page, Ctrl+Arrow / Ctrl+A do nothing on a Mac page. Our lookup

@@ -2,12 +2,14 @@ import type { InteractionState } from './interaction-state.ts';
 export const interactionFloatingSelectionMethods = {
   /** The floating objects (chart/shape/picture/…) whose selection flag is set, with their owner. */
   selectedFloatingObjects(): Array<{ owner: { all?: () => unknown[]; remove?: (name: string) => unknown }; object: { name?: () => unknown } }> {
+    // Add-ons expose heterogeneous owner collections by dynamic key, not an index signature on Worksheet.
     const sheet = this.view.sheet as unknown as Record<string, { all?: () => unknown[]; remove?: (name: string) => unknown } | undefined>;
     const found: Array<{ owner: { all?: () => unknown[]; remove?: (name: string) => unknown }; object: { name?: () => unknown } }> = [];
     for (const key of ['floatingObjects', 'pictures', 'shapes', 'charts', 'dataCharts']) {
       const owner = sheet[key];
       if (!owner) continue;
       for (const item of owner.all?.() ?? []) {
+        // Owner collections share selection/name hooks even when their concrete item types differ.
         const object = item as { isSelected?: () => boolean; name?: () => unknown };
         if (object?.isSelected?.() === true) found.push({ owner, object });
       }

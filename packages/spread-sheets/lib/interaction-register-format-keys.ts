@@ -1,6 +1,7 @@
 import type { InteractionState } from './interaction-state.ts';
 import type { CommandManager } from './commands.ts';
 import { GC } from './generated/enums.ts';
+import type { Style } from './primitives.ts';
 export function registerFormatKeys(this: InteractionState, cm: CommandManager): void {
   /* TASK 110 (measured on the trial on a Windows/Linux page AND Mac-simulated with navigator.platform
    * 'MacIntel': Ctrl+B/I/U and Cmd+B/I/U toggle the format of every selected cell, flipping that
@@ -9,16 +10,21 @@ export function registerFormatKeys(this: InteractionState, cm: CommandManager): 
    * command-manager chords, so the same platform mapping as every other chord applies. */
   const cloneStyle = (style: Record<string, unknown> | null): Record<string, unknown> | null => {
     if (!style) return null;
+    // Style records can be plain objects or expose their own clone method, absent from the record type.
     const clone = (style as { clone?: () => Record<string, unknown> }).clone;
     return typeof clone === 'function' ? clone.call(style) : { ...style };
   };
-  const formatCommand = (mutate: (style: { fontWeight?: string; fontStyle?: string; textDecoration?: number; formatter?: string }) => void) => {
+  const formatCommand = (mutate: (style: Record<string, unknown>) => void) => {
     let snapshot: { row: number; col: number; style: Record<string, unknown> | null }[] = [];
     return {
       canUndo: true,
       execute: (_context: unknown, _options: unknown, isUndo: boolean): boolean => {
         const s = this.view.sheet!;
-        if (isUndo) { for (const entry of snapshot) s.setStyle(entry.row, entry.col, entry.style as never); snapshot = []; return true; }
+        if (isUndo) {
+          // setStyle accepts plain style records at runtime, not only nominal Style instances.
+          for (const entry of snapshot) s.setStyle(entry.row, entry.col, entry.style as Style | null);
+          snapshot = []; return true;
+        }
         snapshot = [];
         s.suspendPaint();
         try {
@@ -26,11 +32,12 @@ export function registerFormatKeys(this: InteractionState, cm: CommandManager): 
             const row0 = Math.max(0, range.row), row1 = range.row < 0 ? s.getRowCount() - 1 : range.row + Math.max(1, range.rowCount) - 1;
             const col0 = Math.max(0, range.col), col1 = range.col < 0 ? s.getColumnCount() - 1 : range.col + Math.max(1, range.colCount) - 1;
             for (let r = row0; r <= row1; r++) for (let c = col0; c <= col1; c++) {
-              const style = s.getStyle(r, c) as { fontWeight?: string; fontStyle?: string; textDecoration?: number } | null;
+              const style = s.getStyle(r, c);
               snapshot.push({ row: r, col: c, style: cloneStyle(style) });
-              const next = cloneStyle(style ?? {}) as { fontWeight?: string; fontStyle?: string; textDecoration?: number };
+              const next = cloneStyle(style ?? {})!;
               mutate(next);
-              s.setStyle(r, c, next as never);
+              // The plain clone is a supported runtime style record.
+              s.setStyle(r, c, next as Style);
               // TASK 138 (`f-ctrl-b`/`f-ctrl-i`/`f-ctrl-u`/`f-nf-percent`, Windows): the trial
               // announces each format-chord cell as `CellChanged` — our `setStyle` already
               // notifies exactly that, so no extra emit here (it would double).

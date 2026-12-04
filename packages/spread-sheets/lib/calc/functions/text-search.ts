@@ -23,11 +23,12 @@ function wildcardRegExp(pattern: string): RegExp {
   let source = '';
   for (let index = 0; index < pattern.length; index++) {
     const char = pattern[index]!;
-    if (char === '~' && index + 1 < pattern.length) {
-      source += escape(pattern[++index]!);
-    } else if (char === '*') source += '[\\s\\S]*';
-    else if (char === '?') source += '[\\s\\S]';
-    else source += escape(char);
+    switch (true) {
+      case char === '~' && index + 1 < pattern.length: source += escape(pattern[++index]!); break;
+      case char === '*': source += '[\\s\\S]*'; break;
+      case char === '?': source += '[\\s\\S]'; break;
+      default: source += escape(char);
+    }
   }
   return new RegExp(source, 'i');
 }

@@ -47,6 +47,9 @@ export const interactionSelectToMethods = {
   },
   applySelectionUnit(): void {
     const s = this.view.sheet!, unit = s.selectionUnit();
-    if (unit === 1 || unit === 2) s._setUserSelections(s.getSelections().map(r => unit === 1 ? new Range(r.row, -1, r.rowCount < 0 ? s.getRowCount() : r.rowCount, s.getColumnCount()) : new Range(-1, r.col, s.getRowCount(), r.colCount < 0 ? s.getColumnCount() : r.colCount)), s.getActiveRowIndex(), s.getActiveColumnIndex());
+    if (unit === 1 || unit === 2) s._setUserSelections(s.getSelections().map(range => {
+      if (unit === 1) return new Range(range.row, -1, range.rowCount < 0 ? s.getRowCount() : range.rowCount, s.getColumnCount());
+      return new Range(-1, range.col, s.getRowCount(), range.colCount < 0 ? s.getColumnCount() : range.colCount);
+    }), s.getActiveRowIndex(), s.getActiveColumnIndex());
   },
 } satisfies ThisType<InteractionState>;

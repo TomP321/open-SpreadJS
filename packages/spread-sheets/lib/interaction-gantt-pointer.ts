@@ -6,8 +6,9 @@ export const interactionGanttPointerMethods = {
   // of a gantt import cycle).
   // ---------------------------------------------------------------------------
   ganttApi(): GanttChartApi | undefined {
-    const s = this.view.sheet as unknown as Partial<GanttChartApi> | undefined;
-    return s && typeof s._ganttChartHit === 'function' ? s as GanttChartApi : undefined;
+    // The optional Gantt add-on installs this structural API; the hit hook identifies that implementation.
+    const sheet: (Partial<GanttChartApi> & NonNullable<InteractionState['view']['sheet']>) | undefined = this.view.sheet;
+    return sheet && typeof sheet._ganttChartHit === 'function' ? sheet as GanttChartApi : undefined;
   },
   ganttChartHit(x: number, y: number): { api: GanttChartApi; hit: GanttHit } | undefined {
     const api = this.ganttApi();

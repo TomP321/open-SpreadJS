@@ -37,9 +37,9 @@ export function makeWheelHandler(view: WorkbookRenderer): (event: WheelEvent) =>
     const notches: WheelEvent[] = (() => {
       try {
         // `getCoalescedEvents` is missing from this project's DOM lib for WheelEvent.
-        const reader = event as WheelEvent & { getCoalescedEvents?: () => unknown[] };
+        const reader: WheelEvent & { getCoalescedEvents?: () => WheelEvent[] } = event;
         const co = typeof reader.getCoalescedEvents === 'function' ? reader.getCoalescedEvents() : [];
-        return co.length > 1 ? co as WheelEvent[] : [event];
+        return co.length > 1 ? co : [event];
       } catch {
         return [event];
       }

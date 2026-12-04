@@ -54,7 +54,16 @@ export const interactionPointerMoveMethods = {
       const changed = (!!this.view.hoverButton !== !!previousHover) || (this.view.hoverButton && previousHover && (this.view.hoverButton.row !== previousHover.row || this.view.hoverButton.col !== previousHover.col || this.view.hoverButton.index !== previousHover.index));
       if (changed) this.view.schedule();
       // TASK 133: the trial shows the plain arrow (`default`) over cell buttons too — not the hand.
-      this.view.overlay.style.cursor = this.tableHandleHit(x, y) ? 'se-resize' : this.resizeHit(event) ? this.resizeHit(event)!.row ? 'row-resize' : 'col-resize' : this.handleHit(event) === 'fill' ? 'crosshair' : this.handleHit(event) === 'move' ? 'move' : 'default'; // the official shows the plain arrow over cells and headers (measured), not the Excel-style cell cross
+      const overlayStyle = this.view.overlay.style;
+      let cursor: string;
+      switch (true) {
+        case !!this.tableHandleHit(x, y): cursor = 'se-resize'; break;
+        case !!this.resizeHit(event): cursor = this.resizeHit(event)!.row ? 'row-resize' : 'col-resize'; break;
+        case this.handleHit(event) === 'fill': cursor = 'crosshair'; break;
+        case this.handleHit(event) === 'move': cursor = 'move'; break;
+        default: cursor = 'default'; // the official shows the plain arrow over cells and headers (measured), not the Excel-style cell cross
+      }
+      overlayStyle.cursor = cursor;
       const hit = this.view.hitTest(x, y);
       if (hit && hit.row >= 0 && hit.col >= 0 && hit.sheetArea === 3) {
         this.commentUi.hover(hit.row, hit.col);

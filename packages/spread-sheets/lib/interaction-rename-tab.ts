@@ -34,7 +34,9 @@ export const interactionRenameTabMethods = {
           this.view.workbook.commandManager().execute({ cmd: 'renameSheet', sheetName: oldName, name: input.value });
         } catch (error) {
           input.remove(); this.view.schedule();
-          (this.view as { tabRenameError?: (error: Error) => void }).tabRenameError?.(error as Error);
+          // Designer may attach this hook outside the renderer contract; the sheet setter throws Error.
+          const renderer: typeof this.view & { tabRenameError?: (error: Error) => void } = this.view;
+          renderer.tabRenameError?.(error as Error);
           return;
         }
       }

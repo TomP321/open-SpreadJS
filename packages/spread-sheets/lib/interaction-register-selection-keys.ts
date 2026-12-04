@@ -3,7 +3,8 @@ import type { CommandManager } from './commands.ts';
 import { commandConstants } from './command-constants.ts';
 import { Range } from './primitives.ts';
 export function registerSelectionKeys(this: InteractionState, cm: CommandManager): void {
-  for (const [name, dr, dc] of [['moveToNextCellThenControl', 0, 1], ['moveToPreviousCellThenControl', 0, -1]] as const) cm.register(name, { execute: () => { this.navigate(dr, dc); return name === 'moveToPreviousCellThenControl' ? { ignoreCancelDefault: true } : true; } }); // trial values (probe `cmd:isolated`)
+  const controlKeys: [string, number, number][] = [['moveToNextCellThenControl', 0, 1], ['moveToPreviousCellThenControl', 0, -1]];
+  for (const [name, dr, dc] of controlKeys) cm.register(name, { execute: () => { this.navigate(dr, dc); return name === 'moveToPreviousCellThenControl' ? { ignoreCancelDefault: true } : true; } }); // trial values (probe `cmd:isolated`)
   cm.register('commitInput', { execute: () => (this.isEditing ? this.endEdit() : false) }); // trial: false when nothing is being edited
   cm.register('cancelInput', { execute: () => { if (this.isEditing) this.endEdit(true); return undefined; } }); // trial: null on a fresh workbook
   // TASK 110 (trial, Mac-simulated, Cmd+A from C3 of an A1:F5 block): the first press selects the
@@ -23,9 +24,9 @@ export function registerSelectionKeys(this: InteractionState, cm: CommandManager
   // selection becomes the whole sheet (Ctrl+Space on a whole row, Shift+Space on a whole column).
   const spaceSelect = (rowAxis: boolean): boolean => {
     const s = this.view.sheet!; const ranges = s.getSelections(); const last = ranges.at(-1); if (!last) return true;
-    const range = rowAxis
-      ? new Range(last.row, -1, last.row < 0 ? s.getRowCount() : last.rowCount, s.getColumnCount())
-      : new Range(-1, last.col, s.getRowCount(), last.col < 0 ? s.getColumnCount() : last.colCount);
+    let range: Range;
+    if (rowAxis) range = new Range(last.row, -1, last.row < 0 ? s.getRowCount() : last.rowCount, s.getColumnCount());
+    else range = new Range(-1, last.col, s.getRowCount(), last.col < 0 ? s.getColumnCount() : last.colCount);
     // TASK 138 (battery `s-shift-space`/`s-ctrl-space`, Windows): the trial fires NO public
     // selection event when the keyboard selects a whole row/column (active cell unchanged).
     s._setUserSelections([...ranges.slice(0, -1), range], s.getActiveRowIndex(), s.getActiveColumnIndex(), { silent: true });
@@ -39,7 +40,8 @@ export function registerSelectionKeys(this: InteractionState, cm: CommandManager
   cm.register('navigationNextSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index >= wb.getSheetCount() - 1) return undefined; wb._setActiveSheetIndex(index + 1, true); return true; } }, 34, true);
   cm.register('navigationPreviousSheet', { execute: () => { const wb = this.view.workbook, index = wb.getActiveSheetIndex(); if (index <= 0) return undefined; wb._setActiveSheetIndex(index - 1, true); return true; } }, 33, true);
 
-  for (const [key, dr, dc, direction] of [[37, 0, -1, 'Left'], [38, -1, 0, 'Up'], [39, 0, 1, 'Right'], [40, 1, 0, 'Down']] as const) {
+  const directionKeys: [number, number, number, string][] = [[37, 0, -1, 'Left'], [38, -1, 0, 'Up'], [39, 0, 1, 'Right'], [40, 1, 0, 'Down']];
+  for (const [key, dr, dc, direction] of directionKeys) {
     cm.register(`selection${direction}`, { execute: () => { this.navigate(dr, dc, true); return true; } }, key, false, true);
     /* TASK 110 (trial, measured keyboard AND API): the Ctrl+Arrow KEY is the data-edge jump
      * (edgeJump above), while the official COMMANDS navigationHome2/navigationEnd2/navigationTop/

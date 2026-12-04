@@ -3,6 +3,7 @@ export const interactionKeypressMethods = {
   /** TASK 114: keystrokes that land in an overlay text field inside the grid root (filter-menu
    *  search, validation-list search, ...) belong to that field, not to the sheet. */
   isForeignEditable(target: EventTarget | null): boolean {
+    // Editable keyboard targets come from the DOM; EventTarget lacks the element properties used below.
     const element = target as HTMLElement | null;
     if (!element || element === this.keyboardSink || this.keyboardSink.contains(element)) return false;
     return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.isContentEditable === true;

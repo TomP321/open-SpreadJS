@@ -65,7 +65,12 @@ export function beginGridDrag(this: InteractionState, event: PointerEvent, s: Wo
           ranges.splice(idx, 1);
           let ar = s.getActiveRowIndex(), ac = s.getActiveColumnIndex();
           const inside = dropped.col < 0 ? ar >= dropped.row && ar < dropped.row + dropped.rowCount : ac >= dropped.col && ac < dropped.col + dropped.colCount;
-          if (inside) { const last = ranges.at(-1)!; ar = last.col < 0 ? Math.max(0, last.row) : last.row < 0 ? 0 : last.row; ac = last.col < 0 ? 0 : Math.max(0, last.col); }
+          if (inside) {
+            const last = ranges.at(-1)!;
+            if (last.col < 0) ar = Math.max(0, last.row);
+            else ar = last.row < 0 ? 0 : last.row;
+            ac = last.col < 0 ? 0 : Math.max(0, last.col);
+          }
           s._setUserSelections(ranges, ar, ac);
           this.drag = { kind: 'select', start: hit, last: hit, range: s.getSelections().at(-1)!, initial: 0, startPixel: 0 };
           s._emit(Events.CellClick, { ...this.info(hit, hit.sheetArea), x, y });
