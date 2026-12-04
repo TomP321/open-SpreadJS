@@ -60,10 +60,22 @@ Migrare l'intera famiglia: campo Name Box, apertura e lista dei nomi definiti, t
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4993, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280. Nuovi componenti: 71, 29 righe; pannello: 48 righe.
 - STD-04 resta [~]; prossima tranche: backstage oppure un'altra area residua.
 
+### Tranche 6 — backstage [x] (2026-12-04)
+
+Migrare tutte le pagine File (New, Open, Save, Import, Export, Print, Info): navigazione, checkbox/flag, scelte formato, input, selezione fogli, impostazioni di stampa e pager, azioni. Conservare stato al cambio pagina, risorse, valori/default, dialogo Save File, azioni IO, impostazioni e anteprima di stampa (canvas esistente), proprietà documento e ruoli accessibili. Separare le pagine e i controlli comuni; eliminare solo CSS esclusivo del backstage. Baseline 134 file / 1134 test; i tre CSS pubblicabili risultano già rigenerati all'avvio e saranno riportati alla baseline dopo la verifica. Nessun cambio API, configurazione o altri pacchetti.
+
+
+**Esito:** tutte le pagine migrate a Menu, Button, Radio, Checkbox, Input, Input.Password, Select, InputNumber, Flex e Typography. Conservati i ruoli della navigazione, opzioni e flag anche al cambio pagina, formati, nomi dei campi, parametri IO (incluso Save File), proprietà documento e azioni di stampa. Il canvas dell'anteprima resta del renderer; le sottoscrizioni di caricamento/repaint sono quelle preesistenti. Backstage ridotto da 659 a 43 righe, 21 nuovi moduli interni da 5–71 righe, rimosse 99 righe nette di CSS legacy esclusivo. Nessun cambio API/id/config.
+
+- Verifiche mirate: 6/6, poi 7/7 dopo la prova PDF. Typecheck iniziale 2 (tipi di min stringMode e trigger Select); primo gate 2 (inferenza dei divider e prop documento opzionale); retry 2 (attributo role non dichiarato nel tipo MenuItem); corretti esclusivamente i tipi e la costruzione tipizzata degli item che inoltrano il ruolo, senza cambiare asserzioni. Verifica finale: 135 file / 1141 test passati (prima 134 / 1134, +7), nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (126,26 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili ripristinati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4894, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280.
+- STD-04 resta [~]; prossima tranche: Insert UI oppure un'intera famiglia di controlli ribbon.
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
-- [ ] Backstage
+- [x] Backstage
 - [x] Command palette
 - [x] Context menu
 - [x] Formula bar, formula editor panel
