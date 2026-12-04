@@ -223,6 +223,23 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario; nessun server avviato.
   - Inventario verificato con `wc -l`: 50 file >100 righe complessivi, 34 da fare e 16 eccezioni motivate. Datacharts e features/charts conclusi; prossima sessione ancora STD-07.
 
+- [x] Tranche 15 — modello, operazioni e stili delle tabelle: `features/tables.ts` (1146), `table-ops.ts` (294), `table-style.ts` (422), `table-theme-data.ts` (160): 2.022 righe iniziali. Separare binding, mutazioni strutturali, rendering degli stili, serializzazione e classi dei temi/colonne; classificare i cataloghi statici dei temi come eccezioni B7. Entry point, firme e prototipi invariati. Baseline tranche 14: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: quattro entry point conservati e 39 moduli interni estratti (43 file sorgente, 2.322 righe finali; massimo 97 esclusa la classe Table). Separati modello, nomi/colonne, formule, binding e dirty rows, validazione e mutazioni strutturali, manager del foglio e dei temi custom; stile per ruolo, risoluzione palette/font, classi TableStyle/TableTheme/TableColumn, registro temi e serializzazione della tabella. I cataloghi statici dark, light, medium e professional sono lasciati intatti (eccezione B7 di soli dati).
+  - Verifica AST: 40 nomi esportati invariati nei quattro entry point (17 + 6 + 12 + 5); tutte le 158 firme/membri delle sette classi conservati (120 identici, 37 corpi delegati e un costruttore con il solo blocco font estratto, verificato statement per statement). Identici 16 corpi di funzioni top-level; nella risoluzione stile verificati i tre rami header/footer/data, con la logica data estratta senza allocare oggetti aggiuntivi. Le viste interne accedono allo stesso receiver, mantenendo campi privati, prototipi, chiamate ai metodi originari e ordine di letture/scritture ed eventi. Nessun cambio a barrel pubblici, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `features/table-model.ts` (473 righe; 92 membri della classe pubblica Table) conserva campi, firme e deleghe sullo stesso prototipo dopo estrazione delle responsabilità autonome; quattro file `table-theme-{dark,light,medium,professional}.ts` contengono solo dizionari statici di dati (verifica AST). Vedi `core2-exceptions.md`.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 47 file >100 righe complessivi, 26 da fare e 21 eccezioni motivate. Modello, operazioni e stili delle tabelle conclusi; prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -303,14 +320,15 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/sparkline-draw.ts` | 712 → 8 | diviso |
 | `features/sparkline-ex.ts` | 780 → 21 | diviso |
 | `features/sparklines.ts` | 222 → 7 | diviso |
-| `features/table-ops.ts` | 294 | da fare |
-| `features/table-style.ts` | 422 | da fare |
-| `features/table-theme-dark.ts` | 585 | da fare |
-| `features/table-theme-data.ts` | 160 | da fare |
-| `features/table-theme-light.ts` | 1392 | da fare |
-| `features/table-theme-medium.ts` | 2155 | da fare |
-| `features/table-theme-professional.ts` | 604 | da fare |
-| `features/tables.ts` | 1146 | da fare |
+| `features/table-model.ts` | 473 | eccezione motivata |
+| `features/table-ops.ts` | 294 → 12 | diviso |
+| `features/table-style.ts` | 422 → 13 | diviso |
+| `features/table-theme-dark.ts` | 585 | eccezione motivata |
+| `features/table-theme-data.ts` | 160 → 20 | diviso |
+| `features/table-theme-light.ts` | 1392 | eccezione motivata |
+| `features/table-theme-medium.ts` | 2155 | eccezione motivata |
+| `features/table-theme-professional.ts` | 604 | eccezione motivata |
+| `features/tables.ts` | 1146 → 22 | diviso |
 | `features/threaded-comment-panel.ts` | 735 | da fare |
 | `features/used-range.ts` | 101 | da fare |
 | `features/workbook-managers.ts` | 318 | da fare |
