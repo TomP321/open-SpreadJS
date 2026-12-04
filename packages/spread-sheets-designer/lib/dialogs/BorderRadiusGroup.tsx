@@ -13,22 +13,24 @@ interface BorderRadiusGroupProps {
 
 export const BorderRadiusGroup: FC<BorderRadiusGroupProps> = ({ state, edit }) => {
   const { designer } = useFormatDialogContext();
+  const radiusLabels = { none: 'None', all: 'All', outer: 'Outer' };
+  const radiusModes: (keyof typeof radiusLabels)[] = ['none', 'all', 'outer'];
   return (
       <fieldset className="gc-bd-radius-group"><legend>{T('radius', 'Radius')}</legend>
         <div className="gc-bd-radius-apply-label">{T('applyTo', 'Apply to')}</div>
         <div className="gc-bd-radius-apply">
-          {(['none', 'all', 'outer'] as const).map((mode) => (
+          {radiusModes.map((mode) => (
             <div key={mode} className="gc-bd-radius-item">
-              <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')} type={state.radiusMode === mode ? "primary" : "default"} aria-pressed={state.radiusMode === mode} className={`gc-bd-radius-button${state.radiusMode === mode ? ' checked' : ''}`} onClick={() => edit({ radiusMode: mode })}>
+              <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T(mode, radiusLabels[mode])} type={state.radiusMode === mode ? "primary" : "default"} aria-pressed={state.radiusMode === mode} className={`gc-bd-radius-button${state.radiusMode === mode ? ' checked' : ''}`} onClick={() => edit({ radiusMode: mode })}>
                 <RadiusApplyIcon mode={mode} />
               </Button>
-              <div className="gc-bd-radius-text">{T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')}</div>
+              <div className="gc-bd-radius-text">{T(mode, radiusLabels[mode])}</div>
             </div>
           ))}
         </div>
         <div className="gc-bd-radius-corner-label">{T('corner', 'Corner')}</div>
         <div className="gc-bd-corners">
-          {([0, 1, 2, 3] as const).map((index) => (
+          {[0, 1, 2, 3].map((index) => (
             <div key={index} className={`gc-bd-corner gc-bd-corner-${index}`}>
               <span className={`gc-bd-corner-icon gc-bd-corner-icon-${index}`} />
               <span className="gc-bd-corner-editor">

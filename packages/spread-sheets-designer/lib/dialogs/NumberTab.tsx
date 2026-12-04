@@ -28,7 +28,11 @@ export const NumberTab: FC = () => {
 
   const formatPreview = (pattern: string | undefined, value: unknown): string => {
     if (pattern === undefined || pattern === '' || pattern === 'General') return String(value ?? '');
-    try { return String(new designer.gc.Spread.Formatter.GeneralFormatter(pattern).format(value as never)); } catch { return String(value ?? ''); }
+    try {
+      const previewFormatter = new designer.gc.Spread.Formatter.GeneralFormatter(pattern);
+      // The core's declaration uses Object, but the runtime accepts worksheet cell values.
+      return String(previewFormatter.format(value as Parameters<typeof previewFormatter.format>[0]));
+    } catch { return String(value ?? ''); }
   };
   const sampleValue = data.sampleValue ?? '';
   /* TASK 156 item 7 (`.probe/t157/k12.mjs`, `k13.mjs`, `k13b.mjs`, real dialog on both sides):

@@ -17,7 +17,7 @@ export const FillTab: FC = () => {
   const state = readFillState(data);
   const gc = designer.gc;
   const edit = (patch: Partial<FillState>): void => update('fill', { ...state, ...patch });
-  const clearGradient = { gradient: undefined, gradientState: undefined } as const;
+  const clearGradient = { gradient: undefined, gradientState: undefined };
   const bgValue = state.bg === null || state.bg === undefined ? '' : state.bg;
   const background = bgValue === '' ? 'transparent' : paletteColor(gc, bgValue);
   const patternForeground = state.patternColor === '' ? '#000000' : paletteColor(gc, state.patternColor);

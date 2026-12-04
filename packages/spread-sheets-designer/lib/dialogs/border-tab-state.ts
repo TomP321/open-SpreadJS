@@ -15,6 +15,7 @@ export type BorderEdge = 'top' | 'bottom' | 'left' | 'right' | 'hInside' | 'vIns
 export interface BorderState { edges: Partial<Record<BorderEdge, { style: number; color: string } | null>>; style: number; color: string; radiusMode: string; corners: number[]; linked: boolean; preset?: string; radiusTouched?: boolean }
 
 export function readBorderState(data: Record<string, unknown>): BorderState {
+  // BorderTab writes a BorderState under the dynamic border key.
   const given = data.border as BorderState | undefined;
   if (given) return given;
   return { edges: {}, style: 1, color: '#000', radiusMode: 'outer', corners: [0, 0, 0, 0], linked: true, preset: 'outline' };

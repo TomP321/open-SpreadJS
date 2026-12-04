@@ -10,8 +10,11 @@ export function numberFormatterFor(category: string, o: NumberOptions): string |
   // Trial behaviour for the "Negative numbers" list (probed 2026-11, .probe/t111):
   // 0 writes no section, 1 appends a signless [Red] section, 2/3 pad the positive
   // section with `_)` and wrap the negative one in parentheses (3 also [Red]).
-  const negativeSection = (pos: string): string =>
-    neg === 0 ? pos : neg === 1 ? `${pos};[Red]${pos}` : `${pos}_);${neg === 3 ? '[Red]' : ''}(${pos})`;
+  const negativeSection = (positive: string): string => {
+    if (neg === 0) return positive;
+    if (neg === 1) return `${positive};[Red]${positive}`;
+    return `${positive}_);${neg === 3 ? '[Red]' : ''}(${positive})`;
+  };
   switch (category) {
     case 'General': return undefined;
     case 'Text': return '@';

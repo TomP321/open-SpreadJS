@@ -85,7 +85,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 3: Chart Type, Table/Pivot Style e Conditional Formatting (1591 righe).
   - [x] tranche 4: DialogHost e template incorporati (1799 righe).
   - [x] tranche 5: ultimi cinque monoliti Insert, Settings, Cell States, Function e Combo (1187 righe).
-- [ ] STD-09 — stile TypeScript
+- [~] STD-09 — stile TypeScript (solo dialoghi, risposta 18)
+  - [x] tranche 1: famiglia Format Cells, anteprime, template e bridge degli stili (62 file, 2601 righe prima; 20 file modificati).
 
 La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
 
@@ -890,7 +891,8 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 | `spread-sheets-designer/lib/designer-state.ts` | 673 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-undo.ts` | 237 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer.ts` | 1816 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 103 | eccezione motivata — singolo tab, 14 righe import |
+| `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 107 | eccezione motivata — singolo tab, 14 righe import |
+| `spread-sheets-designer/lib/dialogs/CellButtonTab.tsx` | 102 | eccezione motivata — commenti dei cast STD-09, editor unico |
 | `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx` | 16 | diviso (prima 186) |
 | `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 19 | diviso (prima 184) |
 | `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 26 | diviso (prima 508) |
@@ -902,11 +904,12 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 | `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx` | 12 | diviso (prima 116) |
 | `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx` | 37 | diviso (prima 731) |
 | `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx` | 13 | diviso (prima 443) |
-| `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 119 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
+| `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 123 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
 | `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 22 | diviso (prima 320) |
 | `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 58 | diviso (prima 339) |
 | `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 39 | diviso (prima 487) |
 | `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 77 | diviso (prima 908) |
+| `spread-sheets-designer/lib/dialogs/localize-format-input.ts` | 111 | eccezione motivata — tipi del contratto cultura aggiunti in STD-09, parser unico |
 | `spread-sheets-designer/lib/dialogs/number-format.ts` | 6 | diviso (prima 252) |
 | `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx` | 102 | eccezione motivata — dispatch, 20 import |
 | `spread-sheets-designer/lib/dialogs/style-bridge.ts` | 41 | diviso (prima 151) |
@@ -967,6 +970,16 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 | `apps/designer-compare/src/t147-batt.ts` | 548 | assegnato a altri (B1) |
 | `apps/designer-compare/src/t149-batt.ts` | 672 | assegnato a altri (B1) |
 | `apps/designer-compare/src/t150-icons.tsx` | 142 | assegnato a altri (B1) |
+
+### STD-09 — tranche 1 [x]
+
+- Perimetro: Format Cells (Number, Alignment, Font, Border, Fill, Protection, Cell Button, Padding, Decoration, Mask), primitive, anteprime, dati/template e conversioni stile/formato. Audit sintattico TypeScript di 62 moduli (2601 righe): rimuovere any interno, eliminare cast ridondanti, motivare quelli necessari alle strutture dinamiche di DialogData e alla compatibilità, sostituire ternari annidati conservando precedenza e fallback. Nessun cambio di API, test o comportamento. Baseline precedente: 168 file / 1285 test. Le tre copie CSS generate sono già modificate all’avvio (risposta 13c), da ripristinare dopo le verifiche.
+
+
+- Eliminato l'`any` di `localizeFormatInput` (input unknown + vista strutturale delle due grafie del formato cultura), rimosse as superflue e motivate le rimanenti: payload dinamici dei template, record dei fogli, tipi letterali e formatter. Il tentativo di usare direttamente unknown nel formatter è stato respinto da TS2345 (atteso Object), ora l'asserzione usa il parametro effettivo del metodo con commento sul contratto runtime. Convertiti i ternari a lookup e rami espliciti, senza cambiare etichette, precedenze dei bit, formati né fallback. Audit AST TypeScript prima → dopo: 32 → 22 as (tutte motivate), 1 → 0 any espliciti, 15 → 0 nodi ternari direttamente annidati (incluse parentesi). 1260 confronti temporanei dei risultati prima/dopo (transpile dei soli moduli propri: localizzazione, formatter e conversione stile) identici. 62 moduli / 2601 → 2652 righe, 20 sorgenti modificati; nessun cambio al barrel pubblico, API o test, nessuna voce changelog/ledger.
+- Gate sequenziali: `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (174,67 s; warning canvas jsdom noto); `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,68 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate escluse e ripristinate (13c).
+- Inventario aggiornato da `wc -l`: NumberTab 123, localize-format-input 111, BorderTab 107, DialogHost 104, renderSpecializedTemplate e CellButtonTab 102, tutte eccezioni motivate; PaddingTab e FindDialog 95.
+- Perimetro STD-09 ancora da trattare: 254 dei 316 moduli in `lib/dialogs/`. Tranche 1 corrisponde ai nomi che iniziano con il seguente elenco di prefissi (audit AST su tutti, non solo quelli modificati): `AlignmentTab|Border|CellButton|Decoration|EdgeButton|Fill|Font|Format|MaskTab|Number|OrientationDial|Padding|PaletteGrid|PatternPreview|PresetIcon|PreviewTextCanvas|ProtectionTab|RadiusApplyIcon|border-|cell-button-|fill-|font-|format-|localize-format-|number-|normalize-format-|resolve-format-|palette-colors|style-bridge|style-from-format|paint-preview-canvas|useDecorationTableColumns`. Prossima sessione: gruppo Data / Go To / Series / Select Data oppure Chart e stili tabella; continuare per gruppi coerenti nel solo perimetro risposta 18.
 
 ## Richieste al supervisore
 

@@ -19,6 +19,7 @@ export const UNDERLINE_ITEMS = ['None', 'Single', 'Double', 'Single Accounting',
 export interface FontState { family: string; style: string; size: string; underline: number; strike: boolean; color: string; touched?: string[] }
 
 export function readFontState(data: Record<string, unknown>): FontState {
+  // FontTab writes a FontState under the dynamic font key.
   const given = data.font as FontState | undefined;
   if (given) return given;
   return { family: String(data.fontFamily ?? 'Calibri'), style: String(data.fontStyle ?? 'Normal'), size: String(data.fontSize ?? '11'), underline: Number(data.underlineIndex ?? 0), strike: !!data.strikethrough, color: String(data.color ?? '#000000'), touched: [] };

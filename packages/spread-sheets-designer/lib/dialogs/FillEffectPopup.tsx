@@ -62,7 +62,7 @@ export const FillEffectPopup: FC<FillEffectPopupProps> = ({ gc, designer, initia
             ))}</CustomRadioGroup>
           </fieldset>
           <fieldset className="gc-fe-variants"><legend>{T('variants', 'Variants')}</legend>
-            {(['Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const).map((name) => (
+            {(['Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const /* Keep GradientShading literal types. */).map((name) => (
               <div key={name} role="button" aria-label={`${T('gradient', 'Gradient')} ${T(uiKey(name), name)}`} title={T(uiKey(name), name)}
                 className={`gc-fe-variant${fill.shading === name ? ' selected' : ''}`} style={{ background: gradientCss(resolve, { ...fill, shading: name }) }}
                 onClick={() => setFill({ ...fill, shading: name })} />

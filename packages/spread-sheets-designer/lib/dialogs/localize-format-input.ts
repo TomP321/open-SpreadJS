@@ -1,3 +1,13 @@
+interface NumberFormatSeparators {
+  numberGroupSeparator?: string; NumberGroupSeparator?: string;
+  numberDecimalSeparator?: string; NumberDecimalSeparator?: string;
+}
+interface FormatCultureRoot {
+  Spread?: { Common?: { CultureManager?: { culture?: () => string;
+    getCultureInfo?: (name: string) => { numberFormat?: NumberFormatSeparators; NumberFormat?: NumberFormatSeparators } | undefined;
+  } } };
+}
+
 /**
  * TASK 116 (an Italian user types format codes with Italian separators): when the workbook
  * culture writes numbers with swapped separators ("." group / "," decimal — it-IT), a Custom
@@ -8,14 +18,14 @@
  * reading at render time (`cultureLocalFormat` in `@opensheets/spread-sheets` formatter.ts), so
  * codes that arrive through the API or a saved file keep working without a rewrite.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the GC namespace object passed by the dialog
-export function localizeFormatInput(input: string, gc: any): string {
+export function localizeFormatInput(input: string, gc: unknown): string {
   const code = String(input ?? '');
   if (!code || !/[.,]/.test(code)) return code;
   let group: string = ',';
   let decimal: string = '.';
   try {
-    const cm = gc?.Spread?.Common?.CultureManager;
+    // The injected core namespace can expose either spelling of the culture format record.
+    const cm = (gc as FormatCultureRoot | undefined)?.Spread?.Common?.CultureManager;
     const culture = cm?.culture?.();
     const info = culture ? cm?.getCultureInfo?.(culture) : undefined;
     const nf = info?.numberFormat ?? info?.NumberFormat ?? {};
@@ -93,7 +103,8 @@ function swappedCoreShape(
   const last = positions[positions.length - 1];
   const decimals = core.slice(last + 1);
   if (!decimals || !/^[0#?]+$/.test(decimals)) return null;
-  const groups = core.slice(0, last).split(new RegExp(`[${group === '.' ? '\\.' : decimal === '.' ? '\\.' : group}${decimal === '.' ? '\\.' : decimal}]`));
+  const groupPattern = group === '.' || decimal === '.' ? '\\.' : group;
+  const groups = core.slice(0, last).split(new RegExp(`[${groupPattern}${decimal === '.' ? '\\.' : decimal}]`));
   if (!groups.length || !/^[0#?]+$/.test(groups[0])) return null;
   if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g))) return null;
   return { groups, decimals };
