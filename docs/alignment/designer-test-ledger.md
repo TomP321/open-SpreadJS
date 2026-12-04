@@ -466,3 +466,12 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   dal tema, identità di editor e liste, selezione, focus e valori delle
   opzioni radio/checkbox. Nessuna asserzione o fixture preesistente
   modificata; geometria effettiva browser non misurata in jsdom.
+
+### STD-05 — tranche 10 (Chart Type / Cell States)
+
+- Nuovo `test/chart-type-cell-state-theme.test.ts`: tre prove DOM del cambio
+  tema in Insert Chart, Change Chart Type/Combo e Manage/Create Cell States.
+  Controllano token di dimensione/layout, tinta dei glifi, altezza delle
+  liste, bordo dei gruppi, identità e focus degli editor, mantenimento di
+  selezione/binding e dei colori del workbook. Nessuna fixture o asserzione
+  preesistente modificata; geometria effettiva browser non misurata in jsdom.

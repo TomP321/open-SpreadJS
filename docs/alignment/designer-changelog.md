@@ -431,3 +431,13 @@
   chiamata, con pannelli e liste dimensionati dai token del provider e
   toolbar che vanno a capo. Nomi dei template, binding, firme, ordine delle
   azioni e tastiera invariati; nessuna migrazione API.
+
+- **Changed (STD-05, tranche 10):** Insert/Change Chart Type, Custom
+  Combination e Manage/Create Cell States adottano un layout a flusso e
+  i token del provider Ant Design effettivo per misure, bordi, selezioni
+  e glifi. Prima: `designer.showDialog('insertChartDialogTemplate', data, callback)`
+  e `designer.showDialog('cellStateManagerTemplate', data, callback)`
+  consumavano geometrie e skin fisse; dopo: le stesse chiamate con layout
+  adattabile e tema consumer. Nomi, binding, callback, tastiera e API
+  invariati; nessuna migrazione. I colori espliciti degli stili del
+  workbook non sono sostituiti dal tema.

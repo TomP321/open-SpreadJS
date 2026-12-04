@@ -122,3 +122,13 @@
   azioni e orientamento sono glifi disegnati, non controlli UI autonomi;
   dimensione relativa al font e colori da currentColor/token.colorPrimary.
   I pulsanti restano Ant Design. Le frecce decorative legacy sono rimosse.
+
+- STD-05 (tranche 10), `lib/dialogs/ChartTypeDialogs.tsx`: i glifi e le
+  anteprime delle tipologie di grafico sono gallerie disegnate (B5), non
+  editor equivalenti Ant Design; i glifi derivano i colori e le dimensioni
+  dai token, le preview canvas conservano coordinate intrinseche e dati/
+  palette demo, ma sfondo, griglia, assi e font family seguono il provider.
+  I ruoli e il modello di tastiera delle gallerie restano quelli esistenti.
+  In `CellStatesDialogs.tsx` le proprietà visive dei campioni di stile
+  costituiscono dati del workbook, non skin UI; il contorno e la spaziatura
+  adottano i token.
