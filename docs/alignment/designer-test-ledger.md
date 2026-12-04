@@ -199,3 +199,10 @@ Nessun altro test o setup modificato. Prima esecuzione mirata: 62/63, errore del
 | `test/goto-special-radios.test.ts` — preserves the subordinate level bindings and availability when changing main choices | Nessuna prova DOM dedicata ai livelli subordinati | Nuova prova di click radio e label, frecce/Space, binding dei livelli, disabilitazione e conservazione dei valori | Copertura aggiuntiva. |
 
 Prima esecuzione mirata: 70/71, il nuovo test della callback senza argomenti rilevava l'evento Ant Design. Corretto l'adattatore di produzione (non il test), retry 71/71. Nessun altro test o setup modificato.
+
+## STD-04 — tranche 28 (Select Data Source / Hidden and Empty Cell Settings)
+
+Nessuna modifica o rimozione di test preesistenti, soglie o setup. Nuovo file `test/chart-data-dialog-controls.test.ts`:
+- «preserves range editing, picking, ordered actions and series/category lists»: prima nessuna prova DOM dedicata; dopo nomi/ordine/Tab stop dei nove pulsanti, binding e picker del range, nomi e selezione delle serie, frecce/Space/Enter, categorie in sola lettura, spostamento/rimozione, apertura Add/Edit/Category e cambio orientamento.
+- «opens the hidden-cell settings and commits chart properties only on confirmation»: prima nessuna prova DOM dedicata; dopo apertura per nome, draft iniziale, Cancel invariato, OK aggiorna le tre proprietà del grafico e invalida una volta.
+- «keeps blank-display radio values, native group and checkbox toggles»: prima nessuna prova DOM dedicata; dopo gruppo/nome, Tab stop, selezione numerica, frecce/Space/Enter e binding delle due checkbox.

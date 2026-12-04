@@ -224,3 +224,11 @@
   `option`, `dependentsLevel` e `formatLevel`; i due gruppi subordinati
   conservano disponibilità e valori. Nessuna migrazione di API, template
   o comandi.
+
+- **Changed (STD-04):** Select Data Source e Hidden and Empty Cell
+  Settings usano Input, Button, Radio, Checkbox e Listy Ant Design
+  al posto dei controlli nativi stilizzati e delle liste custom.
+  Restano gli stessi riferimenti di cella, azioni sulle serie,
+  selezione e ordine, categorie in sola lettura, binding `blanks`,
+  `naAsBlank` e `hidden` e apertura delle finestre secondarie.
+  Nessuna migrazione di API, template o comandi.

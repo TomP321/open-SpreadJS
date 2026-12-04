@@ -13,7 +13,11 @@
  * Everything goes through the public chart API (`dataRange`, `series().add/set/remove`,
  * `switchDataOrientation`, `displayBlanksAs`, `displayNaAsBlank`, `ignoreHidden`).
  */
-import React from 'react';
+import React, { type FC } from 'react';
+import { Button, Input } from 'antd';
+import { ChartDataList } from './ChartDataList.tsx';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
+export { HiddenEmptyCellsBody } from './HiddenEmptyCellsBody.tsx';
 import type { GC } from '@mescius/spread-sheets';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { chartsOf } from '../core-internals.ts';
@@ -55,7 +59,13 @@ function seriesLabel(designer: Designer, item: SelectDataSeriesDraft): string {
   return item.name ? refText(designer, item.name) : T('blankSeries', '(blank series)');
 }
 
-export function SelectDataBody({ designer, data, update }: { designer: Designer; data: SelectDataDraft; update: (path: string, value: unknown) => void }): React.ReactElement {
+interface SelectDataBodyProps {
+  designer: Designer;
+  data: SelectDataDraft;
+  update: (path: string, value: unknown) => void;
+}
+
+export const SelectDataBody: FC<SelectDataBodyProps> = ({ designer, data, update }) => {
   const series = data.series ?? [];
   const select = (index: number): void => update('selected', index);
   const move = (delta: number): void => {
@@ -124,92 +134,48 @@ export function SelectDataBody({ designer, data, update }: { designer: Designer;
     <div className="sd-select-data">
       <div className="sd-select-data-range">
         <label htmlFor="sd-select-data-range-input">{T('chartDataRange', 'Chart data range:')}</label>
-        <input id="sd-select-data-range-input" className="gc-dialog-input" value={data.range} onChange={(event) => update('range', event.target.value)} />
-        <button className="sd-select-data-pick" type="button" aria-label={T('chartDataRange', 'Chart data range:')} onClick={pickRange}>
-          <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
-            <rect x="1" y="1" width="16" height="12" fill="#ffffff" stroke="#5b9bd5" />
-            <path d="M1 5H17M1 9H17M6 1V13M11 1V13" stroke="#bdd7ee" />
-            <rect x="6" y="1" width="5" height="4" fill="#5b9bd5" />
-          </svg>
-        </button>
+        <Input size="small" id="sd-select-data-range-input" className="gc-template-input" value={data.range} onChange={(event) => update('range', event.target.value)} />
+        <RangePickerTrigger aria-label={T('chartDataRange', 'Chart data range:')} onClick={pickRange} />
       </div>
       <div className="sd-select-data-switch">
         <span className="sd-switch-arrow sd-switch-arrow-left" aria-hidden="true" />
-        <button type="button" className="gc-dialog-secondary sd-switch-row-column" onClick={switchOrientation}>
+        <Button size="small" className="sd-switch-row-column" onClick={switchOrientation}>
           <svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true">
             <rect x="3" y="4" width="26" height="24" fill="none" stroke="#7f7f7f" strokeWidth="2" />
             <path d="M3 12H29M3 20H29M11 4V28M21 4V28" stroke="#c8c8c8" strokeWidth="1.5" />
             <rect x="11" y="12" width="10" height="8" fill="#5b9bd5" />
           </svg>
           <span>{T('switchRowColumn', 'Switch Row/Column')}</span>
-        </button>
+        </Button>
         <span className="sd-switch-arrow sd-switch-arrow-right" aria-hidden="true" />
       </div>
       <div className="sd-select-data-panels">
         <div className="sd-select-data-panel">
           <div className="sd-select-data-panel-title">{T('legendEntries', 'Legend Entries (Series)')}</div>
           <div className="sd-select-data-toolbar">
-            <button type="button" onClick={() => editSeries(null)}><PlusIcon /> {T('add', 'Add')}</button>
-            <button type="button" onClick={() => editSeries(Number(data.selected))}><EditIcon /> {T('editLabel', 'Edit')}</button>
-            <button type="button" onClick={() => { const index = Number(data.selected ?? 0); if (index >= series.length) return; update('series', series.filter((_, i) => i !== index)); update('selected', Math.max(0, index - 1)); }}><RemoveIcon /> {T('remove', 'Remove')}</button>
-            <button type="button" className="sd-move" aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><span className="sd-caret sd-caret-up" /></button>
-            <button type="button" className="sd-move" aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><span className="sd-caret sd-caret-down" /></button>
+            <Button size="small" onClick={() => editSeries(null)}><PlusIcon /> {T('add', 'Add')}</Button>
+            <Button size="small" onClick={() => editSeries(Number(data.selected))}><EditIcon /> {T('editLabel', 'Edit')}</Button>
+            <Button size="small" onClick={() => { const index = Number(data.selected ?? 0); if (index >= series.length) return; update('series', series.filter((_, i) => i !== index)); update('selected', Math.max(0, index - 1)); }}><RemoveIcon /> {T('remove', 'Remove')}</Button>
+            <Button size="small" className="sd-move" aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><span className="sd-caret sd-caret-up" /></Button>
+            <Button size="small" className="sd-move" aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><span className="sd-caret sd-caret-down" /></Button>
           </div>
-          <div className="sd-select-data-list" role="listbox" aria-label={T('legendEntries', 'Legend Entries (Series)')}>
-            {series.map((item, index) => (
-              <div key={`${item.name}-${index}`} role="option" aria-selected={index === Number(data.selected)} className={`sd-select-data-item${index === Number(data.selected) ? ' selected' : ''}`} onClick={() => select(index)}>
-                {seriesLabel(designer, item)}
-              </div>
-            ))}
-          </div>
+          <ChartDataList label={T('legendEntries', 'Legend Entries (Series)')}
+            items={series.map((item, index) => ({ key: `${item.name}-${index}`, text: seriesLabel(designer, item) }))}
+            selected={Number(data.selected)} onSelect={select} />
         </div>
         <div className="sd-select-data-panel">
           <div className="sd-select-data-panel-title">{T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}</div>
           <div className="sd-select-data-toolbar">
-            <button type="button" onClick={editCategories}><EditIcon /> {T('editLabel', 'Edit')}</button>
+            <Button size="small" onClick={editCategories}><EditIcon /> {T('editLabel', 'Edit')}</Button>
           </div>
-          <div className="sd-select-data-list" role="listbox" aria-label={T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}>
-            {(data.categories ?? []).map((item, index) => (
-              <div key={`${item}-${index}`} className="sd-select-data-item">{item}</div>
-            ))}
-          </div>
+          <ChartDataList label={T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}
+            items={(data.categories ?? []).map((item, index) => ({ key: `${item}-${index}`, text: item }))} />
         </div>
       </div>
-      <button type="button" className="gc-dialog-secondary sd-hidden-empty" onClick={hiddenAndEmpty}>{T('hiddenAndEmptyCells', 'Hidden and Empty Cells')}</button>
+      <Button size="small" className="sd-hidden-empty" onClick={hiddenAndEmpty}>{T('hiddenAndEmptyCells', 'Hidden and Empty Cells')}</Button>
     </div>
   );
-}
-
-/** Hidden and Empty Cell Settings body (the trial's sub-dialog). */
-export function HiddenEmptyCellsBody({ data, update }: { data: Record<string, unknown>; update: (path: string, value: unknown) => void }): React.ReactElement {
-  const blanks = Number(data.blanks ?? 0);
-  const radio = (value: number, label: string): React.ReactElement => (
-    <label className="sd-radio-row">
-      <input type="radio" name="sd-blanks" checked={blanks === value} onChange={() => update('blanks', value)} />
-      <span>{label}</span>
-    </label>
-  );
-  const check = (key: string, label: string): React.ReactElement => (
-    <label className="sd-check-row">
-      <input type="checkbox" checked={data[key] === true} onChange={(event) => update(key, event.target.checked)} />
-      <span>{label}</span>
-    </label>
-  );
-  return (
-    <div className="sd-hidden-empty-body">
-      <div className="sd-hidden-empty-line">
-        <span className="sd-hidden-empty-caption">{T('showEmptyCellAs', 'Show empty cell as:')}</span>
-        <div className="sd-hidden-empty-radios">
-          {radio(0, T('gaps', 'Gaps'))}
-          {radio(1, T('zero', 'Zero'))}
-          {radio(2, T('connectDataPoints', 'Connect data points with line'))}
-        </div>
-      </div>
-      {check('naAsBlank', T('showNaAsEmpty', 'Show #N/A as an empty cell'))}
-      {check('hidden', T('showHiddenData', 'Show data in hidden rows and columns'))}
-    </div>
-  );
-}
+};
 
 const PlusIcon = (): React.ReactElement => (
   <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="#5b9bd5" /><path d="M8 4.5V11.5M4.5 8H11.5" stroke="#5b9bd5" strokeWidth="1.6" /></svg>
