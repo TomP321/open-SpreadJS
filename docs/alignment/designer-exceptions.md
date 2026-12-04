@@ -172,3 +172,16 @@
   la propria semantica e tema. La propagazione del provider dal wrapper
   alla root React imperativa e la dismissione delle regole legacy
   condivise rimangono da coordinare, non costituiscono eccezioni definitive.
+
+- STD-05, tranche 20 — `lib/icons.tsx`, `lib/icon-theme.ts`:
+  i campioni di tema, formato condizionale, tipi/serie/stili di grafico,
+  stili forma, colore sparkline/marker e selettore colore, elencati in
+  `workbookPreviews` (più `ribbon-shape-style-*`), mantengono gli
+  inchiostri propri: sono esempi di dati/stili applicabili al documento,
+  non decorazioni dei controlli. Le due anteprime di ordine delle forme
+  mantengono il contrasto fra le forme campione per identificarne la
+  posizione. Nel glifo colore testo è preservato solo il nero del
+  campione, non il pittogramma. Tutti gli altri riempimenti/tratti
+  decorativi sono associati a ruoli di colore del ConfigProvider
+  effettivo (anche error/success/warning); le coordinate SVG sono
+  geometria vettoriale, non dimensioni di layout.

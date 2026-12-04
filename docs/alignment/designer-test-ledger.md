@@ -582,3 +582,43 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   shell, del contenitore e dell'host del foglio, valore e focus
   dell'editor, tema imperativo esterno invariati. Nessuna asserzione
   o fixture preesistente modificata; geometria browser non misurata.
+
+### STD-05, tranche 20 — pittogrammi UI (risposta 13b / B5.2)
+
+Sostituzione dei soli pin cromatici della UI con riferimenti al ruolo
+tematico corrispondente (di seguito `text`, `primary`, ecc. indicano
+`var(--designer-icon-<ruolo>)` sull'attributo SVG). Il numero e la
+struttura degli elementi, i path, le misure, le soglie, i mapping dei
+comandi e le asserzioni sui campioni di dati restano invariati.
+
+| File | Nome del test | Prima → dopo (solo colore) |
+| --- | --- | --- |
+| icons.test.ts | draws open action marks with strokes, so checks, links and plus signs remain visible | stroke hex → stroke con variabile di tema (path, fill none e stroke-width invariati); caret fill #666666 → text (path invariato) |
+| home-icons-supervisor.test.ts | double underline draws two bars and orientation keeps its orange arrow | #fa7541 → fill warning; due barre invariate |
+| home-icons-supervisor.test.ts | draws fx, Sigma and the Themes Aa as filled serif outlines, with the font licence recorded | fill #367fc9 → primary per fx/Sigma; Themes #44546a e serie colori invariati; outline e licenza intatti |
+| icons151.test.ts | redrawn resizeTable fills the 16px box like the reference (16x14 ink) and keeps the corner-handle motif | #ee8815 → warning; span invariato |
+| icons151.test.ts | convertToRange keeps the official 14x12 motif (framed table + orange arrow) | #ee8815 → warning; span invariato |
+| icons151.test.ts | group/un-group redrawn to the reference motif fills the 16px box | fill #367fc9 → primary, stroke #666666 → text, #d9534a → error; span invariato |
+| icons151.test.ts | clearSparkline has its own eraser glyph (no longer the Home Clear reuse) | fill #e0704a → warning; mapping e span invariati |
+| icons151.test.ts | line/column/win-loss type glyphs carry the axis pair and the enlarged motif | stroke #7f7f7f → secondary; span invariato |
+| task153-menu-icons.test.ts | all seven menu tiles exist and paint the yellow board and the grey clip | fill #ffca00 → warning (stesso conteggio minimo); fill #595959 → text |
+| task153-menu-icons.test.ts | letter/digit badges are font outlines (Carlito / Liberation Serif), never hand strokes | stroke #666666 → text; font outline invariato |
+| task153-menu-icons.test.ts | New Threaded Comment and Insert Comment are outline glyphs with a small coloured plus | stroke #666666 → text, #3fa65f → success, #367fc9 → primary |
+| task153-menu-icons.test.ts | Format Cells menu row paints the bordered square with four blue marks | stroke #595959 → text, fill #367fc9 → primary (esattamente quattro come prima) |
+| task153-menu-icons.test.ts | Link menu row uses the grey interlocking-link variant | stroke #595959 → text |
+| task153-menu-icons.test.ts | Rich text row gained an icon where the trial has one (outline box + Carlito A) | stroke #595959 → text; font outline invariato |
+| task153-menu-icons.test.ts | General / Currency / Accounting render their measured motifs | #367fc9 → primary, #595959 → text, #ef9c12 → warning; font outline invariato |
+| task153-menu-icons.test.ts | Column Width row mirrors Row Height (orange horizontal double arrow) | #fa7541 → warning, fill #ffffff → surface |
+| task153-menu-icons.test.ts | every row the trial paints has an icon, drawn as vector geometry with the measured grey frame | stroke #595959 → text, #fa7541 → warning; copertura, geometria e assenza text invariate |
+| task153-menu-icons.test.ts | the letter sets ("ab", "abc" + white "a" chip, "A" hyperlink) are Carlito font outlines | fill #ffffff → surface (conteggio 1 invariato); font outline invariato |
+
+Nuovo `test/icon-theme.test.ts`:
+- «updates decorative paints from the active provider without changing
+  geometry or identity» verifica in DOM le variabili realmente collegate
+  ai token effettivi, i tratti/riempimenti che le consumano, il cambio
+  chiaro/scuro, identità del nodo SVG e della forma, viewBox e aria-hidden.
+- «preserves chart and workbook colour sample paints while adapting the
+  surrounding glyph» verifica palette e geometria campione immutate nei
+  due temi, preservando il campione nero anche quando il testo cambia.
+Nessuna asserzione preesistente sulle gallery CF, color scale, marker,
+serie di grafici e ordine forme modificata; nessun gate visuale eseguito.

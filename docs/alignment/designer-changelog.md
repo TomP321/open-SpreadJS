@@ -531,3 +531,12 @@
   nel suo albero. Nessun cambio alle firme pubbliche, ai dati o al
   rendering canvas. La propagazione del provider attraverso la root
   React indipendente rimane da integrare con la traccia wrappers.
+
+- STD-05 (tranche 20): i pittogrammi dei controlli della UI del Designer
+  seguono i colori del ConfigProvider effettivo, inclusi testo, fondi,
+  bordi e accenti semantici; le anteprime di formati e le palette campione
+  del documento conservano i loro colori. Prima: i glifi usavano una
+  palette fissa anche con un tema scuro/custom. Dopo: il tema aggiorna
+  i glifi senza rimontarli né cambiare i loro ID, dimensioni o geometria.
+  Interfaccia prima/dopo invariata (iconClass nei comandi e nei template);
+  nessuna migrazione delle configurazioni.
