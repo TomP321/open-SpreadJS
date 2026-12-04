@@ -12,13 +12,14 @@ interface DialogComboProps {
   disabled?: boolean;
   fieldTabIndex?: number;
   style?: CSSProperties;
+  swatchStyle?: CSSProperties;
 }
 
 /** Ant Design popup and buttons with the dialog's non-editable combo keyboard
  * contract. Select itself commits on Tab and wraps arrows; the binding commits
  * only on explicit selection, independently of the highlighted option. */
 export const DialogCombo: FC<DialogComboProps> = ({
-  value, options, onChange, ariaLabel, className, disabled, fieldTabIndex, style,
+  value, options, onChange, ariaLabel, className, disabled, fieldTabIndex, style, swatchStyle,
 }) => {
   const id = useId();
   const field = useRef<ComponentRef<typeof Button>>(null);
@@ -87,7 +88,8 @@ export const DialogCombo: FC<DialogComboProps> = ({
           aria-activedescendant={expanded && options[activeIndex] ? id + '-' + activeIndex : undefined}
           tabIndex={fieldTabIndex ?? (disabled ? -1 : 0)} disabled={disabled}
           style={{ flex: 1, minWidth: 0, justifyContent: 'start' }}>
-          <Typography.Text ellipsis disabled={disabled}>{options[selectedIndex]?.text ?? ''}</Typography.Text>
+          {swatchStyle ? <Flex flex={1} style={{ ...swatchStyle, alignSelf: 'stretch' }} />
+            : <Typography.Text ellipsis disabled={disabled}>{options[selectedIndex]?.text ?? ''}</Typography.Text>}
         </Button>
         <Button size="small" aria-label={ariaLabel} tabIndex={-1} disabled={disabled}
           onMouseDown={(event) => event.preventDefault()} onClick={() => field.current?.focus()}>

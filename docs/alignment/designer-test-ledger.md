@@ -242,3 +242,21 @@ Probe temporanea Select Ant Design puro (rimossa): ArrowDown su opzione B seguit
 - Stesso file, «Sort combos: the CustomSelect field stretches to its fixed wrapper (trial 180/210/207px) in the 281/231/231 grid»: pin del grid pixel → tabella con tre combobox nominate in ordine; la regola CSS condivisa CustomSelect resta verificata. B5.2.
 - Stesso file, «Remove Duplicates rows: the trial role=checkbox boxes with the column names as aria-labels»: prima markup statico role=checkbox, aria-label ColumnA e My data has headers, -1 sul box, assenza input nativo; dopo DOM nativo Checkbox, quattro nomi accessibili in ordine, tab stop effettivo 0 (prima sul wrapper), stato false/true/true/true. B5.2; test aggiuntivo verifica Enter sul controllo e binding.
 - `test/data-dialog-controls.test.ts` (nuovo): 8 prove DOM: «keeps sort level edits, copy, order, deletion and header binding»; «keeps color ordering and the secondary orientation dialog bindings»; «keeps the Remove Duplicates checkboxes and select/unselect all actions»; «preserves Text to Columns mode and delimiter bindings with the original Tab stops»; «keeps the last wizard step formats and date type»; «keeps the last wizard step separators and destination editing»; «keeps Subtotal typed function and group bindings and native checkboxes»; «opens the Validation Highlight icon modal with only the icon choices and close action». Prima mancava la copertura diretta dei nuovi controlli; dopo sono verificati azioni/binding/stati, ordine, Tab stop, frecce, input e popup, immutabilità del workbook prima della conferma. L'ultima prova verifica realmente il contenuto della Modal Select Icon dopo il montaggio (il precedente SSR in task149-round4 rimane intatto, e non materializza necessariamente i popup antd). Prima suite completa: timeout 5000ms sulla nuova prova cumulativa del terzo step (5071ms); suddivisa in due prove indipendenti conservando tutte le asserzioni e il timeout predefinito. Nessuna asserzione dei comandi, del workbook o dei canvas modificata, nessuna soglia o setup cambiati.
+
+### STD-04 — tranche 33 (Conditional Formatting)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — toolbar buttons carry data-cf-act (the trial-width override hook) and press to the dialog surface (#ffffff light / #292929 dark) | Conteggio di 5 data-cf-act e pin sui due colori CSS :active | Stesso conteggio e presenza dei nomi delle cinque azioni New Rule, Edit Rule, Delete Rule, Move Up, Move Down | B5.2: Ant Design gestisce l'aspetto del Button; solo i due pin cromatici sono sostituiti. Le prove di callback, disponibilità, selezione e tastiera restano. |
+
+Nuovo file `test/conditional-dialog-controls.test.ts` (6 prove DOM):
+- Scelta tipo con frecce, focus/blur, rank, Increase e percentuale non tabbabile con Space.
+- Quick Rule Between: coppia input, valori stringa, apertura Custom Format tramite combo e assenza di modifica del preset.
+- Operatore numerico, formula stringa e apertura Format Cells.
+- Scala colori: cambio tipo numerico, valore e colore della palette finita.
+- Data Bar: apertura del ColorPicker ed Escape confinato al popup.
+- Manager: nome della tabella, ordine di priorità inverso, Tab stop, Edit in assenza di selezione no-op, selezione riga, toggle Stop If True senza variazione della selezione, Move Up e Delete sull'indice originario.
+
+Nessuna modifica alle asserzioni sui comandi, al workbook o ai gate; il setup non cambia.
+
+- `test/task146-dialog-structure.test.ts`, «Move Up/Move Down carry no disabled/aria-disabled state»: prima cercava esclusivamente elementi con attributo esplicito `[role=button]`; dopo trova anche il ruolo implicito del tag `button`, sempre per nome. Attese `disabled` assente e `aria-disabled` null intatte. B5.2: il primo gate completo ha ottenuto undefined dal selettore legacy, non un diverso stato del controllo.

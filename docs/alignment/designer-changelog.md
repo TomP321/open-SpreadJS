@@ -267,3 +267,12 @@
   `delimiters`, `formats`, `destination`, `fn`, `highlightImage`), le
   anteprime canvas, la conferma esplicita e l'applicazione dei comandi al workbook.
   Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** New Formatting Rule, Conditional Formatting Rules
+  Manager e i dialoghi Quick Rules usano DialogCombo, Input, Button,
+  Checkbox, Listy, Table e ColorPicker Ant Design. Prima: liste/custom
+  combo, picker nativi e toolbar con stile proprietario; dopo: controlli
+  tematizzabili e selezione accessibile, con commit esplicito delle combo.
+  Template, nomi, binding (tipo e valori della regola, preset, colori,
+  indice e priorità, Stop If True), callback e comandi workbook restano
+  invariati. Nessuna migrazione del codice consumer.

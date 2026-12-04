@@ -267,12 +267,11 @@ describe('CF Rules Manager details (batt cfManager)', () => {
     expect(html).toContain('aria-label="Show formatting rules for: "');
     expect(html).toMatch(/role="combobox"[^>]*tabindex="-1"/);
   });
-  it('toolbar buttons carry data-cf-act (the trial-width override hook) and press to the dialog surface (#ffffff light / #292929 dark)', () => {
+  it('toolbar exposes five named actions without the legacy pressed colours', () => {
     const designer: any = { resources: {}, refreshConditionalRuleManager: () => undefined, getWorkbook: () => ({ getActiveSheet: () => ({ name: () => 'Sheet1' }), getSheetCount: () => 1, getSheet: (i: number) => ({ name: () => 'Sheet' + (i + 1) }) }) };
     const html = renderToStaticMarkup(React.createElement(RuleManagerBody, { designer, data: { rules: [], selected: -1 }, update: () => undefined } as any));
     expect((html.match(/data-cf-act="/g) ?? []).length).toBe(5);
-    expect(one).toContain('.gc-cf-manager-toolbar .gc-cf-tool:active { background: #ffffff; }');
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-cf-manager-toolbar .gc-cf-tool:active { background: #292929; }');
+    for (const caption of ['New Rule...', 'Edit Rule...', 'Delete Rule', 'Move Up', 'Move Down']) expect(html).toContain(caption);
   });
 });
 

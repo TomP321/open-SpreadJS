@@ -186,8 +186,8 @@ describe('TASK 146 CF rules manager + Paste Special chrome (battery cf/condition
     const designer: any = { gc: GC, resources: {}, getWorkbook: () => new GC.Spread.Sheets.Workbook() };
     const { host, cleanup } = renderNode(React.createElement(RuleManagerBody, { designer, data: { rows: [], scope: 'selection' }, update: () => undefined }));
     for (const label of ['Move Up', 'Move Down']) {
-      // TASK 152 (battery kbd cfManager walk): the trial's toolbar tools are div[role=button], not <button>.
-      const btn = Array.from(host.querySelectorAll('[role=button]')).find((b) => b.getAttribute('aria-label') === label)!;
+      // Accept the implicit button role as well as its explicit equivalent.
+      const btn = Array.from(host.querySelectorAll('button, [role=button]')).find((b) => b.getAttribute('aria-label') === label)!;
       expect(btn.hasAttribute('disabled')).toBe(false);
       expect(btn.getAttribute('aria-disabled')).toBeNull();
     }

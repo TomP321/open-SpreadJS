@@ -8,9 +8,11 @@
  * combo of preset styles and OK/Cancel; the rule only appears when OK is clicked.
  * Only the trial's wording and geometry are reproduced — the markup, CSS and the
  * preset preview are our own. */
-import React from 'react';
+import React, { type FC } from 'react';
+import { Input, Space } from 'antd';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
-import { CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import { T } from './t.ts';
 
 /** One entry of the quick dialogs' "with" combo. The names are the trial's; the
@@ -109,10 +111,10 @@ function quickPreviewCss(style: Record<string, unknown> | undefined): React.CSSP
 }
 
 const Sel = (props: { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string }): React.ReactElement =>
-  <CustomSelect className="gc-dialog-select gc-cf-quick-select" ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} />;
+  <DialogCombo className="gc-cf-quick-select" ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} />;
 
 /** Body of a Conditional Format quick-rule dialog. */
-export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactElement {
+export const CfQuickRuleBody: FC<Props> = ({ designer, data, update }) => {
   const kind = String(data.kind ?? 'greaterThan') as QuickRuleKind;
   const spec = CF_QUICK_SPECS[kind] ?? CF_QUICK_SPECS.greaterThan;
   const preset = Math.max(0, Math.min(CF_QUICK_STYLES.length - 1, Number(data.preset ?? 0)));
@@ -125,10 +127,10 @@ export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactE
    * dialog caption, which is a resource — `?lang=it` must translate it with the title. */
   const caption = T(spec.titleKey, spec.title);
   const valueInput = (name: string, label: string): React.ReactElement =>
-    <span className="gc-cf-quick-value-wrap">
-      <input className="gc-dialog-input gc-cf-quick-value" aria-label={label} value={field(name)} onChange={(event) => update(name, event.target.value)} />
-      <span className="gc-cf-quick-value-button" role="button" aria-label={label}><i className="gc-cf-quick-value-glyph" /></span>
-    </span>;
+    <Space.Compact className="gc-cf-quick-value-wrap">
+      <Input size="small" className="gc-cf-quick-value" aria-label={label} value={field(name)} onChange={(event) => update(name, event.target.value)} />
+      <RangePickerTrigger aria-label={label} tabIndex={-1} data-dialog-default-enter />
+    </Space.Compact>;
   return (
     <div className={`gc-cf-quick gc-cf-quick-${kind}`}>
       <div className="gc-cf-quick-prompt">{T(spec.promptKey, spec.prompt)}</div>
@@ -142,7 +144,7 @@ export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactE
           {valueInput('value2', caption)}
         </>}
         {spec.editor === 'rank' && <>
-          <input type="number" min={1} className="gc-dialog-input gc-cf-quick-rank" aria-label={caption} value={field('rank') || '10'} onChange={(event) => update('rank', event.target.value)} />
+          <Input size="small" type="number" min={1} className="gc-cf-quick-rank" aria-label={caption} value={field('rank') || '10'} onChange={(event) => update('rank', event.target.value)} />
           {percent && <L className="gc-cf-quick-percent">%</L>}
         </>}
         {spec.editor === 'date' && (
@@ -172,4 +174,4 @@ export function CfQuickRuleBody({ designer, data, update }: Props): React.ReactE
       </div>
     </div>
   );
-}
+};

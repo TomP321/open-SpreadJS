@@ -2669,39 +2669,19 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* New Formatting Rule (430 x 390) and the Rules Manager. */
 .gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { width: 430px; height: 390px; min-height: 390px; }
 .gc-cf-rule-dialog { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.gc-cf-rule-types { flex: 0 0 auto; margin: 0; border: 1px solid #d0d0d0; padding: 6px 8px 8px; }
-.gc-cf-rule-types legend, .gc-cf-rule-description legend { padding: 0 4px; font-size: 12px; }
-.gc-cf-rule-type-list { max-height: 176px; overflow-y: auto; }
-.gc-cf-rule-type { height: 24px; line-height: 24px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gc-cf-rule-type:hover { background: #f2f7fb; }
-.gc-cf-rule-type.selected { background: #e8e8e8; }
-.gc-cf-rule-description { flex: 1 1 auto; margin: 0; border: 1px solid #d0d0d0; padding: 6px 8px 8px; overflow-y: auto; }
+.gc-cf-rule-description { margin: 0; min-width: 0; padding: 8px; border: 0; }
 .gc-cf-editor { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .gc-cf-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gc-cf-format-row { display: flex; align-items: center; gap: 8px; }
 .gc-cf-preview-swatch { min-width: 96px; }
 .gc-cf-scale-row { display: flex; align-items: center; gap: 6px; }
-.gc-cf-scale-row .gc-dialog-select { width: 104px; }
 .gc-cf-scale-value { width: 64px; }
-.gc-cf-color { width: 30px; height: 22px; padding: 0; border: 1px solid #9e9e9e; background: #fff; }
-.gc-cf-check { display: inline-flex; align-items: center; gap: 4px; }
 .gc-cf-value { width: 64px; }
 .gc-cf-rank { width: 48px; }
 .gc-cf-formula { flex: 1 1 100%; }
 .gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 640px; height: 420px; min-height: 420px; }
 .gc-cf-manager { display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .gc-cf-manager-scope { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.gc-cf-manager-list { flex: 1 1 auto; display: flex; flex-direction: column; border: 1px solid #c9c9c9; background: #fff; }
-.gc-cf-manager-row { display: flex; align-items: center; min-height: 28px; font-size: 12px; border-bottom: 1px solid #efefef; }
-.gc-cf-manager-head { background: #f5f5f5; font-weight: 600; height: 24px; }
-.gc-cf-manager-body { flex: 1 1 auto; overflow-y: auto; }
-.gc-cf-manager-row.selected { background: #e4f1ea; }
-.gc-cf-manager-stop { flex: 0 0 30px; text-align: center; }
-.gc-cf-manager-desc { flex: 1 1 auto; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.gc-cf-manager-range { flex: 0 0 120px; padding: 0 6px; }
-.gc-cf-manager-preview { flex: 0 0 90px; padding: 0 6px; }
-.gc-cf-manager-empty { padding: 12px; color: #777; font-size: 12px; }
-.gc-cf-manager-buttons { display: flex; gap: 8px; }
 
 /* Change Chart Type (the trial's category list + tile row + Custom Combination). */
 .gc-designer-dialog[data-template="changeChartTypeDialogTemplate"] { width: 640px; height: 500px; min-height: 500px; }
@@ -2840,26 +2820,10 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
 
 /* CF Rules Manager: top toolbar + New/Edit/Delete/▲▼ and 4 columns, OK/Close/Apply footer. */
-.gc-cf-manager-toolbar { display: flex; gap: 8px; }
-.gc-cf-tool { min-width: 84px; height: 26px; padding: 0 10px; }
-.gc-cf-move { min-width: 30px; width: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.gc-cf-arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
-.gc-cf-arrow.up { border-bottom: 7px solid #555; }
-.gc-cf-arrow.down { border-top: 7px solid #555; }
-.gc-cf-manager-row > .gc-cf-manager-desc { flex: 1 1 200px; }
-.gc-cf-manager-format { flex: 0 0 150px; padding: 0 6px; }
-.gc-cf-manager-row > .gc-cf-manager-range { flex: 0 0 150px; }
-.gc-cf-manager-row > .gc-cf-manager-stop { flex: 0 0 78px; text-align: center; }
-.gc-cf-manager-head .gc-cf-manager-stop { font-size: 11px; }
 .gc-designer-dialog[data-template="ruleManagerDialogTemplate"] .gc-dialog-footer { flex: 0 0 52px; }
 
 /* New Formatting Rule scale grid: Min/(Mid)/Max columns, Type/Value/Color/Preview rows. */
-.gc-cf-scale-grid { display: grid; grid-template-columns: 60px 96px 96px 96px; gap: 6px 8px; align-items: center; }
-.gc-cf-scale-grid-head { font-weight: 600; }
-.gc-cf-scale-grid-head > span { text-align: center; }
-.gc-cf-scale-grid-row { display: contents; }
-.gc-cf-scale-select, .gc-cf-scale-value { height: 24px; width: 100%; box-sizing: border-box; }
-.gc-cf-scale-preview { height: 22px; border: 1px solid #c9c9c9; }
+.gc-cf-scale-preview { height: 22px; }
 
 /* Find & Replace: the trial's compact collapsed dialog, grows with options and results. */
 .gc-designer-dialog[data-template="findDialogTemplate"] { width: 508px; height: 205px; min-height: 205px; margin-top: 220px; }
@@ -2874,14 +2838,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-find-results { max-height: 150px; overflow-y: auto; }
 
 /* TASK 68 (cont. 2) — New Formatting Rule group + scale grid widths, CF manager header. */
-.gc-cf-rule-group { border: 0; border-bottom: 1px solid #e3e3e3; margin: 2px 0 0; padding: 0 0 10px; }
-.gc-cf-rule-group > legend { font-size: 12px; padding: 0; margin-bottom: 6px; width: 100%; border-bottom: 1px solid #e3e3e3; }
-.gc-cf-scale-grid-row { display: contents; }
-.gc-cf-scale-grid > .gc-cf-scale-grid-row > * { margin-bottom: 6px; }
-.gc-cf-scale-grid .gc-cf-scale-color { display: block; }
-.gc-cf-scale-grid input[type=color] { width: 100%; height: 22px; padding: 0; box-sizing: border-box; }
-.gc-cf-manager-head > span { text-align: center; }
-.gc-cf-manager-head > .gc-cf-manager-desc { background: #dcead9; }
 
 /* TASK 68 (cont. 3) — dialog sweep: the declarative templates (Data Validation,
  * Zoom, Page Setup, Spread/Workbook Settings, Protect, Hyperlink, Insert Table…)
@@ -2905,9 +2861,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * are restyled to the trial's controls: a square/round bordered box with our own
  * check glyph and centre dot (pure CSS borders + a stroked path, no bitmaps). This
  * removes the OS-native (2000s) look even where the element stays a native input. */
-.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-cf-check input[type="checkbox"], .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)), .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)) { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
+.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)), .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)) { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
 .gc-dialog-radio input[type="radio"], .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)) { border-radius: 50%; }
-.gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-cf-check input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
 .gc-dialog-radio input[type="radio"]:checked::after, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):checked::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #3273c3; }
 .gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):disabled, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
 /* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
@@ -2955,16 +2911,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    Format ~160, Applies to ~212, Stop If True ~135, header 28px with light vertical rules,
    the Rule header green bold over the pale-green cell. */
 .gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 764px; }
-.gc-cf-gen::before { content: attr(data-label); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.gc-cf-manager-head { height: 28px; }
-.gc-cf-manager-head > .gc-cf-manager-desc { color: #217346; }
-.gc-cf-manager-row > .gc-cf-manager-format { flex: 0 0 160px; }
-.gc-cf-manager-row > .gc-cf-manager-range { flex: 0 0 212px; }
-.gc-cf-manager-row > .gc-cf-manager-stop { flex: 0 0 135px; }
-.gc-cf-manager-row > :not(:first-child) { border-left: 1px solid #ececec; }
 .gc-cf-format-swatch { display: inline-flex; align-items: center; justify-content: center; width: 92%; height: 20px; }
-.gc-cf-stop-box { display: inline-block; width: 13px; height: 13px; box-sizing: border-box; border: 1px solid #7a7a7a; background: #fff; position: relative; vertical-align: middle; cursor: default; }
-.gc-cf-stop-box.checked::after { content: ''; position: absolute; left: 2px; top: 0; width: 5px; height: 8px; border: solid #1f1f1f; border-width: 0 2px 2px 0; transform: rotate(40deg); }
 
 /* TASK 70 */
 /* Paste Special: the trial lays the group's radios as two vertical columns on a 19px pitch
@@ -3411,9 +3358,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * in both themes; the frame turns #666666; the head row band is #292929 (= dialog fill, distinct
  * from the white body — in light the band is #ffffff so it blends), the first ("Rule") column keeps
  * its #d3f0e0 band with #217346 green label in both themes, and the column captions are white text. */
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-list { border-color: var(--sjs-color-stroke); }
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-head { background: var(--sjs-color-background); }
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-head > .gc-cf-manager-desc { background: #d3f0e0; color: #217346; }
 
 /* Formula editor panel and the data-validation stack tabs ------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-formula-editor-panel { border-color: var(--sjs-color-stroke); background: var(--sjs-color-background); box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4); }
@@ -3966,24 +3910,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
   border: 1px solid #c8c8c8;
 }
 .gc-cf-quick-value-wrap { position: relative; display: inline-flex; align-items: center; }
-.gc-cf-quick-value-button {
-  width: 22px;
-  height: 22px;
-  margin-left: 4px;
-  border: 1px solid #c8c8c8;
-  background: #f5f6f7;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.gc-cf-quick-value-glyph {
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid #5f5f5f;
-}
 .gc-cf-manager-editor {
   position: absolute;
   left: -9999px;
@@ -4667,36 +4593,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-cf-rule-dialog { display: flex; flex-direction: column; }
 .gc-cf-rule-dialog .gc-cf-types-label,
 .gc-cf-rule-dialog .gc-cf-desc-label { margin: 0; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-cf-rule-types { box-sizing: border-box; display: block; margin: 5px 0 0; padding: 0; width: 100%; height: 228px; min-height: 0; border: 1px solid #d1d1d1; border-radius: 0; }
-.gc-cf-rule-types .rule-type-list { width: calc(100% - 2px); height: 226px; }
-.gc-cf-rule-types .gc-list-control-container { height: 210px; overflow: hidden; }
-.gc-cf-rule-type { box-sizing: border-box; display: block; width: 100%; height: 28px; margin: 0 0 2px; padding: 0; border-radius: 0; line-height: normal; font-size: 12px; color: #242424; background: transparent; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gc-cf-rule-type:last-child { margin-bottom: 0; }
-.gc-cf-rule-type .gc-list-control-item-text { height: 24px; line-height: 24px; padding: 2px 0 0 2px; overflow: hidden; text-overflow: ellipsis; }
-.gc-cf-rule-type.selected, .gc-cf-rule-type.gc-list-control-selected-item { background: #ebebeb; }
-.gc-cf-rule-type:hover { background: #f5f5f5; }
 .gc-cf-rule-desc-wrap { margin-top: 5px; }
-.gc-cf-rule-description { box-sizing: border-box; margin: 0; padding: 14px 6px 6px; width: 100%; height: 208px; border: 1px solid #d1d1d1; border-radius: 4px; }
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-type { color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-type.selected,
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-type.gc-list-control-selected-item { background: #383838; }
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-type:hover { background: #3d3d3d; }
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-types,
-.gc-designer-container[data-theme="dark"] .gc-cf-rule-description { border-color: #666666; }
 
 .gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 767px; height: 405px; min-height: 405px; }
-.gc-cf-manager { gap: 0; }
-.gc-cf-manager-scope { height: 25px; gap: 0; }
-.gc-cf-manager-scope .gc-dialog-label { flex: 0 0 150px; width: 150px; height: 20px; line-height: 20px; }
-.gc-cf-manager-scope .gc-custom-select,
-.gc-cf-manager-scope .gc-dialog-select { flex: 0 0 150px; width: 150px; }
-.gc-cf-manager-toolbar { margin: 5px 0 0 2px; height: 28px; gap: 5px; }
-.gc-cf-manager-toolbar .gc-cf-tool { box-sizing: border-box; display: flex; align-items: center; height: 28px; padding: 0; border-radius: 4px; font-size: 12px; }
-.gc-cf-manager-toolbar .gc-cf-tool:not(.gc-cf-move) { width: 96px; }
-.gc-cf-manager-toolbar .gc-cf-move { width: 32px; justify-content: center; }
-.gc-cf-tool-icon { flex: 0 0 14px; width: 14px; height: 16px; margin: 0 0 0 6px; display: inline-flex; align-items: center; justify-content: center; }
-.gc-cf-tool-text { flex: 1 1 auto; height: 20px; line-height: 20px; margin-left: 4px; padding-right: 6px; font-size: 12px; white-space: nowrap; overflow: hidden; }
-.gc-cf-manager-list { margin: 0 0 0 2px; width: 737px; height: 240px; flex: 0 0 240px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
 /* The trial's hidden cell editor of the canvas rule list: 166x36 parked at the viewport origin
  * (measured dialog-relative (−316.5,−247.7) @1400x900), never visible, never focusable. TASK 152
  * (batt cfManager/cfNewRule `ctrl textarea`): it computes WHITE with a 1px #767676 border even
@@ -4707,11 +4606,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-parked-clipboard-editor { color: #000; }
 /* The trial's rule toolbar buttons: transparent body + 1px #d1d1d1 (dark #666666) hairline, hover
  * #f5f5f5 (dark #383838) — measured `detail-official-{light,dark}.json` cfManagerHover.btn. */
-.gc-cf-manager-toolbar .gc-cf-tool { background: transparent; border: 1px solid #d1d1d1; color: #242424; }
-.gc-cf-manager-toolbar .gc-cf-tool:hover { background: #f5f5f5; }
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-toolbar .gc-cf-tool { border-color: #666666; color: #ffffff; }
 /* (round 5) the trial's dark TOOLBAR hover is #3d3d3d — pressed (#292929, 4914/4915) was right. */
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-toolbar .gc-cf-tool:hover { background: #3d3d3d; }
 
 /* TASK 152 (`.probe/t152/combohov3.mjs`, measured on `?side=official` in the Data Validation, Name
  * Manager, Custom Sort and CF dialogs, both themes): the trial's combos darken their 1px stroke on
@@ -4722,7 +4617,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-custom-select:not(.disabled):hover > .gc-custom-select-field { border-color: #757575; }
 /* The CF rule-type list keeps its `max-height` from the old field-set layout (TASK 152 diff): the
  * trial's list box is exactly 210px (7 rows × 30px) inside the bordered 228px container. */
-.gc-cf-rule-types .gc-cf-rule-type-list { max-height: 210px; height: 210px; }
 
 /* TASK 152 (round 2) — the dark-theme / remaining-dialog sweep (`.probe/t152`, `batt-*-dark-1400.json`,
  * `domp-official.json`). Measured facts this block encodes:
@@ -4759,8 +4653,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog .gc-image-button:active { background: #ebebeb; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-image-button:active { background: #383838; }
 /* CF Rules Manager toolbar presses paint the DIALOG surface (measured light #ffffff / dark #292929). */
-.gc-cf-manager-toolbar .gc-cf-tool:active { background: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-cf-manager-toolbar .gc-cf-tool:active { background: #292929; }
 /* The combo caret button on hover: ink #242424 (its computed border follows the current colour). */
 .gc-custom-select-arrow { color: #242424; }
 /* HOVER wins over SELECTED on every list row (measured: selected+hovered rows paint the hover ink). */
@@ -4868,9 +4760,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * only; the generic rows read --sjs-color-background-hover = #3d3d3d automatically). */
 /* CF Rules Manager (measured cfManager): toolbar row y=80 (10px under the scope row), the combo
  * field sits 1px higher than ours, and the New Rule button opens focused (initialFocus). */
-.gc-cf-manager-toolbar { margin-top: 10px; }
-.gc-cf-manager-toolbar .gc-cf-tool[data-cf-act=edit] { width: 92.7px; }
-.gc-cf-manager-toolbar .gc-cf-tool[data-cf-act=delete] { width: 96.7px; }
 
 /* TASK 152 — round 3. All numbers from `.probe/t152/batt-official-light-1400.json` +
  * `domp-official.json` (dialog-relative px, light) and `radios-official.json`.
@@ -4901,60 +4790,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * !important on every side: the t148 rule `.gc-designer-dialog:not(.gc-dialog-sheet)` pins
  * `inset: 0 !important` and auto margins, which would otherwise win over a plain left/top. ---- */
 .gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { left: calc(50% - 232px) !important; right: auto !important; top: calc(50% - 288px) !important; bottom: auto !important; }
-
-/* ---- CF New-Rule editors: every editor lays its controls at the trial's DIALOG coordinates.
- * The editor root escapes to the (fixed-positioned) dialog as containing block. ---- */
-.gc-cf-rule-types { width: calc(100% - 28px); margin: 5px 0 0 14px; }
-.gc-cf-rule-types .rule-type-list { width: 100%; }
-.gc-cf-rule-types .gc-designer-list-control { width: 100%; height: 226px; }
-.gc-cf-rule-desc-wrap { width: calc(100% - 28px); margin: 5px 0 0 14px; }
-.gc-cf-editor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.gc-cf-editor .gc-dialog-select { position: absolute; height: 24px; box-sizing: border-box; min-width: 0; }
-.gc-cf-editor .gc-dialog-label, .gc-cf-editor .gc-ps-spin-text, .gc-cf-editor .preview-label { position: absolute; height: 14px; line-height: 14px; font-size: 12px; }
-/* type 0 "based on their values" (w464): Format style combo + the 2/3-column scale grid (domp cfDefault). */
-.gc-cf-editor-values .gc-dialog-label { left: 20px; top: 355px; }
-.gc-cf-editor-values .gc-cf-value-format { left: 100px; top: 350px; width: 150px; }
-.gc-cf-scale-editor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.gc-cf-scale-title { position: absolute; top: 377px; height: 14px; font-size: 12px; line-height: 14px; }
-.gc-cf-scale-label { position: absolute; left: 20px; width: 74px; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-cf-scale-col { position: absolute; top: 394px; width: 150px; }
-.gc-cf-scale-col .gc-cf-scale-select { position: static; width: 150px; height: 24px; margin-bottom: 8px; }
-.gc-cf-scale-col .gc-cf-scale-color-combo { margin-bottom: 0; }
-.gc-cf-scale-col .gc-designer-range-select { display: block; position: relative; box-sizing: border-box; width: 154px; height: 26px; margin: 0 0 4px -2px; }
-.gc-cf-scale-preview-label { position: absolute; left: 20px; top: 488px; font-size: 12px; }
-.gc-cf-scale-preview { position: absolute; left: 100px; top: 486px; width: 340px; height: 25px; box-sizing: border-box; }
-/* type 1 "only cells that contain" (w675): combo 140 + operator 160 + two 140-wide value fields. */
-.gc-cf-editor-contain .gc-cf-type-combo { left: 20px; top: 346px; width: 140px; }
-.gc-cf-editor-contain .gc-cf-operator-combo { left: 170px; top: 346px; width: 160px; }
-.gc-cf-editor-contain .gc-cf-and { position: absolute; left: 486px; top: 351px; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-cf-separator { position: absolute; left: 24px; top: 388px; width: calc(100% - 48px); }
-/* type 2 (w430): combo 100 + rank spinner (82x23 field borderless, arrows overlap at x211) + % box. */
-.gc-cf-editor-rank .gc-cf-type-combo { left: 20px; top: 346px; width: 100px; }
-.gc-cf-rank-spin { position: absolute; left: 129px; top: 346px; }
-.gc-cf-rank-spin .gc-spinner { width: 103px; }
-.gc-cf-rank-spin .spinner-input { width: 84px; }
-.gc-cf-percent { position: absolute; left: 238px; top: 348px; height: 20px; }
-/* types 3/4 (w430): one combo 140 at 20,346. */
-.gc-cf-editor-average .gc-cf-type-combo, .gc-cf-editor-unique .gc-cf-type-combo { left: 20px; top: 346px; width: 140px; }
-/* type 5 formula: full-width value field (364x16 input + 22x22 picker at x386). */
-.gc-cf-editor-formula .gc-cf-formula { position: absolute; left: 20px; top: 346px; width: 388px; height: 26px; }
-/* type 6 state: direction 100 + state 200. */
-.gc-cf-editor-state .gc-cf-direction-combo { left: 20px; top: 351px; width: 100px; }
-.gc-cf-editor-state .gc-cf-state-combo { left: 140px; top: 351px; width: 200px; }
-/* the shared value field (CfRangeInput): bordered box, borderless 16px input, 22x22 picker. */
-.gc-cf-editor .gc-designer-range-select { position: absolute; display: block; box-sizing: border-box; height: 26px; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); }
-.gc-cf-editor .gc-designer-range-select .gc-designer-range-select-input { height: 16px; }
-.gc-cf-editor .gc-designer-range-select .gc-designer-range-select-button { position: absolute; right: 0; top: 1px; width: 22px; height: 22px; }
-.gc-cf-editor-contain .gc-cf-range1 { left: 340px; top: 346px; width: 140px; }
-.gc-cf-editor-contain .gc-cf-range2 { left: 515px; top: 346px; width: 140px; }
-/* the Format... row: button 80x26 at (286, per-type); the preview label+swatch sit left of it. */
-.gc-cf-format { position: absolute; width: 80px; height: 26px; left: 286px; }
-.gc-cf-editor-contain .gc-cf-format { top: 413.7px; }
-.gc-cf-editor-rank .gc-cf-format, .gc-cf-editor-unique .gc-cf-format, .gc-cf-editor-formula .gc-cf-format { top: 408.7px; }
-.gc-cf-editor-average .gc-cf-format { top: 413.7px; }
-.gc-cf-editor-state .gc-cf-format { top: 412.7px; }
-.gc-cf-format-row .preview-label { left: 20px; top: 383px; }
-.gc-cf-preview-swatch { position: absolute; left: 100px; top: 373px; width: 202px; height: 42px; box-sizing: border-box; }
 
 /* ---- Page Setup: tabs container + all four tab bodies at the trial's dialog coordinates. ---- */
 .gc-designer-dialog[data-template="pageSetupDialog"] .gc-dialog-content { overflow: visible; padding: 0; margin: 0; }
@@ -5002,7 +4837,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-function-name-scroll { height: 312px; overflow-y: auto; overflow-x: hidden; }
 .gc-function-name-list { height: auto; }
 .gc-function-category-list .gc-dialog-list-item, .gc-function-name-list .gc-dialog-list-item { height: 24px; margin-bottom: 2px; }
-.gc-cf-editor-typename { position: absolute; left: 20px; top: 330px; height: 14px; line-height: 14px; font-size: 12px; color: var(--sjs-color-foreground); }
+.gc-cf-editor-typename { margin-bottom: 8px; }
 
 /* TASK 152 (round 5) — fixes driven by `.probe/t152/diff-{light,dark}-1400.txt` (battery re-run
  * after r3/r4). Measured facts encoded here (official first in every pair):
@@ -5033,8 +4868,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: var(--sjs-color-stroke); }
 .gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
 .gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
-.gc-cf-editor .gc-custom-select:not(.disabled):hover > .gc-custom-select-field { border-color: var(--sjs-color-stroke-hover); }
-.gc-cf-rule-types { width: 100%; margin: 5px 0 0 0; }
 .gc-cf-rule-desc-wrap { width: 100%; margin: 4px 0 0 0; }
 .gc-function-search { margin-top: 5px; }
 .gc-function-galleries { margin-top: 13px; }
@@ -5076,20 +4909,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-format-spinner-buttons button:first-child { border-bottom: 1px solid var(--sjs-color-stroke); }
 .gc-format-spinner-buttons button { font-size: 12px; }
 .gc-designer-dialog button.gc-dialog-secondary:where(:not(.gc-template-button)):hover { background: var(--sjs-color-background-hover); }
-.gc-cf-rule-types { margin: -3px 0 0 0; }
-.gc-cf-scale-col { top: 393px; }
-.gc-cf-scale-col .gc-cf-scale-select { margin-bottom: 7px; }
-.gc-cf-scale-col .gc-designer-range-select { width: 152px; margin: 0 0 5px 0; }
-.gc-cf-editor .gc-designer-range-select .gc-designer-range-select-input { height: 16px; width: calc(100% - 22px); margin: 3px 0 0 1px; border: 0; background: transparent; color: var(--sjs-color-foreground); box-sizing: border-box; }
-.gc-cf-editor .gc-designer-range-select .gc-designer-range-select-button { cursor: pointer; }
-.gc-cf-editor-contain .gc-cf-range1, .gc-cf-editor-contain .gc-cf-range2 { top: 346.5px; width: 138px; }
-.gc-cf-editor-formula .gc-cf-formula { top: 346.5px; }
-.gc-cf-rank-spin { left: 130px; }
-.gc-cf-rank-spin .gc-spinner { width: 100px; }
-.gc-cf-rank-spin .spinner-input { width: 82px; height: 23px; }
-.gc-cf-rank-spin .gc-designer-input-group-addon { top: 0; height: 23px; }
-.gc-cf-rank-spin .gc-designer-input-group-addon i[role=button] { flex: 1 1 50%; height: auto; }
-.gc-cf-manager .gc-custom-select-field, .gc-cf-editor .gc-custom-select-field { cursor: default; }
 .gc-designer-page-setup-dialog [role=tab], .gc-page-setup-tabs .gc-dialog-tab { font-size: 12px; }
 .gc-page-setup-tabs > .gc-dialog-tab-bar { top: 44px; }
 .gc-t2c-type { margin: -2px 0 0 -1px; }
@@ -5118,3 +4937,21 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
   overflow: auto;
 }
 .gc-modeless-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Conditional formatting: controls follow the dialog content flow and Ant Design theme. */
+.gc-cf-manager-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.gc-cf-manager-scope { flex-wrap: wrap; }
+.gc-cf-manager-scope .gc-cf-combo { flex: 1 1 150px; max-width: 280px; }
+.gc-cf-editor .gc-cf-combo { flex: 1 1 120px; min-width: 0; }
+.gc-cf-editor-contain, .gc-cf-editor-rank, .gc-cf-editor-state { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.gc-cf-format-row { flex: 1 0 100%; flex-wrap: wrap; }
+.gc-cf-range-select { flex: 1 1 120px; min-width: 0; }
+.gc-cf-rank-spin { max-width: 140px; }
+.gc-cf-scale-editor { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.gc-cf-scale-col, .gc-cf-scale-labels { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gc-cf-scale-col { flex: 1 1 80px; }
+.gc-cf-scale-col .gc-cf-range-select, .gc-cf-scale-col .gc-cf-combo { flex: none; }
+.gc-cf-scale-labels > span { min-height: 24px; display: flex; align-items: center; }
+.gc-cf-scale-title { min-height: 24px; }
+.gc-cf-scale-preview { flex: 1 0 75%; }
+.gc-cf-quick-line { flex-wrap: wrap; }
