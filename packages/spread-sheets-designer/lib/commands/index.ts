@@ -26,7 +26,7 @@ export function createCommandMap(): Record<string, ICommand> {
   const map: Record<string, ICommand> = {};
   for (const [commandName, spec] of Object.entries(specs)) {
     const { ...rest } = spec;
-    map[commandName] = { commandName, ...rest } as ICommand;
+    map[commandName] = { commandName, ...rest };
   }
   // The default command map is public API; users can add or replace entries.
   return map;

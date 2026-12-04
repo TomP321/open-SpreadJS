@@ -71,19 +71,19 @@ export function createFormulasGallerySpecs(
       bigButton: true,
       dropdownList: functionList("Math and Trigonometry"),
     },
-    ...(Object.fromEntries(
+    ...Object.fromEntries<Spec>(
       moreFunctionCategories.map((entry) => [
         entry.command,
         {
           text: entry.label,
           title: entry.label,
-          type: "dropdown" as const,
+          type: "dropdown",
           iconClass: "ribbon-button-insertfunction",
           bigButton: true,
           dropdownList: functionList(entry.category),
         },
       ]),
-    ) as Record<string, Spec>),
+    ),
     moreFunctions: {
       text: rc("moreFunctions"),
       title: rc("moreFunctions"),
