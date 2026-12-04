@@ -1,10 +1,11 @@
 /**
- * Pivot-table add-in entry. Import for its side effect: checking the
- * spreadsheet peer is available. Pivots and their aggregation engine live in
- * the core; this module exports no symbols and leaves existing pivots intact.
+ * Entry dell’add-on: importala per il suo effetto di inizializzazione.
+ * Verifica la disponibilità del core peer, che implementa già le pivot e il motore di
+ * aggregazione. Non modifica le pivot esistenti.
+ * Il modulo non esporta simboli. Sostituisci il segnaposto con l’alias del core installato.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-pivot-addon';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const pivots = workbook.getActiveSheet().pivotTables;

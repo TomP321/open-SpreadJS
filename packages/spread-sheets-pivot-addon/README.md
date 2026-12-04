@@ -1,32 +1,47 @@
-# @opensheets/spread-sheets-pivot-addon
+# spread-sheets-pivot-addon
 
-Optional pivot-table add-in for OpenSheets. The spreadsheet core already
-implements worksheet pivot tables, their fields, filters and aggregation.
-Loading this package checks the host but does not install a separate engine
-or change any workbook. Repeated loading is safe.
+Un add-on opzionale per riepilogare i dati di un foglio con tabelle pivot. Le tabelle, i campi, i
+filtri e il motore di aggregazione sono già implementati nel core.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in alongside its peer for the reference `spread-sheets` package using npm
-aliases for OpenSheets:
+- **Riepiloghi**: raggruppa i valori in base ai campi della sorgente.
+- **Aggiornamento**: ricostruisci la tabella quando modifichi la sorgente.
+- **Gestione**: crea, ricerca, elenca e rimuovi le pivot del foglio.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-pivot-addon package name>@npm:@opensheets/spread-sheets-pivot-addon@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-pivot-addon@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect,
-then use the pivot APIs from the core.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-pivot-addon esistente>@npm:@opensheets/spread-sheets-pivot-addon@^0.1.0"`
+al posto di `@opensheets/spread-sheets-pivot-addon`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Summarize sales by region, change a source value and refresh the summary.
-This example runs without a DOM host; for a visible worksheet, construct
-the workbook with an HTML host element.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
+
+L’import verifica il costruttore `Workbook` ma non installa un motore separato e non modifica le
+pivot già esistenti. Puoi ripeterlo senza effetti aggiuntivi.
+
+## Quick start
+
+Riepiloga le vendite per regione, modifica un valore della sorgente e aggiorna il riepilogo.
+L’esempio non richiede un host DOM; per visualizzare il foglio passa un elemento HTML al
+costruttore. Nel codice sostituisci il segnaposto dell’import del core con
+l’alias installato (e il nome dell’add-on se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-pivot-addon';
 
 const { Pivot } = GC.Spread;
@@ -48,71 +63,114 @@ try {
   console.log(sheet.getValue(content.row + 1, content.col + 1)); // 15 (East)
   sheet.setValue(1, 1, 40);
   pivot.refresh();
-  console.log(sheet.getValue(content.row + 1, content.col + 1)); // 45 (East)
+  const refreshed = pivot.getRange().content;
+  if (!refreshed) throw new Error('Pivot content is unavailable');
+  console.log(sheet.getValue(refreshed.row + 1, refreshed.col + 1)); // 45 (East)
   sheet.pivotTables.remove('RegionalTotals');
 } finally {
   workbook.destroy();
 }
 ```
 
-## Main API
+## Comportamento da conoscere
 
-| API | Purpose |
-| --- | --- |
-| `sheet.pivotTables.add(name, source, row, col, layout, style)` | Create a pivot from a named table or data range at a zero-based worksheet anchor. |
-| `pivot.add(sourceField, caption, fieldType, subtotalType?)` | Place a source field in a pivot area; select an aggregation for a value field. |
-| `GC.Spread.Pivot.PivotTableLayoutType` / `PivotTableFieldType` | Select a layout and the role of each field. |
-| `GC.Pivot.SubtotalType` | Select the aggregation (for example, `sum`). |
-| `pivot.getRange()` | Read the actual page-filter and content ranges. |
-| `pivot.refresh()` | Rebuild the summary from source data. |
-| `sheet.pivotTables.get(name)`, `all()`, `remove(name)` | Look up, list or remove worksheet pivots. |
+- Usa le intestazioni delle colonne della sorgente come identificativi dei campi, non i numeri di
+  colonna o le nuove etichette. Mantieni separati sorgente e area del riepilogo per non
+  sovrascrivere i dati. I nomi delle pivot devono essere distinti nello stesso foglio.
+- L’ancora richiesta non coincide necessariamente con l’angolo in alto a sinistra del riepilogo: con
+  ancora E1 (riga 0, colonna 4) e senza campi pagina, viene riservata una riga sopra il contenuto.
+  L’esempio scrive le intestazioni in E2:F2, il contenuto in E2:F5 e `getRange().page` vale `null`.
+- Usa `pivot.getRange().content` per leggere il contenuto (controlla che non sia nullo). Dopo aver
+  modificato la sorgente chiama `refresh()` per ricostruire cache e riepilogo; rileggi l’intervallo
+  se l’operazione può averne cambiato la forma.
 
-## Behaviour notes
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Crea la pivot quando la sorgente è popolata; modifica o
+aggiorna il riepilogo in risposta a un’azione dell’utente anziché durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-- Use `pivot.getRange().content` instead of assuming the first output row
-  equals the requested anchor. OpenSheets reserves space above the content:
-  with row anchor 0 and no page fields, the content starts on row index 1.
-  In the example the anchor is E1, the headers are in E2:F2 and the content
-  covers E2:F5. The page range is null because no page fields are configured.
-- Keep source cells outside the output area. Use source column headers as
-  field names and distinct names for each pivot in the worksheet.
-- Refresh after editing source values when you need the summary rebuilt;
-  obtain the content range again when changes can alter the output shape.
+## API principali
 
-## Migration from earlier imports
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-The side-effect import and pivot API are unchanged. Replace earlier default
-imports of the core with namespace or named imports:
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `sheet.pivotTables.add(name, source, row, col, layout, style)` | Crea una pivot | Sorgente: tabella per nome o intervallo; ancora con indici da zero |
+| `pivot.add(sourceField, caption, fieldType, subtotalType?)` | Aggiunge un campo | Intestazione, etichetta, ruolo e aggregazione opzionale |
+| `GC.Spread.Pivot.PivotTableLayoutType` / `PivotTableFieldType` | Configura layout e ruolo | Es. `compact`, `rowField`, `valueField` |
+| `GC.Pivot.SubtotalType` | Sceglie l’aggregazione | Es. `sum` |
+| `pivot.getRange()` | Legge gli intervalli effettivi | Filtri pagina e contenuto; controlla `null` |
+| `pivot.refresh()` | Ricostruisce il riepilogo | A partire dalla sorgente |
+| `sheet.pivotTables.get(name)`, `all()`, `remove(name)` | Cerca, elenca o rimuove pivot | Collezione del foglio |
+
+## Migrazione dagli import precedenti
+
+L’API del workbook e l’import laterale dell’add-on non cambiano. Se usavi
+l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-pivot-addon';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-pivot-addon';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-pivot-addon';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file sono quelli del componente di riferimento.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.pivot.pivottables.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.pivot.pivottables.cjs` | CommonJS entry |
-| `dist/<file-prefix>.pivot.pivottables.min.js` | Browser script tag |
-| `dist/<file-prefix>.pivot.pivottables.d.ts` / `.d.cts` | Side-effect type declarations |
+| `dist/<file-prefix>.pivot.pivottables.esm.js` | ESM |
+| `dist/<file-prefix>.pivot.pivottables.cjs` | CommonJS |
+| `dist/<file-prefix>.pivot.pivottables.min.js` | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.pivot.pivottables.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
 
-For script-tag use, load the OpenSheets core first:
+Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
+agli alias installati):
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-pivot-addon/dist/<file-prefix>.pivot.pivottables.min.js"></script>
 ```
 
-A missing core global causes a load-order error in the browser entry;
-a supplied namespace without a Workbook constructor produces a warning.
+Se manca il globale `GC` l’entry browser lancia un errore di ordine di
+caricamento; se manca il costruttore Workbook emette un avviso.
 
-Licence: MIT (see `LICENSE.md`).
+## Sviluppo e manutenzione della libreria
+
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-pivot-addon
+npm run typecheck -w @opensheets/spread-sheets-pivot-addon
+npm test -w @opensheets/spread-sheets-pivot-addon -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel per la registrazione o verifica del core;
+  `lib/install.ts` contiene il controllo interno, `lib/browser.ts` l’entry
+  per gli script tag.
+- I test Vitest in `test/` verificano il comportamento dell’add-on.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-pivot-addon/SKILL.md](skills/spread-sheets-pivot-addon/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

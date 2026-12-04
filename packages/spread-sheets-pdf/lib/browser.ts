@@ -1,8 +1,8 @@
 /**
- * Script-tag entry, built as `dist/<file-prefix>.sheets.pdf.min.js` (the official file name).
- * Mirrors the trial's load recipe: `<script>` the core, then this file; the add-in attaches
- * to the `window.GC` it finds. CommonJS/AMD consumers of this same file are handled like the
- * IO and barcode add-ins do it, and bundlers should import the package entry instead.
+ * Entry per script tag, compilata in `dist/<file-prefix>.sheets.pdf.min.js`
+ * (nome del file del componente di riferimento). Carica prima il core, poi
+ * questo file: verifica il core sul `window.GC` disponibile. CommonJS e AMD
+ * sono gestiti come negli add-on I/O e barcode; con un bundler usa invece il barrel.
  */
 import { install } from './install.ts';
 
@@ -16,7 +16,7 @@ if (typeof module === 'object' && module && typeof require === 'function') {
 }
 else if (typeof define === 'function' && define.amd) define(['@mescius/spread-sheets'], install);
 else {
-  // The script-tag host injects GC; it is not part of the standard globalThis type.
+  // L’host dello script tag fornisce GC, assente dal tipo standard di globalThis.
   const GC = (globalThis as typeof globalThis & { GC?: unknown }).GC;
   if (!GC) throw new Error('Load the spreadsheet core before the pdf plugin');
   install(GC);

@@ -1,12 +1,11 @@
 /**
- * Side-effect entry for the OpenSheets calculation language add-in.
- *
- * The core already supplies the Italian formula language. Importing this
- * module verifies the workbook host without selecting a language or
- * registering additional language data. There are no public exports.
+ * Entry dell’add-on: importala per il suo effetto di inizializzazione.
+ * Verifica il costruttore Workbook nel core peer, che contiene già la lingua italiana delle
+ * formule. Non seleziona lingue né registra dati aggiuntivi.
+ * Il modulo non esporta simboli. Sostituisci il segnaposto con l’alias del core installato.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-languagepackages';
  * GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
  */

@@ -89,7 +89,38 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     `lib/xlsx-write.ts` 98, `lib/xlsx-write-rows.ts` 97, `lib/xlsx-read.ts` 93.
     I test più grandi, intatti, sono `task115-xlsx.test.ts` 235 e
     `task115-drawings.test.ts` 216. README 205 righe, skill 174.
-- [ ] STD-11 / AGT-02 docsit add-on (eventualmente due gruppi).
+- [x] STD-11 / AGT-02 docsit add-on (gruppo 1/2): barcode, charts, ganttsheet,
+  languagepackages, pdf, pivot-addon.
+  - Esito: sei README in italiano con titoli per suffisso, caratteristiche,
+    installazione, peer, quick start, contratti e limiti, catalogo API,
+    migrazione prima/dopo, formati distribuiti, sviluppo e agenti AI. Sei skill
+    con frontmatter inglese, corpo italiano e tre Failure Mode Wrong/Correct
+    ciascuna. Chiarito l'uso coerente dell'unico alias del core e la distinzione
+    fra la registrazione delle formule barcode e gli add-on di sola verifica
+    del core. Tradotti JSDoc e commenti originali, anche dei finalize.
+    AST senza commenti identico in tutti i 24 file TypeScript modificati;
+    nessun cambio di API, comportamento, configurazioni o test.
+  - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
+    `npm test -w <ws> -- --maxWorkers=4` per i sei workspace (exit 0);
+    `npm test -w @opensheets/compat -- --maxWorkers=4` e `npm run lint`
+    (exit 0). Conteggi prima/dopo invariati: barcode 3 file / 17 test,
+    charts 2 / 5, ganttsheet 2 / 5, languagepackages 2 / 5, pdf 2 / 7,
+    pivot-addon 2 / 5, compat 4 / 255 (totale 17 file / 299 test passati).
+  - Compilati 36 frammenti TypeScript corretti (quick start, migrazione,
+    Failure Mode) di README e skill con le opzioni dei rispettivi workspace,
+    sostituendo il segnaposto dell'alias con il pacchetto core locale e
+    fornendo il contesto dei frammenti (exit 0, nessun file aggiunto).
+    `npm pack --dry-run --json -w <ws>`: stessi insiemi di percorsi per
+    tutti e sei i pacchetti (10/10 ciascuno), README e skill inclusi.
+    `git diff --check` pulito. Nessun test toccato e nessun server avviato.
+  - File più grandi (wc -l): tra i sorgenti, `lib/install.ts` 28 righe per
+    barcode, charts, ganttsheet, languagepackages e pdf; `lib/browser.ts`
+    23 righe per tutti e sei. Test invariati: `languagepackages/test/addon.test.ts`
+    133, `pivot-addon/test/addon.test.ts` 118, `charts/test/addon.test.ts`
+    112, `barcode/test/addon.test.ts` 111, `pdf/test/addon.test.ts` 106.
+    Documentazione più estesa: Gantt README 187 righe, skill 185.
+    Nessuna nuova eccezione STD-07/B11.5.
+- [ ] STD-11 / AGT-02 docsit add-on (gruppo 2/2): print, reportsheet-addon, resources-it, shapes, slicers, tablesheet.
 
 ## Richieste al supervisore
 

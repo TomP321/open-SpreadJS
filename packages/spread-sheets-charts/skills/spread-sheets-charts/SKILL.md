@@ -1,59 +1,66 @@
 ---
 name: spread-sheets-charts
-description: Use when integrating OpenSheets worksheet charts, installing the charts add-in with its core peer, creating charts from cell data, managing named chart objects, or troubleshooting chart creation and browser load order.
+description: Use when integrating Sheetsmith worksheet charts, installing the charts add-in with its core peer, creating charts from cell data, managing named chart objects, or troubleshooting chart creation and browser load order.
 ---
 
-# Integrate OpenSheets worksheet charts
+# Grafici nei fogli
 
-## Setup
+Un add-on opzionale per integrare i grafici nei fogli. La collezione, il modello e il rendering dei
+grafici sono già nel core; il modulo mantiene disponibile il percorso di installazione separato e
+verifica che il core sia presente.
 
-Install the add-in and its core peer under the aliases used by the add-in:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-charts package name>@npm:@opensheets/spread-sheets-charts"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-charts@^0.1.0
 ```
 
-Load the charts package as a side-effect import. It has no named or default
-exports. Unlike a plugin that registers new formula functions, this add-in
-only checks for the core's Workbook constructor: chart creation, storage
-and rendering are already implemented in the core. Repeated imports do not
-create charts or change the workbook.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-charts esistente>@npm:@opensheets/spread-sheets-charts@^0.1.0"`
+al posto di `@opensheets/spread-sheets-charts`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
 
-For browser script tags, load the core's
-`dist/<file-prefix>.sheets.all.min.js` before the charts add-in's
-`dist/<file-prefix>.sheets.charts.min.js`, from their respective alias packages.
-Loading the add-in without the core global throws a load-order error; a
-namespace missing the workbook constructor produces a diagnostic warning.
+Il modulo verifica soltanto la presenza del costruttore `Workbook`: non registra nuovi grafici e non
+modifica il workbook, anche se importato più volte.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import con l’alias installato
+(e il nome dell’add-on se hai installato anche il suo alias).
 
-Access the chart collection on the worksheet and chart types through
-`GC.Spread.Sheets.Charts`.
+Per gli script tag, carica il core (`dist/<file-prefix>.sheets.all.min.js`)
+prima dell’add-on (`dist/<file-prefix>.sheets.charts.min.js`) dai rispettivi
+pacchetti installati. Sostituisci `<file-prefix>` con il prefisso effettivo.
+Se manca il globale `GC` l’entry browser lancia un errore; se manca
+il costruttore Workbook emette un avviso.
 
-| API | Purpose |
-| --- | --- |
-| `Charts.ChartType.columnClustered` | Clustered column chart type. |
-| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Create a chart with position and size in pixels and an A1-style source range. |
-| `sheet.charts.get(name)` | Retrieve a chart by name, or null if absent. |
-| `sheet.charts.all()` | Return an array of the current worksheet charts. |
-| `sheet.charts.remove(name)` | Remove a named chart; a missing name is a no-op. |
-| `sheet.charts.clear()` | Remove every chart on that worksheet. |
+## API principali
 
-Names must be nonempty and unique within the worksheet. Use the chart
-collection to add or remove objects, not the array returned by `all()`.
-The returned chart object exposes methods such as `name()`, `chartType()`,
-`x()` and `width()`. Select a concrete chart type: the `combo` enum member
-cannot be used directly in `add`. Verify support for other chart types
-and styling options against the core before relying on them.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `Charts.ChartType` | Sceglie il tipo di grafico | Es. `columnClustered`, `line` |
+| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Crea un grafico | Coordinate e dimensioni in pixel, intervallo A1 |
+| `sheet.charts.get(name)` | Cerca per nome | `null` se assente |
+| `sheet.charts.all()` | Elenca i grafici del foglio | Restituisce un array |
+| `sheet.charts.remove(name)` | Rimuove il grafico | Nessun effetto se assente |
+| `sheet.charts.clear()` | Rimuove tutti i grafici | Del foglio corrente |
+
+## Esempio TypeScript
+
+Popola un foglio e aggiungi un grafico a colonne. L’esempio non richiede un elemento DOM; per
+visualizzare foglio e grafico passa un host al costruttore.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-charts';
 
 const { Workbook, Charts } = GC.Spread.Sheets;
@@ -72,20 +79,19 @@ try {
 }
 ```
 
-Worksheet row and column arguments to `setArray` are zero-based; the chart
-data range is the A1-style string including the header row. This example
-runs without a DOM host. To display the chart, create a workbook with a
-mounted, sized host element, keep the workbook alive while it is displayed
-and destroy it at teardown.
+Per visualizzare il workbook, mantienilo vivo finché è in uso e distruggilo
+quando smonti la vista.
 
-In React, import the add-in once at application startup. Use the live
-workbook from the SpreadSheets initializer or from `useSpreadSheets`
-inside its provider (guard against null). Create or look up charts on that
-workbook rather than constructing a second workbook. Do not add charts on
-every React render or destroy the wrapper-owned workbook yourself. This
-package does not export a React chart component.
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Crea o aggiorna i grafici sul workbook già esistente, non
+a ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-## Failure Mode: importing chart symbols from the add-in
+## Failure Mode: importare i simboli dei grafici dall’add-on
+
+Il namespace `Charts` appartiene a `GC.Spread.Sheets`.
 
 **Wrong:**
 
@@ -96,18 +102,15 @@ import { Charts } from '@opensheets/spread-sheets-charts';
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-charts';
 const { Charts } = GC.Spread.Sheets;
 ```
 
-Use a namespace or named import for the core, not its former default
-export. The charts add-in remains a side-effect-only entry.
+## Failure Mode: aggiungere di nuovo un grafico con lo stesso nome
 
-The next snippets assume `sheet` is an initialized worksheet containing
-the source data from the example and `Charts` comes from the core.
-
-## Failure Mode: adding an existing chart name again
+Con `sheet` popolato come nell’esempio, la seconda chiamata lancia un errore invece di restituire o
+sostituire il grafico. Cercalo prima; se vuoi sostituirlo, rimuovilo esplicitamente.
 
 **Wrong:**
 
@@ -115,8 +118,6 @@ the source data from the example and `Charts` comes from the core.
 sheet.charts.add('Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
 sheet.charts.add('Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
 ```
-
-The second call throws instead of returning or replacing the existing chart.
 
 **Correct:**
 
@@ -127,10 +128,10 @@ const salesChart = sheet.charts.get('Sales') ?? sheet.charts.add(
 console.log(salesChart.name());
 ```
 
-Look up the chart first when the setup can run more than once. If replacement
-is intentional, remove the existing chart before adding a new one.
+## Failure Mode: passare direttamente il tipo combo ad add
 
-## Failure Mode: using the combo enum directly in add
+Scegli un tipo concreto: per confrontare le quantità per regione puoi usare un grafico a colonne
+raggruppate.
 
 **Wrong:**
 
@@ -144,5 +145,15 @@ sheet.charts.add('Units', Charts.ChartType.combo, 140, 10, 260, 140, 'A1:B3');
 sheet.charts.add('Units', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
 ```
 
-Here a clustered column chart meets the example's need to compare units by
-region. Do not treat the combo enum as a constructible chart type.
+## Altri contratti e limiti
+
+- I nomi dei grafici devono essere non vuoti e univoci all’interno del foglio. Usa la collezione per
+  aggiungere e rimuovere oggetti, non l’array restituito da `all()`.
+- Gli indici di riga e colonna di `setArray` partono da zero; l’intervallo dei dati è espresso in
+  notazione A1 e include la riga di intestazione e le posizioni e dimensioni del grafico in pixel.
+- L’oggetto restituito da `add` espone metodi come `name()`, `chartType()`, `x()` e `width()`.
+  Scegli un tipo concreto: non puoi passare direttamente il membro `combo` a `add`.
+- Per altri tipi di grafico e opzioni di stile verifica il supporto nel core prima di utilizzarli.
+
+Per i formati distribuiti, gli script tag e la migrazione degli import,
+vedi il `README.md` del pacchetto.

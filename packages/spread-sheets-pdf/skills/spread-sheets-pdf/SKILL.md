@@ -1,57 +1,65 @@
 ---
 name: spread-sheets-pdf
-description: Use when integrating OpenSheets vector PDF export, installing its PDF add-in with the core peer, exporting workbook print pages, configuring PDF fonts, or troubleshooting callbacks, sheet selection and browser load order.
+description: Use when integrating Sheetsmith vector PDF export, installing its PDF add-in with the core peer, exporting workbook print pages, configuring PDF fonts, or troubleshooting callbacks, sheet selection and browser load order.
 ---
 
-# Export OpenSheets workbooks to PDF
+# Esportazione PDF
 
-## Setup
+Un add-on per esportare in PDF vettoriale le pagine stampabili di un workbook. Il generatore PDF e
+il registro dei font sono già implementati nel core; questo modulo verifica che l’istanza condivisa
+sia disponibile.
 
-Install the PDF add-in and its spreadsheet core peer under the aliases
-used by the add-in:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-pdf package name>@npm:@opensheets/spread-sheets-pdf"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-pdf@^0.1.0
 ```
 
-Use a namespace or named import for the core, not a default import.
-Import the PDF add-in for its side effect only: it has no named or default
-exports. The core already implements PDF generation and font management.
-The add-in checks that the core provides a Workbook constructor; repeated
-loading does not change the core or create a workbook.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-pdf esistente>@npm:@opensheets/spread-sheets-pdf@^0.1.0"`
+al posto di `@opensheets/spread-sheets-pdf`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
 
-For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
-the add-in's `dist/<file-prefix>.sheets.pdf.min.js`, from their respective
-alias packages. Without a core global the browser entry throws a load-order
-error; if a namespace is supplied but has no Workbook constructor, the
-add-in logs a diagnostic warning.
+L’import verifica il costruttore `Workbook`: non registra nuovi metodi, non crea workbook e non
+modifica il core, anche se ripetuto.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import con l’alias installato
+(e il nome dell’add-on se hai installato anche il suo alias).
 
-Use the core workbook, worksheet and PDF namespace:
+Per gli script tag, carica il core (`dist/<file-prefix>.sheets.all.min.js`)
+prima dell’add-on (`dist/<file-prefix>.sheets.pdf.min.js`) dai rispettivi
+pacchetti installati. Sostituisci `<file-prefix>` con il prefisso effettivo.
+Se manca il globale `GC` l’entry browser lancia un errore; se manca
+il costruttore Workbook emette un avviso.
 
-| API | Purpose |
-| --- | --- |
-| `workbook.savePDF(success, error, options?, sheetIndex?)` | Start asynchronous export. Success receives PDF data as an `application/pdf` Blob in hosts with Blob support; failure receives `{ errorCode, errorMessage }`. The method itself returns void. |
-| `sheet.printInfo()` | Access the sheet's print settings (page size, margins, print ranges and pagination). |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Register actual TrueType font data for one or more of normal, bold, italic and boldItalic. |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Select a fallback by registered family name; pass an empty string to clear it, or omit the argument to query the setting. |
+## API principali
 
-PDF pages use the same pagination and print renderer as browser printing.
-Configure the sheet's print settings before export. Omit the sheet index
-to export every visible worksheet, or pass a zero-based index in the
-workbook's sheet collection. An empty printable target can yield a valid
-PDF with zero pages. The metadata options include title, author, subject,
-keywords and creator.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.savePDF(success, error, options?, sheetIndex?)` | Esporta le pagine stampabili | Asincrono, ritorna `void` |
+| `sheet.printInfo()` | Configura la stampa | Formato carta, margini, intervalli, paginazione |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere |
+
+## Esempio TypeScript
+
+Popola un foglio ed esportalo in un Blob PDF. L’esempio non richiede un host DOM; attendi il
+completamento prima di distruggere il workbook. Il download, la visualizzazione o l’upload sono
+responsabilità della tua applicazione.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
@@ -70,35 +78,18 @@ async function createPdf(): Promise<Blob> {
 }
 ```
 
-This function does not require a DOM host. The caller awaits the Blob and
-decides whether to download, display or upload it. Keep the workbook alive
-until the success or error callback completes.
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Esporta il workbook esistente in risposta a un’azione
+dell’utente, non durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-In React, import the add-in once at application startup. Export the live
-workbook supplied by the SpreadSheets initializer or by `useSpreadSheets`
-inside its provider (guard against null). Invoke export from a user action,
-not during render, and do not destroy a wrapper-owned workbook. This add-in
-does not export a React component.
+## Failure Mode: attendere il valore di ritorno di savePDF
 
-## Font and rendering limitations
-
-Font registration and fallback settings are shared across workbooks using
-the same core module. Register actual TrueType bytes or a base64-encoded
-font program before selecting that family as a fallback. Registering a
-family does not change the cell's font or install the font in the browser.
-Clear the fallback when it is no longer needed, taking other workbooks
-into account.
-
-Without a matching registered font or appropriate fallback, the PDF uses
-built-in fonts with limited character coverage. Characters outside that
-encoding may appear as question marks. Unsupported drawing operations
-can be approximated and reported in the console even when export succeeds.
-The add-in does not supply font files.
-
-The following snippets assume `workbook` is an initialized live workbook
-with populated cells and the core import is in scope.
-
-## Failure Mode: awaiting the void return of savePDF
+Con un `workbook` inizializzato e popolato, il Blob arriva nella callback di successo, non nel
+valore di ritorno. Gestisci gli errori e non distruggere il workbook prima che la Promise si risolva
+o venga rifiutata.
 
 **Wrong:**
 
@@ -114,11 +105,9 @@ const pdf = await new Promise<Blob>((resolve, reject) => {
 });
 ```
 
-The Blob arrives through the success callback, not the return value.
-Handle callback errors (which are objects with an error code and message),
-and do not tear down the workbook before the Promise settles.
+## Failure Mode: usare il numero di fogli come ultimo indice
 
-## Failure Mode: using the sheet count as the last sheet index
+L’indice uguale al numero di fogli è fuori intervallo: usa un indice da zero a numero di fogli meno uno.
 
 **Wrong:**
 
@@ -134,10 +123,10 @@ if (workbook.getSheetCount() > 0) {
 }
 ```
 
-An index equal to the sheet count is out of range and reaches the error
-callback. Use an index from zero to the sheet count minus one.
+## Failure Mode: registrare un font senza dati
 
-## Failure Mode: registering a font with no face data
+Fornisci veri dati TrueType ottenuti dall’applicazione. Non basta il nome della famiglia; dati
+mancanti o non validi vengono rifiutati.
 
 **Wrong:**
 
@@ -155,5 +144,25 @@ function configurePdfFont(normalTrueTypeBase64: string) {
 }
 ```
 
-Supply valid TrueType data obtained by the application (not just a family
-name or a URL). Missing face data and invalid font programs are rejected.
+## Altri contratti e limiti
+
+- `savePDF` restituisce `void`: ricevi il Blob (`application/pdf`, negli ambienti che supportano
+  Blob) nella callback di successo o un oggetto con `errorCode` e `errorMessage` in quella di
+  errore. Mantieni vivo il workbook fino al completamento.
+- Configura le opzioni di stampa prima dell’esportazione: il PDF usa lo stesso renderer e la stessa
+  paginazione della stampa. Ometti `sheetIndex` per esportare tutti i fogli visibili, o specifica un
+  indice da 0 a `getSheetCount() - 1`. Un indice non valido arriva alla callback di errore; una
+  destinazione di stampa vuota può produrre un PDF valido di zero pagine.
+- I metadati opzionali includono `title`, `author`, `subject`, `keywords` e `creator`.
+- Registro dei font e fallback sono condivisi dai workbook che usano la stessa istanza del core.
+  Registra dati TrueType validi (byte o programma codificato in base64) prima di selezionare la
+  famiglia di fallback, non soltanto un nome o URL. La registrazione non modifica il font della
+  cella né installa il font nel browser. Rimuovi il fallback quando non serve più, tenendo conto
+  degli altri workbook.
+- Senza un font appropriato o fallback vengono usati font PDF integrati con copertura limitata: i
+  caratteri non supportati possono diventare punti interrogativi. Operazioni di disegno non
+  supportate possono essere approssimate e segnalate in console anche quando l’esportazione riesce.
+  L’add-on non include file di font.
+
+Per i formati distribuiti, gli script tag e la migrazione degli import,
+vedi il `README.md` del pacchetto.

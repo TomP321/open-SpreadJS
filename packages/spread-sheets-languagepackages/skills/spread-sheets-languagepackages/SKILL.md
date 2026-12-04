@@ -1,57 +1,64 @@
 ---
 name: spread-sheets-languagepackages
-description: Use when integrating the OpenSheets formula language add-in, selecting Italian function names and separators, reading localized formulas, or troubleshooting shared calculation language state and unsupported languages.
+description: Use when integrating the Sheetsmith formula language add-in, selecting Italian function names and separators, reading localized formulas, or troubleshooting shared calculation language state and unsupported languages.
 ---
 
-# Integrate OpenSheets calculation languages
+# Lingua delle formule
 
-## Setup
+Un add-on per la localizzazione delle formule. Il registro delle lingue e i dati per l’italiano sono
+già nel core; il modulo verifica la presenza del workbook ma non seleziona una lingua né installa
+ulteriori traduzioni.
 
-Install the add-in and its core peer together using npm aliases:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-languagepackages package name>@npm:@opensheets/spread-sheets-languagepackages"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-languagepackages@^0.1.0
 ```
 
-Import the add-in for its side effect. It has no named or default exports.
-It checks for the peer's Workbook constructor; the formula language registry
-and built-in Italian data already live in the core. Loading the add-in
-does not activate a language or supply additional language data.
+Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-languagepackages esistente>@npm:@opensheets/spread-sheets-languagepackages@^0.1.0"`
+al posto di `@opensheets/spread-sheets-languagepackages`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa l’add-on porta la propria istanza del core, usando
+l’alias di installazione indicato sopra. Non installare una seconda copia del
+core sotto un nome diverso: usa lo stesso alias in tutti gli import.
+L’add-on non richiede React e non ha export nominati né di default: importalo
+per il suo effetto di inizializzazione.
 
-Use a namespace or named import for the core instead of its former default
-export. For browser script tags, load the core's
-`dist/<file-prefix>.sheets.all.min.js` before the add-in's
-`dist/<file-prefix>.calcengine.languagepackages.min.js` from their respective
-alias packages. Without the core global, the add-in throws a load-order
-error; a namespace missing its Workbook constructor produces a warning.
+Il modulo verifica il costruttore `Workbook` senza modificarlo. Il caricamento ripetuto non ha
+effetti aggiuntivi.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import con l’alias installato
+(e il nome dell’add-on se hai installato anche il suo alias).
 
-Use `GC.Spread.CalcEngine.LanguagePackages.languagePackages` from the core.
+Per gli script tag, carica il core (`dist/<file-prefix>.sheets.all.min.js`)
+prima dell’add-on (`dist/<file-prefix>.calcengine.languagepackages.min.js`) dai rispettivi
+pacchetti installati. Sostituisci `<file-prefix>` con il prefisso effettivo.
+Se manca il globale `GC` l’entry browser lancia un errore; se manca
+il costruttore Workbook emette un avviso.
 
-| Call | Effect |
-| --- | --- |
-| `languagePackages()` | Read the active package name, or `undefined` for default English formulas. |
-| `languagePackages('it')` | Select Italian and return `'it'`. |
-| `languagePackages('')` | Clear the selection and return to English formulas. |
-| `languagePackages('de')` | Return `undefined` for an unregistered name, leaving the current selection unchanged. |
+## API principali
 
-The selection is shared by all workbooks using the same core instance;
-it is not a sheet or workbook option. Select the language before reading
-or writing localized formula text. In Italian, use localized function
-names, semicolons between arguments and decimal commas in numbers.
-`getFormula` returns formula text without the leading equals sign in the
-active language; changing language changes the display, not the numeric
-result of an already stored formula.
+Usa `GC.Spread.CalcEngine.LanguagePackages.languagePackages` dal core.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `languagePackages()` | Legge il nome attivo | `undefined` se nessuna lingua selezionata; non restituisce un elenco |
+| `languagePackages('it')` | Seleziona l’italiano | Restituisce `'it'` |
+| `languagePackages('')` | Azzera la selezione | Torna alle formule in inglese |
+| `languagePackages('de')` | Richiede una lingua non registrata | Restituisce `undefined` senza cambiare la selezione |
+
+## Esempio TypeScript
+
+Seleziona l’italiano prima di inserire le formule localizzate. L’esempio non richiede un host DOM e
+ripristina la lingua condivisa alla fine.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-languagepackages';
 
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -75,46 +82,46 @@ try {
 }
 ```
 
-This host-free example restores the shared language when finished.
-For a visible workbook, attach it to a sized DOM host and destroy it
-at teardown instead.
+Per visualizzare il workbook, passa al costruttore un host DOM dimensionato
+e distruggi il workbook quando smonti la vista.
 
-In React, import the add-in once at application startup. Set the formula
-language at the application level, before setting localized formulas on
-the workbook from the SpreadSheets initializer or from `useSpreadSheets`
-inside its provider (guard against null). Do not select or reset the
-language in each sheet's render or teardown, as other workbooks would
-be affected. Let the wrapper manage destruction of its own workbook.
+In React importa l’add-on all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+il provider (controlla che non sia nullo). Imposta la lingua a livello di applicazione prima di
+inserire formule localizzate. Non selezionarla o ripristinarla durante il render o lo smontaggio di
+ogni foglio: influenzeresti anche gli altri workbook.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+L’add-on non esporta componenti React propri.
 
-## Failure Mode: assuming import selects Italian
+## Failure Mode: aspettarsi che l’import selezioni l’italiano
+
+L’import da solo non seleziona nessuna lingua.
 
 **Wrong:**
 
 ```ts
 import '@opensheets/spread-sheets-languagepackages';
-// No formula language is selected by this import.
+// Questo import non seleziona una lingua delle formule.
 ```
 
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-languagepackages';
 GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
 ```
 
-The following snippets assume the `languages` and `sheet` from the
-TypeScript example while Italian is active.
+## Failure Mode: mescolare separatori decimali e degli argomenti
 
-## Failure Mode: mixing decimal and argument separators
+Con `languages` e `sheet` dell’esempio e l’italiano attivo, non usare i separatori inglesi con un
+nome di funzione italiano.
 
 **Wrong:**
 
 ```ts
 sheet.setFormula(1, 0, '=SOMMA(A1,1.5)');
 ```
-
-This uses English separators with an Italian function name.
 
 **Correct:**
 
@@ -123,16 +130,16 @@ sheet.setFormula(1, 0, '=SOMMA(A1;1,5)');
 console.log(sheet.getValue(1, 0)); // 2.5
 ```
 
-## Failure Mode: treating the return value as the installed language list
+## Failure Mode: interpretare il valore restituito come elenco delle lingue
+
+La lettura restituisce soltanto il nome attivo. Una lingua non supportata non ripristina l’inglese:
+per farlo usa una stringa vuota.
 
 **Wrong:**
 
 ```ts
 const installedLanguages = languages.languagePackages();
 ```
-
-The query returns only the currently selected name, not a list. An
-unsupported name cannot be used to switch back to English either.
 
 **Correct:**
 
@@ -144,13 +151,19 @@ if (activeLanguage === 'it') {
 console.log(languages.languagePackages()); // undefined
 ```
 
-Use the empty string to reset to English; selecting an unknown name
-leaves the existing selection unchanged.
+## Altri contratti e limiti
 
-## Known limitations
+- La lingua delle formule è condivisa da tutti i workbook che usano la stessa istanza del core; non
+  è un’opzione del foglio o del workbook. Selezionala prima di leggere o scrivere formule
+  localizzate.
+- In italiano usa i nomi delle funzioni localizzati, il punto e virgola tra gli argomenti e la
+  virgola decimale. `getFormula` restituisce il testo nella lingua attiva senza il segno `=`
+  iniziale. Il calcolo usa la rappresentazione indipendente dalla lingua; cambiando lingua non
+  cambia il risultato numerico di una formula già memorizzata.
+- L’italiano è il pacchetto di formule localizzate incluso. L’import non aggiunge tedesco, francese,
+  spagnolo o altre lingue.
+- Selezionare la lingua delle formule è diverso dal tradurre l’interfaccia: per quella usa il
+  relativo pacchetto di risorse.
 
-Italian is the built-in localized formula package in this version.
-Importing the add-in does not install German, French, Spanish or other
-language data. Formula language selection is separate from localizing
-the rest of the user interface; use the appropriate UI resource package
-if UI translations are needed.
+Per i formati distribuiti, gli script tag e la migrazione degli import,
+vedi il `README.md` del pacchetto.
