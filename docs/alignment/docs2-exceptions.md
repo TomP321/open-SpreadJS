@@ -1,0 +1,4 @@
+# Eccezioni — docs2
+
+- `packages/spread-sheets-react/lib/props.ts` (166 righe): file di firme generato da `packages/compat/scripts/generate.ts`; divieto di modifica manuale già registrato in `wrappers-exceptions.md` (risposta supervisore 2026-12-04). I quattro tipi pubblici hanno JSDoc originale sui re-export di `lib/main.tsx` e descrizione nel README; la build aggregata non trasferisce i commenti dei re-export alle dichiarazioni delle interfacce in `dist/index.d.ts`. Per il JSDoc nell'IDE consumer occorre intervenire sul generatore fuori perimetro (richiesta in docs2.md). Nessuna variazione alle firme generate.
+- `packages/spread-sheets-react/test/lifecycle.test.tsx` (118 righe): suite preesistente conservata integralmente come richiesto da B11 (eccezione già registrata in wrappers-exceptions.md).

@@ -1,27 +1,54 @@
 # @opensheets/spread-sheets-react
 
 React wrapper components (`<SpreadSheets>`, `<Worksheet>`, `<Column>`) for
-`@opensheets/spread-sheets`, with the same props as the SpreadJS React wrapper.
+`@opensheets/spread-sheets`. The React components host the workbook and configure
+its sheets and columns; the core owns cell updates and rendering.
+
+## Installation
+
+Install the core under the peer name that the wrapper imports. Do not also load
+the core under a second package name in the same app.
 
 ```sh
-npm install @opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom antd dayjs
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom antd dayjs
 ```
 
 ```tsx
 import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
-export default () => (
-  <SpreadSheets>
-    <Worksheet>
-      <Column index={0} width={120} />
-    </Worksheet>
-  </SpreadSheets>
-);
+export function Spreadsheet() {
+  return (
+    <SpreadSheets hostStyle={{ height: 300 }}>
+      <Worksheet>
+        <Column width={120} />
+      </Worksheet>
+    </SpreadSheets>
+  );
+}
 ```
 
-Drop-in alias: `{ "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
+For existing imports under `@mescius/spread-sheets-react`, install the wrapper
+under that name with `npm install @mescius/spread-sheets-react@npm:@opensheets/spread-sheets-react`
+instead, and keep the same core alias.
 Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1), Ant Design (^6.7.2), dayjs (^1.11.23), and the spreadsheet core.
+
+## Main exports
+
+| Export | Use |
+| --- | --- |
+| `SpreadSheets`, `SpreadSheetsProp` | Host, workbook options, initialization and event callbacks. |
+| `Worksheet`, `WorksheetProp` | Sheet configuration and optional binding data. |
+| `Column`, `ColumnProp` | Column configuration, optional binding field, width in pixels and header text. |
+| `IEventTypeObj` | First argument of model event handlers, with the event name in `type`; the second argument contains event-specific details. |
+| `SpreadSheetsProvider`, `SpreadSheetsProviderProps` | Share a single host workbook with descendants. |
+| `useSpreadSheets`, `SpreadSheetsContext` | Read the shared workbook. The hook checks that a provider exists. |
+
+`Worksheet` and `Column` are declarative markers, not independent DOM controls.
+Place worksheets directly inside the host (React fragments are accepted) and
+columns inside their worksheet. Columns are assigned by position, starting at
+zero: there is no `index` prop. Stable worksheet keys preserve sheet identity on
+reorder. Unsupported runtime properties or marker children throw `NotImplemented`.
 
 ## Programmatic access (functional components)
 
@@ -29,6 +56,21 @@ The JSX composition and existing props (including `workbookInitialized`) are unc
 The wrapper is now a function component, not a React class; do not construct it with
 `new SpreadSheets(props)` or keep a ref to the wrapper class. To access the underlying
 workbook, use the initializer as before or share the live workbook with descendants:
+
+Before (wrapper class ref, no longer supported):
+
+```tsx
+const wrapperRef = React.createRef<SpreadSheets>();
+<SpreadSheets ref={wrapperRef} />;
+```
+
+After (access the actual workbook):
+
+```tsx
+<SpreadSheets workbookInitialized={workbook => workbook.getSheet(0).setValue(0, 0, 'Ready')} />;
+```
+
+With a provider, a sibling can also use the workbook:
 
 ```tsx
 import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@opensheets/spread-sheets-react';
@@ -49,8 +91,11 @@ export function Spreadsheet() {
 ```
 
 One host per provider. The hook (and exported `SpreadSheetsContext`) exposes the live
-workbook or null before initialization/after unmount. The hook throws outside a
-provider; a standalone `<SpreadSheets />` still works. Cell edits do not update the context.
+workbook or null before initialization/after unmount. Outside a provider the raw
+context is undefined and the hook throws; a standalone `<SpreadSheets />` still
+works. Cell edits do not update the context. Existing JSX and props are unchanged;
+the added provider and hook are named exports (no default import). The current
+installation also supplies Ant Design and dayjs as peers.
 
 ## Script tags (no bundler)
 
@@ -61,11 +106,11 @@ Like the official wrapper's `dist/gc.spread.sheets.react.min.js`, this package s
 globals first; the bundle installs the components on `GC.Spread.Sheets.React`:
 
 ```html
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
 <div id="sheet" style="width: 900px; height: 460px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="/node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="/node_modules/@opensheets/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
 <script>
   var R = GC.Spread.Sheets.React; // { SpreadSheets, Worksheet, Column }
