@@ -272,6 +272,16 @@ export {
   showMessageBox,
 } from "./designer-registry.ts";
 
+/**
+ * Imperative spreadsheet editor with a ribbon, dialogs and a hosted workbook.
+ * Construct it in an existing DOM container and destroy it when the owner unmounts.
+ * @example
+ * const designer = new Designer('designer-host');
+ * await designer.waitForDefaultTemplateLoaded();
+ * designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello');
+ * // When removing the host:
+ * designer.destroy();
+ */
 export class Designer implements DesignerApi {
   readonly gc: GCRoot;
   readonly host: HTMLElement;
@@ -335,6 +345,14 @@ export class Designer implements DesignerApi {
   private initialized: Promise<void>;
   private resolveInitialized!: () => void;
 
+  /**
+   * Mount the editor and initialize its workbook, commands and built-in templates.
+   * @param host Existing div or its DOM id.
+   * @param config Optional overrides merged with the default configuration.
+   * @param spread Existing workbook to host without creating a new one.
+   * @param spreadOptions Options forwarded to the workbook constructor when no workbook is supplied.
+   * @throws If the host cannot be resolved or the core workbook constructor is unavailable.
+   */
   constructor(
     host: HTMLDivElement | string,
     config?: IDesignerConfig,
@@ -386,19 +404,43 @@ export class Designer implements DesignerApi {
   }
 
   /* public API ------------------------------------------------------------ */
+  /**
+   * @returns The hosted workbook; at runtime returns undefined after destruction,
+   * despite the non-nullable public signature. Do not use a disposed instance.
+   */
   getWorkbook(): Workbook {
     return this.workbook;
   }
+  /**
+   * Replace the workbook reference, reattach its existing host and bind Designer events.
+   * @param spread Workbook to display.
+   * @remarks This does not destroy the previous workbook or reset the initial ownership flag.
+   */
   setWorkbook(spread: Workbook): void {
     designerSetWorkbook(this, spread);
   }
+  /**
+   * Read instance-local application data.
+   * @param key Data key previously passed to setData.
+   * @returns Stored value, or undefined for an absent key.
+   */
   getData(key: string): unknown {
     return this.data.get(key);
   }
+  /**
+   * Store instance-local data and schedule a UI refresh.
+   * @param key Data key.
+   * @param value Value stored without cloning.
+   */
   setData(key: string, value: unknown): void {
     this.data.set(key, value);
     this.invalidate();
   }
+  /**
+   * Read or select the ribbon tab.
+   * @param ribbonTabId Tab id; omit to read without opening the ribbon.
+   * @returns Current tab id. Setting it also expands the ribbon and closes the File menu.
+   */
   activeRibbonTab(ribbonTabId?: string): string {
     if (ribbonTabId !== undefined) {
       this.activeTab = ribbonTabId;
@@ -414,22 +456,44 @@ export class Designer implements DesignerApi {
   setConfig(config: IDesignerConfig): void {
     designerSetConfig(this, config);
   }
+  /** Schedule a batched UI update on the next animation frame. */
   refresh(): void {
     this.invalidate();
   }
+  /**
+   * Release the UI root, active registration and event subscriptions.
+   * The workbook is destroyed when the Designer was constructed without a supplied workbook.
+   * Repeated calls are harmless; do not reuse the instance afterwards.
+   */
   destroy(): void {
     designerDestroy(this);
   }
+  /**
+   * @returns A promise resolved after initialization registers the built-in templates.
+   * This is not a guarantee that the browser has painted the React UI.
+   */
   waitForDefaultTemplateLoaded(): Promise<void> {
     return this.initialized;
   }
 
+  /**
+   * Register a callback on the shared Designer event bus.
+   * @param type Event name from Events (or a custom name).
+   * @param fn Callback; registering the same function for the same name is idempotent.
+   * @remarks Events may originate from another Designer; inspect their designer payload.
+   */
   bind(type: string, fn?: DesignerEventHandler): void {
     designerBind(this, type, fn);
   }
+  /**
+   * Remove a callback from the shared event bus.
+   * @param type Event name.
+   * @param fn Callback to remove; omitting it clears all callbacks for this event name.
+   */
   unbind(type: string, fn?: DesignerEventHandler): void {
     designerUnbind(this, type, fn);
   }
+  /** Remove this instance’s tracked callbacks from the shared event bus. */
   unbindAll(): void {
     designerUnbindAll(this);
   }
@@ -482,11 +546,18 @@ export class Designer implements DesignerApi {
   private bindWorkbookEvents(): void {
     bindDesignerWorkbookEvents(this);
   }
+  /**
+   * Subscribe to UI invalidations, not individual workbook edits.
+   * @param callback Called after the version changes.
+   * @returns A function that removes this subscription.
+   */
   subscribe = (callback: () => void): (() => void) => {
     this.subscribers.add(callback);
     return () => this.subscribers.delete(callback);
   };
+  /** @returns The version counter used by external-store UI subscribers. */
   getVersion = (): number => this.version;
+  /** Request a coalesced UI invalidation; ignored after destruction. */
   invalidate(): void {
     designerInvalidate(this);
   }
@@ -1421,15 +1492,31 @@ export class Designer implements DesignerApi {
   }
 
   /* file operations ------------------------------------------------------- */
+  /**
+   * Reset the current workbook in place to one empty sheet and emit FileLoaded.
+   * Does not ask for confirmation; use the File menu for the interactive confirmation flow.
+   */
   newWorkbook(): void {
     newWorkbook(this);
   }
+  /**
+   * Open a workbook file, or launch the file picker when omitted.
+   * @param file Workbook JSON or SJS file. Excel and CSV extensions enter the interactive
+   * import flow, which requires the I/O add-on.
+   * @returns A promise for the supplied-file operation; when launching the picker it
+   * does not wait for the user's selection. File errors are reported through events and UI.
+   */
   async openFile(file?: File): Promise<void> {
     await openFile(this, file);
   }
+  /**
+   * Download the current workbook's JSON and emit FileLoaded.
+   * @param asNew True uses the copy filename instead of the default filename.
+   */
   saveFile(asNew = false): void {
     saveFile(this, asNew);
   }
+  /** Download the workbook JSON as workbook-copy.ssjson. */
   saveAs(): void {
     saveFile(this, true);
   }
@@ -1440,11 +1527,25 @@ export class Designer implements DesignerApi {
   }
 }
 
+/**
+ * Retrieve the most recently registered Designer.
+ * @returns The active instance, or undefined if none is registered. Destroying
+ * the active instance clears this slot rather than restoring an older instance.
+ * @example
+ * getActiveDesigner()?.refresh();
+ */
 export function getActiveDesigner(): Designer | undefined {
   // The registry exposes the structural DesignerApi to avoid a class dependency.
   // The constructor registers the concrete instance returned by this public accessor.
   return getActive() as Designer | undefined;
 }
+/**
+ * Look up the active Designer by its host (not a registry of all mounted editors).
+ * @param host Host element or its DOM id.
+ * @returns The active Designer if its host matches, otherwise undefined.
+ * @example
+ * const designer = findControl('designer-host');
+ */
 export function findControl(host: HTMLElement | string): Designer | undefined {
   const element =
     typeof host === "string" ? document.getElementById(host) : host;

@@ -10,3 +10,14 @@ Nuovo `packages/spread-sheets-designer/test/public-dialogs.test.ts` (5 casi):
 - contratto strutturale del tipo ITemplateConfig verificato dal typecheck.
 
 Nessun test preesistente modificato/eliminato, nessuna soglia cambiata. I nuovi casi importano dal barrel e usano la stessa fixture canvas già condivisa dai test Designer.
+
+## STD-11, tranche 02
+
+Nuovo `packages/spread-sheets-designer/test/public-lifecycle.test.ts` (4 casi):
+- identità dei namespace GC/Spread/Data/Pivot, registrazione esplicita e predefinita del namespace Designer con classe ed eventi;
+- lookup per id/elemento, solo istanza attiva, host inesistente e distruzione;
+- conservazione del workbook passato al costruttore e dati d'istanza;
+- evento di inizializzazione senza duplicazione dei callback, caricamento reale JSON con eventi FileLoading/FileLoaded, reset del workbook e deregistrazione del listener.
+
+Nessun test esistente modificato/eliminato; nessuna soglia o gate cambiati.
+- Primo gate suite intera: 203 file preesistenti verdi; un nuovo caso rosso (FileLoaded con TypeError anziché payload di successo). Verifica ambiente: `typeof window.File.prototype.text === 'undefined'` in jsdom 26. Adattato esclusivamente il nuovo file di test con fallback `FileReader` per leggere i byte reali dello stesso File, come in task108-backstage-file.test.ts (B9). Nessuna asserzione cambiata: caricamento, payload privo di errori e valore ripristinato restano obbligatori. Retry mirato 4/4 verde; suite completa ripetuta.

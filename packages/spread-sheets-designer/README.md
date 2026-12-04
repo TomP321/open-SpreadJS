@@ -40,6 +40,52 @@ English labels are available by default. No bundler alias or bridge is needed
 when the core peer is installed with the npm alias. The browser IIFE includes
 its own UI dependencies; load it after the core script.
 
+## Instance lifecycle and events
+
+Use named imports: the former default namespace import is no longer supported.
+
+```ts
+// Before:
+// import GC from '@opensheets/spread-sheets-designer';
+// After:
+import { GC, Designer, Events, findControl } from '@opensheets/spread-sheets-designer';
+
+const designer = new Designer('designer-host');
+const onReady = () => console.log('Templates registered');
+designer.bind(Events.DesignerResetDone, onReady);
+await designer.waitForDefaultTemplateLoaded();
+designer.unbind(Events.DesignerResetDone, onReady);
+
+const workbook = designer.getWorkbook();
+workbook.getActiveSheet().setValue(0, 0, 'Ready');
+console.log(findControl('designer-host') === designer);
+console.log(workbook instanceof GC.Spread.Sheets.Workbook);
+// On final unmount:
+designer.destroy();
+```
+
+The `GC`, `Spread`, `Data` and `Pivot` exports share the installed core, not a
+second copy. The Designer namespace is registered on import; `installDesigner(GC)`
+can explicitly register it on a core object. `getActiveDesigner()` and `findControl`
+only look up the last registered instance; destroying it clears the active slot
+rather than restoring an older instance. Keep the actual instance when mounting
+multiple editors.
+
+Pass an existing workbook as the third constructor argument to host it without
+creating another; the Designer does not destroy a workbook supplied at construction.
+With no supplied workbook the Designer owns the workbook and destroys it on teardown.
+Always destroy the Designer before removing its host. Do not call methods on a disposed instance.
+
+`Events.FileLoading` and `Events.FileLoaded` can report file operations, including
+an error in the completion payload. Events use a shared bus, not a per-instance
+notification channel: inspect the payload's `designer` when there are multiple editors.
+Remove callbacks with `unbind(eventName, callback)` or `unbindAll()` during cleanup.
+
+For JSON files, `await designer.openFile(file)` loads an existing file; calling
+`openFile()` launches the picker without waiting for a selection.
+`saveFile()` and `saveAs()` download workbook JSON; `newWorkbook()` resets the
+current workbook directly, without the File menu's confirmation step.
+
 ## Custom dialogs and message boxes
 
 Templates are named, declarative control trees. Register a template before opening it;
