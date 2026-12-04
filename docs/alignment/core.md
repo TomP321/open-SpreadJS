@@ -85,9 +85,26 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 4, dopo dalle suite di questa tranche. Nessun retry necessario; nessun server avviato.
   - Prossima sessione: proseguire STD-07 sui moduli calc residui, preservando identità delle classi e firma pubblica; 70 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
 
+- [x] 6 – tokenizer e parser calc (`calc/{lexer,parser}.ts`, 1.606 righe iniziali). Separare scansione A1/R1C1, letterali e punteggiatura, parsing delle espressioni e degli argomenti, rendering e trasformazioni AST. Conservare classi, firme, stato e moduli di ingresso; delegare i blocchi tramite helper senza nuove allocazioni per token/nodo. Baseline tranche 5: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 2 punti di ingresso originari e 35 moduli interni (37 file sorgente, 1.803 righe finali; massimo 92 righe). Separati tipi/token, letterali, indirizzi A1/R1C1, punteggiatura, grammatica/precedenze, argomenti e costanti array, conversione riferimenti, rendering, localizzazione e visite/trasformazioni AST. Le classi conservano lo stato, i costruttori, l'ordine dei membri e le firme; i metodi privati estratti sono installati una sola volta sul prototipo con gli stessi descrittori, senza oggetti aggiuntivi per istanza o doppio dispatch. Nessun nuovo export nel barrel pubblico, nessun cambio visibile al consumer o voce di changelog; nessuna modifica ai test, soglie, configurazioni o file core2.
+  - Evidenza meccanica: AST confrontato con HEAD prima della tranche: 62 dichiarazioni/membri identici salvo `export` interno, 19 corpi di metodo estratti identici e 2 corpi ricomposti (scan, scanR1C1) identici; firme e ordine dei membri invariati. Confronto dei due moduli compilati in memoria con esbuild: nomi degli export runtime, ordine/nomi/arità/descrittori dei metodi sul prototipo e chiavi delle istanze coincidono con HEAD.
+  - La prima variante (metodi privati deleganti) aveva un sovraccosto nella hot path: build, typecheck, Designer, compat e lint verdi, ma benchmark di parsing su 100k formule (soglia effettiva <500 ms) a 529,6 ms e 522,1 ms nelle due suite core (6.767 test verdi + 1 fallito + 1 skip), 502,5 ms nella suite mirata e 513,2 ms in un rilancio isolato (gli altri due rilanci isolati erano verdi). Confronto esbuild in memoria con HEAD indicava costo delle deleghe; sostituite con l'installazione una tantum dei metodi estratti sul prototipo, senza modificare benchmark. Ripetuti tutti i gate sulla variante finale.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts`: exit 0, 1 file/3 test passati sulla variante finale prima dei gate.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 5, dopo dalle suite della variante finale; nessun server avviato.
+  - Prossima sessione: continuare STD-07 sui moduli calc residui (engine, evaluate, api, functions-api); 68 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova eccezione o richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 27 divisi, 70 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 29 divisi, 68 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -125,8 +142,8 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/italian-language-data.ts` | 451 | eccezione motivata |
 | `calc/italian-language-package.ts` | 18 | diviso |
 | `calc/language-packages.ts` | 75 | diviso |
-| `calc/lexer.ts` | 629 | da fare |
-| `calc/parser.ts` | 977 | da fare |
+| `calc/lexer.ts` | 87 | diviso |
+| `calc/parser.ts` | 42 | diviso |
 | `calc/sheet-name.ts` | 58 | diviso |
 | `calc/values.ts` | 23 | diviso |
 | `collaboration.ts` | 167 | da fare |
