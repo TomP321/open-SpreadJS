@@ -55,11 +55,29 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con data (o gruppo coerente di file P–Z ancora da fare). Nessuna richiesta nuova al supervisore.
 
+- [x] 4 – data e ricerca: `data/index.ts` e `search.ts` (1.498 righe; 1.625 incluse le utility data). Separare modello Table/View, caricamento e schema, risoluzione dei valori, scrittura remota, ordinamento e operazioni gerarchiche; estrarre criteri e scansione della ricerca. Conservare classi, membri, punti di import e scansione sparsa; nessuna modifica ai test/API. Baseline: tranche 3 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: i due moduli originari da 1.221/277 a 38/28 righe; 32 moduli interni estratti (34 sorgenti toccati). Perimetro della tranche da 1.625 a 1.878 righe, incluse le utility preesistenti. Separati modello Table/View e tipi, materializzazione dello schema, formula host, modifiche e sincronizzazione, metadati colonne, filtri/ordinamento, gerarchie e spostamento del sottoalbero, record/criteri/target/candidati/scansione della ricerca. `data/table.ts` (157), `data/view.ts` (241) e `data/hierarchy-edit.ts` (105) motivati nel registro delle eccezioni; gli altri moduli ≤100 righe.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 3 export di data e 4 di search; firme, campi e ordine dei membri identici per DataManager (6), Table (53), View (65), SearchCondition (13), SearchResult (5). I due adattatori privati operano sullo stesso ricevitore, preservando lo stato e i descriptor; i flussi async conservano gli await originali, la cache di View conserva il fast path, la risoluzione dei valori e la scansione sparsa mantengono i cicli originali senza nuove allocazioni/indirezioni per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altre tracce; nessuna voce di changelog necessaria (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z ancora da fare (ad esempio rendering). Restano 21 file da trattare. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
 |---|---:|---|
-| `data/index.ts` | 1221 | da fare |
+| `data/index.ts` | 38 | diviso |
+| `data/hierarchy-edit.ts` | 105 | eccezione motivata |
+| `data/table.ts` | 157 | eccezione motivata |
+| `data/view.ts` | 241 | eccezione motivata |
 | `print-doc.ts` | 39 | diviso |
 | `print.ts` | 22 | diviso |
 | `print/print-info.ts` | 287 | eccezione motivata |
@@ -71,7 +89,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `report/axes.ts` | 82 | diviso |
 | `report/changes.ts` | 100 | diviso |
 | `report/report.ts` | 375 | eccezione motivata |
-| `search.ts` | 277 | da fare |
+| `search.ts` | 28 | diviso |
 | `serialization.ts` | 498 | da fare |
 | `sheet-cells.ts` | 1177 | da fare |
 | `sheet-common.ts` | 167 | da fare |
