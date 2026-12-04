@@ -797,7 +797,6 @@
 .gc-header-label { width: 120px; }
 .gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] { width: 600px; height: 500px; min-height: 500px; margin-top: 94px; }
 .gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 560px; height: 440px; min-height: 440px; margin-top: 130px; }
 /* The trial's New Name window is small and compact. */
 .gc-designer-dialog[data-template="newNameTemplate"] { width: 388px; height: 291px; min-height: 291px; margin-top: 214px; }
@@ -1940,55 +1939,20 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="spreadSettingDialogTemplate"] .gc-dialog-footer,
 .gc-designer-dialog[data-template="sheetSettingDialogTemplate"] .gc-dialog-footer { flex: 0 0 50px; height: 50px; align-items: flex-start; padding: 10px 14px 0 0; }
 
-/* Insert Function dialog -------------------------------------------------- */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] { width: 548px; height: 533px; min-height: 533px; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-content { padding: 0 19px; overflow: hidden; } /* TASK 148 r2: the trial indents the search box and galleries with margin-left 5px from the shared content edge (x=19), this legacy 19px padding must not stack. See the round-2 block at the end of this file. */
-/* Vertical rhythm measured from the trial's open dialog (label 45, search 63,
-   galleries 101, lists 119, signature 401 and description 420 from the top). */
-.gc-insert-function { display: flex; flex-direction: column; height: 100%; } /* TASK 148: the trial label starts at the shared content edge (y=45); the old 11px top padding pushed the whole dialog body down. */
-.gc-insert-function-label { font-size: 12px; line-height: 14px; height: 14px; padding-bottom: 0; } /* TASK 148: trial label block is 14px tall at y=45, search follows at 63. */
-.gc-function-search { display: flex; align-items: center; gap: 6px; border: 1px solid #b3b3b3; height: 30px; padding: 0 6px; color: #767676; }
-.gc-function-search:focus-within { border-color: #217346; }
-.gc-function-search-input { flex: 1 1 auto; height: 28px; border: 0; padding: 0; min-width: 0; }
-.gc-function-search-input:focus { outline: none; }
-.gc-function-search-clear { border: 0; background: transparent; color: #767676; font-size: 14px; line-height: 1; cursor: default; }
-.gc-function-galleries { display: flex; gap: 10px; margin-top: 8px; }
-.gc-function-gallery { width: 250px; }
-.gc-function-category-list, .gc-function-name-list { width: 250px; height: 272px; box-sizing: border-box; padding: 0; }
-.gc-function-category-list .gc-dialog-list-item, .gc-function-name-list .gc-dialog-list-item { height: 24px; padding: 0 7px; }
-.gc-function-detail { margin-top: 10px; }
-.gc-function-signature { font-size: 12px; font-weight: 700; line-height: 14px; }
-.gc-function-description { font-size: 12px; line-height: 14px; min-height: 32px; padding-top: 6px; }
+/* Function dialogs size to their Ant Design content; scroll on short viewports. */
+.gc-designer-dialog[data-template="insertFunctionDialogTemplate"],
+.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] { height: auto; max-height: 75vh; }
 
-/* Function Arguments dialog ----------------------------------------------- */
-/* Trial metrics: 470x349 window, the name at 13pt bold, one bordered panel that
-   holds the argument rows (label 140px + a 280x28 rounded field whose right end
-   carries the range button), the bold description, a rule and the preview line. */
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] { width: 470px; height: auto; min-height: 0; margin-top: 200px; }
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-content { padding: 0 14px; overflow: hidden; }
 .gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 610px; height: 375px; min-height: 375px; margin-top: 173px; }
 .gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-content { padding: 10px 14px 0; overflow: hidden; }
 .gc-name-filter { width: 150px; height: 24px; }
 .gc-name-list th { position: relative; cursor: default; }
 .gc-name-sort { position: absolute; right: 6px; top: 50%; width: 0; height: 0; margin-top: -2px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #555; font-style: normal; }
 .gc-name-sort.asc { border-top: 0; border-bottom: 5px solid #555; margin-top: -3px; }
-.gc-function-arguments { padding-top: 12px; }
-.gc-function-arguments-name { font-size: 17.3333px; font-weight: 700; line-height: 21px; margin: 3px 0 2px; }
-.function-arguments-container { border: 1px solid #d1d1d1; padding: 10px; }
-.parameter-container { display: flex; align-items: center; height: 30px; }
-.parameter-container .parameter-name { width: 140px; flex: 0 0 auto; font-size: 14.6667px; color: #242424; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gc-range-select { display: flex; align-items: center; box-sizing: border-box; width: 280px; height: 28px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; padding: 1px; }
 .gc-range-select:focus-within { border-color: #217346; }
-.range-select-container { flex: 1 1 auto; display: flex; min-width: 0; }
-.gc-range-select .range-input { width: 100%; min-width: 0; height: 22px; border: 0; padding: 1px 2px; font-size: 12px; background: transparent; }
-.gc-range-select .range-input:focus { outline: none; }
-.gc-range-select .range-select-button { flex: 0 0 auto; width: 22px; height: 22px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: default; }
-.gc-range-select .range-select-button span { width: 20px; height: 20px; background-repeat: no-repeat; background-position: center; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 2.5h13v11h-13z' fill='%23fff' stroke='%23217346'/%3E%3Cpath d='M1.5 6h13M6 6v9.5M1.5 9.5h13M1.5 12.5h13' stroke='%239cc3a9'/%3E%3Cpath d='M9.5 3.5h5.5M12.5 1l2.5 2.5-2.5 2.5' fill='none' stroke='%23d35c36' stroke-width='1.2'/%3E%3C/svg%3E"); }
-.gc-range-select .range-select-button.active { background: #eaf3ee; }
-.gc-function-arguments .gc-function-description { font-size: 12px; font-weight: 700; line-height: 16px; margin: 10px 0; min-height: 32px; }
 .gc-designer-labelLine { border: 0; border-top: 1px solid #e1e1e1; margin: 0 0 10px; padding: 0; height: 0; }
 .gc-designer-labelLine-text { display: none; }
-.gc-function-preview-formula { height: 30px; line-height: 30px; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* Settings tab dialogs ---------------------------------------------------- */
 /* Trial metrics: 758x497 and 568x402 windows, a 730/540px tab control, left
@@ -4103,8 +4067,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set { margin-left: 15px; } /* TASK 148: trial tab rows start at x=29 (75px label → input x=104). */
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 75px; width: 75px; }
 /* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
-.gc-function-search { height: 24px; border-color: var(--sjs-color-stroke); }
-.gc-function-search-input { height: 22px; }
 /* Name Manager filter combo: same chrome as the dialog combos (trial #d1d1d1 border, white arrow). */
 .gc-name-filter-field { border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); }
 .gc-name-filter-arrow { border-radius: 0 4px 4px 0; background: var(--sjs-color-background); }
@@ -4191,11 +4153,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Insert Function: the trial's search editor is a 510px rounded box at x=19, y=63 (label 14px at
  * y=45) with a transparent 476px input; the gallery sits at x=19 y=115 (margin-top 28) and its rows
  * are 20px content + 2px padding + 2px margin (pitch 26, text inset 2). */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-insert-function > .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
-.gc-function-search { margin-left: 5px; margin-top: 4px; width: 510px; border-radius: 4px; background: var(--sjs-color-background); }
-.gc-function-search-input { width: 476px; flex: 0 0 476px; background: transparent; }
-.gc-function-galleries { margin-left: 5px; margin-top: 28px; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-list-item { height: 20px; box-sizing: content-box; padding: 2px 0 2px 2px; margin-bottom: 2px; }
 /* Find and Replace (trial DOM + real grid click): the window is MODELESS — no overlay at all, the
  * dialog floats above the sheet (z-index 2000) and the grid stays usable; the footer buttons the
  * trial keeps mounted-but-hidden on the other tab belong to the dialog's option definitions. */
@@ -4236,11 +4193,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-range-picker-editor .gc-template-input { flex: 1 1 auto; min-width: 0; }
 /* Insert Hyperlink: the trial's "Link to a web page:" line is a 14px block with 15px under it. */
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; margin-bottom: 15px; }
-/* Insert Function: the trial search box is 30px tall (63..93) with a 24px borderless input at y=66;
- * the galleries start 22px under the box. */
-.gc-function-search { height: 30px; margin-top: 4px; }
-.gc-function-search-input { height: 24px; }
-.gc-function-galleries { margin-top: 22px; }
 /* Remove Duplicates: the trial pill sits directly under the 24px note (buttons land at y=70). */
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-buttons { margin-top: -4px; padding-left: 5px; }
 
@@ -4273,13 +4225,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-create-table-range-row .gc-insert-table-range { flex: 1 1 auto; min-width: 0; width: auto; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 3px; }
 
-/* Insert Function: the trial search row is the `.gc-search-editor` box at 19,63 510x30 (border
- * on the WRAP, transparent borderless 476x24 input at 44,66); the option rows start at y=120
- * (ours ran 10px low). */
-.gc-function-search { width: 510px; height: 30px; margin-left: 5px; padding: 0 8px 0 24px; gap: 0; border: 1px solid var(--sjs-color-stroke); border-radius: 4px; background: var(--sjs-color-background); box-sizing: border-box; }
-.gc-function-search-input { flex: 0 0 476px; width: 476px; height: 24px; }
-.gc-insert-function-label { padding-bottom: 4px; margin-bottom: 0; }
-.gc-function-galleries { margin-top: 12px; }
 
 /* The focused DIALOG ROOT itself (the trial's tab-strip click lands focus there): the trial's
  * root computes `3px none` (no ring), ours `1px auto` — kill the ring on the element itself. */
@@ -4533,9 +4478,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* HOVER wins over SELECTED on every list row (measured: selected+hovered rows paint the hover ink). */
 .gc-dialog-list-item.selected:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-container[data-theme="dark"] .gc-dialog-list-item.selected:hover { background: #3d3d3d; }
-/* The trial's Insert Function search field: borderless, its computed border colour is the TEXT colour
- * (so dark measures #ffffff, light #242424) — ours painted the stroke onto the 0px border. */
-.gc-designer-container[data-theme="dark"] .gc-function-search-input { border-color: currentColor; }
 /* Radio inputs: (round 6) the trial computes outline-offset 0, and 2px only while FOCUSED
  * (battery: the opened dialog's focused radio is 2px, every other radio of the same dialog 0). */
 .gc-custom-radio input.gc-radio-button:focus { outline-offset: 2px; }
@@ -4680,16 +4622,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-page-range-input { flex: 1; min-width: 0; }
 .gc-page-sheet .gc-page-order-icon { width: 44px; height: 24px; }
 
-/* ---- Insert Function: the trial's galleries are 248-wide content-height lists in 312px
- * scrollers, rows 24 + 2 (26 pitch); dialog 548x532.7. ---- */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] { width: 548px; height: 533px; min-height: 533px; }
-.gc-function-galleries { display: flex; gap: 12px; }
-.gc-function-gallery { width: 248px; }
-.gc-function-category-list, .gc-function-name-list { width: 248px; box-sizing: border-box; }
-.gc-function-category-list { height: 312px; overflow: hidden; }
-.gc-function-name-scroll { height: 312px; overflow-y: auto; overflow-x: hidden; }
-.gc-function-name-list { height: auto; }
-.gc-function-category-list .gc-dialog-list-item, .gc-function-name-list .gc-dialog-list-item { height: 24px; margin-bottom: 2px; }
 .gc-cf-editor-typename { margin-bottom: 8px; }
 
 /* TASK 152 (round 5) — fixes driven by `.probe/t152/diff-{light,dark}-1400.txt` (battery re-run
@@ -4720,11 +4652,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button:disabled { color: #545454; }
 textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: var(--sjs-color-stroke); }
 .gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
-.gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover, .gc-designer-dialog input.gc-function-search-input:hover { border-color: currentColor; }
+.gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover { border-color: currentColor; }
 .gc-cf-rule-desc-wrap { width: 100%; margin: 4px 0 0 0; }
-.gc-function-search { margin-top: 5px; }
-.gc-function-galleries { margin-top: 13px; }
-.gc-function-category-list, .gc-function-name-list { width: 250px; }
 
 /* TASK 152 (round 6) — second fix wave, all values from `.probe/t152/diff-{light,dark}-r6.txt`
  * (fresh r9 dumps, live-verified CSS). Encoded measurements (official first in every pair):

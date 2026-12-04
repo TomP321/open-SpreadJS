@@ -306,3 +306,12 @@
   Il contratto di template, comandi e binding rimane invariato, incluse le
   opzioni numeriche, i token formula e la percentuale Zoom. Nessuna modifica
   necessaria al codice consumer.
+
+- **Changed (STD-04):** Insert Function e Function Arguments adottano Input,
+  Button, Listy e Typography Ant Design. Prima: ricerca, liste e picker
+  intervallo con markup e stili custom; dopo: controlli tematizzabili dalle
+  preferenze del consumer e lista funzioni virtualizzata. Restano i template
+  `insertFunctionDialogTemplate` / `moreFunctionDialogTemplate`, i binding
+  `search`, `category`, `function`, `args`, la ricerca localizzata,
+  la selezione da tastiera e il picker di intervalli con anteprima formula.
+  Nessuna migrazione del codice consumer.

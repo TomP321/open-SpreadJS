@@ -303,9 +303,8 @@ describe('Page Setup controls and remaining layout', () => {
       expect(s.match(new RegExp(`aria-label="${label}"`, 'g'))).toHaveLength(2);
     }
   });
-  it('CSS pins remaining tab/panel and function-list geometry', () => {
+  it('CSS pins remaining tab/panel geometry', () => {
     expect(ruleFor('.gc-page-setup-tabs .gc-dialog-tab')).toContain('min-width: 60px');
     expect(one).toContain('.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }');
-    expect(one).toContain('.gc-function-category-list { height: 312px; overflow: hidden; }');
   });
 });

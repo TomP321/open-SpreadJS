@@ -509,7 +509,6 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(host.querySelector<HTMLButtonElement>('button[aria-label="Create Table"]')!.tabIndex).toBe(0);
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Refer to:"]')!.value).toBe('=A1');
     expect(host.querySelector<HTMLButtonElement>('button[aria-label="Refer to:"]')!.tabIndex).toBe(-1);
-    expect(ruleFor('.gc-function-search')).toContain('width: 510px; height: 30px');
     expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
     expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
     act(() => roots.splice(0).forEach((root) => root.unmount()));

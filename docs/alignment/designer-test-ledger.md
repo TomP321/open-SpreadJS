@@ -292,3 +292,15 @@ Il modello di tastiera del tab principale, frecce e blur della categoria, campio
 
 - `test/task146-dialog-structure.test.ts`, «Look in lists the trial targets: Values, Formulas, Cell Tags, Comments, Threaded Comments»: prima ricerca delle option dentro host del dialogo, dopo ricerca dentro il listbox indicato da aria-controls del combobox (popup portale Ant Design). L'apertura con click e la lista esatta di cinque valori rimangono intatte. B5.2, solo cambio di percorso DOM.
 - `test/remaining-dialog-combos.test.ts` (nuovo): otto prove DOM per tipi/opzioni ComboBox, LineStylePicker, focus e mancata conferma del dialogo; sette opzioni Allow, Data disabilitato e operatore numerico; tre combo Find; checkbox Cell Type con tabIndex=-1, Space e click e le due opzioni stringa; token stringa Sparkline; Stripe Size Table/Pivot da 1 a 7 e binding numerico; format code stringa e decimali numerici; radio Zoom, frecce con wrap, focus e campo Custom numerico. Prima mancava la copertura DOM diretta dei binding migrati; dopo vengono esercitati i controlli reali. Le prove dirette dei widget legacy restano intatte. Nessuna modifica a gate, soglie, setup, test workbook o asserzioni di comportamento.
+
+### STD-04 — tranche 37 (FunctionDialogs)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Assert CSS `.gc-function-search` con width 510px / height 30px | Rimossa la sola asserzione geometrica del search migrato; nome, valori e focus degli altri campi, outline e freccia filtro invariati. La ricerca è coperta dalla nuova prova DOM. | B5.2: Input/Button Ant Design non dipendono più dal contenitore custom. |
+| `test/task152-dialog-states.test.ts` — CSS pins remaining tab/panel and function-list geometry | Assert CSS `.gc-function-category-list` con height 312px / overflow hidden | Resta la verifica dei tab/panel Page Setup; nuova prova DOM sulle categorie e lista virtualizzata. | B5.2: Listy usa altezza derivata dai token, non il CSS precedente. |
+
+Nuovo `test/function-dialog-controls.test.ts`: due prove DOM sul vero DialogHost.
+- Ricerca XLOOKUP, categorie accessibili e localizzate, lista virtualizzata, doppio click per aprire gli argomenti, Clear, frecce su categorie e funzioni, focus e mancato submit.
+- Valori dei campi argomento, attivazione del picker con Space, callback intervallo, anteprima formula, disarmo con Enter senza conferma del dialogo e cleanup allo smontaggio.
+Primo mirato 95/96: la nuova fixture creata senza costruttore non aveva l'arrow field `functionArgumentPicker`; inizializzato il campo nella sola fixture nuova come delegato della selezione. Retry delle nuove prove 2/2. Nessuna asserzione preesistente di comportamento modificata, nessuna modifica a gate/soglie/setup.
