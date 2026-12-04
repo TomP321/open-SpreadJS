@@ -27,6 +27,8 @@
     "@opensheets/spread-sheets-designer-react": "^0.1.1",
     "@opensheets/spread-sheets-designer-resources-en": "^0.1.1",
     "@opensheets/spread-sheets-designer-resources-it": "^0.1.1",
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -93,9 +93,10 @@ describe('DialogHost keyboard model', () => {
 
   it('Enter on a focused footer button is left to the browser (Cancel stays Cancel)', () => {
     const designer = fakeDesigner({ title: 'T', content: [{ type: 'TextEditor', bindingPath: 'value' }] });
+    designer.resources = { ok: 'OK', cancel: 'Cancel' };
     const root = createRoot(host);
     act(() => root.render(React.createElement(DialogHost, { designer })));
-    const cancel = [...host.querySelectorAll<HTMLButtonElement>('.gc-dialog-footer button')].find((b) => !b.classList.contains('gc-dialog-button-primary'))!;
+    const cancel = host.querySelector<HTMLButtonElement>('button[aria-label="Cancel"]')!;
     key(cancel, 'Enter');
     expect(designer.closeDialog).not.toHaveBeenCalled();
     act(() => root.unmount());
@@ -114,10 +115,10 @@ describe('DialogHost keyboard model', () => {
     const designer = fakeDesigner({ title: 'T', content: [{ type: 'CheckBox', bindingPath: 'flag', text: 'X' }] });
     const root = createRoot(host);
     act(() => root.render(React.createElement(DialogHost, { designer })));
-    const box = host.querySelector<HTMLElement>('[role=checkbox]')!;
-    expect(box.getAttribute('aria-checked')).toBe('false');
+    const box = host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="X"]')!;
+    expect(box.checked).toBe(false);
     key(box, ' ');
-    expect(host.querySelector('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
+    expect(box.checked).toBe(true);
     expect(designer.closeDialog).not.toHaveBeenCalled();
     act(() => root.unmount());
   });

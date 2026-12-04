@@ -1,0 +1,95 @@
+# Registro modifiche test — traccia designer
+
+## STD-04 — tranche 6 (Save File)
+
+File: `packages/spread-sheets-designer/test/task128-file-ui.test.ts`. Decisione del supervisore 2026-12-04 00:55 punto 6, B5.1–B5.5.
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| shows File Name + File Type combo with the trial labels and Excel type options | `host`, `select[aria-label="File Type:"]`, opzioni native `option`; presenza input/combo, quattro stringhe Excel esatte e titolo/label | DOM del portal, `[role="combobox"][aria-label="File Type:"]`, mousedown per aprire e `[role="option"]`; stesse asserzioni e stesse quattro stringhe | Ant Design Select non è un select nativo, il popup è in un portal. |
+| OK hands back the typed name + chosen file type; a localized tree renames the dialog | Select nativo: value=xlsm + change; callback `{ fileName: 'prova', excelFileType: 'xlsm' }`, titolo e label italiana XLSX | Combobox via ruolo/nome, apertura mousedown e click sull'opzione Macro-Enabled Workbook; callback e titolo identici, apertura del popup per verificare la stessa label italiana | Cambia solo il modo di raggiungere e selezionare l'opzione, non il valore né il callback. |
+| single-type kinds show NO File Type combo (trial: only the name row + extension suffix), Cancel (Escape) resolves null | Assenza di select, presenza input, suffissi .ssjson/.csv/.js/.pdf, Escape → null | Assenza di role combobox con stesso nome, query nel portal; stesse altre asserzioni ed evento Escape | Il nuovo controllo è in un portal, non un select nativo. |
+
+Setup dei tre test SaveFileHost: stub locale di `ResizeObserver` (assente in jsdom, necessario per montare Select), rimosso al teardown; unmount esplicito dei due host Excel per evitare portal residui. Nessun test di geometria coinvolto, nessun cambiamento alle asserzioni di comportamento. Le altre 11 prove del file restano intatte.
+
+## STD-04 — tranche 7 (MessageBox)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task130-designer-a11y.test.ts` — dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby (official) | Lettura del sorgente dei due host, ricerca letterale del ruolo e aria-label, assenza di aria-modal | Montaggio di DialogHost e MessageBoxHost; due elementi role=dialog, nomi accessibili esattamente Settings e Warning (risoluzione di aria-label o aria-labelledby, anche da risorsa) | Decisione 00:55 punto 5: markup antd non è più vincolato alla parità DOM; verificato il contratto accessibile sul DOM reale. |
+| `test/dialog-close-hover.test.ts` — turns the close button red with a white glyph in the light theme | Ricerca della regola condivisa (virgola prima del selettore MessageBox) e tre dichiarazioni colore/radius | Ricerca della stessa regola ora con selettore singolo; medesime tre dichiarazioni | Rimossa solo la parte relativa al controllo migrato; la verifica cromatica del DialogHost legacy rimane identica. |
+| `test/dialog-close-hover.test.ts` — applies to message boxes too and is shipped in the built stylesheet | Presenza selettore hover MessageBox nel CSS sorgente; selettore e rosso nel CSS pubblicato | Montaggio Modal, close raggiungibile per ruolo/nome e callback 0, Escape → 0, OK → 1, focus sul primario e ritorno al trigger; identiche verifiche sul CSS pubblicato per il DialogHost legacy | B5.2: l'hover cromatico della MessageBox è ora gestito da antd. La verifica del controllo passa dal colore al comportamento; le asserzioni sugli stili ancora pubblicati non cambiano. |
+
+Il secondo file passa a jsdom per il montaggio; nessun altro test di entrambi i file modificato. Totale invariato: 12 test.
+
+## STD-04 — tranche 8 (footer DialogHost)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task121-keyboard.test.ts` — Enter on a focused footer button is left to the browser (Cancel stays Cancel) | Primo button del footer senza classe `gc-dialog-button-primary`, fixture risorse vuote; Invio non chiama close | Risorse OK/Cancel nella fixture, button con aria-label Cancel; stesso evento e stessa asserzione | B5.2: distinzione per nome, non per classe di stile. |
+| `test/task148-dialog-frame.test.ts` — the trial shows NO pressed transform on dialog buttons (the old sub-pixel translate is gone) | Regex su dichiarazione CSS del pulsante Format Cells: nessuna translate | DOM montato, pulsanti per nome Back, Next e Finish; Back visivamente disabilitato ma operabile e non chiude, Next realmente disabilitato e non invoca il callback, Finish chiude con true | B5.2: l'asserzione esclusivamente geometrica del controllo sostituito è rimpiazzata da verifica operativa di stato/azione. |
+| `test/task148-dialog-frame.test.ts` — the Find tab footer keeps the Replace buttons mounted-but-hidden (trial DOM: 5 buttons, first two 0x0) | Tutti i button nel vecchio footer `.gc-dialog-footer`; nomi ordinati, display e aria-hidden | Button con nome accessibile nell'area data-dialog-footer del dialogo; stesse cinque stringhe in ordine, stesse asserzioni di display e aria-hidden | B5.2: Flex antd sostituisce il vecchio contenitore; nessuna asserzione variata. |
+
+## STD-04 — tranche 9 (shell sheet / Paste Special)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — keeps the sheet-chrome dialog (Paste Special) nested in the centring overlay | Classe `.gc-dialog-sheet` e classe del nodo padre `.gc-designer-dialog-overlay` | Dialogo montato per ruolo, nome Paste Special, aria-modal, id template; click fuori non chiude, primo campo focalizzato; Close/Paste Link/OK/Cancel per nome, stessi Tab stop, click e Invio/Escape verificano callback esatti | B5.2: la struttura annidata legacy e la centratura sono sostituite dalla Modal antd; al posto del vincolo DOM si verifica il comportamento della shell e dei controlli. |
+| `test/task148-dialog-frame.test.ts` — sheet-chrome dialogs never drag | Selettori `.gc-dialog-sheet` e `.gc-dialog-header` | Dialogo per ruolo e header dal riferimento aria-labelledby; identici pointerdown/move, identico atteso `style.left === ''` | B5.2: cambia solo il modo di raggiungere la shell sostituita, non la prova di assenza del drag. |
+
+Nessuna modifica a `paste-modes.test.ts`, `task121-keyboard.test.ts` o ai test del template/config.
+
+## STD-04 — tranche 10 (shell modale standard)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — renders the overlay as an EMPTY element before a modal dialog (opaque colour + opacity .3) | Overlay vuoto/sibling prima della shell; regex del colore e opacità legacy (light/dark) | Dialogo per ruolo/nome, aria-modal, mask presente, click esterno non chiude, Close per nome con callback esatto `('t148Dialog', false)` | B5.2: la struttura e il colore della maschera sono gestiti da Ant Design; verificati modalità e comportamento della chiusura. |
+| `test/task148-dialog-frame.test.ts` — pointerdown+move on the header switches the dialog to explicit left/top and follows 1:1 | Root/classe header legacy, regola CSS del cursore; attesi left/top, margin/right, important e rilascio del drag | Root per ruolo, titolo da aria-labelledby e handle interno; regola CSS equivalente per il nuovo handle; tutti gli attesi del drag invariati | B5.2: solo il modo di raggiungere la shell e la regola di stile cambiano. |
+| `test/task148-dialog-frame.test.ts` — the drag clamps the dialog fully inside the viewport at a 10px margin (trial edges 10,10 / vw-10, vh-10) | Root e header per classi legacy; clamp 10px e viewport meno dimensioni/margine | Root per ruolo e handle nel titolo accessibile; identici eventi, dimensioni e attesi | B5.2: adeguamento selettori, comportamento invariato. |
+| `test/task148-dialog-frame.test.ts` — pointerdown on the close button does not start a drag | Shell e close per classi legacy; left resta vuoto | Shell per ruolo e close per nome; stessi eventi e stesso atteso | B5.2: controllo sostituito da Ant Design Close. |
+
+Nessuna modifica a task130 (nome accessibile), task121 (tastiera), task152, stacking o test API/workbook. Le prove CSS dei controlli/host legacy non ancora migrati restano intatte.
+
+## STD-04 — tranche 11 (shell modeless)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open) | Assenza overlay legacy e presenza root per classe/template | Dialogo per ruolo/nome, stesso ID template e assenza overlay (legacy e antd); verifica non-modalità, focus iniziale sul campo, focus/click esterno e Enter/Escape esterni senza callback, Enter/Escape interni e Close per nome con callback esatti; drag 1:1 | B5.2: shell Card al posto del div legacy; l'assenza di dimming/intercettazione resta verificata e si aggiungono prove comportamentali. |
+| `test/task111-find-replace-size.test.ts` — exposes the active tab on the dialog root (DialogHost) | Lettura del sorgente DialogHost e regex `data-active-tab={activeTab}` | Lettura del sorgente ModelessDialogFrame con la stessa regex; la verifica DOM dell'attributo è anche nella prova task148 | Il markup della shell modeless è stato estratto. Le asserzioni sulle dimensioni e sul tab attivo non cambiano. |
+
+Nessun altro test modificato. Le regole cromatiche/di geometria ancora usate dai dialoghi specializzati legacy restano intatte.
+
+## STD-04 — tranche 13 (TextEditor e NumberEditor)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — fields darken their stroke on hover: light -> #c7c7c7 token, dark -> #757575 (both measured) | Regex CSS light/dark per campi generici, select e password, con esclusioni range/search | Test rinominato «legacy fields darken their stroke on hover; migrated text and numeric editors preserve their bindings»: stessi attesi colore delle regole legacy, esclusione dei due Input migrati; DOM montato con password per etichetta, tipo e valore iniziale, focus, campo numerico con valore iniziale 5; modifica password e numero con binding 12.5 e vuoto → 0 | B5.2: il controllo sostituito eredita l'aspetto Ant Design, non deve essere vincolato ai colori legacy; restano gli attesi cromatici per gli altri controlli, aggiunte verifiche operative dei due editor. |
+
+Nessun altro test modificato; 125 file / 1106 test prima e dopo.
+
+## STD-04 — tranche 14 (RangePickButton e RangePickerEditor)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — combo field cursor is auto, the 19px dropdown button and the range picker are pointer | Regole CSS del combo e del cursore del range picker | Stesse asserzioni per il combo; picker per nome, Tab stop 0, focus iniziale sul campo, click aggiorna il binding e il valore visibile (Z2:AA5), non chiude; Enter sul picker invia l'azione predefinita una sola volta e non ripete il pick | B5.2: il cursore del nuovo Button è responsabilità antd; sostituita l'asserzione puramente visiva con quella operativa. |
+| `test/task148-dialog-frame.test.ts` — New Name: 72px label column, 254px Refer-to input, 96px Comment (beats the generic 120px textarea min-height) | Geometria CSS di label, Refer-to editor e textarea | Invariati label/textarea; campo Refer to: inizializzato, focus, modifica manuale e selezione con il pulsante per nome, tabIndex -1, aggiornamento binding, nessuna chiusura. L'atteso B2:C4 è il risultato della formula preesistente (riga finale zero-based), non si corregge quella formula in una tranche UI | B5.2: la larghezza del vecchio editor non è più il contratto; l'editor antd si ridimensiona con Flex. |
+| `test/task148-dialog-frame.test.ts` — CSS pins: Create Table range container, New Name 280x26 editor, Insert Function 510x30 row, dialog-root outline, dark disabled combo | Quattro asserzioni di misura/bordo dei due range editor, più regole CSS dei controlli legacy | Input e button per nome accessibile Create Table/Refer to:, valori iniziali, tabIndex 0/-1. Tutte le altre regole CSS e gli attesi sui controlli legacy intatti | B5.2: geometria e colore del composito migrato sostituiti dal contratto semantico. |
+
+Nessun altro test modificato; il test sorgente sui tipi dei template Create Table, i test task159 sui nomi accessibili reali e tutti i test workbook/comandi rimangono intatti.
+
+## STD-04 — tranche 15 (TextArea)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — New Name: 72px label column, bound Refer-to editor, 96px Comment (beats the generic 120px textarea min-height) | Asserzioni di layout della label, binding/interazioni Refer-to, regex CSS altezza Comment 96px | Test rinominato «New Name: 72px label column, bound Refer-to and multiline Comment editors»: invariati label e Refer-to; campo multilinea individuato per nome accessibile, valore iniziale, Tab stop, focus, modifica su due righe e binding, Enter non chiude, Escape annulla | B5.2: altezza/misure del vecchio textarea sostituite da verifiche d'interazione con Ant Design. |
+
+Setup ambiente `test/setup-env.ts` registrato in `vitest.config.ts` (decisione 02:35 punto 7): aggiunge solo ResizeObserver quando assente in jsdom. Nessun'altra asserzione o fixture modificata.
+
+## STD-04 — tranche 16 (CheckBox e Button generici)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — template / Go To Special / Page Setup check-box rows carry the trial tabindex 0 wrapper (walk hits them) | Nel template Protect Sheet, selettore `.gc-custom-checkbox` del wrapper, attributo tabindex=0 | Nel medesimo template, checkbox per ruolo e nome "Select locked cells", tabIndex=0 e focus iniziale; click e Enter aggiornano checked e binding, Enter non conferma | B5.2: il Tab stop ora è sull'input nativo anziché sul wrapper. Il comportamento della tastiera resta coperto, con verifica aggiuntiva del binding. |
+| `test/task121-keyboard.test.ts` — Space toggles a check box without submitting the dialog | Selettore `[role=checkbox]` e stato `aria-checked` false → true su Space | Checkbox nativo per tipo e nome "X", proprietà checked false → true su Space; stessa asserzione di mancata conferma | B5.2: Ant Design usa il ruolo e lo stato impliciti dell’input nativo; sequenza e attesi comportamentali invariati. |
+
+Gli altri test restano intatti.

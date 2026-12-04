@@ -50,7 +50,9 @@
   "peerDependencies": {
     "@mescius/spread-sheets-designer": "*",
     "react": ">=18.3.1",
-    "react-dom": ">=18.3.1"
+    "react-dom": ">=18.3.1",
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23"
   },
   "devDependencies": {
     "@mescius/spread-sheets-designer": "file:../spread-sheets-designer",

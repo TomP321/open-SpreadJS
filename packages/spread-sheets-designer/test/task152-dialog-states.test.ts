@@ -82,10 +82,20 @@ describe('trial radio groups: one native group per option set (battery kbd walks
     expect(inputs[0]!.name).toBe(inputs[1]!.name);
     expect(inputs[0]!.tabIndex).toBe(0);
   });
-  it('template / Go To Special / Page Setup check-box rows carry the trial tabindex 0 wrapper (walk hits them)', () => {
-    mount(fakeDesigner({ templateName: 'protectSheetDialogTemplate', title: 'P', modal: true, content: [{ type: 'CheckBox', bindingPath: 'lock', text: 'Select locked cells' }], buttons: [] }, {}, 'protectSheetDialogTemplate'));
-    const wrap = host.querySelector('.gc-custom-checkbox')!;
-    expect(wrap.getAttribute('tabindex')).toBe('0');
+  it('template checkbox has one tab stop, an accessible name and a bound value', () => {
+    const designer = fakeDesigner({ templateName: 'protectSheetDialogTemplate', title: 'P', modal: true, content: [{ type: 'CheckBox', bindingPath: 'lock', text: 'Select locked cells' }], buttons: [] }, { lock: false }, 'protectSheetDialogTemplate');
+    mount(designer);
+    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Select locked cells"]')!;
+    expect(checkbox.tabIndex).toBe(0);
+    expect(document.activeElement).toBe(checkbox);
+    expect(checkbox.checked).toBe(false);
+    act(() => checkbox.click());
+    expect(checkbox.checked).toBe(true);
+    expect(designer.dialog.data.lock).toBe(true);
+    act(() => checkbox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(checkbox.checked).toBe(false);
+    expect(designer.dialog.data.lock).toBe(false);
+    expect(designer.closeDialog).not.toHaveBeenCalled();
   });
 });
 
@@ -129,12 +139,42 @@ describe('dark theme + hover states (batt dark dumps; the light close-hover fix 
   it('native radios stay computed BLACK inside dark dialogs (the trial dark CSS never reaches them)', () => {
     expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-custom-radio input.gc-radio-button { color: #000; }');
   });
-  it('fields darken their stroke on hover: light -> #c7c7c7 token, dark -> #757575 (both measured)', () => {
+  it('legacy fields darken their stroke on hover; migrated text and numeric editors preserve their bindings', () => {
     // TASK 152 round 6: the trial's range-picker/search editors (insert-table range, refer-to,
     // function search) follow the TEXT colour and are excluded from the hover-stroke rule.
-    const excluded = '.gc-dialog-input:not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover';
-    expect(one).toContain(`${excluded}, .gc-dialog-select:hover, .gc-designer-dialog input[type="password"]:hover { border-color: var(--sjs-color-stroke-hover); }`);
-    expect(one).toContain(`.gc-designer-container[data-theme="dark"] ${excluded}, .gc-designer-container[data-theme="dark"] .gc-dialog-select:hover, .gc-designer-container[data-theme="dark"] .gc-designer-dialog input[type="password"]:hover { border-color: #757575; }`);
+    const excluded = '.gc-dialog-input:where(:not(.gc-template-input)):not(.gc-insert-table-range):not(.gc-name-refers):not(.gc-function-search-input):hover';
+    expect(one).toContain(`${excluded}, .gc-dialog-select:hover { border-color: var(--sjs-color-stroke-hover); }`);
+    expect(one).toContain(`.gc-designer-container[data-theme="dark"] ${excluded}, .gc-designer-container[data-theme="dark"] .gc-dialog-select:hover { border-color: #757575; }`);
+    const designer = fakeDesigner({
+      title: 'Editors',
+      content: [
+        { type: 'TextEditor', bindingPath: 'password', placeholder: 'Password' },
+        { type: 'NumberEditor', bindingPath: 'size' },
+      ],
+    }, { password: 'initial', size: 5 });
+    mount(designer);
+    const password = host.querySelector<HTMLInputElement>('input[aria-label="Password"]')!;
+    const number = host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    expect(password.type).toBe('password');
+    expect(password.value).toBe('initial');
+    expect(document.activeElement).toBe(password);
+    expect(number.value).toBe('5');
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    act(() => {
+      setValue.call(password, 'edited');
+      password.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(designer.dialog.data.password).toBe('edited');
+    act(() => {
+      setValue.call(number, '12.5');
+      number.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(designer.dialog.data.size).toBe(12.5);
+    act(() => {
+      setValue.call(number, '');
+      number.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(designer.dialog.data.size).toBe(0);
   });
   it('HOVER beats SELECTED on list rows, light and dark', () => {
     expect(one).toContain('.gc-dialog-list-item.selected:hover { background: var(--sjs-color-background-hover); }');

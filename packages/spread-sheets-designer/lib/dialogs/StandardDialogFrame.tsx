@@ -1,0 +1,68 @@
+import { Flex, Modal, type ModalProps } from 'antd';
+import { useCallback, useId, type FC, type KeyboardEventHandler, type PointerEventHandler, type RefObject } from 'react';
+import { focusDialogBody } from './focus-dialog-body.ts';
+
+interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
+  title: string;
+  name: string;
+  activeTab?: string;
+  closeLabel: string;
+  dialogRef: RefObject<HTMLDivElement | null>;
+  onKeyDown: KeyboardEventHandler;
+  onPointerDown: PointerEventHandler<HTMLDivElement>;
+  onPointerMove: PointerEventHandler<HTMLDivElement>;
+  onPointerUp: PointerEventHandler<HTMLDivElement>;
+}
+
+/** Standard modal shell; only the as-yet-unmigrated template body retains legacy styling. */
+export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
+  title, name, activeTab, closeLabel, dialogRef, onKeyDown, onCancel,
+  onPointerDown, onPointerMove, onPointerUp, footer, children,
+}) => {
+  const titleId = useId();
+  const bindDialog = useCallback((element: HTMLDivElement | null) => {
+    const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
+    dialogRef.current = dialog ?? null;
+    if (!dialog) return;
+    dialog.dataset.template = name;
+    // Keep references local to this instance, including when the UI library
+    // supplies the same generated title id for multiple mounted dialogs in tests.
+    const labelledBy = dialog.getAttribute('aria-labelledby');
+    const label = Array.from(dialog.querySelectorAll('[id]')).find((element) => element.id === labelledBy);
+    if (label) {
+      label.id = titleId;
+      dialog.setAttribute('aria-labelledby', titleId);
+    }
+  }, [dialogRef, name, titleId]);
+  const focusBody = () => {
+    const root = dialogRef.current;
+    if (root && (!root.contains(document.activeElement) || document.activeElement === root)) {
+      focusDialogBody(root, name);
+    }
+  };
+
+  return (
+    <Modal open centered destroyOnHidden getContainer={false} width="fit-content"
+      className="gc-designer-modal"
+      classNames={{ mask: 'gc-designer-modal-mask' }}
+      title={<Flex className="gc-dialog-drag-handle"
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>{title}</Flex>}
+      keyboard={false}
+      scrollLock={false}
+      focusable={{ trap: false, focusTriggerAfterClose: false }}
+      mask={{ closable: false }}
+      closable={{ 'aria-label': closeLabel }}
+      onCancel={onCancel}
+      afterOpenChange={(open) => { if (open) focusBody(); }}
+      modalRender={(node) => <div ref={bindDialog} onKeyDown={onKeyDown}>{node}</div>}
+      // Keep the previous standard-dialog layer until the mixed stack is migrated.
+      zIndex={2000}
+      footer={footer || null}
+    >
+      <div className="gc-designer-dialog gc-dialog-template-body" data-template={name} data-active-tab={activeTab}>
+        {children}
+      </div>
+    </Modal>
+  );
+};

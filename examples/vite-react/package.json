@@ -12,6 +12,8 @@
   "dependencies": {
     "@mescius/spread-sheets": "file:../../packages/spread-sheets",
     "@mescius/spread-sheets-react": "file:../../packages/spread-sheets-react",
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

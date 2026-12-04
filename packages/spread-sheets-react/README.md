@@ -4,7 +4,7 @@ React wrapper components (`<SpreadSheets>`, `<Worksheet>`, `<Column>`) for
 `@opensheets/spread-sheets`, with the same props as the SpreadJS React wrapper.
 
 ```sh
-npm install @opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom
+npm install @opensheets/spread-sheets @opensheets/spread-sheets-react react react-dom antd dayjs
 ```
 
 ```tsx
@@ -21,7 +21,7 @@ export default () => (
 ```
 
 Drop-in alias: `{ "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0" }`.
-Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1) and the spreadsheet core.
+Peer dependencies: `react` and `react-dom` (>= 18.3.1; development and tests use React 19.3.1), Ant Design (^6.7.2), dayjs (^1.11.23), and the spreadsheet core.
 
 ## Script tags (no bundler)
 

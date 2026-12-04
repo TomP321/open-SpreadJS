@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { Button, Input } from 'antd';
+import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
 import { resolveText, getResources, uiKey } from '../resolve.ts';
@@ -14,7 +15,9 @@ import { HiddenEmptyCellsBody, SelectDataBody } from './SelectDataDialogs.tsx';
 import { NewTableStyleBody, NewPivotStyleBody } from './TableStyleDialogs.tsx';
 import { FormulaSparklineBody } from './FormulaSparklineDialogs.tsx';
 import { CellTypeSettingBody } from './CellTypeSettingDialogs.tsx';
-import { BarcodeBody, HyperlinkPlaceBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, RangePickButton, SlicerFieldList } from './InsertDialogs.tsx';
+import { BarcodeBody, HyperlinkPlaceBody, MoveChartBody, PageHeaderFooter, PageMargins, PageSheetTab, PageSetupPage, SlicerFieldList } from './InsertDialogs.tsx';
+import { RangePickButton } from './RangePickButton.tsx';
+import { RangePickerEditor } from './RangePickerEditor.tsx';
 import { ColorCombo } from './ColorCombo.tsx';
 import { FindOptions, FindOptionsRow, FindResultsSection } from './FindDialog.tsx';
 import { SettingsBody } from './SettingsDialog.tsx';
@@ -24,6 +27,12 @@ import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTable
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
+import { DialogFooter } from './DialogFooter.tsx';
+import { TemplateCheckbox } from './TemplateCheckbox.tsx';
+import { SheetDialogFrame } from './SheetDialogFrame.tsx';
+import { StandardDialogFrame } from './StandardDialogFrame.tsx';
+import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
+import { focusDialogBody, prepareDialogTabStops } from './focus-dialog-body.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -61,24 +70,16 @@ function interpolate(value: unknown, data: Record<string, unknown>, resources: u
   return out;
 }
 
-/** TASK 121: the first interactive control inside a dialog body — what the dialog focuses on open. */
-const DIALOG_FOCUSABLE_SELECTOR = [
-  '.gc-dialog-content input:not([disabled])',
-  '.gc-dialog-content textarea:not([disabled])',
-  '.gc-dialog-content select:not([disabled])',
-  '.gc-dialog-content button:not([disabled])',
-  '.gc-dialog-content [tabindex="0"]',
-  // TASK 148 (measured on the trial): toolbar buttons like Sort's "Add Level" and Remove
-  // Duplicates' "Select All" are `div[role=button][tabindex=-1]` — not Tab stops, but the trial
-  // focuses the first of them programmatically on open.
-  '.gc-dialog-content [role=button][tabindex="-1"]',
-].join(', ');
-
 /** TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
  * Function do not close on Escape even with focus inside — Cancel/Close are the only way out. */
 const DIALOGS_IGNORING_ESCAPE = ['gotoDialogTemplate', 'gotoSpecialDialogTemplate', 'insertFunctionDialogTemplate'];
 
-export function DialogHost({ designer, entry }: { designer: Designer; entry?: DialogState }): React.ReactElement {
+interface DialogHostProps {
+  designer: Designer;
+  entry?: DialogState;
+}
+
+export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const dialog = entry ?? designer.dialog!;
   const template = dialog.template;
   // TASK 148 (trial accessibility names: "New Name - Refer to:", "Create Table"): the trial's
@@ -121,13 +122,17 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
       if (event.key === 'Enter' && !event.defaultPrevented) {
         const enterTarget = event.target;
         if (enterTarget instanceof HTMLElement
-          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) return;
+          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) {
+          // Migrated standalone range buttons keep the former div's default-Enter behaviour.
+          if (!enterTarget.hasAttribute('data-dialog-default-enter')) return;
+          event.preventDefault();
+        }
         // TASK 152 (kbd battery, enterClosed): the trial's Go To, Go To Special and Remove Duplicates
         // have NO working default button — Enter with the caret on their editors/radios/toolbar cells
         // does nothing (measured false on all three), while every other dialog submits its primary.
         if (dialog.name === 'gotoDialogTemplate' || dialog.name === 'gotoSpecialDialogTemplate' || dialog.name === 'removeDuplicatesTemplate') return;
         const dialogRoot = dialogRef.current;
-        const primary = dialogRoot?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary:not([disabled])');
+        const primary = dialogRoot?.querySelector<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) :is([data-dialog-primary], .gc-dialog-button-primary):not([disabled])');
         if (primary) primary.click();
         else designer.closeDialog(dialog.name, true);
       }
@@ -140,12 +145,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // model (CustomSelect, the Name Manager filter) carry a tabIndex and are skipped. Runs before
   // the initial-focus effect below so a freshly opened dialog can land on an option.
   useEffect(() => {
-    const root = dialogRef.current;
-    if (!root) return;
-    for (const el of root.querySelectorAll<HTMLElement>('[role=option]:not([tabindex]), [role=radio]:not([tabindex])')) {
-      if (el.closest('.gc-custom-select, .gc-name-filter-select')) continue;
-      el.tabIndex = 0;
-    }
+    prepareDialogTabStops(dialogRef.current);
   });
   // TASK 121: initial focus, as the trial does it: opening a dialog moves focus into its body
   // (Format Cells → the selected category item, Find → the "Find what" input).
@@ -153,27 +153,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // document.activeElement is BODY on the trial, so the old "restore the previous element" cleanup
   // was our own invention and is removed.
   useEffect(() => {
-    const root = dialogRef.current;
-    // TASK 148 (real-event measurement): the trial puts the caret on the FIRST focusable control
-    // of the body in DOM order — Insert/Delete Cells opens on the first radio (not the checked
-    // one), Format Cells on the first category row (which is also the selected "General").
-    // Selected-item preference removed: it put the caret on the wrong radio in Insert Cells.
-    const stops = root ? [...root.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)].filter((el) => !el.matches('[role=tab]')) : [];
-    const first = stops[0] ?? (root ? root.querySelector<HTMLElement>('[role=tab]') : null);
-    // TASK 152 (kbd battery initialFocus): two trial dialogs ignore the first-stop rule. The CF
-    // Rules Manager opens on its first TOOLBAR cell ("New Rule...", measured div|New Rule), and the
-    // Text to Columns wizard opens on the DIALOG ELEMENT ITSELF (its role=dialog root takes the
-    // caret, so the first Tab goes to the close button).
-    if (dialog.name === 'ruleManagerDialogTemplate') (root?.querySelector<HTMLElement>('.gc-cf-tool') ?? stops[0] ?? root)?.focus();
-    else if (dialog.name.startsWith('textToColumnDialogWizardStep')) root?.focus();
-    else if (dialog.name === 'pageSetupDialog') {
-      // TASK 152 (battery pageSetup tabs[0..3].initialFocus): the trial opens Page Setup with the
-      // CANCEL footer button focused (and keeps it focused through tab clicks, whose tab divs are
-      // not focusable).
-      const cancels = [...(root?.querySelectorAll<HTMLElement>('.gc-dialog-footer .gc-dialog-button') ?? [])];
-      (cancels.find((b) => !b.classList.contains('gc-dialog-button-primary')) ?? cancels[0] ?? root)?.focus();
-    }
-    else (first ?? root?.querySelector<HTMLElement>('.gc-dialog-footer .gc-dialog-button-primary'))?.focus();
+    focusDialogBody(dialogRef.current, dialog.name);
   }, [dialog.name]);
   // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
   // the caret (and the selection, as in the trial's single-selection lists), Space activates.
@@ -235,7 +215,6 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
   // "Replace All"/"Replace" buttons before "Find All") — removing them changed the DOM.
   const activeTab = data.activeTab == null ? undefined : String(data.activeTab);
   const buttons = allButtons;
-  const footerButtons = allButtons.map((button) => ({ button, hidden: button.visibleWhen !== undefined && button.visibleWhen !== activeTab }));
   /* TASK 146: the footer action, shared by the designer buttons and the sheet-dialog span buttons. */
   const footerClick = (button: typeof buttons[number]): void => {
     let close = button.closeAfterClick !== false;
@@ -267,6 +246,7 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
     const rect = root.getBoundingClientRect();
     // The frame's centring rules use `!important` (they beat template overrides), so the dragged
     // position must be written as `!important` inline — an important inline declaration wins.
+    root.style.setProperty('position', 'fixed', 'important');
     root.style.setProperty('top', `${rect.top}px`, 'important');
     root.style.setProperty('left', `${rect.left}px`, 'important');
     root.style.setProperty('right', 'auto', 'important');
@@ -284,69 +264,44 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
     root.style.setProperty('top', `${clamp(event.clientY - at.dy, root.offsetHeight, window.innerHeight)}px`, 'important');
   };
   const onHeaderPointerUp = (): void => { headerDrag.current = null; };
-  const dialogNode = (
-    <div ref={dialogRef} onKeyDown={onDialogKeyDown} tabIndex={-1} className={`gc-designer-dialog gc-dialog${template.chrome === 'sheet' ? ' gc-dialog-sheet' : ''}`} role="dialog" aria-label={String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name)} data-template={dialog.name} data-active-tab={activeTab}>
-        <div className="gc-dialog-header" onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp}>
-          {template.chrome === 'sheet' ? (
-            /* TASK 146 (paste/openPasteSpecialDialog): the trial's sheet dialog chrome — the title is
-             * plain text spans and the close is a `×` span (data-cmd=close), no button elements. */
-            <div className="gc-sjs-dialog-title"><span className="gc-sjs-dialog-title-text">{String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources))}</span><span className="sjs-cancel-icon" data-cmd="close" onClick={() => designer.closeDialog(dialog.name, false)}>×</span></div>
-          ) : (
-            <>
-              <div className="gc-dialog-title">{String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources))}</div>
-              <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
-            </>
-          )}
-        </div>
-        <div className="gc-dialog-content">
-          {dialog.name === FORMAT_CELLS_TEMPLATE
-            ? <FormatDialogContent designer={designer} data={data} update={update} />
-            : template.content.map((component, index) => (
-              <ComponentRenderer key={index} component={component} data={data} ctx={ctx} update={update} />
-            ))}
-        </div>
-        {!template.hideFooter && (template.chrome === 'sheet' ? (
-          /* TASK 146 (paste/openPasteSpecialDialog): the trial's sheet-dialog footer: `<span>` text
-           * buttons, the extra commands (Paste Link) in a left group, OK/Cancel in a right group —
-           * the innerText lines come out as "Paste Link" / "OK Cancel" exactly like the trial. */
-          <div className="gc-dialog-footer gc-sjs-dialog-footer">
-            <span className="gc-sjs-footer-left">{buttons.filter((button) => button.buttonType !== 'Ok' && button.buttonType !== 'Cancel').map((button, index) => <span key={index} className={`gc-sjs-dialog-button${button.className ? ` ${button.className}` : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span>)}</span>
-            <span className="gc-sjs-footer-right">{buttons.filter((button) => button.buttonType === 'Ok' || button.buttonType === 'Cancel').map((button, index) => <React.Fragment key={index}>{index > 0 ? ' ' : ''}<span className={`gc-sjs-dialog-button${button.buttonType === 'Ok' ? ' gc-sjs-dialog-button-ok' : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span></React.Fragment>)}</span>
-          </div>
-        ) : <div className="gc-dialog-footer">
-          {footerButtons.map(({ button, hidden }, index) => (
-            <button
-              key={index}
-              aria-label={resolveText(button.text, designer.resources)}
-              aria-hidden={hidden || undefined}
-              style={hidden ? { display: 'none' } : undefined}
-              className={`gc-dialog-button${(button.primaryWhen !== undefined ? !!button.primaryWhen(data) : button.buttonType === 'Ok' || (button.primaryWhenTab !== undefined && (Array.isArray(button.primaryWhenTab) ? button.primaryWhenTab.includes(activeTab ?? '') : button.primaryWhenTab === activeTab))) ? ' gc-dialog-button-primary' : ''}${button.styledDisabledWhen && button.styledDisabledWhen(data) ? ' gc-dialog-button-styled-disabled' : ''}${button.className ? ` ${button.className}` : ''}`}
-              disabled={!!button.disabled || (button.disabledWhen ? !!button.disabledWhen(data) : false)}
-              onClick={() => footerClick(button)}
-            >
-              {/* TASK 148: the trial wraps the footer-button caption in a span with `padding: 0 1em`
-                * (measured: button w = text + 2em + 1px/6px padding + 1px border, min 80px) — the same
-                * span makes Cancel 82.2 / Find Next 97.7 / Replace All 107.3 px wide. */}
-              <span className="gc-dialog-button-text">{resolveText(button.text, designer.resources)}</span>
-            </button>
-          ))}
-        </div>)}
+  const title = String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name);
+  const content = (
+    <div className="gc-dialog-content">
+      {dialog.name === FORMAT_CELLS_TEMPLATE
+        ? <FormatDialogContent designer={designer} data={data} update={update} />
+        : template.content.map((component, index) => (
+          <ComponentRenderer key={index} component={component} data={data} ctx={ctx} update={update} />
+        ))}
     </div>
   );
-  // TASK 148 (trial DOM structure): sheet dialogs keep the nested centring overlay; modal dialogs
-  // render the overlay as a SIBLING before the dialog (both fixed z-2000, the dialog stacks on
-  // top); the modeless Find/Replace gets NO overlay.
   if (template.chrome === 'sheet') {
-    return <div className="gc-designer-dialog-overlay" data-template={dialog.name} role="presentation">{dialogNode}</div>;
+    return <SheetDialogFrame title={title} name={dialog.name} resources={designer.resources}
+      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      onCancel={() => designer.closeDialog(dialog.name, false)}
+      buttons={template.hideFooter ? [] : buttons} onButtonClick={footerClick}>
+      {content}
+    </SheetDialogFrame>;
   }
-  if (template.modal === false) return dialogNode;
-  return (
-    <>
-      <div className="gc-designer-dialog-overlay" data-template={dialog.name} role="presentation" />
-      {dialogNode}
-    </>
-  );
-}
+  const footer = !template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />;
+  if (template.modal !== false) {
+    return <StandardDialogFrame title={title} name={dialog.name} activeTab={activeTab}
+      closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      onCancel={() => designer.closeDialog(dialog.name, false)}
+      onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
+      onPointerUp={onHeaderPointerUp} footer={footer}>
+      {content}
+    </StandardDialogFrame>;
+  }
+  return <ModelessDialogFrame title={title} name={dialog.name} activeTab={activeTab}
+    closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+    dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+    onCancel={() => designer.closeDialog(dialog.name, false)}
+    onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
+    onPointerUp={onHeaderPointerUp} footer={footer}>
+    {content}
+  </ModelessDialogFrame>;
+};
 
 function ComponentRenderer({ component, data, ctx, update }: {
   component: IComponentRenderType;
@@ -381,11 +336,11 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <div className={`gc-dialog-column${cls}`} style={component.width ? { width: String(component.width) } : undefined}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />)}</div>;
     case 'TextEditor':
       // TASK 87: with no explicit placeholder the aria falls back to `dialogs.<uiKey(binding)>`.
-      return <input className={`gc-dialog-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
+      return <Input size="small" className={`gc-dialog-input gc-template-input${cls}`} type={component.bindingPath === 'password' ? 'password' : 'text'} value={String(value ?? '')} onChange={(event) => set(event.target.value)} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')} />;
     case 'TextArea':
-      return <textarea className={`gc-dialog-input gc-dialog-textarea${cls}`} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : undefined} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />;
+      return <Input.TextArea size="small" rows={4} className={`gc-dialog-input gc-template-input gc-dialog-textarea${cls}`} aria-label={component.placeholder ? interpolate(component.placeholder, data, resources) : undefined} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />;
     case 'NumberEditor':
-      return <input className={`gc-dialog-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
+      return <Input size="small" className={`gc-dialog-input gc-template-input gc-dialog-number${cls}`} type="number" value={Number(value ?? 0)} onChange={(event) => set(event.target.value === '' ? 0 : Number(event.target.value))} />;
     case 'ComboBox': {
       const items = ((component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? []);
       // TASK 87: item captions may be `${res.…}` placeholders so a language package translates them.
@@ -396,9 +351,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <CustomSelect className={`gc-dialog-select${cls}`} ariaLabel={comboAria} value={value} options={options} onChange={(next) => set(convertOption(items, String(next)))} />;
     }
     case 'CheckBox':
-      // TASK 152 (batt kbd protectSheet/removeDuplicates walks): the trial's template check-box
-      // rows are Tab stops (`div.gc-check-box-container[tabindex=0]`) — ours were click-only.
-      return <CustomCheckbox className={cls.trim()} tabStop checked={!!value} onChange={(next) => set(next)} label={interpolate(component.text, data, resources)} />;
+      return <TemplateCheckbox className={cls.trim()} checked={!!value} onChange={set} label={interpolate(component.text, data, resources)} />;
     case 'Radio':
       // With `value` the whole group shares one bindingPath, so the options are mutually exclusive.
       return <CustomRadio className={cls.trim()} checked={component.value === undefined ? !!value : String(value) === String(component.value)} onChange={() => set(component.value === undefined ? true : component.value)} label={interpolate(component.text, data, resources)} />;
@@ -415,7 +368,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
         </span>
       );
     case 'Button':
-      return <button className={`gc-dialog-secondary${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</button>;
+      return <Button size="small" className={`gc-dialog-secondary gc-template-button${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</Button>;
     case 'List':
       // TASK 121: the options are keyboard stops; the dialog-wide arrow/Space model in
       // DialogHost moves the caret with the selection, Space activates, Enter is the default.
@@ -437,26 +390,9 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'ZoomMagnification':
       return <ZoomMagnification designer={ctx.designer} data={data} update={update} />;
     case 'RangePickButton':
-      return <RangePickButton component={component} data={data} ctx={ctx} update={update} />;
+      return <RangePickButton component={component} designer={ctx.designer} update={update} />;
     case 'RangePickerEditor':
-      /* TASK 146 (functions/defineName ctrl "button|New Name - Refer to:"): the trial's
-       * refer-to editor is a range-select — the field plus a picker caret. */
-      return (
-        <span className="gc-range-picker-editor">
-          <input className={`gc-dialog-input${cls}`} type="text" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} value={String(value ?? '')} onChange={(event) => set(event.target.value)} />
-          {/* TASK 152 (kbd defineName/cfNewRule walks): the trial's RangePickerEditor picker is NOT a
-           * Tab stop (focus goes input → textarea/combo), unlike the Insert Table picker. */}
-          <button type="button" tabIndex={-1} className="gc-range-pick-button" aria-label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} onClick={() => {
-            const range = ctx.designer.getWorkbook().getActiveSheet().getSelections?.()?.find(Boolean);
-            if (range) set(`${String.fromCharCode(65 + Math.max(0, range.col))}${Math.max(0, range.row) + 1}:${String.fromCharCode(65 + Math.max(0, range.col + Math.max(1, range.colCount) - 1))}${Math.max(0, range.row + Math.max(1, range.rowCount) - 1)}`);
-          }}>
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1" y="2" width="14" height="12" rx="1" fill="#dfeaf7" stroke="#4f81bd" />
-              <path d="M1 6h14M6 6v8M1 10h5M11 2v12" stroke="#4f81bd" strokeWidth="0.8" />
-            </svg>
-          </button>
-        </span>
-      );
+      return <RangePickerEditor designer={ctx.designer} className={component.className} label={interpolate(component.placeholder, data, resources) || String(component.bindingPath ?? '')} value={String(value ?? '')} onChange={set} />;
     case 'BarcodeBody':
       return <BarcodeBody data={data} update={update} />;
     case 'MoveChartBody':

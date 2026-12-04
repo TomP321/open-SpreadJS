@@ -1,0 +1,125 @@
+# Changelog — traccia designer
+
+## [Unreleased]
+
+### Changed
+
+- **BREAKING (STD-04):** i pacchetti `@opensheets/spread-sheets-designer`,
+  `@opensheets/spread-sheets-designer-react` e `@opensheets/spread-sheets-react` richiedono
+  React/ReactDOM >=18.3.1, Ant Design ^6.7.2 e dayjs ^1.11.23 come peer. In ESM/CJS
+  il Designer non incorpora più React/ReactDOM; tutti e tre i pacchetti condividono
+  le dipendenze UI del consumer (anche per gli import dai subpath).
+  Migrazione (esempio Designer standalone via npm):
+
+  Prima:
+  ```sh
+  npm install @opensheets/spread-sheets-designer
+  ```
+
+  Dopo:
+  ```sh
+  npm install @opensheets/spread-sheets-designer react react-dom antd dayjs
+  ```
+
+  Le firme API, i named export e i percorsi degli artefatti restano invariati.
+  Per il bundle Designer script-tag standalone e i wrapper script-tag il caricamento
+  degli script resta quello documentato, senza nuovi globali obbligatori.
+
+- **Changed (STD-04):** il dialogo Save File del Designer (File → Export) usa
+  Ant Design Modal, Input, Select e Button. Il look dei controlli e il markup
+  HTML cambiano; nome del file, tipi disponibili, suffissi, OK/Cancel e
+  contratto dei comandi restano invariati. Prima e dopo l'uso pubblico è
+  `designer.openSaveFileDialog('excel')` → `Promise<SaveFileResult | null>`.
+  Per automazioni DOM, prima `select[aria-label="File Type:"]` e opzioni native,
+  dopo combobox accessibile con nome File Type: e popup di opzioni; aprire il
+  popup e selezionare l'opzione tramite ruolo/nome.
+
+- **Changed (STD-04):** le MessageBox del Designer usano Ant Design Modal,
+  Alert e Button, con colori e struttura antd e nome accessibile dal titolo.
+  Prima e dopo l'API resta
+  `designer.showMessageBox(text, title, MessageBoxIcon.warning, onResult, onCancel, MessageBoxButtons.yesNoCancel)`;
+  i risultati dei pulsanti, i callback, Escape e chiusura restano invariati.
+  Per automazioni DOM: prima selettori CSS interni `.gc-designer-messagebox .gc-dialog-button`
+  e `.gc-dialog-close`, dopo dialogo per ruolo/nome e pulsanti per nome accessibile.
+
+- **Changed (STD-04):** i footer standard dei dialoghi del Designer usano Ant
+  Design Button e Flex, con pulsanti primari, layout e stati visivi del tema antd.
+  Prima e dopo `IDialogTemplate.buttons` mantiene la stessa interfaccia, ad esempio
+  `{ text: 'OK', buttonType: 'Ok', closeAfterClick: true }`; restano invocazione dei
+  callback, valori restituiti, visibilità per tab, disabilitazione e azione di Invio.
+  Le automazioni che usavano `.gc-dialog-footer .gc-dialog-button` devono cercare
+  il pulsante per ruolo e nome accessibile all'interno del dialogo.
+  La variante sheet e i footer dei dialoghi specializzati sono ancora legacy.
+
+- **Changed (STD-04):** la variante sheet dei dialoghi del Designer (Paste Special)
+  usa Ant Design Modal e Button; titolo e comandi hanno nomi accessibili, il
+  layout e la maschera seguono Ant Design. Prima e dopo resta
+  `designer.showDialog('pasteSpecialDialogTemplate', data, onConfirm)`;
+  il template conserva `chrome: 'sheet'`, i valori, le azioni Paste Link/OK/Cancel
+  e il modello di tastiera. Per automazioni DOM, prima
+  `.gc-dialog-sheet .gc-sjs-dialog-button` e `.sjs-cancel-icon`, dopo dialogo
+  per ruolo/nome e pulsanti per nome accessibile. La maschera non chiude il
+  dialogo; la shell resta non trascinabile.
+
+- **Changed (STD-04):** i dialoghi modali standard del Designer usano
+  Ant Design Modal, con titolo, mask non dismissibile e pulsante Close
+  accessibile. Prima e dopo l'uso pubblico rimane
+  `designer.showDialog(templateName, data, onConfirm)`, con gli stessi
+  ID/template, azioni, focus iniziale, tastiera e trascinamento del titolo.
+  Per automazioni DOM, prima `.gc-designer-dialog .gc-dialog-close` e
+  `.gc-dialog-header`, dopo un dialogo per ruolo/nome, il pulsante Close
+  per nome accessibile e il titolo referenziato da aria-labelledby.
+  La shell modeless e i body specializzati conservano ancora il proprio layout.
+
+- **Changed (STD-04):** Find/Replace e gli altri template `modal: false`
+  usano Ant Design Card e Button per la shell non modale, con titolo e
+  chiusura accessibili. Prima e dopo l'uso pubblico rimane
+  `designer.showDialog(templateName, data, onConfirm)`, con la stessa
+  configurazione `modal: false`, senza maschera o blocco del foglio,
+  trascinamento e azioni Enter/Escape nello scope del dialogo.
+  Per automazioni DOM, prima `.gc-designer-dialog .gc-dialog-close`,
+  dopo dialogo per ruolo/nome e pulsante Close per nome accessibile;
+  il body conserva i selettori dei template non ancora migrati.
+
+- **Changed (STD-04):** gli editor generici dei template `TextEditor`
+  (testo/password) e `NumberEditor` usano Ant Design Input; l'aspetto
+  del campo, incluso il focus, segue Ant Design. Prima e dopo, ad esempio,
+  `{ type: 'TextEditor', bindingPath: 'password', placeholder: 'Password' }`
+  e `{ type: 'NumberEditor', bindingPath: 'size' }` restano configurazioni
+  valide per `designer.showDialog(templateName, data, onConfirm)`.
+  Restano anche i valori, le etichette localizzate e il binding numerico
+  immediato (vuoto → 0). Il legacy stile CSS dei campi non è più applicato
+  ai due editor; le classi di layout dei template rimangono. TextArea e i
+  picker compositi non sono ancora migrati.
+
+- **Changed (STD-04):** i template `RangePickButton` e
+  `RangePickerEditor` usano Button e Input Ant Design, con Flex per
+  l'editor composito; colore, bordo e dimensioni del controllo seguono
+  il tema Ant Design. Prima e dopo, per esempio,
+  `{ type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:' }`
+  e `{ type: 'RangePickButton', bindingPath: 'range', placeholder: 'Pick range' }`
+  conservano la medesima configurazione, binding e azioni nel dialogo.
+  Per automazioni DOM, prima `.gc-range-pick-button`, dopo il pulsante
+  individuato per ruolo e nome accessibile; il picker autonomo resta un
+  Tab stop, quello composito no. Nessuna modifica ai nomi dei template,
+  al contratto pubblico o ai range picker specializzati.
+
+- **Changed (STD-04):** i campi multilinea nei template generici usano
+  Input.TextArea di Ant Design e ne ereditano bordo, font, padding e focus.
+  Prima e dopo, `{ type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:' }`
+  resta una configurazione valida per `designer.showDialog(templateName, data, onConfirm)`.
+  Valori multilinea, binding, nome accessibile e tastiera invariati; l'altezza
+  fissa del Comment di New Name non è più parte dell'aspetto del controllo.
+  Gli editor specializzati non sono inclusi in questa migrazione.
+
+- **Changed (STD-04):** nei template generici, `CheckBox` e `Button`
+  ora usano Checkbox e Button Ant Design; colori, bordi e focus seguono
+  il tema Ant Design anziché le regole legacy. Prima e dopo,
+  `{ type: 'CheckBox', bindingPath: 'copy', text: 'Create a copy' }`
+  e `{ type: 'Button', bindingPath: 'action', command: 'reset', text: 'Reset' }`
+  mantengono la stessa configurazione e i medesimi aggiornamenti di
+  `dialog.data`. Per le automazioni DOM, prima il Tab stop del checkbox
+  era il wrapper `.gc-custom-checkbox`, dopo è il checkbox nativo
+  individuato per ruolo e nome. Space/Enter sul checkbox cambiano il
+  valore senza confermare il dialogo. Nessuna modifica all'API dei
+  template; controlli specializzati e radio non inclusi.

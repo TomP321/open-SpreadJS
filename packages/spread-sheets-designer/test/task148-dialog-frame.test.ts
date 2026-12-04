@@ -66,25 +66,60 @@ function fakeDesigner(template: any, data: any = {}, name = 't148Dialog'): any {
 }
 
 describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
-  it('renders the overlay as an EMPTY element before a modal dialog (opaque colour + opacity .3)', () => {
-    mount(fakeDesigner({ templateName: 't148', title: 'T', content: [{ type: 'TextEditor', bindingPath: 'v' }] }));
-    const overlay = host.querySelector('.gc-designer-dialog-overlay');
-    const dialog = host.querySelector('.gc-designer-dialog');
-    expect(overlay).not.toBeNull();
+  it('renders a named modal with a non-dismissable mask and a working close command', () => {
+    const designer = fakeDesigner({ templateName: 't148', title: 'T', content: [{ type: 'TextEditor', bindingPath: 'v' }] });
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog).not.toBeNull();
-    expect(overlay!.parentElement).toBe(dialog!.parentElement); // siblings, not nested
-    expect(overlay!.compareDocumentPosition(dialog!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // overlay first
-    expect(overlay!.children.length).toBe(0); // :empty — the dialog is NOT inside it
-    const rule = ruleFor('.gc-designer-dialog-overlay:empty');
-    expect(rule).toContain('background: #f0f0f0');
-    expect(rule).toContain('opacity: .3');
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog-overlay:empty { background: #141414; opacity: .3; }');
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('T');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(host.querySelector('.gc-designer-modal-mask')).not.toBeNull();
+    act(() => dialog.parentElement!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    expect(close).not.toBeNull();
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
 
   it('mounts NO overlay for the modeless Find/Replace (trial: grid stays clickable while it is open)', () => {
-    mount(fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] }, {}, 'findDialogTemplate'));
-    expect(host.querySelector('.gc-designer-dialog-overlay')).toBeNull();
-    expect(host.querySelector('.gc-designer-dialog[data-template="findDialogTemplate"]')).not.toBeNull();
+    const designer = fakeDesigner({ templateName: 'findDialogTemplate', title: 'F', modal: false, content: [{ type: 'TextEditor', bindingPath: 'v' }] }, { activeTab: 'find' }, 'findDialogTemplate');
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"][aria-label="F"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.getAttribute('aria-modal')).not.toBe('true');
+    expect(dialog.dataset.template).toBe('findDialogTemplate');
+    expect(dialog.dataset.activeTab).toBe('find');
+    expect(host.querySelector('.gc-designer-dialog-overlay, .gc-designer-modal-mask, .ant-modal-mask')).toBeNull();
+    const input = dialog.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    const outsideButton = document.createElement('button');
+    const outsideClick = vi.fn();
+    outsideButton.addEventListener('click', outsideClick);
+    host.append(outsideButton);
+    act(() => { outsideButton.focus(); outsideButton.click(); });
+    expect(document.activeElement).toBe(outsideButton);
+    expect(outsideClick).toHaveBeenCalledOnce();
+    act(() => outsideButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    act(() => outsideButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => { input.focus(); input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', true);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', false);
+    designer.closeDialog.mockClear();
+    const header = dialog.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
+    act(() => {
+      header.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+      header.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, button: 0, clientX: 160, clientY: 140 }));
+      header.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
+    });
+    expect([dialog.style.left, dialog.style.top]).toEqual(['60px', '40px']);
+    const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    expect(close).not.toBeNull();
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('findDialogTemplate', false);
   });
 
   it('the real Find template is modeless', () => {
@@ -92,10 +127,48 @@ describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
     expect(src).toMatch(/const findTemplate: IDialogTemplate = \{[\s\S]{0,600}?modal: false/);
   });
 
-  it('keeps the sheet-chrome dialog (Paste Special) nested in the centring overlay', () => {
-    mount(fakeDesigner({ templateName: 'pasteSpecialDialogTemplate', title: 'P', chrome: 'sheet', content: [] }));
-    const dialog = host.querySelector('.gc-dialog-sheet');
-    expect(dialog?.parentElement?.className).toContain('gc-designer-dialog-overlay');
+  it('sheet-chrome dialog (Paste Special) is named, modal and exposes its distinct actions', () => {
+    const link = vi.fn(() => false);
+    const designer = fakeDesigner({
+      templateName: 'pasteSpecialDialogTemplate', title: 'Paste Special', chrome: 'sheet',
+      content: [{ type: 'TextEditor', bindingPath: 'value' }],
+      buttons: [
+        { text: 'Paste Link', closeAfterClick: false, click: link },
+        { text: 'OK', buttonType: 'Ok' },
+        { text: 'Cancel', buttonType: 'Cancel' },
+      ],
+    }, {}, 'pasteSpecialDialogTemplate');
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Paste Special');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.dataset.template).toBe('pasteSpecialDialogTemplate');
+    const maskSurface = dialog.parentElement!;
+    act(() => maskSurface.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    const input = dialog.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    const getButton = (label: string) => dialog.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    for (const label of ['Close', 'Paste Link', 'OK', 'Cancel']) {
+      expect(getButton(label)).not.toBeNull();
+      expect(getButton(label).tabIndex).toBe(-1);
+    }
+    act(() => getButton('Paste Link').click());
+    expect(link).toHaveBeenCalledOnce();
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => getButton('OK').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', true);
+    act(() => getButton('Cancel').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', false);
+    act(() => getButton('Close').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', false);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('pasteSpecialDialogTemplate', true);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('pasteSpecialDialogTemplate', false);
   });
 });
 
@@ -117,17 +190,63 @@ describe('dialog frame: header, close, content, tabs paint the trial chrome', ()
     expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; }');
     expect(one).toMatch(/\.gc-designer-container\[data-theme="dark"\] \.gc-designer-dialog \.gc-dialog-close svg path[^{]*\{ stroke: #d6d6d6; \}/);
   });
-  it('the trial shows NO pressed transform on dialog buttons (the old sub-pixel translate is gone)', () => {
-    expect(one).not.toMatch(/formatDialogTemplate"\] \.gc-dialog-button[^{]*\{[^}]*translate\(/);
+  it('footer buttons honour named actions and distinguish visual from actual disabling', () => {
+    const back = vi.fn(() => false);
+    const next = vi.fn(() => false);
+    const designer = fakeDesigner({
+      title: 'Wizard',
+      content: [],
+      buttons: [
+        { text: 'Back', styledDisabledWhen: () => true, click: back },
+        { text: 'Next', disabledWhen: () => true, click: next },
+        { text: 'Finish', buttonType: 'Ok', primaryWhen: () => true },
+      ],
+    });
+    mount(designer);
+    const backButton = host.querySelector<HTMLButtonElement>('button[aria-label="Back"]')!;
+    const nextButton = host.querySelector<HTMLButtonElement>('button[aria-label="Next"]')!;
+    const finishButton = host.querySelector<HTMLButtonElement>('button[aria-label="Finish"]')!;
+    expect(backButton.disabled).toBe(false);
+    expect(nextButton.disabled).toBe(true);
+    act(() => backButton.click());
+    expect(back).toHaveBeenCalledTimes(1);
+    act(() => nextButton.click());
+    expect(next).not.toHaveBeenCalled();
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => finishButton.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', true);
   });
 });
 
 describe('visual states: cursors and check-box colours (measured with real mouse moves)', () => {
-  it('combo field cursor is auto, the 19px dropdown button and the range picker are pointer', () => {
+  it('combo field cursor is auto, the 19px dropdown button is pointer and the range picker captures the selection', () => {
     expect(ruleFor('.gc-custom-select-field')).toContain('cursor: auto');
     expect(ruleFor('.gc-custom-select-arrow')).toContain('width: 19px');
     expect(ruleFor('.gc-custom-select-arrow')).toContain('cursor: pointer');
-    expect(ruleFor('.gc-range-pick-button')).toContain('cursor: pointer');
+    const designer = fakeDesigner({ title: 'Range', content: [
+      { type: 'TextEditor', bindingPath: 'range', placeholder: 'Range' },
+      { type: 'RangePickButton', bindingPath: 'range', placeholder: 'Pick range' },
+    ] }, { range: 'A1' });
+    const getSelections = vi.fn(() => [{ row: 1, col: 25, rowCount: 4, colCount: 2 }]);
+    designer.getWorkbook = () => ({ getActiveSheet: () => ({ getSelections }) });
+    mount(designer);
+    const picker = host.querySelector<HTMLButtonElement>('button[aria-label="Pick range"]')!;
+    expect(picker).not.toBeNull();
+    expect(picker.tabIndex).toBe(0);
+    const field = host.querySelector<HTMLInputElement>('input[aria-label="Range"]')!;
+    expect(field.value).toBe('A1');
+    expect(document.activeElement).toBe(field);
+    act(() => picker.click());
+    expect(getSelections).toHaveBeenCalledOnce();
+    expect(field.value).toBe('Z2:AA5');
+    expect(designer.dialog.data.range).toBe('Z2:AA5');
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => {
+      picker.focus();
+      picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', true);
+    expect(getSelections).toHaveBeenCalledOnce();
   });
   it('the 16x19 check-box box is NOT pointer-cursor and keeps the #242424 foreground colour', () => {
     expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
@@ -236,10 +355,47 @@ describe('widget parity', () => {
     expect(html).toContain('tabindex="-1"');
     expect(html).not.toContain('<input type="checkbox"');
   });
-  it('New Name: 72px label column, 254px Refer-to input, 96px Comment (beats the generic 120px textarea min-height)', () => {
+  it('New Name: 72px label column, bound Refer-to and multiline Comment editors', () => {
     expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
-    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-refers { width: 254px; }');
-    expect(one).toMatch(/\.gc-name-comment \{ height: 96px; min-height: 96px; max-height: 96px; \}/);
+    const designer = fakeDesigner({ title: 'Name', content: [
+      { type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:', className: 'gc-name-refers' },
+      { type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:', className: 'gc-name-comment' },
+    ] }, { refersTo: '=A1', comment: 'Original comment' });
+    const getSelections = vi.fn(() => [{ row: 1, col: 1, rowCount: 4, colCount: 2 }]);
+    designer.getWorkbook = () => ({ getActiveSheet: () => ({ getSelections }) });
+    mount(designer);
+    const field = host.querySelector<HTMLInputElement>('input[aria-label="Refer to:"]')!;
+    expect(field.value).toBe('=A1');
+    expect(document.activeElement).toBe(field);
+    const picker = host.querySelector<HTMLButtonElement>('button[aria-label="Refer to:"]')!;
+    expect(picker.tabIndex).toBe(-1);
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    act(() => {
+      setValue.call(field, '=D5');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(designer.dialog.data.refersTo).toBe('=D5');
+    act(() => picker.click());
+    // Preserve the existing RangePickerEditor reference conversion (end row is zero-based).
+    expect(field.value).toBe('B2:C4');
+    expect(designer.dialog.data.refersTo).toBe('B2:C4');
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    const comment = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Comment:"]')!;
+    expect(comment.value).toBe('Original comment');
+    expect(comment.tabIndex).toBe(0);
+    const setComment = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    act(() => {
+      comment.focus();
+      setComment.call(comment, 'First line\nSecond line');
+      comment.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(comment);
+    expect(comment.value).toBe('First line\nSecond line');
+    expect(designer.dialog.data.comment).toBe('First line\nSecond line');
+    act(() => comment.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => comment.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
 });
 
@@ -276,7 +432,7 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
       ],
     };
     mount(fakeDesigner(template, { activeTab: 'find' }, 'findDialogTemplate'));
-    const buttons = [...host.querySelectorAll('.gc-dialog-footer button')] as HTMLButtonElement[];
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>('[role="dialog"] [data-dialog-footer] button[aria-label]')];
     expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Replace All', 'Replace', 'Find All', 'Find Next', 'Close']);
     expect(buttons[0]!.style.display).toBe('none');
     expect(buttons[1]!.style.display).toBe('none');
@@ -298,11 +454,19 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     // the trial focuses "New..." on open
     expect(document.activeElement).toBe(newBtn);
   });
-  it('CSS pins: Create Table range container, New Name 280x26 editor, Insert Function 510x30 row, dialog-root outline, dark disabled combo', () => {
-    expect(ruleFor('.gc-create-table-range-row')).toContain('width: 185px; height: 28px');
-    expect(ruleFor('.gc-create-table-range-row')).toContain('border: 1px solid var(--sjs-color-stroke)');
-    expect(ruleFor('.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor')).toContain('width: 280px; height: 26px');
-    expect(ruleFor('.gc-designer-dialog[data-template="newNameTemplate"] .gc-range-picker-editor .gc-name-refers')).toContain('height: 16px');
+  it('Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins', () => {
+    const designer = fakeDesigner({ title: 'Create Table', content: [
+      { type: 'ColumnSet', className: 'gc-create-table-range-row', children: [
+        { type: 'TextEditor', bindingPath: 'range', placeholder: 'Create Table', className: 'gc-insert-table-range gc-create-table-range' },
+        { type: 'RangePickButton', bindingPath: 'range', placeholder: 'Create Table' },
+      ] },
+      { type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:' },
+    ] }, { range: 'A1:B2', refersTo: '=A1' });
+    mount(designer);
+    expect(host.querySelector<HTMLInputElement>('input[aria-label="Create Table"]')!.value).toBe('A1:B2');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Create Table"]')!.tabIndex).toBe(0);
+    expect(host.querySelector<HTMLInputElement>('input[aria-label="Refer to:"]')!.value).toBe('=A1');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Refer to:"]')!.tabIndex).toBe(-1);
     expect(ruleFor('.gc-function-search')).toContain('width: 510px; height: 30px');
     expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
     expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
@@ -428,8 +592,9 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
 
   it('pointerdown+move on the header switches the dialog to explicit left/top and follows 1:1', () => {
     mount(dragDesigner());
-    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
+    const header = title.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
     Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
     Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
     act(() => {
@@ -446,13 +611,14 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
     act(() => pointer(header, 'pointermove', 300, 300));
     expect(dialog.style.left).toBe('60px');
     // the header carries the trial `cursor: move` handle styling
-    expect(one).toMatch(/\.gc-designer-dialog:not\(\.gc-dialog-sheet\) > \.gc-dialog-header \{ cursor: move; user-select: none; touch-action: none; \}/);
+    expect(one).toMatch(/\.gc-dialog-drag-handle \{ cursor: move; user-select: none; touch-action: none; \}/);
   });
 
   it('the drag clamps the dialog fully inside the viewport at a 10px margin (trial edges 10,10 / vw-10, vh-10)', () => {
     mount(dragDesigner());
-    const dialog = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
+    const header = title.querySelector<HTMLElement>('.gc-dialog-drag-handle')!;
     Object.defineProperty(dialog, 'offsetWidth', { value: 200, configurable: true });
     Object.defineProperty(dialog, 'offsetHeight', { value: 150, configurable: true });
     act(() => {
@@ -466,8 +632,8 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
 
   it('sheet-chrome dialogs never drag', () => {
     mount(dragDesigner('sheet'));
-    const dialog = host.querySelector<HTMLElement>('.gc-dialog-sheet')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const header = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
     act(() => {
       pointer(header, 'pointerdown', 100, 100);
       pointer(header, 'pointermove', 200, 200);
@@ -476,8 +642,8 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
   });
   it('pointerdown on the close button does not start a drag', () => {
     mount(dragDesigner());
-    const normal = host.querySelector<HTMLElement>('.gc-designer-dialog')!;
-    const close = normal.querySelector<HTMLElement>('.gc-dialog-close')!;
+    const normal = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const close = normal.querySelector<HTMLElement>('button[aria-label="Close"]')!;
     act(() => {
       pointer(close, 'pointerdown', 100, 100);
       pointer(close, 'pointermove', 200, 200);

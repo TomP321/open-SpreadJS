@@ -3,6 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
     "@mescius/spread-sheets": "file:{{TARBALLS}}/opensheets-spread-sheets-{{VERSION}}.tgz",
     "@mescius/spread-sheets-react": "file:{{TARBALLS}}/opensheets-spread-sheets-react-{{VERSION}}.tgz",
     "react": "^18.3.1",
