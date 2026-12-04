@@ -51,41 +51,17 @@
 /* Ribbon ----------------------------------------------------------------- */
 .gc-designer-ribbon { flex: 0 0 auto; padding: 3px 8px; display: flex; flex-direction: column; }
 .gc-designer-ribbon-tabs { display: flex; flex-direction: column; position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; width: 100%; max-width: 100%; }
-.gc-designer-ribbon-tab-top-container { display: flex; flex-direction: row; height: 36px; flex: 0 0 36px; align-items: flex-start !important; }
-.gc-designer-fileMenuButton {
-  display: flex; align-items: normal; height: 24px; box-sizing: content-box; padding: 6px 12px; border-radius: 4px;
-  font-size: 14px; line-height: normal; cursor: default; flex: 0 0 auto; position: relative; user-select: none;
-}
-.gc-designer-fileMenuButton:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-ribbon-tabs-nav-container { flex: 1 1 auto; min-width: 0; display: block; }
 .gc-designer-ribbon-scrollbar-container { display: flex; position: relative; width: 100%; height: 100%; }
-.gc-designer-ribbon-tabs-nav { display: flex; flex-direction: row; }
-.gc-designer-ribbon-tab-nav-text {
-  display: block; padding: 6px 12px; height: 34px; line-height: normal; font-size: 14px;
-  position: relative; white-space: nowrap; cursor: default; user-select: none; border-radius: 4px 4px 0 0;
-}
-.gc-designer-ribbon-tab-nav-text .sd-text-content { position: absolute; left: 12px; top: 6px; font-weight: 400; }
-.gc-designer-ribbon-tab-nav-text.selected .sd-text-content { font-weight: 600; }
-.gc-designer-ribbon-tab-nav-text.selected::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; background: var(--sjs-color-brand-background); }
-.gc-designer-ribbon-tab-nav-text .sd-text-placeholer { display: block; visibility: hidden; font-weight: 600; }
-.gc-designer-ribbon-tab-nav-text:hover { background: var(--sjs-color-background-hover); }
 
 .gc-designer-ribbon-tabs-content {
   height: 100px; flex: 0 0 100px; margin-top: 0; display: flex; flex-direction: row; align-items: center;
-  background: var(--sjs-color-background); border-radius: 8px; box-shadow: var(--sjs-shadow-4);
   position: relative; min-width: 0; width: 100%; max-width: 100%;
 }
 .gc-designer-ribbon-tabs-content > .gc-designer-ribbon-scrollbar-container { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .gc-designer-ribbon-group-container { display: flex; flex-direction: row; height: 100px; flex: 0 0 auto; }
 .gc-designer-ribbon-group-container-inner { display: flex; flex-direction: row; height: 100px; flex: 0 0 auto; }
 .gc-designer-ribbon-tab { display: flex; flex-direction: row; height: 100px; min-width: 0; }
-.gc-designer-ribbon-tab-collapsed-button {
-  position: absolute; right: 5px; bottom: 2px; width: 15px; height: 15px; cursor: default;
-  display: flex; align-items: center; justify-content: center;
-}
-.gc-designer-ribbon-tab-collapsed-button:hover { background: var(--sjs-color-background-hover); border-radius: 3px; }
-.gc-designer-collapse-chevron { width: 7px; height: 7px; border-right: 1.5px solid #666; border-bottom: 1.5px solid #666; transform: rotate(225deg); margin-top: -4px; }
-.gc-designer-ribbon-collapsed .gc-designer-collapse-chevron { transform: rotate(45deg); margin-top: 4px; }
+.gc-designer-ribbon-tab-collapsed-button { position: absolute; right: 5px; bottom: 2px; }
 
 .gc-designer-ribbon-group {
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
@@ -95,7 +71,7 @@
 .gc-designer-ribbon-group-content { display: flex; flex-direction: row; align-items: center; height: 85px; margin: 0 0 2px; flex: 1 1 auto; }
 .gc-designer-ribbon-group-content > .gc-designer-component-container { height: 90%; align-items: flex-start; flex: 0 0 auto; }
 .gc-designer-ribbon-group-title {
-  font-size: 10px; line-height: normal; height: 11px; padding: 0 5px; white-space: nowrap; color: var(--sjs-color-foreground);
+  max-width: 100%; padding: 0 5px; white-space: nowrap;
 }
 .gc-designer-ribbon-group-indicator { position: absolute; right: 3px; bottom: 2px; }
 
@@ -491,7 +467,6 @@
 
 /* Dark theme ------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] { --sjs-color-foreground: #f3f3f3; --sjs-color-background: #1f1f1f; --sjs-color-background-hover: #333; --sjs-color-background-selected: #444; --sjs-color-background-2: #2b2b2b; --sjs-color-stroke: #555; }
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content { background: #252526; }
 
 /* Combo dropdown menus */
 .gc-designer-combo-icon-item { height: 30px !important; min-height: 30px !important; padding: 0 !important; margin-bottom: 2px; }
@@ -522,12 +497,11 @@
 /* M6b: big plain buttons, labels and spinners */
 /* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
  * Verdana); matching it keeps centered caption ink at the same x on both sides. */
-.gc-designer-ribbon .gc-designer-ribbon-text, .gc-designer-ribbon-group-title { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
+.gc-designer-ribbon .gc-designer-ribbon-text { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
 
 
 /* Group dropdown */
 .gc-designer-group-dropdown { min-width: 220px; max-width: 780px; padding: 6px; }
-.gc-designer-group-dropdown-title { font-size: 12px; font-weight: 600; padding: 2px 6px 6px; color: #333; }
 .gc-designer-group-dropdown-content { align-items: flex-start; gap: 4px; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { height: 74px; }
 .gc-designer-group-dropdown .gc-designer-ribbon-group-content { height: auto; }
@@ -686,7 +660,7 @@
 /* TASK 60 item 4: the trial's group caption sits CENTRED under the flyout and is one point
    smaller than the ribbon labels (measured: "Styles" box 37x11, "Editing" 41x11, "Cells" 32x11
    at x=951/980/908 - each centred in its 378/219/176px flyout, 2px below the content row). */
-.gc-designer-group-dropdown-title { height: 14px; line-height: 14px; margin-top: 3px; font-size: 11px; font-weight: 400; text-align: center; color: #333; padding: 0 2px; }
+.gc-designer-group-dropdown-title { text-align: center; padding: 0 2px; }
 
 /* M6b popup exact widths (superseded by the TASK 60 item 4 rules below) */
 .gc-designer-group-dropdown { padding: 2px 8px 0; }
@@ -716,7 +690,6 @@
 .gc-designer-group-dropdown { padding: 1px 4px 0; }
 .gc-designer-group-dropdown-content { padding: 1px 0; }
 .gc-designer-group-dropdown .gc-designer-component-container-vertical { width: 75px; padding: 0; height: auto; justify-content: flex-start; gap: 2px; }
-.gc-designer-group-dropdown-title { height: 19px; line-height: 19px; margin-top: 0; }
 
 /* ---------------------------------------------------------------------------
  * Format Cells custom shell — geometry transcribed from the v19 trial.
@@ -1023,16 +996,6 @@
  * transform differ from the trial (matrix vs none). Removed. */
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { border-color: #d1d1d1; }
 
-/* Tab overflow stays inside the ribbon host; arrows scroll only the tab rail. */
-.gc-designer-ribbon-tabs-nav-container { height: 36px; }
-.gc-designer-ribbon-tabs-nav-container > .gc-designer-ribbon-scrollbar-container { height: 34px; overflow: clip visible; }
-.gc-designer-ribbon-tabs-nav { min-width: 100%; flex: 0 0 auto; }
-.gc-designer-ribbon-scrollbar-arrow-r, .gc-designer-ribbon-scrollbar-arrow-l { position: absolute; top: 0; width: 16px; height: 36px; border: 1px solid #d1d1d1; padding: 0; background: #fff; box-shadow: 0 0 2px #0000001f, 0 2px 4px #00000024; z-index: 1; }
-.gc-designer-ribbon-scrollbar-arrow-r { right: 0; }
-.gc-designer-ribbon-scrollbar-arrow-l { left: 0; }
-.gc-designer-ribbon-scrollbar-arrow-r::after, .gc-designer-ribbon-scrollbar-arrow-l::after { content: ''; position: absolute; top: 12px; left: 5px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.gc-designer-ribbon-scrollbar-arrow-r::after { border-left: 5px solid #666; }
-.gc-designer-ribbon-scrollbar-arrow-l::after { border-right: 5px solid #666; }
 .gcd-ribbon-group .gc-designer-ribbon-text { display: block; overflow: visible; padding: 2px 4px; line-height: normal; max-width: none; flex-shrink: 0; box-sizing: content-box; }
 .gcd-ribbon-group .dropdown-btn { flex: 0 0 auto; }
 [data-command="ribbon.group"] .ribbon-split-btn, [data-command="ribbon.ungroup"] .ribbon-split-btn { gap: 3px; padding-right: 0; }
@@ -1065,8 +1028,6 @@
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group-container-inner { transform: none; }
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group { transform: translateZ(0); }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-header { background: #fff; border-radius: 8px 8px 0 0; }
-/* The narrow tab scroller composites disabled Review controls separately. */
-.gc-designer-ribbon[data-active-tab="review"][data-tab-overflow="false"] .gc-designer-ribbon-button-disable { transform: none; }
 /* Data Validation: four observed tabs and persistent validation/message state. */
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 598px; height: 526.7px; min-height: 526.7px; /* TASK 148: trial frame measures 598 x 526.7. */ margin-top: 96px; border-radius: 8px; }
 .gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-header { height: 40px; flex-basis: 40px; background: #fff; border-radius: 8px 8px 0 0; }
@@ -2353,12 +2314,7 @@
 }
 
 /* Shell ------------------------------------------------------------------ */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content { background: var(--sjs-color-background); }
-.gc-designer-container[data-theme="dark"] .gc-designer-fileMenuButton:hover { background: var(--sjs-color-background-selected); }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-group { border-right-color: var(--sjs-color-stroke); }
-/* Tab hover on the #141414 band: the trial paints nothing there (row scans: hovered tab pixels stay
- * #141414; in light its hover fill #f5f5f5 equals the host band so it is invisible in both themes). */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tab-nav-text:hover { background: transparent; }
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
@@ -2366,7 +2322,6 @@
 
 /* Ribbon menu captions ----------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
-.gc-designer-container[data-theme="dark"] .gc-designer-group-dropdown-title { color: var(--sjs-color-foreground); }
 
 /* Color-picker and gallery labels ------------------------------------------ */
 
@@ -2835,8 +2790,6 @@
  * getComputedStyle().cursor on `?side=official&platform=win` vs `?side=ours`.
  * Disabled controls keep the arrow (`.gc-designer-ribbon-button-disable`, and the
  * disabled list/color-picker variants), matching the trial. */
-.gc-designer-fileMenuButton,
-.gc-designer-ribbon-tab-nav-text,
 .gc-designer-ribbon-button,
 .gc-designer-ribbon-button-icon,
 .gc-designer-ribbon-icon,
@@ -2847,9 +2800,7 @@
 .gc-designer-ribbon-list.gc-designer-ribbon-list-horizontal,
 .gc-designer-ribbon-check-box,
 .gc-designer-ribbon-group-indicator,
-.gc-designer-ribbon-tab-collapsed-button,
-.gc-designer-fontsize-arrow,
-.sd-text-content {
+.gc-designer-fontsize-arrow {
   cursor: pointer;
 }
 /* the Font Family combo arrow and the name-box dropdown stay the arrow on the trial (measured) */

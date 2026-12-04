@@ -19,7 +19,7 @@ import {
   useRibbonWidth,
 } from "../app-helpers.ts";
 import { ribbonGroupLabelResources } from "./label-resources.ts";
-import { Button, Tooltip, theme } from "antd";
+import { Button, Tooltip, Typography, theme } from "antd";
 import { DropdownControl } from "./dropdown-controls/DropdownControl.tsx";
 import { CollapsedGroupTrigger } from "./dropdown-controls/CollapsedGroupTrigger.tsx";
 import { ShapeStylesMoreSpinner } from "./dropdown-controls/ShapeStylesMoreSpinner.tsx";
@@ -154,7 +154,7 @@ export function ClassicGroup({
           ))}
         </div>
       </div>
-      <div className="gc-designer-ribbon-group-title">{label}</div>
+      <Typography.Text className="gc-designer-ribbon-group-title" ellipsis={{ tooltip: label }}>{label}</Typography.Text>
       {/* TASK 94: the trial's indicator buttons keep the raw machine name as aria-label
        * ("indicatorFonts" in every language), matching what dialog-launcher automation sees. */}
       {group.indicator && (
@@ -291,9 +291,9 @@ export function ConfigNode({
   if (commandName === "shapeStylesMore") return <ShapeStylesMoreSpinner />;
   if (node.command && typeof node.command === "object") {
     return (
-      <div className="gc-designer-ribbon-menu-group-title">
+      <Typography.Text strong>
         {resource(d, node.command.title ?? node.command.commandName ?? "")}
-      </div>
+      </Typography.Text>
     );
   }
   if (node.children || node.commands) {

@@ -2,6 +2,8 @@
  * combo/list dropdowns, the group overflow menus, the Editing menu, function
  * galleries, the shape Size menu, the color menus, the Table and Cell Styles
  * galleries and the theme galleries. */
+import { Flex, Typography } from "antd";
+import { RibbonPopupSurface } from "./shell/RibbonPopupSurface.tsx";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useDesigner, useDesignerVersion } from "../store.ts";
 import type { DesignerApi as Designer, RibbonMenuState } from "../designer-api.ts";
@@ -192,14 +194,14 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
   // history list built from the workbook's undo manager (rows 92x28 at the leaf's left).
   if (menu.command === "undoList" || menu.command === "redoList")
     return (
-      <div
-        ref={hostRef}
+      <RibbonPopupSurface
+        hostRef={hostRef}
         className="gc-designer-ribbon-dropdown gc-designer-ribbon-menu-host"
         style={{ position: "absolute", left, top, zIndex: 10000, width: "max-content",
           maxWidth: hostRect.width > 12 ? hostRect.width - 12 : undefined }}
       >
         <HistoryListMenu menu={menu} />
-      </div>
+      </RibbonPopupSurface>
     );
   const maxWidth = command?.dropdownMaxWidth ?? 500;
   const isChartGallery = isChartPreviewGallery(menu.command)
@@ -286,9 +288,9 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
                   ? command.comboWidth + 3.36
                   : narrowWidths[menu.command]);
   return (
-    <div
-      ref={hostRef}
-      className={`gc-designer-root en gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${menu.command === "margins" ? " gc-designer-ribbon-margins" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
+    <RibbonPopupSurface
+      hostRef={hostRef}
+      className={`gc-designer-ribbon-dropdown${isCombo ? " sd-combo-dropdown" : ""}${isGroupMenu ? " gc-designer-group-menu" : ""}${menu.command === "conditionFormat" ? " gc-designer-condition-menu" : ""}${menu.command === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${menu.command === "margins" ? " gc-designer-ribbon-margins" : ""}${isChartPreviewGallery(menu.command) ? " gc-designer-large-icon" : ""} gc-designer-dropdown-slide-in`}
       // TASK 113: the trial clamps the Format Table gallery to the space left under the
       // ribbon (see `galleryMaxHeightFor`) and scrolls inside when clamped. The fixed 512 px
       // cap from TASK 111 was a regression against the 0.5 % gate at 800 px height.
@@ -382,7 +384,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
           textOnly={TEXT_ONLY_ICONS_MENUS.has(menu.command)}
         />
       )}
-    </div>
+    </RibbonPopupSurface>
   );
 }
 
@@ -411,7 +413,7 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
   };
   const layout = groupItems(group);
   return (
-    <div
+    <Flex vertical
       className="gc-designer-group-dropdown"
       role="menu"
       aria-label={groupLabel(group.label ?? group.buttonGroupName ?? "")}
@@ -426,10 +428,10 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
           ))}
         </div>
       </GroupFlyoutContext.Provider>
-      <div className="gc-designer-group-dropdown-title">
+      <Typography.Text className="gc-designer-group-dropdown-title">
         {groupLabel(group.label ?? group.buttonGroupName ?? "")}
-      </div>
-    </div>
+      </Typography.Text>
+    </Flex>
   );
 }
 

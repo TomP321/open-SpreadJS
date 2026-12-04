@@ -95,3 +95,8 @@
 ## STD-04, tranche 21 — Named Cell Templates
 
 - Nuovo `test/ribbon-named-templates-antd.test.ts`: quattro prove montate verificano tutte le 21 card nei tre gruppi in ordine, nomi accessibili, identificatori canonici, esempi delle preview, risorse localizzate senza cambiare i valori, tab stop e focus, comportamento informativo senza dispatch, Escape e chiusura esterna, clamp e scroll entro l'host. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 22 — shell ribbon e popup
+
+- `test/task133-cursor-parity.test.ts` — «ribbon tabs, the File button and interactive controls use the hand cursor»: prima pin CSS `.gc-designer-fileMenuButton`, `.gc-designer-ribbon-tab-nav-text`, `.gc-designer-ribbon-tab-collapsed-button`, `.sd-text-content` con `cursor: pointer`. Dopo: solo questi quattro pin puramente CSS rimossi (B5.2); i controlli sostituiti verificati montati in `ribbon-shell-antd.test.ts` per ruolo/nome/stato, click e tastiera. Tutti gli altri pin di task133 e i due test sui cursori non interessati restano intatti.
+- Nuovo `test/ribbon-shell-antd.test.ts`: sei prove montate su schede nominate, File con id, commutazione comandi della scheda, collasso/riapertura anche dalla scheda selezionata, dismiss su File e Collapse, visibilità dei tab pivot senza autoattivazione (selezione manuale e fallback Home), stack parent/child, pressione dentro e Escape, token del ConfigProvider, modalità Toolbar e Invio da tastiera.

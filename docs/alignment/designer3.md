@@ -3,7 +3,7 @@
 Base `35668f0`, ramo `align/designer3`, working tree iniziale pulito.
 Decisione supervisore 2026-12-04 05:15: solo UI non dialogo (inclusi dialoghi pivot), B5 e risposte 5–7. Baseline ereditata da designer tranche 27: 131 file / 1121 test.
 
-## STD-04 [~]
+## STD-04 [x]
 
 ### Tranche 1 — dock, Selection Pane e Threaded Comments [x] (2026-12-04)
 
@@ -240,9 +240,20 @@ Migrare tutte le 21 card delle tre sezioni Named Cell Templates a Button, Toolti
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4038, ribbon/menus.tsx 572, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: shell del ribbon e dei popup.
 
-## Resta da fare
+### Tranche 22 — shell ribbon e popup [x] (2026-12-04)
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; Shape Size, Shape Styles More e Page Setup completati; Table/Cell Styles, Conditional Formatting e Named Cell Templates completati; resta la shell)
+Migrare rail delle schede, apertura File, collasso, caption e superficie dei popup a Tabs, Button, Flex e Typography Ant Design, con token del consumer; usare l'overflow nativo di Tabs (menu accessibile al posto delle frecce CSS della rail). Conservare identità e risorse delle schede, attivazione contestuale, apertura della scheda anche da collapsed, Classic/Toolbar, breakpoint dei gruppi, anchor, stack parent/child e dismiss. Il contenitore ribbon e il posizionamento dei popup misti restano strutturali (B5); non modificare le regole condivise con i dialoghi. Baseline 149 file / 1245 test; i tre CSS pubblicabili sono già rigenerati all'avvio, da riportare alla baseline dopo verifica. Nessun cambio API/config. Adeguare solo i pin CSS di task133 per i controlli sostituiti, con prove montate e ledger.
+
+**Esito:** shell ribbon migrata a Tabs (schede e overflow nativo), Button e Tooltip (File e collasso), Flex e Typography (superfici dei popup e caption); tema ereditato dal consumer. Conservati id, risorse, attivazione contestuale, riapertura dalla scheda selezionata, Classic/Toolbar, breakpoint, layout dei gruppi, anchor, stack parent/child e dismiss. L'overflow nativo sostituisce le frecce CSS della rail, con navigazione accessibile. Il contenitore ribbon e i painter restano nelle eccezioni B5. `ribbon.tsx` da 152 a 46 righe e quattro moduli interni da 17–43 righe; rimosse 49 righe nette di CSS specifico, preservate le regole condivise con i dialoghi. Nessun cambio API/config.
+
+- Verifiche mirate: 4 file / 20 test passati su 22; le due nuove prove usavano un'attivazione automatica non prevista per i tab pivot e un nome testuale che includeva la regione aria-live di Tabs dopo Invio. Corrette le sole aspettative della nuova fixture (pivot mostra le schede senza autoattivazione, scelta manuale e fallback; nome del tab escludendo l'annuncio aria-live); retry mirato iniziale 5/6, poi suite completa 150 file / 1251 test passati (prima 149 / 1245, +6). Task133 adeguato solo nei pin CSS puri dei controlli sostituiti, vedi ledger.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (122,40 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 3989, ribbon/menus.tsx 574, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161. Divisione ulteriore e standard di tema, hook e stile assegnati a item successivi dal supervisore.
+- STD-04 concluso per l'intero perimetro designer3 (22 tranche). Ricerca sui sorgenti delle aree assegnate: nessun controllo nativo button/input/select/textarea non migrato; restano il contenitore ribbon, la formula bar con editor inline, le gallery/preview dipinte e il bridge del pannello pivot come eccezioni B5.
+
+## Stato delle aree
+
+- [x] Ribbon (tutte le famiglie di controlli, gallery e shell)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu
@@ -255,3 +266,5 @@ Migrare tutte le 21 card delle tre sezioni Named Cell Templates a Button, Toolti
 ## Richieste al supervisore
 
 - STD-04: rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
+
+STATO: TRACCIA COMPLETATA
