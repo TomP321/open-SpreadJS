@@ -13,13 +13,15 @@ interface DialogComboProps {
   fieldTabIndex?: number;
   style?: CSSProperties;
   swatchStyle?: CSSProperties;
+  displayText?: string;
+  initialHighlight?: number;
 }
 
 /** Ant Design popup and buttons with the dialog's non-editable combo keyboard
  * contract. Select itself commits on Tab and wraps arrows; the binding commits
  * only on explicit selection, independently of the highlighted option. */
 export const DialogCombo: FC<DialogComboProps> = ({
-  value, options, onChange, ariaLabel, className, disabled, fieldTabIndex, style, swatchStyle,
+  value, options, onChange, ariaLabel, className, disabled, fieldTabIndex, style, swatchStyle, displayText, initialHighlight,
 }) => {
   const id = useId();
   const field = useRef<ComponentRef<typeof Button>>(null);
@@ -28,7 +30,7 @@ export const DialogCombo: FC<DialogComboProps> = ({
   const selectedIndex = options.findIndex((option) => String(option.value) === String(value ?? ''));
   const expanded = open && !disabled;
   const handleOpenChange = (next: boolean): void => {
-    if (next) setActiveIndex(Math.max(0, selectedIndex));
+    if (next) setActiveIndex(initialHighlight ?? Math.max(0, selectedIndex));
     setOpen(next);
   };
   const handlePick = (index: number): void => {
@@ -89,7 +91,7 @@ export const DialogCombo: FC<DialogComboProps> = ({
           tabIndex={fieldTabIndex ?? (disabled ? -1 : 0)} disabled={disabled}
           style={{ flex: 1, minWidth: 0, justifyContent: 'start' }}>
           {swatchStyle ? <Flex flex={1} style={{ ...swatchStyle, alignSelf: 'stretch' }} />
-            : <Typography.Text ellipsis disabled={disabled}>{options[selectedIndex]?.text ?? ''}</Typography.Text>}
+            : <Typography.Text ellipsis disabled={disabled}>{displayText ?? options[selectedIndex]?.text ?? ''}</Typography.Text>}
         </Button>
         <Button size="small" aria-label={ariaLabel} tabIndex={-1} disabled={disabled}
           onMouseDown={(event) => event.preventDefault()} onClick={() => field.current?.focus()}>

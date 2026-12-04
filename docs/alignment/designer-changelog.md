@@ -323,3 +323,11 @@
   Restano `List` / `TabControl`, gli stessi item e binding, selezione multipla
   con modificatori, navigazione da tastiera e tab senza Tab stop; nessuna
   migrazione del codice consumer.
+
+- **Changed (STD-04):** Name Manager adotta Button, DialogCombo e Table
+  Ant Design. Prima: toolbar, filtro e tabella con markup e skin custom;
+  dopo: controlli tematizzabili, filtro con sette scelte, intestazioni
+  ordinabili e selezione delle righe. Restano il template
+  `nameManagerDialogTemplate`, i binding `filter`, `sort`, `selected`,
+  i valori live del workbook, la tastiera e il ritorno al medesimo dialogo
+  dopo New/Edit/Delete. Nessuna migrazione del codice consumer.

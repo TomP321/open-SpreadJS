@@ -265,7 +265,6 @@ describe('dialog toolbar buttons: transparent, trial metrics, focus on open', ()
     const r = ruleFor('.gc-designer-dialog .gc-image-button');
     expect(r).toContain('background: var(--sjs-color-background)');
     expect(one).toContain('.gc-designer-dialog .gc-image-button:focus, .gc-designer-dialog .gc-image-button:focus-visible { outline: none; }');
-    expect(one).toContain('.gc-name-toolbar > button, .gc-name-toolbar > [role=button] { background: transparent; }');
     expect(r).toContain('border-color: var(--sjs-color-stroke)');
     expect(r).toContain('padding: 0');
     expect(one).toContain('.gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }');
@@ -481,18 +480,18 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(buttons[2]!.style.display).toBe('');
     expect(buttons[0]!.getAttribute('aria-hidden')).toBe('true');
   });
-  it('Name Manager toolbar buttons are div[role=button] with the caption as aria-label (trial firstActive)', () => {
+  it('Name Manager toolbar buttons have accessible names, disabled state and initial focus', () => {
     const designer = fakeDesigner({ templateName: 'nameManagerDialogTemplate', title: 'N', content: [{ type: 'NameManager' }] }, { names: [] }, 'nameManagerDialogTemplate');
     designer.gc = {};
     designer.getWorkbook = () => ({ getDefinedNameInfo: () => undefined, getActiveSheet: () => ({ name: 'Sheet1' }) });
     designer.showNewName = vi.fn();
     designer.confirmDeleteName = vi.fn();
     mount(designer);
-    const newBtn = host.querySelector('.gc-name-toolbar [role=button]') as HTMLElement;
-    expect(newBtn.tagName).toBe('DIV');
+    const newBtn = host.querySelector<HTMLButtonElement>('button[aria-label="New..."]')!;
     expect(newBtn.getAttribute('aria-label')).toBe('New...');
     expect(newBtn.tabIndex).toBe(0);
-    expect((host.querySelector('.gc-name-toolbar [role=button]:nth-child(2)') as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Edit..."]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Edit..."]')!.disabled).toBe(true);
     // the trial focuses "New..." on open
     expect(document.activeElement).toBe(newBtn);
   });
@@ -510,7 +509,6 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Refer to:"]')!.value).toBe('=A1');
     expect(host.querySelector<HTMLButtonElement>('button[aria-label="Refer to:"]')!.tabIndex).toBe(-1);
     expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
-    expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
     act(() => roots.splice(0).forEach((root) => root.unmount()));
     const special = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'constants' });
     mount(special);
@@ -610,14 +608,19 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(one).toMatch(/\.gc-goto-filters \{ margin-top: 6px; margin-bottom: 3\.9px; \}/);
   });
 
-  it('the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes)', () => {
-    const r = ruleFor('.gc-name-filter-editor');
-    expect(r).toContain('position: fixed');
-    expect(r).toContain('left: 0');
-    expect(r).toContain('top: 0');
-    expect(r).toContain('width: 166px; height: 36px');
-    expect(r).toContain('color: #000'); // the trial computes black text/outline even in dark
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-name-filter-editor { color: #000; }');
+  it('the Name Manager filter exposes a named combo and seven visible options', () => {
+    const designer = fakeDesigner({ title: 'N', content: [{ type: 'NameManager' }] }, { names: [] }, 'nameManagerDialogTemplate');
+    mount(designer);
+    const combo = host.querySelector<HTMLElement>('[role=combobox][aria-label="Filter with:"]')!;
+    expect(combo.textContent).toBe('Filter');
+    act(() => combo.click());
+    const popup = document.getElementById(combo.getAttribute('aria-controls')!)!;
+    expect(popup.getAttribute('role')).toBe('listbox');
+    expect(popup.getAttribute('aria-label')).toBe('Filter with:');
+    expect([...popup.querySelectorAll('[role=option]')].map((option) => option.textContent)).toEqual([
+      'Clear Filter', 'Name Scoped to Workbook', 'Name Scoped to Worksheet',
+      'Name With Errors', 'Name Without Errors', 'Defined Names', 'Table Names',
+    ]);
   });
 
   it('Format Cells category options carry the visible caption as aria-label (trial firstActive aria "General")', async () => {    const { FormatDialogContent } = await import('../lib/dialogs/FormatDialog.tsx');

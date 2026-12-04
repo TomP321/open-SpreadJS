@@ -316,3 +316,17 @@ Nuovo `test/template-list-controls.test.ts`: quattro prove DOM su List tipizzato
 Go To (nomi, freccia, focus, riferimento e nessun submit) e Unhide (Shift/Ctrl,
 Home/End, cursore, Space e multi-selezione). Nessuna modifica a test di
 comportamento preesistenti, soglie, setup o gate.
+
+### STD-04 — tranche 39 (famiglia Name Manager)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — CSS: no background/padding of its own, svg margin 5 + caption padding 3, 5px row gap, measured widths | Pin CSS del background trasparente della toolbar Name Manager | Rimossa solo quella asserzione; tutte le altre regole verificate intatte. | B5.2: il background dei Button deriva da Ant Design. |
+| `test/task148-dialog-frame.test.ts` — Name Manager toolbar buttons are div[role=button] with the caption as aria-label (trial firstActive) | Tag DIV con role=button, aria-label New..., tabIndex 0, Edit aria-disabled, focus iniziale | Button nativo individuato per nome accessibile, stesse asserzioni su aria-label, tabIndex, aria-disabled e focus; aggiunto disabled effettivo di Edit. | B5.2: cambio del tag e del percorso DOM, comportamento intatto. |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Pin CSS cursor:pointer della freccia del filtro | Rimossa la sola asserzione CSS del controllo migrato, tutte le altre asserzioni invariate. | B5.2: il filtro usa Button della combo Ant Design. |
+| `test/task148-dialog-frame.test.ts` — the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes) | Posizione, dimensione e colore CSS del textarea nascosto | Combo non-editabile con nome accessibile Filter with:, placeholder Filter, popup listbox con stesso nome e tutte le sette opzioni nell'ordine originale. | B5.2: il nuovo filtro non ha bisogno dell'editor invisibile. |
+
+Nuovo `test/name-manager-controls.test.ts`: due prove DOM sul DialogHost con workbook reale.
+- Colonne Value, ordinamento crescente/decrescente e binding sort, frecce e selezione, focus iniziale, Enter per New/Edit, click Edit/Delete e mancata chiusura del dialogo.
+- Filtro con placeholder, Escape senza commit, scelta tastiera Workbook/Clear, aggiornamento delle righe dopo modifica dei nomi live.
+Il primo mirato ha evidenziato che il sorter integrato di Table imposta aria-label=Name (invece di Name sort) e tabindex=0; sostituito con l'hook pubblico onHeaderCell e controlli Ant Design per mantenere l'ordine di Tab e il nome accessibile, non adattata l'asserzione. Retry nuovo file 2/2. Nessun cambio di test workbook, API, gate, soglie o setup.

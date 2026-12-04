@@ -27,7 +27,7 @@ import { BuiltInFileIconsEditor, TabStyleEditor } from './IconStyleEditors.tsx';
 import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumnsWizard, ValidationHighlightBody } from './DataDialogs.tsx';
 import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTableOptionsBody, PivotGroupingBody, ValueFieldSettingsBody, CalculatedFieldBody, CalculatedItemBody, ReportFilterPagesBody, SolveOrderBody } from '../pivot-dialogs.tsx';
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
-import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
+import { NameManager } from './NameManager.tsx';
 import { CustomRadioGroup } from './custom-widgets.tsx';
 import { DialogOptionList } from './DialogOptionList.tsx';
 import { FormatTabStrip } from './FormatTabStrip.tsx';
@@ -176,7 +176,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const onDialogKeyDown = (event: React.KeyboardEvent): void => {
     const target = event.target as HTMLElement;
     if (!target.matches('[role=option], [role=radio]')) return;
-    if (target.closest('.gc-custom-select, .gc-name-filter-select, [data-dialog-combo-options]')) return;
+    if (target.closest('.gc-custom-select, [data-dialog-combo-options]')) return;
     const role = target.getAttribute('role');
     const siblings = target.parentElement ? Array.from(target.parentElement.children).filter((sibling) => sibling.getAttribute('role') === role) : [];
     const at = siblings.indexOf(target);
@@ -604,112 +604,6 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
       setCursor(index);
     }} />;
 
-}
-
-function NameManager({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
-  // TASK 159 (live both-sides probe `.probe/t159/w11-dialogstack.json`): the trial returns to the
-  // SAME Name Manager after a New/Edit dialog closes (the parked dialog is restored) and its grid
-  // reflects the workbook live. We used to re-show the template with a fresh snapshot, which under
-  // TASK 148's dialog parking stacked a second Name Manager — so read the entries every render and
-  // fall back to the snapshot only when there is no workbook (unit-test harnesses).
-  let entries = (data.names ?? []) as DefinedNameEntry[];
-  try { const wb = designer.getWorkbook?.(); if (wb) entries = definedNames(wb); } catch { /* harness */ }
-  const filter = String(data.filter ?? '');
-  const sort = data.sort as { key: string; direction: number } | undefined;
-  const valueOf = (entry: DefinedNameEntry): string => definedNameValue(designer.gc, designer.getWorkbook(), entry);
-  const columns: { key: keyof DefinedNameEntry & string; label: string; text: (entry: DefinedNameEntry) => string }[] = [
-    { key: 'name', label: dh(designer, 'name', 'Name'), text: (entry) => entry.name },
-    { key: 'value', label: dh(designer, 'value', 'Value'), text: valueOf },
-    { key: 'refersTo', label: dh(designer, 'refersTo', 'Refers To'), text: (entry) => entry.refersTo },
-    { key: 'scope', label: dh(designer, 'scope', 'Scope'), text: (entry) => entry.scope },
-    { key: 'comment', label: dh(designer, 'comment', 'Comment'), text: (entry) => entry.comment },
-  ];
-  let visible = entries.filter((entry) => matchNameFilter(entry, filter, valueOf(entry)));
-  if (sort) {
-    const column = columns.find((candidate) => candidate.key === sort.key);
-    if (column) visible = [...visible].sort((a, b) => column.text(a).localeCompare(column.text(b)) * (sort.direction || 1));
-  }
-  const selected = visible.find((entry) => entry.id === data.selected) ?? visible[0];
-  const [filterOpen, setFilterOpen] = useState(false);
-  // TASK 121: keyboard model for the filter combo (arrows move the highlight, Enter picks,
-  // Escape closes just the popup). TASK 149 (enum/name-manager combo "Filter with:" probe): the
-  // trial's popup is exactly the 7 filters starting with "Clear Filter" — the closed field shows
-  // the "Filter" placeholder text, the popup does NOT list it as a row.
-  const filterEntries: [string, string][] = [...(nameFilters as [string, string][])];
-  const [filterHl, setFilterHl] = useState(0);
-  const filterLabel = nameFilterLabel(filter);
-  return <div className="gc-name-manager">
-    <div className="gc-name-toolbar">
-      {/* TASK 148 (real-event DOM probe on the trial): the toolbar buttons are `div[role=button]`
-       * (New... focusable and focused on open, aria-label = the caption; disabled ones grey via
-       * aria-disabled) — not <button> elements; the battery compares tag+role on initial focus. */}
-      <div role="button" tabIndex={0} className="gc-dialog-secondary" aria-label={dh(designer, 'nameNewBtn', 'New...')}
-        onClick={() => designer.showNewName()}
-        onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); designer.showNewName(); } }}>{dh(designer, 'nameNewBtn', "New...")}</div>
-      {/* TASK 146 (functions/nameManager.disabled Edit.../Delete): battery re-run confirms the
-       * trial DISABLES both buttons while no name exists (they grey through the same styling). */}
-      <div role="button" tabIndex={!selected || selected.readOnly ? -1 : 0} className="gc-dialog-secondary" aria-disabled={!selected || selected.readOnly || undefined} aria-label={dh(designer, 'nameEditBtn', 'Edit...')}
-        onClick={() => { if (!selected || selected.readOnly) return; designer.showNewName(selected.id); }}
-        onKeyDown={(event) => { if ((event.key === ' ' || event.key === 'Enter') && selected && !selected.readOnly) { event.preventDefault(); event.stopPropagation(); designer.showNewName(selected.id); } }}>{dh(designer, 'nameEditBtn', "Edit...")}</div>
-      <div role="button" tabIndex={!selected || selected.readOnly ? -1 : 0} className="gc-dialog-secondary" aria-disabled={!selected || selected.readOnly || undefined} aria-label={resolveText('${res.delete}', designer.resources) || 'Delete'}
-        onClick={() => { if (!selected || selected.readOnly) return; void designer.confirmDeleteName(selected.id); }}
-        onKeyDown={(event) => { if ((event.key === ' ' || event.key === 'Enter') && selected && !selected.readOnly) { event.preventDefault(); event.stopPropagation(); void designer.confirmDeleteName(selected.id); } }}>{resolveText('${res.delete}', designer.resources) || 'Delete'}</div>
-      <label>{dh(designer, 'filterWith', "Filter with:")}
-        <div className={`gc-name-filter-select${filterOpen ? ' open' : ''}`}>
-          <div className="gc-name-filter-field" role="combobox" aria-expanded={filterOpen} aria-haspopup="listbox" aria-label={dh(designer, 'filterWith', 'Filter with:')} tabIndex={0}
-            onClick={() => setFilterOpen((open) => !open)}
-            onKeyDown={(event) => {
-              // TASK 121: the combo's popup takes Enter/Escape/Space/arrows — Enter picks the
-              // highlighted filter, Escape closes only the popup (the dialog stays open).
-              if (filterOpen) {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault(); event.stopPropagation(); setFilterOpen(false);
-                  update('filter', filterEntries[filterHl]?.[0] ?? '');
-                }
-                else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFilterOpen(false); }
-                else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                  event.preventDefault(); event.stopPropagation();
-                  setFilterHl((at) => Math.max(0, Math.min(filterEntries.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1))));
-                }
-                else if (event.key === 'Home' || event.key === 'End') {
-                  event.preventDefault(); event.stopPropagation();
-                  setFilterHl(event.key === 'Home' ? 0 : filterEntries.length - 1);
-                }
-                return;
-              }
-              if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); setFilterOpen(true); setFilterHl(0); }
-            }}>
-            <span className="gc-name-filter-text">{filter ? dh(designer, `nameFilter${filter}`, filterLabel) : dh(designer, 'filter', 'Filter')}</span>
-            {/* TASK 146 (functions/nameManager ctrl "button|Filter with:"): the trial's combo has a
-             * separate dropdown button with the same accessible name. */}
-            <span className="gc-name-filter-arrow" role="button" aria-label={dh(designer, 'filterWith', 'Filter with:')}
-              onClick={(event) => { event.stopPropagation(); setFilterOpen((open) => !open); }}><i /></span>
-          </div>
-          {filterOpen && <div className="gc-name-filter-list" role="listbox" aria-label={dh(designer, 'filterWith', 'Filter with:')}>
-            {filterEntries.map(([value, label], index) => (
-              <div key={label} role="option" aria-selected={filter === value} className={`gc-dialog-list-item${filter === value ? ' selected' : ''}${index === filterHl ? ' active' : ''}`}
-                onMouseEnter={() => setFilterHl(index)}
-                onClick={() => { setFilterOpen(false); update('filter', value); }}>{dh(designer, value ? `nameFilter${value}` : 'filter', label)}</div>
-            ))}
-          </div>}
-        </div>
-      </label>
-      {/* TASK 146 (functions/nameManager ctrl "textarea"): the trial's filter combo keeps an
-       * off-screen search editor attached (visible only to the accessibility tree). */}
-      <textarea className="gc-name-filter-editor" aria-hidden="true" tabIndex={-1} value="" readOnly />
-    </div>
-    <div className="gc-name-list" role="listbox" aria-label={dh(designer, 'nameManager', 'Name Manager')}>
-      <table><thead style={entries.length ? undefined : { display: 'none' }}><tr>{columns.map((column) => {
-        const active = sort?.key === column.key;
-        return <th key={column.key} aria-label={`${column.label} sort`} onClick={() => update('sort', { key: column.key, direction: active && sort?.direction === 1 ? -1 : 1 })}>
-          <span>{column.label}</span><i className={`gc-name-sort${active ? (sort?.direction === -1 ? ' desc' : ' asc') : ''}`} aria-hidden="true" />
-        </th>;
-      })}</tr></thead><tbody>{visible.map((entry) => <tr key={entry.id} role="option" aria-selected={entry.id === selected?.id} tabIndex={0}
-        onClick={() => update('selected', entry.id)} onDoubleClick={() => designer.showNewName(entry.id)}
-        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); designer.showNewName(entry.id); } }}>
-        <td>{entry.name}</td><td>{valueOf(entry)}</td><td>{entry.refersTo}</td><td>{entry.scope}</td><td>{entry.comment}</td></tr>)}</tbody></table>
-    </div>
-  </div>;
 }
 
 interface ValidationCriteriaProps {

@@ -51,3 +51,6 @@
   usa Button/Flex Ant Design invece di Tabs (Tabs impone un Tab stop e
   selezione con frecce, incompatibili con il modello tastiera del template
   misurato in task121). Il pannello e i binding pubblici non cambiano.
+
+- STD-04, `lib/dialogs/useNameManagerTableColumns.tsx`: intestazioni Table ordinabili tramite `onHeaderCell` (non sorter integrato): il sorter di Ant Design aggiunge un Tab stop per colonna e sostituisce il nome accessibile, cambiando il modello di tastiera del dialogo. L'ordinamento, il nome e il binding restano quelli esistenti; la tabella è comunque Ant Design.
+- STD-04, `lib/dialogs/NameManager.tsx`: filtro non-editabile su DialogCombo (Button/Dropdown/Listy Ant Design), con placeholder e highlight iniziale separati dal valore selezionato, per non alterare il commit esplicito del filtro.
