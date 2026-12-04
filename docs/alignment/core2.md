@@ -128,6 +128,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 60 file >100 righe complessivi, 58 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
 
+- [x] Tranche 9 — rendering vettoriale di feature: `features/glyphs.ts` (742), `menu-icons.ts` (382), `shape-geometry.ts` (1431): 2.555 righe iniziali. Separare primitive, palette, selezione per famiglia e operatori di disegno, conservando entry point, firme, coordinate, ordine delle operazioni canvas e cache. Baseline tranche 8: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 3 entry point conservati, 70 moduli interni estratti (73 file sorgente; 2.885 righe finali, massimo 99 righe). Separati cache e primitive menu, clipboard e famiglie di pittogrammi; palette e simboli degli icon-set, cornici e filtro; per le forme, primitive geometriche, costruttori per famiglia, dispatcher di preset e renderer dei controlli. Nessuna nuova allocazione per cella.
+  - Verifica AST: 10 nomi esportati invariati nei tre entry point (4 + 1 + 5); 125 dichiarazioni top-level su 129 identiche al netto del modificatore export e dell'indentazione. Le 195 clausole di selezione dei preset hanno gli stessi identificatori e corpi, salvo il ritorno booleano che indica al dispatcher l'avvenuta selezione; conservati i sette corpi dei rami menu estratti, la preparazione e le sei clausole delle frecce legacy, i due corpi dei controlli list box e scroll bar. Nessun cambio al barrel pubblico, test (inclusi gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Decisione tecnica: il primo build è fallito per import relativi irrisolti di `shape-geometry.ts` nel bundling d.ts dell'entry internals (`./shape-path-dispatch.ts`, `./shape-control-paint.ts`, `./shape-geometry-paint.ts`, `./shape-geometry-types.ts`); mantenute le dichiarazioni e firme originali nell'entry point, con delega interna per il paint dei controlli. Nessuna modifica a `internals.ts` o al tooling; retry verde.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 (retry).
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/t80-glyphs.test.ts test/t80-filter-menu.test.ts test/shapes.test.ts test/task101-shapes.test.ts test/task81-shape-classes.test.ts test/shape-base.test.ts test/shape-anchors.test.ts`: exit 0; 10 file / 177 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 57 file >100 righe complessivi, 55 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -177,15 +193,15 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/formula-color.ts` | 106 | da fare |
 | `features/formula-hints.ts` | 113 | da fare |
 | `features/formula-panel.ts` | 266 | da fare |
-| `features/glyphs.ts` | 742 | da fare |
+| `features/glyphs.ts` | 742 → 4 | diviso |
 | `features/input-mask.ts` | 189 → 4 | diviso |
-| `features/menu-icons.ts` | 382 | da fare |
+| `features/menu-icons.ts` | 382 → 1 | diviso |
 | `features/outline-column.ts` | 213 | da fare |
 | `features/outlines.ts` | 501 | da fare |
 | `features/paste-excel.ts` | 475 | da fare |
 | `features/scenario-panel.ts` | 305 | da fare |
 | `features/scenarios.ts` | 394 | da fare |
-| `features/shape-geometry.ts` | 1431 | da fare |
+| `features/shape-geometry.ts` | 1431 → 92 | diviso |
 | `features/shapes.ts` | 1827 | da fare |
 | `features/slicers/collection.ts` | 224 | da fare |
 | `features/slicers/dom-slicer.ts` | 164 | da fare |
