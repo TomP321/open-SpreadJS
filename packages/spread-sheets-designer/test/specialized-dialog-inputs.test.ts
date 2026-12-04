@@ -6,6 +6,8 @@ import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import { CellTypeSettingBody } from '../lib/dialogs/CellTypeSettingDialogs.tsx';
 import { FormulaSparklineBody } from '../lib/dialogs/FormulaSparklineDialogs.tsx';
+import { GoToBody, SeriesBody } from '../lib/dialogs/GoToDialogs.tsx';
+import { T } from '../lib/dialogs/t.ts';
 import { englishResources } from '../lib/resources.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
@@ -80,5 +82,69 @@ describe('specialized dialog text and range editors', () => {
     expect(update).toHaveBeenLastCalledWith('caption', 'Apply');
     typeValue(field('Spacing'), '');
     expect(update).toHaveBeenLastCalledWith('spacing', '');
+  });
+});
+
+
+describe('Go To and Series text editors', () => {
+  it('preserves Go To selection, reference binding and autofocus', () => {
+    const update = vi.fn();
+    const names = ['Budget', 'Totals'];
+    const render = (reference: string) => act(() => root.render(createElement(GoToBody, {
+      designer, data: { names, reference }, update,
+    })));
+    render('A1');
+    const editor = field(T('reference', 'Reference:'));
+    expect(editor.value).toBe('A1');
+    expect(editor.tabIndex).toBe(0);
+    expect(document.activeElement).toBe(editor);
+    typeValue(editor, '$B$2:$D$5');
+    expect(update).toHaveBeenLastCalledWith('reference', '$B$2:$D$5');
+    const options = host.querySelectorAll<HTMLElement>('[role="option"]');
+    expect(Array.from(options, (option) => option.textContent)).toEqual(names);
+    act(() => options[1].click());
+    expect(update).toHaveBeenLastCalledWith('reference', 'Totals');
+    expect(options[1].getAttribute('aria-selected')).toBe('true');
+    render('Totals');
+    expect(editor.value).toBe('Totals');
+    typeValue(editor, '');
+    expect(update).toHaveBeenLastCalledWith('reference', '');
+  });
+
+  it('preserves Series step and stop order, raw values and Trend disabling', () => {
+    const update = vi.fn();
+    const render = (trend: boolean) => act(() => root.render(createElement(SeriesBody, {
+      designer, data: { type: 'linear', step: 2, stop: '', trend }, update,
+    })));
+    render(false);
+    const step = field(T('stepValue', 'Step Value'));
+    const stop = field(T('stopValue', 'Stop Value'));
+    expect(Array.from(host.querySelectorAll('input[type="text"]'), (input) => input.getAttribute('aria-label')))
+      .toEqual([T('stepValue', 'Step Value'), T('stopValue', 'Stop Value')]);
+    expect(step.value).toBe('2');
+    expect(stop.value).toBe('');
+    expect(step.disabled).toBe(false);
+    expect(stop.disabled).toBe(false);
+    expect(step.tabIndex).toBe(0);
+    expect(stop.tabIndex).toBe(0);
+    act(() => step.focus());
+    expect(document.activeElement).toBe(step);
+    typeValue(step, '-0.25');
+    expect(update).toHaveBeenLastCalledWith('step', '-0.25');
+    typeValue(stop, '1e3');
+    expect(update).toHaveBeenLastCalledWith('stop', '1e3');
+    typeValue(step, '');
+    expect(update).toHaveBeenLastCalledWith('step', '');
+
+    act(() => host.querySelector<HTMLElement>('[role="checkbox"][aria-label="Trend"]')!.click());
+    expect(update).toHaveBeenLastCalledWith('trend', true);
+    render(true);
+    expect(step.disabled).toBe(true);
+    expect(stop.disabled).toBe(true);
+    expect(step.value).toBe('2');
+    expect(stop.value).toBe('');
+    render(false);
+    expect(step.disabled).toBe(false);
+    expect(stop.disabled).toBe(false);
   });
 });

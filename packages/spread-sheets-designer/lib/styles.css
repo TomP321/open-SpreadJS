@@ -2623,7 +2623,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 338px; height: 330px; min-height: 0; }
 .gc-goto-dialog { display: flex; flex-direction: column; height: 100%; }
 .gc-goto-list { flex: 1 1 auto; border: 1px solid #d1d1d1; overflow-y: auto; margin: 3px 0 10px; }
-.gc-goto-reference { width: calc(100% - 8px); }
+.gc-goto-reference { width: 100%; flex: 0 0 auto; }
 
 /* Go To Special dialog: the trial's two-column Select group with custom radios. */
 .gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 338px; height: 330px; min-height: 0; }
@@ -2654,8 +2654,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-series-unit.disabled { color: #adadad; }
 .gc-series-unit.disabled .gc-goto-radio { pointer-events: none; }
 .gc-series-steps { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; }
-.gc-series-steps .gc-dialog-label { font-size: 12px; }
-.gc-series-step:disabled, .gc-series-stop:disabled { background: #f4f4f4; color: #aaa; }
+.gc-series-steps .gc-template-input { min-width: 0; }
 
 /* Name Manager: custom Filter dropdown + boxed header sort arrows. */
 .gc-name-filter-select { position: relative; display: inline-block; width: 150px; }
@@ -4324,7 +4323,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="rowHeightDialogTemplate"] { height: 121.7px; }
 .gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 332px; height: 333.7px; }
 .gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 340.1px; height: 321.6px; }
-.gc-goto-reference { height: 24px; width: 304px; }
 .gc-goto-radio { min-height: 14px; height: 14.85px; }
 .gc-goto-check { min-height: 19px; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
@@ -4372,8 +4370,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Format Cells: the trial's tab strip sits at the content edge (x=14) — our extra 8px left pad
  * on the content wrapper pushed tabs to 20 and categories to 31. */
 .gc-format-dialog-content { padding-left: 0; }
-/* Go To: the input is a flex item of a column — without `flex: 0 0 auto` it shrinks to 18px. */
-.gc-goto-dialog .gc-dialog-input { flex: 0 0 auto; height: 24px; }
 /* Go To Special: the trial starts the radio group 12px lower (legend block) and indents the
  * sub-checks to x=37 (ours 34). */
 .gc-goto-select-group > legend { margin-bottom: 15.1px; }

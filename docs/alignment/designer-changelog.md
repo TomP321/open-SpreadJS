@@ -195,3 +195,10 @@
   usare il ruolo `listbox` con il nome del gruppo e le relative `option`
   con `aria-selected` (anziché `.gc-table-style-list-item.selected`).
   Nessuna migrazione dell'API.
+
+- **Changed (STD-04):** i campi Reference di Go To e Step Value / Stop
+  Value di Series usano Input Ant Design, con aspetto ereditato dal tema
+  del consumer. Prima erano input con aspetto CSS legacy; dopo sono
+  controlli Ant Design con gli stessi nomi accessibili, valori testuali
+  e binding `reference`, `step` e `stop`. Trend disabilita ancora i
+  due campi Series. Nessuna migrazione di API, template o comandi.

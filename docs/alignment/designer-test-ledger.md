@@ -158,3 +158,12 @@ Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchM
 | `test/style-dialog-controls.test.ts` — keeps all 25 elements selectable in the Pivot Table Element: list | Come sopra per la variante pivot | Nuova prova indipendente con 25 opzioni e chiavi pivot, stesse garanzie di interazione, stato ed enfasi | Copertura addizionale della variante pivot; nessuna asserzione preesistente modificata. |
 
 `task65-dialogs.test.ts`, `task93-pivot-styles.test.ts` e tutte le altre prove esistenti restano intatte. Nessun nuovo setup.
+
+## STD-04 — tranche 24 (editor Go To e Series)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/specialized-dialog-inputs.test.ts` — preserves Go To selection, reference binding and autofocus | Nessuna prova DOM dedicata al campo Reference | Nuova prova: nome accessibile, valore iniziale, focus, Tab stop, binding di range e vuoto, scelta ordinata di un nome e aggiornamento dell'editor | Copertura aggiuntiva del comportamento del controllo migrato. |
+| `test/specialized-dialog-inputs.test.ts` — preserves Series step and stop order, raw values and Trend disabling | Nessuna prova DOM dedicata ai campi Step/Stop | Nuova prova: ordine e nomi accessibili, valori iniziali, focus e Tab stop, binding di decimali, notazione esponenziale e vuoto come stringhe, callback Trend, disabilitazione e riabilitazione degli editor | Copertura aggiuntiva del comportamento dei controlli migrati. |
+
+`task64-dialogs.test.ts`, `task148-dialog-frame.test.ts` e le altre prove preesistenti restano intatte. Nessun nuovo setup.

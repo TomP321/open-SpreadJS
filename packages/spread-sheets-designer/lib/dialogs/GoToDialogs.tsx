@@ -18,7 +18,8 @@
  * Step/Stop editors; OK fills the selection through the core's
  * `Worksheet.fillAuto`.
  */
-import React, { useState } from 'react';
+import { Input } from 'antd';
+import React, { useState, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { internals, recordView, type Worksheet } from '../core-internals.ts';
 import type { Bounds } from '../data-engine.ts';
@@ -26,6 +27,7 @@ import { currentRegion } from '../data-engine.ts';
 import { definedNames } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio , CustomRadioGroup } from './custom-widgets.tsx';
 import { T } from './t.ts';
+import { SeriesValueFields } from './SeriesValueFields.tsx';
 
 /* ------------------------------------------------------- shared helpers -- */
 
@@ -519,9 +521,11 @@ function SpecialCheck({ checked, disabled, label, onChange }: {
 }
 
 /** Go To: the names list (click fills the reference editor) plus the editor. */
-export function GoToBody({ data, update }: {
+interface GoToBodyProps {
   designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const GoToBody: FC<GoToBodyProps> = ({ data, update }) => {
   const names = (data.names as string[]) ?? [];
   const [selected, setSelected] = useState(-1);
   return (
@@ -538,10 +542,10 @@ export function GoToBody({ data, update }: {
         </div>
       </div>
       <div className="gc-dialog-label">{T('reference', 'Reference:')}</div>
-      <input className="gc-dialog-input gc-goto-reference" aria-label={T('reference', 'Reference:')} value={String(data.reference ?? '')} onChange={(event) => update('reference', event.target.value)} autoFocus />
+      <Input size="small" className="gc-dialog-input gc-template-input gc-goto-reference" aria-label={T('reference', 'Reference:')} value={String(data.reference ?? '')} onChange={(event) => update('reference', event.target.value)} autoFocus />
     </div>
   );
-}
+};
 
 /** Go To Special: the trial's two-column `Select` group. */
 export function GoToSpecialBody({ data, update }: {
@@ -714,14 +718,14 @@ export function applySeriesFill(gc: unknown, sheet: Worksheet, scope: Bounds, op
 }
 
 /** Series: the trial's `Series in` / `Type` / `Date unit` groups and step/stop editors. */
-export function SeriesBody({ data, update }: {
+interface SeriesBodyProps {
   designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const SeriesBody: FC<SeriesBodyProps> = ({ data, update }) => {
   const type = String(data.type ?? 'linear');
   const trend = data.trend === true;
   const isDate = type === 'date';
-  const [stepFocused, setStepFocused] = useState(false);
-  void stepFocused;
   return (
     <div className="gc-series-dialog">
       <div className="gc-series-groups">
@@ -746,17 +750,11 @@ export function SeriesBody({ data, update }: {
         </div>
       </div>
       <SpecialCheck label={T('trend', 'Trend')} checked={trend} onChange={(value) => update('trend', value)} />
-      <div className="gc-series-steps">
-        <span className="gc-dialog-label">{T('stepValue', 'Step Value')}</span>
-        <input className="gc-dialog-input gc-series-step" aria-label={T('stepValue', 'Step Value')} disabled={trend} value={String(data.step ?? '')}
-          onChange={(event) => update('step', event.target.value)} onFocus={() => setStepFocused(true)} />
-        <span className="gc-dialog-label">{T('stopValue', 'Stop Value')}</span>
-        <input className="gc-dialog-input gc-series-stop" aria-label={T('stopValue', 'Stop Value')} disabled={trend} value={String(data.stop ?? '')}
-          onChange={(event) => update('stop', event.target.value)} />
-      </div>
+      <SeriesValueFields disabled={trend} step={String(data.step ?? '')} stop={String(data.stop ?? '')}
+        onStepChange={(value) => update('step', value)} onStopChange={(value) => update('stop', value)} />
     </div>
   );
-}
+};
 
 
 /* ------------------------------------------------- name box entry grammar -- */
