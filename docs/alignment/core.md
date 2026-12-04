@@ -554,9 +554,24 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
   - Prossima sessione: completare STD-09 sui 71 moduli residui del calc (lexer/parser/AST/API, nomi e lingua; 4.477 righe incluse le due tabelle dati B7), poi pivot e radice A–N. Nessuna richiesta nuova al supervisore.
 
+- [x] 6 – Moduli calc residui: lexer, parser, AST, API espressioni, nomi e lingua (71 file, 4.477 righe iniziali, di cui 1.064 di cataloghi dati B7). Revisionare i cast, i ternari annidati, i condizionali oltre tre rami e il naming, preservando le firme pubbliche, i payload dinamici e le prestazioni di parsing. Nessuna modifica a test, configurazioni o file delle altre tracce. Baseline STD-09/5: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 71 moduli revisionati, 19 modificati (4.550 righe finali, massimo 100 per file di codice; i due cataloghi B7 restano esentati). Rimossi i cast ridondanti tramite tipi strutturali esistenti e l'input `unknown` dell'encoder/decoder interno; mantenuta la forma auto-referenziale dei token A1 con un tipo di intersezione esplicito. Le asserzioni residue sono motivate localmente: payload dei token con discriminante e valore aperto, espressioni pubbliche strutturali, adattatore built-in senza contesto, tipi letterali delle costanti pubbliche. Sostituiti ternari annidati e catene a più di tre rami con helper/guardie e switch, conservando ordine e precedenza dei controlli di parsing, truthiness dei flag, formati A1/R1C1 e coercizioni legacy. Resi espliciti i nomi della ricerca del foglio nella normalizzazione dei riferimenti. Nessuna nuova allocazione nei percorsi caldi, nessuna modifica alla firma pubblica, barrel, test, configurazioni o file delle altre tracce; nessuna nuova eccezione o voce changelog.
+  - Evidenza AST (TypeScript, 71 moduli): `AnyKeyword` 0 → 0, `AsExpression` 46 → 33 (tutti motivati), condizionali annidati 9 → 0, alias di oggetto 0 → 0, catene if/else oltre tre rami 3 → 0. Confermata con `wc -l` la soglia ~100 nei file modificati; inventario STD-07 invariato.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: STD-09 su un gruppo coerente di `pivot/` (174 moduli, 7.507 righe complessive), poi radice A–N. Tutto il calc è revisionato. Nessuna richiesta nuova al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 5 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 6 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -566,7 +581,7 @@ Rilevazione AST dopo la tranche 5 sui sorgenti TypeScript tracciati del perimetr
 | calc/functions (table-internal) | 12 | 539 | 0 | 3 | 0 | 0 | revisionato (tranche 4; cast motivati) |
 | calc (valutazione, coercizione, valori e structured) | 52 | 2328 | 0 | 23 | 0 | 0 | revisionato (tranche 4; cast motivati) |
 | calc (motore, dipendenze, introspezione) | 53 | 2732 | 0 | 2 | 0 | 0 | revisionato (tranche 5; cast motivati) |
-| calc (escluse functions e moduli già revisionati) | 71 | 4477 | 0 | 46 | 9 | 0 | da fare |
+| calc (lexer, parser, AST, API, nomi e lingua) | 71 | 4550 | 0 | 33 | 0 | 0 | revisionato (tranche 6; cast motivati) |
 | pivot | 174 | 7507 | 0 | 206 | 42 | 2 | da fare |
 | radice A–N | 303 | 13820 | 0 | 329 | 82 | 5 | da fare |
 

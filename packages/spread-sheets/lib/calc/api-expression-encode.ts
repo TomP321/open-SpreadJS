@@ -1,3 +1,4 @@
+import type { AstNode } from './ast.ts';
 import { parseFormula } from './parser.ts';
 
 export function plainExpression(ast: ReturnType<typeof parseFormula>): unknown {
@@ -27,7 +28,7 @@ export function plainExpression(ast: ReturnType<typeof parseFormula>): unknown {
     case 'function':
       return { type: 7, functionName: ast.name, arguments: ast.args.map(plainExpression), _args: ast.args, _name: ast.name };
     case 'array':
-      return { type: 6, value: ast.rows.map((row) => row.map((item) => (item.kind === 'number' ? item.value : item.kind === 'string' ? item.value : item.kind === 'boolean' ? item.value : null))) };
+      return { type: 6, value: ast.rows.map((row) => row.map(plainArrayValue)) };
     case 'range':
       return { type: 9, operator: ':', left: plainExpression(ast.start), right: plainExpression(ast.end) };
     case 'union':
@@ -48,5 +49,16 @@ export function plainExpression(ast: ReturnType<typeof parseFormula>): unknown {
       return { type: 13, table: ast.table, spec: ast.spec };
     case 'call':
       return { type: 7, functionName: '(call)', callee: plainExpression(ast.callee), arguments: ast.args.map(plainExpression) };
+  }
+}
+
+function plainArrayValue(item: AstNode): unknown {
+  switch (item.kind) {
+    case 'number':
+    case 'string':
+    case 'boolean':
+      return item.value;
+    default:
+      return null;
   }
 }

@@ -30,6 +30,7 @@ export interface CalcFunction {
  * form) throws `invalid custom function`.
  */
 export function assertCustomFunction(fn: unknown): void {
+  // Inspect structural custom functions without a class check or an additional property trap.
   if (!fn || typeof fn !== 'object' || typeof (fn as { evaluate?: unknown }).evaluate !== 'function')
     throw new Error('invalid custom function');
 }

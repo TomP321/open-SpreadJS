@@ -14,7 +14,7 @@ export function qualifyFormulaRefs(text: string, sheetName: string, r1c1 = false
     const visit = (node: AstNode): AstNode => {
       if (node.kind === 'error') {
         // The trial qualifies a stored `#REF!` too: `Sheet1!#REF!` (battery 2 `deleteCol`).
-        return { kind: 'name', name: node.value, sheet: sheetName } as AstNode;
+        return { kind: 'name', name: node.value, sheet: sheetName };
       }
       if (node.kind === 'ref') {
         if (node.external) return node;

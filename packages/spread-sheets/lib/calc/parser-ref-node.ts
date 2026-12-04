@@ -2,9 +2,11 @@ import type { Token } from './lexer.ts';
 import type { RefNode } from './ast.ts';
 
 export function refNode(token: Token): RefNode {
+  // A1 ref tokens contain the AST node itself; other tokens carry range payloads.
   const direct = token.value as RefNode | undefined;
-  if (direct && (direct as { kind?: string }).kind === 'ref') return direct;
+  if (direct && direct.kind === 'ref') return direct;
   if (token.type === 'colrange') {
+    // Column range scanners supply the coordinates and A1/R1C1 flags.
     const value = token.value as {
       c1: number;
       c2: number;
@@ -33,6 +35,7 @@ export function refNode(token: Token): RefNode {
     };
   }
   if (token.type === 'rowrange') {
+    // Row range scanners supply the coordinates and A1/R1C1 flags.
     const value = token.value as {
       r1: number;
       r2: number;
@@ -60,7 +63,8 @@ export function refNode(token: Token): RefNode {
       r1c1: Boolean(value.rc),
     };
   }
-  const value = token.value as RefNode & { relRow?: boolean; relCol?: boolean };
+  // R1C1 reference payloads become AST nodes by setting their discriminant in place.
+  const value = token.value as RefNode;
   value.kind = 'ref';
   return value;
 }

@@ -1,6 +1,6 @@
 import { instanceProperties } from '../not-implemented.ts';
 
-/** Expression tree node types from the public enum. */
+/** Expression tree node types from the public enum (const assertion preserves literal member types). */
 export const ExpressionType = {
   unknow: 0,
   reference: 1,
@@ -30,6 +30,7 @@ export class Expression {
 }
 instanceProperties(Expression, 'type');
 
+// Preserve the public literal flag types rather than widening them to number.
 export const RangeReferenceRelative = {
   allAbsolute: 0,
   startRowRelative: 1,
