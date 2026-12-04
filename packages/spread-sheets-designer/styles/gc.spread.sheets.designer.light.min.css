@@ -651,11 +651,6 @@
 .gc-format-fill-tab { gap: 8px; }
 .gc-format-fill-preview { width: 180px; height: 80px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; }
 .gc-format-protection-note { color: #555; max-width: 520px; padding-top: 8px; }
-.gc-find-input { width: 330px; }
-.gc-find-options { border: 1px solid #e1e1e1; padding: 10px; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.gc-find-select { width: 120px; margin-left: 8px; }
-.gc-find-results-list { max-height: 140px; overflow: auto; }
-.gc-find-button { min-width: 90px; }
 
 /* Toolbar mode ----------------------------------------------------------- */
 .gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid #e1e1e1; flex: 0 0 auto; }
@@ -771,7 +766,6 @@
 .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
 .gc-dialog-textarea.gc-template-input { resize: vertical; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 160px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] { width: 438px; height: 529px; min-height: 529px; margin-top: 96px; }
 /* Task 61: the trial sizes of the context-menu dialogs. */
 .gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
@@ -813,7 +807,7 @@
 .gc-designer-dialog[data-template="pageSetupDialog"] { width: 480px; height: 480px; min-height: 480px; margin-top: 110px; }
 .gc-designer-dialog[data-template="spreadSettingDialogTemplate"], .gc-designer-dialog[data-template="sheetSettingDialogTemplate"] { width: 460px; height: 340px; min-height: 340px; margin-top: 160px; }
 .gc-function-list { height: 180px; }
-.gc-insert-table-range, .gc-hyperlink-address, .gc-hyperlink-text, .gc-hyperlink-tooltip, .gc-name-editor, .gc-name-comment { width: 280px; }
+.gc-insert-table-range, .gc-name-editor, .gc-name-comment { width: 280px; }
 .gc-format-button-caption, .gc-format-button-value, .gc-format-button-tooltip { width: 170px; }
 .gc-format-padding-input { width: 70px; }
 .gc-format-button-preview { width: 180px; height: 54px; border: 1px solid #b3b3b3; display: flex; align-items: center; justify-content: center; background: #f7f7f7; }
@@ -2439,11 +2433,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-series-steps .gc-template-input { min-width: 0; }
 
 
-/* Find and Replace (trial): full-width inputs, right-aligned `Option >>` row on both tabs. */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 1 1 auto; }
-.gc-find-options-row { justify-content: flex-end; margin-top: 4px; }
-.gc-find-options-row .gc-dialog-column { flex: 0 0 auto; }
-
 /* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
    opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
    re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
@@ -2634,18 +2623,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 
 /* New Formatting Rule scale grid: Min/(Mid)/Max columns, Type/Value/Color/Preview rows. */
 .gc-cf-scale-preview { height: 22px; }
-
-/* Find & Replace: the trial's compact collapsed dialog, grows with options and results. */
-.gc-designer-dialog[data-template="findDialogTemplate"] { width: 508px; height: 205px; min-height: 205px; margin-top: 220px; }
-.gc-designer-dialog[data-template="findDialogTemplate"]:has(.gc-find-options) { height: 265px; min-height: 265px; }
-.gc-designer-dialog[data-template="findDialogTemplate"]:has(.gc-find-results-section) { height: 481px; min-height: 481px; }
-.gc-find-options { display: flex; gap: 18px; padding-top: 6px; }
-.gc-find-options-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gc-find-option-row { align-items: center; gap: 8px; }
-.gc-find-option-row .gc-dialog-label { flex: 0 0 60px; }
-.gc-find-option-checks { display: flex; gap: 14px; }
-.gc-find-results-section { margin-top: 6px; }
-.gc-find-results { max-height: 150px; overflow-y: auto; }
 
 /* TASK 68 (cont. 2) — New Formatting Rule group + scale grid widths, CF manager header. */
 
@@ -3114,7 +3091,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-format-orientation-preview { background: var(--sjs-color-background); border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-format-font-preview { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-format-protection-note { color: var(--sjs-color-foreground-disabled); }
-.gc-designer-container[data-theme="dark"] .gc-find-options { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-format-custom-list { border-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-theme-setting-icon-border { border-color: var(--sjs-color-stroke); background: var(--sjs-color-background); }
 
@@ -3179,48 +3155,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * +4 px), shifting every following tab, so the expansion is kept only for the tabs the
  * renderer marks `gc-dialog-tab-wide` (caption text wider than the whole fixed slot —
  * longer-language labels), which preserves the TASK 87 no-overlap behavior. */
-
-/* Find & Replace dialog geometry (TASK 86; trial-measured on the live dark page, collapsed state
- * 508 x 204.7 — the geometry is theme-independent, dark only swaps the palette, so these apply to
- * both themes; every number is a dialog-local box from the trial's DOM dump):
- *  header 34 (trial title box h30 lh30 14.5px/500 padding-left 5, centred box 194.7..313.4);
- *  tabs at x14 y45: h30 lh30 pad 0 10 centred — Find w60 (min-width; window 40), Replace w64
- *    (ink 44 + 20); selected underline spans the tab window (trial rows 71..72 x24..63 →
- *    left 10 right 11 bottom 2, the same model the format dialog tabs use);
- *  Find what row at x24 y85 w460 gap 0: fixed 80px label column (lh 14, no padding, top-aligned),
- *    input 104..484 (w380 h24, border #666, radius 4, pad 1 5);
- *  Option button 409..481.5 y116 72.5x25 (font 13.3333px, pad 4 6, radius 4, right inset 2.5) in a
- *    114..143 row with padding 2 0; two input rows sit 12px apart in the trial (5 container gap + 7);
- *  footer y158 h45.7 pad 8 gap 10 justify-end, buttons stretched to 29.7 high; the trial wraps the
- *    caption in a span with padding 5.3333px 13.3333px (display block) so the button is naturally
- *    ink + 40.67px wide with a 80px floor (Find All 84.4, Find Next 97.7, Close 80), Close right
- *    inset 13 → margin-right 5 after the footer padding 8. */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-content { padding: 10px 13px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-bar { margin: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { padding: 10px 10px 0; gap: 5px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set { gap: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set:not(.gc-find-options-row):not(:first-child) { margin-top: 7px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-container > .gc-dialog-column-set > .gc-dialog-text.gc-dialog-label { flex: 0 0 80px; width: 80px; line-height: 14px; padding: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input:where(:not(.gc-template-input)) { height: 24px; padding: 1px 5px; border-radius: 4px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-row { padding: 0; margin-top: 0; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer { height: 45.7px; flex: 0 0 45.7px; align-items: stretch; gap: 10px; padding: 8px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer > .gc-dialog-button { width: auto; min-width: 80px; height: auto; padding: 1px 19.3333px; font-size: 13.3333px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-footer > .gc-dialog-button:last-child { margin-right: 5px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-options-button { margin-top: 2px; }
-/* The trial centers the Find dialog in the viewport ((800-204.7)/2 = y297.65) and its height is
- * content-driven at 204.7 px; the previous fixed 205px box anchored at margin-top 220 sat 78 px
- * higher, so every glyph and border rendered at different fractional device-pixels than the
- * trial's and the strict-RGB gate lit up all text edges. Same size + same centering → the two
- * pages rasterize the dialog at identical sub-pixel positions. */
-.gc-designer-dialog[data-template="findDialogTemplate"] { height: 204.7px; min-height: 204.7px; margin-top: 0; }
-/* Blink renders text with grayscale AA (no subpixel fringes) when the blocks around it carry
- * transparent backgrounds inside the dialog's stacking context — our entire find dialog text
- * rendered gray while the trial's is subpixel-fringed. Measured on the trial (both themes): its
- * header/content/tab blocks paint the dialog fill (#fff light, #292929 dark); ours left them
- * transparent. Adding the same token-driven fills is visually identical (same color below) but
- * restores LCD text, and the title then matches the trial exactly (gray 48 / fringe 716 px). */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-content { background: var(--sjs-color-background); }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tabs { background: var(--sjs-color-background); }
 
 /* TASK 87: language packages with longer strings (Italian) must not clip or overlap.
    The format-dialog title used to carry the English text's measured 87.2px width;
@@ -3519,13 +3453,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-fe-sample-box { width: 82px; height: 82px; border: 1px solid #777; box-sizing: border-box; margin-top: 2px; }
 
 /* TASK 111 */
-/* Find and Replace: the trial grows the dialog on the Replace tab (extra "Replace with"
-   row and the wider footer): 527x241 collapsed, 527x301 with Option open, 527x517 with the
-   Find All results — vs 508x205/265/481 on the Find tab (trial-measured 2026-11-24). */
-.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"] { width: 527px; height: 241px; min-height: 241px; }
-.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"]:has(.gc-find-options) { height: 301px; min-height: 301px; }
-.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"]:has(.gc-find-results-section) { height: 517px; min-height: 517px; }
-
 /* TASK 111 (2): Spread Settings groups whose right column is a plain list draw as ONE
    full-width box (the legend rule spans the tab) with the columns top-aligned — trial
    behaviour in the ScrollBars / Tab Strip / Clipboard tabs. */
@@ -3907,7 +3834,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 340.1px; height: 321.6px; }
 .gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
 .gc-insert-table-range { width: 159px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px; }
 .gc-validation-tabs .gc-dialog-tab-bar { height: 30px; }
 .gc-validation-tabs .gc-dialog-tab-panel { padding: 4px 0 0 10px; }
 /* New Name: keep the legacy row layout. */
@@ -3947,25 +3873,8 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-template-checkbox { display: flex; width: fit-content; margin-left: 10px; }
-/* Find & Replace: the trial height on the Replace tab is 240.7px; the editors are 380px wide. */
-.gc-designer-dialog[data-template="findDialogTemplate"][data-active-tab="replace"] { height: 240.7px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-find-input { flex: 0 0 380px; width: 380px !important; }
 /* Data Validation: the tab panel has no top padding on the trial (combo y=130.7, ours 134). */
 .gc-validation-tabs .gc-dialog-tab-panel { padding-top: 0; }
-/* Insert Hyperlink: fixed 92px label column, 39px row pitch, trial control widths (measured
- * inputs x=114: Text/ScreenTip 240px, Target combo 100px, colour combos 180px, Reset 82x26). */
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 92px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-text,
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tooltip { width: 240px; flex: 0 0 auto; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-custom-select { width: 100px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color { width: 180px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color .gc-custom-select { width: 180px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color + .gc-dialog-secondary,
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-secondary { width: 82px; margin-left: 10px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set { margin-bottom: 0; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set { margin-left: 15px; } /* TASK 148: trial tab rows start at x=29 (75px label → input x=104). */
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 75px; width: 75px; }
 /* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
 
 /* TASK 148 round 2 — remaining frame/state/keyboard diffs, all measured black-box on the trial
@@ -4031,25 +3940,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
  * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
 .gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
-/* Insert Hyperlink: trial rows are 24px tall with a 100px label cell (no flex gap) at margin-bottom
- * 15 — except the Link-Color row (10) — and the two-line "Visited Link Color:" cell makes that row
- * 26 tall; the tab content starts 20px under the strip. (Measured y: 45, 84, 123, 162, 196, tabs 237,
- * tab content 287, Address row 316.) */
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set { gap: 0; height: 24px; flex-wrap: nowrap; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 100px; width: 100px; line-height: 12px; padding: 5px 0 0; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(4) { height: 24px; margin-bottom: 10px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-dialog-content > .gc-dialog-column-set:nth-of-type(5) { height: 26px; }
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-tab-bar { margin-bottom: 20px; }
 /* Insert Function: the trial's search editor is a 510px rounded box at x=19, y=63 (label 14px at
  * y=45) with a transparent 476px input; the gallery sits at x=19 y=115 (margin-top 28) and its rows
  * are 20px content + 2px padding + 2px margin (pitch 26, text inset 2). */
-/* Find and Replace (trial DOM + real grid click): the window is MODELESS — no overlay at all, the
- * dialog floats above the sheet (z-index 2000) and the grid stays usable; the footer buttons the
- * trial keeps mounted-but-hidden on the other tab belong to the dialog's option definitions. */
-.gc-designer-dialog[data-template="findDialogTemplate"] { z-index: 2000; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set { height: 24px; flex-wrap: nowrap; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 86px; line-height: 12px; padding-top: 5px; }
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-column-set > .gc-dialog-checkbox { margin: 0 8px 0 0; min-height: 24px; }
 /* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
  * dialog's z-index 2000, otherwise it swallows every hover/click of the dialog beneath it): */
 /* TASK 148 (battery y): the trial leaves 23.8px from the last indented check (Errors 186.2) to
@@ -4063,9 +3956,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 /* the trial paints no focus ring anywhere in a dialog (the focused Go To Special radio computes
  * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
 .gc-designer-dialog :focus, .gc-designer-dialog :focus-visible { outline: none; }
-/* Find tab panels keep their 480px column when the dialog grows for the Replace tab
- * (the trial's Option button stays at x=409 on both tabs). */
-.gc-designer-dialog[data-template="findDialogTemplate"] .gc-dialog-tab-panel > .gc-dialog-container { width: 480px; flex: 0 0 480px; }
 /* Sort header check box: the trial's row ends 3px further left (x=636.6). */
 /* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
 /* TASK 148 round 3 (battery): the trial's New Name content padding is the generic 10px; the rows
@@ -4078,8 +3968,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="newNameTemplate"] .gc-name-scope { width: 100px; }
 .gc-range-picker-editor { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .gc-range-picker-editor .gc-template-input { flex: 1 1 auto; min-width: 0; }
-/* Insert Hyperlink: the trial's "Link to a web page:" line is a 14px block with 15px under it. */
-.gc-designer-dialog[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-tabs .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; margin-bottom: 15px; }
 /* Remove Duplicates: the trial pill sits directly under the 24px note (buttons land at y=70). */
 .gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-buttons { margin-top: -4px; padding-left: 5px; }
 
@@ -4640,4 +4528,34 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 }
 .gc-dialog-template-body:is([data-template="zoomDialogTemplate"], [data-template="insertCellsDialogTemplate"], [data-template="deleteCellsDialogTemplate"], [data-template="createSparklinesDialogTemplate"]) > .gc-dialog-content {
   display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); margin: 0; padding: var(--sjs-dialog-padding);
+}
+
+/* Find/Replace and Hyperlink keep their declared template layout but reflow
+ * within the viewport. The available field width and spacing follow the theme. */
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 16); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+  background: transparent;
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) .gc-dialog-tabs {
+  height: auto; gap: var(--sjs-dialog-gap);
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) .gc-dialog-tab-panel {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) .gc-template-row {
+  align-items: center; gap: var(--sjs-dialog-container-gap);
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) .gc-template-row > .gc-dialog-label {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 4); max-width: 100%;
+}
+.gc-dialog-template-body:is([data-template="findDialogTemplate"], [data-template="hyperlinkDialogTemplate"]) .gc-template-row > :is(.gc-template-input, .gc-template-combo) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0; max-width: 100%;
+}
+.gc-dialog-template-body[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color,
+.gc-dialog-template-body[data-template="hyperlinkDialogTemplate"] .gc-hyperlink-color > * {
+  max-width: 100%; min-width: 0;
 }

@@ -31,6 +31,7 @@ export function useDialogSurfaceStyle(): DialogSurfaceStyle {
     '--sjs-color-stroke-hover': token.colorPrimaryHover,
     '--sjs-color-stroke-selected': token.colorPrimary,
     '--sjs-color-stroke-disabled': token.colorBorderSecondary,
+    '--sjs-dialog-control-height': `${token.controlHeight}px`,
     '--sjs-dialog-gap': `${token.marginSM}px`,
     '--sjs-dialog-container-gap': `${token.marginXS}px`,
     '--sjs-dialog-column-gap': `${token.marginXXS}px`,

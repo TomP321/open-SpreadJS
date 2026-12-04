@@ -383,3 +383,27 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   rimontaggio o perdita del binding radio) e per le primitive generiche
   (spaziature token, larghezza dichiarata limitata dal contenitore,
   tipografia e separatore). Nessun test preesistente modificato.
+
+## STD-05 — tranche 3
+
+- `test/task111-find-replace-size.test.ts`, «grows the dialog on the Replace
+  tab in the stylesheet»: prima tre regex sulle dimensioni del vecchio
+  frame (527×241/301/517 px); dopo «expands on Replace to include the second
+  editor, options and results», con DOM del template reale: clic sulla
+  scheda Replace, data-active-tab, editor Replace with, apertura Option,
+  3 combo/4 checkbox, Find All su workbook e valore North nella tabella,
+  dimensioni dei controlli da token e risultati scrollabili. B5.2: Card antd
+  ha sostituito il frame legacy, l'altezza è a flusso.
+- Stesso file, «keeps the Find tab sizes from TASK 68»: prima tre regex
+  su 508×205/265/481 px; dopo «expands on Find to reveal options and results
+  while keeping one editor», con stesso flusso sulla scheda Find, assenza
+  del secondo editor e aggiornamento delle dimensioni dei controlli al
+  cambio token senza perdita della ricerca. B5.2, solo pin geometrici
+  sostituiti; il pin sorgente data-active-tab resta identico. Il percorso
+  di lettura di quest'ultimo usa resolve/cwd perché l'ambiente jsdom
+  necessario ai due test DOM non fornisce un URL file Node.
+- Nuovo `test/hyperlink-layout-theme.test.ts`: verifica dimensioni colore
+  e token aggiornati, identità del campo testo, passaggio a This Document,
+  selezione del foglio con nome quotato e conservazione del binding.
+  Nessun altro test preesistente modificato. Le verifiche jsdom coprono
+  contenuto e token, non misure effettive di layout browser.

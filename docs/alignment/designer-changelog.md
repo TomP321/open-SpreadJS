@@ -362,3 +362,12 @@
   nell'albero React che ospita il dialogo. Nessun cambio a firme, binding,
   className dichiarative dei template, nomi accessibili o modello tastiera.
   Le misure specifiche dei dialoghi specializzati restano da migrare.
+
+- **Changed (STD-05, tranche 3):** Find/Replace e Insert Hyperlink non
+  impongono più dimensioni fisse ai campi e ai contenitori: le righe vanno
+  a capo, l'altezza segue il contenuto e i risultati della ricerca scorrono.
+  Prima: dimensioni e distanze fissate dalla skin storica; dopo: lo stesso
+  template (`findDialogTemplate` o `hyperlinkDialogTemplate`) usa i token,
+  ad esempio `<ConfigProvider theme={{ token: { controlHeight: 40 } }}>`
+  nell'albero React che ospita il dialogo. API, template, opzioni, risultati,
+  binding, navigazione e azioni rimangono invariati.
