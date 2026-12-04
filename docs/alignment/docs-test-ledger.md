@@ -67,3 +67,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/shape-enum-contract-docs.test.ts` (1 test): innesto di 26 JSDoc per nome qualificato, disambiguazione di HorizontalAlign/TextDirection e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/shape-enums.test.ts` (5 test): enum nell'API dei connettori, controllo lista e configurazione snap; mapping dash per i grafici; mapping object-fit delle immagini flottanti; conservazione dei codici in record di stile e valori delle costanti hit/resize senza implicare supporto del relativo comportamento.
+
+## STD-11 / tranche 13
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/range-operations-contract-docs.test.ts` (1 test): innesto dei 13 JSDoc per nome qualificato, disambiguazione SelectionMode e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/range-operation-enums.test.ts` (3 test): blockRange non limita la ricerca, valori pubblici FillDateUnit e copia in FillType.date, AutoFillType.auto registra undo senza scrivere valori a differenza di FillType.auto.

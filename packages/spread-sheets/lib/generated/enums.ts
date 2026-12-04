@@ -399,6 +399,7 @@ export enum AutoFitType {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Direction recorded for an auto-merge request; none removes intersecting registrations. Other directions do not create spans or change painting in the current core. */
 export enum AutoMergeDirection {
 "none" = 0,
 "column" = 1,
@@ -412,6 +413,7 @@ export enum AutoMergeDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Stores whether an auto-merge request is free or restricted. @remarks The core persists this setting but does not apply either merge algorithm. */
 export enum AutoMergeMode {
 "free" = 0,
 "restricted" = 1,
@@ -422,6 +424,7 @@ export enum AutoMergeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Selection policy stored with an auto-merge request. @remarks Selecting a merged region is not implemented by this feature. */
 export enum SelectionMode {
 "source" = 0,
 "merged" = 1,
@@ -2179,6 +2182,7 @@ export enum FileType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Controls what the undoable fill command writes: content, a detected numeric series, resolved formatting, or cleared values. The auto code changes selection/history without filling cells. */
 export enum AutoFillType {
 "copyCells" = 0,
 "fillSeries" = 1,
@@ -2193,6 +2197,7 @@ export enum AutoFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Calendar step identifiers for date series. @remarks Not implemented as a step option by core Worksheet.fillAuto; its date mode copies the seed, while auto mode can extend Date values by their time delta. */
 export enum FillDateUnit {
 "day" = 0,
 "weekday" = 1,
@@ -2205,6 +2210,7 @@ export enum FillDateUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Selects the horizontal or vertical fill axis. For Worksheet.fillAuto series the destination geometry chooses the side of the seed, not the sign of this direction. */
 export enum FillDirection {
 "left" = 0,
 "right" = 1,
@@ -2217,6 +2223,7 @@ export enum FillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Selects independent column or row series for Worksheet.fillAuto; missing or invalid series values select columns. */
 export enum FillSeries {
 "column" = 0,
 "row" = 1,
@@ -2227,6 +2234,7 @@ export enum FillSeries {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Algorithm for Worksheet.fillAuto: linear and growth extend numeric seeds, auto detects a pattern, and direction/date copy the first seed cell (including over other seed cells). */
 export enum FillType {
 "direction" = 0,
 "linear" = 1,
@@ -2848,6 +2856,7 @@ export enum ScrollbarAppearance {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Bit flags for case-insensitive, exact, or whole-string wildcard matching; none uses case-sensitive substring matching. @remarks blockRange is not implemented as a range restriction. */
 export enum SearchFlags {
 "none" = 0,
 "ignoreCase" = 1,
@@ -2861,6 +2870,7 @@ export enum SearchFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Bit mask of matching content types at one cell. Also accepted by SearchCondition.searchTarget; formula search includes the leading equals sign and falls back to displayed text for non-formula cells. */
 export enum SearchFoundFlags {
 "none" = 0,
 "cellText" = 1,
@@ -2875,6 +2885,7 @@ export enum SearchFoundFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Traversal within a sheet: zOrder visits ascending row and column coordinates and nOrder reverses that order. Workbook search still visits sheets in ascending index order. */
 export enum SearchOrder {
 "zOrder" = 0,
 "nOrder" = 1,

@@ -279,7 +279,10 @@ export class Workbook {
   getCircularReference(): CellsInfo[] {
     return this.calc?.circularReferences() ?? [];
   }
-  /** Searches every sheet the condition allows, in workbook order. */
+  /**
+   * Returns the first matching cell in the inclusive sheet-index window, visiting sheets in workbook order.
+   * An invalid window returns a miss record; a null or missing condition returns null at runtime.
+   */
   search(searchCondition: SearchCondition): SearchResult {
     // Null input returns null at runtime despite the public non-null SearchResult signature.
     if (searchCondition === undefined || searchCondition === null) return null as unknown as SearchResult;

@@ -482,9 +482,10 @@ export class Worksheet {
     applyNamedCellTemplateAddress(this, name, ranges);
   }
   /**
-   * Registers an auto-merge request (TASK 46: trial records the request instead of creating
-   * spans; returns undefined like the trial). Direction none cancels intersecting entries;
-   * re-registering an overlapping range throws.
+   * Lists registered auto-merge requests with no arguments, or registers one for a zero-based range.
+   * Direction none cancels intersecting entries in the same sheet area; overlapping registrations throw.
+   * @remarks Only the registration and its JSON are implemented, not automatic span creation,
+   * merged-cell rendering or selection.
    */
   autoMerge(): AutoMergeInfo[];
   autoMerge(range: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): void;
@@ -497,7 +498,13 @@ export class Worksheet {
       return;
     autoMergeImpl(this, range, direction, mode, sheetArea, selectionMode);
   }
-  /** Pattern fill over `wholeRange` seeded by `startRange` (TASK 46, trial-verified rules). */
+  /**
+   * Fills values/formulas from startRange, which must be contained in wholeRange (zero-based).
+   * Use FillType and FillDirection, plus FillSeries for the axis; an invalid type or direction is a no-op.
+   * Series may extend past wholeRange on the side determined by its geometry, and throw past sheet bounds.
+   * @remarks Date mode copies the first seed; auto mode detects numeric, date and text patterns.
+   * This is not the undoable fill command and does not copy source formatting.
+   */
   fillAuto(startRange: Range, wholeRange: Range, options: { fillType?: number; series?: number; direction?: number }): void {
     fillAutoImpl(this, startRange, wholeRange, options);
   }
@@ -1316,8 +1323,10 @@ export class Worksheet {
   getFormulaInformation(row: number, col: number): FormulaInfo {
     return getFormulaInformation(this, row, col);
   }
-  /** Searches this sheet with the given condition (`Workbook.search` covers the workbook).
-   * Returns `null` when no condition is given, matching the trial (probe `search-5`, `search-8`). */
+  /**
+   * Returns the first match in this sheet (foundSheetIndex remains -1), or a miss record.
+   * A null or missing condition returns null; use a SearchCondition instance.
+   */
   search(searchCondition: SearchCondition): SearchResult | null {
     if (searchCondition === undefined || searchCondition === null) return null;
     return searchSheet(this, searchCondition, -1);

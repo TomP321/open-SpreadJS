@@ -64,3 +64,9 @@
 
 - `lib/generated/enums.ts` (3.791 righe, prima 3.765) resta il catalogo di enum esentato da STD-07: aggiunti esclusivamente JSDoc. Nessuna nuova eccezione dimensionale.
 - Limiti documentati, non corretti: ImageLayout è memorizzato nello stile di cella senza applicazione nel painter; nelle immagini flottanti center usa contain, zoom usa fill. Il painter Shapes non interpreta dimensioni/stili delle punte di freccia, tratto composto, cap/join, gradienti o texture, né gli enum numerici di allineamento/orientamento del testo; i dash nonzero usano un solo motivo (il mapper delle linee dei grafici li distingue). Il list-box evidenzia la prima voce; hit test restituisce forme per bounding box, non regioni/handle; nessun vincolo ResizeMode o snapping durante il trascinamento. Gli enum restano disponibili per i metadati/contratto, senza promettere tali comportamenti.
+
+## STD-11, tranche 13
+
+- `lib/generated/enums.ts` resta un catalogo di enum esentato da STD-07 (3.802 righe, prima 3.791); `worksheet.ts` (1.466, prima 1.457) e `workbook.ts` (882, prima 879) erano già eccezioni, crescita solo documentale. Nessuna nuova eccezione dimensionale.
+- Limiti documentati, non corretti: SearchFlags.blockRange e gli estremi finali della scansione non la limitano; findBeginRow/Column devono esistere ma non determinano l'inizio. FillDateUnit non è interpretato da fillAuto; FillType.date copia la prima cella, e il comando fill con AutoFillType.auto non scrive celle ma registra storico/selezione. fillAuto può scrivere oltre wholeRange per geometria e non copia lo stile. AutoMerge registra e serializza le richieste, senza applicare span, rendering o selezione fusa.
+- Come nelle tranche precedenti, i commenti dei membri sono nel sorgente; nelle dichiarazioni pubblicate si innestano i JSDoc a livello dichiarativo, senza mutare tipi.

@@ -147,6 +147,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/6 test verdi prima dei gate; nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 13 — core: ricerca di celle, riempimento e auto-merge (2 classi, 11 enum). JSDoc originali, vincoli degli indici e delle maschere, differenze tra fillAuto e comando fill, limiti delle opzioni data e auto-merge; innesto nel contratto e test mancanti. Baseline: core 278 file/6.808 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API attesa: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
+  - Esito: 13 simboli B11 documentati (2 classi, 11 enum), più i membri coinvolti di Worksheet e Workbook. Quattro moduli di libreria modificati soltanto nei commenti; 198 JSDoc in ciascuna forma delle dichiarazioni pubblicate, AST del contratto invariato. Chiariti i limiti effettivi di blockRange, bound finali, step data, comando fill auto e visualizzazione/selection auto-merge. Aggiunti 2 file/4 test; nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 278 file/6.808 test → 280 file/6.812 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 882, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -373,6 +385,19 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Shapes.TextureFillAlignment` | `shape-enums.test.ts` (codice conservato nello stile raw) |
 | `GC.Spread.Sheets.Shapes.TextureFillMirrorType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
 | `GC.Spread.Sheets.Shapes.VerticalAlign` | `shape-enums.test.ts` (codice in textFrame) |
+| `GC.Spread.Sheets.Search.SearchCondition` | `search-api.test.ts`, `range-operation-enums.test.ts` (query e limiti delle coordinate) |
+| `GC.Spread.Sheets.Search.SearchResult` | `search-api.test.ts` (risultato e miss) |
+| `GC.Spread.Sheets.Search.SearchFlags` | `search-api.test.ts`, `range-operation-enums.test.ts` (blockRange non limita la scansione) |
+| `GC.Spread.Sheets.Search.SearchFoundFlags` | `search-api.test.ts` (target combinati incluse formule e commenti) |
+| `GC.Spread.Sheets.Search.SearchOrder` | `search-api.test.ts` (scansione inversa) |
+| `GC.Spread.Sheets.Fill.AutoFillType` | `task139-undo-cells.test.ts`, `task139b-merge.test.ts`, `range-operation-enums.test.ts` (comando auto e undo) |
+| `GC.Spread.Sheets.Fill.FillDateUnit` | `range-operation-enums.test.ts` (codici enum, non supporto della granularità calendario) |
+| `GC.Spread.Sheets.Fill.FillDirection` | `task155-excel.test.ts`, `task139-undo-cells.test.ts` (direzione e asse) |
+| `GC.Spread.Sheets.Fill.FillSeries` | `task105-worksheet.test.ts`, `task155-excel.test.ts` (serie per righe/colonne) |
+| `GC.Spread.Sheets.Fill.FillType` | `wb46.test.ts`, `task155-excel.test.ts`, `range-operation-enums.test.ts` (tipi di riempimento) |
+| `GC.Spread.Sheets.AutoMerge.AutoMergeDirection` | `wb46.test.ts` (registrazione, rimozione e JSON) |
+| `GC.Spread.Sheets.AutoMerge.AutoMergeMode` | `wb46.test.ts` (metadati free/restricted) |
+| `GC.Spread.Sheets.AutoMerge.SelectionMode` | `wb46.test.ts` (metadato e round-trip JSON) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -397,6 +422,8 @@ Tranche 10: `scripts/cell-extras-contract-docs.ts` aggiunge 19 nomi qualificati;
 Tranche 11: `scripts/drawing-contract-docs.ts` aggiunge 12 classi qualificate, distinguendo FloatingObjects.Picture da CellTypes.Picture runtime. I tipi pubblicati ESM/CJS contengono 159 JSDoc ciascuno, AST identico al contratto senza commenti inclusi extras e named export. Anche i 12 moduli di libreria sono identici al commit precedente al netto dei commenti. Gli enum Shapes e ImageLayout restano da documentare in una tranche successiva.
 
 Tranche 12: `scripts/shape-enum-contract-docs.ts` aggiunge 26 nomi qualificati. I tipi pubblicati ESM/CJS contengono 185 JSDoc ciascuno; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Anche il catalogo enum ha AST identico a HEAD precedente. Completata l’area Shapes e immagini; restano da trattare le altre aree del namespace.
+
+Tranche 13: `scripts/range-operations-contract-docs.ts` aggiunge 13 nomi qualificati. Le dichiarazioni ESM/CJS contengono 198 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. Anche i 4 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
