@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeRanges, activeSheet } from '../commands/actions.ts';
@@ -28,7 +29,7 @@ export function showGroupDialog(d: Designer, kind: 'group' | 'ungroup'): void {
   const data: Record<string, unknown> = { axis: 'rows' };
   d.showDialog(kind, data,
     (submitted) => d.runUndoable(kind === 'group' ? 'applyGroup' : 'applyUngroup', { data: submitted }),
-    (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, kind, kind === 'group' ? 'Group' : 'Ungroup'), 3); });
+    (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, kind, kind === 'group' ? 'Group' : 'Ungroup'), 3); });
 }
 export function showSubtotal(d: Designer): void {
   /* TASK 158 (`.probe/t158/probe-official4.mjs`): the trial refuses with a message box
@@ -42,7 +43,7 @@ export function showSubtotal(d: Designer): void {
   const data = subtotalDataFromSelection(d);
   d.showDialog(TemplateNames.SubTotalDialogTemplate ?? 'subTotalDialogTemplate', data,
     (submitted) => d.runUndoable('applySubtotal', { data: submitted }),
-    (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'subtotal', 'Subtotal'), 3); });
+    (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'subtotal', 'Subtotal'), 3); });
 }
 /** The Subtotal dialog's Remove button: strip subtotal rows and outlines. */
 export function removeSubtotalsNow(d: Designer, data?: DialogData): void {

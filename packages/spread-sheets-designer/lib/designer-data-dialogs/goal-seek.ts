@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeSheet, topCell } from '../commands/actions.ts';
@@ -49,7 +50,7 @@ export function showGoalSeek(d: Designer): void {
       }, restore, restore);
       d.invalidate();
     });
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'goalSeek', 'Goal Seek'), 3); },
+  }, (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(dialogErrorMessage(error) ?? error), messageText(d, 'goalSeek', 'Goal Seek'), 3); },
   (data) => {
     // Trial validation chain (TASK 108 probe on `?side=official`, three boxes, all titled
     // "Goal Seek", dialog stays open): Set cell without a formula -> `Cell must contain a

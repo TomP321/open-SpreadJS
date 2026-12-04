@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeSheet, topCell } from '../commands/actions.ts';
@@ -41,15 +42,16 @@ export function showNewName(d: Designer, previousId?: string): void {
     try { saveDefinedName(wb, data, previousId, { row, col }); } catch { /* trial: silent */ }
     d.invalidate();
   },
-  (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String((error as Error)?.message ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
+  (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(dialogErrorMessage(error) ?? error), previous ? messageText(d, 'editNameTitle', 'Edit Name') : messageText(d, 'newNameTitle', 'New Name'), 3); },
   (data) => {
     try { validateDefinedName(wb, data, previousId); return true; }
     catch (error) {
       // TASK 149 (ex/new-name dup-name/bad-name/empty-name-ok, official): 'SpreadJS Designer' box,
       // OK only, the dialog stays open behind it.
-      const e = error as Error & { messageKey?: string };
-      const fallback = String(e?.message ?? error);
-      d.showMessageBox(e?.messageKey ? messageText(d, e.messageKey, fallback) : fallback, 'SpreadJS Designer', 1);
+      // Name validation errors carry a resource key in addition to the ordinary message.
+      const nameError = error as { message?: string; messageKey?: string } | null | undefined;
+      const fallback = String(nameError?.message ?? error);
+      d.showMessageBox(nameError?.messageKey ? messageText(d, nameError.messageKey, fallback) : fallback, 'SpreadJS Designer', 1);
       return false;
     }
   });
@@ -60,6 +62,7 @@ export function deleteName(d: Designer, id: string): void {
   // template stacked a second dialog (the rows are live now, so a repaint is enough). Called while
   // no manager is open (API path), nothing is shown, like the trial.
   const nmName = TemplateNames.NameManagerDialogTemplate ?? 'nameManagerDialogTemplate';
+  // The concrete Designer parks dialogs in a private stack not exposed on DesignerApi.
   const managerOpen = d.dialog?.name === nmName || (d as unknown as { _dialogBelow?: { name: string }[] })._dialogBelow?.some((entry) => entry.name === nmName);
   if (managerOpen) d.invalidateNow(); else showNameManager(d);
 }

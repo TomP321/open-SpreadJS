@@ -23,7 +23,7 @@ export function showNewCellStyleDialog(d: Designer, pendingName?: string): void 
 export function startNewCellStyleFormat(d: Designer): void {
   d.newCellStyleDraft ??= newCellStyleSnapshot(d);
   d._newCellStyleHandoff = true;
-  d._newCellStylePendingName = String((d.dialog?.data as Record<string, unknown> | undefined)?.name ?? '');
+  d._newCellStylePendingName = String(d.dialog?.data?.name ?? '');
   d.closeDialog('newCellStyleDialogTemplate', false);
   showFormatCells(d);
 }
@@ -43,6 +43,7 @@ export function showFormatCells(d: Designer, tab?: string): void {
   d.showDialog(TemplateNames.FormatDialogTemplate ?? 'formatCellsDialog', original, (data: Record<string, unknown>) => {
     // Unvisited tabs must not overwrite a selection's existing styles or add
     // empty buttons/masks. Only edited properties participate in the command.
+    // The Format dialog writes its edited binding keys into this optional array in DialogData.
     const touched = new Set<string>((data.__touched as string[] | undefined) ?? []);
     const changes = Object.fromEntries(Object.entries(data).filter(([key, value]) => key !== '__touched' && (JSON.stringify(value) !== JSON.stringify(original[key]) || touched.has(key))));
     // Tabs that own a group of fields apply them all-or-nothing, like the official dialog.

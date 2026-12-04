@@ -8,7 +8,9 @@ export function showDefaultValueDialog(d: Designer, row: number, col: number): v
   d.showDialog('defaultValueDialogTemplate', { value: current == null ? '' : String(current) }, (data) => {
     const raw = data.value;
     // Like a cell editor, a numeric string becomes a number and a boolean stays a boolean.
-    const parsed = raw === '' || raw == null ? null : typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
+    let parsed = raw;
+    if (raw === '' || raw == null) parsed = null;
+    else if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) parsed = Number(raw);
     sheet.setDefaultValue(row, col, parsed);
     d.invalidate();
   }, () => undefined);
@@ -24,10 +26,10 @@ export function showRichTextDialog(d: Designer, row: number, col: number): void 
   }, (data) => {
     sheet.setValue(row, col, String(data.content ?? ''));
     const base = style?.clone?.() ?? new d.gc.Spread.Sheets.Style();
-    const next = recordView(base);
+    const next: Record<string, unknown> = recordView(base);
     next.fontFamily = String(data.fontFamily ?? next.fontFamily ?? 'Calibri');
     // Our core keeps a raw number here (the contract types `fontSize` as string); write it through the bag view.
-    (next as Record<string, unknown>).fontSize = Number(data.fontSize) || 11;
+    next.fontSize = Number(data.fontSize) || 11;
     sheet.setStyle(row, col, base);
     d.invalidate();
   }, () => undefined);

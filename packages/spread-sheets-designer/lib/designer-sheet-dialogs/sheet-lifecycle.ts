@@ -45,6 +45,7 @@ export function showUnhideSheet(d: Designer): void {
   if (!names.length) return;
   d.showDialog(TemplateNames.UnhideSheetTemplate, { names, selected: [names[0]] }, (data) => {
     let lastRevealed: Worksheet | undefined;
+    // The sheet list supplies selected names in the generic dialog binding.
     for (const name of data.selected as string[]) {
       const sheet = workbook.sheets.find((candidate) => candidate.name() === name);
       if (sheet && !sheet.visible()) { sheet.visible(true); lastRevealed = sheet; }

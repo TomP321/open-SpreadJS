@@ -5,17 +5,23 @@ import { activeSheet } from '../commands/actions.ts';
 /** Headers... dialog (row/column header cells), entry point for the row/col context menus. */
 export function showHeadersDialog(d: Designer, axis?: 'row' | 'col', index?: number): void {
   const sheet = activeSheet(d);
-  const sel = sheet.getSelections()[0];
-  const resolvedAxis: 'row' | 'col' = axis ?? (sel && sel.row >= 0 && sel.col < 0 ? 'row' : sel && sel.col >= 0 && sel.row < 0 ? 'col' : 'col');
-  const resolvedIndex = index ?? (resolvedAxis === 'row' ? (sel?.row >= 0 ? sel.row : sheet.getActiveRowIndex()) : (sel?.col >= 0 ? sel.col : sheet.getActiveColumnIndex()));
+  const selection = sheet.getSelections()[0];
+  const resolvedAxis = axis ?? (selection && selection.row >= 0 && selection.col < 0 ? 'row' : 'col');
+  const resolvedIndex = index ?? activeHeaderIndex();
+  function activeHeaderIndex(): number {
+    if (resolvedAxis === 'row') return selection?.row >= 0 ? selection.row : sheet.getActiveRowIndex();
+    return selection?.col >= 0 ? selection.col : sheet.getActiveColumnIndex();
+  }
+  const prefixes: ('row' | 'col')[] = ['row', 'col'];
   const data: Record<string, unknown> = { index: Math.max(0, resolvedIndex) };
-  for (const prefix of ['row', 'col'] as const) {
+  for (const prefix of prefixes) {
     const area = prefix === 'row' ? 2 : 1;
     const r = prefix === 'row' ? Math.max(0, resolvedIndex) : 0;
     const c = prefix === 'col' ? Math.max(0, resolvedIndex) : 0;
     const style = recordView(sheet.getStyle(r, c, area));
     const border = (key: string): string => {
       const line = style?.[key];
+      // A dynamically indexed style member is a border; its style can be absent.
       return line ? String((line as { style?: unknown }).style ?? 'thin') : 'none';
     };
     const alignName: Record<number, string> = { 0: 'left', 1: 'center', 2: 'right', 3: 'general' };
@@ -44,7 +50,7 @@ export function showHeadersDialog(d: Designer, axis?: 'row' | 'col', index?: num
   }
   d.showDialog('headerCellsDialogTemplate', data, (submitted) => {
     const target = Math.max(0, Number(submitted.index) || 0);
-    for (const prefix of ['row', 'col'] as const) {
+    for (const prefix of prefixes) {
       const area = prefix === 'row' ? 2 : 1;
       const r = prefix === 'row' ? target : 0;
       const c = prefix === 'col' ? target : 0;

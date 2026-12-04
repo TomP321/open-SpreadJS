@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { pivotTablesOf, slicerWriter } from '../core-internals.ts';
 import { TemplateNames } from '../names-generated.ts';
@@ -20,6 +21,7 @@ export function showInsertSlicerDialog(d: Designer): void {
     }
   }
   d.showDialog(TemplateNames.InsertSlicerDialogTemplate ?? 'insertSlicerDialogTemplate', { fields }, (data) => {
+    // The slicer dialog echoes the field records provided above through its dynamic binding.
     const chosen = ((data.fields as { pivot: string; field: string; checked?: boolean }[]) ?? []).filter((item) => item.checked);
     if (!chosen.length) return;
     const slicers = slicerWriter(sheet);
@@ -33,5 +35,5 @@ export function showInsertSlicerDialog(d: Designer): void {
       top += 280;
     }
     d.invalidate();
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'insertSlicer', 'Insert Slicer'), 3); });
+  }, (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'insertSlicer', 'Insert Slicer'), 3); });
 }

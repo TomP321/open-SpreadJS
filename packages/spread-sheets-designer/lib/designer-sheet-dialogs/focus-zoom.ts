@@ -3,7 +3,8 @@ import { activeRanges, activeSheet } from '../commands/actions.ts';
 import { internals } from '../core-internals.ts';
 
 /** Toggle the workbook-level Focus Cell highlight (active row/column tint). */
-export function toggleFocusCell(d: Designer): void {  const focus = (d.getWorkbook().options.focusCell ?? {}) as { enabled?: boolean; color?: string; opacity?: number };
+export function toggleFocusCell(d: Designer): void {
+  const focus = d.getWorkbook().options.focusCell ?? {};
   // Trial (TASK 75 probe): enabling serialises the default green colour explicitly.
   const next = { ...focus, enabled: !focus.enabled };
   if (next.enabled && next.color === undefined) next.color = '#00b050';
@@ -13,7 +14,7 @@ export function toggleFocusCell(d: Designer): void {  const focus = (d.getWorkbo
 }
 /** Set the Focus Cell tint colour (implies enabling the highlight). */
 export function applyFocusCellColor(d: Designer, color: string): void {
-  const focus = (d.getWorkbook().options.focusCell ?? {}) as { enabled?: boolean; color?: string; opacity?: number };
+  const focus = d.getWorkbook().options.focusCell ?? {};
   d.getWorkbook().options.focusCell = { ...focus, enabled: true, color };
   d._focusCell = true;
   d.invalidate();

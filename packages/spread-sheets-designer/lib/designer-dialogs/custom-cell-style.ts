@@ -23,7 +23,7 @@ export function createCustomCellStyle(d: Designer, name: string): void {
   if (!trimmed) return;
   const style = d.newCellStyleDraft ?? newCellStyleSnapshot(d);
   d.newCellStyleDraft = undefined;
-  const target = recordView(style) as Record<string, unknown>;
+  const target: Record<string, unknown> = recordView(style);
   // The trial writes the resolved snapshot as `fontStyle fontWeight <pt> <family>`, keeps the
   // size in points, drops theme bookkeeping (themeFont/imeMode/hidden) and materializes the
   // style's default members (probed empty-selection snapshot in the official trial).

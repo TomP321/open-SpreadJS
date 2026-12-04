@@ -21,10 +21,12 @@ export function showSettings(d: Designer, command: string): void {
     customLists: userCustomLists(workbook).map((items) => [...items]),
     patterns,
   }, (data) => {
+    // The settings templates bind their option values as a typed record inside DialogData.
     applySettings(workbookSettingsOwner(workbook), d._settingsBefore ?? {}, (data.values ?? {}) as Record<string, SettingValue>);
     d._settingsBefore = null;
     // Custom lists and named patterns are workbook-wide settings too, so the
     // trial's OK button commits them together with the options.
+    // The list editor binds arrays of strings and the pattern editor returns name/pattern records.
     if (Array.isArray(data.customLists)) workbook.options.customList = (data.customLists as string[][]).map((items) => [...items]);
     for (const edit of namedPatternEdits(patterns, (data.patterns ?? patterns) as { name: string; pattern: string }[])) {
       inputMask?.namedPattern?.(edit.name, edit.pattern);
@@ -42,6 +44,7 @@ export function showSheetSettings(d: Designer, command: string): void {
     tabOption: settingsTabForCommand[command] ?? 'general',
     values: { ...d._settingsBefore },
   }, (data) => {
+    // The settings templates bind their option values as a typed record inside DialogData.
     applySettings(worksheetSettingsOwner(sheet), d._settingsBefore ?? {}, (data.values ?? {}) as Record<string, SettingValue>);
     d._settingsBefore = null;
     d.invalidate();
@@ -50,8 +53,9 @@ export function showSheetSettings(d: Designer, command: string): void {
 /** `Manage Icons` on the General tab: the workbook's built-in file icons. */
 export function showBuiltInFileIcons(d: Designer): void {
   const workbook = d.getWorkbook();
-  const icons = { ...((workbook.options?.builtInFileIcons ?? {}) as Record<string, string>) };
+  const icons = { ...(workbook.options?.builtInFileIcons ?? {}) };
   d.showDialog(TemplateNames.BuiltInFileIconsDialogTemplate ?? 'BuiltInFileIconsDialogTemplate', { icons }, (data) => {
+    // The icons editor submits the same string-valued dictionary in DialogData.
     workbook.options.builtInFileIcons = { ...((data.icons ?? {}) as Record<string, string>) };
     d.invalidate();
   });
@@ -59,8 +63,9 @@ export function showBuiltInFileIcons(d: Designer): void {
 /** `Manage Style`: the sheet-tab state styles of the workbook. */
 export function showTabStyleSettings(d: Designer): void {
   const workbook = d.getWorkbook();
-  const styles = { ...((workbook.options?.defaultSheetTabStyles ?? {}) as Record<string, unknown>) };
+  const styles = { ...(workbook.options?.defaultSheetTabStyles ?? {}) };
   d.showDialog(TemplateNames.TabStyleSettingDialogTemplate ?? 'TabStyleSettingDialogTemplate', { styles }, (data) => {
+    // The tab style editor submits a dictionary of style slots in DialogData.
     workbook.options.defaultSheetTabStyles = { ...((data.styles ?? {}) as Record<string, unknown>) };
     d.invalidate();
   });

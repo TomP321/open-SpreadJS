@@ -1,6 +1,6 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { activeRanges, activeSheet, topCell } from '../commands/actions.ts';
-import { cellTypesNamespace, internals } from '../core-internals.ts';
+import { cellTypesNamespace, internals, recordView } from '../core-internals.ts';
 import { messageText } from '../resolve.ts';
 import { GALLERY_CELL_TYPE_DIALOGS, GALLERY_FORMAT_EDITOR_TYPES, GALLERY_CELL_TYPE_CLASS } from './cell-type-catalog.ts';
 
@@ -33,20 +33,23 @@ export function applySelectionCellType(d: Designer, commandName: string): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
   const current = (() => {
-    const si = internals(sheet) as unknown as {
-      _getStyleProperty?: (row: number, col: number, prop: string) => unknown;
+    // The internal style lookup is not declared by the core bridge.
+    const sheetInternals = internals(sheet) as unknown as {
+      _getStyleProperty?: (row: number, col: number, prop: string) => Record<string, unknown> | null;
     };
-    return typeof si._getStyleProperty === 'function'
-      ? (si._getStyleProperty(row, col, 'cellType') as Record<string, unknown> | null)
+    return typeof sheetInternals._getStyleProperty === 'function'
+      ? sheetInternals._getStyleProperty(row, col, 'cellType')
       : null;
   })();
-  const instance = new (Ctor as new () => Record<string, unknown>)();
+  // The dynamically registered cell type constructors return editable objects with arbitrary keys.
+  const CellType = Ctor as new () => Record<string, unknown>;
+  const instance = new CellType();
   /* TASK 144: the editable settings live on the instance itself (Diagonal, DataObject,
    * RangeTemplate) or inside its `props` record (Button, CheckBox, ComboBox, the list
    * types); show every plain setting except the identity/layout keys. */
   const SETTING_SKIP = new Set(['typeName', 'props', 'sheet', 'row', 'col', 'rowCount', 'colCount', 'extra']);
-  const propsOf = (v: Record<string, unknown>): Record<string, unknown> =>
-    v.props && typeof v.props === 'object' ? (v.props as Record<string, unknown>) : {};
+  const propsOf = (cellType: Record<string, unknown>): Record<string, unknown> =>
+    cellType.props && typeof cellType.props === 'object' ? recordView(cellType.props) : {};
   const fields = Array.from(new Set([
     ...Object.keys(instance).filter((key) => !SETTING_SKIP.has(key) && ['string', 'number', 'boolean'].includes(typeof instance[key])),
     ...Object.keys(propsOf(instance)).filter((key) => ['string', 'number', 'boolean'].includes(typeof propsOf(instance)[key])),
@@ -54,20 +57,25 @@ export function applySelectionCellType(d: Designer, commandName: string): void {
   const data: Record<string, unknown> = { dialogTitle: dialog.title, cellTypeCommand: commandName };
   for (const key of fields) {
     const same = current && current.constructor === instance.constructor;
-    const fromCurrent = same ? (key in propsOf(current as Record<string, unknown>) ? propsOf(current as Record<string, unknown>)[key] : (current as Record<string, unknown>)[key]) : undefined;
+    let fromCurrent: unknown;
+    if (same && current) fromCurrent = key in propsOf(current) ? propsOf(current)[key] : current[key];
     const own = key in propsOf(instance) ? propsOf(instance)[key] : instance[key];
     data[key] = same && fromCurrent !== undefined ? fromCurrent : own;
     data[key] = typeof data[key] === 'string' || typeof data[key] === 'number' ? data[key] : String(data[key] ?? '');
   }
   d.showDialog(dialog.template, data, (submit: Record<string, unknown>) => {
-    const next = new (Ctor as new () => Record<string, unknown>)();
+    const next = new CellType();
     for (const key of fields) {
-      const raw = (submit as Record<string, unknown>)[key];
+      const raw = submit[key];
       if (raw === undefined || raw === '') continue;
       const target: Record<string, unknown> =
-        key in propsOf(next) ? propsOf(next) : (next as Record<string, unknown>);
+        key in propsOf(next) ? propsOf(next) : next;
       const previous = target[key];
-      target[key] = typeof previous === 'number' ? Number(raw) : typeof previous === 'boolean' ? raw === true || raw === 'true' : raw;
+      switch (typeof previous) {
+        case 'number': target[key] = Number(raw); break;
+        case 'boolean': target[key] = raw === true || raw === 'true'; break;
+        default: target[key] = raw;
+      }
     }
     for (const range of activeRanges(sheet))
       for (let r = range.row; r < range.row + Math.max(1, range.rowCount); r++)

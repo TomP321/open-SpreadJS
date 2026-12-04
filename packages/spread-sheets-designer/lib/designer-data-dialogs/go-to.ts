@@ -2,6 +2,7 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeSheet } from '../commands/actions.ts';
 import { applySelection, computeSpecialSelection, gotoNameItems, resolveReference } from '../dialogs/GoToDialogs.tsx';
+import type { GoToSpecialData } from '../dialogs/go-to-special-data.ts';
 import { messageText } from '../resolve.ts';
 
 /** Go To (Find & Select): names list + reference editor; OK selects the range. */
@@ -50,11 +51,12 @@ export function showGoToSpecial(d: Designer): void {
   d.showDialog(TemplateNames.GotoSpecialDialogTemplate ?? 'gotoSpecialDialogTemplate',
     { option: 'notes', numbers: true, text: true, logicals: true, errors: true },
     (data) => {
-      const result = computeSpecialSelection(d, data as never);
+      // The Go To Special template supplies the typed option/checkbox binding through DialogData.
+      const result = computeSpecialSelection(d, data as unknown as GoToSpecialData);
       if (!result) {
         // TASK 149 (ex/gotospecial r-Objects-ok, official): the trial's "Objects" group answers with
         // its own 'No objects found' box; every other group keeps 'No cells were found.'.
-        const empty = String((data as { option?: string }).option ?? '') === 'objects';
+        const empty = String(data.option ?? '') === 'objects';
         d.showMessageBox(messageText(d, empty ? 'noObjectsFound' : 'noCellsFound', empty ? 'No objects found' : 'No cells were found.'), 'SpreadJS Designer', 2);
         return;
       }

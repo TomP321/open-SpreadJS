@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeSheet, topCell } from '../commands/actions.ts';
@@ -18,5 +19,5 @@ export function showHyperlink(d: Designer): void {
     target: targets[Number(current?.target ?? 0)] ?? 'blank', linkColor: String(current?.linkColor ?? ''), visitedLinkColor: String(current?.visitedLinkColor ?? ''),
     reference: '', email: '', subject: '', remove: false,
   },
-    (data) => d.runUndoable('applyHyperlink', { data }), (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'hyperlink', 'Hyperlink'), 3); });
+    (data) => d.runUndoable('applyHyperlink', { data }), (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'hyperlink', 'Hyperlink'), 3); });
 }

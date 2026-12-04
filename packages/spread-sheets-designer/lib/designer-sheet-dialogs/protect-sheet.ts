@@ -1,7 +1,8 @@
+import { dialogErrorMessage } from '../designer-data-dialogs/dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeSheet } from '../commands/actions.ts';
-import { type Worksheet } from '../core-internals.ts';
+import { recordView, type Worksheet } from '../core-internals.ts';
 import { messageText } from '../resolve.ts';
 
 /** Official Protect Sheet dialog: 18 permission checkboxes plus an optional password. */
@@ -32,7 +33,7 @@ export function showProtectSheet(d: Designer, sheetArg?: Worksheet): void {
           return;
         }
         applySheetProtection(d, data, password, targetSheet);
-        if (typeof (d as { closeStackedDialog?: (name: string) => void }).closeStackedDialog === 'function') (d as { closeStackedDialog: (name: string) => void }).closeStackedDialog(protectTemplate);
+        if (typeof d.closeStackedDialog === 'function') d.closeStackedDialog(protectTemplate);
       });
       return;
     }
@@ -42,7 +43,7 @@ export function showProtectSheet(d: Designer, sheetArg?: Worksheet): void {
 function applySheetProtection(d: Designer, data: Record<string, unknown>, password: string, sheetArg?: Worksheet): void {
   const sheet = sheetArg ?? activeSheet(d);
   sheet.protect(password);
-  const options = sheet.options.protectionOptions as Record<string, unknown>;
+  const options = recordView(sheet.options.protectionOptions);
   for (const key of ['allowSelectLockedCells', 'allowSelectUnlockedCells', 'formatCells', 'allowSort', 'allowFilter',
     'allowResizeRows', 'allowResizeColumns', 'allowUsePivotTable', 'allowEditObjects', 'allowEditScenarios',
     'allowDragInsertRows', 'allowDragInsertColumns', 'allowInsertRows', 'allowInsertColumns',
@@ -54,5 +55,5 @@ function applySheetProtection(d: Designer, data: Record<string, unknown>, passwo
 export function showConfirmPassword(d: Designer, done: (password: string | null) => void): void {
   d.showDialog(TemplateNames.ConfirmPasswordDialogTemplate ?? 'confirmPasswordDialogTemplate', { password: '' },
     (data) => done(String(data.password ?? '')),
-    (error) => { if ((error as Error)?.message === 'Cancelled') done(null); });
+    (error) => { if (dialogErrorMessage(error) === 'Cancelled') done(null); });
 }

@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
 import { TemplateNames } from '../names-generated.ts';
@@ -58,7 +59,7 @@ export function showDataValidation(d: Designer): void {
         formula2: temporal ? asDate(coerce(submitted.formula2)) : coerce(submitted.formula2),
       };
       d.runUndoable('applyDataValidation', { data: prepared });
-    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'dataValidation', 'Data Validation'), 3); },
+    }, (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'dataValidation', 'Data Validation'), 3); },
     (submitted) => {
       /* TASK 146 battery (validation/dataValidation, official probe): with a two-value criteria
        * (`between`/`not between`) the trial refuses OK — message box "You must enter both a Maximum

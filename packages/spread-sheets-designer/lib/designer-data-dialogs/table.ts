@@ -1,3 +1,4 @@
+import { dialogErrorMessage } from './dialog-error.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { TemplateNames } from '../names-generated.ts';
 import { activeRanges, activeSheet } from '../commands/actions.ts';
@@ -38,11 +39,11 @@ export function showInsertTable(d: Designer): void {
       /* TASK 146 battery (table-chart/insertTable/ok, official probe): after creating the table the
        * trial expands the selection to the whole table and moves the active cell to its top-left. */
       const all = sheet.tables.all();
-      const created = all[all.length - 1] as { range(): { row: number; col: number; rowCount: number; colCount: number } } | undefined;
+      const created = all[all.length - 1];
       if (created) {
         const area = created.range();
         sheet.setActiveCell(area.row, area.col);
         sheet.setSelection(area.row, area.col, area.rowCount, area.colCount);
       }
-    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
+    }, (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
 }
