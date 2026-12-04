@@ -37,7 +37,7 @@ export const interactionPasteValuesMethods = {
       isCutting: !!clip && this.cut,
       pasteData: { text: announceText, html: clip ? clip.html ?? '' : clipHtml },
       pasteOption: 0,
-      shiftCells: undefined as unknown,
+      shiftCells: undefined,
     };
     s._emit(Events.ClipboardPasting, info); if (info.cancel) return;
     if (clip) {

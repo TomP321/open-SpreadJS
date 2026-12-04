@@ -14,6 +14,7 @@ export const interactionCommitFillMethods = {
     try {
       committed = this.endEdit();
       if (committed && this.view.sheet === s) {
+        // A stored style may also be a name string; only a style object carries the auto-format slot.
         const formula = s.getFormula(row, col), value = s.getValue(row, col), auto = (s.ensure(row, col).style as { autoFormatter?: unknown } | undefined)?.autoFormatter;
         for (const range of ranges) for (let r = range.row; r < range.row + range.rowCount; r++) for (let c = range.col; c < range.col + range.colCount; c++) {
           if (r === row && c === col) continue;
@@ -33,7 +34,7 @@ export const interactionCommitFillMethods = {
       try { (undo ? before : after)(); } finally { s.resumeCalcService(); wb.resumePaint(); }
       return true;
     } });
-    wb.commandManager().execute({ cmd: 'editCellFillSelection', _historyCmd: 'editCell' } as never);
+    wb.commandManager().execute({ cmd: 'editCellFillSelection', _historyCmd: 'editCell' });
     this.view.schedule();
   },
 } satisfies ThisType<InteractionState>;

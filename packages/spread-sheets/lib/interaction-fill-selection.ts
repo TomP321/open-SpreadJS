@@ -11,7 +11,7 @@ export const interactionFillSelectionMethods = {
   _fillSelection(vertical: boolean): void {
     const s = this.view.sheet!;
     const ranges = s.getSelections();
-    const block = ranges[ranges.length - 1] as { row: number; col: number; rowCount: number; colCount: number } | undefined;
+    const block = ranges[ranges.length - 1];
     if (!block || block.row < 0 || block.col < 0) return;
     const { row: r0, col: c0, rowCount: rn, colCount: cn } = block;
     if (rn < 1 || cn < 1) return;
@@ -22,8 +22,8 @@ export const interactionFillSelectionMethods = {
      * a single cell before the chord runs). A taller/wider block fills from its own top/left cell
      * (TASK 138 `e-ctrl-d`/`e-ctrl-r`). */
     const fromOutside = vertical ? rn === 1 : cn === 1;
-    const srcRow = vertical ? (fromOutside ? r0 - 1 : r0) : r0;
-    const srcCol = vertical ? c0 : (fromOutside ? c0 - 1 : c0);
+    const srcRow = vertical && fromOutside ? r0 - 1 : r0;
+    const srcCol = !vertical && fromOutside ? c0 - 1 : c0;
     if (srcRow < 0 || srcCol < 0) return;
     const wb = this.view.workbook;
     // TASK 112: the trial undoes a fill as ONE step (measured: one Ctrl+Z clears the whole filled

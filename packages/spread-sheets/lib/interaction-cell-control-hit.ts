@@ -20,26 +20,29 @@ export const interactionCellControlHitMethods = {
     }
     const filterHit = view.filterButtonHit(x, y);
     if (filterHit) {
+      // The renderer exposes the table hit as unknown; the table branch supplies its filter.
       const filter = filterHit.kind === 'table'
         ? (filterHit.table as { rowFilter(): { sortColumn(c: number, asc: boolean): void; unfilter(c?: number): void; range: { row: number; col: number } | null } }).rowFilter()
         : s.rowFilter();
-      const filterRange = filter?.range as { row: number; col: number } | null | undefined;
+      const filterRange = filter?.range;
       if (filter && filterRange) {
         const relative = filterHit.col - filterRange.col;
+        // A table hit carries the table header lookup, absent on sheet hits.
         const header = filterHit.kind === 'table' ? (filterHit.table as { headerIndex(): number }).headerIndex() : -1;
         /* TASK 155 item 6 (probe `.probe/t155/shots/probeB-menu-official.png`, trial
          * `Clear Filter From "Two"`): a sheet filter that starts at row r > 0 hangs its menu under
          * the BUTTON row r-1 and titles it with that row's text; the column letter is only the
          * title of a filter that starts at row 0 (its buttons are in the column header). */
         const buttonRow = Math.max(0, filterRange.row - 1);
-        const cell = filterHit.kind === 'table'
-          ? view.cellRect(header, filterHit.col)
-          : filterRange.row > 0
-            ? view.cellRect(buttonRow, filterHit.col)
-            : { x: view.cellRect(0, filterHit.col).x, y: 0, width: 0, height: view.headerHeight };
-        const title = filterHit.kind === 'table'
-          ? s.getText(header, filterHit.col)
-          : filterRange.row > 0 ? s.getText(buttonRow, filterHit.col) : String.fromCharCode(65 + filterHit.col);
+        let cell;
+        if (filterHit.kind === 'table') cell = view.cellRect(header, filterHit.col);
+        else if (filterRange.row > 0) cell = view.cellRect(buttonRow, filterHit.col);
+        else cell = { x: view.cellRect(0, filterHit.col).x, y: 0, width: 0, height: view.headerHeight };
+        let title;
+        if (filterHit.kind === 'table') title = s.getText(header, filterHit.col);
+        else if (filterRange.row > 0) title = s.getText(buttonRow, filterHit.col);
+        else title = String.fromCharCode(65 + filterHit.col);
+        // The table filter implements RowFilterBase at runtime, beyond the structural hit type.
         this.openFilter(filter as RowFilterBase, relative, cell.x, cell.y + cell.height, title);
       }
       return true;

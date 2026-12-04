@@ -10,8 +10,9 @@ export const interactionStartEditMethods = {
    * no hook, and the trial alerts on those too (v6 re-run: `addSheet` + protect → silent ours).
    */
   _protectedCellAlert(): void {
-    const viewHook = (this.view as { protectedCellAlert?: () => void }).protectedCellAlert;
+    const viewHook = this.view.protectedCellAlert;
     if (viewHook) { viewHook(); return; }
+    // The Designer installs this optional extension outside the workbook type contract.
     const hooks = (this.view.workbook as unknown as { _hooks?: { protectedCellAlert?: () => void } })._hooks;
     hooks?.protectedCellAlert?.();
   },
@@ -32,7 +33,13 @@ export const interactionStartEditMethods = {
     const editor = this.view.editor;
     this.editing = { sheet: s, row, col, oldValue: s.getValue(row, col), enter: defaultText !== undefined };
     this.pointReference = undefined;
-    editor.value = defaultText ?? (s.getFormula(row, col) ? '=' + s.getFormula(row, col) : s.getValue(row, col) instanceof Date ? s.getText(row, col) : String(s.getValue(row, col) ?? ''));
+    switch (true) {
+      case defaultText !== undefined && defaultText !== null: editor.value = defaultText; break;
+      case !!s.getFormula(row, col): editor.value = '=' + s.getFormula(row, col); break;
+      case s.getValue(row, col) instanceof Date: editor.value = s.getText(row, col); break;
+      default: editor.value = String(s.getValue(row, col) ?? '');
+    }
+    // The open style property record stores the input-mask configuration.
     const mask = s.getActualStyle(row, col).mask as MaskOptions | undefined;
     if (mask?.pattern) editor.value = applyMask(editor.value, mask, true);
     editor.style.display = 'block'; this.positionEditor(); editor.focus();

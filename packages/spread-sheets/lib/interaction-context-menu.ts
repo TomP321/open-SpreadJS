@@ -21,7 +21,14 @@ export const interactionContextMenuMethods = {
       // right-click selection change runs the click pattern — EnterCell BEFORE the selection pair.
       else s._userSetActiveCell(hit.row, hit.col, 'click');
     }
-    const area = tab ? 'sheetTab' : !hit || hit.row < 0 && hit.col < 0 ? 'corner' : hit.row < 0 ? 'colHeader' : hit.col < 0 ? 'rowHeader' : 'viewport';
+    let area: 'sheetTab' | 'corner' | 'colHeader' | 'rowHeader' | 'viewport';
+    switch (true) {
+      case !!tab: area = 'sheetTab'; break;
+      case !hit || hit.row < 0 && hit.col < 0: area = 'corner'; break;
+      case !!hit && hit.row < 0: area = 'colHeader'; break;
+      case !!hit && hit.col < 0: area = 'rowHeader'; break;
+      default: area = 'viewport';
+    }
     const table = hit && hit.row >= 0 && hit.col >= 0 ? s.tables.find(hit.row, hit.col) : null;
     const comment = s.comments.get(s.getActiveRowIndex(), s.getActiveColumnIndex());
     const thread = s.threadedComments.get(s.getActiveRowIndex(), s.getActiveColumnIndex());
@@ -37,7 +44,18 @@ export const interactionContextMenuMethods = {
       if (['gc.spread.replyToThreadedComment', 'gc.spread.deleteThreadedComment'].includes(item.name ?? '') && !thread) return false;
       return !item.workArea || item.workArea.includes(area) || !!table && item.workArea.includes('table');
     }).map(item => item.name === 'gc.spread.unhideSheet' ? { ...item, disable: !wb.sheets.some(sheet => !sheet.visible()) } : { ...item }));
-    const hitInfo = tab ? { tabStripHitInfo: { sheetTab: { sheetName: s.name(), sheetIndex: wb.getActiveSheetIndex() } }, x, y } : { worksheetHitInfo: { x, y, row: Math.max(0, hit?.row ?? 0), col: Math.max(0, hit?.col ?? 0), rowViewportIndex: hit && hit.row < 0 ? -1 : 1, colViewportIndex: hit && hit.col < 0 ? -1 : 1, hitTestType: area === 'corner' ? 0 : area === 'colHeader' ? 1 : area === 'rowHeader' ? 2 : 3 }, x, y };
+    let hitInfo;
+    if (tab) hitInfo = { tabStripHitInfo: { sheetTab: { sheetName: s.name(), sheetIndex: wb.getActiveSheetIndex() } }, x, y };
+    else {
+      let hitTestType;
+      switch (area) {
+        case 'corner': hitTestType = 0; break;
+        case 'colHeader': hitTestType = 1; break;
+        case 'rowHeader': hitTestType = 2; break;
+        default: hitTestType = 3;
+      }
+      hitInfo = { worksheetHitInfo: { x, y, row: Math.max(0, hit?.row ?? 0), col: Math.max(0, hit?.col ?? 0), rowViewportIndex: hit && hit.row < 0 ? -1 : 1, colViewportIndex: hit && hit.col < 0 ? -1 : 1, hitTestType }, x, y };
+    }
     if (menu.onOpenMenu(menu.menuData, items, hitInfo, wb)) return;
     const root = renderMenu(menu, items, (item, host, e) => {
       const options = menu.menuView.getCommandOptions(item, host, e);

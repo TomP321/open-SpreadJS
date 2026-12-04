@@ -21,9 +21,13 @@ export const interactionFillDragMethods = {
         const sr = source.row + repeat(r - source.row, source.rowCount), sc = source.col + repeat(c - source.col, source.colCount);
         const formula = s.getFormula(sr, sc), oldValue = s.getValue(r, c);
         if (fillType !== 2) {
-          if (fillType === 4) s.setValue(r, c, null);
-          else if (formula) s.setFormula(r, c, adjustFormula(formula, r - sr, c - sc));
-          else s.setValue(r, c, fillType === 0 ? data[sr - source.row][sc - source.col] : vertical ? seriesValue(data.map(row => row[sc - source.col]), r - source.row) : seriesValue(data[sr - source.row], c - source.col));
+          switch (true) {
+            case fillType === 4: s.setValue(r, c, null); break;
+            case !!formula: s.setFormula(r, c, adjustFormula(formula, r - sr, c - sc)); break;
+            case fillType === 0: s.setValue(r, c, data[sr - source.row][sc - source.col]); break;
+            case vertical: s.setValue(r, c, seriesValue(data.map(row => row[sc - source.col]), r - source.row)); break;
+            default: s.setValue(r, c, seriesValue(data[sr - source.row], c - source.col));
+          }
         }
         if (fillType !== 3 && fillType !== 4) s.setStyle(r, c, s.getStyle(sr, sc));
         const next = s.getValue(r, c); if (!Object.is(oldValue, next)) s._emit(Events.ValueChanged, { ...this.info({ row: r, col: c }), oldValue, newValue: next });

@@ -7,12 +7,14 @@ export const interactionClipboardApiMethods = {
   _clearClipboard(): void {
     this.clipboard = undefined; this.cut = false;
     this.view.copiedRange = undefined;
+    // Keep the legacy falsy numeric sentinel even when the platform timer type is NodeJS.Timeout.
     if (this.ants) { clearInterval(this.ants); this.ants = 0 as never; }
     this.view.drawSelection();
   },
   /** TASK 136: workbook options read through the property-or-method form the trial exposes. */
   workbookOptions(): LiveWorkbookOptions {
-    const raw = this.view.workbook.options as unknown as LiveWorkbookOptions | ((this: Workbook) => LiveWorkbookOptions);
+    // Consumers may install a callable options accessor although the public member is typed as an object.
+    const raw = this.view.workbook.options as LiveWorkbookOptions | ((this: Workbook) => LiveWorkbookOptions);
     return typeof raw === 'function' ? raw.call(this.view.workbook) : raw;
   },
 } satisfies ThisType<InteractionState>;

@@ -1,5 +1,13 @@
 import { applyInsets, parseInsets } from './features/cell-extras.ts';
 import type { InteractionState } from './interaction-state.ts';
+import type { Style } from './primitives.ts';
+
+function editorTextAlign(style: Style): 'right' | 'center' | 'left' {
+  if (style.hAlign === 2) return 'right';
+  if (style.hAlign === 1) return 'center';
+  return 'left';
+}
+
 export const interactionPositionEditorMethods = {
   positionEditor(): void {
     if (!this.editing) return;
@@ -41,7 +49,7 @@ export const interactionPositionEditorMethods = {
     const height = Math.max(box.height - this.view.zoom, wrapped.length * lineBox);
     if (!this.editorContainer) { this.editorContainer = document.createElement('div'); this.editorContainer.className = 'gc-cell-editor-container'; this.view.root.append(this.editorContainer); }
     Object.assign(this.editorContainer.style, { display: editor.style.display, left: `${rect.x - 2 + this.view.viewportX}px`, top: `${rect.y - 2 + this.view.viewportY}px`, width: `${width + 4}px`, height: `${height + 4}px`, background: String(style.backColor ?? 'white') });
-    Object.assign(editor.style, { left: `${box.x + this.view.viewportX}px`, top: `${box.y + this.view.viewportY}px`, width: `${width}px`, height: `${height}px`, font: this.view.font(style), color: String(style.foreColor ?? '#243148'), caretColor: String(style.foreColor ?? '#243148'), background: 'transparent', textAlign: style.hAlign === 2 ? 'right' : style.hAlign === 1 ? 'center' : 'left', padding: '0px' });
+    Object.assign(editor.style, { left: `${box.x + this.view.viewportX}px`, top: `${box.y + this.view.viewportY}px`, width: `${width}px`, height: `${height}px`, font: this.view.font(style), color: String(style.foreColor ?? '#243148'), caretColor: String(style.foreColor ?? '#243148'), background: 'transparent', textAlign: editorTextAlign(style), padding: '0px' });
     editor.scrollLeft = 0;
     this.renderFormulaOverlay();
   },

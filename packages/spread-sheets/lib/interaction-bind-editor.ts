@@ -6,6 +6,7 @@ export function bindEditor(this: InteractionState, editor: HTMLTextAreaElement, 
   editor.addEventListener('input', () => {
     const active = this.editing;
     this.pointReference = undefined;
+    // The open style property record stores the input-mask configuration.
     const mask = active?.sheet.getActualStyle(active.row, active.col).mask as MaskOptions | undefined;
     if (mask?.pattern) {
       // Re-mask from the typed characters only: padding placeholders would otherwise fill slots

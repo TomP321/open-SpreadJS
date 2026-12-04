@@ -23,7 +23,9 @@ export function preparePasteCells(this: InteractionState, s: Worksheet, range: R
       oldRow.push({ value: s.getValue(row, col), formula: s.getFormula(row, col), style: style instanceof Style ? style : style ?? undefined });
       const cell = cells?.[r]?.[c];
       const text = cell ? cell.text ?? '' : values[r]?.[c] ?? '';
-      const detected = cell ? (cell.text === null ? undefined : detectPastedText(cell.text)) : detectPastedText(text);
+      let detected;
+      if (!cell) detected = detectPastedText(text);
+      else if (cell.text !== null) detected = detectPastedText(cell.text);
       const draft: { write: boolean; value: unknown; style: Style | null | undefined } = {
         write: cell ? cell.text !== null : true,
         value: null,
@@ -40,7 +42,10 @@ export function preparePasteCells(this: InteractionState, s: Worksheet, range: R
       const autoFormat = explicitFormat ? undefined : detected?.formatter;
       const format = explicitFormat ?? detected?.formatter;
       if (spec || format) {
-        const carried = style instanceof Style ? style.clone() : style ? Object.assign(new Style(), style) : new Style();
+        let carried;
+        if (style instanceof Style) carried = style.clone();
+        else if (style) carried = Object.assign(new Style(), style);
+        else carried = new Style();
         if (spec) {
           // Excel's HTML replaces the cell style the way the trial's does (explicit font, wrap, vAlign).
           const replaced = new Style();

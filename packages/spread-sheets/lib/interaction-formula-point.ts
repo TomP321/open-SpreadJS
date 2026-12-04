@@ -12,11 +12,16 @@ export const interactionFormulaPointMethods = {
     const editor = this.view.editor, previous = this.pointReference;
     let start = previous && !append ? previous.start : editor.selectionStart;
     let end = previous && !append ? previous.end : editor.selectionEnd;
-    const address = (cell: Cell) => cell.row < 0 ? columnLabel(cell.col) : cell.col < 0 ? String(cell.row + 1) : `${columnLabel(cell.col)}${cell.row + 1}`;
+    const address = (cell: Cell): string => {
+      if (cell.row < 0) return columnLabel(cell.col);
+      if (cell.col < 0) return String(cell.row + 1);
+      return `${columnLabel(cell.col)}${cell.row + 1}`;
+    };
     const first = address(anchor), second = address(last);
     const addressText = anchor.row < 0 || anchor.col < 0 || first !== second ? `${first}:${second}` : first;
     const target = this.view.sheet!, source = this.editing!.sheet, name = target.name();
-    const sheetPrefix = target === source ? '' : `${/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : "'" + name.replaceAll("'", "''") + "'"}!`;
+    let sheetPrefix = '';
+    if (target !== source) sheetPrefix = `${/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : "'" + name.replaceAll("'", "''") + "'"}!`;
     const reference = sheetPrefix + addressText;
     const prefix = append ? ',' : '';
     editor.value = insertReference(editor.value, start, end, prefix + reference);

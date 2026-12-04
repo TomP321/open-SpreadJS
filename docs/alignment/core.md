@@ -645,9 +645,25 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry di test necessario; nessun server avviato.
   - Prossima sessione: STD-09 nei soli 109 moduli `interaction*.ts` (4.706 righe), suddivisi in gruppi coerenti (es. editing/clipboard e puntatori/tastiera/touch). Nessuna nuova richiesta al supervisore.
 
+- [x] 12 – Editing, clipboard, controlli di cella, menu contestuale e riempimento interattivo (46 moduli `interaction-*.ts`, 1.926 righe iniziali). Revisione STD-09 dei cast, ternari annidati, catene condizionali e naming; conservare ordine di valutazione, gestione eventi, payload, comportamento DOM e firme. Nessuna modifica a test, configurazioni, barrel o file delle altre tracce. Baseline STD-09/11: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 46 moduli revisionati, 21 modificati (2.009 righe finali, massimo 97 in `interaction-paste-special.ts`). Rimossi cast ridondanti tramite tipi esistenti, inferenza di array e narrowing; motivate le asserzioni residue per payload dinamici (controlli, maschere, validator, hyperlink), hit del renderer, opzioni callable legacy, hook Designer e sentinella del timer. Eliminati tutti i ternari annidati e convertite a switch le catene condizionali lunghe di decodifica TSV, tastiera, editing, menu e fill; nomi espliciti per i delta di navigazione. Conservati precedenza dei controlli, fallback lazy, ordine degli eventi, dati delle celle e allocazioni dei percorsi caldi. Nessuna modifica pubblica, al barrel, ai test, alle configurazioni o ai file delle altre tracce; nessuna nuova eccezione o voce changelog.
+  - Evidenza AST (TypeScript, 46 moduli, HEAD/working tree): `AnyKeyword` 0 → 0, `AsExpression` 35 → 20 (tutti motivati), condizionali annidati 27 → 0, alias oggetto 0 → 0, catene if/else oltre tre rami 2 → 0. Rilevazione `wc -l`: tutti i moduli revisionati restano sotto la soglia indicativa, inventario STD-07 invariato. Il typecheck preliminare ha rilevato la mancata narrowizzazione del valore hit nullable nello switch del menu contestuale, corretta con guardie esplicite prima dei gate finali.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: completare STD-09 nei 63 moduli interaction residui (2.780 righe), ossia puntatori, tastiera/navigazione, touch, tab, scroll, registrazione dei comandi e guscio/state/metodi. Il gruppo della tranche 12 è identificabile con i file `interaction-{abandon-edit,api,auto-sum,bind-clipboard,bind-editor,cell-button,cell-control-hit,clipboard*,comment-copy-reset,commit-fill,context-menu,copy*,date-chord,edit*,end-edit,fill*,formula*,handle-cell-type-hit,handle-editing-key,menu-command,open-filter,paste*,position-editor,prepare-paste-cells,series,show-menu,start-edit,store-clipboard,translate-formula,undoable-mutation,validation*,write-fill-selection}.ts`. Nessuna richiesta nuova al supervisore.
+
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 11 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 12 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -663,7 +679,8 @@ Rilevazione AST dopo la tranche 11 sui sorgenti TypeScript tracciati del perimet
 | radice (comandi e collaborazione) | 63 | 2839 | 0 | 76 | 0 | 0 | revisionato (tranche 9; cast motivati) |
 | radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici) | 62 | 3161 | 0 | 24 | 0 | 0 | revisionato (tranche 10; cast motivati) |
 | radice (servizi residui tranne interaction) | 69 | 3276 | 0 | 28 | 0 | 1 | revisionato (tranche 11; cast motivati, alias di contratto esentato) |
-| radice (interaction*) | 109 | 4706 | 0 | 70 | 56 | 2 | da fare |
+| radice (interaction: editing, clipboard, controlli cella, menu e fill) | 46 | 2009 | 0 | 20 | 0 | 0 | revisionato (tranche 12; cast motivati) |
+| radice (interaction: puntatori, tastiera, touch e infrastruttura residua) | 63 | 2780 | 0 | 35 | 29 | 2 | da fare |
 
 ## Richieste al supervisore
 

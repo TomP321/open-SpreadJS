@@ -17,13 +17,19 @@ export function decodeTSV(text: string): string[][] {
   let field = '', quoted = false;
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
-    if (char === '"' && (!field || quoted)) {
-      if (quoted && text[i + 1] === '"') { field += '"'; i++; } else quoted = !quoted;
-    } else if (char === '\t' && !quoted) { row.push(field); field = ''; }
-    else if ((char === '\r' || char === '\n') && !quoted) {
-      if (char === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); rows.push([...row]); row.length = 0; field = '';
-    } else field += char;
+    switch (true) {
+      case char === '"' && (!field || quoted):
+        if (quoted && text[i + 1] === '"') { field += '"'; i++; } else quoted = !quoted;
+        break;
+      case char === '\t' && !quoted:
+        row.push(field); field = '';
+        break;
+      case (char === '\r' || char === '\n') && !quoted:
+        if (char === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push([...row]); row.length = 0; field = '';
+        break;
+      default: field += char;
+    }
   }
   if (field || row.length || !rows.length) { row.push(field); rows.push(row); }
   return rows;

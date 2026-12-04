@@ -15,6 +15,7 @@ export const interactionValidationDropdownMethods = {
   openValidationDropdown(row: number, col: number): void {
     this.closeValidationDropdown();
     const sheet = this.view.sheet!;
+    // Validators are extension objects typed as unknown; list validators expose this optional method.
     const validator = sheet.getDataValidator(row, col) as { getValidList?: (evaluator: unknown, row: number, col: number) => unknown[] } | null;
     const items = (validator?.getValidList?.(sheet, row, col) ?? []).map((item) => String(item ?? '')).filter((text) => text !== '');
     if (!items.length) return;

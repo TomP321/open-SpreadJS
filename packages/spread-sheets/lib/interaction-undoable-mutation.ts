@@ -15,7 +15,8 @@ export const interactionUndoableMutationMethods = {
       try { (undo ? before : after)(); } finally { s.resumeCalcService(); wb.resumePaint(); }
       // TASK 139 (battery `ui.copy_paste_block` official `step1.um:redo.ret=undefined`): the
       // clipboardPaste entry reports its undo replay but nothing on the redo replay.
-      return undo ? true : redoReportsNothing ? undefined : true;
+      if (undo) return true;
+      return redoReportsNothing ? undefined : true;
     } });
     wb.commandManager().execute({ cmd: name });
   },

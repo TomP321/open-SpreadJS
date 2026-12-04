@@ -26,7 +26,7 @@ export const interactionFormulaOverlayMethods = {
       let bounds = reference.col1 >= 0 ? reference : undefined;
       if (!bounds && /^[A-Za-z_][A-Za-z0-9_.]*$/.test(reference.text)) { // a defined name resolves through the model
         const name = sheet.getCustomName(reference.text) ?? wb.getCustomName(reference.text);
-        const expression = name ? String((name as { getExpression?: () => unknown }).getExpression?.() ?? '') : '';
+        const expression = name ? String(name.getExpression?.() ?? '') : '';
         const parsed = parseReference(expression.replace(/^=/, ''));
         if (parsed) bounds = { ...reference, ...parsed };
       }
@@ -42,7 +42,8 @@ export const interactionFormulaOverlayMethods = {
     const a = this.view.cellRect(Math.min(first.row, last.row), Math.min(first.col, last.col)), b = this.view.cellRect(Math.max(first.row, last.row), Math.max(first.col, last.col));
     const line = (direction: 'right' | 'bottom') => solid ? `linear-gradient(${color}, ${color})` : `repeating-linear-gradient(to ${direction}, ${color} 0 6px, transparent 6px 12px)`;
     const border = document.createElement('div'); Object.assign(border.style, { position: 'absolute', pointerEvents: 'none', zIndex: '3', boxSizing: 'border-box', backgroundImage: `${line('right')}, ${line('right')}, ${line('bottom')}, ${line('bottom')}, linear-gradient(${color}1a, ${color}1a)`, backgroundSize: '100% 2px, 100% 2px, 2px 100%, 2px 100%, calc(100% - 4px) calc(100% - 4px)', backgroundPosition: '1px 0, bottom left, left -1px, right -2px, 2px 2px', backgroundRepeat: 'no-repeat', left: `${a.x - 1 + this.view.viewportX}px`, top: `${a.y - 1 + this.view.viewportY}px`, width: `${b.x + b.width - a.x + 1}px`, height: `${b.y + b.height - a.y + 1}px` });
-    for (const [horizontal, vertical] of [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']] as const) {
+    const corners: ['left' | 'right', 'top' | 'bottom'][] = [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']];
+    for (const [horizontal, vertical] of corners) {
       const handle = document.createElement('div'); Object.assign(handle.style, { position: 'absolute', width: '5px', height: '5px', background: color, [horizontal]: '-1px', [vertical]: '-1px' }); border.append(handle);
     }
     this.view.root.append(border); this.referenceLayers.push(border);
