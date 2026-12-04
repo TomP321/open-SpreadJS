@@ -1,4 +1,4 @@
-import { c, dropdown, group } from "./builders.ts";
+import { commandId, dropdown, group } from "./builders.ts";
 
 export const iconSetMenu = dropdown(
   "iconSetList",
@@ -31,8 +31,8 @@ export const iconSetMenu = dropdown(
       "iconSetFiveRatings",
       "iconSetFiveBoxes",
     ]),
-    c("separator"),
-    c("moreIconSetRules"),
+    commandId("separator"),
+    commandId("moreIconSetRules"),
   ],
   { dropdownMaxWidth: 230 },
 );

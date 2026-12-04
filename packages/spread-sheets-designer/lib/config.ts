@@ -33,15 +33,15 @@ export function resolveRibbon(config: IDesignerConfig): {
   contextualPanels: IRibbonPanel[];
   ribbonHeight: number;
 } {
-  const all = Array.isArray(config.ribbon)
+  const configuredPanels = Array.isArray(config.ribbon)
     ? config.ribbon
     : (config.ribbon?.panels ?? mainTabs);
   const ribbonHeight = Array.isArray(config.ribbon)
     ? 142
     : (config.ribbon?.ribbonHeight ?? 142);
   return {
-    panels: all.filter((p) => !p.contextual),
-    contextualPanels: all.filter((p) => p.contextual),
+    panels: configuredPanels.filter((panel) => !panel.contextual),
+    contextualPanels: configuredPanels.filter((panel) => panel.contextual),
     ribbonHeight,
   };
 }

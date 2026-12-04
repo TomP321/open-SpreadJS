@@ -1,5 +1,5 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown } from "./builders.ts";
+import { commandId, directionGroup, dropdown } from "./builders.ts";
 
 export const numberGroup: IButtonGroup = {
   label: "Number",
@@ -8,31 +8,31 @@ export const numberGroup: IButtonGroup = {
   thumbnailGroupId: "ribbon-thumbnail-numbers",
   commandGroup: {
     children: [
-      dir("vertical", [
+      directionGroup("vertical", [
         dropdown("ribbonNumberFormat", [
-          c("formatGeneral"),
-          c("numberFormat"),
-          c("currencyFormat"),
-          c("accountingFormat"),
-          c("shortDateFormat"),
-          c("longDateformat"),
-          c("timeFormat"),
-          c("percentageFormat"),
-          c("fractionFormat"),
-          c("scientificFormat"),
-          c("textFormat"),
-          c("separator"),
-          c("formatMore"),
+          commandId("formatGeneral"),
+          commandId("numberFormat"),
+          commandId("currencyFormat"),
+          commandId("accountingFormat"),
+          commandId("shortDateFormat"),
+          commandId("longDateformat"),
+          commandId("timeFormat"),
+          commandId("percentageFormat"),
+          commandId("fractionFormat"),
+          commandId("scientificFormat"),
+          commandId("textFormat"),
+          commandId("separator"),
+          commandId("formatMore"),
         ]),
         {
           direction: "horizontal",
           className: "ribbon-format-quick-actions",
           children: [
-            c("formatPercentage"),
-            c("formatComma"),
-            c("separator"),
-            c("increaseDecimal"),
-            c("decreaseDecimal"),
+            commandId("formatPercentage"),
+            commandId("formatComma"),
+            commandId("separator"),
+            commandId("increaseDecimal"),
+            commandId("decreaseDecimal"),
           ],
         },
       ]),

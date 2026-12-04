@@ -1,72 +1,72 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown, g } from "./builders.ts";
+import { commandId, directionGroup, dropdown, buttonGroup } from "./builders.ts";
 
 export const dataGroups: IButtonGroup[] = [
-  g(
+  buttonGroup(
     "Data Binding",
     "ribbon-thumbnail-data-sources",
     {
       children: [
         dropdown("templateDesignMode", [
-          c("loadSchema"),
-          c("saveSchema"),
-          c("clearBindingPath"),
-          c("autoGenerateLabel"),
-          c("bindDataManager"),
+          commandId("loadSchema"),
+          commandId("saveSchema"),
+          commandId("clearBindingPath"),
+          commandId("autoGenerateLabel"),
+          commandId("bindDataManager"),
         ]),
       ],
     },
     { visibleWhen: "!activeSpreadIsDesignSpread" },
   ),
-  g(
+  buttonGroup(
     "Queries & Connections",
     "ribbon-thumbnail-queriedAndConnections",
-    { commands: [c("editLinks")] },
+    { commands: [commandId("editLinks")] },
     { visibleWhen: "!ReportSheetActive && !activeSpreadIsDesignSpread" },
   ),
-  g(
+  buttonGroup(
     "Sort & Filter",
     "ribbon-thumbnail-sortAndFilter",
     {
       children: [
-        dir("horizontal", [
-          dir("vertical", [c("sortAZData"), c("sortZAData")]),
-          c("customSortData"),
-          c("setFilterData"),
-          dir("vertical", [c("clearFilterData"), c("reapplyFilterData")]),
+        directionGroup("horizontal", [
+          directionGroup("vertical", [commandId("sortAZData"), commandId("sortZAData")]),
+          commandId("customSortData"),
+          commandId("setFilterData"),
+          directionGroup("vertical", [commandId("clearFilterData"), commandId("reapplyFilterData")]),
         ]),
       ],
     },
     { visibleWhen: "!ReportSheetActive && !activeSpreadIsDesignSpread" },
   ),
-  g("Data Tools", "ribbon-thumbnail-datatools", {
+  buttonGroup("Data Tools", "ribbon-thumbnail-datatools", {
     children: [
-      dir("horizontal", [
-        c("textToColumn"),
+      directionGroup("horizontal", [
+        commandId("textToColumn"),
         dropdown("dataValidation", [
-          c("dropdownDataValidation"),
-          c("circleInvalidDataCommand"),
-          c("clearInvalidCircles"),
+          commandId("dropdownDataValidation"),
+          commandId("circleInvalidDataCommand"),
+          commandId("clearInvalidCircles"),
         ]),
         // TASK 135: the official keeps a second Data Validation launcher in the same group,
         // visible only while a report sheet is being designed (visibleContext on the command).
-        { commands: [c("dataValidationInReportSheet")] },
-        c("removeDuplicates"),
+        { commands: [commandId("dataValidationInReportSheet")] },
+        commandId("removeDuplicates"),
       ]),
     ],
   }),
-  g(
+  buttonGroup(
     "Outline",
     "ribbon-thumbnail-outline",
     {
       children: [
-        dir("horizontal", [
-          dir("vertical", [
-            dropdown("group", [c("innerGroup"), c("autoOutline")]),
-            dropdown("ungroup", [c("innerUngroup"), c("clearOutline")]),
-            c("subtotal"),
+        directionGroup("horizontal", [
+          directionGroup("vertical", [
+            dropdown("group", [commandId("innerGroup"), commandId("autoOutline")]),
+            dropdown("ungroup", [commandId("innerUngroup"), commandId("clearOutline")]),
+            commandId("subtotal"),
           ]),
-          dir("vertical", [c("showDetail"), c("hideDetail")]),
+          directionGroup("vertical", [commandId("showDetail"), commandId("hideDetail")]),
         ]),
       ],
     },
@@ -75,15 +75,15 @@ export const dataGroups: IButtonGroup[] = [
       indicator: "indicatorOutline",
     },
   ),
-  g(
+  buttonGroup(
     "Forecast",
     "ribbon-thumbnail-forecast",
     {
       children: [
         dropdown("whatIfAnalysis", [
-          c("showScenarioPanel"),
-          c("goalSeek"),
-          c("dataTable"),
+          commandId("showScenarioPanel"),
+          commandId("goalSeek"),
+          commandId("dataTable"),
         ]),
       ],
     },

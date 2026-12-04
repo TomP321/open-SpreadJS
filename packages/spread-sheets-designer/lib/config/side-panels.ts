@@ -1,6 +1,8 @@
+import type { ISidePanel } from "../types.ts";
+
 export const sidePanels = [
   {
-    position: "top" as const,
+    position: "top",
     allowResize: true,
     minHeight: "34px",
     maxHeight: "200px",
@@ -9,13 +11,13 @@ export const sidePanels = [
     uiTemplate: "formulaBarTemplate",
   },
   {
-    position: "bottom" as const,
+    position: "bottom",
     command: "statusBarPanel",
     uiTemplate: "statusBarPanelTemplate",
   },
   {
-    position: "full" as const,
+    position: "full",
     command: "fileMenuPanel",
     uiTemplate: "fileMenuPanelTemplate",
   },
-];
+] satisfies ISidePanel[];

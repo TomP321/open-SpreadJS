@@ -1,4 +1,4 @@
-import { c, dropdown, group } from "./builders.ts";
+import { commandId, dropdown, group } from "./builders.ts";
 
 export const colorScaleMenu = dropdown(
   "colorScalesList",
@@ -17,8 +17,8 @@ export const colorScaleMenu = dropdown(
       "colorScaleGy",
       "colorScaleYg",
     ]),
-    c("separator"),
-    c("moreColorScaleRules"),
+    commandId("separator"),
+    commandId("moreColorScaleRules"),
   ],
   { dropdownMaxWidth: 170 },
 );

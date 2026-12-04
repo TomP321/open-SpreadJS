@@ -1,72 +1,72 @@
 import type { ICommandGroup } from "../types.ts";
-import { c, dropdown, group } from "./builders.ts";
+import { commandId, dropdown, group } from "./builders.ts";
 
 export const chartPreviews: ICommandGroup[] = [
   dropdown("columnOrBarChartPreview", [
     group("columnChartGroup", [
-      c("clusteredColumnChart"),
-      c("stackedColumnChart"),
-      c("stackedColumn100Chart"),
+      commandId("clusteredColumnChart"),
+      commandId("stackedColumnChart"),
+      commandId("stackedColumn100Chart"),
     ]),
     group("barChartGroup", [
-      c("clusteredBarChart"),
-      c("stackedBarChart"),
-      c("stackedBar100Chart"),
+      commandId("clusteredBarChart"),
+      commandId("stackedBarChart"),
+      commandId("stackedBar100Chart"),
     ]),
   ]),
   dropdown("treeMapOrSunburstChartPreview", [
-    group("treemapChartGroup", [c("treemapChart")]),
-    group("sunburstChartGroup", [c("sunburstChart")]),
+    group("treemapChartGroup", [commandId("treemapChart")]),
+    group("sunburstChartGroup", [commandId("sunburstChart")]),
   ]),
   dropdown("funnelOrStockChartPreview", [
-    group("waterfallChartGroup", [c("waterfallChart")]),
-    group("funnelChartGroup", [c("funnelChart")]),
+    group("waterfallChartGroup", [commandId("waterfallChart")]),
+    group("funnelChartGroup", [commandId("funnelChart")]),
     group("stockChartGroup", [
-      c("stockHLCChart"),
-      c("stockOHLCChart"),
-      c("stockVHLCChart"),
-      c("stockVOHLCChart"),
+      commandId("stockHLCChart"),
+      commandId("stockOHLCChart"),
+      commandId("stockVHLCChart"),
+      commandId("stockVOHLCChart"),
     ]),
     group("radarChartGroup", [
-      c("radarChart"),
-      c("radarWithMarkersChart"),
-      c("filledRadarChart"),
+      commandId("radarChart"),
+      commandId("radarWithMarkersChart"),
+      commandId("filledRadarChart"),
     ]),
   ]),
   dropdown("lineOrAreaChartPreview", [
     group("lineChartGroup", [
-      c("lineChart"),
-      c("lineStackedChart"),
-      c("lineStacked100Chart"),
-      c("lineMarkersChart"),
-      c("lineMarkersStackedChart"),
-      c("lineMarkersStacked100Chart"),
+      commandId("lineChart"),
+      commandId("lineStackedChart"),
+      commandId("lineStacked100Chart"),
+      commandId("lineMarkersChart"),
+      commandId("lineMarkersStackedChart"),
+      commandId("lineMarkersStacked100Chart"),
     ]),
     group("areaChartGroup", [
-      c("areaChart"),
-      c("areaStackedChart"),
-      c("areaStacked100Chart"),
+      commandId("areaChart"),
+      commandId("areaStackedChart"),
+      commandId("areaStacked100Chart"),
     ]),
   ]),
   dropdown("pieOrDoughnutChartPreview", [
-    group("pieChartGroup", [c("pieChart")]),
-    group("doughnutChartGroup", [c("doughnutChart")]),
+    group("pieChartGroup", [commandId("pieChart")]),
+    group("doughnutChartGroup", [commandId("doughnutChart")]),
   ]),
   dropdown("comboChartPreview", [
     group("comboChartGroup", [
-      c("comboChartColumnAndLine"),
-      c("comboChartColumnAndArea"),
-      c("comboChartColumnAndLineAxis"),
+      commandId("comboChartColumnAndLine"),
+      commandId("comboChartColumnAndArea"),
+      commandId("comboChartColumnAndLineAxis"),
     ]),
   ]),
   dropdown("scatterOrBubbleChartPreview", [
     group("scatterChartGroup", [
-      c("scatterChart"),
-      c("scatterSmoothMarkersChart"),
-      c("scatterSmoothChart"),
-      c("scatterStraightMarkersChart"),
-      c("scatterStraightChart"),
+      commandId("scatterChart"),
+      commandId("scatterSmoothMarkersChart"),
+      commandId("scatterSmoothChart"),
+      commandId("scatterStraightMarkersChart"),
+      commandId("scatterStraightChart"),
     ]),
-    group("bubbleChartGroup", [c("bubbleChart")]),
+    group("bubbleChartGroup", [commandId("bubbleChart")]),
   ]),
 ];

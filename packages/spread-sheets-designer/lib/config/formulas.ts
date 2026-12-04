@@ -1,56 +1,56 @@
 import type { IButtonGroup, ICommandGroup } from "../types.ts";
-import { c, dir, dropdown, g } from "./builders.ts";
+import { commandId, directionGroup, dropdown, buttonGroup } from "./builders.ts";
 
 const formulaFunctionGroups: ICommandGroup = {
   children: [
     dropdown("formulaAutoSum", [
-      c("sum"),
-      c("average"),
-      c("countNumbers"),
-      c("max"),
-      c("min"),
+      commandId("sum"),
+      commandId("average"),
+      commandId("countNumbers"),
+      commandId("max"),
+      commandId("min"),
     ]),
-    c("formulaFinancial"),
-    c("logicalFormula"),
-    c("formulaText"),
-    c("formulaDateTime"),
-    c("formulaLookupReference"),
-    c("formulaMathTrig"),
-    c("moreFunctions"),
+    commandId("formulaFinancial"),
+    commandId("logicalFormula"),
+    commandId("formulaText"),
+    commandId("formulaDateTime"),
+    commandId("formulaLookupReference"),
+    commandId("formulaMathTrig"),
+    commandId("moreFunctions"),
   ],
 };
 export const formulasGroups: IButtonGroup[] = [
-  g("Functions", "ribbon-button-insertfunction", {
-    commands: [c("insertFunction")],
+  buttonGroup("Functions", "ribbon-button-insertfunction", {
+    commands: [commandId("insertFunction")],
   }),
-  g("Functions Library", "ribbon-thumbnail-functions", formulaFunctionGroups),
-  g(
+  buttonGroup("Functions Library", "ribbon-thumbnail-functions", formulaFunctionGroups),
+  buttonGroup(
     "Names",
     "ribbon-thumbnail-names",
-    { commands: [c("nameManager")] },
+    { commands: [commandId("nameManager")] },
     { visibleWhen: "!ReportSheetActive" },
   ),
-  g(
+  buttonGroup(
     "Formula Auditing",
     "ribbon-thumbnail-formula-auditing",
     {
       direction: "vertical",
-      commands: [c("showFormulas"), c("showFormulaEditorPanel")],
+      commands: [commandId("showFormulas"), commandId("showFormulaEditorPanel")],
     },
     { class: "rb-formula-auditing" },
   ),
-  g(
+  buttonGroup(
     "Calculation",
     "ribbon-thumbnail-formula-calculation",
     {
       children: [
-        dir("horizontal", [
+        directionGroup("horizontal", [
           dropdown("calculationOptionsPanel", [
-            c("calculationOptionAutomatic"),
-            c("calculationOptionPartial"),
-            c("calculationOptionManual"),
+            commandId("calculationOptionAutomatic"),
+            commandId("calculationOptionPartial"),
+            commandId("calculationOptionManual"),
           ]),
-          dir("vertical", [c("calculateNow"), c("calculateSheet")]),
+          directionGroup("vertical", [commandId("calculateNow"), commandId("calculateSheet")]),
         ]),
       ],
     },

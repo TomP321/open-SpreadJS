@@ -1,27 +1,27 @@
 import type { ICommandGroup } from "../types.ts";
-import { c, dir, dropdown } from "./builders.ts";
+import { commandId, directionGroup, dropdown } from "./builders.ts";
 
 export const pageSetupGroup: ICommandGroup = {
   children: [
-    dir("horizontal", [
+    directionGroup("horizontal", [
       dropdown("margins", [
-        c("marginSelector"),
-        c("separator"),
-        c("customMargins"),
+        commandId("marginSelector"),
+        commandId("separator"),
+        commandId("customMargins"),
       ]),
       dropdown("orientation", [
-        c("orientationPortrait"),
-        c("orientationLandscape"),
+        commandId("orientationPortrait"),
+        commandId("orientationLandscape"),
       ]),
-      dropdown("paperSize", [c("paperKindSelector")]),
-      dropdown("printArea", [c("setPrintArea"), c("clearPrintArea")]),
+      dropdown("paperSize", [commandId("paperKindSelector")]),
+      dropdown("printArea", [commandId("setPrintArea"), commandId("clearPrintArea")]),
       dropdown("breaks", [
-        c("insertPageBreak"),
-        c("removePageBreak"),
-        c("separator"),
-        c("resetAllPageBreaks"),
+        commandId("insertPageBreak"),
+        commandId("removePageBreak"),
+        commandId("separator"),
+        commandId("resetAllPageBreaks"),
       ]),
-      c("printTitles"),
+      commandId("printTitles"),
     ]),
   ],
 };

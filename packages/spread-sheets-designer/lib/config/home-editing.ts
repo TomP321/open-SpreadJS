@@ -1,5 +1,5 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown } from "./builders.ts";
+import { commandId, directionGroup, dropdown } from "./builders.ts";
 
 export const editingGroup: IButtonGroup = {
   label: "Editing",
@@ -7,42 +7,42 @@ export const editingGroup: IButtonGroup = {
   thumbnailGroupId: "ribbon-thumbnail-editing",
   commandGroup: {
     children: [
-      dir("vertical", [
+      directionGroup("vertical", [
         dropdown("editingAutoSum", [
           // TASK 153 (menu label pair): the trial's first AutoSum-list row is "Sum" (both dropdowns).
-          c("sum"),
-          c("average"),
-          c("countNumbers"),
-          c("max"),
-          c("min"),
+          commandId("sum"),
+          commandId("average"),
+          commandId("countNumbers"),
+          commandId("max"),
+          commandId("min"),
         ]),
         dropdown("editingFillDown", [
-          c("down"),
-          c("right"),
-          c("up"),
-          c("left"),
-          c("series"),
+          commandId("down"),
+          commandId("right"),
+          commandId("up"),
+          commandId("left"),
+          commandId("series"),
         ]),
         dropdown("clear", [
-          c("clearAll"),
-          c("clearFormat"),
-          c("clearContent"),
-          c("clearComments"),
+          commandId("clearAll"),
+          commandId("clearFormat"),
+          commandId("clearContent"),
+          commandId("clearComments"),
         ]),
       ]),
       dropdown("editingSortFilter", [
-        c("sortAZ"),
-        c("sortZA"),
-        c("customSortEditing"),
-        c("setFilter"),
-        c("clearFilter"),
-        c("reapplyFilter"),
+        commandId("sortAZ"),
+        commandId("sortZA"),
+        commandId("customSortEditing"),
+        commandId("setFilter"),
+        commandId("clearFilter"),
+        commandId("reapplyFilter"),
       ]),
       dropdown("editingFind", [
-        c("find"),
-        c("replace"),
-        c("goto"),
-        c("gotoSpecial"),
+        commandId("find"),
+        commandId("replace"),
+        commandId("goto"),
+        commandId("gotoSpecial"),
       ]),
     ],
   },

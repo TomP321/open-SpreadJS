@@ -1,50 +1,50 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, g } from "./builders.ts";
+import { commandId, directionGroup, buttonGroup } from "./builders.ts";
 import { pageSetupGroup } from "./page-setup.ts";
 
 export const pageLayoutGroups: IButtonGroup[] = [
-  g("Themes", "ribbon-thumbnail-themes", {
+  buttonGroup("Themes", "ribbon-thumbnail-themes", {
     children: [
-      c("ThemeSetting"),
-      dir("vertical", [c("ThemeColors"), c("ThemeFonts")]),
+      commandId("ThemeSetting"),
+      directionGroup("vertical", [commandId("ThemeColors"), commandId("ThemeFonts")]),
     ],
   }),
-  g("Page Setup", "ribbon-thumbnail-page-setup", pageSetupGroup, {
+  buttonGroup("Page Setup", "ribbon-thumbnail-page-setup", pageSetupGroup, {
     indicator: "indicatorPage",
     class: "rb-page-setup",
   }),
-  g("Background", "ribbon-thumbnail-page-setup", {
+  buttonGroup("Background", "ribbon-thumbnail-page-setup", {
     children: [
-      c("worksheetBackground"),
-      c("deleteWorksheetBackground"),
-      dir("vertical", [
-        c("worksheetBackgroundRepeat"),
-        c("worksheetBackgroundOverContent"),
+      commandId("worksheetBackground"),
+      commandId("deleteWorksheetBackground"),
+      directionGroup("vertical", [
+        commandId("worksheetBackgroundRepeat"),
+        commandId("worksheetBackgroundOverContent"),
       ]),
     ],
   }),
-  g(
+  buttonGroup(
     "Scale to Fit",
     "ribbon-thumbnail-scale-to-fit",
     {
       children: [
-        dir("horizontal", [
-          dir("vertical", [
-            c("scaleToFitWidthText"),
-            c("scaleToFitHeightText"),
-            c("scaleToFitScaleText"),
+        directionGroup("horizontal", [
+          directionGroup("vertical", [
+            commandId("scaleToFitWidthText"),
+            commandId("scaleToFitHeightText"),
+            commandId("scaleToFitScaleText"),
           ]),
-          dir("vertical", [
-            c("fitPageWidth"),
-            c("fitPageTall"),
-            c("fitPageScale"),
+          directionGroup("vertical", [
+            commandId("fitPageWidth"),
+            commandId("fitPageTall"),
+            commandId("fitPageScale"),
           ]),
         ]),
       ],
     },
     { indicator: "indicatorPage", visibleWhen: "!ReportSheetActive" },
   ),
-  g(
+  buttonGroup(
     "Sheet Options",
     "ribbon-thumbnail-sheet-option",
     {
@@ -56,25 +56,25 @@ export const pageLayoutGroups: IButtonGroup[] = [
               direction: "vertical",
               visibleWhen: "!ReportSheetActive",
               commands: [
-                c("pageLayoutGridlinesText"),
-                c("pageLayoutViewGridlines"),
-                c("pageLayoutPrintGridlines"),
+                commandId("pageLayoutGridlinesText"),
+                commandId("pageLayoutViewGridlines"),
+                commandId("pageLayoutPrintGridlines"),
               ],
             },
-            { commands: [c("pageLayoutGridLineSeparator")] },
+            { commands: [commandId("pageLayoutGridLineSeparator")] },
             {
               direction: "vertical",
               visibleWhen: "!ReportSheetActive",
               commands: [
-                c("pageLayoutHeadingsText"),
-                c("pageLayoutViewHeadings"),
-                c("pageLayoutPrintHeadings"),
+                commandId("pageLayoutHeadingsText"),
+                commandId("pageLayoutViewHeadings"),
+                commandId("pageLayoutPrintHeadings"),
               ],
             },
-            { commands: [c("pageLayoutGridLineSeparator")] },
+            { commands: [commandId("pageLayoutGridLineSeparator")] },
             {
               className: "gc-designer-print-line-visible",
-              commands: [c("printLineVisible")],
+              commands: [commandId("printLineVisible")],
             },
           ],
         },

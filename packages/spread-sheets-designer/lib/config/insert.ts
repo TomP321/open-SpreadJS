@@ -1,83 +1,83 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown, group, g } from "./builders.ts";
+import { commandId, directionGroup, dropdown, group, buttonGroup } from "./builders.ts";
 import { chartPreviews } from "./chart-previews.ts";
 
 export const insertGroups: IButtonGroup[] = [
-  g(
+  buttonGroup(
     "Tables",
     "ribbon-thumbnail-table",
     {
       children: [
-        dropdown("insertTable", [c("insertTableFromDataTable")]),
-        dropdown("insertPivotTable", [c("insertPivotTableFromDataTable")]),
+        dropdown("insertTable", [commandId("insertTableFromDataTable")]),
+        dropdown("insertPivotTable", [commandId("insertPivotTableFromDataTable")]),
       ],
     },
     { visibleWhen: "!ReportSheetActive" },
   ),
-  g("Charts", "ribbon-thumbnail-chart", {
+  buttonGroup("Charts", "ribbon-thumbnail-chart", {
     direction: "horizontal",
     children: [
-      c("insertChart"),
-      dir("vertical", [
-        dir("horizontal", chartPreviews.slice(0, 3)),
-        dir("horizontal", chartPreviews.slice(3, 6)),
-        dir("horizontal", chartPreviews.slice(6)),
+      commandId("insertChart"),
+      directionGroup("vertical", [
+        directionGroup("horizontal", chartPreviews.slice(0, 3)),
+        directionGroup("horizontal", chartPreviews.slice(3, 6)),
+        directionGroup("horizontal", chartPreviews.slice(6)),
       ]),
-      c("insertBarCode"),
+      commandId("insertBarCode"),
       dropdown("sparklineGallery", [
         group("lineSparklineGroup", [
-          c("sparklinesLineSparkline"),
-          c("sparklinesAreaSparkline"),
+          commandId("sparklinesLineSparkline"),
+          commandId("sparklinesAreaSparkline"),
         ]),
         group("barSparklineGroup", [
-          c("sparklinesColumnSparkline"),
-          c("sparklinesWinLossSparkline"),
-          c("sparklinesStackedSparkline"),
-          c("sparklinesCascadeSparkline"),
-          c("sparklinesParetoSparkline"),
-          c("sparklinesHBarSparkline"),
-          c("sparklinesVBarSparkline"),
-          c("sparklinesHistogramSparkline"),
+          commandId("sparklinesColumnSparkline"),
+          commandId("sparklinesWinLossSparkline"),
+          commandId("sparklinesStackedSparkline"),
+          commandId("sparklinesCascadeSparkline"),
+          commandId("sparklinesParetoSparkline"),
+          commandId("sparklinesHBarSparkline"),
+          commandId("sparklinesVBarSparkline"),
+          commandId("sparklinesHistogramSparkline"),
         ]),
-        group("pieSparklineGroup", [c("sparklinesPieSparkline")]),
+        group("pieSparklineGroup", [commandId("sparklinesPieSparkline")]),
         group("scatterSparklineGroup", [
-          c("sparklinesScatterSparkline"),
-          c("sparklinesSpreadsSparkline"),
+          commandId("sparklinesScatterSparkline"),
+          commandId("sparklinesSpreadsSparkline"),
         ]),
         group("calendarSparklineGroup", [
-          c("sparklinesMonthSparkline"),
-          c("sparklinesYearSparkline"),
+          commandId("sparklinesMonthSparkline"),
+          commandId("sparklinesYearSparkline"),
         ]),
         group("otherSparklineGroup", [
-          c("sparklinesBoxPlotSparkline"),
-          c("sparklinesBulletSparkline"),
-          c("sparklinesVarianceSparkline"),
-          c("sparklinesRangeBlockSparkline"),
-          c("sparklinesGaugeKPISparkline"),
-          c("sparklineImageSparkline"),
-          c("sparklinesLollipopVarianceSparkline"),
-          c("sparklinesProgressSparkline"),
+          commandId("sparklinesBoxPlotSparkline"),
+          commandId("sparklinesBulletSparkline"),
+          commandId("sparklinesVarianceSparkline"),
+          commandId("sparklinesRangeBlockSparkline"),
+          commandId("sparklinesGaugeKPISparkline"),
+          commandId("sparklineImageSparkline"),
+          commandId("sparklinesLollipopVarianceSparkline"),
+          commandId("sparklinesProgressSparkline"),
         ]),
       ]),
     ],
   }),
-  g("Illustrations", "ribbon-thumbnail-illustration", {
+  buttonGroup("Illustrations", "ribbon-thumbnail-illustration", {
     children: [
-      dropdown("insertPicture", [c("placeInCells"), c("placeOverCells")]),
+      dropdown("insertPicture", [commandId("placeInCells"), commandId("placeOverCells")]),
       // TASK 135: official shape — shape/form-control pickers are single big commands that
       // open the gallery menu (no per-shape command names in the ribbon).
-      c("insertShape"),
-      c("insertCameraShape"),
-      c("insertFormControlShape"),
+      commandId("insertShape"),
+      commandId("insertCameraShape"),
+      commandId("insertFormControlShape"),
     ],
   }),
-  g(
+  buttonGroup(
     "Links",
     "ribbon-thumbnail-hyperlink",
-    { commands: [c("insertHyperLink")] },
+    { commands: [commandId("insertHyperLink")] },
     { visibleWhen: "!ReportSheetActive" },
   ),
-  g("Controls", "ribbon-thumbnail-insertTextBox", {
-    commands: [c("insertCheckbox"), c("InsertTextBox")],
+  buttonGroup("Controls", "ribbon-thumbnail-insertTextBox", {
+    commands: [commandId("insertCheckbox"), commandId("InsertTextBox")],
   }),
 ];

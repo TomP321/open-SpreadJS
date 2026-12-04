@@ -1,5 +1,5 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown } from "./builders.ts";
+import { commandId, directionGroup, dropdown } from "./builders.ts";
 
 export const alignmentGroup: IButtonGroup = {
   label: "Alignment",
@@ -9,40 +9,40 @@ export const alignmentGroup: IButtonGroup = {
   class: "rb-alignment",
   commandGroup: {
     children: [
-      dir("vertical", [
-        dir("horizontal", [
-          c("topAlign"),
-          c("middleAlign"),
-          c("bottomAlign"),
-          c("separator"),
+      directionGroup("vertical", [
+        directionGroup("horizontal", [
+          commandId("topAlign"),
+          commandId("middleAlign"),
+          commandId("bottomAlign"),
+          commandId("separator"),
           dropdown("orientationList", [
-            c("angleCounterclockwise"),
-            c("angleClockwise"),
-            c("verticalText"),
-            c("rotateTextUp"),
-            c("rotateTextDown"),
-            c("separator"),
-            c("formatCellAlignment"),
+            commandId("angleCounterclockwise"),
+            commandId("angleClockwise"),
+            commandId("verticalText"),
+            commandId("rotateTextUp"),
+            commandId("rotateTextDown"),
+            commandId("separator"),
+            commandId("formatCellAlignment"),
           ]),
         ]),
-        dir("horizontal", [
-          c("leftAlign"),
-          c("centerAlign"),
-          c("rightAlign"),
-          c("separator"),
-          c("decreaseIndent"),
-          c("increaseIndent"),
+        directionGroup("horizontal", [
+          commandId("leftAlign"),
+          commandId("centerAlign"),
+          commandId("rightAlign"),
+          commandId("separator"),
+          commandId("decreaseIndent"),
+          commandId("increaseIndent"),
         ]),
       ]),
       { type: "separator" },
-      dir("vertical", [
-        dir("horizontal", [c("wrapText")]),
-        dir("horizontal", [
+      directionGroup("vertical", [
+        directionGroup("horizontal", [commandId("wrapText")]),
+        directionGroup("horizontal", [
           dropdown("mergeCenter", [
-            c("mergeCenterButton"),
-            c("mergeAcross"),
-            c("mergeCells"),
-            c("unMergeCells"),
+            commandId("mergeCenterButton"),
+            commandId("mergeAcross"),
+            commandId("mergeCells"),
+            commandId("unMergeCells"),
           ]),
         ]),
       ]),

@@ -1,5 +1,5 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown } from "./builders.ts";
+import { commandId, directionGroup, dropdown } from "./builders.ts";
 
 export const fontGroup: IButtonGroup = {
   label: "Font",
@@ -8,47 +8,47 @@ export const fontGroup: IButtonGroup = {
   thumbnailGroupId: "ribbon-thumbnail-fonts",
   commandGroup: {
     children: [
-      dir("vertical", [
+      directionGroup("vertical", [
         {
           direction: "horizontal",
           className: "gc-designer-font-row",
           children: [
-            c("fontFamily"),
-            c("fontSize"),
-            c("increaseFontsize"),
-            c("decreaseFontsize"),
+            commandId("fontFamily"),
+            commandId("fontSize"),
+            commandId("increaseFontsize"),
+            commandId("decreaseFontsize"),
           ],
         },
         {
           direction: "horizontal",
           className: "gc-designer-font-row",
           children: [
-            c("fontWeight"),
-            c("fontItalic"),
-            c("fontUnderline"),
-            c("fontDoubleUnderline"),
-            c("separator"),
+            commandId("fontWeight"),
+            commandId("fontItalic"),
+            commandId("fontUnderline"),
+            commandId("fontDoubleUnderline"),
+            commandId("separator"),
             dropdown("border", [
-              c("bottomBorder"),
-              c("topBorder"),
-              c("leftBorder"),
-              c("rightBorder"),
-              c("separator"),
-              c("noBorder"),
-              c("allBorder"),
-              c("outsideBorder"),
-              c("thickBoxBorder"),
-              c("separator"),
-              c("bottomDoubleBorder"),
-              c("thickBottomBorder"),
-              c("topBottomBorder"),
-              c("topThickBottomBorder"),
-              c("topDoubleBottomBorder"),
-              c("moreBorder"),
+              commandId("bottomBorder"),
+              commandId("topBorder"),
+              commandId("leftBorder"),
+              commandId("rightBorder"),
+              commandId("separator"),
+              commandId("noBorder"),
+              commandId("allBorder"),
+              commandId("outsideBorder"),
+              commandId("thickBoxBorder"),
+              commandId("separator"),
+              commandId("bottomDoubleBorder"),
+              commandId("thickBottomBorder"),
+              commandId("topBottomBorder"),
+              commandId("topThickBottomBorder"),
+              commandId("topDoubleBottomBorder"),
+              commandId("moreBorder"),
             ]),
-            c("separator"),
-            c("backColor"),
-            c("foreColor"),
+            commandId("separator"),
+            commandId("backColor"),
+            commandId("foreColor"),
           ],
         },
       ]),

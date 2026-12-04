@@ -1,5 +1,5 @@
 import type { IButtonGroup, IRibbonPanel } from "../types.ts";
-import { c, dir } from "./builders.ts";
+import { commandId, directionGroup } from "./builders.ts";
 import { mainTabs } from "./main-tabs.ts";
 
 const toolbarHome: IButtonGroup[] = [
@@ -7,14 +7,14 @@ const toolbarHome: IButtonGroup[] = [
     buttonGroupName: "Clipboard",
     commandGroup: {
       children: [
-        dir("horizontal", [
-          c("undo"),
-          c("redo"),
-          c("separator"),
-          c("pasteAll"),
-          c("cut"),
-          c("copy"),
-          c("formatPainter"),
+        directionGroup("horizontal", [
+          commandId("undo"),
+          commandId("redo"),
+          commandId("separator"),
+          commandId("pasteAll"),
+          commandId("cut"),
+          commandId("copy"),
+          commandId("formatPainter"),
         ]),
       ],
     },
@@ -24,15 +24,15 @@ const toolbarHome: IButtonGroup[] = [
     overflowTitle: "More Font Options",
     commandGroup: {
       children: [
-        dir("horizontal", [
-          c("fontFamily"),
-          c("fontSize"),
-          c("fontWeight"),
-          c("fontItalic"),
-          c("fontUnderline"),
-          c("border"),
-          c("backColor"),
-          c("foreColor"),
+        directionGroup("horizontal", [
+          commandId("fontFamily"),
+          commandId("fontSize"),
+          commandId("fontWeight"),
+          commandId("fontItalic"),
+          commandId("fontUnderline"),
+          commandId("border"),
+          commandId("backColor"),
+          commandId("foreColor"),
         ]),
       ],
     },
@@ -41,16 +41,16 @@ const toolbarHome: IButtonGroup[] = [
     buttonGroupName: "Alignment",
     commandGroup: {
       children: [
-        dir("horizontal", [
-          c("leftAlign"),
-          c("centerAlign"),
-          c("rightAlign"),
-          c("topAlign"),
-          c("middleAlign"),
-          c("bottomAlign"),
-          c("orientationList"),
-          c("wrapText"),
-          c("mergeCenter"),
+        directionGroup("horizontal", [
+          commandId("leftAlign"),
+          commandId("centerAlign"),
+          commandId("rightAlign"),
+          commandId("topAlign"),
+          commandId("middleAlign"),
+          commandId("bottomAlign"),
+          commandId("orientationList"),
+          commandId("wrapText"),
+          commandId("mergeCenter"),
         ]),
       ],
     },
@@ -59,15 +59,15 @@ const toolbarHome: IButtonGroup[] = [
     buttonGroupName: "Cells",
     commandGroup: {
       children: [
-        dir("horizontal", [
-          c("ribbonNumberFormat"),
-          c("formatPercentage"),
-          c("formatComma"),
-          c("increaseDecimal"),
-          c("decreaseDecimal"),
-          c("cellsInsert"),
-          c("cellsDelete"),
-          c("cellsFormat"),
+        directionGroup("horizontal", [
+          commandId("ribbonNumberFormat"),
+          commandId("formatPercentage"),
+          commandId("formatComma"),
+          commandId("increaseDecimal"),
+          commandId("decreaseDecimal"),
+          commandId("cellsInsert"),
+          commandId("cellsDelete"),
+          commandId("cellsFormat"),
         ]),
       ],
     },
@@ -76,10 +76,10 @@ const toolbarHome: IButtonGroup[] = [
     buttonGroupName: "Editing",
     commandGroup: {
       children: [
-        dir("horizontal", [
-          c("editingAutoSum"),
-          c("editingSortFilter"),
-          c("editingFind"),
+        directionGroup("horizontal", [
+          commandId("editingAutoSum"),
+          commandId("editingSortFilter"),
+          commandId("editingFind"),
         ]),
       ],
     },

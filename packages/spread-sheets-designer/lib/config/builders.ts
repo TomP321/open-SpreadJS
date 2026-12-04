@@ -1,7 +1,7 @@
 import type { IButtonGroup, ICommandGroup } from "../types.ts";
 
-export const c = (command: string): string => command;
-export const dir = (
+export const commandId = (command: string): string => command;
+export const directionGroup = (
   direction: string,
   children: (ICommandGroup | string)[],
 ): ICommandGroup => ({ direction, children });
@@ -15,7 +15,7 @@ export const group = (
   children: (ICommandGroup | string)[],
   extra: Partial<ICommandGroup> = {},
 ): ICommandGroup => ({ command, type: "group", children, ...extra });
-export const g = (
+export const buttonGroup = (
   label: string,
   thumbnailClass: string,
   commandGroup: ICommandGroup,

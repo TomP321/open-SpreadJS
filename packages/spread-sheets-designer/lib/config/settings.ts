@@ -1,34 +1,34 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, g } from "./builders.ts";
+import { commandId, directionGroup, buttonGroup } from "./builders.ts";
 
 export const settingsGroups: IButtonGroup[] = [
-  g(
+  buttonGroup(
     "Spread Settings",
     "ribbon-thumbnail-spreadsettings",
     {
       children: [
-        dir("horizontal", [
-          c("spreadSettingGeneral"),
-          dir("vertical", [
-            c("spreadSettingScrollBar"),
-            c("spreadSettingCalculation"),
-            c("spreadSettingTabStrip"),
+        directionGroup("horizontal", [
+          commandId("spreadSettingGeneral"),
+          directionGroup("vertical", [
+            commandId("spreadSettingScrollBar"),
+            commandId("spreadSettingCalculation"),
+            commandId("spreadSettingTabStrip"),
           ]),
         ]),
       ],
     },
     { class: "rb-spread-settings" },
   ),
-  g(
+  buttonGroup(
     "Sheet Settings",
     "ribbon-thumbnail-sheetsettings",
     {
       children: [
-        dir("horizontal", [
-          c("sheetSettingGeneral"),
-          dir("vertical", [
-            c("sheetSettingGridLine"),
-            c("sheetSettingHeaders"),
+        directionGroup("horizontal", [
+          commandId("sheetSettingGeneral"),
+          directionGroup("vertical", [
+            commandId("sheetSettingGridLine"),
+            commandId("sheetSettingHeaders"),
           ]),
         ]),
       ],

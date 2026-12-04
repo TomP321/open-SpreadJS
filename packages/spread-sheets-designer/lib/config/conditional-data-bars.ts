@@ -1,4 +1,4 @@
-import { c, dropdown, group } from "./builders.ts";
+import { commandId, dropdown, group } from "./builders.ts";
 
 export const dataBarMenu = dropdown(
   "dataBar",
@@ -19,8 +19,8 @@ export const dataBarMenu = dropdown(
       "solidFillLightBlueDataBar",
       "solidFillPurpleDataBar",
     ]),
-    c("separator"),
-    c("moreDataBarRules"),
+    commandId("separator"),
+    commandId("moreDataBarRules"),
   ],
   { dropdownMaxWidth: 126 },
 );

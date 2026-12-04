@@ -1,5 +1,5 @@
 import type { IButtonGroup } from "../types.ts";
-import { c, dir, dropdown, group } from "./builders.ts";
+import { commandId, directionGroup, dropdown, group } from "./builders.ts";
 
 export const clipboardGroup: IButtonGroup = {
   label: "Clipboard",
@@ -9,30 +9,30 @@ export const clipboardGroup: IButtonGroup = {
     children: [
       dropdown("pasteAll", [
         group({ commandName: "PasteGroup" }, [
-          c("pasteAll"),
-          c("pasteFormulas"),
-          c("pasteFormulasAndFormatting"),
-          c("pasteFormulaAndNumberFormat"),
-          c("pasteKeepSourceFormatting"),
-          c("pasteNoBorders"),
-          c("pasteColumnWidth"),
-          c("pasteTranspose"),
+          commandId("pasteAll"),
+          commandId("pasteFormulas"),
+          commandId("pasteFormulasAndFormatting"),
+          commandId("pasteFormulaAndNumberFormat"),
+          commandId("pasteKeepSourceFormatting"),
+          commandId("pasteNoBorders"),
+          commandId("pasteColumnWidth"),
+          commandId("pasteTranspose"),
         ]),
         group({ commandName: "PasteValueGroup" }, [
-          c("pasteValues"),
-          c("pasteValuesAndFormatting"),
-          c("pasteValueAndNumberFormat"),
-          c("pasteValueAndSourceFormat"),
+          commandId("pasteValues"),
+          commandId("pasteValuesAndFormatting"),
+          commandId("pasteValueAndNumberFormat"),
+          commandId("pasteValueAndSourceFormat"),
         ]),
         group({ commandName: "OtherPasteGroup" }, [
-          c("pasteFormatting"),
-          c("pasteLink"),
-          c("pasteLinkedPicture"),
+          commandId("pasteFormatting"),
+          commandId("pasteLink"),
+          commandId("pasteLinkedPicture"),
         ]),
         { type: "separator" },
-        c("openPasteSpecialDialog"),
+        commandId("openPasteSpecialDialog"),
       ]),
-      dir("vertical", [c("cut"), c("copy"), c("formatPainter")]),
+      directionGroup("vertical", [commandId("cut"), commandId("copy"), commandId("formatPainter")]),
     ],
   },
 };
