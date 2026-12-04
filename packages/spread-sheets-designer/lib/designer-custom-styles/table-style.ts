@@ -6,6 +6,7 @@ import type { TableElementStyle } from '../dialogs/TableStyleDialogs.tsx';
 import { buildTableTheme } from '../dialogs/TableStyleDialogs.tsx';
 
 const nextThemeName = (designer: Designer): string => {
+  // The workbook exposes this custom theme registry only at runtime.
   const manager = recordView(designer.getWorkbook()).customTableThemes as { get?: (name: string) => unknown };
   let index = 1;
   while (manager.get?.(`New Table Style ${index}`)) index++;
@@ -26,9 +27,11 @@ export function showNewTableStyleDialog(designer: Designer): void {
 export function applyNewTableStyle(designer: Designer, data: DialogData): void {
   const name = String(data.name ?? '').trim();
   if (!name) return;
+  // The dialog's draft stores element styles and strip sizes in these two maps.
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const theme = buildTableTheme(designer.gc, name, styles, sizes);
+  // The workbook exposes this custom theme registry only at runtime.
   const manager = recordView(designer.getWorkbook()).customTableThemes as { add?: (value: unknown) => unknown };
   manager.add?.(theme);
   designer.invalidate();

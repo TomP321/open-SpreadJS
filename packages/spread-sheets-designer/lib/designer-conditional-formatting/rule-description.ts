@@ -9,7 +9,7 @@ export function conditionalRuleDescription(rule: unknown, ruleTypes: Record<stri
   const type = numCall(view, 'ruleType', -1);
   const styleRecord = (): Record<string, unknown> | undefined => {
     const style = call(view, 'style');
-    return style && typeof style === 'object' ? { ...(style as Record<string, unknown>) } : undefined;
+    return style && typeof style === 'object' ? { ...style } : undefined;
   };
   const is = (name: string): boolean => type === Number(ruleTypes[name]);
   if (is('cellValueRule')) {
@@ -18,9 +18,12 @@ export function conditionalRuleDescription(rule: unknown, ruleTypes: Record<stri
     // lessThan 4, lessThanOrEqualsTo 5, between 6, notBetween 7.
     const symbols: Record<number, string> = { 0: '=', 1: '<>', 2: '>', 3: '>=', 4: '<', 5: '<=' };
     const v1 = call(view, 'value1'); const v2 = call(view, 'value2');
-    const phrase = op === 6 ? T('betweenValues', 'between {0} and {1}').replace('{0}', String(v1 ?? '')).replace('{1}', String(v2 ?? ''))
-      : op === 7 ? T('notBetweenValues', 'not between {0} and {1}').replace('{0}', String(v1 ?? '')).replace('{1}', String(v2 ?? ''))
-        : `${symbols[op] ?? ''} ${String(v1 ?? '')}`;
+    let phrase: string;
+    switch (op) {
+      case 6: phrase = T('betweenValues', 'between {0} and {1}').replace('{0}', String(v1 ?? '')).replace('{1}', String(v2 ?? '')); break;
+      case 7: phrase = T('notBetweenValues', 'not between {0} and {1}').replace('{0}', String(v1 ?? '')).replace('{1}', String(v2 ?? '')); break;
+      default: phrase = `${symbols[op] ?? ''} ${String(v1 ?? '')}`; break;
+    }
     return { description: T('cellValuePrefix', 'Cell value {0}').replace('{0}', phrase).trim(), kind: 'cellValue', style: styleRecord() };
   }
   if (is('top10Rule')) return { description: `${Number(call(view, 'type') ?? 0) === 1 ? T('bottomWord', 'Bottom') : T('topWord', 'Top')} ${String(call(view, 'rank') ?? 10)}`, kind: 'top10', style: styleRecord() };
@@ -32,8 +35,8 @@ export function conditionalRuleDescription(rule: unknown, ruleTypes: Record<stri
   if (is('uniqueRule')) return { description: T('uniqueValuesRule', 'Unique Values'), kind: 'unique', style: styleRecord() };
   if (is('formulaRule')) {
     // The trial shows the formula with its leading '=' ("Formula: =A1>1"); cores may or may not keep it.
-    const f = String(call(view, 'value1') ?? call(view, 'formula') ?? '');
-    return { description: T('formulaPrefix', 'Formula: {0}').replace('{0}', f.startsWith('=') ? f : f ? `=${f}` : ''), kind: 'formula', style: styleRecord() };
+    const formula = String(call(view, 'value1') ?? call(view, 'formula') ?? '');
+    return { description: T('formulaPrefix', 'Formula: {0}').replace('{0}', formula.startsWith('=') || !formula ? formula : `=${formula}`), kind: 'formula', style: styleRecord() };
   }
   if (is('dataBarRule')) return { description: T('dataBarType', 'Data Bar'), kind: 'dataBar' };
   if (is('twoColorScale') || is('threeColorScale')) return { description: T('colorScaleType', 'Color Scale'), kind: 'colorScale' };

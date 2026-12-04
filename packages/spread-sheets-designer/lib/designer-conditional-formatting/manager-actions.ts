@@ -45,19 +45,22 @@ export function duplicateConditionalRule(designer: Designer, index: number): voi
   const rule = formats.getRule(index);
   if (!rule) return;
   const view = obj(rule);
+  // The rule's dynamic ranges getter returns its existing range array.
   const ranges = (call(view, 'ranges') ?? []) as unknown[];
   const type = numCall(view, 'ruleType', -1);
   const ruleTypes = cfRuleTypes(designer);
   const style = call(view, 'style');
   const at = (name: string): boolean => Number(ruleTypes[name]) === type;
-  if (at('cellValueRule')) formats.addCellValueRule?.(numCall(view, 'operator', 6), call(view, 'value1'), call(view, 'value2'), style, ranges);
-  else if (at('formulaRule')) formats.addFormulaRule?.(String(call(view, 'formula') ?? 'TRUE'), style, ranges);
-  else if (at('duplicateRule')) formats.addDuplicateRule?.(style, ranges);
-  else if (at('uniqueRule')) formats.addUniqueRule?.(style, ranges);
-  else if (at('averageRule')) formats.addAverageRule?.(numCall(view, 'type', 0), style, ranges);
-  else if (at('top10Rule')) formats.addTop10Rule?.(numCall(view, 'type', 0), Number(call(view, 'rank') ?? 10), style, ranges, !!call(view, 'isPercent'));
-  else if (at('dataBarRule')) formats.addDataBarRule?.(numCall(view, 'minType', 1), call(view, 'minValue'), numCall(view, 'maxType', 2), call(view, 'maxValue'), String(call(view, 'color') ?? '#638ec6'), ranges);
-  else if (at('iconSetRule')) formats.addIconSetRule?.(numCall(view, 'iconSetType', 0), ranges);
-  else formats.addFormulaRule?.('TRUE', style, ranges);
+  switch (true) {
+    case at('cellValueRule'): formats.addCellValueRule?.(numCall(view, 'operator', 6), call(view, 'value1'), call(view, 'value2'), style, ranges); break;
+    case at('formulaRule'): formats.addFormulaRule?.(String(call(view, 'formula') ?? 'TRUE'), style, ranges); break;
+    case at('duplicateRule'): formats.addDuplicateRule?.(style, ranges); break;
+    case at('uniqueRule'): formats.addUniqueRule?.(style, ranges); break;
+    case at('averageRule'): formats.addAverageRule?.(numCall(view, 'type', 0), style, ranges); break;
+    case at('top10Rule'): formats.addTop10Rule?.(numCall(view, 'type', 0), Number(call(view, 'rank') ?? 10), style, ranges, !!call(view, 'isPercent')); break;
+    case at('dataBarRule'): formats.addDataBarRule?.(numCall(view, 'minType', 1), call(view, 'minValue'), numCall(view, 'maxType', 2), call(view, 'maxValue'), String(call(view, 'color') ?? '#638ec6'), ranges); break;
+    case at('iconSetRule'): formats.addIconSetRule?.(numCall(view, 'iconSetType', 0), ranges); break;
+    default: formats.addFormulaRule?.('TRUE', style, ranges); break;
+  }
   refreshManager(designer, true);
 }

@@ -33,18 +33,20 @@ export function distributeSelected(selected: DesignerShape[], axis: 'horizontal'
 export function alignSelectedShapes(selected: DesignerShape[], mode: string): void {
   if (selected.length < 2) return;
   // The public Shape contract positions with x()/y() (left/top are constructor args).
-  const box = selected.map((shape) => ({ l: Number(shape.x()), t: Number(shape.y()), w: Number(shape.width()), h: Number(shape.height()) }));
-  const minL = Math.min(...box.map((b) => b.l));
-  const maxR = Math.max(...box.map((b) => b.l + b.w));
-  const minT = Math.min(...box.map((b) => b.t));
-  const maxB = Math.max(...box.map((b) => b.t + b.h));
-  selected.forEach((shape, i) => {
-    const b = box[i];
-    if (mode === 'left') shape.x(minL);
-    else if (mode === 'right') shape.x(maxR - b.w);
-    else if (mode === 'center') shape.x(Math.round((minL + maxR) / 2 - b.w / 2));
-    else if (mode === 'top') shape.y(minT);
-    else if (mode === 'bottom') shape.y(maxB - b.h);
-    else if (mode === 'middle') shape.y(Math.round((minT + maxB) / 2 - b.h / 2));
+  const bounds = selected.map((shape) => ({ left: Number(shape.x()), top: Number(shape.y()), width: Number(shape.width()), height: Number(shape.height()) }));
+  const left = Math.min(...bounds.map((bound) => bound.left));
+  const right = Math.max(...bounds.map((bound) => bound.left + bound.width));
+  const top = Math.min(...bounds.map((bound) => bound.top));
+  const bottom = Math.max(...bounds.map((bound) => bound.top + bound.height));
+  selected.forEach((shape, index) => {
+    const bound = bounds[index];
+    switch (mode) {
+      case 'left': shape.x(left); break;
+      case 'right': shape.x(right - bound.width); break;
+      case 'center': shape.x(Math.round((left + right) / 2 - bound.width / 2)); break;
+      case 'top': shape.y(top); break;
+      case 'bottom': shape.y(bottom - bound.height); break;
+      case 'middle': shape.y(Math.round((top + bottom) / 2 - bound.height / 2)); break;
+    }
   });
 }

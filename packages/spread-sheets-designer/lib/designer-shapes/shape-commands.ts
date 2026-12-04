@@ -32,7 +32,7 @@ export function executeShapeCommand(d: Designer, name: string, value?: unknown):
     case 'bringShapeToFront': for (const shape of selected) shapes.bringToFront(String(shape.name())); break;
     case 'sendShapeToBack': for (const shape of selected) shapes.sendToBack(String(shape.name())); break;
     case 'shapeGroup': shapes.group(selected); break;
-    case 'shapeUnGroup': for (const shape of selected) shapes.ungroup(shape as never); break;
+    case 'shapeUnGroup': for (const shape of selected) shapes.ungroup(shape); break;
     case 'deleteShapes': case 'contextMenuDeleteShapes': d.runUndoable('deleteShapes', {}); break;
     case 'formatShapes': case 'shapeAltText': case 'shapeFormatPane': d._formatShapePanel = selected.length ? String(selected[0].name()) : d._formatShapePanel; break;
     case 'editShapeText': beginShapeTextEdit(d); return;
@@ -45,7 +45,12 @@ export function executeShapeCommand(d: Designer, name: string, value?: unknown):
     case 'shapeRotate': {
       for (const shape of selected) {
         const current = Number(shape.rotation() ?? 0);
-        const next = value === 'left' ? current - 90 : value === 'reset' ? 0 : current + 90;
+        let next: number;
+        switch (value) {
+          case 'left': next = current - 90; break;
+          case 'reset': next = 0; break;
+          default: next = current + 90; break;
+        }
         shape.rotation(((next % 360) + 360) % 360);
       }
       break;

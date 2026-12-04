@@ -7,7 +7,8 @@ import { qualifyChartRef, qualifySpaceRefs } from './chart-references.ts';
  *  its chartSpace payload over so type, series and styles survive the move (TASK 68). */
 export function moveChartToSheet(d: Designer, chart: GC.Spread.Sheets.Charts.Chart, target: GC.Spread.Sheets.Worksheet): void {
   const enums = chartsNamespace(d.gc).ChartType;
-  const seriesView = ((chart.series().get() ?? []) as unknown[]) as Record<string, unknown>[];
+  // The contract leaves the series getter untyped; the core returns series records.
+  const seriesView: Record<string, unknown>[] = chart.series().get() ?? [];
   const firstType = Number(seriesView[0]?.chartType ?? chart.chartType?.() ?? enums.columnClustered);
   const name = String(chart.name());
   const position = { x: Number(chart.x?.() ?? 0), y: Number(chart.y?.() ?? 0), width: Number(chart.width()), height: Number(chart.height()) };
@@ -17,7 +18,7 @@ export function moveChartToSheet(d: Designer, chart: GC.Spread.Sheets.Charts.Cha
   source?.charts.remove(name);
   const created = chartInternals(chartsOf(target).add(name, firstType, position.x, position.y, position.width, position.height, formula || undefined));
   if (space !== undefined && created) {
-    const carried = JSON.parse(JSON.stringify(space)) as Record<string, unknown>;
+    const carried: Record<string, unknown> = JSON.parse(JSON.stringify(space));
     qualifySpaceRefs(carried, source);
     created._space = carried;
   }

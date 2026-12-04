@@ -24,9 +24,11 @@ export function showChartCommandDialog(d: Designer, kind: 'changeChartType' | 's
 export function showChartAltTextDialog(d: Designer): void {
   const chart = selectedChartsOf(d)[0];
   if (!chart) return;
-  const current = String((chart as { alt(value?: string): unknown }).alt() ?? '');
+  // The chart's runtime alt-text accessor is not declared by the core contract.
+  const altChart = chart as { alt(value?: string): unknown };
+  const current = String(altChart.alt() ?? '');
   d.showDialog('chartAltTextDialogTemplate', { alt: current }, (submitted) => {
-    (chart as { alt(value?: string): unknown }).alt(String(submitted.alt ?? ''));
+    altChart.alt(String(submitted.alt ?? ''));
     d.invalidate();
   }, (error) => { void error; });
 }
@@ -37,7 +39,7 @@ function selectedChartsOf(d: Designer): Array<GC.Spread.Sheets.Charts.Chart> {
 }
 
 export function showFormatChartAreaDialog(d: Designer, chart: GC.Spread.Sheets.Charts.Chart): void {
-  const style = (chartInternals(chart)?.chartAreaStyle?.() ?? {}) as Record<string, string>;
+  const style = chartInternals(chart)?.chartAreaStyle?.() ?? {};
   d.showDialog('formatChartAreaDialogTemplate', { fill: String(style.fill ?? '#ffffff'), stroke: String(style.stroke ?? '#d9d9d9') }, (data) => {
     if (chart) { chartInternals(chart)?.chartAreaStyle?.({ fill: String(data.fill ?? '#ffffff'), stroke: String(data.stroke ?? '#d9d9d9') }); d.invalidate(); }
   }, () => undefined);

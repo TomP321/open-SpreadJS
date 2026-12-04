@@ -35,15 +35,16 @@ export function snapSelectedToGrid(d: Designer, selected: DesignerShape[]): void
 /** Shape Format ▸ Align ▸ Snap to Shape: snap onto the nearest edge of the other shapes. */
 export function snapSelectedToShapes(selected: DesignerShape[]): void {
   if (selected.length < 2) return;
-  const edges = selected.flatMap((shape) => [
-    { axis: 'x' as const, value: Number(shape.x()) },
-    { axis: 'x' as const, value: Number(shape.x()) + Number(shape.width()) },
-    { axis: 'y' as const, value: Number(shape.y()) },
-    { axis: 'y' as const, value: Number(shape.y()) + Number(shape.height()) },
+  const edges = selected.flatMap<{ axis: 'x' | 'y'; value: number }>((shape) => [
+    { axis: 'x', value: Number(shape.x()) },
+    { axis: 'x', value: Number(shape.x()) + Number(shape.width()) },
+    { axis: 'y', value: Number(shape.y()) },
+    { axis: 'y', value: Number(shape.y()) + Number(shape.height()) },
   ]);
   for (const shape of selected) {
     const x = Number(shape.x()), y = Number(shape.y()), w = Number(shape.width()), h = Number(shape.height());
-    for (const axis of ['x', 'y'] as const) {
+    const axes: ('x' | 'y')[] = ['x', 'y'];
+    for (const axis of axes) {
       const own = axis === 'x' ? [x, x + w] : [y, y + h];
       const size = axis === 'x' ? w : h;
       const candidates = edges.filter((edge) => edge.axis === axis && own.every((value) => value !== edge.value));

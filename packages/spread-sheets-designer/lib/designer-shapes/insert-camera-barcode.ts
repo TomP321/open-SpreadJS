@@ -13,8 +13,12 @@ export function showCameraDialog(d: Designer): void {
   d.showDialog('cameraShapeDialogTemplate', { reference }, (data) => {
     const value = String(data.reference ?? reference);
     try { d.runUndoable('applyCamera', { data: { reference: value } }); }
-    catch (error) { d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'createCameraShape', 'Create camera shape'), 3); }
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createCameraShape', 'Create camera shape'), 3); });
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    catch (error) { d.showMessageBox(String((error as { message?: unknown } | null | undefined)?.message ?? error), messageText(d, 'createCameraShape', 'Create camera shape'), 3); }
+  }, (error) => {
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    if ((error as { message?: unknown } | null | undefined)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createCameraShape', 'Create camera shape'), 3);
+  });
 }
 
 export function showBarcodeDialog(d: Designer): void {
@@ -35,6 +39,10 @@ export function showBarcodeDialog(d: Designer): void {
       showLabel: submitted.showLabel === true || submitted.showLabel === 'true',
     };
     try { d.runUndoable('applyBarcode', { data: clean }); }
-    catch (error) { d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'barcodeDialog', 'Barcode Dialog'), 3); }
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'barcodeDialog', 'Barcode Dialog'), 3); });
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    catch (error) { d.showMessageBox(String((error as { message?: unknown } | null | undefined)?.message ?? error), messageText(d, 'barcodeDialog', 'Barcode Dialog'), 3); }
+  }, (error) => {
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    if ((error as { message?: unknown } | null | undefined)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'barcodeDialog', 'Barcode Dialog'), 3);
+  });
 }

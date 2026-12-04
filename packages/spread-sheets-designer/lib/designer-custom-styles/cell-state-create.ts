@@ -33,7 +33,7 @@ export function addCellState(designer: Designer): void {
       const added: CellStateRow = {
         row: parsed?.row ?? row.row, col: parsed?.col ?? row.col,
         rowCount: parsed?.rowCount ?? row.rowCount, colCount: parsed?.colCount ?? row.colCount,
-        state: Number(data.state ?? row.state), style: { ...((data.style ?? {}) as Record<string, unknown>) },
+        state: Number(data.state ?? row.state), style: { ...(data.style ?? {}) },
       };
       commitCellStates(designer, sheet, [...(draft.rows ?? []), added]);
     },
@@ -49,7 +49,7 @@ function showCreateCellState(designer: Designer, row: CellStateRow): void {
       current.rows = [...current.rows, {
         row: parsed?.row ?? row.row, col: parsed?.col ?? row.col,
         rowCount: parsed?.rowCount ?? row.rowCount, colCount: parsed?.colCount ?? row.colCount,
-        state: Number(data.state ?? row.state), style: { ...((data.style ?? {}) as Record<string, unknown>) },
+        state: Number(data.state ?? row.state), style: { ...(data.style ?? {}) },
       }];
       current.creating = null;
       showManageCellStatesDialog(designer, current.rows);

@@ -9,7 +9,7 @@ function keepCreateCellState(designer: Designer): void {
   const current = designer._cellStatesDraft?.creating;
   if (!current) return;
   const dialog = designer.dialog;
-  const merged = { ...current.style, ...((dialog?.data.style ?? {}) as Record<string, unknown>) };
+  const merged = { ...current.style, ...(dialog?.data.style ?? {}) };
   const state = Number(dialog?.data.state ?? current.state);
   const range = String(dialog?.data.range ?? rangeText(current));
   designer.showDialog(CELL_STATE_TEMPLATE, { state, range, style: merged },
@@ -22,7 +22,7 @@ export function editCellStateStyle(designer: Designer): void {
   const current = designer._cellStatesDraft?.creating;
   const dialog = designer.dialog;
   if (!current || !dialog || dialog.name !== CELL_STATE_TEMPLATE) return;
-  const style = { ...current.style, ...((dialog.data.style ?? {}) as Record<string, unknown>) };
+  const style = { ...current.style, ...(dialog.data.style ?? {}) };
   openFormatCellsFor(designer, style, undefined, 'font', (result) => {
     const pending = designer._cellStatesDraft?.creating;
     if (!pending) return;

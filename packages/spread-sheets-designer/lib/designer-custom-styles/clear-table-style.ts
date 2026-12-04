@@ -18,7 +18,7 @@ export function clearTableStyleOfSelection(designer: Designer): void {
     const rowCount = Math.max(1, bounds.rowCount), colCount = Math.max(1, bounds.colCount);
     let name = 'Table1', i = 1;
     while (sheet.tables.findByName(name)) name = `Table${++i}`;
-    const created = sheet.tables.add(name, row, col, rowCount, colCount, 'medium2') as unknown as { showResizeHandle?: (v: boolean) => void } | null;
+    const created = sheet.tables.add(name, row, col, rowCount, colCount, 'medium2');
     created?.showResizeHandle?.(true);
     designer.invalidate();
     return;

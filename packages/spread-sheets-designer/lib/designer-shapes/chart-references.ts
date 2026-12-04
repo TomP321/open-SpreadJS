@@ -15,23 +15,28 @@ export function qualifyChartRef(text: unknown, source: GC.Spread.Sheets.Workshee
   }).join(',');
 }
 export function qualifySpaceRefs(space: Record<string, unknown> | undefined, source: GC.Spread.Sheets.Worksheet | null): void {
+  // The opaque chartSpace payload contains the nested plot-area records.
   const plot = (space as { chart?: { plotArea?: Record<string, unknown> } })?.chart?.plotArea;
   if (!plot || !source) return;
   const qualifyNode = (node: Record<string, unknown> | undefined): void => {
     if (!node) return;
     for (const key of ['tx', 'cat', 'val', 'bubbleSize', 'xVal', 'yVal']) {
+      // ChartSpace stores each series reference as a string or numeric reference record.
       const ref = node[key] as { strRef?: { f?: string }, numRef?: { f?: string } } | undefined;
-      for (const kind of ['strRef', 'numRef']) {
-        const one = ref?.[kind as 'strRef' | 'numRef'];
+      const kinds: ('strRef' | 'numRef')[] = ['strRef', 'numRef'];
+      for (const kind of kinds) {
+        const one = ref?.[kind];
         if (one?.f) one.f = qualifyChartRef(one.f, source);
       }
     }
   };
   for (const key of Object.keys(plot)) {
-    const groups = plot[key] as Record<string, unknown>[] | undefined;
+    const groups = plot[key];
     if (!Array.isArray(groups)) continue;
-    for (const group of groups) {
-      const series = (group as { ser?: Record<string, unknown>[] }).ser;
+    // Plot groups in the serialized chartSpace contain series records.
+    const plotGroups: { ser?: Record<string, unknown>[] }[] = groups;
+    for (const group of plotGroups) {
+      const series = group.ser;
       if (Array.isArray(series)) for (const ser of series) qualifyNode(ser);
     }
   }

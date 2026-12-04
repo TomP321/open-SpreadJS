@@ -31,10 +31,9 @@ export function showNewFormattingRule(designer: Designer, preset?: string, optio
  *  dialog) and commits the rule it produces. */
 export function openRuleDraft(designer: Designer, draft: ConditionalRuleDraft): void {
   const template = draft.template ?? RULE_TEMPLATE;
-  const commit = (submitted: unknown): void => {
+  const commit = (data: DialogData): void => {
     const current = designer._conditionalRuleDraft;
     designer._conditionalRuleDraft = undefined;
-    const data = submitted as DialogData;
     if (current?.template === QUICK_TEMPLATE) applyQuickConditionalRule(designer, data);
     else applyConditionalRule(designer, data, current?.editing);
     if (current?.returnToManager) showRuleManagerDialog(designer);

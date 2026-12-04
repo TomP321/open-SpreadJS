@@ -23,6 +23,7 @@ export function showNewPivotTableStyleDialog(designer: Designer, draft?: PivotSt
 export function applyNewPivotStyle(designer: Designer, data: DialogData, original?: string): void {
   const name = String(data.name ?? '').trim();
   if (!name) return;
+  // The dialog's draft stores element styles and strip sizes in these two maps.
   const styles = (data.styles ?? {}) as Record<string, TableElementStyle>;
   const sizes = (data.sizes ?? {}) as Record<string, number>;
   const theme = buildPivotTheme(designer.gc, name, styles, sizes);

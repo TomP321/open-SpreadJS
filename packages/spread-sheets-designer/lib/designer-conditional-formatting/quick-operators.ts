@@ -8,8 +8,8 @@ import { activeSheet, selectionBounds } from '../commands/base.ts';
  *  read from the running core (the trial writes the same numbers into its rules). */
 export function quickOperators(designer: Designer): { equalsTo: number; greaterThan: number; lessThan: number; between: number; contains: number } {
   const enums = cfEnums(designer);
-  const comparison = cast(enums.ComparisonOperators ?? {}) as Record<string, number>;
-  const text = cast(enums.TextComparisonOperators ?? {}) as Record<string, number>;
+  const comparison = cast(enums.ComparisonOperators ?? {});
+  const text = cast(enums.TextComparisonOperators ?? {});
   return {
     equalsTo: Number(comparison.equalsTo ?? 0),
     greaterThan: Number(comparison.greaterThan ?? 2),
@@ -23,7 +23,6 @@ export function quickOperators(designer: Designer): { equalsTo: number; greaterT
 export function quickRanges(designer: Designer): unknown[] {
   const sheet = activeSheet(designer);
   const bounds = selectionBounds(sheet);
-  const sheets = cast(cast(cast(designer.gc).Spread).Sheets);
-  const RangeCtor = sheets.Range as unknown as new (row: number, col: number, rowCount: number, colCount: number) => unknown;
+  const RangeCtor = designer.gc.Spread.Sheets.Range;
   return [new RangeCtor(Math.max(0, bounds.row), Math.max(0, bounds.col), Math.max(1, bounds.rowCount), Math.max(1, bounds.colCount))];
 }

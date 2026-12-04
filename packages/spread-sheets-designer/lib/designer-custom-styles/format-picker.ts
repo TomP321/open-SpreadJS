@@ -1,4 +1,4 @@
-import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
+import type { DesignerApi as Designer } from '../designer-api.ts';
 import { beginFormatStylePick, takeFormatStyleTarget, styleFromFormatData } from '../dialogs/style-bridge.ts';
 import { buildFormatData } from '../designer-dialogs.ts';
 import { FORMAT_TEMPLATE } from './templates.ts';
@@ -8,7 +8,7 @@ import type { TableElementStyle } from '../dialogs/TableStyleDialogs.tsx';
 export function openFormatCellsFor(designer: Designer, style: Record<string, unknown> | undefined, tabs: string[] | undefined, tab: string, onDone: (style: Record<string, unknown> | null) => void): void {
   const data = beginFormatStylePick({ onOk: (result) => onDone(result), onCancel: () => onDone(null) }, buildFormatData(designer), style, tabs);
   designer.showDialog(FORMAT_TEMPLATE, data,
-    (submitted) => { const target = takeFormatStyleTarget(); target?.onOk(styleFromFormatData(submitted as DialogData)); },
+    (submitted) => { const target = takeFormatStyleTarget(); target?.onOk(styleFromFormatData(submitted)); },
     () => { takeFormatStyleTarget()?.onCancel?.(); });
   const state = designer.dialog;
   if (state) state.initialTab = tab;

@@ -1,5 +1,7 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GC } from '@mescius/spread-sheets';
+import type { SelectDataDraft } from '../dialogs/SelectDataDialogs.tsx';
+import { recordView } from '../core-internals.ts';
 import { selectDataDraft, applySelectData } from '../dialogs/SelectDataDialogs.tsx';
 
 export function showSelectDataDialog(d: Designer, chart: GC.Spread.Sheets.Charts.Chart): void {
@@ -8,6 +10,10 @@ export function showSelectDataDialog(d: Designer, chart: GC.Spread.Sheets.Charts
    * that is empty for gallery/move-created charts, so the dialog opened BLANK and OK wiped
    * the series. The public `dataRange()` is the reliable source. */
   if (!chart) return;
-  const data = selectDataDraft(d, String(chart.name())) as unknown as Record<string, unknown>;
-  d.showDialog('selectDataDialogTemplate', data, (result) => applySelectData(d, result as never), () => undefined);
+  // The dialog mutates this typed draft in place through its string-keyed binding API.
+  const data = recordView(selectDataDraft(d, String(chart.name())));
+  d.showDialog('selectDataDialogTemplate', data, (result) => {
+    // The Select Data dialog submits the same typed draft through the generic binding.
+    applySelectData(d, result as SelectDataDraft & Record<string, unknown>);
+  }, () => undefined);
 }

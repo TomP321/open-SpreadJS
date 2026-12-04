@@ -15,6 +15,7 @@ export function showManageCellStatesDialog(designer: Designer, rows?: CellStateR
     (data) => {
       const current = designer._cellStatesDraft;
       designer._cellStatesDraft = null;
+      // The manager dialog edits the typed CellStateRow array through its untyped binding.
       commitCellStates(designer, activeSheet(designer), (data.rows ?? current?.rows ?? []) as CellStateRow[]);
     },
     () => { designer._cellStatesDraft = null; });

@@ -24,6 +24,7 @@ export function conditionalRuleRows(designer: Designer, scope?: string): unknown
   const ruleTypes = cfRuleTypes(designer);
   let rows = formats.getRules().map((rule, index) => {
     const view = obj(rule);
+    // The dynamic getter returns the rule's rectangular ranges.
     const ranges = (call(view, 'ranges') ?? []) as { row: number; col: number; rowCount: number; colCount: number }[];
     const info = conditionalRuleDescription(rule, ruleTypes);
     return {
@@ -34,7 +35,7 @@ export function conditionalRuleRows(designer: Designer, scope?: string): unknown
   });
   if (wanted === 'selection') {
     const selection = selectionBounds(sheet);
-    const intersects = rows.filter((row) => ((row as { bounds?: { row: number; col: number; rowCount: number; colCount: number }[] }).bounds ?? [])
+    const intersects = rows.filter((row) => (row.bounds ?? [])
       .some((range) => range.row < selection.row + Math.max(1, selection.rowCount) && selection.row < range.row + Math.max(1, range.rowCount)
         && range.col < selection.col + Math.max(1, selection.colCount) && selection.col < range.col + Math.max(1, range.colCount)));
     // Like the trial, an unfiltered view falls back to the whole sheet when the selection has no rules.

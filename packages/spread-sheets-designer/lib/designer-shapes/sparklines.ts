@@ -29,8 +29,12 @@ export function showSparklineDialog(d: Designer, sparklineFunction: string): voi
     };
     d.showDialog('formulaSparklineDialogTemplate', data, (submitted) => {
       try { d.runUndoable('applyFormulaSparkline', { data: { ...submitted, sparklineFunction } }); }
-      catch (error) { d.showMessageBox(String((error as Error)?.message ?? error), messageText(d, 'createSparklines', 'Create Sparklines'), 3); }
-    }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createSparklines', 'Create Sparklines'), 3); });
+      // The core/dialog rejection may carry a message; preserve the existing optional property access.
+      catch (error) { d.showMessageBox(String((error as { message?: unknown } | null | undefined)?.message ?? error), messageText(d, 'createSparklines', 'Create Sparklines'), 3); }
+    }, (error) => {
+      // The core/dialog rejection may carry a message; preserve the existing optional property access.
+      if ((error as { message?: unknown } | null | undefined)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createSparklines', 'Create Sparklines'), 3);
+    });
     return;
   }
   const data = {
@@ -40,6 +44,10 @@ export function showSparklineDialog(d: Designer, sparklineFunction: string): voi
   };
   d.showDialog('createSparklinesDialogTemplate', data, (submitted) => {
     try { d.runUndoable('applySparklines', { data: { ...submitted, sparklineFunction } }); }
-    catch (error) { d.showMessageBox(String((error as Error)?.message ?? error), 'SpreadJS Designer', 3); }
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createSparklines', 'Create Sparklines'), 3); });
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    catch (error) { d.showMessageBox(String((error as { message?: unknown } | null | undefined)?.message ?? error), 'SpreadJS Designer', 3); }
+  }, (error) => {
+    // The core/dialog rejection may carry a message; preserve the existing optional property access.
+    if ((error as { message?: unknown } | null | undefined)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createSparklines', 'Create Sparklines'), 3);
+  });
 }
