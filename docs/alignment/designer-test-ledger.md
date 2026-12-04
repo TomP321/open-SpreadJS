@@ -206,3 +206,22 @@ Nessuna modifica o rimozione di test preesistenti, soglie o setup. Nuovo file `t
 - «preserves range editing, picking, ordered actions and series/category lists»: prima nessuna prova DOM dedicata; dopo nomi/ordine/Tab stop dei nove pulsanti, binding e picker del range, nomi e selezione delle serie, frecce/Space/Enter, categorie in sola lettura, spostamento/rimozione, apertura Add/Edit/Category e cambio orientamento.
 - «opens the hidden-cell settings and commits chart properties only on confirmation»: prima nessuna prova DOM dedicata; dopo apertura per nome, draft iniziale, Cancel invariato, OK aggiorna le tre proprietà del grafico e invalida una volta.
 - «keeps blank-display radio values, native group and checkbox toggles»: prima nessuna prova DOM dedicata; dopo gruppo/nome, Tab stop, selezione numerica, frecce/Space/Enter e binding delle due checkbox.
+
+## STD-04 — tranche 29 (InsertDialogs)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task146-dialog-structure.test.ts` — First page number is a spinner with Increase/Decrease and the trial aria names | Cerca i due i[role=button] nel parent immediato dell'input | Cerca i pulsanti nel gruppo del campo First page number; asserzioni sui nomi, `Auto`, 100, campi Fit vuoti e Paper size invariate | B5.2: Ant Design usa button nativi e Space.Compact. |
+| `test/task152-dialog-states.test.ts` — orientation: role=radiogroup with the 26px icon + 16x14 native input + label items | Pin CSS delle due icone | Due radio con lo stesso nome, Portrait checked; gruppo, nomi Portrait/Landscape e altre asserzioni mantenuti | B5.2: rimosse le icone decorative della skin del radio. |
+| `test/task152-dialog-states.test.ts` — scaling/paper/quality/first-page use the trial spinner DOM with the trial accessible names | Pin classe spinner-input | Cinque azioni Increase e cinque Decrease per nome; asserzioni sui nomi degli editor e tipo input invariate | B5.2: classe interna sostituita. |
+| `test/task152-dialog-states.test.ts` — Margins: six fields Top/Header/Left/Right/Bottom/Footer with 0.25-step spinners; Sheet: range-inputs + 22x22 pickers named by their row | Pin classe range-input | Due controlli per ogni nome del range; tutti i nomi originali dei campi Margins e Sheet invariati; passo 0.25 verificato anche nel nuovo test | B5.2: markup Input/Button Ant Design. |
+| `test/task152-dialog-states.test.ts` — CSS pins the trial geometry: tabs 60px min, panel origin (14,85), the CF/Page-Setup key rows | Pin larghezze/coordinate assolute `.gc-ps-spin-quality .spinner-input` e `.gc-sheet-print-area .range-input` | Solo i due pin geometrici dei controlli sostituiti cadono; pin tab, pannello e lista funzione invariati. Le verifiche funzionali di spinner e picker sono nel nuovo test | B5.2: layout in flusso dei controlli migrati. |
+
+Nuovo file `test/insert-dialog-controls.test.ts` (5 prove):
+- Barcode: editing text/number/color con tipo stringa, opzioni condizionali QR/lineari.
+- Move Chart e Slicer: nomi, selezione, gruppo, frecce, focus, availability, aggiornamento campi e singola callback.
+- Hyperlink: due liste e selezione click/frecce, quoting del foglio e binding del nome definito.
+- Spinner: clamp, step 0.25, disabled/vuoto, Increase/Decrease e Auto.
+- Page Setup: orientamento, scaling, stampa, margini, print area, gridlines, ordine, custom header e checkbox. La prima prova nuova attendeva B2:C3 per il range 2×2; il calcolo preesistente di PageSheetTab restituisce B2:C2 (riga finale zero-based). Verificato nel sorgente HEAD e fissato nella sola prova nuova come baseline comportamentale: nessuna correzione del calcolo nell'allineamento.
+
+Probe temporanea Select Ant Design puro (rimossa): ArrowDown su opzione B seguito da Tab con valore iniziale A ha chiamato onChange('B', {label:'B',value:'B'}) una volta anziché zero. La migrazione CustomSelect richiede un adattatore condiviso, non un cambio dei test tavola/tastiera. I CustomSelect del file restano invariati; la probe non è un test preesistente né un gate. Nessuna soglia, setup o asserzione workbook modificata.

@@ -232,3 +232,12 @@
   selezione e ordine, categorie in sola lettura, binding `blanks`,
   `naAsBlank` e `hidden` e apertura delle finestre secondarie.
   Nessuna migrazione di API, template o comandi.
+
+- **Changed (STD-04):** Barcode, Move Chart, Insert Slicer, Hyperlink
+  e Page Setup usano Input, Button, Radio, Checkbox e Listy Ant Design
+  nei campi, nelle azioni e nelle liste al posto dei controlli HTML/custom.
+  Prima: spinner e picker stilizzati nel Designer; dopo: campi Ant Design
+  con azioni Increase/Decrease, testo Auto, picker di range nominati e
+  layout a flusso. Binding, stringhe Barcode, opzioni di stampa, nomi dei
+  template e azioni sul workbook invariati. Nessuna migrazione dell'API.
+  Le combo legacy restano temporaneamente in attesa dell'adattatore tastiera.

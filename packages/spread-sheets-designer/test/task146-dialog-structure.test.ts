@@ -152,8 +152,7 @@ describe('TASK 146 Page Setup page tab (battery page-setup/__pageSetup)', () => 
     const first = host.querySelector('input[aria-label="First page number:"]') as HTMLInputElement;
     expect(first).toBeTruthy();
     expect(first.value).toBe('Auto');
-    // TASK 152: the spinner is the trial's `i[role=button]` stack now, not <button> elements.
-    const spinButtons = Array.from(first.parentElement!.querySelectorAll('[role=button]')).map((b) => b.getAttribute('aria-label'));
+    const spinButtons = Array.from(first.closest('.gc-ps-spin-first')!.querySelectorAll('button, [role=button]')).map((b) => b.getAttribute('aria-label'));
     expect(spinButtons).toContain('Increase');
     expect(spinButtons).toContain('Decrease');
     expect((host.querySelector('input[aria-label="% normal size"]') as HTMLInputElement).value).toBe('100');

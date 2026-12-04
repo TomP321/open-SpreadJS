@@ -276,38 +276,37 @@ describe('CF Rules Manager details (batt cfManager)', () => {
   });
 });
 
-describe('Page Setup rebuilt on trial coordinates (domp pageSetup/psTab1..3)', () => {
+describe('Page Setup controls and remaining layout', () => {
   const ctx: any = { designer: { print: () => undefined, getWorkbook: () => ({ getActiveSheet: () => ({ getSelections: () => [] }) }), showCustomHeaderFooter: () => undefined } };
-  it('orientation: role=radiogroup with the 26px icon + 16x14 native input + label items', () => {
+  it('orientation: named radio group with Portrait and Landscape choices', () => {
     const html = renderToStaticMarkup(React.createElement(PageSetupPage, { data: { draft: {} }, ctx, update: () => undefined } as any));
     expect(html).toMatch(/role="radiogroup"[^>]*gc-radio-group/);
-    expect(html).toContain('gc-radio-icon portrait-icon');
-    expect(html).toContain('gc-radio-icon landscape-icon');
+    expect((html.match(/name="gc-ps-orientation"/g) ?? []).length).toBe(2);
+    expect(html).toMatch(/<input[^>]*aria-label="Portrait"[^>]*checked/);
     const names = new Set([...html.matchAll(/name="([^"]+)"/g)].map((m) => m[1]));
     expect([...names].some((n) => n.includes('orientation'))).toBe(true);
     expect(html).toContain('aria-label="Portrait"');
     expect(html).toContain('aria-label="Landscape"');
   });
-  it('scaling/paper/quality/first-page use the trial spinner DOM with the trial accessible names', () => {
+  it('scaling/paper/quality/first-page retain accessible names', () => {
     const html = renderToStaticMarkup(React.createElement(PageSetupPage, { data: { draft: {} }, ctx, update: () => undefined } as any));
     for (const label of ['% normal size', 'page wide', 'tall', 'Print quality:', 'First page number:']) expect(html).toContain(`aria-label="${label}"`);
-    expect(html).toContain('spinner-input');
+    expect((html.match(/aria-label="Increase"/g) ?? []).length).toBe(5);
+    expect((html.match(/aria-label="Decrease"/g) ?? []).length).toBe(5);
     expect(html).not.toContain('type="number"'); // no input:number fields left (only-ours keys)
   });
-  it('Margins: six fields Top/Header/Left/Right/Bottom/Footer with 0.25-step spinners; Sheet: range-inputs + 22x22 pickers named by their row', () => {
+  it('Margins: six fields Top/Header/Left/Right/Bottom/Footer; Sheet: input and picker named by their row', () => {
     const m = renderToStaticMarkup(React.createElement(PageMargins, { data: { draft: { margins: { top: 0.75 } } }, ctx, update: () => undefined } as any));
     for (const label of ['Top:', 'Header:', 'Left:', 'Right:', 'Bottom:', 'Footer:']) expect(m).toContain(`aria-label="${label}"`);
     const s = renderToStaticMarkup(React.createElement(PageSheetTab, { data: { draft: {} }, ctx, update: () => undefined } as any));
     for (const label of ['Print area:', 'Rows to repeat at top:', 'Columns to repeat at left:']) {
       expect(s).toContain(`aria-label="${label}"`); // input AND picker share the row name (battery keys both)
+      expect(s.match(new RegExp(`aria-label="${label}"`, 'g'))).toHaveLength(2);
     }
-    expect(s).toContain('range-input');
   });
-  it('CSS pins the trial geometry: tabs 60px min, panel origin (14,85), the CF/Page-Setup key rows', () => {
+  it('CSS pins remaining tab/panel and function-list geometry', () => {
     expect(ruleFor('.gc-page-setup-tabs .gc-dialog-tab')).toContain('min-width: 60px');
     expect(one).toContain('.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }');
-    expect(one).toContain('.gc-ps-spin-quality .spinner-input { width: 402px; }');
-    expect(one).toContain('.gc-sheet-print-area .range-input { left: 108px; top: 6px; width: 394px; }');
     expect(one).toContain('.gc-function-category-list { height: 312px; overflow: hidden; }');
   });
 });

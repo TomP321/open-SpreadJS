@@ -2,7 +2,13 @@
  * Move Chart and Insert Slicer.
  * All artwork here is drawn by us (plain SVG paths). */
 import React from 'react';
-import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect, TrialSpinner } from './custom-widgets.tsx';
+import { Button, Checkbox, Divider, Flex, Input, Typography, theme } from 'antd';
+import { TemplateCheckbox } from './TemplateCheckbox.tsx';
+import { TemplateRadio } from './TemplateRadio.tsx';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
+import { HyperlinkPlaceList } from './HyperlinkPlaceList.tsx';
+import { PageSetupSpinner } from './PageSetupSpinner.tsx';
+import { CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { PAPER_ITEMS } from '../page-setup.ts';
 import { definedNames } from '../defined-names.ts';
@@ -17,20 +23,16 @@ export function HyperlinkPlaceBody({ designer, update }: { designer: Designer; u
   const sheets = Array.from({ length: wb.getSheetCount() }, (_, i) => wb.getSheet(i));
   const names = definedNames(wb).filter((entry) => !entry.readOnly && entry.name);
   const quote = (name: string): string => (/^[A-Za-z_][\w.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`);
-  const group = (label: string): React.ReactElement => <div className="gc-dialog-label gc-hyperlink-place-group">{label}</div>;
-  return <div className="gc-hyperlink-place">
+  const select = (reference: string) => update('reference', reference);
+  return <Flex vertical gap="small">
     <div className="gc-dialog-label">{T('orSelectAPlace', 'Or select a place in this document:')}</div>
-    {group(T('cellReferenceGroup', 'Cell Reference'))}
-    <div role="listbox" className="gc-hyperlink-place-list">
-      {sheets.map((s) => <div key={s.name()} role="option" aria-label={s.name()} className="gc-dialog-list-item"
-        onClick={() => update('reference', `${quote(s.name())}!A1`)}>{s.name()}</div>)}
-    </div>
-    {group(T('definedNamesGroup', 'Defined Names'))}
-    <div role="listbox" className="gc-hyperlink-place-list">
-      {names.map((entry) => <div key={entry.id} role="option" aria-label={entry.name} className="gc-dialog-list-item"
-        onClick={() => update('reference', `=${entry.name}`)}>{entry.name}</div>)}
-    </div>
-  </div>;
+    <HyperlinkPlaceList label={T('cellReferenceGroup', 'Cell Reference')}
+      places={sheets.map((sheet) => ({ id: sheet.name(), label: sheet.name(), reference: `${quote(sheet.name())}!A1` }))}
+      onSelect={select} />
+    <HyperlinkPlaceList label={T('definedNamesGroup', 'Defined Names')}
+      places={names.map((entry) => ({ id: String(entry.id), label: entry.name, reference: `=${entry.name}` }))}
+      onSelect={select} />
+  </Flex>;
 }
 
 type BarcodeField = [label: string, path: string, editor: 'text' | 'number' | 'color' | 'combo', options?: string[]];
@@ -53,25 +55,43 @@ const barcodeLineOptions: BarcodeField[] = [
   ['Text Align', 'textAlign', 'combo', ['Left', 'Center', 'Right']],
 ];
 
-const field = (data: DialogData, update: (path: string, value: unknown) => void) => ([label, path, kind, options]: BarcodeField): React.ReactElement => (
-  <div className="gc-dialog-column-set gc-barcode-row" key={path}>
-    {/* TASK 122: the field captions follow the loaded language package (`dialogs.<uiKey>`). */}
+interface BarcodeFieldRowProps {
+  field: BarcodeField;
+  data: DialogData;
+  update: (path: string, value: unknown) => void;
+}
+
+const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({ field: [label, path, kind, options], data, update }) => {
+  const value = String(data[path] ?? '');
+  const change = (next: string) => update(path, next);
+  const { token } = theme.useToken();
+  let editor: React.ReactNode;
+  switch (kind) {
+    case 'combo':
+      editor = <CustomSelect className="gc-dialog-select" ariaLabel={label} value={value}
+        options={(options ?? []).map((option) => ({ text: option, value: option }))} onChange={(next) => change(String(next))} />;
+      break;
+    case 'color':
+      editor = <Input size="small" className="gc-barcode-input" aria-label={label} value={value}
+        suffix={<span aria-hidden="true" style={{ background: value || 'transparent', width: token.controlHeightXS,
+          height: token.controlHeightXS, border: `1px solid ${token.colorBorder}` }} />}
+        onChange={(event) => change(event.target.value)} />;
+      break;
+    default:
+      editor = <Input size="small" className="gc-barcode-input" type={kind === 'number' ? 'number' : 'text'}
+        aria-label={label} value={value} onChange={(event) => change(event.target.value)} />;
+  }
+  return <div className="gc-dialog-column-set gc-barcode-row">
     <span className="gc-dialog-label">{T(uiKey(label), label)}</span>
-    {kind === 'combo'
-      ? <CustomSelect className="gc-dialog-select" ariaLabel={label} value={String(data[path] ?? '')} options={(options ?? []).map((option) => ({ text: option, value: option }))} onChange={(next) => update(path, String(next))} />
-      : kind === 'number'
-        ? <input className="gc-dialog-input" type="number" aria-label={label} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} />
-        : kind === 'color'
-          ? <span className="gc-dialog-color gc-barcode-color"><input className="gc-dialog-input" aria-label={label} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} /><span className="gc-barcode-color-swatch" style={{ background: String(data[path] || 'transparent') }} /></span>
-          : <input className="gc-dialog-input" aria-label={label} value={String(data[path] ?? '')} onChange={(event) => update(path, event.target.value)} />}
-  </div>
-);
+    {editor}
+  </div>;
+};
 
 /** Barcode dialog: the trial's nine common fields; the type-specific options
  *  only appear once a Barcode Type is selected (like the trial, which keeps
  *  the option groups hidden in its template until the combo has a value). */
 export function BarcodeBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
-  const render = field(data, update);
+  const render = (field: BarcodeField) => <BarcodeFieldRow key={field[1]} field={field} data={data} update={update} />;
   const type = String(data.barcodeType ?? '');
   const isQr = type === 'QRCODE' || type === 'DATAMATRIX';
   return <div className="gc-barcode-body">
@@ -113,7 +133,7 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
  */
 export function MoveChartBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
   const mode = String(data.mode ?? 'object');
-  return <div className="gc-move-chart-body">
+  return <CustomRadioGroup className="gc-move-chart-body" name="gc-move-chart-mode">
     <div className="gc-move-chart-option">
       <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
         <rect x="4" y="1" width="28" height="20" fill="#fff" stroke="#9a9a9a" />
@@ -122,11 +142,8 @@ export function MoveChartBody({ data, update }: { data: DialogData; update: (pat
         <rect x="22" y="10" width="4" height="8" fill="#5b9bd5" />
         <path d="M1 22h34v7H1z" fill="#fff" stroke="#9a9a9a" />
       </svg>
-      <label className="gc-dialog-radio gc-radio">
-        <input type="radio" name="gc-move-chart-mode" checked={mode === 'new'} onChange={() => update('mode', 'new')} />
-        <span>{T('newSheet', 'New sheet:')}</span>
-      </label>
-      <input className="gc-dialog-input gc-move-chart-name" type="text" aria-label={T('newSheetName', 'New sheet name')} disabled={mode !== 'new'} value={String(data.newSheetName ?? '')} onChange={(event) => update('newSheetName', event.target.value)} />
+      <TemplateRadio className="gc-radio" checked={mode === 'new'} label={T('newSheet', 'New sheet:')} onSelect={() => update('mode', 'new')} />
+      <Input size="small" className="gc-move-chart-name" type="text" aria-label={T('newSheetName', 'New sheet name')} disabled={mode !== 'new'} value={String(data.newSheetName ?? '')} onChange={(event) => update('newSheetName', event.target.value)} />
     </div>
     <div className="gc-move-chart-option">
       <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
@@ -137,10 +154,10 @@ export function MoveChartBody({ data, update }: { data: DialogData; update: (pat
         <rect x="16" y="9" width="3" height="8" fill="#70ad47" />
         <rect x="21" y="11" width="3" height="6" fill="#5b9bd5" />
       </svg>
-      <CustomRadio className="gc-radio" checked={mode !== 'new'} onChange={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
+      <TemplateRadio className="gc-radio" checked={mode !== 'new'} onSelect={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
       <CustomSelect className="gc-dialog-select gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
     </div>
-  </div>;
+  </CustomRadioGroup>;
 }
 
 /**
@@ -150,26 +167,20 @@ export function MoveChartBody({ data, update }: { data: DialogData; update: (pat
  */
 export function SlicerFieldList({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
   const fields = (data.fields as { id: string; pivot: string; field: string; checked?: boolean }[]) ?? [];
-  return <div className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}>
+  const { token } = theme.useToken();
+  return <Flex vertical gap="small" className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}
+    style={{ background: token.colorBgContainer, padding: token.paddingSM }}>
     {fields.map((item, index) => (
-      <label key={item.id} className="gc-dialog-checkbox gc-slicer-field">
-        <input type="checkbox" checked={!!item.checked} onChange={(event) => {
+      <Checkbox key={item.id} className="gc-template-checkbox" aria-label={item.field} checked={!!item.checked}
+        skipGroup onChange={(event) => {
           const next = fields.map((row, i) => (i === index ? { ...row, checked: event.target.checked } : row));
           update('fields', next);
-        }} />
-        <span>{item.field}</span>
-      </label>
+        }}>{item.field}</Checkbox>
     ))}
-  </div>;
+  </Flex>;
 }
 
-/**
- * Page Setup ▸ Page tab (TASK 68; TASK 152 rebuild). The trial's DOM (`.probe/t152/domp-official.json`
- * `pageSetup`) is a stack of label-lines and column sets — an Orientation radiogroup with 26x26 icon
- * items, an Adjust-to/Fit-to radiogroup next to three `div.gc-spinner` fields, a separator, the
- * Paper-size combo (420x24), the Print-quality and First-page-number spinners and a 115x26 Print
- * Preview — every one of them at a dialog-relative coordinate we reproduce in CSS.
- */
+/** Page Setup: orientation, scaling, paper size, quality and first-page draft. */
 export function PageSetupPage({ data, ctx, update }: {
   data: DialogData;
   ctx: { designer: Designer };
@@ -177,66 +188,49 @@ export function PageSetupPage({ data, ctx, update }: {
 }): React.ReactElement {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
   const scaling = String(draft.scaling ?? 'adjust');
-  const orient = (kind: 'portrait' | 'landscape'): React.ReactElement => (
-    <div className={`gc-radio-item-wrap${(kind === 'portrait') === (Number(draft.orientation) !== 2) ? ' gc-radio-item-selected' : ''}`}>
-      {/* TASK 152 (battery pageSetup tab0): the trial's orientation radios are the standard native
-       * `input.gc-radio-button` 16x14 transparent-skin (the 4645+ rules live under .gc-custom-radio,
-       * so the item carries that class too — bare <input> fell back to the 13x13 UA control). */}
-      <div className="gc-radio-item-container"><div className="gc-radio-item gc-custom-radio">
-        <span className={`gc-radio-icon ${kind}-icon`} aria-hidden="true">
-          <svg viewBox="0 0 17 15" width="17" height="15"><rect x="3" y="0.5" width="10" height="14" fill="#ffffff" stroke="#7a7a7a" />{kind === 'landscape' && <rect x="0.5" y="2.5" width="13" height="10" fill="#ffffff" stroke="#7a7a7a" />}</svg>
-        </span>
-        <input type="radio" className="gc-radio-button" tabIndex={0} name="gc-ps-orientation" aria-label={T(kind, kind === 'portrait' ? 'Portrait' : 'Landscape')}
-          checked={(kind === 'portrait') === (Number(draft.orientation) !== 2)} onChange={() => update('draft.orientation', kind === 'portrait' ? 1 : 2)} />
-        <label className="gc-radio-text">{T(kind, kind === 'portrait' ? 'Portrait' : 'Landscape')}</label>
-      </div></div>
-    </div>
-  );
   return <div className="gc-page-setup-page">
-    <fieldset className="gc-designer-labelLine gc-ps-label"><legend className="gc-designer-labelLine-text">{T('orientation', 'Orientation')}</legend></fieldset>
-    <CustomRadioGroup className="gc-ps-orientation">
-      {orient('portrait')}
-      {orient('landscape')}
+    <Typography.Text strong>{T('orientation', 'Orientation')}</Typography.Text>
+    <CustomRadioGroup className="gc-ps-orientation" name="gc-ps-orientation">
+      <TemplateRadio label={T('portrait', 'Portrait')} checked={Number(draft.orientation) !== 2} onSelect={() => update('draft.orientation', 1)} />
+      <TemplateRadio label={T('landscape', 'Landscape')} checked={Number(draft.orientation) === 2} onSelect={() => update('draft.orientation', 2)} />
     </CustomRadioGroup>
-    <fieldset className="gc-designer-labelLine gc-ps-label"><legend className="gc-designer-labelLine-text">{T('scaling', 'Scaling')}</legend></fieldset>
+    <Typography.Text strong>{T('scaling', 'Scaling')}</Typography.Text>
     <div className="gc-ps-scaling">
       <CustomRadioGroup className="gc-ps-scaling-radios">
-        <CustomRadio className="gc-ps-adjust-radio" label={T('adjustTo', 'Adjust to:')} checked={scaling === 'adjust'} onChange={() => update('draft.scaling', 'adjust')} />
-        <CustomRadio className="gc-ps-fit-radio" label={T('fitTo', 'Fit to:')} checked={scaling === 'fit'} onChange={() => update('draft.scaling', 'fit')} />
+        <TemplateRadio className="gc-ps-adjust-radio" label={T('adjustTo', 'Adjust to:')} checked={scaling === 'adjust'} onSelect={() => update('draft.scaling', 'adjust')} />
+        <TemplateRadio className="gc-ps-fit-radio" label={T('fitTo', 'Fit to:')} checked={scaling === 'fit'} onSelect={() => update('draft.scaling', 'fit')} />
       </CustomRadioGroup>
       <div className="gc-ps-scaling-fields">
         <div className="gc-ps-scale-row gc-ps-adjust-row">
-          <TrialSpinner className="gc-ps-spin-adjust" ariaLabel={T('normalSize', '% normal size')} value={Number(draft.adjust ?? 100)} onChange={(v) => { update('draft.adjust', v); update('draft.scaling', 'adjust'); }} max={400} />
+          <PageSetupSpinner className="gc-ps-spin-adjust" ariaLabel={T('normalSize', '% normal size')} value={Number(draft.adjust ?? 100)} onChange={(v) => { update('draft.adjust', v); update('draft.scaling', 'adjust'); }} max={400} />
           <span className="gc-ps-spin-text">{T('normalSize', '% normal size')}</span>
         </div>
         <div className="gc-ps-scale-row gc-ps-fit-row">
-          <TrialSpinner className="gc-ps-spin-wide" ariaLabel={T('pageWide', 'page wide')} value={Number(draft.fitWide ?? 1)} disabled={scaling !== 'fit'} onChange={(v) => { update('draft.fitWide', v); update('draft.scaling', 'fit'); }} max={9999} />
+          <PageSetupSpinner className="gc-ps-spin-wide" ariaLabel={T('pageWide', 'page wide')} value={Number(draft.fitWide ?? 1)} disabled={scaling !== 'fit'} onChange={(v) => { update('draft.fitWide', v); update('draft.scaling', 'fit'); }} max={9999} />
           <span className="gc-ps-spin-text">{T('pagesWideBy', 'page(s) wide by')}</span>
-          <TrialSpinner className="gc-ps-spin-tall" ariaLabel={T('tall', 'tall')} value={Number(draft.fitTall ?? 1)} disabled={scaling !== 'fit'} onChange={(v) => { update('draft.fitTall', v); update('draft.scaling', 'fit'); }} max={9999} />
+          <PageSetupSpinner className="gc-ps-spin-tall" ariaLabel={T('tall', 'tall')} value={Number(draft.fitTall ?? 1)} disabled={scaling !== 'fit'} onChange={(v) => { update('draft.fitTall', v); update('draft.scaling', 'fit'); }} max={9999} />
           <span className="gc-ps-spin-text">{T('tall', 'tall')}</span>
         </div>
       </div>
     </div>
-    <fieldset className="gc-designer-labelLine gc-ps-separator"><legend className="gc-designer-labelLine-text">&nbsp;</legend></fieldset>
+    <Divider />
     <div className="gc-ps-row gc-ps-paper-row">
       <span className="gc-ps-label-text">{T('paperSize', 'Paper size:')}</span>
       <CustomSelect className="gc-dialog-select gc-page-size" ariaLabel={T('paperSize', 'Paper size:')} value={String(draft.paperName ?? 'Letter')} options={PAPER_ITEMS.map((item) => ({ text: item.text, value: item.text }))} onChange={(next) => update('draft.paperName', String(next))} />
     </div>
     <div className="gc-ps-row gc-ps-quality-row">
       <span className="gc-ps-label-text">{T('printQuality', 'Print quality:')}</span>
-      <TrialSpinner className="gc-ps-spin-quality" ariaLabel={T('printQuality', 'Print quality:')} value={Number(draft.quality ?? 2)} onChange={(v) => update('draft.quality', v)} />
+      <PageSetupSpinner className="gc-ps-spin-quality" ariaLabel={T('printQuality', 'Print quality:')} value={Number(draft.quality ?? 2)} onChange={(v) => update('draft.quality', v)} />
     </div>
     <div className="gc-ps-row gc-ps-first-row">
       <span className="gc-ps-label-text">{T('firstPageNumber', 'First page number:')}</span>
-      <TrialSpinner className="gc-ps-spin-first" ariaLabel={T('firstPageNumber', 'First page number:')} value={Number(draft.firstPage ?? 1)} freeText={{ text: String(draft.firstPage ?? 'Auto'), onText: (t) => update('draft.firstPage', t) }} onChange={(v) => update('draft.firstPage', String(v))} />
+      <PageSetupSpinner className="gc-ps-spin-first" ariaLabel={T('firstPageNumber', 'First page number:')} value={Number(draft.firstPage ?? 1)} freeText={{ text: String(draft.firstPage ?? 'Auto'), onText: (t) => update('draft.firstPage', t) }} onChange={(v) => update('draft.firstPage', String(v))} />
     </div>
-    <div className="gc-page-preview-row"><button type="button" className="gc-dialog-secondary gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</button></div>
+    <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
 }
 
-/** Margins tab (TASK 68; TASK 152 rebuild): the trial places six 55-wide label+spinner fields
- *  around a 92x127 page previewer (`.probe/t152/domp-official.json` `psTab1`), then the
- *  "Center on page" label-line, two role=checkbox rows and the Print Preview button. */
+/** Margins tab: six quarter-step margin fields, page preview and centering options. */
 export function PageMargins({ data, ctx, update }: {
   data: DialogData;
   ctx: { designer: Designer };
@@ -246,7 +240,7 @@ export function PageMargins({ data, ctx, update }: {
   const margin = (key: string): number => Number(draft.margins?.[key] ?? 0);
   const field = (key: string, label: string): React.ReactElement => (
     <div className="gc-margin-field" key={key}><span className="gc-margin-label">{psLabel(label)}</span>
-      <TrialSpinner className="gc-ps-spin-margin" ariaLabel={psLabel(label)} step={0.25} value={margin(key)} onChange={(v) => update(`draft.margins.${key}`, v)} />
+      <PageSetupSpinner className="gc-ps-spin-margin" ariaLabel={psLabel(label)} step={0.25} value={margin(key)} onChange={(v) => update(`draft.margins.${key}`, v)} />
     </div>
   );
   return <div className="gc-page-margins">
@@ -263,10 +257,10 @@ export function PageMargins({ data, ctx, update }: {
       <rect x="6.5" y="17.5" width="80" height="92" fill="none" stroke="#b5b5b5" />
       <path d="M6.5 33.5h80M6.5 41.5h80M6.5 49.5h80M6.5 57.5h80M6.5 65.5h80M6.5 73.5h80M6.5 81.5h80M6.5 89.5h80M6.5 97.5h80M26.5 33.5v64M46.5 33.5v64M66.5 33.5v64" stroke="#d5d5d5" />
     </svg>
-    <fieldset className="gc-designer-labelLine gc-ps-label gc-ps-center-label"><legend className="gc-designer-labelLine-text">{T('centerOnPage', 'Center on page')}</legend></fieldset>
-    <CustomCheckbox className="gc-ps-check gc-ps-center-h" tabStop label={T('horizontally', 'Horizontally')} checked={!!draft.centerH} onChange={(v) => update('draft.centerH', v)} />
-    <CustomCheckbox className="gc-ps-check gc-ps-center-v" tabStop label={T('vertically', 'Vertically')} checked={!!draft.centerV} onChange={(v) => update('draft.centerV', v)} />
-    <div className="gc-page-preview-row"><button type="button" className="gc-dialog-secondary gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</button></div>
+    <Typography.Text strong>{T('centerOnPage', 'Center on page')}</Typography.Text>
+    <TemplateCheckbox className="gc-ps-check gc-ps-center-h" label={T('horizontally', 'Horizontally')} checked={!!draft.centerH} onChange={(v) => update('draft.centerH', v)} />
+    <TemplateCheckbox className="gc-ps-check gc-ps-center-v" label={T('vertically', 'Vertically')} checked={!!draft.centerV} onChange={(v) => update('draft.centerV', v)} />
+    <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
 }
 
@@ -327,9 +321,7 @@ export function cultureDateLabel(gc: unknown, date: Date): string {
     .replace(/dd/g, String(date.getDate()).padStart(2, '0'))
     .replace(/d/g, String(date.getDate()));
 }
-/** Header/Footer tab (TASK 68; TASK 152 rebuild): one 506x60 previewer under the top edge, the
- *  "Header:" label + 504x24 combo, the two 130x26 Custom buttons, the "Footer:" label + combo and
- *  the two role=checkbox rows (`psTab2`). */
+/** Header/Footer tab: preset selection, previews, custom editor and page-specific options. */
 export function PageHeaderFooter({ data, ctx, update }: {
   data: DialogData;
   ctx: { designer: Designer };
@@ -371,24 +363,21 @@ export function PageHeaderFooter({ data, ctx, update }: {
     <div className="gc-ps-label-text gc-hf-header-label">{T('header', 'Header:')}</div>
     {combo('header')}
     <div className="gc-hf-button-row">
-      <button type="button" className="gc-dialog-secondary" onClick={custom('header')}>{T('customHeader', 'Custom Header...')}</button>
-      <button type="button" className="gc-dialog-secondary" onClick={custom('footer')}>{T('customFooter', 'Custom Footer...')}</button>
+      <Button onClick={custom('header')}>{T('customHeader', 'Custom Header...')}</Button>
+      <Button onClick={custom('footer')}>{T('customFooter', 'Custom Footer...')}</Button>
     </div>
     <div className="gc-ps-label-text gc-hf-footer-label">{T('footer', 'Footer:')}</div>
     {combo('footer')}
     {box('footer')}
     <div className="gc-hf-checks">
-      <CustomCheckbox className="gc-ps-check gc-hf-check-odd" tabStop label={T('differentOddAndEvenPages', 'Different odd and even pages')} checked={!!draft.differentOddAndEvenPages} onChange={(v) => update('draft.differentOddAndEvenPages', v)} />
-      <CustomCheckbox className="gc-ps-check gc-hf-check-first" tabStop label={T('differentFirstPage', 'Different first page')} checked={!!draft.differentFirstPage} onChange={(v) => update('draft.differentFirstPage', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-hf-check-odd" label={T('differentOddAndEvenPages', 'Different odd and even pages')} checked={!!draft.differentOddAndEvenPages} onChange={(v) => update('draft.differentOddAndEvenPages', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-hf-check-first" label={T('differentFirstPage', 'Different first page')} checked={!!draft.differentFirstPage} onChange={(v) => update('draft.differentFirstPage', v)} />
     </div>
-    <div className="gc-page-preview-row"><button type="button" className="gc-dialog-secondary gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</button></div>
+    <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
 }
 
-/** Sheet tab (TASK 68; TASK 152 rebuild): the trial's rows are bare `input.range-input` fields
- *  (394x16 / 320x16, borderless) with 22x22 picker buttons sharing the row's accessible name,
- *  three label-lines ("Print titles", "Print", "Page order"), four role=checkbox rows on a 20px
- *  pitch and the Down-then-over radiogroup (`psTab3`). */
+/** Sheet tab: print ranges, repeat titles, print options and page order. */
 export function PageSheetTab({ data, ctx, update }: {
   data: DialogData;
   ctx: { designer: Designer };
@@ -398,13 +387,11 @@ export function PageSheetTab({ data, ctx, update }: {
   const pickRow = (path: string, label: string): React.ReactElement => (
     <div className={`gc-sheet-pick gc-sheet-pick-${String(path.split('.')[1])}`} key={path}>
       <span className="gc-ps-label-text">{psLabel(label)}</span>
-      <input className="range-input" aria-label={psLabel(label)} value={String(draft[path.split('.')[1]] ?? '')} onChange={(event) => update(path, event.target.value)} />
-      <span className="gc-designer-range-select-button" role="button" tabIndex={0} aria-label={psLabel(label)} title={psLabel(label)} onClick={() => {
+      <Input size="small" className="gc-page-range-input" aria-label={psLabel(label)} value={String(draft[path.split('.')[1]] ?? '')} onChange={(event) => update(path, event.target.value)} />
+      <RangePickerTrigger className="gc-page-range-pick" tabIndex={0} data-dialog-default-enter onKeyDown={(event) => { if (event.key === ' ') event.preventDefault(); }} aria-label={psLabel(label)} title={psLabel(label)} onClick={() => {
         const range = ctx.designer.getWorkbook().getActiveSheet().getSelections?.()?.find(Boolean);
         if (range) update(path, `${String.fromCharCode(65 + Math.max(0, range.col))}${Math.max(0, range.row) + 1}:${String.fromCharCode(65 + Math.max(0, range.col + Math.max(1, range.colCount) - 1))}${Math.max(0, range.row + Math.max(1, range.rowCount) - 1)}`);
-      }}>
-        <span aria-hidden="true"><svg width="14" height="12" viewBox="0 0 14 12"><rect x="0.5" y="0.5" width="13" height="11" fill="#ffffff" stroke="#666666" /><path d="M0.5 3.5h13M4.5 3.5v8" stroke="#666666" strokeWidth="0.8" fill="none" /></svg></span>
-      </span>
+      }} />
     </div>
   );
   const orderIcon = (horizontal: boolean): React.ReactElement => (
@@ -419,30 +406,28 @@ export function PageSheetTab({ data, ctx, update }: {
   return <div className="gc-page-sheet">
     <div className="gc-sheet-pick gc-sheet-print-area">
       <span className="gc-ps-label-text">{T('printArea', 'Print area:')}</span>
-      <input className="range-input" aria-label={T('printArea', 'Print area:')} value={String(draft.printArea ?? '')} onChange={(event) => update('draft.printArea', event.target.value)} />
-      <span className="gc-designer-range-select-button" role="button" tabIndex={0} aria-label={T('printArea', 'Print area:')} title={T('printArea', 'Print area:')} onClick={() => {
+      <Input size="small" className="gc-page-range-input" aria-label={T('printArea', 'Print area:')} value={String(draft.printArea ?? '')} onChange={(event) => update('draft.printArea', event.target.value)} />
+      <RangePickerTrigger className="gc-page-range-pick" tabIndex={0} data-dialog-default-enter onKeyDown={(event) => { if (event.key === ' ') event.preventDefault(); }} aria-label={T('printArea', 'Print area:')} title={T('printArea', 'Print area:')} onClick={() => {
         const range = ctx.designer.getWorkbook().getActiveSheet().getSelections?.()?.find(Boolean);
         if (range) update('draft.printArea', `${String.fromCharCode(65 + Math.max(0, range.col))}${Math.max(0, range.row) + 1}:${String.fromCharCode(65 + Math.max(0, range.col + Math.max(1, range.colCount) - 1))}${Math.max(0, range.row + Math.max(1, range.rowCount) - 1)}`);
-      }}>
-        <span aria-hidden="true"><svg width="14" height="12" viewBox="0 0 14 12"><rect x="0.5" y="0.5" width="13" height="11" fill="#ffffff" stroke="#666666" /><path d="M0.5 3.5h13M4.5 3.5v8" stroke="#666666" strokeWidth="0.8" fill="none" /></svg></span>
-      </span>
+      }} />
     </div>
-    <fieldset className="gc-designer-labelLine gc-ps-label"><legend className="gc-designer-labelLine-text">{T('printTitles', 'Print titles')}</legend></fieldset>
+    <Typography.Text strong>{T('printTitles', 'Print titles')}</Typography.Text>
     {pickRow('draft.repeatRows', 'Rows to repeat at top:')}
     {pickRow('draft.repeatColumns', 'Columns to repeat at left:')}
-    <fieldset className="gc-designer-labelLine gc-ps-label"><legend className="gc-designer-labelLine-text">{T('print', 'Print')}</legend></fieldset>
+    <Typography.Text strong>{T('print', 'Print')}</Typography.Text>
     <div className="gc-sheet-checks">
-      <CustomCheckbox className="gc-ps-check gc-sheet-check" tabStop label={T('gridlines', 'Gridlines')} checked={!!draft.printGridlines} onChange={(v) => update('draft.printGridlines', v)} />
-      <CustomCheckbox className="gc-ps-check gc-sheet-check" tabStop label={T('showBorders', 'Show borders')} checked={!!draft.showBorder} onChange={(v) => update('draft.showBorder', v)} />
-      <CustomCheckbox className="gc-ps-check gc-sheet-check" tabStop label={T('blackAndWhite', 'Black and white')} checked={!!draft.blackAndWhite} onChange={(v) => update('draft.blackAndWhite', v)} />
-      <CustomCheckbox className="gc-ps-check gc-sheet-check" tabStop label={T('rowAndColumnHeadings', 'Row and column headings')} checked={!!draft.headings} onChange={(v) => update('draft.headings', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-sheet-check" label={T('gridlines', 'Gridlines')} checked={!!draft.printGridlines} onChange={(v) => update('draft.printGridlines', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-sheet-check" label={T('showBorders', 'Show borders')} checked={!!draft.showBorder} onChange={(v) => update('draft.showBorder', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-sheet-check" label={T('blackAndWhite', 'Black and white')} checked={!!draft.blackAndWhite} onChange={(v) => update('draft.blackAndWhite', v)} />
+      <TemplateCheckbox className="gc-ps-check gc-sheet-check" label={T('rowAndColumnHeadings', 'Row and column headings')} checked={!!draft.headings} onChange={(v) => update('draft.headings', v)} />
     </div>
-    <fieldset className="gc-designer-labelLine gc-ps-label"><legend className="gc-designer-labelLine-text">{T('pageOrder', 'Page order')}</legend></fieldset>
+    <Typography.Text strong>{T('pageOrder', 'Page order')}</Typography.Text>
     <CustomRadioGroup className="gc-ps-order">
-      <CustomRadio className="gc-ps-order-radio" label={T('downThenOver', 'Down, then over')} checked={Number(draft.pageOrder) !== 2} onChange={() => update('draft.pageOrder', 1)} />
-      <CustomRadio className="gc-ps-order-radio" label={T('overThenDown', 'Over, then down')} checked={Number(draft.pageOrder) === 2} onChange={() => update('draft.pageOrder', 2)} />
+      <TemplateRadio className="gc-ps-order-radio" label={T('downThenOver', 'Down, then over')} checked={Number(draft.pageOrder) !== 2} onSelect={() => update('draft.pageOrder', 1)} />
+      <TemplateRadio className="gc-ps-order-radio" label={T('overThenDown', 'Over, then down')} checked={Number(draft.pageOrder) === 2} onSelect={() => update('draft.pageOrder', 2)} />
     </CustomRadioGroup>
     {orderIcon(Number(draft.pageOrder) === 2)}
-    <div className="gc-page-preview-row"><button type="button" className="gc-dialog-secondary gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</button></div>
+    <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
 }
