@@ -4,7 +4,7 @@ Branch: `align/core3` (base cfe0250; working tree iniziale pulito).
 Regole B1/B7: una tranche per sessione, API e comportamento invariati, punti di import originari mantenuti.
 Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
-- [~] STD-07 – Suddivisione file monolitici
+- [x] STD-07 – Suddivisione file monolitici (11 tranche verificate; inventario completo)
 - [ ] STD-09 – Stile TypeScript (dopo STD-07)
 
 ## Tranche STD-07
@@ -160,6 +160,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con `worksheet.ts` ed eventualmente `threaded-comments.ts` (2.125 righe complessive, due file ancora da trattare). Nessuna nuova richiesta al supervisore.
 
+- [x] 11 – Worksheet e commenti in thread: `worksheet.ts` e `threaded-comments.ts` (2.125 righe). Estrarre contratto WorkbookHost, operazioni residue di stile/editor/lifecycle del foglio e modello, contenuti, serializzazione, mutazioni, eventi e azioni undo dei thread. Conservare punti di import, classi e ordine dei membri, stato privato e percorsi caldi; nessun cambio API/test. Baseline: tranche 10 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: i due moduli originari (1.467/658 righe) diventano 1.386/17 righe; 23 moduli interni estratti (25 sorgenti toccati, 2.354 righe finali). Worksheet delegava già le responsabilità principali ai moduli sheet-*: estratti contratto WorkbookHost, assegnazione stili, lifecycle (default, tabelle e caricamento JSON), editor e ordinamento. Per i commenti in thread separati tipi, utenti, contenuti, codec, conversione, Reply, ThreadedComment, manager, mutazioni delle risposte, raccolta sparsa, geometria, eventi, stato e azioni undo/navigazione. Restano sopra soglia `worksheet.ts` (1.386) e `threaded-comments/manager.ts` (102), motivate nel registro delle eccezioni; tutti gli altri moduli estratti ≤80 righe.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 2/29 export per nome dai moduli originali; firme, dichiarazioni dei campi e ordine dei membri di Worksheet (395), Reply (7), ThreadedComment (21), ThreadedCommentManager (22) e delle otto classi di azione invariati; interfaccia WorkbookHost identica. Gli adattatori di stato dei thread restituiscono il ricevitore originale, preservando mutazioni, eventi e callback; i percorsi caldi di lettura celle, formule, hit-test e renderer non sono stati modificati. Nessuna nuova allocazione nei cicli per cella. Nessuna modifica ai test, al barrel pubblico, alle configurazioni o ad altri pacchetti; nessun cambio percepibile dal consumer, quindi nessuna voce di changelog.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Inventario finale verificato con `wc -l` su tutti i file TypeScript nel perimetro e nelle sottocartelle estratte: nessun `da fare`, 15 file residui sopra 100 righe tutti motivati. STD-07 concluso. Prossima sessione: avviare STD-09 sul perimetro core3, una tranche per volta. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -196,12 +211,13 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `tablesheet/index.ts` | 519 | eccezione motivata |
 | `tablesheet/panel.ts` | 231 | eccezione motivata |
 | `tablesheet/rendering.ts` | 30 | diviso |
-| `threaded-comments.ts` | 658 | da fare |
+| `threaded-comments.ts` | 17 | diviso |
+| `threaded-comments/manager.ts` | 102 | eccezione motivata |
 | `touch.ts` | 13 | diviso |
 | `touch/strip.ts` | 132 | eccezione motivata |
 | `transactions.ts` | 31 | diviso |
 | `workbook.ts` | 837 | eccezione motivata |
-| `worksheet.ts` | 1467 | da fare |
+| `worksheet.ts` | 1386 | eccezione motivata |
 
 ## Richieste al supervisore
 
