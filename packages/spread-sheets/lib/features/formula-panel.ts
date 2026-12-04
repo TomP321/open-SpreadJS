@@ -17,12 +17,25 @@ function hostElement(host: HTMLElement | string): HTMLElement {
   return element;
 }
 
-/** `GC.Spread.Sheets.FormulaPanel.findControl`: look up the editor registered for a host. */
+/**
+ * Finds a FormulaEditor on the exact host element or id.
+ * @returns The editor, or undefined if the host has no registered FormulaEditor.
+ * @throws If a string id does not resolve to an element.
+ */
 export function findControl(host: HTMLElement | string): FormulaEditor | undefined {
   const control = findRegistered(host);
   return control instanceof FormulaEditor ? control : undefined;
 }
 
+/**
+ * Multi-line formula editor with formatting, function hints and an independent command manager.
+ * Attach it to a workbook to follow the active cell; destroy it when removing the host.
+ * @example
+ * const editor = new GC.Spread.Sheets.FormulaPanel.FormulaEditor(host);
+ * editor.attach(workbook);
+ * editor.text('=SUM(A1:A3)');
+ * editor.format();
+ */
 export class FormulaEditor {
   /**
    * Panel options (`tabSize`, `formatWidthLimit`). Declared through a prototype
@@ -66,7 +79,7 @@ export class FormulaEditor {
     this.input = input;
   }
 
-  /** Gets/sets the formula text shown by the panel. */
+  /** Reads or replaces the editor buffer; setting text alone does not write a cell. */
   text(value?: string): string {
     if (value !== undefined) this.input.value = value;
     return this.input.value;
@@ -77,6 +90,7 @@ export class FormulaEditor {
     formulaEditorAttach(this, workbook);
   }
 
+  /** Stops listening to workbook events without removing the editor DOM or clearing text. */
   detach(): void {
     this.detachEvents();
   }
@@ -94,11 +108,12 @@ export class FormulaEditor {
     formulaEditorReadCell(this, row, col);
   }
 
-  /** Normalizes whitespace around operators and arguments. */
+  /** Reformats formula text using whitespace rules and optional width/indent settings; not a syntax-aware parser. */
   format(): void {
     formulaEditorFormat(this);
   }
 
+  /** Returns the editor-local manager for actions such as committing content, formatting and toggling references. */
   commandManager(): CommandManager {
     if (!this.manager) {
       this.manager = new CommandManager();
@@ -137,6 +152,7 @@ export class FormulaEditor {
     formulaEditorExitEdit(this);
   }
 
+  /** Detaches events, removes hints, restores original host children and unregisters the editor. */
   destroy(): void {
     this.detachEvents();
     this.closeHints();

@@ -73,3 +73,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/range-operations-contract-docs.test.ts` (1 test): innesto dei 13 JSDoc per nome qualificato, disambiguazione SelectionMode e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/range-operation-enums.test.ts` (3 test): blockRange non limita la ricerca, valori pubblici FillDateUnit e copia in FillType.date, AutoFillType.auto registra undo senza scrivere valori a differenza di FillType.auto.
+
+## STD-11 / tranche 14
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/dom-controls-contract-docs.test.ts` (1 test): estrazione e innesto dei 15 JSDoc qualificati, lookup per namespace e omonimo estraneo escluso, confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/dom-control-lookup.test.ts` (2 test): lookup NameBox per elemento/id, esclusione dei figli, distinzione da workbook e FormulaEditor, registry condiviso e deregistrazione su dispose; differenza fra host esistente non registrato e id inesistente.

@@ -159,6 +159,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 882, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 14 — core: controlli DOM (FormulaPanel, FormulaTextBox, NameBox, StatusBar), lookup degli host, ContextMenu e Touch (10 classi, 5 funzioni). JSDoc originali e limiti reali, pubblicazione dei commenti, inventario dei test e copertura dei lookup eterogenei. Baseline: core 280 file/6.812 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 15 simboli B11 documentati (10 classi, 5 funzioni), 10 moduli di libreria modificati soltanto nei commenti. Chiariti i lifecycle, la distinzione dei lookup, i vincoli di binding, gli effetti dei comandi e le opzioni parziali di menu, status bar e touch. Pubblicati 213 JSDoc in ciascuna dichiarazione ESM/CJS, AST identico senza commenti. Aggiunti 2 file/3 test; nessun test preesistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 280 file/6.812 test → 282 file/6.815 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Test mirati 2 file/3 test verdi prima dei gate, nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 882, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -398,6 +410,21 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.AutoMerge.AutoMergeDirection` | `wb46.test.ts` (registrazione, rimozione e JSON) |
 | `GC.Spread.Sheets.AutoMerge.AutoMergeMode` | `wb46.test.ts` (metadati free/restricted) |
 | `GC.Spread.Sheets.AutoMerge.SelectionMode` | `wb46.test.ts` (metadato e round-trip JSON) |
+| `GC.Spread.Sheets.ContextMenu.ContextMenu` | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (menu indipendenti, definizioni e hook) |
+| `GC.Spread.Sheets.ContextMenu.MenuView` | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (elementi, opzioni e metadati) |
+| `GC.Spread.Sheets.FormulaPanel.FormulaEditor` | `task102-formulapanel-calcengine.test.ts`, `formula-panel-io.test.ts` (binding, formattazione, comandi e distruzione) |
+| `GC.Spread.Sheets.FormulaPanel.findControl` | `task102-formulapanel-calcengine.test.ts`, `dom-control-lookup.test.ts` (lookup filtrato per tipo) |
+| `GC.Spread.Sheets.FormulaTextBox.FormulaTextBox` | `m5-controls.test.ts` (binding, commit con undo, refresh e cleanup) |
+| `GC.Spread.Sheets.FormulaTextBox.findControl` | `m5-controls.test.ts`, `dom-control-lookup.test.ts` (lookup e deregistrazione) |
+| `GC.Spread.Sheets.NameBox.NameBox` | `m5-controls.test.ts` (navigazione a un range e dispose) |
+| `GC.Spread.Sheets.NameBox.findControl` | `dom-control-lookup.test.ts` (lookup per id/elemento, figlio escluso e dispose) |
+| `GC.Spread.Sheets.StatusBar.StatusBar` | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts`, `task103-statusbar-format.test.ts` (riepiloghi, zoom, lifecycle) |
+| `GC.Spread.Sheets.StatusBar.StatusItem` | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts` (item custom, hook di lifecycle e update) |
+| `GC.Spread.Sheets.StatusBar.findControl` | `task100-statusbar-inputmask.test.ts`, `dom-control-lookup.test.ts` (lookup per host, registrazione condivisa) |
+| `GC.Spread.Sheets.Touch.TouchToolStrip` | `touch.test.ts`, `task101-touch.test.ts` (collezione, apertura, dimensioni, eventi) |
+| `GC.Spread.Sheets.Touch.TouchToolStripItem` | `touch.test.ts`, `task101-touch.test.ts` (label, font, callback e visibilità) |
+| `GC.Spread.Sheets.Touch.TouchToolStripSeparator` | `touch.test.ts`, `task101-touch.test.ts` (nomi, aggiunta e gate) |
+| `GC.Spread.Sheets.findControl` | `core46.test.ts`, `dom-control-lookup.test.ts` (lookup workbook esatto, null dopo destroy, esclusione controlli DOM) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -424,6 +451,8 @@ Tranche 11: `scripts/drawing-contract-docs.ts` aggiunge 12 classi qualificate, d
 Tranche 12: `scripts/shape-enum-contract-docs.ts` aggiunge 26 nomi qualificati. I tipi pubblicati ESM/CJS contengono 185 JSDoc ciascuno; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Anche il catalogo enum ha AST identico a HEAD precedente. Completata l’area Shapes e immagini; restano da trattare le altre aree del namespace.
 
 Tranche 13: `scripts/range-operations-contract-docs.ts` aggiunge 13 nomi qualificati. Le dichiarazioni ESM/CJS contengono 198 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. Anche i 4 moduli di libreria modificati hanno AST identico a HEAD precedente.
+
+Tranche 14: `scripts/dom-controls-contract-docs.ts` aggiunge 15 nomi qualificati (cinque lookup distinti per namespace); le dichiarazioni ESM/CJS contengono 213 JSDoc ciascuna, AST identico al contratto privo di commenti inclusi extras e named export. I 10 moduli di libreria modificati hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
