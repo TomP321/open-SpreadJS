@@ -126,3 +126,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/print-contract-docs.test.ts` (1 test): innesto dei 8 JSDoc qualificati di Print e PDF e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/print-public-options.test.ts` (3 test): centering sui due assi e coordinate di disegno, persistenza dei flag best-fit/useMax senza mutare la geometria, snapshot del paginatore del workbook (ordine, omissione del foglio hidden, numerazione e dimensioni).
+
+## STD-11 / tranche 23
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/sparkline-contract-docs.test.ts` (1 test): innesto dei 31 JSDoc qualificati delle sparklines classiche/formula e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/sparkline-public-options.test.ts` (2 test): comportamento del painter classico tramite enum EmptyValueStyle (gap/zero/connect; segmenti e coordinate), SparklineAxisMinMax (coordinate con scala individuale, condivisa e manuale) e DataOrientation.

@@ -3577,6 +3577,7 @@ export enum SortState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Select a vertical series from the first column or a horizontal series from the first row of the range. */
 export enum DataOrientation {
 "vertical" = 0,
 "horizontal" = 1,
@@ -3587,6 +3588,7 @@ export enum DataOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Treat empty/non-numeric points as gaps, zeros, or connected line segments; connect only affects line charts. */
 export enum EmptyValueStyle {
 "gaps" = 0,
 "zero" = 1,
@@ -3598,6 +3600,7 @@ export enum EmptyValueStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Choose independent numeric bounds, bounds shared by a classic group, or explicit manualMin/manualMax. Formula charts have no shared group bounds. */
 export enum SparklineAxisMinMax {
 "individual" = 0,
 "group" = 1,
@@ -3609,6 +3612,7 @@ export enum SparklineAxisMinMax {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Classic mini-chart shape: line, proportional columns, or equal-height positive/negative bars (zero values are omitted). */
 export enum SparklineType {
 "line" = 0,
 "column" = 1,

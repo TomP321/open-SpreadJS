@@ -267,6 +267,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build/typecheck ripetuti dopo la precisazione documentale del filtro fogli.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 23 — core: sparklines classiche e formula (27 classi e 4 enum B11). JSDoc originali, limiti di rendering, gruppi, registrazione delle estensioni e configurazioni; innesto nel contratto e test mirati per gli enum non esercitati. Baseline: core 297 file/6.840 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 31 simboli B11 (27 classi e 4 enum), 7 moduli di libreria modificati soltanto nei commenti. 349 JSDoc nelle dichiarazioni ESM/CJS; confronto AST senza commenti identico al sorgente HEAD per la libreria e al contratto generato per i tipi. Chiariti i limiti di ancoraggio, serie, date, gruppi, record formula e rendering delle estensioni. Due nuovi file/3 test; nessun test esistente modificato. Residuo inventario B11: 37 classi, 103 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 297 file/6.840 test → 299 file/6.843 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato; lancio mirato dei 3 nuovi test verde prima dei gate.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione solo documentale: sparkline-model.ts (117 righe, prima 88).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -637,6 +649,38 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Print.WorkbookPaginator` (runtime) | `print-public-options.test.ts` (ordine dei fogli e omissione dei fogli hidden) |
 | `GC.Spread.Sheets.Print.SheetPageInfo` (runtime) | `print-public-options.test.ts` (snapshot, dimensioni e numerazione) |
 
+| `GC.Spread.Sheets.Sparklines.Sparkline` | `task101-sparklines.test.ts`, `task116-sparklines.test.ts`, sparkline-public-options.test.ts (range, posizione, gruppi, clone, JSON, canvas) |
+| `GC.Spread.Sheets.Sparklines.SparklineGroup` | `task101-sparklines.test.ts`, `task116-sparklines.test.ts`, sparkline-public-options.test.ts (membership, impostazioni, clone, JSON e assi condivisi) |
+| `GC.Spread.Sheets.Sparklines.SparklineSetting` | `task101-sparklines.test.ts`, `task116-sparklines.test.ts`, sparkline-public-options.test.ts (default, clone, JSON e opzioni painter) |
+| `GC.Spread.Sheets.Sparklines.SparklineEx` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (base, hook, registro custom e JSON) |
+| `GC.Spread.Sheets.Sparklines.DataOrientation` | `task116-sparklines.test.ts`, sparkline-public-options.test.ts (serie verticale/orizzontale) |
+| `GC.Spread.Sheets.Sparklines.EmptyValueStyle` | sparkline-public-options.test.ts (gap, zero, connect e chiamate di disegno) |
+| `GC.Spread.Sheets.Sparklines.SparklineAxisMinMax` | sparkline-public-options.test.ts (coordinate canvas con scala individuale, condivisa e manuale) |
+| `GC.Spread.Sheets.Sparklines.SparklineType` | `task116-sparklines.test.ts`, sparkline-public-options.test.ts (line, column, winloss) |
+| `GC.Spread.Sheets.Sparklines.AreaSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.BoxPlotSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.BulletSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.CascadeSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.ColumnSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.GaugeKPISparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.HBarSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.HistogramSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.LineSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.LollipopVariSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.MonthSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.ParetoSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.PieSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.ProgressSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.RangeBlockSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.ScatterSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.SpreadSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.StackedSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.VariSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.VBarSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.WinlossSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.YearSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
+| `GC.Spread.Sheets.Sparklines.ImageSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome IMAGE e createFunction nullo) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -681,6 +725,8 @@ Tranche 20: `scripts/calc-contract-docs.ts` aggiunge 23 nomi qualificati. Le dic
 Tranche 21: `scripts/report-scenario-contract-docs.ts` aggiunge 5 nomi qualificati; 310 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche i cinque moduli di libreria hanno AST identico a HEAD precedente.
 
 Tranche 22: `scripts/print-contract-docs.ts` aggiunge 8 nomi qualificati. Le dichiarazioni ESM/CJS contengono 318 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export; anche gli otto moduli di libreria hanno AST identico a HEAD precedente. Le tre classi runtime di paginazione non introducono nuovi tipi nel contratto.
+
+Tranche 23: `scripts/sparkline-contract-docs.ts` aggiunge 31 nomi qualificati; 349 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. I sette moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

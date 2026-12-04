@@ -120,3 +120,8 @@
 
 - `lib/print/print-info.ts` (329 righe, prima 300) e `lib/workbook.ts` (884, prima 883) erano già oltre soglia STD-07; aggiunta di soli commenti. `lib/generated/enums.ts` resta catalogo dati esentato. Nessun nuovo file di codice oltre soglia.
 - Limiti documentati, non corretti: bestFitColumns, bestFitRows e useMax sono conservati come metadati; blackAndWhite e qualityFactor agiscono sulla stampa raster browser, non sul PDF vettoriale. showOnce riserva comunque lo spazio di header nelle pagine successive; auto ordina le pagine dall'alto in basso prima di avanzare in orizzontale. Il filtro dei fogli per la stampa/PDF/paginatore omette solo visible() === 0 (veryHidden incluso). I font sono registrati a livello di modulo, con fallback condiviso; la mancanza di un font utilizzabile può comportare sostituzione di glifi.
+
+## STD-11, tranche 23
+
+- `lib/features/sparkline-model.ts` (117 righe, prima 88): nuova eccezione B11 esclusivamente documentale. `lib/worksheet.ts` era già oltre soglia (1.471, prima 1.466); `lib/generated/enums.ts` resta catalogo dati esentato. Nessuna modifica funzionale.
+- Limiti documentati, non corretti: row/column dello sparkline non spostano la chiave di memorizzazione sul foglio; group(value) cambia solo il riferimento e remove conserva il riferimento al gruppo precedente. Le date sono metadati senza spaziatura o etichette; setSparkline ignora dateRange stringa. Gli accessor di impostazioni sostituiscono lo stato condiviso, la mutazione diretta delle options non schedula repaint. I grafici formula non hanno scala condivisa di gruppo; le classi built-in SparklineEx usano il painter del motore, non l'hook paint ereditato; IMAGE non crea una funzione. Solo le istanze registrate con typeName non vuoto sono serializzate.

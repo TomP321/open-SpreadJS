@@ -107,12 +107,17 @@ export class Worksheet {
   /** The pivot table manager (`worksheet.pivotTables`), see `GC.Spread.Pivot`. */
   readonly pivotTables: PivotTableManager = new PivotTableManager(this);
   sparklineCells = new Map<string, Sparkline>();
+  /** Look up the classic chart at its zero-based storage key, or return null. */
   getSparkline(row: number, col: number): Sparkline | null { return getSparkline(this, row, col); }
+  /** Replace the classic chart at a zero-based destination using a Range or A1 source reference. Date ranges supplied as strings are ignored, and date-based spacing is not implemented. */
   setSparkline(row: number, col: number, dataRange: Range | string, orientation: number, type: number, setting = new SparklineSetting(), dateRange?: Range | string, dateOrientation?: number): Sparkline {
     return setSparkline(this, row, col, dataRange, orientation, type, setting, dateRange, dateOrientation);
   }
+  /** Remove the chart at the zero-based coordinates from both the sheet and its group. */
   removeSparkline(row: number, col: number): void { removeSparkline(this, row, col); }
+  /** Combine a nonempty list into a group using the first chart’s type and copied settings. */
   groupSparkline(sparklines: Sparkline[]): SparklineGroup { return groupSparkline(this, sparklines); }
+  /** Give each member its own group with independent copies of the shared settings. */
   ungroupSparkline(group: SparklineGroup): void { ungroupSparkline(this, group); }
 
   autoGenerateColumns = true;
