@@ -351,6 +351,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato: nuovo test documentale inizialmente fallito sulla ricerca di getTypeFromString; estesa l'estrazione alle proprietà funzione annidate, retry 4/4 passati. Nessun retry dei gate completi e nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 30 — core: le undici classi Barcode e la base runtime comune. JSDoc originali sui costruttori generati, separazione fra disponibilità delle classi nel core e registrazione delle formule tramite add-on, limiti dei renderer e validazione; pubblicazione dei commenti senza modificare le firme. Baseline: core 312 file/6.869 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. I 26 simboli Charts restano per la tranche seguente.
+  - Esito: 11 simboli dell'inventario e BarcodeBase runtime documentati in due moduli di libreria, AST identici. Chiariti i limiti effettivi di validazione, rendering e attivazione delle formule. Aggiunto un test di pubblicazione JSDoc; tutti i costruttori erano già esercitati da barcode46.test.ts. Nessun test esistente modificato. Residuo B11: 4 classi, 21 enum e 1 funzione nel namespace Charts.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 312 file/6.869 test → 313 file/6.870 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale (barcode-ex.ts 64, barcode-class.ts 80).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -866,6 +878,19 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.IO.registerMaxDigitWidth` | formula-panel-io.test.ts (cache senza effetti su auto-fit) |
 | `GC.Spread.Sheets.getTypeFromString` | core46.test.ts (lookup globale limitato e case-sensitive) |
 
+| `GC.Spread.Sheets.Barcode.Codabar` | barcode46.test.ts (costruttore, descrittore, record, alfabeto e rapporto) |
+| `GC.Spread.Sheets.Barcode.Code128` | barcode46.test.ts (costruttore, descrittore, record e codeSet) |
+| `GC.Spread.Sheets.Barcode.Code39` | barcode46.test.ts (costruttore, descrittore, alfabeto e fullASCII) |
+| `GC.Spread.Sheets.Barcode.Code49` | barcode46.test.ts (costruttore, descrittore, record e validazione; non prova scansione) |
+| `GC.Spread.Sheets.Barcode.Code93` | barcode46.test.ts (costruttore, descrittore, alfabeto e fullASCII) |
+| `GC.Spread.Sheets.Barcode.DataMatrix` | barcode46.test.ts (costruttore, descrittore, record e limiti ECC) |
+| `GC.Spread.Sheets.Barcode.EAN13` | barcode46.test.ts (costruttore, descrittore, valutazione diretta, cifra di controllo e addOn) |
+| `GC.Spread.Sheets.Barcode.EAN8` | barcode46.test.ts (costruttore, descrittore, record e cifra di controllo) |
+| `GC.Spread.Sheets.Barcode.GS1_128` | barcode46.test.ts (costruttore, descrittore, record e validazione) |
+| `GC.Spread.Sheets.Barcode.PDF417` | barcode46.test.ts (costruttore, descrittore, record, dimensioni e capacità) |
+| `GC.Spread.Sheets.Barcode.QRCode` | barcode46.test.ts (costruttore, descrittore, record, versioni e mask) |
+| `GC.Spread.Sheets.Barcode.BarcodeBase` | barcode46.test.ts (base runtime, funzioni e descrittore nulli) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -925,8 +950,10 @@ Tranche 28: `scripts/cell-mutation-contract-docs.ts` aggiunge 14 nomi qualificat
 
 Tranche 29: `scripts/integration-contract-docs.ts` aggiunge 10 nomi qualificati; l’estrattore accetta anche proprietà con arrow function documentata. Le dichiarazioni pubblicate ESM/CJS contengono 456 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
+Tranche 30: `scripts/barcode-contract-docs.ts` aggiunge 11 nomi qualificati; l’estrattore riconosce anche le proprietà inizializzate da una factory. Le dichiarazioni pubblicate ESM/CJS contengono 467 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Anche i due moduli di libreria hanno AST identico a HEAD precedente.
+
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
 
 ## Richieste al supervisore
-Nessuna richiesta pendente. Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1.
+Nessuna richiesta pendente. Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta.

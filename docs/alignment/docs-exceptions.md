@@ -140,3 +140,8 @@
 
 - I due manager restano sotto soglia (97 e 78 righe); `lib/generated/enums.ts` è il catalogo già esentato. Nessuna nuova eccezione dimensionale.
 - Limiti documentati, non corretti: gli stili dei tab sono memorizzati ma non applicati dal painter; le proprietà link-target non entrano nel registro custom. AllowDragHeaderToMove, AutoFitType, HeaderAutoText, ResizeMode, ResizeZeroIndicator e ScrollbarAppearance conservano il dato ma non attivano il comportamento corrispondente. ShowResizeTip e ShowScrollTip usano il valore come booleano e non distinguono gli assi. veryHidden è un valore distinto, ma il core lo tratta come visibile. SelectionPolicy e SelectionUnit agiscono sulle interazioni, non vincolano setSelection.
+
+## STD-11, tranche 30
+
+- Nessuna nuova eccezione dimensionale. I costruttori barcode sono valori costruiti tramite factory, non classi dichiarate: i JSDoc sono sulle proprietà del namespace runtime e l'estrattore riconosce le proprietà inizializzate tramite chiamata.
+- Limiti documentati, non corretti: Code49 produce un placeholder non scansionabile; DataMatrix accetta solo ECC200 automatico; il QR accetta versioni 1–14 nella validazione ma l'encoder si ferma a 10 e non applica model/connection. Il PDF417 non rende compact; Codabar non applica checkDigit, Code128 non applica codeSet, fullASCII di Code39/93 è parziale, GS1_128 non verifica le regole semantiche degli identificatori. EAN13 rifiuta addOn e le formule EAN possono accettare cifre singole senza produrre un simbolo valido. Le classi sono nel core; le formule richiedono registrazione tramite add-on.

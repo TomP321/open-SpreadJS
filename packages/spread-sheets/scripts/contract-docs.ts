@@ -22,7 +22,7 @@ export function modelContractDocs(): Map<string, string> {
   return docs;
 }
 
-/** Extract documentation from our declarations, including nested generated enums and callable class-like values. */
+/** Extract documentation from our declarations, including nested generated enums and factory-created constructor values. */
 export function originalDeclarationDoc(name: string, file: string): string {
   const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
   const parts = name.split('.');
@@ -44,7 +44,7 @@ export function originalDeclarationDoc(name: string, file: string): string {
       return node;
     }
     if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)
-      && node.name.text === declarationName && matchesNamespace(node) && ts.isArrowFunction(node.initializer)) {
+      && node.name.text === declarationName && matchesNamespace(node) && (ts.isArrowFunction(node.initializer) || ts.isCallExpression(node.initializer))) {
       return node;
     }
     return ts.forEachChild(node, findDeclaration);
