@@ -567,3 +567,38 @@ Revisionare le superfici residue (64 file, 2739 righe da wc -l): pivot-ui/pannel
 - Verifica finale nel perimetro: 294 file TS/TSX (11920 righe), più la sola funzione di 19 righe assegnata in app-helpers.ts. AST: zero any espliciti, ternari annidati, catene if/else oltre tre rami, alias di tipo oggetto e chiamate a useEffect/useLayoutEffect; 15 asserzioni (incluse const assertion e cast doppi), tutte motivate nei registri e commentate. Nessuna nuova eccedenza delle ~100 righe. Maggiori file (wc -l): styles.css 2895 (condiviso), context-menu-registry-data.ts 144 (catalogo), ribbon/shell/CommandControl.tsx 119 (dispatch unitario), ribbon/label-resources.ts 107 (dati), command-palette.tsx 99, ribbon/page-controls/margins-painter.ts 98, ribbon/shell/MenuPopupContents.tsx, ribbon/menu-controls/RibbonCommandMenu.tsx e insert-ui/shape-painter.ts 95.
 - STD-09 concluso; tutti gli item della seconda fase assegnati dal supervisore (STD-05, STD-06, STD-08, STD-07, STD-09) e STD-04 della prima fase sono conclusi e verificati. Le richieste al supervisore sono risolte. La checklist generale e la rigenerazione dei CSS pubblicabili restano al supervisore.
 
+
+## Terza fase — STD-07 [~] / STD-09 [ ] (risposta supervisore 17:15)
+
+Base del merge `36fd074` / riapertura `e2f4615`; ramo `align/designer3`, working tree pulito. Baseline verificata dal supervisore: Designer 200 file / 1442 test, build/typecheck/lint verdi. STD-07 e STD-09 delle precedenti aree restano conclusi. Qui si trattano esclusivamente i file di radice assegnati e le risorse EN/IT, non dialogs/ né commands/ né la logica assegnata a designer2. Le radici di logica non ancora integrate in questo clone (pivot-designer, contextual-actions, designer-commands, core-internals, designer-state, designer-shapes, data-engine, settings-model, function-library, pivot-ribbon, designer-conditional-formatting, designer-api, contextual-ribbon, designer-file, designer-custom-styles, page-setup, designer-events, find, designer-undo, defined-names) restano di designer2: non si duplicano i lavori. CSS condiviso già riconciliato, eccezione strutturale preesistente (2527 righe).
+
+Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, eccedenze delle precedenti tranche nella tabella storica):
+
+| File | Righe | Stato |
+|---|---:|---|
+| Designer lib/icons.tsx | 3142 → 72 | diviso (61 moduli interni, max 95 righe) |
+| Designer lib/designer.ts | 1816 | da fare |
+| Designer lib/config.ts | 1274 | da fare |
+| Designer lib/designer-data-dialogs.ts | 624 | da fare |
+| Designer lib/designer-sheet-dialogs.ts | 504 | da fare |
+| Designer lib/types.ts | 436 | da fare |
+| Designer lib/designer-dialogs.ts | 383 | da fare |
+| Designer lib/app-helpers.ts | 332 | da fare |
+| Designer lib/sparkline-dialog-specs.ts | 201 | da fare |
+| Designer lib/sheet-area.tsx | 112 | da fare |
+| Designer lib/resources.ts | 3638 | eccezione motivata (dati) |
+| Designer lib/names-generated.ts | 1464 | eccezione motivata (dati) |
+| resources-it lib/resources.ts | 3397 | eccezione motivata (stringhe) |
+
+App (85), store (30), theme-default (25) e il codice dei due pacchetti risorse (max 28) sono già sotto soglia; restano da revisionare per STD-09. Le eccezioni dati sono vincolate dalla risposta 17:15 e B7.
+
+### Tranche 1 — catalogo icone e primitive vettoriali [x] (2026-12-04)
+
+Suddividere `icons.tsx` (3142 righe) per famiglie di icone e responsabilità: primitive e motivi condivisi, cataloghi di base, aggiornamenti/alias applicati nella sequenza originale e renderer/lookup. Preservare tutte le definizioni, i path, la precedenza degli override e degli alias, l'ordine delle chiavi, la tematizzazione e gli export del modulo originale. Nessun ridisegno né modifica API/test/formatter; nessun intervento nei dialoghi o nei pacchetti di altre tracce. Baseline 200 file / 1442 test. CSS pubblicabili fuori perimetro, da riportare alla baseline se rigenerati.
+
+**Esito:** `icons.tsx` da 3142 a 72 righe; 61 moduli interni per primitive, motivi, famiglie del catalogo base e passaggi successivi di override/alias. Il catalogo aggrega le famiglie e applica gli aggiornamenti nella sequenza preesistente, conservando i punti di import originali e le attribuzioni dei font (nel modulo originale e accanto ai path). Nessun nuovo export nel barrel pubblico, nessun ridisegno o modifica dei test. Confronto indipendente SSR in memoria (sorgenti originali e nuovi, senza file di test aggiunti): **517/517** icone, ordine delle chiavi, SVG raw/tematizzato, conteggi colore e fallback identici byte per byte. Nessun effetto consumer, nessuna voce changelog.
+
+- Typecheck preliminare 2 (helper `pbar69` fuori scope dopo estrazione), corretto spostando il suo blocco accanto a `pivotDoc69`. Prima suite completa 199/200 file, 1440/1442 test (due asserzioni in `home-icons-supervisor.test.ts` sulla documentazione delle licenze nel modulo originale: attese le attribuzioni Carlito/OFL e Liberation Serif/OFL, assenti dopo lo spostamento). Conservata la documentazione delle attribuzioni anche nel punto di import originale, oltre ai commenti presso i tracciati; retry mirato 4/4, nessuna modifica ai test.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 221,75 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,39 s); `git diff --check` 0. CSS pubblicabili invariati. Nessun server avviato.
+- 62 file di codice (1 modificato, 61 nuovi); max dei nuovi file: `icons/view.tsx` e `icons/tab-pieces.tsx` 95, `icons/page-layout.tsx` 94, `icons/insert-objects.tsx` 88. Maggiori file assegnati rimasti (wc -l): Designer resources.ts 3638 (dati), resources-it resources.ts 3397 (dati), styles.css 2527 (condiviso), designer.ts 1816, names-generated.ts 1464 (dati), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504.
+- STD-07 terza fase resta [~]: prossima tranche `designer.ts` (classe, logica estratta e deleghe; API invariata). Le restanti radici e i due pacchetti risorse sono da trattare secondo inventario; STD-09 non avviato in questa terza fase.

@@ -70,3 +70,5 @@
 - STD-09 — `command-palette-model.ts`: const assertion del catalogo delle chiavi risorsa per conservare il tipo letterale, senza cast a tipo incompatibile.
 - STD-09 — `status-bar-aggregates.ts`: vista strutturale opzionale del servizio CultureManager sul namespace generico (anche script-tag); resta il fallback undefined se il servizio non è disponibile.
 - STD-09 — `thread-reply-row.tsx`: la vista comune opzionale dei blocchi di testo conserva la lettura dei formati legacy non dichiarati nell'union pubblica, senza cambiare ordine dei fallback value/text.
+
+- STD-07 terza fase — `lib/resources.ts` (3638 righe), `lib/names-generated.ts` (1464 righe), `spread-sheets-designer-resources-it/lib/resources.ts` (3397 righe): cataloghi di stringhe/nomi statici, eccezione dati B7 e risposta supervisore 17:15.
