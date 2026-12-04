@@ -1,3 +1,6 @@
+/**
+ * Common metadata for a declarative dialog node; individual renderers interpret their own extra fields.
+ */
 export interface IComponentBaseOption {
   id?: string;
   className?: string;
@@ -7,11 +10,20 @@ export interface IComponentBaseOption {
   [key: string]: unknown;
 }
 
+/**
+ * Metadata extended with an optional draft binding path and mutual-exclusion hint.
+ * @remarks The generic renderer does not implement mutual exclusion through mutexWith;
+ * radio groups share a bindingPath and distinguish options by value.
+ */
 export interface IBindingComponentBaseOption extends IComponentBaseOption {
   bindingPath?: string;
   mutexWith?: string;
 }
 
+/**
+ * Footer action metadata, including submission/cancellation, a custom click handler and tab-dependent state.
+ * For an Ok or Cancel button, the host routes the action to the corresponding close operation.
+ */
 export interface IComponentDialogButtonOption {
   text: string;
   buttonType?: "Ok" | "Cancel";
@@ -36,6 +48,10 @@ export interface IComponentDialogButtonOption {
   bindingPath?: string;
 }
 
+/**
+ * Named dialog definition registered through registerTemplate, with a tree of controls and optional footer actions.
+ * Dialogs are modal unless modal is explicitly false. Without buttons the host supplies OK and Cancel.
+ */
 export interface IDialogTemplate {
   templateName: string;
   title?: string;
@@ -50,6 +66,10 @@ export interface IDialogTemplate {
   resizable?: boolean;
 }
 
+/**
+ * A node in the dialog content tree. The type selects a renderer, while bindingPath addresses a value
+ * in the live draft (dot-separated for nested fields). Extra fields depend on the selected renderer.
+ */
 export interface IComponentRenderType extends IComponentBaseOption {
   type: string;
   bindingPath?: string;
@@ -68,6 +88,10 @@ export interface IComponentRenderType extends IComponentBaseOption {
   [key: string]: unknown;
 }
 
+/**
+ * Data shape for a named template reference with optional payload and thumbnail.
+ * @remarks This is a metadata type; it does not itself register or render a template.
+ */
 export interface ITemplateConfig {
   name: string;
   data?: string | object;

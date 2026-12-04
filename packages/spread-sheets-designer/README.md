@@ -11,20 +11,76 @@ npm install react react-dom antd dayjs
 
 React and ReactDOM require >= 18.3.1, Ant Design ^6.7.2 and dayjs ^1.11.23.
 
-```ts
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@mescius/spread-sheets-designer';
-import '@mescius/spread-sheets-designer-resources-en';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+The Designer's core peer is resolved under the application's existing core package
+name. When migrating an existing application, keep one shared OpenSheets core by
+aliasing the core peer to `@opensheets/spread-sheets`. For example, in dependencies:
 
-const designer = new GC.Spread.Sheets.Designer.Designer('designer-host');
-designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello');
+```json
+{
+  "<existing core peer package name>": "npm:@opensheets/spread-sheets@^<version>",
+  "@opensheets/spread-sheets-designer": "^<version>"
+}
 ```
 
-The package references the core through the name an application installs (its `peerDependency` is
-`@mescius/spread-sheets`), so an aliased install resolves ONE core copy shared with the Designer -
-no bundler alias or bridge is needed.
+Replace the placeholders with the peer key from the Designer manifest and your
+chosen version. Install the UI peers above in the same application.
+
+```ts
+import { Designer } from '@opensheets/spread-sheets-designer';
+import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+
+// Load the core stylesheet from the installed core package as well.
+// An existing <div id="designer-host"> with a sized layout is required.
+const designer = new Designer('designer-host');
+designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Hello');
+// When the application removes the host, call designer.destroy().
+```
+
+English labels are available by default. No bundler alias or bridge is needed
+when the core peer is installed with the npm alias. The browser IIFE includes
+its own UI dependencies; load it after the core script.
+
+## Custom dialogs and message boxes
+
+Templates are named, declarative control trees. Register a template before opening it;
+use a unique name for your own dialogs. `getTemplate(name)` returns a copy for inspection
+or editing rather than the registered object itself. The standalone functions route
+through the most recently created active Designer, so use instance methods instead when
+working with more than one Designer.
+
+```ts
+import { registerTemplate, showDialog, type IDialogTemplate } from '@opensheets/spread-sheets-designer';
+
+const template: IDialogTemplate = {
+  templateName: 'editName',
+  title: 'Edit name',
+  content: [{ type: 'TextEditor', bindingPath: 'name', placeholder: 'Name' }],
+  buttons: [{ text: 'Apply', buttonType: 'Ok' }, { text: 'Cancel', buttonType: 'Cancel' }],
+};
+registerTemplate(template.templateName, template);
+
+// After constructing the Designer:
+showDialog(template.templateName, { name: 'Ada' }, (data) => {
+  designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
+}, (error) => console.log(error), (data) => String(data.name).trim().length > 0);
+```
+
+The draft is cloned on opening. Returning false from the validation callback keeps
+the dialog open; cancellation calls the error callback. `closeDialog(name, true)`
+submits the active dialog and `closeDialog(name, false)` cancels it.
+Built-in template keys are available on `TemplateNames`; not all named templates
+are implemented. Check `getTemplate(name)` after initialization before using one.
+
+```ts
+import { showMessageBox, MessageBoxButtons, MessageBoxIcon, MessageBoxResult } from '@opensheets/spread-sheets-designer';
+
+showMessageBox('Apply changes?', 'Confirm', MessageBoxIcon.info, (result) => {
+  if (result === MessageBoxResult.yes) console.log('Confirmed');
+}, () => console.log('Dismissed'), MessageBoxButtons.yesNoCancel);
+```
+
+Cancel and dismissal invoke the error callback; No is a regular response delivered
+to the success callback.
 
 ## React access to an existing Designer
 
@@ -58,7 +114,7 @@ prefer the narrower `useDesignerControls()` hook over accessing internal UI stat
 | --- | --- |
 | `dist/gc.spread.sheets.designer.esm.js` | ESM |
 | `dist/gc.spread.sheets.designer.cjs` | CommonJS |
-| `dist/gc.spread.sheets.designer.all.min.js` | browser IIFE, installs onto an existing `window.GC` |
+| `dist/gc.spread.sheets.designer.all.min.js` | browser IIFE with UI peers included, installs onto an existing `window.GC` |
 | `dist/gc.spread.sheets.designer.d.ts` / `.d.cts` | type declarations |
 | `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | identical structural Designer styles |
 
@@ -70,5 +126,5 @@ theme; this takes precedence over the imperative configuration, then Ant Design 
 overrides for extensions, but do not theme the built-in Ant Design UI.
 Use the provider's algorithm for dark mode; workbook themes are independent.
 
-Drop-in alias: `{ "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0" }`.
+For an application using the reference Designer package name, the same alias pattern applies: `{ "<existing Designer package name>": "npm:@opensheets/spread-sheets-designer@^<version>" }`. New code can use named OpenSheets imports.
 Licence: MIT (see `LICENSE.md`). Icons and open-source notices: `ICONS.md`.
