@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "skipLibCheck": true },
+  "compilerOptions": { "skipLibCheck": true, "types": ["vite/client"] },
   "include": [
     "src",
     "*.ts",
