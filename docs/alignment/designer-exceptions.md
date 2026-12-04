@@ -194,3 +194,15 @@
   antd al passaggio da tema assente a definito. Il tema storico
   `setTheme/getTheme` e il CSS legacy delle altre tracce restano separati
   fino all'integrazione; non sono la fonte dei token della UI migrata.
+
+
+- STD-05, fix gate — `packages/spread-sheets-designer-resources-en/tsconfig.json`
+  e `packages/spread-sheets-designer-resources-it/tsconfig.json`: risposta 14
+  estende la deroga della risposta 4 (`skipLibCheck: true` locale) per il TS2430
+  nelle dichiarazioni di @rc-component/image, raggiunte attraverso il barrel
+  Designer. I resource pack registrano le risorse tramite import runtime
+  (`setResources`, `englishResources`); separare solo i tipi non eliminerebbe
+  tali import né quelli dei test, e cambiare il contratto di registrazione non
+  è necessario. Strict e typecheck dei sorgenti restano invariati, verificati
+  con TS2322 su un file temporaneo per ciascun workspace. Nessuna deroga alla
+  base condivisa o agli altri workspace.

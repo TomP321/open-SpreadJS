@@ -68,6 +68,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 19: superficie della shell, tipografia globale e contenitore del foglio dal ConfigProvider effettivo.
   - [x] tranche 20: palette dei pittogrammi UI dal ConfigProvider (risposta 13b); anteprime e campioni del workbook invariati.
   - [x] tranche 21: ponte del tema consumer alla root imperativa del Designer, senza modificare i wrapper.
+  - [x] fix gate: typecheck dei pacchetti risorse EN/IT (risposta 14).
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
@@ -717,7 +718,25 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (161 file / 1269 test → 162 / 1272, 162.31s; warning canvas jsdom già noto in FormatDialog); `npm run lint` 0; `git diff --check` 0. Le tre copie CSS pubblicabili generate dal build coincidono con lib/styles.css (cmp 0), escluse dal commit come da risposta 13c. Nessun server, gate visuale, core, configurazione, lock o versione modificati.
 - STD-05 [x] per la parte assegnata alla traccia designer; ponte imperativo verificato, collegamento del consumer React assegnato alla traccia wrappers e dismissione delle parti CSS legacy condivise in integrazione con designer3 (vedi richieste). Prossimo item STD-06, senza anticiparlo qui. Maggiori sorgenti propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1406, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 730. STD-07 non iniziato.
 
+### STD-05 — fix gate, 2026-12-04 [x]
+
+- Base `bfc202e`: il supervisore segnala build, test e lint verdi, typecheck EN/IT rosso. Riprodotto localmente con `npm run typecheck -w @opensheets/spread-sheets-designer-resources-{en,it}` (entrambi exit 2, TS2430 in `@rc-component/image/es/PreviewGroup.d.ts`: `imageRender` richiede `current: number` mentre il tipo base lo ammette opzionale). Tre CSS generati nel working tree iniziale, tutti identici a `lib/styles.css` (cmp 0, risposta 13c: esclusi dal commit).
+- Risposta 14: estendere la deroga locale autorizzata nella risposta 4 a entrambi i tsconfig delle risorse. I barrel delle risorse importano a runtime `setResources` e (EN) `englishResources` dal Designer; i test importano anche `getResources`. Un modulo di soli tipi non eviterebbe la dipendenza dal barrel, mentre cambiare il contratto di registrazione o i percorsi dei test sarebbe fuori dallo scope del fix. Manteniamo il contratto, strict e tutti i test invariati. Verifica anche con errore temporaneo in un sorgente proprio, poi rimosso. Nessun anticipo di STD-06.
+
+- Applicata la risposta 14 nei soli tsconfig EN/IT. La prova negativa con un file temporaneo `lib/alignment-typecheck-probe.ts` (assegnazione string a number) ha prodotto TS2322, exit 2, in entrambi; rimosso il file prima dei gate. `strict` ereditato dalla base resta invariato. Nessun cambio a sorgenti, API pubblica, test, lock, versione o config di root; nessuna voce changelog/ledger necessaria.
+- Verifiche sequenziali (`npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4`):
+
+  | Workspace | build | typecheck prima → dopo | test prima → dopo |
+  | --- | --- | --- | --- |
+  | @opensheets/spread-sheets-designer-resources-en | 0 | 2 → 0 | 1 file / 2 test → 1 / 2 (0) |
+  | @opensheets/spread-sheets-designer-resources-it | 0 | 2 → 0 | 3 file / 125 test → 3 / 125 (0) |
+
+  `npm run lint`: 0; `git diff --check`: 0. Totale 4 file / 127 test invariati. Gli altri tre workspace erano verdi nei gate del supervisore e non sono stati modificati. CSS generati ripristinati alla versione tracciata, non committati. Eccezione registrata. Nessun server avviato. STD-05 confermato [x]; prossima sessione STD-06.
+- Maggiori file rimasti (wc -l): styles.css 3990 (condiviso), resources.ts Designer 3638 (dati), resources.ts IT 3397 (dati), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1406, config.ts 1274. STD-07 non iniziato.
+
 ## Richieste al supervisore
+
+- STD-05 (risolta — risposta 14, fix gate): estensione della deroga TS2430 ai due workspace di risorse EN/IT; typecheck e prove negative verificati, senza modificare il contratto pubblico.
 
 - STD-05 (risolta lato Designer — tranche 21, perimetro risposte 11–13): il ConfigProvider del consumer non attraversa la root indipendente; il Designer espone ora `setConfigProviderTheme(theme?: ThemeConfig)` per trasmettere la configurazione senza rimontare l'albero. Verificato su shell, workbook e dialogo reale.
 - STD-05 (aperta per integrazione wrappers): collegare `useContext(ConfigProvider.ConfigContext).theme` a `designer.setConfigProviderTheme(consumerTheme)` alla creazione dell'istanza e ai cambi effettivi del tema nel ciclo di vita del wrapper (anche undefined, che ripristina il default). Non ricreare il Designer né aggiungere useEffect; verificare nei consumer React 18/19 e StrictMode. La risposta 11 assegna i wrapper ad altra traccia: nessuna modifica qui.
