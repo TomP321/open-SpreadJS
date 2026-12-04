@@ -1,6 +1,14 @@
 import { setResources } from '@mescius/spread-sheets-designer';
 import { italianResources } from './resources.ts';
 
+/**
+ * Catalogo italiano registrato nel Designer al primo import del pacchetto.
+ * È un alias di `italianResources`, non una copia: trattalo in sola lettura.
+ * Carica il pacchetto prima di creare l'editor per applicare le etichette italiane.
+ * @example
+ * import { resources } from '@opensheets/spread-sheets-designer-resources-it';
+ * console.log(resources.ribbon.home.bold); // Grassetto
+ */
 export const resources = italianResources;
 export { italianResources };
 

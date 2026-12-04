@@ -9,7 +9,7 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - [x] 03 — Designer: ribbon, configurazione, comandi, tipi delle liste e formati (2026-12-04).
 - [x] 04 — Designer: tema, risorse, provider/context/hook e completamento README (2026-12-05).
 - [x] 05 — Risorse Designer EN (2026-12-05).
-- [ ] 06 — Risorse Designer IT.
+- [x] 06 — Risorse Designer IT (2026-12-05).
 - [ ] 07 — Ripasso JSDoc e README già in inglese (decisioni del supervisore 23:20–23:50).
 
 ### Tranche 01 — esito
@@ -158,6 +158,25 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - Neutralità: zero occorrenze dei nomi vietati nei README EN e Designer, nei registri docs3 e nei campi testuali dei tre manifest. Scansione dei testi pubblici tracciati: 54 file con occorrenze, 1 nel perimetro (README risorse IT, tranche 06), 53 fuori. File tecnici esclusi con occorrenze nel perimetro: 224 (incluso il nuovo test). Nessun intervento fuori perimetro.
 - File toccati: 6 (1 sorgente solo JSDoc, 1 README, 1 nuovo test, 3 registri). Righe dei sorgenti EN: browser.ts 25, main.ts 23; nessuna nuova eccezione B11.5. Maggiori file rimasti nel perimetro (wc -l): Designer resources.ts 3642; risorse IT resources.ts 3399; styles.css 1642; designer.ts 1618; names-generated.ts 1471; insert-shape-aspect.ts 194.
 - Prossima tranche: 06 — Risorse Designer IT.
+
+### Tranche 06 — esito
+
+- JSDoc originale italiano con esempio per entrambi gli export pubblici, verificato nelle entry dei tipi ESM e CJS generate (2/2). Confronto AST TypeScript senza commenti identico prima/dopo per i due sorgenti modificati: nessuna modifica al catalogo, firme, runtime, manifest o dipendenze.
+- README italiano nello stile dei tre riferimenti aziendali: setup con alias del Designer e del core, nessun alias per il pacchetto IT, esempio minimo, identità dei due named export, ordine di caricamento (ESM, CommonJS, script tag), registrazione e personalizzazione. Prima/dopo invariato, nessun breaking.
+- Inventario export → test (in `packages/spread-sheets-designer-resources-it/test/`):
+
+| Export | Test |
+| --- | --- |
+| resources | resources.test.ts (identità e registrazione); public-resources.test.ts (primo import, fusione nel catalogo condiviso) |
+| italianResources | resources.test.ts (identità, chiavi, traduzioni e segnaposto); task122-coverage.test.ts; task149-it-keys.test.ts; public-resources.test.ts (identità ed etichette mostrate nel README) |
+
+- Baseline (commit 4baf0e8e) 3 file / 125 test verdi → finale 4 file / 126 test verdi (+1 file, +1 test). Nessun caso preesistente modificato.
+- Verifiche sequenziali tutte exit 0: `npm run build -w @opensheets/spread-sheets-designer-resources-it`, `npm run typecheck -w @opensheets/spread-sheets-designer-resources-it`, `npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4`, `npm run lint`.
+- `npm run coverage:api` prima/dopo exit 0, conteggi invariati: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%). Report tracciato invariato.
+- Neutralità: zero occorrenze dei nomi vietati nei tre README, nei registri docs3 e nei campi testuali dei tre manifest. Scansione dei testi pubblici tracciati: 53 file con occorrenze, tutti fuori perimetro; 225 file tecnici esclusi con occorrenze nel perimetro (incluso il nuovo test). Nessuna modifica fuori perimetro.
+- File toccati: 7 (2 sorgenti solo JSDoc, 1 README, 1 nuovo test, 3 registri). Righe dei sorgenti IT: resources.ts 3399, browser.ts 29, main.ts 25; nessuna nuova eccezione B11.5. Maggiori file nel perimetro (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1618, names-generated.ts 1471, insert-shape-aspect.ts 194.
+- Inventario cumulativo: 59 export Designer, 1 EN, 2 IT, tutti coperti; ripasso JSDoc pregressi ancora da eseguire.
+- Prossima tranche: 07 — ripasso JSDoc e README già in inglese, prima di chiudere STD-11.
 
 ## AGT-02
 

@@ -46,3 +46,10 @@ Nuovo `packages/spread-sheets-designer-resources-en/test/public-resources.test.t
 - imposta un'etichetta diversa da quella inglese prima del primo import dinamico del barrel; verifica il ripristino della chiave condivisa, il mantenimento di una risorsa custom e l'identità del catalogo con `englishResources`. Esercita anche la lettura di `resources.ribbon.home.bold` mostrata nel README.
 
 I due casi già presenti in `resources.test.ts` restano intatti (etichette e registrazione). Nessun test esistente modificato, cancellato o saltato; nessun gate o soglia cambiati.
+
+## STD-11, tranche 06
+
+Nuovo `packages/spread-sheets-designer-resources-it/test/public-resources.test.ts` (1 caso):
+- imposta un'etichetta inglese e una risorsa custom prima del primo import dinamico del barrel; verifica identità dei due named export, le etichette italiane mostrate nel README e la fusione nel catalogo condiviso senza perdita della risorsa custom.
+
+I 125 casi dei tre file preesistenti restano intatti, inclusi i controlli di chiavi, traduzioni e segnaposto. Nessun test esistente modificato, cancellato o saltato; nessun gate o soglia cambiati.
