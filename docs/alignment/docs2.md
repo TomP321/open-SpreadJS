@@ -327,7 +327,13 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - `npm pack --dry-run --json -w @opensheets/spread-sheets-languagepackages` prima/dopo exit 0: 9 → 10 file, dimensione unpacked 10.153 → 15.428 byte. Unico nuovo percorso `skills/spread-sheets-languagepackages/SKILL.md` (5.261 byte); manifest modificato solo in files (+14 byte), gli altri otto file identici per percorso, dimensione, modalità e SHA-256. Nessun altro contenuto pubblicato modificato.
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 133 (preesistente, intatto), `lib/install.ts` 33, `test/public-entry.test.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 18. Nuova skill 152 righe di documentazione; nessun nuovo file di codice.
   - Prossima tranche: 08 — spread-sheets-pdf.
-- [ ] 08–15 — restanti workspace nell'ordine STD-11.
+- [x] 08 — spread-sheets-pdf (2026-12-04): pubblicata `skills/spread-sheets-pdf/SKILL.md` con frontmatter, setup peer/alias, entry side-effect di sola verifica e ordine script-tag, API di esportazione asincrona e configurazione stampa/font, esempio TS con Blob e cleanup, integrazione React, limiti di rendering e tre Failure Mode Wrong/Correct (return void, indice foglio fuori range, font senza facce). Aggiunto solo `"skills"` a `files` del manifest; nessun cambio di runtime o firme.
+  - Esempio completo e tre snippet Correct estratti dalla skill in un fixture TS temporaneo sotto `test/`, compilati contro l'entry pubblica costruita (typecheck exit 0), con self-import `@opensheets/spread-sheets-pdf` al posto dell'alias consumer. Fixture rimosso. Comportamenti coperti da `test/public-entry.test.ts` (namespace vuoto, Blob, MIME, metadati, pagina ed EOF, callback di errore per indice non valido, fallback condiviso e rifiuto di font senza facce) e `test/addon.test.ts` (CJS/ESM/browser, idempotenza e warning host). Nessun test preesistente modificato, nessun test permanente aggiunto.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-pdf` (prima e dopo), `npm run typecheck -w @opensheets/spread-sheets-pdf`, `npm test -w @opensheets/spread-sheets-pdf -- --maxWorkers=4` (prima e dopo: 2 file / 7 test verdi), `npm run lint`.
+  - `npm pack --dry-run --json -w @opensheets/spread-sheets-pdf` prima/dopo exit 0: 9 → 10 file, dimensione unpacked 10.016 → 15.810 byte. Unico nuovo percorso `skills/spread-sheets-pdf/SKILL.md` (5.780 byte); manifest modificato solo in files (+14 byte), gli altri otto file identici per percorso, dimensione, modalità e SHA-256. Nessun altro contenuto pubblicato modificato.
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 106 (preesistente, intatto), `test/public-entry.test.ts` 55, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 19. Nuova skill 155 righe di documentazione; nessun nuovo file di codice.
+  - Prossima tranche: 09 — spread-sheets-pivot-addon.
+- [ ] 09–15 — restanti workspace nell'ordine STD-11.
 
 ## Richieste al supervisore
 
