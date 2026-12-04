@@ -39,6 +39,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nuova eccezione esclusivamente documentale: user-manager.ts 117 (prima 99).
+- [x] Tranche 4 — core: validazione dati e condizioni condivise (DefaultDataValidator, 7 factory, 5 enum DataValidation, Condition e 9 enum dei confronti/condizioni). JSDoc originali, limiti reali, innesto dei commenti nel contratto, copertura degli enum non ancora esercitati. Le regole e le visualizzazioni della formattazione condizionale restano per la tranche successiva. Baseline: core 261 file/6.776 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 23 simboli documentati, 6 moduli di libreria modificati solo nei commenti; JSDoc anche nei tipi pubblicati. Esplicitati i limiti effettivi (relazioni OR, notBetween, uniqueCondition isolata e codici di esito non gestiti dal core). Nuovi 2 file/5 test; nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 261 file/6.776 test → 263 file/6.781 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -83,12 +95,37 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Commands.startTransaction` | `commands-sweep.test.ts` |
 | `GC.Spread.Sheets.Commands.endTransaction` | `commands-sweep.test.ts` |
 | `GC.Spread.Sheets.Commands.undoTransaction` | `commands-sweep.test.ts` |
+| `GC.Spread.Sheets.DataValidation.DefaultDataValidator` | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts`, `task134-cf-dv.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createListValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createFormulaListValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createFormulaValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createNumberValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createTextLengthValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createDateValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.createTimeValidator` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.CriteriaType` | `task100-datavalidation.test.ts` |
+| `GC.Spread.Sheets.DataValidation.DataValidationResult` | `validation-enums.test.ts` (codici pubblici; nessun dispatch implementato nel core) |
+| `GC.Spread.Sheets.DataValidation.ErrorStyle` | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts` |
+| `GC.Spread.Sheets.DataValidation.HighlightPosition` | `validation-enums.test.ts` (posizione del marker sul canvas) |
+| `GC.Spread.Sheets.DataValidation.HighlightType` | `validation-enums.test.ts`, `t80-rendering-draw.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.Condition` | `task100-conditionalformatting.test.ts`, `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ColorCompareType` | `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators` | `task100-datavalidation.test.ts`, `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionType` | `task100-conditionalformatting.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.CustomValueType` | `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.DateCompareType` | `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.GeneralComparisonOperators` | `task105-features.test.ts`, `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.LogicalOperators` | `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.QuarterType` | `validation-enums.test.ts` |
+| `GC.Spread.Sheets.ConditionalFormatting.TextCompareType` | `task100-conditionalformatting.test.ts` |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
 
 Tranche 3: `scripts/command-contract-docs.ts` estende la mappa con 9 nomi qualificati, distinti anche per le due classi Events. L'estrattore accetta dichiarazioni enum annidate e funzioni; l'innesto consulta solo i nomi qualificati. Il prodotto di build contiene 29 JSDoc in ciascuna delle dichiarazioni ESM/CJS; il confronto AST senza commenti conferma identità del contratto, e i 7 moduli di libreria sono identici al commit precedente al netto dei commenti.
+
+Tranche 4: `scripts/validation-contract-docs.ts` aggiunge 23 nomi qualificati. Il prodotto di build contiene 52 JSDoc nelle dichiarazioni ESM e CJS; il confronto AST senza commenti conferma identità del contratto e dei 6 file di libreria.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

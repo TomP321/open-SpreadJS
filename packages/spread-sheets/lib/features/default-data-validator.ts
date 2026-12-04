@@ -12,6 +12,14 @@ function defaultHighlight(): string {
   return JSON.stringify({ type: 0, color: 'red' });
 }
 
+/**
+ * A reusable cell validation rule, including optional edit messages and invalid-value highlighting.
+ * Attach a factory-created instance to a cell with Worksheet.setDataValidator.
+ * Direct value writes are not blocked by validation; check the candidate with isValid.
+ * @example
+ * const dv = GC.Spread.Sheets.DataValidation.createListValidator('open,closed');
+ * sheet.setDataValidator(0, 0, dv);
+ */
 export class DefaultDataValidator {
   private conditionValue?: Condition;
   private typeValue = Criteria.anyValue;
@@ -46,6 +54,7 @@ export class DefaultDataValidator {
     const value: unknown = condition.compareType();
     return typeof value === 'number' ? value : 0;
   }
+  /** Reads the operator inferred from the condition or stores a metadata override; setting it does not rebuild the predicate. */
   comparisonOperator(value?: number): number | this {
     if (value === undefined) {
       if (this.comparisonOperatorValue !== undefined) return this.comparisonOperatorValue;
@@ -65,6 +74,7 @@ export class DefaultDataValidator {
     this.comparisonOperatorValue = value;
     return this;
   }
+  /** Accepts null, undefined and empty strings without testing the predicate; enabled by default. */
   ignoreBlank(value?: boolean): boolean | this {
     if (value === undefined) return this.ignoreBlankValue;
     this.ignoreBlankValue = !!value;
@@ -76,6 +86,7 @@ export class DefaultDataValidator {
     this.dropdownValue = !!value;
     return this;
   }
+  /** On value edits, stop and warning reject invalid input; information permits the edit and reports an event. */
   errorStyle(value?: number): number | this {
     if (value === undefined) return this.errorStyleValue;
     this.errorStyleValue = value;
@@ -101,6 +112,7 @@ export class DefaultDataValidator {
     this.inputMessageValue = value;
     return this;
   }
+  /** When false, invalid value edits are allowed without the rejection alert. */
   showErrorMessage(value?: boolean): boolean | this {
     if (value === undefined) return this.showErrorMessageValue;
     this.showErrorMessageValue = !!value;
@@ -111,6 +123,7 @@ export class DefaultDataValidator {
     this.showInputMessageValue = !!value;
     return this;
   }
+  /** Stores a highlight object as JSON text; the getter parses it when possible. Enable highlightInvalidData on the workbook to paint it. */
   highlightStyle(style?: JsonRecord | string): JsonRecord | string | this {
     if (style === undefined) {
       try {
@@ -122,12 +135,14 @@ export class DefaultDataValidator {
     this.highlight = typeof style === 'string' ? style : JSON.stringify(style);
     return this;
   }
+  /** Includes the time in date comparisons instead of comparing only the UTC calendar day. */
   preciseCompareDate(value?: boolean): boolean | this {
     if (value === undefined) return this.precise;
     this.precise = !!value;
     this.conditionValue?.preciseCompareDate(value);
     return this;
   }
+  /** Reads the first operand (formula list/custom sources retain a leading =); missing coordinates default to zero. */
   value1(baseRow?: number, baseColumn?: number): unknown {
     const condition = this.conditionValue;
     if (!condition) return null;
@@ -137,11 +152,13 @@ export class DefaultDataValidator {
       return '=' + String(formula);
     return condition.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
   }
+  /** Reads the second condition operand, falling back to value1 when none is stored. */
   value2(baseRow?: number, baseColumn?: number): unknown {
     const item = this.conditionValue?.item2();
     if (item) return item.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
     return this.value1(baseRow, baseColumn);
   }
+  /** Restores the default criteria, messages and highlight; does not clear the stored ranges or precision flag. */
   reset(): void {
     this.conditionValue = undefined;
     this.typeValue = Criteria.anyValue;
@@ -157,9 +174,11 @@ export class DefaultDataValidator {
     this.inputMessageValue = '';
     this.highlight = defaultHighlight();
   }
+  /** Resolves list choices using a worksheet evaluator and zero-based base coordinates. */
   getValidList(evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
     return this.conditionValue?.getValidList(evaluator, baseRow, baseColumn) ?? [];
   }
+  /** Tests a candidate without writing it. Uses the worksheet as evaluator for formula-based conditions. */
   isValid(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): boolean {
     if (this.typeValue === Criteria.anyValue) return true;
     if (this.ignoreBlankValue && (actual === null || actual === undefined || actual === '')) return true;

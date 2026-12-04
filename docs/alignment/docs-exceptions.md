@@ -16,3 +16,9 @@
 - `lib/user-manager.ts` (117 righe, prima 99): crescita esclusivamente documentale, ammessa da B11.5. `lib/event-names.ts` e `lib/generated/enums.ts` sono cataloghi di dati già oltre soglia; aggiunti soltanto commenti.
 - I membri restano documentati nel sorgente. L'innesto dei JSDoc nel contratto include ora le dichiarazioni di enum e funzione, oltre alle classi, senza modificare la sintassi priva di commenti.
 - `GC.Spread.Common.Events.CurrentUserChanged`: la costante pubblica esiste ma l'implementazione di UserManager emette `currentChanged`. Il limite è documentato, non corretto in questa tranche per mantenere il comportamento.
+
+## STD-11, tranche 4
+
+- `lib/features/conditions.ts` (216 righe, prima 201) e `lib/features/default-data-validator.ts` (202, prima 183): facciate pubbliche già sopra soglia, crescita esclusivamente per JSDoc; nessuna nuova suddivisione.
+- `lib/generated/enums.ts` (3.705 righe, prima 3.679): catalogo di enum già esentato; aggiunti esclusivamente commenti originali. Nessun nuovo file di codice oltre soglia.
+- `DataValidationResult`: i tre valori pubblici sono testati come costanti; non esiste un dispatch dei risultati dell'alert nel comando di edit del core. Il JSDoc pubblicato lo dichiara. Nessuna modifica al comportamento.

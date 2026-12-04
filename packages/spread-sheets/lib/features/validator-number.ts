@@ -4,6 +4,14 @@ import { DefaultDataValidator } from './default-data-validator.ts';
 import { setType } from './validator-factory.ts';
 
 
+/**
+ * Builds a numeric constraint, accepting decimal values unless whole numbers are requested.
+ * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
+ * @param v1 First comparison operand.
+ * @param v2 Second operand for interval operators; between includes the endpoints.
+ * @param isIntegerValue Require integer candidates when true.
+ * @remarks notBetween is partial: the relation evaluator currently uses AND, not OR.
+ */
 export function createNumberValidator(
   typeOperator: number,
   v1: unknown,
@@ -32,6 +40,13 @@ function numberCondition(typeOperator: number, v1: unknown, v2: unknown, integer
     ...(withInt ? { integerValue: true } : {}),
   });
 }
+/**
+ * Compares the length of the candidate converted to text (JavaScript UTF-16 code units).
+ * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
+ * @param v1 First length operand.
+ * @param v2 Second operand for interval operators.
+ * @remarks notBetween is partial because relation evaluation currently uses AND.
+ */
 export function createTextLengthValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {
     const between = typeOperator === Comparison.between;

@@ -14,3 +14,9 @@ Nessun test preesistente modificato, rimosso o indebolito. Tutti gli 11 simboli 
 Nessuna modifica a test preesistenti.
 - Nuovo `packages/spread-sheets/test/command-key.test.ts` (1 test): uso del valore pubblico Key.enter nella registrazione e rimozione di una combinazione con modificatore.
 - Nuovo `packages/spread-sheets/test/command-contract-docs.test.ts` (1 test): innesto dei 9 JSDoc nel namespace corretto, anche per enum, funzione e classi omonime; equivalenza AST del contratto senza commenti.
+
+## STD-11 / tranche 4
+
+Nessun test preesistente modificato.
+- Nuovo `packages/spread-sheets/test/validation-enums.test.ts` (4 test): valutazione di condizioni colore/data/trimestre, relazione AND e formula, codici pubblici di esito (solo valori; nessun dispatch implementato), dispatch dei tipi e posizioni del marker invalidità al canvas.
+- Nuovo `packages/spread-sheets/test/validation-contract-docs.test.ts` (1 test): inserimento dei 23 JSDoc per nome qualificato e equivalenza AST delle dichiarazioni senza commenti.

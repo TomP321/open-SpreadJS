@@ -1320,6 +1320,7 @@ export enum BarDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Selects the background or foreground style color when evaluating a color condition. */
 export enum ColorCompareType {
 "backgroundColor" = 0,
 "foregroundColor" = 1,
@@ -1330,6 +1331,7 @@ export enum ColorCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Operators for value and length constraints; interval comparisons are represented by two child predicates. */
 export enum ComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1346,6 +1348,10 @@ export enum ComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Selects how a Condition evaluates its candidate.
+ * @remarks uniqueCondition is not implemented by the standalone predicate evaluator.
+ */
 export enum ConditionType {
 "relationCondition" = 0,
 "numberCondition" = 1,
@@ -1367,6 +1373,10 @@ export enum ConditionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Metadata describing custom-condition operands.
+ * @remarks Only formula predicates are evaluated by this path; the other categories are not separate predicate implementations.
+ */
 export enum CustomValueType {
 "empty" = 0,
 "nonEmpty" = 1,
@@ -1391,6 +1401,7 @@ export enum DataBarAxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Comparison codes for date and time conditions; date predicates compare UTC days unless precision is enabled. */
 export enum DateCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1429,6 +1440,7 @@ export enum DateOccurringType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Single-operand equality and ordering codes used by value predicates. */
 export enum GeneralComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1484,6 +1496,10 @@ export enum IconValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Combines child conditions.
+ * @remarks Partial: relation evaluation currently always uses AND.
+ */
 export enum LogicalOperators {
 "or" = 0,
 "and" = 1,
@@ -1494,6 +1510,7 @@ export enum LogicalOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Zero-based calendar quarters, with quarter1 covering January through March. */
 export enum QuarterType {
 "quarter1" = 0,
 "quarter2" = 1,
@@ -1546,6 +1563,7 @@ export enum ScaleValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Text predicate operators for equality, prefix, suffix and substring matching. */
 export enum TextCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -2001,6 +2019,7 @@ export enum ValueScaleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** The category of constraint recorded by a data validator, from unrestrained input to a custom formula. */
 export enum CriteriaType {
 "anyValue" = 0,
 "wholeNumber" = 1,
@@ -2017,6 +2036,10 @@ export enum CriteriaType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/**
+ * Codes for resolving a validation alert.
+ * @remarks The core edit command does not consume these result codes to select a retry or force-apply flow.
+ */
 export enum DataValidationResult {
 "forceApply" = 0,
 "discard" = 1,
@@ -2028,6 +2051,7 @@ export enum DataValidationResult {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Severity for invalid value edits: stop and warning reject, information allows the edit with a validation event. */
 export enum ErrorStyle {
 "stop" = 0,
 "warning" = 1,
@@ -2039,6 +2063,7 @@ export enum ErrorStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Placement of invalid-value icons; outsideLeft and outsideRight currently place the icon just inside the corresponding cell edge. */
 export enum HighlightPosition {
 "topLeft" = 0,
 "topRight" = 1,
@@ -2053,6 +2078,7 @@ export enum HighlightPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Shapes used by the canvas to mark invalid cells when workbook highlightInvalidData is enabled. */
 export enum HighlightType {
 "circle" = 0,
 "dogEar" = 1,

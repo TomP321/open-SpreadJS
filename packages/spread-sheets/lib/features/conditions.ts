@@ -19,6 +19,12 @@ import type { Worksheet } from '../worksheet.ts';
 export type EvalHost = Worksheet;
 export { flattenValues } from './condition-list.ts';
 
+/**
+ * A predicate shared by validation, filtering and conditional formatting. Its kind
+ * selects the interpretation of the operands; formula evaluation uses a worksheet.
+ * @remarks Relation evaluation currently combines both children with AND even when OR
+ * is requested. Unsupported condition kinds (including uniqueCondition) return false.
+ */
 export class Condition {
   /** Public constructor signature: (conditionType, args). */
   constructor(conditionType: number, args: JsonRecord = {}) {
@@ -52,9 +58,11 @@ export class Condition {
     this.filterRange_ = range;
   }
 
+  /** Builds a list condition from comma-separated literal choices, trimming each choice. */
   static fromSource(expected: string): Condition {
     return new Condition(ConditionType.areaCondition!, { expected });
   }
+  /** Builds a list condition whose values are resolved from a range or formula in the evaluator. */
   static fromFormula(formula: string): Condition {
     return new Condition(ConditionType.areaCondition!, { expected: '', formula: normalizeRuleFormula(formula) });
   }
@@ -95,6 +103,7 @@ export class Condition {
     return value;
   }
 
+  /** Reads or sets the operator for this condition kind; unset operators may read as undefined. */
   compareType(value?: number): number | this {
     if (value === undefined) return this.cmp!;
     this.cmp = value;
@@ -105,6 +114,7 @@ export class Condition {
     this.args.expected = value;
     return this;
   }
+  /** Reads or sets the normalized formula; a numeric first argument instead stores zero-based base coordinates. */
   formula(formulaOrBaseRow?: string | number, baseColumn?: number): unknown {
     if (typeof formulaOrBaseRow === 'number') {
       this.baseRow_ = formulaOrBaseRow;
@@ -117,6 +127,7 @@ export class Condition {
     this.args.formula = normalizeRuleFormula(String(formulaOrBaseRow));
     return this;
   }
+  /** Accepts blank candidates immediately and propagates the setting to child conditions. */
   ignoreBlank(value?: boolean): boolean | this {
     if (value === undefined) return this.ignoreBlank_;
     this.ignoreBlank_ = !!value;
@@ -135,11 +146,13 @@ export class Condition {
     this.wildCards_ = !!value;
     return this;
   }
+  /** Requests timestamp comparison rather than UTC calendar-day comparison for date conditions. */
   preciseCompareDate(value?: boolean): boolean | this {
     if (value === undefined) return this.precise_;
     this.precise_ = !!value;
     return this;
   }
+  /** In numeric conditions, compares blank candidates as zero when ignoreBlank is disabled. */
   treatNullValueAsZero(value?: boolean): boolean | this {
     if (value === undefined) return this.treatNullAsZero_;
     this.treatNullAsZero_ = !!value;
@@ -167,6 +180,7 @@ export class Condition {
     this.two?.ranges(value);
     return this;
   }
+  /** Clears operands, ranges and most comparison flags, but retains the condition kind, base coordinates and null-as-zero flag. */
   reset(): void {
     this.args = {};
     this.cmp = undefined;
@@ -195,6 +209,7 @@ export class Condition {
     return conditionValidList.call(this, evaluator, baseRow, baseColumn);
   }
 
+  /** Tests the supplied candidate at zero-based base coordinates; formula predicates instead evaluate against the worksheet. */
   evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actualObj: unknown): boolean {
     return evaluateCondition.call(this, evaluator, baseRow, baseColumn, actualObj);
   }
