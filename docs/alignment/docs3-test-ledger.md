@@ -39,3 +39,10 @@ Nuovo `packages/spread-sheets-designer/test/public-resources-types.test.ts` (2 c
 - verifica strutturale via expectTypeOf e typecheck: compatibilità del tema pubblico con ThemeConfig, firme di tema storico, corrispondenza ITheme/ThemeTokens, props del provider e tipo ristretto dei controlli e della revisione.
 
 I test già presenti `designer-provider.test.ts` e `designer-config-provider-theme.test.ts` coprono montaggio, scope, sottoscrizioni, precedenza dei temi e override storici. Nessun test esistente modificato, cancellato o saltato; nessuna soglia cambiata.
+
+## STD-11, tranche 05
+
+Nuovo `packages/spread-sheets-designer-resources-en/test/public-resources.test.ts` (1 caso):
+- imposta un'etichetta diversa da quella inglese prima del primo import dinamico del barrel; verifica il ripristino della chiave condivisa, il mantenimento di una risorsa custom e l'identità del catalogo con `englishResources`. Esercita anche la lettura di `resources.ribbon.home.bold` mostrata nel README.
+
+I due casi già presenti in `resources.test.ts` restano intatti (etichette e registrazione). Nessun test esistente modificato, cancellato o saltato; nessun gate o soglia cambiati.
