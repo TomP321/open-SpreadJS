@@ -705,3 +705,14 @@ Nuovo `test/specialized-dialog-context.test.ts`, due regressioni in StrictMode:
   prima bozza, input preservato e valori/azioni isolati.
 
 Nessuna asserzione o fixture preesistente modificata.
+
+### STD-10 — tranche 1
+
+Nuovo file `packages/spread-sheets-designer/test/culture-display.test.ts`:
+- «uses the active workbook culture without changing print tokens»: verifica
+  CultureManager reale en-US, it-it, ja-JP e preset localizzato con token `&D` invariato.
+- «keeps the local calendar day at midnight and preserves literal culture separators»:
+  bisestile a mezzanotte locale, cultura con separatori non latini e fallback en-US.
+- «formats zoom percentages for the active locale and falls back for unknown locale names»:
+  percentuali en-US/fr-FR, nome cultura non BCP 47 e default.
+Nessuna asserzione o fixture preesistente modificata.

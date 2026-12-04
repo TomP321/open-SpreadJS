@@ -16,6 +16,9 @@ import { PAPER_ITEMS } from '../page-setup.ts';
 import { definedNames } from '../defined-names.ts';
 import { T } from './t.ts';
 import { uiKey } from '../resolve.ts';
+import { cultureDateLabel } from './culture-display.ts';
+
+export { cultureDateLabel } from './culture-display.ts';
 
 /** TASK 149 (probe6-hlink, official): the "Or select a place in this document:" picker of the
  *  hyperlink dialog — group captions plus the sheet list under "Cell Reference" and the defined
@@ -314,8 +317,6 @@ export function hfPresets(sheetName: string, dateLabel: string): { label: string
   ];
 }
 
-/** TASK 149 (enum-it/page-setup Header: preset labels, official): the trial formats the preset
- *  date label with the workbook culture's short date pattern (en-US: 12/1/2026, it-it: 01/12/2026). */
 /** TASK 149 (ex/page-hf crash probe): the &F workbook name read must tolerate both shapes —
  *  the official exposes no `Workbook.name()` (it comes from `options().name`), ours a `name` property. */
 function workbookName(wb: unknown): string {
@@ -326,18 +327,6 @@ function workbookName(wb: unknown): string {
   return '';
 }
 
-interface CultureGc { Spread?: { Common?: { CultureManager?: { culture?: () => string; cultureInfo?: (name: string) => { DateTimeFormat?: { shortDatePattern?: string } } } } } }
-export function cultureDateLabel(gc: unknown, date: Date): string {
-  const manager = (gc as CultureGc | undefined)?.Spread?.Common?.CultureManager;
-  let pattern = 'M/d/yyyy';
-  try { pattern = manager?.cultureInfo?.(manager?.culture?.() ?? 'en-US')?.DateTimeFormat?.shortDatePattern ?? pattern; } catch { /* default pattern */ }
-  return pattern
-    .replace(/yyyy/g, String(date.getFullYear()))
-    .replace(/MM/g, String(date.getMonth() + 1).padStart(2, '0'))
-    .replace(/M/g, String(date.getMonth() + 1))
-    .replace(/dd/g, String(date.getDate()).padStart(2, '0'))
-    .replace(/d/g, String(date.getDate()));
-}
 /** Header/Footer tab: preset selection, previews, custom editor and page-specific options. */
 export interface PageHeaderFooterProps {
   data: DialogData;
@@ -349,8 +338,7 @@ export const PageHeaderFooter: FC<PageHeaderFooterProps> = ({ data, ctx, update 
   const draft = (data.draft ?? {}) as Record<string, Record<string, string>> & Record<string, unknown>;
   const wb = ctx.designer.getWorkbook();
   const sheetName = wb.getActiveSheet().name();
-  const now = new Date();
-  const dateLabel = cultureDateLabel((ctx.designer as unknown as { gc?: unknown }).gc, now);
+  const dateLabel = cultureDateLabel(ctx.designer.gc);
   const presets = hfPresets(sheetName, dateLabel);
   const decode = (text: string): string => String(text ?? '')
     .replace(/&P/g, '1').replace(/&N/g, '?').replace(/&A/g, sheetName).replace(/&F/g, workbookName(wb) || 'Workbook').replace(/&D/g, dateLabel);

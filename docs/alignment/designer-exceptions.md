@@ -206,3 +206,22 @@
   è necessario. Strict e typecheck dei sorgenti restano invariati, verificati
   con TS2322 su un file temporaneo per ciascun workspace. Nessuna deroga alla
   base condivisa o agli altri workspace.
+
+- STD-10 — `lib/dialogs/GoToDialogs.tsx`: `asDate`, `addDateUnit` e
+  `applySeriesFill` sono logica di comando sul workbook, non formattazione
+  React; conservare Date al confine con il foglio e le regole di incremento
+  (incluse normalizzazione dei mesi, anni e giorni feriali) per non cambiare
+  le celle prodotte. `lib/designer-data-dialogs.ts` (solo audit): la conversione
+  dei limiti Data Validation alimenta il validator/OADate; non sostituire la
+  coercizione con il parsing locale dayjs, che cambierebbe i valori serializzati
+  (B6; test task149-validation-name-sort).
+- STD-10 — `lib/dialogs/FormatDialog.tsx`, `lib/dialogs/number-format.ts`:
+  campioni e cataloghi Date/Time, Currency, Accounting e Percentage rappresentano
+  formati Excel (anche seriali, codici personalizzati e durate oltre 24 ore);
+  conservare il formatter del workbook, non Intl o dayjs. Le percentuali in input
+  dei dialoghi Zoom e Page Setup sono punti interi di ingrandimento/stampa, gli
+  altri limiti percentuali sono parametri dei formati/regole Excel, non importi
+  monetari o percentuali finanziarie; preservare la forma dei valori e i controlli
+  Ant Design esistenti, senza introdurre un nuovo peer taco.
+- STD-10 — `lib/designer.ts`: Date.now è usato per nonce tecnici di dialogo/menu,
+  non per date di UI; resta un timestamp numerico.

@@ -586,3 +586,12 @@
   Opzionale: `useDesignerVersion()` per aggiornare un componente alla
   revisione della UI. Entrambi i hook lanciano un errore fuori dal context.
   Nessuna migrazione obbligatoria (aggiunta retrocompatibile).
+
+- **Changed (STD-10):** nel dialogo Page Setup, Header/Footer usa la cultura del
+  workbook per formattare le date delle anteprime e dei preset; Zoom localizza le
+  etichette percentuali in sola lettura. Prima: data `12/1/2026` anche quando
+  CultureManager esponeva `getCultureInfo('it-IT')`, zoom `75%` fisso. Dopo:
+  data `01/12/2026` con it-IT; zoom `75 %` con fr-FR, `75%` con en-US.
+  API e valori d'ingresso/uscita invariati: il preset continua a scrivere
+  `&D` e la scelta zoom continua a fornire `'75'` (punti percentuali).
+  Nessuna migrazione richiesta.

@@ -46,6 +46,7 @@ import { prepareDialogTabStops } from './focus-dialog-body.ts';
 import { useDialogKeyboard } from './useDialogKeyboard.ts';
 import { useDialogData, type TabItem } from './useDialogData.ts';
 import { TemplateRenderContext, useTemplateRenderContext } from './template-render-context.ts';
+import { culturePercentLabel } from './culture-display.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -531,7 +532,8 @@ interface ZoomMagnificationProps { designer: Designer; data: Record<string, unkn
 const ZoomMagnification: FC<ZoomMagnificationProps> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
   const choice = String(data.choice ?? '100');
-  const options: [string, string][] = [['200', '200%'], ['100', '100%'], ['75', '75%'], ['50', '50%'], ['25', '25%'], ['fit', dh(designer, 'fitSelection', 'Fit selection')]];
+  const options: [string, string][] = ['200', '100', '75', '50', '25'].map((value) => [value, culturePercentLabel(designer.gc, Number(value))]);
+  options.push(['fit', dh(designer, 'fitSelection', 'Fit selection')]);
   return (
     <Flex vertical gap="small" className="gc-zoom-radio-group-inner">
       {options.map(([value, label]) => (
