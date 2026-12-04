@@ -6,12 +6,14 @@ import { currentRibbon, resource } from '../app-helpers.ts';
 import { ribbonTabLabelResources } from './label-resources.ts';
 import { RibbonFileButton } from './shell/RibbonFileButton.tsx';
 import { RibbonPanelContent } from './shell/RibbonPanelContent.tsx';
+import { useRibbonThemeStyle } from './shell/useRibbonThemeStyle.ts';
 import { useContextualTabActivation } from './shell/useContextualTabActivation.ts';
 
 export const Ribbon: FC = () => {
   const designer = useDesigner();
   useDesignerVersion();
   const { token } = theme.useToken();
+  const surface = useRibbonThemeStyle();
   const { panels, ribbonHeight } = currentRibbon(designer);
   useContextualTabActivation(panels);
   const active = panels.find(panel => panel.id === designer.activeTab) ?? panels[0];
@@ -34,7 +36,7 @@ export const Ribbon: FC = () => {
   return (
     <div className={`gc-designer-ribbon gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default${designer.collapsed ? ' gc-designer-ribbon-collapsed' : ''}${toolbar ? ' gc-designer-ribbon-toolbar' : ''}`}
       data-ribbon-mode={toolbar ? 'Toolbar' : 'Classic'} data-active-tab={designer.activeTab}
-      role="toolbar" style={{ height }}>
+      role="toolbar" style={{ ...surface, height, padding: `${token.paddingXXS}px ${token.paddingXS}px` }}>
       <Tabs className="gc-designer-ribbon-tabs" size="small" activeKey={active?.id}
         items={items} destroyOnHidden tabBarGutter={token.marginXS}
         tabBarExtraContent={{ left: <RibbonFileButton /> }}

@@ -49,7 +49,7 @@
 }
 
 /* Ribbon ----------------------------------------------------------------- */
-.gc-designer-ribbon { flex: 0 0 auto; padding: 3px 8px; display: flex; flex-direction: column; }
+.gc-designer-ribbon { flex: 0 0 auto; display: flex; flex-direction: column; }
 .gc-designer-ribbon-tabs { display: flex; flex-direction: column; position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; width: 100%; max-width: 100%; }
 .gc-designer-ribbon-scrollbar-container { display: flex; position: relative; width: 100%; height: 100%; }
 
@@ -71,7 +71,7 @@
 .gc-designer-ribbon-group-content { display: flex; flex-direction: row; align-items: center; height: 85px; margin: 0 0 2px; flex: 1 1 auto; }
 .gc-designer-ribbon-group-content > .gc-designer-component-container { height: 90%; align-items: flex-start; flex: 0 0 auto; }
 .gc-designer-ribbon-group-title {
-  max-width: 100%; padding: 0 5px; white-space: nowrap;
+  max-width: 100%; white-space: nowrap;
 }
 .gc-designer-ribbon-group-indicator { position: absolute; right: 3px; bottom: 2px; }
 
@@ -98,12 +98,11 @@
 /* Buttons and checks ----------------------------------------------------- */
 .gc-designer-ribbon-button {
   width: 24px; height: 24px; min-width: 24px; padding: 0; display: flex; align-items: center; justify-content: center;
-  flex-direction: column; border-radius: 4px; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
+  flex-direction: column; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
 }
-.gc-designer-ribbon-button:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-ribbon-button-disable { opacity: .5; }
 .gc-designer-ribbon-button-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
-.gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; color: var(--sjs-color-brand-background); flex: 0 0 16px; }
+.gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; flex: 0 0 16px; }
 .gc-designer-ribbon-icon svg { display: block; width: 100%; height: 100%; }
 .gc-designer-ribbon-icon-large, .gc-designer-ribbon-list-large .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 
@@ -117,7 +116,7 @@
 /* Lists / split buttons -------------------------------------------------- */
 .gc-designer-ribbon-list {
   display: flex; flex-direction: row; align-items: center; margin: 1px; border: 1px solid transparent;
-  border-radius: 4px; flex: 0 1 auto; position: relative; user-select: none; cursor: default; box-sizing: content-box;
+  flex: 0 1 auto; position: relative; user-select: none; cursor: default; box-sizing: content-box;
 }
 .gc-designer-ribbon-list-horizontal { height: 22px; }
 .gc-designer-ribbon-list-overflow { flex: 0 0 auto; }
@@ -128,14 +127,12 @@
 }
 .gc-designer-ribbon-list-horizontal > .ribbon-split-btn { flex: 0 1 auto; min-width: 0; }
 .gc-designer-ribbon-list-horizontal > .dropdown-btn { flex: 0 0 auto; }
-.gc-designer-ribbon-list-horizontal .gc-designer-ribbon-text { font-size: 12px; line-height: normal; white-space: nowrap; padding: 2px 4px; }
 .gc-designer-ribbon-list-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn { width: 100%; height: 30px; display: flex; align-items: center; justify-content: center; flex: 0 0 30px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-ribbon-list-large > .dropdown-btn {
   width: 100%; flex: 0 0 auto;
 }
-.gc-designer-ribbon-list-large .gc-designer-ribbon-text { font-size: 12px; line-height: normal; width: auto; max-width: 100%; text-align: center; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 2px 4px; box-sizing: border-box; }
 .gc-designer-ribbon-paste-dropdown > .dropdown-btn { height: 42px; }
 .gc-designer-ribbon-paste-dropdown > .ribbon-split-btn { height: 30px; }
 
@@ -446,12 +443,11 @@
 .gc-format-protection-note { color: #555; max-width: 520px; padding-top: 8px; }
 
 /* Toolbar mode ----------------------------------------------------------- */
-.gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid #e1e1e1; flex: 0 0 auto; }
+.gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
 .gc-designer-ribbon-toolbar-group:last-of-type { border-right: 0; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-button { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-list { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-check-box { margin: 0 1px; }
-.gc-designer-ribbon-toolbar-group .gc-designer-ribbon-text { font-size: 12px; }
 .gc-designer-ribbon-toolbar-overflow { margin-left: auto; }
 
 /* Dark theme ------------------------------------------------------------- */
@@ -481,17 +477,13 @@
 .gcd-ribbon-group::after { content: ''; position: absolute; right: 0; top: 0; width: 1px; height: 100px; background: var(--sjs-color-stroke); }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { height: 72px; width: 52px; min-width: 52px; max-width: 52px; margin: 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gcd-ribbon-group .gc-designer-ribbon-text { font-size: 12px; padding: 2px 1px; max-width: 50px; }
 
 /* M6b: big plain buttons, labels and spinners */
-/* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
- * Verdana); matching it keeps centered caption ink at the same x on both sides. */
-.gc-designer-ribbon .gc-designer-ribbon-text { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
 
 
 /* Group dropdown */
-.gc-designer-group-dropdown { min-width: 220px; max-width: 780px; padding: 6px; }
-.gc-designer-group-dropdown-content { align-items: flex-start; gap: 4px; }
+.gc-designer-group-dropdown { min-width: 220px; max-width: 780px; }
+.gc-designer-group-dropdown-content { align-items: flex-start; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { height: 74px; }
 .gc-designer-group-dropdown .gc-designer-ribbon-group-content { height: auto; }
 .gc-designer-group-dropdown .gc-designer-ribbon-button-vertical { height: 80px; }
@@ -618,33 +610,27 @@
 /* M6b collapsed group sizing (official keeps the label width, capped at 72px) */
 .gcd-ribbon-group { width: auto; flex: 0 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { width: auto; min-width: 52px; max-width: 72px; height: auto; min-height: 74px; }
-.gcd-ribbon-group .gc-designer-ribbon-text { max-width: 66px; white-space: normal; line-height: 14px; }
 
 /* M6b collapsed label padding */
-.gcd-ribbon-group .gc-designer-ribbon-text { padding-left: 4px; padding-right: 4px; }
 
 /* M6b collapsed metrics */
-.gcd-ribbon-group .gc-designer-ribbon-text { padding-left: 3px; padding-right: 3px; }
 
 /* M6b collapsed popup geometry */
-.gc-designer-group-dropdown { min-width: 0; max-width: none; padding: 6px 8px 0; }
-.gc-designer-group-dropdown-content { gap: 2px; align-items: flex-start; }
+.gc-designer-group-dropdown { min-width: 0; max-width: none; }
+.gc-designer-group-dropdown-content { align-items: flex-start; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { box-sizing: border-box; height: 74px; width: auto; min-width: 50px; max-width: 72px; margin: 0; }
-.gc-designer-group-dropdown .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; text-align: center; white-space: normal; max-width: 66px; padding: 2px 4px; }
 /* TASK 60 item 4: the trial's group caption sits CENTRED under the flyout and is one point
    smaller than the ribbon labels (measured: "Styles" box 37x11, "Editing" 41x11, "Cells" 32x11
    at x=951/980/908 - each centred in its 378/219/176px flyout, 2px below the content row). */
-.gc-designer-group-dropdown-title { text-align: center; padding: 0 2px; }
+.gc-designer-group-dropdown-title { text-align: center; }
 
 /* M6b popup exact widths (superseded by the TASK 60 item 4 rules below) */
-.gc-designer-group-dropdown { padding: 2px 8px 0; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { width: 72px; min-width: 72px; max-width: 72px; }
 .gc-designer-group-dropdown [data-command="ribbon.cellStyles"] { width: 66.69px; min-width: 66.69px; max-width: 66.69px; }
 .gc-designer-group-dropdown [data-command="ribbon.cellEditors"] { width: 71.36px; min-width: 71.36px; max-width: 71.36px; }
 .gc-designer-group-dropdown [data-command="ribbon.namedCellTemplates"] { width: 72px; min-width: 72px; max-width: 72px; }
 
 /* M6b popup padding/position */
-.gc-designer-group-dropdown { padding: 2px 4px 0; }
 .gc-designer-ribbon-dropdown.gc-designer-group-menu { padding: 3px 3px 0; }
 
 /* TASK 60 item 4 — the trial's collapsed-group flyouts HUG their content.
@@ -661,7 +647,6 @@
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large > .dropdown-btn { width: 100%; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-horizontal { width: 75px; min-width: 75px; max-width: 75px; height: 24px; box-sizing: border-box; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-horizontal > .ribbon-split-btn { width: 59px; flex: 0 0 59px; }
-.gc-designer-group-dropdown { padding: 1px 4px 0; }
 .gc-designer-group-dropdown-content { padding: 1px 0; }
 .gc-designer-group-dropdown .gc-designer-component-container-vertical { width: 75px; padding: 0; height: auto; justify-content: flex-start; gap: 2px; }
 
@@ -835,7 +820,6 @@
  * transform differ from the trial (matrix vs none). Removed. */
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { border-color: #d1d1d1; }
 
-.gcd-ribbon-group .gc-designer-ribbon-text { display: block; overflow: visible; padding: 2px 4px; line-height: normal; max-width: none; flex-shrink: 0; box-sizing: content-box; }
 .gcd-ribbon-group .dropdown-btn { flex: 0 0 auto; }
 [data-command="ribbon.group"] .ribbon-split-btn, [data-command="ribbon.ungroup"] .ribbon-split-btn { gap: 3px; padding-right: 0; }
 [data-command="ribbon.group"] .gc-designer-ribbon-text, [data-command="ribbon.ungroup"] .gc-designer-ribbon-text { padding: 2px 4px; line-height: normal; }
@@ -1706,7 +1690,6 @@
 }
 
 /* Shell ------------------------------------------------------------------ */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-group { border-right-color: var(--sjs-color-stroke); }
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
@@ -1717,8 +1700,6 @@
 /* Color-picker and gallery labels ------------------------------------------ */
 
 /* Formula bar --------------------------------------------------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
 /* Dialogs ------------------------------------------------------------------- */
 /* Legacy non-migrated frames keep the historical dark palette until their
  * own migration. Ant Design surfaces inherit their consumer theme instead. */

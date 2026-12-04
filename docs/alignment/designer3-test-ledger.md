@@ -120,3 +120,7 @@
 ## STD-05, tranche 5
 
 - Nuovo `test/insert-pivot-theme.test.ts`: tre prove montate di cambio ConfigProvider, con darkAlgorithm, per Format Shape e gallery Insert (font, superficie, padding, bordo, stessa forma e avvio Form Control), overlay di trascinamento (colori effettivi dei token, dimensioni e completamento), menu pivot e opzioni (font, superficie, radius, bordo, campo/voce selezionati e dispatch). Nessun test preesistente modificato.
+
+## STD-05, tranche 6
+
+- Nuovo `test/ribbon-surface-theme.test.ts`: due prove montate (Classic e Toolbar) di cambio live dei token light/dark, font ereditato, separatori, padding e radius della shell/popup di gruppo, conservando le superfici DOM, il valore del combo, lo stato del menu e il dispatch del comando. Nessuna modifica ai test preesistenti, incluse le sei prove di `ribbon-shell-antd.test.ts`.

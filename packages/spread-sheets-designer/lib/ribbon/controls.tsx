@@ -154,7 +154,7 @@ export function ClassicGroup({
           ))}
         </div>
       </div>
-      <Typography.Text className="gc-designer-ribbon-group-title" ellipsis={{ tooltip: label }}>{label}</Typography.Text>
+      <Typography.Text className="gc-designer-ribbon-group-title" style={{ paddingInline: token.paddingXXS }} ellipsis={{ tooltip: label }}>{label}</Typography.Text>
       {/* TASK 94: the trial's indicator buttons keep the raw machine name as aria-label
        * ("indicatorFonts" in every language), matching what dialog-launcher automation sees. */}
       {group.indicator && (

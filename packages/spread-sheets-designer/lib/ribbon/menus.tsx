@@ -2,7 +2,7 @@
  * combo/list dropdowns, the group overflow menus, the Editing menu, function
  * galleries, the shape Size menu, the color menus, the Table and Cell Styles
  * galleries and the theme galleries. */
-import { Flex, Typography } from "antd";
+import { Flex, Typography, theme } from "antd";
 import { RibbonPopupSurface } from "./shell/RibbonPopupSurface.tsx";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useDesigner, useDesignerVersion } from "../store.ts";
@@ -403,6 +403,7 @@ function findGroup(
 
 function GroupMenu({ command }: { command: string }): React.ReactElement {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const [, panelId, ...labelParts] = command.split(":");
   const label = labelParts.join(":");
   const group = findGroup(d, panelId, label);
@@ -415,6 +416,7 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
   return (
     <Flex vertical
       className="gc-designer-group-dropdown"
+      style={{ padding: token.paddingXXS, gap: token.paddingXXS }}
       role="menu"
       aria-label={groupLabel(group.label ?? group.buttonGroupName ?? "")}
     >
@@ -422,13 +424,14 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
         <div
           className={`gc-designer-group-dropdown-content gc-designer-component-container gc-designer-flex-default${layout.direction === "vertical" ? " gc-designer-component-container-vertical" : ""}${layout.className ? ` ${layout.className}` : ""}`}
           data-direction={layout.direction}
+          style={{ gap: token.paddingXXS }}
         >
           {layout.items.map((item, index) => (
             <ConfigNode key={nodeKey(item, index)} node={item} />
           ))}
         </div>
       </GroupFlyoutContext.Provider>
-      <Typography.Text className="gc-designer-group-dropdown-title">
+      <Typography.Text className="gc-designer-group-dropdown-title" style={{ paddingInline: token.paddingXXS }}>
         {groupLabel(group.label ?? group.buttonGroupName ?? "")}
       </Typography.Text>
     </Flex>

@@ -3,6 +3,7 @@ import { useState, type FC, type Ref } from 'react';
 import { useDesigner } from '../../store.ts';
 import { functionCategoryDisplay, functionGalleryCategories } from '../../function-library.ts';
 import { resource } from '../../app-helpers.ts';
+import { useRibbonThemeStyle } from '../shell/useRibbonThemeStyle.ts';
 import { functionMenuItems, moreFunctionMenuItems } from './function-menu-items.tsx';
 
 interface FunctionGalleryMenuProps {
@@ -16,6 +17,7 @@ interface FunctionGalleryMenuProps {
 export const FunctionGalleryMenu: FC<FunctionGalleryMenuProps> = ({ command, left, top, hostRef }) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
+  const surface = useRibbonThemeStyle();
   const [openKeys, setOpenKeys] = useState<string[]>([]);
   const more = command === 'moreFunctions';
   const category = functionGalleryCategories[command];
@@ -42,7 +44,7 @@ export const FunctionGalleryMenu: FC<FunctionGalleryMenuProps> = ({ command, lef
         designer.invalidate();
       }}
       style={{
-        left, top, zIndex: 10000, minWidth: 0, width: 'max-content', maxWidth, maxHeight: 'none',
+        ...surface, left, top, zIndex: 10000, minWidth: 0, width: 'max-content', maxWidth, maxHeight: 'none',
         overflow: 'visible', padding: token.paddingXXS, borderRadius: token.borderRadiusLG,
         background: token.colorBgElevated, border: `1px solid ${token.colorBorderSecondary}`,
         boxShadow: token.boxShadowSecondary,
