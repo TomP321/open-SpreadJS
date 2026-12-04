@@ -266,6 +266,7 @@ export class Worksheet {
   name(): string;
   name(value: string): this;
   name(value?: string): string | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return name(this, value) as string | this;
   }
   viewCellStore?: CellStore<CellData>;
@@ -306,13 +307,13 @@ export class Worksheet {
     setText(this, row, col, value, area);
   }
   getFormula(row: number, col: number, area = VIEW): string | null {
-    const raw = _getFormula(this, row, col, area);
-    if (raw === null) return raw;
+    const canonicalFormula = _getFormula(this, row, col, area);
+    if (canonicalFormula === null) return canonicalFormula;
     // TASK 89: with an active calc language package this is the localized DISPLAY form
     // (editor/formula bar/showFormulas read it); storage, toJSON and XLSX stay canonical.
     const language = getActiveCalcLanguagePackage();
-    if (!language) return raw;
-    return localizeFormulaText(raw, language, this.calcEngine?.isR1C1?.() ?? false);
+    if (!language) return canonicalFormula;
+    return localizeFormulaText(canonicalFormula, language, this.calcEngine?.isR1C1?.() ?? false);
   }
   /** The cell's STORED canonical (English) formula — internal machinery, never display text. */
   _getFormula(row: number, col: number, area = VIEW): string | null {
@@ -381,7 +382,10 @@ export class Worksheet {
   flushCalc(all = false): void {
     flushCalc(this, all);
   }
-  getDataSource(): Record<string, unknown>[] | CellBindingSource | null { return this.cellSource ?? this.source ?? (this.objectSource as Record<string, unknown>[] | undefined) ?? null; }
+  getDataSource(): Record<string, unknown>[] | CellBindingSource | null {
+    // Object binding can store a plain object; preserve the public array-shaped signature and original object identity.
+    return this.cellSource ?? this.source ?? (this.objectSource as Record<string, unknown>[] | undefined) ?? null;
+  }
   setDataSource(data: Record<string, unknown>[] | CellBindingSource | null, reset?: boolean): void {
     // Pass the raw option through: the trial distinguishes an omitted `reset` from
     // an explicit `true` (TASK 132 probes `t132-x1` vs `t132-y1`).
@@ -548,7 +552,7 @@ export class Worksheet {
   tag(): unknown;
   tag(value: unknown): this;
   tag(value?: unknown): unknown {
-    return _tag(this, arguments.length, value) as unknown;
+    return _tag(this, arguments.length, value);
   }
   getDefaultValue(row: number, col: number): unknown {
     return getDefaultValue(this, row, col);
@@ -586,11 +590,13 @@ export class Worksheet {
   rowCount(): number;
   rowCount(value: number, area?: number): this;
   rowCount(value?: number, area = VIEW): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return _rowCount(this, value, area) as number | this;
   }
   columnCount(): number;
   columnCount(value: number, area?: number): this;
   columnCount(value?: number, area = VIEW): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return _columnCount(this, value, area) as number | this;
   }
   setRowCount(value: number, area = VIEW, guardContent?: number): void {
@@ -758,21 +764,25 @@ export class Worksheet {
   showRowOutline(): boolean;
   showRowOutline(value: boolean): this;
   showRowOutline(value?: boolean): boolean | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return showRowOutline(this, value) as boolean | this;
   }
   showColumnOutline(): boolean;
   showColumnOutline(value: boolean): this;
   showColumnOutline(value?: boolean): boolean | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return showColumnOutline(this, value) as boolean | this;
   }
   visible(): number;
   visible(value: number | boolean): this;
   visible(value?: number | boolean): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return visible(this, value) as number | this;
   }
   zoom(): number;
   zoom(value: number): this;
   zoom(value?: number): number | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return zoom(this, value) as number | this;
   }
   /** Internal: wheel-gesture zoom factor without the public [0.25, 4] clamp (TASK 127). */
@@ -782,6 +792,7 @@ export class Worksheet {
   tabColor(): string | undefined;
   tabColor(value: string): this;
   tabColor(value?: string): string | undefined | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return tabColor(this, value) as string | undefined | this;
   }
   /**
@@ -793,6 +804,7 @@ export class Worksheet {
   currentTheme(): Theme;
   currentTheme(value: string | Theme | Record<string, unknown>): this;
   currentTheme(value?: string | Theme | Record<string, unknown>): Theme | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return currentTheme(this, value) as Theme | this;
   }
   /** @internal The stored theme value: a built-in name or a custom record. */
@@ -811,6 +823,7 @@ export class Worksheet {
   printInfo(): PrintInfo;
   printInfo(value: PrintInfo): this;
   printInfo(value?: PrintInfo): PrintInfo | this {
+    // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return printInfo(this, value) as PrintInfo | this;
   }
   /** @internal Insert or replace the sheet-scoped `Print_Area` name. */
@@ -985,7 +998,9 @@ export class Worksheet {
     // implicit/`1,1` main viewport answers with an all-undefined rectangle.
     if ((rowViewportIndex !== undefined || colViewportIndex !== undefined)
       && !(rowViewportIndex === 1 && colViewportIndex === 1)) {
-      return { x: undefined as unknown as number, y: undefined as unknown as number, width: undefined as unknown as number, height: undefined as unknown as number };
+      // Rect requires numeric fields, but invalid viewport indexes return undefined at runtime.
+      const missingCoordinate = undefined as unknown as number;
+      return { x: missingCoordinate, y: missingCoordinate, width: missingCoordinate, height: missingCoordinate };
     }
     return getCellRect(this, row, col);
   }
@@ -998,9 +1013,9 @@ export class Worksheet {
     return _clipboardSource(this);
   }
   /** Internal: run the Copy/Cut command on the current selection (Designer menu). */
-  _clipboardCopy(cut: boolean): void { (this._view()?.interaction as { _copySelection?: (cut: boolean) => void } | undefined)?._copySelection?.(cut); }
+  _clipboardCopy(cut: boolean): void { this._view()?.interaction?._copySelection?.(cut); }
   /** Internal: clear the pending copy/cut state. */
-  _clipboardClear(): void { (this._view()?.interaction as { _clearClipboard?: () => void } | undefined)?._clearClipboard?.(); }
+  _clipboardClear(): void { this._view()?.interaction?._clearClipboard?.(); }
   startEdit(selectAll = false, defaultText?: string): void {
     startWorksheetEdit(this, selectAll, defaultText);
   }
@@ -1036,22 +1051,22 @@ export class Worksheet {
   getViewportTopRow(index: number): number {
     const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
     if (frozen) return frozen[0];
-    return this._view()?.rows.find(r => r.index >= this.frozenRowCount())?.index ?? 0;
+    return this._view()?.rows.find(visibleRow => visibleRow.index >= this.frozenRowCount())?.index ?? 0;
   }
   getViewportBottomRow(index: number): number {
     const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
     if (frozen) return frozen[1];
-    return this._view()?.rows.filter(r => r.index < this.rows.count - this.frozenTrailingRowCount()).at(-1)?.index ?? 0;
+    return this._view()?.rows.filter(visibleRow => visibleRow.index < this.rows.count - this.frozenTrailingRowCount()).at(-1)?.index ?? 0;
   }
   getViewportLeftColumn(index: number): number {
     const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
     if (frozen) return frozen[0];
-    return this._view()?.cols.find(c => c.index >= this.frozenColumnCount())?.index ?? 0;
+    return this._view()?.cols.find(visibleColumn => visibleColumn.index >= this.frozenColumnCount())?.index ?? 0;
   }
   getViewportRightColumn(index: number): number {
     const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
     if (frozen) return frozen[1];
-    return this._view()?.cols.filter(c => c.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
+    return this._view()?.cols.filter(visibleColumn => visibleColumn.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
   }
   getViewportHeight(_index: number): number { const view = this._view(); return view ? view.viewHeight - view.headerHeight : 0; }
   getViewportWidth(_index: number): number { const view = this._view(); return view ? view.viewWidth - view.headerWidth : 0; }

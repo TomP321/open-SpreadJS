@@ -8,13 +8,14 @@ const VIEW = SheetArea.viewport;
 export function openDefaultNodes(sheet: Worksheet): void {
   sheet._defaultNodeRealized = true;
   for (const area of [VIEW, SheetArea.rowHeader, SheetArea.colHeader]) {
-    const data = sheet.area(area) as { omitDefaultNode?: boolean };
-    if (data && data.omitDefaultNode) delete data.omitDefaultNode;
+    const areaData = sheet.area(area);
+    if (areaData && areaData.omitDefaultNode) delete areaData.omitDefaultNode;
   }
 }
 
 export function notifyTablesChanged(sheet: Worksheet): void {
   sheet._formatterEpoch++;
+  // The concrete calc engine exposes the optional table-dependency hook outside ICalcEngine.
   (sheet.calcEngine as { tablesChanged?: () => void } | undefined)?.tablesChanged?.();
   sheet.slicers._refreshForTables();
   /* TASK 109: table styles join the actual-style cascade, so a table add/remove/

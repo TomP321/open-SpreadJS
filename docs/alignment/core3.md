@@ -5,7 +5,7 @@ Regole B1/B7: una tranche per sessione, API e comportamento invariati, punti di 
 Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
 - [x] STD-07 – Suddivisione file monolitici (11 tranche verificate; inventario completo)
-- [~] STD-09 – Stile TypeScript
+- [x] STD-09 – Stile TypeScript (10 tranche verificate)
 
 ## Tranche STD-07
 
@@ -222,7 +222,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `touch/strip.ts` | 133 | eccezione motivata |
 | `transactions.ts` | 31 | diviso |
 | `workbook.ts` | 839 | eccezione motivata |
-| `worksheet.ts` | 1386 | eccezione motivata |
+| `worksheet.ts` | 1401 | eccezione motivata |
 
 ## Tranche STD-09
 
@@ -362,6 +362,24 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su worksheet.ts e worksheet/ (1.529 righe), ultimo gruppo residuo; nessuna nuova richiesta al supervisore.
+
+- [x] 10 – Worksheet: `worksheet.ts` e `worksheet/` (6 moduli, 1.529 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto interni; preservare firme, membri e ordine delle operazioni, stato privato e percorsi caldi delle celle e degli assi. Baseline STD-09 tranche 9: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+
+  - Esito: 6 moduli esaminati, 4 sorgenti modificati; da 1.529 a 1.547 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 29 → 16 (residui motivati localmente: ritorni chainable con ricevitore polimorfico, binding permissivo, valori undefined a runtime, hook opzionale del motore e condizioni di ordinamento), ternari annidati 0 → 0, catene if/else con più di tre rami 0 → 0, alias oggetto 0 → 0. Rimossi cast ridondanti su tag, clipboard, area dati e assegnazione stili; sostituito `as never` con il tipo effettivo del parametro di sortRange. Resi espliciti i nomi della formula canonica e delle coordinate/righe/colonne visibili.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri invariati in tutti i 6 moduli. Conservati il ricevitore degli accessor e delle chiamate opzionali, le guardie runtime, i fallback, la forma del rettangolo non valido e l'identità dei dati; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog necessaria (nessun cambio visibile al consumer). Inventario STD-07 finale verificato con `wc -l` sui moduli del perimetro: 20 file >100 righe, tutti con eccezione motivata; `worksheet.ts` 1.401 righe, gli altri moduli di questa tranche ≤52.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (nel primo controllo preliminare il tipo SortRangeOptions non era esportato; corretto riferendosi al parametro effettivo con Parameters, senza uscire dal perimetro; secondo controllo preliminare verde).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - STD-09 concluso. Tutti i gruppi assegnati sono stati trattati in STD-07 e STD-09; nessuna richiesta pendente e nessun test modificato. Integrazione e gate completi restano al supervisore.
+
+STATO: TRACCIA COMPLETATA
 
 ## Richieste al supervisore
 

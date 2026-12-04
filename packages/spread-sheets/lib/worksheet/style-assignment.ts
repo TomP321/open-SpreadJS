@@ -10,8 +10,8 @@ export function setWorksheetStyle(sheet: Worksheet, row: number, col: number, st
   if (typeof style === 'string') {
     const named =
       getNamedStyle(sheet, style) ??
-      (sheet.parent && typeof (sheet.parent as { getNamedStyle?: (n: string) => Style }).getNamedStyle === 'function'
-        ? (sheet.parent as { getNamedStyle: (n: string) => Style }).getNamedStyle(style)
+      (sheet.parent && typeof sheet.parent.getNamedStyle === 'function'
+        ? sheet.parent.getNamedStyle(style)
         : undefined);
     if (named) setStyleName(sheet, row, col, style, area);
     return;
@@ -20,9 +20,10 @@ export function setWorksheetStyle(sheet: Worksheet, row: number, col: number, st
 }
 
 export function setWorksheetStyleRecord(sheet: Worksheet, row: number, col: number, style: Style | Partial<Style> | null, area: number): void {
+  // Preserve the runtime undefined passthrough despite the public signature excluding it.
   const instance =
     style === null || style === undefined || style instanceof Style
-      ? (style as Style | null)
+      ? style
       : Object.assign(new Style(), style);
   setStyle(sheet, row, col, instance, area);
 }
