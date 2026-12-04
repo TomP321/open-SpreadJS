@@ -144,3 +144,7 @@
 ## STD-06, tranche 3
 
 - Nuovo `test/formula-bar-lifecycle.test.ts`: tre prove montate in StrictMode verificano iscrizione unica agli otto eventi workbook, refresh del Name Box anche con formula invariata, mirroring di EditChange mentre la cella è in editing, rimozione e ripristino delle sottoscrizioni; rilettura del workbook dopo fromJSON e sincronizzazione dello scroll del layer sintattico; inserimento funzione già pendente al mount con focus/caret e annullamento del frame al detach. Nessun test preesistente modificato.
+
+## STD-06, tranche 4
+
+- Nuovo `test/ribbon-lifecycle.test.ts`: tre prove montate in StrictMode verificano clamp dopo mount e cambio anchor, stack parent/child con unico listener Escape, pressione sull'owner e marker di toggle, cleanup al detach; comparsa dei tab contestuali, priorità Chart Design, mantenimento della scelta manuale, riattivazione solo alla ricomparsa e fallback Shape Format/Home senza attivare Sparkline. Nessun test preesistente modificato.

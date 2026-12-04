@@ -272,6 +272,8 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 - STD-05 — **risolta** (risposta supervisore 12:50, assegnato alla traccia designer): il catalogo condiviso `lib/icons.tsx` (traccia designer) conserva colori semantici dei pittogrammi File. Le loro dimensioni sono ora tokenizzate e Back segue il colore del testo. Valutare nel proprio perimetro quali glifi semantici debbano diventare monocromatici da token, senza cambiare preview/dati workbook.
 
+- STD-06 — da coordinare: `lib/app-helpers.ts` (fuori perimetro delle superfici assegnate) contiene ancora `useRibbonWidth` con un effect per ResizeObserver/resize, usato da ClassicPanel. Convertirlo nella traccia proprietaria o integrare una sottoscrizione con useSyncExternalStore; mantenere soglie di collasso e fallback viewport. Nessun intervento su quel file in designer3.
+
 ## STD-05 [x] — tema del consumer
 
 ### Tranche 1 — dock laterale e pannelli [x] (2026-12-04)
@@ -361,7 +363,7 @@ Completare l'ereditarietà locale del font e del testo della status bar, inclusi
 - Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (170,96 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro. Nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. STD-05 concluso per il perimetro designer3 (8 tranche).
 
-## STD-06 [~] — rimuovere useEffect/useLayoutEffect
+## STD-06 [x] — rimuovere useEffect/useLayoutEffect
 
 Prossima sessione: una famiglia coerente (es. backstage/PrintPreviewPane e Insert UI/DrawOverlay, oppure formula bar). La scansione finale di STD-05 ha individuato sottoscrizioni preesistenti anche in pivot-panel, ribbon/menus e ribbon/shell/useContextualTabActivation; non sono state modificate in questa tranche. Seguire B6 e la risposta supervisore 11:35.
 
@@ -398,3 +400,14 @@ Rimuovere i cinque effect della formula bar: refresh da versione Designer (inclu
 - Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0 al retry; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (171,65 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro. Nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 322, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. La suddivisione della formula bar rimane per STD-07.
 - STD-06 resta [~]: 3 effect residui, tutti nella famiglia ribbon (menus 2, useContextualTabActivation 1). Prossima sessione: ribbon e verifica finale STD-06.
+
+### Tranche 4 — ciclo di vita ribbon e chiusura STD-06 [x] (2026-12-04)
+
+Rimuovere i tre effect residui: chiusura dei popup via pointerdown capture/Escape, correzione della posizione dopo mount e attivazione/fallback dei tab contestuali. Usare ref callback del popup foglia con cleanup React 18/19, misura dopo commit e ref di commit del contenitore ribbon per la transizione dei tab; nessun wrapper DOM nuovo, preservare stack, owner toggle, navigazione e tab esclusi dall'auto-attivazione. Aggiungere prove di lifecycle e StrictMode senza modificare test esistenti. Baseline 178 file / 1356 test. CSS pubblicabili già modificati all'avvio (artefatti generati): escluderli dal commit e riportarli alla baseline come stabilito dal supervisore. Nessun cambio API o altri pacchetti.
+
+**Esito:** rimossi i due effect del menu e l'effect dei tab contestuali. La sola superficie foglia dello stack registra pointerdown in capture ed Escape con cleanup al detach (React 18/19); ogni popup corregge l'overflow dopo il commit DOM. La ref del contenitore ribbon osserva i tab visibili a ogni commit, preservando rilevazione dei nuovi tab, scelta manuale, precedenza dei trigger, esclusioni e fallback. Nessun cambio API o comportamento pubblico, dunque nessuna voce changelog. Zero `useEffect`/`useLayoutEffect` nei file assegnati, nessuna nuova eccezione. L'effect di `useRibbonWidth` in `app-helpers.ts` resta di competenza della traccia proprietaria (richiesta al supervisore).
+
+- Verifiche mirate: 5 file / 54 test passati (incluse tre nuove prove StrictMode). Suite completa: 179 file / 1359 test passati (prima 178 / 1356, +3); nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (172,08 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 544, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 322, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. Nuovo hook 39 righe.
+- STD-06 concluso per il perimetro designer3. Prossima sessione: STD-08 (una famiglia coerente di componenti; FC, context e rimozione prop drilling nei limiti del perimetro).

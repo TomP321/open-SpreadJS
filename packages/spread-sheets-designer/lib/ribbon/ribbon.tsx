@@ -15,7 +15,7 @@ export const Ribbon: FC = () => {
   const { token } = theme.useToken();
   const surface = useRibbonThemeStyle();
   const { panels, ribbonHeight } = currentRibbon(designer);
-  useContextualTabActivation(panels);
+  const activateContextualTab = useContextualTabActivation(panels);
   const active = panels.find(panel => panel.id === designer.activeTab) ?? panels[0];
   const toolbar = ribbonHeight < 115;
   // The fixed group layout is part of the ribbon container, not the theme of its controls.
@@ -34,7 +34,7 @@ export const Ribbon: FC = () => {
       ? <RibbonPanelContent panel={panel} toolbar={toolbar} /> : null,
   }));
   return (
-    <div className={`gc-designer-ribbon gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default${designer.collapsed ? ' gc-designer-ribbon-collapsed' : ''}${toolbar ? ' gc-designer-ribbon-toolbar' : ''}`}
+    <div ref={activateContextualTab} className={`gc-designer-ribbon gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default${designer.collapsed ? ' gc-designer-ribbon-collapsed' : ''}${toolbar ? ' gc-designer-ribbon-toolbar' : ''}`}
       data-ribbon-mode={toolbar ? 'Toolbar' : 'Classic'} data-active-tab={designer.activeTab}
       role="toolbar" style={{ ...surface, height, padding: `${token.paddingXXS}px ${token.paddingXS}px` }}>
       <Tabs className="gc-designer-ribbon-tabs" size="small" activeKey={active?.id}

@@ -4,7 +4,7 @@
  * galleries and the theme galleries. */
 import { Flex, Typography, theme } from "antd";
 import { RibbonPopupSurface } from "./shell/RibbonPopupSurface.tsx";
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React from "react";
 import { useDesigner, useDesignerVersion } from "../store.ts";
 import type { DesignerApi as Designer, RibbonMenuState } from "../designer-api.ts";
 import type {
@@ -36,7 +36,7 @@ import {
   nodeKey,
 } from "./controls.tsx";
 import { ComboMenu } from "./combo-controls/ComboMenu.tsx";
-import { dismissRibbonMenu } from "./menu-dismissal.ts";
+import { useRibbonPopupRef } from "./shell/useRibbonPopupRef.ts";
 import { TableGallery } from "./style-controls/TableGallery.tsx";
 import { CellStylesGallery } from "./style-controls/CellStylesGallery.tsx";
 import { PivotStyleGalleryMenu, ThemeGalleryMenu } from "./theme-galleries.tsx";
@@ -91,26 +91,6 @@ export function RibbonMenu(): React.ReactElement | null {
   const d = useDesigner();
   useDesignerVersion();
   const menu = d.openMenu;
-  useEffect(() => {
-    // Trial behaviour (TASK 60 item 1): ANY pointer press outside the open dropdown dismisses it —
-    // including presses on the sheet grid and on other ribbon controls. It must run in the capture
-    // phase of pointerdown: the grid cancels its pointerdown, which suppresses the compatibility
-    // mousedown, so a mousedown listener never sees clicks on the cells (see ribbon/menu-dismissal.ts).
-    const close = (event: PointerEvent): void =>
-      dismissRibbonMenu(d, menu, event.target as HTMLElement);
-    const key = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        d.openMenu = null;
-        d.invalidate();
-      }
-    };
-    document.addEventListener("pointerdown", close, true);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", close, true);
-      document.removeEventListener("keydown", key);
-    };
-  }, [d, menu]);
   if (!menu) return null;
   // TASK 156 (`.probe/t156/dbg-cf.mjs`): the trial keeps a group flyout open when a control
   // inside it opens its own popup — render the whole open chain, parent first.
@@ -119,29 +99,19 @@ export function RibbonMenu(): React.ReactElement | null {
   return (
     <>
       {stack.map((m) => (
-        <MenuPopup key={m.nonce} menu={m} />
+        <MenuPopup key={m.nonce} menu={m} isLeaf={m === menu} />
       ))}
     </>
   );
 }
 
 /** One ribbon dropdown popup (the leaf or one link of the open chain above). */
-function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
+function MenuPopup({ menu, isLeaf }: { menu: RibbonMenuState; isLeaf: boolean }): React.ReactElement {
   const d = useDesigner();
-  const hostRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const host = d.host.getBoundingClientRect();
-    const overflow = rect.right - (host.right - 6);
-    if (overflow > 0.5)
-      el.style.left = `${parseFloat(el.style.left) - overflow}px`;
-  }, [menu.command, menu.anchor.left, menu.anchor.top, d]);
+  const hostRef = useRibbonPopupRef(menu, isLeaf);
   const command = commandOf(d, menu.command);
   const node = findNode(d, menu.command);
   const hostRect = d.host.getBoundingClientRect();
-  const panelRect = hostRef.current?.getBoundingClientRect();
   let left = menu.anchor.left - hostRect.left;
   let top = menu.anchor.bottom - hostRect.top;
   if (menu.anchor.width === 0) {
@@ -254,9 +224,6 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
     menu.command === "insertShape" || menu.command === "shapeFormatInsertShapes"
       ? Math.min(610, formatTableMaxHeight)
       : undefined;
-  if (panelRect) {
-    /* element rendered; no-op keeps tests deterministic */
-  }
   const isColor = command?.type === "colorPicker";
   const isCombo =
     command?.type === "comboBox" || command?.type === "editableSelect";

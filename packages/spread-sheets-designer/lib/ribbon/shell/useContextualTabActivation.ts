@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useRef, type RefCallback } from 'react';
 import { useDesigner } from '../../store.ts';
 import { contextualTrigger } from '../../app-helpers.ts';
 import { contextualTabsWithoutActivation } from '../../contextual-ribbon.ts';
 import type { IRibbonPanel } from '../../types.ts';
 
-export function useContextualTabActivation(panels: IRibbonPanel[]): void {
+export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<HTMLDivElement> {
   const d = useDesigner();
   // Contextual tabs (Shape Format / Table Design / Chart Design / Sparkline /
   // PivotTable Analyze): the trial activates a tab that just appeared and keeps
@@ -15,7 +15,9 @@ export function useContextualTabActivation(panels: IRibbonPanel[]): void {
   // lands on Chart Design). The Sparkline tabs are the exception: the trial shows
   // them without leaving Home (`contextualTabsWithoutActivation`).
   const seenContextual = useRef<Set<string>>(new Set());
-  useEffect(() => {
+  // A new ref per commit observes the latest panels without mutating the Designer during render.
+  return (element) => {
+    if (!element) return;
     const contextual = panels.filter((p) => p.contextual);
     const visible = new Set(contextual.map((p) => p.id));
     const previous = seenContextual.current;
@@ -39,5 +41,5 @@ export function useContextualTabActivation(panels: IRibbonPanel[]): void {
       d.activeTab = picked ? picked.id : 'home';
       d.invalidate();
     }
-  });
+  };
 }
