@@ -14,7 +14,7 @@
  * `switchDataOrientation`, `displayBlanksAs`, `displayNaAsBlank`, `ignoreHidden`).
  */
 import React, { type FC } from 'react';
-import { Button, Input } from 'antd';
+import { Button, Flex, Input, Typography, theme } from 'antd';
 import { ChartDataList } from './ChartDataList.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 export { HiddenEmptyCellsBody } from './HiddenEmptyCellsBody.tsx';
@@ -66,6 +66,7 @@ interface SelectDataBodyProps {
 }
 
 export const SelectDataBody: FC<SelectDataBodyProps> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const series = data.series ?? [];
   const select = (index: number): void => update('selected', index);
   const move = (delta: number): void => {
@@ -131,60 +132,69 @@ export const SelectDataBody: FC<SelectDataBodyProps> = ({ designer, data, update
     update('range', `=${sheet.name()}!${A1(range.row, range.col)}:${A1(endRow, endCol)}`);
   };
   return (
-    <div className="sd-select-data">
-      <div className="sd-select-data-range">
-        <label htmlFor="sd-select-data-range-input">{T('chartDataRange', 'Chart data range:')}</label>
-        <Input size="small" id="sd-select-data-range-input" className="gc-template-input" value={data.range} onChange={(event) => update('range', event.target.value)} />
+    <Flex vertical gap="middle" className="sd-select-data" style={{ minWidth: 0 }}>
+      <Flex wrap align="center" gap="small" className="sd-select-data-range">
+        <label htmlFor="sd-select-data-range-input" style={{ color: token.colorText, overflowWrap: 'anywhere' }}>{T('chartDataRange', 'Chart data range:')}</label>
+        <Input size="small" id="sd-select-data-range-input" className="gc-template-input" style={{ flex: `1 1 ${token.controlHeight * 6}px`, minWidth: 0 }}
+          value={data.range} onChange={(event) => update('range', event.target.value)} />
         <RangePickerTrigger aria-label={T('chartDataRange', 'Chart data range:')} onClick={pickRange} />
-      </div>
-      <div className="sd-select-data-switch">
-        <span className="sd-switch-arrow sd-switch-arrow-left" aria-hidden="true" />
-        <Button size="small" className="sd-switch-row-column" onClick={switchOrientation}>
-          <svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="3" y="4" width="26" height="24" fill="none" stroke="#7f7f7f" strokeWidth="2" />
-            <path d="M3 12H29M3 20H29M11 4V28M21 4V28" stroke="#c8c8c8" strokeWidth="1.5" />
-            <rect x="11" y="12" width="10" height="8" fill="#5b9bd5" />
+      </Flex>
+      <Flex justify="center" className="sd-select-data-switch">
+        <Button size="small" className="sd-switch-row-column" onClick={switchOrientation} style={{ height: 'auto', whiteSpace: 'normal', maxWidth: '100%' }}>
+          <svg width="1em" height="1em" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="3" y="4" width="26" height="24" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M3 12H29M3 20H29M11 4V28M21 4V28" stroke="currentColor" strokeWidth="1.5" />
+            <rect x="11" y="12" width="10" height="8" fill={token.colorPrimary} />
           </svg>
           <span>{T('switchRowColumn', 'Switch Row/Column')}</span>
         </Button>
-        <span className="sd-switch-arrow sd-switch-arrow-right" aria-hidden="true" />
-      </div>
-      <div className="sd-select-data-panels">
-        <div className="sd-select-data-panel">
-          <div className="sd-select-data-panel-title">{T('legendEntries', 'Legend Entries (Series)')}</div>
-          <div className="sd-select-data-toolbar">
+      </Flex>
+      <Flex wrap gap="middle" className="sd-select-data-panels" style={{ minWidth: 0 }}>
+        <Flex vertical gap="small" className="sd-select-data-panel" style={{ flex: `1 1 ${token.controlHeight * 9}px`, minWidth: 0 }}>
+          <Typography.Text strong className="sd-select-data-panel-title">{T('legendEntries', 'Legend Entries (Series)')}</Typography.Text>
+          <Flex wrap gap="small" className="sd-select-data-toolbar">
             <Button size="small" onClick={() => editSeries(null)}><PlusIcon /> {T('add', 'Add')}</Button>
             <Button size="small" onClick={() => editSeries(Number(data.selected))}><EditIcon /> {T('editLabel', 'Edit')}</Button>
             <Button size="small" onClick={() => { const index = Number(data.selected ?? 0); if (index >= series.length) return; update('series', series.filter((_, i) => i !== index)); update('selected', Math.max(0, index - 1)); }}><RemoveIcon /> {T('remove', 'Remove')}</Button>
-            <Button size="small" className="sd-move" aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><span className="sd-caret sd-caret-up" /></Button>
-            <Button size="small" className="sd-move" aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><span className="sd-caret sd-caret-down" /></Button>
-          </div>
+            <Button size="small" className="sd-move" aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><CaretIcon up /></Button>
+            <Button size="small" className="sd-move" aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><CaretIcon up={false} /></Button>
+          </Flex>
           <ChartDataList label={T('legendEntries', 'Legend Entries (Series)')}
             items={series.map((item, index) => ({ key: `${item.name}-${index}`, text: seriesLabel(designer, item) }))}
             selected={Number(data.selected)} onSelect={select} />
-        </div>
-        <div className="sd-select-data-panel">
-          <div className="sd-select-data-panel-title">{T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}</div>
-          <div className="sd-select-data-toolbar">
+        </Flex>
+        <Flex vertical gap="small" className="sd-select-data-panel" style={{ flex: `1 1 ${token.controlHeight * 9}px`, minWidth: 0 }}>
+          <Typography.Text strong className="sd-select-data-panel-title">{T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}</Typography.Text>
+          <Flex wrap gap="small" className="sd-select-data-toolbar">
             <Button size="small" onClick={editCategories}><EditIcon /> {T('editLabel', 'Edit')}</Button>
-          </div>
+          </Flex>
           <ChartDataList label={T('categoryAxisLabels', 'Horizontal (Category) Axis Labels')}
             items={(data.categories ?? []).map((item, index) => ({ key: `${item}-${index}`, text: item }))} />
-        </div>
-      </div>
-      <Button size="small" className="sd-hidden-empty" onClick={hiddenAndEmpty}>{T('hiddenAndEmptyCells', 'Hidden and Empty Cells')}</Button>
-    </div>
+        </Flex>
+      </Flex>
+      <Flex wrap>
+        <Button size="small" className="sd-hidden-empty" onClick={hiddenAndEmpty}>{T('hiddenAndEmptyCells', 'Hidden and Empty Cells')}</Button>
+      </Flex>
+    </Flex>
   );
 };
 
 const PlusIcon = (): React.ReactElement => (
-  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="#5b9bd5" /><path d="M8 4.5V11.5M4.5 8H11.5" stroke="#5b9bd5" strokeWidth="1.6" /></svg>
+  <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" /><path d="M8 4.5V11.5M4.5 8H11.5" stroke="currentColor" strokeWidth="1.6" /></svg>
 );
 const EditIcon = (): React.ReactElement => (
-  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5L10 4.5L12.5 7L4.5 15H2Z" fill="#5b9bd5" /><path d="M11 3.5L13.5 6L14.5 5L12 2.5Z" fill="#2e6da4" /></svg>
+  <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5L10 4.5L12.5 7L4.5 15H2Z" fill="currentColor" /><path d="M11 3.5L13.5 6L14.5 5L12 2.5Z" fill="currentColor" /></svg>
 );
 const RemoveIcon = (): React.ReactElement => (
-  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#c00000" strokeWidth="1.8" /></svg>
+  <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="1.8" /></svg>
+);
+
+interface CaretIconProps { up: boolean }
+
+const CaretIcon: FC<CaretIconProps> = ({ up }) => (
+  <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+    <path d={up ? 'M3 11L8 5L13 11Z' : 'M3 5L8 11L13 5Z'} fill="currentColor" />
+  </svg>
 );
 
 /** `$B$2:$E$2` / `Sheet1!$B$2:$E$2` -> { row, col, rowCount, colCount, sheet } or null. */

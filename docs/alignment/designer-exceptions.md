@@ -117,3 +117,8 @@
   non dimensioni della UI React. Lo scroll orizzontale è considerato
   nell'hit-test; i colori scelti per l'evidenziazione dati sono valori del
   workbook e non si sostituiscono con token UI.
+
+- STD-05 (tranche 9), `lib/dialogs/SelectDataDialogs.tsx`: le icone SVG di
+  azioni e orientamento sono glifi disegnati, non controlli UI autonomi;
+  dimensione relativa al font e colori da currentColor/token.colorPrimary.
+  I pulsanti restano Ant Design. Le frecce decorative legacy sono rimosse.

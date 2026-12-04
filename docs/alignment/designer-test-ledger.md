@@ -457,3 +457,12 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   righello dopo scroll orizzontale. Nessuna asserzione o fixture
   preesistente modificata; la geometria effettiva in browser non è
   misurata in jsdom.
+
+### STD-05 — tranche 9 (Select Data Source)
+
+- Nuovo `test/chart-data-layout-theme.test.ts`: due prove DOM del cambio
+  tema su Select Data Source e Hidden and Empty Cell Settings. Verificano
+  dimensione base dei pannelli, colore del bordo/indicatore SVG derivati
+  dal tema, identità di editor e liste, selezione, focus e valori delle
+  opzioni radio/checkbox. Nessuna asserzione o fixture preesistente
+  modificata; geometria effettiva browser non misurata in jsdom.

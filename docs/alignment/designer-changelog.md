@@ -423,3 +423,11 @@
   `designer.showDialog(...)` seguono il tema e lo spazio disponibile. Nessuna
   migrazione API; l'anteprima canvas continua a supportare le selezioni e il
   righello di larghezza fissa.
+
+- **Changed (STD-05, tranche 9):** Select Data Source, Add/Edit Series,
+  Axis Labels e Hidden and Empty Cell Settings seguono il tema Ant Design
+  effettivo. Prima: `designer.showDialog('selectDataDialogTemplate', data, callback)`
+  con pannelli e sotto-dialoghi a dimensioni CSS fisse; dopo: la stessa
+  chiamata, con pannelli e liste dimensionati dai token del provider e
+  toolbar che vanno a capo. Nomi dei template, binding, firme, ordine delle
+  azioni e tastiera invariati; nessuna migrazione API.

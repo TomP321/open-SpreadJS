@@ -42,8 +42,9 @@ function navigate(event: KeyboardEvent<HTMLElement>): void {
 export const ChartDataList: FC<ChartDataListProps> = ({ label, items, selected, onSelect }) => {
   const { token } = theme.useToken();
   return (
-    <Flex vertical role="listbox" aria-label={label} onKeyDown={onSelect ? navigate : undefined}>
-      <Listy items={items} rowKey="key" height={182} virtual={false}
+    <Flex vertical role="listbox" aria-label={label} onKeyDown={onSelect ? navigate : undefined}
+      style={{ minWidth: 0, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius, overflow: 'hidden' }}>
+      <Listy items={items} rowKey="key" height={token.controlHeight * 6} virtual={false}
         styles={{ root: { background: token.colorBgContainer }, item: { padding: 0 } }}
         itemRender={(item, index) => (
           <Flex role={onSelect ? 'option' : undefined} aria-selected={onSelect ? index === selected : undefined}

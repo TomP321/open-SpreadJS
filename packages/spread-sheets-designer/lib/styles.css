@@ -3134,47 +3134,23 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-setting-group-wide { width: 100%; box-sizing: border-box; }
 .gc-setting-group-cols { display: flex; flex-wrap: wrap; align-items: flex-start; }
 
-/* TASK 116 --------------------------------------------------------------- */
-/* Select Data Source dialog (Chart Design ▸ Data). Geometry transcribed from the
- * trial's dialog box (706x448: full-width data-range row, centred Switch Row/Column
- * button with the two curved arrows, a 300px Legend Entries panel and a 320px
- * Horizontal (Category) Axis Labels panel, Hidden and Empty Cells under them). */
-.sd-select-data { display: flex; flex-direction: column; gap: 8px; min-width: 674px; padding: 4px 0 0; }
-.sd-select-data-range { display: flex; align-items: center; gap: 10px; }
-.sd-select-data-range > .gc-template-input { flex: 1 1 auto; min-width: 0; }
-.sd-select-data-range > label { font-size: 13px; white-space: nowrap; }
-.sd-select-data-switch { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; }
-.sd-switch-arrow { width: 62px; height: 34px; border: 1px solid #b6b6b6; border-bottom: 0; border-right: 0; }
-.sd-switch-arrow-left { border-radius: 0 0 0 14px; border-left: 0; }
-.sd-switch-arrow-right { border-radius: 0 0 14px 0; border-right: 0; }
-.sd-select-data-panels { display: flex; gap: 34px; }
-.sd-select-data-panel { display: flex; flex-direction: column; gap: 4px; }
-.sd-select-data-panel:first-child { width: 302px; }
-.sd-select-data-panel:last-child { width: 320px; }
-.sd-select-data-panel-title { font-size: 13px; }
-.sd-select-data-toolbar { display: flex; align-items: center; gap: 2px; height: 26px; }
-.sd-caret { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
-.sd-caret-up { border-bottom: 6px solid #808080; }
-.sd-caret-down { border-top: 6px solid #808080; }
-.sd-hidden-empty { align-self: flex-start; }
-.sd-hidden-empty-body { display: flex; flex-direction: column; gap: 10px; min-width: 240px; padding: 4px 2px; }
-.sd-hidden-empty-line { display: flex; gap: 14px; align-items: flex-start; }
-.sd-hidden-empty-caption { font-size: 12px; white-space: nowrap; }
-.sd-hidden-empty-radios { display: flex; flex-direction: column; gap: 6px; }
-.gc-designer-dialog[data-template="selectDataDialogTemplate"] { width: 706px; height: 448px; min-height: 448px; margin-top: 136px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"],
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] { width: 213px; height: 181px; min-height: 181px; }
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] { width: 213px; height: 148px; min-height: 148px; }
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] { width: 330px; height: 208px; min-height: 208px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.sd-series-field { width: 159px; }
+/* Chart data dialogs: sizes follow consumer controls, panels and fields reflow. */
+.gc-dialog-template-body[data-template="selectDataDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 22); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"], [data-template="hiddenEmptyCellsDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 12); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="selectDataDialogTemplate"], [data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"], [data-template="hiddenEmptyCellsDialogTemplate"]) > .gc-dialog-content {
+  margin: 0; padding: var(--sjs-dialog-padding);
+}
+.gc-dialog-template-body:is([data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"]) .gc-template-column,
+.gc-dialog-template-body[data-template="chartCategoryLabelsDialogTemplate"] .gc-template-row {
+  flex: 1 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap;
+}
+.sd-series-field { width: 100%; min-width: 0; }
+.sd-select-data-toolbar > button, .sd-hidden-empty { white-space: normal; height: auto; max-width: 100%; }
+.sd-select-data-panel-title, .sd-hidden-empty-caption { overflow-wrap: anywhere; }
 
 /* TASK 121: keyboard-only operation on Windows — focus rings for every dialog control,
    the context-menu keyboard highlight and the combo-box popup highlight.
