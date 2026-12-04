@@ -145,6 +145,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con workbook/worksheet o threaded-comments. Restano tre file da trattare (workbook.ts, worksheet.ts, threaded-comments.ts). Nessuna nuova richiesta al supervisore.
 
+- [x] 10 – workbook: `workbook.ts` (1.654 righe). Separare gestione tab/fogli, calcolo e riferimenti, temi, hit-test e serializzazione/importazione; mantenere la classe pubblica, i membri, il punto di import, gli await originali e i cicli interi. Baseline: tranche 9 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255). Nessuna modifica a test/API.
+
+  - Esito: `workbook.ts` da 1.654 a 837 righe; 27 moduli interni estratti (28 sorgenti toccati), 1.967 righe finali. Separati gestione e ordine dei fogli, attivazione, tab, registrazione di SparklineEx e nomi, caricamento dei riferimenti esterni, hit-test, temi, paginazione e teardown; per SSJSON, base/opzioni, fogli normali e TableSheet, data manager, feature, cache e finalizzazione, reset, impostazioni dei fogli, ripristino dei filtri/ordinamenti, pivot, feature e metadati. Tutti i moduli estratti ≤86 righe. L'eccezione residua per la classe Workbook è motivata nel registro dedicato.
+  - Evidenza AST rispetto a HEAD iniziale: stessi due export (`SheetTab`, `Workbook`), firme, dichiarazioni dei campi e ordine di tutti i 158 membri identici. L'adattatore interno opera sul ricevitore originale, senza nuove proprietà o copie dello stato. I passaggi di serializzazione conservano l'ordine, il set dei record già serializzati e i cicli interi; `fromJSON` conserva l'await di fetch e il try/finally con resume e notifica, con estrazioni esclusivamente sincrone. Nessuna nuova allocazione o indirezione per cella, nessun cambio a barrel pubblico, test, configurazioni o altri pacchetti. Nessun cambio percepibile dal consumer, quindi nessuna voce di changelog.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con `worksheet.ts` ed eventualmente `threaded-comments.ts` (2.125 righe complessive, due file ancora da trattare). Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -185,7 +200,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `touch.ts` | 13 | diviso |
 | `touch/strip.ts` | 132 | eccezione motivata |
 | `transactions.ts` | 31 | diviso |
-| `workbook.ts` | 1654 | da fare |
+| `workbook.ts` | 837 | eccezione motivata |
 | `worksheet.ts` | 1467 | da fare |
 
 ## Richieste al supervisore
