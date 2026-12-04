@@ -144,6 +144,21 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 57 file >100 righe complessivi, 55 da fare e 2 eccezioni motivate. Prossima sessione ancora STD-07.
 
+- [x] Tranche 10 — vista e configurazione Gantt: `gantt/appearance.ts` (234), `mapping.ts` (109), `view/arrows.ts` (226), `view/chart.ts` (617), `view/tiers.ts` (199), `work-time.ts` (130): 1.515 righe iniziali. Separare modelli di aspetto, conversioni date, intervalli lavorativi, formattazione/tick delle scale, geometria, connettori, taskbar, progress line e passaggi di disegno del grafico. Conservare entry point, firme, identità delle classi, ordine delle operazioni canvas e semantica delle date. Baseline tranche 9: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 6 entry point conservati e 28 moduli interni estratti (34 file sorgente, 1.636 righe finali, massimo 97 righe). Separati i tipi e le classi di aspetto, scala temporale e regole taskbar; conversioni date del mapping e intervalli lavorativi; calendario, parole chiave, etichette e tick delle scale; geometria dei connettori, routing e paint; geometria del grafico, date delle taskbar, sfondo, gridline, header, progress line e punti, taskbar e ordine di disegno delle righe.
+  - Verifica AST: 57 nomi esportati invariati nei sei entry point (14 + 2 + 5 + 7 + 20 + 9); 113 dichiarazioni/istruzioni top-level su 115 identiche al netto del modificatore export. Gli 11 membri di GanttMapping restano sulla stessa classe, 9 identici e 2 con corpi trasferiti integri agli helper date. In drawGanttChart estratti i quattro passaggi di sfondo, gridline, righe e header con ordine delle operazioni preservato (FS/SS/FF sotto le taskbar, SF sopra); nessuna allocazione aggiuntiva per cella. Identità delle classi e chiamate instanceProperties conservate. Nessuna modifica a barrel pubblico, test (neppure gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/gantt-calendar.test.ts test/gantt-mapping.test.ts test/gantt-style-rule.test.ts test/gantt-tiers.test.ts test/gantt-work-time.test.ts test/t80-gantt-arrows.test.ts test/task102-gantt-model.test.ts test/task102-gantt-view.test.ts`: exit 0; 11 file / 229 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 51 file >100 righe complessivi, 49 da fare e 2 eccezioni motivate. Restano in Gantt `project.ts` e `sheet/index.ts`, prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -229,14 +244,14 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/threaded-comment-panel.ts` | 735 | da fare |
 | `features/used-range.ts` | 101 | da fare |
 | `features/workbook-managers.ts` | 318 | da fare |
-| `gantt/appearance.ts` | 234 | da fare |
-| `gantt/mapping.ts` | 109 | da fare |
+| `gantt/appearance.ts` | 234 → 6 | diviso |
+| `gantt/mapping.ts` | 109 → 81 | diviso |
 | `gantt/project.ts` | 804 | da fare |
 | `gantt/sheet/index.ts` | 919 | da fare |
-| `gantt/view/arrows.ts` | 226 | da fare |
-| `gantt/view/chart.ts` | 617 | da fare |
-| `gantt/view/tiers.ts` | 199 | da fare |
-| `gantt/work-time.ts` | 130 | da fare |
+| `gantt/view/arrows.ts` | 226 → 81 | diviso |
+| `gantt/view/chart.ts` | 617 → 75 | diviso |
+| `gantt/view/tiers.ts` | 199 → 13 | diviso |
+| `gantt/work-time.ts` | 130 → 80 | diviso |
 | `pdf/export.ts` | 209 → 65 | diviso |
 | `pdf/fonts-manager.ts` | 319 → 79 | diviso |
 | `pdf/pdf-context.ts` | 690 → 32 | diviso |
