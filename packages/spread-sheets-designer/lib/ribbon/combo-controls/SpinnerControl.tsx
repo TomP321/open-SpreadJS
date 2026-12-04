@@ -1,0 +1,55 @@
+import { Button, Input, Flex, Space, Tooltip, theme } from 'antd';
+import { useState, type FC } from 'react';
+import { useDesigner } from '../../store.ts';
+import type { CommandState } from '../../types.ts';
+
+export interface SpinnerControlProps {
+  name: string;
+  state: CommandState;
+  title: string;
+}
+
+export const SpinnerControl: FC<SpinnerControlProps> = ({ name, state, title }) => {
+  const designer = useDesigner();
+  const { token } = theme.useToken();
+  const display = `${state.value ?? 100}${name === 'fitPageScale' ? '%' : ''}`;
+  const [draft, setDraft] = useState({ source: display, text: display });
+  // Keep arbitrary incoming workbook text (including invalid scale payloads) visible.
+  if (draft.source !== display) setDraft({ source: display, text: display });
+  const value = draft.source === display ? draft.text : display;
+  const disabled = state.enabled === false || state.uiDisabled === true;
+  const handleCommit = (next = value): void => {
+    if (disabled) return;
+    const parsed = Number.parseFloat(next);
+    if (Number.isFinite(parsed)) {
+      designer.executeCommand(name, name, Math.max(10, Math.min(400, parsed)));
+    } else {
+      setDraft({ source: display, text: display });
+    }
+  };
+  return (
+    <Tooltip title={title} placement="bottom" zIndex={10001}>
+      <Space.Compact size="small" data-command={`ribbon.${name}`}
+        style={{ width: token.controlHeight * 3, flexShrink: 0 }}>
+        <Input size="small" aria-label={title} role="spinbutton" aria-valuemin={10} aria-valuemax={400}
+          aria-valuenow={Number.isFinite(Number.parseFloat(value)) ? Number.parseFloat(value) : undefined}
+          value={value} disabled={disabled}
+          onChange={(event) => setDraft({ source: display, text: event.target.value })}
+          onPressEnter={() => handleCommit()} onBlur={() => handleCommit()}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            handleCommit(String(Number.parseFloat(value) + (event.key === 'ArrowUp' ? 1 : -1)));
+          }} />
+        <Flex vertical>
+          <Button size="small" aria-label={`Increase ${title}`} disabled={disabled}
+            style={{ height: token.controlHeightSM / 2, paddingInline: token.paddingXXS }}
+            onClick={() => handleCommit(String(Number.parseFloat(value) + 1))}>▴</Button>
+          <Button size="small" aria-label={`Decrease ${title}`} disabled={disabled}
+            style={{ height: token.controlHeightSM / 2, paddingInline: token.paddingXXS }}
+            onClick={() => handleCommit(String(Number.parseFloat(value) - 1))}>▾</Button>
+        </Flex>
+      </Space.Compact>
+    </Tooltip>
+  );
+};

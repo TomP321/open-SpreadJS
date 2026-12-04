@@ -1,6 +1,6 @@
 /**
  * TASK 124: the trial's remaining built-ins — report/table helpers, the REGEX family,
- * DBCS, DATEPART, PERCENTOF and small SpreadJS-specific utilities. Every error code
+ * DBCS, DATEPART, PERCENTOF and small reference-specific utilities. Every error code
  * and coercion rule below was measured black-box on the official 19.2.5 trial
  * (setFormula + getValue battery, .probe/t124).
  */

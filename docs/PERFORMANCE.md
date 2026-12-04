@@ -3,7 +3,7 @@
 Measured 2026-11-18 on this development machine (Linux, headless Chromium via Playwright;
 Node build; single task at a time — the paired Designer suite was not running during these
 measurements). Our numbers are the production `dist` builds from `pnpm -r build`. The
-comparison side is the official SpreadJS 19.2.5 **trial** package, loaded as an opaque
+comparison side is reference trial version 19.2.5, loaded as an opaque
 black-box bundle (never inspected).
 
 ## Runtime benchmark (ours vs the official trial)
@@ -209,7 +209,7 @@ released on `clear()`).
 ### What was slower and what was fixed (top self-time from the CPU profiles)
 
 Clean-room note: only OUR build was ever profiled (`Profiler.setSamplingInterval 150`
-over our `dist/gc.spread.sheets.esm.js`); the trial was measured end-to-end only.
+over our `dist/<file-prefix>.sheets.esm.js`); the trial was measured end-to-end only.
 
 1. **Full recalc of the 50k mixed-formula sheet: was 3.0-3.1 s vs the trial's
    1.81-1.89 s (the one losing row).** Profile of the recalc window (top self):
@@ -303,12 +303,12 @@ opened — only their byte sizes. The official trial bundles additionally carry
 licence/watermark code; the official CSS files embed raster sprite images, which our
 vector-drawn UI does not need.
 
-| File | @opensheets (bytes / gzip) | @mescius trial (bytes / gzip) |
+| File | @opensheets (bytes / gzip) | reference trial (bytes / gzip) |
 | --- | ---: | ---: |
 | Core all-in browser bundle (`*.all.min.js`) | 2,281,282 / 558,512 | 6,184,504 / 1,856,832 |
 | Core ESM build (`*.esm.js`, unminified) | 3,915,608 / 740,862 | n/a (per-module files) |
-| Core sheet stylesheet (`gc.spread.sheets.css`) | 40,817 / 7,044 | 622,464 / 143,716 |
-| Core theme stylesheet (`gc.spread.sheets.excel2013white.css`) | 87 / 137 | 488,227 / 121,862 |
+| Core sheet stylesheet (`<file-prefix>.sheets.css`) | 40,817 / 7,044 | 622,464 / 143,716 |
+| Core theme stylesheet (`<file-prefix>.sheets.excel2013white.css`) | 87 / 137 | 488,227 / 121,862 |
 | Designer bundle (`*.designer.all.min.js`) | 3,326,398 / 818,583 | 6,797,942 / 1,958,703 |
 | Designer ESM build (unminified) | 2,298,857 / 406,090 | n/a |
 | Designer stylesheet (`*.designer.min.css`) | 227,335 / 39,152 | 2,130,200 / 407,369 |
@@ -319,7 +319,7 @@ vector-drawn UI does not need.
 
 Theme CSS file count: 7 per side with the same file names; designer stylesheet count: 3
 per side (base + light + dark, same names). Our theme entries are 87-byte
-`@import "./gc.spread.sheets.css"` stubs (v0.1 ships one authored theme; the official
+`@import "./<file-prefix>.sheets.css"` stubs (v0.1 ships one authored theme; the official
 themes each inline the whole base sheet plus theme-specific rules and embedded raster
 sprite sheets, which our vector-drawn UI does not use).
 

@@ -73,7 +73,7 @@ export const MessageBoxHost: FC<MessageBoxHostProps> = ({ designer }) => {
       onCancel={handleCancel}
       // Above the legacy backstage and dialog stack until their migration.
       zIndex={11000}
-      footer={<Flex ref={bindFooter} justify="end" gap="small">
+      footer={<Flex ref={bindFooter} justify="end" gap="small" wrap>
         {getButtons(box.buttons).map((button, index) => (
           <Button key={button.result} type={index === 0 ? 'primary' : 'default'} autoFocus={index === 0}
             onClick={() => designer.closeMessageBox(button.result)}>

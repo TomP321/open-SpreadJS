@@ -330,29 +330,31 @@ describe('formula bar: fx button and name box dropdown', () => {
       _formulaInsertion: null,
     };
     host = document.createElement('div');
+    document.body.append(host);
     root = createRoot(host);
     act(() => root.render(React.createElement(DesignerContext.Provider, { value: designer }, React.createElement(FormulaBar))));
   });
 
   afterEach(() => {
     act(() => root.unmount());
+    host.remove();
     workbook.destroy?.();
   });
 
   it('the fx button opens the Insert Function dialog', () => {
-    act(() => host.querySelector<HTMLButtonElement>('button.fx')!.click());
+    act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Insert Function"]')!.click());
     expect(designer.insertFunctionCalls).toBe(1);
   });
 
-  it('the name box dropdown lists the defined names and selecting one ranges + names the box', () => {
+  it('the name box dropdown lists the defined names and selecting one ranges + names the box', async () => {
     const sheet = workbook.getActiveSheet();
     sheet.setSelection(1, 1, 1, 1);
     workbook.addCustomName('Sales', "='Sheet1'!$B$2:$B$5", 0, 0);
     sheet.addCustomName('NorthCell', "='Sheet1'!$B$2", 0, 0);
     act(() => designer.invalidate());
-    expect(host.querySelector('.gc-name-box-dropdown')).toBeNull();
-    act(() => host.querySelector<HTMLElement>('.gc-designer-namebox-arrow')!.click());
-    const items = [...host.querySelectorAll('.gc-name-box-dropdown-item')];
+    expect(document.querySelector('[role="listbox"][aria-label="Name Box Dropdown"]')).toBeNull();
+    await act(async () => { host.querySelector<HTMLElement>('button[aria-label="Name Box Dropdown"]')!.click(); });
+    const items = [...document.querySelectorAll('[role="listbox"][aria-label="Name Box Dropdown"] [role="option"]')];
     expect(items.map((item) => item.textContent)).toEqual(['NorthCell', 'Sales']);
     act(() => (items[1] as HTMLElement).click());
     expect(sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 1, 4, 1]]);

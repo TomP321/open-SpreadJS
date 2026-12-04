@@ -89,7 +89,7 @@ export function formatAxisNumber(value: number): string {
 
 /** Format a data-label / axis value with the number format code of the axis or label.
  * TASK 116 (measured on the trial through `axes().primaryValue.numberFormat()` and the Designer's
- * chart dialogs): the code is a SpreadJS format code, so it runs through the same formatter the
+ * chart dialogs): the code is a reference-compatible format code, so it runs through the same formatter the
  * cells use — separators follow the culture, `[$€-410]` tags, percent scaling and the
  * culture-shaped codes an Italian user types (`#.##0,00`) all behave like everywhere else. */
 export function formatValue(value: number, format?: string): string {

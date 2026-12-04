@@ -1,66 +1,126 @@
 # @opensheets/spread-sheets-ganttsheet
 
-Gantt sheet add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-ganttsheet` (script file
-`gc.spread.sheets.ganttsheet.min.js`).
+Gantt sheet add-in for OpenSheets. It provides the package entry for project
+planning applications that load the Gantt add-in separately. The actual Gantt
+sheet, scheduling model and canvas rendering belong to the spreadsheet core.
+Loading this add-in checks the core host without activating or replacing
+features, and repeated loads leave the namespace unchanged.
 
-OpenSheets' core implements the Gantt sheet type (`GC.Spread.Sheets.GanttSheet`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`GC.Spread.Sheets.GanttSheet` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installation
 
-## Install (drop-in recipe, every add-in)
+Install the add-in alongside its peer for the reference `spread-sheets` package using npm aliases
+for OpenSheets:
 
-An application that used the official add-ins switches all of them at once:
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
-  }
-}
+```sh
+npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-ganttsheet package name>@npm:@opensheets/spread-sheets-ganttsheet@^0.1.0"
 ```
 
-## Use
+The package has no named or default exports. Import it for its side effect;
+access the Gantt API through `GC.Spread.Sheets` in the core.
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+## Example (TypeScript)
+
+Create a Gantt tab and bind a fetched data view containing task names and
+durations. The example uses a workbook without a DOM host; to display the
+chart, construct the workbook with a host element instead and keep it alive
+until the application no longer needs it.
 
 ```ts
-import * as GC from '@mescius/spread-sheets';
-import '@mescius/spread-sheets-ganttsheet';
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-ganttsheet';
 
-const gantt = workbook.addSheet(1, new GC.Spread.Sheets.GanttSheet.GanttSheet(), {});
+const { Workbook, SheetType, GanttSheet } = GC.Spread.Sheets;
+
+async function createPlan() {
+  const workbook = new Workbook(undefined, { sheetCount: 0 });
+  try {
+    const table = workbook.dataManager().addTable('plan', {
+      data: [
+        { name: 'Design', duration: '2d' },
+        { name: 'Build', duration: '1w' },
+      ],
+      schema: { columns: {
+        name: { dataType: 'string' },
+        duration: { dataType: 'string' },
+      } },
+    });
+    const view = table.addView('tasks', ['name', 'duration']);
+    await view.fetch();
+
+    const sheet: unknown = workbook.addSheetTab(0, 'Plan', SheetType.ganttSheet);
+    if (!(sheet instanceof GanttSheet.GanttSheet)) {
+      throw new Error('Expected a Gantt sheet');
+    }
+    sheet.bindGanttView(view);
+    console.log(sheet.project.count); // 3: project summary + two tasks
+    console.log(sheet.getTaskByRow(1).name); // Design
+  } finally {
+    workbook.destroy();
+  }
+}
+
+await createPlan();
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+An unbound Gantt sheet can schedule tasks through its project model but has no
+task grid rows or columns. Bind a data view before expecting the grid to show
+your plan. Binding or refreshing the view rebuilds the project's task list.
+
+## Main API
+
+These are core APIs, not exports of the add-in.
+
+| API | Purpose |
+| --- | --- |
+| `workbook.addSheetTab(index, name, SheetType.ganttSheet)` | Add a Gantt tab at the specified zero-based tab index. |
+| `GanttSheet.GanttSheet` | Gantt sheet constructor in `GC.Spread.Sheets.GanttSheet`. |
+| `sheet.bindGanttView(view, options?)` | Populate the project from the view; options include the default scheduling mode and whether to show the Gantt column. |
+| `sheet.project` | Project model with tasks, dependencies, calendar and timescale. |
+| `project.addTasks(data)` | Append tasks to the scheduling model. |
+| `project.suspendSchedule()` / `project.resumeSchedule()` | Batch scheduling changes and run the scheduling pass when resumed. |
+| `sheet.getTaskByRow(rowIndex)` | Look up a task by zero-based row in the project's current display order; row 0 is the project summary. |
+
+Gantt-specific types and model APIs are provided by
+`GC.Spread.Sheets.GanttSheet`, including `Project`, `Task` and `Calendar`.
+Durations such as `2d` and `1w` are interpreted through the project mapping and
+calendar settings.
+
+## Migration from earlier imports
+
+The side-effect import is unchanged. Replace the former default import of
+the spreadsheet core with a namespace or named import:
+
+```ts
+// Before
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-ganttsheet';
+
+// After
+import * as GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-ganttsheet';
+```
+
+## Package layout
+
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
+| Path | Format |
+| --- | --- |
+| `dist/<file-prefix>.sheets.ganttsheet.esm.js` | ESM side-effect entry |
+| `dist/<file-prefix>.sheets.ganttsheet.cjs` | CommonJS entry |
+| `dist/<file-prefix>.sheets.ganttsheet.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/<file-prefix>.sheets.ganttsheet.d.ts` / `.d.cts` | Side-effect type declarations |
+
+For browser script tags, load the OpenSheets core first:
 
 ```html
-<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@mescius/spread-sheets-ganttsheet/dist/gc.spread.sheets.ganttsheet.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-ganttsheet/dist/<file-prefix>.sheets.ganttsheet.min.js"></script>
 ```
 
-## Files
+Without a core global the browser entry throws a load-order error; a supplied
+namespace without a workbook constructor emits a diagnostic warning.
 
-- `dist/gc.spread.sheets.ganttsheet.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.sheets.ganttsheet.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.sheets.ganttsheet.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.sheets.ganttsheet.d.ts` / `.d.cts` — side-effect typings (no extra public API).
-
-## License
-
-MIT
+Licence: MIT (see `LICENSE.md`).

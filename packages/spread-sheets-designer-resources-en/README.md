@@ -10,5 +10,5 @@ import '@opensheets/spread-sheets-designer-resources-en';
 ```
 
 Drop-in alias:
-`{ "@mescius/spread-sheets-designer-resources-en": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0" }`.
+`{ "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0" }`. Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 Licence: MIT (see `LICENSE.md`).

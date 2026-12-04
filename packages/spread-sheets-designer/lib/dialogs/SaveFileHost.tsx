@@ -64,7 +64,7 @@ export const SaveFileHost: FC<SaveFileHostProps> = ({ designer }) => {
       onCancel={handleCancel}
       // Keep above the existing backstage layer (9000) until it too uses antd.
       zIndex={11000}
-      footer={<Flex ref={bindFocus} justify="end" gap="small">
+      footer={<Flex ref={bindFocus} justify="end" gap="small" wrap>
         <Button type="primary" autoFocus onClick={handleConfirm}>{text('ok', 'OK')}</Button>
         <Button onClick={handleCancel}>{text('cancel', 'Cancel')}</Button>
       </Flex>}

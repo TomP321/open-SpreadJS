@@ -16,6 +16,7 @@ export interface DialogButtonContext {
   update: (path: string | undefined, value: unknown) => void;
   rerender: () => void;
 }
+// DialogHost supplies the full context even though the public button callback accepts unknown.
 export const buttonCtx = (context: unknown): DialogButtonContext => context as DialogButtonContext;
 export const text = (value: string, className?: string): IComponentRenderType => ({ type: 'TextBlock', text: value, className });
 export const editor = (bindingPath: string, className?: string): IComponentRenderType => ({ type: 'TextEditor', bindingPath, className });

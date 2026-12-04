@@ -9,6 +9,7 @@
  * geometry itself is covered by that battery.
  */
 import React, { act } from 'react';
+import { ConfigProvider, theme } from 'antd';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
@@ -18,9 +19,9 @@ import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { RemoveDuplicatesBody, SortDialogBody } from '../lib/dialogs/DataDialogs.tsx';
-import { SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
+import { GoToSpecialBody, SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
 import { CustomRadio } from '../lib/dialogs/custom-widgets.tsx';
-import { FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
+import { FindOptions, FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -172,23 +173,43 @@ describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
   });
 });
 
-describe('dialog frame: header, close, content, tabs paint the trial chrome', () => {
-  it('the header element itself carries the 14.5px/500 title font (trial computed style)', () => {
-    const rule = ruleFor('.gc-designer-dialog:not(.gc-dialog-sheet) .gc-dialog-header');
-    expect(rule).toContain('font-size: 14.5px');
-    expect(rule).toContain('font-weight: 500');
+describe('dialog frame: title, close, content and tabs', () => {
+  it('exposes the dialog title as its accessible name', () => {
+    mount(fakeDesigner({ title: 'Named dialog', content: [] }));
+    const dialog = host.querySelector('[role="dialog"]')!;
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Named dialog');
   });
-  it('content and tabs paint the dialog surface (trial #fff / #292929), not transparent', () => {
-    expect(ruleFor('.gc-dialog-content')).toContain('background: var(--sjs-color-background)');
-    expect(ruleFor('.gc-designer-dialog .gc-dialog-tab')).toContain('background: var(--sjs-color-background)');
+  it('switches a named tab and its bound panel content', () => {
+    const designer = fakeDesigner({ title: 'Tabs', content: [{
+      type: 'TabControl', items: [
+        { key: 'first', text: 'First', children: [{ type: 'TextEditor', bindingPath: 'first', placeholder: 'First value' }] },
+        { key: 'second', text: 'Second', children: [{ type: 'TextEditor', bindingPath: 'second', placeholder: 'Second value' }] },
+      ],
+    }] }, { activeTab: 'first', first: 'one', second: 'two' });
+    mount(designer);
+    expect(host.querySelector<HTMLInputElement>('[role="tabpanel"] input[aria-label="First value"]')?.value).toBe('one');
+    const second = Array.from(host.querySelectorAll<HTMLElement>('[role="tab"]')).find(tab => tab.textContent === 'Second')!;
+    act(() => second.click());
+    expect(designer.dialog.data.activeTab).toBe('second');
+    expect(host.querySelector<HTMLInputElement>('[role="tabpanel"] input[aria-label="Second value"]')?.value).toBe('two');
   });
-  it('the close button keeps the default button font-size (the X is a 20px SVG), surface background, #000 colour', () => {
-    expect(one).toMatch(/\.gc-dialog-close \{ position: absolute;[^}]*background: var\(--sjs-color-background\); cursor: pointer; color: #000; \}/);
-    expect(one).not.toMatch(/\.gc-dialog-close \{[^}]*font-size: 20px/);
+  it('exposes an enabled close button and cancels the dialog', () => {
+    const designer = fakeDesigner({ title: 'Close', content: [] });
+    mount(designer);
+    const close = host.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    expect(close.disabled).toBe(false);
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
-  it('dark theme: the close BUTTON computes #000 and the SVG gets an explicit #d6d6d6 stroke (trial dark X stays light)', () => {
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-dialog-close { color: #000; }');
-    expect(one).toMatch(/\.gc-designer-container\[data-theme="dark"\] \.gc-designer-dialog \.gc-dialog-close svg path[^{]*\{ stroke: #d6d6d6; \}/);
+  it('closes through its named action in a dark ConfigProvider', () => {
+    const designer = fakeDesigner({ title: 'Dark', content: [] });
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(ConfigProvider, { theme: { algorithm: theme.darkAlgorithm } },
+      React.createElement(DialogHost, { designer }))));
+    const close = host.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    act(() => close.click());
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', false);
   });
   it('footer buttons honour named actions and distinguish visual from actual disabling', () => {
     const back = vi.fn(() => false);
@@ -218,11 +239,8 @@ describe('dialog frame: header, close, content, tabs paint the trial chrome', ()
   });
 });
 
-describe('visual states: cursors and check-box colours (measured with real mouse moves)', () => {
-  it('combo field cursor is auto, the 19px dropdown button is pointer and the range picker captures the selection', () => {
-    expect(ruleFor('.gc-custom-select-field')).toContain('cursor: auto');
-    expect(ruleFor('.gc-custom-select-arrow')).toContain('width: 19px');
-    expect(ruleFor('.gc-custom-select-arrow')).toContain('cursor: pointer');
+describe('range picker and checkbox behaviour', () => {
+  it('the range picker captures the selection', () => {
     const designer = fakeDesigner({ title: 'Range', content: [
       { type: 'TextEditor', bindingPath: 'range', placeholder: 'Range' },
       { type: 'RangePickButton', bindingPath: 'range', placeholder: 'Pick range' },
@@ -248,36 +266,40 @@ describe('visual states: cursors and check-box colours (measured with real mouse
     expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('t148Dialog', true);
     expect(getSelections).toHaveBeenCalledOnce();
   });
-  it('the 16x19 check-box box is NOT pointer-cursor and keeps the #242424 foreground colour', () => {
-    expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
-    expect(one).toContain('.gc-custom-checkbox .gc-custom-checkbox-box, .gc-custom-checkbox.checked .gc-custom-checkbox-box { color: var(--sjs-color-foreground); }');
-    // the trial's own rows compute `default` where the widget is a plain row (Go To Special) — ours matches per template:
-    expect(one).toContain('.gc-goto-check { cursor: default; }');
+  it('disabled checkbox filters retain accessible names', () => {
+    // Go To Special now uses native Ant Design checkboxes; disabled filters keep their accessible names.
+    const designer = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'notes' });
+    mount(designer);
+    const filters = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(filters.map((filter) => filter.getAttribute('aria-label'))).toEqual(['Numbers', 'Text', 'Logicals', 'Errors']);
+    expect(filters.every((filter) => filter.disabled)).toBe(true);
   });
 });
 
-describe('dialog toolbar buttons: transparent, trial metrics, focus on open', () => {
-  it('CSS: no background/padding of its own, svg margin 5 + caption padding 3, 5px row gap, measured widths', () => {
-    const r = ruleFor('.gc-designer-dialog .gc-image-button');
-    expect(r).toContain('background: var(--sjs-color-background)');
-    expect(one).toContain('.gc-designer-dialog .gc-image-button:focus, .gc-designer-dialog .gc-image-button:focus-visible { outline: none; }');
-    expect(one).toContain('.gc-name-toolbar > button, .gc-name-toolbar > [role=button] { background: transparent; }');
-    expect(r).toContain('border-color: var(--sjs-color-stroke)');
-    expect(r).toContain('padding: 0');
-    expect(one).toContain('.gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }');
-    expect(one).toContain('.gc-designer-dialog .gc-image-button > span { padding: 3px; }');
-    expect(one).toContain('.gc-custom-sort-toolbar { gap: 5px; }');
-    for (const w of ['87.4px', '100.7px', '94px', '102px', '97px', '122px']) expect(one).toContain(`min-width: ${w}`);
+describe('dialog toolbar buttons: named actions and focus on open', () => {
+  it('Sort Add Level action adds a level to the binding', () => {
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    const designer = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
+    const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const update = vi.fn();
+    const root = createRoot(host);
+    roots.push(root);
+    // Minimal workbook double, as in the adjacent Sort toolbar test.
+    act(() => root.render(React.createElement(SortDialogBody, { designer: designer as never, data, update })));
+    const add = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.getAttribute('aria-label') === 'Add Level' || button.textContent === 'Add Level')!;
+    act(() => add.click());
+    expect(update).toHaveBeenCalledWith('levels', expect.arrayContaining([data.levels[0], expect.any(Object)]));
   });
-  it('Sort toolbar buttons are div[role=button][tabindex=-1] like the trial (never Tab stops, focus() on open yes)', () => {
+  it('Sort toolbar buttons have accessible names and are never Tab stops', () => {
     const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
     const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
     const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
-    const html = renderToStaticMarkup(React.createElement(SortDialogBody, { designer, data, update: () => undefined } as any));
-    expect(html).toContain('Add Level');
-    expect(html).toContain('Options...');
-    const tiCount = [...html.matchAll(/gc-image-button[^>]*tabindex="-1"/g)].length + [...html.matchAll(/tabindex="-1"[^>]*gc-image-button/g)].length;
-    expect(tiCount).toBeGreaterThanOrEqual(6);
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SortDialogBody, { designer, data, update: () => undefined })));
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.gc-custom-sort-toolbar button'));
+    expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual(['Add Level', 'Delete Level', 'Copy Level', 'Move Up', 'Move Down', 'Options...']);
+    expect(buttons.every((button) => button.tabIndex === -1)).toBe(true);
   });
   it('opening the Sort dialog focuses "Add Level" (trial firstActive), not the header check box', () => {
     const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
@@ -287,12 +309,17 @@ describe('dialog toolbar buttons: transparent, trial metrics, focus on open', ()
     (designer as any).gc = {};
     mount(designer);
     const active = document.activeElement as HTMLElement;
-    expect(active.classList.contains('gc-image-button')).toBe(true);
+    expect(active.tagName).toBe('BUTTON');
     expect(active.textContent).toContain('Add Level');
   });
-  it('Sort combos: the CustomSelect field stretches to its fixed wrapper (trial 180/210/207px) in the 281/231/231 grid', () => {
-    expect(one).toContain('.gc-custom-sort-row { grid-template-columns: 281px 231px 231px; }');
-    expect(one).toContain('.gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }');
+  it('Sort combos expose the three named fields in column order', () => {
+    const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
+    const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), resources: {} };
+    const data = { levels: [{ column: 2, sortOn: 'Values', order: 'A to Z' }], selected: 0, hasHeaders: true, region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SortDialogBody, { designer, data, update: () => undefined })));
+    expect(Array.from(host.querySelectorAll('[role=combobox]'), (field) => field.getAttribute('aria-label'))).toEqual(['Sort by', 'SortOn', 'SortOrder']);
   });
 });
 
@@ -335,10 +362,38 @@ describe('widget parity', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const root = createRoot(container);
-    act(() => root.render(React.createElement(FindOptionsToggle, { data: {}, update: vi.fn(), designer: undefined as any })));
-    const btn = container.querySelector('.gc-find-options-button')!;
+    const update = vi.fn();
+    const render = (data: Record<string, unknown>) => act(() => root.render(React.createElement(React.Fragment, null,
+      React.createElement(FindOptionsToggle, { data, update }),
+      React.createElement(FindOptions, { data, update }))));
+    render({});
+    const btn = container.querySelector<HTMLButtonElement>('button[aria-label="Option"]')!;
     expect(btn.getAttribute('aria-label')).toBe('Option');
     expect(btn.textContent).toBe('Option >>');
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    act(() => btn.click());
+    expect(update).toHaveBeenLastCalledWith('optionsOpen', true);
+    render({ optionsOpen: true, matchCase: true });
+    expect(btn.textContent).toBe('Option <<');
+    const flags = [
+      ['Match case', 'matchCase', true],
+      ['Match exactly', 'matchExactly', false],
+      ['Use wildcards', 'useWildcards', false],
+      ['Ignore Hidden', 'ignoreHidden', false],
+    ] as const;
+    for (const [label, path, checked] of flags) {
+      const checkbox = container.querySelector<HTMLInputElement>(`input[type="checkbox"][aria-label="${label}"]`)!;
+      expect(checkbox.checked).toBe(checked);
+      expect(checkbox.tabIndex).toBe(0);
+      act(() => checkbox.focus());
+      expect(document.activeElement).toBe(checkbox);
+      act(() => checkbox.click());
+      expect(update).toHaveBeenLastCalledWith(path, !checked);
+    }
+    act(() => btn.click());
+    expect(update).toHaveBeenLastCalledWith('optionsOpen', false);
+    render({ optionsOpen: false });
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
     act(() => root.unmount());
     container.remove();
   });
@@ -346,17 +401,16 @@ describe('widget parity', () => {
     const sheet = { getValue: (r: number, c: number) => (r === 0 ? ['Region', 'Q1', 'Total'][c] : r) };
     const designer: any = { gc: {}, getWorkbook: () => ({ getActiveSheet: () => sheet }), spreadsheet: null, invalidate: () => undefined, resources: {} };
     const data = { hasHeaders: false, checked: [true, true, true], region: { row: 0, col: 0, rowCount: 4, colCount: 3 } };
-    const html = renderToStaticMarkup(React.createElement(RemoveDuplicatesBody, { designer, data, update: () => undefined } as any));
-    // TASK 148 (real-event DOM probe on the trial): every row is the shared 16x19 `div[role=checkbox]`
-    // (tabIndex -1) with the label OUTSIDE the role element, keyed `checkbox:ColumnA` by the battery.
-    expect(html).toContain('role="checkbox"');
-    expect(html).toContain('aria-label="ColumnA"');
-    expect(html).toContain('aria-label="My data has headers"');
-    expect(html).toContain('tabindex="-1"');
-    expect(html).not.toContain('<input type="checkbox"');
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(RemoveDuplicatesBody, { designer, data, update: () => undefined })));
+    const checkboxes = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checkboxes.map((checkbox) => checkbox.getAttribute('aria-label'))).toEqual(['My data has headers', 'ColumnA', 'ColumnB', 'ColumnC']);
+    expect(checkboxes.every((checkbox) => checkbox.tabIndex === 0)).toBe(true);
+    expect(checkboxes.map((checkbox) => checkbox.checked)).toEqual([false, true, true, true]);
   });
-  it('New Name: 72px label column, bound Refer-to and multiline Comment editors', () => {
-    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }');
+  it('New Name: token-based label column, bound Refer-to and multiline Comment editors', () => {
+    expect(ruleFor('.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > .gc-dialog-label')).toContain('flex: 0 1 calc(var(--sjs-dialog-control-height) * 3)');
     const designer = fakeDesigner({ title: 'Name', content: [
       { type: 'RangePickerEditor', bindingPath: 'refersTo', placeholder: 'Refer to:', className: 'gc-name-refers' },
       { type: 'TextArea', bindingPath: 'comment', placeholder: 'Comment:', className: 'gc-name-comment' },
@@ -400,25 +454,35 @@ describe('widget parity', () => {
 });
 
 describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role boxes, hidden footer buttons)', () => {
-  it('CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling)', () => {
+  it('CustomRadio renders a named native radio with a Tab stop', () => {
     const html = renderToStaticMarkup(React.createElement(CustomRadio, { label: 'Entire row', checked: false, onChange: () => undefined }));
-    expect(html).toMatch(/<input type="radio" class="gc-radio-button" aria-label="Entire row"[^>]*>/);
-    expect(html).toContain('gc-custom-radio-label');
-    expect(html).not.toContain('role="radio"');
-    // the trial-measured computed styles of the input itself (border 0, transparent, cursor default)
-    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('width: 16px; height: 14px');
-    expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('background: transparent');
-    expect(ruleFor('.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-goto-radio, .gc-designer-dialog input.gc-radio-button')).toContain('cursor: default');
+    const fragment = document.createElement('div');
+    fragment.innerHTML = html;
+    const radio = fragment.querySelector<HTMLInputElement>('input[type=radio][aria-label="Entire row"]')!;
+    expect(radio).not.toBeNull();
+    expect(radio.tabIndex).toBe(0);
+    expect(radio.closest('label')?.textContent).toBe('Entire row');
   });
-  it('Go To Special radios delegate to the same native input (trial input:radio keys)', () => {
-    const html = renderToStaticMarkup(React.createElement(SpecialRadio, { label: 'Notes', checked: true, onClick: () => undefined }));
-    expect(html).toContain('<input type="radio" class="gc-radio-button" aria-label="Notes"');
-    expect(html).toContain('gc-goto-radio');
-    expect(html).not.toContain('role="radio"');
+  it('Go To Special radios keep the native radio role, accessible name and Tab stop', () => {
+    const onClick = vi.fn();
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SpecialRadio, { label: 'Notes', checked: false, onClick })));
+    const radio = host.querySelector<HTMLInputElement>('input[type="radio"][aria-label="Notes"]')!;
+    expect(radio).not.toBeNull();
+    expect(radio.tabIndex).toBe(0);
+    expect(radio.checked).toBe(false);
+    act(() => radio.click());
+    expect(onClick).toHaveBeenCalledExactlyOnceWith();
   });
-  it('a disabled check box computes cursor default, an enabled one auto (trial dataValidation vs the rest)', () => {
-    expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
-    expect(ruleFor('.gc-designer-dialog [role=checkbox][aria-disabled="true"]')).toContain('cursor: default');
+  it('disabled filters do not change their binding when clicked', () => {
+    const designer = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'notes' });
+    mount(designer);
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="Numbers"]')!;
+    expect(input.disabled).toBe(true);
+    const before = { ...designer.dialog.data };
+    act(() => input.click());
+    expect(designer.dialog.data).toEqual(before);
   });
   it('the Find tab footer keeps the Replace buttons mounted-but-hidden (trial DOM: 5 buttons, first two 0x0)', () => {
     const template = {
@@ -439,18 +503,18 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(buttons[2]!.style.display).toBe('');
     expect(buttons[0]!.getAttribute('aria-hidden')).toBe('true');
   });
-  it('Name Manager toolbar buttons are div[role=button] with the caption as aria-label (trial firstActive)', () => {
+  it('Name Manager toolbar buttons have accessible names, disabled state and initial focus', () => {
     const designer = fakeDesigner({ templateName: 'nameManagerDialogTemplate', title: 'N', content: [{ type: 'NameManager' }] }, { names: [] }, 'nameManagerDialogTemplate');
     designer.gc = {};
     designer.getWorkbook = () => ({ getDefinedNameInfo: () => undefined, getActiveSheet: () => ({ name: 'Sheet1' }) });
     designer.showNewName = vi.fn();
     designer.confirmDeleteName = vi.fn();
     mount(designer);
-    const newBtn = host.querySelector('.gc-name-toolbar [role=button]') as HTMLElement;
-    expect(newBtn.tagName).toBe('DIV');
+    const newBtn = host.querySelector<HTMLButtonElement>('button[aria-label="New..."]')!;
     expect(newBtn.getAttribute('aria-label')).toBe('New...');
     expect(newBtn.tabIndex).toBe(0);
-    expect((host.querySelector('.gc-name-toolbar [role=button]:nth-child(2)') as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Edit..."]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector<HTMLButtonElement>('button[aria-label="Edit..."]')!.disabled).toBe(true);
     // the trial focuses "New..." on open
     expect(document.activeElement).toBe(newBtn);
   });
@@ -467,13 +531,13 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(host.querySelector<HTMLButtonElement>('button[aria-label="Create Table"]')!.tabIndex).toBe(0);
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Refer to:"]')!.value).toBe('=A1');
     expect(host.querySelector<HTMLButtonElement>('button[aria-label="Refer to:"]')!.tabIndex).toBe(-1);
-    expect(ruleFor('.gc-function-search')).toContain('width: 510px; height: 30px');
-    expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
-    expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
-    expect(ruleFor('.gc-goto-check')).toContain('height: 20px');
-    expect(one).toContain('.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-custom-radio, .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-custom-radio { padding-left: 7px; }');
-    expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }');
-    expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
+    act(() => roots.splice(0).forEach((root) => root.unmount()));
+    const special = fakeDesigner({ title: 'Go To Special', content: [{ type: 'GoToSpecialEditor' }] }, { option: 'constants' });
+    mount(special);
+    const filters = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(filters.map((filter) => filter.getAttribute('aria-label'))).toEqual(['Numbers', 'Text', 'Logicals', 'Errors']);
+    expect(filters.every((filter) => !filter.disabled && filter.tabIndex === -1 && filter.closest('[tabindex="0"]') !== null)).toBe(true);
+    expect(ruleFor('.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="dataValidationDialogTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) > .gc-dialog-content')).toContain('padding: var(--sjs-dialog-padding) !important');
   });
   it('the Create Table range input and picker carry the dialog title as accessible name (trial)', () => {
     const src = fs.readFileSync(resolve(process.cwd(), 'lib/dialogs/extra-templates.ts'), 'utf8');
@@ -549,22 +613,34 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(d.dialog!.name).toBe('columnWidthDialogTemplate');
   });
 
-  it('Go To Special pitches (CSS pin, battery-measured trial y-values): levels rows 18.75/14.85 with margins 4.2/0, filters bottom 3.9', () => {
-    expect(ruleFor('.gc-goto-levels')).toContain('margin-top: 4.2px');
-    expect(ruleFor('.gc-goto-levels')).toContain('margin-bottom: 0');
-    expect(one).toMatch(/\.gc-goto-levels \.gc-goto-radio:first-child \{ height: 18\.75px; \}/);
-    expect(one).toMatch(/\.gc-goto-filters \{ margin-top: 6px; margin-bottom: 3\.9px; \}/);
-    // the radio row centres the 16px input margin-box at (h-16)/2+1 → pitches 21.0 / 16.8 / 14.9
+  it('Go To Special level groups keep their named choices in a wrapping named group', () => {
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(GoToSpecialBody, {
+      designer: Object.create(Designer.prototype), data: { option: 'dependents' }, update: vi.fn(),
+    })));
+    const groups = Array.from(host.querySelectorAll('[role="radiogroup"]'));
+    const levels = Array.from(groups[3]!.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(levels.map((radio) => radio.getAttribute('aria-label'))).toEqual(['Direct only', 'All levels']);
+    expect(levels.map((radio) => radio.checked)).toEqual([true, false]);
+    expect(levels.every((radio) => !radio.disabled && radio.tabIndex === 0)).toBe(true);
+    expect(host.querySelector('fieldset legend')?.textContent).toBe('Select');
+    expect(host.querySelectorAll('.gc-goto-columns [role="radiogroup"]')).toHaveLength(6);
   });
 
-  it('the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes)', () => {
-    const r = ruleFor('.gc-name-filter-editor');
-    expect(r).toContain('position: fixed');
-    expect(r).toContain('left: 0');
-    expect(r).toContain('top: 0');
-    expect(r).toContain('width: 166px; height: 36px');
-    expect(r).toContain('color: #000'); // the trial computes black text/outline even in dark
-    expect(one).toContain('.gc-designer-container[data-theme="dark"] .gc-designer-dialog .gc-name-filter-editor { color: #000; }');
+  it('the Name Manager filter exposes a named combo and seven visible options', () => {
+    const designer = fakeDesigner({ title: 'N', content: [{ type: 'NameManager' }] }, { names: [] }, 'nameManagerDialogTemplate');
+    mount(designer);
+    const combo = host.querySelector<HTMLElement>('[role=combobox][aria-label="Filter with:"]')!;
+    expect(combo.textContent).toBe('Filter');
+    act(() => combo.click());
+    const popup = document.getElementById(combo.getAttribute('aria-controls')!)!;
+    expect(popup.getAttribute('role')).toBe('listbox');
+    expect(popup.getAttribute('aria-label')).toBe('Filter with:');
+    expect([...popup.querySelectorAll('[role=option]')].map((option) => option.textContent)).toEqual([
+      'Clear Filter', 'Name Scoped to Workbook', 'Name Scoped to Worksheet',
+      'Name With Errors', 'Name Without Errors', 'Defined Names', 'Table Names',
+    ]);
   });
 
   it('Format Cells category options carry the visible caption as aria-label (trial firstActive aria "General")', async () => {    const { FormatDialogContent } = await import('../lib/dialogs/FormatDialog.tsx');

@@ -1,20 +1,18 @@
 /**
- * TASK 76: the slicers add-in package (`@opensheets/spread-sheets-slicers`).
+ * Optional side-effect entry for worksheet table slicers, pivot slicers and
+ * date timelines. The core already owns the models and filtering logic;
+ * importing this module checks the shared workbook host without registering
+ * new features or modifying any worksheet. Repeated loading is safe.
  *
- * The official trial ships the slicer/timeline layer as the separate package
- * `@mescius/spread-sheets-slicers` (script file `dist/gc.spread.sheets.slicers.min.js`); applications list
- * it in package.json and load it after the core.
- *
- * The core implements the slicer layer (`worksheet.slicers`, the pivot/table slicers, the
- * timeline and `GC.Spread.Slicers`' data types) and exposes it unconditionally, so this
- * package is the install-time counterpart of the official add-in rather than an activator:
- * importing it finds the core and verifies the host, then stays a documented no-op.
- *
- * The add-in is harmless and idempotent: a second load (or a second bundled copy) finds the
- * same core and does nothing again, exactly like the trial's. It is the piece that makes the
- * drop-in alias work:
- *
- *   "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0"
+ * @example
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-slicers';
+ * const workbook = new GC.Spread.Sheets.Workbook();
+ * const sheet = workbook.getActiveSheet();
+ * sheet.setArray(0, 0, [['Region'], ['East'], ['West']]);
+ * sheet.tables.add('Sales', 0, 0, 3, 1);
+ * sheet.slicers.add('Regions', 'Sales', 'Region');
+ * workbook.destroy();
  */
 import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';

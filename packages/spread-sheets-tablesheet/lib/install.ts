@@ -1,13 +1,4 @@
-/**
- * Host handshake shared by the three distributions (ESM, CJS, script-tag UMD).
- *
- * All of the table sheet type (`GC.Spread.Sheets.TableSheet` and its machinery) lives in the core, so the add-in
- * contract here is only "find the core and stay harmless". Unlike the barcode add-in — whose
- * `BC_*` layer the core keeps behind the hidden `_registerBarcodeFunctions` hook — this
- * feature needs no activation, and `install` is a verified no-op. If a future core build
- * gates the feature the way it gates `BC_*`, this is the single place that would call the
- * corresponding hidden hook.
- */
+/** Shared host check for the ESM, CommonJS and browser entries. */
 
 /** The part of the core namespace the add-ins probe for a usable host. */
 interface CoreView {
@@ -15,11 +6,9 @@ interface CoreView {
 }
 
 /**
- * Verifies that `gc` is an OpenSheets core (or any SpreadJS-shaped core: every feature this
- * package represents is already there, so no foreign-core special case exists). Returns
- * `true` when a core was found, `false` when the host loaded nothing — never throws: an
- * add-on must not break the host page, so a missing core produces a warning that names the
- * fix instead.
+ * Checks for the workbook constructor; table sheet support lives in the core.
+ * @param gc Namespace supplied by the consuming module or browser host.
+ * @returns True if the constructor exists; otherwise warns and returns false.
  */
 export function install(gc: unknown): boolean {
   // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.

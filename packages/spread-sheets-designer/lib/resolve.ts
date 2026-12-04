@@ -1,4 +1,5 @@
 import type { ITheme } from './types.ts';
+import { ThemeTokens } from './types/theme-tokens.ts';
 export type Resources = Record<string, unknown>;
 import { englishResources } from './resources.ts';
 
@@ -6,7 +7,7 @@ export function getPath(object: unknown, path: string): unknown {
   let current: unknown = object;
   for (const part of path.split('.')) {
     if (!current || typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[part];
+    current = (current as Record<string, unknown>)[part]; // The resource object has dynamic string keys.
   }
   return current;
 }
@@ -25,7 +26,7 @@ export function mergeResources(base: Record<string, unknown>, override: Record<s
   for (const [key, value] of Object.entries(override)) {
     const existing = out[key];
     if (value && typeof value === 'object' && !Array.isArray(value) && existing && typeof existing === 'object' && !Array.isArray(existing)) {
-      out[key] = mergeResources(existing as Record<string, unknown>, value as Record<string, unknown>);
+      out[key] = mergeResources(existing as Record<string, unknown>, value as Record<string, unknown>); // Merge the dynamic enumerable keys.
     } else out[key] = value;
   }
   return out;
@@ -41,19 +42,19 @@ export function setResources(value: Record<string, unknown>): void {
   resources = mergeResources(resources, value ?? {});
 }
 
-const themeKeys = [
+const themeKeys: (keyof ITheme)[] = [
   'colorForeground', 'colorForegroundDisabled', 'colorBackground', 'colorBackgroundHover',
   'colorBackgroundSelected', 'colorBackgroundDisabled', 'colorBackground2', 'colorBackground2Hover',
   'colorBackground2Selected', 'colorBrandForeground', 'colorBrandBackground', 'colorBrandBackgroundHover',
   'colorBrandBackgroundSelected', 'colorStroke', 'colorStrokeHover', 'colorStrokeSelected',
   'colorStrokeDisabled', 'borderRadiusM', 'borderRadiusL', 'borderRadiusXL', 'shadow4', 'shadow8',
-] as const;
+];
 
 export function themeToCss(theme: ITheme): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of themeKeys) {
     const value = theme[key];
-    if (value) out[cssName(key)] = value;
+    if (value) out[ThemeTokens[key]] = value;
   }
   return out;
 }
@@ -74,12 +75,6 @@ export function localizedText(resources: unknown, text: string, subtree: string)
   if (!text) return text;
   const found = getPath(resources, `${subtree}.${uiKey(text)}`);
   return typeof found === 'string' ? found : text;
-}
-
-export function cssName(key: string): string {
-  if (key.startsWith('borderRadius')) return `--sjs-border-radius-${key.slice('borderRadius'.length).toLowerCase()}`;
-  if (key.startsWith('shadow')) return `--sjs-shadow-${key.slice('shadow'.length)}`;
-  return `--sjs-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
 }
 
 /**

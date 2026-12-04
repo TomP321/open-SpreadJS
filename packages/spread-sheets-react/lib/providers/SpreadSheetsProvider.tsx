@@ -10,6 +10,12 @@ export interface SpreadSheetsProviderProps {
 /**
  * Makes a single SpreadSheets workbook available to descendants through useSpreadSheets.
  * Use a separate provider for each workbook. Standalone hosts may omit the provider.
+ * @example
+ * <SpreadSheetsProvider>
+ *   <SpreadSheets />
+ *   <WorkbookConsumer />
+ * </SpreadSheetsProvider>
+ * // WorkbookConsumer calls useSpreadSheets() to read the live workbook.
  */
 export const SpreadSheetsProvider: FC<SpreadSheetsProviderProps> = ({ children }) => {
   const [workbook, setWorkbook] = useState<GC.Spread.Sheets.Workbook | null>(null);

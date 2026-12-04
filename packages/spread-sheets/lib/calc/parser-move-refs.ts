@@ -3,7 +3,7 @@ import type { AstNode } from './ast.ts';
 /**
  * Re-points references to a moved block. References fully inside the moved
  * rectangle shift by the same delta; a formula that moved with the block keeps
- * its text (SpreadJS preserves it when its cell is cut and pasted).
+ * its text (the reference component preserves it when its cell is cut and pasted).
  */
 export function moveRefsForRange(
   node: AstNode,

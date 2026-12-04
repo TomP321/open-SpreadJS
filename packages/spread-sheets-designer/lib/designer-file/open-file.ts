@@ -7,7 +7,7 @@ import { importWorkbook } from './import-workbook.ts';
 
 /** Generic Open entry (kept for the public `Designer.openFile` API and the
  *  older backstage button): routes by extension — .sjs through the add-in,
- *  Excel/CSV through `import`, everything else as SpreadJS JSON. */
+ *  Excel/CSV through `import`, everything else as reference JSON. */
 export async function openFile(d: Designer, file?: File): Promise<void> {
   if (!file) {
     const input = document.createElement('input');

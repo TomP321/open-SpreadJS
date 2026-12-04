@@ -61,7 +61,7 @@ export class CalcError {
 
 const KNOWN_ERRORS = new Set<string>(Object.values(ErrorCode));
 
-/** Recognises SpreadJS/Excel error literals. */
+/** Recognises reference-compatible/Excel error literals. */
 export function isErrorString(value: string): boolean {
   return KNOWN_ERRORS.has(value);
 }

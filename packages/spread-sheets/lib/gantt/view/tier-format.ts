@@ -5,7 +5,7 @@ import { MONTH_NAMES, MONTH_NAMES_SHORT } from './tier-names.ts';
 export interface TierFormatContext { projectStart?: Date; projectFinish?: Date; project?: unknown }
 
 /**
- * Formats a tier tick date with a SpreadJS date-format string: the date tokens `yyyy yy MMMM MMM
+ * Formats a tier tick date with a reference-compatible date-format string: the date tokens `yyyy yy MMMM MMM
  * MM dd d HH H hh h ss` (`mm` stays the month, per the contract: minutes use `{!MINUTE}`), plus
  * every documented `{!...}` keyword; everything else is literal text.
  */

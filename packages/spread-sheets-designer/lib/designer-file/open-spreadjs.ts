@@ -6,7 +6,7 @@ import { confirmFileModified } from './confirm-modified.ts';
 import { reportIoError } from './report-error.ts';
 
 /** Backstage ▸ Open ▸ "Open SJS File" (official: .sjs through the IO add-in).
- *  Without the add-in this falls back to reading the file as SpreadJS JSON,
+ *  Without the add-in this falls back to reading the file as reference JSON,
  *  which keeps the ssjson workflow working in core-only builds. */
 export async function openSpreadJsFile(d: Designer, flags: Record<string, unknown> = {}): Promise<void> {
   const file = await pickFile('.sjs,.ssjson,.json');

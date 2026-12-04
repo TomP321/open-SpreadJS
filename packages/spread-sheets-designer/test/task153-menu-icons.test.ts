@@ -30,9 +30,9 @@ describe('TASK 153: context-menu Paste Options tiles follow the ribbon gallery f
     for (const cls of keys) {
       expect(hasIcon(cls), cls).toBe(true);
       const svg = svgOf(cls, 24);
-      const yellows = [...svg.matchAll(/fill="#ffca00"/g)].length;
+      const yellows = [...svg.matchAll(/fill="var\(--designer-icon-warning\)"/g)].length;
       expect(yellows, `${cls}: yellow board`).toBeGreaterThanOrEqual(1);
-      expect(svg, `${cls}: grey clip}`).toMatch(/fill="#595959"/);
+      expect(svg, `${cls}: grey clip}`).toMatch(/fill="var\(--designer-icon-text\)"/);
     }
   });
   it('letter/digit badges are font outlines (Carlito / Liberation Serif), never hand strokes', () => {
@@ -40,7 +40,7 @@ describe('TASK 153: context-menu Paste Options tiles follow the ribbon gallery f
       expect(hasFontOutline(svgOf(cls, 24)), `${cls} carries a font-outline badge`).toBe(true);
     }
     // pasteAll has no badge: it shows the folded document instead (official menu crop 04).
-    expect(svgOf('context-paste-all', 24)).toMatch(/stroke="#666666"/);
+    expect(svgOf('context-paste-all', 24)).toMatch(/stroke="var\(--designer-icon-text\)"/);
   });
   it('the same re-cut applies to the ribbon gallery keys the menus share', () => {
     for (const cls of ['ribbon-button-paste-formula', 'ribbon-button-paste-values', 'ribbon-button-paste-value-numberFormat', 'ribbon-button-formatting']) {
@@ -52,24 +52,24 @@ describe('TASK 153: context-menu Paste Options tiles follow the ribbon gallery f
 describe('TASK 153: cell-menu comment / format / link / rich-text rows', () => {
   it('New Threaded Comment and Insert Comment are outline glyphs with a small coloured plus', () => {
     const thread = svgOf('context-new-threaded-comment');
-    expect(thread).toMatch(/stroke="#666666"/); // grey outlined bubble, not a filled yellow box
-    expect(thread).toMatch(/#3fa65f/); // green plus
+    expect(thread).toMatch(/stroke="var\(--designer-icon-text\)"/); // grey outlined bubble, not a filled yellow box
+    expect(thread).toMatch(/var\(--designer-icon-success\)/); // green plus
     const comment = svgOf('context-insert-comment');
-    expect(comment).toMatch(/stroke="#666666"/); // grey outlined page
-    expect(comment).toMatch(/#367fc9/); // blue plus
+    expect(comment).toMatch(/stroke="var\(--designer-icon-text\)"/); // grey outlined page
+    expect(comment).toMatch(/var\(--designer-icon-primary\)/); // blue plus
   });
   it('Format Cells menu row paints the bordered square with four blue marks', () => {
     const svg = svgOf('context-format-cells');
-    expect(svg).toMatch(/stroke="#595959"/);
-    expect([...svg.matchAll(/fill="#367fc9"/g)].length, 'two squares + two bars').toBe(4);
+    expect(svg).toMatch(/stroke="var\(--designer-icon-text\)"/);
+    expect([...svg.matchAll(/fill="var\(--designer-icon-primary\)"/g)].length, 'two squares + two bars').toBe(4);
   });
   it('Link menu row uses the grey interlocking-link variant', () => {
-    expect(svgOf('context-link')).toMatch(/stroke="#595959"/);
+    expect(svgOf('context-link')).toMatch(/stroke="var\(--designer-icon-text\)"/);
   });
   it('Rich text row gained an icon where the trial has one (outline box + Carlito A)', () => {
     const svg = svgOf('context-rich-text');
     expect(hasFontOutline(svg), 'A is a font outline').toBe(true);
-    expect(svg).toMatch(/stroke="#595959"/);
+    expect(svg).toMatch(/stroke="var\(--designer-icon-text\)"/);
   });
 });
 
@@ -77,11 +77,11 @@ describe('TASK 153: number-format combo and Top/Bottom rules menu glyphs', () =>
   it('General / Currency / Accounting render their measured motifs', () => {
     const general = svgOf('number-format-general');
     expect(hasFontOutline(general), 'General carries the Carlito 123').toBe(true);
-    expect(general).toMatch(/#367fc9/); // blue ring
+    expect(general).toMatch(/var\(--designer-icon-primary\)/); // blue ring
     for (const cls of ['number-format-currency', 'number-format-accounting']) {
       const svg = svgOf(cls);
-      expect(svg, `${cls}: grey frame`).toMatch(/#595959/);
-      expect(svg, `${cls}: coin stack`).toMatch(/#ef9c12/);
+      expect(svg, `${cls}: grey frame`).toMatch(/var\(--designer-icon-text\)/);
+      expect(svg, `${cls}: coin stack`).toMatch(/var\(--designer-icon-warning\)/);
     }
   });
   it('Top/Bottom Rules badge holds a font-outline "10"', () => {
@@ -89,8 +89,8 @@ describe('TASK 153: number-format combo and Top/Bottom rules menu glyphs', () =>
   });
   it('Column Width row mirrors Row Height (orange horizontal double arrow)', () => {
     const svg = svgOf('ribbon-button-column-width');
-    expect(svg).toMatch(/#fa7541/);
-    expect(svg).toMatch(/fill="#ffffff"/);
+    expect(svg).toMatch(/var\(--designer-icon-warning\)/);
+    expect(svg).toMatch(/fill="var\(--designer-icon-surface\)"/);
   });
 });
 
@@ -114,12 +114,12 @@ describe('TASK 153: Cell Editors ▸ Cell Type / Cell Dropdowns rows gained the 
       expect(svg, `${cls}: no <text> nodes`).not.toMatch(/<text/);
     }
     // Framed control previews (button/checkbox/combo/range-template/calculator/list) use the
-    // trial's grey frame colour #595959; the "clear" rows carry its orange X.
+    // consumer text token for the frame; the "clear" rows carry its orange X.
     for (const cls of ['menu-celltype-button', 'menu-celltype-checkbox', 'menu-celltype-combobox', 'menu-celltype-rangetemplate', 'menu-celldropdown-calculator', 'menu-celldropdown-list']) {
-      expect(svgOf(cls), `${cls}: grey frame`).toMatch(/stroke="#595959"/);
+      expect(svgOf(cls), `${cls}: grey frame`).toMatch(/stroke="var\(--designer-icon-text\)"/);
     }
     for (const cls of ['menu-celltype-clear', 'menu-celldropdown-clear']) {
-      expect(svgOf(cls), `${cls}: orange X`).toMatch(/#fa7541/);
+      expect(svgOf(cls), `${cls}: orange X`).toMatch(/var\(--designer-icon-warning\)/);
     }
   });
   it('the letter sets ("ab", "abc" + white "a" chip, "A" hyperlink) are Carlito font outlines', () => {
@@ -128,7 +128,7 @@ describe('TASK 153: Cell Editors ▸ Cell Type / Cell Dropdowns rows gained the 
     }
     // Official Button List = blue chip with a white "a" + blue "bc".
     const btnList = svgOf('menu-celltype-buttonlist');
-    expect(btnList.match(/fill="#ffffff"/g)?.length, 'white a').toBe(1);
+    expect(btnList.match(/fill="var\(--designer-icon-surface\)"/g)?.length, 'white a').toBe(1);
   });
   it('each command name the trial paints maps to one of these keys (menu-only, buttons untouched)', () => {
     const map: Record<string, string> = MENU_ONLY_ICON;

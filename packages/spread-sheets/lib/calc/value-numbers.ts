@@ -2,7 +2,7 @@
 // Numbers, dates and text
 // ---------------------------------------------------------------------------
 
-/** Rounds a double to 15 significant digits, matching SpreadJS display precision. */
+/** Rounds a double to 15 significant digits, matching the reference display precision. */
 export function normalizeNumber(value: number): number {
   if (!Number.isFinite(value) || value === 0) return value;
   // Integers below 1e15 are exact at SpreadJS's 15 significant digits.
@@ -49,7 +49,7 @@ export function numberToText(value: number): string {
   return plain;
 }
 
-/** Parses a numeric string the way SpreadJS coerces text in arithmetic. */
+/** Parses a numeric string the way the reference component coerces text in arithmetic. */
 export function parseNumberText(text: string): number | undefined {
   let value = text.trim();
   if (!value) return undefined;

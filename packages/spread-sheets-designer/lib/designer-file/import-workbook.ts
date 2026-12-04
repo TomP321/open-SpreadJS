@@ -6,7 +6,7 @@ import { confirmFileModified } from './confirm-modified.ts';
 import { reportIoError } from './report-error.ts';
 import { messageText } from '../resolve.ts';
 
-/** Backstage ▸ Import (official: Excel File / CSV File / SpreadJS JSON). */
+/** Backstage ▸ Import (official: Excel File / CSV File / reference JSON). */
 export async function importWorkbook(d: Designer, kind: 'excel' | 'csv' | 'json', flags: Record<string, unknown> = {}): Promise<void> {
   let accept: string;
   switch (kind) {

@@ -1013,4 +1013,3 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 ## Richieste al supervisore
 Nessuna richiesta pendente. Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta.
 
-STATO: TRACCIA COMPLETATA

@@ -2048,6 +2048,8 @@ export const englishResources = {
     show: "Show",
     nameBox: "Name Box",
     nameBoxDropdown: "Name Box Dropdown",
+    cancelEdit: "Cancel Edit",
+    commitEdit: "Commit Edit",
     insertFunction: "Insert Function",
     formulaBar: "Formula Bar",
     enter: "Enter",

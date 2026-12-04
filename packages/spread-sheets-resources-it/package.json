@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets-resources-it",
   "version": "0.1.1",
-  "description": "Italian (it-IT) culture and UI resource strings for the OpenSheets spreadsheet core, drop-in for the SpreadJS resources package.",
+  "description": "Italian (it-IT) culture and UI resource strings for the OpenSheets spreadsheet core, drop-in for the reference resources package.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -40,7 +40,8 @@
   "files": [
     "dist",
     "LICENSE.md",
-    "README.md"
+    "README.md",
+    "skills"
   ],
   "scripts": {
     "build": "vite build && vite build --mode script-tag && tsx scripts/finalize.ts",

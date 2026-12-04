@@ -1,7 +1,7 @@
 {
   "name": "@opensheets/spread-sheets",
   "version": "0.1.1",
-  "description": "A complete Microsoft Excel-like JavaScript spreadsheet for web applications (clean-room OpenSheets implementation of the SpreadJS public API).",
+  "description": "A complete Microsoft Excel-like JavaScript spreadsheet for web applications (clean-room OpenSheets implementation of the reference component's public API).",
   "type": "module",
   "main": "./dist/gc.spread.sheets.cjs",
   "module": "./dist/gc.spread.sheets.esm.js",

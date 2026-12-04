@@ -10,6 +10,13 @@ The core and Designer expose `GC`, `Spread`, `Data` and `Pivot` in both ESM and
 CommonJS; the existing script-tag `window.GC` remains. Historical default-export
 examples below predate this change; see [MIGRATION.md](MIGRATION.md#2-bundler--module-format-notes).
 
+Current Designer theme contract (STD-05): the three published Designer CSS
+entry points contain the same structural styles and workbook preview data.
+Ant Design UI uses the effective consumer ConfigProvider, then the imperative
+ConfigProvider theme, then Ant Design defaults; the historical ITheme state
+and explicit host CSS overrides are retained for custom extensions.
+See [migration guide](MIGRATION.md#designer-theme-std-05).
+
 ## Charts — TASK 39 part 2 (in progress, 2026-11-15)
 
 Family 1 (stacked / 100%-stacked: columnStacked100, barStacked, barStacked100,
@@ -263,7 +270,7 @@ the Table/clipboard submenu entries, and the last paired verifications.
   their addresses while references still adjust; removed-band references become `#REF!`; the
   sheet row count never changes); `Totals Row` defaults to `"Total"` + a live
   `SUBTOTAL(109,[LastColumn])` under the **last** column only; `Convert to Range` first shows a
-  confirm box (`SpreadJS Designer`, "Do you want to convert the table to a normal range ?",
+  confirm box (`reference Designer`, "Do you want to convert the table to a normal range ?",
   OK/Cancel) and keeps values + styles; the trial's after-copy menu **suppresses**
   `Insert Copied Cells...`/`Transform Cells...` when the target is inside a table;
   `Insert Copied Cells ▸ Shift Cells` shifts only the copied rectangle's band.
@@ -347,7 +354,7 @@ Continuation: the autocomplete catalog now includes the additional names observe
 
 Build, typecheck, 670 unit tests and lint passed; the formula oracle passed 1373/1373. Full Playwright: 166 passed / 16 failed / 182 total, matching the previously documented 14 M5 visual failures and two M7 structure failures. The DPR 1 M7 structure content difference is 0.514706% (limit <0.5%); DPR 2 tabs are 1.012949% (limit <1%). The M5c popup content difference remains 0/57,474 pixels at DPR 1 and 0/229,896 at DPR 2, with the independently written description line separately measuring 986/5,040 and 3,358/20,160 pixels. This milestone remains incomplete.
 
-Continuation (uncommitted): the cell editor now offers a filtered, alphabetically ordered function/name list, keyboard navigation and insertion, and limited argument signatures. Registered workbook, worksheet and global functions and defined names participate; the formula text box uses the same suggestion component and initiates the cell editing lifecycle. A preliminary in-cell colour overlay and A1 reference outlines have been added; these are not complete formula parsing or formula-bar syntax colouring. Custom description coverage, nested signatures, selection/caret behavior, additional dynamic-array cases, and visual parity need more work. The Designer app at `/home/ubuntu/HDD/spreadjs-designer` is outside this workspace's writable roots; its cancel/confirm controls and Designer-specific padding remain unmodified. No complete padding audit has been performed.
+Continuation (uncommitted): the cell editor now offers a filtered, alphabetically ordered function/name list, keyboard navigation and insertion, and limited argument signatures. Registered workbook, worksheet and global functions and defined names participate; the formula text box uses the same suggestion component and initiates the cell editing lifecycle. A preliminary in-cell colour overlay and A1 reference outlines have been added; these are not complete formula parsing or formula-bar syntax colouring. Custom description coverage, nested signatures, selection/caret behavior, additional dynamic-array cases, and visual parity need more work. The Designer app at `/home/ubuntu/HDD/<designer-clone>` is outside this workspace's writable roots; its cancel/confirm controls and Designer-specific padding remain unmodified. No complete padding audit has been performed.
 
 In the comparison app, the `SU` list order, keyboard selection, insertion and limited tooltip passed at DPR 1 and 2; the formula bar/status mode observation passed at both scales. The popup content region measures **0/57,474 at DPR 1 and 0/229,896 at DPR 2** against <0.5%; our independently written description is a separate text region, with **986/5,040 and 3,358/20,160** differing pixels. The complete unmasked popup differences are **1.577247% and 1.342899%** respectively. These figures are from the measured popup before the later preliminary formula-colour overlay. The milestone is not accepted. `formulaFormatHint=false` was observed not to disable autocomplete in the trial; no unrelated workbook option was repurposed for it.
 
@@ -383,7 +390,7 @@ Continuation verification: `pnpm -r build`, `pnpm -r typecheck`, `pnpm -r test` 
 
 Implemented to the bounded extent tested:
 
-- `@opensheets/spread-sheets-io` supplies ESM, CJS, browser global/AMD/CommonJS wrapper builds and side-effect installation against its `@mescius/spread-sheets` peer. It works with the npm alias core. The plugin's browser build now excludes the core and selects browser dependencies (**117.22 KiB**, unminified), preventing a bundled second constructor and Node-only dependency initialization. CJS, global-constructor identity and real-browser global XLSX round trips are checked; comparison pages exercise ESM.
+- `@opensheets/spread-sheets-io` supplies ESM, CJS, browser global/AMD/CommonJS wrapper builds and side-effect installation against its peer for the reference `spread-sheets` package. It works with the npm alias core. The plugin's browser build now excludes the core and selects browser dependencies (**117.22 KiB**, unminified), preventing a bundled second constructor and Node-only dependency initialization. CJS, global-constructor identity and real-browser global XLSX round trips are checked; comparison pages exercise ESM.
 - Without the plugin, `Workbook.import`, `export`, `open` and `save` are absent, matching the official core probe. With it, XLSX/CSV/SSJSON import/export callbacks are installed. Invalid objects fail synchronously, Blob parse failures asynchronously, with `{errorCode:1,errorMessage:"Incorrect file format."}`. Tested XLSX import succeeds with `{}`, CSV/SSJSON with `"file loaded"`; CSV/SSJSON export invokes success synchronously and uses a UTF-8 text Blob. Unknown export types return without callbacks in the checked case. Unsupported operations return explicit `NotImplemented` errors; those are implementation gaps, not reference-compatible success.
 - XLSX is independently written/read as OOXML with MIT `fflate` ZIP compression. The reader scans worksheet rows individually, uses shared-string/style tables and sparse cell maps, and resolves package relationships. The writer emits content types, relationship parts, styles/theme/shared strings, worksheets, tables and legacy comment parts. Structural checks verify relationship targets and cross import into the official importer.
 - Bounded XLSX coverage includes number/string/boolean/error/date values, formula caches, translated shared formulas, CSE/dynamic array metadata, common fonts/fills/borders/number formats/alignment/wrap/indent/rotation/protection, merges, row/column sizes and visibility, leading frozen panes, names, multiple/hidden sheets, tab colour, hyperlink URL/tooltip, comment text, list validation, cell-value/two-colour CF, built-in table style and ranges, basic auto-filter/outlines, print XML and sheet protection. Other feature encodings have partial mappings in the source; this list is not a full parity claim.
@@ -421,7 +428,7 @@ Known gaps and exact evidence:
 - Frozen/header conversion flags, saveAsView, R1C1 export, auto-merged cells, incremental loading and SheetTable conversion explicitly reject requests. `includeUnusedNames`, `includeUnusedStyles`, `includeEmptyRegionCells`, calculation cache options and lazy/incremental open modes are not fully implemented; the bounded includeStyles/includeFormulas checks do not establish all include* semantics. Callback/progress/cancellation behavior outside the recorded cases needs broader probes.
 - Trial-generated **Evaluation Version** sheets are excluded only from semantic snapshots by exact name; complete raw JSON is saved. The visual tab region still contains the official trial's Evaluation Version tab, while ours shows the real Data tab. This remains a failed comparison, without copying license UI, adding filler sheets, hiding differences or changing gates. M5b's separately documented failures remain outside this task.
 
-Public reference: [Import/export on the client](https://developer.mescius.com/spreadjs/docs/excelimpexp/excelclient), [file formats and options](https://developer.mescius.com/spreadjs/docs/features/spreadjs-file-format), and the installed public core declarations at `packages/compat/node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.d.ts`. The installed **19.2.5 declarations**, rather than newer online examples, determine FileType and option names.
+Public reference: Import/export on the client, file formats and options, and the installed public core declarations at `packages/compat/node_modules/<existing spread-sheets package name>/dist/<file-prefix>.sheets.d.ts`. The installed **19.2.5 declarations**, rather than newer online examples, determine FileType and option names.
 
 ## M5/M5b — partial, 15 browser comparisons remain red
 
@@ -509,7 +516,7 @@ The remaining context-menu glyph deltas come from independently redrawn 16px/24p
 
 - M3 calc engine: independent tokenizer and precedence parser (Excel precedence including `-2^2=4`, array constants, error literals, spill `#`, structured-reference tokens, A1 and R1C1, quoted and unquoted sheet names, whole rows/columns, union/intersection, names), AST-to-canonical-text rendering (functions and references uppercased, no leading `=`) and reference transforms for copy/fill and insert/delete.
 - M3 evaluation: interval-indexed dependency graph (per-cell, per-column, per-row and general range indexes), incremental dirty propagation and iterative topological evaluation (no recursive dependency chains). Circular references match the trial's iterative calculation, including `iterativeCalculation`, `iterativeCalculationMaximumIterations` and `iterativeCalculationMaximumChange`, reverse-registration evaluation order and the observed default (1000 iterations, 0.01 change). Volatile functions (`NOW`, `TODAY`, `RAND`, `RANDARRAY`, `RANDBETWEEN`, `OFFSET`, `INDIRECT`, `CELL`, `INFO`) re-evaluate on each service request.
-- M3 values: direct-vs-reference coercion rules, implicit intersection (row/column intersection, `#VALUE!` for 2-D ranges), blank handling, Excel type ordering for comparisons, 15-significant-digit normalisation (so `0.1+0.2` evaluates to `0.3`), string conversion thresholds (`1E+20`, `1E-19`), wildcard/operator criteria shared by `COUNTIF`/`SUMIF`/`AVERAGEIF`/database functions, and the SpreadJS date epoch (1899-12-30, no 1900 leap-year fiction).
+- M3 values: direct-vs-reference coercion rules, implicit intersection (row/column intersection, `#VALUE!` for 2-D ranges), blank handling, Excel type ordering for comparisons, 15-significant-digit normalisation (so `0.1+0.2` evaluates to `0.3`), string conversion thresholds (`1E+20`, `1E-19`), wildcard/operator criteria shared by `COUNTIF`/`SUMIF`/`AVERAGEIF`/database functions, and the reference date epoch (1899-12-30, no 1900 leap-year fiction).
 - M3 dynamic arrays: `allowDynamicArray` gating (`#NAME?` when disabled), spill write-back, `#SPILL!` collision detection, spill ownership/clearing, `A1#` spill references and dependent recalculation. `TRANSPOSE`, `MODE.MULT`, `FREQUENCY` and array constants return their top-left value when dynamic arrays are disabled, as the trial does.
 - M3 functions: all **468** functions exposed by the official trial and **494** registered built-ins in total (math/trig, statistics and distributions, logical/information, text/locale/byte variants, lookup/reference, date/time, financial/bonds, engineering/base/complex/units, database, dynamic-array and `LET`/`LAMBDA`/`MAP`/`REDUCE`/`SCAN`/`BYROW`/`BYCOL`/`MAKEARRAY`). Distributions use regularised incomplete gamma/beta implementations validated against the trial at 1e-12 relative tolerance.
 - M3 public API: `GC.Spread.Sheets.CalcEngine` `evaluateFormula`, `evaluateFormulaAsync`, `formulaToExpression`, `expressionToFormula`, `formulaToRanges`, `rangeToFormula`, `rangesToFormula`, `goalSeek`; `GC.Spread.CalcEngine` `CalcError`, `CalcArray`, `Expression`, `ExpressionType`, `Functions.Function`/`AsyncFunction`/`AsyncEvaluateContext`/`defineGlobalCustomFunction`/`findGlobalFunction`/`removeGlobalFunction`; workbook/worksheet `addCustomFunction`/`getCustomFunction`, custom names, context-sensitive, branch and volatile custom functions; `workbook.calculate()`, `worksheet.recalcAll()` and suspending/batching calculation.
@@ -546,7 +553,7 @@ The earlier M5e baseline supported selecting and dragging references, replacing 
 
 - M5f is incomplete: argument help now tracks the innermost open call and its argument across nested expressions, quoted strings, and caret movement. Built-in descriptions and signatures remain limited to the existing small set, and formula-bar syntax colouring is not implemented. The new `=SU` editor-region comparison fails the 0.5% gate: 265/1,140 pixels (23.246%) at DPR 1 and 898/4,560 pixels (19.693%) at DPR 2; these measurements are not evidence of visual parity.
 - M2 is bounded by the checked scenarios. Border dash/double rasterization, font fitting/wrapping, some header subpixels, and tab/navigation geometry still differ slightly. Alternate theme filenames are supplied as aliases to the independently authored white theme; distinct dark/colorful palettes are pending. Background images remain deferred as requested. Multi-header styling, right-to-left layout, complex frozen/merged intersections, full touch gestures and accessibility need broader conformance work.
-- Context-menu labels and basic commands are present, but the trial's paste icon group, advanced submenus, dialogs and full menu customization are incomplete. The new filter/sort menus are functional but the trial's full AutoFilter dialog, colour/custom filters and comment editing UI remain partial. Native clipboard permission flows, HTML formatting from other applications, cross-sheet rich clipboard data, complete tab/selection traversal edge cases and all SpreadJS shortcut/action exports require more work. Resize tips and scroll tips currently use browser tooltips. Drag previews, smart tags, data validation and protected-cell exceptions are incomplete.
+- Context-menu labels and basic commands are present, but the trial's paste icon group, advanced submenus, dialogs and full menu customization are incomplete. The new filter/sort menus are functional but the trial's full AutoFilter dialog, colour/custom filters and comment editing UI remain partial. Native clipboard permission flows, HTML formatting from other applications, cross-sheet rich clipboard data, complete tab/selection traversal edge cases and all reference component shortcut/action exports require more work. Resize tips and scroll tips currently use browser tooltips. Drag previews, smart tags, data validation and protected-cell exceptions are incomplete.
 - React routes declared event callbacks and supported option props. Theme switching and the React convenience props for outline info remain limited. Array records, nested paths and CellBindingSource are now supported by the bounded M5 implementation above; DataView/GC.Data.Table integration remains unsupported. Declared cell-type props store metadata, while advanced custom editors remain outside the checked scenarios.
 - Calc engine limits: structured references evaluate for the common table forms; 3-D/external references remain unsupported. `ExcelCompatibleCalcMode` is exposed but does not switch coercion rules (the trial's default coercion is implemented). Asynchronous custom functions expose the API and settle synchronous `evaluateAsync` results, but interval/on-recalculation scheduling and worker evaluation are not wired. Complex-number functions can differ from the trial in the last floating-point digit of the printed string. `GETPIVOTDATA` returns `#REF!`, `FILTERXML` returns `#VALUE!` and `WEBSERVICE` returns the trial's empty string because those backing modules are out of scope; `CELL`, `INFO`, the `CUBE*` family and `RTD` are not registered, matching the trial's `#NAME?`. Legacy `EUROCONVERT` legacy-to-legacy conversion is simplified. 3-D (`Sheet1:Sheet2!A1`) and external-workbook references are unsupported; table structured references are covered by M4 oracle cases. Legacy CSE array formulas work for evaluation but their JSON metadata and collision semantics are partial. `NameInfo.getExpression()` returns formula text rather than a public `Expression` object. R1C1 relative columns at the sheet edge do not wrap the way the trial's renderer does, and SCC evaluation order for complex overlapping circular ranges can differ from the trial; simple cycles, self-references and the documented iterative options match.
 - Formatting is verified by the named table, not every possible Excel format. Unsupported SSF syntax throws NotImplemented. Non-Gregorian calendars, DBNum forms, specialized localized formats and arbitrary custom-format parsing need further conformance work. FormatMode is absent from both the v19.2.5 public declarations and core trial export; no guessed legacy enum was added.
@@ -845,7 +852,7 @@ New/changed module layout in `packages/spread-sheets/src`:
 - `features/conditional-formatting.ts`: shared rule base -> `cf-base.ts`.
 
 Verification:
-- `dist/gc.spread.sheets.d.ts` byte-identical to the pre-refactor build
+- `dist/<file-prefix>.sheets.d.ts` byte-identical to the pre-refactor build
   (diff against `.probe/t15/dts-before.d.ts` is empty).
 - `pnpm coverage:api` numbers identical before/after: classes 94/207,
   methods 971/1796, enums 252/252, declarations 1369/1369. NOTE: `pnpm
@@ -1623,7 +1630,7 @@ regenerated: `GC.Spread.Sheets.Slicers` 13/13 classes, 152/152 methods; `GC.Spre
 Black-box comparison (`node apps/compare/scripts/slicer-comparison.mjs`, artifacts under
 `.probe/slicer-comparison/`): IMPORTANT limitation found — the local trial packages do NOT ship
 the in-sheet slicer UI runtime (`sheet.slicers`, `Sheets.Slicers` classes): it lives in the
-separate `@mescius/spread-sheets-slicers` npm package which is not installed and may not be
+separate the reference `spread-sheets-slicers` package npm package which is not installed and may not be
 downloaded. The designer bundle only registers `GC.Spread.Slicers` (GeneralSlicerData +
 enums). The comparison therefore validates, official vs ours: 21 of the 25 GeneralSlicerData steps
 MATCH exactly; the 4 remaining report event-count/robustness deltas (after a column removal the trial's `onRowsAdded`
@@ -1748,7 +1755,7 @@ see TASK 31 below.)
 
 ## TASK 31 — Slicers part 2: parity with the official table slicer (2026-11-14)
 
-`@mescius/spread-sheets-slicers@19.2.5` is now a devDependency of apps/compare (UMD bundle
+the reference `spread-sheets-slicers` package (19.2.5) is now a devDependency of apps/compare (UMD bundle
 loaded as a script in `apps/compare/slicer-comparison.html`, used black-box through the public
 API only). `apps/compare/scripts/slicer-comparison.mjs` runs 16 scenarios on BOTH runtimes
 side by side (gsd-matrix, default, itemClick, multiSelect, ctrlClick, clearFilter,
@@ -2215,7 +2222,7 @@ features while we paint them.
 Nothing here changed a test, a threshold or a measured region. The WIP save of the previous
 sub-round ("gates NOT verified", 04e5c5f) recorded several claims about the 19.2.5 trial that this
 continuation re-measured through the shared black-box probe harness (the `apps/compare` probe page:
-official `@mescius/spread-sheets@19.2.5` trial plus our build in one Chromium page, public API only;
+the reference `spread-sheets` package (19.2.5) trial plus our build in one Chromium page, public API only;
 `.probe/chain-perf-probe.mjs` for the calculation measurements). No vendor `.min.js` or CSS file was
 opened. The trial measurements below supersede the WIP text wherever they disagree, as required.
 
@@ -2340,7 +2347,7 @@ including `stubs.test.ts`.
 
 New module `packages/spread-sheets/src/pivot/` (engine, cache, layout model, `PivotTable`,
 `PivotTableManager`, themes, renderer hooks). Everything below was read through the public API of
-the installed trial add-on (`@mescius/spread-sheets-pivot-addon` 19.2.5) and its screenshots; no
+the installed trial add-on (the reference `spread-sheets-pivot-addon` package 19.2.5) and its screenshots; no
 official `*.min.js`, official CSS or raster was read, embedded or copied.
 
 ### Implemented
@@ -3729,7 +3736,7 @@ Remaining differences (evidence: `.probe/item4-*-applied.png`, `.probe/f47-*` du
 
 All trial references below are black-box probes recorded under `.probe/`
 (`api-sweep-item1*.json`, `api-sweep-item2*.json`) run against the trial
-`@mescius/spread-sheets-tablesheet` in `apps/compare/data-manager-comparison.html`
+the reference `spread-sheets-tablesheet` package in `apps/compare/data-manager-comparison.html`
 (served on 127.0.0.1:5189 by both `tablesheet-comparison.mjs` and the probe script).
 The comparison script now defaults to port 5189 (was the forbidden 5174) and auto-starts
 the Vite server for this tree, mirroring the panel harness.
@@ -3852,7 +3859,7 @@ range, while plain worksheets persist the range as the Print_Area defined name
 Comparison scenarios `printInfo` + `tableSheetPageInfo` (6 configs) match the trial exactly
 (page rectangles byte-equal, `.probe/tablesheet-comparison-finalC1/C2*.json` runs; re-verified
 after item 4: `printInfo match: true`, `tableSheetPageInfo match: true`). The official print
-add-on (`@mescius/spread-sheets-print`, loaded only for these scenarios and placed last in the
+add-on (the reference `spread-sheets-print` package, loaded only for these scenarios and placed last in the
 scenario list because it extends the shared GC namespace). New unit tests
 `test/tablesheet-print.test.ts` (8): trial page rectangles, no trailing add-new print row,
 grouped/filtered/60-row pagination, empty sheet, print-area echo -1 + full-range pages,
@@ -4036,7 +4043,7 @@ Pivot residuals from TASK 47.
 Gates at close: `pnpm -r build/typecheck/test` + `pnpm lint` green; designer unit tests 178
 green; full paired suite final matrix in `.probe/t50/run-final.txt` (numbers in the final
 report below).
-## TASK 52 — Drop-in packaging: the @opensheets packages install under the @mescius names (2026-11-17)
+## TASK 52 — Drop-in packaging: the @opensheets packages install under the reference names (2026-11-17)
 
 Contract read only through the official `package.json` files and directory listings (`ls`) of the
 installed trial packages; no official `*.min.js` or `styles/*.css` file was opened. Black-box
@@ -4053,25 +4060,25 @@ per-package `LICENSE.md`, `sideEffects` (`true` for core/designer/designer-react
 
 | Package | Entry points published | Official file names matched |
 | --- | --- | --- |
-| `@opensheets/spread-sheets` | `main` `dist/gc.spread.sheets.cjs` (`module.exports = GC`), `module` `…​.esm.js`, `types` `…​.d.ts` (`export { GC as default }` + `Spread`/`Data`/`Pivot`), `…​.d.cts` (`export = GC`), IIFE `dist/gc.spread.sheets.all.min.js` (sets `window.GC`) | core `dist/gc.spread.sheets.all.min.js`, `dist/gc.spread.sheets.d.ts`, `styles/gc.spread.sheets.css` + the 6 `excel2013*`/`excel2016*` themes |
-| `@opensheets/spread-sheets-io` | ESM + CJS + IIFE `dist/gc.spread.sheets.io.umd.js` and, new, the same content also published as `dist/gc.spread.sheets.io.min.js` | `dist/gc.spread.sheets.io.min.js` |
-| `@opensheets/spread-sheets-designer` | ESM + CJS + IIFE `…​.designer.all.min.js`, `.d.ts`/`.d.cts` | `dist/gc.spread.sheets.designer.all.min.js`, `styles/gc.spread.sheets.designer{,.light,.dark}.min.css` |
-| `@opensheets/spread-sheets-designer-resources-en` | ESM + CJS + new IIFE `dist/gc.spread.sheets.designer.resource.en.min.js` (`src/browser.ts`) | `dist/gc.spread.sheets.designer.resource.en.min.js` |
-| `@opensheets/spread-sheets-react`, `…​-designer-react` | ESM + CJS + `.d.ts`/`.d.cts` + script-tag IIFE builds `dist/gc.spread.sheets.react.min.js`, `dist/gc.spread.sheets.designer.react{,.min}.js` (TASK 59, closes GAP-52-3) | `dist/gc.spread.sheets.react.min.js`, `dist/gc.spread.sheets.designer.react.min.js` |
+| `@opensheets/spread-sheets` | `main` `dist/<file-prefix>.sheets.cjs` (`module.exports = GC`), `module` `…​.esm.js`, `types` `…​.d.ts` (`export { GC as default }` + `Spread`/`Data`/`Pivot`), `…​.d.cts` (`export = GC`), IIFE `dist/<file-prefix>.sheets.all.min.js` (sets `window.GC`) | core `dist/<file-prefix>.sheets.all.min.js`, `dist/<file-prefix>.sheets.d.ts`, `styles/<file-prefix>.sheets.css` + the 6 `excel2013*`/`excel2016*` themes |
+| `@opensheets/spread-sheets-io` | ESM + CJS + IIFE `dist/<file-prefix>.sheets.io.umd.js` and, new, the same content also published as `dist/<file-prefix>.sheets.io.min.js` | `dist/<file-prefix>.sheets.io.min.js` |
+| `@opensheets/spread-sheets-designer` | ESM + CJS + IIFE `…​.designer.all.min.js`, `.d.ts`/`.d.cts` | `dist/<file-prefix>.sheets.designer.all.min.js`, `styles/<file-prefix>.sheets.designer{,.light,.dark}.min.css` |
+| `@opensheets/spread-sheets-designer-resources-en` | ESM + CJS + new IIFE `dist/<file-prefix>.sheets.designer.resource.en.min.js` (`src/browser.ts`) | `dist/<file-prefix>.sheets.designer.resource.en.min.js` |
+| `@opensheets/spread-sheets-react`, `…​-designer-react` | ESM + CJS + `.d.ts`/`.d.cts` + script-tag IIFE builds `dist/<file-prefix>.sheets.react.min.js`, `dist/<file-prefix>.sheets.designer.react{,.min}.js` (TASK 59, closes GAP-52-3) | `dist/<file-prefix>.sheets.react.min.js`, `dist/<file-prefix>.sheets.designer.react.min.js` |
 
 Peer/install wiring (measured, not assumed):
 
 - Cross-package **runtime specifiers** now use the name a drop-in application installs:
-  `packages/spread-sheets-io` already imported `@mescius/spread-sheets`; `spread-sheets-react`,
+  `packages/spread-sheets-io` already imported the reference `spread-sheets` package; `spread-sheets-react`,
   `spread-sheets-designer-react` and `spread-sheets-designer-resources-en` were switched from
-  `@opensheets/...` to `@mescius/...` (source, tsup `external`, tests, generated `dist/**` and the
+  `@opensheets/...` to the existing package names (source, tsup `external`, tests, generated `dist/**` and the
   emitted `.d.ts`/`.d.cts`). Reason, measured in `.probe/t52/experiments/inst2`: npm does **not**
   dedupe an aliased node against a plain-name dependency edge - a package that imports
-  `@opensheets/spread-sheets` while the app aliases `@mescius/spread-sheets` ends up with two core
+  `@opensheets/spread-sheets` while the app aliases the reference `spread-sheets` package ends up with two core
   copies (`Workbook identity false`, separate module instances).
-- Those packages declare the core/designer as `peerDependencies` on the `@mescius` names (the
+- Those packages declare the core/designer as `peerDependencies` on the reference names (the
   app's alias satisfies them) plus an in-workspace `devDependencies` alias
-  `"@mescius/x": "workspace:@opensheets/x@*"`, the pattern `packages/spread-sheets-io` already
+  `"<existing x package name>": "workspace:@opensheets/x@*"`, the pattern `packages/spread-sheets-io` already
   used. `packages/spread-sheets-react` now also sizes its host div by default
   (`width:100%; height:100%; overflow:visible`) because the official wrapper measures as
   `<div class="container gc-no-user-select" style="width:100%; height:100%; overflow: visible">`;
@@ -4080,18 +4087,18 @@ Peer/install wiring (measured, not assumed):
 - `packages/spread-sheets-designer` was changed **only in its manifest**: metadata plus
   `--replaceNodeEnv` in its build script. Its browser bundle contained 10 unguarded
   `process.env.NODE_ENV` reads (React is bundled into it) and threw `process is not defined` when
-  loaded with `<script>`, i.e. `dist/gc.spread.sheets.designer.all.min.js` was unusable; now 0
+  loaded with `<script>`, i.e. `dist/<file-prefix>.sheets.designer.all.min.js` was unusable; now 0
   occurrences, and `check-pack.mjs` asserts this for every browser bundle. Its `src/**` is the
   concurrent designer task's files, so the remaining designer issue is only recorded (GAP-52-1).
 - `prepack`/`postpack` hook (new `packages/compat/scripts/publish-workspace-specs.mjs`, referenced
   from each public package manifest): `npm pack` copies `package.json` verbatim, so pnpm's
   `workspace:` specs would leak into a tarball that no npm consumer can resolve. The hook rewrites
   them the way pnpm's publish does (`workspace:* → ^0.1.0`,
-  `@mescius/x: workspace:@opensheets/x@* → npm:@opensheets/x@^0.1.0`) and `postpack` restores the
+  `<existing x package name>: workspace:@opensheets/x@* → npm:@opensheets/x@^0.1.0`) and `postpack` restores the
   workspace form; verified with `npm pack` (the packed manifest is shown in
   `.probe/t52/pack-report.json`, the workspace manifests are unchanged afterwards).
 - npm refuses aliases for local tarballs (`aliases only work for registry deps`, measured), so a
-  local gate installs `"@mescius/x": "file:<tarball>"` instead of
+  local gate installs `"<existing x package name>": "file:<tarball>"` instead of
   `"npm:@opensheets/x@^0.1.0"`; the alias keys, package contents and app import paths are the same.
 - Dependency declarations changed in five packages ⇒ `pnpm-lock.yaml` must be regenerated by the
   supervisor (this task does not touch it, and did not run any install).
@@ -4125,11 +4132,11 @@ Gated runs (all green):
 
 | Sample | What it proves | Measured |
 | --- | --- | --- |
-| `a-vite-core` | `import * as GC from '@mescius/spread-sheets'` + `import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css'` in a plain Vite+TS app | sheet `Sales`, `=SUM(B2:B3)` → 2100, 1 chart, 4 canvases, 157 768 painted px, `findControl(host) === workbook`, exactly one core copy in the tree |
+| `a-vite-core` | `import * as GC from '@opensheets/spread-sheets'` + `import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css'` in a plain Vite+TS app | sheet `Sales`, `=SUM(B2:B3)` → 2100, 1 chart, 4 canvases, 157 768 painted px, `findControl(host) === workbook`, exactly one core copy in the tree |
 | `b-vite-react` | `<SpreadSheets workbookInitialized><Worksheet name><Column width/></Worksheet></SpreadSheets>` | sheet `Reactive`, column width 150, `=B2+B3` → 1130, 1 chart, host 980x520, canvas 958x492, 157 403 painted px |
 | `c-vite-designer-bridged` | `new GC.Spread.Sheets.Designer.Designer(host)` with the alias bridge (see GAP-52-1) | Designer installed on the app's GC, `designer.getWorkbook() instanceof GC.Spread.Sheets.Workbook` true, 559 commands, formula 2100, 1 chart, ribbon labels `Bold` via `Designer.getResources()`, 4 canvases, 167 931 painted px, 1 `.gc-designer-container`, 9 ribbon tabs |
-| `d-cjs-node` | `require('@mescius/spread-sheets')` in Node **and** the same CommonJS entry bundled for the browser | Node: hostless workbook, formula 2100, `toJSON`/`fromJSON` round-trip 2100; browser: sheet `CJS`, 1 chart, 155 433 painted px, `findControl` true |
-| `e-umd-script` | `<script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js">` + `…​-io/dist/gc.spread.sheets.io.min.js` + `window.GC` | `typeof GC === 'object'`, IO installs `import/export/open/save` as functions, formula 2100, `getText(3,1) === '2,100'`, 1 chart, 155 022 painted px, `findControl(host) === workbook` |
+| `d-cjs-node` | `require('@opensheets/spread-sheets')` in Node **and** the same CommonJS entry bundled for the browser | Node: hostless workbook, formula 2100, `toJSON`/`fromJSON` round-trip 2100; browser: sheet `CJS`, 1 chart, 155 433 painted px, `findControl` true |
+| `e-umd-script` | `<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js">` + `…​-io/dist/<file-prefix>.sheets.io.min.js` + `window.GC` | `typeof GC === 'object'`, IO installs `import/export/open/save` as functions, formula 2100, `getText(3,1) === '2,100'`, 1 chart, 155 022 painted px, `findControl(host) === workbook` |
 | `c-umd-ours` | our designer browser bundle through script tags | installed on `window.GC`, 559 commands, formula 2100, 1 chart, `Bold` label, 4 canvases, 167 931 painted px, 9 ribbon tabs |
 
 Black-box reference runs (official trial through the same app code; watermarked, not gated):
@@ -4142,17 +4149,17 @@ Black-box reference runs (official trial through the same app code; watermarked,
 Recorded gaps and observations (each with the evidence file):
 
 - **GAP-52-1** (`c-vite-designer`, `dropin-report.json → gap`): `packages/spread-sheets-designer`
-  loads the core as `@opensheets/spread-sheets`, so a pure `@mescius` alias install lays out a
+  loads the core as `@opensheets/spread-sheets`, so a pure reference alias install lays out a
   second core copy (`node_modules/@opensheets/spread-sheets` measured next to
-  `node_modules/@mescius/spread-sheets`) and `installDesigner()` patches that copy: the app's own
+  `node_modules/<existing spread-sheets package name>`) and `installDesigner()` patches that copy: the app's own
   `GC.Spread.Sheets.Designer` stays undefined. Consumer-side mitigation proven to work: map
-  `@opensheets/spread-sheets` (and the `dist/gc.spread.sheets.internals.js` subpath) onto the
-  installed `@mescius/spread-sheets` (`vite.config.bridged.mjs`, generated by the check). Proper
-  fix: reference the core through the `@mescius/spread-sheets` name in the designer package, the
+  `@opensheets/spread-sheets` (and the `dist/<file-prefix>.sheets.internals.js` subpath) onto the
+  installed the reference `spread-sheets` package (`vite.config.bridged.mjs`, generated by the check). Proper
+  fix: reference the core through the reference `spread-sheets` package name in the designer package, the
   way `packages/spread-sheets-io`, `spread-sheets-react`, `spread-sheets-designer-react` and
   `spread-sheets-designer-resources-en` now do - one specifier rename per file, in the concurrent
   designer task's files, so it is left to that owner.
-  **Closed by TASK 53, item 1**: the designer package imports the core as `@mescius/spread-sheets`
+  **Closed by TASK 53, item 1**: the designer package imports the core as the reference `spread-sheets` package
   (peerDependency), the drop-in check's bridge is gone and sample (c) passes as npm installs it.
 - **GAP-52-2** (`c-vite-designer-bridged` first run): even with one core instance, the Designer
   constructor reads `globalThis.GC` (`Cannot read errors: "GC.Spread.Sheets.Workbook is required
@@ -4160,20 +4167,20 @@ Recorded gaps and observations (each with the evidence file):
   Mitigation demonstrated by the check (the generated core bridge exposes the aliased core as
   `globalThis.GC`); proper fix belongs to the designer package (use the core it imports).
   **Closed by TASK 53, item 1** (`designerCore()` resolves the core the package imports).
-- **GAP-52-3**: the official React wrappers ship script-tag UMDs (`dist/gc.spread.sheets.react.min.js`,
+- **GAP-52-3**: the official React wrappers ship script-tag UMDs (`dist/<file-prefix>.sheets.react.min.js`,
   `…​.designer.react.min.js`); ours keep React external and publish ESM + CJS only, so a
   `<script>`-tags-only application cannot use them. Bundler applications (the official guidance for
   the React wrappers) are unaffected.
   **Closed by TASK 59, item 2**: both wrappers now also publish the same file names as script-tag
-  IIFE builds (`gc.spread.sheets.react.min.js`; `gc.spread.sheets.designer.react.js` +
-  `gc.spread.sheets.designer.react.min.js` — the official designer wrapper ships both a plain and
+  IIFE builds (`<file-prefix>.sheets.react.min.js`; `<file-prefix>.sheets.designer.react.js` +
+  `<file-prefix>.sheets.designer.react.min.js` — the official designer wrapper ships both a plain and
   a minified script-tag file). React/ReactDOM/the core/the designer resolve to page globals
   (`window.React`, `window.ReactDOM`, `window.GC`, `window.GC.Spread.Sheets.Designer`), and the
   bundles install the components on `GC.Spread.Sheets.React` / `GC.Spread.Sheets.Designer.React`
   (the v19 public docs only show bundler usage and name no script-tag global — the choice follows
   the namespace the older official script-tag samples used and how every other script-tag add-on
   installs onto `window.GC`; recorded here as required). Black-box evidence: the official
-  `gc.spread.sheets.react.min.js` in 19.2.5 installs **no browser global** at all when loaded with
+  `<file-prefix>.sheets.react.min.js` in 19.2.5 installs **no browser global** at all when loaded with
   `window.React`/`window.ReactDOM`/`window.GC` present — it only exports on the UMD's CommonJS
   branch, and throws `Cannot read properties of undefined (reading 'Component')` on its global
   branch (same class of script-tag defect as GAP-52-4 for the trial designer). Through the CJS
@@ -4193,7 +4200,7 @@ Recorded gaps and observations (each with the evidence file):
   `http://127.0.0.1:5189` → 1 sheet, formula 80 ✓). All harness pages are therefore addressed as
   `http://127.0.0.1:5189/...` and served through Playwright interception (nothing binds that port).
   Also measured: the official trial base package has no `sheet.charts` (`... (reading 'add')`) - the
-  official `@mescius/spread-sheets-charts` (and `-shapes`, loaded before charts) is required, while
+  the reference `spread-sheets-charts` package (and `-shapes`, loaded before charts) is required, while
   our core provides charts itself; and the official trial has no `getFormattedString` (both packages
   format through `getText`, which our core implements ✓).
 - Threshold note: the designer UI gate asserts structure (≥1 designer container, ≥1 painted canvas,
@@ -4231,13 +4238,13 @@ Probe harness: one file, `.probe/api-sweep-probe.mjs`, extended item by item (ne
 Only the import wiring of `packages/spread-sheets-designer` changed (no designer UI):
 
 - `src/**` and `test/**`: 33 runtime specifiers renamed `@opensheets/spread-sheets` →
-  `@mescius/spread-sheets` (including the `…/dist/gc.spread.sheets.internals.js` subpath) — the same
+  the reference `spread-sheets` package (including the `…/dist/<file-prefix>.sheets.internals.js` subpath) — the same
   wiring `spread-sheets-io`, `spread-sheets-react`, `spread-sheets-designer-react` and
   `spread-sheets-designer-resources-en` already use (renaming script `.probe/t53/rename-core-imports.mjs`).
 - manifest: the core left `dependencies`; the package declares
-  `peerDependencies: {"@mescius/spread-sheets": "*"}` plus the in-workspace devDependency alias
-  `"@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*"` (the io/react pattern).
-- `tsup.config.ts`: the ESM/CJS entries carry `external: ['@mescius/spread-sheets']`, so the published
+  `peerDependencies: {"<existing spread-sheets package name>": "*"}` plus the in-workspace devDependency alias
+  `"<existing spread-sheets package name>": "workspace:@opensheets/spread-sheets@*"` (the io/react pattern).
+- `tsup.config.ts`: the ESM/CJS entries carry `external: ['<existing spread-sheets package name>']`, so the published
   `dist/*.esm.js`, `dist/*.cjs` and the emitted `.d.ts`/`.d.cts` import the core through the alias an
   application installs; the browser bundle keeps bundling the core it imports (`noExternal`) for
   standalone `<script>` use.
@@ -4246,17 +4253,17 @@ Only the import wiring of `packages/spread-sheets-designer` changed (no designer
   installed exactly the way the registry recipe lays it out.
 - `apps/dropin-check/scripts/dropin-check.mjs`: the workaround block that generated
   `vite.config.bridged.mjs` + `.bridged/core-bridge.js` and re-ran the app as `c-vite-designer-bridged`
-  is replaced by a **closure check**: sample (c) is a normal gated run (`mustResolveTo: '@mescius
+  is replaced by a **closure check**: sample (c) is a normal gated run (`mustResolveTo: '<reference-scope>
   only'` → exactly one core copy; the `designerGap` page-error exemption is gone; a core copy under
   `node_modules/@opensheets/...` fails the gate). `c-umd-ours` and `c-vite-designer-official` compare
   against `c-vite-designer` now. Strictly stricter than TASK 52; nothing was weakened.
-- `packages/spread-sheets-designer/README.md`: the example shows the `@mescius` install and states the
+- `packages/spread-sheets-designer/README.md`: the example shows the reference alias install and states the
   peer/one-core rule.
 
 Evidence — `pnpm dropin:check -- --pack` (final run `.probe/t53/dropin-run3.log`,
 `.probe/t52/dropin-report.json`): **6 gated runs green, 0 recorded gaps, 4 reference runs**.
 `c-vite-designer.steps.gapClosure`: `coreCopies ["@opensheets/spread-sheets at
-node_modules/@mescius/spread-sheets"]`, `unaliasedCoreCopies []`, status
+node_modules/<existing spread-sheets package name>"]`, `unaliasedCoreCopies []`, status
 `closed - no bridge`. Measured in that run: `designerInstalledOnAppGC` true,
 `hostedWorkbookIsCoreWorkbook` true (the Designer hosts a Workbook of the core the **app** imported),
 559 commands, formula 2100, 1 chart, `Bold` from `Designer.getResources()`, 4 canvases, 167 931
@@ -4285,7 +4292,7 @@ app with a pure npm-alias install and no bridge (sample (c) above).
   reason). Rebuilt bundle: 0 `Dynamic require` shims, 0 `process.env` reads, `c-umd-ours` green again.
 - Workspace wiring: the new peer/devDependency alias needs `pnpm install`. This task may not run an
   install and did not touch `pnpm-lock.yaml`, so
-  `packages/spread-sheets-designer/node_modules/@mescius/spread-sheets → ../../../spread-sheets` was
+  `packages/spread-sheets-designer/node_modules/<existing spread-sheets package name> → ../../../spread-sheets` was
   linked by hand for the local gates — exactly the layout pnpm creates for the io/react alias.
   **Supervisor: regenerate the lockfile** (dependency declarations changed in one more package).
 
@@ -4647,7 +4654,7 @@ mean 5.35 → **2.99%**, worst 7.10 (`expandGroup`) → **4.72** (`currentTheme`
 Panel suite re-run: unchanged 1.64–2.79% with 100% DOM parity (`sweep-panel-r7.log`) — no regression.
 
 Remaining TableSheet differences (measured, honestly recorded): the trial's evaluation watermark text
-(~1.1% of every 800x500 crop; MIT clean-room decision — we do not reproduce the MESCius evaluation
+(~1.1% of every 800x500 crop; MIT clean-room decision — we do not reproduce the reference evaluation
 notice), `currentTheme` (Civic) 4.72% (theme palette tokens), the header dropdown-button box (~1px
 offsets, blue box line `#cbcbcb` vs our `#c4c4c4`), right-aligned numeric text inset (trial 9px from the
 column line, ours 7px), the trial's mid-ellipsis group-summary captions (`=SU…e!)` in 100px columns),
@@ -4930,13 +4937,13 @@ existing test or threshold was touched.
 
 ### Item 2 — GAP-52-3 closed: script-tag builds of the React wrappers
 
-Official file names matched (verified by `ls` of `@mescius/*react*/dist` only; no official
+Official file names matched (verified by `ls` of `the reference React packages’ dist directories` only; no official
 `.min.js` was ever opened): `@opensheets/spread-sheets-react` now publishes
-`dist/gc.spread.sheets.react.min.js`, `@opensheets/spread-sheets-designer-react` now
-publishes `dist/gc.spread.sheets.designer.react.js` + `.min.js` (the official designer
+`dist/<file-prefix>.sheets.react.min.js`, `@opensheets/spread-sheets-designer-react` now
+publishes `dist/<file-prefix>.sheets.designer.react.js` + `.min.js` (the official designer
 wrapper ships both). They are IIFE script-tag bundles (the official global branch is
 broken, see below, so a strict UMD would be unverifiable anyway): `react`, `react-dom`,
-`@mescius/spread-sheets` and `@mescius/spread-sheets-designer` resolve to build-time shims
+the reference `spread-sheets` package and the reference `spread-sheets-designer` package resolve to build-time shims
 (`src/umd-shims/*.cjs`) that hand out the page globals `window.React` / `window.ReactDOM` /
 `window.GC` / `window.GC.Spread.Sheets.Designer`, and the bundles install the components on
 `GC.Spread.Sheets.React` and `GC.Spread.Sheets.Designer.React`. **Global-name choice:** the
@@ -4947,7 +4954,7 @@ every script-tag add-on of both the trial and our packages installs. tsup config
 this (package.json untouched; `"files": ["dist"]` already ships the new files).
 
 Black-box finding while writing the check (`.probe/t59/probe-official-global.mjs`,
-`probe-official-cjs.mjs`): the OFFICIAL `gc.spread.sheets.react.min.js` 19.2.5 does not
+`probe-official-cjs.mjs`): the OFFICIAL `<file-prefix>.sheets.react.min.js` 19.2.5 does not
 install any browser global with React/ReactDOM/GC present (it throws on its global branch,
 `Cannot read properties of undefined (reading 'Component')` — same defect class as
 GAP-52-4); given a CommonJS-branch shim it exports exactly
@@ -4956,14 +4963,14 @@ GAP-52-4); given a CommonJS-branch shim it exports exactly
 Evidence: new gated dropin-check scenario `f-umd-react` (template
 `apps/dropin-check/templates/f-umd-react`): freshly packed tarballs ->
 `<script>`-tags-only page (React/ReactDOM UMD from the app's own node_modules + our core
-`all.min.js` + our `gc.spread.sheets.react.min.js`) -> `ReactDOM.createRoot` renders
+`all.min.js` + our `<file-prefix>.sheets.react.min.js`) -> `ReactDOM.createRoot` renders
 `<SpreadSheets><Worksheet name="Reactive">` -> asserts the namespace keys, sheet name,
 column width 150, formula value 1130 (calculated), 1 chart, 1 painted sheet host and
 154,620 canvas pixels differing from background. Ungated twin `f-umd-react-official` runs
 the identical page against the official trial UMD through the CJS shim: same component set,
 renders, 160,618 painted px. The designer wrapper UMD was additionally boot-checked in a
 script-tag page (React + core + designer + resources +
-`gc.spread.sheets.designer.react.min.js` -> `GC.Spread.Sheets.Designer.React.Designer`
+`<file-prefix>.sheets.designer.react.min.js` -> `GC.Spread.Sheets.Designer.React.Designer`
 boots: ribbon with 8 tabs, sheet grid painted; `.probe/t59/umd-page/designer.html`).
 `packages/spread-sheets-react/README.md` + `packages/spread-sheets-designer-react/README.md`
 document the script-tag usage.
@@ -5118,7 +5125,7 @@ Trial geometry taken from binary ink masks of the captures + our own canvas read
 
 ### Fixes (styles + DOM overlays)
 
-- `styles/gc.spread.sheets.css`: filter-popup footer buttons now match the trial fills
+- `styles/<file-prefix>.sheets.css`: filter-popup footer buttons now match the trial fills
   (enabled `#eaeaea`/border `#bcbcbc`, disabled OK `#f5f6f6` + `#a0a0a0` text; measured
   from `m5-ui-sheet-filter-1x` captures).
 
@@ -5528,7 +5535,7 @@ all passed), `pnpm lint` ✓ (clean). Visual: `m5-interaction` "M5 UI" 28/28 pas
 full `m5-interaction` 31/32 with only the pre-existing `m5-interaction:101` failure (re-confirmed
 identical on the stashed untouched tree, see above).
 Changed files: `packages/spread-sheets/src/features/menu-icons.ts`, `filter-menu.ts` (one line:
-pass the row's disabled state to `menuIcon`) and `packages/spread-sheets/styles/gc.spread.sheets.css`
+pass the row's disabled state to `menuIcon`) and `packages/spread-sheets/styles/<file-prefix>.sheets.css`
 (one rule: stop washing out disabled filter-row icons — the dim look is in the art).
 
 ## TASK 65 — Designer: the last "not implemented in this milestone" stubs (2026-11-19)
@@ -5874,7 +5881,7 @@ pre-existing; zero regressions since TASK 58**. The temporary worktree was remov
 | 2 | interaction:119 cut/paste + drag-drop, clear-all stays sparse (cmp-3) | fails | **Pre-existing ours-side product gap:** after `setRowCount(1_000_000)`/`setColumnCount(16_384)` + whole-sheet selection, `Delete` leaves `getValue(0,0)` = 'source' (expected null). Ours-only assertions; identical message at F58. |
 | 3 | interaction:144 cancellable edit etc. (cmp-3) | fails | **Pre-existing ours-side product gap:** an `EditStarting` handler setting `info.cancel = true` does not block programmatic `startEdit()` (`isEditing()` stays true). Identical at F58. |
 | 4 | m5-interaction:101 bad custom painter (cmp-3) | fails | **Known pre-existing (QRCODE class):** `BC_QRCODE("hello")` must display `#NAME?` (the trial core without the barcode add-in has no such function); ours returns `''` because our core ships the BC_* functions built-in. Everything else in the test (painter isolation, frames, header ink) is green. Identical at F58. |
-| 5 | m5c-formula:31 function lists, DPR 1 (cmp-4) | fails | **Same root cause as #4:** prefix "B" — our autocomplete lists 11 `BC_*` barcode functions the trial core does not (the official exposes them only through the optional `@mescius/spread-sheets-barcode` add-in, which we do not ship this milestone). All other prefixes agree for both engines. Identical at F58. |
+| 5 | m5c-formula:31 function lists, DPR 1 (cmp-4) | fails | **Same root cause as #4:** prefix "B" — our autocomplete lists 11 `BC_*` barcode functions the trial core does not (the official exposes them only through the optional the reference `spread-sheets-barcode` package add-in, which we do not ship this milestone). All other prefixes agree for both engines. Identical at F58. |
 | 6 | m5c-formula:31 function lists, DPR 2 (cmp-4) | fails | Same as #5 (DPR-2 variant), identical at F58. |
 | 7 | m5e-point:73 formula bar points at a range (cmp-4) | fails | **Pre-existing ours-side product gap:** after dragging a range into the FormulaTextBox and pressing Enter, ours stays `isEditing() = true` (trial commits, `false`); text/value/active-cell all match. Identical at F58. |
 | 8 | m7-io:7 m7-hand-cell-types four-way XLSX cross import (cmp-4) | fails | **Timezone artifact, product-identical sides.** This machine runs CET (UTC+1): re-importing our hand-built XLSX exposes the date cell as `2024-01-02T11:00Z` while the trial reports `12:00Z` (ours interprets the stored date-time string locally, the trial as UTC). The very same run **passes with `TZ=UTC`** (re-verified on HEAD, 2.8 s green) — this matches the unit-suite convention (`TZ=UTC vitest`). Same failure at F58. |
@@ -5963,7 +5970,7 @@ minified source or CSS was read (black-box probes only, recorded under `.probe/t
 
 - Measurement (`.probe/t72-barcode-registration.json`, black-box): on the core-only trial page
   `GC.Spread.Sheets.Barcode` is `undefined` and `BC_QRCODE("hello")` evaluates to `#NAME?`;
-  after the official `@mescius/spread-sheets-barcode` dist is loaded as a plain script against
+  after the reference `spread-sheets-barcode` package dist is loaded as a plain script against
   the same core namespace, the namespace appears and a workbook evaluates `BC_QRCODE` to the
   add-in's `SparklineExValue` record (a workbook created *after* the load; the trial binds the
   function set per workbook). The official Designer page (add-ins + designer loaded) works the
@@ -6154,8 +6161,8 @@ menu pairs.
 ## TASK 73 — Ship the barcode add-in package so BC_* stays drop-in after TASK 72 (2026-11-20)
 
 TASK 72 moved `BC_*` registration out of the core (trial: core-only answers `#NAME?`; the layer
-arrives with the separate `@mescius/spread-sheets-barcode` add-in) and let the Designer register
-it. Missing half: we did not ship that add-in, so an app aliasing `@mescius/spread-sheets-barcode`
+arrives with the separate the reference `spread-sheets-barcode` package add-in) and let the Designer register
+it. Missing half: we did not ship that add-in, so an app aliasing the reference `spread-sheets-barcode` package
 to us would have lost `BC_*`. This task closes that hole the way the supervisor decided.
 
 ### 1. New package `packages/spread-sheets-barcode` = `@opensheets/spread-sheets-barcode` 0.1.0 (MIT)
@@ -6163,18 +6170,18 @@ to us would have lost `BC_*`. This task closes that hole the way the supervisor 
 - Mirrors `packages/spread-sheets-io`'s layout exactly (ESM + CJS + script-tag build through
   `exports`, `tsup` two-entry config, `scripts/finalize.ts` typings shim, `prepack`/`postpack`
   workspace-spec rewriting, README + LICENSE). The official package's `dist/` holds one file
-  (`ls` names only, never opened); we publish the same name `dist/gc.spread.sheets.barcode.min.js`
+  (`ls` names only, never opened); we publish the same name `dist/<file-prefix>.sheets.barcode.min.js`
   so pages that copied the official `<script>` paths resolve the same URL, and the `index.js`
   root entry of the official manifest is covered by our `exports` map.
 - The add-in is a pure side-effect installer (all barcode machinery stays in the core from
   TASK 46): `src/install.ts` finds the hidden hook on the core namespace it is handed and calls
-  it once. Three load paths, one handshake: ESM `import '@mescius/spread-sheets-barcode'`
+  it once. Three load paths, one handshake: ESM `import '@opensheets/spread-sheets-barcode'`
   (`src/index.ts` imports the core and installs on it), CJS `require` (dist cjs does the same),
   and the script-tag build (`src/browser.ts`: `module`/`require` first, then AMD, then
   `window.GC` — the IO add-on's established shape). A foreign/missing core only warns; the page
   keeps working.
-- Install recipe unchanged: `"@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0"`.
-  Peer: `@mescius/spread-sheets` (rewritten to the `npm:` alias by prepack, like the other packages).
+- Install recipe unchanged: `"<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0"`.
+  Peer: the reference `spread-sheets` package (rewritten to the `npm:` alias by prepack, like the other packages).
 
 ### 2. The core's registration entry is now private (public surface = d.ts)
 
@@ -6193,10 +6200,10 @@ to us would have lost `BC_*`. This task closes that hole the way the supervisor 
 ### 3. dropin-check: gated scenario `g-vite-barcode` + official twin
 
 - `apps/dropin-check/templates/g-vite-barcode` (gated): Vite app installing the packed **aliased**
-  core + our barcode tarball, `import '@mescius/spread-sheets-barcode'`, sheet `Barcode` with
+  core + our barcode tarball, `import '@opensheets/spread-sheets-barcode'`, sheet `Barcode` with
   `=BC_QRCODE("Drop In")`; reports sheet name, formula text, display text, the `BC_QRCODE` value
   record (`name`/`text`/`isBarcode`) and `findControl`, plus 1 canvas / 1 sheet host, everything
-  resolving to `@mescius/*` only.
+  resolving to the reference package names only.
 - `apps/dropin-check/templates/z-official-barcode` (black-box reference twin): the byte-identical
   page script against the official trial core + trial barcode add-in from the workspace store.
 - `pnpm dropin:check -- --pack`: **8 gated runs green** (0 failures, 0 recorded gaps) + 6
@@ -6574,9 +6581,9 @@ DOM geometry + visible labels), recorded under `.probe/t74/`.
   warning/error) — the shape of the glyph is a pre-existing message-box styling detail, not
   changed here.
 
-## TASK 76 — Drop-in add-in packages for every official SpreadJS add-in (2026-11-20)
+## TASK 76 — Drop-in add-in packages for every reference component add-in (2026-11-20)
 
-The official trial ships its features as separate npm add-ins (`@mescius/spread-sheets-charts`,
+The official trial ships its features as separate npm add-ins (the reference `spread-sheets-charts` package,
 `-shapes`, `-print`, `-pdf`, `-languagepackages`, `-ganttsheet`, `-pivot-addon`,
 `-reportsheet-addon`, `-slicers`, `-tablesheet`, plus `-io` and `-barcode` which we already
 shipped). Our core contains all those features, but without packages of the same names an app
@@ -6590,15 +6597,15 @@ could not alias them — not drop-in. This task adds the ten missing packages, e
   — 10 dirs × 8 files (`package.json`, `tsup.config.ts`, `tsconfig.json`, `README.md`, `LICENSE.md`,
   `src/{index,install,browser}.ts`, `scripts/finalize.ts`, `test/addon.test.ts`).
 - Each publishes ESM + CJS + the script-tag build **under the official dist file name** (names
-  taken with `ls apps/designer-compare/node_modules/@mescius/spread-sheets-<name>/dist` only —
-  never opened): `gc.spread.sheets.charts.min.js`, `gc.spread.sheets.shapes.min.js`,
-  `gc.spread.sheets.print.min.js`, `gc.spread.sheets.pdf.min.js`,
-  `gc.spread.calcengine.languagepackages.min.js`, `gc.spread.sheets.ganttsheet.min.js`,
-  `gc.spread.pivot.pivottables.min.js`, `gc.spread.report.reportsheet.min.js`,
-  `gc.spread.sheets.slicers.min.js`, `gc.spread.sheets.tablesheet.min.js` (+ the `.esm.js`/`.cjs`
+  taken with `ls apps/designer-compare/node_modules/<existing spread-sheets- package name><name>/dist` only —
+  never opened): `<file-prefix>.sheets.charts.min.js`, `<file-prefix>.sheets.shapes.min.js`,
+  `<file-prefix>.sheets.print.min.js`, `<file-prefix>.sheets.pdf.min.js`,
+  `<file-prefix>.calcengine.languagepackages.min.js`, `<file-prefix>.sheets.ganttsheet.min.js`,
+  `<file-prefix>.pivot.pivottables.min.js`, `<file-prefix>.report.reportsheet.min.js`,
+  `<file-prefix>.sheets.slicers.min.js`, `<file-prefix>.sheets.tablesheet.min.js` (+ the `.esm.js`/`.cjs`
   pair and side-effect `.d.ts`/`.d.cts`). No official package carries a `types` field (verified by
   reading only the manifests as metadata), so the typings keep our established name convention;
-  they re-export nothing new (`import '@mescius/spread-sheets'; export {};`).
+  they re-export nothing new (side-effect import of the core under the reference package name, followed by `export {};`).
 - All three load paths land on one `install()` (`src/install.ts`): ESM entry imports the core peer,
   CJS entry requires it, the script-tag build prefers `module/require`, then AMD, then `window.GC`.
   Every feature these packages represent is already exposed by the core (unlike the barcode layer,
@@ -6616,7 +6623,7 @@ could not alias them — not drop-in. This task adds the ten missing packages, e
 ### 2. dropin-check: gated scenario `h-vite-addons` + official twin
 
 - `apps/dropin-check/templates/h-vite-addons` (gated): one Vite app whose `package.json` lists **all
-  thirteen** `@mescius/*` names mapped to our tarballs; `src/main.ts` imports every package (shapes
+  thirteen** reference package names mapped to our tarballs; `src/main.ts` imports every package (shapes
   before charts, official order). Assertions (exact): sheet `Addons`, `=SUM(F2:F3)` → 2100, chart
   `UnitsChart` (count 1), shape `Box` (count 1, filtered because the trial also lists charts inside
   `shapes.all()`), pivot `pivotTable1` (count 1), pivot slicer `slicer1` (count 1, `columnName() ===
@@ -6625,7 +6632,7 @@ could not alias them — not drop-in. This task adds the ten missing packages, e
   `workbook.print`/`savePDF` present, `=BC_QRCODE("Drop In")` → barcode record (`isBarcode`),
   io-patched `Workbook.import/export/open/save` all functions, tablesheet/gantt/report/
   language-packages namespaces present, `findControl(host) === workbook`, ≥ 1 canvas / 1 sheet host,
-  painted-pixels floor, every name resolving under `node_modules/@mescius/` with exactly **one**
+  painted-pixels floor, every name resolving under `node_modules/<reference-scope>` with exactly **one**
   core copy.
 - `apps/dropin-check/templates/z-official-addons` (black-box twin): byte-identical page script built
   against the official trial packages from the workspace store. Reference run completes (REF, not
@@ -6659,7 +6666,7 @@ could not alias them — not drop-in. This task adds the ten missing packages, e
   `pnpm dropin:check -- --pack` ✓ 9/9 gated green.
 - No existing test or gate was changed. `pnpm-workspace.yaml` (`packages/*`) picks the new packages
   up automatically; `pnpm-lock.yaml` is untouched (the supervisor regenerates it at merge) — the
-  `@mescius/spread-sheets` workspace links the new packages need were created as pnpm would lay
+  workspace links under the reference `spread-sheets` package name the new packages need were created as pnpm would lay
   them out.
 - Clean-room: official packages were only `ls`-listed and their `package.json` manifests read as
   metadata (name/types/dist fields); no official `*.min.js`/CSS opened; nothing embedded from any
@@ -7016,7 +7023,7 @@ function is constructible without a `prototype` own property, matching the
 trial), and read-only views onto other modules' internals
 (`rendering-draw.ts` `WorksheetPaintHooks`, `pivot/**` hosts). The add-ins are
 clean except `spread-sheets-react/src/props.ts`, whose four `any` props mirror
-`gc.spread.sheets.react.d.ts` verbatim (contract, kept), and two JSON-shape
+`<file-prefix>.sheets.react.d.ts` verbatim (contract, kept), and two JSON-shape
 assertions in `spread-sheets-io` (kept; single-step assertions rejected by the
 checker, converting them would coerce values the reader must not change).
 
@@ -7025,7 +7032,7 @@ checker, converting them would coerce values the reader must not change).
 - `features/table-theme-data.ts` 4876 -> split by style family along the natural
   seam (pure const data moved, `table-theme-data.ts` re-exports): `table-theme-
   {light,dark,medium,professional}.ts` + data 160 lines; largest part 2155.
-  Bundle unchanged: IIFE `gc.spread.sheets.all.min.js` 2.21 MB before and after
+  Bundle unchanged: IIFE `<file-prefix>.sheets.all.min.js` 2.21 MB before and after
   (`build.log` / `build-after.log`, delta 0.0%).
 - `pivot/pivot-table.ts` 2960 — under the threshold, left whole.
 - `generated/enums.ts` 3678 — tool-generated from the contract d.ts
@@ -7054,7 +7061,7 @@ allows, plus the `examples/*` line in `pnpm-workspace.yaml`).
 
 ### 1. docs/MIGRATION.md (new)
 
-Switch guide for an existing SpreadJS 19.2.5 app: the `npm:` alias block for all
+Switch guide for an existing reference component 19.2.5 app: the `npm:` alias block for all
 **17** published packages (core, react, io, barcode, charts, shapes, print, pdf,
 languagepackages, ganttsheet, pivot-addon, reportsheet-addon, slicers, tablesheet,
 designer, designer-react, designer-resources-en; the task text said "13" — 17 is
@@ -7080,7 +7087,7 @@ checklist. Every claim cites the STATUS.md/dropin-check section that measured it
 | App | Shape | Aliased packages (`link:` = the same keys as the registry `npm:` recipe) |
 | --- | --- | --- |
 | `vite-core` | Vite + TS, no framework | core |
-| `vite-react` | React 18 app | core, react wrapper (`<Worksheet dataSource>` + `<Column dataField headerText formatter width>` — exactly the official `ColumnProp`; `index`/`field` props do **not** exist in `gc.spread.sheets.react.d.ts`, the example follows the contract) |
+| `vite-react` | React 18 app | core, react wrapper (`<Worksheet dataSource>` + `<Column dataField headerText formatter width>` — exactly the official `ColumnProp`; `index`/`field` props do **not** exist in `<file-prefix>.sheets.react.d.ts`, the example follows the contract) |
 | `vite-designer` | Designer app | core, designer, designer-resources-en (`new Designer(host, undefined, seed.toJSON())`, `getWorkbook`/`activeRibbonTab`/`findControl`/`destroy` — the official designer d.ts exposes no public `execute()`, so none is shown) |
 | `script-tag-umd` | `<script>` tags only, no bundler | core `all.min.js` + io `min.js` (`window.GC`, XLSX export/import buttons, chart) |
 
@@ -7438,7 +7445,7 @@ Italian has no genitive month form), `domenica…sabato` / `dom…sab`, empty `a
 written for the Italian locale (`[$€-410] #,##0…`).
 
 Clean-room note: the official trial core ships **no** Italian culture (measured:
-`getCultureInfo('it-it') === null` on the trial, and `@mescius/spread-sheets-resources-it`
+`getCultureInfo('it-it') === null` on the trial, and the reference `spread-sheets-resources-it` package
 does not exist on npm — 404; only `-ja`, `-ko`, `-zh` do, checked through the registry
 metadata). So the Italian data is our own transcription of the public Italian regional
 conventions, nothing was sampled from a reference implementation. `instanceType` stays the
@@ -7539,7 +7546,7 @@ Our mechanism therefore localizes at menu build time in our own code — the doc
 
 New package `packages/spread-sheets-resources-it` (0.1.0, MIT, `sideEffects: true`): ESM
 `dist/index.js` + CJS `dist/index.cjs` + `.d.ts`/`.d.cts`, and the script-tag
-`dist/gc.spread.sheets.resources.it.min.js` (the official resources-package file-name pattern;
+`dist/<file-prefix>.sheets.resources.it.min.js` (the official resources-package file-name pattern;
 the official registry has `-ja`/`-ko`/`-zh` only). Importing it (or loading the script after
 the core) registers `it-it` **before any workbook exists**, through
 `CultureManager.addCultureInfo('it-it', culture, strings)`; `registerItalian(gc)` is idempotent,
@@ -7551,7 +7558,7 @@ of the Italian data in the repository.
 
 Proof (`pnpm --filter @opensheets/spread-sheets-resources-it test`, 5 tests, plus
 `.probe/t88/scripttag.mjs`): importing registers culture + strings and switching
-`culture('it-it')` works; the built `.min.js` loaded after `dist/gc.spread.sheets.all.min.js`
+`culture('it-it')` works; the built `.min.js` loaded after `dist/<file-prefix>.sheets.all.min.js`
 produces an Italian context menu (`Copia`, `Taglia`, `Opzioni di incollaggio:`, `Filtra`,
 `Ordina`) and `1.234,50` / `1234.5` / `22/11/2026`; loaded after the **official** trial core
 (which knows no `it-it`: `getCultureInfo('it-it') === null`) the plugin supplies the culture and
@@ -7567,7 +7574,7 @@ core resources package)".
 `src/main.ts`: with `?lang=it` the harness dynamically imports the built package, calls
 `registerItalian(OpenSheets)` and `CultureManager.culture('it-it')` — **our side only**
 (the official pane keeps `en-us`; verified in the run log). `vite.config.ts` resolves the
-package's `@mescius/spread-sheets` peer to our core dist, the same bridge the io dist import
+package's the peer for the reference `spread-sheets` package to our core dist, the same bridge the io dist import
 already needed, so the drop-in name cannot bind the add-on to the official copy in this
 two-sided harness. Screenshots under `.probe/t88/`: `context-menu-it.png` (Copia/Taglia/
 Opzioni di incollaggio group/Cancella contenuto/Inserisci/Elimina/Filtra/Ordina/Nuovo commento
@@ -7608,7 +7615,7 @@ four-way XLSX cross-import, metrics/geometry, text insets, undo reference), no f
 
 - `pnpm -r build` — all 26 workspaces built (exit 0; core, designer, io, add-ins,
   `spread-sheets-resources-it` dist set `index.js`/`index.cjs`/`index.d.ts`/`index.d.cts`/
-  `gc.spread.sheets.resources.it.min.js` 18.94 KB, apps included).
+  `<file-prefix>.sheets.resources.it.min.js` 18.94 KB, apps included).
 - `pnpm coverage:api` — Classes 207/207, methods 1796/1796, enums 252/252,
   declarations 1369/1369 (100.0% each) — unchanged by this task.
 - `pnpm -r typecheck` — 26 `Done` lines, exit 0 (includes the new package, whose core peer is
@@ -7657,7 +7664,7 @@ per-language packages (there is no official Italian one, so no alias and no drop
 ### New package `packages/spread-sheets-designer-resources-it`
 - `@opensheets/spread-sheets-designer-resources-it@0.1.0` (MIT), mirroring the `-resources-en`
   package: ESM/CJS (`dist/index.js`/`index.cjs`, side-effect registration) plus the script-tag
-  bundle `dist/gc.spread.sheets.designer.resource.it.min.js` (self-contained: publishes onto
+  bundle `dist/<file-prefix>.sheets.designer.resource.it.min.js` (self-contained: publishes onto
   `GC.Spread.Sheets.DesignerResources` AND merges through `Designer.setResources`).
 - Exports `italianResources` with EXACTLY the `englishResources` key tree. Our own translation in
   the terminology of the Italian Microsoft Excel UI (Home, Inserisci, Layout di pagina, Formule,
@@ -7877,16 +7884,16 @@ User request: "anche le formule le voglio in italiano". `=SUM(A1,A2)` worked und
 
 ### What the contract and docs say (and where they were readable from)
 
-- Public d.ts (`@mescius/spread-sheets@19.2.5`, kept byte-identical as our type contract):
+- Public d.ts (the reference `spread-sheets` package (19.2.5), kept byte-identical as our type contract):
   `GC.Spread.CalcEngine.LanguagePackages.languagePackages(languageName?)` — "Gets or Sets the
   language package for calc engine … If no value is set, return the calc engine language name
   string" (so: setter returns/accepts a name, no-arg call is the getter). `IFormulaInfo` declares
   both `formula` and `formulaWithCulture` ("The formula string with culture"), which is the
   type-level proof that the OFFICIAL model stores one canonical formula and renders a
   culture/language-localized display text — matching `getFormulaInformation()` docs. The
-  add-in's own d.ts (`@mescius/spread-sheets-languagepackages`) is an empty stub (side-effect
+  add-in's own d.ts (the reference `spread-sheets-languagepackages` package) is an empty stub (side-effect
   import only), and the online docs pages for the add-in could not be fetched from this
-  environment (web search unavailable; the probed developer.mescius.com doc paths 404), so the
+  environment (web search unavailable; the probed reference documentation paths 404), so the
   authoritative sources used here are the public d.ts + a fresh black-box probe of the running
   v19.2.5 trial (below) — no official min.js/CSS was read.
 - The package-object fields named in the task (`listSeparator`, `arrayListSeparator`,
@@ -7944,7 +7951,7 @@ User request: "anche le formule le voglio in italiano". `=SUM(A1,A2)` worked und
   add-ins/UI) and `_addDescriptions(name, map)` (single live registry — deliberately NOT
   re-exported through the internals bundle: bundling the mutator value there inlines a SECOND
   registry, which the round-5 designer test caught).
-- Internals (`gc.spread.sheets.internals.js`) exports the `LanguagePackage`/`LanguagePackageData`
+- Internals (`<file-prefix>.sheets.internals.js`) exports the `LanguagePackage`/`LanguagePackageData`
   types only (value exports would duplicate the registry).
 
 ### Designer + resources
@@ -8710,7 +8717,7 @@ rendered `1/1/1970`). Verified live on the Designer page and by two new core
 tests (`test/pivot.test.ts` "date item labels (TASK 93)": formatted labels + a
 label filter that keeps matching on the cache keys).
 
-## TASK 86 — Designer DARK theme parity (`gc.spread.sheets.designer.dark.min.css`) (2026-11-23)
+## TASK 86 — Designer DARK theme parity (`<file-prefix>.sheets.designer.dark.min.css`) (2026-11-23)
 
 The official Designer ships light and dark stylesheets under the same file names as ours. This
 task gives our dark designer stylesheet the same palette and behavior the official dark theme
@@ -8720,7 +8727,7 @@ masked in the gates per the clean-room rule).
 
 ### How it is driven
 - `apps/designer-compare` gained a `?theme=dark` harness switch: the official side imports the
-  official `styles/gc.spread.sheets.designer.dark.min.css`, ours our `styles/gc.spread.sheets.designer.dark.min.css`;
+  official `styles/<file-prefix>.sheets.designer.dark.min.css`, ours our `styles/<file-prefix>.sheets.designer.dark.min.css`;
   the page sets `data-theme="dark"` on the designer container.
 - One `/* TASK 86 */` block in `packages/spread-sheets-designer/src/styles.css` (regenerated into
   the three `styles/*.css` outputs by the build): dark theme tokens (`#141414` chrome rails,
@@ -8841,7 +8848,7 @@ Black-box measurements for this task live under `.probe/t95/out/` (panel.json,
 panel2.json, resolved.json, images.json, charts.json, shot-official.png,
 shot-ours.png): the official core runtime was driven through the public API in
 the apps/compare dual-runtime harness (`chart-comparison.html`, official trial =
-`@mescius/spread-sheets` 19.2.5 + its charts/shapes plug-ins) and its rendered
+the reference `spread-sheets` package 19.2.5 + its charts/shapes plug-ins) and its rendered
 DOM (light + shadow, class/aria/role/text/geometry only) was observed as
 black-box. No official min.js/CSS was opened; nothing from the trial rendering
 is embedded — all glyphs are our own drawn paths.
@@ -8892,7 +8899,7 @@ prototype findControl — were already trial-verified there):
   aria-expanded true/false around the dropdown). New localized keys
   (`comments.moreOptions/postComment/replyItem/noMatches`, Italian table
   extended in `src/it-it-strings.json`). Panel CSS updated in place in
-  `styles/gc.spread.sheets.css` (our own rules, our own SVG glyphs).
+  `styles/<file-prefix>.sheets.css` (our own rules, our own SVG glyphs).
 
 Recorded divergences (honest, not hidden): the trial renders its cards inside
 web components (light-DOM `data-comment-key`/aria labels match, inner classes
@@ -9142,7 +9149,7 @@ JSON-carried pins raw-but-inert). Suite 16/16.
 Re-probed the trial in both package configurations (`.probe/theme-core-probe.json`):
 - **trial core only**: `Tables.TableThemes` has exactly 60 enumerable built-ins;
   `professional1` answers `undefined` (the TASK 38 finding stands for this build).
-- **trial core + `@mescius/spread-sheets-tablesheet`**: all 24 `professional` themes are real
+- **trial core + the reference `spread-sheets-tablesheet` package**: all 24 `professional` themes are real
   `TableTheme` objects AND enumerable (`Object.keys` length 84, `professional1..24` appended
   at indices 60-83 in declaration order), each `toJSON()` starts `name|headerRowStyle|
   wholeTableStyle`, and all 24 theme JSON digests are byte-identical to ours;
@@ -10044,9 +10051,9 @@ the trial — see the AutoSum line).
 
 ### 1. File menu / backstage
 - New: same (template "Vuota"/"Blank" card, fresh workbook, matches the official page cluster).
-- Open .sjs (SpreadJS JSON) via the file input, with IO add-in options mapped (styles/formulas on,
+- Open .sjs (reference JSON) via the file input, with IO add-in options mapped (styles/formulas on,
   Full Calculation -> fullRecalc): same after `fixed` — the JSON-text fallback without the add-in matches.
-- Open .xlsx/.csv through Import (Excel/CSV/SpreadJS JSON entries -> fileType 0/2/1 + password): same.
+- Open .xlsx/.csv through Import (Excel/CSV/reference JSON entries -> fileType 0/2/1 + password): same.
 - Save (.sjs via the add-in `save`, file name `<input>.sjs`) and Export xlsx/csv (add-in `export`) and
   JSON/JS (core `toJSON` fallback): same; every download goes through a blob anchor like the official.
 - Export PDF (sheet chooser, 'All' -> undefined, `savePDF`): same.
@@ -10064,7 +10071,7 @@ the trial — see the AutoSum line).
 ### 2. Data tab
 - Data validation list: in-cell dropdown arrow paints on the ACTIVE cell at rest, click opens the
   item list (cell-wide popup under the cell): `fixed` (core `hasValidationDropdown` + popup + hit-test).
-- Invalid edit alerts: Stop/Warning raise the modal (title `errorTitle`/'SpreadJS Designer', the two
+- Invalid edit alerts: Stop/Warning raise the modal (title `errorTitle`/reference Designer product name, the two
   default lines, OK keeps the editor open / Cancel restores the old value), Information commits and
   only acknowledges, `showErrorMessage(false)` commits silently: `fixed` — the core refuses the commit
   and reports `EditValidationFailed`; the Designer binds it to the dialog.
@@ -11029,7 +11036,7 @@ pattern samples; no existing test weakened.
 token because the official trial renders that raw key verbatim (black-box match, EN and IT);
 combo option VALUES that are written into the workbook/barcode APIs (Top/Bottom, auto, true/false,
 `Letter`, sheet/shape names, header data) are data, not UI strings; the message-box title
-`SpreadJS Designer` is the product name (existing allow-list).
+The reference Designer product name is retained (existing allow-list).
 
 **Gate:** `pnpm -r build`, `pnpm coverage:api` (100%), `pnpm -r typecheck`, `pnpm -r test`
 (all packages; designer 66 files/572 tests) and `pnpm lint` all pass. One flake observed:
@@ -11135,7 +11142,7 @@ First engine besides Chromium: every workflow re-run on BOTH sides in Firefox 15
 build firefox-1572) with the Windows-harness query `?platform=win`; black-box probes in
 `.probe/t125-p1..p30` and new paired specs `apps/designer-compare/test/task125-firefox-*.firefox.spec.ts`
 (18 tests, all green: `npx playwright test --project=firefox` with `DESIGNER_URL=http://127.0.0.1:5186`
-and `PLAYWRIGHT_BROWSERS_PATH=/home/ubuntu/HDD/spreadjs-designer/.playwright-browsers`;
+and `PLAYWRIGHT_BROWSERS_PATH=/home/ubuntu/HDD/<designer-clone>/.playwright-browsers`;
 the `firefox` project carries the engine prefs `dom.events.asyncClipboard.*` + `dom.events.testing.asyncClipboard`
 because Playwright cannot grant clipboard permissions in Firefox). playwright.config.ts gains
 `projects: [chromium (all existing specs, unchanged), firefox (*.firefox.spec.ts only)]`.
@@ -11324,7 +11331,7 @@ weakened; the TASK 113 sparkline suite and the calc-oracle suites pass unchanged
 
 Harness: `.probe/t127` (throwaway Vite app, one identical `App.tsx` for both sides; the
 `SIDE=official|ours` env flips npm-alias resolution — official resolves the real
-`@mescius/*` packages, ours maps them to our dist bundles + styles, exactly like a consumer's
+reference packages, ours maps them to our dist bundles + styles, exactly like a consumer's
 package.json aliases). Driven headlessly with paired measurements per scenario.
 
 - StrictMode double-mount (React 18.3.1 + createRoot): **same** — official `workbookInitialized`
@@ -11829,7 +11836,7 @@ Cursors (hover, button up):
 - Tab-strip/scrollbar splitter (⋮ grip right of the tabs): **fixed** (zone) — trial shows `col-resize` over a 29 px zone (x 680..708 at y 750..776, centred on the dots; clicking does nothing → it is the grip); ours had an 8 px zone shifted right. `.gc-hscrollbar-splitter` widened to 32 px + `left: stripLength−32`.
 - Floating object (picture, selected): body **fixed** — trial `move`, ours arrow (DOM `opensheets-floating-content` uncovered); corner handles `nw/ne/sw/se-resize` **same names**, edge handles **fixed** `n-/s-/w-/e-resize` → `ns-/ew-resize`; handle hit box 7 px → 13 px (trial ±6); rotate handle **fixed** — trial `crosshair` at (centre−2, top−20) [measured on 120×80/200×60/80×200/400×60 shapes], ours `grab` at (centre, top−18). Unselected body: arrow both.
 - Table resize handle (blue corner triangle): **same** — the trial shows no cursor change at its corner (default), ours matches at the probed offsets; handle only drawn with a selection inside the table on both sides.
-- Slicers: **left** — the trial harness cannot render one (`@mescius/spread-sheets-slicers` is not installed in apps/designer-compare, and the trial watermark reports the pivot stack disabled); our slicer handles reuse the floating-object cursor CSS fixed above.
+- Slicers: **left** — the trial harness cannot render one (the reference `spread-sheets-slicers` package is not installed in apps/designer-compare, and the trial watermark reports the pivot stack disabled); our slicer handles reuse the floating-object cursor CSS fixed above.
 - Designer chrome (DOM sweep of every rendered element, class-matched diff — 60 cursor diffs): ribbon File button, tab labels (Home…Settings), all ribbon buttons/icons/text/split parts/dropdown triangles/checkboxes/color-pickers, group-indicator dialogs launcher, ribbon-collapse button, font-size arrow, `sd-text-content`: **fixed** — trial `pointer`, ours `default` → one appended CSS block. Undo/redo (auto), Font-Family combo arrow (auto), combos (auto + inner input `text`), name box (`text` input), formula input (`text`), ×✓fx buttons (default), zoom slider + status bar (default): **same**, and pinned to stay (disabled ribbon buttons + `gc-accessbar-*` keep the arrow).
 - Formula-bar splitter (dots between name box and input): **fixed** — trial `w-resize`, ours `auto`.
 - Designer panel bottom drag handle (`.gc-designer-resize-container-vertical-handle`): **fixed** — trial `ns-resize`, ours `row-resize`.
@@ -11844,7 +11851,7 @@ Drag feedback (button held, screenshotted mid-drag):
 - Formula range-reference drag (`=SUM(` + drag A1:D4): **same** — blue dashed marquee + header tint + editor text updates identically (only extra ours shows: the pre-existing function-hint popup, edit UX outside this task).
 - Scrollbar thumb drag: **same** — arrow cursor, no tooltip/indicator either side.
 
-Product changes: `packages/spread-sheets/src/interaction.ts` (fill box −3..+1, diagonal-tip rule, no `pointer` over cell buttons, `resizeGuide` set/clear, tab hover state), `rendering-draw.ts` + `rendering.ts` (`drawResizeGuide`, `resizeGuide`, `hoverTab`, splitter hit zone), `rendering-tabs.ts` (hover tab bold), `features/cell-extras.ts` (button hover fill `#d3d3d3`), `styles/gc.spread.sheets.css` (splitter 32 px col-resize, handle 13 px box + `ns-/ew-resize`, selected body `move`, rotate `crosshair` @ −20 px); `packages/spread-sheets-designer/src/styles.css` (TASK 133 pointer block, splitter `w-resize`, bottom handle `ns-resize`) + regenerated `styles/*.css`.
+Product changes: `packages/spread-sheets/src/interaction.ts` (fill box −3..+1, diagonal-tip rule, no `pointer` over cell buttons, `resizeGuide` set/clear, tab hover state), `rendering-draw.ts` + `rendering.ts` (`drawResizeGuide`, `resizeGuide`, `hoverTab`, splitter hit zone), `rendering-tabs.ts` (hover tab bold), `features/cell-extras.ts` (button hover fill `#d3d3d3`), `styles/<file-prefix>.sheets.css` (splitter 32 px col-resize, handle 13 px box + `ns-/ew-resize`, selected body `move`, rotate `crosshair` @ −20 px); `packages/spread-sheets-designer/src/styles.css` (TASK 133 pointer block, splitter `w-resize`, bottom handle `ns-resize`) + regenerated `styles/*.css`.
 Tests: `packages/spread-sheets/test/task133-mouse-feedback.test.ts` (8) and `packages/spread-sheets-designer/test/task133-cursor-parity.test.ts` (3). No existing test was changed or weakened.
 Adjacent finding (not mouse feedback, not changed): beyond the last column the trial's canvas paints white while ours paints `#ababab` (measured at x 1356..1417).
 
@@ -12486,7 +12493,7 @@ Method (all black-box, both sides driven by the same script on `?side=official` 
   text compared), undo, row-header context menu, sort + filter commands, JSON save/load, XLSX
   save/load, File backstage + print preview, ribbon tabs. English pass: **2 diffs** — the workbook
   JSON byte count (2271 vs 2264, the known serialization-shape residuals, values identical) and
-  the trial's extra `SpreadJS Designer License` tab (its unlicensed nag; we have no nag).
+  the trial's extra `reference Designer license` tab (its unlicensed nag; we have no nag).
   Sort/filter/backstage steps matched on both sides including the button lookup result strings.
 
 **2. Battery re-runs (both sides, `?platform=win`).** Only keys that regressed against each
@@ -12557,7 +12564,7 @@ were never in either resource tree, so both languages fall back to the trial's E
 plus the internal ids the trial itself uses as labels (`undoList`, `redoList`,
 `indicatorAlignment/Fonts/Numbers`) and `Home`/`File`/`fx`/`×`/`✓`, which Italian Excel keeps too.
 The official's Italian DESIGNER strings cannot be compared here:
-`@mescius/spread-sheets-designer-resources-it` is not installed in `apps/designer-compare` and
+the reference `spread-sheets-designer-resources-it` package is not installed in `apps/designer-compare` and
 installing packages is out of scope, so with `?lang=it` the trial side stays English; the Italian
 label work was done in TASK 122 by walking our own `?lang=it` UI against Excel-IT wording.
 
@@ -13492,7 +13499,7 @@ dialog value / resolution:
 - Five further TASK 149 merge leftovers (failing at merge time, unrelated to fonts/CF) fixed
   with the same method: the New Name dialog keeps `dialogTitle` unset in NEW mode (task108 +
   task146 struct; the trial labels "New Name - Refer to:" via the DialogHost title seeding,
-  F148); Go To with an unresolvable reference answers a 'SpreadJS Designer' box (live probe —
+  F148); Go To with an unresolvable reference answers a box titled with the reference Designer product name (live probe —
   the old 'Go To' title in task64 corrected) and the OK callback stays defensive next to the
   preValidate hook; Replace All with an empty "Replace with" CLEARS the cell (JSON drops it,
   ex/replace-empty-with); Sort OK with an incomplete level applies nothing from the OK callback
@@ -14178,7 +14185,7 @@ charts via `v19`–`v21`/`v27`/`v28`.
 - **Remove Duplicates**: matches trial (`v3` `rd_*` cases: same dialog structure, same rows left
   after OK — `v3-official-rd-dialog/result.png` vs `v3-ours-*.png`).
 - **Text to Columns**: matches trial (`v3` wizard 3 steps; step-2 preview: the trial paints the
-  preview in its inner SpreadJS CANVAS (`v3-official-ttc-step2.png`), ours shows the same text
+  preview in its inner reference component’s CANVAS (`v3-official-ttc-step2.png`), ours shows the same text
   in DOM — visually equal; the earlier `ttc_d2` "diff" was innerText extraction blindness).
 - **Group / Ungroup + outline strip (rounds 1-2 fixed)**: ribbon Group/Ungroup, shortcut,
   `rowOutlines` levels, the summary-row `+/-` buttons AND the `1 2` level strip buttons now

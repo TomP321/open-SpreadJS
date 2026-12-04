@@ -7,6 +7,13 @@ import { useSpreadSheets_private } from '../hooks/useSpreadSheets_private.ts';
  * Hosts a workbook and applies declarative Worksheet and Column children.
  * Access the initialized workbook through workbookInitialized or useSpreadSheets
  * within a SpreadSheetsProvider. The component itself no longer has a class instance.
+ * One default sheet is created when no Worksheet markers are supplied. The workbook
+ * is destroyed when the host unmounts; its dimensions follow the hostStyle prop
+ * (100% width and height by default).
+ * @example
+ * <SpreadSheets hostStyle={{ height: 300 }}>
+ *   <Worksheet name="Data"><Column width={120} /></Worksheet>
+ * </SpreadSheets>
  */
 export const SpreadSheets: FC<SpreadSheetsProp> = (props) => {
   const [controller] = useState(() => new WorkbookController());

@@ -1,20 +1,15 @@
 /**
- * TASK 76: the report sheet add-in package (`@opensheets/spread-sheets-reportsheet-addon`).
+ * Optional report-sheet entry for OpenSheets. Import it for its side effect:
+ * the host check confirms that the core Workbook constructor is available.
+ * ReportSheet, TemplateSheet, data bindings and paginated previews already
+ * belong to the core, so loading this module does not alter the workbook.
  *
- * The official trial ships the report/template sheet type as the separate package
- * `@mescius/spread-sheets-reportsheet-addon` (script file `dist/gc.spread.report.reportsheet.min.js`); applications list
- * it in package.json and load it after the core.
- *
- * The core implements the report sheet type (`GC.Spread.Report.ReportSheet` /
- * `TemplateSheet`, the bands and the paginated preview) and exposes it unconditionally, so
- * this package is the install-time counterpart of the official add-in rather than an
- * activator: importing it finds the core and verifies the host, then stays a documented no-op.
- *
- * The add-in is harmless and idempotent: a second load (or a second bundled copy) finds the
- * same core and does nothing again, exactly like the trial's. It is the piece that makes the
- * drop-in alias work:
- *
- *   "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"
+ * @example
+ * import * as GC from '@opensheets/spread-sheets';
+ * import '@opensheets/spread-sheets-reportsheet-addon';
+ * const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
+ * const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);
+ * workbook.destroy();
  */
 import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';

@@ -6,11 +6,15 @@ function isPlain(value: unknown): value is Record<string, unknown> {
 }
 
 export function deepClone<T>(value: T): T {
-  if (Array.isArray(value)) return value.map((v) => deepClone(v)) as T;
+  if (Array.isArray(value)) {
+    // Cloning preserves each item and the array shape, but Array.isArray cannot narrow the generic T.
+    return value.map((item: unknown) => deepClone(item)) as T;
+  }
   if (isPlain(value)) {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) out[k] = deepClone(v);
-    return out as T;
+    const cloned: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value)) cloned[key] = deepClone(entry);
+    // Reconstructing a plain object retains the original keys/values; TypeScript cannot reconstruct T.
+    return cloned as T;
   }
   return value;
 }
@@ -27,6 +31,8 @@ export function mergeConfig(base: IDesignerConfig, override?: IDesignerConfig | 
       else target[key] = deepClone(value);
     }
   };
+  // Config interfaces have no string index signature, but merge iterates their actual enumerable keys.
+  // Keep the same objects (including custom keys) rather than filtering through the declared interface.
   assign(source as Record<string, unknown>, override as Record<string, unknown>);
   return source;
 }

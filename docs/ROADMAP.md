@@ -19,7 +19,7 @@
 - Canvas viewport: headers, gridlines, cell text/format/alignment/wrap/borders/backgrounds,
   merged cells, frozen panes, scrollbars, tab strip, zoom, HiDPI
 - Selection (mouse/keyboard, multi-range), active cell, editing (CellTypes.Text editor),
-  keyboard map identical to SpreadJS defaults, resize rows/cols, clipboard, drag-fill, undo/redo
+  keyboard map identical to the reference defaults, resize rows/cols, clipboard, drag-fill, undo/redo
 - React wrapper with full prop/event parity
 
 ## M3 — Calc engine

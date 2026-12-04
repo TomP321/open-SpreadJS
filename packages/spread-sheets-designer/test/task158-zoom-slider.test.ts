@@ -69,9 +69,9 @@ describe('status-bar zoom steps, click/drag semantics and grid mapping (TASK 158
 
   const sheet = (): any => workbook.getActiveSheet();
   const label = (): string => host.querySelector('.gc-statusbar-zoom-panel')?.textContent ?? '';
-  const zoomIn = (): HTMLElement => host.querySelector('.gc-statusbar-slider-add-btn-container')!;
+  const zoomIn = (): HTMLElement => host.querySelector('button[aria-label="Zoom In"]')!;
   const track = (): HTMLElement => host.querySelector('.gc-statusbar-slider-back')!;
-  const knob = (): HTMLElement => host.querySelector('.gc-statusbar-slider-drag-bar')!;
+  const knob = (): HTMLElement => host.querySelector('[role="slider"][aria-label="Zoom"]')!;
 
   it('two ▸ clicks land on exactly 120 % and the panel says so', () => {
     act(() => { zoomIn().dispatchEvent(new MouseEvent('click', { bubbles: true })); });
@@ -122,6 +122,25 @@ describe('status-bar zoom steps, click/drag semantics and grid mapping (TASK 158
     expect(label()).toBe('25%');
     act(() => { document.dispatchEvent(new MouseEvent('mousemove', { clientX: 93 })); });
     expect(sheet().zoom()).toBe(0.25);              // released: no more following
+  });
+
+  it('the accessible slider changes zoom with arrow keys and reaches both bounds', () => {
+    const press = (key: string, keyCode: number): void => {
+      act(() => { knob().dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true })); });
+    };
+    expect(knob().getAttribute('aria-valuetext')).toBe('100%');
+    press('ArrowRight', 39);
+    expect(sheet().zoom()).toBeGreaterThan(1);
+    press('Home', 36);
+    expect(sheet().zoom()).toBe(0.25);
+    expect(knob().getAttribute('aria-valuetext')).toBe('25%');
+    press('ArrowRight', 39);
+    expect(sheet().zoom()).toBeGreaterThan(0.25);
+    press('End', 35);
+    expect(sheet().zoom()).toBe(4);
+    expect(knob().getAttribute('aria-valuetext')).toBe('400%');
+    act(() => { host.querySelector<HTMLButtonElement>('button[aria-label="Zoom Out"]')!.click(); });
+    expect(sheet().zoom()).toBe(3.9);
   });
 
   it('the % panel re-reads the sheet, so a wheel/API zoom shows up after a render', () => {

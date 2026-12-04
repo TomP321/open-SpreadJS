@@ -47,13 +47,14 @@ describe('CustomSelect (replaces the native <select>)', () => {
     const field = host.querySelector<HTMLElement>('[role=combobox]')!;
     act(() => { field.click(); });
     expect(field.getAttribute('aria-expanded')).toBe('true');
-    const items = [...host.querySelectorAll<HTMLElement>('[role=option]')];
+    const list = document.getElementById(field.getAttribute('aria-controls') ?? '')!;
+    const items = [...list.querySelectorAll<HTMLElement>('[role=option]')];
     expect(items.map((item) => item.textContent)).toEqual(['General', 'Number', 'Date']);
     expect(items[1]!.getAttribute('aria-selected')).toBe('true');
     act(() => { items[2]!.click(); });
     expect(picks).toEqual([4]);
     // closed again after choosing
-    expect(host.querySelector('[role=option]')).toBeNull();
+    expect(field.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('keeps a disabled combo inert', () => {
@@ -62,13 +63,13 @@ describe('CustomSelect (replaces the native <select>)', () => {
     const field = host.querySelector<HTMLElement>('[role=combobox]')!;
     act(() => { field.click(); });
     expect(field.getAttribute('aria-expanded')).toBe('false');
-    expect(host.querySelector('[role=option]')).toBeNull();
+    expect(document.querySelector('[role=option]')).toBeNull();
     expect(picks).toEqual([]);
   });
 });
 
 describe('CustomCheckbox / CustomRadio (replace the native inputs)', () => {
-  it('renders no native checkbox, is controlled, and reports toggles through onChange', () => {
+  it('renders a named native checkbox, is controlled, and reports toggles through onChange', () => {
     let checked = false;
     const onChange = (value: boolean): void => {
       checked = value;
@@ -76,27 +77,25 @@ describe('CustomCheckbox / CustomRadio (replace the native inputs)', () => {
       act(() => root.render(React.createElement(CustomCheckbox, { checked, onChange, label: 'Wrap text' })));
     };
     act(() => root.render(React.createElement(CustomCheckbox, { checked, onChange, label: 'Wrap text' })));
-    expect(host.querySelector('input[type=checkbox]')).toBeNull();
-    const box = host.querySelector<HTMLElement>('[role=checkbox]')!;
-    expect(box.getAttribute('aria-checked')).toBe('false');
+    const box = host.querySelector<HTMLInputElement>('input[type=checkbox][aria-label="Wrap text"]')!;
+    expect(box).not.toBeNull();
+    expect(box.checked).toBe(false);
     act(() => { box.click(); });
     expect(checked).toBe(true);
-    expect(host.querySelector<HTMLElement>('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
+    expect(box.checked).toBe(true);
   });
 
-  it('renders the trial\'s native input.gc-radio-button and fires onChange from input or label', () => {
+  it('renders a named native radio and fires onChange from input or label', () => {
     let fires = 0;
     act(() => root.render(React.createElement(CustomRadio, { checked: false, onChange: () => { fires += 1; }, label: 'Delimited' })));
-    // TASK 148 (real-event DOM probe on the trial): the radios ARE native `input.gc-radio-button`
-    // (appearance:none, 16x14, the circle drawn by us) — the old "no native input" divergence is gone.
+    // Ant Design Radio exposes a native input and its associated label.
     const input = host.querySelector<HTMLInputElement>('input[type=radio]')!;
     expect(input).not.toBeNull();
-    expect(input.className).toBe('gc-radio-button');
     expect(input.getAttribute('aria-label')).toBe('Delimited');
     expect(input.checked).toBe(false);
     act(() => { input.click(); });
     expect(fires).toBe(1);
-    act(() => { host.querySelector<HTMLElement>('.gc-custom-radio-label')!.parentElement!.click(); });
+    act(() => { input.closest('label')!.click(); });
     expect(fires).toBe(2);
   });
 });

@@ -18,36 +18,36 @@
 import type { DesignerApi as Designer, DockPane } from './designer-api.ts';
 
 /** Open/close a dock pane slot and move activation (open: newest visible; close: previous pane). */
-export function setDockPane(d: Designer, pane: DockPane, open: boolean): void {
-  const panes = (d._dockPanes ??= []);
-  const at = panes.indexOf(pane);
+export function setDockPane(designer: Designer, pane: DockPane, open: boolean): void {
+  const panes = (designer._dockPanes ??= []);
+  const paneIndex = panes.indexOf(pane);
   if (open) {
-    if (at < 0) panes.push(pane);
-    d._dockActive = pane;
+    if (paneIndex < 0) panes.push(pane);
+    designer._dockActive = pane;
   } else {
-    if (at >= 0) panes.splice(at, 1);
-    if (d._dockActive === pane) d._dockActive = panes[panes.length - 1] ?? null;
+    if (paneIndex >= 0) panes.splice(paneIndex, 1);
+    if (designer._dockActive === pane) designer._dockActive = panes[panes.length - 1] ?? null;
   }
-  if (pane === 'threaded') d._showComments = open;
-  if (pane === 'selection') d._selectionPaneOpen = open;
-  if (pane === 'pivot') d._pivotFieldListOpen = open;
-  d.invalidate();
+  if (pane === 'threaded') designer._showComments = open;
+  if (pane === 'selection') designer._selectionPaneOpen = open;
+  if (pane === 'pivot') designer._pivotFieldListOpen = open;
+  designer.invalidate();
 }
 
 /** True when `pane` is the visible pane of the dock stack. */
-export function dockPaneVisible(d: Designer, pane: DockPane): boolean {
-  return d._dockActive === pane && (d._dockPanes?.includes(pane) ?? false);
+export function dockPaneVisible(designer: Designer, pane: DockPane): boolean {
+  return designer._dockActive === pane && (designer._dockPanes?.includes(pane) ?? false);
 }
 
 /** Show an already open pane (the tab-rail click). */
-export function activateDockPane(d: Designer, pane: DockPane): void {
-  if ((d._dockPanes?.includes(pane) ?? false) && d._dockActive !== pane) {
-    d._dockActive = pane;
-    d.invalidate();
+export function activateDockPane(designer: Designer, pane: DockPane): void {
+  if ((designer._dockPanes?.includes(pane) ?? false) && designer._dockActive !== pane) {
+    designer._dockActive = pane;
+    designer.invalidate();
   }
 }
 
 /** True while any dock pane is open (the stack container holds a visible pane). */
-export function dockStackOpen(d: Designer): boolean {
-  return (d._dockPanes?.length ?? 0) > 0;
+export function dockStackOpen(designer: Designer): boolean {
+  return (designer._dockPanes?.length ?? 0) > 0;
 }

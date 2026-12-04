@@ -133,12 +133,12 @@ describe('TASK 151: Table Design contextual icons', () => {
     const cls = iconClassOf('resizeTable');
     const span = geometrySpan(svgOf(cls));
     expect(span.w, `${cls} width ${span.w.toFixed(1)}u`).toBeGreaterThanOrEqual(23);
-    expect(svgOf(cls)).toContain('#ee8815'); // our own orange handle colour
+    expect(svgOf(cls)).toContain('var(--designer-icon-warning)'); // our own orange handle colour
   });
   it('convertToRange keeps the official 14x12 motif (framed table + orange arrow)', () => {
     const cls = iconClassOf('convertToRange');
     expect(geometrySpan(svgOf(cls)).w).toBeGreaterThanOrEqual(24);
-    expect(svgOf(cls)).toContain('#ee8815');
+    expect(svgOf(cls)).toContain('var(--designer-icon-warning)');
   });
   it('the table-style checkboxes share the 14u ink box measured on both products', () => {
     for (const cls of ['ribbon-checkbox-checked', 'ribbon-checkbox-unchecked']) expect(geometrySpan(svgOf(cls)).w).toBeGreaterThanOrEqual(13);
@@ -198,10 +198,10 @@ describe('TASK 151: Sparkline contextual icons', () => {
       const svg = svgOf(cls);
       const span = geometrySpan(svg);
       expect(span.w, `${cls} width ${span.w.toFixed(1)}u`).toBeGreaterThanOrEqual(26);
-      expect(svg, `${cls} solid handle fills`).toContain('fill="#367fc9"');
-      expect(svg, `${cls} dark cell frames`).toContain('stroke="#666666"');
+      expect(svg, `${cls} solid handle fills`).toContain('fill="var(--designer-icon-primary)"');
+      expect(svg, `${cls} dark cell frames`).toContain('stroke="var(--designer-icon-text)"');
     }
-    expect(svgOf('ribbon-button-sparkline-ungroup')).toContain('#d9534a'); // official red slash
+    expect(svgOf('ribbon-button-sparkline-ungroup')).toContain('var(--designer-icon-error)'); // official red slash
   });
   it('marker color is the four-quadrant block (official 16x16 ink), not a dot scatter', () => {
     const svg = svgOf('ribbon-button-sparkline-marker-color');
@@ -218,13 +218,13 @@ describe('TASK 151: Sparkline contextual icons', () => {
     expect(map['clearSelectedSparkline'].iconClass).toBe('ribbon-button-sparkline-clear');
     expect(map['clearSelectedSparklineGroups'].iconClass).toBe('ribbon-button-sparkline-clear');
     const svg = svgOf('ribbon-button-sparkline-clear');
-    expect(svg).toContain('fill="#e0704a"'); // the reference's salmon eraser body
+    expect(svg).toContain('fill="var(--designer-icon-warning)"'); // themed eraser body
     expect(geometrySpan(svg).w, 'clear eraser width').toBeGreaterThanOrEqual(12);
   });
   it('line/column/win-loss type glyphs carry the axis pair and the enlarged motif', () => {
     for (const cls of ['ribbon-button-sparkline-line-type', 'ribbon-button-sparkline-column-type', 'ribbon-button-sparkline-winloss-type']) {
       const svg = svgOf(cls);
-      expect(svg, `${cls} axis`).toContain('stroke="#7f7f7f"');
+      expect(svg, `${cls} axis`).toContain('stroke="var(--designer-icon-secondary)"');
       expect(geometrySpan(svg).w, `${cls} ink width u`).toBeGreaterThanOrEqual(26);
     }
   });

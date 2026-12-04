@@ -1,4 +1,5 @@
 import type { ITheme } from './types.ts';
+/** Historical API defaults, not a palette used to render the Designer UI. */
 export const defaultTheme: ITheme = {
   colorForeground: '#242424',
   colorForegroundDisabled: '#bdbdbd',

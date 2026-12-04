@@ -1,4 +1,4 @@
-/** Parses common date/time text into a SpreadJS serial number. */
+/** Parses common date/time text into a reference-compatible serial number. */
 export function parseDateText(input: string): number | undefined {
   const text = input.trim();
   if (!text) return undefined;

@@ -1,5 +1,5 @@
 /**
- * Script-tag entry, built as `dist/gc.spread.sheets.barcode.min.js` (the official file name).
+ * Script-tag entry, built as `dist/<file-prefix>.sheets.barcode.min.js` (the official file name).
  * Mirrors the trial's load recipe: `<script>` the core, then this file; the add-in registers
  * `BC_*` on the `window.GC` it finds. CommonJS/AMD consumers of this same file are handled
  * like the IO add-on does it, and bundlers should import the package entry instead.

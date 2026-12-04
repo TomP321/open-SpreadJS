@@ -1,7 +1,11 @@
 import { createContext } from 'react';
 import type { GC } from '@mescius/spread-sheets';
 
-/** The live workbook, null before initialization, or undefined outside a SpreadSheetsProvider. */
+/**
+ * Shares the live workbook, null before initialization or after host unmount,
+ * or undefined outside a SpreadSheetsProvider. Prefer useSpreadSheets for
+ * guarded access; cell changes do not replace the context value.
+ */
 export const SpreadSheetsContext = createContext<GC.Spread.Sheets.Workbook | null | undefined>(undefined);
 
 /** Internal writer; deliberately not exposed from the public barrel. */

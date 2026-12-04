@@ -10,6 +10,11 @@ export interface DesignerProviderProps {
 /**
  * Exposes a single Designer instance to descendants through useDesigner.
  * Use one provider per Designer. Standalone hosts do not need a provider.
+ * @example
+ * <DesignerProvider>
+ *   <Designer />
+ *   <DesignerConsumer />
+ * </DesignerProvider>
  */
 export const DesignerProvider: FC<DesignerProviderProps> = ({ children }) => {
   const [designer, setDesigner] = useState<DesignerComponent | null>(null);

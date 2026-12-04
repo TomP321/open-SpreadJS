@@ -1,21 +1,23 @@
 # OpenSheets
 
 A clean-room, drop-in compatible reimplementation of the
-[SpreadJS](https://developer.mescius.com/spreadjs) 19.2.6 public API
+public API of an existing commercial spreadsheet component, reference version 19.2.6
 (`GC.Spread.Sheets.*`) — our own TypeScript code, canvas rendering, MIT-licensed.
 
-An application written against `@mescius/spread-sheets` switches to OpenSheets by
+An application written against the reference `spread-sheets` package switches to OpenSheets by
 changing its install aliases and migrating any default imports (see the migration guide):
+
+Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
 
 ```json
 {
   "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-designer": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "@mescius/spread-sheets-designer-react": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "@mescius/spread-sheets-designer-resources-en": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
+    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
+    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
+    "<existing spread-sheets-designer-react package name>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
+    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
   }
 }
 ```
@@ -38,9 +40,11 @@ Requires Node.js 20.19+ and npm 10.
 
 ## Using the core
 
+In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+
 ```ts
 import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
 
 const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
 const sheet = workbook.getActiveSheet();
@@ -56,7 +60,7 @@ virtual sheet cheap to open, scroll and edit — see [docs/PERFORMANCE.md](docs/
 
 ```tsx
 import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
 
 export default () => (
   <SpreadSheets>
@@ -68,20 +72,20 @@ export default () => (
 ```
 
 `<SpreadSheets>`, `<Worksheet>` and `<Column>` accept the same props as the official
-wrapper (`gc.spread.sheets.react.d.ts` contract). React only hosts the canvas and DOM
+wrapper (`<file-prefix>.sheets.react.d.ts` contract). React only hosts the canvas and DOM
 overlays; cell edits never re-render React.
 
 ## Designer
 
-With the aliases above, application code keeps importing the `@mescius/...` names:
+With npm aliases, keep the existing import names in your app; examples below use the OpenSheets names:
 
 ```ts
-import { GC } from '@mescius/spread-sheets';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
-import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import { Designer } from '@mescius/spread-sheets-designer';
-import '@mescius/spread-sheets-designer-resources-en';
-import '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import { GC } from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.css';
+import '@opensheets/spread-sheets/styles/<file-prefix>.sheets.excel2013white.css';
+import { Designer } from '@opensheets/spread-sheets-designer';
+import '@opensheets/spread-sheets-designer-resources-en';
+import '@opensheets/spread-sheets-designer/styles/<file-prefix>.sheets.designer.min.css';
 
 new Designer(document.getElementById('designer-host')!, undefined, undefined, { /* custom spread options */ });
 ```
@@ -127,25 +131,25 @@ Unsupported declared API members exist for type compatibility and throw/warn
 All packages are version `0.1.1` and alias one-to-one (see
 [docs/MIGRATION.md](docs/MIGRATION.md) § 1 for the full alias block):
 
-| npm name (`@opensheets/…`) | aliased official name | contents |
+| npm name (`@opensheets/…`) | reference package suffix | contents |
 | --- | --- | --- |
-| `spread-sheets` | `@mescius/spread-sheets` | core: model, sparse storage, canvas renderer, formula engine (494 built-ins), events, undo |
-| `spread-sheets-react` | `@mescius/spread-sheets-react` | `<SpreadSheets>`, `<Worksheet>`, `<Column>` wrapper (official props) + script-tag UMD |
-| `spread-sheets-io` | `@mescius/spread-sheets-io` | XLSX / CSV / SSJSON import & export plugin |
-| `spread-sheets-barcode` | `@mescius/spread-sheets-barcode` | `BC_*` barcode formulas + cell types (EAN/UPC/QR/…) |
-| `spread-sheets-charts` | `@mescius/spread-sheets-charts` | chart add-in surface (core also paints charts itself) |
-| `spread-sheets-shapes` | `@mescius/spread-sheets-shapes` | shapes add-in surface (core also draws shapes) |
-| `spread-sheets-print` | `@mescius/spread-sheets-print` | paginator / print model + preview |
-| `spread-sheets-pdf` | `@mescius/spread-sheets-pdf` | `savePDF` with embedded TrueType subsets |
-| `spread-sheets-languagepackages` | `@mescius/spread-sheets-languagepackages` | localized formula/language resources |
-| `spread-sheets-ganttsheet` | `@mescius/spread-sheets-ganttsheet` | Gantt sheet add-in |
-| `spread-sheets-pivot-addon` | `@mescius/spread-sheets-pivot-addon` | pivot engine + field-list panel add-in surface |
-| `spread-sheets-reportsheet-addon` | `@mescius/spread-sheets-reportsheet-addon` | report sheet add-in |
-| `spread-sheets-slicers` | `@mescius/spread-sheets-slicers` | slicers + timeline add-in surface |
-| `spread-sheets-tablesheet` | `@mescius/spread-sheets-tablesheet` | `GC.Data` TableSheet add-in |
-| `spread-sheets-designer` | `@mescius/spread-sheets-designer` | Designer component (ribbon, dialogs, status bar, commands) |
-| `spread-sheets-designer-react` | `@mescius/spread-sheets-designer-react` | `<Designer>` React wrapper (official props) + script-tag UMD |
-| `spread-sheets-designer-resources-en` | `@mescius/spread-sheets-designer-resources-en` | English UI strings (side-effect import) |
+| `spread-sheets` | `spread-sheets` | core: model, sparse storage, canvas renderer, formula engine (494 built-ins), events, undo |
+| `spread-sheets-react` | `spread-sheets-react` | `<SpreadSheets>`, `<Worksheet>`, `<Column>` wrapper (official props) + script-tag UMD |
+| `spread-sheets-io` | `spread-sheets-io` | XLSX / CSV / SSJSON import & export plugin |
+| `spread-sheets-barcode` | `spread-sheets-barcode` | `BC_*` barcode formulas + cell types (EAN/UPC/QR/…) |
+| `spread-sheets-charts` | `spread-sheets-charts` | chart add-in surface (core also paints charts itself) |
+| `spread-sheets-shapes` | `spread-sheets-shapes` | shapes add-in surface (core also draws shapes) |
+| `spread-sheets-print` | `spread-sheets-print` | paginator / print model + preview |
+| `spread-sheets-pdf` | `spread-sheets-pdf` | `savePDF` with embedded TrueType subsets |
+| `spread-sheets-languagepackages` | `spread-sheets-languagepackages` | localized formula/language resources |
+| `spread-sheets-ganttsheet` | `spread-sheets-ganttsheet` | Gantt sheet add-in |
+| `spread-sheets-pivot-addon` | `spread-sheets-pivot-addon` | pivot engine + field-list panel add-in surface |
+| `spread-sheets-reportsheet-addon` | `spread-sheets-reportsheet-addon` | report sheet add-in |
+| `spread-sheets-slicers` | `spread-sheets-slicers` | slicers + timeline add-in surface |
+| `spread-sheets-tablesheet` | `spread-sheets-tablesheet` | `GC.Data` TableSheet add-in |
+| `spread-sheets-designer` | `spread-sheets-designer` | Designer component (ribbon, dialogs, status bar, commands) |
+| `spread-sheets-designer-react` | `spread-sheets-designer-react` | `<Designer>` React wrapper (official props) + script-tag UMD |
+| `spread-sheets-designer-resources-en` | `spread-sheets-designer-resources-en` | English UI strings (side-effect import) |
 | `spread-sheets-resources-it` | *(no official package)* | Italian `it-it` culture + core UI strings (side-effect import, docs/MIGRATION.md § 7) |
 
 ## Performance
@@ -178,17 +182,17 @@ The animation is a real run on a fresh clone of this repository (Linux, Node.js 
 `pnpm install` took 7 s with a warm store, `pnpm build` 188 s, `pnpm test` 85 s and `pnpm lint` 31 s.
 
 1. **Prerequisites** — Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+; npm 10.8.2 or newer. Run `nvm use` for the pinned Node 20.20.2.
-2. **Clone** — `git clone https://github.com/TomP321/open-SpreadJS.git && cd open-SpreadJS`
+2. **Clone** — `git clone "<repository-url>" opensheets && cd opensheets`
 3. **Install** — `npm ci` installs the 28 workspace projects (packages, apps, examples).
 4. **Build** — `npm run build` builds every package with tsup (ESM, CommonJS, UMD/script-tag bundles, `.d.ts`,
    theme CSS) and the apps/examples with Vite.
 5. **Test** — `npm test` runs the Vitest suites of every package (about 3,700 tests: 2,982 in the core, 351 in the
    Designer, 255 type-conformance tests in `packages/compat`, ...); `npm run lint` runs ESLint on the whole workspace.
-6. **API coverage** — `npm run coverage:api` compares our public surface with the official `gc.spread.sheets.d.ts`
+6. **API coverage** — `npm run coverage:api` compares our public surface with the official `<file-prefix>.sheets.d.ts`
    (207/207 classes, 1796/1796 methods, 252/252 enums).
 7. **Run it** — `npm run dev --workspace opensheets-example-vite-designer` (or `vite-core`, `vite-react`) starts an example app.
 8. **Optional: drop-in check** — `npm run setup:compare` downloads Chromium for Playwright, then
-   `npm run dropin:check -- --pack` packs the packages into tarballs, installs them under the official `@mescius/*` names
+   `npm run dropin:check -- --pack` packs the packages into tarballs, installs them under the reference package names
    in throw-away apps and checks that they build and render.
 
 ## Development
@@ -282,6 +286,4 @@ All icons and glyphs are our own vector drawings. See [AGENTS.md](AGENTS.md).
 
 ## License
 
-[MIT](LICENSE) — see the `LICENSE.md` shipped with each package. SpreadJS is a trademark of
-GrapeCity International dba MESCIUS; OpenSheets is an independent implementation and is not
-affiliated with or endorsed by MESCIUS.
+[MIT](LICENSE) — see the `LICENSE.md` shipped with each package. Independent project, not affiliated with any vendor.

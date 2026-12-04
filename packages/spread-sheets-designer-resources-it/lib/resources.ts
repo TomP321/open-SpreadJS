@@ -1984,6 +1984,8 @@ export const italianResources = {
     show: 'Mostra',
     nameBox: 'Casella Nome',
     nameBoxDropdown: 'Menu a discesa Casella Nome',
+    cancelEdit: 'Annulla modifica',
+    commitEdit: 'Conferma modifica',
     insertFunction: 'Inserisci funzione',
     formulaBar: 'Barra della formula',
     enter: 'Invio',
