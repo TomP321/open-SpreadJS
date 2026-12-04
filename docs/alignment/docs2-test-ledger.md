@@ -52,3 +52,8 @@
 - Aggiunto `packages/spread-sheets-print/test/public-entry.test.ts` (B11.4):
   - `configures and paginates the README sheet through the public package entry`: entry ESM pubblica senza export, esempio README con dati effettivi, applicazione delle impostazioni PrintInfo, verifica del break e dei due rettangoli di pagina esatti; rimozione del break e ricalcolo a una pagina.
   - `rejects an invalid sheet index before starting the print pipeline`: verifica che la stampa di un indice fuori intervallo lanci sincronicamente il diagnostico previsto.
+
+## STD-11 — spread-sheets-resources-it
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-resources-it/test/public-entry.test.ts` (B11.4):
+  - `registers Italian resources on import and exposes the five public exports`: entry ESM pubblica, cinque export esatti, chiavi e dati, conservazione della cultura registrata, attivazione automatica della lingua calc ma non della cultura UI, esempio README con valore e formula localizzata, reset della lingua con formula canonica e UI invariata, registrazione esplicita ripetibile. Test verde alla prima esecuzione.

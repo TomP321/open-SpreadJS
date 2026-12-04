@@ -187,7 +187,22 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Inventario baseline: 0 export nominati/default. `test/addon.test.ts` verifica entry ESM/CJS/browser, doppio caricamento, calcolo del core, presenza ReportSheet/TemplateSheet e diagnostica host incompatibile.
   - File maggiori rimasti (lib/test, wc -l): `test/addon.test.ts` 96, `lib/install.ts` 32, `lib/main.ts` 24, `lib/browser.ts` 23.
   - Prossima tranche: 12 — spread-sheets-resources-it.
-- [ ] 12 — spread-sheets-resources-it
+- [x] 12 — spread-sheets-resources-it (2026-12-04): JSDoc originale dei cinque export, README con installazione del peer via alias, esempio TypeScript verificato, API, ordine script-tag e migrazione default import del core. Distinte la registrazione automatica, la scelta esplicita della cultura UI e la selezione automatica della lingua delle formule; corretto il contratto di `getFormula()` (testo localizzato quando attivo, canonico dopo reset). Nessun cambio di firme o comportamento.
+  - JSDoc sia sulle dichiarazioni sorgente sia nel testo delle dichiarazioni pubblicate in `scripts/finalize.ts` (solo commenti della stringa, invariati script e tipi). Confermate le cinque righe `export declare` identiche alla baseline e le dichiarazioni ESM/CJS identiche fra loro.
+  - Inventario export → test (percorsi relativi a `packages/spread-sheets-resources-it/test/`):
+
+    | Export | Test |
+    | --- | --- |
+    | `cultureName` | resources-it.test.ts, public-entry.test.ts — chiave e lookup sul core |
+    | `cultureDisplayName` | public-entry.test.ts — valore, lookup case-insensitive e cultura attiva |
+    | `culture` | resources-it.test.ts, public-entry.test.ts — id, formati, separatori e valuta |
+    | `resources` | resources-it.test.ts, public-entry.test.ts — namespace e stringhe, risorse registrate |
+    | `registerItalian` | resources-it.test.ts — host reale, host senza cultura, doppia registrazione e warning; public-entry.test.ts — registrazione esplicita dopo reset, conservazione dell'istanza e lingua riattivata |
+
+  - Nuovo test aggiuntivo della entry ESM compilata: cinque export esatti, registrazione automatica all'import (lingua calc attiva senza cambiare UI), esempio README con risultato 2.5, display italiano, reset della lingua calc e formula canonica inglese mentre la cultura UI resta italiana. Test prima 1 file / 6 test verdi; dopo 2 file / 7 test verdi. Nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-resources-it`, `npm run typecheck -w @opensheets/spread-sheets-resources-it`, `npm test -w @opensheets/spread-sheets-resources-it -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l): `test/resources-it.test.ts` 120 (preesistente, intatto), `lib/register.ts` 89, `test/public-entry.test.ts` 57, `scripts/finalize.ts` 31, `lib/browser.ts` 24, `lib/main.ts` 18. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 13 — spread-sheets-shapes.
 - [ ] 13 — spread-sheets-shapes
 - [ ] 14 — spread-sheets-slicers
 - [ ] 15 — spread-sheets-tablesheet
