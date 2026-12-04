@@ -1,7 +1,6 @@
 import { define, numbers, NUMBER_MODES, numeric, type DefinedFunction } from './common.ts';
 import {
   ReferenceValue,
-  Value,
   CalcError,
   dateToSerial,
   parseNumberText,
@@ -15,7 +14,7 @@ export const MATH_SUM_FUNCTIONS: DefinedFunction[] = [
   define('SUM', 1, 255, (args, ctx) => {
     if (args.count === 1) {
       const single = args.value(0);
-      if (single instanceof ReferenceValue) return sumReferenceValues(ctx, single) as Value;
+      if (single instanceof ReferenceValue) return sumReferenceValues(ctx, single);
     }
     let total = 0;
     for (let index = 0; index < args.count; index++) {
@@ -26,13 +25,24 @@ export const MATH_SUM_FUNCTIONS: DefinedFunction[] = [
           for (let row = area.r1; row <= area.r2; row++) {
             for (let col = area.c1; col <= area.c2; col++) {
               const cell = sheet._fastValue(row, col);
-              if (typeof cell === 'number') total += cell;
-              else if (cell instanceof CalcError) raiseError(cell);
-              else if (typeof cell === 'boolean') total += cell ? 1 : 0;
-              else if (cell instanceof Date) total += dateToSerial(cell);
-              else if (typeof cell === 'string') {
-                const parsed = parseNumberText(cell);
-                if (parsed !== undefined) total += parsed;
+              switch (true) {
+                case typeof cell === 'number':
+                  total += cell;
+                  break;
+                case cell instanceof CalcError:
+                  raiseError(cell);
+                  break;
+                case typeof cell === 'boolean':
+                  total += cell ? 1 : 0;
+                  break;
+                case cell instanceof Date:
+                  total += dateToSerial(cell);
+                  break;
+                case typeof cell === 'string': {
+                  const parsed = parseNumberText(cell);
+                  if (parsed !== undefined) total += parsed;
+                  break;
+                }
               }
             }
           }
@@ -45,12 +55,21 @@ export const MATH_SUM_FUNCTIONS: DefinedFunction[] = [
           }
       } else if (value !== MISSING) {
         if (isError(value)) raiseError(value);
-        if (typeof value === 'number') total += value;
-        else if (typeof value === 'boolean') total += value ? 1 : 0;
-        else if (value instanceof Date) total += dateToSerial(value);
-        else if (typeof value === 'string') {
-          const parsed = parseNumberText(value);
-          if (parsed !== undefined) total += parsed;
+        switch (true) {
+          case typeof value === 'number':
+            total += value;
+            break;
+          case typeof value === 'boolean':
+            total += value ? 1 : 0;
+            break;
+          case value instanceof Date:
+            total += dateToSerial(value);
+            break;
+          case typeof value === 'string': {
+            const parsed = parseNumberText(value);
+            if (parsed !== undefined) total += parsed;
+            break;
+          }
         }
       }
     }

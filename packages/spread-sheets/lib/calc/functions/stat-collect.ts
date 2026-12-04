@@ -21,16 +21,23 @@ export function collect(args: Args, ctx: EvalContext, mode: Mode): number[] {
     const value = entry.value;
     if (isError(value)) raiseError(value);
     if (value === null) continue;
-    if (typeof value === 'number') result.push(value);
-    else if (value instanceof Date) result.push(dateToSerial(value));
-    else if (typeof value === 'boolean') {
-      if (mode === 'all' || mode === 'a') result.push(value ? 1 : 0);
-    } else if (typeof value === 'string') {
-      if (mode === 'all') {
-        const parsed = parseNumberText(value);
-        if (parsed !== undefined) result.push(parsed);
-      } else if (mode === 'a') result.push(0);
-      else if (!entry.fromReference) raise(ErrorCode.value);
+    switch (true) {
+      case typeof value === 'number':
+        result.push(value);
+        break;
+      case value instanceof Date:
+        result.push(dateToSerial(value));
+        break;
+      case typeof value === 'boolean':
+        if (mode === 'all' || mode === 'a') result.push(value ? 1 : 0);
+        break;
+      case typeof value === 'string':
+        if (mode === 'all') {
+          const parsed = parseNumberText(value);
+          if (parsed !== undefined) result.push(parsed);
+        } else if (mode === 'a') result.push(0);
+        else if (!entry.fromReference) raise(ErrorCode.value);
+        break;
     }
   }
   return result;
@@ -42,7 +49,7 @@ export function flattenValues(args: Args, ctx: EvalContext, index: number): numb
   // #VALUE! (CORREL("foo",1) -> #VALUE!), while unparseable text inside a reference is ignored.
   const direct = args.value(index);
   const isDirectScalar =
-    !(direct instanceof ReferenceValue) && !(direct instanceof CalcArray) && !(direct as unknown) === undefined;
+    !(direct instanceof ReferenceValue) && !(direct instanceof CalcArray) && !direct === undefined;
   const values: number[] = [];
   for (let row = 0; row < array.rowCount; row++)
     for (let col = 0; col < array.colCount; col++) {

@@ -36,23 +36,32 @@ export function aggregateIf(args: Args, ctx: EvalContext, mode: 'average' | 'sum
     if (!matchesCriterion(criterion, candidate, ctx)) continue;
     const value = sum[index];
     if (value === undefined || value === null) continue;
-    if (typeof value === 'number') selected.push(value);
-    else if (value instanceof Date) selected.push(dateToSerial(value));
-    else if (typeof value === 'boolean') {
-      if (mode === 'sum') selected.push(value ? 1 : 0);
-    } else if (typeof value === 'string') {
-      if (mode === 'sum') {
-        const parsed = parseNumberText(value);
-        if (parsed !== undefined) selected.push(parsed);
-      }
+    switch (true) {
+      case typeof value === 'number':
+        selected.push(value);
+        break;
+      case value instanceof Date:
+        selected.push(dateToSerial(value));
+        break;
+      case typeof value === 'boolean':
+        if (mode === 'sum') selected.push(value ? 1 : 0);
+        break;
+      case typeof value === 'string':
+        if (mode === 'sum') {
+          const parsed = parseNumberText(value);
+          if (parsed !== undefined) selected.push(parsed);
+        }
+        break;
     }
   }
   if (!selected.length)
-    return mode === 'average' ? error(ErrorCode.div0) : mode === 'max' || mode === 'min' ? 0 : 0;
-  if (mode === 'average') return normalizeNumber(mean(selected));
-  if (mode === 'sum') return normalizeNumber(selected.reduce((a, b) => a + b, 0));
-  if (mode === 'max') return Math.max(...selected);
-  return Math.min(...selected);
+    return mode === 'average' ? error(ErrorCode.div0) : 0;
+  switch (mode) {
+    case 'average': return normalizeNumber(mean(selected));
+    case 'sum': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
+    case 'max': return Math.max(...selected);
+    default: return Math.min(...selected);
+  }
 }
 
 export function aggregateIfs(args: Args, ctx: EvalContext, mode: 'average' | 'sum' | 'max' | 'min'): Value {
@@ -68,14 +77,14 @@ export function aggregateIfs(args: Args, ctx: EvalContext, mode: 'average' | 'su
   );
   const selected: number[] = [];
   for (let index = 0; index < values.length; index++) {
-    let ok = true;
+    let matchesAllCriteria = true;
     for (let pair = 0; pair < pairs; pair++) {
       if (!criteria[pair]!.match(ranges[pair]![index] ?? null, ctx)) {
-        ok = false;
+        matchesAllCriteria = false;
         break;
       }
     }
-    if (!ok) continue;
+    if (!matchesAllCriteria) continue;
     const value = values[index];
     if (typeof value === 'number') selected.push(value);
     else if (value instanceof Date) selected.push(dateToSerial(value));
@@ -85,8 +94,10 @@ export function aggregateIfs(args: Args, ctx: EvalContext, mode: 'average' | 'su
     }
   }
   if (!selected.length) return mode === 'average' ? error(ErrorCode.div0) : 0;
-  if (mode === 'average') return normalizeNumber(mean(selected));
-  if (mode === 'sum') return normalizeNumber(selected.reduce((a, b) => a + b, 0));
-  if (mode === 'max') return Math.max(...selected);
-  return Math.min(...selected);
+  switch (mode) {
+    case 'average': return normalizeNumber(mean(selected));
+    case 'sum': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
+    case 'max': return Math.max(...selected);
+    default: return Math.min(...selected);
+  }
 }

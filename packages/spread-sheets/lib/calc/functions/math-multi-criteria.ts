@@ -27,16 +27,16 @@ export function multiCriteria(
   const reference = [...entries(args, ctx, 1)].map((entry) => entry.value);
   const selected: number[] = [];
   for (let index = 0; index < reference.length; index++) {
-    let ok = true;
+    let matchesAllCriteria = true;
     for (let pair = 0; pair < criteriaPairs; pair++) {
       const values = [...entries(args, ctx, pair * 2 + 1)];
       const candidate = values[index]?.value ?? null;
       if (!criteria[pair]!.match(candidate, ctx)) {
-        ok = false;
+        matchesAllCriteria = false;
         break;
       }
     }
-    if (!ok) continue;
+    if (!matchesAllCriteria) continue;
     if (mode === 'count') {
       selected.push(1);
       continue;
@@ -48,8 +48,10 @@ export function multiCriteria(
   if (mode === 'count') return selected.length;
   if (!selected.length)
     return mode === 'sum' || mode === 'max' || mode === 'min' ? 0 : error(ErrorCode.div0);
-  if (mode === 'sum') return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
-  if (mode === 'average') return normalizeNumber(selected.reduce((sum, value) => sum + value, 0) / selected.length);
-  if (mode === 'max') return Math.max(...selected);
-  return Math.min(...selected);
+  switch (mode) {
+    case 'sum': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
+    case 'average': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0) / selected.length);
+    case 'max': return Math.max(...selected);
+    default: return Math.min(...selected);
+  }
 }

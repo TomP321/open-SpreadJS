@@ -494,14 +494,30 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
   - Prossima sessione: proseguire STD-09 nel resto di `calc/functions/` (ad esempio gruppi math/stat), poi motore calc, pivot e radice A–N. Nessuna richiesta nuova al supervisore.
 
+- [x] 2 – Funzioni matematiche, statistiche e speciali del calc (`calc/functions/{math*,stat*,special*}.ts`, 79 file, 3.551 righe iniziali). Revisionare cast, ternari annidati, catene condizionali oltre tre rami e naming significativo, conservando coercizioni, ordine di valutazione e firme. Nessuna modifica a test, barrel, configurazioni o file core2/core3. Baseline tranche STD-09/1: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 79 moduli revisionati, 11 modificati (3.621 righe finali, massimo 103 in `stat-criteria.ts`, entro la soglia indicativa di ~100). Eliminati i cast tramite tipi interni aderenti ai valori effettivamente restituiti da `NestedArgs` e dal suo iteratore, e rimozione di asserzioni ridondanti. Sostituiti i ternari annidati e le catene di oltre tre rami con condizionali espliciti/switch, senza riordinare le guardie o le operazioni matematiche; nomi dei flag dei criteri resi descrittivi. Conservati i simboli convenzionali delle formule, le coercizioni e il comportamento dei casi limite, incluso il confronto preesistente in `flattenValues` (rimosso solo il cast). Nessuna nuova allocazione, nessun cambio pubblico, nessuna voce changelog o eccezione; test e configurazioni intatti.
+  - Evidenza AST (TypeScript, 79 moduli): `AnyKeyword` 0 → 0, `AsExpression` 5 → 0, condizionali annidati 2 → 0, alias di oggetto 0 → 0. Il typecheck intermedio ha rilevato l'inferenza troppo stretta della modalità numerica in `stdev`; corretta utilizzando il tipo del parametro già esistente di `numbers`, prima dei gate finali.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-09 nei gruppi rimanenti di `calc/functions/` (87 file, 4.327 righe), poi motore calc, pivot e radice A–N. Nessuna richiesta nuova al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 1 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 2 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | calc/functions (data, finanza, testo) | 56 | 2707 | 0 | 0 | 0 | 0 | revisionato (tranche 1) |
-| calc/functions (resto) | 166 | 7878 | 0 | 42 | 23 | 0 | da fare |
+| calc/functions (matematica, statistica, speciali) | 79 | 3621 | 0 | 0 | 0 | 0 | revisionato (tranche 2) |
+| calc/functions (resto) | 87 | 4327 | 0 | 37 | 21 | 0 | da fare |
 | calc (escluse functions) | 176 | 9471 | 0 | 83 | 19 | 1 | da fare |
 | pivot | 174 | 7507 | 0 | 206 | 42 | 2 | da fare |
 | radice A–N | 303 | 13820 | 0 | 329 | 82 | 5 | da fare |
