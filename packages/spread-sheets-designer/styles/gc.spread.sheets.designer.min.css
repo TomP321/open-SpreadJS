@@ -2037,13 +2037,9 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="spreadSettingDialogTemplate"] { margin-top: 111px; }
 .gc-designer-dialog[data-template="sheetSettingDialogTemplate"] { margin-top: 159px; }
 .gc-settings-dialog { display: flex; flex-direction: column; height: 100%; padding-top: 6px; }
-.gc-settings-tabs { display: flex; gap: 0; flex: 0 0 auto; border-bottom: 1px solid #d1d1d1; }
-.gc-settings-tabs .gc-dialog-tab { height: 30px; padding: 0 11px; font-size: 12px; }
-.gc-settings-tabs .gc-dialog-tab.selected::after { left: 0; right: 0; }
+.gc-settings-tabs { display: flex; flex-wrap: wrap; flex: 0 0 auto; }
 .gc-setting-tab { flex: 1 1 auto; overflow: auto; padding: 4px 1px 0; }
-.gc-setting-subtabs { display: flex; gap: 0; margin: 0 0 10px; border-bottom: 1px solid #d1d1d1; }
-.gc-setting-subtabs .gc-dialog-tab { height: 30px; }
-.gc-setting-subtabs .gc-dialog-tab.selected::after { left: 0; right: 0; }
+.gc-setting-subtabs { display: flex; flex-wrap: wrap; margin: 0 0 10px; }
 .gc-setting-row { display: flex; align-items: flex-start; }
 .gc-setting-row > .gc-setting-group:first-child { flex: 0 0 var(--gc-setting-column, 350px); }
 .gc-setting-row-right { flex: 1 1 auto; min-width: 0; }
@@ -2057,7 +2053,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-setting-line .gc-setting-label { width: var(--gc-setting-label, 130px); flex: 0 0 auto; }
 .gc-setting-line-button .gc-setting-label { width: var(--gc-setting-label, 130px); }
 .gc-setting-indent { margin-left: 25px; }
-.gc-setting-number, .gc-setting-combo { height: 24px; box-sizing: border-box; }
 .gc-setting-suffix { padding-left: 4px; }
 .gc-setting-editor { display: flex; align-items: center; gap: 4px; }
 .gc-setting-checkbox { height: var(--gc-setting-row, 25px); display: flex; align-items: center; }
@@ -2069,34 +2064,16 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-setting-radio { height: 22px; display: flex; align-items: center; }
 .gc-setting-block { margin-bottom: 6px; }
 .gc-setting-block-label { font-size: 12px; padding-bottom: 2px; }
-/* Colour combo (the trial's `ColorComboEditor`). */
-.gc-color-combo { position: relative; display: inline-block; }
-.gc-combo-editor-container { display: flex; align-items: center; box-sizing: border-box; height: 24px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; cursor: default; }
-.gc-combo-editor-container .combo-content { flex: 1 1 auto; min-width: 0; padding: 0 1px; }
-.gc-combo-editor-container .gc-color-preview { display: block; }
-.gc-combo-editor-container .color-preview-container { height: 20px; }
-.gc-combo-editor-container .color-preview { height: 20px; border: 1px solid #b3b3b3; }
-.gc-combo-editor-container .dropdown-button { flex: 0 0 auto; width: 19px; height: 22px; position: relative; }
-.gc-combo-editor-container .dropdown-button::after { content: ''; position: absolute; left: 5px; top: 9px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #555; }
-.gc-color-combo-popup { position: absolute; left: 0; top: 26px; z-index: 12000; width: 261px; padding: 10px; background: #fff; border: 1px solid #d1d1d1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
-.gc-color-combo-grid { display: grid; grid-template-columns: repeat(10, 19px); }
-.gc-color-combo-standard { display: grid; grid-template-columns: repeat(10, 19px); }
-.gc-color-picker-color-cell { width: 16px; height: 16px; margin: 1px; border: 1px solid #e1e1e1; box-sizing: content-box; }
-.gc-color-picker-color-cell:hover { outline: 1px solid #217346; }
 .gc-setting-named-patterns, .gc-setting-custom-list { display: flex; gap: 8px; height: 100%; }
 .gc-setting-col { display: flex; flex-direction: column; min-width: 0; }
 .gc-custom-list-gallery { width: 260px; height: 222px; }
 .gc-custom-list-entries { width: 124px; height: 222px; min-height: 222px; box-sizing: border-box; }
 .gc-custom-list-buttons { display: flex; flex-direction: column; gap: 6px; align-self: flex-start; margin-top: 19px; }
-.gc-custom-list-buttons button { width: 100px; height: 26px; }
 .gc-setting-pattern-form { width: 224px; }
 .gc-setting-pattern-label { margin-top: 10px; }
 .gc-setting-pattern-text { min-height: 37px; height: 37px; box-sizing: border-box; }
 .gc-setting-pattern-buttons { display: flex; gap: 40px; margin-top: 12px; }
-.gc-setting-pattern-buttons button { width: 82px; height: 24px; }
-.gc-pattern-list { width: 273px; height: 254px; padding: 0; }
-.gc-pattern-list table { width: 100%; border-collapse: collapse; }
-.gc-pattern-list th, .gc-pattern-list td { border: 1px solid #e1e1e1; font-size: 12px; font-weight: 400; text-align: left; padding: 2px 4px; height: 22px; box-sizing: border-box; }
+.gc-pattern-list { width: 273px; height: 254px; overflow: auto; }
 .gc-file-icons, .gc-tab-styles { padding-top: 8px; }
 .gc-icon-table td input { width: 100%; }
 

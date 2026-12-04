@@ -249,3 +249,11 @@
   conferma. Le opzioni, i binding (`barcodeType`, parametri Barcode,
   `sheetName`, `draft.paperName`, `draft.header`/`draft.footer`), i template
   e le API restano invariati; nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** i dialoghi Spread Settings e Sheet Settings
+  usano Input, Checkbox, Radio, Button, Dropdown, Listy e Table Ant Design.
+  Prima: editor e liste HTML/custom; dopo: controlli tematizzabili, combo con
+  conferma esplicita, palette dei colori del workbook con azioni No Color e
+  More Colors, liste e pattern con selezione accessibile. Restano i nomi dei
+  template, le opzioni, i tipi dei valori, il draft e l'applicazione tramite OK.
+  Nessuna migrazione del codice consumer.
