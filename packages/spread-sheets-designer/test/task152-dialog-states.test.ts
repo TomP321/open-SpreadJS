@@ -304,7 +304,6 @@ describe('Page Setup controls and remaining layout', () => {
     }
   });
   it('CSS pins remaining tab/panel geometry', () => {
-    expect(ruleFor('.gc-page-setup-tabs .gc-dialog-tab')).toContain('min-width: 60px');
     expect(one).toContain('.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }');
   });
 });

@@ -304,3 +304,15 @@ Nuovo `test/function-dialog-controls.test.ts`: due prove DOM sul vero DialogHost
 - Ricerca XLOOKUP, categorie accessibili e localizzate, lista virtualizzata, doppio click per aprire gli argomenti, Clear, frecce su categorie e funzioni, focus e mancato submit.
 - Valori dei campi argomento, attivazione del picker con Space, callback intervallo, anteprima formula, disarmo con Enter senza conferma del dialogo e cleanup allo smontaggio.
 Primo mirato 95/96: la nuova fixture creata senza costruttore non aveva l'arrow field `functionArgumentPicker`; inizializzato il campo nella sola fixture nuova come delegato della selezione. Retry delle nuove prove 2/2. Nessuna asserzione preesistente di comportamento modificata, nessuna modifica a gate/soglie/setup.
+
+### STD-04 — tranche 38 (liste e tab dei template)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — CSS pins remaining tab/panel geometry | Assert CSS `.gc-page-setup-tabs .gc-dialog-tab` min-width 60px e geometria del pannello | Rimossa soltanto l'asserzione della larghezza minima del controllo tab; resta il pin geometrico del pannello. | B5.2: i tab Button Ant Design non usano più la larghezza fissa precedente; la navigazione resta coperta integralmente da task121. |
+
+Nuovo `test/template-list-controls.test.ts`: quattro prove DOM su List tipizzato
+(focus, frecce, Space, Invio e valore), Move/Copy (ordine, scelta finale, binding),
+Go To (nomi, freccia, focus, riferimento e nessun submit) e Unhide (Shift/Ctrl,
+Home/End, cursore, Space e multi-selezione). Nessuna modifica a test di
+comportamento preesistenti, soglie, setup o gate.

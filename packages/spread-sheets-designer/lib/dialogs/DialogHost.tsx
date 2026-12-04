@@ -29,6 +29,8 @@ import { FieldSettingsBody, InsertPivotTableBody, MovePivotTableBody, PivotTable
 import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
 import { CustomRadioGroup } from './custom-widgets.tsx';
+import { DialogOptionList } from './DialogOptionList.tsx';
+import { FormatTabStrip } from './FormatTabStrip.tsx';
 import { DialogCombo } from './DialogCombo.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
@@ -381,16 +383,15 @@ function ComponentRenderer({ component, data, ctx, update }: {
       );
     case 'Button':
       return <Button size="small" className={`gc-dialog-secondary gc-template-button${cls}`} onClick={() => { if (component.command) update(component.bindingPath, String(component.command)); }}>{interpolate(component.text, data, resources)}</Button>;
-    case 'List':
-      // TASK 121: the options are keyboard stops; the dialog-wide arrow/Space model in
-      // DialogHost moves the caret with the selection, Space activates, Enter is the default.
-      return (
-        <div className={`gc-dialog-list${cls}`}>
-          {((component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? []).map((item, index) => (
-            <div key={index} role="option" tabIndex={0} aria-selected={String(value) === String(item.value)} className={`gc-dialog-list-item${String(value) === String(item.value) ? ' selected' : ''}`} onClick={() => set(item.value)}>{resolveText(String(item.text ?? ''), resources)}</div>
-          ))}
-        </div>
-      );
+    case 'List': {
+      // Listy wraps its rows, so the shared list owns arrow and Space navigation.
+      // Template metadata stores the shared ListItem[] shape in its generic items field.
+      const items = (component.itemsPath ? getPath(data, String(component.itemsPath)) : component.items) as ListItem[] ?? [];
+      return <DialogOptionList className={cls.trim()} visibleRows={10}
+        options={items.map((item, index) => ({
+          key: index, label: resolveText(String(item.text ?? ''), resources), selected: String(value) === String(item.value),
+        }))} onSelect={(index) => set(items[index]?.value)} />;
+    }
     case 'TabControl':
       return <TabControl component={component} data={data} ctx={ctx} update={update} />;
     case 'LineStylePicker':
@@ -479,10 +480,12 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <BuiltInFileIconsEditor data={data} update={update} />;
     case 'TabStyleEditor':
       return <TabStyleEditor data={data} update={update} />;
-    case 'MoveOrCopySheetList':
-      return <div className="gc-dialog-list gc-move-copy-list" role="listbox" aria-label={dh(ctx.designer, 'beforeSheet', 'Before sheet:')}>
-        {[...(data.names as string[]).map((name) => ({ label: name, value: name })), { label: dh(ctx.designer, 'moveToEnd', '(move to end)'), value: '(move to end)' }].map((row) => <div key={row.value} role="option" tabIndex={0} aria-selected={data.before === row.value} className={`gc-dialog-list-item${data.before === row.value ? ' selected' : ''}`} onClick={() => update('before', row.value)}>{row.label}</div>)}
-      </div>;
+    case 'MoveOrCopySheetList': {
+      const rows = [...(data.names as string[]).map((name) => ({ label: name, value: name })), { label: dh(ctx.designer, 'moveToEnd', '(move to end)'), value: '(move to end)' }];
+      return <DialogOptionList visibleRows={5} listbox label={dh(ctx.designer, 'beforeSheet', 'Before sheet:')}
+        options={rows.map((row, index) => ({ key: index, label: row.label, selected: data.before === row.value }))}
+        onSelect={(index) => update('before', rows[index]?.value)} />;
+    }
     case 'TabColorEditor':
       return <TabColorEditor designer={ctx.designer} data={data} update={update} />;
     case 'UnhideSheetList':
@@ -570,9 +573,20 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
   const [anchor, setAnchor] = useState(0);
   // TASK 121: the list is keyboard-driven — arrows move the highlighted row, Space toggles it.
   const [cursor, setCursor] = useState(0);
-  return <div className="gc-dialog-list gc-unhide-sheet-list" role="listbox" aria-label={dh(designer, 'unhideSheets', "Unhide one or more sheets:")} aria-multiselectable="true" tabIndex={0}
+  return <DialogOptionList visibleRows={6} listbox multiple label={dh(designer, 'unhideSheets', "Unhide one or more sheets:")}
+    options={names.map((name, index) => ({ key: index, label: name, selected: selected.includes(name), active: cursor === index }))}
+    onHighlight={setCursor}
     onKeyDown={(event) => {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); event.stopPropagation(); setCursor((at) => Math.max(0, Math.min(names.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))); }
+      else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target instanceof HTMLElement && event.target.matches('[role=option]') && names.length > 1) {
+        const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=option]'));
+        const index = options.indexOf(event.target);
+        const next = options[Math.max(0, Math.min(options.length - 1, index + (event.key === 'ArrowRight' ? 1 : -1)))];
+        event.preventDefault();
+        event.stopPropagation();
+        next?.focus();
+        next?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+      }
       else if (event.key === 'Home') { event.preventDefault(); event.stopPropagation(); setCursor(0); }
       else if (event.key === 'End') { event.preventDefault(); event.stopPropagation(); setCursor(names.length - 1); }
       else if (event.key === ' ') {
@@ -581,16 +595,15 @@ function UnhideSheetList({ designer, data, update }: { designer: Designer; data:
         if (name) update('selected', selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]);
         setAnchor(cursor);
       }
-    }}>
-    {names.map((name, index) => <div key={name} role="option" aria-selected={selected.includes(name)} className={`gc-dialog-list-item${selected.includes(name) ? ' selected' : ''}${cursor === index ? ' active' : ''}`}
-      onMouseEnter={() => setCursor(index)}
-      onClick={(event) => {
-        if (event.shiftKey) update('selected', names.slice(Math.min(anchor, index), Math.max(anchor, index) + 1));
-        else if (event.ctrlKey || event.metaKey) { update('selected', selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]); setAnchor(index); }
-        else { update('selected', [name]); setAnchor(index); }
-        setCursor(index);
-      }}>{name}</div>)}
-  </div>;
+    }}
+    onSelect={(index, event) => {
+      const name = names[index];
+      if (event.shiftKey) update('selected', names.slice(Math.min(anchor, index), Math.max(anchor, index) + 1));
+      else if (event.ctrlKey || event.metaKey) { update('selected', selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]); setAnchor(index); }
+      else { update('selected', [name]); setAnchor(index); }
+      setCursor(index);
+    }} />;
+
 }
 
 function NameManager({ designer, data, update }: { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
@@ -831,15 +844,9 @@ function TabControl({ component, data, ctx, update }: { component: IComponentRen
   const current = items[active];
   return (
     <div className={`gc-dialog-tabs${component.className ? ` ${component.className}` : ''}`}>
-      {/* TASK 148 (real mouse/keyboard measurement on the trial): the tab strip contributes NO Tab
-        * stop (every tab is tabIndex=-1 — the battery walks never visit a tab) and carries no
-        * aria-selected (the active tab is marked by the `selected` class only); an ArrowRight on a
-        * focused tab does NOT switch tabs (the trial's focus model leaves the tablist inert). */}
-      <div className="gc-dialog-tab-bar" role="tablist">
-        {items.map((item, index) => (
-          <div key={item.key ?? index} role="tab" className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{interpolate(item.text, data, ctx.designer.resources)}</div>
-        ))}
-      </div>
+      <FormatTabStrip className="gc-dialog-tab-bar"
+        items={items.map((item, index) => ({ key: String(index), label: interpolate(item.text, data, ctx.designer.resources) }))}
+        active={String(active)} onSelect={(key) => setActive(Number(key))} />
       <div className="gc-dialog-tab-panel" role="tabpanel">
         {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={`${active}-${index}`} component={child} data={data} ctx={ctx} update={update} />)}
       </div>

@@ -315,3 +315,11 @@
   `search`, `category`, `function`, `args`, la ricerca localizzata,
   la selezione da tastiera e il picker di intervalli con anteprima formula.
   Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Le liste dei template, Move or Copy, Unhide e Go To
+  usano Listy Ant Design; le tab generiche condividono i pulsanti Ant Design
+  dei dialoghi Format. Prima: righe e tab con markup e stili custom; dopo:
+  colori, controlli e dimensioni di lista governati dal tema del consumer.
+  Restano `List` / `TabControl`, gli stessi item e binding, selezione multipla
+  con modificatori, navigazione da tastiera e tab senza Tab stop; nessuna
+  migrazione del codice consumer.
