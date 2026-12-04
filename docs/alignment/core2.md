@@ -240,6 +240,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 47 file >100 righe complessivi, 26 da fare e 21 eccezioni motivate. Modello, operazioni e stili delle tabelle conclusi; prossima sessione ancora STD-07.
 
+- [x] Tranche 16 — forme, oggetti flottanti e controlli: `features/shapes.ts` (1827), `floating-objects.ts` (217), `controls.ts` (263): 2.307 righe iniziali. Separare classi per responsabilità, geometria/ancoraggio, formule, rendering, gruppi e JSON; separare registro host, formula bar, name box e status bar. Conservare entry point, firme, prototipi e ordine delle operazioni. Baseline tranche 15: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: tre entry point conservati e 68 moduli interni estratti (71 file sorgente, 3.196 righe finali). Separati tipi, stili, default, formula/ancoraggio, snapshot, geometria, JSON e paint delle forme per famiglia; gruppi con layout, membership, trasformazioni e serializzazione; collezione con factory, rimozione, ricerca, grouping, nomi e ripristino gerarchico. Per gli oggetti flottanti: ancoraggio, host/interazioni, layout e JSON; per i controlli: registro host, caption, formula bar (testo/caret e binding), name box e status bar.
+  - Verifica AST: 32 nomi esportati invariati nei tre entry point (16 + 3 + 13); 34 dichiarazioni top-level originali non-classe identiche salvo il modificatore export. Tutti i 383 membri/firme delle 17 classi sono conservati: 308 identici, 74 corpi delegati confrontati token per token dopo riconduzione delle viste interne allo stesso receiver, e un metodo con due blocchi estratti (FloatingObject._render: creazione host, layout e dispatch Picture verificati separatamente). Conservati i prototipi, i campi privati/protected, gli override con super, le chiamate statiche originali e i descriptor instanceProperties. Le viste di stato non introducono copie, nuovi campi o allocazioni per cella. FloatingObject e Picture restano nello stesso modulo per mantenere la dipendenza runtime instanceof/extends senza ciclo di inizializzazione. Nessun cambio al barrel pubblico, ai test (nemmeno import), gate o configurazioni; nessuna voce changelog consumer.
+  - Eccezioni motivate: `features/shape-base.ts` (257), `shape-model.ts` (247), `shape-group.ts` (291), `shape-collection.ts` (207) e `floating-object.ts` (130) conservano i contratti, campi, accessor e override dei modelli originali dopo estrazione delle responsabilità autonome (vedi `core2-exceptions.md`). Tutti gli altri file della tranche ≤100 righe (massimo 94).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo corretti un riferimento al tipo dell'anchor e il membro privato _includeMember della vista interna).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 49 file >100 righe complessivi, 23 da fare e 26 eccezioni motivate. Forme, oggetti flottanti e controlli conclusi; prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -283,7 +299,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/conditional-formatting.ts` | 1466 → 222 | eccezione motivata |
 | `features/conditions.ts` | 658 → 196 | eccezione motivata |
 | `features/context-menu.ts` | 101 → 70 | diviso |
-| `features/controls.ts` | 263 | da fare |
+| `features/controls.ts` | 263 → 13 | diviso |
 | `features/data-range-manager.ts` | 109 | eccezione motivata |
 | `features/data-range.ts` | 102 | eccezione motivata |
 | `features/data-ranges.ts` | 274 → 23 | diviso |
@@ -291,7 +307,8 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/default-data-validator.ts` | 182 | eccezione motivata |
 | `features/filter-menu.ts` | 384 → 24 | diviso |
 | `features/filters.ts` | 631 → 204 | eccezione motivata |
-| `features/floating-objects.ts` | 217 | da fare |
+| `features/floating-object.ts` | 130 | eccezione motivata |
+| `features/floating-objects.ts` | 217 → 3 | diviso |
 | `features/formula-color.ts` | 106 | da fare |
 | `features/formula-hints.ts` | 113 | da fare |
 | `features/formula-panel.ts` | 266 | da fare |
@@ -304,7 +321,11 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/scenario-panel.ts` | 305 | da fare |
 | `features/scenarios.ts` | 394 | da fare |
 | `features/shape-geometry.ts` | 1431 → 92 | diviso |
-| `features/shapes.ts` | 1827 | da fare |
+| `features/shape-base.ts` | 257 | eccezione motivata |
+| `features/shape-collection.ts` | 207 | eccezione motivata |
+| `features/shape-group.ts` | 291 | eccezione motivata |
+| `features/shape-model.ts` | 247 | eccezione motivata |
+| `features/shapes.ts` | 1827 → 16 | diviso |
 | `features/slicers/collection.ts` | 224 | da fare |
 | `features/slicers/dom-slicer.ts` | 164 | da fare |
 | `features/slicers/general-data.ts` | 438 | da fare |
