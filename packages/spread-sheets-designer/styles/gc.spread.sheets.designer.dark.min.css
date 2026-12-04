@@ -2994,11 +2994,11 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
  * are restyled to the trial's controls: a square/round bordered box with our own
  * check glyph and centre dot (pure CSS borders + a stroked path, no bitmaps). This
  * removes the OS-native (2000s) look even where the element stays a native input. */
-.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-cf-check input[type="checkbox"], .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)), .gc-designer-dialog input[type="radio"] { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
-.gc-dialog-radio input[type="radio"], .gc-designer-dialog input[type="radio"] { border-radius: 50%; }
+.gc-dialog-checkbox input[type="checkbox"], .gc-dialog-radio input[type="radio"], .gc-cf-check input[type="checkbox"], .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)), .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)) { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; flex: 0 0 auto; background: #fff; border: 1px solid #7a7a7a; position: relative; cursor: pointer; box-sizing: border-box; vertical-align: middle; }
+.gc-dialog-radio input[type="radio"], .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)) { border-radius: 50%; }
 .gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-cf-check input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
-.gc-dialog-radio input[type="radio"]:checked::after, .gc-designer-dialog input[type="radio"]:checked::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #3273c3; }
-.gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):disabled, .gc-designer-dialog input[type="radio"]:disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
+.gc-dialog-radio input[type="radio"]:checked::after, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):checked::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #3273c3; }
+.gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):disabled, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
 /* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
    opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
    re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
@@ -3065,7 +3065,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-text { line-height: 16px; padding: 0 0 8px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set { gap: 0; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set:last-of-type { margin-top: 8px; }
-.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-radio { display: flex; height: 19px; min-height: 0; margin-left: 9px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-radio { display: flex; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-checkbox { height: 19px; margin-left: 8px; }
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-checkbox { margin-left: 8px; }
 
@@ -3695,8 +3695,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group {
   box-sizing: border-box; min-height: 140px; margin: 0 -5px; padding: 6px 5px 10px; border: 1px solid #d1d1d1;
 }
-.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-shift-cells-group > .gc-custom-radio,
-.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group > .gc-custom-radio { display: flex; }
 /* TASK 109 */
 /* Conditional Format quick-rule dialogs (Greater Than…, Between…, Top 10 Items…, A Date
    Occurring…, Duplicate Values…, Above/Below Average…). Sizes are the trial's measured
@@ -4603,10 +4601,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-custom-radio input.gc-radio-button:focus, .gc-custom-radio input.gc-radio-button:focus-visible { outline: none; }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button::before { border-color: #c8c8c8; background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button:checked::after { background: var(--sjs-color-foreground); }
-/* The Insert/Delete Cells radio rows indent the input to x=23 (trial), Go To Special rows are
- * flush (input x=15 inside the row at x=14). */
-.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-custom-radio,
-.gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-custom-radio { padding-left: 7px; }
 /* the fieldset's padding (the legend rides its border, so it stays put) lands the first
  * input row at the trial y=73 */
 .gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-shift-cells-group,
@@ -5051,7 +5045,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 
 /* ---- radio groups: the trial wraps each group in div[role=radiogroup].gc-radio-group. ---- */
 .gc-designer-dialog .gc-radio-group { min-width: 0; }
-.gc-shift-cells-group .gc-custom-radio { display: flex; }
 
 /* ---- CF "New Formatting Rule": the trial keeps the dialog's TOP-LEFT corner fixed while the
  * size jumps 430x530/464x576/675x530 per rule type (x=468, y=162 in every battery dump): pin the

@@ -21,6 +21,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 14: RangePickButton e RangePickerEditor (Input/Button Ant Design).
   - [x] tranche 15: ripresa TextArea generico e setup ResizeObserver jsdom autorizzato (decisione 02:35 punto 7).
   - [x] tranche 16: CheckBox e Button generici dei template (Ant Design).
+  - [x] tranche 17: Radio generici e gruppi omogenei (Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -247,6 +248,16 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Primo mirato task121/task152/task148: 3 file / 74 test, 0. Il primo typecheck ha rilevato TS2322 sulla prop role di Checkbox (non prevista dai tipi pubblici antd): rimossa la prop ridondante, utilizzati ruolo/stato impliciti dell'input nativo e aria-label. Due soli test B5.2 adeguati ai selettori/attributi del DOM nativo: task152 mantiene Tab stop e aggiunge verifica focus/binding/Enter, task121 mantiene identici gli attesi di Space e mancato submit leggendo checked anziché aria-checked. Ledger aggiornato. Nessuna modifica ai test dei comandi, workbook o delle configurazioni.
 - Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd), `npm run typecheck -w @opensheets/spread-sheets-designer` 0, `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 92.18s), `npm run lint` 0, `git diff --check` 0. Core, wrapper, tooling e drop-in invariati, nessun server.
 - STD-04 resta [~]: prossima tranche Radio/GroupBox o ComboBox generici; i controlli specializzati restano separati. DialogHost 867 → 866 righe, maggiori sorgenti rimasti (wc -l): lib/styles.css 5371, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
+
+### STD-04 — tranche 17, 2026-12-04 [x]
+
+- Base bdcaef4, ramo align/designer pulito. Perimetro: Radio dei template generici (Insert/Delete Cells, Group/Ungroup, Paste Special e template del consumer), Radio.Group per GroupBox con opzioni a valore esplicito e binding comune. Conservare il fieldset semantico e i gruppi con binding eterogenei senza forzarli a un solo valore; preservare focus, Tab, frecce, Space, Enter e binding.
+- Baseline della tranche 16: Designer 125 file / 1106 test. Specializzati CustomRadio/CustomRadioGroup, identificativi dei template e comandi workbook fuori dalla tranche. Adeguare solo eventuali selettori/asserzioni estetiche consentiti da B5, con ledger; nessun server.
+
+- Introdotto TemplateRadio FC (57 righe), con Radio antd, nome accessibile, valore originale conservato nel binding e Tab stop nativo. Per i GroupBox omogenei Radio.Group verticale e nome condiviso, senza cambiare il modello dei template; mantengono fieldset semantico. Per gruppi misti/colonne standalone conservato il comportamento per singolo binding e la navigazione frecce del contenitore, senza useEffect nuovo. Le regole CSS dei radio legacy escludono i radio migrati, rimosse solo le misure specifiche non più applicabili e rigenerate le tre copie CSS pubblicabili. Eccezione motivata e changelog registrati.
+- Test mirati task152/task148: 2 file / 60 test, exit 0. Test ledger: due test, selettore semantico di gruppo e rimozione del solo pin geometrico di indentazione; verifiche aggiuntive focus, click, Space, frecce, mutua esclusione, binding e Enter. Tutti gli altri test, componenti specializzati e comandi invariati.
+- Gate sequenziali finali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 90.14s); `npm run lint` 0; `git diff --check` 0. Core e wrapper non toccati; nessun cambiamento tooling, drop-in o server.
+- STD-04 resta [~]: prossima tranche ComboBox generici, poi controlli rimanenti e specializzati. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5364, resources.ts Designer 3638, ribbon/menus.tsx 3469, resources.ts IT 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. DialogHost 873 righe; STD-07 non iniziato.
 
 ## Richieste al supervisore
 

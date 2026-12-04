@@ -13,6 +13,10 @@ export interface CustomOption { text: string; value: unknown }
 /* TASK 152: the group `name` shared by every radio inside a CustomRadioGroup (trial DOM). */
 const RadioNameContext = createContext<string | undefined>(undefined);
 
+export function useRadioName(): string | undefined {
+  return useContext(RadioNameContext);
+}
+
 /** The trial's dropdown: read-only text field + boxed triangle + popup list. */
 export function CustomSelect({ value, options, onChange, className, ariaLabel, disabled, style, swatchStyle, fieldTabIndex }: {
   value: unknown; options: CustomOption[]; onChange: (value: unknown) => void;

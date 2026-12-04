@@ -123,3 +123,12 @@
   individuato per ruolo e nome. Space/Enter sul checkbox cambiano il
   valore senza confermare il dialogo. Nessuna modifica all'API dei
   template; controlli specializzati e radio non inclusi.
+
+- **Changed (STD-04):** i Radio dei template generici usano Radio e,
+  nei GroupBox a binding comune, Radio.Group di Ant Design. Prima e dopo,
+  `{ type: 'Radio', bindingPath: 'shift', value: 'right', text: 'Shift cells right' }`
+  conserva configurazione, valore originale, focus, tastiera e binding.
+  Prima il gruppo si raggiungeva tramite `.gc-radio-group` e il radio tramite
+  `.gc-radio-button`; dopo usare i ruoli e i nomi accessibili.
+  Aspetto, indicatore di selezione e spaziatura del controllo seguono Ant Design;
+  nessuna modifica ai nomi dei template, ai comandi o alla API pubblica.

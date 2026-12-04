@@ -1,4 +1,4 @@
-import { Button, Input } from 'antd';
+import { Button, Input, Radio } from 'antd';
 import React, { useEffect, useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
@@ -29,6 +29,7 @@ import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameF
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
+import { TemplateRadio } from './TemplateRadio.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 import { StandardDialogFrame } from './StandardDialogFrame.tsx';
 import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
@@ -324,12 +325,18 @@ function ComponentRenderer({ component, data, ctx, update }: {
     case 'Container':
       return <div className={`gc-dialog-container${cls}`}>{component.children?.length ? component.children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />) : interpolate(component.text, data, resources)}</div>;
     case 'GroupBox': {
-      // TASK 152 (`.probe/t152/radios-official.json` insertCells/deleteCells): the trial wraps a
-      // radio GroupBox' options in `div[role=radiogroup].gc-radio-group` with a shared generated
-      // `name` on every input — that is what makes the radio group one Chromium Tab stop.
-      const kids = component.children?.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />);
-      return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{interpolate(component.text, data, resources)}</legend>{
-        component.children?.some((child) => child.type === 'Radio') ? <CustomRadioGroup>{kids}</CustomRadioGroup> : kids
+      const children = component.children ?? [];
+      const radios = children.filter((child) => child.type === 'Radio');
+      const binding = radios[0]?.bindingPath;
+      const commonBinding = binding !== undefined && radios.length === children.length && radios.every((child) => child.bindingPath === binding && child.value !== undefined);
+      const kids = children.map((child, index) => <ComponentRenderer key={index} component={child} data={data} ctx={ctx} update={update} />);
+      const label = interpolate(component.text, data, resources);
+      // Mixed bindings retain their individual checked states rather than being coerced into one value.
+      if (commonBinding) return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{label}</legend>
+        <Radio.Group orientation="vertical" aria-label={label} value={String(getPath(data, binding))}>{kids}</Radio.Group>
+      </fieldset>;
+      return <fieldset className={`gc-dialog-groupbox${cls}`}><legend>{label}</legend>{
+        radios.length ? <CustomRadioGroup>{kids}</CustomRadioGroup> : kids
       }</fieldset>;
     }
     case 'Column':
@@ -354,7 +361,7 @@ function ComponentRenderer({ component, data, ctx, update }: {
       return <TemplateCheckbox className={cls.trim()} checked={!!value} onChange={set} label={interpolate(component.text, data, resources)} />;
     case 'Radio':
       // With `value` the whole group shares one bindingPath, so the options are mutually exclusive.
-      return <CustomRadio className={cls.trim()} checked={component.value === undefined ? !!value : String(value) === String(component.value)} onChange={() => set(component.value === undefined ? true : component.value)} label={interpolate(component.text, data, resources)} />;
+      return <TemplateRadio className={cls.trim()} value={String(component.value)} checked={component.value === undefined ? !!value : String(value) === String(component.value)} onSelect={() => set(component.value === undefined ? true : component.value)} label={interpolate(component.text, data, resources)} />;
     case 'ColorPicker':
       /* TASK 146 (links-comments/insertHyperLink ctrl "combobox|Link Color:"): the trial's colour
        * editor is a swatch combo + dropdown button only — no extra hex input in the DOM.

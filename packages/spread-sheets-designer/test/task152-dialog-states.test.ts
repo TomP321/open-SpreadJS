@@ -65,22 +65,44 @@ describe('trial radio groups: one native group per option set (battery kbd walks
     const names = new Set([...html.matchAll(/name="([^"]+)"/g)].map((m) => m[1]));
     expect(names.size).toBe(2);
   });
-  it('the template Radio GroupBox renders the trial radiogroup div (insertCells/deleteCells)', () => {
-    mount(fakeDesigner({
+  it('the template Radio GroupBox has named radios with shared binding and keyboard selection (insertCells/deleteCells)', () => {
+    const designer = fakeDesigner({
       templateName: 'insertCellsDialogTemplate', title: 'I', modal: true,
       content: [{ type: 'GroupBox', text: 'I', className: 'gc-shift-cells-group', children: [
         { type: 'Radio', bindingPath: 'shift', value: 'right', text: 'Shift cells right' },
         { type: 'Radio', bindingPath: 'shift', value: 'down', text: 'Shift cells down' },
       ] }],
       buttons: [],
-    }, { shift: 'down' }, 'insertCellsDialogTemplate'));
-    const group = host.querySelector('.gc-shift-cells-group .gc-radio-group')!;
+    }, { shift: 'down' }, 'insertCellsDialogTemplate');
+    mount(designer);
+    const group = host.querySelector('[role=radiogroup][aria-label=I]')!;
     expect(group).not.toBeNull();
     expect(group.getAttribute('role')).toBe('radiogroup');
     const inputs = [...group.querySelectorAll<HTMLInputElement>('input[type=radio]')];
     expect(inputs.length).toBe(2);
     expect(inputs[0]!.name).toBe(inputs[1]!.name);
     expect(inputs[0]!.tabIndex).toBe(0);
+    expect(inputs[1]!.tabIndex).toBe(0);
+    expect(inputs[0]!.name).not.toBe('');
+    const right = group.querySelector<HTMLInputElement>('input[type=radio][aria-label="Shift cells right"]')!;
+    const down = group.querySelector<HTMLInputElement>('input[type=radio][aria-label="Shift cells down"]')!;
+    expect(right.checked).toBe(false);
+    expect(down.checked).toBe(true);
+    expect(document.activeElement).toBe(right);
+    act(() => right.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })));
+    expect(right.checked).toBe(true);
+    expect(down.checked).toBe(false);
+    expect(designer.dialog.data.shift).toBe('right');
+    act(() => right.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(down);
+    expect(down.checked).toBe(true);
+    expect(right.checked).toBe(false);
+    expect(designer.dialog.data.shift).toBe('down');
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => right.click());
+    expect(designer.dialog.data.shift).toBe('right');
+    act(() => right.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).toHaveBeenCalledWith('insertCellsDialogTemplate', true);
   });
   it('template checkbox has one tab stop, an accessible name and a bound value', () => {
     const designer = fakeDesigner({ templateName: 'protectSheetDialogTemplate', title: 'P', modal: true, content: [{ type: 'CheckBox', bindingPath: 'lock', text: 'Select locked cells' }], buttons: [] }, { lock: false }, 'protectSheetDialogTemplate');

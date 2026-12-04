@@ -471,7 +471,6 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     expect(ruleFor('.gc-designer-dialog:focus, .gc-designer-dialog:focus-visible')).toContain('outline: medium none currentColor');
     expect(ruleFor('.gc-name-filter-arrow')).toContain('cursor: pointer');
     expect(ruleFor('.gc-goto-check')).toContain('height: 20px');
-    expect(one).toContain('.gc-designer-dialog[data-template="insertCellsDialogTemplate"] .gc-custom-radio, .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] .gc-custom-radio { padding-left: 7px; }');
     expect(one).toContain('.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }');
     expect(ruleFor('.gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field')).toContain('background: var(--sjs-color-background)');
   });

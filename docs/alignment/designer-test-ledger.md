@@ -93,3 +93,12 @@ Setup ambiente `test/setup-env.ts` registrato in `vitest.config.ts` (decisione 0
 | `test/task121-keyboard.test.ts` — Space toggles a check box without submitting the dialog | Selettore `[role=checkbox]` e stato `aria-checked` false → true su Space | Checkbox nativo per tipo e nome "X", proprietà checked false → true su Space; stessa asserzione di mancata conferma | B5.2: Ant Design usa il ruolo e lo stato impliciti dell’input nativo; sequenza e attesi comportamentali invariati. |
 
 Gli altri test restano intatti.
+
+## STD-04 — tranche 17 (Radio generici e GroupBox)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — the template Radio GroupBox renders the trial radiogroup div (insertCells/deleteCells) | Selettore .gc-shift-cells-group .gc-radio-group, ruolo radiogroup, due input con stesso nome e tabIndex=0 | Test rinominato «the template Radio GroupBox has named radios with shared binding and keyboard selection (insertCells/deleteCells)»: gruppo per ruolo e nome, due radio nativi per nome, stesso name non vuoto, tabIndex=0 per entrambi. Verifiche aggiuntive di checked iniziale, focus, Space, ArrowDown, click, binding e conferma con Enter | B5.2: il gruppo Ant Design non usa la classe precedente; ruolo, mutua esclusione e tastiera conservati. |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Fra le regole CSS legacy, padding-left 7px dei radio Insert/Delete Cells | Rimosso solo il pin puramente geometrico dei radio ora Ant Design; comportamento e Tab stop verificati nel test task152 sopra. Tutte le altre asserzioni conservate | B5.2: l'indentazione in pixel del radio sostituito non è più contratto. |
+
+Le verifiche dei radio specializzati (CustomRadio/CustomRadioGroup) e gli altri test sono invariati.
