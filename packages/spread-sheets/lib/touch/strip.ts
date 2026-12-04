@@ -67,6 +67,7 @@ export class TouchToolStrip {
     if (index < 0) return null;
     const [item] = this._items.splice(index, 1);
     if (this._open) this._paint();
+    // Compatibility signature returns an item even when the removed entry is a separator.
     return item as TouchToolStripItem;
   }
 

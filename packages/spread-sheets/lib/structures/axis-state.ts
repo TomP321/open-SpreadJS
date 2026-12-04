@@ -9,7 +9,7 @@ interface AxisState {
   rebuild(): void;
 }
 
-// The cold structural edits and serialization use the original private state, not a copy.
+// Private AxisLayout members are not structurally assignable; edits must use the original state, not a copy.
 export function axisState(axis: AxisLayout): AxisState {
   return axis as unknown as AxisState;
 }
@@ -33,13 +33,12 @@ export function resetAxis(this: AxisState, start: number, count: number): void {
 }
 
 export function shiftAxis(this: AxisState, index: number, count: number, remove: boolean): void {
-  const translate = (i: number) =>
-    remove && i >= index && i < index + count
-      ? -1
-      : i >= index + (remove ? count : 0)
-        ? i + (remove ? -count : count)
-        : i;
-  this.sizes = new Map([...this.sizes].map(([i, v]) => [translate(i), v] as const).filter(([i]) => i >= 0));
+  const translate = (axisIndex: number) => {
+    if (remove && axisIndex >= index && axisIndex < index + count) return -1;
+    if (axisIndex >= index + (remove ? count : 0)) return axisIndex + (remove ? -count : count);
+    return axisIndex;
+  };
+  this.sizes = new Map([...this.sizes].map(([axisIndex, size]): [number, number] => [translate(axisIndex), size]).filter(([i]) => i >= 0));
   this.hidden = new Set([...this.hidden].map(translate).filter((i) => i >= 0));
   this.shown = new Set([...this.shown].map(translate).filter((i) => i >= 0));
   this.filterHidden = new Set([...this.filterHidden].map(translate).filter((i) => i >= 0));

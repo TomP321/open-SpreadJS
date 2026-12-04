@@ -32,7 +32,12 @@ export class ValueGrid {
     const block = this.block(row), i = row % 1024;
     if (block?.columns[i] !== col + 1) return this.overflow.get(row, col);
     const tag = block.tags[i];
-    return tag === 1 ? block.values![i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined;
+    switch (tag) {
+      case 1: return block.values![i];
+      case 2: return null;
+      case 4: return block.other?.get(i);
+      default: return undefined;
+    }
   }
   set(row: number, col: number, value: unknown): void {
     const block = this.block(row, true)!, i = row % 1024;
@@ -40,10 +45,12 @@ export class ValueGrid {
     block.columns[i] = col + 1;
     if (!block.tags[i]) { this.length++; block.used++; }
     if (block.tags[i] === 4) block.other?.delete(i);
-    if (typeof value === 'number') { block.tags[i] = 1; (block.values ??= new Float64Array(1024))[i] = value; }
-    else if (value === null) block.tags[i] = 2;
-    else if (value === undefined) block.tags[i] = 3;
-    else { block.tags[i] = 4; (block.other ??= new Map()).set(i, value); }
+    switch (true) {
+      case typeof value === 'number': block.tags[i] = 1; (block.values ??= new Float64Array(1024))[i] = value; break;
+      case value === null: block.tags[i] = 2; break;
+      case value === undefined: block.tags[i] = 3; break;
+      default: block.tags[i] = 4; (block.other ??= new Map()).set(i, value);
+    }
   }
   delete(row: number, col: number): void {
     const block = this.block(row), i = row % 1024;
@@ -55,7 +62,14 @@ export class ValueGrid {
   *entries(): IterableIterator<[number, number, unknown]> {
     for (const [page, block] of [...this.pages]) for (let i = 0; i < 1024; i++) if (block.tags[i]) {
       const tag = block.tags[i];
-      yield [page * 1024 + i, block.columns[i] - 1, tag === 1 ? block.values![i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined];
+      let value: unknown;
+      switch (tag) {
+        case 1: value = block.values![i]; break;
+        case 2: value = null; break;
+        case 4: value = block.other?.get(i); break;
+        default: value = undefined;
+      }
+      yield [page * 1024 + i, block.columns[i] - 1, value];
     }
     yield* this.overflow.entries();
   }
@@ -63,14 +77,23 @@ export class ValueGrid {
   forEach(onEntry: (row: number, col: number, value: unknown) => void): void {
     for (const [page, block] of this.pages) for (let i = 0; i < 1024; i++) {
       const tag = block.tags[i];
-      if (tag) onEntry(page * 1024 + i, block.columns[i] - 1, tag === 1 ? block.values![i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined);
+      if (tag) {
+        let value: unknown;
+        switch (tag) {
+          case 1: value = block.values![i]; break;
+          case 2: value = null; break;
+          case 4: value = block.other?.get(i); break;
+          default: value = undefined;
+        }
+        onEntry(page * 1024 + i, block.columns[i] - 1, value);
+      }
     }
     this.overflow.forEach(onEntry);
   }
   /** Ordered (row, col) traversal: the primary-slot stream merged with the overflow stream. */
   *orderedEntries(reverse = false): IterableIterator<[number, number, unknown]> {
     const sign = reverse ? -1 : 1;
-    yield* mergeOrdered(this.primaryStream(reverse), this.overflow.orderedEntries(reverse), sign as 1 | -1);
+    yield* mergeOrdered(this.primaryStream(reverse), this.overflow.orderedEntries(reverse), sign);
   }
   private *primaryStream(reverse: boolean): IterableIterator<[number, number, unknown]> {
     const sign = reverse ? -1 : 1;
@@ -81,7 +104,14 @@ export class ValueGrid {
       for (let i = reverse ? 1023 : 0; reverse ? i >= 0 : i < 1024; i += sign) {
         const tag = block.tags[i];
         if (!tag) continue;
-        yield [page * 1024 + i, block.columns[i] - 1, tag === 1 ? block.values![i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined];
+        let value: unknown;
+        switch (tag) {
+          case 1: value = block.values![i]; break;
+          case 2: value = null; break;
+          case 4: value = block.other?.get(i); break;
+          default: value = undefined;
+        }
+        yield [page * 1024 + i, block.columns[i] - 1, value];
       }
     }
   }

@@ -15,7 +15,9 @@ export class TouchToolStripItem {
     this._name = name === undefined ? null : String(name);
     this._text = text === undefined ? null : String(text);
     this._image = image === undefined ? null : String(image);
+    // The constructor accepts unknown callbacks; the runtime function check cannot infer their call signatures.
     if (typeof command === 'function') this._command = command as (...args: unknown[]) => unknown;
+    // Visibility gates are invoked without arguments and compared against false.
     if (typeof canExecute === 'function') this._canExecute = canExecute as () => boolean;
   }
 

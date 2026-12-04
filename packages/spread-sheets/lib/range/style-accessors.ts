@@ -16,7 +16,7 @@ export function installRangeStyleAccessors(CellRange: typeof import('../range.ts
           // when the cell font names an explicit family, and round-trips the stored value verbatim).
           if (key === 'themeFont') return this.sheet._themeFontRaw(this.row, this.col, this.sheetArea);
           // TASK 138: the actual style carries no `autoFormatter` (trial), so the range accessor reads the cell's own style.
-          if (key === 'autoFormatter') return (this.sheet.getStyle(this.row, this.col, this.sheetArea) as Record<string, unknown> | null)?.autoFormatter;
+          if (key === 'autoFormatter') return this.sheet.getStyle(this.row, this.col, this.sheetArea)?.autoFormatter;
           return this.sheet.getActualStyle(this.row, this.col, this.sheetArea)[key];
         }
         this._each((r, c) => this.sheet._setStyleProperty(r, c, key, value, this.sheetArea), true);

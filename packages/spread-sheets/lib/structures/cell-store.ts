@@ -23,12 +23,14 @@ export class CellStore<T extends { value?: unknown }> {
     else {
       this.numeric.delete(row, col);
       if (meta) { if (value == null) delete meta.value; else meta.value = value; }
+      // A value-only record is the sparse store's minimal representation of T.
       else if (value != null) this.metadata.set(row, col, { value } as T);
     }
   }
   get(row: number, col: number): T | undefined {
     let cell = this.metadata.get(row, col);
     if (this.numeric.has(row, col)) {
+      // Numeric cells materialize only the value field of the generic cell record.
       cell = { value: this.numeric.get(row, col) } as T;
       this.numeric.delete(row, col); this.metadata.set(row, col, cell);
     }
@@ -51,6 +53,7 @@ export class CellStore<T extends { value?: unknown }> {
     else this.metadata.set(row, col, cell);
   }
   *entries(): IterableIterator<[number, number, T]> {
+    // The packed stream materializes value-only records without extra metadata.
     for (const [row, col, value] of this.numeric.entries()) yield [row, col, { value } as T];
     yield* this.metadata.entries();
   }
@@ -61,6 +64,7 @@ export class CellStore<T extends { value?: unknown }> {
    * The stream order equals `entries()` (numeric primary pages, numeric overflow, metadata).
    */
   forEachNumericValue(onEntry: (row: number, col: number, value: number) => void): void {
+    // Only numbers are written to this grid by setValue, set and setFresh.
     this.numeric.forEach((row, col, value) => onEntry(row, col, value as number));
   }
   forEachCell(onEntry: (row: number, col: number, cell: T) => void): void {
@@ -69,9 +73,10 @@ export class CellStore<T extends { value?: unknown }> {
   /** Ordered (row, col) traversal across the numeric and metadata stores. */
   *orderedEntries(reverse = false): IterableIterator<[number, number, T]> {
     const sign = reverse ? -1 : 1;
-    yield* mergeOrdered<T, T>(this.numericStream(reverse), this.metadata.orderedEntries(reverse), sign as 1 | -1);
+    yield* mergeOrdered<T, T>(this.numericStream(reverse), this.metadata.orderedEntries(reverse), sign);
   }
   private *numericStream(reverse: boolean): IterableIterator<[number, number, T]> {
+    // As in entries(), plain numeric cells have only the value field of T.
     for (const [row, col, value] of this.numeric.orderedEntries(reverse)) yield [row, col, { value } as T];
   }
   clear(): void { this.numeric.clear(); this.metadata.clear(); }

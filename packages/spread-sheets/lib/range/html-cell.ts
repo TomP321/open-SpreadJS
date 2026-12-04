@@ -20,7 +20,9 @@ export function htmlCell(sheet: Worksheet, area: number, cell: HtmlCell, include
   const isHeader = cell.header === 'row' || cell.header === 'col';
   const rowIndex = cell.row ?? 0;
   const colIndex = cell.col ?? 0;
-  const styleArea = cell.header === 'row' ? rowHeader : cell.header === 'col' ? colHeader : area;
+  let styleArea = area;
+  if (cell.header === 'row') styleArea = rowHeader;
+  else if (cell.header === 'col') styleArea = colHeader;
   const style = sheet.getActualStyle(rowIndex, colIndex, styleArea);
   let span: { row: number; col: number; rowCount: number; colCount: number } | null = null;
   if (!isHeader) {

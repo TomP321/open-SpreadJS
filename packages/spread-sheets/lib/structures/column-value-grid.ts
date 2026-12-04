@@ -22,16 +22,23 @@ export class ColumnValueGrid {
   get(row: number, col: number): unknown {
     const block = this.block(row, col), index = row % 1024;
     const tag = block?.tags[index];
-    return tag === 1 ? block!.values[index] : tag === 2 ? null : tag === 4 ? block!.other?.get(index) : undefined;
+    switch (tag) {
+      case 1: return block!.values[index];
+      case 2: return null;
+      case 4: return block!.other?.get(index);
+      default: return undefined;
+    }
   }
   set(row: number, col: number, value: unknown): void {
     const block = this.block(row, col, true)!, index = row % 1024;
     if (!block.tags[index]) { block.used++; this.length++; }
     if (block.tags[index] === 4) block.other?.delete(index);
-    if (typeof value === 'number') { block.tags[index] = 1; block.values[index] = value; }
-    else if (value === null) block.tags[index] = 2;
-    else if (value === undefined) block.tags[index] = 3;
-    else { block.tags[index] = 4; (block.other ??= new Map()).set(index, value); }
+    switch (true) {
+      case typeof value === 'number': block.tags[index] = 1; block.values[index] = value; break;
+      case value === null: block.tags[index] = 2; break;
+      case value === undefined: block.tags[index] = 3; break;
+      default: block.tags[index] = 4; (block.other ??= new Map()).set(index, value);
+    }
   }
   delete(row: number, col: number): void {
     const block = this.block(row, col), index = row % 1024;
@@ -48,7 +55,14 @@ export class ColumnValueGrid {
     for (const [col, column] of [...this.columns]) for (const [chunk, block] of [...column])
       for (let i = 0; i < 1024; i++) if (block.tags[i]) {
         const tag = block.tags[i];
-        yield [chunk * 1024 + i, col, tag === 1 ? block.values[i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined];
+        let value: unknown;
+        switch (tag) {
+          case 1: value = block.values[i]; break;
+          case 2: value = null; break;
+          case 4: value = block.other?.get(i); break;
+          default: value = undefined;
+        }
+        yield [chunk * 1024 + i, col, value];
       }
   }
   /** TASK 145: allocation-free `entries()` traversal (see `SparseGrid.forEach`). */
@@ -56,7 +70,16 @@ export class ColumnValueGrid {
     for (const [col, column] of this.columns) for (const [chunk, block] of column)
       for (let i = 0; i < 1024; i++) {
         const tag = block.tags[i];
-        if (tag) onEntry(chunk * 1024 + i, col, tag === 1 ? block.values[i] : tag === 2 ? null : tag === 4 ? block.other?.get(i) : undefined);
+        if (tag) {
+          let value: unknown;
+          switch (tag) {
+            case 1: value = block.values[i]; break;
+            case 2: value = null; break;
+            case 4: value = block.other?.get(i); break;
+            default: value = undefined;
+          }
+          onEntry(chunk * 1024 + i, col, value);
+        }
       }
   }
   /** Row-major ordered traversal: scan aligned 1024-row windows across the touched columns. */
@@ -76,7 +99,14 @@ export class ColumnValueGrid {
         for (const { col, block } of active) {
           const tag = block!.tags[i];
           if (!tag) continue;
-          yield [chunk * 1024 + i, col, tag === 1 ? block!.values[i] : tag === 2 ? null : tag === 4 ? block!.other?.get(i) : undefined];
+          let value: unknown;
+          switch (tag) {
+            case 1: value = block!.values[i]; break;
+            case 2: value = null; break;
+            case 4: value = block!.other?.get(i); break;
+            default: value = undefined;
+          }
+          yield [chunk * 1024 + i, col, value];
         }
     }
   }

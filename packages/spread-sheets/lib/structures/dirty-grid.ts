@@ -20,6 +20,7 @@ export class DirtyGrid {
     for (const [row, col, oldValue] of this.before.entries())
       // The trial's key order is `row, col, newValue, oldValue` (and it carries
       // no `oldValue` at all when the cell had no previous value).
+      // Preserve the inferred readonly tuple type for consumers of the iterator.
       yield [row, col, { row, col, newValue: this.after.get(row, col), oldValue }] as const;
   }
   clear(): void { this.before.clear(); this.after.clear(); }

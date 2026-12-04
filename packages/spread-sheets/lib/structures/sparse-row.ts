@@ -49,14 +49,14 @@ export class SparseRow<T> {
   }
   /** [col, value] pairs in ascending column order (row copy: safe under mutation). */
   *ascending(): IterableIterator<[number, T]> {
-    const cols = this.cols.slice() as number[],
-      vals = this.vals.slice() as T[];
+    const cols = this.cols.slice(),
+      vals = this.vals.slice();
     for (let i = 0; i < cols.length; i++) yield [cols[i]!, vals[i]!];
   }
   /** [col, value] pairs in descending column order (row copy, see `ascending`). */
   *descending(): IterableIterator<[number, T]> {
-    const cols = this.cols.slice() as number[],
-      vals = this.vals.slice() as T[];
+    const cols = this.cols.slice(),
+      vals = this.vals.slice();
     for (let i = cols.length - 1; i >= 0; i--) yield [cols[i]!, vals[i]!];
   }
 }

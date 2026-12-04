@@ -8,14 +8,15 @@ export function shiftGrid<T>(grid: ShiftGrid<T>, axis: 'row' | 'col', index: num
   const entries = [...grid.entries()];
   grid.clear();
   for (const [r, c, value] of entries) {
-    const old = axis === 'row' ? r : c;
-    const cross = axis === 'row' ? c : r;
-    if (cross < crossStart || cross > crossEnd) {
+    const oldIndex = axis === 'row' ? r : c;
+    const crossIndex = axis === 'row' ? c : r;
+    if (crossIndex < crossStart || crossIndex > crossEnd) {
       grid.set(r, c, value);
       continue;
     }
-    if (remove && old >= index && old < index + count) continue;
-    const next = old >= index + (remove ? count : 0) ? old + (remove ? -count : count) : old;
-    grid.set(axis === 'row' ? next : r, axis === 'col' ? next : c, value);
+    if (remove && oldIndex >= index && oldIndex < index + count) continue;
+    let nextIndex = oldIndex;
+    if (oldIndex >= index + (remove ? count : 0)) nextIndex += remove ? -count : count;
+    grid.set(axis === 'row' ? nextIndex : r, axis === 'col' ? nextIndex : c, value);
   }
 }

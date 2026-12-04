@@ -11,7 +11,7 @@ interface StripPaintState {
   close(): void;
 }
 
-// Keep the live strip as receiver: visibility gates and click handlers may mutate its state.
+// Private TouchToolStrip members are not structurally assignable; gates and handlers need the live receiver.
 export function paintState(strip: TouchToolStrip): StripPaintState {
   return strip as unknown as StripPaintState;
 }
@@ -32,7 +32,7 @@ export function paintStrip(this: StripPaintState): void {
         width: '1px',
         height: `${this._separatorHeight}px`,
         background: '#c4c4c4',
-      } as CSSStyleDeclaration);
+      });
       if (!item._visible()) line.style.display = 'none';
       td.appendChild(line);
     } else {
@@ -46,11 +46,13 @@ export function paintStrip(this: StripPaintState): void {
         background: 'transparent',
         cursor: 'pointer',
         textAlign: 'center',
+        // No-argument accessors return the field, but their signatures also include the chainable item.
         font: item.font() as string,
         lineHeight: '15px',
+        // Getter mode returns the nullable color rather than the chainable item.
         color: (item.foreColor() as string | null) ?? 'rgb(0, 0, 0)',
         padding: '4px',
-      } as CSSStyleDeclaration);
+      });
       const image = doc.createElement('span');
       image.className = 'gc-toolstrip-image';
       Object.assign(image.style, {
@@ -59,11 +61,12 @@ export function paintStrip(this: StripPaintState): void {
         height: `${this._imageAreaHeight}px`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-      } as CSSStyleDeclaration);
+      });
       const uri = item.image();
       if (uri) image.style.backgroundImage = `url("${uri}")`;
       const text = doc.createElement('span');
       text.className = 'gc-toolstrip-text';
+      // Getter mode returns nullable text rather than the chainable item.
       text.textContent = (item.text() as string | null) ?? '';
       button.appendChild(image);
       button.appendChild(text);

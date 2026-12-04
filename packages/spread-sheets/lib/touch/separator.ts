@@ -9,6 +9,7 @@ export class TouchToolStripSeparator {
 
   constructor(canExecute?: unknown) {
     this._context = lastTouchContext;
+    // The runtime function check cannot infer the no-argument visibility gate signature.
     if (typeof canExecute === 'function') this._canExecute = canExecute as () => boolean;
   }
 

@@ -32,5 +32,7 @@ export function alignOf(align: unknown, value: unknown, text: string): string {
   return 'left';
 }
 export function verticalOf(align: unknown): string {
-  return align === 2 ? 'bottom' : align === 1 ? 'middle' : 'top';
+  if (align === 2) return 'bottom';
+  if (align === 1) return 'middle';
+  return 'top';
 }

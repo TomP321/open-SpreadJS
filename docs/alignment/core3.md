@@ -209,6 +209,8 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `sheet-state.ts` | 19 | diviso |
 | `structures.ts` | 5 | diviso |
 | `structures/axis-layout.ts` | 138 | eccezione motivata |
+| `structures/column-value-grid.ts` | 117 | eccezione motivata |
+| `structures/value-grid.ts` | 122 | eccezione motivata |
 | `tablesheet/index.ts` | 535 | eccezione motivata |
 | `tablesheet/panel.ts` | 233 | eccezione motivata |
 | `tablesheet/panel-mini-create.ts` | 102 | eccezione motivata |
@@ -216,7 +218,7 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `threaded-comments.ts` | 17 | diviso |
 | `threaded-comments/manager.ts` | 102 | eccezione motivata |
 | `touch.ts` | 13 | diviso |
-| `touch/strip.ts` | 132 | eccezione motivata |
+| `touch/strip.ts` | 133 | eccezione motivata |
 | `transactions.ts` | 31 | diviso |
 | `workbook.ts` | 837 | eccezione motivata |
 | `worksheet.ts` | 1386 | eccezione motivata |
@@ -298,6 +300,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm run lint`: exit 0.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su range, structures e touch (o altro gruppo coerente P–Z non ancora trattato). Nessuna nuova richiesta al supervisore.
+
+- [x] 6 – range, structures e touch: `range.ts`, `structures.ts`, `touch.ts` e relative cartelle (30 moduli, 1.756 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto interni. Conservare firme, coercizioni, ordine di valutazione e identità dello stato; nessuna nuova allocazione o indirezione nei percorsi caldi dello storage sparso. Baseline STD-09 tranche 5: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+  - Esito: 30 moduli esaminati, 18 sorgenti modificati; da 1.756 a 1.836 righe. Audit AST prima/dopo: `any` espliciti 0 → 0; assertion `as` 38 → 21 (residui motivati localmente: tipo del record generico materializzato, slot dinamico di Style, adattatori di stato privato, modalità getter dei toolstrip e tuple/literal); ternari annidati complessivi 25 → 0; catene if/else con più di tre rami 2 → 0; alias oggetto 0 → 0. Dispatch esplicito dei tag nelle due griglie packed, guardie nella traslazione degli assi e delle formule e nella serializzazione HTML; nomi di indici e ancore più espliciti.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri di classe invariati in tutti i 30 moduli. Stessi tag per numeri, null, undefined, altri valori e slot vuoti; conservati i fast path, la scansione sparsa e gli iterators, senza nuove allocazioni o chiamate per cella. Nessuna modifica al barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog (nessun cambio visibile al consumer). Inventario STD-07 aggiornato: strip.ts 133, column-value-grid.ts 117 e value-grid.ts 122 (eccezione motivata per i percorsi caldi).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su serializzazione e stato del foglio (o altro gruppo coerente P–Z non ancora trattato). Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

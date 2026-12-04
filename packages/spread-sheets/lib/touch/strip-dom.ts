@@ -1,6 +1,7 @@
 import type { Workbook } from '../workbook.ts';
 
 export function createStripDom(workbook: Workbook, host: HTMLElement, popup: number): { wrapper: HTMLElement; table: HTMLTableElement } {
+  // The optional document slot is a runtime fallback, not declared on Workbook.
   const doc = host.ownerDocument || (workbook as { _document?: Document })._document || document;
   // Trial wrapper structure (probe `touch:open-close` DOM dump, black-box):
   // DIV.gc-popup-gc-dialog<N> ui-widget gc-toolstrip-default ui-state-default well
@@ -18,7 +19,7 @@ export function createStripDom(workbook: Workbook, host: HTMLElement, popup: num
     borderStyle: 'none',
     borderColor: '#c6c6c6',
     background: '#ffffff',
-  } as CSSStyleDeclaration);
+  });
   const table = doc.createElement('table');
   table.style.borderCollapse = 'collapse';
   wrapper.appendChild(table);

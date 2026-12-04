@@ -30,16 +30,18 @@ export function rangeToHtml(range: CellRange, headerOptions: number | undefined,
   const withRowHeaders = area === viewport && whole && (headers & HEADERS.rowHeaders) !== 0;
   const corner = withColumnHeaders && withRowHeaders && wholeRows && wholeColumns && headers === HEADERS.allHeaders;
   const lines: HtmlCell[][] = [];
-  if (area === colHeader) lines.push(cols.map((col) => ({ header: 'col' as const, col })));
-  else if (area === rowHeader) lines.push(...rows.map((row) => [{ header: 'row' as const, row }]));
+  if (area === colHeader) lines.push(cols.map((col): HtmlCell => ({ header: 'col', col })));
+  else if (area === rowHeader) lines.push(...rows.map((row): HtmlCell[] => [{ header: 'row', row }]));
   else {
     if (withColumnHeaders)
       lines.push([
+        // Keep the conditional spread's header literal narrow.
         ...(corner ? [{ header: 'corner' as const }] : []),
-        ...cols.map((col) => ({ header: 'col' as const, col })),
+        ...cols.map((col): HtmlCell => ({ header: 'col', col })),
       ]);
     for (const row of rows)
       lines.push([
+        // Keep the conditional spread's header literal narrow.
         ...(withRowHeaders ? [{ header: 'row' as const, row }] : []),
         ...cols.map((col) => ({ row, col })),
       ]);

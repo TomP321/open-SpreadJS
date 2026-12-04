@@ -18,14 +18,15 @@ const BORDER_CSS: [string, string][] = [
   ['1', 'dashed'],
   ['1', 'dashed'],
 ];
-const BORDER_EDGES = ['top', 'bottom', 'left', 'right'] as const;
+const BORDER_EDGES = ['top', 'bottom', 'left', 'right'];
 const OPPOSITE: Record<string, string> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 export function appendHtmlBorders(parts: string[], sheet: Worksheet, style: Style, isHeader: boolean): void {
   const borders: Record<string, LineBorder | undefined> = {};
+  // Style exposes dynamic slots as unknown; border slots carry LineBorder instances.
   for (const edge of BORDER_EDGES)
     borders[edge] = style[
-      `border${edge[0].toUpperCase()}${edge.slice(1)}` as 'borderTop' | 'borderBottom' | 'borderLeft' | 'borderRight'
+      `border${edge[0].toUpperCase()}${edge.slice(1)}`
     ] as LineBorder | undefined;
   for (const edge of ['left', 'right', 'top', 'bottom']) {
     const border = borders[edge];
