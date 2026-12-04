@@ -1,0 +1,77 @@
+import { Button, Flex, Tooltip, Typography, theme } from 'antd';
+import { useContext, type FC, type MouseEvent } from 'react';
+import { useDesigner } from '../../store.ts';
+import type { ICommandGroup } from '../../types.ts';
+import { commandOf, commandTitle, currentRibbon, isBig, openRibbonMenu, resource } from '../../app-helpers.ts';
+import { DesignerIcon } from '../../icons.tsx';
+import { isChartPreviewGallery } from '../chart-galleries.tsx';
+import { GroupFlyoutContext } from './group-flyout-context.ts';
+import { isTrialLargeSplit } from './large-split-commands.ts';
+import { dropdownDefaultCommand } from './default-command.ts';
+import { DropdownCaption } from './DropdownCaption.tsx';
+
+export interface DropdownControlProps {
+  name: string;
+  node?: ICommandGroup;
+}
+
+const labeledCommands = new Set(['group', 'ungroup', 'clearSparkline', 'editingAutoSum', 'editingFillDown', 'clear']);
+
+export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
+  const designer = useDesigner();
+  const { token } = theme.useToken();
+  const inGroupFlyout = useContext(GroupFlyoutContext);
+  const command = commandOf(designer, name);
+  const state = designer.getCommandState(name);
+  const big = isBig(designer, command) && currentRibbon(designer).ribbonHeight >= 115;
+  const text = command?.text ? resource(designer, command.text) : '';
+  const title = commandTitle(designer, command, name) || name;
+  const disabled = state.enabled === false;
+  const expanded = designer.openMenu?.command === name;
+  const overflow = !command?.iconClass && !text && name !== 'pasteAll';
+  const showText = !!text && (inGroupFlyout || labeledCommands.has(name) || node?.command === 'mergeCenter' || currentRibbon(designer).ribbonHeight < 115);
+  const open = (event: MouseEvent): void => {
+    event.stopPropagation();
+    if (disabled) return;
+    const owner = event.currentTarget.closest<HTMLElement>('.gc-designer-ribbon-list');
+    if (owner) openRibbonMenu(designer, name, owner.getBoundingClientRect(), owner, inGroupFlyout);
+  };
+  const handleMain = (event: MouseEvent): void => {
+    event.stopPropagation();
+    if (disabled) return;
+    const action = dropdownDefaultCommand(name, command, big, node);
+    if (action === null) open(event);
+    else {
+      designer.executeCommand(action, name);
+      designer.invalidate();
+    }
+  };
+  const classes = ['gc-designer-ribbon-list',
+    big && !overflow ? 'gc-designer-ribbon-list-large' : 'gc-designer-ribbon-list-horizontal',
+    overflow && 'gc-designer-ribbon-list-overflow',
+    (big ? isTrialLargeSplit(name) : showText || name === 'border') && 'gc-designer-ribbon-list-split',
+    name === 'pasteAll' && 'gc-designer-ribbon-paste-dropdown',
+    name === 'sparklineGallery' && 'sparklineGallery-dropdown-container',
+    !big && isChartPreviewGallery(name) && 'gc-designer-large-icon',
+  ].filter(Boolean).join(' ');
+  const icon = <DesignerIcon className={command?.iconClass} size={big || isChartPreviewGallery(name) ? token.controlHeightSM : token.fontSizeLG} />;
+  return (
+    <Tooltip title={title} placement="bottom" zIndex={10001}>
+      <Flex className={classes} data-buttontype="dropdown" data-command={`ribbon.${name}`}
+        role="group" aria-label={title} onClick={open}>
+        {!overflow && <Button className="ribbon-split-btn" size="small" type="text" aria-label={title}
+          disabled={disabled} tabIndex={-1} onClick={handleMain}
+          style={{ minWidth: 0, paddingInline: token.paddingXXS }}>
+          {icon}
+          {!big && showText && <Typography.Text ellipsis style={{ fontSize: token.fontSizeSM }}>{text}</Typography.Text>}
+        </Button>}
+        <Button className="dropdown-btn" size="small" color="default" variant={expanded ? 'filled' : 'text'}
+          role="button" aria-haspopup="true" aria-expanded={expanded} aria-label={title} disabled={disabled} tabIndex={-1}
+          style={{ minWidth: 0, paddingInline: token.paddingXXS, height: big ? 'auto' : undefined }}
+          onClick={open}>
+          <DropdownCaption text={big ? text : undefined} vertical={big} />
+        </Button>
+      </Flex>
+    </Tooltip>
+  );
+};

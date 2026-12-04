@@ -97,10 +97,7 @@
 .gc-designer-ribbon-group-title {
   font-size: 10px; line-height: normal; height: 11px; padding: 0 5px; white-space: nowrap; color: var(--sjs-color-foreground);
 }
-.gc-designer-ribbon-group-indicator { position: absolute; right: 3px; bottom: 2px; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; cursor: default; }
-.gc-designer-ribbon-group-indicator-icon { width: 8px; height: 8px; position: relative; align-self: center; }
-.gc-designer-ribbon-group-indicator-icon::before { content: ''; position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-left: 1px solid #666; border-top: 1px solid #666; }
-.gc-designer-ribbon-group-indicator-icon::after { content: ''; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-right: 1px solid #666; border-bottom: 1px solid #666; background: linear-gradient(45deg, transparent 43%, #666 44%, #666 56%, transparent 57%); }
+.gc-designer-ribbon-group-indicator { position: absolute; right: 3px; bottom: 2px; }
 
 .gc-designer-component-container { display: flex; }
 .gc-designer-flex-default { align-items: center; }
@@ -127,7 +124,7 @@
   width: 24px; height: 24px; min-width: 24px; padding: 0; display: flex; align-items: center; justify-content: center;
   flex-direction: column; border-radius: 4px; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
 }
-.gc-designer-ribbon-button:hover, .gc-designer-ribbon-list-hover-item:hover { background: var(--sjs-color-background-hover); }
+.gc-designer-ribbon-button:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-ribbon-button-disable { opacity: .5; }
 .gc-designer-ribbon-button-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; color: var(--sjs-color-brand-background); flex: 0 0 16px; }
@@ -136,14 +133,8 @@
 
 
 /* Combo boxes ------------------------------------------------------------ */
-.gc-designer-ribbon-list-triangle { width: 10px; height: 10px; display: block; margin: auto; position: relative; }
-.gc-designer-ribbon-list-triangle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 0; height: 0; border-left: 2px solid transparent; border-right: 2px solid transparent; border-top: 4px solid #444; }
 .gcd-ribbon-group { width: 55px; height: 100px; padding: 4px 0 0; flex: 0 0 auto; position: relative; }
-.ribbon-button-thumbnail-group-icon.ribbon-custom-triangle-1-s { width: 36px; height: 14px; position: relative; margin-top: 4px; }
-/* TASK 60 item 4: the trial's collapse arrow under a collapsed group button is a small FILLED
-   ▼ (measured from the rendered button: 9 x 6 px of #666666 centred in the 36x14 marker box),
-   not a thin chevron. Our own triangle: two transparent side borders and a solid top border. */
-.ribbon-button-thumbnail-group-icon.ribbon-custom-triangle-1-s::after { content: ''; position: absolute; left: 13.5px; top: 5px; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 6px solid #666666; }
+
 
 
 
@@ -153,31 +144,22 @@
   border-radius: 4px; flex: 0 1 auto; position: relative; user-select: none; cursor: default; box-sizing: content-box;
 }
 .gc-designer-ribbon-list-horizontal { height: 22px; }
-.gc-designer-ribbon-list-overflow { width: 14px; height: 20px; }
-.gc-designer-ribbon-list-overflow .gc-designer-ribbon-list-triangle { margin-left: 2px; }
+.gc-designer-ribbon-list-overflow { flex: 0 0 auto; }
 .gc-designer-font-row { align-items: flex-start !important; }
 .gc-designer-ribbon-list-large {
   height: 72px; min-width: 50px; max-width: 70px; width: max-content; flex-direction: column;
   align-items: center; justify-content: flex-start; padding: 0;
 }
-.gc-designer-ribbon-list-horizontal > .ribbon-split-btn { height: 22px; display: flex; align-items: center; padding: 0 0 0 3px; gap: 3px; flex-direction: row; }
-.gc-designer-ribbon-list-horizontal > .ribbon-split-btn:not(:has(.gc-designer-ribbon-text)) { padding-right: 3px; }
-.gc-designer-ribbon-list-horizontal > .dropdown-btn { height: 22px; width: 14px; display: flex; align-items: center; justify-content: center; }
+.gc-designer-ribbon-list-horizontal > .ribbon-split-btn { flex: 0 1 auto; min-width: 0; }
+.gc-designer-ribbon-list-horizontal > .dropdown-btn { flex: 0 0 auto; }
 .gc-designer-ribbon-list-horizontal .gc-designer-ribbon-text { font-size: 12px; line-height: normal; white-space: nowrap; padding: 2px 4px; }
 .gc-designer-ribbon-list-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn { width: 100%; height: 30px; display: flex; align-items: center; justify-content: center; flex: 0 0 30px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-ribbon-list-large > .dropdown-btn {
-  width: 100%; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding: 0; flex: 0 0 auto;
+  width: 100%; flex: 0 0 auto;
 }
 .gc-designer-ribbon-list-large .gc-designer-ribbon-text { font-size: 12px; line-height: normal; width: auto; max-width: 100%; text-align: center; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 2px 4px; box-sizing: border-box; }
-.gc-designer-ribbon-list-large .gc-designer-ribbon-list-triangle { margin-top: 1px; }
-/* TASK 60 item 4: collapsed group buttons keep a flat grey fill while their flyout is open
-   (measured: the whole 52x74 button becomes #ebebeb, with the pointer parked elsewhere). */
-.gcd-ribbon-group .gc-designer-ribbon-list-selected,
-.gcd-ribbon-group .gc-designer-ribbon-list-selected > .gc-designer-ribbon-list-hover-item-selected { background: #ebebeb; }
-.gc-designer-ribbon-list-disabled { opacity: .5; }
 .gc-designer-ribbon-paste-dropdown > .dropdown-btn { height: 42px; }
 .gc-designer-ribbon-paste-dropdown > .ribbon-split-btn { height: 30px; }
 
@@ -562,8 +544,7 @@
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-list { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-check-box { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-text { font-size: 12px; }
-.gc-designer-ribbon-toolbar-overflow { margin-left: auto; display: flex; align-items: center; justify-content: center; width: 38px; height: 30px; border-radius: 4px; color: #333; }
-.gc-designer-ribbon-toolbar-overflow:hover { background: var(--sjs-color-background-hover); }
+.gc-designer-ribbon-toolbar-overflow { margin-left: auto; }
 
 /* Dark theme ------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] { --sjs-color-foreground: #f3f3f3; --sjs-color-background: #1f1f1f; --sjs-color-background-hover: #333; --sjs-color-background-selected: #444; --sjs-color-background-2: #2b2b2b; --sjs-color-stroke: #555; }
@@ -600,7 +581,6 @@
 .gcd-ribbon-group .gc-designer-ribbon-list-large { height: 72px; width: 52px; min-width: 52px; max-width: 52px; margin: 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gcd-ribbon-group .gc-designer-ribbon-text { font-size: 12px; padding: 2px 1px; max-width: 50px; }
-.gcd-ribbon-group .gc-designer-ribbon-list-triangle { margin-top: 0; }
 
 /* M6b: big plain buttons, labels and spinners */
 /* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
@@ -754,7 +734,6 @@
 .gcd-ribbon-group { width: auto; flex: 0 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { width: auto; min-width: 52px; max-width: 72px; height: auto; min-height: 74px; }
 .gcd-ribbon-group .gc-designer-ribbon-text { max-width: 66px; white-space: normal; line-height: 14px; }
-.gcd-ribbon-group .gc-designer-ribbon-list-hover-item.dropdown-btn { min-height: 0; }
 
 /* M6b collapsed label padding */
 .gcd-ribbon-group .gc-designer-ribbon-text { padding-left: 4px; padding-right: 4px; }
@@ -1973,10 +1952,6 @@
 .gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
 /* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
-.gc-shape-style-spinner { width: 12px; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; box-sizing: border-box; cursor: default; }
-.gc-shape-style-spinner:hover { border-color: var(--sjs-color-brand-background); }
-.gc-shape-style-arrow { width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 5px solid #6b6b6b; }
-.gc-shape-style-arrow-down { border-bottom: none; border-top: 5px solid #6b6b6b; }
 .sd-shape-styles-menu { padding: 4px; }
 .sd-shape-styles-row { display: flex; gap: 2px; }
 .gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
@@ -2597,19 +2572,13 @@
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content { background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-designer-fileMenuButton:hover { background: var(--sjs-color-background-selected); }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-group { border-right-color: var(--sjs-color-stroke); }
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-overflow { color: var(--sjs-color-foreground); }
 /* Tab hover on the #141414 band: the trial paints nothing there (row scans: hovered tab pixels stay
  * #141414; in light its hover fill #f5f5f5 equals the host band so it is invisible in both themes). */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tab-nav-text:hover { background: transparent; }
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-triangle::after { border-top-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-resize-container-vertical-handle::after { background: var(--sjs-color-stroke); }
-
-/* Open group buttons: the trial's flat fill follows the theme ------------ */
-.gc-designer-container[data-theme="dark"] .gcd-ribbon-group .gc-designer-ribbon-list-selected,
-.gc-designer-container[data-theme="dark"] .gcd-ribbon-group .gc-designer-ribbon-list-selected > .gc-designer-ribbon-list-hover-item-selected { background: var(--sjs-color-background-selected); }
 
 /* Ribbon menu captions ----------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
@@ -3092,18 +3061,13 @@
 .gc-designer-ribbon-icon,
 .gc-designer-ribbon-text,
 .gc-designer-ribbon-list,
-.gc-designer-ribbon-list-hover-item,
 .gc-designer-ribbon-list-icon,
-.gc-designer-ribbon-list-triangle,
 .gc-designer-ribbon-list.gc-designer-ribbon-list-large.gc-designer-ribbon-list-split,
 .gc-designer-ribbon-list.gc-designer-ribbon-list-horizontal,
 .gc-designer-ribbon-check-box,
 .gc-designer-ribbon-group-indicator,
-.gc-designer-ribbon-group-indicator-icon,
 .gc-designer-ribbon-tab-collapsed-button,
 .gc-designer-fontsize-arrow,
-.ribbon-button-thumbnail-group-icon,
-.ribbon-custom-triangle-1-s,
 .sd-text-content {
   cursor: pointer;
 }
@@ -3610,17 +3574,6 @@
  * handle (the title text must not select while dragging, and touch drags must not scroll);
  * sheet-chrome dialogs (anchored by their overlay) are excluded — the trial never drags them. */
 .gc-designer-dialog:not(.gc-dialog-sheet) > .gc-dialog-header { cursor: move; user-select: none; touch-action: none; }
-
-/* TASK 150 (DPR2 pair, Home ribbon): the trial's ribbon dropdown carets measure 6.5px wide x
- * 4px tall with ink ~#888888; ours were 4x4 #444 — narrower and much darker ("heavier").
- * Same triangle, reference size and ink. */
-.gc-designer-ribbon-list-triangle::after {
-  left: 1.75px;
-  border-left-width: 3.25px;
-  border-right-width: 3.25px;
-  border-top-color: #888888;
-}
-
 
 /* TASK 149 */
 /* Format Cells color dropdown (official-measured): 22px group captions and 24px footer rows

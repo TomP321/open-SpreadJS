@@ -150,9 +150,20 @@ Migrare tutte le sette gallery dei tipi di grafico (37 opzioni) e le gallery Qui
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4332, ribbon/menus.tsx 3205, ribbon/controls.tsx 821, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: trigger split/dropdown e menu relativi; restano shell e altre gallery/menu ribbon.
 
+### Tranche 14 — ribbon: trigger dropdown/split e launcher di gruppo [x] (2026-12-04)
+
+Migrare tutti i trigger dropdown/split (grandi, orizzontali, overflow), thumbnail di collasso, launcher indicatore di gruppo, Shape Styles More e overflow toolbar a Button, Tooltip, Flex e Typography Ant Design. Conservare id, nomi, dispatch principale distinto dalla caret, state/disablement, anchor/owner, popup annidati e modello di tastiera. I contenitori e le metriche di collasso restano B5; i corpi dei menu non ancora migrati saranno tranche successive. Baseline 142 file / 1185 test; i tre CSS pubblicabili già rigenerati all'avvio saranno riportati alla baseline dopo verifica. Nessun cambio API/config. Adeguare solo pin puramente visivi dei trigger sostituiti (B5).
+
+**Esito:** tutti i trigger dropdown/split, overflow, thumbnail dei gruppi collassati, indicatori di gruppo e Shape Styles More migrati a Button/Tooltip/Flex/Typography. Conservati id, nomi, stato, dispatch della metà principale (alias Bottom Border, Merge Center, Clear All inclusi), caret, anchor/owner, toggle e popup padre/figlio. Le due metà sono pulsanti nativi in un gruppo nominato, senza ruoli button annidati; aria-expanded sulla caret. Metriche di collasso e contenitori ribbon invariati, come da B5. `controls.tsx` da 821 a 477 righe, sette moduli interni da 4–77 righe; rimosse 47 righe nette di CSS esclusivo. Nessun cambio API/config.
+
+- Verifiche mirate: 50/53 (tre errori task130 perché la lettura di currentRibbon era diventata incondizionata anche sui piccoli comandi; ripristinato lo short-circuit originale, nessuna modifica alla fixture), poi 53/53. Dopo prove aggiuntive per collasso/indicatore/Shape Styles More e trasferimento del ruolo al Button, 55/55. Adeguati solo pin DOM/geometrici/cromatici B5 (ledger; asserzioni di ruolo e expanded intatte). Suite completa 142 file / 1190 test passati (prima 142 / 1185, +5).
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (136,47 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4285, ribbon/menus.tsx 3205, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: corpi dei menu ribbon (MenuList/MenuItem e relativi sottomenus); restano shell e altre gallery/menu.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; restano split/dropdown, shell, altri menu e gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; restano shell, corpi dei menu e altre gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

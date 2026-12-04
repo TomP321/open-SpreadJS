@@ -73,7 +73,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
   afterEach(() => { act(() => root.unmount()); workbook.destroy?.(); });
 
   it('dropdown buttons carry aria-haspopup + aria-expanded=false while closed', () => {
-    const list = host.querySelector<HTMLElement>('.gc-designer-ribbon-list')!;
+    const list = host.querySelector<HTMLElement>('button[aria-label="Border"][aria-haspopup="true"]')!;
     expect(list.getAttribute('role')).toBe('button');
     expect(list.getAttribute('aria-haspopup')).toBe('true');
     expect(list.getAttribute('aria-expanded')).toBe('false');
@@ -82,7 +82,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
   it('the open ribbon menu flips aria-expanded to true', () => {
     designer.openMenu = { command: 'border' } as never;
     render();
-    expect(host.querySelector<HTMLElement>('.gc-designer-ribbon-list')!.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector<HTMLElement>('button[aria-label="Border"][aria-haspopup="true"]')!.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('combos are named comboboxes with aria-expanded; only the trial tab stops are focusable', () => {

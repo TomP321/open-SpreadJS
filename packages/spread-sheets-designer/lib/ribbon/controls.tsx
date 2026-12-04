@@ -9,20 +9,20 @@ import type {
   ICommandGroup,
   IRibbonPanel,
 } from "../types.ts";
-import { DesignerIcon } from "../icons.tsx";
 import { ribbonCollapseThresholds } from "../config.ts";
 import {
   commandOf,
   commandText,
   commandTitle,
-  currentRibbon,
   isBig,
-  openRibbonMenu,
   resource,
   useRibbonWidth,
 } from "../app-helpers.ts";
 import { ribbonGroupLabelResources } from "./label-resources.ts";
-import { isChartPreviewGallery } from "./chart-galleries.tsx";
+import { Button, Tooltip, theme } from "antd";
+import { DropdownControl } from "./dropdown-controls/DropdownControl.tsx";
+import { CollapsedGroupTrigger } from "./dropdown-controls/CollapsedGroupTrigger.tsx";
+import { ShapeStylesMoreSpinner } from "./dropdown-controls/ShapeStylesMoreSpinner.tsx";
 import { RibbonCommandButton } from "./direct-controls/RibbonCommandButton.tsx";
 import { CheckBoxControl } from "./direct-controls/CheckBoxControl.tsx";
 import { LabelControl } from "./direct-controls/LabelControl.tsx";
@@ -55,7 +55,7 @@ const groupLabel = (
 
 /** Inside a collapsed-group flyout the trial renders small dropdown rows with their text
  *  (e.g. "Sum" / "Fill" / "Clear" in the Editing popup); on the ribbon strip they are icon-only. */
-export const GroupFlyoutContext = React.createContext(false);
+export { GroupFlyoutContext } from "./dropdown-controls/group-flyout-context.ts";
 
 export function groupItems(group: IButtonGroup): {
   items: (ICommandGroup | string)[];
@@ -137,6 +137,7 @@ export function ClassicGroup({
   group: IButtonGroup;
 }): React.ReactElement {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const layout = groupItems(group);
   const vertical = layout.direction === "vertical";
   const rootClass = `gc-designer-component-container gc-designer-flex-default${vertical ? " gc-designer-component-container-vertical" : ""}${layout.className ? ` ${layout.className}` : ""}`;
@@ -157,9 +158,9 @@ export function ClassicGroup({
       {/* TASK 94: the trial's indicator buttons keep the raw machine name as aria-label
        * ("indicatorFonts" in every language), matching what dialog-launcher automation sees. */}
       {group.indicator && (
-        <div
-          className="gc-designer-ribbon-group-indicator"
-          role="button"
+        <Button type="text" size="small"
+          className="gc-designer-ribbon-group-indicator" tabIndex={-1}
+          style={{ position: "absolute", width: token.fontSizeLG, height: token.fontSizeLG, padding: 0 }}
           aria-label={group.indicator}
           onClick={() => {
             const tabs: Record<string, string> = {
@@ -177,8 +178,8 @@ export function ClassicGroup({
             else d.executeCommand(group.indicator!);
           }}
         >
-          <div className="gc-designer-ribbon-group-indicator-icon" />
-        </div>
+          <span aria-hidden="true">↘</span>
+        </Button>
       )}
     </div>
   );
@@ -239,91 +240,9 @@ export function CollapsedGroup({
     width: 55,
     height: 74,
   };
-  const listWidth = metrics.width - 3;
-  // TASK 60 item 4: the trial marks the group button while its flyout is open
-  // (`gc-designer-ribbon-list-selected` on the button, `...-hover-item-selected` on the caption
-  // half) and keeps a flat #ebebeb fill over the whole 52x74 button - measured with the pointer
-  // parked away from the button, so it is not the hover shading.
-  const menuKey = `group:${panelId}:${group.label ?? ""}`;
-  const shown = groupLabel(d, group);
-  const selected = d.openMenu?.command === menuKey;
-  const open = (event: React.MouseEvent): void => {
-    event.stopPropagation();
-    const owner = event.currentTarget as HTMLElement;
-    const element = owner.closest(".gcd-ribbon-group") as HTMLElement | null;
-    const rect = element?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
-    const anchor = new DOMRect(
-      rect.left + 1,
-      rect.top + metrics.height + 5,
-      rect.width,
-      0,
-    );
-    openRibbonMenu(d, `group:${panelId}:${group.label ?? ""}`, anchor, owner);
-  };
   return (
-    <div
-      className="gcd-ribbon-group"
-      aria-label={shown}
-      style={{ width: metrics.width, flex: `0 0 ${metrics.width}px` }}
-    >
-      <div
-        className={`gc-designer-ribbon-list gc-designer-ribbon-list-large${selected ? " gc-designer-ribbon-list-selected" : ""}`}
-        style={{
-          width: listWidth,
-          minWidth: listWidth,
-          maxWidth: listWidth,
-          height: metrics.height,
-        }}
-        data-buttontype="dropdown"
-        data-command={commandId}
-        aria-label={shown}
-        aria-haspopup="true"
-        aria-expanded={selected}
-        title={shown}
-        role="button"
-        aria-disabled="true"
-        tabIndex={-1}
-        onClick={open}
-      >
-        <div
-          role="button"
-          className="gc-designer-ribbon-list-hover-item ribbon-split-btn"
-          aria-label={shown}
-        >
-          <div className="gc-designer-ribbon-list-icon">
-            <div
-              className={`gc-designer-ribbon-icon ${group.thumbnailClass ?? ""}`}
-            >
-              <DesignerIcon className={group.thumbnailClass} size={24} />
-            </div>
-          </div>
-        </div>
-        {/* TASK 130 (official AX): the trial's group split-button caret is not a Tab stop (ti=-1). */}
-        <div
-          role="button"
-          className="gc-designer-ribbon-list-hover-item dropdown-btn"
-          aria-haspopup="true"
-          // TASK 157: the trial names this caret after the group (Styles/Cells/Editing).
-          aria-label={shown}
-          aria-disabled="false"
-          tabIndex={-1}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              (event.currentTarget as HTMLElement).click();
-            }
-          }}
-        >
-          <div
-            className="gc-designer-ribbon-text"
-            style={metrics.twoLine ? { maxWidth: 52 } : undefined}
-          >
-            {shown}
-          </div>
-          <div className="ribbon-button-thumbnail-group-icon ribbon-custom-triangle-1-s" />
-        </div>
-      </div>
-    </div>
+    <CollapsedGroupTrigger group={group} commandId={commandId} metrics={metrics}
+      menuKey={`group:${panelId}:${group.label ?? ""}`} shown={groupLabel(d, group)} />
   );
 }
 
@@ -335,40 +254,6 @@ export function nodeKey(node: ICommandGroup | string, index: number): string {
 /* Shape Styles quick tiles (TASK 55): the trial shows seven large "Abc" tiles in one row,
  * followed by a two-arrow spinner that opens the whole quick-style gallery. */
 const SHAPE_STYLE_RE = /^shapeStyle[1-7]$/;
-
-function ShapeStylesMoreSpinner(): React.ReactElement {
-  const d = useDesigner();
-  const open = (event: React.MouseEvent): void => {
-    event.stopPropagation();
-    const owner = event.currentTarget as HTMLElement;
-    const rect = owner.getBoundingClientRect();
-    openRibbonMenu(
-      d,
-      "shapeStylesMore",
-      new DOMRect(rect.left, rect.bottom, 0, 0),
-      owner,
-    );
-  };
-  return (
-    <div
-      className="gc-shape-style-spinner"
-      role="button"
-      aria-label={
-        resource(d, "${res.ribbon.commands.shapeStylesMore}") || "Shape Styles"
-      }
-      aria-haspopup="true"
-      data-buttontype="dropdown"
-      data-command="ribbon.shapeStylesMore"
-      onClick={open}
-    >
-      <span className="gc-shape-style-arrow" aria-hidden="true" />
-      <span
-        className="gc-shape-style-arrow gc-shape-style-arrow-down"
-        aria-hidden="true"
-      />
-    </div>
-  );
-}
 
 export function ConfigNode({
   node,
@@ -548,231 +433,8 @@ export function CommandControl({
   );
 }
 
-/**
- * TASK 116: the trial's big buttons that are real SPLIT buttons (the icon half runs a
- * command, only the label/caret half opens the menu). Measured on the running trial by
- * dumping the class list of every `gc-designer-ribbon-list` on all eight tabs plus the
- * chart-design contextual tab: only these carry `gc-designer-ribbon-list-split`; every
- * other large dropdown (`sparklineGallery`, `addChartElement`, `quickLayout`,
- * `changeColors`, `chartStyle`, `insertPicture`, `insertShape`, `insertFormControlShape`,
- * `margins`, `orientation`, `paperSize`, `printArea`, `breaks`, the formula-category
- * buttons, `calculationOptionsPanel`, `whatIfAnalysis`, `viewportFreezePanes`, …) is a
- * plain `gc-designer-ribbon-list-large`, where a click ANYWHERE on the control opens the
- * menu.
- */
-const TRIAL_LARGE_SPLIT_COMMANDS = new Set([
-  "pasteAll",
-  "insertTable",
-  "insertPivotTable",
-  "editingAutoSum",
-  "formulaAutoSum",
-  "dataValidation",
-  "templateDesignMode",
-  "focusCell",
-]);
-
-export function isTrialLargeSplit(name: string): boolean {
-  return TRIAL_LARGE_SPLIT_COMMANDS.has(name);
-}
-
-export function DropdownControl({
-  name,
-  node,
-}: {
-  name: string;
-  node?: ICommandGroup;
-}): React.ReactElement {
-  const d = useDesigner();
-  const inGroupFlyout = React.useContext(GroupFlyoutContext);
-  const command = commandOf(d, name);
-  const state = d.getCommandState(name);
-  const big = isBig(d, command) && !(currentRibbon(d).ribbonHeight < 115);
-  const text = command?.text ? resource(d, command.text) : "";
-  const title = commandTitle(d, command, name) || name;
-  const disabled = state.enabled === false;
-  // TASK 130 (official AX): every ribbon dropdown button exposes aria-expanded, flipped with the menu.
-  const expanded = d.openMenu?.command === name;
-  const openMenu = (event: React.MouseEvent): void => {
-    event.stopPropagation();
-    // Trial behaviour (TASK 60 item 2): a greyed split button ignores both halves — the
-    // caret does not open its gallery either.
-    if (disabled) return;
-    const target = event.currentTarget as HTMLElement;
-    const control = (target.closest(".gc-designer-ribbon-list") ??
-      target.closest(".gc-designer-ribbon-comboBox") ??
-      target) as HTMLElement;
-    const rect = control.getBoundingClientRect();
-    // TASK 156: inside an open group flyout the trial STACKS the popup (flyout stays visible).
-    openRibbonMenu(d, name, rect, control, inGroupFlyout);
-  };
-  const main = (event: React.MouseEvent): void => {
-    event.stopPropagation();
-    if (disabled) return;
-    if (name === "pasteAll" || name === "formatPainter") {
-      d.executeCommand(name, name);
-      d.invalidate();
-    } else if (name === "focusCell") {
-      // The official split button toggles the highlight on the main click and only the arrow opens the menu.
-      d.executeCommand("focusCell", "focusCell");
-      d.invalidate();
-    } else if (name === "insertPivotTable" || name === "insertTable") {
-      // TASK 109: the trial's PivotTable AND Table big buttons run their command on
-      // the main click (only the caret/label half opens the From Data Table menu).
-      d.executeCommand(name, name);
-      d.invalidate();
-    } else if (name === "editingAutoSum" || name === "formulaAutoSum") {
-      // TASK 108 (trial probe on both sides): the AutoSum MAIN click inserts SUM immediately;
-      // only the caret opens the Sum/Average/Count/Max/Min menu. (Home = `editingAutoSum`,
-      // Formulas tab = `formulaAutoSum` — both are the same split button.)
-      d.executeCommand(name, name);
-      d.invalidate();
-    } else if (name === "border" || name === "mergeCenter" || name === "dataValidation" || name === "templateDesignMode" || name === "editingFillDown" || name === "clear") {
-      /* TASK 156 (`.probe/t156/splitall.mjs` + `flyprobe.mjs`, both sides, real mouse on the MAIN
-       * half): the trial runs the default command instead of opening the list — Border applies
-       * the thin BOTTOM border, Merge & Center merges the selection and centers it, Data
-       * Validation opens its dialog, Template Design Mode enters design, Fill applies Fill
-       * Down and Clear applies Clear All. Only the caret half opens the menu. */
-      d.executeCommand(name === "border" ? "bottomBorder" : name === "mergeCenter" ? "mergeCenterButton" : name === "clear" ? "clearAll" : name, name);
-      d.invalidate();
-    } else if (
-      command?.type === "dropdown" ||
-      big ||
-      node?.children ||
-      node?.commands ||
-      name === "editingSortFilter" ||
-      name === "editingFind" ||
-      name === "orientationList"
-    ) {
-      // TASK 135: the official registers most dropdown PARENTS without an `execute`; the
-      // main half of such a button opens the menu, it never dispatches the parent command.
-      openMenu(event);
-    } else {
-      d.executeCommand(name, name);
-      d.invalidate();
-    }
-  };
-  if (!command?.iconClass && !text && name !== "pasteAll") {
-    return (
-      <div
-        className={`gc-designer-ribbon-list gc-designer-ribbon-list-horizontal gc-designer-ribbon-list-overflow${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
-        data-buttontype="dropdown"
-        data-command={`ribbon.${name}`}
-        aria-label={title}
-        aria-haspopup="true"
-        aria-expanded={expanded}
-        title={title}
-        role="button"
-        tabIndex={-1}
-      >
-        <div
-          className="gc-designer-ribbon-list-hover-item"
-          role="button"
-          onClick={openMenu}
-        >
-          <div className="gc-designer-ribbon-list-triangle" />
-        </div>
-      </div>
-    );
-  }
-  if (big) {
-    return (
-      <div
-        onClick={openMenu}
-        className={`gc-designer-ribbon-list gc-designer-ribbon-list-large${isTrialLargeSplit(name) ? " gc-designer-ribbon-list-split" : ""}${name === "pasteAll" ? " gc-designer-ribbon-paste-dropdown" : ""}${name === "sparklineGallery" ? " sparklineGallery-dropdown-container" : ""}${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
-        data-buttontype="dropdown"
-        data-command={`ribbon.${name}`}
-        aria-label={title}
-        aria-haspopup="true"
-        aria-expanded={expanded}
-        title={title}
-        role="button"
-        tabIndex={-1}
-      >
-        <div
-          role="button"
-          className="gc-designer-ribbon-list-hover-item ribbon-split-btn"
-          aria-label={title}
-          onClick={main}
-        >
-          <div className="gc-designer-ribbon-list-icon">
-            <div
-              className={`gc-designer-ribbon-icon ${command?.iconClass ?? ""}`}
-              style={{ width: 24, height: 24 }}
-            >
-              <DesignerIcon className={command?.iconClass} size={24} />
-            </div>
-          </div>
-        </div>
-        <div
-          role="button"
-          className="gc-designer-ribbon-list-hover-item dropdown-btn"
-          aria-haspopup="true"
-          // TASK 157 (`.probe/t157/k10-ribbon3.mjs`): the trial's large split-button caret carries the
-          // group/command accessible name (AutoSum/Styles/Cells/Editing), ours left it unlabeled.
-          aria-label={title}
-          onClick={openMenu}
-        >
-          <div className="gc-designer-ribbon-text">{text}</div>
-          <div className="gc-designer-ribbon-list-triangle" />
-        </div>
-      </div>
-    );
-  }
-  // TASK 74: the trial's Sparkline ▸ Group ▸ Clear split button shows "Clear" text on the ribbon.
-  const showText =
-    !!text &&
-    (inGroupFlyout ||
-      node?.command === "mergeCenter" ||
-      name === "group" ||
-      name === "ungroup" ||
-      name === "clearSparkline" ||
-      // TASK 150 (measured 1600/1920, official `gc-designer-ribbon-list-split` rows 75px wide):
-      // the expanded Editing group shows the Sum / Fill / Clear labels; at 1280 the group
-      // collapses to its thumbnail instead (both sides agree there).
-      name === "editingAutoSum" ||
-      name === "editingFillDown" ||
-      name === "clear" ||
-      currentRibbon(d).ribbonHeight < 115);
-  return (
-    <div
-      onClick={openMenu}
-      className={`gc-designer-ribbon-list gc-designer-ribbon-list-horizontal${showText || name === "border" ? " gc-designer-ribbon-list-split" : ""}${isChartPreviewGallery(name) ? " gc-designer-large-icon" : ""}${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
-      data-buttontype="dropdown"
-      data-command={`ribbon.${name}`}
-      aria-label={title}
-      aria-haspopup="true"
-      aria-expanded={expanded}
-      title={title}
-      role="button"
-      tabIndex={-1}
-    >
-      <div
-        role="button"
-        className="gc-designer-ribbon-list-hover-item ribbon-split-btn"
-        aria-label={title}
-        onClick={main}
-      >
-        <div className="gc-designer-ribbon-list-icon">
-          <div
-            className={`gc-designer-ribbon-icon ${command?.iconClass ?? ""}`}
-          >
-            <DesignerIcon className={command?.iconClass} />
-          </div>
-        </div>
-        {showText && <div className="gc-designer-ribbon-text">{text}</div>}
-      </div>
-      <div
-        role="button"
-        className="gc-designer-ribbon-list-hover-item dropdown-btn"
-        aria-haspopup="true"
-        aria-label={title}
-        onClick={openMenu}
-      >
-        <div className="gc-designer-ribbon-list-triangle" />
-      </div>
-    </div>
-  );
-}
+export { DropdownControl } from "./dropdown-controls/DropdownControl.tsx";
+export { isTrialLargeSplit } from "./dropdown-controls/large-split-commands.ts";
 
 /* Toolbar mode ----------------------------------------------------------- */
 
@@ -787,18 +449,12 @@ export function ToolbarPanel({
       {panel.buttonGroups.map((group, index) => (
         <ToolbarGroup key={index} group={group} />
       ))}
-      <div
-        className="gc-designer-ribbon-toolbar-overflow"
-        role="button"
-        aria-label={
-          resource(d, "${res.ribbon.menus.moreOptions}") || "More Options"
-        }
-        onClick={() => {
-          /* overflow is represented by the groups */
-        }}
-      >
-        <span>⋯</span>
-      </div>
+      <Tooltip title={resource(d, "${res.ribbon.menus.moreOptions}") || "More Options"}>
+        <Button type="text" size="small" className="gc-designer-ribbon-toolbar-overflow"
+          aria-label={resource(d, "${res.ribbon.menus.moreOptions}") || "More Options"} tabIndex={-1}>
+          ⋯
+        </Button>
+      </Tooltip>
     </>
   );
 }
