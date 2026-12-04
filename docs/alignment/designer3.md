@@ -139,9 +139,20 @@ Migrare i tre trigger Themes, Colors, Fonts, tutte le opzioni delle tre gallery 
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4376, ribbon/menus.tsx 3197, ribbon/controls.tsx 821, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/chart-design-galleries.tsx 245, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: trigger split/dropdown e menu relativi oppure gallery chart. Restano anche shell e altri menu/gallery.
 
+### Tranche 13 — ribbon: gallery grafici Insert e Chart Design [x] (2026-12-04)
+
+Migrare tutte le sette gallery dei tipi di grafico (37 opzioni) e le gallery Quick Layout, Change Colors e Chart Styles (10 + 17 + 6 opzioni) a Button, Tooltip, Flex e Typography Ant Design. Conservare risorse, ordine, id, payload, template, chiusura del popup e preview SVG basate sui dati/preset esistenti. Le thumbnail disegnate restano del renderer; eliminare soltanto CSS esclusivo delle tile e delle sezioni. Conservare i punti di import interni e le specifiche dati dei popup; limitare il popup all'host quando necessario. Baseline 141 file / 1174 test; tre CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo la verifica. Nessun cambio API/config e nessun trigger split/dropdown in questa tranche.
+
+**Esito:** migrate tutte le sette gallery Insert (37 opzioni) e Quick Layout, Change Colors, Chart Styles (10 + 17 + 6 opzioni) a Button, Tooltip, Flex e Typography. Conservati nomi risorsa, ordine, id/data-value, tooltip multilinea, dispatch e payload, preview SVG e colori risolti dai dati workbook, owner/dismiss ed Escape. I popup dei grafici si adattano alla larghezza disponibile dell'host e mantengono scroll e wrapping; tooltip sopra la shell condivisa. Conservati i punti di import: chart-galleries.tsx e chart-design-galleries.tsx ridotti a 4/5 righe; 13 moduli interni (12 da 21–55 righe, più renderer vettoriale preesistente di 288 righe). Rimosse 44 righe nette di CSS esclusivo, comprese due copie delle regole Chart Design. Nessuna modifica ad API/config.
+
+- Verifiche mirate: 3 file / 53 test passati; aggiunta una prova per host stretto. Suite completa 142 file / 1185 test passati (prima 141 / 1174, +11); ripetuta dopo aver allineato lo z-index dei tooltip alla shell condivisa, stesso esito. Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (151,51 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4332, ribbon/menus.tsx 3205, ribbon/controls.tsx 821, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: trigger split/dropdown e menu relativi; restano shell e altre gallery/menu ribbon.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette e trigger tema/gallery temi e stili pivot completati; restano split/dropdown, shell, altri menu e gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; restano split/dropdown, shell, altri menu e gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

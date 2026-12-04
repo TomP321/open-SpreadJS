@@ -263,6 +263,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
       // TASK 74: Chart Design gallery popups (outer rects measured on the trial,
       // `.probe/t74/measure29-official.json`: 200×232 / 235×510 / 915×308).
       quickLayout: { width: 200, maxHeight: 232 },
+      quickLayoutListContent: { width: 200, maxHeight: 232 },
       changeColors: { width: 235, maxHeight: 510 },
       chartStyle: { width: 915, maxHeight: 308 },
       pivotTableStyle: { width: 520, maxHeight: undefined },
@@ -299,8 +300,15 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
       </div>
     );
   const maxWidth = command?.dropdownMaxWidth ?? 500;
-  const galleryWidth = gallery ? gallery.width : 0;
-  const galleryHeight = gallery?.maxHeight;
+  const isChartGallery = isChartPreviewGallery(menu.command)
+    || ["quickLayout", "quickLayoutListContent", "changeColors", "chartStyle"].includes(menu.command);
+  const availableWidth = hostRect.width - 12;
+  const galleryWidth = isChartGallery && gallery && availableWidth > 0
+    ? Math.min(gallery.width, availableWidth)
+    : (gallery?.width ?? 0);
+  const galleryHeight = isChartGallery && gallery?.maxHeight && hostRect.height > 0
+    ? Math.min(gallery.maxHeight, galleryMaxHeightFor(hostRect.height, top))
+    : gallery?.maxHeight;
   const isGroupMenu = menu.command.startsWith("group:");
   // Flip only when the menu's *known* width would overflow the ribbon (the trial opens at the
   // button left unless that overflows). Unknown-width menus must not flip on an estimate

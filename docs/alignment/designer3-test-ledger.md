@@ -56,3 +56,7 @@
 ### Tranche 12 — trigger tema e gallery temi/stili pivot
 
 - Nuovo `test/ribbon-theme-controls-antd.test.ts`: cinque prove montate per owner/tema workbook (tutti i fogli), dispatch separato Colors/Fonts, aggiornamento della sola parte colore/font, id e stato della tile builtin, azioni contestuali builtin/custom e footer. Prima: nessun test montato per questi controlli; dopo: comportamento verificato tramite ruolo/nome e payload. Nessun test preesistente modificato.
+
+## Tranche 13 — gallery grafici Insert e Chart Design
+
+- Nuovo `test/ribbon-chart-galleries-antd.test.ts`: undici prove montate nel RibbonMenu. Verificano tutte le 37 opzioni dei sette tipi di gallery con label risorsa/id nell'ordine, preview SVG e invocazione del comando; indice e suggerimento Quick Layout in entrambe le vie di apertura; valori Chart Style, chiusura su scelta/Escape e adattamento a un host stretto; tutte le 17 chiavi delle palette e bande risolte dal workbook, con payload e dismiss. Gli effetti dei comandi e i preset sono già coperti dalle suite preesistenti. Nessuna asserzione preesistente modificata.

@@ -206,18 +206,6 @@
 /* Paste split-button gallery (section caption + icon tiles, trial-style). */
 .gc-designer-paste-gallery { padding: 0; }
 .gc-designer-paste-gallery .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 1px 0; }
-/* Chart-preview galleries (TASK 60 item 2, trial metrics: title 20px, tiles 72x66
-   with 2px bottom margin, #f5f5f5 tile hover, glyph 50x50 centred). */
-.gc-designer-chart-gallery { display: flex; flex-direction: column; }
-.gc-designer-chart-gallery .gc-designer-group-title { height: 20px; display: flex; align-items: center; flex: 0 0 auto; }
-.gc-designer-chart-gallery .gc-designer-group-title .gc-designer-text { font-size: 12px; font-weight: 700; color: #242424; padding: 0 4px; }
-.gc-designer-chart-gallery .gc-designer-group-content { display: flex; flex-wrap: wrap; row-gap: 2px; margin-bottom: 2px; }
-.gc-designer-chart-preview-tile { flex: 0 0 auto; width: 72px; height: 66px; padding: 8px 11px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: transparent; cursor: default; user-select: none; }
-/* The trial nests the 50px preview inside the standard ribbon button-icon wrapper. */
-.gc-designer-chart-preview-tile .gc-designer-ribbon-button-icon { width: 50px; height: 50px; flex: 0 0 50px; display: block; margin: 0; }
-.gc-designer-chart-preview-icon { width: 50px; height: 50px; flex: 0 0 50px; display: block; }
-.gc-designer-chart-preview-icon svg { display: block; width: 50px; height: 50px; }
-.gc-designer-chart-preview-tile:hover { background: #f5f5f5; }
 /* TASK 60/63 (trial metrics measured on the live dropdown: groups at content y 123.3,
    title box 20px with the caption text at +3, tiles 34x34 flush (icon 24x24 at +5/+5),
    Paste group 2 rows = 88px, single-row groups 54px, separator 3px, total 243px). */
@@ -2495,22 +2483,6 @@
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-checkbox { margin-left: 8px; }
 
 /* TASK 74 */
-/* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
-   quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
-.gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
-.gc-quick-layout-gallery .gc-quick-layout-tile { width: 61px; height: 54px; padding: 2px; margin: 0; box-sizing: border-box; }
-.gc-quick-layout-tile svg { display: block; }
-.gc-change-colors-gallery { width: 225px; }
-.gc-change-colors-gallery .gc-designer-gallery-section { width: 225px; }
-.gc-change-colors-gallery .gc-designer-gallery-title { height: 19px; line-height: 19px; }
-/* The trial row is 224×38 with six stacked color bands filling it (measure29-official.json). */
-.gc-color-items-container { display: flex; flex-direction: column; }
-.gc-designer-color-palette-row { width: 224px; height: 38px; padding: 0; border: 1px solid transparent; cursor: default; margin: 1px 0; box-sizing: border-box; }
-.gc-designer-color-palette-row:hover { border-color: var(--sjs-color-brand-background); }
-.gc-color-item { flex: 1 1 0; min-height: 0; }
-.gc-chart-style-gallery { width: 910px; display: flex; flex-wrap: wrap; padding: 11px 0 0 5px; }
-.gc-chart-style-gallery .gc-chart-style-tile { width: 216px; height: 136px; padding: 0; margin: 0 10px 10px 0; box-sizing: border-box; }
-.gc-chart-style-tile svg { display: block; }
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
@@ -2549,22 +2521,6 @@
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
 .gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
-/* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
-   quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
-.gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
-.gc-quick-layout-gallery .gc-quick-layout-tile { width: 61px; height: 54px; padding: 2px; margin: 0; box-sizing: border-box; }
-.gc-quick-layout-tile svg { display: block; }
-.gc-change-colors-gallery { width: 225px; }
-.gc-change-colors-gallery .gc-designer-gallery-section { width: 225px; }
-.gc-change-colors-gallery .gc-designer-gallery-title { height: 19px; line-height: 19px; }
-/* The trial row is 224×38 with six stacked color bands filling it (measure29-official.json). */
-.gc-color-items-container { display: flex; flex-direction: column; }
-.gc-designer-color-palette-row { width: 224px; height: 38px; padding: 0; border: 1px solid transparent; cursor: default; margin: 1px 0; box-sizing: border-box; }
-.gc-designer-color-palette-row:hover { border-color: var(--sjs-color-brand-background); }
-.gc-color-item { flex: 1 1 0; min-height: 0; }
-.gc-chart-style-gallery { width: 910px; display: flex; flex-wrap: wrap; padding: 11px 0 0 5px; }
-.gc-chart-style-gallery .gc-chart-style-tile { width: 216px; height: 136px; padding: 0; margin: 0 10px 10px 0; box-sizing: border-box; }
-.gc-chart-style-tile svg { display: block; }
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
