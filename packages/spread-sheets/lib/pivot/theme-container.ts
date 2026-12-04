@@ -50,13 +50,16 @@ export class PivotTableTheme {
   fromJSON(data: Record<string, unknown>): void {
     this.values.clear();
     if (!data || typeof data !== 'object') return;
+    const styleSlots: readonly string[] = SLOT_NAMES;
+    const sizeSlots: readonly string[] = SIZE_NAMES;
     for (const [key, value] of Object.entries(data)) {
       if (key === 'name') this.values.set('name', String(value));
-      else if ((SLOT_NAMES as readonly string[]).includes(key) && value && typeof value === 'object') {
+      else if (styleSlots.includes(key) && value && typeof value === 'object') {
+        // The JSON slot is an open object and the style reader preserves its unchecked fields.
         const style = PivotTableStyle._fromJSON(value as PivotStyleJSON);
         if (style) this.values.set(key, style);
       }
-      else if ((SIZE_NAMES as readonly string[]).includes(key) && typeof value === 'number') this.values.set(key, value);
+      else if (sizeSlots.includes(key) && typeof value === 'number') this.values.set(key, value);
     }
   }
 

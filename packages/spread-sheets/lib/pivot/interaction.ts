@@ -21,9 +21,12 @@ export function installPivotInteraction(InteractionClass: { prototype: Record<st
   if (installed) return;
   installed = true;
   const proto = asRecord(InteractionClass.prototype);
+  // The hook patches the interaction prototype; its installed handlers are dynamically typed.
   const originalPointerDown = proto.pointerDown as (event: Event) => void;
+  // Same dynamic prototype contract for the double-click handler.
   const originalDoubleClick = proto.doubleClick as (event: Event) => void;
   proto.pointerDown = function (this: InteractionPatched, event: Event): void {
+    // The wrapped mouse handler reads pointer coordinates/button, including synthetic events.
     const mouse = event as MouseEvent;
     if (mouse.button === 0 || mouse.button === undefined) {
       const { x, y } = this.point(mouse);
@@ -45,6 +48,7 @@ export function installPivotInteraction(InteractionClass: { prototype: Record<st
     originalPointerDown.call(this, event);
   };
   proto.doubleClick = function (this: InteractionPatched, event: Event): void {
+    // The wrapped mouse handler reads pointer coordinates/button, including synthetic events.
     const mouse = event as MouseEvent;
     const { x, y } = this.point(mouse);
     const manager = this.view.sheet?.pivotTables;

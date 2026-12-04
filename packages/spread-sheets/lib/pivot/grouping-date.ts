@@ -10,7 +10,9 @@ export function buildDateGroups(values: unknown[], unit: number, spec: DateGroup
   let min: Date | undefined;
   let max: Date | undefined;
   for (const value of values) {
-    const time = value instanceof Date ? value.getTime() : value == null || value === '' ? NaN : Date.parse(String(value));
+    let time = NaN;
+    if (value instanceof Date) time = value.getTime();
+    else if (value != null && value !== '') time = Date.parse(String(value));
     if (Number.isNaN(time)) continue;
     const date = new Date(time);
     if (!min || time < min.getTime()) min = date;
@@ -29,27 +31,32 @@ export function buildDateGroups(values: unknown[], unit: number, spec: DateGroup
     items.push(label);
     buckets.push({ test });
   };
-  if (unit === 6) {
-    for (let year = start.getFullYear(); year <= end.getFullYear(); year++)
-      push(String(year), date => date.getFullYear() === year);
-  } else if (unit === 5) {
-    for (let quarter = 0; quarter < 4; quarter++) {
-      push(`Qtr${quarter + 1}`, date => Math.floor(date.getMonth() / 3) === quarter
-        && date.getTime() >= new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime()
-        && date.getTime() <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59).getTime());
-    }
-  } else if (unit === 4) {
-    for (let month = 0; month < 12; month++)
-      push(MONTHS[month]!, date => date.getMonth() === month);
-  } else {
-    const interval = Math.max(1, Math.trunc(spec.groupInterval ?? 1));
-    const startTime = new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime();
-    const days = Math.max(0, Math.floor((new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime() - startTime) / 86400000));
-    for (let offset = 0; offset <= days; offset += interval) {
-      const bucketStart = new Date(startTime + offset * 86400000);
-      const bucketEnd = new Date(bucketStart.getTime() + (interval - 1) * 86400000);
-      const label = interval === 1 ? `${bucketStart.getDate()}-${MONTHS[bucketStart.getMonth()]}` : `${usDate(bucketStart)} - ${usDate(bucketEnd)}`;
-      push(label, date => dayOf(date) >= dayOf(bucketStart) && dayOf(date) <= dayOf(bucketEnd));
+  switch (unit) {
+    case 6:
+      for (let year = start.getFullYear(); year <= end.getFullYear(); year++)
+        push(String(year), date => date.getFullYear() === year);
+      break;
+    case 5:
+      for (let quarter = 0; quarter < 4; quarter++) {
+        push(`Qtr${quarter + 1}`, date => Math.floor(date.getMonth() / 3) === quarter
+          && date.getTime() >= new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime()
+          && date.getTime() <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59).getTime());
+      }
+      break;
+    case 4:
+      for (let month = 0; month < 12; month++)
+        push(MONTHS[month]!, date => date.getMonth() === month);
+      break;
+    default: {
+      const interval = Math.max(1, Math.trunc(spec.groupInterval ?? 1));
+      const startTime = new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime();
+      const days = Math.max(0, Math.floor((new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime() - startTime) / 86400000));
+      for (let offset = 0; offset <= days; offset += interval) {
+        const bucketStart = new Date(startTime + offset * 86400000);
+        const bucketEnd = new Date(bucketStart.getTime() + (interval - 1) * 86400000);
+        const label = interval === 1 ? `${bucketStart.getDate()}-${MONTHS[bucketStart.getMonth()]}` : `${usDate(bucketStart)} - ${usDate(bucketEnd)}`;
+        push(label, date => dayOf(date) >= dayOf(bucketStart) && dayOf(date) <= dayOf(bucketEnd));
+      }
     }
   }
   const endTime = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59).getTime();

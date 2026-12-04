@@ -13,6 +13,7 @@ export function looseEqual(a: CalcValue, b: CalcValue): boolean {
 
 export function compareValues(a: CalcValue, b: CalcValue): number {
   if (typeof a === 'number' || typeof b === 'number') return toNumber(a) - toNumber(b);
-  const as = String(a ?? ''), bs = String(b ?? '');
-  return as < bs ? -1 : as > bs ? 1 : 0;
+  const leftText = String(a ?? ''), rightText = String(b ?? '');
+  if (leftText < rightText) return -1;
+  return leftText > rightText ? 1 : 0;
 }

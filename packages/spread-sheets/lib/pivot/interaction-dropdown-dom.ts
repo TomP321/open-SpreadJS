@@ -7,7 +7,7 @@ export function styleDropdown(panel: HTMLElement): void {
     position: 'absolute', zIndex: '90', background: '#ffffff', border: '1px solid #c0c0c0',
     boxShadow: '2px 3px 6px rgba(0,0,0,0.25)', font: FONT, color: '#333', padding: '6px 8px',
     boxSizing: 'border-box', userSelect: 'none', lineHeight: '22px', minWidth: '240px',
-  } as CSSStyleDeclaration);
+  } satisfies Partial<CSSStyleDeclaration>);
 }
 
 export function dropRow(text: string, opts: { disabled?: boolean; indent?: number; icon?: string } = {}): HTMLDivElement {

@@ -18,6 +18,7 @@ export function addPivotTable(
   // Contract (d.ts example): without an explicit theme a new pivot uses the
   // workbook's defaultPivotTableTheme (TASK 93). With no default registered the
   // trial falls back to Pivot Style Light 16 (measured: styleName PivotStyleLight16).
+  // PivotSheet exposes only a structural parent; this optional workbook method is not declared there.
   const themeOrDefault = theme ?? (this.sheet.parent as { defaultPivotTableTheme?: () => PivotTableTheme | undefined } | undefined)?.defaultPivotTableTheme?.() ?? 'light16';
   const table = new PivotTable(pivotName, this.sheet, row, col, layout, themeOrDefault, options);
   table._setCacheId(nextCacheId(this.sheet.parent));

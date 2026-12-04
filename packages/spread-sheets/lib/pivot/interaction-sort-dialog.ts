@@ -23,7 +23,8 @@ export function openMoreSortDialog(table: PivotTable, fieldName: string, panel: 
     label.append(input, document.createTextNode(labelText));
     return label;
   };
-  const current = ((table.sort as (n: string, i?: unknown) => unknown)(fieldName) as { sortType?: number } | undefined)?.sortType ?? 0;
+  // The runtime supports the single-argument getter although the public signature requires sortInfo.
+  const current = (table.sort as (name: string) => { sortType?: number } | undefined)(fieldName)?.sortType ?? 0;
   const manual = makeRadio(ptext('sortManual', 'Manual'), current === 2);
   const asc = makeRadio(ptext('sortAscending', 'Ascending (A to Z)'), current === 0);
   const desc = makeRadio(ptext('sortDescending', 'Descending (Z to A)'), current === 1);
@@ -34,9 +35,11 @@ export function openMoreSortDialog(table: PivotTable, fieldName: string, panel: 
   ok.textContent = ptext('ok', 'OK');
   ok.style.cssText = 'font:' + FONT + ';padding:2px 16px;cursor:pointer;border:1px solid #adadad;background:#e4e4e4;';
   ok.addEventListener('click', () => {
-    const sortType = asc.querySelector('input')!.checked ? 0 : desc.querySelector('input')!.checked ? 1 : 2;
+    let sortType = 2;
+    if (asc.querySelector('input')!.checked) sortType = 0;
+    else if (desc.querySelector('input')!.checked) sortType = 1;
     if (sortType === 2)
-      table.sort(fieldName, { sortType: 2, customSortList: ((table.getItemsByField(fieldName) ?? []) as unknown[]).map(String) });
+      table.sort(fieldName, { sortType: 2, customSortList: (table.getItemsByField(fieldName) ?? []).map(String) });
     else table.sort(fieldName, { sortType });
     dialog.remove();
     panel.remove();

@@ -34,7 +34,8 @@ export function openPivotFilterDropdown(table: PivotTable, fieldName: string, ho
   // Like the trial, a click outside the panel closes it.
   setTimeout(() => {
     const away = (e: Event): void => {
-      if (!panel.contains(e.target as Node)) {
+      // The listener receives pointer events dispatched on DOM nodes.
+      if (!panel.contains(e.target as Node | null)) {
         panel.remove();
         document.removeEventListener('pointerdown', away, true);
       }

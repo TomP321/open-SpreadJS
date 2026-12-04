@@ -13,6 +13,7 @@ export class PivotPanel {
       element = document.getElementById(host) ?? document.querySelector<HTMLElement>(host);
     else element = host;
     const panel = element ? PivotPanel.byHost.get(element) : undefined;
+    // The public signature is non-nullable; an unregistered host still yields undefined.
     return panel as PivotPanel;
   }
 

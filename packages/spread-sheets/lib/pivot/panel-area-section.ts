@@ -27,7 +27,7 @@ export const panelAreaSection = {
           const dataType = this.fields().find(f => f.sourceName === name)?.dataType ?? PivotDataType.string;
           this.placeField(name, dataType, area.area);
         }
-        else this.change(() => this.pivot?.updateField(name, area.area as never));
+        else this.change(() => this.pivot?.updateField(name, area.area));
         this.dragging = null;
       });
       box.append(title, content);
@@ -44,7 +44,7 @@ export const panelAreaSection = {
     label.className = 'gc-panel-defer-layout-label';
     label.append(document.createTextNode(' ' + panelText('defer')));
     deferLeft.append(checkbox, label);
-    const update = el('button', 'gc-panel-defer-layout-right-button') as HTMLButtonElement;
+    const update = el('button', 'gc-panel-defer-layout-right-button');
     update.textContent = panelText('update');
     update.disabled = !this.dirty;
     update.addEventListener('click', () => {

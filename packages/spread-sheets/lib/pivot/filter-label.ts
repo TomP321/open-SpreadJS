@@ -7,6 +7,7 @@ export function labelFilterAllows(filter: PivotFieldModel['labelFilter'], itemTe
     if (isAll) return true;
     return list.some(x => String(x) === itemText);
   }
+  // The caption-filter payload is open in the public type; retain its existing unchecked read.
   const condition = filter.condition as { val: unknown[]; operator: number };
   return captionConditionAllows(itemText, condition);
 }

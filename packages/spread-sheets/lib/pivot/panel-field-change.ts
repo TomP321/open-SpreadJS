@@ -7,8 +7,8 @@ export const panelFieldChange = {
   placeField(sourceName: string, dataType: PivotDataType, area?: number): void {
     const target = area ?? (dataType === PivotDataType.number ? PivotTableFieldType.valueField : PivotTableFieldType.rowField);
     this.change(() => {
-      if (target === PivotTableFieldType.valueField) this.pivot?.add(sourceName, `Sum of ${sourceName}`, target as never);
-      else this.pivot?.updateField(sourceName, target as never);
+      if (target === PivotTableFieldType.valueField) this.pivot?.add(sourceName, `Sum of ${sourceName}`, target);
+      else this.pivot?.updateField(sourceName, target);
     });
   },
 } satisfies ThisType<PanelState>;

@@ -17,6 +17,7 @@ export const panelFieldSection = {
     fieldsList.addEventListener('drop', event => {
       if (!this.dragging || this.dragging.from === -1) return;
       event.preventDefault();
+      // -1 is the runtime remove-field sentinel outside the public area enum.
       this.change(() => this.pivot?.updateField(this.dragging!.name, -1 as never));
       this.dragging = null;
     });
@@ -54,6 +55,7 @@ export const panelFieldSection = {
     check.checked = field.area !== -1;
     check.addEventListener('change', () => {
       if (check.checked) this.placeField(field.sourceName, field.dataType);
+      // The runtime accepts -1 to remove the field despite the declared enum.
       else this.change(() => this.pivot?.updateField(field.sourceName, -1 as never));
     });
     item.append(check, gap(), labelSpan(field.treeName, field.area !== -1 ? 'gc-panel-all-field-checked' : 'gc-panel-all-field-unchecked'), gap(), el('span', 'gc-panel-field-dropdown'));
@@ -71,6 +73,7 @@ export const panelFieldSection = {
     const needle = this.search.trim().toLowerCase();
     let visible = 0;
     fields.forEach((field, index) => {
+      // The list is populated above with the HTML elements produced by fieldItem.
       const item = list.children[index] as HTMLElement | undefined;
       if (!item) return;
       const matches = !needle
@@ -78,7 +81,7 @@ export const panelFieldSection = {
       item.style.display = matches ? '' : 'none';
       if (matches) visible++;
     });
-    const none = section.querySelector('.gc-panel-all-field-no-matches') as HTMLElement | null;
+    const none = section.querySelector<HTMLElement>('.gc-panel-all-field-no-matches');
     if (none) none.style.display = visible ? 'none' : '';
   },
 } satisfies ThisType<PanelState>;

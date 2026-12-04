@@ -9,6 +9,7 @@ export interface PivotStyleJSON {
 
 export interface PivotThemeJSON { name?: string; [slot: string]: unknown }
 
+// Preserve literal slot names for the typed accessor registry.
 export const SLOT_NAMES = [
   'blankRowStyle', 'columnSubheading1Style', 'columnSubheading2Style', 'columnSubheading3Style',
   'firstColumnStripeStyle', 'firstColumnStyle', 'firstHeaderCellStyle', 'firstRowStripeStyle',
@@ -18,6 +19,7 @@ export const SLOT_NAMES = [
   'subtotalColumn3Style', 'subtotalRow1Style', 'subtotalRow2Style', 'subtotalRow3Style',
   'wholeTableStyle',
 ] as const;
+// Preserve literal size names for the typed accessor registry.
 export const SIZE_NAMES = ['firstColumnStripSize', 'firstRowStripSize', 'secondColumnStripSize', 'secondRowStripSize'] as const;
 export type SlotName = typeof SLOT_NAMES[number];
 export type SizeName = typeof SIZE_NAMES[number];

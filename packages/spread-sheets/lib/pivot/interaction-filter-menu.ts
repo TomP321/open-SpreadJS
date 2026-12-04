@@ -1,6 +1,6 @@
 import type { PivotTable } from './pivot-table.ts';
 import { PivotTableFieldType } from './types.ts';
-import type { PivotCaptionFilterOperator, PivotValueFilterOperator } from './types.ts';
+import type { IPivotConditionFilterInfo } from './types.ts';
 import { addSubmenuArrow, dropRow, ptext, styleDropdown } from './interaction-dropdown-dom.ts';
 import { openMoreSortDialog } from './interaction-sort-dialog.ts';
 
@@ -26,8 +26,9 @@ export function addFilterMenu(table: PivotTable, panel: HTMLElement, host: HTMLE
   addRow(ptext('sortDesc', 'Sort Z to A'), 'Z\u2191', 0, () => { table.sort(select.value, { sortType: 1 /* desc */ }); panel.remove(); });
   addRow(ptext('moreSort', 'More Sort Options...'), undefined, 1, () => openMoreSortDialog(table, select.value, panel, host));
   const hasFilter = (name: string): boolean => {
+    // Read the optional text item of a legacy label-filter payload.
     const label = table.labelFilter(name) as { textItem?: { isAll: boolean } } | undefined;
-    const value = table.valueFilter(name) as unknown;
+    const value = table.valueFilter(name);
     return !!(label && label.textItem && !label.textItem.isAll) || !!value;
   };
   const clearRow = addRow(ptext('clearFilterFrom', 'Clear Filter From "{0}"', select.value), '⧩', 1, () => {
@@ -58,14 +59,17 @@ export function addFilterMenu(table: PivotTable, panel: HTMLElement, host: HTMLE
       row.addEventListener('click', () => {
         const value = window.prompt(ptext('enterValue', '{0} — enter value:', text), kind === 'value' ? '100' : 'Mom');
         if (value === null) return;
-        if (kind === 'label')
-          table.labelFilter(select.value, { conType: 1 /* caption */, val: [value], operator: op as PivotCaptionFilterOperator } as never);
+        if (kind === 'label') {
+          // Caption menu passes the unwrapped legacy condition, not the declared wrapper.
+          table.labelFilter(select.value, { conType: 1 /* caption */, val: [value], operator: op } as unknown as IPivotConditionFilterInfo);
+        }
         else {
           const valueFields = table.getFieldsByArea(PivotTableFieldType.valueField);
+          // A value field may be absent; keep the existing payload including an undefined name.
           table.valueFilter(select.value, {
             conditionByName: valueFields[0]?.fieldName,
-            condition: { conType: 2 /* value */, val: [Number(value)], operator: op as PivotValueFilterOperator },
-          } as never);
+            condition: { conType: 2 /* value */, val: [Number(value)], operator: op },
+          } as IPivotConditionFilterInfo);
         }
         panel.remove();
       });

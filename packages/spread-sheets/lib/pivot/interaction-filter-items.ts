@@ -18,7 +18,7 @@ export function addFilterItems(table: PivotTable, panel: HTMLElement, select: HT
     label.textContent = text;
     span.append(icon, label);
     span.addEventListener('click', () => {
-      list.querySelectorAll('input[type=checkbox]').forEach(cb => { (cb as HTMLInputElement).checked = on; });
+      list.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach(cb => { cb.checked = on; });
     });
     return span;
   };
@@ -30,9 +30,10 @@ export function addFilterItems(table: PivotTable, panel: HTMLElement, select: HT
   const render = (): void => {
     list.textContent = '';
     const filter = search.value.trim().toLowerCase();
+    // Legacy filter objects may omit the text item; read that optional member without normalising.
     const previous = table.labelFilter(select.value) as { textItem?: { isAll: boolean; list: string[] } } | undefined;
     const selected = previous?.textItem && !previous.textItem.isAll ? new Set(previous.textItem.list.map(String)) : null;
-    const items = (table.getItemsByField(select.value, true) ?? []) as unknown[];
+    const items = table.getItemsByField(select.value, true) ?? [];
     for (const item of items) {
       const text = String(item);
       if (filter && !text.toLowerCase().includes(filter)) continue;

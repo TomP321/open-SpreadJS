@@ -6,6 +6,7 @@ export function valueFilterItems(
   valueOf: (itemText: string) => number | null,
 ): string[] {
   if (!filter) return items;
+  // The filter contract permits open condition objects; the evaluator reads the existing payload shape.
   const condition = filter.condition as { conType: number; val: unknown; operator: number; type?: number };
   if (condition.conType === 3 /* top10 */) {
     const scored = items.map(item => ({ item, value: valueOf(item) ?? Number.NEGATIVE_INFINITY }));
@@ -31,19 +32,21 @@ export function valueFilterItems(
     const topSet = new Set(top);
     return items.filter(item => topSet.has(item));
   }
-  const op = condition.operator, val = condition.val as number[];
+  const operator = condition.operator;
+  // Non-top10 operators read indexed bounds and coerce them below, without validating the payload.
+  const bounds = condition.val as unknown[];
   return items.filter(item => {
     const value = valueOf(item);
     if (value == null) return false;
-    switch (op) {
-      case 0: return value === Number(val[0]);
-      case 1: return value !== Number(val[0]);
-      case 2: return value > Number(val[0]);
-      case 3: return value >= Number(val[0]);
-      case 4: return value < Number(val[0]);
-      case 5: return value <= Number(val[0]);
-      case 6: return value >= Number(val[0]) && value <= Number(val[1]);
-      case 7: return value < Number(val[0]) || value > Number(val[1]);
+    switch (operator) {
+      case 0: return value === Number(bounds[0]);
+      case 1: return value !== Number(bounds[0]);
+      case 2: return value > Number(bounds[0]);
+      case 3: return value >= Number(bounds[0]);
+      case 4: return value < Number(bounds[0]);
+      case 5: return value <= Number(bounds[0]);
+      case 6: return value >= Number(bounds[0]) && value <= Number(bounds[1]);
+      case 7: return value < Number(bounds[0]) || value > Number(bounds[1]);
       default: return true;
     }
   });

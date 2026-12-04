@@ -11,6 +11,7 @@ export function sortItems(cache: PivotCache, field: PivotFieldModel, items: stri
     return out;
   }
   if (info?.customSortCallback) {
+    // Callback results are publicly unknown[]; preserve them without string coercion.
     try { return (info.customSortCallback(out.slice(), { sortType: info.sortType ?? SortType.asc }) as string[]); }
     catch { /* fall through to the standard comparison */ }
   }
@@ -25,7 +26,8 @@ export function sortItems(cache: PivotCache, field: PivotFieldModel, items: stri
     if (numeric) return Number(a) - Number(b);
     const an = Number(a), bn = Number(b);
     if (Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
-    return a < b ? -1 : a > b ? 1 : 0;
+    if (a < b) return -1;
+    return a > b ? 1 : 0;
   });
   if (descending) out.reverse();
   return out;

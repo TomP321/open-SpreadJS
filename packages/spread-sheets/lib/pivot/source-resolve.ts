@@ -1,4 +1,4 @@
-import type { Worksheet, WorkbookHost } from '../worksheet.ts';
+import type { Worksheet } from '../worksheet.ts';
 import { PivotSource } from './types.ts';
 import type { ResolvedSource } from './source-model.ts';
 import { parseRangeRef, indexToLetters } from './source-reference.ts';
@@ -8,7 +8,7 @@ export function resolveSource(sheet: Worksheet, source: PivotSource | undefined)
   const ref = String(descriptor.source ?? '');
   const autoRefresh = descriptor.autoRefresh ?? false;
   const trimmed = ref.replace(/^=/, '');
-  const host = sheet.parent as unknown as WorkbookHost | undefined;
+  const host = sheet.parent;
 
   // 1. bound table name (any sheet of the workbook)
   if (host && (ref.startsWith('=') || !ref.includes('!'))) {
@@ -28,7 +28,7 @@ export function resolveSource(sheet: Worksheet, source: PivotSource | undefined)
   const parsed = parseRangeRef(trimmed);
   if (parsed) {
     const target = parsed.sheet
-      ? (host?.getSheetFromName?.(unquoteSheetName(parsed.sheet)) as Worksheet | undefined) ?? sheet
+      ? host?.getSheetFromName?.(unquoteSheetName(parsed.sheet)) ?? sheet
       : sheet;
     const sheetName = target.name();
     const read = readRange(target, parsed.row, parsed.col, parsed.rowCount, parsed.colCount);

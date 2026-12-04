@@ -13,7 +13,7 @@ export function addFilterButtons(table: PivotTable, panel: HTMLElement, select: 
   };
   const ok = mkButton(ptext('ok', 'OK'), true);
   ok.addEventListener('click', () => {
-    const boxes = [...list.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
+    const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
     const all = boxes.length > 0 && boxes.every(box => box.checked);
     const none = boxes.length > 0 && boxes.every(box => !box.checked);
     if (all) table.labelFilter(select.value, null);

@@ -29,19 +29,20 @@ export function buildCacheField(this: { rows: unknown[][] }, name: string, col: 
     } else {
       key = String(value);
     }
-    let idx = itemIndex.get(key);
-    if (idx === undefined) {
-      idx = items.length;
-      itemIndex.set(key, idx);
+    let itemPosition = itemIndex.get(key);
+    if (itemPosition === undefined) {
+      itemPosition = items.length;
+      itemIndex.set(key, itemPosition);
       items.push(key);
       buckets.push([]);
     }
-    buckets[idx]!.push(r);
+    buckets[itemPosition]!.push(r);
   }
-  const dataType = nonEmpty === 0 ? PivotDataType.string
-    : numbers === nonEmpty ? PivotDataType.number
-    : dates === nonEmpty ? PivotDataType.date
-    : PivotDataType.string;
+  let dataType: PivotDataType = PivotDataType.string;
+  if (nonEmpty !== 0) {
+    if (numbers === nonEmpty) dataType = PivotDataType.number;
+    else if (dates === nonEmpty) dataType = PivotDataType.date;
+  }
   if (dataType === PivotDataType.number) blanks += emptyCells;
   else if (emptyCells > 0 && !itemIndex.has('')) {
     itemIndex.set('', items.length);

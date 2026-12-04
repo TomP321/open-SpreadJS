@@ -18,7 +18,7 @@ export const panelRender = {
         displayName: info?.fieldName ?? source.name,
         treeName: source.name,
         dataType: info?.dataType ?? PivotDataType.string,
-        area: info ? (info.pivotArea as number) : -1,
+        area: info ? info.pivotArea : -1,
         index: info?.pivotIndex ?? -1,
       });
     }

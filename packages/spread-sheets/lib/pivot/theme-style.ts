@@ -1,5 +1,6 @@
 import type { LineBorder } from '../primitives.ts';
 import { instanceProperties } from '../not-implemented.ts';
+import { asRecord } from '../object-access.ts';
 import { parseFont } from './theme-font.ts';
 import type { PivotStyleJSON } from './theme-model.ts';
 import { styleJsonMethods } from './theme-style-json.ts';
@@ -70,7 +71,7 @@ export class PivotTableStyle {
   static _fromJSON(json: PivotStyleJSON | undefined): PivotTableStyle | undefined {
     if (!json) return undefined;
     const style = new PivotTableStyle();
-    style.fromJSON(json as Record<string, unknown>);
+    style.fromJSON(asRecord(json));
     return style;
   }
 }

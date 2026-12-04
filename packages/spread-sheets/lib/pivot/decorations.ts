@@ -13,7 +13,7 @@ interface PivotPatched {
 
 /** Cells of every pivot on this sheet that want a glyph, in viewport order. */
 function pivotDecorationCells(renderer: PivotPatched): { cell: LayoutCell; anchor: { row: number; col: number } }[] {
-  const sheet = renderer.sheet as Worksheet | undefined;
+  const sheet = renderer.sheet;
   const manager = sheet?.pivotTables;
   if (!manager?._list) return [];
   const out: { cell: LayoutCell; anchor: { row: number; col: number } }[] = [];
@@ -30,6 +30,7 @@ function valueOf(renderer: PivotPatched, row: number, col: number): unknown {
 }
 
 export function drawPivotDecorations(renderer: WorkbookRenderer): void {
+  // The renderer owns these private viewport fields; the drawing hook uses their structural view.
   const self = renderer as unknown as PivotPatched;
   const entries = pivotDecorationCells(self);
   if (!entries.length) return;

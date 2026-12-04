@@ -8,6 +8,7 @@ export function findPivotTable(tables: PivotTable[], r: number, c: number): Pivo
     for (const area of areas)
       if (area && area.contains(r, c)) return table;
   }
+  // The public return type is non-nullable, but a missing pivot returns null at runtime.
   return null as never;
 }
 export function getRangePivotAreas(tables: PivotTable[], range: Range): IPivotAreasCollection {

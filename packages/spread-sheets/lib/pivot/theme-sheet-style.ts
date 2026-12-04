@@ -8,26 +8,31 @@ export const sheetStyleMethods = {
   _toSheetStyle(scheme?: { getColor(name: string): string }): Style {
     // TASK 134 (`A.setStyle_plain`): the public `Worksheet.setStyle` now only takes real
     // `Style` instances (like the trial), so the pivot's style writer must produce one.
-    const style = Object.assign(new Style(), {}) as Record<string, unknown>;
+    const style = Object.assign(new Style(), {});
+    const styleFields = asRecord(style);
     const color = (value: unknown): unknown =>
       typeof value === 'string' ? resolveThemeColor(value, scheme) : value;
     for (const key of ['backColor', 'foreColor'])
-      if ((asRecord(this))[key] !== undefined) style[key] = color((asRecord(this))[key]);
+      if ((asRecord(this))[key] !== undefined) styleFields[key] = color((asRecord(this))[key]);
     for (const key of ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'font'])
-      if ((asRecord(this))[key] !== undefined) style[key] = (asRecord(this))[key];
+      if ((asRecord(this))[key] !== undefined) styleFields[key] = (asRecord(this))[key];
+    // Literal keys identify the declared border properties.
     for (const key of ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'] as const) {
       // `borderHorizontal`/`borderVertical` describe the grid lines between
       // cells; the trial paints them once, so they expand to one side only.
-      const bottomOrRight = key === 'borderBottom' || key === 'borderRight';
-      const border = this[key] ?? (bottomOrRight ? (key === 'borderBottom' ? this.borderHorizontal : this.borderVertical) : undefined);
-      if (border) style[key] = { ...border, color: color(border.color) };
+      let border = this[key];
+      if (border == null) {
+        if (key === 'borderBottom') border = this.borderHorizontal;
+        else if (key === 'borderRight') border = this.borderVertical;
+      }
+      if (border) styleFields[key] = { ...border, color: color(border.color) };
     }
     if (this.textDecoration !== undefined) style.textDecoration = this.textDecoration;
     // TASK 116: `setStyle(pivotArea, style)` accepts a worksheet Style, whose `formatter` is
     // the number format the trial applies to the matching pivot cells.
     const formatter = (asRecord(this)).formatter;
     if (typeof formatter === 'string' && formatter) style.formatter = formatter;
-    return style as Style;
+    return style;
   }
 } satisfies ThisType<PivotTableStyle>;
 

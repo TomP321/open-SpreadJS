@@ -19,10 +19,11 @@ export function restorePivotTable(this: ManagerState, entry: Record<string, unkn
   const row = ref ? Number(ref[3]) - 1 : 0;
   // Trial layout semantics in the JSON: no flags = compact, fields with
   // `compact:false` = outline, fields additionally `outline:false` = tabular.
+  // The legacy JSON fields array is an unchecked list of field descriptors.
   const fieldEntries = Array.isArray(entry.fields) ? entry.fields as Record<string, unknown>[] : [];
-  const layoutType = fieldEntries.some(f => f.outline === false) ? PivotTableLayoutType.tabular
-    : fieldEntries.some(f => f.compact === false) ? PivotTableLayoutType.outline
-      : PivotTableLayoutType.compact;
+  let layoutType: PivotTableLayoutType = PivotTableLayoutType.compact;
+  if (fieldEntries.some(f => f.outline === false)) layoutType = PivotTableLayoutType.tabular;
+  else if (fieldEntries.some(f => f.compact === false)) layoutType = PivotTableLayoutType.outline;
   const theme = String(entry.styleName ?? '').replace(/^PivotStyle/i, '').toLowerCase() || 'light0';
   const options = entryToOptions(entry);
   const table = new PivotTable(name, this.sheet, row, col, layoutType, theme, options);

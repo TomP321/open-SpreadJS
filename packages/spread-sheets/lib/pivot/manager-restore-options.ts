@@ -30,5 +30,6 @@ export function entryToOptions(entry: Record<string, unknown>): IPivotTableOptio
     const col = entry.colGrandTotals !== false;
     options.grandTotalPosition = (row ? 1 : 0) | (col ? 2 : 0);
   }
+  // The option bag is built from mapped JSON keys and the checks above.
   return options as IPivotTableOption;
 }

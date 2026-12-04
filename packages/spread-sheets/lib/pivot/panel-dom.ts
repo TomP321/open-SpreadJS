@@ -1,3 +1,5 @@
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K];
+export function el(tag: string, className: string): HTMLElement;
 export function el(tag: string, className: string): HTMLElement {
   const node = document.createElement(tag);
   node.className = className;

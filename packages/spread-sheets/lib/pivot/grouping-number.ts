@@ -13,8 +13,8 @@ export function buildNumberGroups(values: unknown[], spec: NumberGroupSpec): Der
     if (value > max) max = value;
   }
   const by = Math.abs(Number(spec.by)) || 1;
-  const start = Number.isFinite(spec.start as number) ? Math.trunc(spec.start as number) : Math.floor(min / by) * by;
-  const end = Number.isFinite(spec.end as number) ? Math.trunc(spec.end as number) : Math.floor(max / by) * by + by - 1;
+  const start = Number.isFinite(spec.start) ? Math.trunc(spec.start!) : Math.floor(min / by) * by;
+  const end = Number.isFinite(spec.end) ? Math.trunc(spec.end!) : Math.floor(max / by) * by + by - 1;
   const displayItems: string[] = [`<${start}`];
   const bucketLo: number[] = [];
   const bucketHi: number[] = [];
@@ -53,8 +53,8 @@ export function buildNumberGroups(values: unknown[], spec: NumberGroupSpec): Der
   const fieldGroup: Record<string, unknown> = {
     startNum: start,
     endNum: end,
-    autoStart: !Number.isFinite(spec.start as number),
-    autoEnd: !Number.isFinite(spec.end as number),
+    autoStart: !Number.isFinite(spec.start),
+    autoEnd: !Number.isFinite(spec.end),
     groupInterval: by,
     base: 1,
     hasRangeGroup: true,

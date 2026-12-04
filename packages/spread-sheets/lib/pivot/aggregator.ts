@@ -26,9 +26,13 @@ export class Aggregator {
       case SubtotalType.max: return this.nums ? this.max : null;
       case SubtotalType.min: return this.nums ? this.min : null;
       case SubtotalType.product: return this.nums ? this.product : null;
-      case SubtotalType.stdDev: return this.nums > 1 ? Math.sqrt((this.squares - this.sum * this.sum / this.nums) / (this.nums - 1)) : (this.nums === 1 ? 0 : null);
+      case SubtotalType.stdDev:
+        if (this.nums > 1) return Math.sqrt((this.squares - this.sum * this.sum / this.nums) / (this.nums - 1));
+        return this.nums === 1 ? 0 : null;
       case SubtotalType.stdDevp: return this.nums ? Math.sqrt((this.squares - this.sum * this.sum / this.nums) / this.nums) : null;
-      case SubtotalType.varr: return this.nums > 1 ? (this.squares - this.sum * this.sum / this.nums) / (this.nums - 1) : (this.nums === 1 ? 0 : null);
+      case SubtotalType.varr:
+        if (this.nums > 1) return (this.squares - this.sum * this.sum / this.nums) / (this.nums - 1);
+        return this.nums === 1 ? 0 : null;
       case SubtotalType.varp: return this.nums ? (this.squares - this.sum * this.sum / this.nums) / this.nums : null;
       default: return null;
     }

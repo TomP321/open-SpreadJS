@@ -19,6 +19,7 @@ export class PivotTableViewManager {
 
   /** @internal used by the sheet JSON reader. */
   _restore(views: unknown): void {
+    // The reader only filters non-objects; legacy view objects are not validated further.
     this.list = Array.isArray(views) ? views.filter(view => view && typeof view === 'object') as IPivotTableView[] : [];
   }
 

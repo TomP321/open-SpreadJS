@@ -2,7 +2,7 @@ import type { CalcContext, CalcValue } from './calc-model.ts';
 import { toNumber } from './calc-coercion.ts';
 export function callFunction(name: string, args: CalcValue[], ctx: CalcContext): CalcValue {
   const nums = args.map(toNumber);
-  const flat = args.filter(a => typeof a === 'number' && Number.isFinite(a)) as number[];
+  const flat = args.filter((a): a is number => typeof a === 'number' && Number.isFinite(a));
   switch (name.toUpperCase()) {
     case 'IF': return toNumber(args[0]) !== 0 ? (args[1] ?? null) : (args[2] ?? null);
     case 'AND': return nums.every(n => n !== 0);

@@ -2,10 +2,10 @@ import { GC } from '../generated/enums.ts';
 import { PivotDataType, PivotTableFieldType } from './types.ts';
 import { ltext } from '../localization.ts';
 
-export const PanelSection = GC.Spread.Pivot.PivotPanelSection as unknown as {
+export const PanelSection: {
   fields: number; area: number; viewList: number;
-};
-export const PanelLayout = GC.Spread.Pivot.PivotPanelLayoutType as unknown as { stack: number; flow: number };
+} = GC.Spread.Pivot.PivotPanelSection;
+export const PanelLayout: { stack: number; flow: number } = GC.Spread.Pivot.PivotPanelLayoutType;
 
 export const ptext = (key: string, fallback: string, ...args: (string | number)[]): string => ltext(`pivotPanel.${key}`, fallback, ...args);
 /** Built-in (English) panel captions; `text()` localises them per culture. */

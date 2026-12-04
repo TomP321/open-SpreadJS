@@ -50,6 +50,7 @@ export function pivotHit(self: InteractionPatched, x: number, y: number): PivotH
 }
 
 function readCell(self: InteractionPatched, row: number, col: number): unknown {
+  // The interaction view is structural; its sheet can expose the optional value reader.
   const sheet = self.view.sheet as { getValue?(r: number, c: number): unknown } | undefined;
   try { return sheet?.getValue?.(row, col); } catch { return undefined; }
 }

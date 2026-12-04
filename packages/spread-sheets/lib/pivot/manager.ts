@@ -55,6 +55,7 @@ export class PivotTableManager {
   all(): PivotTable[] { return this.tables.slice(); }
 
   get(name: string): PivotTable {
+    // The declared API returns PivotTable even though a missing name yields undefined.
     return this.findByName(name) as PivotTable;
   }
 
