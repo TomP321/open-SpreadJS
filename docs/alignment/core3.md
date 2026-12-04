@@ -25,6 +25,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con un altro gruppo coerente (ad esempio report), senza anticipare STD-09. Nessuna richiesta nuova al supervisore.
 
+- [x] 2 – report: `report/axes.ts`, `report/changes.ts`, `report/report.ts` (1.669 righe; cartella 1.930). Separare costruzione degli assi, rendering delle varianti, paginazione e scrittura dei record. Mantenere classi, campi privati, membri, punti di import e ordine delle operazioni; nessuna modifica a test/API. Baseline: tranche 1 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: 3 file originari (359/279/1.031 righe) diventano 82/100/375 righe; 32 moduli interni (35 sorgenti toccati). Cartella da 1.930 a 2.241 righe; ogni modulo estratto ≤93 righe. Separati grafo e contesti degli assi, espansione orizzontale e per albero, riepiloghi e celle accoppiate; raccolta, risoluzione e rimozione delle modifiche; contesti del report, origini e blocchi, record e write-back, collapse, query celle, paginazione e rendering (gerarchia, gruppo, valori, assi, statiche). `ReportSheet` mantiene la classe e lo stato privato: eccezione motivata nel registro dedicato.
+  - Evidenza AST prima/dopo rispetto a HEAD iniziale: stessi export per nome (3 da axes, 10 da changes, 1 da report); firme, dichiarazioni dei campi e ordine dei membri di ReportChanges (22) e ReportSheet (83) identici. Le funzioni estratte operano sul ricevitore originale tramite due adattatori di tipo interni commentati, senza copiare lo stato né introdurre allocazioni per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altro pacchetto; nessun cambiamento percepibile dal consumer, quindi nessuna voce di changelog.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante l'estrazione corretto il tipo del risultato di `String.match`, che include null).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con un gruppo coerente del perimetro ancora da fare (ad esempio data e tablesheet). Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -38,9 +53,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `rendering-geometry.ts` | 210 | da fare |
 | `rendering-tabs.ts` | 678 | da fare |
 | `rendering.ts` | 747 | da fare |
-| `report/axes.ts` | 359 | da fare |
-| `report/changes.ts` | 279 | da fare |
-| `report/report.ts` | 1031 | da fare |
+| `report/axes.ts` | 82 | diviso |
+| `report/changes.ts` | 100 | diviso |
+| `report/report.ts` | 375 | eccezione motivata |
 | `search.ts` | 277 | da fare |
 | `serialization.ts` | 498 | da fare |
 | `sheet-cells.ts` | 1177 | da fare |
