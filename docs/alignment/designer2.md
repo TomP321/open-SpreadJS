@@ -19,6 +19,9 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
 - [x] Tranche 5: bridge tipizzato verso il core e modelli dei dati, nomi definiti e impostazioni stampa (`core-internals.ts`, `data-engine.ts`, `defined-names.ts`, `page-setup.ts`: 1.846 righe). Estratti 44 moduli (max 97 righe) per responsabilità: contratti e viste tipizzate per dominio, regione/sort/duplicati, separazione e conversione campi, subtotali e outline, nomi definiti, lettura/scrittura draft e indirizzi di stampa. I quattro aggregatori conservano i punti di import; la registrazione barcode resta nel primo modulo caricato del bridge. Confronto AST: 176 dichiarazioni/istruzioni top-level identiche (salvo export interni), inclusi i commenti interni; tutti i 146 nomi esportati dai moduli originali invariati. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
   - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- [x] Tranche 6: operazioni su oggetti grafici e chart, stili personalizzati e regole di formattazione condizionale (`designer-shapes.ts`, `designer-custom-styles.ts`, `designer-conditional-formatting.ts`: 1.605 righe). Estratti 45 moduli (max 94 righe) per responsabilità: disegno e immagini, chart e riferimenti, allineamento e snap, stili di tabella e pivot, stati delle celle, draft e manager delle regole, applicazione delle regole e round-trip Format Cells. I tre aggregatori conservano i punti di import. Confronto AST: 110 dichiarazioni originali identiche salvo export interni e l'estrazione meccanica del ramo delle regole basate sui valori (ricomposto, il corpo di `applyConditionalRule` è identico); 68 nomi esportati invariati, incluse le due riesportazioni di tipi. Nessuna modifica UI, API, test o gate; nessuna nuova eccezione né voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
+  - Gate sequenziali dopo il refactor: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 - [ ] Tranche successive: altri file radice del perimetro.
 
 ### Inventario STD-07 (wc -l, >100 righe)
@@ -45,11 +48,11 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `defined-names.ts` | 161 | 6 | diviso |
 | `designer-api.ts` | 513 | 513 | da fare |
 | `designer-commands.ts` | 909 | 909 | da fare |
-| `designer-conditional-formatting.ts` | 557 | 557 | da fare |
-| `designer-custom-styles.ts` | 386 | 386 | da fare |
+| `designer-conditional-formatting.ts` | 557 | 24 | diviso |
+| `designer-custom-styles.ts` | 386 | 18 | diviso |
 | `designer-events.ts` | 256 | 256 | da fare |
 | `designer-file.ts` | 388 | 388 | da fare |
-| `designer-shapes.ts` | 662 | 662 | da fare |
+| `designer-shapes.ts` | 662 | 19 | diviso |
 | `designer-state.ts` | 673 | 673 | da fare |
 | `designer-undo.ts` | 237 | 237 | da fare |
 | `find.ts` | 247 | 247 | da fare |
@@ -59,7 +62,7 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 | `pivot-ribbon.ts` | 562 | 562 | da fare |
 | `settings-model.ts` | 579 | 579 | da fare |
 
-Riepilogo: 16 divisi, 2 eccezioni motivate, 14 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
+Riepilogo: 19 divisi, 2 eccezioni motivate, 11 da fare. Controllo wc -l: tutti i moduli di codice estratti sono entro le 100 righe; entrambi i cataloghi esentati superano la soglia.
 
 ## STD-09 — [ ] stile TypeScript
 Dopo STD-07 sugli stessi file.

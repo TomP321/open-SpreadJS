@@ -1,0 +1,36 @@
+import type { DesignerApi as Designer } from '../designer-api.ts';
+
+/* ------------------------------------------------------------------ apply --- */
+
+export const cast = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
+
+/** The `ConditionalFormatting` enum table of the running core. */
+export function cfEnums(designer: Designer): Record<string, unknown> {
+  return cast(cast(cast(cast(designer.gc).Spread).Sheets).ConditionalFormatting);
+}
+
+/** The `Style` the rule carries (empty object = the core's default CF style). */
+export function ruleStyle(designer: Designer, style: Record<string, unknown> | undefined): unknown {
+  const sheets = cast(cast(cast(designer.gc).Spread).Sheets);
+  const instance = new (sheets.Style as new () => Record<string, unknown>)();
+  for (const [key, value] of Object.entries(style ?? {})) instance[key] = value;
+  return instance;
+}
+
+/* ---------------------------------------------------------------- manager --- */
+
+/** The core `RuleType` numbers (public `ConditionalFormatting.RuleType`). */
+export function cfRuleTypes(designer: Designer): Record<string, number> {
+  return cast(cfEnums(designer).RuleType ?? {}) as Record<string, number>;
+}
+
+/** Access one rule's members through its public methods (the rule classes are opaque here). */
+export const obj = (value: unknown): Record<string, unknown> => (value ?? {}) as Record<string, unknown>;
+export const call = (target: Record<string, unknown>, name: string): unknown => {
+  const fn = target[name];
+  return typeof fn === 'function' ? (fn as () => unknown).call(target) : undefined;
+};
+export const numCall = (target: Record<string, unknown>, name: string, fallback: number): number => {
+  const value = call(target, name);
+  return Number(value ?? fallback);
+};
