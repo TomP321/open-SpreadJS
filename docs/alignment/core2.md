@@ -159,6 +159,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 51 file >100 righe complessivi, 49 da fare e 2 eccezioni motivate. Restano in Gantt `project.ts` e `sheet/index.ts`, prossima sessione ancora STD-07.
 
+- [x] Tranche 11 — modello e foglio Gantt: `gantt/project.ts` (804), `gantt/sheet/index.ts` (919): 1.723 righe iniziali. Separare task, grafo delle dipendenze, outline, scheduling, collegamento dati, griglia, disegno, interazioni e serializzazione. Conservare i due entry point, firme, prototipi e ordine delle operazioni; niente modifiche fuori perimetro. Baseline tranche 10: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 2 entry point conservati, 34 moduli interni estratti (36 file sorgente, 2.103 righe finali). Separati tipi e modello Task, setter delle date e durata, valori visualizzati, gestione grafo e indice delle dipendenze, inserimento/outline/ordinamento, passaggio scheduler, roll-up e scheduling manuale/sommari; binding dati, stili e valori griglia, chart e banda add-new, frecce e preview, hit test/tooltip/drag, scrittura/lettura JSON e upgrade tab.
+  - Verifica AST: 9 nomi esportati invariati nei due entry point (5 + 4); 176 membri/firme/dichiarazioni di campo identici (Task 58, Project 61, GanttSheet 57). Dei 128 membri con corpo, 88 invariati, 37 identici dopo estrazione (al netto del riferimento alla vista interna di stato), 3 con soli blocchi estratti in helper (schedule, _paintChart, _upgradeToGanttSheet). Le viste interne puntano alla stessa istanza, senza copie o nuovi campi, e preservano i membri privati e l'identità dei prototipi pubblici; i metodi che usano super restano nella classe. Nessuna modifica a barrel pubblico, test (nemmeno import), configurazioni, gate o API consumer; nessuna voce changelog.
+  - Eccezioni motivate: `gantt/task.ts` (111), `gantt/project.ts` (165), `gantt/sheet/index.ts` (339) conservano le classi pubbliche e le dichiarazioni sul prototipo originale, dopo estrazione della logica autonoma. Verificare `core2-exceptions.md`; tutti gli altri file sorgente della tranche ≤100 righe (massimo 99).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0, confermato dopo pulizia import.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0, confermato dopo pulizia import.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0 al retry; rimossi due import inutilizzati (`workingSlot` in `project-schedule.ts` e `task-display.ts`, stessi moduli comunque importati), nessuna variazione al codice eseguibile.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/gantt-anchor.test.ts test/gantt-project.test.ts test/gantt-scheduling.test.ts test/gantt-sheet.test.ts test/task102-gantt-model.test.ts test/task102-gantt-view.test.ts`: exit 0; 9 file / 466 test passati.
+    - `git diff --check`: exit 0. Nessun retry di test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 52 file >100 righe complessivi, 47 da fare e 5 eccezioni motivate. Gantt concluso; prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -246,8 +262,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/workbook-managers.ts` | 318 | da fare |
 | `gantt/appearance.ts` | 234 → 6 | diviso |
 | `gantt/mapping.ts` | 109 → 81 | diviso |
-| `gantt/project.ts` | 804 | da fare |
-| `gantt/sheet/index.ts` | 919 | da fare |
+| `gantt/project.ts` | 804 → 165 | eccezione motivata |
+| `gantt/sheet/index.ts` | 919 → 339 | eccezione motivata |
+| `gantt/task.ts` | 111 | eccezione motivata |
 | `gantt/view/arrows.ts` | 226 → 81 | diviso |
 | `gantt/view/chart.ts` | 617 → 75 | diviso |
 | `gantt/view/tiers.ts` | 199 → 13 | diviso |
