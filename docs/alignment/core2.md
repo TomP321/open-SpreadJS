@@ -3,7 +3,7 @@
 Branch: `align/core2`; perimetro: lib/features, lib/datacharts, lib/gantt, lib/pdf e soli percorsi import nei test core.
 Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso esistenti; niente modifiche fuori perimetro.
 
-## STD-07 — [~] Suddivisione file
+## STD-07 — [x] Suddivisione file
 
 - [x] Tranche 1 — font PDF: `fonts-manager.ts` (319), `truetype.ts` (422), `truetype-subset.ts` (465), `pdf-embedded.ts` (243), `pdf-fonts.ts` (232): 1.681 righe iniziali. Separare lettura, registrazione, selezione, subsetting e scrittura delle risorse, mantenendo export e import pubblici. Nessun cambio di comportamento o API; nessuna voce changelog consumer.
 - Baseline documentata nel piano (STD-03): core 256 file / 6.768 test + 1 skip preesistente, Designer 125 / 1.106, compat 4 / 255.
@@ -305,6 +305,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 40 file >100 righe complessivi, 4 da fare e 36 eccezioni motivate. Slicer conclusi; prossima sessione ancora STD-07, feature residue (paste-excel, threaded-comment-panel, workbook-managers e used-range, 1.629 righe iniziali).
 
+- [x] Tranche 20 — feature residue: `features/paste-excel.ts` (475), `threaded-comment-panel.ts` (735), `used-range.ts` (101), `workbook-managers.ts` (318): 1.629 righe iniziali. Separare parsing e stili clipboard, DOM/binding dei commenti, unione degli intervalli e gestori workbook; mantenere entry point e prototipi. Baseline tranche 19: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: quattro entry point conservati e 32 moduli interni estratti (36 file sorgente, 1.866 righe finali). Separati tipi, font, colori, dichiarazioni e regole CSS, stili cella, griglia HTML e riconoscimento valori/date della clipboard; DOM, layout, filtri, binding, draft/post, mention, card, menu, editor e render dei commenti; unione dei box used range; gestori tematici, tab foglio e proprietà documentali con conversione e ripristino OOXML.
+  - Verifica AST: tutti i 17 nomi esportati nei quattro moduli iniziali invariati (5 + 1 + 1 + 10), 52 dichiarazioni top-level non-classe identiche salvo export interni; ricostruiti esattamente i corpi di parseExcelHtml e detectPastedText reinserendo i blocchi estratti. Tutti i 75 membri delle cinque classi conservati: 60 identici, 13 delegati con corpi identici sul receiver originale, e due parzialmente estratti (costruttore e buildCard del pannello), ricostruiti esattamente reinserendo i blocchi DOM. Firme, campi, prototipi, sequenze di operazioni ed eventi invariati; nessuna duplicazione di stato né allocazione aggiuntiva per cella. Nessuna modifica a barrel pubblico, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezione motivata: `features/threaded-comment-panel.ts` (208), conserva campi, documentazione del contratto, lifecycle e firme/deleghe sul prototipo originale (vedi `core2-exceptions.md`). Tutti gli altri file della tranche ≤100 righe (massimo 93).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo corretta la dichiarazione del filtro nella vista interna del pannello).
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 37 file >100 righe complessivi, tutti eccezioni motivate; zero da fare. STD-07 concluso nella traccia core2. Prossima sessione: STD-09.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -366,7 +382,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/menu-icons.ts` | 382 → 1 | diviso |
 | `features/outline-column.ts` | 213 → 99 | diviso |
 | `features/outlines.ts` | 501 → 230 | eccezione motivata |
-| `features/paste-excel.ts` | 475 | da fare |
+| `features/paste-excel.ts` | 475 → 35 | diviso |
 | `features/scenario-panel.ts` | 305 → 118 | eccezione motivata |
 | `features/scenarios.ts` | 394 → 112 | eccezione motivata |
 | `features/shape-geometry.ts` | 1431 → 92 | diviso |
@@ -401,9 +417,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/table-theme-medium.ts` | 2155 | eccezione motivata |
 | `features/table-theme-professional.ts` | 604 | eccezione motivata |
 | `features/tables.ts` | 1146 → 22 | diviso |
-| `features/threaded-comment-panel.ts` | 735 | da fare |
-| `features/used-range.ts` | 101 | da fare |
-| `features/workbook-managers.ts` | 318 | da fare |
+| `features/threaded-comment-panel.ts` | 735 → 208 | eccezione motivata |
+| `features/used-range.ts` | 101 → 70 | diviso |
+| `features/workbook-managers.ts` | 318 → 37 | diviso |
 | `gantt/appearance.ts` | 234 → 6 | diviso |
 | `gantt/mapping.ts` | 109 → 81 | diviso |
 | `gantt/project.ts` | 804 → 165 | eccezione motivata |
