@@ -24,6 +24,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 17: Radio generici e gruppi omogenei (Ant Design).
   - [x] tranche 18: campi valore e checkbox della Validazione dati (Ant Design).
   - [x] tranche 19: pulsante Option e quattro checkbox Find/Replace (Ant Design).
+  - [x] tranche 20: liste risultati Find/Replace (Table Ant Design).
   - [ ] tranche successive: altri controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
@@ -281,6 +282,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati: task148, task146-dialog-structure, task111-find-replace-size e task121-keyboard, 4 file / 73 test verdi. Un solo test B5.2 aggiornato: selettore del pulsante per nome, attesi originali mantenuti, aggiunte prove di apertura/chiusura, nomi, focus, Tab stop, stati e callback dei quattro flag. Ledger e changelog della traccia aggiornati.
 - Gate sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 125 / 1106, 84.66s); `npm run lint` 0; `git diff --check` 0. Core e altri workspace invariati. Nessun server, gate completi riservati al supervisore.
 - STD-04 resta [~]: prossime tranche controlli Select generici/specializzati, tab, altre UI. `FindDialog.tsx` 84 → 92 righe. Maggiori sorgenti rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169 (assegnato a designer2), designer.ts 1793. STD-07 non iniziato.
+
+### STD-04 — tranche 20, 2026-12-04 [x]
+
+- Base `e6e4938`, ramo `align/designer`, working tree pulito. Baseline Designer 125 file / 1106 test. Perimetro: i due renderer FindResultsSection e FindResults, con Table Ant Design e colonne in hook dedicato. Conservare ordine e contenuto dei risultati, distinzione quattro/tre colonne, testo del conteggio, nome accessibile e visibilità; nessun nuovo comando, modifica alla ricerca o al perimetro designer2. La shell e le sue misure restano invariate; rimuovere solo aspetto CSS delle righe/lista migrata. Verifiche DOM aggiuntive dei due renderer, nessuna modifica alle asserzioni esistenti, gate sequenziali Designer e lint root.
+
+- Entrambi i renderer usano il nuovo FindResultsTable (28 righe) con colonne tipizzate in useFindResultsTableColumns (20 righe). Table in sola lettura, senza header/paginazione/azioni, con ellissi e chiavi per indice per preservare anche righe coincidenti. FindResultsSection conserva nome accessibile localizzato, visibilità e label del conteggio; FindResults conserva l'assenza di tabella senza righe e la colonna book. Rimossi i colori, bordi, font e layout righe legacy; altezza massima/scroll dei contenitori invariati, da rivedere in STD-05. Tre CSS pubblicabili OpenSheets rigenerati dal finalize; changelog ed eccezioni aggiornati.
+- Test mirati iniziali: 3/5 passati, due nuove prove DOM bloccate da window.matchMedia assente e getComputedStyle con pseudo-elemento non implementato in jsdom. Applicata decisione supervisore 02:35 punto 7: estensione del solo setup jsdom, senza modifiche alle aspettative, mock di moduli o soppressione di log/errori. Retry mirato su find-results-table e task111-find-replace-size: 2 file / 5 test verdi. Due prove nuove coprono visibilità, conteggio, nome, colonne, duplicati, ordine, valori e assenza di Tab stop; nessuna prova preesistente modificata. Test ledger aggiornato.
+- Gate finali sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (125 file / 1106 test → 126 / 1108, 113.61s); `npm run lint` 0; `git diff --check` 0. Core, wrapper, logica designer2, drop-in, versioni e tooling invariati; nessun server.
+- STD-04 resta [~]: prossime tranche Select generici/specializzati, tab e altri controlli. FindDialog 92 → 96 righe, DialogHost 858 righe. Maggiori sorgenti rimasti (wc -l): lib/styles.css 5354, Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

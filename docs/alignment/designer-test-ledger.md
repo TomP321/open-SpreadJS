@@ -122,3 +122,12 @@ Il file passa a jsdom per verificare i controlli montati; tre test prima e dopo.
 | `test/task148-dialog-frame.test.ts` — the Find Option toggle is named "Option" (trial aria-label); the arrows stay in the text | Selettore `.gc-find-options-button`, nome Option e testo Option >> | Pulsante per nome accessibile Option, stessi attesi; aggiunte apertura/chiusura con callback `optionsOpen` e testo Option <<, presenza delle quattro checkbox per nome solo con opzioni aperte, stato iniziale, Tab stop, focus e callback di ognuno dei quattro binding | B5.2: raggiungere il pulsante senza dipendere dalla classe legacy, dimostrando inoltre l'interazione del gruppo migrato. Nessun atteso precedente rimosso. |
 
 I test delle combo, del layout della finestra, della tastiera e dei risultati Find/Replace restano intatti.
+
+## STD-04 — tranche 20 (tabelle risultati Find/Replace)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/find-results-table.test.ts` — shows the count and ordered sheet, cell and value data only while results are visible | Nessun test DOM dedicato | Nuova prova: visibilità, conteggio, nome accessibile Search results, ordine e valori esatti delle tre colonne, duplicati, assenza di controlli interattivi/Tab stop e stato vuoto senza testo aggiuntivo | Copertura aggiuntiva del comportamento del renderer migrato; nessun atteso esistente modificato. |
+| `test/find-results-table.test.ts` — preserves the book column for the generic result-list template | Nessun test DOM dedicato | Nuova prova: quattro colonne, dati esatti e ordine delle righe comprese quelle duplicate | Copertura aggiuntiva della variante generica, senza modificare prove precedenti. |
+
+Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchMedia ove assente e il fallback per il pseudo-elemento di getComputedStyle non implementato in jsdom, richiesti da Ant Design Table. Nessuna asserzione preesistente cambiata; i test sulle misure di shell e i comandi Find/Replace restano intatti.

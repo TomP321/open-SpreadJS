@@ -20,6 +20,8 @@ import { RangePickButton } from './RangePickButton.tsx';
 import { RangePickerEditor } from './RangePickerEditor.tsx';
 import { ColorCombo } from './ColorCombo.tsx';
 import { FindOptions, FindOptionsRow, FindResultsSection } from './FindDialog.tsx';
+import { FindResultsTable } from './FindResultsTable.tsx';
+import type { FindResultRow } from './useFindResultsTableColumns.ts';
 import { SettingsBody } from './SettingsDialog.tsx';
 import { BuiltInFileIconsEditor, TabStyleEditor } from './IconStyleEditors.tsx';
 import { RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumnsWizard, ValidationHighlightBody } from './DataDialogs.tsx';
@@ -779,9 +781,6 @@ function NumberOptions({ designer, data, update }: { designer: Designer; data: R
   );
 }
 
-/** One row of the `FindResults` list (produced by find.ts's SearchOptions.results). */
-interface FindResultRow { book: string; sheet: string; cell: string; value: string }
-
 /** A `ComboBox`/`List` item as templates and dialog data carry them. */
 interface ListItem { value?: unknown; text?: string }
 
@@ -847,16 +846,13 @@ function TabControl({ component, data, ctx, update }: { component: IComponentRen
   );
 }
 
-function FindResults({ data }: { data: Record<string, unknown> }): React.ReactElement {
-  const results = Array.isArray(data.results) ? data.results as FindResultRow[] : [];
-  if (!results.length) return <div className="gc-find-results-empty" />;
-  return (
-    <div className="gc-find-results-list">
-      {results.map((result, index) => (
-        <div key={index} className="gc-find-result-row">
-          <span>{result.book}</span><span>{result.sheet}</span><span>{result.cell}</span><span>{result.value}</span>
-        </div>
-      ))}
-    </div>
-  );
+interface FindResultsProps {
+  data: Record<string, unknown>;
 }
+
+const FindResults: FC<FindResultsProps> = ({ data }) => {
+  // The template's result data uses the search controller's row shape.
+  const results = Array.isArray(data.results) ? data.results as FindResultRow[] : [];
+  if (!results.length) return <Flex className="gc-find-results-empty" />;
+  return <FindResultsTable rows={results} includeBook className="gc-find-results-list" />;
+};

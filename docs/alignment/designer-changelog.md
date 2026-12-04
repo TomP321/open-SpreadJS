@@ -154,3 +154,13 @@
   le classi legacy `.gc-dialog-secondary` e `.gc-dialog-checkbox`;
   dopo usare pulsante e checkbox per ruolo/nome accessibile. Nessuna
   migrazione dell'API pubblica; le combo e la lista risultati restano invariate.
+
+- **Changed (STD-04):** le liste dei risultati Find/Replace sono tabelle
+  Ant Design in sola lettura. Prima e dopo, il template
+  `{ type: 'FindResultsSection' }` usa `resultsShown`, `resultsLabel` e
+  `results: [{ sheet: 'Data', cell: 'B2', value: 'North' }]`; il template
+  `{ type: 'FindResults' }` mantiene anche la colonna `book`.
+  Prima le automazioni DOM raggiungevano le righe tramite
+  `.gc-find-result-row`, dopo tramite righe e celle della tabella semantica.
+  L'ordine e i valori non cambiano; font, bordi e spaziatura seguono Ant
+  Design. Nessuna migrazione della API pubblica o dei comandi di ricerca.

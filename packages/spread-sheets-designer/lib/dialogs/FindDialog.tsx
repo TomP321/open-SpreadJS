@@ -6,10 +6,12 @@
  * resolved through the designer resources, so a language package (e.g. Italian)
  * loaded before designer creation localises the dialog. */
 import React, { type FC } from 'react';
-import { Button, Checkbox } from 'antd';
+import { Button, Checkbox, Flex, Typography } from 'antd';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import { resolveText, getResources } from '../resolve.ts';
 import { CustomSelect } from './custom-widgets.tsx';
+import { FindResultsTable } from './FindResultsTable.tsx';
+import type { FindResultRow } from './useFindResultsTableColumns.ts';
 
 interface FindOptionsProps {
   data: DialogData;
@@ -75,18 +77,20 @@ export const FindOptions: FC<FindOptionsProps> = ({ data, update, designer }) =>
   </div>;
 };
 
-/** The `N cell(s) found` line plus the result list, shown after `Find All`. */
-export function FindResultsSection({ data }: { data: DialogData }): React.ReactElement | null {
-  if (data.resultsShown !== true) return null;
-  const rows = (data.results as { sheet: string; cell: string; value: string }[]) ?? [];
-  return <div className="gc-find-results-section">
-    <div className="gc-find-results-label">{String(data.resultsLabel ?? '')}</div>
-    <div className="gc-find-results" role="table" aria-label={resolveText('${res.dialogs.searchResults}', getResources()) || 'Search results'}>
-      {rows.map((row, index) => (
-        <div className="gc-find-result-row" role="row" key={index}>
-          <span role="cell">{row.sheet}</span><span role="cell">{row.cell}</span><span role="cell">{row.value}</span>
-        </div>
-      ))}
-    </div>
-  </div>;
+interface FindResultsSectionProps {
+  data: DialogData;
 }
+
+/** The count and result list shown after Find All. */
+export const FindResultsSection: FC<FindResultsSectionProps> = ({ data }) => {
+  if (data.resultsShown !== true) return null;
+  // The search controller supplies these rows through the untyped template data bag.
+  const rows = (data.results as FindResultRow[]) ?? [];
+  return (
+    <Flex vertical className="gc-find-results-section" gap="small">
+      <Typography.Text>{String(data.resultsLabel ?? '')}</Typography.Text>
+      <FindResultsTable rows={rows} includeBook={false} className="gc-find-results"
+        ariaLabel={resolveText('${res.dialogs.searchResults}', getResources()) || 'Search results'} />
+    </Flex>
+  );
+};
