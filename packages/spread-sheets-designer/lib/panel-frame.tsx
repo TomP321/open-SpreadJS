@@ -7,7 +7,8 @@
  * close button (`panel-dialog-close-button-container > panel-dialog-close-button-image`, an icon
  * with NO text node) followed by the panel content. The close glyph is our own SVG.
  */
-import React from 'react';
+import React, { type FC } from 'react';
+import { Button } from 'antd';
 
 /** The panel close glyph: two crossed strokes (our own vector, no text node — the official image div is empty). */
 export function PanelCloseGlyph(): React.ReactElement {
@@ -18,7 +19,7 @@ export function PanelCloseGlyph(): React.ReactElement {
   );
 }
 
-export function PanelFrame(props: {
+interface PanelFrameProps {
   /** pane class between `gc-designer-panel` and `gc-designer-dock-panel`, e.g. `gc-designer-selection-pane`. */
   pane: string;
   closeLabel: string;
@@ -26,23 +27,22 @@ export function PanelFrame(props: {
   /** extra inline style for the root (the pivot panel keeps the docked pane hidden with `display:none`). */
   style?: React.CSSProperties;
   children: React.ReactNode;
-}): React.ReactElement {
-  const { pane, closeLabel, onClose, style, children } = props;
+}
+
+export const PanelFrame: FC<PanelFrameProps> = ({ pane, closeLabel, onClose, style, children }) => {
   return (
     <div className={`gc-designer-panel ${pane} gc-designer-dock-panel`} style={style}>
       <div>
         <div className="gc-designer-resize-container">
           <div className="gc-designer-panel-dialog-container gc-designer-panel-right-border">
-            <div className="gc-designer-panel-dialog-close-button-container" title={closeLabel} onClick={onClose}>
-              <div className="gc-designer-panel-dialog-close-button-image"><PanelCloseGlyph /></div>
-            </div>
+            <Button className="gc-designer-panel-dialog-close-button-container" type="text" aria-label={closeLabel} title={closeLabel} icon={<PanelCloseGlyph />} onClick={onClose} />
             {children}
           </div>
         </div>
       </div>
     </div>
   );
-}
+};
 
 /** The visible panel caption row (`panel-title > text`), used by the selection/comments panes. */
 export function PanelTitle(props: { children: React.ReactNode }): React.ReactElement {

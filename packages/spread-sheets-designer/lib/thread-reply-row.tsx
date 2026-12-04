@@ -1,0 +1,34 @@
+import type { FC } from 'react';
+import { Avatar, Flex, Typography } from 'antd';
+import type { GC } from '@mescius/spread-sheets';
+import { globalGC } from './app-helpers.ts';
+import { userManager } from './core-internals.ts';
+
+interface ThreadReplyRowProps {
+  reply: GC.Spread.Sheets.ThreadedComments.IReply;
+  placeholder: string;
+}
+
+export const ThreadReplyRow: FC<ThreadReplyRowProps> = ({ reply, placeholder }) => {
+  const users = userManager(globalGC());
+  const name = users?._knownNameSync?.(reply.authorId) ?? reply.authorId ?? '';
+  const date = reply.createdAt instanceof Date ? reply.createdAt : new Date(reply.createdAt);
+  const text = (reply.message ?? []).map((block) => {
+    // The engine reads legacy text blocks as well as the current message union.
+    const content = block as { type?: number; userId?: string; value?: string; text?: string };
+    return content.type === 1 ? `@${users?._knownNameSync?.(content.userId) ?? content.userId}` : content.value ?? content.text ?? '';
+  }).join('');
+  const hasText = text.trim().length > 0;
+  return (
+    <Flex gap="small" align="start" className="gc-designer-threaded-comment-reply">
+      <Avatar size="small">{(name || '?').slice(0, 1).toUpperCase()}</Avatar>
+      <Flex vertical className="gc-designer-threaded-comment-reply-body">
+        <Typography.Text strong ellipsis={{ tooltip: name }}>{name}</Typography.Text>
+        {hasText && <Typography.Text type="secondary">{`${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</Typography.Text>}
+        {hasText
+          ? <Typography.Text className="gc-designer-threaded-comment-text">{text}</Typography.Text>
+          : <Typography.Text type="secondary">{placeholder}</Typography.Text>}
+      </Flex>
+    </Flex>
+  );
+};

@@ -4,7 +4,9 @@
  * The rail reproduces the trial's `dv-stack` markup: 40x40 tabs top-down, each holding the pane's
  * 20x20 icon (our own vectors from `icons.tsx`), the visible pane's tab carrying the green left bar.
  */
-import React from 'react';
+import type { FC } from 'react';
+import { Button } from 'antd';
+import { resolveText } from './resolve.ts';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { DesignerIcon } from './icons.tsx';
 import { ThreadedCommentPanel } from './threaded-comments.tsx';
@@ -27,25 +29,31 @@ const TAB_GLYPH: Record<DockPane, string> = {
   pivot: 'ribbon-button-pivot-table-field-list',
 };
 
-export function DockStack(): React.ReactElement | null {
+export const DockStack: FC = () => {
   const d = useDesigner();
   useDesignerVersion();
   const panes = d._dockPanes ?? [];
+  const labels: Record<DockPane, string> = {
+    threaded: resolveText('${res.panels.threadedComments}', d.resources) || 'Threaded Comments',
+    selection: resolveText('${res.panels.selection}', d.resources) || 'Selection',
+    pivot: resolveText('${res.pivotPanel.title}', d.resources) || 'PivotTable Fields',
+  };
   if (!panes.length && !d.pivotFieldListMounted) return null;
   return (
     <div className="gc-designer-dv-stack-container gc-designer-component-container gc-designer-flex-default">
       {panes.length > 1 && (
         <div className="gc-designer-dv-stack-tab-container">
           {panes.map((pane) => (
-            <div
+            <Button
               key={pane}
-              className={`gc-designer-dv-stack-tab${dockPaneVisible(d, pane) ? ' gc-designer-dv-stack-tab-selected' : ''}`}
+              className="gc-designer-dv-stack-tab"
+              type={dockPaneVisible(d, pane) ? 'primary' : 'text'}
+              aria-pressed={dockPaneVisible(d, pane)}
+              aria-label={labels[pane]}
+              title={labels[pane]}
               onClick={() => activateDockPane(d, pane)}
-            >
-              <div className={`gc-designer-dv-stack-icon ${TAB_ICON[pane]}`}>
-                <DesignerIcon className={TAB_GLYPH[pane]} size={20} />
-              </div>
-            </div>
+              icon={<span className={`gc-designer-dv-stack-icon ${TAB_ICON[pane]}`}><DesignerIcon className={TAB_GLYPH[pane]} size={20} /></span>}
+            />
           ))}
         </div>
       )}
@@ -54,4 +62,4 @@ export function DockStack(): React.ReactElement | null {
       {dockPaneVisible(d, 'selection') && <SelectionPanePanel />}
     </div>
   );
-}
+};
