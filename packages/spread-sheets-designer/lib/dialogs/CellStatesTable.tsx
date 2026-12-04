@@ -1,6 +1,6 @@
 import { Table, theme } from 'antd';
 import type { FC } from 'react';
-import type { CellStateRow } from './CellStatesDialogs.tsx';
+import type { CellStateRow } from './cell-state-model.ts';
 import { useCellStatesTableColumns } from './useCellStatesTableColumns.tsx';
 import { T } from './t.ts';
 

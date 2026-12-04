@@ -1,5 +1,6 @@
 import type { TableColumnsType } from 'antd';
-import { cellStateSwatchCss, cellStateTypeLabel, rangeText, type CellStateRow } from './CellStatesDialogs.tsx';
+import { cellStateTypeLabel, rangeText, type CellStateRow } from './cell-state-model.ts';
+import { cellStateSwatchCss } from './cell-state-swatch.ts';
 import { uiKey } from '../resolve.ts';
 import { T } from './t.ts';
 
