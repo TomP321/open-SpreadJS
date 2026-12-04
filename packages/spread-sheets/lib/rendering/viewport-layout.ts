@@ -21,7 +21,7 @@ export function layout(renderer: WorkbookRenderer): void {
     // 28px tab strip + 22px scrollbar band; the trial's own scrollbars there are DOM-only
     // (fully transparent — probe t54-strip54 band/scrollbar dumps).
     const tableSheetBand = '_isTableSheet' in s;
-    const geometry = tabStripGeometry(renderer.width, renderer.height, opts as Record<string, unknown>, tableSheetBand);
+    const geometry = tabStripGeometry(renderer.width, renderer.height, opts, tableSheetBand);
     renderer.viewportX = geometry.viewportX; renderer.viewportY = geometry.viewportY;
     renderer.viewWidth = geometry.viewWidth; renderer.viewHeight = geometry.viewHeight;
     renderer.tabVertical = geometry.vertical; renderer.tabPosition = geometry.position;

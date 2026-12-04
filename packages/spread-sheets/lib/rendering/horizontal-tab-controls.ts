@@ -3,6 +3,7 @@ import type { WorkbookRenderer } from '../rendering.ts';
 
 export function drawHorizontalTabControls(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D, options: WorkbookRenderer['workbook']['options'], dx: number, fits: boolean, list: boolean, width: number, end: number, top: boolean): void {
     if (options.tabNavigationVisible) {
+      // Literal tuples keep the number and boolean positions distinct.
       for (const [x, reverse] of [[28, true], [57, false]] as const) {
         const start = renderer.workbook.startSheetIndex();
         // TASK 161 (`.probe/t161/tabs3.mjs`, 4..10 sheets on both sides at DPR 1): the trial greys the next arrow while every tab
@@ -34,7 +35,9 @@ export function drawHorizontalTabControls(renderer: WorkbookRenderer, ctx: Canva
         for (const dotX of [width - 76, width - 72, width - 68]) ctx.fillRect(dotX, 14, 2, 2);
         renderer.tabHits.push({ x: nx - 13, width: 26, index: -6 });
       }
-      const cx = fits ? Math.min(width - 20, end + (top ? 42 : 41)) : width - (top ? 14 : 43);
+      let cx: number;
+      if (fits) cx = Math.min(width - 20, end + (top ? 42 : 41));
+      else cx = width - (top ? 14 : 43);
       ctx.strokeStyle = '#7f7f7f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, 14, 7, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#7f7f7f'; ctx.fillRect(cx - 3.5, 13, 7, 2); ctx.fillRect(cx - 1, 10.5, 2, 7);
       renderer.tabHits.push({ x: cx - 12, width: 24, index: -1 });

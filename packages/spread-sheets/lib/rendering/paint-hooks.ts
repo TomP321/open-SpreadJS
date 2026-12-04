@@ -8,4 +8,6 @@ interface WorksheetPaintHooks {
   _ganttTextNudge?(row: number): number;
   _isGanttSheet?: boolean;
 }
+// Feature modules install these internal hooks on the original sheet; a structural cast
+// preserves its identity and avoids an adapter allocation in the paint loop.
 export const paintHooks = (sheet: Worksheet): WorksheetPaintHooks => sheet as unknown as WorksheetPaintHooks;

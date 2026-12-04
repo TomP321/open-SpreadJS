@@ -7,6 +7,7 @@ import type { WorkbookRenderer } from '../rendering.ts';
  * the arrow up whenever the cell is selected, not only during edit).
  */
 export function hasValidationDropdown(sheet: { getDataValidator(row: number, col: number): unknown }, row: number, col: number): boolean {
+  // The public validator getter returns unknown; optional methods support custom validators.
   const validator = sheet.getDataValidator(row, col) as { type?: () => number; inCellDropdown?: () => boolean } | null;
   if (!validator) return false;
   return (typeof validator.type === 'function' ? validator.type() : 0) === 3
@@ -21,6 +22,7 @@ export function validationDropdownRect(rect: Rect): Rect {
 
 export function drawValidationUI(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D, row: number, col: number, value: unknown, rect: Rect): void {
     const sheet = renderer.sheet!;
+    // The public validator getter returns unknown; optional methods support custom validators.
     const validator = sheet.getDataValidator(row, col) as { type?: () => number; inCellDropdown?: () => boolean; highlightStyle?: () => { type?: number; color?: string; position?: number } } | null;
     if (!validator) return;
     const type = typeof validator.type === 'function' ? validator.type() : 0;
@@ -46,7 +48,7 @@ export function drawValidationUI(renderer: WorkbookRenderer, ctx: CanvasRenderin
     }
     if (renderer.workbook.options.highlightInvalidData && value != null && typeof sheet.isValid === 'function' && !sheet.isValid(row, col, value)) {
       const style = typeof validator.highlightStyle === 'function'
-        ? validator.highlightStyle() as { type?: number; color?: string; position?: number; image?: string }
+        ? validator.highlightStyle()
         : undefined;
       renderer.drawValidationHighlight(ctx, style ?? {}, rect);
     }

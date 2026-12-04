@@ -25,7 +25,10 @@ export function fontMetrics(font: string): { height: number; baseline: number } 
     const ascent = Math.round(context.measureText('Mg').fontBoundingBoxAscent / 64);
     // TASK 56 (`m7-structure` banner scan): a 22px block (14pt Calibri) sits 1px higher in the trial
     // than the even-height +2 rule gives — the bottom-aligned banner baseline is ascent+1 there.
-    metrics = { height, baseline: ascent + (height % 2 ? 1.5 : height === 22 ? 1 : 2) };
+    let baselineOffset = 2;
+    if (height % 2) baselineOffset = 1.5;
+    else if (height === 22) baselineOffset = 1;
+    metrics = { height, baseline: ascent + baselineOffset };
     probe.remove();
     fontMetricsCache.set(font, metrics);
     while (fontMetricsCache.size > MAX_FONT_METRICS) {

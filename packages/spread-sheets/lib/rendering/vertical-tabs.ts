@@ -42,7 +42,8 @@ export function drawVerticalTabs(renderer: WorkbookRenderer, ctx: CanvasRenderin
       }
       if (!selected && sheet.options.sheetTabColor) { ctx.fillStyle = resolveColor(sheet.options.sheetTabColor); ctx.fillRect(right ? 2 : 9, u + 2, width - 11, 17); }
       if (selected) { ctx.fillStyle = '#217346'; ctx.fillRect(right ? width - 7 : 5, u - 1, 2, 23); }
-      ctx.fillStyle = selected ? '#217346' : sheet.options.sheetTabColor ? 'white' : '#444';
+      if (selected) ctx.fillStyle = '#217346';
+      else ctx.fillStyle = sheet.options.sheetTabColor ? 'white' : '#444';
       ctx.font = `${selected || hovered ? 'bold ' : ''}10pt "Segoe UI"`;
       ctx.fillText(sheet.name(), 11, u + 12);
       renderer.tabHits.push({ x: u, width: 21, index: i });

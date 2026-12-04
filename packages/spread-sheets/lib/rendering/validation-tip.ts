@@ -11,6 +11,7 @@ export function drawValidationTip(renderer: WorkbookRenderer): void {
   const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
   if (row < 0 || col < 0) return;
   if (renderer.interaction?.editingAt(row, col)) return; // official: no tip while the cell is being edited
+  // Worksheet returns unknown for validator extensions; keep their optional message hooks.
   const validator = sheet.getDataValidator(row, col) as { showInputMessage?: () => boolean; inputTitle?: () => string; inputMessage?: () => string } | null;
   if (!validator) return;
   if (typeof validator.showInputMessage === 'function' && !validator.showInputMessage()) return;

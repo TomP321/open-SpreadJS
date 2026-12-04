@@ -190,8 +190,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `rendering-draw.ts` | 20 | diviso |
 | `rendering-geometry.ts` | 10 | diviso |
 | `rendering-tabs.ts` | 11 | diviso |
-| `rendering.ts` | 517 | eccezione motivata |
-| `rendering/draw-text.ts` | 104 | eccezione motivata |
+| `rendering.ts` | 522 | eccezione motivata |
+| `rendering/draw-text.ts` | 121 | eccezione motivata |
+| `rendering/borders.ts` | 110 | eccezione motivata |
 | `report/axes.ts` | 82 | diviso |
 | `report/changes.ts` | 100 | diviso |
 | `report/report.ts` | 388 | eccezione motivata |
@@ -282,6 +283,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `npm run lint`: exit 0.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su rendering (`rendering*.ts`, `rendering/`) o altro gruppo coerente P–Z non ancora trattato. Nessuna nuova richiesta al supervisore.
+
+- [x] 5 – rendering: `rendering*.ts` e `rendering/` (55 moduli, 2.882 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e tipi oggetto interni; nomi locali nei blocchi interessati. Preservare firme, ordine di valutazione, geometria e percorsi caldi, senza nuove allocazioni o indirezioni per cella. Baseline STD-09 tranche 4: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica ai test o alle configurazioni.
+
+  - Esito: 55 moduli esaminati, 24 sorgenti modificati; da 2.882 a 2.977 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 36 → 28 (residui motivati localmente: slot dinamici di Style, hook di estensione e tuple eterogenee), ternari annidati complessivi 43 → 0 (anche nei rami parentetici/callback), catene if/else con più di tre rami 2 → 0, alias oggetto 0 → 0. Esplicitate le priorità dei bordi, le misure del testo, il layout delle tab e dello scroll, i rami di disegno dei contenuti/validazione; chiariti i nomi dei valori intermedi. Rimossi cast ridondanti su opzioni, bordi e stili e mantenuti quelli necessari per registri strutturali e hook dinamici.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri invariati in tutti i 55 moduli. Preservati short-circuit, priorità, coercizioni, accesso agli slot dinamici e ordine del disegno; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog (nessun cambio visibile al consumer). Inventario STD-07 aggiornato: rendering.ts 522, draw-text.ts 121, borders.ts 110 (eccezione motivata); gli altri moduli ≤99 righe.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su range, structures e touch (o altro gruppo coerente P–Z non ancora trattato). Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

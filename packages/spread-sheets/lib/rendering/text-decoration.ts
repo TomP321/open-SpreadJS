@@ -6,9 +6,12 @@ export function drawTextDecoration(ctx: CanvasRenderingContext2D, style: Style, 
       // it, the overline 1px below the line box top, and `doubleUnderline` straddles the
       // underline position (rows y + fontSize and y + fontSize + 2).
       const decoration = Number(style.textDecoration);
-      const w = Math.min(width, shownMeasured), sx = alignMode === 2 ? x - w : alignMode === 1 ? x - w / 2 : x;
+      const decorationWidth = Math.min(width, shownMeasured);
+      let startX: number;
+      if (alignMode === 2) startX = x - decorationWidth;
+      else startX = alignMode === 1 ? x - decorationWidth / 2 : x;
       const underline = Math.round(y + fontSize + 1);
-      const line = (dy: number) => ctx.fillRect(sx, underline + dy, w, 1);
+      const line = (dy: number) => ctx.fillRect(startX, underline + dy, decorationWidth, 1);
       if (decoration & 1) line(0);
       if (decoration & 8) { line(-1); line(1); }
       if (decoration & 2) line(-7);

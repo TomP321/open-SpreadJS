@@ -6,6 +6,7 @@ export function scrollControl(renderer: WorkbookRenderer, vertical: boolean): Sc
     const root = element('div', `gc-scroll-container ${vertical ? 'gc-vertical-scrollbar' : 'gc-horizontal-scrollbar'}`, renderer.root);
     const track = element('div', 'gc-scrollbar-wrapper', root);
     const handle = element('div', 'gc-scroll-handle gc-scroll-bar', track);
+    // Preserve the string/number tuple positions for destructuring.
     for (const [direction, increment] of [[vertical ? 'Up' : 'Left', -1], [vertical ? 'Down' : 'Right', 1]] as const) {
       const arrow = element('div', `gc-scroll-arrow gc-scroll-arrow${direction}`, root);
       // TASK 90 C: one arrow click moves exactly one row/column, whatever its size is. The trial
@@ -64,12 +65,13 @@ export function scrollControl(renderer: WorkbookRenderer, vertical: boolean): Sc
     track.addEventListener('pointerdown', e => {
       if (e.target === handle) return;
       const r = handle.getBoundingClientRect();
-      const dir = (vertical ? e.clientY < r.top : e.clientX < r.left) ? -1 : 1;
+      const beforeHandle = vertical ? e.clientY < r.top : e.clientX < r.left;
+      const direction = beforeHandle ? -1 : 1;
       /* TASK 90 C round 4 (trial track click from row 3 lands on row 11 with a 171px scroll pane,
        * ours used the full viewport 231px -> row 14): the trial pages by the scrollable pane's
        * extent, the same quantity the thumb sizing uses — frozen/trailing blocks excluded. */
       const page = renderer.visibleExtent(vertical);
-      renderer.scroll(vertical ? dir * page : 0, vertical ? 0 : dir * page);
+      renderer.scroll(vertical ? direction * page : 0, vertical ? 0 : direction * page);
     });
     return { root, track, handle };
 }

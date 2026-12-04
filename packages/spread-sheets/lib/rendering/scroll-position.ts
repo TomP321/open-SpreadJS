@@ -60,7 +60,8 @@ export function showCell(renderer: WorkbookRenderer, row: number, col: number, v
       if (position === 0) return start;
       if (position === 1) return start - (available - size) / 2;
       if (position === 2) return alignToSlot(axis, leading, start - available + size);
-      return start < current ? start : start + size > current + available ? alignToSlot(axis, leading, start + size - available) : current;
+      if (start < current) return start;
+      return start + size > current + available ? alignToSlot(axis, leading, start + size - available) : current;
     };
     renderer.setScroll(offset(s._columnLayout(), col, renderer.headerWidth, renderer.viewWidth, renderer.scrollX, s.frozenColumnCount(), horizontal), offset(s._rowLayout(), row, renderer.headerHeight, renderer.viewHeight, renderer.scrollY, s.frozenRowCount(), vertical));
 }

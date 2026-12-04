@@ -27,17 +27,25 @@ export function tabStripGeometry(width: number, height: number, options: Record<
   const vertical = position === 2 || position === 3;
   const top = position === 1;
   const stripWidth = Math.max(80, Number(options.tabStripWidth) || 80);
-  const viewWidth = Math.max(0, width - (vertical ? stripWidth : 0) - (tableSheetBand ? TABLE_SHEET_BAND_THICKNESS : options.showVerticalScrollbar ? 22 : 0));
-  const band = visible ? thickness : options.showHorizontalScrollbar ? 22 : 0;
+  let scrollbarWidth: number;
+  if (tableSheetBand) scrollbarWidth = TABLE_SHEET_BAND_THICKNESS;
+  else scrollbarWidth = options.showVerticalScrollbar ? 22 : 0;
+  const viewWidth = Math.max(0, width - (vertical ? stripWidth : 0) - scrollbarWidth);
+  let band: number;
+  if (visible) band = thickness;
+  else band = options.showHorizontalScrollbar ? 22 : 0;
   const viewHeight = Math.max(0, height - (top ? thickness : 0) - band);
   const viewportX = position === 2 ? stripWidth : 0;
   const viewportY = top ? thickness : 0;
-  const tabLength = vertical ? height : top ? viewWidth : Math.round(viewWidth * Number(options.tabStripRatio ?? 0.5));
+  let tabLength: number;
+  if (vertical) tabLength = height;
+  else if (top) tabLength = viewWidth;
+  else tabLength = Math.round(viewWidth * Number(options.tabStripRatio ?? 0.5));
   const stripX = position === 3 ? width - stripWidth : 0;
   const stripY = top || vertical ? 0 : viewportY + viewHeight;
-  const strip = visible
-    ? { stripX, stripY, stripWidth: vertical ? stripWidth : tabLength, stripHeight: vertical ? height : thickness, stripLength: tabLength }
-    : { stripX: 0, stripY: viewportY + viewHeight, stripWidth: 0, stripHeight: 0, stripLength: 0 };
+  let strip: Pick<TabStripGeometry, 'stripX' | 'stripY' | 'stripWidth' | 'stripHeight' | 'stripLength'>;
+  if (visible) strip = { stripX, stripY, stripWidth: vertical ? stripWidth : tabLength, stripHeight: vertical ? height : thickness, stripLength: tabLength };
+  else strip = { stripX: 0, stripY: viewportY + viewHeight, stripWidth: 0, stripHeight: 0, stripLength: 0 };
   const hscrollLength = strip.stripWidth === 0 || vertical || top ? viewWidth : Math.max(0, viewWidth - strip.stripLength);
   return {
     position: visible ? position : 0, vertical: visible && vertical,

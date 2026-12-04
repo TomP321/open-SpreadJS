@@ -48,7 +48,7 @@ export function drawSelection(renderer: WorkbookRenderer, ): void {
           const px = Math.round(rect.x) - 1, py = Math.round(rect.y) - 1, pw = Math.round(rect.width) + 1, ph = Math.round(rect.height) + 1;
           if (Number.isInteger(selDpr)) ctx.strokeRect(px, py, pw, ph);
           else {
-            ctx.fillStyle = ctx.strokeStyle as string; // the device-snapped frame is painted as four fill bands
+            ctx.fillStyle = ctx.strokeStyle; // the device-snapped frame is painted as four fill bands
             const inv = 1 / selDpr, t = Math.max(1, Math.round(2 * selDpr));
             const x0 = Math.round((px - 1) * selDpr), y0 = Math.round((py - 1) * selDpr);
             const x1 = Math.round((px + pw + 1) * selDpr), y1 = Math.round((py + ph + 1) * selDpr);

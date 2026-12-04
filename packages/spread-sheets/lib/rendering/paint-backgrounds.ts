@@ -23,12 +23,14 @@ export function paintBackgrounds(renderer: WorkbookRenderer, ctx: CanvasRenderin
         const style = renderer.style(r, c);
         // Trial parity (TASK 111): a pattern/gradient backColor object paints its own fill;
         // a plain string keeps the fast path.
+        // The dynamic Style slot is unknown; isFillObject guarantees a non-null object
+        // but its legacy signature returns boolean rather than a type predicate.
         const fillObject = isFillObject(style.backColor) ? (style.backColor as Record<string, unknown>) : undefined;
         if (!fillObject) ctx.fillStyle = resolveColor(typeof style.backColor === 'string' ? style.backColor : 'white');
         const hideGrid = !!style.backColor;
         // A table-sheet stripe merges sideways (the trial shows no vertical edge inside a striped
         // row) but never paints over the blue row-boundary line above it.
-        const up = hideGrid && '_isTableSheet' in s ? 0 : hideGrid ? 1 : 0;
+        const up = hideGrid && !('_isTableSheet' in s) ? 1 : 0;
         const bx = rect.x - (hideGrid ? 1 : 0), by = rect.y - up;
         const bw = rect.width + (hideGrid ? 1 : 0), bh = rect.height + (hideGrid ? 1 : 0);
         if (fillObject) paintFillObject(ctx, fillObject, bx, by, bw, bh, resolveColor, rect.x, rect.y);
@@ -47,6 +49,8 @@ export function paintBackgrounds(renderer: WorkbookRenderer, ctx: CanvasRenderin
           ctx.fillRect(Math.round(rect.x + rect.width) - 1, rect.y, 1, rect.height);
           ctx.fillRect(rect.x, Math.round(rect.y), rect.width, 1);
         } else if ('_isTableSheet' in s) {
+          // The TableSheet marker identifies a subtype with the group-column hook;
+          // keep structural dispatch to support subclasses without a runtime import.
           const grouped = s as typeof s & { _groupColumnCount(): number };
           if (col.index < grouped._groupColumnCount()) {
             ctx.fillStyle = '#000';

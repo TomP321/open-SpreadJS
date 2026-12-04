@@ -50,22 +50,30 @@ export function paintContents(renderer: WorkbookRenderer, ctx: CanvasRenderingCo
         if (value instanceof ImageExValue) { renderer._paintImageValue(ctx, value, rect.x, rect.y, rect.width, rect.height); return; }
         const cellType = style.cellType ? s.getCellType(r, c) : DEFAULT_CELL_TYPE;
         const custom = cellType && !isDefaultCellType(cellType) && cellType !== null;
+        // getHyperlink exposes unknown; the renderer reads the established optional link fields.
         const hyperlink = s.getHyperlink(r, c) as { linkColor?: string; visitedLinkColor?: string; drawUnderline?: boolean } | null;
         let iconWidth = 0;
         if (visual?.icon) iconWidth = renderer.drawIcon(ctx, visual.icon, rect);
         if (custom) {
+          // Custom cell types expose paint through the extension contract, not the base unknown type.
           (cellType as { paint: (ctx: CanvasRenderingContext2D, value: unknown, x: number, y: number, w: number, h: number, style: Style, context: unknown, ...rest: unknown[]) => void }).paint(
             ctx, value, textRect.x, textRect.y, textRect.width, textRect.height, style,
             { sheet: s, row: r, col: c, cellStyle: style, hyperlink },
           );
         } else if (value != null || (s.options.showFormulas && s.getFormula(r, c))) {
-          if (visual?.icon?.iconOnly || visual?.bar?.barOnly) {
-            // Icon-only rules and `showBarOnly` data bars suppress the cell text.
-          } else if (iconWidth) {
-            renderer.drawText(ctx, r, c, value, style, { ...textRect, x: textRect.x + iconWidth + 2, width: Math.max(0, textRect.width - iconWidth - 2) }, false);
-          } else if (hyperlink && s._isFreshHyperlink(r, c)) {
-            renderer.drawHyperlinkText(ctx, r, c, value, style, textRect, hyperlink);
-          } else renderer.drawText(ctx, r, c, value, style, textRect, !span);
+          switch (true) {
+            case !!(visual?.icon?.iconOnly || visual?.bar?.barOnly):
+              // Icon-only rules and `showBarOnly` data bars suppress the cell text.
+              break;
+            case !!iconWidth:
+              renderer.drawText(ctx, r, c, value, style, { ...textRect, x: textRect.x + iconWidth + 2, width: Math.max(0, textRect.width - iconWidth - 2) }, false);
+              break;
+            case !!(hyperlink && s._isFreshHyperlink(r, c)):
+              renderer.drawHyperlinkText(ctx, r, c, value, style, textRect, hyperlink);
+              break;
+            default:
+              renderer.drawText(ctx, r, c, value, style, textRect, !span);
+          }
         }
         if (style.watermark) drawWatermark(ctx, asRecord(style), content, renderer.zoom, value != null, renderer.font(style));
         if (!span) {

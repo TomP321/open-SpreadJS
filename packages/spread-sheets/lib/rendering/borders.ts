@@ -11,6 +11,8 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
     // edge of a 2x5 span whose anchor carries a `dashDot` bottom border (task 56 `.probe/t56`
     // scans, cross-checked against `getCell().borderBottom()` of the span's other cells).
     const bottomStyle = renderer.style(endRow - 1, col), rightStyle = renderer.style(row, endCol - 1);
+    // Style exposes unknown-valued dynamic slots; these border slots also accept structural
+    // JSON borders, so an instanceof check would discard valid plain records.
     const sides: [LineBorder | undefined, number, number, number, number][] = [
       [strongerBorder(style.borderTop as LineBorder, row > 0 ? renderer.style(row - 1, col).borderBottom as LineBorder : undefined), rect.x - 1, rect.y - 1, rect.x + rect.width - 1, rect.y - 1],
       [strongerBorder(style.borderLeft as LineBorder, col > 0 ? renderer.style(row, col - 1).borderRight as LineBorder : undefined), rect.x - 1, rect.y - 1, rect.x - 1, rect.y + rect.height - 1],
@@ -22,14 +24,22 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
       // color ({style:1}); the trial renders those as black.
       ctx.save(); ctx.fillStyle = resolveColor(border.color ?? 'black');
       const z = renderer.zoom, horizontal = y1 === y2;
-      const weight = border.style === 6 ? 1 : borderWeight(border) >= 30 ? 3 : borderWeight(border) >= 20 ? 2 : 1;
+      let weight = 1;
+      if (border.style !== 6) {
+        if (borderWeight(border) >= 30) weight = 3;
+        else if (borderWeight(border) >= 20) weight = 2;
+      }
       const patterns: Record<number, number[]> = { 3: [3, 1], 4: [2, 2], 7: [1, 1], 8: [9, 3], 9: [8, 2, 2, 2], 10: [9, 3, 3, 3], 11: [9, 3, 3, 3, 3, 3], 12: [9, 3, 3, 3, 3, 3], 13: [11, 1, 5, 1] };
       const pattern = patterns[border.style];
       const boundaryRow = y1 === rect.y - 1 ? row : endRow, boundaryCol = x1 === rect.x - 1 ? col : endCol;
-      const previous = horizontal
-        ? col > 0 ? strongerBorder(renderer.style(boundaryRow - 1, col - 1).borderBottom as LineBorder, renderer.style(boundaryRow, col - 1).borderTop as LineBorder) : undefined
-        : row > 0 ? strongerBorder(renderer.style(row - 1, boundaryCol - 1).borderRight as LineBorder, renderer.style(row - 1, boundaryCol).borderLeft as LineBorder) : undefined;
-      const continuation = previous instanceof Object && (previous as LineBorder).style === border.style && (previous as LineBorder).color === border.color;
+      let previous: LineBorder | undefined;
+      // Dynamic Style border slots may hold plain JSON records, not LineBorder instances.
+      if (horizontal) {
+        if (col > 0) previous = strongerBorder(renderer.style(boundaryRow - 1, col - 1).borderBottom as LineBorder, renderer.style(boundaryRow, col - 1).borderTop as LineBorder);
+      } else if (row > 0) {
+        previous = strongerBorder(renderer.style(row - 1, boundaryCol - 1).borderRight as LineBorder, renderer.style(row - 1, boundaryCol).borderLeft as LineBorder);
+      }
+      const continuation = previous instanceof Object && previous.style === border.style && previous.color === border.color;
       const startOffset = !horizontal && continuation && border.style !== 13 ? z : 0;
       const length = (horizontal ? x2 - x1 : y2 - y1) + (border.style === 13 ? 0 : z);
       const paint = (offset: number, run: number, delta: number, thickness: number) => {
@@ -77,13 +87,19 @@ export function drawBorders(renderer: WorkbookRenderer, ctx: CanvasRenderingCont
     // TASK 56 (`t56-borders-styles` diagonal scans): diagonalDown runs corner-to-corner from the
     // cell's top-left to its bottom-right, diagonalUp from bottom-left to top-right; both use the
     // same weight/dash engine as the sides (trial: thin blue solid 1px, mediumDashed red 2px).
-    const diag = style as unknown as { diagonalDown?: LineBorder; diagonalUp?: LineBorder };
+    // Dynamic diagonal slots follow the same structural border convention as the side slots.
+    const diag = style as { diagonalDown?: LineBorder; diagonalUp?: LineBorder };
     const dz = renderer.zoom;
     const diagPatterns: Record<number, number[]> = { 3: [3, 1], 4: [2, 2], 8: [9, 3], 9: [8, 2, 2, 2], 10: [9, 3, 3, 3], 11: [9, 3, 3, 3, 3, 3], 12: [9, 3, 3, 3, 3, 3], 13: [11, 1, 5, 1] };
     const dx1 = rect.x - 1, dy1 = rect.y - 1, dx2 = rect.x + rect.width - 1, dy2 = rect.y + rect.height - 1;
+    // Preserve the border/coordinate tuple positions rather than widening to a union array.
     for (const [border, x1, y1, x2, y2] of [[diag.diagonalDown, dx1, dy1, dx2, dy2], [diag.diagonalUp, dx1, dy2, dx2, dy1]] as const) {
       if (!border || !border.style) continue;
-      const weight = border.style === 6 ? 1 : borderWeight(border) >= 30 ? 3 : borderWeight(border) >= 20 ? 2 : 1;
+      let weight = 1;
+      if (border.style !== 6) {
+        if (borderWeight(border) >= 30) weight = 3;
+        else if (borderWeight(border) >= 20) weight = 2;
+      }
       ctx.save();
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
       ctx.strokeStyle = resolveColor(String(border.color ?? 'black')); ctx.lineWidth = weight * dz;

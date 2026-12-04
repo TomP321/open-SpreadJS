@@ -176,7 +176,7 @@ export class WorkbookRenderer {
    * part follows the culture ("cell C2 has value 1,5, "). Navigation and commit both re-announce.
    * In addition (this task's spec) the same text is mirrored into an `aria-live=polite` region,
    * because aria-label mutations on the editor element are not reliably announced by NVDA/Narrator. */
-  a11yEnabled(): boolean { return !!(this.workbook.options as Record<string, unknown> | undefined)?.enableAccessibility; }
+  a11yEnabled(): boolean { return !!this.workbook.options?.enableAccessibility; }
   a11yLabel(sheet: Worksheet): string {
     return a11yLabel(this, sheet);
   }
@@ -217,7 +217,7 @@ export class WorkbookRenderer {
     this.layoutDirty ||= layout;
     // The Focus Cell bands follow the active cell, so incremental row repaints must not skip them.
     if (layout) { this.used = undefined; this.fullDirty = true; this.styleCache.clear(); }
-    else if (!this.dirtyCells.length || (this.workbook.options.focusCell as { enabled?: boolean } | undefined)?.enabled) this.fullDirty = true;
+    else if (!this.dirtyCells.length || this.workbook.options.focusCell?.enabled) this.fullDirty = true;
     if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.paint(); this.interaction?.commentUi.sync(); });
   }
   dpr = 1;
@@ -436,6 +436,7 @@ export class WorkbookRenderer {
   }
   drawFreezeLines(ctx: CanvasRenderingContext2D): void {
     const s = this.sheet!; ctx.fillStyle = resolveColor(s.options.frozenlineColor);
+    // Keep the axis entries as heterogeneous tuples for destructuring.
     for (const [slots, count, trailing, isRow] of [[this.rows, s.frozenRowCount(), s.frozenTrailingRowCount(), true], [this.cols, s.frozenColumnCount(), s.frozenTrailingColumnCount(), false]] as const) {
       const axis = isRow ? s._rowLayout() : s._columnLayout();
       for (const boundary of [count ? slots.find(slot => slot.index >= count)?.min : undefined, trailing ? slots.find(slot => slot.index >= axis.count - trailing)?.min : undefined])
@@ -509,7 +510,11 @@ export class WorkbookRenderer {
     const row = y < this.headerHeight ? -1 : this.rows.find(r => y >= Math.max(r.min, r.position) && y < Math.min(r.max, r.position + r.size))?.index;
     const col = x < this.headerWidth ? -1 : this.cols.find(c => x >= Math.max(c.min, c.position) && x < Math.min(c.max, c.position + c.size))?.index;
     if (row === undefined || col === undefined) return null;
-    return { row, col, sheetArea: row < 0 && col < 0 ? 0 : row < 0 ? 1 : col < 0 ? 2 : 3 };
+    let sheetArea = 3;
+    if (row < 0 && col < 0) sheetArea = 0;
+    else if (row < 0) sheetArea = 1;
+    else if (col < 0) sheetArea = 2;
+    return { row, col, sheetArea };
   }
   destroy(): void {
     this.destroyed = true; cancelAnimationFrame(this.frame); this.observer?.disconnect(); this.abort.abort(); this.interaction.destroy(); this.root.remove();

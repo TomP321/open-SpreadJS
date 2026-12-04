@@ -2,6 +2,7 @@ import type { AxisLayout } from '../structures.ts';
 import type { WorkbookRenderer } from '../rendering.ts';
 
 export function updateScrollbars(renderer: WorkbookRenderer): void {
+    // Preserve the scrollbar/boolean tuple positions for destructuring.
     for (const [bar, vertical] of [[renderer.vertical, true], [renderer.horizontal, false]] as const) {
       const length = Math.max(0, (vertical ? renderer.viewHeight : renderer.hscrollExtent) - 30);
       // TASK 90 C round 2: the scroll pane's visible extent EXCLUDES the frozen blocks. The trial
@@ -47,6 +48,8 @@ export function maxScroll(renderer: WorkbookRenderer, vertical: boolean): number
 }
 
 export function scrollTotal(renderer: WorkbookRenderer, axis: AxisLayout, vertical: boolean): number {
-    const count = renderer.workbook.options.scrollbarShowMax ? axis.count : Math.min(axis.count, ((renderer.used ??= renderer.sheet!._usedRange())[vertical ? 'row' : 'col']) + 1);
+    let count: number;
+    if (renderer.workbook.options.scrollbarShowMax) count = axis.count;
+    else count = Math.min(axis.count, ((renderer.used ??= renderer.sheet!._usedRange())[vertical ? 'row' : 'col']) + 1);
     return axis.prefixSum(count);
 }

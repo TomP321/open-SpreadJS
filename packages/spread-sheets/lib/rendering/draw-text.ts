@@ -12,7 +12,11 @@ export function drawText(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
     const text = renderer.text(row, col, value, style);
     if (!text) return;
     const z = renderer.zoom; ctx.font = renderer.font(style); ctx.fillStyle = resolveColor(String(style.foreColor ?? 'black'));
-    const align = style.hAlign === 3 || style.hAlign === undefined ? typeof value === 'number' || value instanceof Date ? 2 : typeof value === 'boolean' ? 1 : 0 : Number(style.hAlign);
+    let align: number;
+    if (style.hAlign === 3 || style.hAlign === undefined) {
+      if (typeof value === 'number' || value instanceof Date) align = 2;
+      else align = typeof value === 'boolean' ? 1 : 0;
+    } else align = Number(style.hAlign);
     const indent = Number(style.textIndent ?? 0) * 8 * z;
     const tableSheet = '_isTableSheet' in renderer.sheet!;
     // The trial Gantt grid right-aligns numbers with a wider (8px) right inset than the plain
@@ -70,8 +74,12 @@ export function drawText(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
       : undefined;
     const hashes = (value instanceof Date || typeof value === 'number') && !style.wordWrap && !style.shrinkToFit
       && measured > width && width >= 8 && fitted === null;
-    const shown = hashes ? '#'.repeat(Math.max(1, Math.floor(width / ctx.measureText('#').width))) : (generalNumber && fitted ? fitted : text);
-    const shownMeasured = hashes ? ctx.measureText(shown).width : generalNumber && fitted && fitted !== text ? ctx.measureText(fitted).width : measured;
+    let shown: string;
+    if (hashes) shown = '#'.repeat(Math.max(1, Math.floor(width / ctx.measureText('#').width)));
+    else shown = generalNumber && fitted ? fitted : text;
+    let shownMeasured = measured;
+    if (hashes) shownMeasured = ctx.measureText(shown).width;
+    else if (generalNumber && fitted && fitted !== text) shownMeasured = ctx.measureText(fitted).width;
     if (generalNumber) recordGeneralFit(`${renderer.sheet!.name()}:${row},${col}`, shown); // TASK 91 test hook (no-op unless enabled)
     const alignMode = hashes ? 0 : align;
     // TASK 123 (Windows laptops dpr 1.25/1.5, same at dpr 1/1.5 — `.probe/t123` maxline
@@ -87,13 +95,22 @@ export function drawText(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
     const ganttSheetForNudge = renderer.sheet ? paintHooks(renderer.sheet) : undefined;
     const ganttRowNudge = ganttSheetForNudge?._ganttTextNudge ? ganttSheetForNudge._ganttTextNudge.call(renderer.sheet, row) : 0;
     const middleNudge = (renderer.sheet && paintHooks(renderer.sheet)._isGanttSheet && style.vAlign === 1) ? 1 + ganttRowNudge : 0;
-    const y = style.vAlign === 2 ? rect.y + rect.height - blockHeight - 3
-      : style.vAlign === 1 ? rect.y + (rect.height - blockHeight - 3) / 2 + middleNudge : rect.y;
+    let y: number;
+    if (style.vAlign === 2) y = rect.y + rect.height - blockHeight - 3;
+    else if (style.vAlign === 1) y = rect.y + (rect.height - blockHeight - 3) / 2 + middleNudge;
+    else y = rect.y;
     ctx.textBaseline = 'alphabetic';
     const drawAlign = alignMode === 4 ? 1 : alignMode; // `centerContinuous` centers in the cell (trial, task 56 `t56-alignment` rows 9-11)
-    ctx.textAlign = drawAlign === 2 ? 'right' : drawAlign === 1 ? 'center' : 'left';
-    const x = drawAlign === 2 ? rect.x + rect.width - (ganttSheet ? 8 * z : tableSheet ? pad : 3) - indent
-      : drawAlign === 1 ? rect.x + (rect.width - 1) / 2 : rect.x + pad + indent;
+    if (drawAlign === 2) ctx.textAlign = 'right';
+    else ctx.textAlign = drawAlign === 1 ? 'center' : 'left';
+    let x: number;
+    if (drawAlign === 2) {
+      let rightInset = 3;
+      if (ganttSheet) rightInset = 8 * z;
+      else if (tableSheet) rightInset = pad;
+      x = rect.x + rect.width - rightInset - indent;
+    } else if (drawAlign === 1) x = rect.x + (rect.width - 1) / 2;
+    else x = rect.x + pad + indent;
     if (alignMode === 5) {
       drawDistributedText(ctx, rect, lines, pad, indent, y, baseline, lineHeight);
     } else for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], x, y + baseline + i * lineHeight);

@@ -30,7 +30,10 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       ctx.fillStyle = edge; ctx.fillRect(0, 0.5, width, 0.5);
     }
     ctx.font = 'bold 10pt "Segoe UI"';
-    const overflow = renderer.workbook.sheets.reduce((sum, sheet) => sum + Math.ceil(ctx.measureText(sheet.name()).width + 26), 0) > width - (options.tabNavigationVisible ? top ? 99 : 114 : 0) - (top ? 55 : 81);
+    const totalTabWidth = renderer.workbook.sheets.reduce((sum, sheet) => sum + Math.ceil(ctx.measureText(sheet.name()).width + 26), 0);
+    let navigationWidth = 0;
+    if (options.tabNavigationVisible) navigationWidth = top ? 99 : 114;
+    const overflow = totalTabWidth > width - navigationWidth - (top ? 55 : 81);
     const list = options.tabNavigationVisible && (options.allSheetsListVisible === 1 || (options.allSheetsListVisible === 2 && overflow));
     if (list) { ctx.fillStyle = '#217346'; for (let y = 9; y <= 19; y += 5) ctx.fillRect(71 + dx, y, 15, 2); renderer.tabHits.push({ x: 70 + dx, width: 16, index: -4 }); }
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
@@ -43,9 +46,13 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       indexes.push(i); widths.push(sheetTabLabelWidth(sheet.name()));
     }
     const clipX = width - (top ? 55 : 84);
-    const { slots, end } = horizontalTabSlots((options.tabNavigationVisible ? list ? 114 : 99 : 0) + dx, widths, clipX);
+    let tabStart = 0;
+    if (options.tabNavigationVisible) tabStart = list ? 114 : 99;
+    const { slots, end } = horizontalTabSlots(tabStart + dx, widths, clipX);
     renderer.tabSlotRects = [];
-    for (let i = 0, x = (options.tabNavigationVisible ? list ? 114 : 99 : 0) + dx; i < indexes.length; i++) { renderer.tabSlotRects.push({ index: indexes[i], x, width: widths[i] + 1 }); x += widths[i] + 1; }
+    tabStart = 0;
+    if (options.tabNavigationVisible) tabStart = list ? 114 : 99;
+    for (let i = 0, x = tabStart + dx; i < indexes.length; i++) { renderer.tabSlotRects.push({ index: indexes[i], x, width: widths[i] + 1 }); x += widths[i] + 1; }
     const fits = slots.length === widths.length && end <= clipX;
     renderer.tabStripOverflow = !fits;
     ctx.save();
@@ -68,7 +75,8 @@ export function drawHorizontalTabs(renderer: WorkbookRenderer, ctx: CanvasRender
       }
       if (!selected && sheet.options.sheetTabColor) { ctx.fillStyle = resolveColor(sheet.options.sheetTabColor); ctx.fillRect(bx + 1, 3, w - 4, 22); }
       if (selected) { ctx.fillStyle = '#217346'; ctx.fillRect(bx - 1, accentY, w + 2, 2); }
-      ctx.fillStyle = selected ? '#217346' : sheet.options.sheetTabColor ? 'white' : '#444';
+      if (selected) ctx.fillStyle = '#217346';
+      else ctx.fillStyle = sheet.options.sheetTabColor ? 'white' : '#444';
       ctx.font = `${selected || hovered ? 'bold ' : ''}10pt "Segoe UI"`; ctx.textAlign = 'left';
       ctx.fillText(sheet.name(), bx + 12, top ? 15 : 13);
       // TASK 110: a tab that overflows the clip is only hit-testable up to the clip edge (the trial

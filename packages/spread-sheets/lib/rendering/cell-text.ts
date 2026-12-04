@@ -18,7 +18,8 @@ export function text(renderer: WorkbookRenderer, row: number, col: number, value
     if (!pattern && !(value instanceof Date) && typeof value !== 'object') {
       // TASK 91 (2b): a plain number without a formatter paints the `General` text, which
       // follows the current culture's decimal separator (`396,5` under it-it).
-      return typeof value === 'boolean' ? String(value).toUpperCase() : typeof value === 'number' ? generalNumberText(value) : String(value);
+      if (typeof value === 'boolean') return String(value).toUpperCase();
+      return typeof value === 'number' ? generalNumberText(value) : String(value);
     }
     if (typeof pattern === 'string') {
       let formatter = renderer.formatters.get(pattern);

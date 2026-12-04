@@ -57,6 +57,7 @@ export function paint(renderer: WorkbookRenderer, ): void {
     // cell that CSS parity probes measured at dpr 1 (at dpr 1 this is exactly the old formula).
     const gridInv = 1 / (renderer.dpr || 1);
     // Focus Cell: tint the active row/column (Excel-like crosshair highlight).
+    // The defaults type does not declare the optional opacity field accepted on live options.
     const focus = renderer.workbook.options.focusCell as { enabled?: boolean; color?: string; opacity?: number } | undefined;
     const focusActive = !!focus?.enabled;
     const focusRow = s.getActiveRowIndex(), focusCol = s.getActiveColumnIndex();

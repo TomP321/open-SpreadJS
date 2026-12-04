@@ -21,11 +21,13 @@ export function drawValidationHighlight(renderer: WorkbookRenderer, ctx: CanvasR
       const position = style.position ?? 4;
       const size = Math.min(16, rect.height - 2, rect.width - 2);
       let x = rect.x + 2, y = rect.y + Math.round((rect.height - size) / 2);
-      if (position === 0) { x = rect.x + 1; y = rect.y + 1; }
-      else if (position === 1) { x = rect.x + rect.width - size - 1; y = rect.y + 1; }
-      else if (position === 2) { x = rect.x + rect.width - size - 1; y = rect.y + rect.height - size - 1; }
-      else if (position === 3) { x = rect.x + 1; y = rect.y + rect.height - size - 1; }
-      else if (position === 5) { x = rect.x + rect.width - size - 2; }
+      switch (position) {
+        case 0: x = rect.x + 1; y = rect.y + 1; break;
+        case 1: x = rect.x + rect.width - size - 1; y = rect.y + 1; break;
+        case 2: x = rect.x + rect.width - size - 1; y = rect.y + rect.height - size - 1; break;
+        case 3: x = rect.x + 1; y = rect.y + rect.height - size - 1; break;
+        case 5: x = rect.x + rect.width - size - 2; break;
+      }
       const image = style.image ? cachedImage(style.image, () => renderer.schedule()) : null;
       if (image && image.complete && image.naturalWidth) {
         ctx.drawImage(image, x, y, size, size);
