@@ -15,7 +15,17 @@
   - Da 4 a 2 chiamate `useLayoutEffect`, zero `useEffect`: restano soltanto i due update commit-phase prima del paint (eccezioni B6 nel codice e in `wrappers-exceptions.md`). Una ref dipendente dalle prop ricreerebbe il controllo, mutazioni durante render concorrenti potrebbero applicare prop abbandonate e `useSyncExternalStore` non rappresenta una sottoscrizione a una sorgente esterna in questo caso. In React 18 StrictMode il replay degli effect non ricrea più il controllo; React 19 ripete le callback ref con cleanup. Changelog di traccia aggiornato, nessun test modificato.
   - Gate seriali tutti exit 0: `npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4` per `@opensheets/spread-sheets-react` (3 file/12 test → 3/12) e `@opensheets/spread-sheets-designer-react` (2 file/3 test → 2/3). `npm run typecheck -w @opensheets/compat` e `npm test -w @opensheets/compat -- --maxWorkers=4` (4 file/255 test → 4/255) verdi; `npm run lint` verde.
   - File maggiori (`wc -l`): `spread-sheets-react/lib/props.ts` 166 (generato, esente), `spread-sheets-react/lib/WorkbookController.tsx` 145 (da dividere in STD-07), `spread-sheets-designer-react/lib/Designer.tsx` 59, `spread-sheets-react/lib/components/SpreadSheets.tsx` 41. Prossimo item STD-07, inventario da aggiornare in apertura della tranche successiva.
-- [ ] STD-07 — separazione file di codice
+- [x] STD-07 — separazione file di codice
+  - [x] Tranche 1 (2026-12-04): estratte applicazione delle prop worksheet/column e funzioni condivise da `WorkbookController.tsx`: `utils/applyWorksheet.ts` (42 righe), `utils/applyColumn.ts` (22), `utils/markerChildren.ts` (13), `utils/runtime.ts` (8). Il gruppo residuo dei wrapper è più piccolo dell'indicazione 1.500–4.000 righe. Conservati ordine delle operazioni, WeakMap dei default per controller, lifecycle, barrel e prop. Nessun test toccato né cambio percepibile dal consumer (nessuna voce changelog).
+  - Inventario STD-07 finale (`git ls-files` dei due pacchetti, `wc -l`, inclusi script e test):
+    | File (relativo a `packages/`) | Righe | Stato |
+    | --- | ---: | --- |
+    | `spread-sheets-react/lib/props.ts` | 166 | eccezione motivata: tipi generati dal contratto, risposta supervisore 08:25 |
+    | `spread-sheets-react/lib/WorkbookController.tsx` | 145 → 76 | diviso: estrazione worksheet/column e helper |
+    | `spread-sheets-react/test/lifecycle.test.tsx` | 118 | eccezione motivata: suite di test, B7 consente solo cambi di percorso import; nessuna divisione di test |
+    Nessun altro file di codice dei due pacchetti supera 100 righe. File maggiori rimanenti: `props.ts` 166 (generato), `test/lifecycle.test.tsx` 118 (test intatto), `WorkbookController.tsx` 76, `test/strict-mode.test.tsx` 74, `Designer.tsx` 59. Nessun `da fare` residuo nell'inventario.
+  - Gate seriali tutti exit 0: `npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4` per `@opensheets/spread-sheets-react` (3 file/12 test → 3/12) e `@opensheets/spread-sheets-designer-react` (2 file/3 test → 2/3). `npm run typecheck -w @opensheets/compat`, `npm test -w @opensheets/compat -- --maxWorkers=4` (4 file/255 test → 4/255), `npm run lint` verdi. Benchmark/rendering B7: `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` exit 0 (4 file/39 test passati). Nessuna modifica al core.
+  - STD-07 concluso; prossimo item STD-09 in una nuova sessione.
 - [ ] STD-09 — stile TypeScript e naming
 
 ## Richieste al supervisore
