@@ -5,9 +5,7 @@
 import React from "react";
 import { useDesigner } from "../store.ts";
 import type {
-  CommandState,
   IButtonGroup,
-  ICommand,
   ICommandGroup,
   IRibbonPanel,
 } from "../types.ts";
@@ -33,8 +31,10 @@ import { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.t
 import { ComboBoxControl } from "./combo-controls/ComboBoxControl.tsx";
 import { SpinnerControl } from "./combo-controls/SpinnerControl.tsx";
 import { FontSizeControl } from "./combo-controls/FontSizeControl.tsx";
+import { ColorPickerControl } from "./color-controls/ColorPickerControl.tsx";
 import { TemplateRowControl } from "./combo-controls/TemplateRowControl.tsx";
 
+export { ColorPickerControl } from "./color-controls/ColorPickerControl.tsx";
 export { ComboBoxControl } from "./combo-controls/ComboBoxControl.tsx";
 export { SpinnerControl } from "./combo-controls/SpinnerControl.tsx";
 export { FontSizeControl } from "./combo-controls/FontSizeControl.tsx";
@@ -618,79 +618,6 @@ export function ThemeSubControl({
         ) || (name === "ThemeColors" ? "Colors" : "Fonts")}
       </div>
       <div className="gc-designer-ribbon-list-triangle" />
-    </div>
-  );
-}
-
-export function ColorPickerControl({
-  name,
-  command,
-  state,
-  title,
-  disabled,
-}: {
-  name: string;
-  command: ICommand;
-  state: CommandState;
-  title: string;
-  disabled: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  const color = String(
-    state.color ?? (name === "backColor" ? "transparent" : "#000000"),
-  );
-  // The Sparkline tab's Style rows are 24px-high icon+label rows with a swatch
-  // (trial measure9-official.json: "Sparkline Color" 120×24, "Marker Color" 107×24);
-  // the Home-tab pickers keep their label-less icon+swatch form.
-  const labeled = command.maxWidth !== undefined;
-  const label = command.text ? resource(d, command.text) : "";
-  return (
-    <div
-      className={`gc-designer-combo-container gc-designer-ribbon-colorPicker gc-designer-ribbon-button${labeled ? " gc-designer-ribbon-colorPicker-labeled" : ""}${disabled ? " gc-designer-ribbon-button-disable" : ""}`}
-      data-command={`ribbon.${name}`}
-      title={title}
-      /* TASK 130 (official AX): the trial color picker container is the named combobox (ti=-1). */
-      role="combobox"
-      aria-label={title}
-      aria-expanded={d.openMenu?.command === name}
-      tabIndex={-1}
-      style={
-        command.maxWidth
-          ? {
-              width: command.maxWidth,
-              minWidth: command.maxWidth,
-              maxWidth: command.maxWidth,
-              flex: "0 0 auto",
-            }
-          : undefined
-      }
-    >
-      <div
-        className="gc-designer-color-picker-button"
-        role="button"
-        aria-label={title}
-        onClick={(event) => {
-          if (disabled) return;
-          // Zero-width anchor: the menu host re-measures the control it belongs to (see RibbonMenu).
-          openRibbonMenu(
-            d,
-            name,
-            new DOMRect(0, 0, 0, 0),
-            event.currentTarget as HTMLElement,
-          );
-        }}
-      >
-        <div className={`gc-designer-ribbon-icon ${command.iconClass ?? ""}`}>
-          <DesignerIcon className={command.iconClass} />
-        </div>
-        {labeled && label ? (
-          <div className="gc-designer-ribbon-text">{label}</div>
-        ) : null}
-      </div>
-      <div
-        className="gc-designer-color-preview gc-designer-color-preview-toolbar"
-        style={{ background: color === "transparent" ? "transparent" : color }}
-      />
     </div>
   );
 }

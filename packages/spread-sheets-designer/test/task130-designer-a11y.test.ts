@@ -94,7 +94,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
     const size = host.querySelector<HTMLElement>('[data-command="ribbon.fontSize"]')!;
     expect(size.getAttribute('role')).toBe('combobox');
     expect(size.tabIndex).toBe(-1);
-    const color = host.querySelector<HTMLElement>('.gc-designer-ribbon-colorPicker')!;
+    const color = host.querySelector<HTMLElement>('[role="combobox"][aria-label="Background Color"]')!;
     expect(color.getAttribute('role')).toBe('combobox');
     expect(color.getAttribute('aria-label')).toBe('Background Color');
     expect(color.getAttribute('aria-expanded')).toBe('false');

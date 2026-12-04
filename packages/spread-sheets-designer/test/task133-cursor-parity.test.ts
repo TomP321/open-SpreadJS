@@ -19,7 +19,6 @@ describe('TASK 133 designer cursor parity', () => {
       '.gc-designer-ribbon-list',
       '.gc-designer-ribbon-list-triangle',
       '.gc-designer-ribbon-check-box',
-      '.gc-designer-combo-container.gc-designer-ribbon-colorPicker',
       '.gc-designer-ribbon-group-indicator',
       '.gc-designer-ribbon-tab-collapsed-button',
       '.gc-designer-fontsize-arrow',

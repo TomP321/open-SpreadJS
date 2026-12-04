@@ -116,9 +116,20 @@ Migrare l'intera famiglia combo (font, formato numero, fit pages, sparkline weig
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4465, ribbon/menus.tsx 3342, ribbon/controls.tsx 968, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: color picker e palette colore, oppure split/dropdown con i menu relativi; restano anche trigger tema, shell e gallery.
 
+### Tranche 11 — ribbon: color picker e palette colore [x] (2026-12-04)
+
+Migrare tutti i color picker del ribbon (inclusi quelli contestuali e i popup annidati) a Button, Tooltip, Flex, Typography e swatch interattivi Ant Design. Conservare combobox nominata, owner/toggle/dismiss, disablement, preview, 60 tinte tematiche con payload simbolici, 10 colori standard, No Color (eccetto focusCellColor), More Colors e callback del template tabColorDialog. La griglia tematica non può essere sostituita dal ColorPicker generico senza perdere i nomi dei colori e il contratto del template: comporla con Button Ant Design. Conservare le regole CSS utilizzate dai dialoghi e gli altri trigger/menu per tranche successive. Baseline 139 file / 1164 test; tre CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo verifica. Nessun cambio API/config.
+
+**Esito:** tutti i trigger colorPicker e le palette (anche annidate) migrati a Button, Tooltip, Flex, Typography e Divider Ant Design. Conservati preview, 60 opzioni tematiche con nome/tinta simbolici e 10 colori standard, payload null/RGB, eccezione No Color, template tabColorDialog e relativo callback; owner, toggle, dismiss, Escape e tab order invariati. Estratti quattro moduli interni da 23–59 righe; controls.tsx da 968 a 895, menus.tsx da 3342 a 3197, CSS esclusivo ridotto di 44 righe. Preservate le regole condivise con i dialoghi. Nessun cambio API/config.
+
+- Verifiche mirate: 2 file / 11 test, poi 5/5 dopo l'aggiunta della prova di menu annidato. Adeguati solo i due pin CSS/DOM B5 (ledger). Suite completa 140 file / 1169 test passati (prima 139 / 1164, +5).
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` inizialmente 2 (commandName richiesto da ICommand nel nuovo fixture), retry 0 dopo il solo adeguamento del fixture; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (139,63 s); `npm run lint` inizialmente 1 per due import di soli tipi non più utilizzati in controls.tsx, rimossi senza effetti sul runtime, retry 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4421, ribbon/menus.tsx 3197, ribbon/controls.tsx 895, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, ribbon/chart-design-galleries.tsx 245, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: trigger tema e gallery tema oppure split/dropdown e menu relativi. Restano anche shell e gallery.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner e preset completati; restano color picker/palette, trigger tema, split/dropdown, shell, altri menu e gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset e color picker/palette completati; restano trigger tema, split/dropdown, shell, altri menu e gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

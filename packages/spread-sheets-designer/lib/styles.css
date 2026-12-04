@@ -147,15 +147,6 @@
 
 
 
-/* Color picker ----------------------------------------------------------- */
-.gc-designer-combo-container.gc-designer-ribbon-colorPicker {
-  width: 26px; height: 24px; padding: 2px 3px 0; display: flex; align-items: center; justify-content: center;
-  position: relative; border-radius: 4px; cursor: default; flex: 0 0 auto;
-}
-.gc-designer-color-picker-button { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
-.gc-designer-color-preview { height: 5px; width: 17px; position: absolute; left: 4px; bottom: 4px; border: 1px solid #fff; }
-.gc-designer-color-preview-toolbar { left: 4px; bottom: 4px; }
-
 /* Lists / split buttons -------------------------------------------------- */
 .gc-designer-ribbon-list {
   display: flex; flex-direction: row; align-items: center; margin: 1px; border: 1px solid transparent;
@@ -260,11 +251,7 @@
 .sd-paper-name { font-size: 13px; color: #333; line-height: 16px; }
 .sd-paper-size { font-size: 12px; color: #999; line-height: 15px; }
 .gc-designer-submenu { position: absolute; left: calc(100% + 1px); top: -4px; z-index: 10001; }
-.gc-designer-color-menu { width: 244px; padding: 4px; }
 .gc-designer-color-menu-title { font-size: 12px; font-weight: 600; padding: 4px 2px; }
-.gc-designer-color-grid { display: grid; grid-template-columns: repeat(10, 20px); gap: 2px; padding: 0 2px 6px; }
-.gc-designer-color-cell { width: 20px; height: 20px; border: 1px solid #e1e1e1; cursor: default; }
-.gc-designer-color-menu-footer { padding: 6px 4px; border-top: 1px solid var(--sjs-color-stroke); }
 
 /* Galleries -------------------------------------------------------------- */
 .gc-designer-gallery { width: 510px; overflow-y: auto; padding: 0; }
@@ -2550,11 +2537,6 @@
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-checkbox { margin-left: 8px; }
 
 /* TASK 74 */
-/* Sparkline ▸ Style: the colour rows are 24px icon+label+swatch rows (trial geometry). */
-.gc-designer-ribbon-colorPicker-labeled { height: 24px; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-ribbon-text { white-space: nowrap; overflow: hidden; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-color-preview { width: 13px; height: 13px; flex: 0 0 auto; align-self: center; }
 /* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
    quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
 .gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
@@ -2609,11 +2591,6 @@
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
 .gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
-/* Sparkline ▸ Style: the colour rows are 24px icon+label+swatch rows (trial geometry). */
-.gc-designer-ribbon-colorPicker-labeled { height: 24px; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-ribbon-text { white-space: nowrap; overflow: hidden; }
-.gc-designer-ribbon-colorPicker-labeled .gc-designer-color-preview { width: 13px; height: 13px; flex: 0 0 auto; align-self: center; }
 /* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
    quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
 .gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
@@ -2726,8 +2703,6 @@
 .gc-designer-container[data-theme="dark"] .gc-designer-group-dropdown-title { color: var(--sjs-color-foreground); }
 
 /* Color-picker and gallery labels ------------------------------------------ */
-.gc-designer-container[data-theme="dark"] .gc-designer-color-cell { border-color: var(--sjs-color-stroke); }
-.gc-designer-container[data-theme="dark"] .gc-designer-color-preview { border-color: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .sd-margins-name, .gc-designer-container[data-theme="dark"] .sd-margins-grid,
 .gc-designer-container[data-theme="dark"] .sd-paper-name { color: var(--sjs-color-foreground); }
 
@@ -2948,21 +2923,6 @@
 .gc-font-preview-group { border: 0; }
 .gc-font-preview-group::before { content: ''; position: absolute; left: 2px; top: 0; width: 346px; height: 96px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
 .gc-font-preview-group legend { margin-left: 8px; background: #fff; }
-
-/* TASK 107 -------------------------------------------------------------------
- * Ribbon colour galleries (Home ▸ Font ▸ Background Colour / Font Colour, and the
- * colour submenus of the Styles galleries): the trial's popup is 230x266 with a 220
- * wide content box, 18x18 swatches laid out ten per row on a 22px pitch, a 20px group
- * name above each group and two 24px footer rows ("No Color", "More Colors...").
- * Our gallery used 244px-wide menus with 20px swatches (popup 254x207) — the grid and
- * the group split were different from what the user sees side by side.
- */
-.gc-designer-color-menu.gc-designer-color-picker { width: 220px; padding: 0; }
-.gc-designer-color-picker .gc-designer-color-menu-title { height: 20px; line-height: 20px; padding: 0 2px; }
-.gc-designer-color-picker .gc-designer-color-grid { grid-template-columns: repeat(10, 18px); column-gap: 4px; row-gap: 4px; padding: 5px 2px 2px; }
-.gc-designer-color-picker .gc-designer-color-cell { width: 18px; height: 18px; }
-.gc-designer-color-picker .gc-designer-color-picker-group + .gc-designer-color-picker-group { margin-top: 6px; }
-.gc-designer-color-menu-footer-row { display: flex; flex-direction: column; }
 
 /* Insert / Delete cells (Home > Cells > Insert|Delete > ...Cells..., context menu): the official frames the four options in a
  * 1px light-grey group box 196px wide, 15px from the dialog edge, one option per 24px line (ours is 140px tall so it fits
@@ -3230,9 +3190,6 @@
 .gc-designer-ribbon-list.gc-designer-ribbon-list-large.gc-designer-ribbon-list-split,
 .gc-designer-ribbon-list.gc-designer-ribbon-list-horizontal,
 .gc-designer-ribbon-check-box,
-.gc-designer-combo-container.gc-designer-ribbon-colorPicker,
-.gc-designer-ribbon-colorPicker-icon,
-.gc-designer-color-picker-button,
 .gc-designer-ribbon-group-indicator,
 .gc-designer-ribbon-group-indicator-icon,
 .gc-designer-ribbon-tab-collapsed-button,
@@ -3249,7 +3206,6 @@
 /* the disabled variants and the undo/redo cluster fall back to the arrow (as measured on the trial) */
 .gc-designer-ribbon-button.gc-designer-ribbon-button-disable,
 .gc-designer-ribbon-list.gc-designer-ribbon-button-disable,
-.gc-designer-combo-container.gc-designer-ribbon-colorPicker.gc-designer-ribbon-button-disable,
 .gc-accessbar-undo,
 .gc-accessbar-redo {
   cursor: default;
