@@ -18,7 +18,7 @@ import { Designer } from '../lib/main.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { RemoveDuplicatesBody, SortDialogBody } from '../lib/dialogs/DataDialogs.tsx';
-import { SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
+import { GoToSpecialBody, SpecialRadio } from '../lib/dialogs/GoToDialogs.tsx';
 import { CustomRadio } from '../lib/dialogs/custom-widgets.tsx';
 import { FindOptions, FindOptionsToggle } from '../lib/dialogs/FindDialog.tsx';
 
@@ -440,13 +440,19 @@ describe('TASK 148 round 3: widgets are the trial\'s DOM (native radios, role bo
     // the trial-measured computed styles of the input itself (border 0, transparent, cursor default)
     expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('width: 16px; height: 14px');
     expect(ruleFor('.gc-custom-radio input.gc-radio-button')).toContain('background: transparent');
-    expect(ruleFor('.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-goto-radio, .gc-designer-dialog input.gc-radio-button')).toContain('cursor: default');
+    expect(ruleFor('.gc-designer-dialog [role=radio], .gc-custom-radio, .gc-designer-dialog input.gc-radio-button')).toContain('cursor: default');
   });
-  it('Go To Special radios delegate to the same native input (trial input:radio keys)', () => {
-    const html = renderToStaticMarkup(React.createElement(SpecialRadio, { label: 'Notes', checked: true, onClick: () => undefined }));
-    expect(html).toContain('<input type="radio" class="gc-radio-button" aria-label="Notes"');
-    expect(html).toContain('gc-goto-radio');
-    expect(html).not.toContain('role="radio"');
+  it('Go To Special radios keep the native radio role, accessible name and Tab stop', () => {
+    const onClick = vi.fn();
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(SpecialRadio, { label: 'Notes', checked: false, onClick })));
+    const radio = host.querySelector<HTMLInputElement>('input[type="radio"][aria-label="Notes"]')!;
+    expect(radio).not.toBeNull();
+    expect(radio.tabIndex).toBe(0);
+    expect(radio.checked).toBe(false);
+    act(() => radio.click());
+    expect(onClick).toHaveBeenCalledExactlyOnceWith();
   });
   it('a disabled check box computes cursor default, an enabled one auto (trial dataValidation vs the rest)', () => {
     expect(ruleFor('.gc-designer-dialog [role=checkbox]')).toContain('cursor: auto');
@@ -585,12 +591,20 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(d.dialog!.name).toBe('columnWidthDialogTemplate');
   });
 
-  it('Go To Special pitches (CSS pin, battery-measured trial y-values): levels rows 18.75/14.85 with margins 4.2/0, filters bottom 3.9', () => {
+  it('Go To Special level groups keep their named choices and existing layout margins', () => {
     expect(ruleFor('.gc-goto-levels')).toContain('margin-top: 4.2px');
     expect(ruleFor('.gc-goto-levels')).toContain('margin-bottom: 0');
-    expect(one).toMatch(/\.gc-goto-levels \.gc-goto-radio:first-child \{ height: 18\.75px; \}/);
+    const root = createRoot(host);
+    roots.push(root);
+    act(() => root.render(React.createElement(GoToSpecialBody, {
+      designer: Object.create(Designer.prototype), data: { option: 'dependents' }, update: vi.fn(),
+    })));
+    const groups = Array.from(host.querySelectorAll('[role="radiogroup"]'));
+    const levels = Array.from(groups[3]!.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(levels.map((radio) => radio.getAttribute('aria-label'))).toEqual(['Direct only', 'All levels']);
+    expect(levels.map((radio) => radio.checked)).toEqual([true, false]);
+    expect(levels.every((radio) => !radio.disabled && radio.tabIndex === 0)).toBe(true);
     expect(one).toMatch(/\.gc-goto-filters \{ margin-top: 6px; margin-bottom: 3\.9px; \}/);
-    // the radio row centres the 16px input margin-box at (h-16)/2+1 → pitches 21.0 / 16.8 / 14.9
   });
 
   it('the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes)', () => {

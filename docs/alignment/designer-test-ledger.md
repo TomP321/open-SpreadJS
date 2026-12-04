@@ -187,3 +187,15 @@ Nessun altro test o setup modificato.
 | `test/goto-special-filters.test.ts` — preserves disabled row Tab stops, localized labels, bindings and keyboard/click activation | Nessuna prova DOM dedicata a tutti e quattro i filtri | Nuova prova di ordine/nome, quattro wrapper focalizzabili anche se disabilitati, nessuna callback da disabled, Space/Enter, click input/label e callback singole, valori booleani conservati passando da Constants a Formulas e Blanks | Copertura aggiuntiva del comportamento preesistente. |
 
 Nessun altro test o setup modificato. Prima esecuzione mirata: 62/63, errore del nuovo rimontaggio (due createRoot sullo stesso container); corretto il solo cleanup del nuovo montaggio, retry 63/63. Nessuna asserzione comportamentale indebolita.
+
+## STD-04 — tranche 27 (radio Go To Special)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling) | Pin CSS cursore default inclusivo di .gc-goto-radio | Stesso pin per tutti i widget legacy rimasti, escluso il selettore del radio sostituito; altre asserzioni intatte | B5.2: il cursore del radio Go To Special segue Ant Design. |
+| `test/task148-dialog-frame.test.ts` — Go To Special radios delegate to the same native input (trial input:radio keys) | Markup statico input.gc-radio-button, wrapper gc-goto-radio, assenza di role esplicito | Montaggio DOM, radio nativo con nome Notes, stato e tabIndex=0, click e singola callback senza argomenti | B5.2: classi interne sostituite, ruolo/nome nativi e interazione preservati. |
+| `test/task148-dialog-frame.test.ts` — Go To Special pitches (CSS pin, battery-measured trial y-values): levels rows 18.75/14.85 with margins 4.2/0, filters bottom 3.9 | Pin altezza 18.75px del primo radio subordinato e pin margini | DOM del gruppo Direct only / All levels con nomi, ordine, stato, enabled e Tab stop; pin margini invariati | B5.2: altezza del singolo radio non più contratto. |
+| `test/goto-special-radios.test.ts` — keeps six distinct named groups, their localized options, selection and native Tab stops | Nessuna prova DOM dedicata ai sei gruppi | Nuova prova di nomi, gruppi nativi, ordine, stato, disabled, frecce locali con wrap, focus, Space/Enter e callback | Copertura aggiuntiva. |
+| `test/goto-special-radios.test.ts` — preserves the subordinate level bindings and availability when changing main choices | Nessuna prova DOM dedicata ai livelli subordinati | Nuova prova di click radio e label, frecce/Space, binding dei livelli, disabilitazione e conservazione dei valori | Copertura aggiuntiva. |
+
+Prima esecuzione mirata: 70/71, il nuovo test della callback senza argomenti rilevava l'evento Ant Design. Corretto l'adattatore di produzione (non il test), retry 71/71. Nessun altro test o setup modificato.

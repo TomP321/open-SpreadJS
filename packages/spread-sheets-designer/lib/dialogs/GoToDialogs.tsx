@@ -25,12 +25,10 @@ import { internals, recordView, type Worksheet } from '../core-internals.ts';
 import type { Bounds } from '../data-engine.ts';
 import { currentRegion } from '../data-engine.ts';
 import { definedNames } from '../defined-names.ts';
-import { CustomRadio , CustomRadioGroup } from './custom-widgets.tsx';
 import { T } from './t.ts';
 import { SeriesValueFields } from './SeriesValueFields.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { SeriesTrendCheckbox } from './SeriesTrendCheckbox.tsx';
-import { RowCheckbox } from './RowCheckbox.tsx';
 
 /* ------------------------------------------------------- shared helpers -- */
 
@@ -504,15 +502,8 @@ function cellDiffers(sheet: Worksheet, row: number, col: number, aboveRow: numbe
 
 /* --------------------------------------------------------- dialog UI ----- */
 
-/** One custom radio (trial look: ring + inner dot, our own SVG).
- * TASK 148 (real-event DOM probe on the trial): the Go To Special radios are native
- * `input.gc-radio-button` (16x14, tabIndex 0, cursor default) with the label as a sibling —
- * delegate to the shared CustomRadio so both dialogs get the identical DOM and keyboard model. */
-export function SpecialRadio({ checked, disabled, label, onClick }: {
-  checked: boolean; disabled?: boolean; label: string; onClick: () => void;
-}): React.ReactElement {
-  return <CustomRadio label={label} checked={checked} disabled={disabled} onChange={onClick} className="gc-goto-radio" />;
-}
+export { SpecialRadio } from './SpecialRadio.tsx';
+export { GoToSpecialBody } from './GoToSpecialBody.tsx';
 
 /** Go To: the names list (click fills the reference editor) plus the editor. */
 interface GoToBodyProps {
@@ -540,91 +531,6 @@ export const GoToBody: FC<GoToBodyProps> = ({ data, update }) => {
     </div>
   );
 };
-
-/** Go To Special: the trial's two-column `Select` group. */
-export function GoToSpecialBody({ data, update }: {
-  designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
-  const current = (path: string): string => String(data[path] ?? '');
-  const option = current('option') || 'notes';
-  const isConstants = option === 'constants', isFormulas = option === 'formulas';
-  const filtersOn = isConstants || isFormulas;
-  const radio = (value: string, label: string): React.ReactElement => (
-    <SpecialRadio label={label} checked={option === value} onClick={() => update('option', value)} />
-  );
-  const levelGroup = (owner: string): React.ReactElement => {
-    const disabled = option !== owner;
-    const value = String(data[`${owner}Level`] ?? 'direct');
-    return (
-      <div className={`gc-goto-levels${disabled ? ' disabled' : ''}`}>
-        <CustomRadioGroup className="gc-gs-g4">
-          <SpecialRadio label={T('directOnly', 'Direct only')} checked={value === 'direct'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'direct')} />
-          <SpecialRadio label={T('allLevels', 'All levels')} checked={value === 'all'} disabled={disabled} onClick={() => setTypeFor(data, update, owner, 'all')} />
-        </CustomRadioGroup>
-      </div>
-    );
-  };
-  return (
-    <div className="gc-goto-special">
-      <div className="gc-dialog-groupbox gc-goto-select-group">
-        <legend>{T('select', 'Select')}</legend>
-        <div className="gc-goto-columns">
-          <div className="gc-goto-column">
-            {/* TASK 152 (`radios-official.json` gotoSpecial): the trial's six option sets are six
-              * separately NAMED radio groups (Notes/Constants/Formulas, Blanks..Objects, Row..Dependents,
-              * Direct/All, Last..Data validation, All/Same) — one Tab stop each, which is what the
-              * battery walk input,4xdiv,input,input,input shows. */}
-            <CustomRadioGroup className="gc-gs-g1">
-            {radio('notes', T('notes', 'Notes'))}
-            {radio('constants', T('constants', 'Constants'))}
-            {radio('formulas', T('formulas', 'Formulas'))}
-            </CustomRadioGroup>
-            <div className={`gc-goto-filters${filtersOn ? '' : ' disabled'}`}>
-              <RowCheckbox label={T('numbers', 'Numbers')} checked={data.numbers !== false} disabled={!filtersOn} onChange={(value) => update('numbers', value)} />
-              <RowCheckbox label={T('text', 'Text')} checked={data.text !== false} disabled={!filtersOn} onChange={(value) => update('text', value)} />
-              <RowCheckbox label={T('logicals', 'Logicals')} checked={data.logicals !== false} disabled={!filtersOn} onChange={(value) => update('logicals', value)} />
-              <RowCheckbox label={T('errors', 'Errors')} checked={data.errors !== false} disabled={!filtersOn} onChange={(value) => update('errors', value)} />
-            </div>
-            <CustomRadioGroup className="gc-gs-g2">
-            {radio('blanks', T('blanks', 'Blanks'))}
-            {radio('currentRegion', T('currentRegion', 'Current region'))}
-            {radio('currentArray', T('currentArray', 'Current array'))}
-            {radio('objects', T('objects', 'Objects'))}
-            </CustomRadioGroup>
-          </div>
-          <div className="gc-goto-column">
-            <CustomRadioGroup className="gc-gs-g3">
-            {radio('rowDifferences', T('rowDifferences', 'Row differences'))}
-            {radio('columnDifferences', T('columnDifferences', 'Column differences'))}
-            {radio('precedents', T('precedents', 'Precedents'))}
-            {radio('dependents', T('dependents', 'Dependents'))}
-            </CustomRadioGroup>
-            {/* TASK 148 (battery y values): the trial draws the level pair ONCE, indented AFTER
-             * Dependents (Dependents y=120, Direct only y=141, All levels y=157.8). */}
-            {levelGroup('dependents')}
-            <CustomRadioGroup className="gc-gs-g5">
-            {radio('lastCell', T('lastCell', 'Last cell'))}
-            {radio('visibleCells', T('visibleCells', 'Visible cells only'))}
-            {radio('conditionalFormats', T('conditionalFormats', 'Conditional formats'))}
-            {radio('dataValidation', T('gotoDataValidation', 'Data validation'))}
-            </CustomRadioGroup>
-            <div className={`gc-goto-levels${option === 'conditionalFormats' || option === 'dataValidation' ? '' : ' disabled'}`}>
-              <CustomRadioGroup className="gc-gs-g6">
-                <SpecialRadio label={T('all', 'All')} checked={String(data.formatLevel ?? 'all') === 'all'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'all')} />
-                <SpecialRadio label={T('same', 'Same')} checked={String(data.formatLevel ?? 'all') === 'same'} disabled={option !== 'conditionalFormats' && option !== 'dataValidation'} onClick={() => update('formatLevel', 'same')} />
-              </CustomRadioGroup>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function setTypeFor(data: Record<string, unknown>, update: (path: string | undefined, value: unknown) => void, owner: string, value: string): void {
-  void data;
-  update(`${owner}Level`, value);
-}
 
 /* ------------------------------------------------------------- series ---- */
 

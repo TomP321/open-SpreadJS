@@ -217,3 +217,10 @@
   `logicals` ed `errors` restano booleani, disponibili solo con
   Constants/Formulas; i quattro Tab stop e Space/Enter restano invariati.
   Nessuna migrazione di API, template o comandi.
+
+- **Changed (STD-04):** i 19 radio di Go To Special ora usano Radio
+  Ant Design anziché i widget custom. Restano i sei gruppi nativi distinti,
+  le opzioni localizzate, i Tab stop, le frecce/Space e i binding
+  `option`, `dependentsLevel` e `formatLevel`; i due gruppi subordinati
+  conservano disponibilità e valori. Nessuna migrazione di API, template
+  o comandi.
