@@ -100,6 +100,21 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z, ad esempio serializzazione (`serialization.ts`, `sheet-serialization.ts`, `sheet-shared-formulas.ts`, eventualmente `sheet-state.ts`). Restano 14 file da trattare. Nessuna nuova richiesta al supervisore.
 
+- [x] 7 – serializzazione e stato del foglio: `serialization.ts`, `sheet-serialization.ts`, `sheet-shared-formulas.ts`, `sheet-state.ts` (1.796 righe). Separare codec valori/stili, interning, sezioni SSJSON, formule condivise, stato binding/righe, editor e hit-test. Conservare punti di import, ordine delle operazioni, cache e cicli sparsi interi; nessuna modifica ai test/API. Baseline: tranche 6 (core 6.768 + 1 skip preesistente, Designer 1.106, compat 255).
+
+  - Esito: i quattro moduli originari (498/793/101/404 righe) diventano 10/47/13/19 righe; 46 moduli interni estratti (50 sorgenti toccati), 2.033 righe finali. Separati codec dei valori e alberi condivisi, opzioni/differenze, canonicalizzazione/hash e interning degli stili, record e materializzazione degli stili; sezioni SSJSON (celle, stili di area, assi, range, feature, opzioni e dati extra), conservazione dei null caricati e formule condivise; stato del binding, modifiche alle righe, ordinamento, editor, reset, token e hit-test. Tutti i moduli estratti ≤92 righe; nessuna nuova eccezione.
+  - Evidenza AST rispetto a HEAD iniziale: stessi 12/3/2/24 export e dichiarazioni nei quattro moduli originari, inclusi classe RowIndexList, tipi e firme delle funzioni. I cicli di import/export delle celle sono estratti interi e chiamati per area; mantengono i flussi sparsi, le cache per passaggio/area, il fast path numerico e le identità condivise, senza nuove allocazioni o chiamate per cella nei cicli. Nessuna modifica al barrel pubblico, test, configurazioni o altri pacchetti. Nessuna voce di changelog (nessun cambio visibile al consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: prima esecuzione exit 1 per un import GC inutilizzato in sheet-state.ts; rimosso l'import, ripetuti build e typecheck (exit 0), verifiche mirate e lint (exit 0).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-07 con un gruppo coerente di file P–Z (ad esempio sheet-cells, sheet-common e sheet-layout). Restano 10 file da trattare. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07 (wc -l, perimetro core3)
 
 | File (relativo a lib/) | Righe | Stato |
@@ -121,16 +136,16 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `report/changes.ts` | 100 | diviso |
 | `report/report.ts` | 375 | eccezione motivata |
 | `search.ts` | 28 | diviso |
-| `serialization.ts` | 498 | da fare |
+| `serialization.ts` | 10 | diviso |
 | `sheet-cells.ts` | 1177 | da fare |
 | `sheet-common.ts` | 167 | da fare |
 | `sheet-layout.ts` | 307 | da fare |
 | `sheet-print.ts` | 256 | da fare |
 | `sheet-selection.ts` | 287 | da fare |
-| `sheet-serialization.ts` | 793 | da fare |
-| `sheet-shared-formulas.ts` | 101 | da fare |
+| `sheet-serialization.ts` | 47 | diviso |
+| `sheet-shared-formulas.ts` | 13 | diviso |
 | `sheet-shifts.ts` | 868 | da fare |
-| `sheet-state.ts` | 404 | da fare |
+| `sheet-state.ts` | 19 | diviso |
 | `structures.ts` | 5 | diviso |
 | `structures/axis-layout.ts` | 138 | eccezione motivata |
 | `tablesheet/index.ts` | 519 | eccezione motivata |
