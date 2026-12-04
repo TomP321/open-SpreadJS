@@ -1,4 +1,4 @@
-import { Flex } from 'antd';
+import { Flex, theme } from 'antd';
 import type { FC } from 'react';
 import { DesignerIcon } from '../icons.tsx';
 import { useDesigner } from '../store.ts';
@@ -9,6 +9,7 @@ import { useBackstageText } from './useBackstageText.ts';
 
 export const PrintSettings: FC = () => {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const bs = useBackstageText();
   const sheet = d.getWorkbook().getActiveSheet();
   const pi = printInfoOf(sheet);
@@ -21,7 +22,7 @@ export const PrintSettings: FC = () => {
   return (
     <Flex vertical gap="small">
       <SettingSelect
-        icon={<DesignerIcon className="file-menu-print" size={20} />}
+        icon={<DesignerIcon className="file-menu-print" size={token.fontSizeLG} />}
         text={orientationLabel === 'landscape' ? bs('landscape', 'Landscape Orientation') : bs('portrait', 'Portrait Orientation')}
         value={orientationLabel}
         onChange={(next) => { pi.orientation(next === 'landscape' ? PO.landscape : PO.portrait); d.invalidate(); }}
@@ -31,7 +32,7 @@ export const PrintSettings: FC = () => {
         ]}
       />
       <SettingSelect
-        icon={<DesignerIcon className="file-menu-print" size={20} />}
+        icon={<DesignerIcon className="file-menu-print" size={token.fontSizeLG} />}
         text={(PAPER_ITEMS.find((item) => item.kind === paperKind)?.text ?? 'Letter')}
         sub={PAPER_ITEMS.find((item) => item.kind === paperKind)?.size}
         value={String(paperKind)}
@@ -39,7 +40,7 @@ export const PrintSettings: FC = () => {
         items={PAPER_ITEMS.map((item) => ({ key: String(item.kind), text: item.text, sub: item.size }))}
       />
       <SettingSelect
-        icon={<DesignerIcon className="file-menu-print" size={20} />}
+        icon={<DesignerIcon className="file-menu-print" size={token.fontSizeLG} />}
         text={bs('marginsNormal', 'Normal')}
         sub={bs('marginsNormalHint', 'Top:0.75" Bottom:0.75" Left:0.7" ...')}
         value="normal"
@@ -51,7 +52,7 @@ export const PrintSettings: FC = () => {
         ]}
       />
       <SettingSelect
-        icon={<DesignerIcon className="file-menu-print" size={20} />}
+        icon={<DesignerIcon className="file-menu-print" size={token.fontSizeLG} />}
         text={scaling === 'none' ? bs('noScaling', 'No Scaling') : bs('fitToPage', 'Fit to Page')}
         sub={scaling === 'none' ? bs('noScalingHint', 'Print sheets at their actual size') : bs('fitToPageHint', 'Shrink or enlarge to fit on the specified number of pages')}
         value={scaling}

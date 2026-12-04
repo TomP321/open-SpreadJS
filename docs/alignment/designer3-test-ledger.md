@@ -108,3 +108,7 @@
 ## STD-05, tranche 2
 
 - Nuovo `test/formula-theme.test.ts`: prova montata del passaggio tra due temi consumer, incluso darkAlgorithm; verifica font, superficie, bordo/radius, caret, padding, posizionamento del pannello inferiore, preservazione del testo e dei colori dei riferimenti, stessa istanza DOM e resize con altezza persistita. Nessuna modifica ai test preesistenti, inclusi task147 e formula-bar-text.
+
+## STD-05, tranche 3
+
+- Nuovo `test/backstage-theme.test.ts`: prova montata del cambio live dei token chiari/scuri del consumer, con font (anche variabile CSS ereditata), superfici, separatore, padding e scala delle icone, anteprima Print e pagina corrente mantenute senza rimontaggio, nome del file conservato tornando a Save. Nessun test preesistente modificato, incluse le prove dei flag/IO e dell'orientamento di stampa.

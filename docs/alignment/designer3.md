@@ -270,6 +270,8 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 
 - STD-05: il font globale di `lib/styles.css` (`.gc-designer-container` e regole generiche button/input/select) è di competenza della traccia designer; allinearlo al provider al momento del cablaggio della shell. Il dock sovrascrive localmente la variabile esistente `--designer-font` con il token, senza cambiare il tema degli altri controlli.
 
+- STD-05: il catalogo condiviso `lib/icons.tsx` (traccia designer) conserva colori semantici dei pittogrammi File. Le loro dimensioni sono ora tokenizzate e Back segue il colore del testo. Valutare nel proprio perimetro quali glifi semantici debbano diventare monocromatici da token, senza cambiare preview/dati workbook.
+
 ## STD-05 [~] — tema del consumer
 
 ### Tranche 1 — dock laterale e pannelli [x] (2026-12-04)
@@ -293,3 +295,14 @@ Allineare l'intera famiglia (Name Box, azioni, editor inline e pannello inferior
 - Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (175,42 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili esclusi dal commit e riportati alla baseline. Nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 3017, ribbon/menus.tsx 574, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161.
 - STD-05 resta [~]; prossima sessione: backstage oppure un'altra famiglia di controlli residua.
+
+### Tranche 3 — Backstage e anteprima di stampa [x] (2026-12-04)
+
+Completare l'ereditarietà del tema per tutte le pagine File: tipografia e colore della superficie, icone dei controlli, spaziatura e separazione della navigazione, pulsanti impostazioni di stampa e area di anteprima. Riutilizzare i token Ant Design, preservare le dimensioni strutturali del layout, le icone semantiche dei formati e il bianco della carta (dati/rendering del workbook). Nessuna modifica alle operazioni IO, alle impostazioni di stampa o al ciclo di vita delle pagine. Baseline 169 file / 1338 test; tre CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo i gate. Aggiungere una prova di aggiornamento live del tema con stato preservato.
+
+**Esito:** le pagine File ereditano superficie, colore del testo, font e interlinea del consumer, anche attraverso la regola font legacy dei campi e pulsanti. Separatore e spaziature della navigazione seguono i token; freccia Back nel colore del testo, scala dei pittogrammi File e dei pulsanti Print coerente con quella del ribbon. La spaziatura della preview e il fit verticale seguono il padding del tema (rimosso il padding fisso CSS), la carta resta bianca. Conservati ruoli/nome, selezione pagina, operazioni IO e impostazioni di stampa, inclusi i renderer e le sottoscrizioni preesistenti. Nessun cambio API.
+
+- Test mirati iniziali: 3 file / 24 test passati. Build iniziale 0; typecheck iniziale 2 (6 TS2322: fontSizeHeading3/4 possono essere stringhe, mentre DesignerIcon richiede un numero). Sostituiti con i token numerici controlHeightSM/fontSizeLG già usati dal ribbon, adeguata solo la nuova prova al token effettivamente impiegato. Suite completa 170 file / 1339 test passati (prima 169 / 1338, +1). Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (178,31 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 3017, ribbon/menus.tsx 574, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266, ribbon/named-template-controls/status-previews.tsx 217, ribbon/named-template-controls/interaction-previews.tsx 175, ribbon/style-controls/CellTypeIcon.tsx 174, pivot-panel.tsx 161.
+- STD-05 resta [~]; prossima sessione: ribbon oppure un'altra famiglia di controlli residua (command palette/context menu, insert/pivot UI). Il catalogo pittogrammi comune resta della traccia designer; annotata la richiesta al supervisore.

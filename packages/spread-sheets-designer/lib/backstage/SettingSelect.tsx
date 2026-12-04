@@ -1,4 +1,4 @@
-import { Button, Dropdown, Flex, Typography } from 'antd';
+import { Button, Dropdown, Flex, Typography, theme } from 'antd';
 import type { FC, ReactNode } from 'react';
 import { useDesigner } from '../store.ts';
 
@@ -13,6 +13,7 @@ interface SettingSelectProps {
 
 export const SettingSelect: FC<SettingSelectProps> = ({ icon, text, sub, items, value, onChange }) => {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const selected = items.find((item) => item.key === value);
   const options = items.map((item) => ({
     key: item.key,
@@ -24,7 +25,8 @@ export const SettingSelect: FC<SettingSelectProps> = ({ icon, text, sub, items, 
     <Dropdown trigger={['click']} placement="bottomLeft"
       getPopupContainer={(trigger) => trigger.closest<HTMLElement>('.gc-designer-backstage') ?? d.host}
       menu={{ items: options, selectable: true, selectedKeys: [value], onClick: (event) => onChange(event.key) }}>
-      <Button className="gc-designer-backstage-setting" aria-haspopup="menu" icon={icon}>
+      <Button className="gc-designer-backstage-setting" aria-haspopup="menu" icon={icon}
+        style={{ paddingBlock: token.paddingXS }}>
         <Flex className="gc-designer-backstage-setting-text" vertical align="start">
           <Typography.Text ellipsis>{text}</Typography.Text>
           {(sub ?? selected?.sub) !== undefined && <Typography.Text type="secondary" ellipsis>{sub ?? selected?.sub}</Typography.Text>}

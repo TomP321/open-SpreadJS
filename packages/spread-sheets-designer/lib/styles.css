@@ -1927,7 +1927,7 @@
 .gc-designer-backstage-setting { height: auto; text-align: start; white-space: normal; }
 .gc-designer-backstage-setting-text { min-width: 0; flex: 1; }
 .gc-designer-backstage-preview { flex: 1 1 320px; min-width: 0; min-height: 300px; }
-.gc-designer-backstage-preview-area { flex: 1 1 auto; overflow: auto; display: flex; justify-content: center; padding: 20px; }
+.gc-designer-backstage-preview-area { flex: 1 1 auto; overflow: auto; display: flex; justify-content: center; }
 .gc-designer-backstage-preview-canvas { background: #fff; flex: 0 0 auto; }
 
 /* TASK 108 */

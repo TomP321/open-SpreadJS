@@ -1,4 +1,4 @@
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex, Typography, theme } from 'antd';
 import { useState, type FC } from 'react';
 import { useDesigner } from '../store.ts';
 import { DesignerIcon } from '../icons.tsx';
@@ -14,6 +14,7 @@ import type { BackstagePageProps } from './types.ts';
 
 export const PrintPage: FC<BackstagePageProps> = ({ active }) => {
   const d = useDesigner();
+  const { token } = theme.useToken();
   const bs = useBackstageText();
   const [printScope, setPrintScope] = useState('active');
   const [printFrom, setPrintFrom] = useState('');
@@ -43,7 +44,7 @@ export const PrintPage: FC<BackstagePageProps> = ({ active }) => {
         <BigAction icon="file-menu-print" label={bs('printButton', 'Print')} onClick={runPrint} />
         <Typography.Title level={4}>{bs('settings', 'Settings')}</Typography.Title>
         <SettingSelect
-          icon={<DesignerIcon className="file-menu-print" size={26} />}
+          icon={<DesignerIcon className="file-menu-print" size={token.controlHeightSM} />}
           text={scopeLabel}
           sub={bs('printActiveSheetsHint', 'Only print the active sheets')}
           value={printScope}

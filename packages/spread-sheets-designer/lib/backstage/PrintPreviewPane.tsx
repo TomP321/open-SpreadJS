@@ -16,6 +16,7 @@ interface PrintPreviewPaneProps {
 
 export const PrintPreviewPane: FC<PrintPreviewPaneProps> = ({ d, scope, from, to, tick, ofLabel }) => {
   const { token } = theme.useToken();
+  const previewPadding = token.paddingLG;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ pages: PreviewPage[]; index: number }>({ pages: [], index: 1 });
@@ -48,16 +49,16 @@ export const PrintPreviewPane: FC<PrintPreviewPaneProps> = ({ d, scope, from, to
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const area = areaRef.current?.getBoundingClientRect();
-    const fit = Math.min(1, 520 / active.page.paperSize.width, Math.max(0.15, ((area?.height ?? 560) - 36) / active.page.paperSize.height));
+    const fit = Math.min(1, 520 / active.page.paperSize.width, Math.max(0.15, ((area?.height ?? 560) - 2 * previewPadding) / active.page.paperSize.height));
     canvas.width = Math.round(active.page.paperSize.width * fit);
     canvas.height = Math.round(active.page.paperSize.height * fit);
     ctx.setTransform(fit, 0, 0, fit, 0, 0);
     api.paintPrintPage(ctx, active.sheet, active.page, active.images, state.pages.length);
-  }, [api, active, state.pages.length]);
+  }, [api, active, state.pages.length, previewPadding]);
   const setPage = (index: number): void => setState((old) => ({ ...old, index: Math.min(Math.max(1, index), Math.max(1, old.pages.length)) }));
   return (
     <Flex vertical className="gc-designer-backstage-preview" style={{ background: token.colorFillAlter }}>
-      <div className="gc-designer-backstage-preview-area" ref={areaRef}>
+      <div className="gc-designer-backstage-preview-area" ref={areaRef} style={{ padding: previewPadding }}>
         {active ? <canvas ref={canvasRef} className="gc-designer-backstage-preview-canvas" /> : <div />}
       </div>
       <Flex align="center" justify="center" gap="small" style={{ padding: token.paddingSM }}>
