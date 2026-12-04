@@ -123,7 +123,21 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali finali exit 0: `npm run build -w @opensheets/spread-sheets-ganttsheet`, `npm run typecheck -w @opensheets/spread-sheets-ganttsheet`, `npm test -w @opensheets/spread-sheets-ganttsheet -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (wc -l, lib/test): `test/addon.test.ts` 96 (preesistente, intatto), `test/public-entry.test.ts` 51, `lib/install.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 19. Nessun file di codice >100 righe.
   - Prossima tranche: 07 — spread-sheets-languagepackages.
-- [ ] 07 — spread-sheets-languagepackages
+- [x] 07 — spread-sheets-languagepackages (2026-12-04): JSDoc originale di modulo e della verifica host, README con peer via alias, esempio TypeScript di formula italiana con virgola decimale e punto e virgola, selezione esplicita e reset della lingua condivisa, limiti dei dati localizzati, caricamento browser e migrazione del default import del core. Corretto il README: la query senza argomento restituisce la lingua attiva, non un elenco dei pacchetti installati. Nessun cambio di firma o comportamento.
+  - Il barrel è side-effect-only (0 export nominati/default); l'add-in verifica esclusivamente il costruttore Workbook. Il core include già il pacchetto italiano e mantiene lo stato della lingua a livello di istanza del modulo. JSDoc di modulo nel sorgente; le dichiarazioni aggregate ESM/CJS pubblicate contengono il solo import del peer e `export {};` (verificate entrambe, eccezione registrata).
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-languagepackages/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto e nessuna attivazione automatica |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, italianizzazione e namespace stabile |
+    | `GC.Spread.CalcEngine.LanguagePackages.languagePackages` | public-entry.test.ts — query, selezione italiana, formula localizzata e valore, nome non registrato, reset in inglese; addon.test.ts — round-trip italiano |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 5 test verdi. Un nuovo test del contratto dalla superficie ESM tipizzata, nessun test preesistente modificato. Reset con stringa vuota (ammesso dal tipo pubblico; il runtime ammette anche null).
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-languagepackages`, `npm run typecheck -w @opensheets/spread-sheets-languagepackages`, `npm test -w @opensheets/spread-sheets-languagepackages -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 133 (preesistente, intatto), `lib/install.ts` 33, `test/public-entry.test.ts` 32, `lib/browser.ts` 23, `lib/main.ts` 18. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 08 — spread-sheets-pdf.
 - [ ] 08 — spread-sheets-pdf
 - [ ] 09 — spread-sheets-pivot-addon
 - [ ] 10 — spread-sheets-print

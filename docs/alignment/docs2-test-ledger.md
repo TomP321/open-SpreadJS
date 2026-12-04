@@ -34,3 +34,8 @@
   - `exposes only a side-effect entry and evaluates the README literal formulas`: importa il package ESM pubblico e il peer tipizzato, verifica namespace vuoto, payload, tipo e record di QRCode e Code128, testo visualizzato vuoto.
   - `evaluates %s with a literal payload through the public entry` (9 casi): EAN13, EAN8, Codabar, Code39, Code93, GS1_128, Code49, PDF417, DataMatrix; verifica nome, tipo del record, stringa, symbology e flag barcode. Per Code49 verifica il record, non una codifica conforme.
   - `rejects an unsupported Codabar literal payload`: `#VALUE!` per il letterale HELLO.
+
+## STD-11 — spread-sheets-languagepackages
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-languagepackages/test/public-entry.test.ts` (B11.4):
+  - `exposes a side-effect-only entry and localizes formulas through the typed core`: importa le entry ESM pubbliche, verifica namespace vuoto e nessuna attivazione automatica, seleziona l'italiano e valuta la formula dell'esempio README (SOMMA, punto e virgola, virgola decimale), controlla il valore 2.5 e la visualizzazione localizzata, verifica che il nome non registrato non cambi la lingua attiva e che il reset con stringa vuota ripristini la formula in inglese preservando il valore.
