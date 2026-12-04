@@ -2,6 +2,15 @@ import type { DesignerApi as Designer } from '../../designer-api.ts';
 import { hyperlinkWriter, newStyle, recordView } from '../../core-internals.ts';
 import { activeSheet, topCell } from '../base.ts';
 
+function fallbackAddress(data: Record<string, unknown>, email: string, reference: string): string {
+  if (email) {
+    const subject = String(data.subject ?? '').trim() ? `?subject=${String(data.subject).trim()}` : '';
+    return `mailto:${email}${subject}`;
+  }
+  if (reference) return `#${reference}`;
+  return '';
+}
+
 export function applyHyperlink(d: Designer, data: Record<string, unknown>): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
@@ -10,7 +19,7 @@ export function applyHyperlink(d: Designer, data: Record<string, unknown>): void
   // The dialog's three tabs produce the three address forms of the trial.
   const email = String(data.email ?? '').trim();
   const reference = String(data.reference ?? '').trim();
-  const address = String(data.address ?? data.url ?? (email ? `mailto:${email}${String(data.subject ?? '').trim() ? `?subject=${String(data.subject).trim()}` : ''}` : reference ? `#${reference}` : ''));
+  const address = String(data.address ?? data.url ?? fallbackAddress(data, email, reference));
   if (!address) return;
   /* TASK 146 battery (links-comments/insertHyperLink/ok, official probe): with an empty
    * "Text to display:" the trial writes the ADDRESS into the cell (value 120 -> url). */

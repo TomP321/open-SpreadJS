@@ -17,9 +17,13 @@ export function applyTransformCells(d: Designer, expression: string): void {
   }
   for (const [key, cell] of before) {
     const [row, col] = key.split(',').map(Number);
-    const literal = typeof cell.value === 'number' ? String(cell.value) : cell.value == null ? '""' : `"${String(cell.value).replaceAll('"', '""')}"`;
+    let literal: string;
+    if (typeof cell.value === 'number') literal = String(cell.value);
+    else if (cell.value == null) literal = '""';
+    else literal = `"${String(cell.value).replaceAll('"', '""')}"`;
     sheet.setFormula(scratch, scratchCol, `=${body.replaceAll(/\bx\b/g, literal)}`);
     const result = sheet.getValue(scratch, scratchCol);
+    // The clear mask combines flags rather than naming a single StorageType member.
     sheet.clear(scratch, scratchCol, 1, 1, 3, 15 as StorageType);
     if (typeof result === 'string' && result.startsWith('#')) sheet.setValue(row, col, cell.value);
     else sheet.setValue(row, col, result);

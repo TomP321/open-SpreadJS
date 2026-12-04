@@ -1,6 +1,16 @@
 import type { DesignerApi as Designer } from '../../designer-api.ts';
 import { activeSheet, topCell } from '../base.ts';
 
+function autoSumFunctionName(command: string): string {
+  switch (command) {
+    case 'sum': return 'SUM';
+    case 'average': return 'AVERAGE';
+    case 'count': return 'COUNT';
+    case 'max': return 'MAX';
+    default: return 'MIN';
+  }
+}
+
 export function autoSum(d: Designer, fn: string): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
@@ -11,12 +21,8 @@ export function autoSum(d: Designer, fn: string): void {
     let r = row;
     while (r >= 0 && (typeof sheet.getValue(r, col) === 'number' || sheet.getFormula(r, col))) r--;
     targetRow = row + 1;
-    const f = fn === 'sum' ? `=SUM(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`
-      : fn === 'average' ? `=AVERAGE(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`
-      : fn === 'count' ? `=COUNT(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`
-      : fn === 'max' ? `=MAX(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`
-      : `=MIN(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`;
-    sheet.setFormula(targetRow, targetCol, f);
+    const formula = `=${autoSumFunctionName(fn)}(${colLetter(col)}${r + 2}:${colLetter(col)}${row + 1})`;
+    sheet.setFormula(targetRow, targetCol, formula);
     sheet.setSelection(targetRow, targetCol, 1, 1);
     return;
   }
@@ -24,12 +30,8 @@ export function autoSum(d: Designer, fn: string): void {
   while (r >= 0 && typeof sheet.getValue(r, col) === 'number') { r--; count++; }
   if (count) {
     const start = r + 1;
-    const f = fn === 'sum' ? `=SUM(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`
-      : fn === 'average' ? `=AVERAGE(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`
-      : fn === 'count' ? `=COUNT(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`
-      : fn === 'max' ? `=MAX(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`
-      : `=MIN(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`;
-    sheet.setFormula(row, col, f);
+    const formula = `=${autoSumFunctionName(fn)}(${colLetter(col)}${start + 1}:${colLetter(col)}${row})`;
+    sheet.setFormula(row, col, formula);
   }
 }
 

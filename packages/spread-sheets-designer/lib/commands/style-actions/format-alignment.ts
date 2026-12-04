@@ -6,7 +6,8 @@ function fitRow(sheet: Worksheet, row: number): boolean {
     sheet.autoFitRow(row);
     return true;
   } catch (error) {
-    if (/NotImplemented/.test(String((error as Error)?.message))) return false;
+    // Headless core failures expose a message; retain the check for non-Error thrown objects too.
+    if (/NotImplemented/.test(String((error as { message?: unknown })?.message))) return false;
     throw error;
   }
 }

@@ -11,6 +11,7 @@ const MODIFIED_HOVER_BACK_COLOR = '#d3d3d3';
 export function normalizeCellButtons(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) return [];
   return value.map((entry) => {
+    // The Cell Buttons dialog supplies mutable records inside its untyped command payload.
     const button = (entry ?? {}) as Record<string, unknown>;
     const touched = button.__touched === true;
     delete button.__touched;
@@ -38,6 +39,7 @@ export function normalizeCellButtons(value: unknown): Record<string, unknown>[] 
       const current = button[key] === undefined ? fallback : button[key];
       if (JSON.stringify(current) !== JSON.stringify(fallback)) out[key] = current;
     }
+    // The optional image-size subrecord is provided by the same dialog.
     const imageSize = button.imageSize as Record<string, unknown> | undefined;
     const width = Number(imageSize?.width ?? button.imageWidth ?? 16);
     const height = Number(imageSize?.height ?? button.imageHeight ?? 16);
@@ -48,14 +50,17 @@ export function normalizeCellButtons(value: unknown): Record<string, unknown>[] 
 
 /** Keep only the decoration groups the user actually filled in. */
 export function normalizeDecoration(value: unknown): Record<string, unknown> | undefined {
+  // The Decoration dialog passes its draft through the generic command value.
   const decoration = (value ?? {}) as Record<string, unknown>;
   const out: Record<string, unknown> = {};
+  // The corner-fold editor supplies a nested record (or no value).
   const fold = (decoration.cornerFold ?? {}) as Record<string, unknown>;
   const position = Number(fold.position ?? 0);
   const size = Number(fold.size ?? 0);
   const color = String(fold.color ?? '');
   if (position || size || color) out.cornerFold = { position, size, color };
-  const icons = Array.isArray(decoration.icons) ? decoration.icons as Record<string, unknown>[] : [];
+  // The Decoration dialog supplies one record per icon in its draft array.
+  const icons: Record<string, unknown>[] = Array.isArray(decoration.icons) ? decoration.icons : [];
   // TASK 149 (ex/fc-decoration corner-add/size-3-ok, official): an untouched icon slot serializes as
   // nothing at all — the trial writes `icons` only for icons that actually carry a source/size.
   const filled = icons.filter((icon) => String(icon.src ?? '') || Number(icon.width ?? 16) !== 16 || Number(icon.height ?? 16) !== 16 || Number(icon.position ?? 1) !== 1);

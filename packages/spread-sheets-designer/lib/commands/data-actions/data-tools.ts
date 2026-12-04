@@ -8,19 +8,20 @@ import {
 } from '../../data-engine.ts';
 
 export function applySort(d: Designer, data: Record<string, unknown>): void {
+  // The Sort dialog submits its typed draft via the generic command payload.
   applySortToSheet(activeSheet(d), data as SortData);
 }
 export function removeDuplicateRows(d: Designer, data: Record<string, unknown>): DuplicateResult | null {
   const sheet = activeSheet(d);
   // The trial refuses to remove duplicates inside a range that has an outline.
   if (sheetHasOutlines(sheet)) return null;
-  const payload = data as DuplicateData;
-  const columns = Array.isArray(payload.columns) ? payload.columns
-    : Array.isArray((data as { checked?: boolean[] }).checked) ? (data as { checked: boolean[] }).checked.map((value: boolean, index: number) => (value ? index : -1)).filter((index: number) => index >= 0)
-      : [];
+  // The Remove Duplicates dialog supplies a draft with explicit columns or checkbox state.
+  const payload = data as DuplicateData & { checked?: boolean[] };
+  const columns = selectedColumns(payload);
   return removeDuplicateRowsIn(sheet, { ...payload, columns }, d.gc);
 }
 export function splitTextToColumns(d: Designer, data: Record<string, unknown>, args: Record<string, unknown>): boolean {
+  // The Text to Columns dialog supplies the typed split configuration.
   const payload = data as TextToColumnsData;
   const sheet = activeSheet(d);
   const rows = splitRows(payload, readRegionTexts(sheet, payload.region));
@@ -40,11 +41,16 @@ function readRegionTexts(sheet: Worksheet, region: Bounds): string[] {
   }
   return texts;
 }
+function selectedColumns(payload: { columns: number[]; checked?: boolean[] }): number[] {
+  if (Array.isArray(payload.columns)) return payload.columns;
+  if (Array.isArray(payload.checked)) return payload.checked.map((value, index) => (value ? index : -1)).filter((index) => index >= 0);
+  return [];
+}
+
 export function applySubtotal(d: Designer, data: Record<string, unknown>): void {
+  // The Subtotal dialog supplies its draft via the generic command payload.
   const payload = data as SubtotalData & { checked?: boolean[] };
-  const columns = Array.isArray(payload.columns) ? payload.columns
-    : Array.isArray(payload.checked) ? payload.checked.map((value, index) => (value ? index : -1)).filter((index) => index >= 0)
-      : [];
+  const columns = selectedColumns(payload);
   applySubtotalToSheet(activeSheet(d), { ...payload, columns });
 }
 export function removeSubtotals(d: Designer): void {
@@ -55,5 +61,6 @@ export function removeSubtotals(d: Designer): void {
 
 export function applyAutoOutlineCommand(d: Designer, data: Record<string, unknown>): void {
   const sheet = activeSheet(d);
+  // Dialog region values are Bounds; otherwise use the current selection.
   applyAutoOutline(sheet, (data.region ?? selectionBounds(sheet)) as Bounds);
 }

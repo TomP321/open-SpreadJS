@@ -7,7 +7,9 @@ export function applyFormatFill(d: Designer, data: Record<string, unknown>, set:
     // '#FF0000', ...) or undefined for No Color. Inside a pattern the trial stores the
     // background as a resolved colour — theme names become lower-case hex ('Accent 2' ->
     // '#ed7d31'), hex tokens pass through unchanged (probed .probe/t43/official-writes.json).
-    const fill = data.fill as { bg?: string | null; patternColor?: string; patternType?: number; gradient?: Record<string, unknown> };
+    interface FillDraft { bg?: string | null; patternColor?: string; patternType?: number; gradient?: Record<string, unknown> }
+    // The Fill tab submits its nested draft through the generic command payload.
+    const fill = data.fill as FillDraft;
     if (fill.patternType) {
       const bg = fill.bg ?? '';
       const schemes = d.gc.Spread.Sheets.ThemeColors;

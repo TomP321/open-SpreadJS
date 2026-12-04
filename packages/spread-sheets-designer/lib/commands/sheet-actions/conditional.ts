@@ -1,6 +1,5 @@
 import type { DesignerApi as Designer } from '../../designer-api.ts';
 import { conditionFormatsOf, conditionRulesOf } from '../../core-internals.ts';
-import type { GC } from '@mescius/spread-sheets';
 import { activeRanges, activeSheet } from '../base.ts';
 
 export function applyConditional(d: Designer, kind: string): void {
@@ -15,21 +14,23 @@ export function applyConditional(d: Designer, kind: string): void {
     range.colCount < 0 ? sheet.getColumnCount() : range.colCount,
   ));
   const cf = conditionRulesOf(sheet);
-  if (kind === 'greater') cf.addCellValueRule(2, 0, null, style, ranges);
-  else if (kind === 'less') cf.addCellValueRule(4, 0, null, style, ranges);
-  else if (kind === 'between') cf.addCellValueRule(6, 0, 100, style, ranges);
-  else if (kind === 'equal') cf.addCellValueRule(0, 0, null, style, ranges);
-  else if (kind === 'contains') cf.addSpecificTextRule(0, 'text', style, ranges);
-  else if (kind === 'date') cf.addDateOccurringRule(0, style, ranges);
-  else if (kind === 'duplicate') cf.addDuplicateRule(style, ranges);
-  else if (kind === 'unique') cf.addUniqueRule(style, ranges);
-  else if (kind === 'top') cf.addTop10Rule(0, 10, style, ranges);
-  else if (kind === 'topPercent') cf.addTop10Rule(0, 10, style, ranges, true);
-  else if (kind === 'bottom') cf.addTop10Rule(1, 10, style, ranges);
-  else if (kind === 'bottomPercent') cf.addTop10Rule(1, 10, style, ranges, true);
-  else if (kind === 'aboveAverage') cf.addAverageRule(0, style, ranges);
-  else if (kind === 'belowAverage') cf.addAverageRule(1, style, ranges);
-  else cf.addCellValueRule(2, 0, null, style, ranges);
+  switch (kind) {
+    case 'greater': cf.addCellValueRule(2, 0, null, style, ranges); break;
+    case 'less': cf.addCellValueRule(4, 0, null, style, ranges); break;
+    case 'between': cf.addCellValueRule(6, 0, 100, style, ranges); break;
+    case 'equal': cf.addCellValueRule(0, 0, null, style, ranges); break;
+    case 'contains': cf.addSpecificTextRule(0, 'text', style, ranges); break;
+    case 'date': cf.addDateOccurringRule(0, style, ranges); break;
+    case 'duplicate': cf.addDuplicateRule(style, ranges); break;
+    case 'unique': cf.addUniqueRule(style, ranges); break;
+    case 'top': cf.addTop10Rule(0, 10, style, ranges); break;
+    case 'topPercent': cf.addTop10Rule(0, 10, style, ranges, true); break;
+    case 'bottom': cf.addTop10Rule(1, 10, style, ranges); break;
+    case 'bottomPercent': cf.addTop10Rule(1, 10, style, ranges, true); break;
+    case 'aboveAverage': cf.addAverageRule(0, style, ranges); break;
+    case 'belowAverage': cf.addAverageRule(1, style, ranges); break;
+    default: cf.addCellValueRule(2, 0, null, style, ranges); break;
+  }
 }
 
 /* Trial (TASK 75 probe): data bars serialise the named colour, `(Automatic)` bounds
@@ -80,7 +81,7 @@ export function applyIconSet(d: Designer, iconSet: number): void {
     range.rowCount < 0 ? sheet.getRowCount() : range.rowCount,
     range.colCount < 0 ? sheet.getColumnCount() : range.colCount,
   ));
-  sheet.conditionalFormats.addIconSetRule(iconSet as GC.Spread.Sheets.ConditionalFormatting.IconSetType, ranges);
+  sheet.conditionalFormats.addIconSetRule(iconSet, ranges);
 }
 
 export function clearConditional(d: Designer, sheetWide: boolean): void {

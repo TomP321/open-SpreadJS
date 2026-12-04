@@ -6,6 +6,24 @@ const tint = (hex: string, amount: number): string => {
   const mix = (channel: number): number => Math.round(channel + (255 - channel) * amount);
   return `#${[mix((n >> 16) & 255), mix((n >> 8) & 255), mix(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 };
+function accentTint(level: string): number {
+  switch (level) {
+    case '20%': return 80;
+    case '40%': return 60;
+    case '60%': return 40;
+    default: return 0;
+  }
+}
+
+function accentLevelId(level: string): number {
+  switch (level) {
+    case '20%': return 1;
+    case '40%': return 2;
+    case '60%': return 3;
+    default: return 0;
+  }
+}
+
 export const CELL_STYLES: CellStyleDef[] = [
   { name: 'Color', group: 'Color, DateTime and Other Cell Type Style', kind: 'cellType', value: 'colorPicker-cellbutton' },
   { name: 'DateTime', group: 'Color, DateTime and Other Cell Type Style', kind: 'cellType', value: 'datetimepicker-cellbutton' },
@@ -44,16 +62,16 @@ export const CELL_STYLES: CellStyleDef[] = [
     name: level ? `${level} - Accent${index + 1}` : `Accent${index + 1}`,
     group: 'Themed Cell Style',
     style: {
-      backColor: level === '20%' ? tint(accent, 0.8) : level === '40%' ? tint(accent, 0.6) : level === '60%' ? tint(accent, 0.4) : accent,
+      backColor: accentTint(level) ? tint(accent, accentTint(level) / 100) : accent,
       foreColor: level === '' ? '#ffffff' : '#000000',
       fontWeight: 'normal',
     },
     // The trial stores these as theme tokens: base accent = "Accent N 0" with "Background 1 0"
     // text; the tints carry "Text 1 0". builtInId: base 29 + (n-1)*4, +1/+2/+3 for 20/40/60%.
     built: {
-      backColor: `Accent ${index + 1} ${level === '20%' ? 80 : level === '40%' ? 60 : level === '60%' ? 40 : 0}`,
+      backColor: `Accent ${index + 1} ${accentTint(level)}`,
       foreColor: level === '' ? 'Background 1 0' : 'Text 1 0',
-      builtInId: 29 + index * 4 + (level === '20%' ? 1 : level === '40%' ? 2 : level === '60%' ? 3 : 0),
+      builtInId: 29 + index * 4 + accentLevelId(level),
     },
   }))),
   // The trial's Number Format tiles carry the full Excel accounting format strings, not the

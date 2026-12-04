@@ -63,6 +63,7 @@ export function pasteShift(d: Designer, direction: string, cut: boolean): void {
   else internals(sheet)._shiftRowsInColumns(r, source.rowCount, c, c + source.colCount - 1, false);
   // GC.Spread.Sheets.CopyToOptions.all — Insert Copied Cells pastes content and formatting.
   sheet.copyTo(source.row, source.col, r, c, source.rowCount, source.colCount, 65535);
+  // The clear mask combines flags rather than naming a single StorageType member.
   if (cut && from === sheet) from.clear(source.row, source.col, source.rowCount, source.colCount, 3, 15 as StorageType);
   internals(sheet)._clipboardClear?.();
 }

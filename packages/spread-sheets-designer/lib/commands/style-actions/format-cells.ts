@@ -15,7 +15,7 @@ export function applyFormatCells(d: Designer, data: Record<string, unknown>): vo
   // TASK 111: while the New Cell Style dialog is open its Format... round-trip edits a working
   // style draft instead of the cells (the trial layers Format Cells over the Style dialog and
   // writes OK into the pending named style).
-  const draft = d.newCellStyleDraft ? recordView(d.newCellStyleDraft as object) : undefined;
+  const draft = d.newCellStyleDraft ? recordView(d.newCellStyleDraft) : undefined;
   const set = (property: string, value: unknown): void => { if (draft) draft[property] = value; else setStyleProperty(sheet, ranges, property, value); };
   applyFormatNumber(d, data, sheet, ranges, draft, set);
   applyFormatAlignment(data, sheet, ranges, draft, set);

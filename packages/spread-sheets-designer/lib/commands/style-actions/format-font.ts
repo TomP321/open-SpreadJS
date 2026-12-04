@@ -13,7 +13,9 @@ export function applyFormatFont(data: Record<string, unknown>, set: (property: s
     // The Font tab sends its whole widget state plus the set of touched fields; OK writes only
     // the touched members, matching the trial (probed: size/family edits alone leave foreColor
     // and textDecoration unset). textDecoration = underline bits | lineThrough(2).
-    const font = data.font as { family: string; style: string; size: string; underline: number; strike: boolean; color: string; touched?: string[] };
+    interface FontDraft { family: string; style: string; size: string; underline: number; strike: boolean; color: string; touched?: string[] }
+    // The Font tab submits this widget state through the generic command payload.
+    const font = data.font as FontDraft;
     const touched = font.touched ?? ['family', 'style', 'size', 'underline', 'strike', 'color'];
     if (touched.includes('family')) set('fontFamily', String(font.family) || undefined);
     if (touched.includes('style')) {

@@ -13,7 +13,7 @@ export function applyBorder(d: Designer, kind: string): void {
   // every command (thin 1, thick 5, double 6) — while the workbook JSON still writes the bare
   // `{style: n}` (LineBorder.toJSON drops the default colour, and the trial reports the same).
   const LineBorder = d.gc.Spread.Sheets.LineBorder;
-  const border = (style: number) => new LineBorder('black', style as never);
+  const border = (style: number) => new LineBorder('black', style);
   /* Trial (TASK 75 r3, 13-command probe matrix over a 3x4 selection): every border
    * command touches only the EDGE cells of the range — the bottom/top row, the left/
    * right column, the outline (outer sides only) or every side of every cell

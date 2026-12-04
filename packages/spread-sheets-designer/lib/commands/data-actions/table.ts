@@ -16,7 +16,7 @@ export function applyTable(d: Designer, styleName: string): void {
    * an empty style name reaches the core as an empty TableTheme, which `getStyleName()`
    * answers undefined for. */
   const style = styleName === '' ? new d.gc.Spread.Sheets.Tables.TableTheme() : styleName;
-  const table = sheet.tables.add(name, r, c, rc, cc, style) as unknown as { showResizeHandle?: (v: boolean) => void };
+  const table = sheet.tables.add(name, r, c, rc, cc, style);
   // TASK 111 (trial probe): a table applied from the Format as Table gallery serializes with
   // `showResizeHandle: true` (the core default stays false — API-added tables do not carry it).
   table?.showResizeHandle?.(true);

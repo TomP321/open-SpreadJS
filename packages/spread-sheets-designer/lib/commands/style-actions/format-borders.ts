@@ -9,11 +9,15 @@ export function applyFormatBorders(d: Designer, data: Record<string, unknown>, s
     const GC = d.gc;
     const lineStyles: Record<string, number> = { thin: 1, medium: 2, dashed: 3, dotted: 4, thick: 5, double: 6 };
     const line = data.borderPreset === 'none' ? null : new GC.Spread.Sheets.LineBorder(String(data.borderColor ?? '#000000'), Number(data.lineStyleValue ?? lineStyles[String(data.lineStyle)] ?? 1));
-    const opts = data.borderPreset === 'outline' ? { outline: true } : data.borderPreset === 'inside' ? { inside: true } : { all: true };
+    let opts: GC.Spread.Sheets.ISetBorderOptions;
+    if (data.borderPreset === 'outline') opts = { outline: true };
+    else if (data.borderPreset === 'inside') opts = { inside: true };
+    else opts = { all: true };
     if (draft) {
       void opts;
       const keys = data.borderPreset === 'outline' ? ['borderTop', 'borderBottom', 'borderLeft', 'borderRight'] : ['borderTop', 'borderBottom', 'borderLeft', 'borderRight'];
       for (const key of keys) draft[key] = line ? { color: line.color, style: line.style } : undefined;
+    // The runtime accepts null to clear borders; the contract declares only LineBorder.
     } else for (const range of ranges) sheet.getRange(Math.max(0, range.row), Math.max(0, range.col), Math.max(1, range.rowCount), Math.max(1, range.colCount)).setBorder(line as GC.Spread.Sheets.LineBorder, opts);
   }
   if (data.border !== undefined) {
@@ -22,14 +26,17 @@ export function applyFormatBorders(d: Designer, data: Record<string, unknown>, s
     // outline/inside over a 2x2 → per-cell borderTop/Bottom/Left/Right, never borderHorizontal).
     // Slot meanings: undefined = untouched (never written), null = cleared (empty line
     // border, style 0 — the trial's None writes these), object = apply this border.
-    type Edge = { style: number; color: string } | null | undefined;
+    interface BorderEdge { style: number; color: string }
+    type Edge = BorderEdge | null | undefined;
+    // The Border tab submits this nested draft through the generic command payload.
     const border = data.border as { edges?: Record<string, Edge>; corners?: number[]; radiusTouched?: boolean; radiusMode?: string };
     const edges = border.edges ?? {};
     const GC = d.gc;
     const make = (edge: Edge): GC.Spread.Sheets.LineBorder | undefined =>
-      edge === undefined ? undefined : new GC.Spread.Sheets.LineBorder(String(edge?.color ?? '#000'), Number(edge?.style ?? 0) as GC.Spread.Sheets.LineStyle);
+      edge === undefined ? undefined : new GC.Spread.Sheets.LineBorder(String(edge?.color ?? '#000'), Number(edge?.style ?? 0));
     if (draft) {
       // A style draft has no inside edges: the dialog's grid writes its four outer slots.
+      // Preserve literal slot/key pairs rather than widening them to mutable string arrays.
       for (const [slot, key] of [['top', 'borderTop'], ['bottom', 'borderBottom'], ['left', 'borderLeft'], ['right', 'borderRight'], ['diagonalUp', 'diagonalUp'], ['diagonalDown', 'diagonalDown']] as const) {
         const line = make(edges[slot]);
         if (line !== undefined) draft[key] = line;
@@ -58,6 +65,7 @@ export function applyFormatBorders(d: Designer, data: Record<string, unknown>, s
       for (const range of ranges) {
         const r0 = Math.max(0, range.row), c0 = Math.max(0, range.col);
         const r1 = r0 + Math.max(1, range.rowCount) - 1, c1 = c0 + Math.max(1, range.colCount) - 1;
+        // Each entry is a fixed row/column pair.
         for (const [row, col] of [[r0, c0], [r0, c1], [r1, c0], [r1, c1]] as const) {
           // dialog corner order: [top-left, top-right, bottom-left, bottom-right]; CSS order tl tr br bl.
           const value = [

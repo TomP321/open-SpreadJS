@@ -77,8 +77,11 @@ Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 
 Riepilogo finale STD-07: 30 divisi, 4 eccezioni motivate, 0 da fare. Controllo wc -l sull’intero perimetro (aggregatori e sottocartelle): tutti i file di codice sono entro le 100 righe; superano la soglia solo i quattro cataloghi documentati (194, 144, 112, 107 righe). STD-07 concluso. Riprendere da STD-09 nella prossima sessione.
 
-## STD-09 — [ ] stile TypeScript
-Dopo STD-07 sugli stessi file.
+## STD-09 — [~] stile TypeScript
+- [x] Tranche 1: comandi stile, foglio, clipboard, dati e gallery stili (`commands/{style-actions,sheet-actions,clipboard-actions,data-actions,cell-styles}/`, inclusi gli aggregatori; 52 file, 2.020 righe esaminate, 25 sorgenti modificati). Inventario AST prima/dopo: 0 → 0 `any` espliciti, 49 → 26 cast (restanti motivati inline), 19 → 0 nodi di ternari annidati, 4 → 0 catene if/else oltre tre rami. Rimossi cast ridondanti a enum e tipi già noti; tipizzati i confini dei draft, mantenute le forme runtime dei payload (in particolare il range clipboard parziale, i null di cancellazione e le maschere StorageType), usati switch/helper per i rami senza alterare fallback, valutazione e letture del workbook. Naming locale mirato; conservata la notazione convenzionale row/col e r/c delle coordinate del foglio, senza rinomine cosmetiche. Le date restano STD-10/B6. Confronto AST delle 55 dichiarazioni esportate nei 25 sorgenti modificati: firme e nomi identici. Tutti i file di codice trattati restano entro 100 righe (max 98). Nessun cambio UI, API, test o gate; nessuna voce di changelog (refactor interno).
+  - Baseline: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test.
+  - Gate sequenziali finali: `npm run build -w @opensheets/spread-sheets-designer` → 0 (warning bundler sulle direttive Ant Design, nessun errore TS); `npm run typecheck -w @opensheets/spread-sheets-designer` → 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
+- Prossima tranche STD-09: resto di `commands/` (gruppi actions, insert, registry e moduli radice), poi i 22 gruppi/file radice di competenza; inventario STD-07 delle eccezioni invariato.
 
 ## Richieste al supervisore
 Nessuna.

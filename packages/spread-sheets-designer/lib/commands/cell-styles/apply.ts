@@ -1,6 +1,6 @@
 import type { DesignerApi as Designer } from '../../designer-api.ts';
 import type { Workbook } from '../../core-internals.ts';
-import { createStyle } from '../../core-internals.ts';
+import { createStyle, recordView } from '../../core-internals.ts';
 import { activeRanges, activeSheet } from '../base.ts';
 import { cellTypeStyleTemplate } from './templates.ts';
 import { CELL_STYLES } from './gallery.ts';
@@ -10,7 +10,7 @@ import { CELL_STYLES } from './gallery.ts';
  *  materialises the previously resolved properties into the cell style and re-points parentName. */
 function copyStyleFields(source: object | null, target: object): void {
   if (!source) return;
-  const from = source as Record<string, unknown>, to = target as Record<string, unknown>;
+  const from = recordView(source), to = recordView(target);
   for (const [key, value] of Object.entries(from)) {
     if (value === undefined || key === 'name' || key === 'parentName' || typeof value === 'function') continue;
     to[key] = value;
@@ -67,6 +67,7 @@ export function applyCellStyle(d: Designer, value: string): void {
   const wb: Workbook = d.getWorkbook();
   const item = CELL_STYLES.find((s) => (s.value ?? s.name) === value);
   if (item?.kind === 'cellType') {
+    // Every cellType gallery entry has a template value; the general gallery type is optional.
     const templateName = item.value as string;
     registerCellStyleTemplate(d, templateName);
     setCellStyleParentName(d, templateName);

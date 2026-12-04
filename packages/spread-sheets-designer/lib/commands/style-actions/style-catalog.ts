@@ -1,3 +1,4 @@
+// Literal values describe the alignment enum codes used by the commands.
 export const H = { left: 0, center: 1, right: 2, general: 3, top: 0, middle: 1, bottom: 2 } as const;
 
 // TASK 87: `text` is a resource placeholder (resolved at render time); `value`

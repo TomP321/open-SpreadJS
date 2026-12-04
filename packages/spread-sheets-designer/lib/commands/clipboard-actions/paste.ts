@@ -74,10 +74,12 @@ export function pasteClipboard(d: Designer, mode: string, options: PasteOptions 
           const current = Number(sheet.getValue(tr, tc));
           const next = Number(value);
           if (Number.isFinite(current) || !blank(sheet.getValue(tr, tc))) {
-            if (operation === 'add') value = current + next;
-            else if (operation === 'subtract') value = current - next;
-            else if (operation === 'multiply') value = current * next;
-            else value = next === 0 ? current : current / next;
+            switch (operation) {
+              case 'add': value = current + next; break;
+              case 'subtract': value = current - next; break;
+              case 'multiply': value = current * next; break;
+              default: value = next === 0 ? current : current / next; break;
+            }
           }
         }
         if (wantFormula && src.formula) sheet.setFormula(tr, tc, src.formula);

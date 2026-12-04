@@ -35,6 +35,7 @@ function materializeClearedStyles(d: Designer, storage: { row: number; col: numb
 }
 export function clearAll(d: Designer): void {
   const sheet = activeSheet(d);
+  // The all-storage mask combines flags not represented by a single enum member.
   for (const range of activeRanges(sheet)) sheet.clear(range.row, range.col, range.rowCount, range.colCount, 3, 0xff as StorageType);
   for (const range of activeRanges(sheet)) materializeClearedStyles(d, range);
 }

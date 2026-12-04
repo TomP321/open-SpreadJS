@@ -17,7 +17,7 @@ const SOURCE_FORMAT_KEYS = ['font', 'fontSize', 'fontStyle', 'fontWeight', 'font
  * `.probe/t75r5/p10.json`.
  */
 function pasteStyleRecord(sourceSheet: Worksheet, row: number, col: number, sourceFormatting: boolean): Record<string, unknown> {
-  const record = { ...(internals(sourceSheet)._fillStyleRecord(row, col) as Record<string, unknown>) };
+  const record = { ...internals(sourceSheet)._fillStyleRecord(row, col) };
   if (!sourceFormatting) return record;
   const actual = recordView(sourceSheet.getActualStyle(row, col));
   delete record.themeFont;
@@ -42,13 +42,16 @@ export function pasteStyleOnto(targetSheet: Worksheet, sourceSheet: Worksheet, s
 /** Copies the allowed properties of `source` on top of the target's own style. */
 export function mergeStyle(targetSheet: Worksheet, row: number, col: number, source: unknown, keep: (key: string) => boolean): void {
   if (!source) return;
+  // Clipboard cells supply style objects through the generic snapshot value.
   const sourceStyle = source as Record<string, unknown>;
   const keys = Object.keys(sourceStyle).filter(keep);
   /* Trial (TASK 75 r5): a number-format-only paste of a cell without a formatter leaves NO style
    * record at all — ours materialised an empty `{}`. */
   if (!keys.length) return;
-  const existing = targetSheet.getStyle(row, col) as Style | null;
-  const merged = existing?.clone?.() ?? new ((source as Style).constructor as new () => Style)();
+  const existing = targetSheet.getStyle(row, col);
+  // Retain the runtime style constructor (not necessarily the base Style class);
+  // Function on Object.constructor does not express its construct signature.
+  const merged = existing?.clone?.() ?? new (sourceStyle.constructor as new () => Style)();
   const mergedRecord = recordView(merged);
   for (const key of keys) mergedRecord[key] = sourceStyle[key];
   targetSheet.setStyle(row, col, merged);

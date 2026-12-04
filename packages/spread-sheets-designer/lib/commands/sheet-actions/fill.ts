@@ -12,13 +12,18 @@ export function fillDirection(d: Designer, direction: string): void {
    * cell across the fill edge — value or relative-adjusted formula, plus the source's
    * computed style condensed into a materialized record. */
   if (rc === 1 && cc === 1) {
-    const src = direction === 'down' ? [r - 1, c] : direction === 'up' ? [r + 1, c]
-      : direction === 'left' ? [r, c + 1] : [r, c - 1];
-    if (src[0] < 0 || src[1] < 0 || src[0] >= sheet.getRowCount() || src[1] >= sheet.getColumnCount()) return;
-    const formula = sheet.getFormula(src[0], src[1]);
-    if (formula) sheet.setFormula(r, c, internals(sheet)._translateFormula(formula, r - src[0], c - src[1]));
-    else sheet.setValue(r, c, sheet.getValue(src[0], src[1]));
-    const record = internals(sheet)._fillStyleRecord(src[0], src[1]);
+    let source: [number, number];
+    switch (direction) {
+      case 'down': source = [r - 1, c]; break;
+      case 'up': source = [r + 1, c]; break;
+      case 'left': source = [r, c + 1]; break;
+      default: source = [r, c - 1]; break;
+    }
+    if (source[0] < 0 || source[1] < 0 || source[0] >= sheet.getRowCount() || source[1] >= sheet.getColumnCount()) return;
+    const formula = sheet.getFormula(source[0], source[1]);
+    if (formula) sheet.setFormula(r, c, internals(sheet)._translateFormula(formula, r - source[0], c - source[1]));
+    else sheet.setValue(r, c, sheet.getValue(source[0], source[1]));
+    const record = internals(sheet)._fillStyleRecord(source[0], source[1]);
     const style = Object.assign(new d.gc.Spread.Sheets.Style(), record);
     sheet.setStyle(r, c, style);
     return;
@@ -36,16 +41,16 @@ export function fillDirection(d: Designer, direction: string): void {
     for (let row = 0; row < rc; row++) for (let col = 0; col < cc; col++) {
       if (row === (direction === 'down' ? 0 : rc - 1)) continue;
       const sourceRow = direction === 'down' ? r : r + rc - 1;
-      const f = sheet.getFormula(sourceRow, c + col);
-      if (f) sheet.setFormula(r + row, c + col, f); else sheet.setValue(r + row, c + col, sheet.getValue(sourceRow, c + col));
+      const formula = sheet.getFormula(sourceRow, c + col);
+      if (formula) sheet.setFormula(r + row, c + col, formula); else sheet.setValue(r + row, c + col, sheet.getValue(sourceRow, c + col));
       fillStyle(r + row, c + col, sourceRow, c + col);
     }
   } else {
     for (let row = 0; row < rc; row++) for (let col = 0; col < cc; col++) {
       if (col === (direction === 'right' ? 0 : cc - 1)) continue;
       const sourceCol = direction === 'right' ? c : c + cc - 1;
-      const f = sheet.getFormula(r + row, sourceCol);
-      if (f) sheet.setFormula(r + row, c + col, f); else sheet.setValue(r + row, c + col, sheet.getValue(r + row, sourceCol));
+      const formula = sheet.getFormula(r + row, sourceCol);
+      if (formula) sheet.setFormula(r + row, c + col, formula); else sheet.setValue(r + row, c + col, sheet.getValue(r + row, sourceCol));
       fillStyle(r + row, c + col, r + row, sourceCol);
     }
   }
