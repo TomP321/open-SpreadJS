@@ -324,8 +324,11 @@ API, not a broken one.
    packages you import; reinstall.
 2. Remove/guard `SetLicenseKey` calls; keep `LicenseKey` assignments or delete
    them (§ 3).
-3. Rebuild and run your test suite. Expect zero source edits; the only
-   type-level fallout possible is `SetLicenseKey` (not in the v19 d.ts).
+3. Replace default imports with the named imports shown in § 2. For example,
+   `import GC from '@mescius/spread-sheets'` becomes
+   `import { GC } from '@mescius/spread-sheets'`. If you use the React wrappers,
+   upgrade both `react` and `react-dom` from the previous minimum of 16.8 to
+   at least 18.3.1 (or React 19 with matching types). Rebuild and run your test suite.
 4. Smoke-check your CSS imports (§ 4) and any `.gc-*` overrides.
 5. If you use the Designer through `globalThis.GC` hacks or an alias bridge
    added for the official packages, remove them — the plain alias install now

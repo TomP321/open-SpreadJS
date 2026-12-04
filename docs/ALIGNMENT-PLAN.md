@@ -1013,12 +1013,15 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: S
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-04)
 - Evidenza: CHANGELOG segue Keep a Changelog ma parte da 0.1.1, non [Unreleased]; commit richiesti oggi in italiano con prefisso, Sensei prevede inglese senza prefisso.
 - Azione: Creare Unreleased e categorie; migrazioni prima/dopo; workflow un sotto-task alla volta, analisi CR prima di modifiche, bump/tag/release solo sviluppatore.
 - Criterio di accettazione: Changelog e CLAUDE coerenti, npm lint/build e test come DoD.
 - Dipende da: SENSEI-01
 - Rischi/note: Questi due commit seguono richiesta esplicita utente; nomi pacchetti e registry invariati.
+- Esecuzione: `[Unreleased]` già presente grazie agli item precedenti; completate le cinque categorie Sensei, spostata la rimozione dei default export in Removed con migrazione prima/dopo e corretto l'esempio Vite al named import. Aggiornata la checklist di migrazione per default export e peer React >=18.3.1; lo storico delle release è identico. Nessuna API o comportamento modificato, nessuna nuova voce consumer artificiale.
+- Decisione: documentato in CLAUDE.md il workflow di un sotto-task, analisi impatto/requisiti e approvazione per CR, DoD sequenziale, changelog incrementale, convenzione commit Sensei (eccezione esplicita per allineamento), semver e pubblicazione a cura dello sviluppatore. CI esistente di sola verifica, registry npm pubblico, scope e versioni invariati; niente workflow publish, tag, release o bump. Raccomandazione major cumulativa per i breaking già introdotti (STD-03, peer React), da applicare a fine integrazione; le voci delle tracce future restano al supervisore (B9).
+- Verifica sequenziale: `npm run build`, `npm run typecheck`, `npm run lint` exit 0; `npm test -w @opensheets/compat -- --maxWorkers=4` exit 0 (4 file, 255 test passati). Nessun workspace di codice toccato; compat eseguito come controllo aggiuntivo, gate completi al supervisore. Confronto delle 9 skill e AGENTS.md con la copia locale Sensei 0.2.0 identico; check documentale su categorie, storico release, migrazione e checklist superato; `git diff --check` verde. Nessun test o gate modificato.
 
 ### AGT-01 – Predisporre istruzioni agentiche
 - Categoria: AGT

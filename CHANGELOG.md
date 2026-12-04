@@ -6,18 +6,24 @@ All notable changes to the OpenSheets packages. The format follows
 
 ## [Unreleased]
 
+### Added
+
 ### Changed
 
 - Minify CommonJS and add-on script-tag builds while preserving the module API names; leave ESM unminified for safe downstream bundling and tree shaking; mark pure internals and the React module entries as tree-shakeable without dropping registration scripts or CSS. Before → after: `import { GC } from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import '@opensheets/spread-sheets-io'` and existing CSS/script-tag URLs retain the same interface, with smaller production bundles and no migration. Explicit imports of the React script-tag now preserve its global registration when bundled.
 
-- **BREAKING (STD-03)**: public default exports are removed. Core and Designer: `import GC from '…'` → `import { GC } from '…'` (or `import * as GC from '…'`); Designer React: `import Designer from '…'` → `import { Designer } from '…'`; core Italian resources and Designer EN/IT resources: `import resources from '…'` → `import { resources } from '…'`. CommonJS returns the named exports rather than replacing the module object with GC: `require('…').Spread` still works, and `require('…').GC` accesses the shared root. Script-tag globals, package subpaths and side-effect registration stay unchanged.
-
-- Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import GC from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import { SpreadSheets } from '@opensheets/spread-sheets-react'`, `import '@opensheets/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
+- Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import { GC } from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import { SpreadSheets } from '@opensheets/spread-sheets-react'`, `import '@opensheets/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
 
 - **BREAKING**: React wrapper peer minimum changes from `react/react-dom >=16.8` to `>=18.3.1`; the workspace uses React and React DOM 19.3.1 and React 19 types. Migration: install at least React and React DOM 18.3.1 together (or 19.3.1 with matching 19.x types). Existing wrapper props and JSX usage are unchanged; script-tag consumers keep React 18.3.1 UMD assets. Both wrappers use the consumer’s React runtime; the standalone Designer keeps its existing isolated bundle without installing another React dependency.
 
 - Update the IO encryption dependency `@noble/ciphers` from 1.3.0 to 2.4.0. XLSX password options, public API, and Node.js 20.19+ prerequisite are unchanged.
 - Update the core and IO hashing dependency `@noble/hashes` from 1.8.0 to 2.4.0. Sheet password protection, encrypted XLSX options, public API, and Node.js 20.19+ prerequisite are unchanged.
+
+### Deprecated
+
+### Removed
+
+- **BREAKING (STD-03)**: public default exports are removed. Core and Designer: `import GC from '…'` → `import { GC } from '…'` (or `import * as GC from '…'`); Designer React: `import Designer from '…'` → `import { Designer } from '…'`; core Italian resources and Designer EN/IT resources: `import resources from '…'` → `import { resources } from '…'`. CommonJS returns the named exports rather than replacing the module object with GC: `require('…').Spread` still works, and `require('…').GC` accesses the shared root. Script-tag globals, package subpaths and side-effect registration stay unchanged. See [migration guide, § 2](docs/MIGRATION.md#2-bundler--module-format-notes).
 
 ### Fixed
 

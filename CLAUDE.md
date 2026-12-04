@@ -66,11 +66,27 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 
 ## Engineering rules
 - TypeScript strict. npm workspaces. Vitest for unit tests, Playwright for e2e/visual.
-- Every public behaviour gets a unit test. Run `npm run typecheck && npm test` before
-  finishing a task; all must pass.
+- Every public behaviour gets a unit test. Definition of done: run `npm run build`,
+  `npm run typecheck`, `npm run lint` and `npm test --workspaces --if-present -- --maxWorkers=4`
+  sequentially; all must pass. During alignment, run tests of touched workspaces before
+  committing; the supervisor runs the complete gates after integration.
 - Keep `docs/STATUS.md` updated: what's done, what's partial, known gaps.
 - Do not stub silently: unimplemented API members must exist (for type compatibility)
   and throw/warn `NotImplemented` in dev, recorded in the coverage report.
+
+## Workflow and releases
+- One logical sub-task at a time. For change requests, assess requirements, public
+  API, consumers and affected tests before implementation; present the impact and
+  obtain developer approval (an already authorized alignment item needs no new approval).
+- Record consumer-visible changes in `CHANGELOG.md` under `[Unreleased]` (Added,
+  Changed, Deprecated, Removed, Fixed) in the same commit. Show interface before/after
+  and migration instructions for breaking changes; update `docs/MIGRATION.md` when needed.
+  During parallel alignment, track-specific changelog entries are merged by the supervisor.
+- Suggest the semver bump; only the developer changes versions, closes Unreleased,
+  creates tags/releases or publishes. Keep the public npm registry and `@opensheets/*`
+  names; `.github/workflows/ci.yml` verifies, it does not publish.
+- Use the Sensei commit convention (English, verb first, no prefix) for ordinary work.
+  For this alignment only, use the supervisor's explicit `chore(allineamento): <ID> <titolo>` format.
 
 ## Designer-specific clean-room rules
 - Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.6` and `-designer-react` (devDependencies of apps/designer-compare)
@@ -87,7 +103,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 25/38 item
+Ultimo aggiornamento: 2026-12-04 – Avanzamento: 26/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -136,7 +152,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [ ] STD-09 – Adeguare stile TypeScript e naming (P1)
 - [ ] STD-10 – Allineare date e formattazione (P1)
 - [ ] STD-11 – Documentare e testare export pubblici (P1)
-- [ ] STD-12 – Adeguare workflow/release (P1)
+- [x] STD-12 – Adeguare workflow/release (P1; Unreleased, migrazioni e DoD documentati, gate verdi)
 - [ ] AGT-01 – Predisporre istruzioni agentiche (P1)
 - [ ] AGT-02 – Pubblicare skill dei consumatori (P1)
 
