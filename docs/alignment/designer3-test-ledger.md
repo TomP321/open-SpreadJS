@@ -42,3 +42,8 @@
 ## STD-04, tranche 9
 
 - Nuovo file `test/ribbon-direct-controls-antd.test.ts`: quattro prove montate per dispatch di pulsanti icon-only/orizzontali/grandi, id e invalidate; toggle con icona e dbclickCheckbox, checkbox testuale nativa e valori checked in entrambi i sensi; stati enabled, uiDisabled e visible; etichetta non interattiva e tile Shape Style (id, invocazione e disablement). Nessuna asserzione preesistente modificata. La fixture osserva il confine dei comandi; gli effetti sul workbook restano verificati dalle suite di comportamento esistenti.
+
+## STD-04, tranche 10
+
+- Nuovo file `test/ribbon-combo-controls-antd.test.ts`: cinque prove montate con i controlli del registro e il popup ComboMenu. Verificano commit testo/numerico su Invio, annullamento Escape/blur, opzioni selezionate, toggle/dismiss del menu sull'owner, scelta fit-page, label e azione More Number Formats, clamp 10–400, ripristino draft invalido, incremento/decremento di uno, commit su blur, routing preset al menu padre, variante font size e disablement. task130 conserva ruolo, nome, expanded e tab stop dei combo. Le nuove interazioni da tastiera inviano keydown e keyup come nel browser.
+- `test/home-icons-supervisor.test.ts`, «records the font licence and draws the font-size caret like the font-name caret»: prima pin della sola regola CSS `.gc-designer-fontsize-arrow::after` con bordo 3/3/4 px e colore #888888; dopo verifica di entrambi i pulsanti caret con ruolo nativo button, nome Font Family/Font Size, abilitazione e simbolo di apertura nella nuova UI Ant Design. Motivo B5.2: il disegno precedente era puro CSS, sostituito da Button; le due asserzioni sulla licenza e tutte quelle sulle icone vettoriali restano intatte.

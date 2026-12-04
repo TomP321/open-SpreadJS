@@ -2,7 +2,7 @@
  * config tree (ConfigNode) and render each command with the control variant
  * the trial uses (button, big button, checkbox, combo, color picker, spinner,
  * dropdown split button, theme launchers). */
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useDesigner } from "../store.ts";
 import type {
   CommandState,
@@ -23,7 +23,6 @@ import {
   resource,
   useRibbonWidth,
 } from "../app-helpers.ts";
-import { localizedText } from "../resolve.ts";
 import { ribbonGroupLabelResources } from "./label-resources.ts";
 import { isChartPreviewGallery } from "./chart-galleries.tsx";
 import { RibbonCommandButton } from "./direct-controls/RibbonCommandButton.tsx";
@@ -31,6 +30,14 @@ import { CheckBoxControl } from "./direct-controls/CheckBoxControl.tsx";
 import { LabelControl } from "./direct-controls/LabelControl.tsx";
 import { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.tsx";
 
+import { ComboBoxControl } from "./combo-controls/ComboBoxControl.tsx";
+import { SpinnerControl } from "./combo-controls/SpinnerControl.tsx";
+import { FontSizeControl } from "./combo-controls/FontSizeControl.tsx";
+import { TemplateRowControl } from "./combo-controls/TemplateRowControl.tsx";
+
+export { ComboBoxControl } from "./combo-controls/ComboBoxControl.tsx";
+export { SpinnerControl } from "./combo-controls/SpinnerControl.tsx";
+export { FontSizeControl } from "./combo-controls/FontSizeControl.tsx";
 export { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.tsx";
 
 /** TASK 87: group caption shown under a classic group / inside a collapsed group.
@@ -615,242 +622,6 @@ export function ThemeSubControl({
   );
 }
 
-export function SpinnerControl({
-  name,
-  state,
-  title,
-}: {
-  name: string;
-  state: CommandState;
-  title: string;
-}): React.ReactElement {
-  const d = useDesigner();
-  const display = (value: unknown): string =>
-    `${value ?? 100}${name === "fitPageScale" ? "%" : ""}`;
-  const [value, setValue] = useState(display(state.value));
-  useEffect(() => setValue(display(state.value)), [state.value]);
-  const commit = (next = value): void => {
-    const parsed = Number.parseFloat(next);
-    if (Number.isFinite(parsed))
-      d.executeCommand(name, name, Math.max(10, Math.min(400, parsed)));
-    else setValue(display(state.value));
-  };
-  return (
-    <div
-      className="gc-designer-ribbon-spinner ribbon-button-spinner ribbon-button-item"
-      data-command={`ribbon.${name}`}
-      title={title}
-      aria-label={title}
-    >
-      <input
-        className="spinner-input"
-        value={value}
-        aria-label={title}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") commit();
-        }}
-        onBlur={() => commit()}
-      />
-      <div className="gc-designer-spinner-arrows">
-        {[1, -1].map((step) => (
-          <button
-            key={step}
-            aria-label={`${step > 0 ? "Increase" : "Decrease"} ${title}`}
-            onClick={() =>
-              commit(
-                String(
-                  Math.max(10, Math.min(400, Number.parseFloat(value) + step)),
-                ),
-              )
-            }
-          >
-            <span className={step > 0 ? "up" : "down"} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function FontSizeControl({
-  name,
-  state,
-  title,
-}: {
-  name: string;
-  command: ICommand;
-  state: CommandState;
-  title: string;
-}): React.ReactElement {
-  const d = useDesigner();
-  const [local, setLocal] = useState("");
-  const [editing, setEditing] = useState(false);
-  const value = state.value ?? 11;
-  return (
-    <div
-      className="gc-designer-ribbon-editable-select"
-      style={{ width: 50 }}
-      data-command={`ribbon.${name}`}
-      title={title}
-      aria-label={title}
-    >
-      <div className="gc-edit-select">
-        <input
-          className="spinner-input"
-          value={editing ? local : String(value)}
-          title={title}
-          aria-label={title}
-          onFocus={() => {
-            setEditing(true);
-            setLocal(String(value));
-          }}
-          onChange={(event) => setLocal(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              setEditing(false);
-              d.executeCommand(name, name, Number(local));
-            } else if (event.key === "Escape") setEditing(false);
-          }}
-          onBlur={() => setEditing(false)}
-        />
-        <div
-          className="gc-designer-ribbon-list-btn"
-          role="button"
-          aria-label={title}
-          onClick={() => d.executeCommand(name, name, Number(value))}
-        >
-          <div className="gc-designer-fontsize-arrow" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function ComboBoxControl({
-  name,
-  command,
-  state,
-  title,
-  editable,
-}: {
-  name: string;
-  command: ICommand;
-  state: CommandState;
-  title: string;
-  text?: string;
-  editable: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  const [local, setLocal] = useState("");
-  const [editing, setEditing] = useState(false);
-  const value = state.value ?? "";
-  const width = command.comboWidth ?? (name === "fontSize" ? 33 : 100);
-  const printSize = name === "fitPageWidth" || name === "fitPageTall";
-  const display = editing
-    ? local
-    : printSize
-      ? localizedText(d.resources, String(value ?? ""), "ribbon.commandTexts")
-      : name === "ribbonNumberFormat"
-        ? state.text || String(value ?? "")
-        : String(value ?? "");
-  const open = (event?: React.MouseEvent): void => {
-    const combo = (event?.currentTarget as HTMLElement | undefined)?.closest(
-      ".gc-designer-ribbon-comboBox",
-    ) as HTMLElement | null;
-    const rect = combo?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
-    openRibbonMenu(
-      d,
-      name,
-      rect,
-      combo ?? (event?.currentTarget as HTMLElement | null),
-    );
-  };
-  /* Static label vs editable combo: the trial's Sparkline Weight combo shows a fixed
-   * "¾ pt" style label and opens its list through the caret, with no editor
-   * (measure29/combo28-official.json). TASK 84 R3: only that combo gets the extra
-   * `combo-static` rules — the Page Layout fit-pages labels rendered as plain
-   * `gc-designer-ribbon-text` before TASK 74 too, and the class' `padding-left: 4px`
-   * moved their text 4px away from the trial. */
-  const editor = printSize ? (
-    <div className="gc-designer-ribbon-text" onClick={open}>
-      {display}
-    </div>
-  ) : name === "sparklineWeight" ? (
-    <div
-      className="gc-designer-ribbon-text gc-designer-ribbon-combo-static"
-      onClick={open}
-    >
-      {display}
-    </div>
-  ) : (
-    <input
-      className="spinner-input"
-      value={display}
-      title={title}
-      aria-label={title}
-      /* TASK 156 (`.probe/t156/menuclose.mjs`, both sides): the trial opens the Number format
-       * gallery on a click anywhere on the combo — the body, not only the caret. */
-      onClick={name === "ribbonNumberFormat" ? open : undefined}
-      onFocus={() => {
-        setEditing(true);
-        setLocal(String(value ?? ""));
-      }}
-      onChange={(event) => setLocal(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          setEditing(false);
-          const next = name === "fontSize" ? Number(local) : local;
-          d.executeCommand(name, name, next);
-        } else if (event.key === "Escape") {
-          setEditing(false);
-        }
-      }}
-      onBlur={() => setEditing(false)}
-    />
-  );
-  const control = (
-    <div
-      className={`gc-designer-ribbon-comboBox gc-designer-ribbon-comboBox-size${editable ? " gc-designer-ribbon-comboBox-editable" : ""}`}
-      style={{ width }}
-      data-command={printSize ? undefined : `ribbon.${name}`}
-      title={title}
-      aria-label={title}
-      /* TASK 130 (official AX): the trial combo wrapper is a named combobox with aria-expanded;
-         only the editable ones (Font Family, Number Format) are Tab stops, the Font Size
-         spinner wrapper is not. */
-      role="combobox"
-      aria-expanded={d.openMenu?.command === name}
-      tabIndex={
-        name === "fontFamily" || name === "ribbonNumberFormat" ? 0 : undefined
-      }
-    >
-      {editor}
-      {name !== "fontSize" && (
-        <div
-          className="gc-designer-ribbon-list-btn"
-          role="button"
-          aria-label={title}
-          onClick={open}
-        >
-          <div className="gc-designer-ribbon-list-triangle gc-designer-ribbon-toolbar-group-list-item-arrow" />
-        </div>
-      )}
-    </div>
-  );
-  return printSize ? (
-    <div
-      className="gc-designer-print-size"
-      data-command={`ribbon.${name}`}
-      style={{ width }}
-    >
-      {control}
-    </div>
-  ) : (
-    control
-  );
-}
-
 export function ColorPickerControl({
   name,
   command,
@@ -949,51 +720,6 @@ const TRIAL_LARGE_SPLIT_COMMANDS = new Set([
 
 export function isTrialLargeSplit(name: string): boolean {
   return TRIAL_LARGE_SPLIT_COMMANDS.has(name);
-}
-
-/** TASK 135: `marginSelector` / `paperKindSelector` are official `SolidSpreadTemplate`
- * rows: they show the current preset value and open the parent dropdown menu on click
- * (they carry no execute of their own, matching the official registry). */
-function TemplateRowControl({
-  name,
-  state,
-  title,
-  disabled,
-}: {
-  name: string;
-  command: ICommand;
-  state: CommandState;
-  title: string;
-  text: string;
-  disabled: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  const parent =
-    name === "marginSelector"
-      ? "margins"
-      : name === "paperKindSelector"
-        ? "paperSize"
-        : name;
-  const open = (event: React.MouseEvent): void => {
-    event.stopPropagation();
-    if (disabled) return;
-    const target = event.currentTarget as HTMLElement;
-    const rect = target.getBoundingClientRect();
-    openRibbonMenu(d, parent, rect, target);
-  };
-  return (
-    <div
-      className={`gc-designer-ribbon-comboBox${disabled ? " gc-designer-ribbon-list-disabled" : ""}`}
-      role="button"
-      data-command={`ribbon.${name}`}
-      aria-haspopup="true"
-      title={title}
-      onClick={open}
-    >
-      <div className="gc-designer-ribbon-text">{state.text || ""}</div>
-      <div className="gc-designer-ribbon-list-triangle" />
-    </div>
-  );
 }
 
 export function DropdownControl({

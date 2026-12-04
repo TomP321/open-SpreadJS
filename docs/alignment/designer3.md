@@ -105,9 +105,20 @@ Migrare l'intera famiglia dei comandi diretti (icon-only, grandi, orizzontali, c
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4529, ribbon/menus.tsx 3469, ribbon/controls.tsx 1242, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: famiglia combo, spinner e picker ribbon, poi split/dropdown, shell e gallery.
 
+### Tranche 10 — ribbon: combo, spinner e selettori preset [x] (2026-12-04)
+
+Migrare l'intera famiglia combo (font, formato numero, fit pages, sparkline weight e combo configurabili), spinner (fitPageScale), fontSize e righe preset. Migrare anche le liste ComboMenu, mantenendo il coordinamento di apertura/chiusura del ribbon, le risorse, i payload dei comandi, il formato dei valori e il commit da tastiera. I color picker, i trigger tema e i menu split restano per la tranche dedicata alle rispettive palette/menu. Baseline 138 file / 1159 test; i tre CSS pubblicabili risultano già rigenerati all'avvio, da riportare alla baseline dopo verifica. Nessun cambio API/config; aggiornare solo eventuali pin DOM B5.
+
+**Esito:** combo editabili e statici, font size, spinner Scale, preset Margin/Paper e popup ComboMenu migrati a Input, Button, Space.Compact, Flex, Typography, Divider e Tooltip. Conservati dispatch, valori/tipi, risorse, lista selezionata, owner/toggle, More Number Formats, commit/annullamento, limiti 10–400 e step. Gli editor composti preservano i valori arbitrari e la shell dei popup condivisa (eccezioni documentate). Cinque moduli interni da 35–78 righe; controls.tsx da 1242 a 968, menus.tsx da 3469 a 3342, CSS esclusivo ridotto di 64 righe nette. Nessun cambio di API/config.
+
+- Verifiche mirate: 11/12 nel primo giro (la nuova prova non inviava keyup tra due Enter, necessario per il controllo Ant Design); retry 12/12. Prima suite completa: 138/139 file, 1163/1164 test; unico fallimento `home-icons-supervisor.test.ts`, attesa vecchia regola CSS del caret con bordo 3/3/4 px e colore #888888, non più presente. Adeguato soltanto il pin geometrico/cromatico nei limiti B5.2 (ledger), conservate licenza e asserzioni vettoriali. Suite finale 139 file / 1164 test passati (prima 138 / 1159, +5).
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (119,14 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4465, ribbon/menus.tsx 3342, ribbon/controls.tsx 968, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: color picker e palette colore, oppure split/dropdown con i menu relativi; restano anche trigger tema, shell e gallery.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style completati; restano combo, spinner, color picker, split/dropdown, shell, menu e gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner e preset completati; restano color picker/palette, trigger tema, split/dropdown, shell, altri menu e gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

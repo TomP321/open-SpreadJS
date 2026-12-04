@@ -136,15 +136,6 @@
 
 
 /* Combo boxes ------------------------------------------------------------ */
-.gc-designer-ribbon-comboBox {
-  height: 26px; display: flex; flex-direction: row; align-items: center; justify-content: space-between;
-  border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); border-radius: 4px; position: relative;
-  flex: 0 0 auto; overflow: visible;
-}
-.gc-designer-ribbon-comboBox-editable .spinner-input { border: 0; outline: none; height: 22px; padding: 0 4px; font-size: 12px; }
-.gc-designer-ribbon-comboBox .spinner-input { border: 0; outline: none; height: 14px; padding: 1px 2px 1px 4px; font-size: 12px; background: transparent; box-sizing: content-box; flex: 1 1 auto; min-width: 0; color: var(--sjs-color-foreground); caret-color: var(--sjs-color-foreground); user-select: none; vertical-align: middle; text-wrap-mode: nowrap; }
-.gc-designer-ribbon-comboBox-editable .spinner-input { flex: 1 1 auto; }
-.gc-designer-ribbon-list-btn { width: 16px; height: 24px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-list-triangle { width: 10px; height: 10px; display: block; margin: auto; position: relative; }
 .gc-designer-ribbon-list-triangle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 0; height: 0; border-left: 2px solid transparent; border-right: 2px solid transparent; border-top: 4px solid #444; }
 .gcd-ribbon-group { width: 55px; height: 100px; padding: 4px 0 0; flex: 0 0 auto; position: relative; }
@@ -153,15 +144,8 @@
    ▼ (measured from the rendered button: 9 x 6 px of #666666 centred in the 36x14 marker box),
    not a thin chevron. Our own triangle: two transparent side borders and a solid top border. */
 .ribbon-button-thumbnail-group-icon.ribbon-custom-triangle-1-s::after { content: ''; position: absolute; left: 13.5px; top: 5px; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 6px solid #666666; }
-.gc-designer-ribbon-comboBox .gc-designer-ribbon-list-triangle { margin: 0; }
 
-.gc-designer-ribbon-comboBox-size { width: 100px; }
 
-.gc-designer-ribbon-editable-select { height: 26px; flex: 0 0 auto; }
-.gc-designer-ribbon-editable-select .gc-edit-select { height: 26px; display: flex; align-items: center; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); border-radius: 0 4px 4px 0; }
-.gc-designer-ribbon-comboBox[data-command="ribbon.fontFamily"] { border-radius: 4px 0 0 4px; }
-.gc-designer-ribbon-editable-select .gc-designer-ribbon-list-btn { width: 16px; height: 22px; }
-.gc-designer-ribbon-editable-select .spinner-input { border: 0; outline: none; height: 22px; width: 100%; padding: 1px 2px 1px 4px; margin-left: -1px; font-size: 12px; box-sizing: content-box; color: var(--sjs-color-foreground); caret-color: var(--sjs-color-foreground); user-select: none; vertical-align: middle; text-wrap-mode: nowrap; } /* TASK 57 DPR-2 pass: trial input fills the combo (outer 24px at y+1, text at container x+4) */
 
 /* Color picker ----------------------------------------------------------- */
 .gc-designer-combo-container.gc-designer-ribbon-colorPicker {
@@ -600,7 +584,6 @@
 .gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid #e1e1e1; flex: 0 0 auto; }
 .gc-designer-ribbon-toolbar-group:last-of-type { border-right: 0; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-button { margin: 0 1px; }
-.gc-designer-ribbon-toolbar-group .gc-designer-ribbon-comboBox { margin: 0 2px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-list { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-check-box { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-text { font-size: 12px; }
@@ -612,11 +595,6 @@
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content { background: #252526; }
 
 /* Combo dropdown menus */
-.gc-designer-combo-simple-item {
-  height: 30px; display: flex; align-items: center; padding: 5px 10px; box-sizing: border-box;
-  font-size: 12px; line-height: 20px; cursor: default; user-select: none;
-}
-.gc-designer-combo-simple-item:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-combo-icon-item { height: 30px !important; min-height: 30px !important; padding: 0 !important; margin-bottom: 2px; }
 /* Menus whose items carry no icon at all drop the 16px icon column and start text flush left,
    like the trial's Breaks / What-If Analysis / Freeze Panes lists (TASK 51). */
@@ -636,8 +614,6 @@
 
 .gc-format-category-label { padding-top: 7px; padding-bottom: 1px; }
 
-.gc-designer-fontsize-arrow { width: 16px; height: 24px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; position: relative; }
-.gc-designer-fontsize-arrow::after { content: ''; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #444; }
 
 /* M6b: formula bar height (official splitter leaves 37px, sheet starts at 179) */
 .gc-designer-formula-panel { flex: 0 0 37px; height: 37px; min-height: 0; overflow: hidden; }
@@ -655,15 +631,7 @@
 /* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
  * Verdana); matching it keeps centered caption ink at the same x on both sides. */
 .gc-designer-ribbon .gc-designer-ribbon-text, .gc-designer-ribbon-group-title { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
-.gc-designer-ribbon-spinner { display: flex; align-items: center; width: 80px; height: 24px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); border-radius: 2px; box-sizing: border-box; }
-.gc-designer-ribbon-spinner .spinner-input { width: 60px; height: 20px; border: 0; outline: none; font-size: 12px; padding: 0 3px; background: transparent; }
-.gc-designer-spinner-arrows { width: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 22px; gap: 3px; }
-.gc-designer-spinner-arrows .up, .gc-designer-spinner-arrows .down { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; }
-.gc-designer-spinner-arrows .up { border-bottom: 4px solid #444; }
-.gc-designer-spinner-arrows .down { border-top: 4px solid #444; }
 
-/* Nested page-layout and data groups */
-.ribbon-button-spinner { width: 80px; }
 
 /* Group dropdown */
 .gc-designer-group-dropdown { min-width: 220px; max-width: 780px; padding: 6px; }
@@ -1235,14 +1203,6 @@
 [data-command="ribbon.worksheetBackground"] .gc-designer-ribbon-text { transform: translateX(-1px); }
 [data-command="ribbon.fitPageWidth"], [data-command="ribbon.fitPageTall"], [data-command="ribbon.fitPageScale"] { position: relative; }
 [data-command="ribbon.fitPageWidth"] .gc-designer-ribbon-text, [data-command="ribbon.fitPageTall"] .gc-designer-ribbon-text { padding: 2px 4px; font-size: 12px; line-height: normal; white-space: nowrap; }
-.gc-designer-ribbon-spinner { border-radius: 4px; }
-.gc-designer-ribbon-spinner .spinner-input { height: 22px; width: 59px; padding: 2px 5px 1px 4px; line-height: 20px; border-radius: 4px; color: #242424; }
-.gc-designer-spinner-arrows { width: 19px; height: 22px; border-left: 1px solid #d1d1d1; gap: 0; flex: 0 0 19px; }
-.gc-designer-spinner-arrows button { width: 18px; height: 11px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; }
-.gc-designer-spinner-arrows button:first-child { border-bottom: 1px solid #d1d1d1; }
-.gc-designer-spinner-arrows .up, .gc-designer-spinner-arrows .down { border-left-width: 3.5px; border-right-width: 3.5px; }
-.gc-designer-spinner-arrows .up { border-bottom-color: #666; }
-.gc-designer-spinner-arrows .down { border-top-color: #666; }
 /* Fractional text widths accumulate across the ribbon; preserve CSS pixel precision. */
 [data-command="ribbon.scaleToFitWidthText"], [data-command="ribbon.scaleToFitHeightText"], [data-command="ribbon.scaleToFitScaleText"] { width: 74.03125px; min-width: 74.03125px; }
 [data-command="ribbon.reapplyFilterData"] { width: 82.03125px; min-width: 82.03125px; }
@@ -1256,12 +1216,7 @@
 .rb-sheet-options .rb-sep-1 { margin: 0 5px 0 4px !important; }
 .rb-sheet-options .rb-sep-2 { margin: 0 3px 0 4px !important; }
 [data-command="ribbon.printLineVisible"] { margin: 0; left: 0; }
-.gc-designer-print-size { display: flex; align-items: center; height: 26px; flex: 0 0 auto; }
-.gc-designer-print-size .gc-designer-ribbon-comboBox { background: transparent; }
-[data-command="ribbon.fitPageTall"] > .gc-designer-ribbon-comboBox { height: 26px; margin-top: 2px; }
 .rb-sheet-options .gc-designer-component-container-vertical { padding: 0 !important; }
-.gc-designer-print-size[data-command="ribbon.fitPageTall"] { height: 28px; }
-.gc-designer-ribbon-spinner { flex: 0 0 auto; }
 /* Dialog chrome uses rounded controls and a separate shadow plane. */
 .gc-designer-dialog[data-template="formatDialogTemplate"] { border-radius: 8px; }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-close { display: flex; align-items: center; justify-content: center; border-radius: 0 8px 0 0; color: #242424; background: #fff; }
@@ -2600,8 +2555,6 @@
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-ribbon-text { white-space: nowrap; overflow: hidden; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-preview { width: 13px; height: 13px; flex: 0 0 auto; align-self: center; }
-/* Sparkline ▸ Style ▸ weight combo: the trial shows a static "¾ pt" label (no editor). */
-.gc-designer-ribbon-combo-static { height: 22px; line-height: 22px; padding-left: 4px; white-space: nowrap; overflow: hidden; cursor: default; }
 /* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
    quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
 .gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
@@ -2661,8 +2614,6 @@
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-ribbon-text { white-space: nowrap; overflow: hidden; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-preview { width: 13px; height: 13px; flex: 0 0 auto; align-self: center; }
-/* Sparkline ▸ Style ▸ weight combo: the trial shows a static "¾ pt" label (no editor). */
-.gc-designer-ribbon-combo-static { height: 22px; line-height: 22px; padding-left: 4px; white-space: nowrap; overflow: hidden; cursor: default; }
 /* Chart Design galleries — popup geometry measured on the trial (measure29-official.json):
    quick layout 61×54 tiles in rows of 3; color rows 224×38; style tiles 216×136 ×4/row. */
 .gc-quick-layout-gallery { width: 190px; display: flex; flex-wrap: wrap; padding: 6px 0 0 0; }
@@ -2753,9 +2704,6 @@
 
 /* Shell ------------------------------------------------------------------ */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content { background: var(--sjs-color-background); }
-/* Ribbon combos: the trial keeps their wrappers transparent (the #292929 content band shows
- * through); our token fill computed to the same colour but is matched for exactness. */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-comboBox { background: transparent; }
 .gc-designer-container[data-theme="dark"] .gc-designer-fileMenuButton:hover { background: var(--sjs-color-background-selected); }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-group { border-right-color: var(--sjs-color-stroke); }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-overflow { color: var(--sjs-color-foreground); }
@@ -2765,9 +2713,6 @@
 
 /* Glyphs that must flip to the foreground colour in the dark chrome ------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-triangle::after { border-top-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-fontsize-arrow::after { border-top-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-spinner-arrows .up { border-bottom-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-spinner-arrows .down { border-top-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
 .gc-designer-container[data-theme="dark"] .gc-designer-resize-container-vertical-handle::after { background: var(--sjs-color-stroke); }
 
@@ -2788,12 +2733,6 @@
 
 /* Formula bar --------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-formula-bar-splitter i { background: var(--sjs-color-stroke); }
-/* The editable font-size combo and the Page Layout Scale field: the trial's ribbon inputs sit
- * transparent on their #292929 frames with white text (measured: official .gc-designer-text-input
- * "100%" color #ffffff on transparent bg); without an explicit color our inherited #242424 label
- * vanishes into the dark frame. Scoped to the ribbon so white-body areas (CF manager list) never
- * get white-on-white fields. */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-editable-select .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
 /* Legacy pivot-style tile menu (ribbon gallery). */
@@ -3818,9 +3757,6 @@
   border-top-color: #888888;
 }
 
-/* Font size combo caret: the official draws it exactly like the font-name combo caret (small grey triangle); ours was an 8x5 #444
- * one (user report on the Home icons, 2026-12-01). Same 6x4 #888 triangle as `.gc-designer-ribbon-comboBox .gc-designer-ribbon-list-triangle`. */
-.gc-designer-fontsize-arrow::after { border-left-width: 3px; border-right-width: 3px; border-top: 4px solid #888888; }
 
 /* TASK 149 */
 /* Format Cells color dropdown (official-measured): 22px group captions and 24px footer rows

@@ -7,6 +7,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DesignerIcon, hasIcon } from '../lib/icons.tsx';
+import { ComboBoxControl, FontSizeControl } from '../lib/ribbon/controls.tsx';
+import { DesignerContext } from '../lib/store.ts';
+import type { DesignerApi } from '../lib/designer-api.ts';
 
 const redrawn = ['ribbon-button-increaseFontSize', 'ribbon-button-decreaseFontSize', 'ribbon-button-bold', 'ribbon-button-italic',
   'ribbon-button-underline', 'ribbon-button-double-underline', 'fore-color-icon', 'ribbon-button-orientation', 'ribbon-button-wraptext',
@@ -28,12 +31,27 @@ describe('supervisor Home icon redraw', () => {
     const or = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-button-orientation', size: 16 }));
     expect(or).toContain('#fa7541');
   });
-  it('records the font licence and draws the font-size caret like the font-name caret', () => {
+  it('records the font licence and exposes named font-size and font-name caret buttons', () => {
     const src = fs.readFileSync(resolve(process.cwd(), 'lib/icons.tsx'), 'utf8');
     expect(src).toContain('Copyright 2013 The Carlito Project Authors');
     expect(src).toContain('SIL Open Font License 1.1');
-    const css = fs.readFileSync(resolve(process.cwd(), 'lib/styles.css'), 'utf8');
-    expect(css).toContain('.gc-designer-fontsize-arrow::after { border-left-width: 3px; border-right-width: 3px; border-top: 4px solid #888888; }');
+    // These controls only read resources and openMenu while rendering.
+    const designer = { resources: {}, openMenu: null } as unknown as DesignerApi;
+    const html = renderToStaticMarkup(React.createElement(DesignerContext.Provider, { value: designer },
+      React.createElement(ComboBoxControl, {
+        name: 'fontFamily', command: { commandName: 'fontFamily' }, state: { value: 'Calibri' }, title: 'Font Family', editable: true,
+      }),
+      React.createElement(FontSizeControl, {
+        name: 'fontSize', command: { commandName: 'fontSize' }, state: { value: 11 }, title: 'Font Size',
+      })));
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    for (const title of ['Font Family', 'Font Size']) {
+      const caret = host.querySelector<HTMLButtonElement>(`button[aria-label="${title}"]`);
+      expect(caret).not.toBeNull();
+      expect(caret!.disabled).toBe(false);
+      expect(caret!.textContent).toContain('▾');
+    }
   });
 });
 

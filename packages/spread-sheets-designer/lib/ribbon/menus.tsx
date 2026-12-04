@@ -9,14 +9,12 @@ import type {
   IButtonGroup,
   ICommand,
   ICommandGroup,
-  IListGroupItemData,
 } from "../types.ts";
 import { printInfoInternals, printInfoOf, shapesOf } from "../core-internals.ts";
 import { DesignerIcon } from "../icons.tsx";
 import {
   cellStyleGroups,
   customCellStyles,
-  formatList,
 } from "../commands/actions.ts";
 import { currentMarginPreset, currentPaperName } from "../designer-state.ts";
 import { paintCanvas } from "../dialogs/DataDialogs.tsx";
@@ -58,6 +56,7 @@ import {
   nodeKey,
   ShapeStyleTileControl,
 } from "./controls.tsx";
+import { ComboMenu } from "./combo-controls/ComboMenu.tsx";
 import { dismissRibbonMenu } from "./menu-dismissal.ts";
 import {
   customTableThemeTiles,
@@ -70,7 +69,7 @@ import {
   chartPreviewGalleries,
   isChartPreviewGallery,
 } from "./chart-galleries.tsx";
-import { selectedCharts, sparklineWeightItems } from "../contextual-actions.ts";
+import { selectedCharts } from "../contextual-actions.ts";
 import {
   chartElementDataLabelItems,
   chartElementMenuRows,
@@ -1635,132 +1634,6 @@ function MenuItem({
   );
 }
 
-function ComboMenu({ command }: { command: string }): React.ReactElement {
-  const d = useDesigner();
-  const item = commandOf(d, command);
-  const state = d.getCommandState(command);
-  // TASK 74: the Sparkline Weight list lives with the tab behaviour (the trial
-  // keeps it out of the command map too — gallery18-official.json shows
-  // sparklineWeight with dropdownList null).
-  const list: IListGroupItemData[] = (
-    (command === "sparklineWeight"
-      ? sparklineWeightItems
-      : item?.dropdownList) ??
-    (command === "ribbonNumberFormat" ? formatList : [])
-  ).map((entry) =>
-    entry.text == null
-      ? entry
-      : {
-          ...entry,
-          text: resolveText(
-            localizedText(d.resources, entry.text, "dialogs"),
-            d.resources,
-          ),
-        },
-  );
-  // TASK 153: the trial's Fit-to-Page dropdowns (fitPageWidth/fitPageTall) are plain text
-  // lists (DOM rows `gc-list-control-item`, 30px pitch, no icon column, popup 83.4x310),
-  // not combo-icon rows (ours were 83.4x330 with an empty 16px icon slot indenting the text).
-  const simple =
-    command === "fontFamily" ||
-    command === "fontSize" ||
-    command === "fitPageWidth" ||
-    command === "fitPageTall";
-  const isCalculation = command === "calculationOptionsPanel";
-  if (simple) {
-    return (
-      <div className="gc-designer-ribbon-menu-list">
-        {list.map((entry, index) => {
-          const value = entry.value ?? entry.text;
-          const selected =
-            String(state.value ?? "") === String(value) ||
-            String(state.value ?? "") === String(entry.text);
-          return (
-            <div
-              key={index}
-              className={`gc-designer-combo-simple-item${selected ? " gc-designer-ribbon-list-item-selected" : ""}`}
-              role="option"
-              aria-selected={selected}
-              onClick={() => {
-                d.executeCommand(command, command, value);
-                d.openMenu = null;
-                d.invalidate();
-              }}
-            >
-              {resource(d, String(entry.text ?? value))}
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <div className="gc-designer-ribbon-menu-list">
-      {list.map((entry, index) => {
-        const value = entry.value ?? entry.text;
-        const selected =
-          String(state.value ?? "") === String(value) ||
-          String(state.value ?? "") === String(entry.text) ||
-          (command === "ribbonNumberFormat" &&
-            String(state.text ?? "") === String(entry.text));
-        return (
-          <div
-            key={index}
-            className={`gc-designer-ribbon-list-item-container gc-designer-combo-icon-item gc-designer-list-content-item-focusable${selected ? " gc-designer-ribbon-list-item-selected" : ""}`}
-            role="menuitem"
-            onClick={() => {
-              d.executeCommand(command, command, value);
-              d.openMenu = null;
-              d.invalidate();
-            }}
-          >
-            <div className="gc-designer-ribbon-list-item-left">
-              <div
-                className={`gc-designer-ribbon-icon ${entry.iconClass ?? ""}`}
-              >
-                {entry.iconClass ? (
-                  <DesignerIcon className={entry.iconClass} />
-                ) : isCalculation && selected ? (
-                  <DesignerIcon className="context-check-green" />
-                ) : (
-                  <span className="gc-designer-menu-spacer" />
-                )}
-              </div>
-            </div>
-            <div className="gc-designer-ribbon-list-item-center">
-              <div className="gc-designer-ribbon-text">
-                {resource(d, String(entry.text ?? value))}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-      {command === "ribbonNumberFormat" && (
-        <>
-          <div className="gc-designer-ribbon-separator-horizontal" />
-          <div
-            className="gc-designer-ribbon-list-item-container gc-designer-combo-icon-item gc-designer-list-content-item-focusable"
-            role="menuitem"
-            onClick={() => {
-              d.openMenu = null;
-              d.showFormatCells("number");
-            }}
-          >
-            <div className="gc-designer-ribbon-list-item-left">
-              <div className="gc-designer-ribbon-icon" />
-            </div>
-            <div className="gc-designer-ribbon-list-item-center">
-              <div className="gc-designer-ribbon-text">
-                {resource(d, "${res.ribbon.home.moreNumberFormat}") ||
-                  "More Number Formats..."}
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 /**
  * TASK 107 (fill / font colour taken from the ribbon): the trial's colour gallery is the
