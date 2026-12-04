@@ -94,9 +94,20 @@ Migrare tutti i corpi dei dialoghi pivot (creazione/spostamento, grouping, value
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4632, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161.
 - STD-04 resta [~]; prossima sessione: una famiglia coerente di controlli ribbon.
 
+### Tranche 9 — ribbon: pulsanti diretti, toggle, etichette e Shape Style [x] (2026-12-04)
+
+Migrare l'intera famiglia dei comandi diretti (icon-only, grandi, orizzontali, checkbox/dbclickCheckbox, label e sette tile Shape Style) a Button, Checkbox, Tooltip e Typography Ant Design. Conservare id, risorse, visibilità, disablement, valori checked e argomenti ai comandi, etichette e anteprime vettoriali. I trigger di menu, combo, spinner, ribbon host e layout dei gruppi restano per tranche successive. Baseline 137 file / 1155 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo build. Nessun cambio API o configurazione.
+
+**Esito:** migrati pulsanti icon-only, orizzontali e grandi, toggle con icona (Button con ruolo checkbox), checkbox testuali (Checkbox nativa), label (Flex/Typography) e tile Shape Style (Button/Tooltip). Conservati id/data-command, risorse, dispatch e valori booleani, enablement/visibilità, invalidate e disegni originali. Sostituiti i layout rigidi delle caption con token, wrapping e tooltip; rimossi 104 righe nette di CSS legacy esclusivo. `controls.tsx` ridotto da 1557 a 1242 righe; quattro moduli interni da 30–76 righe. Nessun cambio API/config.
+
+- Prove mirate: 4/4. Suite completa 138 file / 1159 test passati (prima 137 / 1155, +4). Nessun test preesistente modificato.
+- Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (133,70 s); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4529, ribbon/menus.tsx 3469, ribbon/controls.tsx 1242, ribbon/chart-galleries.tsx 412, formula-bar.tsx 280, ribbon/theme-galleries.tsx 268, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: famiglia combo, spinner e picker ribbon, poi split/dropdown, shell e gallery.
+
 ## Resta da fare
 
-- [ ] Ribbon (controls, menus, ribbon, gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style completati; restano combo, spinner, color picker, split/dropdown, shell, menu e gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

@@ -26,6 +26,12 @@ import {
 import { localizedText } from "../resolve.ts";
 import { ribbonGroupLabelResources } from "./label-resources.ts";
 import { isChartPreviewGallery } from "./chart-galleries.tsx";
+import { RibbonCommandButton } from "./direct-controls/RibbonCommandButton.tsx";
+import { CheckBoxControl } from "./direct-controls/CheckBoxControl.tsx";
+import { LabelControl } from "./direct-controls/LabelControl.tsx";
+import { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.tsx";
+
+export { ShapeStyleTileControl } from "./direct-controls/ShapeStyleTileControl.tsx";
 
 /** TASK 87: group caption shown under a classic group / inside a collapsed group.
  * The English label stays the config identity (thresholds, metrics, command ids);
@@ -322,37 +328,6 @@ export function nodeKey(node: ICommandGroup | string, index: number): string {
  * followed by a two-arrow spinner that opens the whole quick-style gallery. */
 const SHAPE_STYLE_RE = /^shapeStyle[1-7]$/;
 
-export function ShapeStyleTileControl({
-  name,
-}: {
-  name: string;
-}): React.ReactElement | null {
-  const d = useDesigner();
-  const command = commandOf(d, name);
-  if (!command) return null;
-  const state = d.getCommandState(name);
-  const title = commandTitle(d, command, name);
-  const disabled = state.enabled === false;
-  return (
-    <div
-      className={`gc-shape-style-tile${disabled ? " gc-shape-style-tile-disabled" : ""}`}
-      role="button"
-      aria-label={title}
-      title={title}
-      aria-disabled={disabled || undefined}
-      data-command={`ribbon.${name}`}
-      onClick={(event) => {
-        event.stopPropagation();
-        if (disabled) return;
-        d.executeCommand(name, name);
-        d.invalidate();
-      }}
-    >
-      <DesignerIcon className={command.iconClass} size={42} />
-    </div>
-  );
-}
-
 function ShapeStylesMoreSpinner(): React.ReactElement {
   const d = useDesigner();
   const open = (event: React.MouseEvent): void => {
@@ -553,48 +528,16 @@ export function CommandControl({
     node?.commands
   )
     return <DropdownControl name={name} node={node} />;
-  if (isBig(d, command))
-    return (
-      <BigCommandButton
-        name={name}
-        command={command}
-        title={title}
-        text={label || title}
-        disabled={disabled}
-      />
-    );
-  if (label)
-    return (
-      <HorizontalCommandButton
-        name={name}
-        command={command}
-        title={title}
-        text={label}
-        disabled={disabled}
-      />
-    );
+  const big = isBig(d, command);
   return (
-    <div
-      className={`gc-designer-ribbon-button${disabled ? " gc-designer-ribbon-button-disable" : ""}`}
-      role="button"
+    <RibbonCommandButton
+      name={name}
+      command={command}
       title={title}
-      aria-label={title}
-      aria-disabled={disabled || undefined}
-      data-command={`ribbon.${name}`}
-      tabIndex={0}
-      onClick={() => {
-        if (!disabled) {
-          d.executeCommand(name, name);
-          d.invalidate();
-        }
-      }}
-    >
-      <div className="gc-designer-ribbon-button-icon">
-        <div className={`gc-designer-ribbon-icon ${command.iconClass ?? ""}`}>
-          <DesignerIcon className={command.iconClass} />
-        </div>
-      </div>
-    </div>
+      text={big ? label || title : label}
+      big={big}
+      disabled={disabled}
+    />
   );
 }
 
@@ -672,37 +615,6 @@ export function ThemeSubControl({
   );
 }
 
-export function LabelControl({
-  name,
-  text,
-  title,
-  icon,
-  width,
-}: {
-  name: string;
-  text: string;
-  title: string;
-  icon?: string;
-  width?: number;
-}): React.ReactElement {
-  return (
-    <div
-      className="gc-list-control-component ribbon-button-item gc-designer-ribbon-label"
-      style={width ? { width, minWidth: width, flex: "0 0 auto" } : undefined}
-      data-command={`ribbon.${name}`}
-      aria-label={title}
-      title={title}
-    >
-      {icon && (
-        <div className={`gc-designer-ribbon-icon ${icon}`}>
-          <DesignerIcon className={icon} />
-        </div>
-      )}
-      <span>{text}</span>
-    </div>
-  );
-}
-
 export function SpinnerControl({
   name,
   state,
@@ -758,233 +670,6 @@ export function SpinnerControl({
         ))}
       </div>
     </div>
-  );
-}
-
-export function BigCommandButton({
-  name,
-  command,
-  title,
-  text,
-  disabled,
-}: {
-  name: string;
-  command: ICommand;
-  title: string;
-  text: string;
-  disabled?: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  const captionLines: Record<string, string[]> = {
-    insertFunction: ["Insert", "Function"],
-    nameManager: ["Name", "Manager"],
-    textToColumn: ["Text to", "Columns"],
-    removeDuplicates: ["Remove", "Duplicates"],
-    ShowThreadedComments: ["Show", "Panel"],
-    zoomSelection: ["Zoom to", "Selection"],
-    unfreezePanes: ["Unfreeze", "Panes"],
-    commandPaletteButton: ["Command", "Palette"],
-    bringShapeForward: ["Bring", "Forward"],
-    sendShapeBackward: ["Send", "Backward"],
-    pivotTableChangeDataSource: ["Change Data", "Source"],
-  };
-  const lines =
-    captionLines[name]?.join(" ") === text ? captionLines[name] : undefined;
-  // TASK 87: language packages bring longer captions than the trial measured the
-  // slot for. When the caption ink clearly exceeds the button (hysteresis so the
-  // few-pixel English overflows keep their trial-measured layout), allow the
-  // caption to wrap inside the button instead of overlapping its neighbours.
-  const captionRef = React.useRef<HTMLDivElement | null>(null);
-  const [captionWide, setCaptionWide] = React.useState(false);
-  React.useEffect(() => {
-    const el = captionRef.current;
-    if (!el) return;
-    setCaptionWide(el.scrollWidth > el.clientWidth + 8);
-  }, [text]);
-  // The trial tags its Command Palette trigger with its own class so it can be styled
-  // and addressed separately from the other big buttons.
-  const extra =
-    name === "commandPaletteButton" ? " gc-command-palette-trigger-button" : "";
-  return (
-    <div
-      className={`gc-designer-ribbon-button gc-designer-ribbon-button-vertical gc-designer-ribbon-big-command${extra}${disabled ? " gc-designer-ribbon-button-disable" : ""}`}
-      role="button"
-      title={title}
-      aria-label={title}
-      aria-disabled={disabled ? true : undefined}
-      data-command={`ribbon.${name}`}
-      tabIndex={0}
-      style={
-        command.maxWidth
-          ? { width: command.maxWidth, maxWidth: command.maxWidth }
-          : undefined
-      }
-      onClick={() => {
-        if (!disabled) {
-          d.executeCommand(name, name);
-          d.invalidate();
-        }
-      }}
-    >
-      <div className="gc-designer-ribbon-button-icon">
-        <div className={`gc-designer-ribbon-icon ${command.iconClass ?? ""}`}>
-          <DesignerIcon className={command.iconClass} size={24} />
-        </div>
-      </div>
-      <div
-        ref={captionRef}
-        className={`gc-designer-ribbon-text gc-designer-fixed-caption${captionWide ? " gc-designer-fixed-caption-wrap" : ""}`}
-      >
-        {lines
-          ? lines.map((line, i) => (
-              <span key={i}>
-                {line}
-                {i === 0 ? " " : ""}
-              </span>
-            ))
-          : text}
-      </div>
-    </div>
-  );
-}
-
-export function HorizontalCommandButton({
-  name,
-  command,
-  title,
-  text,
-  disabled,
-}: {
-  name: string;
-  command: ICommand;
-  title: string;
-  text: string;
-  disabled: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  // TASK 87: long captions from language packages may exceed the English trial's
-  // measured slot; then the button grows to fit instead of clipping. English
-  // captions always fit, so the layout stays pixel-identical.
-  const buttonRef = React.useRef<HTMLDivElement | null>(null);
-  const [grow, setGrow] = React.useState(false);
-  React.useEffect(() => {
-    const el = buttonRef.current;
-    if (!el) return;
-    setGrow(el.scrollWidth > el.clientWidth + 2);
-  }, [text]);
-  return (
-    <div
-      className={`gc-designer-ribbon-button gc-designer-ribbon-button-horizontal gc-designer-ribbon-text-button${disabled ? " gc-designer-ribbon-button-disable" : ""}`}
-      role="button"
-      title={title}
-      aria-label={title}
-      aria-disabled={disabled || undefined}
-      data-command={`ribbon.${name}`}
-      tabIndex={0}
-      ref={buttonRef}
-      style={
-        command.maxWidth && !grow
-          ? {
-              width: command.maxWidth,
-              minWidth: command.maxWidth,
-              flex: "0 0 auto",
-            }
-          : undefined
-      }
-      onClick={() => {
-        if (!disabled) {
-          d.executeCommand(name, name);
-          d.invalidate();
-        }
-      }}
-    >
-      <div className="gc-designer-ribbon-button-icon">
-        <div className={`gc-designer-ribbon-icon ${command.iconClass ?? ""}`}>
-          <DesignerIcon className={command.iconClass} />
-        </div>
-      </div>
-      <div className="gc-designer-ribbon-text">{text}</div>
-    </div>
-  );
-}
-
-export function CheckBoxControl({
-  name,
-  command,
-  state,
-  title,
-  text,
-  disabled,
-}: {
-  name: string;
-  command: ICommand;
-  state: CommandState;
-  title: string;
-  text: string;
-  disabled: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  const withText =
-    !!text &&
-    (name === "wrapText" || isBig(d, command) || command.type === "checkbox");
-  const big = isBig(d, command);
-  // TASK 87: same grow-to-fit rule as HorizontalCommandButton (English fits).
-  const cbRef = React.useRef<HTMLLabelElement | null>(null);
-  const [cbGrow, setCbGrow] = React.useState(false);
-  React.useEffect(() => {
-    const el = cbRef.current;
-    if (!el) return;
-    setCbGrow(el.scrollWidth > el.clientWidth + 2);
-  }, [text, withText]);
-  return (
-    <label
-      ref={cbRef}
-      style={
-        command.maxWidth && !cbGrow
-          ? {
-              width: command.maxWidth,
-              minWidth: command.maxWidth,
-              maxWidth: command.maxWidth,
-              flex: "0 0 auto",
-            }
-          : undefined
-      }
-      className={`gc-designer-ribbon-check-box${big ? " gc-designer-ribbon-check-box-large" : ""}${withText ? " gc-designer-ribbon-check-box-icon-text-both" : " gc-designer-ribbon-check-box-only-icon"}${state.checked ? " gc-designer-ribbon-check-box-checked" : ""}${disabled ? " gc-designer-ribbon-button-disable" : ""} gc-designer-ribbon-check-box-custom-icon${command.iconClass ? "" : " gc-designer-ribbon-check-box-text-only"}`}
-      data-buttontype="checkbox"
-      role="checkbox"
-      title={title}
-      aria-label={title}
-      aria-checked={!!state.checked}
-      aria-disabled={disabled || undefined}
-      tabIndex={0}
-      data-command={`ribbon.${name}`}
-      onClick={() => {
-        if (!disabled) {
-          d.executeCommand(name, name, !state.checked);
-          d.invalidate();
-        }
-      }}
-    >
-      <div className="gc-designer-ribbon-check-box-icon">
-        <div
-          className={`gc-designer-ribbon-icon ${command.iconClass ?? (state.checked ? "ribbon-checkbox-checked" : "ribbon-checkbox-unchecked")}`}
-        >
-          <DesignerIcon
-            className={
-              command.iconClass ??
-              (state.checked
-                ? "ribbon-checkbox-checked"
-                : "ribbon-checkbox-unchecked")
-            }
-          />
-        </div>
-      </div>
-      {withText && (
-        <div className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">
-          {text}
-        </div>
-      )}
-    </label>
   );
 }
 

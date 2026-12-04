@@ -127,23 +127,13 @@
   width: 24px; height: 24px; min-width: 24px; padding: 0; display: flex; align-items: center; justify-content: center;
   flex-direction: column; border-radius: 4px; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
 }
-.gc-designer-ribbon-button:hover, .gc-designer-ribbon-check-box:hover, .gc-designer-ribbon-list-hover-item:hover { background: var(--sjs-color-background-hover); }
+.gc-designer-ribbon-button:hover, .gc-designer-ribbon-list-hover-item:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-ribbon-button-disable { opacity: .5; }
 .gc-designer-ribbon-button-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; color: var(--sjs-color-brand-background); flex: 0 0 16px; }
 .gc-designer-ribbon-icon svg { display: block; width: 100%; height: 100%; }
 .gc-designer-ribbon-icon-large, .gc-designer-ribbon-list-large .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 
-.gc-designer-ribbon-check-box {
-  width: 24px; height: 24px; min-width: 24px; margin: 0 2px; display: flex; align-items: center;
-  justify-content: space-evenly; border-radius: 4px; cursor: default; flex: 0 1 auto; user-select: none;
-}
-.gc-designer-ribbon-check-box-only-icon { width: 24px; }
-.gc-designer-ribbon-check-box-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
-.gc-designer-ribbon-check-box-checked { background: var(--sjs-color-background-selected); box-shadow: inset 0 0 0 1px var(--sjs-color-stroke-selected); }
-.gc-designer-ribbon-check-box-text-only.gc-designer-ribbon-check-box-checked { background: transparent; box-shadow: none; }
-.gc-designer-ribbon-check-box-icon-text-both { width: auto; min-width: 24px; padding: 0 1px 0 4px; justify-content: flex-start; gap: 3px; }
-.gc-designer-ribbon-check-box-item-text { font-size: 12px; line-height: normal; padding: 2px 4px; white-space: nowrap; }
 
 /* Combo boxes ------------------------------------------------------------ */
 .gc-designer-ribbon-comboBox {
@@ -662,27 +652,9 @@
 .gcd-ribbon-group .gc-designer-ribbon-list-triangle { margin-top: 0; }
 
 /* M6b: big plain buttons, labels and spinners */
-.gc-designer-ribbon-button-vertical.gc-designer-ribbon-big-command {
-  width: auto; min-width: 44px; max-width: 70px; height: 80px; padding: 2px 6px; flex-direction: column;
-  justify-content: flex-start; align-items: center; gap: 3px; flex: 0 0 auto;
-}
-.gc-designer-ribbon-big-command .gc-designer-ribbon-button-icon { width: 24px; height: 24px; flex: 0 0 24px; margin-top: 3px; }
-.gc-designer-ribbon-big-command .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-ribbon-big-command .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; text-align: center; white-space: normal; max-width: 66px; padding: 0; }
 /* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
  * Verdana); matching it keeps centered caption ink at the same x on both sides. */
 .gc-designer-ribbon .gc-designer-ribbon-text, .gc-designer-ribbon-group-title { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
-.gc-designer-ribbon-button-horizontal.gc-designer-ribbon-text-button {
-  width: auto; min-width: 60px; height: 24px; padding: 0 5px 0 2px; flex-direction: row; gap: 4px; justify-content: flex-start;
-}
-.gc-designer-ribbon-text-button .gc-designer-ribbon-text { font-size: 12px; line-height: 20px; white-space: nowrap; padding: 0 2px; }
-.gc-designer-ribbon-text-button .gc-designer-ribbon-button-icon { width: 16px; height: 16px; flex: 0 0 16px; }
-.gc-designer-ribbon-check-box-large { height: 74px; width: auto; min-width: 50px; padding: 4px 3px; flex-direction: column; justify-content: flex-start; gap: 3px; }
-.gc-designer-ribbon-check-box-large .gc-designer-ribbon-check-box-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-ribbon-check-box-large .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-ribbon-check-box-large .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; text-align: center; white-space: normal; max-width: 68px; padding: 1px 2px; }
-.gc-designer-ribbon-label { display: flex; align-items: center; gap: 3px; height: 28px; padding: 0 4px; font-size: 12px; color: var(--sjs-color-foreground); white-space: nowrap; }
-.gc-designer-ribbon-label .gc-designer-ribbon-icon { width: 16px; height: 16px; flex-basis: 16px; }
 .gc-designer-ribbon-spinner { display: flex; align-items: center; width: 80px; height: 24px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); border-radius: 2px; box-sizing: border-box; }
 .gc-designer-ribbon-spinner .spinner-input { width: 60px; height: 20px; border: 0; outline: none; font-size: 12px; padding: 0 3px; background: transparent; }
 .gc-designer-spinner-arrows { width: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 22px; gap: 3px; }
@@ -771,8 +743,6 @@
 /* M6b layout calibration */
 .gc-designer-ribbon-group-content > .gc-designer-component-container > .gc-designer-component-container-vertical { align-items: flex-start; }
 .gc-designer-ribbon-group-content > .gc-designer-component-container[data-direction="vertical"] { align-items: flex-start; }
-.gc-designer-ribbon-label { height: 18px; padding: 0 1px; gap: 2px; }
-.gc-designer-ribbon-label .gc-designer-ribbon-icon { width: 16px; height: 16px; flex-basis: 16px; }
 [data-command="ribbon.scaleToFitWidthText"], [data-command="ribbon.scaleToFitHeightText"], [data-command="ribbon.scaleToFitScaleText"] { width: 74.03px; min-width: 74.03px; height: 28px; }
 [data-command="ribbon.fitPageTall"] { height: 28px; }
 [data-command="ribbon.calculateNow"] { width: 115.38px; }
@@ -805,7 +775,6 @@
 .rb-page-setup .gc-designer-ribbon-list-large { height: 76px; }
 
 /* M6b second pass */
-.gc-designer-ribbon-label { flex: 0 0 auto; }
 [data-command="ribbon.scaleToFitWidthText"], [data-command="ribbon.scaleToFitHeightText"], [data-command="ribbon.scaleToFitScaleText"] { flex: 0 0 auto; height: 28px; }
 [data-command="ribbon.calculateNow"], [data-command="ribbon.calculateSheet"], [data-command="ribbon.clearFilterData"], [data-command="ribbon.reapplyFilterData"], [data-command="ribbon.subtotal"], [data-command="ribbon.spreadSettingScrollBar"], [data-command="ribbon.spreadSettingCalculation"], [data-command="ribbon.spreadSettingTabStrip"], [data-command="ribbon.sheetSettingGridLine"], [data-command="ribbon.sheetSettingHeaders"] { flex: 0 0 auto; box-sizing: border-box; }
 [data-command="ribbon.calculateNow"] { position: relative; top: -5px; }
@@ -817,7 +786,6 @@
 .rb-spread-settings .gc-designer-component-container[data-direction="horizontal"], .rb-sheet-settings .gc-designer-component-container[data-direction="horizontal"] { gap: 2px; }
 
 /* M6b third pass */
-.gc-designer-ribbon-big-command { margin-top: 1.75px; }
 .gcd-ribbon-group { padding-top: 5px; }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { box-sizing: border-box; width: 52px; min-width: 52px; max-width: 52px; margin-left: 1px; margin-right: 2px; }
 [data-command="ribbon.group"], [data-command="ribbon.ungroup"] { height: 24px; }
@@ -825,24 +793,20 @@
 [data-command="ribbon.selectionPaneButton"] { height: 76px; }
 [data-command="ribbon.fitPageScale"] { position: relative; top: 2px; }
 .rb-sheet-options .gc-designer-component-container-vertical { justify-content: flex-start; }
-.rb-sheet-options .gc-designer-ribbon-label { margin: 0 auto; }
 .rb-sheet-options .gc-designer-component-separator-vertical { height: 17px; align-self: center; width: 2px; border-left: 1px solid var(--sjs-color-stroke); }
 .rb-sep-1 { margin: 0 6.6px 0 6px; }
 .rb-sep-2 { margin: 0 3px 0 6.4px; }
 
 /* M6b fourth pass */
-.gc-designer-ribbon-big-command { margin-top: 0; position: relative; top: 1.75px; }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { height: 74px; }
 
 /* M6b fifth pass */
-.gc-designer-ribbon-big-command { margin-top: 0 !important; top: 0 !important; }
 .gc-designer-component-separator-vertical.rb-sep-1, .gc-designer-component-separator-vertical.rb-sep-2 { box-sizing: border-box; width: 2px; align-self: center; height: 17px; border-left: 1px solid var(--sjs-color-stroke); }
 .rb-sep-1 { margin: 0 3.1px 0 2px !important; }
 .rb-sep-2 { margin: 0 3px 0 1.9px !important; }
 [data-command="ribbon.printLineVisible"] { position: relative; top: -2.25px; }
 
 /* M6b sixth pass */
-.gc-designer-ribbon-big-command { align-self: flex-start; }
 .gc-designer-ribbon-group.rb-sheet-options { width: 265.09px; flex: 0 0 265.09px; }
 [data-command="ribbon.printLineVisible"] { left: -1.95px; }
 
@@ -1220,34 +1184,15 @@
 .gc-designer-cell-style-preview { width: 97px; height: 26px; border: 1px solid #e1e1e1; display: flex; align-items: center; justify-content: center; font-size: 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
 .gc-designer-cell-styles-gallery .gc-designer-gallery-footer { height: 30px; line-height: 30px; border-top: 0; padding: 0 5px; }
 
-/* Ribbon label internals */
-.gc-designer-ribbon-label { padding: 0; gap: 0; }
-.gc-designer-ribbon-label span { display: block; font-size: 12px; line-height: 18px; height: 18px; white-space: nowrap; }
-.gc-designer-ribbon-label .gc-designer-ribbon-icon { margin-left: 4px; margin-right: 6px; }
-
 /* Page layout text internals */
 .gc-theme-setting-icon-text { margin-top: 14px; }
 .gc-theme-setting-icon .gc-designer-ribbon-list-triangle { margin-top: -2px; }
 .gc-theme-sub-text { flex: 0 0 auto; margin-left: 6px; }
-.gc-designer-ribbon-big-command .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
-.gc-designer-ribbon-check-box-icon-text-both { gap: 4.5px; }
-
-/* Big button label metrics */
-.gc-designer-ribbon-big-command { padding-left: 2px; padding-right: 2px; }
-.gc-designer-ribbon-big-command .gc-designer-ribbon-text { padding: 2px 4px; line-height: 14px; max-width: none; white-space: nowrap; }
-
-.gc-designer-ribbon-check-box-text-only.gc-designer-ribbon-check-box-checked { background: transparent; box-shadow: none; }
-.gc-designer-ribbon-check-box-icon-text-both { gap: 3px; }
-.rb-sheet-options .gc-designer-ribbon-check-box-item-text { margin-left: 1.5px; }
 
 /* The Page Layout panel uses a composited scroller in the trial. */
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group-container-inner { transform: translateZ(0); }
 
 /* Text content measured separately from the command hit targets. */
-.gc-designer-ribbon-big-command .gc-designer-ribbon-text { max-width: 100%; white-space: normal; }
-.gc-designer-ribbon-text-button { gap: 12px !important; }
-[data-command="ribbon.subtotal"] { gap: 9px !important; }
-.gc-designer-ribbon-check-box-text-only .gc-designer-ribbon-text { transform: translateX(1px); }
 [data-command="ribbon.selectionPaneButton"] .gc-designer-ribbon-text { transform: translateY(2px); }
 [data-command="ribbon.sparklineGallery"] > .dropdown-btn > .gc-designer-ribbon-text,
 [data-command="ribbon.calculationOptionsPanel"] > .dropdown-btn > .gc-designer-ribbon-text,
@@ -1256,7 +1201,6 @@
 [data-command="ribbon.viewportFreezePanes"] > .dropdown-btn > .gc-designer-ribbon-text { position: relative; top: -.25px; }
 .gc-theme-setting-icon-text { position: relative; left: 1.296875px; top: 1.109375px; }
 .rb-page-setup .gc-designer-ribbon-list-large .gc-designer-ribbon-text { transform: translateY(.875px); }
-.gc-designer-ribbon-label span { padding: 0 4px; }
 .rb-sheet-options [data-command="ribbon.pageLayoutGridlinesText"] { transform: translateX(2.03125px); }
 .rb-sheet-options [data-command="ribbon.pageLayoutHeadingsText"] { transform: translateX(.4375px); }
 .rb-sheet-options [data-command="ribbon.pageLayoutViewGridlines"] .gc-designer-ribbon-text,
@@ -1264,15 +1208,8 @@
 .rb-sheet-options [data-command="ribbon.pageLayoutViewHeadings"] .gc-designer-ribbon-text,
 .rb-sheet-options [data-command="ribbon.pageLayoutPrintHeadings"] .gc-designer-ribbon-text { transform: translateX(.6875px); }
 [data-command="ribbon.printLineVisible"] .gc-designer-ribbon-text { transform: translateX(-.765625px); }
-.gc-designer-ribbon-big-command .gc-designer-fixed-caption { position: absolute; left: 0; right: 0; top: 32px; max-width: none; white-space: nowrap; }
-.gc-designer-ribbon-big-command[data-command="ribbon.pivotTableChangeDataSource"] .gc-designer-fixed-caption { width: 71px; left: -5px; right: auto; margin: 0; }
-.gc-designer-ribbon-big-command[data-command="ribbon.pivotTableChangeDataSource"] .gc-designer-fixed-caption > span { width: 71px; text-align: center; }
-/* The trial's Clear column stays at its natural width; the Move caption wraps
- * inside a 66px box centered on the trial's column. */
-.gc-designer-ribbon-big-command[data-command="ribbon.pivotTableMove"] .gc-designer-fixed-caption { width: 56px; left: 3px; right: auto; white-space: normal; text-align: center; }
 /* The trial centers this caption in a wider box (its ink starts 3px further left). */
 .gc-designer-ribbon-list[data-command="ribbon.pivotTableFieldsItemsSets"] .gc-designer-ribbon-text { margin-left: -3px; }
-.gc-designer-fixed-caption > span { display: block; }
 
 /* Stable Format Cells legend/footer text positions from the reference DOM. */
 .gc-format-sample-group legend { padding: 0 4px; }
@@ -1316,10 +1253,6 @@
 /* Sheet Options uses a 24px checkbox hit target, with the label beside it. */
 .gc-designer-ribbon-group.rb-sheet-options { width: 265.09375px; flex-basis: 265.09375px; }
 .rb-sheet-options > .gc-designer-ribbon-group-content { padding-left: 2px; }
-.rb-sheet-options .gc-designer-ribbon-check-box { padding: 0; gap: 0; justify-content: space-evenly; }
-.rb-sheet-options .gc-designer-ribbon-check-box-icon { width: 24px; flex-basis: 24px; }
-.rb-sheet-options .gc-designer-ribbon-check-box-item-text { margin: 0; transform: none !important; }
-.rb-sheet-options .gc-designer-ribbon-label { transform: none; }
 .rb-sheet-options .rb-sep-1 { margin: 0 5px 0 4px !important; }
 .rb-sheet-options .rb-sep-2 { margin: 0 3px 0 4px !important; }
 [data-command="ribbon.printLineVisible"] { margin: 0; left: 0; }
@@ -1340,7 +1273,6 @@
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group-container-inner { transform: none; }
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group { transform: translateZ(0); }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-header { background: #fff; border-radius: 8px 8px 0 0; }
-.gc-designer-ribbon[data-active-tab="review"] .gc-designer-fixed-caption { padding-left: 0; padding-right: 0; }
 /* The narrow tab scroller composites disabled Review controls separately. */
 .gc-designer-ribbon[data-active-tab="review"][data-tab-overflow="false"] .gc-designer-ribbon-button-disable { transform: none; }
 /* Data Validation: four observed tabs and persistent validation/message state. */
@@ -2152,11 +2084,7 @@
 /* Task 55: the trial's Merge dropdown rows keep normal height but show a 24px icon. */
 .gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-merge-menu .gc-designer-ribbon-list-item-container .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
-/* Task 55: Shape Format quick style tiles are larger than ribbon glyph buttons (trial ~26px). */
 /* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
-.gc-shape-style-tile { width: 46px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; box-sizing: border-box; cursor: default; user-select: none; }
-.gc-shape-style-tile:hover { border-color: var(--sjs-color-brand-background); background: #f2f8f4; }
-.gc-shape-style-tile-disabled { opacity: .45; }
 .gc-shape-style-spinner { width: 12px; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; box-sizing: border-box; cursor: default; }
 .gc-shape-style-spinner:hover { border-color: var(--sjs-color-brand-background); }
 .gc-shape-style-arrow { width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 5px solid #6b6b6b; }
@@ -2667,14 +2595,6 @@
 .gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-template-checkbox { margin-left: 8px; }
 
 /* TASK 74 */
-/* Contextual tabs (Table Design / Chart Design / Sparkline / Shape Design):
-   the trial wraps the big-button captions inside the button box (2-3 lines),
-   unlike the Home captions; scoped to the TASK 74 groups so the existing tabs
-   keep their single-line captions. */
-.rb-chart-layouts .gc-designer-fixed-caption, .rb-chart-styles .gc-designer-fixed-caption,
-.rb-chart-data .gc-designer-fixed-caption, .rb-chart-type .gc-designer-fixed-caption,
-.rb-chart-location .gc-designer-fixed-caption, .rb-chart-accessibility .gc-designer-fixed-caption,
-.rb-chart-format-pane .gc-designer-fixed-caption { white-space: normal; text-align: center; }
 /* Sparkline ▸ Style: the colour rows are 24px icon+label+swatch rows (trial geometry). */
 .gc-designer-ribbon-colorPicker-labeled { height: 24px; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
@@ -2736,14 +2656,6 @@
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
 .gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
-/* Contextual tabs (Table Design / Chart Design / Sparkline / Shape Design):
-   the trial wraps the big-button captions inside the button box (2-3 lines),
-   unlike the Home captions; scoped to the TASK 74 groups so the existing tabs
-   keep their single-line captions. */
-.rb-chart-layouts .gc-designer-fixed-caption, .rb-chart-styles .gc-designer-fixed-caption,
-.rb-chart-data .gc-designer-fixed-caption, .rb-chart-type .gc-designer-fixed-caption,
-.rb-chart-location .gc-designer-fixed-caption, .rb-chart-accessibility .gc-designer-fixed-caption,
-.rb-chart-format-pane .gc-designer-fixed-caption { white-space: normal; text-align: center; }
 /* Sparkline ▸ Style: the colour rows are 24px icon+label+swatch rows (trial geometry). */
 .gc-designer-ribbon-colorPicker-labeled { height: 24px; }
 .gc-designer-ribbon-colorPicker-labeled .gc-designer-color-picker-button { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
@@ -3040,12 +2952,6 @@
 .gc-format-tab-bar { overflow-x: auto; scrollbar-width: none; }
 .gc-format-tab-bar .gc-dialog-tab { flex: 0 0 auto; min-width: max-content; }
 
-/* TASK 87 */
-/* Italian (and other long-word) ribbon captions: when the caption ink clearly
- * exceeds the button slot the renderer adds `gc-designer-fixed-caption-wrap`
- * so the caption wraps inside the button instead of overlapping its neighbours. */
-.gc-designer-ribbon-big-command .gc-designer-fixed-caption-wrap { white-space: normal; overflow-wrap: break-word; line-height: 12px; }
-
 /* TASK 91 */
 /* Formula bar syntax colouring: the coloured segments render in a layer behind the input;
  * while the text is a formula (`=` / `{=`) the input's own glyphs are transparent so the
@@ -3086,13 +2992,6 @@
    Restore the trial behaviour; the language-package safety net (overflow-x scroll on
    the bar) stays. */
 .gc-format-tab-bar .gc-dialog-tab { min-width: 0; }
-/* Format ribbon long captions ("Filter Connections"): the trial never breaks a word
-   mid-word; it sizes the caption to its longest word (min-content, spilling symmetrically
-   over the 70 px slot — centred ink stays identical) and wraps lines on 14 px. TASK 87's
-   overflow-wrap: break-word broke "Connections" into "Connection"/"s", shifting the text
-   3 px and failing pivot-designer item 3. Restore the trial behaviour (line-height
-   matches the trial's measured 14 px line boxes). */
-.gc-designer-ribbon-big-command .gc-designer-fixed-caption-wrap { white-space: normal; overflow-wrap: normal; word-break: normal; min-width: min-content; line-height: 14px; }
 
 /* TASK 98 */
 /* Format Cells Font tab — final geometry alignment measured black-box against the trial
@@ -3392,8 +3291,6 @@
 .gc-designer-ribbon-list.gc-designer-ribbon-list-large.gc-designer-ribbon-list-split,
 .gc-designer-ribbon-list.gc-designer-ribbon-list-horizontal,
 .gc-designer-ribbon-check-box,
-.gc-designer-ribbon-check-box-icon,
-.gc-designer-ribbon-check-box-item-text,
 .gc-designer-combo-container.gc-designer-ribbon-colorPicker,
 .gc-designer-ribbon-colorPicker-icon,
 .gc-designer-color-picker-button,

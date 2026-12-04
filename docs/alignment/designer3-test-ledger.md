@@ -38,3 +38,7 @@
 ## STD-04, tranche 8
 
 - Nuovo file `test/pivot-ui-antd.test.ts`: sette prove montate per scelta placement, abilitazione location e valore del range; tutte le sette unità grouping, selezione multipla e intervallo string; lista completa degli undici subtotali, binding numerico e OK; apertura/annullamento Modal Format Cells senza commit o perdita dello stato; selezione multipla, flag layout e persistenza al cambio tab; inserimento della reference quotata nella formula; menu con enablement derivato dal PivotTable reale, target ancora presente durante il dispatch del comando e chiusura. Nessuna asserzione di test preesistente modificata. Stub locale dell'API Range.getClientRects mancante in jsdom, già adottato nei test di FormatDialog.
+
+## STD-04, tranche 9
+
+- Nuovo file `test/ribbon-direct-controls-antd.test.ts`: quattro prove montate per dispatch di pulsanti icon-only/orizzontali/grandi, id e invalidate; toggle con icona e dbclickCheckbox, checkbox testuale nativa e valori checked in entrambi i sensi; stati enabled, uiDisabled e visible; etichetta non interattiva e tile Shape Style (id, invocazione e disablement). Nessuna asserzione preesistente modificata. La fixture osserva il confine dei comandi; gli effetti sul workbook restano verificati dalle suite di comportamento esistenti.
