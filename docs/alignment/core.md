@@ -163,9 +163,27 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 9, dopo dalle suite della variante finale. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: continuare STD-07 sui moduli della radice (ad esempio strutture, range e transazioni); 56 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
 
+- [x] 11 – fondamenti del pivot: formule, cache e filtri, raggruppamenti, hook di rendering, sorgenti, tipi e manager (`pivot/{calc,engine,grouping,hooks,source,types,manager}.ts`; 1.608 righe iniziali). Separare responsabilità conservando moduli di ingresso, firme, classi, ordine e identità delle inizializzazioni; non modificare UI, test o configurazioni. Baseline tranche 10: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Decisione supervisore 2026-12-04 03:15 applicata (risolta): esclusi dal perimetro anche `data/`, `report/`, `tablesheet/` e i file di radice P–Z, assegnati a core3. I moduli originali rimangono punti di import; nessun file core2/core3 è stato modificato.
+
+
+  - Esito: 7 moduli originali mantenuti come punti di ingresso e 40 moduli interni estratti (47 file sorgente, 1.706 righe finali, massimo 99 righe). Separati modello, tokenizer, grammatica e valutazione delle formule pivot, costruzione cache e campi derivati, aggregazione, filtri e ordinamento, raggruppamenti per tipo, decorazioni canvas e registrazione hook, risoluzione sorgenti e riferimenti, tipi per dominio e manager (creazione, ripristino, contatori per workbook e query). Le classi conservano stato, costruttori, ordine e firme dei membri; le deleghe ai blocchi estratti non aggiungono allocazioni per riga o cella. Le identità degli enum restano quelle del registro generato. Barrel pubblico invariato; nessun cambio visibile al consumer, quindi nessuna voce changelog. Nessun test, soglia, configurazione o file assegnato a core2/core3 modificato; nessuna nuova eccezione.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 180 dichiarazioni/membri identici (salvo export interni e indentazione dell'estrazione), 8 corpi di metodo conservati nelle funzioni estratte (le due query del manager ricevono direttamente la lista originale anziché leggere `this.tables`); tutte e quattro le classi mantengono ordine e nomi dei membri. Una verifica typecheck preliminare ha rilevato il delimitatore iniziale mancante di un commento spostato, corretto prima delle verifiche finali.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 10, dopo dalle suite finali; nessun retry delle suite necessario, nessun server avviato.
+  - Prossima sessione: proseguire STD-07 nel perimetro aggiornato (ad esempio moduli dei commenti, collaborazione ed eventi, o resto del pivot). Restano 18 file da fare; non anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 41 divisi, 56 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 48 divisi, 18 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -214,7 +232,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `comments.ts` | 448 | da fare |
 | `csv.ts` | 284 | da fare |
 | `culture.ts` | 4 | diviso |
-| `data/index.ts` | 1221 | da fare |
+| `data/index.ts` | 1221 | assegnato a core3 |
 | `datacharts/binding.ts` | 436 | assegnato a core2 |
 | `datacharts/config-panel.ts` | 193 | assegnato a core2 |
 | `datacharts/data-chart.ts` | 512 | assegnato a core2 |
@@ -322,51 +340,51 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `pdf/pdf-writer.ts` | 299 | assegnato a core2 |
 | `pdf/truetype-subset.ts` | 465 | assegnato a core2 |
 | `pdf/truetype.ts` | 422 | assegnato a core2 |
-| `pivot/calc.ts` | 324 | da fare |
-| `pivot/engine.ts` | 428 | da fare |
-| `pivot/grouping.ts` | 235 | da fare |
-| `pivot/hooks.ts` | 121 | da fare |
+| `pivot/calc.ts` | 10 | diviso |
+| `pivot/engine.ts` | 13 | diviso |
+| `pivot/grouping.ts` | 18 | diviso |
+| `pivot/hooks.ts` | 24 | diviso |
 | `pivot/interaction.ts` | 408 | da fare |
-| `pivot/manager.ts` | 195 | da fare |
+| `pivot/manager.ts` | 96 | diviso |
 | `pivot/panel.ts` | 517 | da fare |
 | `pivot/pivot-table.ts` | 3146 | da fare |
-| `pivot/source.ts` | 109 | da fare |
+| `pivot/source.ts` | 9 | diviso |
 | `pivot/theme.ts` | 427 | da fare |
-| `pivot/types.ts` | 196 | da fare |
+| `pivot/types.ts` | 13 | diviso |
 | `primitives.ts` | 29 | diviso |
-| `print-doc.ts` | 892 | da fare |
-| `print.ts` | 1079 | da fare |
-| `range.ts` | 563 | da fare |
-| `rendering-draw.ts` | 1062 | da fare |
-| `rendering-geometry.ts` | 210 | da fare |
-| `rendering-tabs.ts` | 678 | da fare |
-| `rendering.ts` | 747 | da fare |
-| `report/axes.ts` | 359 | da fare |
-| `report/changes.ts` | 279 | da fare |
-| `report/report.ts` | 1031 | da fare |
-| `search.ts` | 277 | da fare |
-| `serialization.ts` | 498 | da fare |
-| `sheet-cells.ts` | 1177 | da fare |
-| `sheet-common.ts` | 167 | da fare |
-| `sheet-layout.ts` | 307 | da fare |
-| `sheet-print.ts` | 256 | da fare |
-| `sheet-selection.ts` | 287 | da fare |
-| `sheet-serialization.ts` | 793 | da fare |
-| `sheet-shared-formulas.ts` | 101 | da fare |
-| `sheet-shifts.ts` | 868 | da fare |
-| `sheet-state.ts` | 404 | da fare |
+| `print-doc.ts` | 892 | assegnato a core3 |
+| `print.ts` | 1079 | assegnato a core3 |
+| `range.ts` | 563 | assegnato a core3 |
+| `rendering-draw.ts` | 1062 | assegnato a core3 |
+| `rendering-geometry.ts` | 210 | assegnato a core3 |
+| `rendering-tabs.ts` | 678 | assegnato a core3 |
+| `rendering.ts` | 747 | assegnato a core3 |
+| `report/axes.ts` | 359 | assegnato a core3 |
+| `report/changes.ts` | 279 | assegnato a core3 |
+| `report/report.ts` | 1031 | assegnato a core3 |
+| `search.ts` | 277 | assegnato a core3 |
+| `serialization.ts` | 498 | assegnato a core3 |
+| `sheet-cells.ts` | 1177 | assegnato a core3 |
+| `sheet-common.ts` | 167 | assegnato a core3 |
+| `sheet-layout.ts` | 307 | assegnato a core3 |
+| `sheet-print.ts` | 256 | assegnato a core3 |
+| `sheet-selection.ts` | 287 | assegnato a core3 |
+| `sheet-serialization.ts` | 793 | assegnato a core3 |
+| `sheet-shared-formulas.ts` | 101 | assegnato a core3 |
+| `sheet-shifts.ts` | 868 | assegnato a core3 |
+| `sheet-state.ts` | 404 | assegnato a core3 |
 | `sheet-styles.ts` | 20 | diviso |
-| `structures.ts` | 654 | da fare |
-| `tablesheet/index.ts` | 834 | da fare |
-| `tablesheet/panel.ts` | 684 | da fare |
-| `tablesheet/rendering.ts` | 269 | da fare |
+| `structures.ts` | 654 | assegnato a core3 |
+| `tablesheet/index.ts` | 834 | assegnato a core3 |
+| `tablesheet/panel.ts` | 684 | assegnato a core3 |
+| `tablesheet/rendering.ts` | 269 | assegnato a core3 |
 | `themes.ts` | 23 | diviso |
-| `threaded-comments.ts` | 658 | da fare |
-| `touch.ts` | 402 | da fare |
-| `transactions.ts` | 158 | da fare |
-| `workbook.ts` | 1654 | da fare |
-| `worksheet.ts` | 1467 | da fare |
+| `threaded-comments.ts` | 658 | assegnato a core3 |
+| `touch.ts` | 402 | assegnato a core3 |
+| `transactions.ts` | 158 | assegnato a core3 |
+| `workbook.ts` | 1654 | assegnato a core3 |
+| `worksheet.ts` | 1467 | assegnato a core3 |
 
 ## Richieste al supervisore
 
-Nessuna richiesta pendente. Ripartizione core/core2 (risposta 2026-12-04 01:05): risolta nella tranche 5, rispettata nelle tranche successive.
+Nessuna richiesta pendente. Ripartizione core/core2 (risposta 2026-12-04 01:05): risolta nella tranche 5. Nuova ripartizione core/core2/core3 (risposta 2026-12-04 03:15): risolta nella tranche 11, inventario aggiornato.
