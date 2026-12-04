@@ -132,3 +132,7 @@
 ## STD-05, tranche 8
 
 - Nuovo `test/status-bar-consumer-theme.test.ts`: verifica montata di cambio live del ConfigProvider light/dark (font, testo, superficie, bordo, padding e altezza minima), mantenimento degli stessi nodi della barra e del valore Zoom anche quando nascosto mediante il menu; verifica inoltre l'azione Zoom In sul workbook prima e dopo il cambio. Nessuna modifica ai test preesistenti.
+
+## STD-06, tranche 1
+
+- Nuovo `test/preview-overlay-lifecycle.test.ts`: due prove montate di ciclo di vita. La preview deve dipingere l'ultima richiesta ignorando il completamento obsoleto, mantenere l'indice del pager dopo il refresh, ridisegnare al cambio pagina e non dipingere dopo unmount; l'overlay deve rimuovere Escape al detach e ripristinarlo al mount successivo. Nessuna modifica ai test preesistenti.

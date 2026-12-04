@@ -361,6 +361,17 @@ Completare l'ereditarietà locale del font e del testo della status bar, inclusi
 - Gate consecutivi finali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (170,96 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro. Nessun server avviato.
 - Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. STD-05 concluso per il perimetro designer3 (8 tranche).
 
-## STD-06 [ ] — rimuovere useEffect/useLayoutEffect
+## STD-06 [~] — rimuovere useEffect/useLayoutEffect
 
 Prossima sessione: una famiglia coerente (es. backstage/PrintPreviewPane e Insert UI/DrawOverlay, oppure formula bar). La scansione finale di STD-05 ha individuato sottoscrizioni preesistenti anche in pivot-panel, ribbon/menus e ribbon/shell/useContextualTabActivation; non sono state modificate in questa tranche. Seguire B6 e la risposta supervisore 11:35.
+
+### Tranche 1 — Print Preview e Draw Overlay [x] (2026-12-04)
+
+Rimuovere i tre effect delle superfici imperative backstage/Insert: caricamento asincrono delle pagine e repaint del canvas, sottoscrizione Escape del tool di disegno. Usare ref callback con cleanup compatibile React 18/19, preservare gli stessi invalidatori, annullamento delle risposte obsolete, indice del pager, fit e token, disegno e tastiera. Nessun cambio di API, comandi o comportamento pubblico. Test esistenti invariati; verifica mirata del ciclo di vita se necessaria. Baseline 175 file / 1350 test. I CSS pubblicabili risultano già rigenerati all'avvio: esclusi dal commit e da riportare alla baseline secondo risposta 12:50.
+
+**Esito:** rimossi tutti e tre gli effect di backstage/Insert. La ref callback dell'area sostituisce il caricamento quando cambiano gli invalidatori originari e annulla le risposte obsolete al cambio richiesta o allo smontaggio; quella del canvas ridisegna la pagina corrente al cambio pagina, numero di pagine o padding. L'overlay sottoscrive Escape solo mentre il tool è montato e rimuove il listener al detach; mantenuta la compatibilità React 18/19 (cleanup tramite ref null). Pager, renderer, geometria, token, comandi e API invariati. Nessuna eccezione nuova.
+
+- Verifiche mirate: 5 file / 20 test verdi; suite completa 176 file / 1352 test passati (prima 175 / 1350, +2 nuove prove indipendenti), nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (162,80 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, esclusi dal commit. Nessun server avviato.
+- Maggiori file del perimetro rimasti (wc -l): styles.css 2895, ribbon/menus.tsx 577, context-menu-items.ts 494, ribbon/controls.tsx 477, formula-bar.tsx 296, ribbon/chart-controls/chart-preview-glyphs.tsx 288, ribbon/conditional-controls/IconSetPreview.tsx 266. File modificati: PrintPreviewPane.tsx 73, DrawOverlay.tsx 59.
+- STD-06 resta [~]: 11 effect residui (formula-bar 5, pivot-panel 3, ribbon/menus 2, useContextualTabActivation 1). Prossima sessione: formula bar oppure pivot panel.

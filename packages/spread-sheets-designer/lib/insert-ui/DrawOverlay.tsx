@@ -1,4 +1,4 @@
-import React, { useEffect, type FC } from 'react';
+import React, { useCallback, type FC } from 'react';
 import { theme } from 'antd';
 import { useDesigner, useDesignerVersion } from '../store.ts';
 import { internals, type Worksheet } from '../core-internals.ts';
@@ -9,11 +9,14 @@ export const DrawOverlay: FC = () => {
   useDesignerVersion();
   const tool = d.drawTool;
   const { token } = theme.useToken();
-  useEffect(() => {
-    const cancel = (event: KeyboardEvent): void => { if (event.key === 'Escape' && d.drawTool) { d.drawTool = null; d.invalidate(); } };
-    document.addEventListener('keydown', cancel);
-    return () => document.removeEventListener('keydown', cancel);
+  const cancel = useCallback((event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && d.drawTool) { d.drawTool = null; d.invalidate(); }
   }, [d]);
+  // The overlay only needs to intercept Escape while a draw tool is mounted.
+  const mountOverlay = useCallback((element: HTMLDivElement | null): void => {
+    if (element) document.addEventListener('keydown', cancel);
+    else document.removeEventListener('keydown', cancel);
+  }, [cancel]);
   if (!tool) return null;
   const toModel = (clientX: number, clientY: number): { x: number; y: number } => {
     const sheet: Worksheet = d.getWorkbook().getActiveSheet();
@@ -52,5 +55,5 @@ export const DrawOverlay: FC = () => {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
-  return <div className="gc-designer-draw-overlay" data-tool={tool.kind} role="presentation" onPointerDown={start} />;
+  return <div ref={mountOverlay} className="gc-designer-draw-overlay" data-tool={tool.kind} role="presentation" onPointerDown={start} />;
 };
