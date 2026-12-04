@@ -4,17 +4,31 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
 import { ItemListBase } from './cell-type-list-base.ts';
 
+/**
+ * Draws radio options in a horizontal row; highlights options matching a label or zero-based index.
+ * @remarks Clicks write one item value or label. Direction, flow, caption alignment,
+ * spacing and row/column limits are stored but are not enforced by the painter.
+ */
 export class RadioButtonList extends ItemListBase {
   override typeName = '11';
 
+  /** Normalizes primitive items to text/value records and shallow-copies object entries. */
   override items(value?: unknown[]): unknown { return super.items(value); }
+  /** @remarks Stored direction; not enforced by this painter. */
   override direction(value?: number): unknown { return super.direction(value); }
+  /** @remarks Stored option; does not control wrapping in this painter. */
   override isFlowLayout(value?: boolean): unknown { return super.isFlowLayout(value); }
+  /** @remarks Stored column limit; not enforced by this painter. */
   override maxColumnCount(value?: number): unknown { return super.maxColumnCount(value); }
+  /** @remarks Stored row limit; not enforced by this painter. */
   override maxRowCount(value?: number): unknown { return super.maxRowCount(value); }
+  /** @remarks Stored spacing; painter uses fixed spacing. */
   override itemSpacing(value?: JsonRecord): unknown { return super.itemSpacing(value); }
+  /** Size in pixels; zero selects the default. */
   override boxSize(value?: number | string): unknown { return super.boxSize(value); }
+  /** @remarks Stored alignment; not applied by this painter. */
   override textAlign(value?: number): unknown { return super.textAlign(value); }
+  /** @remarks Partial: isFlowLayout is not serialized. */
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     if (asRecord(this.props.items).length) result.items = clone(this.props.items);

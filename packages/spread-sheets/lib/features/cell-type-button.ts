@@ -4,6 +4,10 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Draws a button in the cell, using its configured label or the formatted cell value.
+ * @remarks The core draws the button but does not dispatch a dedicated button click action.
+ */
 export class Button extends Base {
   override typeName = '6';
   // Trial default margins (task 56 `.probe/t56` scans): a default button in a 130x26 cell at
@@ -15,9 +19,13 @@ export class Button extends Base {
     return this;
   }
   buttonBackColor(value?: string): unknown { return this.prop('buttonBackColor', value); }
+  /** Inset in pixels from the bottom cell edge (default 2). */
   marginBottom(value?: number): unknown { return this.prop('marginBottom', value); }
+  /** Inset in pixels from the left cell edge (default 2). */
   marginLeft(value?: number): unknown { return this.prop('marginLeft', value); }
+  /** Inset in pixels from the right cell edge (default 2). */
   marginRight(value?: number): unknown { return this.prop('marginRight', value); }
+  /** Inset in pixels from the top cell edge (default 2). */
   marginTop(value?: number): unknown { return this.prop('marginTop', value); }
   text(value?: string): unknown { return this.prop('text', value); }
   override fromJSON(settings: unknown): void {

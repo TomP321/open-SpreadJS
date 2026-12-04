@@ -5,6 +5,14 @@ import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { CHECK_BOX_MODES, TOGGLE_DEFAULTS } from './cell-type-checkbox-defaults.ts';
 import { paintCheckBox } from './cell-type-checkbox-paint.ts';
 
+/**
+ * Draws boolean values as checkboxes or toggle switches inside a cell.
+ * @example
+ * const type = new GC.Spread.Sheets.CellTypes.CheckBox();
+ * sheet.setCellType(0, 0, type);
+ * sheet.setValue(0, 0, false);
+ * @remarks The grid handles clicks on the cell itself; hit testing and caption editing options are partial.
+ */
 export class CheckBox extends Base {
   override typeName = '5';
   private props: JsonRecord = {
@@ -25,17 +33,23 @@ export class CheckBox extends Base {
     this.props[key] = value;
     return this;
   }
+  /** Box size in pixels; zero uses the default artwork size. */
   boxSize(value?: number | string): unknown { return this.prop('boxSize', value); }
   caption(value?: string): unknown { return this.prop('caption', value); }
+  /** @remarks Stored option; the grid currently handles clicks on the entire cell. */
   hitTestMode(value?: string): unknown { return this.prop('hitTestMode', value); }
+  /** Enables an indeterminate appearance for non-boolean values. Clicks currently do not cycle through all three states. */
   isThreeState(value?: boolean): unknown { return this.prop('isThreeState', value); }
+  /** Selects checkbox, toggle or modern artwork; unknown strings leave the mode unchanged. */
   mode(value?: string): unknown {
     if (value === undefined) return this.props.mode;
     if (!CHECK_BOX_MODES.includes(String(value))) return this;
     this.props.mode = String(value);
     return this;
   }
+  /** Placement code for the caption relative to the box; modern artwork omits captions. */
   textAlign(value?: number): unknown { return this.prop('textAlign', value); }
+  /** @remarks Stored option; a dedicated caption editor is not implemented. */
   textEditable(value?: boolean): unknown { return this.prop('textEditable', value); }
   textFalse(value?: string): unknown { return this.prop('textFalse', value); }
   textIndeterminate(value?: string): unknown { return this.prop('textIndeterminate', value); }
@@ -53,6 +67,7 @@ export class CheckBox extends Base {
     for (const key of ['caption', 'textTrue', 'textIndeterminate', 'textFalse', 'isThreeState', 'boxSize', 'textAlign', 'mode', 'hitTestMode', 'textEditable', 'toggleOptions'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
+  /** @remarks Partial: the JSON omits textAlign, mode, hitTestMode and textEditable. */
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     for (const key of ['caption', 'textTrue', 'textIndeterminate', 'textFalse', 'isThreeState', 'boxSize', 'toggleOptions']) {

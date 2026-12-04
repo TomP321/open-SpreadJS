@@ -538,6 +538,7 @@ export enum CaptionAlignment {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit flags for cell-state style overlays. Dirty and invalidFormula are not evaluated by the renderer. */
 export enum CellStatesType {
 "hover" = 1,
 "invalid" = 2,
@@ -553,6 +554,7 @@ export enum CellStatesType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Caption placement codes for checkbox artwork; modern artwork omits the caption. */
 export enum CheckBoxTextAlign {
 "top" = 0,
 "bottom" = 1,
@@ -566,6 +568,7 @@ export enum CheckBoxTextAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** List layout direction codes; the cell-type painters store these but do not enforce them. */
 export enum Direction {
 "horizontal" = 0,
 "vertical" = 1,
@@ -576,6 +579,7 @@ export enum Direction {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Diagonal divider orientation codes; the Diagonal cell type does not yet paint the divider. */
 export enum DivergeDirection {
 "topLeftToBottomRight" = 0,
 "bottomLeftToTopRight" = 1,
@@ -586,6 +590,7 @@ export enum DivergeDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Requested text-editor kind; the base editor currently creates a content-editable div in either case. */
 export enum EditorType {
 "textarea" = 0,
 "editableDiv" = 1,
@@ -596,6 +601,7 @@ export enum EditorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** ComboBox label lookup mode: literal text, zero-based index, or matching item value. */
 export enum EditorValueType {
 "text" = 0,
 "index" = 1,
@@ -607,6 +613,7 @@ export enum EditorValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Browsing-context codes for hyperlinks; navigation uses the worksheet hyperlink record. */
 export enum HyperLinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -619,6 +626,7 @@ export enum HyperLinkTargetType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Button-list selection mode codes; the core click handler currently writes a single value. */
 export enum SelectionMode {
 "single" = 0,
 "multiple" = 1,
@@ -629,6 +637,7 @@ export enum SelectionMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Caption alignment codes for list cell types; the current list painters use fixed alignment. */
 export enum TextAlign {
 "left" = 2,
 "right" = 3,

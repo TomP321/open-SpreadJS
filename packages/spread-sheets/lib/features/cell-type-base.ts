@@ -10,19 +10,22 @@ import { cellAutoFitHeight, cellAutoFitWidth } from './cell-type-autofit.ts';
 import { createCellEditor, setCellEditorValue, sizeCellEditor } from './cell-type-editor.ts';
 
 /**
- * Cell types. The Base class is extensible exactly like the documented custom
- * cell type tutorial: paint/paintContent draw, getHitInfo/process* handle
- * pointer input and createEditorElement/getEditorValue/setEditorValue bridge
- * the HTML editor.
+ * Starting point for a custom cell renderer: override paintContent to draw a value
+ * and the editor methods to handle its text representation.
+ * @remarks The base input hooks return false or null; the grid dispatches built-in
+ * interactions separately and does not automatically invoke every custom hook.
  */
-
 export class Base {
+  /** String identifier used by the cell-type JSON registry; not a display label. */
   typeName = '0';
   constructor() {}
+  /** Creates a content-editable div; requires a DOM. */
   createEditorElement(_context?: unknown): HTMLElement {
     return createCellEditor();
   }
+  /** @remarks No-op extension hook; override to perform activation work. */
   activateEditor(_editorContext: HTMLElement, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): void {}
+  /** @remarks No-op extension hook; override to perform cleanup. */
   deactivateEditor(_editorContext: HTMLElement, _context?: unknown): void {}
   focus(editorContext: HTMLElement, _context?: unknown): void {
     editorContext.focus();
@@ -43,9 +46,11 @@ export class Base {
   fromJSON(settings: unknown): void {
     if (settings && typeof settings === 'object') for (const [key, value] of Object.entries(asRecord(settings))) if (key !== 'typeName') asRecord(this)[key] = deserializeValue(value);
   }
+  /** Estimates height in pixels from line count, font size and zoom multiplier. */
   getAutoFitHeight(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
     return cellAutoFitHeight(text, cellStyle, zoomFactor);
   }
+  /** Estimates text width in pixels using canvas measurement and a zoom multiplier. */
   getAutoFitWidth(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
     return cellAutoFitWidth(text, cellStyle, zoomFactor);
   }
@@ -60,32 +65,47 @@ export class Base {
     // Custom editors may expose input-like members even on a generic HTMLElement.
     (editorContext as HTMLInputElement).select?.();
   }
+  /** Returns the supplied rectangle unchanged (pixel coordinates). */
   updateEditor(_editorContext: HTMLElement, _cellStyle: Style, cellRect: CellRect): CellRect {
     return cellRect;
   }
+  /** Applies pixel bounds to the DOM editor. */
   updateEditorContainer(editorContext: HTMLElement, editorBounds: CellRect, _cellStyle: Style): void {
     sizeCellEditor(editorContext, editorBounds);
   }
+  /** @remarks Not implemented: no IME configuration is applied. */
   updateImeMode(_editorContext: HTMLElement, _imeMode: number, _context?: unknown): void {}
+  /** Returns true by default; does not configure the browser IME. */
   isImeAware(_context?: unknown): boolean {
     return true;
   }
+  /** Returns false by default so the host can handle the key. */
   isReservedKey(_event: KeyboardEvent, _context?: unknown): boolean {
     return false;
   }
+  /** Compares the values by Object.is semantics, not deep equality. */
   isEditingValueChanged(oldValue: unknown, newValue: unknown, _context?: unknown): boolean {
     return !Object.is(oldValue, newValue);
   }
+  /** Returns false by default; override for custom input handling. */
   processKeyDown(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processKeyUp(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processMouseDown(_hitInfo: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processMouseEnter(_hitInfo: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processMouseLeave(_hitInfo: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processMouseMove(_hitInfo: unknown): boolean { return false; }
+  /** Returns false by default; override for custom input handling. */
   processMouseUp(_hitInfo: unknown): boolean { return false; }
+  /** Returns null by default; custom types may override to describe a hit. */
   getHitInfo(_x: number, _y: number, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): unknown {
     return null;
   }
+  /** Draws within the supplied canvas rectangle in pixels by delegating to paintContent. */
   paint(
     ctx: CanvasRenderingContext2D,
     value: unknown,
@@ -112,6 +132,7 @@ export class Base {
     const text = this.format(value, (style.formatter as string) ?? 'General');
     paintCellText(ctx, text, x, y, w, h, style);
   }
+  /** Copies enumerable non-function fields and the type identifier for serialization. */
   toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     for (const [key, value] of Object.entries(this))

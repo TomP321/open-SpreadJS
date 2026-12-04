@@ -3,7 +3,11 @@ import { Base } from './cell-type-base.ts';
 import type { JsonRecord } from '../serialization.ts';
 import { cachedImage } from './image-cache.ts';
 
-/** In-cell picture: `CellTypes.Picture` (used by the designer's "Place in Cells"). */
+/**
+ * In-cell image renderer, exposed as CellTypes.Picture at runtime.
+ * @remarks Only loaded images are drawn; error/alternate text and custom alignment
+ * are stored but not painted. This runtime extension is not in the published contract.
+ */
 export class Picture extends Base {
   override typeName = '15';
   private props: JsonRecord = {
@@ -18,7 +22,9 @@ export class Picture extends Base {
   src(value?: string): unknown { return this.prop('src', value); }
   altText(value?: string): unknown { return this.prop('altText', value); }
   errorText(value?: string): unknown { return this.prop('errorText', value); }
+  /** When keepAspect is true, code 3 keeps the original size; other codes fit the image inside the cell. */
   stretch(value?: number): unknown { return this.prop('stretch', value); }
+  /** Preserves aspect ratio when true; otherwise stretches across the cell rectangle. */
   keepAspect(value?: boolean): unknown { return this.prop('keepAspect', value); }
   override paint(ctx: CanvasRenderingContext2D, _value: unknown, x: number, y: number, w: number, h: number): void {
     const src = String(this.props.src ?? '');

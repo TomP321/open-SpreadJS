@@ -25,12 +25,22 @@ export function modelContractDocs(): Map<string, string> {
 /** Extract documentation from our declarations, including nested generated enums and callable class-like values. */
 export function originalDeclarationDoc(name: string, file: string): string {
   const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
+  const parts = name.split('.');
+  const declarationName = parts.pop();
+  function matchesNamespace(node: ts.Node): boolean {
+    if (parts.length === 0) return true;
+    const ancestors: string[] = [];
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (ts.isModuleDeclaration(parent)) ancestors.unshift(parent.name.text);
+    }
+    return ancestors.join('.') === parts.join('.');
+  }
   function findDeclaration(node: ts.Node): ts.Node | undefined {
     if (ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isEnumDeclaration(node)) {
-      return node.name?.text === name ? node : undefined;
+      return node.name?.text === declarationName && matchesNamespace(node) ? node : undefined;
     }
     if (ts.isVariableStatement(node)
-      && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === name)) {
+      && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === declarationName) && matchesNamespace(node)) {
       return node;
     }
     return ts.forEachChild(node, findDeclaration);

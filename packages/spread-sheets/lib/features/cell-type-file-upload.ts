@@ -4,9 +4,9 @@ import { Base } from './cell-type-base.ts';
 import { instanceProperties } from '../not-implemented.ts';
 
 /**
- * File-upload cell type (`CellTypes.FileUpload`). The defaults are the trial's answers
- * (probe f40ct-fileupload): a 2 px margin on every side, a 2048 byte limit, every capability
- * enabled and the `dataUrl` value path.
+ * Cell type holding file selection, preview and value-path settings.
+ * @remarks Partial: the base text renderer is used; no upload, preview, download,
+ * clear action or size/filter enforcement is implemented in the core.
  */
 export class FileUpload extends Base {
   override typeName = '19';
@@ -32,14 +32,23 @@ export class FileUpload extends Base {
     this.props[key] = typeof value === 'number' ? Number(value) : value;
     return this;
   }
+  /** @remarks Stored file filter; not enforced by a picker. */
   accept(value?: string): unknown { return this.prop('accept', value); }
+  /** @remarks Stored flag; no dedicated clear action is implemented. */
   isClearEnabled(value?: boolean): unknown { return this.prop('isClearEnabled', value); }
+  /** @remarks Stored flag; no download action is implemented. */
   isDownloadEnabled(value?: boolean): unknown { return this.prop('isDownloadEnabled', value); }
+  /** @remarks Stored flag; no preview action is implemented. */
   isPreviewEnabled(value?: boolean): unknown { return this.prop('isPreviewEnabled', value); }
+  /** Stored inset in pixels; not used by a dedicated upload renderer. */
   marginBottom(value?: number): unknown { return this.prop('marginBottom', value); }
+  /** Stored inset in pixels; not used by a dedicated upload renderer. */
   marginLeft(value?: number): unknown { return this.prop('marginLeft', value); }
+  /** Stored inset in pixels; not used by a dedicated upload renderer. */
   marginRight(value?: number): unknown { return this.prop('marginRight', value); }
+  /** Stored inset in pixels; not used by a dedicated upload renderer. */
   marginTop(value?: number): unknown { return this.prop('marginTop', value); }
+  /** Requested size limit in bytes (default 2048); not enforced. */
   maxSize(value?: number): unknown { return this.prop('maxSize', value); }
   /** Value path of the file info; an explicit `valuePath(undefined)` clears it to `null`. */
   valuePath(value?: string): unknown {

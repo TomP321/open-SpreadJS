@@ -4,6 +4,11 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Cell with a choice menu; paints a label from the configured items and a dropdown arrow.
+ * @remarks The menu writes an item value (or label if absent), regardless of editorValueType;
+ * advanced editing, binding and menu-size options are partial.
+ */
 export class ComboBox extends Base {
   override typeName = '7';
   private props: JsonRecord = {
@@ -20,6 +25,7 @@ export class ComboBox extends Base {
     this.props[key] = value;
     return this;
   }
+  /** Accepts primitive entries or records with text/value; object entries are shallow-copied. */
   items(items?: unknown[]): unknown {
     if (items === undefined) return this.props.items;
     this.props.items = items.map((item) =>
@@ -27,11 +33,17 @@ export class ComboBox extends Base {
     );
     return this;
   }
+  /** @remarks Stored option; the choice menu does not consult it. */
   editable(value?: boolean): unknown { return this.prop('editable', value); }
+  /** Controls display: text as-is, zero-based item index, or lookup by item value. */
   editorValueType(value?: number): unknown { return this.prop('editorValueType', value); }
+  /** @remarks Requested row height in pixels; not applied by the choice menu. */
   itemHeight(value?: number): unknown { return this.prop('itemHeight', value); }
+  /** @remarks Stored limit; the core menu does not enforce it. */
   maxDropDownItems(value?: number): unknown { return this.prop('maxDropDownItems', value); }
+  /** @remarks Stored option; no alternate menu placement is implemented. */
   allowFloat(value?: boolean): unknown { return this.prop('allowFloat', value); }
+  /** @remarks Stores a descriptor; the core menu reads items directly rather than resolving a binding. */
   dataBinding(value?: JsonRecord): unknown { return this.prop('dataBinding', value); }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
@@ -79,6 +91,7 @@ export class ComboBox extends Base {
     ctx.fill();
     ctx.restore();
   }
+  /** Resolves the stored cell value to its displayed label according to editorValueType. */
   displayText(value: unknown): string {
     // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];

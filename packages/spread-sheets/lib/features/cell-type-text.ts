@@ -5,6 +5,10 @@ import { deserializeValue, type JsonRecord } from '../serialization.ts';
 
 const EditorType = GC.Spread.Sheets.CellTypes.EditorType;
 
+/**
+ * Default cell type for ordinary formatted text.
+ * @remarks editorType records the requested editor kind; Base still creates a content-editable div.
+ */
 export class Text extends Base {
   override typeName = '1';
   allowOverflow = true;

@@ -44,3 +44,9 @@ Nessun test preesistente modificato. Le 10 classi sono esercitate dai test compo
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/comment-contract-docs.test.ts` (1 test): estrazione e innesto dei 10 JSDoc originali nel nome qualificato corretto e confronto del contratto senza commenti.
 - Nuovo `packages/spread-sheets/test/comment-namespace.test.ts` (3 test): stati delle note e JSON, identificatore di contesto e payload dell'evento menzione, conversione del primo reply con mapping autore e rendering testuale del link.
+
+## STD-11 / tranche 9
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/cell-type-contract-docs.test.ts` (1 test): innesto dei 26 JSDoc originali, disambiguazione di SelectionMode, esclusione degli omonimi fuori namespace e confronto AST privo di commenti.
+- Nuovo `packages/spread-sheets/test/cell-type-display.test.ts` (2 test): lookup ComboBox per testo, indice e valore, compresi valori assenti; configurazione e ripristino JSON del tipo Picture runtime.

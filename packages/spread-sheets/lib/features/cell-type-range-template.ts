@@ -3,6 +3,11 @@ import { Style, canvasFont } from '../primitives.ts';
 import type { Worksheet } from '../worksheet.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Cell type that takes its displayed value from another worksheet location.
+ * @remarks Only the top-left source cell is painted (zero-based row and column).
+ * The requested range dimensions do not produce a multi-cell template.
+ */
 export class RangeTemplate extends Base {
   constructor(private sheet?: Worksheet, private row = 0, private col = 0, private rowCount = 1, private colCount = 1) {
     super();

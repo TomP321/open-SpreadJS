@@ -99,6 +99,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 9 — core: tipi di cella e stili di stato (16 classi e 8 enum CellTypes, CellStateManager e CellStatesType; Picture esposto a runtime). JSDoc originali, limiti reali di rendering/interazione/serializzazione, propagazione dei commenti e test mancanti. DropDownType e gli editor aggiuntivi restano per una tranche dedicata. Baseline: core 271 file/6.794 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
+  - Esito: 26 simboli B11 documentati (17 classi, 9 enum), più Picture runtime. 17 moduli di libreria modificati solo nei commenti; 128 JSDoc nelle dichiarazioni ESM/CJS, sintassi del contratto inalterata. Limiti espliciti per editor, hit test, JSON, liste, upload, diagonale, template, hyperlink e stati. Aggiunti 2 file/3 test; nessun test esistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0 al retry; il primo tentativo si fermava in finalize per SelectionMode omonimo in AutoMerge, corretta l'estrazione per nome qualificato e aggiunto il controllo nel nuovo test.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 271 file/6.794 test → 273 file/6.797 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuove eccezioni esclusivamente documentali: cell-type-checkbox-list.ts e cell-type-combo-box.ts (110 righe ciascuno).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -241,6 +253,33 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.ThreadedComments.replyToIReply` | `commands-sweep.test.ts` |
 | `GC.Spread.Sheets.ThreadedComments.replyToCapabilityCommentText` | `commands-sweep.test.ts` |
 | `GC.Spread.Sheets.ThreadedComments.toSJSThreadedComment` | `comment-namespace.test.ts` (primo reply, mapping autore e link) |
+| `GC.Spread.Sheets.CellTypes.Base` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.Button` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.ButtonList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.CheckBox` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.CheckBoxList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.ColumnHeader` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.ComboBox` | `task100-celltypes.test.ts`, `cell-types-api.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore) |
+| `GC.Spread.Sheets.CellTypes.Corner` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.DataObject` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.Diagonal` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.FileUpload` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.HyperLink` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.RadioButtonList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.RangeTemplate` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.RowHeader` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.Text` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
+| `GC.Spread.Sheets.CellTypes.CheckBoxTextAlign` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.Direction` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.DivergeDirection` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.EditorType` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.EditorValueType` | `task100-celltypes.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore) |
+| `GC.Spread.Sheets.CellTypes.HyperLinkTargetType` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.SelectionMode` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.TextAlign` | `task100-celltypes.test.ts` |
+| `GC.Spread.Sheets.CellTypes.Picture` | `cell-type-display.test.ts` (configurazione e ripristino JSON, estensione runtime) |
+| `GC.Spread.Sheets.CellState.CellStateManager` | `tablesheet.test.ts` (template, add, clear, JSON, rendering) |
+| `GC.Spread.Sheets.CellStatesType` | `tablesheet.test.ts` (hover applicato dal renderer) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -257,6 +296,8 @@ Tranche 6: `scripts/filter-outline-contract-docs.ts` aggiunge 9 nomi qualificati
 Tranche 7: `scripts/table-binding-contract-docs.ts` aggiunge 11 nomi qualificati; i tipi pubblicati ESM/CJS contengono 92 JSDoc ciascuno, con AST identico al contratto privo di commenti (inclusi extra e named export). Anche gli 11 moduli di libreria hanno AST identico a HEAD precedente.
 
 Tranche 8: `scripts/comment-contract-docs.ts` aggiunge 10 nomi qualificati; i tipi pubblicati ESM/CJS contengono 102 JSDoc ciascuno, con AST identico al contratto privo di commenti (extra e named export inclusi). I 16 moduli di libreria modificati hanno AST identico a HEAD precedente.
+
+Tranche 9: `scripts/cell-type-contract-docs.ts` aggiunge 26 nomi qualificati; l'estrattore accetta il percorso completo della dichiarazione sorgente per gli enum omonimi. I tipi pubblicati ESM/CJS contengono 128 JSDoc ciascuno: AST identico al contratto privo di commenti, extras ed export inclusi; i 17 moduli di libreria modificati hanno AST identico a HEAD precedente. Picture rimane un'estensione runtime senza nuovo tipo pubblicato.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
