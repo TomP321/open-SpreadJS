@@ -136,3 +136,7 @@
 ## STD-06, tranche 1
 
 - Nuovo `test/preview-overlay-lifecycle.test.ts`: due prove montate di ciclo di vita. La preview deve dipingere l'ultima richiesta ignorando il completamento obsoleto, mantenere l'indice del pager dopo il refresh, ridisegnare al cambio pagina e non dipingere dopo unmount; l'overlay deve rimuovere Escape al detach e ripristinarlo al mount successivo. Nessuna modifica ai test preesistenti.
+
+## STD-06, tranche 2
+
+- Nuovo `test/pivot-panel-lifecycle.test.ts`: prova montata in StrictMode con il pannello core reale, verifica istanza e host invariati al hide, attach al cambio pivot e al rename, menu chevron e drop verso il pivot target mentre nascosto, localizzazione dopo mutazione DOM, destroy e rimozione dei listener/observer al detach, nuovo montaggio funzionante. Nessun test preesistente modificato.
