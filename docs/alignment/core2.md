@@ -256,6 +256,23 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario verificato con `wc -l`: 49 file >100 righe complessivi, 23 da fare e 26 eccezioni motivate. Forme, oggetti flottanti e controlli conclusi; prossima sessione ancora STD-07.
 
+- [x] Tranche 17 — strumenti formula, scenari e struttura gerarchica: `formula-color.ts` (106), `formula-hints.ts` (113), `formula-panel.ts` (266), `scenario-panel.ts` (305), `scenarios.ts` (394), `outline-column.ts` (213), `outlines.ts` (501): 1.898 righe iniziali. Separare parsing, hint, comandi e binding, viste scenario e cattura/serializzazione, gerarchia e visibilità outline. Conservare i punti di ingresso, firme e prototipi. Baseline tranche 16: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: sette entry point conservati e 43 moduli interni estratti (50 file sorgente; 2.484 righe finali). Separati indirizzi A1 e span colorati, lingua/catalogo e parsing della chiamata formula, binding/formatter/command/hint del FormulaEditor; modello scenario, definizioni, apply/restore, cattura e JSON, layout e rendering del pannello; gerarchia per indentazione, checkbox/visibilità e JSON, albero outline, raggruppamento, collapse/expand, shift, run e JSON.
+  - Verifica AST: tutti i 33 nomi esportati invariati nei sette moduli originali (6 + 9 + 5 + 1 + 7 + 2 + 3); 49 dichiarazioni top-level non-classe identiche salvo export interni. I 159 membri/firme delle sette classi sono conservati: 106 identici, 52 corpi delegati verificati token per token riconducendo le viste interne al receiver originale, un costruttore (ScenarioPanel) ricostruito esattamente reinserendo i tre blocchi DOM estratti. Campi, firme, identità e prototipi delle classi invariati; nessuna allocazione aggiuntiva per cella (solo aggregazione dei risultati di costruzione DOM del pannello). Nessuna modifica a barrel pubblico, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Eccezioni motivate: `formula-panel.ts` (155), `scenario-panel.ts` (118), `scenarios.ts` (112), `outlines.ts` (230), conservano campi, firme, wiring/deleghe e accessor dei modelli originali dopo estrazione delle responsabilità autonome (vedi `core2-exceptions.md`). Tutti gli altri file della tranche ≤100 righe (massimo 99).
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (durante lo sviluppo corretti collisione dei nomi helper outlineGroups e tipo receiver nella costruzione di OutlineInfo).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 46 file >100 righe complessivi, 16 da fare e 30 eccezioni motivate. Formule, scenari e struttura gerarchica conclusi; prossima sessione ancora STD-07.
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -309,17 +326,17 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/filters.ts` | 631 → 204 | eccezione motivata |
 | `features/floating-object.ts` | 130 | eccezione motivata |
 | `features/floating-objects.ts` | 217 → 3 | diviso |
-| `features/formula-color.ts` | 106 | da fare |
-| `features/formula-hints.ts` | 113 | da fare |
-| `features/formula-panel.ts` | 266 | da fare |
+| `features/formula-color.ts` | 106 → 75 | diviso |
+| `features/formula-hints.ts` | 113 → 73 | diviso |
+| `features/formula-panel.ts` | 266 → 155 | eccezione motivata |
 | `features/glyphs.ts` | 742 → 4 | diviso |
 | `features/input-mask.ts` | 189 → 4 | diviso |
 | `features/menu-icons.ts` | 382 → 1 | diviso |
-| `features/outline-column.ts` | 213 | da fare |
-| `features/outlines.ts` | 501 | da fare |
+| `features/outline-column.ts` | 213 → 99 | diviso |
+| `features/outlines.ts` | 501 → 230 | eccezione motivata |
 | `features/paste-excel.ts` | 475 | da fare |
-| `features/scenario-panel.ts` | 305 | da fare |
-| `features/scenarios.ts` | 394 | da fare |
+| `features/scenario-panel.ts` | 305 → 118 | eccezione motivata |
+| `features/scenarios.ts` | 394 → 112 | eccezione motivata |
 | `features/shape-geometry.ts` | 1431 → 92 | diviso |
 | `features/shape-base.ts` | 257 | eccezione motivata |
 | `features/shape-collection.ts` | 207 | eccezione motivata |

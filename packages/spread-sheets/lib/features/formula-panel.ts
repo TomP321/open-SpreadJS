@@ -1,28 +1,15 @@
-// GC.Spread.Sheets.FormulaPanel — FormulaEditor control (TASK 44 item 3).
-// Contract: core d.ts `FormulaPanel` namespace (FormulaEditor class,
-// IFormulaEditorOptions, findControl, the six Commands).
-// NOTE (recorded in docs/STATUS.md): the official CORE runtime does not ship
-// this namespace (probe `fp:shape`: `GC.Spread.Sheets.FormulaPanel` is undefined
-// in the trial page — it is only provided by a formula-panel add-on, which is
-// not installed in apps/compare). The behaviour below is therefore derived from
-// the public d.ts contract and mirrors the sibling controls (FormulaTextBox,
-// NameBox, StatusBar) that we have trial-verified; DOM classes are our own.
-
-import type { Workbook } from '../workbook.ts';
-import { GeneralFormatter } from '../formatter.ts';
-import { Events, type EventInfo, type ModelEvent } from '../events.ts';
+import { type Workbook } from '../workbook.ts';
+import { type EventInfo, type ModelEvent } from '../events.ts';
 import { CommandManager } from '../commands.ts';
 import { ltext } from '../localization.ts';
 import { instanceProperties } from '../not-implemented.ts';
-import { builtinHintNames } from './formula-hints.ts';
 import { registerControl, unregisterControl, findControl as findRegistered } from './controls.ts';
-
-export interface FormulaEditorOptions {
-  tabSize?: number;
-  formatWidthLimit?: number | 'auto';
-}
-
-export type FormulaEditorCommand = { execute(context: FormulaEditor): unknown };
+import { type FormulaEditorOptions } from './formula-panel-types.ts';
+import { Commands } from './formula-panel-commands.ts';
+import { formulaEditorAttach, formulaEditorDetachEvents, formulaEditorRefresh, formulaEditorReadCell, formulaEditorCommitToActiveCell } from './formula-panel-binding.ts';
+import { formulaEditorFormat } from './formula-panel-format.ts';
+import { formulaEditorToggleReferences } from './formula-panel-toggle.ts';
+import { formulaEditorOpenHints, formulaEditorCloseHints, formulaEditorShowHintsLive, formulaEditorExitEdit } from './formula-panel-hints.ts';
 
 function hostElement(host: HTMLElement | string): HTMLElement {
   const element = typeof host === 'string' ? document.getElementById(host) : host;
@@ -30,18 +17,10 @@ function hostElement(host: HTMLElement | string): HTMLElement {
   return element;
 }
 
-/** Split a formula string into reference-ish and literal tokens for rewrites. */
-function tokenize(text: string): { refs: string[]; rest: string }[] {
-  const parts: { refs: string[]; rest: string }[] = [];
-  const pattern = /(?:'[^']*'!|[A-Za-z_][\w.]*!)?\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}\$?\d+/g;
-  let index = 0;
-  for (const match of text.matchAll(pattern)) {
-    if ((match.index ?? 0) > index) parts.push({ refs: [], rest: text.slice(index, match.index) });
-    parts.push({ refs: [match[0]], rest: '' });
-    index = (match.index ?? 0) + match[0].length;
-  }
-  if (index < text.length) parts.push({ refs: [], rest: text.slice(index) });
-  return parts;
+/** `GC.Spread.Sheets.FormulaPanel.findControl`: look up the editor registered for a host. */
+export function findControl(host: HTMLElement | string): FormulaEditor | undefined {
+  const control = findRegistered(host);
+  return control instanceof FormulaEditor ? control : undefined;
 }
 
 export class FormulaEditor {
@@ -94,14 +73,7 @@ export class FormulaEditor {
 
   /** Attaches the panel to a workbook: it follows the active cell until detached. */
   attach(workbook: Workbook): void {
-    this.detachEvents();
-    this.wb = workbook;
-    // TASK 137 (measured on the official trial): the panel follows the active cell — user
-    // selections come via `SelectionChanged`, a programmatic `setActiveCell` only announces the
-    // runtime-internal `EnterCellInternal`, and a programmatic `setSelection` announces neither,
-    // which is exactly what the official formula bar ignores.
-    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.EnterCellInternal]) workbook.bind(event, this.bound);
-    this.refresh();
+    formulaEditorAttach(this, workbook);
   }
 
   detach(): void {
@@ -109,47 +81,21 @@ export class FormulaEditor {
   }
 
   private detachEvents(): void {
-    if (!this.wb) return;
-    for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.EnterCellInternal]) this.wb.unbind(event, this.bound);
-    this.wb = undefined;
+    formulaEditorDetachEvents(this);
   }
 
   /** Reloads the panel text from the active cell (formula when one exists). */
   refresh(): void {
-    if (!this.wb) return;
-    const sheet = this.wb.getActiveSheet();
-    this.readCell(sheet.getActiveRowIndex(), sheet.getActiveColumnIndex());
+    formulaEditorRefresh(this);
   }
 
   private readCell(row: number, col: number): void {
-    if (!this.wb) return;
-    const sheet = this.wb.getActiveSheet();
-    const formula = sheet.getFormula(row, col);
-    this.text(formula ? '=' + formula : sheet.getText(row, col));
+    formulaEditorReadCell(this, row, col);
   }
 
   /** Normalizes whitespace around operators and arguments. */
   format(): void {
-    const text = this.text();
-    if (!text.startsWith('=')) return;
-    let out = text.slice(1).replace(/\s+/g, ' ');
-    out = out.replace(/\s*,\s*/g, ',').replace(/\s*\(\s*/g, '(').replace(/\s*\)\s*/g, ')');
-    out = out.replace(/\s*([-+*/^&<>=])\s*/g, ' $1 ');
-    out = out.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
-    out = out.replace(/ {2,}/g, ' ');
-    const limit = this.options.formatWidthLimit;
-    if (typeof limit === 'number' && limit > 0) {
-      const tabSize = typeof this.options.tabSize === 'number' ? this.options.tabSize : 4;
-      const lines: string[] = [];
-      let line = '';
-      for (const chunk of out.split(/(?<=[-+*/^&])\s*/)) {
-        if (line && (line + chunk).trimEnd().length > limit) { lines.push(line.trimEnd()); line = ' '.repeat(tabSize); }
-        line += chunk;
-      }
-      lines.push(line.trimEnd());
-      out = lines.join('\n');
-    }
-    this.text('=' + out.trim());
+    formulaEditorFormat(this);
   }
 
   commandManager(): CommandManager {
@@ -164,64 +110,30 @@ export class FormulaEditor {
 
   /** @internal Rewrites relative <-> absolute references in the panel text. */
   private toggleReferences(): void {
-    const text = this.text();
-    const absolute = /\$/.test(text);
-    this.text(tokenize(text).map((part) => {
-      if (!part.refs.length) return part.rest;
-      return part.refs.map((ref) => absolute
-        ? ref.replace(/\$/g, '')
-        : ref.split(':').map((half) => {
-            const m = /^((?:'[^']*'|[A-Za-z_][\w.]*)!)?([A-Za-z]{1,3})(\d+)$/.exec(half);
-            return m ? `${m[1] ?? ''}$${m[2]}$${m[3]}` : half;
-          }).join(':')).join('');
-    }).join(''));
+    formulaEditorToggleReferences(this);
   }
 
   /** @internal Writes the panel content into the workbook's active cell. */
   private commitToActiveCell(): void {
-    if (!this.wb) return;
-    const sheet = this.wb.getActiveSheet();
-    const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
-    const value = this.text();
-    this.wb.commandManager().execute({
-      cmd: 'editCell', row, col, sheetName: sheet.name(),
-      newValue: value.startsWith('=') ? value : new GeneralFormatter().parse(value),
-      editText: value,
-    });
+    formulaEditorCommitToActiveCell(this);
   }
 
   /** @internal Opens a plain function-name hint list over the input (own DOM). */
   private openHints(): void {
-    if (this.hints || !this.wb) return;
-    const list = document.createElement('ul');
-    list.className = 'opensheets-formula-panel-hints';
-    const names = [...builtinHintNames(), ...this.wb._formulaFunctionNames(this.wb.getActiveSheet())];
-    for (const name of names.slice(0, 40)) {
-      const item = document.createElement('li');
-      item.textContent = name;
-      list.appendChild(item);
-    }
-    this.panel.appendChild(list);
-    this.hints = list;
+    formulaEditorOpenHints(this);
   }
 
   private closeHints(): void {
-    this.hints?.remove();
-    this.hints = undefined;
+    formulaEditorCloseHints(this);
   }
 
   private showHintsLive(): void {
-    if (this.input.value.startsWith('=')) this.openHints();
-    else this.closeHints();
+    formulaEditorShowHintsLive(this);
   }
 
   /** @internal Ends the edit gesture: commits the cell, blurs and re-syncs the text. */
   private exitEdit(): void {
-    const sheet = this.wb?.getActiveSheet();
-    if (sheet?.isEditing()) sheet.endEdit();
-    this.input.blur();
-    this.closeHints();
-    this.refresh();
+    formulaEditorExitEdit(this);
   }
 
   destroy(): void {
@@ -234,33 +146,10 @@ export class FormulaEditor {
   }
 }
 
-/**
- * The command methods live on `FormulaEditor` but are private to the class, so the
- * command objects reach them through this single, documented module seam.
- */
-type FormulaEditorCommandTarget = {
-  closeHints(): void;
-  commitToActiveCell(): void;
-  exitEdit(): void;
-  openHints(): void;
-  toggleReferences(): void;
-};
-const commandTarget = (editor: FormulaEditor): FormulaEditorCommandTarget =>
-  editor as unknown as FormulaEditorCommandTarget;
-
-/** Trial-declared command objects (`GC.Spread.Sheets.FormulaPanel.Commands`). */
-export const Commands: Record<'closeHints' | 'commitContentToActiveCell' | 'exitEdit' | 'formatDocument' | 'showHints' | 'toggleAbsoluteRelativeReferences', FormulaEditorCommand> = {
-  closeHints: { execute: (editor) => commandTarget(editor).closeHints() },
-  commitContentToActiveCell: { execute: (editor) => commandTarget(editor).commitToActiveCell() },
-  exitEdit: { execute: (editor) => commandTarget(editor).exitEdit() },
-  formatDocument: { execute: (editor) => editor.format() },
-  showHints: { execute: (editor) => commandTarget(editor).openHints() },
-  toggleAbsoluteRelativeReferences: { execute: (editor) => commandTarget(editor).toggleReferences() },
-};
-
-/** `GC.Spread.Sheets.FormulaPanel.findControl`: look up the editor registered for a host. */
-export function findControl(host: HTMLElement | string): FormulaEditor | undefined {
-  const control = findRegistered(host);
-  return control instanceof FormulaEditor ? control : undefined;
-}
 instanceProperties(FormulaEditor, 'options');
+
+export type { FormulaEditorOptions } from './formula-panel-types.ts';
+
+export type { FormulaEditorCommand } from './formula-panel-types.ts';
+
+export { Commands } from './formula-panel-commands.ts';

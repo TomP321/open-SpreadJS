@@ -1,40 +1,17 @@
 /** Shared formula syntax colouring for the cell editor and the formula text box (M5f). */
 import { activeCalcLanguage } from './formula-hints.ts';
+import { parseReference } from './formula-reference.ts';
 
 /** Reference colours assigned to distinct references in order of first appearance, cycling every seven. */
 export const referencePalette = ['#0000ff', '#008000', '#9900cc', '#800000', '#00cc33', '#cc6600', '#cc0099'];
 
 export interface FormulaSegment { text: string; color?: string }
+
 export interface FormulaReference { text: string; color: string; start: number; sheetName?: string; row1: number; col1: number; row2: number; col2: number }
 
 const wordStart = /[A-Za-z_$\u0080-\uffff]/;
+
 const wordChar = /[A-Za-z0-9_.$\u0080-\uffff]/;
-
-/** Convert A, B, ... AA to a zero-based column index, or -1 when out of range. */
-function columnIndex(letters: string): number {
-  if (letters.length > 3) return -1;
-  let index = 0;
-  for (const char of letters.toUpperCase()) index = index * 26 + char.charCodeAt(0) - 64;
-  return index - 1;
-}
-
-/** Split an A1-style address (optionally sheet-qualified and absolute) into grid coordinates. */
-export function parseReference(text: string): { sheetName?: string; row1: number; col1: number; row2: number; col2: number } | undefined {
-  let rest = text, sheetName: string | undefined;
-  const bang = rest.lastIndexOf('!');
-  if (bang >= 0) {
-    sheetName = rest.slice(0, bang);
-    rest = rest.slice(bang + 1);
-    if (sheetName.startsWith("'") && sheetName.endsWith("'")) sheetName = sheetName.slice(1, -1).replaceAll("''", "'");
-    else if (!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(sheetName)) return undefined;
-  }
-  const match = /^\$?([A-Za-z]{1,3})\$?(\d+)(?::\$?([A-Za-z]{1,3})\$?(\d+))?$/.exec(rest);
-  if (!match) return undefined;
-  const col1 = columnIndex(match[1]), col2 = match[3] ? columnIndex(match[3]) : col1;
-  const row1 = Number(match[2]) - 1, row2 = match[4] ? Number(match[4]) - 1 : row1;
-  if (col1 < 0 || col2 < 0 || row1 < 0 || row2 < 0) return undefined;
-  return { sheetName, row1, col1, row2, col2 };
-}
 
 /** Tokenize a formula into colour segments: every token gets its own colour; references cycle the palette. */
 export function colorFormula(text: string): { segments: FormulaSegment[], references: FormulaReference[] } {
@@ -93,14 +70,6 @@ export function colorFormula(text: string): { segments: FormulaSegment[], refere
   return { segments, references };
 }
 
-/** Build the coloured span tree that mirrors the formula text. */
-export function colorSpans(text: string): DocumentFragment {
-  const fragment = document.createDocumentFragment();
-  for (const segment of colorFormula(text).segments) {
-    const span = document.createElement('span');
-    span.textContent = segment.text;
-    if (segment.color) span.style.color = segment.color;
-    fragment.append(span);
-  }
-  return fragment;
-}
+export { parseReference } from './formula-reference.ts';
+
+export { colorSpans } from './formula-color-spans.ts';

@@ -1,65 +1,11 @@
 import { functionCatalog } from '../calc/function-catalog.ts';
-import { builtinNames } from '../calc/evaluate.ts';
-import { getActiveCalcLanguagePackage, type LanguagePackage } from '../calc/language-packages.ts';
-import type { Workbook } from '../workbook.ts';
-
-/** The active calc language package (TASK 89), shared by the hints, tooltip and overlay. */
-export function activeCalcLanguage(): LanguagePackage | undefined {
-  return getActiveCalcLanguagePackage();
-}
-/** Display form of a canonical function name under the active package. */
-export function functionDisplayName(name: string, language = activeCalcLanguage()): string {
-  return (language?.englishToFunction(name) ?? name).toUpperCase();
-}
-/** Canonical English name of a possibly localized display name. */
-export function functionCanonicalName(name: string, language = activeCalcLanguage()): string {
-  return language?.functionToEnglish(name) ?? name.toUpperCase();
-}
-/** Character that separates function arguments in the active grammar. */
-export function functionListSeparator(language = activeCalcLanguage()): string {
-  return language?.listSeparator ?? ',';
-}
-/** One pattern for identifier-ish text including accented localized names (SOMMA, MEDIA.PIÙ.SE). */
-const identifierCharClass = `[A-Za-z_\\u0080-\\uFFFF][A-Za-z0-9_.\\u0080-\\uFFFF]*`;
-
-export function filterFormulaNames(names: string[], prefix: string): string[] {
-  const upper = prefix.toUpperCase();
-  return [...new Set(names.map(name => name.toUpperCase()))].filter(name => name.startsWith(upper)).sort();
-}
-
-// Names observed in the v19 autocomplete UI that are not calculation-engine registrations.
-const additionalHintNames = `BOXPLOTSPARKLINE BULLETSPARKLINE CALCULATE CASCADESPARKLINE CHILDREN CUMEDIST DATEPART DBCS DENSERANK EURO FILTERJSON FIRSTVALUE FRAMEGROUPS FRAMERANGE FRAMEROWS GAUGEKPISPARKLINE HISTOGRAMSPARKLINE IMAGE LAG LASTVALUE LEAD LEVEL LEVELROWNUMBER LOLLIPOPVARISPARKLINE MONTHSPARKLINE NTHVALUE NTILE OBJECT ONLYCHILDREN ORDERASC ORDERBY ORDERDESC PARENT PARETOSPARKLINE PARTITIONBY PERCENTOF PHI PROGRESSSPARKLINE PROPERTY QUERY R.A R.CUMULATIVE R.CURRENTPAGE R.INDEX R.MOM R.PAGECOUNT R.PROPORTION R.R R.RANK R.V R.YOY RANGEBLOCKSPARKLINE REFRESH REGEXEXTRACT REGEXREPLACE REGEXTEST REMOVEFILTERS ROWNUMBER SCATTERSPARKLINE SJS.ENDWITH SJS.FISCALYEAR SJS.STARTWITH SJS.TABLE SJS.UUID SPREADSPARKLINE STACKEDSPARKLINE TRIMRANGE VARISPARKLINE WINDOW WINDOWDEF W_PERCENTRANK W_RANK YEARSPARKLINE`.split(' ');
-const hiddenBuiltinHintNames = new Set(['DATESTRING', 'FORECAST.LINEAR', 'INFO', 'JIS', 'PHONETIC']);
-export function builtinHintNames(): string[] {
-  return [...builtinNames().filter(name => !hiddenBuiltinHintNames.has(name)), ...additionalHintNames];
-}
-
-const dynamicNames = new Set(['BYCOL', 'BYROW', 'CHOOSECOLS', 'CHOOSEROWS', 'DROP', 'EXPAND', 'FILTER', 'GROUPBY', 'HSTACK', 'MAKEARRAY', 'MAP', 'PIVOTBY', 'RANDARRAY', 'REDUCE', 'SCAN', 'SEQUENCE', 'SORT', 'SORTBY', 'TAKE', 'TEXTSPLIT', 'TOCOL', 'TOROW', 'UNIQUE', 'VSTACK', 'WRAPCOLS', 'WRAPROWS']);
+import { type Workbook } from '../workbook.ts';
+import { activeCalcLanguage, functionDisplayName, functionCanonicalName, functionListSeparator, identifierCharClass } from './formula-hint-language.ts';
+import { filterFormulaNames, builtinHintNames, dynamicNames } from './formula-hint-names.ts';
+import { activeFormulaCall } from './formula-hint-call.ts';
 
 export interface HintDescription { name?: string; description?: string; parameters?: { name: string; optional?: boolean; repeatable?: boolean }[] }
-/** Find the innermost open function call, ignoring commas inside strings and nested expressions. */
-export function activeFormulaCall(text: string, caret: number): { name: string; argument: number } | undefined {
-  const stack: { name?: string; argument: number; delimiter: string }[] = [];
-  const before = text.slice(0, caret);
-  const separator = functionListSeparator();
-  let quote = '';
-  for (let i = 0; i < before.length; i++) {
-    const char = before[i];
-    if (quote) {
-      if (char === quote) { if (before[i + 1] === quote) i++; else quote = ''; }
-    } else if (char === '"' || char === "'") quote = char;
-    else if (char === '(' || char === '{' || char === '[') {
-      const match = char === '(' ? new RegExp(`(${identifierCharClass})\\s*$`).exec(before.slice(0, i)) : null;
-      stack.push({ name: match?.[1].toUpperCase(), argument: 0, delimiter: char });
-      if (match) stack[stack.length - 1]!.name = functionCanonicalName(match[1]!.toUpperCase());
-    } else if (char === ')' || char === '}' || char === ']') {
-      const opening = char === ')' ? '(' : char === '}' ? '{' : '[';
-      if (stack.at(-1)?.delimiter === opening) stack.pop();
-    } else if ((char === ',' || char === separator) && stack.length) stack[stack.length - 1].argument++;
-  }
-  const call = [...stack].reverse().find(entry => entry.name);
-  return call?.name ? { name: call.name, argument: call.argument } : undefined;
-}
+
 export class FormulaHints {
   private panel?: HTMLElement;
   private names: string[] = [];
@@ -111,3 +57,17 @@ export class FormulaHints {
     return false;
   }
 }
+
+export { activeCalcLanguage } from './formula-hint-language.ts';
+
+export { functionDisplayName } from './formula-hint-language.ts';
+
+export { functionCanonicalName } from './formula-hint-language.ts';
+
+export { functionListSeparator } from './formula-hint-language.ts';
+
+export { filterFormulaNames } from './formula-hint-names.ts';
+
+export { builtinHintNames } from './formula-hint-names.ts';
+
+export { activeFormulaCall } from './formula-hint-call.ts';
