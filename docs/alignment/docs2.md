@@ -203,7 +203,22 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-resources-it`, `npm run typecheck -w @opensheets/spread-sheets-resources-it`, `npm test -w @opensheets/spread-sheets-resources-it -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (wc -l): `test/resources-it.test.ts` 120 (preesistente, intatto), `lib/register.ts` 89, `test/public-entry.test.ts` 57, `scripts/finalize.ts` 31, `lib/browser.ts` 24, `lib/main.ts` 18. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 13 — spread-sheets-shapes.
-- [ ] 13 — spread-sheets-shapes
+- [x] 13 — spread-sheets-shapes (2026-12-04): JSDoc originale del modulo e handshake, README con peer alias, migrazione del default import del core, esempio TypeScript di creazione/modifica/ricerca/rimozione della forma, unità in pixel, nomi univoci, stacking e ordine script-tag. Nessun cambio di firme o comportamento.
+  - Il barrel è side-effect-only (0 export nominati/default): verifica il costruttore Workbook; il core contiene già le API della collection. JSDoc di modulo nel sorgente e dichiarazioni aggregate ESM/CJS verificate (solo import del peer ed `export {};`), eccezione registrata. Il getter di `zIndex` a un argomento e `bringToFront` esistono a runtime ma non sono dichiarati nel contratto TS: il README e il nuovo test usano la firma pubblicata `zIndex(name, index)`, verificata al typecheck prima di eseguire il test. Nessun cast o modifica dei tipi.
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-shapes/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto e peer tipizzato |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, formule e creazione shape, namespace stabile |
+    | `Shapes.AutoShapeType`, `sheet.shapes.add`, `get`, `all`, `remove`, `Shape.text`, `width`, `type`, `name`, geometria | public-entry.test.ts — esempio README, proprietà esatte prima/dopo, rimozione effettiva |
+    | `sheet.shapes.zIndex(name, index)`, `clear` | public-entry.test.ts — nome duplicato rifiutato, ordine iniziale e finale, svuotamento |
+    | Diagnostica host incompatibile | addon.test.ts — warning senza costruttore |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 6 test verdi. Due test aggiunti, nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-shapes`, `npm run typecheck -w @opensheets/spread-sheets-shapes`, `npm test -w @opensheets/spread-sheets-shapes -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 110 (preesistente, intatto), `test/public-entry.test.ts` 49, `lib/browser.ts` 23, `lib/main.ts` 20, `lib/install.ts` 20. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 14 — spread-sheets-slicers.
 - [ ] 14 — spread-sheets-slicers
 - [ ] 15 — spread-sheets-tablesheet
 

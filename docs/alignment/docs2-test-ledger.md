@@ -57,3 +57,9 @@
 - Nessun test preesistente modificato.
 - Aggiunto `packages/spread-sheets-resources-it/test/public-entry.test.ts` (B11.4):
   - `registers Italian resources on import and exposes the five public exports`: entry ESM pubblica, cinque export esatti, chiavi e dati, conservazione della cultura registrata, attivazione automatica della lingua calc ma non della cultura UI, esempio README con valore e formula localizzata, reset della lingua con formula canonica e UI invariata, registrazione esplicita ripetibile. Test verde alla prima esecuzione.
+
+## STD-11 — spread-sheets-shapes
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-shapes/test/public-entry.test.ts` (B11.4):
+  - `creates, edits and removes the README shape through the typed public package entry`: entry ESM pubblica senza export, nome, tipo, posizione e dimensioni della forma, testo aggiornato, nuova larghezza, lookup per nome e rimozione.
+  - `requires unique names and maintains worksheet stacking order`: errore per nome duplicato, lista iniziale e successivo spostamento con `zIndex(name, index)`, svuotamento della collection e assenza di lookup.

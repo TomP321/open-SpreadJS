@@ -16,3 +16,5 @@
 - `packages/spread-sheets-print/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. Le API di stampa appartengono al core (fuori perimetro docs2), descritte nel README.
 - `packages/spread-sheets-print/test/addon.test.ts` (116 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
 - `packages/spread-sheets-resources-it/test/resources-it.test.ts` (120 righe): suite preesistente lasciata intatta per B11.4; nessuna divisione o riscrittura dei test.
+- `packages/spread-sheets-shapes/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. Le API delle forme appartengono al core (fuori perimetro docs2) e sono descritte nel README.
+- `packages/spread-sheets-shapes/test/addon.test.ts` (110 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.

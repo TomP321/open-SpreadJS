@@ -1,67 +1,96 @@
 # @opensheets/spread-sheets-shapes
 
-Auto Shapes add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-shapes` (script file
-`gc.spread.sheets.shapes.min.js`).
+Optional Auto Shapes add-in for OpenSheets. The worksheet shape collection,
+shape models and drawing support are already implemented in the spreadsheet
+core. Loading this add-in checks the host but does not activate a separate
+drawing engine, add shapes or modify the workbook. Repeated loading is safe.
 
-OpenSheets' core implements the auto-shape layer (`worksheet.shapes`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`worksheet.shapes` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installation
 
-## Install (drop-in recipe, every add-in)
+Install the add-in together with its `@mescius/spread-sheets` peer using npm
+aliases for OpenSheets:
 
-An application that used the official add-ins switches all of them at once:
-
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
-  }
-}
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-shapes@npm:@opensheets/spread-sheets-shapes@^0.1.0
 ```
 
-## Use
+There are no named or default exports from this add-in. Import it for its side
+effect and use the shape APIs from the core.
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+## Example (TypeScript)
+
+Create a labelled rectangle over a worksheet, resize it, retrieve it by name
+and remove it. The model can be used without a DOM host. To display the shapes,
+construct the workbook with an HTML host element and destroy it when finished.
 
 ```ts
 import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-shapes';
 
-const sheet = new GC.Spread.Sheets.Workbook(host).getActiveSheet();
-sheet.shapes.add('Box', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
+const { Workbook, Shapes } = GC.Spread.Sheets;
+const workbook = new Workbook();
+try {
+  const sheet = workbook.getActiveSheet();
+  const box = sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
+  box.text('Review');
+  box.width(160);
+  console.log(sheet.shapes.get('Box')?.text()); // Review
+  sheet.shapes.remove('Box');
+} finally {
+  workbook.destroy();
+}
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+## Main API
+
+Access these APIs through the core (`GC.Spread.Sheets`).
+
+| API | Purpose |
+| --- | --- |
+| `Shapes.AutoShapeType` | Choose a preset geometry, such as `rectangle`. |
+| `sheet.shapes.add(name, type, x, y, width, height)` | Insert a shape using sheet coordinates and dimensions in pixels. |
+| `shape.text(value?)`, `shape.width(value?)` | Read without an argument or update the text and width of an auto shape. |
+| `sheet.shapes.get(name)` | Look up a shape, including members of groups; returns undefined when absent. |
+| `sheet.shapes.all()` | List top-level entries (group handles rather than their individual members). |
+| `sheet.shapes.zIndex(name, index)` | Move a top-level entry to the given zero-based stacking index. |
+| `sheet.shapes.remove(name)`, `clear()` | Remove a named shape or empty the entire collection. Removing a group also removes its members. |
+
+Choose a distinct name for each shape within a worksheet: insertion with an
+existing name throws an error. Text accessors apply to text-bearing shapes,
+not every specialized shape handle (for example, pictures or groups).
+
+## Migration from earlier imports
+
+The side-effect import and shape API are unchanged. Older code using the
+former default export from the core must switch to a namespace or named import:
+
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-shapes';
+
+// After
+import * as GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-shapes';
+```
+
+## Package layout
+
+| Path | Format |
+| --- | --- |
+| `dist/gc.spread.sheets.shapes.esm.js` | ESM side-effect entry |
+| `dist/gc.spread.sheets.shapes.cjs` | CommonJS entry |
+| `dist/gc.spread.sheets.shapes.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/gc.spread.sheets.shapes.d.ts` / `.d.cts` | Side-effect type declarations |
+
+For script-tag use, load the OpenSheets core before the add-in:
 
 ```html
 <script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js"></script>
 ```
 
-## Files
+The browser entry throws a load-order error if the core global is absent. A
+supplied namespace missing the Workbook constructor produces a warning.
 
-- `dist/gc.spread.sheets.shapes.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.sheets.shapes.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.sheets.shapes.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.sheets.shapes.d.ts` / `.d.cts` — side-effect typings (no extra public API).
-
-## License
-
-MIT
+Licence: MIT (see `LICENSE.md`).
