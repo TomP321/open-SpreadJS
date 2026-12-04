@@ -123,6 +123,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale: input-mask-validation.ts 97 righe, range.ts già eccezione (284 righe).
+- [x] Tranche 11 — core: oggetti flottanti, immagini sovrapposte e classi Shapes (12 classi). JSDoc originali, esempi dei manager, coordinate e ancoraggi, serializzazione e limiti di rendering/interazione; enum Shapes rinviati alla tranche dedicata. Innesto nel contratto senza mutarne i tipi. Baseline: core 275 file/6.801 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessun cambio di firma o comportamento.
+  - Esito: 12 classi documentate, 12 moduli di libreria modificati soltanto nei commenti. 159 JSDoc a livello dichiarativo in ciascuna forma dei tipi pubblicati ESM/CJS; confronto AST identico. Chiariti gli ancoraggi, gli indici di stacking, la semantica delle formule e dei gruppi, i limiti del canvas camera, le opzioni memorizzate senza rendering/interazione e i limiti del JSON. Tutti i simboli hanno test comportamentali preesistenti; un nuovo file/1 test documentale. Nessun test preesistente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 275 file/6.801 test → 276 file/6.802 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -311,6 +323,18 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.InputMask.getNamedPatterns` | `task100-statusbar-inputmask.test.ts` (elenco e rimozione) |
 | `GC.Spread.Sheets.InputMask.namedPattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (registrazione, lookup e rimozione) |
 | `GC.Spread.Sheets.InputMask.validatePattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (grammatica, quantificatori, date e messaggi di errore) |
+| `GC.Spread.Sheets.FloatingObjects.FloatingObject` | `task101-floating-objects.test.ts` (content, anchor, flags, clone, JSON) |
+| `GC.Spread.Sheets.FloatingObjects.FloatingObjectCollection` | `task101-floating-objects.test.ts` (add/remove, lookup e stacking), `shape-anchors.test.ts` |
+| `GC.Spread.Sheets.FloatingObjects.Picture` | `task101-floating-objects.test.ts` (source, bordi, stretch, dimensioni), `shape-anchors.test.ts` |
+| `GC.Spread.Sheets.Shapes.CameraShape` | `task101-shapes.test.ts`, `shapes.test.ts` (range e factory) |
+| `GC.Spread.Sheets.Shapes.ConnectorShape` | `task101-shapes.test.ts`, `shapes.test.ts` (tipo, endpoint, formula, factory) |
+| `GC.Spread.Sheets.Shapes.FormControlShape` | `task101-shapes.test.ts`, `shapes.test.ts` (options, valore e factory) |
+| `GC.Spread.Sheets.Shapes.GroupShape` | `task81-shape-classes.test.ts`, `shape-base.test.ts`, `task101-shapes.test.ts` (gruppi, spostamenti, stacking e flag) |
+| `GC.Spread.Sheets.Shapes.PictureShape` | `task101-shapes.test.ts`, `shapes.test.ts` (src, formato, dimensioni originali e factory) |
+| `GC.Spread.Sheets.Shapes.Shape` | `shapes.test.ts`, `task101-shapes.test.ts` (testo, style, formule e rotazione) |
+| `GC.Spread.Sheets.Shapes.ShapeBase` | `shape-base.test.ts`, `shape-anchors.test.ts`, `task101-shapes.test.ts` (anchor, flag, formule, snapshot) |
+| `GC.Spread.Sheets.Shapes.ShapeCollection` | `shapes.test.ts`, `task101-shapes.test.ts` (add, stacking, lookup, group, JSON e hit test) |
+| `GC.Spread.Sheets.Shapes.ShapeStyle` | `task101-shapes.test.ts`, `shapes.test.ts` (fill/line, textEffect/textFrame e merge) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -331,6 +355,8 @@ Tranche 8: `scripts/comment-contract-docs.ts` aggiunge 10 nomi qualificati; i ti
 Tranche 9: `scripts/cell-type-contract-docs.ts` aggiunge 26 nomi qualificati; l'estrattore accetta il percorso completo della dichiarazione sorgente per gli enum omonimi. I tipi pubblicati ESM/CJS contengono 128 JSDoc ciascuno: AST identico al contratto privo di commenti, extras ed export inclusi; i 17 moduli di libreria modificati hanno AST identico a HEAD precedente. Picture rimane un'estensione runtime senza nuovo tipo pubblicato.
 
 Tranche 10: `scripts/cell-extras-contract-docs.ts` aggiunge 19 nomi qualificati; 147 JSDoc nelle due dichiarazioni pubblicate ESM/CJS, AST identico al contratto privo di commenti inclusi extras e named export. I quattro moduli di libreria modificati hanno AST identico a HEAD precedente. I membri CellRange restano documentati nel sorgente. Le configurazioni dropdown non hanno un editor implementato nel core: i test verificano il round-trip, non ne implicano il supporto UI.
+
+Tranche 11: `scripts/drawing-contract-docs.ts` aggiunge 12 classi qualificate, distinguendo FloatingObjects.Picture da CellTypes.Picture runtime. I tipi pubblicati ESM/CJS contengono 159 JSDoc ciascuno, AST identico al contratto senza commenti inclusi extras e named export. Anche i 12 moduli di libreria sono identici al commit precedente al netto dei commenti. Gli enum Shapes e ImageLayout restano da documentare in una tranche successiva.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

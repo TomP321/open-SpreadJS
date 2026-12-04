@@ -15,24 +15,11 @@ import { groupShapePaintTo } from './shape-group-paint.ts';
 import { groupShapeToJSON, groupShapeApplyGroupJSON } from './shape-group-json.ts';
 
 /**
- * Handle over a grouped set of shapes (TASK 81: the trial's nested `grpSp` model).
- * A group is a first-class entry of the collection: `shapes.all()` answers the group handle
- * instead of its members (probe 2026-11-20: grouping two rects leaves exactly ONE entry
- * `GroupShape 1` in `all()`), members can themselves be groups (`group([inner, c])` nests),
- * the group's geometry reads the bounding box of its members, and moving or resizing the
- * group moves or stretches every member. Measured rules (live trial, 2026-11-20 probes):
- * - `group(...)` ALWAYS creates a handle — an empty selection groups nothing and yields an
- *   empty group at index 0 answering x/y/width/height `-1` and `rotate()` `0`; a single shape
- *   groups alone;
- * - a non-empty group takes the slot of its highest member minus the members left of it;
- * - `ungroup(group)` releases the members back to the group's slot, in member order, and an
- *   inner group stays a group when its outer group is ungrouped;
- * - `group.add(shape)` moves a top-level shape into the group (it leaves `shapes.all()`);
- * - `group.remove(shape)` detaches AND drops the shape: neither `all()` nor `get(name)`
- *   answers it afterwards;
- * - `shapes.get(name)` still finds nested members.
- * The trial exposes it as a `ShapeBase`, so the group carries its own flags (`alt`, `canPrint`,
- * ...) that do NOT touch the members, and it answers no text/type/fill/style accessors.
+ * A drawing handle containing shapes, including nested groups.
+ * Obtain it with sheet.shapes.group([...]); it replaces its members in the top-level list.
+ * Moving a group translates all members; resizing scales their grouping-time layout, not any
+ * later individual moves. Group flags are independent of member flags.
+ * An empty group reports -1 for its box coordinates and dimensions.
  */
 export class GroupShape extends ShapeBase {
   private members: TopShape[] = [];
@@ -80,7 +67,7 @@ export class GroupShape extends ShapeBase {
   /** Internal: the collection that owns this handle (membership changes go through it). */
   _own(collection: ShapeCollection): void { this.collection = collection; }
 
-  /** The members (public typing mirrors the trial d.ts `all(): Shape[]`, which answers group handles too). */
+  /** Returns a shallow copy of the immediate members, including nested group handles. */
   // The public member list reports Shape[] even when it contains specialized handles or groups.
   all(): Shape[] { return [...this.members] as Shape[]; }
   /** Internal union view of the members (nested groups included). */
@@ -92,8 +79,8 @@ export class GroupShape extends ShapeBase {
   }
 
   /**
-   * Remove a shape from the group. Trial rule (probed 2026-11-20): the detached shape is ALSO
-   * dropped from the sheet — `shapes.all()` and `shapes.get(name)` stop answering it.
+   * Remove a member from the group and, for a sheet-owned group, from the sheet.
+   * Use sheet.shapes.ungroup to release members back to the top level instead.
    */
   remove(shape: ModelShape | GroupShape): void {
     groupShapeRemove(this, shape);
@@ -125,11 +112,11 @@ export class GroupShape extends ShapeBase {
     this._sheet?._view()?.schedule();
   }
 
-  /** Member stacking slot inside the group; the setter answers nothing, like the trial. */
+  /** Zero-based member stacking slot; missing members return -1 and setters return void. */
   zIndex(shapeName: string, zIndex?: number): number | void {
     return groupShapeZIndex(this, shapeName, zIndex);
   }
-  /** Group rotation applies to every member; the getter answers the first member (trial rule). */
+  /** Rotate each member in degrees; getter reads the first member (zero when empty), setter returns void. */
   rotate(value?: number | string): number | void {
     return groupShapeRotate(this, value);
   }
@@ -139,7 +126,9 @@ export class GroupShape extends ShapeBase {
     for (const item of this.members) item.rotation(value);
     return this;
   }
+  /** Read the first member’s formula for the requested geometry path. */
   getFormula(path: string): string | undefined { return this.members[0]?.getFormula(path); }
+  /** Apply the geometry formula to every member, not to the group frame itself. */
   setFormula(path: string, formula: string): void { for (const item of this.members) item.setFormula(path, formula); }
   /** Shape-kind probes the drawing pipeline asks of every `all()` entry; a group is none of them. */
   isCamera(): boolean { return false; }
