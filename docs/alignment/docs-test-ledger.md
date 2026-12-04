@@ -61,3 +61,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/drawing-contract-docs.test.ts` (1 test): estrazione e innesto dei 12 JSDoc delle classi per nome qualificato, nessuna interferenza con CellTypes.Picture, confronto AST senza commenti. Tutte le classi sono già coperte da test comportamentali (inventario nel registro).
+
+## STD-11 / tranche 12
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/shape-enum-contract-docs.test.ts` (1 test): innesto di 26 JSDoc per nome qualificato, disambiguazione di HorizontalAlign/TextDirection e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/shape-enums.test.ts` (5 test): enum nell'API dei connettori, controllo lista e configurazione snap; mapping dash per i grafici; mapping object-fit delle immagini flottanti; conservazione dei codici in record di stile e valori delle costanti hit/resize senza implicare supporto del relativo comportamento.

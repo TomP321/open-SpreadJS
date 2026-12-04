@@ -135,6 +135,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 12 — core: 25 enum Shapes e ImageLayout (26 simboli B11). JSDoc originali, limiti di rendering/interazione e metadati, innesto nel contratto, test comportamentali per i codici effettivamente interpretati e test di valori pubblici per i codici senza implementazione. Baseline: core 276 file/6.802 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API attesa: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
+  - Esito: 26 enum documentati nel catalogo (solo commenti); JSDoc nelle dichiarazioni ESM/CJS, con AST invariato. Limiti espliciti per punte, tratto, riempimenti, testo, interazione, hit test, dimensionamento e layout immagine. Aggiunti 2 file/6 test; nessun test precedente modificato.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 276 file/6.802 test → 278 file/6.808 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Test mirati 2 file/6 test verdi prima dei gate; nessun retry, nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -335,6 +347,32 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Shapes.ShapeBase` | `shape-base.test.ts`, `shape-anchors.test.ts`, `task101-shapes.test.ts` (anchor, flag, formule, snapshot) |
 | `GC.Spread.Sheets.Shapes.ShapeCollection` | `shapes.test.ts`, `task101-shapes.test.ts` (add, stacking, lookup, group, JSON e hit test) |
 | `GC.Spread.Sheets.Shapes.ShapeStyle` | `task101-shapes.test.ts`, `shapes.test.ts` (fill/line, textEffect/textFrame e merge) |
+| `GC.Spread.Sheets.ImageLayout` | `style46.test.ts`, `shape-enums.test.ts` (layout immagine DOM e limite zoom) |
+| `GC.Spread.Sheets.Shapes.ArrowheadLength` | `shape-enums.test.ts` (codici conservati nello stile raw) |
+| `GC.Spread.Sheets.Shapes.ArrowheadStyle` | `shape-enums.test.ts` (codici conservati nello stile raw) |
+| `GC.Spread.Sheets.Shapes.ArrowheadWidth` | `shape-enums.test.ts` (codici conservati nello stile raw) |
+| `GC.Spread.Sheets.Shapes.AutoShapeType` | `shapes.test.ts`, `shape-base.test.ts`, `shape-enums.test.ts` (preset nello stile e factory) |
+| `GC.Spread.Sheets.Shapes.CompoundType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.ConnectorType` | `shape-enums.test.ts` (factory e preset straight/elbow/curve) |
+| `GC.Spread.Sheets.Shapes.FormControlType` | `shape-enums.test.ts` (factory ListBox) |
+| `GC.Spread.Sheets.Shapes.GradientFillType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.HitTestLineEnd` | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test) |
+| `GC.Spread.Sheets.Shapes.HitTestType` | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test) |
+| `GC.Spread.Sheets.Shapes.HorizontalAlign` | `shape-enums.test.ts` (codice in textFrame) |
+| `GC.Spread.Sheets.Shapes.LinearGradientFillDirection` | `shape-enums.test.ts` (gradi conservati nello stile raw) |
+| `GC.Spread.Sheets.Shapes.LineCapStyle` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.LineJoinStyle` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.ListBoxSelectionType` | `shape-enums.test.ts` (opzioni del controllo, non interazione) |
+| `GC.Spread.Sheets.Shapes.PresetLineDashStyle` | `shape-enums.test.ts` (mapping dash del grafico) |
+| `GC.Spread.Sheets.Shapes.RadialGradientFillDirection` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.ResizeHandleType` | `shape-enums.test.ts` (identificatori pubblici) |
+| `GC.Spread.Sheets.Shapes.ResizeMode` | `shape-enums.test.ts` (codici pubblici, non vincoli di drag) |
+| `GC.Spread.Sheets.Shapes.ShapeFillType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.SnapMode` | `shape-enums.test.ts` (lettura e scrittura del flag) |
+| `GC.Spread.Sheets.Shapes.TextDirection` | `shape-enums.test.ts` (codice in textFrame) |
+| `GC.Spread.Sheets.Shapes.TextureFillAlignment` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.TextureFillMirrorType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
+| `GC.Spread.Sheets.Shapes.VerticalAlign` | `shape-enums.test.ts` (codice in textFrame) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
@@ -357,6 +395,8 @@ Tranche 9: `scripts/cell-type-contract-docs.ts` aggiunge 26 nomi qualificati; l'
 Tranche 10: `scripts/cell-extras-contract-docs.ts` aggiunge 19 nomi qualificati; 147 JSDoc nelle due dichiarazioni pubblicate ESM/CJS, AST identico al contratto privo di commenti inclusi extras e named export. I quattro moduli di libreria modificati hanno AST identico a HEAD precedente. I membri CellRange restano documentati nel sorgente. Le configurazioni dropdown non hanno un editor implementato nel core: i test verificano il round-trip, non ne implicano il supporto UI.
 
 Tranche 11: `scripts/drawing-contract-docs.ts` aggiunge 12 classi qualificate, distinguendo FloatingObjects.Picture da CellTypes.Picture runtime. I tipi pubblicati ESM/CJS contengono 159 JSDoc ciascuno, AST identico al contratto senza commenti inclusi extras e named export. Anche i 12 moduli di libreria sono identici al commit precedente al netto dei commenti. Gli enum Shapes e ImageLayout restano da documentare in una tranche successiva.
+
+Tranche 12: `scripts/shape-enum-contract-docs.ts` aggiunge 26 nomi qualificati. I tipi pubblicati ESM/CJS contengono 185 JSDoc ciascuno; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Anche il catalogo enum ha AST identico a HEAD precedente. Completata l’area Shapes e immagini; restano da trattare le altre aree del namespace.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

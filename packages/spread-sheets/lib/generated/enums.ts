@@ -2393,6 +2393,7 @@ export enum IconPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Image layout stored in cell styles and used as a picture stretch code. @remarks Partial: floating pictures use contain for center, none for none, and fill for stretch and zoom; cell background layout is stored but not painted. */
 export enum ImageLayout {
 "stretch" = 0,
 "center" = 1,
@@ -2902,6 +2903,7 @@ export enum SelectionUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead length selector. @remarks Not implemented in the shape painter: arrow size is computed from the connector box. */
 export enum ArrowheadLength {
 "short" = 0,
 "medium" = 1,
@@ -2913,6 +2915,7 @@ export enum ArrowheadLength {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead appearance selector. @remarks Partial: the core draws a filled triangle when an arrow end is enabled, not the individual styles. */
 export enum ArrowheadStyle {
 "none" = 0,
 "triangle" = 1,
@@ -2927,6 +2930,7 @@ export enum ArrowheadStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead width selector. @remarks Not implemented in the shape painter: the triangle has a fixed proportion. */
 export enum ArrowheadWidth {
 "narrow" = 0,
 "medium" = 1,
@@ -2938,6 +2942,7 @@ export enum ArrowheadWidth {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Numeric preset passed to sheet.shapes.add or shape.type. The core draws its own preset paths and falls back to a rectangle for unknown geometry. */
 export enum AutoShapeType {
 "rectangle" = 1,
 "parallelogram" = 2,
@@ -3129,6 +3134,7 @@ export enum AutoShapeType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Single or multiple stroke configuration. @remarks Not implemented by the core shape painter, which draws a single stroke. */
 export enum CompoundType {
 "simple" = 0,
 "double" = 1,
@@ -3142,6 +3148,7 @@ export enum CompoundType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Geometry passed to sheet.shapes.addConnector: straight, elbow or curved. Setting it changes the preset, not the attached endpoint routing. */
 export enum ConnectorType {
 "straight" = 0,
 "elbow" = 1,
@@ -3153,6 +3160,7 @@ export enum ConnectorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** String selector for sheet.shapes.addFormControl; mapped to the internal painted control type. @remarks Partial: these are drawings, not native interactive inputs. */
 export enum FormControlType {
 "button" = "button",
 "spinButton" = "spinButton",
@@ -3170,6 +3178,7 @@ export enum FormControlType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Linear or radial gradient configuration. @remarks Not implemented by the shape painter, which uses a single fill color. */
 export enum GradientFillType {
 "linear" = 0,
 "radial" = 1,
@@ -3180,6 +3189,7 @@ export enum GradientFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Identifiers for the two connector endpoint hits. @remarks Not implemented as hit results in the core: collection hit testing returns a shape by bounding box. */
 export enum HitTestLineEnd {
 "head" = "head",
 "tail" = "tail",
@@ -3190,6 +3200,7 @@ export enum HitTestLineEnd {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Identifiers for potential shape hit regions. @remarks Not implemented as distinct hit results by the core bounding-box hit test. */
 export enum HitTestType {
 "body" = "body",
 "border" = "border",
@@ -3205,6 +3216,7 @@ export enum HitTestType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Horizontal text alignment codes for shape text configuration. @remarks Partial: the core painter uses its model string alignment, not these text-frame codes. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -3216,6 +3228,7 @@ export enum HorizontalAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Linear gradient direction in degrees. @remarks Not implemented by the core shape painter. */
 export enum LinearGradientFillDirection {
 "linearRight" = 0,
 "topLeftToBottomRight" = 45,
@@ -3232,6 +3245,7 @@ export enum LinearGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Stroke endpoint cap codes. @remarks Not implemented as configurable caps by the core shape painter. */
 export enum LineCapStyle {
 "flat" = 2,
 "square" = 1,
@@ -3243,6 +3257,7 @@ export enum LineCapStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Stroke corner join codes. @remarks Not implemented as configurable joins by the core shape painter. */
 export enum LineJoinStyle {
 "round" = 0,
 "miter" = 1,
@@ -3254,6 +3269,7 @@ export enum LineJoinStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** List-box selection mode identifiers. @remarks Not implemented by the core list-box drawing, which highlights the first displayed item. */
 export enum ListBoxSelectionType {
 "single" = "single",
 "multi" = "multi",
@@ -3265,6 +3281,7 @@ export enum ListBoxSelectionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Line dash preset codes. @remarks Partial: shape painting uses one dash pattern for any nonzero code; chart strokes map the codes to individual patterns. */
 export enum PresetLineDashStyle {
 "solid" = 0,
 "squareDot" = 1,
@@ -3284,6 +3301,7 @@ export enum PresetLineDashStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Radial gradient origin selector. @remarks Not implemented by the core shape painter. */
 export enum RadialGradientFillDirection {
 "fromCenter" = 0,
 "fromTopLeft" = 1,
@@ -3297,6 +3315,7 @@ export enum RadialGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Names of the eight potential resize handle positions. @remarks Not implemented as distinct public hit results by the core. */
 export enum ResizeHandleType {
 "topLeft" = "topLeft",
 "topCenter" = "topCenter",
@@ -3313,6 +3332,7 @@ export enum ResizeHandleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Requested aspect, horizontal or vertical resize constraint. @remarks Not implemented as a selectable constraint by core shape dragging. */
 export enum ResizeMode {
 "aspect" = 0,
 "horizontal" = 1,
@@ -3324,6 +3344,7 @@ export enum ResizeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** No-fill or solid-fill configuration code. @remarks Partial: the shape painter reads the fill visibility flag and color, not this code. */
 export enum ShapeFillType {
 "none" = 0,
 "solid" = 1,
@@ -3334,6 +3355,7 @@ export enum ShapeFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Collection setting read and written with sheet.shapes.snapMode. @remarks Partial: recorded as a number, not applied during core dragging. */
 export enum SnapMode {
 "none" = 0,
 "grid" = 1,
@@ -3345,6 +3367,7 @@ export enum SnapMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Shape text orientation codes. @remarks Not implemented in the core text painter, which draws horizontal lines. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -3360,6 +3383,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Texture positioning within a shape. @remarks Not implemented by the core shape painter. */
 export enum TextureFillAlignment {
 "topLeft" = 0,
 "top" = 1,
@@ -3377,6 +3401,7 @@ export enum TextureFillAlignment {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Texture reflection on either axis. @remarks Not implemented by the core shape painter. */
 export enum TextureFillMirrorType {
 "none" = 0,
 "horizontal" = 1,
@@ -3389,6 +3414,7 @@ export enum TextureFillMirrorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Vertical text alignment codes for the shape text frame. @remarks Not implemented by the core text painter, which centers the text block vertically. */
 export enum VerticalAlign {
 "top" = 0,
 "middle" = 1,
