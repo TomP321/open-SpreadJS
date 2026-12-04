@@ -16,7 +16,9 @@ const months = [
   '',
 ];
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** Mutable regional data for formatting numbers, dates and text; fresh instances have independent settings. */
 export class CultureInfo {
+  /** Calendar names and date/time patterns; weekday arrays start on Sunday. */
   DateTimeFormat: DateCulture = {
     abbreviatedDayNames: days.map((d) => d.slice(0, 3)),
     abbreviatedMonthNames: months.map((m) => m.slice(0, 3)),
@@ -37,20 +39,20 @@ export class CultureInfo {
   };
   displayName = '';
   /**
-   * Pairs of characters the culture treats as equivalent (`"pair<->base"`
-   * spelling). The trial's core cultures store the field on every instance;
-   * only ja-JP populates it with the ten documented Japanese pairs (probe
-   * `culture:ctor-own`/`culture:names`), all other cultures keep it unset.
+   * Character-equivalence pairs stored as `"pair<->base"` strings.
+   * @remarks Partial: metadata populated for ja-JP; not a general text-normalization service.
    */
   equalCharacters: string[] | undefined = undefined;
-  /** Writing-system hint (e.g. `'Hans'`); unset in the trial's built-in cultures. */
+  /** @remarks Partial: optional writing-system hint, stored but not populated by built-in cultures. */
   fontScriptCode?: string;
   /** Trial runtime fields of every core culture instance (probe `culture8`). */
   instanceType = 'CultureInfo';
   TimelineDateOrder: number[] = [2, 3, 1];
   TimelineDateSuffix: Record<string, string> = { year: '', quarter: '', month: '', date: '' };
   id = -1;
+  /** Maps local number-format identifiers to pattern strings. */
   LocalNumberFormat: Record<number, string> = {};
+  /** Separators, currency symbol and other numeric formatting settings. */
   NumberFormat: NumberCulture = {
     currencyDecimalSeparator: '.',
     currencyGroupSeparator: ',',
@@ -62,10 +64,14 @@ export class CultureInfo {
     arrayGroupSeparator: ';',
     dbNumber: {},
   };
+  /** Regional paper-size identifier stored as culture metadata. */
   paperKind = 1;
+  /** Named groups of regional format patterns. */
   predefinedFormats: Record<string, unknown> = {};
+  /** Characters used as line-breaking hints in regional text settings. */
   TextFormat = { lineBreakingChar: [' ', '-'] };
   private cultureId = '';
+  /** Built-in culture name; empty for a fresh custom instance. */
   name(): string {
     return this.cultureId;
   }

@@ -4,9 +4,9 @@ import { themeFontMethods } from './theme-font-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
 /**
- * Heading/body font pair of a workbook theme. Only the built-in schemes carry
- * the script fallback tables — a hand-made font serialises without them, which
- * is what the trial does for custom themes.
+ * Font scheme for theme-based heading and body text, with optional East Asian
+ * fonts and per-script fallbacks. Built-in schemes start with script tables;
+ * custom schemes start with empty tables unless constructed by a built-in name.
  */
 export class ThemeFont {
   private _name: string;
@@ -55,11 +55,13 @@ export class ThemeFont {
     this._body = String(value);
     return this;
   }
+  /** Reads the heading East Asian font (undefined when unset), or sets it fluently. */
   headingEastAsianFont(value?: string): string | this | undefined {
     if (value === undefined) return this._headingEastAsian || undefined; // trial: unset answers `undefined`
     this._headingEastAsian = String(value);
     return this;
   }
+  /** Reads the body East Asian font (undefined when unset), or sets it fluently. */
   bodyEastAsianFont(value?: string): string | this | undefined {
     if (value === undefined) return this._bodyEastAsian || undefined;
     this._bodyEastAsian = String(value);
@@ -74,7 +76,7 @@ export class ThemeFont {
     else this._headingScripts.push({ script: String(script), typeface: String(typeface) });
     return this;
   }
-  /** Gets/sets the body fallback of one script. */
+  /** Reads or sets the body typeface for a script code; undefined if that script is absent. */
   bodyFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
     const found = this._bodyScripts.find((entry) => entry.script === script);
     if (typeface === undefined) return found ? found.typeface : undefined;

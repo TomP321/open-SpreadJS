@@ -4,7 +4,13 @@ import type { ThemeValue } from './theme-types.ts';
 import { themeMethods } from './theme-class-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
-/** A workbook theme: name + colour scheme + heading/body font pair. */
+/**
+ * A spreadsheet theme combines a named palette with heading and body fonts. Built-in
+ * gallery entries are shared objects; construct a separate theme for custom settings.
+ * @example
+ * const theme = new GC.Spread.Sheets.Theme('Custom');
+ * theme.bodyFont('Arial');
+ */
 export class Theme {
   private _name: string;
   private _colors: ColorScheme;
@@ -31,6 +37,7 @@ export class Theme {
     this._name = String(value);
     return this;
   }
+  /** Returns the live colour scheme, or replaces it when passed a scheme. */
   colors(): ColorScheme;
   colors(value: ColorScheme): this;
   colors(value?: ColorScheme): ColorScheme | this {
@@ -38,6 +45,7 @@ export class Theme {
     this._colors = value;
     return this;
   }
+  /** Returns the live font scheme, or replaces it when passed a font scheme. */
   font(value?: ThemeFont): ThemeFont | this {
     if (value === undefined) return this._font;
     this._font = value;

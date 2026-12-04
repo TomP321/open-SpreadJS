@@ -17,13 +17,22 @@ const modelClassSources = {
 export function modelContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(modelClassSources)) {
-    const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
-    const declaration = source.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === name);
-    const comment = declaration && ts.getJSDocCommentsAndTags(declaration).find(ts.isJSDoc);
-    if (!comment) throw new Error(`Missing original class documentation: ${name}`);
-    docs.set(`GC.Spread.Sheets.${name}`, comment.getText(source));
+    docs.set(`GC.Spread.Sheets.${name}`, originalDeclarationDoc(name, file));
   }
   return docs;
+}
+
+/** Extract our declaration comment, including class-like values implemented as constructors or tables. */
+export function originalDeclarationDoc(name: string, file: string): string {
+  const source = ts.createSourceFile(file, fs.readFileSync(new URL(`../lib/${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
+  const declaration = source.statements.find(node => {
+    if (ts.isClassDeclaration(node)) return node.name?.text === name;
+    return ts.isVariableStatement(node)
+      && node.declarationList.declarations.some(variable => ts.isIdentifier(variable.name) && variable.name.text === name);
+  });
+  const comment = declaration && ts.getJSDocCommentsAndTags(declaration).find(ts.isJSDoc);
+  if (!comment) throw new Error(`Missing original class documentation: ${name}`);
+  return comment.getText(source);
 }
 
 /** Insert class documentation by qualified name into the already comment-free contract. */

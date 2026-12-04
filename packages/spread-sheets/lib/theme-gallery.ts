@@ -7,14 +7,14 @@ import { THEME_SCHEMES, COLOR_SCHEME_ORDER, FONT_SCHEME_ORDER } from './theme-ga
 import { staticThemeTable, Themes } from './theme-table.ts';
 
 /**
- * `GC.Spread.Sheets.ThemeColors`: the built-in colour schemes, one entry per
- * gallery name (`ThemeColors.Office`, …).
+ * Shared built-in colour palettes, keyed by gallery name (e.g. Office).
+ * Create a separate colour scheme for custom settings.
  */
 export const ThemeColors: Record<string, ColorScheme> = staticThemeTable();
 for (const name of COLOR_SCHEME_ORDER)
   ThemeColors[name] = new ColorScheme(name, ...COLOR_DATA[name]);
 
-/** `GC.Spread.Sheets.ThemeFonts`: the built-in heading/body font pairs, see `ThemeColors`. */
+/** Shared built-in font schemes keyed by gallery name. Create a separate font scheme for custom settings. */
 export const ThemeFonts: Record<string, ThemeFont> = staticThemeTable();
 for (const name of FONT_SCHEME_ORDER)
   ThemeFonts[name] = new ThemeFont(name, FONT_DATA[name][0], FONT_DATA[name][1]);

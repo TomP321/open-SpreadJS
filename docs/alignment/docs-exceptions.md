@@ -5,3 +5,8 @@
 - `lib/workbook.ts` (879 righe), `lib/worksheet.ts` (1.457), `lib/range.ts` (278): erano già eccezioni STD-07 (facciate pubbliche con deleghe); crescita esclusivamente per JSDoc. Nessun nuovo file supera la soglia di circa 100 righe.
 - `designerSerializationMode`, `userColor`, `blocksToText`: presenti nel barrel runtime, ma non nelle dichiarazioni pubblicate preesistenti, che sono intenzionalmente generate dal contratto di compatibilità. Documentati e testati in sorgente; aggiungere nuove dichiarazioni modificherebbe i tipi, vietato da B11 per l'iniezione di JSDoc. Non introdotte firme ulteriori.
 - I JSDoc dei membri delle classi modello rimangono nel sorgente; le dichiarazioni ESM/CJS ricevono i JSDoc a livello di classe (B11), senza cambiare il contratto. Gli esempi sono nostri, non derivati dal prodotto di riferimento.
+
+## STD-11, tranche 2
+
+- `lib/formatter-base.ts` (104 righe, prima 99): supera ~100 righe soltanto per il JSDoc del costruttore callable; struttura e codice invariati (B11.5).
+- Come nella tranche 1, la pubblicazione dei commenti è limitata alle dichiarazioni di classe. `FormatterBase` e le tre tabelle `ThemeColors`, `ThemeFonts`, `Themes` sono implementate come costanti/valori costruttori, ma dichiarate come classi nel contratto; l'estrattore seleziona il JSDoc della dichiarazione originale senza introdurre tipi o membri.

@@ -8,12 +8,12 @@ export interface FormatterBase {
   cultureName: string | undefined;
   /** Type name used when the formatter is serialised; the base answers `''`. */
   typeName: string;
-  /** Reads the stored pattern; the reference ignores a value passed here and answers `undefined` when unset. */
+  /** Reads the stored pattern, or undefined if unset. Passing a value does not change it. */
   formatString(): string | undefined;
   formatString(value: string): string | undefined;
-  /** Hook for subclasses: the reference base formats nothing and answers `null`. */
+  /** Subclass hook; the base returns null for every input. */
   format(obj: unknown, options?: Record<string, unknown>): string | null;
-  /** Hook for subclasses: the reference base parses nothing and answers `null`. */
+  /** Subclass hook; the base returns null for every string. */
   parse(text: string): unknown;
   /** Serialises the formatter's own data fields. */
   toJSON(): Record<string, unknown>;
@@ -40,6 +40,11 @@ function FormatterBaseImpl(this: FormatterBase, format?: string, cultureName?: s
 }
 
 // TypeScript cannot express this callable constructor and its separately installed prototype.
+/**
+ * Extensible formatter constructor for storing a pattern and optional culture.
+ * Override format and parse to supply application-specific conversions; the base
+ * implementations return null and do not perform number or date formatting.
+ */
 export const FormatterBase = FormatterBaseImpl as unknown as FormatterBaseConstructor;
 
 Object.defineProperties(FormatterBase.prototype, {

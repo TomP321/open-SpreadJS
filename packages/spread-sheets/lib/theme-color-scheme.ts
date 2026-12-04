@@ -6,9 +6,9 @@ import { schemeMethods } from './theme-scheme-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
 /**
- * Named set of the twelve workbook theme colours. Constructor arguments follow
- * the public d.ts order; the colour accessors get the colour as `{a,r,g,b}` or
- * set it, `getColor(name)` resolves a display name to a hex string.
+ * Palette of twelve theme colours. Unspecified slots are transparent.
+ * Colour accessors read channel records (alpha and RGB on a 0–255 scale) or
+ * accept a channel record or CSS colour string. Resolve named references with getColor.
  */
 export class ColorScheme {
   private _name: string;

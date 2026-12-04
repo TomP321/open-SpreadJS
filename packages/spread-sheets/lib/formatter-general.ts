@@ -3,6 +3,13 @@ import type { CultureInfo } from './culture.ts';
 import { ownMembers } from './not-implemented.ts';
 import { installFormatterMethods } from './formatter-methods.ts';
 
+/**
+ * Converts cell values to display text and parses edited text using spreadsheet
+ * format patterns and the selected culture. A missing pattern means General.
+ * @example
+ * const formatter = new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US');
+ * formatter.format(3); // '3.00'
+ */
 export class GeneralFormatter extends FormatterBase {
   constructor(
     format?: string,
@@ -14,7 +21,9 @@ export class GeneralFormatter extends FormatterBase {
   private get pattern(): string {
     return this.formatCached || 'General';
   }
+  /** Reads the current pattern; passing a string replaces it and returns this formatter. */
   formatString(): string;
+  /** An empty pattern resets formatting to General. */
   formatString(value: string): this;
   formatString(value?: string): string | this {
     if (value === undefined) return this.pattern;

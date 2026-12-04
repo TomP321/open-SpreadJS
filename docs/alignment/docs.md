@@ -15,6 +15,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato). Report di root invariato.
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato. Nessun test esistente modificato.
   - File maggiori di codice rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; file di dati generati esclusi.
+- [x] Tranche 2 — core: formattazione, culture e temi (FormatterBase, GeneralFormatter, CultureInfo, CultureManager, Theme, ColorScheme, ThemeFont, ThemeColors, ThemeFonts, Themes e CustomThemeManagerBase). JSDoc originali, limiti effettivi, documentazione di classe nel contratto senza mutarne i tipi e inventario dei test. Le altre classi Common e gli enum del modello saranno trattati nelle tranche dedicate. Baseline: core 258 file/6.773 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
+  - Esito: JSDoc originali per 11 simboli del namespace e membri non ovvi (formato/parse, culture globali e metadata parziali, palette, font, manager); 11 moduli di libreria modificati solo nei commenti. Estensione dell'innesto nel contratto anche per classi implementate come valori costruttori. Tutti i simboli sono già esercitati da test comportamentali; un nuovo test documentale (nessun test precedente modificato).
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 258 file/6.773 test → 259 file/6.774 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07): worksheet.ts 1.457, workbook.ts 879, tablesheet/index.ts 535, rendering.ts 522; file di dati esclusi. Nuova eccezione dimensionale solo documentale: formatter-base.ts (104 righe).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -39,8 +51,21 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Point` | `range.test.ts` |
 | `GC.Spread.Sheets.Rect` | `range.test.ts` |
 | `GC.Spread.Sheets.NameInfo` | `names.test.ts` (istanza creata tramite addCustomName/getCustomName, lettura, aggiornamento e rinomina) |
+| `GC.Spread.Formatter.FormatterBase` | `task105-features.test.ts` (costruttore, valori base, JSON, sottoclasse) |
+| `GC.Spread.Formatter.GeneralFormatter` | `formatter.test.ts`, `culture-it.test.ts`, `task116-format-it.test.ts` (fallback con warning) |
+| `GC.Spread.Common.CultureInfo` | `formatter.test.ts`, `culture-it.test.ts` |
+| `GC.Spread.Common.CultureManager` | `formatter.test.ts`, `culture-it.test.ts` |
+| `GC.Spread.Sheets.Theme` | `themes.test.ts`, `task105-features.test.ts` |
+| `GC.Spread.Sheets.ColorScheme` | `themes.test.ts`, `task105-cellrange-style.test.ts` |
+| `GC.Spread.Sheets.ThemeFont` | `themes.test.ts`, `task105-features.test.ts` |
+| `GC.Spread.Sheets.ThemeColors` | `themes.test.ts` (palette e valori dei colori) |
+| `GC.Spread.Sheets.ThemeFonts` | `themes.test.ts`, `task105-features.test.ts` (catalogo, font e fallback) |
+| `GC.Spread.Sheets.Themes` | `themes.test.ts` (catalogo e font), `wb46.test.ts` |
+| `GC.Spread.Sheets.CustomThemeManagerBase` | `task105-features.test.ts` (costruzione diretta fallisce, manager concreto e JSON) |
 
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
+
+Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).
