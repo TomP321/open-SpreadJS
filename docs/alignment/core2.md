@@ -21,6 +21,22 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
     - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato. Conteggi prima da baseline STD-03, dopo dalle suite di questa tranche.
   - Restano 90 file sopra 100 righe da trattare (inventario aggiornato con `wc -l`); prossima sessione ancora STD-07, ad esempio il sottogruppo PDF rimanente (context, risorse, writer ed export).
 
+- [x] Tranche 2 — pipeline PDF restante: `export.ts` (209), `pdf-context.ts` (690), `pdf-resources.ts` (329), `pdf-writer.ts` (299): 1.527 righe iniziali. Separare orchestrazione export, serializzazione dei valori e degli stream, registro risorse/rasterizzazione, trasformazioni e operatori del canvas. Mantenere i quattro punti di ingresso e le firme esistenti, senza modifiche fuori perimetro. Baseline: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255 (tranche 1).
+
+  - Esito: mantenuti i quattro entry point, 30 moduli interni estratti (34 file sorgente; 1.634 righe finali). Writer separato in valori scalari/composti, buffer, codifica, compressione e metadata; export in tipi, metadata, costruzione documento e callback; risorse in stili, report, rasterizzazione, dizionari e registro; contesto canvas in livelli interni astratti distinti per stato, attributi/CTM, path, curve, paint, metriche/testo e registrazione immagini/stream.
+  - Decisione tecnica: il contesto canvas è una classe interna (non esposta da `main.ts` o `internals.ts`); i livelli condividono la stessa istanza e stato, senza oggetti/callback aggiuntivi per le operazioni di disegno. I soli membri privati usati da altri livelli diventano `protected`; il costruttore concreto e il punto d'ingresso restano `PdfCanvasContext`. Confronto AST: tutti i 45 nomi esportati dai quattro entry point e tutti i 93 membri/firme/corpi del contesto conservati (salvo la visibilità interna); nessun cambio del barrel o della superficie API pubblica. Nessun test, import di test, gate, configurazione o changelog consumer modificato.
+  - Eccezione: `pdf/pdf-resource-pool.ts` (111 righe, classe di 100 righe) resta unitario dopo aver estratto i costruttori dei dizionari/stream; interning, contatori, ordine di assegnazione dei riferimenti e flush formano un'unica responsabilità. Vedi `core2-exceptions.md`. Tutti gli altri file PDF sono ≤100 righe.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/pdf.test.ts test/pdf-truetype.test.ts`: exit 0; 5 file / 93 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario aggiornato con `wc -l`: 87 file >100 righe complessivi, 86 da fare e 1 eccezione motivata. PDF concluso; prossima sessione ancora STD-07 (ad esempio `datacharts/`).
+
 ## Inventario STD-07
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
@@ -113,13 +129,14 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `gantt/view/chart.ts` | 617 | da fare |
 | `gantt/view/tiers.ts` | 199 | da fare |
 | `gantt/work-time.ts` | 130 | da fare |
-| `pdf/export.ts` | 209 | da fare |
+| `pdf/export.ts` | 209 → 65 | diviso |
 | `pdf/fonts-manager.ts` | 319 → 79 | diviso |
-| `pdf/pdf-context.ts` | 690 | da fare |
+| `pdf/pdf-context.ts` | 690 → 32 | diviso |
 | `pdf/pdf-embedded.ts` | 243 → 100 | diviso |
 | `pdf/pdf-fonts.ts` | 232 → 82 | diviso |
-| `pdf/pdf-resources.ts` | 329 | da fare |
-| `pdf/pdf-writer.ts` | 299 | da fare |
+| `pdf/pdf-resource-pool.ts` | 111 | eccezione motivata |
+| `pdf/pdf-resources.ts` | 329 → 15 | diviso |
+| `pdf/pdf-writer.ts` | 299 → 93 | diviso |
 | `pdf/truetype-subset.ts` | 465 → 81 | diviso |
 | `pdf/truetype.ts` | 422 → 85 | diviso |
 
