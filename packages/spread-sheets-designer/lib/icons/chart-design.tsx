@@ -15,9 +15,10 @@ export function registerChartDesign(icons: Record<string, React.ReactNode>): voi
     {[12.5, 17, 21.5].map((x, index) => <rect key={index} x={x} y={24 - [9, 5, 7][index]} width={3} height={[9, 5, 7][index]} fill={['#4472c4', '#ed7d31', '#a5a5a5'][index]} />)}
     {l69('M8 24H27', T69.soft, 1.2)}
   </>;
+  const colourPoints: [number, number, string][] = [[10, 8, '#4472c4'], [18, 7, '#ed7d31'], [23, 12, '#ffc000'], [8, 16, '#70ad47'], [16, 17, '#a5a5a5'], [23, 22, '#4472c4'], [11, 24, '#ed7d31']];
   icons['ribbon-button-change-colors'] = <>
-    {[[10, 8, '#4472c4'], [18, 7, '#ed7d31'], [23, 12, '#ffc000'], [8, 16, '#70ad47'], [16, 17, '#a5a5a5'], [23, 22, '#4472c4'], [11, 24, '#ed7d31']].map(([cx, cy, c], index) =>
-      <circle key={index} cx={cx as number} cy={cy as number} r={4.4} fill={c as string} />)}
+    {colourPoints.map(([cx, cy, colour], index) =>
+      <circle key={index} cx={cx} cy={cy} r={4.4} fill={colour} />)}
   </>;
   icons['ribbon-button-chart-styles'] = <>
     <rect x={4.5} y={4.5} width={23} height={18} fill={T69.white} stroke={T69.mid} strokeWidth={1.4} />

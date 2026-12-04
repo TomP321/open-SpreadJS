@@ -15,9 +15,10 @@ export function registerChartRefinements(icons: Record<string, React.ReactNode>)
     {[11, 16, 21].map((x, index) => <rect key={index} x={x} y={26 - [12, 7, 9.5][index]} width={3.4} height={[12, 7, 9.5][index]} fill={['#4472c4', '#ed7d31', '#a5a5a5'][index]} />)}
     {l69('M5.5 26H26.5', T69.mid, 1.4)}
   </>;
+  const colourPoints: [number, number, string][] = [[9.5, 7.5, '#4472c4'], [19, 6, '#ed7d31'], [25, 12.5, '#ffc000'], [7, 17, '#70ad47'], [15.5, 16, '#a5a5a5'], [24.5, 23.5, '#4472c4'], [11.5, 25.5, '#ed7d31']];
   icons['ribbon-button-change-colors'] = <>
-    {[[9.5, 7.5, '#4472c4'], [19, 6, '#ed7d31'], [25, 12.5, '#ffc000'], [7, 17, '#70ad47'], [15.5, 16, '#a5a5a5'], [24.5, 23.5, '#4472c4'], [11.5, 25.5, '#ed7d31']].map(([cx, cy, c], index) =>
-      <circle key={index} cx={cx as number} cy={cy as number} r={5} fill={c as string} />)}
+    {colourPoints.map(([cx, cy, colour], index) =>
+      <circle key={index} cx={cx} cy={cy} r={5} fill={colour} />)}
   </>;
   icons['ribbon-button-chart-styles'] = <>
     <rect x={3} y={3} width={24} height={20} fill={T69.white} stroke={T69.mid} strokeWidth={1.5} />

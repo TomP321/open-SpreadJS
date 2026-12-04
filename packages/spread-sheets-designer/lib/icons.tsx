@@ -23,7 +23,7 @@ import { fallbackIcons } from './icons/fallback.tsx';
  * Paste, number and cell-editor menus also use these fonts' outlines, converted to paths
  * with fontTools. See the letter and menu refinement modules under ./icons/.
  */
-type IconProps = { className?: string; size?: number };
+interface IconProps { className?: string; size?: number }
 const themedIcons: Record<string, React.ReactNode> = Object.fromEntries(
   Object.entries(icons).map(([name, content]) => [name, themedIcon(name, content)]),
 );
@@ -36,10 +36,10 @@ export function iconColourCount(className?: string): number {
   const colours = new Set<string>();
   const visit = (value: unknown): void => {
     if (Array.isArray(value)) { value.forEach(visit); return; }
-    if (!React.isValidElement(value)) return;
-    const props = value.props as Record<string, unknown>;
-    for (const key of ['fill', 'stroke']) if (typeof props[key] === 'string' && props[key] !== 'none') colours.add(props[key] as string);
-    React.Children.forEach(props.children as React.ReactNode, visit);
+    if (!React.isValidElement<React.SVGProps<SVGElement>>(value)) return;
+    const { fill, stroke, children } = value.props;
+    for (const colour of [fill, stroke]) if (typeof colour === 'string' && colour !== 'none') colours.add(colour);
+    React.Children.forEach(children, visit);
   };
   visit(node);
   return colours.size;

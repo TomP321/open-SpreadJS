@@ -54,7 +54,9 @@ export const rotateArrow74 = (flip: boolean): React.ReactElement => (
 /** One row of the Align family: anchor bar + two shape squares. */
 export const alignRow74 = (anchor: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom'): React.ReactElement => {
   const vertical = anchor === 'top' || anchor === 'bottom';
-  const edge = anchor === 'left' || anchor === 'top' ? 4.5 : anchor === 'right' || anchor === 'bottom' ? 26 : 15.5;
+  let edge = 15.5;
+  if (anchor === 'left' || anchor === 'top') edge = 4.5;
+  else if (anchor === 'right' || anchor === 'bottom') edge = 26;
   const bar = vertical
     ? <rect x={5} y={edge} width={22} height={2.4} fill={T69.graphite} />
     : <rect x={edge} y={5} width={2.4} height={22} fill={T69.graphite} />;

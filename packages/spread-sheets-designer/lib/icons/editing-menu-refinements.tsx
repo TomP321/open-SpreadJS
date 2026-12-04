@@ -16,16 +16,15 @@ export function registerEditingMenuRefinements(icons: Record<string, React.React
       <rect x={6.5} y={6.5} width={19} height={19} fill={P.white} />
     </>
   );
-  const fillArrow = (dir: 'd' | 'r' | 'u' | 'l'): React.ReactElement => {
-    const d =
-      dir === 'd'
-        ? 'M13.2 8h5.6v8.4h5L16 26l-7.8-9.6h5z'
-        : dir === 'u'
-          ? 'M13.2 24h5.6v-8.4h5L16 6l-7.8 9.6h5z'
-          : dir === 'r'
-            ? 'M8 13.2v5.6h8.4v5L26 16l-9.6-7.8v5z'
-            : 'M24 13.2v5.6h-8.4v5L6 16l9.6-7.8v5z';
-    return <path d={d} fill={P.orange} />;
+  const fillArrow = (direction: 'd' | 'r' | 'u' | 'l'): React.ReactElement => {
+    let arrowPath: string;
+    switch (direction) {
+      case 'd': arrowPath = 'M13.2 8h5.6v8.4h5L16 26l-7.8-9.6h5z'; break;
+      case 'u': arrowPath = 'M13.2 24h5.6v-8.4h5L16 6l-7.8 9.6h5z'; break;
+      case 'r': arrowPath = 'M8 13.2v5.6h8.4v5L26 16l-9.6-7.8v5z'; break;
+      default: arrowPath = 'M24 13.2v5.6h-8.4v5L6 16l9.6-7.8v5z';
+    }
+    return <path d={arrowPath} fill={P.orange} />;
   };
   icons['ribbon-button-fill-down'] = <>{fillFrame()}{fillArrow('d')}</>;
   icons['ribbon-button-fill-right'] = <>{fillFrame()}{fillArrow('r')}</>;

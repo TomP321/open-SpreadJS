@@ -35,9 +35,10 @@ export function registerAdaptiveThumbnails(icons: Record<string, React.ReactNode
     {gear69(6.5, 25, 5, T69.orange, undefined, 0, 8)}
   </>;
   icons['ribbon-thumbnai-sparkline-type'] = icons['ribbon-button-sparkline-line-type'];
+  const markerColours = [T69.red, T69.blue, T69.green, T69.yellow];
   icons['ribbon-thumbnail-sparkline-show'] = <>
     {l69('M4 22l6-8 5 5 6-11 7 6', T69.mid, 2)}
-    {[[10, 6], [21, 8], [15, 19], [4, 22]].map(([cx, cy], index) => <circle key={index} cx={cx} cy={cy} r={index < 2 ? 2.4 : 1.9} fill={index === 0 ? T69.red : index === 1 ? T69.blue : index === 2 ? T69.green : T69.yellow} />)}
+    {[[10, 6], [21, 8], [15, 19], [4, 22]].map(([cx, cy], index) => <circle key={index} cx={cx} cy={cy} r={index < 2 ? 2.4 : 1.9} fill={markerColours[index]} />)}
   </>;
   icons['ribbon-thumbnail-sparkline-style'] = <>
     {l69('M4 25l6-8 5 5 6-11 7 6', T69.blue, 2.4)}
