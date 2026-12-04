@@ -946,7 +946,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Core framework-agnostico; Designer usa React proprio; wrapper classi React.Component, antd/dayjs assenti e React duplicata in dependencies designer/designer-react.
 - Azione: Definire confine motore puro/UI React; adottare antd e dayjs peer, React/DOM peer esternalizzati; allineare range testati, niente duplicati. Usare FC<XxxProps>, composizione, props antd estese.
 - Criterio di accettazione: Consumer con una sola istanza React; peer installabili e test UI/API; canvas resta solo dove antd non ha equivalente.
@@ -957,7 +957,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [~] in corso (resta la dismissione del CSS/tema legacy condiviso; il resto è integrato e verde)
 - Evidenza: Designer src/theme-default.ts, styles.css e markup custom; core styles/* e temi propri sono parte del contratto drop-in.
 - Azione: Adottare token, style slot e render prop; sostituire UI con Ant Design, verificare responsive, troncamento e dialog destroyOnHidden.
 - Criterio di accettazione: Verifica tema consumer, resize, dialog e performance; prerequisito approvazione per cambi visuali incompatibili.
@@ -968,7 +968,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Designer app.tsx:40, ribbon/controls.tsx:719, ribbon/ribbon.tsx:31/59 e pivot-panel.tsx.
 - Azione: Derivare valori nel render, handler o useSyncExternalStore; lifecycle con ref callback/store, cleanup esplicito.
 - Criterio di accettazione: Nessun useEffect non conforme, StrictMode e test cleanup.
@@ -979,7 +979,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Core interaction.ts 3669 righe, workbook.ts 1654, worksheet.ts 1467; designer ribbon/menus.tsx 3469, designer.ts 1793; soglia ~100.
 - Azione: Spezzare per responsabilità in tranche, motivare eccezioni generate/dati indivisibili; mantenere comportamento, test e benchmark ad ogni tranche.
 - Criterio di accettazione: Inventario file >100 righe con motivazione o estrazione, performance e API verificate.
@@ -990,7 +990,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Wrapper src/index.tsx classi SpreadSheets/Worksheet/Column; Designer src/store.ts ha già DesignerContext/useDesigner/useDesignerVersion con useSyncExternalStore e throw, ma non esportati dal barrel; nessun lib/main.ts.
 - Azione: Esporre provider/context e hook pubblici, hook privati mutabili separati, throw fuori provider, provider estendibile; spostare stato trasversale, map complessi e colonne in componenti/hook.
 - Criterio di accettazione: Test hook, provider, accessi programmatici e assenza prop drilling; benchmark no rerender su celle.
@@ -1001,7 +1001,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: props.ts:85/143/150 any; designer dialogs/number-format.ts:164 gc:any; lint esclude props e generated.
 - Azione: Sostituire any con unknown/generics, motivare as, interface oggetti/type union, nomi parlanti, niente ternari annidati e switch oltre 3 rami; callback onX/handleX; memo solo motivato.
 - Criterio di accettazione: Lint e typecheck, review campionata ed inventario residui; test comportamenti.
@@ -1012,7 +1012,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Core motore calc e formati Excel usa Date/seriali e ssf; date sono parte di I/O e API Workbook.
 - Azione: Usare dayjs e locale nella UI, Intl.NumberFormat per lettura; valutare InputCurrency/Percent taco per input UI, distinguere artefatti Excel e semantica seriali.
 - Criterio di accettazione: Test date, timezone, locale, valute, round-trip Excel.
@@ -1350,6 +1350,19 @@ Il campo `files` è l'UNICA modifica ammessa ai `package.json`.
 
 - Tracce `core2` (merge `f43bc9f0`) integrata con gate completi verdi su TypeScript 6.0.3: STD-07 e STD-09 sono completi su tutto il core.
 - DEP-11 chiuso con TypeScript 6.0.3 (B10, B10 bis).
+
+### B12 – Integrazione del Designer (2026-12-04)
+- Unite nel ramo le tracce `designer` e `designer3` (merge `5cca77fd`): Designer su Ant Design, tema da token, zero
+  `useEffect`, FC + context/hook, date UI con dayjs, file divisi. Conflitto su `context-menu-items.ts` e
+  `context-menu-registry.ts` (divisi due volte, da designer2 e da designer3): tenuta la versione di designer3, rimossi i moduli
+  duplicati non più referenziati.
+- Gate completi dopo il merge: rosso solo lo scenario drop-in (c) per `tsc` del consumer → i tipi pubblicati del Designer
+  importavano `ThemeConfig` da antd. Decisione: il gate non si tocca; i tipi PUBBLICATI di Designer e wrapper non dipendono da
+  tipi di antd/dayjs (tipo strutturale nostro per il tema, commit `f7b8c6b3`). Tema del consumer collegato nel wrapper React
+  (`a0e210c3`). Gate completi verdi su `a0e210c3`.
+- Misure sul ramo integrato (packages/*/lib): 3751 file; 86 sopra ~100 righe (dati/generati e classi pubbliche motivate);
+  2 `useLayoutEffect` (wrapper, motivati); 0 classi React; 0 `export default`; 8 occorrenze di `any` (4 del contratto in
+  `props.ts`); 290 file con antd.
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.

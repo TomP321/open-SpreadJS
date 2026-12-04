@@ -118,7 +118,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 28/38 item
+Ultimo aggiornamento: 2026-12-04 – Avanzamento: 34/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -156,16 +156,16 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] CFG-07 – Integrare tooling e CI standard (P1; CI verifiche npm sequenziali, 19 pack identici, nessuna pubblicazione)
 - [x] STD-02 – Riorganizzare lib/main.ts e import locali (P1; 19 pacchetti, export invariati, conteggi test identici)
 - [x] STD-03 – Eliminare default export pubblico (P1; 6 default rimossi, ESM/CJS named, namespace e script-tag preservati; suite verdi)
-- [~] STD-04 – Allineare stack React, Ant Design e peer (P1; peer ed externals fatti, dialoghi su antd nel ramo align/designer, ribbon/menu/pannelli in corso su align/designer3)
+- [x] STD-04 – Allineare stack React, Ant Design e peer (P1; Designer su antd (290 file), peer esterni in ESM/CJS, tipi pubblici senza dipendenza da antd; integrato, gate completi verdi)
 - [x] CFG-04 – Migrare bundler a Vite library mode + vite-plugin-dts (P1; 19/19, pack/export invariati salvo chunk interni, build/typecheck/lint e suite verdi)
 - [x] CFG-05 – Ottimizzare output, sideEffects e tree shaking (P2; fix gate: ESM non pre-minificato, 19 pack -9,44%, drop-in 5/5 verdi)
 - [x] CFG-06 – Ripulire confezionamento e build stale (P2; clean Vite al primo passaggio, 19/19 pack riproducibili, gate verdi)
-- [~] STD-05 – Tema e layout da ConfigProvider (P1; in corso su align/designer)
-- [~] STD-06 – Rimuovere useEffect (P1; wrapper React fatti e integrati; Designer da fare)
-- [~] STD-07 – Suddividere file monolitici (P1; integrati: I/O, add-on, compat, TUTTO il core (core, core2, core3), logica Designer, wrapper; restano i file UI del Designer)
-- [~] STD-08 – Adottare context + hook + componenti (P1; wrapper React fatti e integrati; Designer da fare)
-- [~] STD-09 – Adeguare stile TypeScript e naming (P1; integrati come STD-07; restano i file UI del Designer)
-- [ ] STD-10 – Allineare date e formattazione (P1)
+- [~] STD-05 – Tema e layout da ConfigProvider (P1; token e ponte setConfigProviderTheme integrati, tema del consumer collegato nel wrapper; resta la dismissione del CSS/tema legacy condiviso)
+- [x] STD-06 – Rimuovere useEffect (P1; zero effetti nel Designer; 2 useLayoutEffect motivati nei wrapper; integrato, gate verdi)
+- [x] STD-07 – Suddividere file monolitici (P1; 3751 file sorgente, 86 sopra ~100 righe: dati/generati e classi pubbliche motivate nei file docs/alignment/*-exceptions.md; integrato, gate verdi)
+- [x] STD-08 – Adottare context + hook + componenti (P1; zero classi React, provider/context/hook esportati per wrapper e Designer; integrato, gate verdi)
+- [x] STD-09 – Adeguare stile TypeScript e naming (P1; any residui: 4 imposti dal contratto in props.ts + 4 motivati; integrato, gate verdi)
+- [x] STD-10 – Allineare date e formattazione (P1; dayjs/Intl nella UI del Designer; motore, seriali e I/O invariati; integrato, gate verdi)
 - [~] STD-11 – Documentare e testare export pubblici (P1; criteri in B11; pacchetti non-Designer in corso su align/docs)
 - [x] STD-12 – Adeguare workflow/release (P1; Unreleased, migrazioni e DoD documentati, gate verdi)
 - [x] AGT-01 – Predisporre istruzioni agentiche (P1; 9 skill Sensei 0.2.0 verificate, 4 AGENTS locali, gate verdi)
