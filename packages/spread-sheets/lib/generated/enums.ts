@@ -1730,6 +1730,7 @@ export enum CornerPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Reduces each category group to a numeric mark; count counts rows, countDistinct counts stringified field values, and omitted aggregation defaults to sum. */
 export enum Aggregate {
 "firstValue" = 0,
 "sum" = 1,
@@ -1746,6 +1747,8 @@ export enum Aggregate {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Animation timing curve identifier.
+ * @remarks Not implemented in painting; retained in chart configuration. */
 export enum AnimationEasing {
 "linear" = 0,
 "swing" = 1,
@@ -1786,6 +1789,8 @@ export enum AnimationEasing {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested side or hiding of an axis.
+ * @remarks Not implemented in layout; the painter positions axes by chart family. */
 export enum AxisPosition {
 "none" = 0,
 "near" = 1,
@@ -1797,6 +1802,7 @@ export enum AxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Identifies the x or y axis; the cartesian painter uses it to select the value-axis format. */
 export enum AxisType {
 "x" = 0,
 "y" = 1,
@@ -1807,6 +1813,7 @@ export enum AxisType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Record filter comparison before aggregation. Membership and equality accept several values; ordered comparisons use the first value. */
 export enum ComparisonOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -1822,6 +1829,7 @@ export enum ComparisonOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Selects plot family, binding strategy and canvas painter. Plot type also determines bar orientation; unknown inputs normalize to column. */
 export enum DataChartType {
 "column" = "Column",
 "rangeColumn" = "RangeColumn",
@@ -1859,6 +1867,7 @@ export enum DataChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Buckets Date-valued categories into calendar units (week starts Monday); non-Date fields are formatted without bucketing. Milliseconds use ISO timestamps. */
 export enum DateMode {
 "milliSecond" = 0,
 "second" = 1,
@@ -1876,6 +1885,7 @@ export enum DateMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Special field token that derives color series from value field names; when sorting by this token, the first value field supplies the score. */
 export enum EncodingField {
 "valueNames" = "VALUE_NAMES",
 }
@@ -1885,6 +1895,7 @@ export enum EncodingField {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Text font slant; italic adds the CSS italic prefix when constructing the canvas font. */
 export enum FontStyle {
 "normal" = "Normal",
 "italic" = "Italic",
@@ -1895,6 +1906,7 @@ export enum FontStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Divisor for scaled data labels; the format value is appended as a suffix. Cartesian tick labels instead use the axis custom format string. */
 export enum FormatType {
 "hundreds" = "Hundreds",
 "thousands" = "Thousands",
@@ -1912,6 +1924,8 @@ export enum FormatType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested funnel silhouette.
+ * @remarks Not implemented; the painter uses one descending continuous silhouette. */
 export enum FunnelType {
 "default" = "Default",
 "bar" = "Bar",
@@ -1923,6 +1937,8 @@ export enum FunnelType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested horizontal text or legend alignment.
+ * @remarks Not implemented as a configurable layout; the chart header is centered. */
 export enum HAlign {
 "center" = "Center",
 "left" = "Left",
@@ -1934,6 +1950,8 @@ export enum HAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested legend placement.
+ * @remarks Not implemented; legends are derived from binding and drawn by plot family, generally on the right. */
 export enum LegendPosition {
 "none" = "None",
 "bottom" = "Bottom",
@@ -1947,6 +1965,8 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested legend encoding.
+ * @remarks Not implemented as a selectable legend type; the painter uses color swatches. */
 export enum LegendType {
 "color" = "Color",
 "size" = "Size",
@@ -1957,6 +1977,8 @@ export enum LegendType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested line interpolation.
+ * @remarks Not implemented; line and area marks join points with straight segments. */
 export enum LineAspect {
 "default" = "Default",
 "spline" = "Spline",
@@ -1971,6 +1993,7 @@ export enum LineAspect {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Combines nested record filters by intersection (and) or union (or), retaining input row order. */
 export enum LogicalOperation {
 "and" = "AND",
 "or" = "OR",
@@ -1981,6 +2004,7 @@ export enum LogicalOperation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Category order by an aggregated sort field; none keeps first-seen order. */
 export enum OrderType {
 "ascending" = "Ascending",
 "descending" = "Descending",
@@ -1992,6 +2016,8 @@ export enum OrderType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested funnel or waterfall orientation.
+ * @remarks Not implemented; painters use fixed vertical geometry. */
 export enum Orientation {
 "horizontal" = "Horizontal",
 "vertical" = "Vertical",
@@ -2002,6 +2028,8 @@ export enum Orientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested label collision policy.
+ * @remarks Not implemented; the painter does not resolve label collisions. */
 export enum OverlappingLabels {
 "show" = "Show",
 "hide" = "Hide",
@@ -2012,6 +2040,7 @@ export enum OverlappingLabels {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Record filter text operations; prefix, suffix and substring use formatted cell text and can ignore case. */
 export enum StringOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -2026,6 +2055,8 @@ export enum StringOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested data mark shape.
+ * @remarks Not implemented; scatter and bubble painters use circles and line symbols are round. */
 export enum SymbolShape {
 "dot" = "Dot",
 "box" = "Box",
@@ -2040,6 +2071,8 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested text clipping, ellipsis or wrapping.
+ * @remarks Not implemented as a text overflow policy in painting. */
 export enum TextOverflow {
 "clip" = "Clip",
 "ellipsis" = "Ellipsis",
@@ -2051,6 +2084,8 @@ export enum TextOverflow {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested data label placement.
+ * @remarks Not implemented; cartesian data labels are positioned relative to each mark. */
 export enum TextPosition {
 "center" = "Center",
 "inside" = "Inside",
@@ -2062,6 +2097,8 @@ export enum TextPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested tick stroke placement.
+ * @remarks Not implemented; grid and tick label geometry is automatic. */
 export enum TickMark {
 "cross" = "Cross",
 "inside" = "Inside",
@@ -2074,6 +2111,8 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested vertical legend alignment.
+ * @remarks Not implemented; legend blocks are centered automatically. */
 export enum VAlign {
 "top" = "Top",
 "bottom" = "Bottom",
@@ -2085,6 +2124,8 @@ export enum VAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Distinguishes numeric and date values for axis bounds and layout sizes.
+ * @remarks Not implemented as a layout override. */
 export enum ValueOptionType {
 "number" = 0,
 "date" = 1,
@@ -2095,6 +2136,8 @@ export enum ValueOptionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested axis scale kind.
+ * @remarks Not implemented as a scale override; painters derive scales from bound data. */
 export enum ValueScaleType {
 "date" = "Date",
 "linear" = "Linear",

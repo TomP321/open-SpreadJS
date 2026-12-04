@@ -279,6 +279,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato; lancio mirato dei 3 nuovi test verde prima dei gate.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione solo documentale: sparkline-model.ts (117 righe, prima 88).
+- [x] Tranche 24 — core: DataCharts (3 classi e 27 enum B11). JSDoc originali su configurazione, binding, coordinate, ciclo di vita e limiti dei painter/pannello; test di binding, persistenza delle opzioni non rese e innesto nel contratto. Baseline: core 299 file/6.843 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
+  - Esito: 30 simboli B11 documentati (3 classi, 27 enum), 4 moduli di libreria modificati soltanto nei commenti; 379 JSDoc nelle dichiarazioni ESM/CJS, confronto AST invariato. Chiariti l'uso dei dati, gli ancoraggi e gli offset, la sostituzione della configurazione, i limiti del canvas e dell'inspector; testate le opzioni supportate e la persistenza di quelle non rese. 2 nuovi file/4 test, nessun test preesistente modificato. Residuo inventario B11: 34 classi, 76 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 299 file/6.843 test → 301 file/6.847 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato; lancio mirato dei 4 nuovi test verde prima dei gate.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nuove eccezioni solo documentali: config-panel.ts (102, prima 93), manager.ts (103, prima 98).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -681,6 +693,37 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.Sparklines.YearSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome, arità, record formula e disegno) |
 | `GC.Spread.Sheets.Sparklines.ImageSparkline` | `task101-sparklines.test.ts`, sparklines-ex.test.ts (costruttore, nome IMAGE e createFunction nullo) |
 
+| `GC.Spread.Sheets.DataCharts.DataChart` | `datacharts.test.ts`, `task102-datacharts-datarange-menu.test.ts`, `t80-datacharts-surface.test.ts`, `datachart-public-options.test.ts` (coordinate, ancoraggi, configurazione, rendering e JSON) |
+| `GC.Spread.Sheets.DataCharts.DataChartManager` | `datacharts.test.ts`, `task102-datacharts-datarange-menu.test.ts` (nomi, ordine, rimozione, JSON) |
+| `GC.Spread.Sheets.DataCharts.DataChartConfigPanel` | `task102-datacharts-datarange-menu.test.ts` (host, attach/detach/destroy, lookup) |
+| `GC.Spread.Sheets.DataCharts.Aggregate` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (riduzione di gruppi) |
+| `GC.Spread.Sheets.DataCharts.AnimationEasing` | `datachart-public-options.test.ts` (metadati easing persistiti) |
+| `GC.Spread.Sheets.DataCharts.AxisPosition` | `datachart-public-options.test.ts` (metadati posizione asse persistiti) |
+| `GC.Spread.Sheets.DataCharts.AxisType` | `datachart-public-options.test.ts` (asse y nel JSON) |
+| `GC.Spread.Sheets.DataCharts.ComparisonOperator` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (filtri record) |
+| `GC.Spread.Sheets.DataCharts.DataChartType` | `datacharts.test.ts`, `t80-datacharts-surface.test.ts`, `datachart-public-options.test.ts` (famiglie, rendering e configurazione) |
+| `GC.Spread.Sheets.DataCharts.DateMode` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (raggruppamento per data) |
+| `GC.Spread.Sheets.DataCharts.EncodingField` | `datachart-public-options.test.ts` (serie VALUE_NAMES e ordinamento) |
+| `GC.Spread.Sheets.DataCharts.FontStyle` | `datachart-public-options.test.ts` (font canvas italic) |
+| `GC.Spread.Sheets.DataCharts.FormatType` | `datachart-public-options.test.ts` (divisore e suffisso) |
+| `GC.Spread.Sheets.DataCharts.FunnelType` | `datachart-public-options.test.ts` (metadati forma funnel persistiti) |
+| `GC.Spread.Sheets.DataCharts.HAlign` | `datachart-public-options.test.ts` (metadati allineamento orizzontale persistiti) |
+| `GC.Spread.Sheets.DataCharts.LegendPosition` | `datachart-public-options.test.ts` (metadati posizione legenda persistiti) |
+| `GC.Spread.Sheets.DataCharts.LegendType` | `datachart-public-options.test.ts` (metadati legenda size persistiti) |
+| `GC.Spread.Sheets.DataCharts.LineAspect` | `datachart-public-options.test.ts` (metadati interpolazione persistiti) |
+| `GC.Spread.Sheets.DataCharts.LogicalOperation` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (AND/OR fra filtri) |
+| `GC.Spread.Sheets.DataCharts.OrderType` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (ordinamento categorie per aggregato) |
+| `GC.Spread.Sheets.DataCharts.Orientation` | `datachart-public-options.test.ts` (metadati orientamento funnel persistiti) |
+| `GC.Spread.Sheets.DataCharts.OverlappingLabels` | `datachart-public-options.test.ts` (metadati collisione etichette persistiti) |
+| `GC.Spread.Sheets.DataCharts.StringOperator` | `datacharts-binding.test.ts`, `datachart-public-options.test.ts` (filtri testuali) |
+| `GC.Spread.Sheets.DataCharts.SymbolShape` | `datachart-public-options.test.ts` (metadati simbolo persistiti) |
+| `GC.Spread.Sheets.DataCharts.TextOverflow` | `datachart-public-options.test.ts` (metadati overflow persistiti) |
+| `GC.Spread.Sheets.DataCharts.TextPosition` | `datachart-public-options.test.ts` (metadati posizione etichette persistiti) |
+| `GC.Spread.Sheets.DataCharts.TickMark` | `datachart-public-options.test.ts` (metadati tacche persistiti) |
+| `GC.Spread.Sheets.DataCharts.ValueOptionType` | `datachart-public-options.test.ts` (tipo di limite asse persistito) |
+| `GC.Spread.Sheets.DataCharts.ValueScaleType` | `datachart-public-options.test.ts` (tipo scala asse persistito) |
+| `GC.Spread.Sheets.DataCharts.VAlign` | `datachart-public-options.test.ts` (metadati allineamento verticale persistiti) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -727,6 +770,8 @@ Tranche 21: `scripts/report-scenario-contract-docs.ts` aggiunge 5 nomi qualifica
 Tranche 22: `scripts/print-contract-docs.ts` aggiunge 8 nomi qualificati. Le dichiarazioni ESM/CJS contengono 318 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export; anche gli otto moduli di libreria hanno AST identico a HEAD precedente. Le tre classi runtime di paginazione non introducono nuovi tipi nel contratto.
 
 Tranche 23: `scripts/sparkline-contract-docs.ts` aggiunge 31 nomi qualificati; 349 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. I sette moduli di libreria hanno AST identico a HEAD precedente.
+
+Tranche 24: `scripts/datachart-contract-docs.ts` aggiunge 30 nomi qualificati, completando il namespace DataCharts. Le dichiarazioni ESM/CJS contengono 379 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche i quattro moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

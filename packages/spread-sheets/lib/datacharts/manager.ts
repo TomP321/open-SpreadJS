@@ -6,11 +6,13 @@ import { nextDataChartShapeId } from './manager-shape-id.ts';
 import { restoreDataChartShapes } from './manager-json.ts';
 
 /**
- * `sheet.dataCharts`: the DataChartManager — add/get/all/remove/clear/zIndex
- * for the worksheet's data charts. Serialisation goes through the sheet's
- * `shapes` section (shapeType 9), like the trial's datacharts add-on.
+ * Worksheet-owned collection of table-backed charts in paint order. Use this
+ * manager to create and remove charts rather than constructing unattached objects.
+ * Charts persist in the worksheet shapes JSON, separately from ordinary charts.
+ * @example
+ * const chart = sheet.dataCharts.add('Sales', 0, 0, 300, 180, DataCharts.DataChartType.bar);
+ * sheet.dataCharts.zIndex(chart.name(), 0);
  */
-
 export class DataChartManager {
     private items: DataChart[] = [];
     private shiftBound = false;
@@ -23,8 +25,9 @@ export class DataChartManager {
     }
 
     /**
-     * Adds a data chart. Trial rules: a duplicate name is auto-suffixed
+     * Adds a chart using sheet pixel coordinates and dimensions. A duplicate name is auto-suffixed
      * (`name_1`, `name_2`, ...), an empty name falls back to `Chart N`.
+     * Unknown plot types fall back to column.
      */
     add(name: string, x: number, y: number, width: number, height: number, type: string): DataChart {
         const base = name ? String(name) : '';
@@ -41,12 +44,14 @@ export class DataChartManager {
         return chart;
     }
 
+    /** Returns a copy of the ordered list containing the live chart instances. */
     all(): DataChart[] { return [...this.items]; }
 
     get(name: string): DataChart | undefined {
         return this.items.find(item => String(item.name()) === String(name));
     }
 
+    /** Removes the chart and its DOM element; an unknown name is a no-op. */
     remove(name: string): void {
         const index = this.items.findIndex(item => String(item.name()) === String(name));
         if (index < 0) return;
