@@ -621,7 +621,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [!] bloccato (ripresa B8 con 6.0.3: typecheck richiede migrazione di due tsconfig; 7.0.2 resta fuori peer)
+- Stato: [ ] da fare (seconda ripresa: applicare B10 con TypeScript 6.0.3)
 - Evidenza: 5.9.3 → 7.0.2
 - Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
 - Criterio di accettazione: Typecheck e test consumer ESM/CJS.
@@ -1270,6 +1270,17 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
 - STD-04 è diviso fra `designer` (dialoghi) e `designer3` (ribbon, menu, backstage, status bar, pannelli, dialoghi pivot).
 - Segnalazione fuori perimetro (da pianificare a parte, non è allineamento): Find/Replace materializza tutte le coppie
   riga/colonna (`find/collect-results.ts`), O(righe×colonne), già così prima del refactoring.
+
+### B10 – DEP-11, TypeScript 6.0.x (2026-12-04)
+- AUTORIZZATO: la migrazione dei `tsconfig.json` richiesta da TypeScript 6 fa parte dell'item. TS 6 non include più
+  automaticamente i pacchetti `@types/*`: nei workspace il cui typecheck fallisce per questo (compat e playground nel tentativo
+  del 2026-12-04, e ogni altro che lo richieda) si dichiara in modo esplicito `compilerOptions.types` con i soli tipi ambientali
+  realmente usati (es. `node`, `vite/client`). È una dichiarazione più esplicita, non un indebolimento: `strict` e tutte le altre
+  opzioni di controllo restano identiche, `skipLibCheck` non cambia (vale solo B9 per i workspace antd), nessun `@ts-ignore`,
+  nessuna esclusione di file dal typecheck.
+- Se dopo questo restano errori di tipo reali nel NOSTRO codice dovuti a controlli più severi di TS 6, si correggono nel codice.
+  Se restano errori dentro dichiarazioni di terze parti, l'item torna `[!]` con l'evidenza.
+- La 7.0.x resta fuori (peer di `typescript-eslint` `<6.1.0`).
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
