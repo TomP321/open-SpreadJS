@@ -6,7 +6,7 @@ export function applyImportedMetadata(book:IoWorkbook,json:RecordValue,theme:str
   const names=['Background 1','Text 1','Background 2','Text 2','Accent 1','Accent 2','Accent 3','Accent 4','Accent 5','Accent 6','Hyperlink','Followed Hyperlink'];
   names.forEach((name,i)=>{palette[name]='#'+theme[i];for(let t=-100;t<=100;t++)palette[name+' '+t]='#'+tintColor(theme[i],t/100);});
   Object.values(obj(json.sheets)).map(obj).forEach((raw,i)=>{
-    // Core-only metadata hooks are not part of the public IoWorkbook interface.
+    // Gli hook dei metadati del solo core non fanno parte dell'interfaccia pubblica IoWorkbook.
     const s=book.getSheet(i) as ReturnType<IoWorkbook['getSheet']>&{_ioThemeColors?:Record<string,string>;conditionalFormats?:{_xlsxImported:boolean};getFormula(row:number,col:number,area?:number):string|null};
     s._ioThemeColors=palette;
     if(s.conditionalFormats)s.conditionalFormats._xlsxImported=true;

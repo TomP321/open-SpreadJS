@@ -1,8 +1,8 @@
 import { type RecordValue } from './common.ts';
 import { child, textOf, type XmlNode } from './xml.ts';
 import { ELEMENT_GROUP, GROUPING_BAR, GROUPING_LINE, attrVal, textNum } from './drawing-common.ts';
-/** Convert an imported c:chartSpace element tree into the core's minimal `__rebuild` chartSpace:
- *  the core regenerates the full trial-style layout from the recovered type + series ranges. */
+/** Converte l'albero di un elemento c:chartSpace importato nel chartSpace minimo `__rebuild` del core:
+ *  il core rigenera il layout completo del componente di riferimento a partire dal tipo e dagli intervalli delle serie. */
 export function importChartSpace(root: XmlNode, warnings: string[]): RecordValue | undefined {
   const plotArea = child(child(root, 'chart'), 'plotArea');
   if (!plotArea) { warnings.push('Chart part has no plot area'); return undefined; }

@@ -1,7 +1,7 @@
 import { unescapeXml } from './xml-text.ts';
-/** Attribute records of the tag text between `from` and `to` (no fragment copy). */
+/** Record di attributi dal testo del tag tra `from` e `to` (senza copiare il frammento). */
 export function attrsLite(text: string, from = 0, to = text.length): Record<string, string> | undefined {
-  // Object.create(null) has no precise dictionary return type in the standard library.
+  // Object.create(null) non ha un tipo di ritorno preciso per dizionari nella libreria standard.
   const result: Record<string, string> = Object.create(null) as Record<string, string>;
   let i = from;
   const n = to;
@@ -25,8 +25,8 @@ export function attrsLite(text: string, from = 0, to = text.length): Record<stri
   return result;
 }
 export const shortName = (name: string): string => { const ci = name.indexOf(':'); return ci < 0 ? name : name.slice(ci + 1); };
-/** One open tag at `lt` (`<name a="1" b='2'>` or `…/>`): short name, attributes and the index
- *  after the `>`. Undefined for anything malformed or a name/attribute set `attrsLite` rejects. */
+/** Un tag di apertura in `lt` (`<name a="1" b='2'>` o `…/>`): nome breve, attributi e indice
+ *  dopo `>`. Undefined per struttura non valida o nome/attributi rifiutati da `attrsLite`. */
 interface OpenTag { name: string; attrs: Record<string, string>; end: number; selfClosing: boolean }
 export function openTag(text: string, lt: number): OpenTag | undefined {
   const n = text.length;

@@ -1,7 +1,7 @@
 /**
- * Optional file I/O side-effect entry point. Registers import/export and open/save
- * on the peer Workbook and connects the core's partial-value reader to XLSX decoding.
- * There are no module exports; applications use the methods on their existing workbook.
+ * Entry point opzionale per I/O, con effetto collaterale. Registra import/export e open/save
+ * sul Workbook del peer e collega la lettura dei valori parziali del core alla decodifica XLSX.
+ * Il modulo non ha export: le applicazioni usano i metodi sul proprio workbook.
  * @example
  * import '@opensheets/spread-sheets-io';
  * @packageDocumentation

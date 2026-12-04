@@ -1,20 +1,20 @@
 import { address, obj, type IoOptions, type RecordValue } from './common.ts';
-/** Delimiters may be multi-character; doubled quotes and embedded newlines are retained.
- *  Unclosed-quote semantics match the trial and core `setCsv` (`.probe/t128-probe11.json`):
- *  a quote opened at a line start swallows the rest of the input (quotes stripped, trailing
- *  row delimiters trimmed), a quote opened mid-line discards the unterminated field. */
+/** I delimitatori possono avere più caratteri; vengono conservate le virgolette raddoppiate e le nuove righe interne.
+ *  Le virgolette non chiuse seguono il comportamento del componente di riferimento e del core `setCsv` (`.probe/t128-probe11.json`):
+ *  una virgoletta aperta a inizio riga ingloba il resto dell'input (senza virgolette né delimitatori finali di riga),
+ *  una virgoletta aperta a metà riga fa scartare il campo non terminato. */
 export function parseCsv(text:string,columnDelimiter=',',rowDelimiter='\r\n'):string[][] {
   if(!columnDelimiter||!rowDelimiter||columnDelimiter===rowDelimiter)throw new Error('Invalid CSV delimiters');
   const out:string[][]=[];let row:string[]=[],field='',quoted=false,lineStartQuote=false,atStart=true,i=text.charCodeAt(0)===0xfeff?1:0;
   while(i<text.length){
     if(quoted){if(text[i]==='"'){if(text[i+1]==='"'){field+='"';i+=2;}else{quoted=false;i++;}}else if(columnDelimiter!==','&&text.startsWith(columnDelimiter,i)){
-      // Trial `.probe/t128-probe8.json`: a non-comma delimiter is consumed inside quotes
-      // (first character eaten, rest kept: `"a||b"` → `a|b`); `,` keeps the standard CSV path.
+      // Probe `.probe/t128-probe8.json`: un delimitatore diverso dalla virgola viene consumato anche tra virgolette
+      // (il primo carattere è rimosso, gli altri restano: `"a||b"` → `a|b`); `,` segue il percorso CSV standard.
       field+=columnDelimiter.slice(1);i+=columnDelimiter.length;
     }else field+=text[i++];continue;}
     if(atStart&&text[i]==='"'){quoted=true;lineStartQuote=row.length===0&&!field;atStart=false;i++;continue;}
     if(text.startsWith(columnDelimiter,i)){row.push(field);field='';atStart=true;i+=columnDelimiter.length;continue;}
-    // With the default CRLF option the trial accepts LF files as well.
+    // Con l'opzione predefinita CRLF il componente di riferimento accetta anche file LF.
     let length=0;if(text.startsWith(rowDelimiter,i))length=rowDelimiter.length;else if(rowDelimiter==='\r\n'&&text[i]==='\n')length=1;
     if(length){row.push(field);out.push(row);row=[];field='';atStart=true;i+=length;continue;}
     field+=text[i++];atStart=false;
@@ -33,18 +33,18 @@ export function csvValue(s:string):unknown {
   }
   return s;
 }
-/** TASK 128: one CSV field → `{value, format}` with the SAME culture-aware rules as core
- *  `setCsv` (decimal comma / group separators / dd/MM/yyyy dates under it-it); installed by
- *  `install()` from the core's hidden `_csvParseField` hook. Without it (bare unit use) the
- *  neutral en-shaped `csvValue` parser is kept. */
+/** TASK 128: converte un campo CSV in `{value, format}` con le STESSE regole locali del core
+ *  `setCsv` (virgola decimale, separatori delle migliaia e date dd/MM/yyyy per it-it). Il parser viene registrato
+ *  da `install()` tramite l'hook interno `_csvParseField` del core. In sua assenza (test isolati) si mantiene
+ *  il parser neutro `csvValue`, con formato inglese. */
 export type CsvFieldParser=(raw:string)=>{value:unknown;format?:string};
 function cellNode(raw:string,parseField?:CsvFieldParser):RecordValue|undefined {
   if(parseField){
     const {value,format}=parseField(raw);
     if(value===null||value===undefined)return undefined;
     if(value instanceof Date){
-      // Dates travel as the core's `/OADate(serial)/` JSON marker (deserialised back to a
-      // local `Date`); a plain object clone would land as `{}`.
+      // Le date usano il marcatore JSON del core `/OADate(serial)/` (deserializzato in una
+      // `Date` locale); una semplice copia dell'oggetto produrrebbe `{}`.
       const d=value;
       const serial=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds(),d.getMilliseconds())-Date.UTC(1899,11,30))/86400000;
       const node:RecordValue={value:`/OADate(${serial})/`};

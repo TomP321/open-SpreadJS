@@ -4,8 +4,8 @@ import { REL } from './zip.ts';
 import { C, A, GROUP_ELEMENT, BAR_GROUPING, LINE_GROUPING, escape } from './drawing-common.ts';
 import { refValues, serXml, axisXml, hasAxes } from './chart-series.ts';
 /**
- * Write one chart part (xl/charts/chartN.xml) from a chart shape's internal chartSpace JSON.
- * Returns undefined when no group family is serializable (the caller keeps a warning).
+ * Scrive una parte del grafico (xl/charts/chartN.xml) dal JSON chartSpace interno della forma.
+ * Restituisce undefined se nessuna famiglia di grafici è serializzabile (il chiamante conserva un warning).
  */
 export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnings: string[]): { xml: string } | undefined {
   const chart = obj(chartSpace.chart);
@@ -18,9 +18,9 @@ export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnin
     const p = arr(obj(obj(chart.title).txPr).p)[0];
     return p ? arr(obj(p).elements).map(obj).map(e => String(e.t ?? '')).join('') : '';
   })();
-  // (TASK 115 trial probe off-obj chart1.xml): an auto-titled chart exports the DERIVED title
-  // (the single series' name), never `autoTitleDeleted` — reproduce that so the official
-  // re-import shows the same chart title.
+  // TASK 115 (probe off-obj chart1.xml): un grafico con titolo automatico esporta il titolo DERIVATO
+  // (il nome dell'unica serie), mai `autoTitleDeleted`, affinché il componente di riferimento
+  // mostri lo stesso titolo alla reimportazione.
   const sers0 = arr(obj(groups[0]).ser);
   const firstTx = String(obj(obj(obj(sers0[0]).tx).strRef).f ?? '');
   const derivedTitle = titleText || (sers0.length === 1 && firstTx
@@ -46,9 +46,9 @@ export function chartPartXml(chartSpace: RecordValue, cells: RecordValue, warnin
   else if (Number(chart.dispBlanksAs) === 3) blankDisplay = 'span';
   const inner =
     (derivedTitle
-      // (TASK 115 probe off-obj chart1.xml): the trial writes the title run with sz 1400,
-      // schemeClr tx1 lumMod 65%/lumOff 35% and +mn-lt — reproduce it so the official's
-      // re-imported chart reports the same `title()` object (color 'text 1 35', 18.67px).
+      // TASK 115 (probe off-obj chart1.xml): il componente di riferimento scrive il titolo con sz 1400,
+      // schemeClr tx1 lumMod 65%/lumOff 35% e +mn-lt, per ottenere lo stesso oggetto
+      // `title()` alla reimportazione (colore 'text 1 35', 18.67px).
       ? (() => {
           const props = `<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/>`;
           return tag('c:title', {}, tag('c:tx', {}, tag('c:rich', {}, tag('a:bodyPr') + tag('a:lstStyle') + `<a:p><a:pPr><a:defRPr sz="1400" b="0">${props}</a:defRPr></a:pPr><a:r><a:rPr sz="1400" b="0">${props}</a:rPr><a:t>${escape(derivedTitle)}</a:t></a:r></a:p>`)) + tag('c:overlay', { val: 0 }));

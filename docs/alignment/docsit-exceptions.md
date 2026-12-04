@@ -11,3 +11,6 @@
   generatore che applica i JSDoc è stata eseguita separatamente sulle firme
   versionate, preservando gli import. Output verificato identico al file
   aggiornato; AST senza commenti invariato.
+- `packages/spread-sheets-io/lib/install.ts` (106 → 106 righe): confermata
+  l'eccezione B11.5 già registrata in `docs2-exceptions.md`. La traduzione del
+  JSDoc e dei commenti non aumenta le righe; nessuna nuova suddivisione.

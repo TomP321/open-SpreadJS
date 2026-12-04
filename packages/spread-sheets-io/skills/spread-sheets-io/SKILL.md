@@ -1,52 +1,56 @@
 ---
 name: spread-sheets-io
-description: Use when adding XLSX, SSJSON, CSV or SJS file import and export to an OpenSheets workbook, choosing format options, or handling file I/O callbacks and format limitations.
+description: Use when adding XLSX, SSJSON, CSV or SJS file import and export to a Sheetsmith workbook, choosing format options, or handling file I/O callbacks and format limitations.
 ---
 
-# Integrate OpenSheets file I/O
+# Integrare l'I/O dei file
 
 ## Setup
 
-Install the plugin and its core peer under the alias used by the plugin:
-
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Installa l'add-on e il core peer sotto l'alias usato dall'add-on. Sostituisci
+`<spread-sheets esistente>` con il nome completo del pacchetto di riferimento
+avente lo stesso suffisso.
 
 ```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-io package name>@npm:@opensheets/spread-sheets-io"
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-io
 ```
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Se usi già un alias per I/O, puoi installare
+`"<spread-sheets-io esistente>@npm:@opensheets/spread-sheets-io"` invece del nome
+diretto. Sostituisci i segnaposto e usa gli alias installati in tutti i tuoi import.
 
-Use the same core instance throughout the application. The IO package has no
-exports of its own: import it for its side effects before using file methods.
-It registers the methods on the peer's Workbook prototype. Do not import an
-internal installer or use a second copy of the core. For a browser script-tag
-consumer, load the core first, then `<file-prefix>.sheets.io.umd.js`.
+Usa la stessa istanza del core in tutta l'applicazione. L'add-on I/O non ha
+export propri: importalo per i suoi effetti collaterali prima di usare i metodi
+per i file. Registra i metodi sul prototipo di Workbook del peer. Non importare
+l'installer interno né usare una seconda copia del core. Con script tag nel
+browser, carica prima il core, poi `<file-prefix>.sheets.io.umd.js`. Sostituisci
+`<file-prefix>` con il prefisso effettivo del file installato in `dist/` o
+`styles/`: i nomi dei file corrispondono a quelli di riferimento.
 
-## API and format selection
+## API e scelta del formato
 
-All four methods belong to the Workbook in `GC.Spread.Sheets` and return
-void, not a file or a Promise.
+Tutti e quattro i metodi appartengono al Workbook in `GC.Spread.Sheets` e
+restituiscono void, non un file o una Promise.
 
-| Method | Use |
+| Metodo | Uso |
 | --- | --- |
-| `import(file, success, error, options)` | Load XLSX (default), SSJSON or CSV; pass the corresponding `FileType`. CSV replaces the active sheet's data. |
-| `export(success, error, options)` | Produce a Blob for XLSX, SSJSON or CSV. |
-| `open(file, success, error, options)` | Load SJS, or dispatch to Excel import based on an .xlsx/.xltx/.xlsm/.xltm filename. |
-| `save(success, error, options)` | Produce an SJS archive Blob. |
+| `import(file, success, error, options)` | Carica XLSX (default), SSJSON o CSV; passa il `FileType` corrispondente. CSV sostituisce i dati del foglio attivo. |
+| `export(success, error, options)` | Genera un Blob XLSX, SSJSON o CSV. |
+| `open(file, success, error, options)` | Carica SJS o delega all'import Excel per file .xlsx/.xltx/.xlsm/.xltm. |
+| `save(success, error, options)` | Genera il Blob di un archivio SJS. |
 
-Use `FileType.excel`, `FileType.ssjson` or `FileType.csv` for import/export.
-The success callback for import receives an empty object for XLSX and the
-string 'file loaded' for CSV and SSJSON. Successful open receives an empty
-object. Export/save receive the generated Blob. An error callback can receive
-an object with errorCode and errorMessage; it need not be an Error instance.
-CSV and SSJSON exports can complete synchronously. Wait for the callback,
-even if you do not need its result; keep the workbook alive until completion.
+Usa `FileType.excel`, `FileType.ssjson` o `FileType.csv` per import/export.
+La callback di successo di import riceve un oggetto vuoto per XLSX e la
+stringa `'file loaded'` per CSV e SSJSON. Quella di open riceve un oggetto vuoto.
+Export/save ricevono il Blob generato. La callback di errore può ricevere un
+oggetto con `errorCode` ed `errorMessage`, non necessariamente un'istanza di Error.
+L'export CSV e SSJSON può completarsi in modo sincrono. Attendi la callback,
+anche se non ti serve il risultato; mantieni il workbook attivo fino al termine.
 
-## Working TypeScript example: XLSX round trip
+## Esempio TypeScript: round trip XLSX
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
@@ -55,7 +59,7 @@ export async function roundTrip(): Promise<unknown> {
   const source = new Workbook();
   const target = new Workbook();
   try {
-    source.getActiveSheet().setValue(0, 0, 'Quarterly report');
+    source.getActiveSheet().setValue(0, 0, 'Relazione trimestrale');
     const blob = await new Promise<Blob>((resolve, reject) =>
       source.export(resolve, reject, { fileType: FileType.excel }),
     );
@@ -63,7 +67,7 @@ export async function roundTrip(): Promise<unknown> {
     await new Promise<void>((resolve, reject) =>
       target.import(file, () => resolve(), reject, { fileType: FileType.excel }),
     );
-    return target.getActiveSheet().getValue(0, 0); // Quarterly report
+    return target.getActiveSheet().getValue(0, 0); // Relazione trimestrale
   } finally {
     source.destroy();
     target.destroy();
@@ -71,18 +75,19 @@ export async function roundTrip(): Promise<unknown> {
 }
 ```
 
-The example uses headless workbooks. In React, import IO once at application
-startup and invoke it on the live workbook from the wrapper initializer or
-useSpreadSheets inside its provider (guard against null). Do not destroy a
-workbook owned by the wrapper. Loading a workbook file replaces model data;
-if the current data must be preserved, import into a separate workbook.
+L'esempio usa workbook headless. In React importa I/O una sola volta all'avvio
+dell'applicazione e usalo sul workbook attivo ottenuto dall'inizializzatore del
+wrapper oppure da `useSpreadSheets` all'interno del provider (controlla che
+non sia null). Non distruggere un workbook gestito dal wrapper. L'importazione
+di un workbook sostituisce i dati del modello: se devi conservare i dati
+correnti, importa in un workbook separato.
 
-## Failure Mode: treating export as an async return value
+## Failure Mode: trattare export come un valore di ritorno asincrono
 
 **Wrong:**
 
 ```ts
-// The result is void, even with await.
+// Il risultato è void, anche usando await.
 const blob = await workbook.export();
 ```
 
@@ -96,10 +101,10 @@ function exportExcel(workbook: GC.Spread.Sheets.Workbook): Promise<Blob> {
 }
 ```
 
-Wait for this Promise before consuming the Blob. For a live UI, handle rejection
-and only update the UI for a workbook that is still mounted.
+Attendi questa Promise prima di usare il Blob. Nella UI gestisci il rifiuto
+della Promise e aggiorna l'interfaccia solo per un workbook ancora montato.
 
-## Failure Mode: passing CSV to the default XLSX importer
+## Failure Mode: passare un CSV all'importatore XLSX predefinito
 
 **Wrong:**
 
@@ -117,16 +122,16 @@ function importCsv(workbook: GC.Spread.Sheets.Workbook, csvFile: File): Promise<
 }
 ```
 
-CSV imports use the active sheet. Select that sheet before importing; specify
-delimiters or encoding when needed. CSV stores displayed text on export,
-not workbook styles, formulas or multiple sheets.
+L'import CSV usa il foglio attivo. Selezionalo prima di importare; specifica i
+delimitatori o la codifica se necessario. CSV esporta il testo visualizzato,
+non gli stili, le formule o più fogli del workbook.
 
-## Failure Mode: using export/import for SJS
+## Failure Mode: usare export/import per SJS
 
 **Wrong:**
 
 ```ts
-// A filename ending in .sjs does not change export's default XLSX format.
+// Un nome file con estensione .sjs non cambia il formato XLSX di default di export.
 workbook.export(blob => download(blob, 'report.sjs'), onError);
 ```
 
@@ -146,21 +151,24 @@ async function copySjs(
 }
 ```
 
-For SJS use save/open. For Excel use import/export with FileType.excel, or
-open with an Excel filename.
+Per SJS usa save/open. Per Excel usa import/export con `FileType.excel`, oppure
+open con un nome file Excel.
 
-## Known limitations
+## Limiti noti
 
-- XLSX supports common values, formulas, styles and sheet features, with
-  partial coverage for advanced features and password-protected variants.
-  Macro-enabled/template content types do not imply macro execution support.
-- SSJSON is core workbook serialization; use includeStyles/includeFormulas
-  intentionally. SJS has basic archive support, not full round-trip fidelity.
-- Frozen header conversion on import, saveR1C1Formula, incrementalLoad and
-  convertSheetTableToDataTable are not implemented when enabled. Other
-  unsupported XLSX features may warn without aborting the operation.
-- Validate important data and layout after import/export; a success callback
-  alone is not a guarantee of complete format fidelity.
+- XLSX supporta valori, formule, stili e funzionalità comuni dei fogli, con
+  copertura parziale per funzionalità avanzate e varianti protette da password.
+  I content type con macro e template non implicano il supporto per
+  l'esecuzione di macro.
+- SSJSON usa la serializzazione del workbook del core: scegli consapevolmente
+  `includeStyles` e `includeFormulas`. SJS supporta gli archivi di base, non
+  garantisce la fedeltà completa del round trip.
+- La conversione delle intestazioni bloccate in importazione,
+  `saveR1C1Formula`, `incrementalLoad` e `convertSheetTableToDataTable` non
+  sono implementati se abilitati. Altre funzionalità XLSX non supportate
+  possono generare warning senza interrompere l'operazione.
+- Verifica i dati importanti e il layout dopo import/export: una callback di
+  successo da sola non garantisce la fedeltà completa al formato.
 
-See the package README for format details and core default-to-namespace
-import migration.
+Consulta il README del pacchetto per i dettagli dei formati e la migrazione
+dal default import del core all'import del namespace.

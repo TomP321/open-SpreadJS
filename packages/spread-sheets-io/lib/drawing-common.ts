@@ -3,7 +3,7 @@ import { child, textOf, type XmlNode } from './xml.ts';
 export const XDR = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
 export const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 export const C = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
-/** EMU per CSS pixel (96 dpi). */
+/** EMU per pixel CSS (96 dpi). */
 const EMU = 9525;
 export const emu = (px: number) => Math.round(Math.max(0, Number(px) || 0) * EMU);
 export const toPx = (v: unknown) => Math.round((Number(v) || 0) / EMU);
@@ -13,13 +13,13 @@ export const textNum = (parent: XmlNode | undefined, name: string, fallback = 0)
   if (n.attrs.val !== undefined) return Number(n.attrs.val) || 0;
   return Number(textOf(n)) || fallback;
 };
-/** `val` attribute of a child element (Excel writes scalars as attributes). */
+/** Attributo `val` di un elemento figlio (Excel scrive gli scalari come attributi). */
 export const attrVal = (parent: XmlNode | undefined, name: string): string => {
   const n = child(parent, name);
   return n ? n.attrs.val ?? textOf(n) : '';
 };
 export const escape = (v: unknown) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/* ------------------------------------------------------------------ anchors */
+/* ------------------------------------------------------------------ ancoraggi */
 export interface Anchor { fromCol: number; fromColOff: number; fromRow: number; fromRowOff: number; toCol: number; toColOff: number; toRow: number; toRowOff: number }
 export function anchorXml(a: Anchor): string {
   const part = (name: string, col: number, colOff: number, row: number, rowOff: number) =>
@@ -34,11 +34,11 @@ export function anchorOf(node: XmlNode): Anchor | undefined {
     toCol: textNum(to, 'col'), toColOff: textNum(to, 'colOff'), toRow: textNum(to, 'row'), toRowOff: textNum(to, 'rowOff'),
   };
 }
-/** Cumulative px offset of a grid line, from the sheet JSON's col/row sizes. */
+/** Offset cumulativo in pixel di una linea della griglia, dalle dimensioni di righe/colonne nel JSON del foglio. */
 export function prefix(sizes: unknown, count: number, fallback: number): number {
   let sum = 0;
   for (let i = 0; i < count; i++) {
-    // Sheet JSON sizes are sparse index-keyed records.
+    // Le dimensioni nel JSON del foglio sono record sparsi indicizzati.
     const info = obj((sizes as RecordValue | undefined)?.[String(i)]);
     sum += info.visible === false ? 0 : Number(info.size ?? fallback);
   }

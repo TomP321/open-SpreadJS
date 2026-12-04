@@ -2,11 +2,11 @@ import { arr, obj, type RecordValue } from './common.ts';
 const styleFields:Record<string,string>={h:'hAlign',v:'vAlign',l:'locked',d:'hidden',w:'wordWrap',i:'textIndent',x:'textOrientation',q:'shrinkToFit'};
 const fontLists:Record<string,string>={font:'htmlFonts',fontStyle:'fontStyles',fontWeight:'fontWeights',fontSize:'fontSizes',fontFamily:'fontFamilies'};
 function decodePairs(value:unknown):RecordValue {if(typeof value==='object')return obj(value);return Object.fromEntries(String(value??'').split(',').filter(Boolean).map(p=>{const i=p.indexOf(':');return [p.slice(0,i),+p.slice(i+1)];}));}
-/** Interned style components keep repeated cell formatting out of the cell data. */
+/** La condivisione dei componenti di stile evita di ripetere la formattazione nei dati delle celle. */
 export class SjsStyles {
   data:RecordValue={sharedColors:[],commonSharedStrings:[],cellXfs:[],cellStyleXfs:[],sharedObjects:[],namedStylesMap:{},defaultStyleNames:{defaultTableStyle:'TableStyleMedium2'},originCellXfs:[],originNamedStylesXfs:[],numFmts:[],formatStrings:[],fonts:[],htmlFonts:[],fontStyles:[],fontWeights:[],fontSizes:[],fontFamilies:[],fills:['{"t":0}','{"t":5}'],borderItems:[],borders:[],dxfs:{},tableStyles:{n_:'tableStyles',count:0,defaultTableStyle:'TableStyleMedium2',defaultPivotStyle:'PivotStyleLight16'}};
   constructor(data?:RecordValue){if(data)this.data=data;}
-  // Supported SJS style keys identify existing mutable arrays in the style table.
+  // Le chiavi di stile SJS supportate identificano array mutabili già presenti nella tabella degli stili.
   private add(key:string,value:unknown):number {const list=this.data[key] as unknown[];const k=JSON.stringify(value),old=list.findIndex(v=>JSON.stringify(v)===k);if(old>=0)return old;list.push(value);return list.length-1;}
   encode(s:RecordValue):number {
     const out:RecordValue={};

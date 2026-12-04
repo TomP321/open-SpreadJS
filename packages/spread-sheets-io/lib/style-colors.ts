@@ -1,8 +1,8 @@
 import { arr } from './common.ts';
 import { child, descendants, escapeXml, parseXml, tag, type XmlNode, declaration } from './xml.ts';
-// Office theme palette (the palette the official trial exports in xl/theme/theme1.xml —
-// TASK 115 probe off-tbl.xlsx; matches the core `ThemeColors.Office` set, themes.ts).
-// Order = OOXML theme index: lt1, dk1, lt2, dk2, accent1..6, hlink, folHlink.
+// Palette del tema Office (esportata dal componente di riferimento in xl/theme/theme1.xml,
+// TASK 115 probe off-tbl.xlsx; coincide con `ThemeColors.Office` del core, themes.ts).
+// Ordine = indice tema OOXML: lt1, dk1, lt2, dk2, accent1..6, hlink, folHlink.
 export const defaultTheme = ['FFFFFF','000000','E7E6E6','44546A','5B9BD5','ED7D31','A5A5A5','FFC000','4472C4','70AD47','0563C1','954F72'];
 const colorNames = ['Background 1','Text 1','Background 2','Text 2','Accent 1','Accent 2','Accent 3','Accent 4','Accent 5','Accent 6','Hyperlink','Followed Hyperlink'];
 const indexed = ['000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','800000','008000','000080','808000','800080','008080','C0C0C0','808080','9999FF','993366','FFFFCC','CCFFFF','660066','FF8080','0066CC','CCCCFF','000080','FF00FF','FFFF00','00FFFF','800080','800000','008080','0000FF','00CCFF','CCFFFF','CCFFCC','FFFF99','99CCFF','FF99CC','CC99FF','FFCC99','3366FF','33CCCC','99CC00','FFCC00','FF9900','FF6600','666699','969696','003366','339966','003300','333300','993300','993366','333399','333333'];
@@ -11,7 +11,7 @@ export function readTheme(xml: string): string[] {
   const slots=['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'];
   return slots.map((slot,i)=>{const c=child(n,slot)?.children[0];return c?.attrs.lastClr??c?.attrs.val??defaultTheme[i];});
 }
-/** OOXML tint changes HSL luminance, preserving hue and saturation. */
+/** La tinta OOXML modifica la luminanza HSL, preservando tonalità e saturazione. */
 export function tintColor(rgb: string, tint: number): string {
   const parts=rgb.match(/.{2}/g)!.map(x=>parseInt(x,16)/255),max=Math.max(...parts),min=Math.min(...parts),d=max-min;
   let l=(max+min)/2, h=0, s=0;

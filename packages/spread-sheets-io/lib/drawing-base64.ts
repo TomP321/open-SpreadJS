@@ -1,4 +1,4 @@
-/* ------------------------------------------------------------------ base64 (isomorphic) */
+/* ------------------------------------------------------------------ base64 (isomorfo) */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 export function bytesToBase64(bytes: Uint8Array): string {
   let out = '';

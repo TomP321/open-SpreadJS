@@ -64,7 +64,31 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     `lifecycle.test.tsx` 118. Codice non generato: `compat/scripts/inventory.ts`
     96, `spread-sheets-react/lib/WorkbookController.tsx` 87.
     README più grandi: Designer React 202, React 180.
-- [ ] STD-11 / AGT-02 docsit I/O.
+- [x] STD-11 / AGT-02 docsit I/O — README, skill e commenti originali del modulo
+  (2077 righe di sorgente lib); solo forma e lingua.
+  - Esito: README italiano con struttura aziendale (installazione, peer, quick
+    start, contratti, limiti, catalogo dei metodi, migrazione prima/dopo, sviluppo
+    e agenti AI). Un solo alias del core per applicazione, sia per l'import del
+    workbook sia per la registrazione I/O; skill con frontmatter inglese e corpo
+    italiano, Failure Mode Wrong/Correct. JSDoc e commenti originali tradotti,
+    inclusi quelli di bench e finalize; nessun cambiamento al codice/API/test.
+    AST senza commenti identico per tutti i 39 file TypeScript modificati.
+  - Verifiche seriali (exit 0): `npm run build -w @opensheets/spread-sheets-io`,
+    `npm run typecheck -w @opensheets/spread-sheets-io`,
+    `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`,
+    `npm test -w @opensheets/compat -- --maxWorkers=4`, `npm run lint`.
+    Conteggi prima/dopo identici: I/O 11 file / 61 test e compat 4 file / 255 test
+    (totale 15 file / 316 test), tutti passati. Nessun test toccato.
+  - Compilati 7 esempi corretti di README/skill con i tipi e le opzioni del
+    workspace, sostituendo il segnaposto dell'alias con il peer reale e fornendo
+    il contesto dei frammenti (exit 0, nessun file aggiunto).
+    `npm pack --dry-run --json -w @opensheets/spread-sheets-io`: identici
+    insiemi di percorsi (11/11), README e skill inclusi; `git diff --check` pulito.
+  - File di codice più grandi (wc -l), invariati: `lib/install.ts` 106
+    (eccezione B11.5 preesistente, confermata in `docsit-exceptions.md`),
+    `lib/xlsx-write.ts` 98, `lib/xlsx-write-rows.ts` 97, `lib/xlsx-read.ts` 93.
+    I test più grandi, intatti, sono `task115-xlsx.test.ts` 235 e
+    `task115-drawings.test.ts` 216. README 205 righe, skill 174.
 - [ ] STD-11 / AGT-02 docsit add-on (eventualmente due gruppi).
 
 ## Richieste al supervisore

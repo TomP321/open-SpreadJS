@@ -1,5 +1,5 @@
-/** OOXML password protection, independently implemented from MS-OFFCRYPTO
- * sections 2.3.4.7 and 2.3.4.11–15. Cryptographic primitives are MIT noble. */
+/** Protezione OOXML con password, implementata in modo indipendente secondo MS-OFFCRYPTO,
+ * sezioni 2.3.4.7 e 2.3.4.11–15. Le primitive crittografiche sono quelle di noble (MIT). */
 import { cbc, ecb } from '@noble/ciphers/aes.js';
 import { sha1 } from '@noble/hashes/legacy.js';
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js';

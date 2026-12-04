@@ -12,9 +12,9 @@ import { applyViewShift, autoMergeSpans } from './xlsx-view.ts';
 import { writeRows } from './xlsx-write-rows.ts';
 import { writePackageMetadata } from './xlsx-write-package.ts';
 export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):{bytes:Uint8Array;warnings:string[]} {
-  // TASK 93: `password` encrypts the finished package (Agile AES-256/SHA-512,
-  // the same format our importer decrypts). The view/header options are handled
-  // while building the sheet parts below.
+  // TASK 93: `password` cifra il pacchetto completo (Agile AES-256/SHA-512,
+  // lo stesso formato decifrato dal nostro importatore). Le opzioni vista/intestazioni
+  // vengono gestite durante la costruzione delle parti dei fogli sottostanti.
   const warnings:string[]=[],sheets=Object.values(obj(json.sheets)).map(obj).sort((a,b)=>Number(a.index??0)-Number(b.index??0));
   if(!sheets.length)throw new Error('Workbook has no sheets');
   if(options.rowHeadersAsFrozenColumns||options.columnHeadersAsFrozenRows)sheets.forEach((s,i)=>{sheets[i]=applyViewShift(s,options);});
@@ -29,7 +29,7 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
   const sheetEntries:string[]=[],parts:{path:string;type:string}[]=[];let tableId=0,hasDynamic=false;const persons=new Map<string,string>();let chartNo=0,imageNo=0;const mediaDefaults=new Map<string,string>();
   const ext=String(options.excelFileType??'XLSX').toUpperCase();if(!['XLSX','XLTX','XLSM','XLTM'].includes(ext))throw new Error(`NotImplemented: Excel file type ${ext}`);
   sheets.forEach((s,i)=>{
-    // Paths in the retained XLSX archive are strings keyed by sheet name.
+    // I percorsi nell'archivio XLSX conservato sono stringhe indicizzate per nome del foglio.
     const path=(state?.sheetPathsByName?.[String(s.name)] as string|undefined)??state?.sheetPaths[i]??`${base}worksheets/sheet${i+1}.xml`,oldXml=xmlFile(oldFiles,path),oldRoot=oldXml?parseXml(oldXml.replace(/<(?:\w+:)?sheetData\b[^>]*>[\s\S]*?<\/(?:\w+:)?sheetData>/,'<sheetData/>')):undefined;
     let visibility:string|undefined;if(s.visible===0)visibility='hidden';else if(s.visible===2)visibility='veryHidden';
     const id=rid(bookRels,'worksheet',relative(path));sheetEntries.push(tag('sheet',{name:s.name,sheetId:i+1,'r:id':id,state:visibility}));
@@ -38,19 +38,19 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
     const {colXml,xmlRows,sharedRanges,defaults}=writeRows(s,i,options,styles,shared,sheetNames,cells,data,()=>{hasDynamic=true;});
     const countRows=Math.max(Number(s.rowCount??200),1),countCols=Math.max(Number(s.columnCount??20),1),fr=Number(s.frozenRowCount??0),fc=Number(s.frozenColCount??0),top=Number(s.topCellIndex??fr),left=Number(s.leftCellIndex??fc);
     let pane='topRight';if(fr&&fc)pane='bottomRight';else if(fr)pane='bottomLeft';
-    // Core JSON selections use the Rect shape.
+    // Le selezioni nel JSON del core usano la struttura Rect.
     const sels=Object.entries(obj(s.selections)).filter(([k])=>k!=='length').map(([,v])=>rangeAddress(v as Rect));
     const view=tag('sheetViews',{},tag('sheetView',{workbookViewId:0,tabSelected:Number(json.activeSheetIndex??0)===i?1:undefined,showGridLines:obj(s.gridline).showHorizontalGridline===false||obj(s.gridline).showVerticalGridline===false?0:undefined,showRowColHeaders:s.rowHeaderVisible===false&&s.colHeaderVisible===false?0:undefined,showZeros:s.showZeros===false?0:undefined,rightToLeft:s.rightToLeft?1:undefined,zoomScale:s.zoomFactor===undefined?undefined:Number(s.zoomFactor)*100,topLeftCell:address(fr?0:top,fc?0:left)},(fr||fc?tag('pane',{xSplit:fc||undefined,ySplit:fr||undefined,topLeftCell:address(Math.max(fr,top),Math.max(fc,left)),activePane:pane,state:'frozen'}):'')+tag('selection',{pane:fr||fc?pane:undefined,activeCell:address(Number(s.activeRow??0),Number(s.activeCol??0)),sqref:sels.join(' ')||'A1'})));
     const pr=tag('sheetPr',{},(s.sheetTabColor?colorXml(s.sheetTabColor,theme,'tabColor'):'')+(child(oldRoot,'sheetPr')?section(section(oldXml,'sheetPr'),'outlinePr'):''));
     const protectionAttribute=(k:string)=>{if(k==='allowEditObjects')return 'objects';if(k==='allowEditScenarios')return 'scenarios';return k[5].toLowerCase()+k.slice(6);};
     const protectionValue=(v:unknown)=>v?0:1;
     const protection=s.isProtected?tag('sheetProtection',{...child(oldRoot,'sheetProtection')?.attrs,sheet:1,...Object.fromEntries(Object.entries(obj(s.protectionOptions)).filter(([k])=>k.startsWith('allow')).map(([k,v])=>[protectionAttribute(k),protectionValue(v)]))}):'';
-    // Core spans and auto-merge spans use the same rectangular coordinates.
+    // Gli intervalli uniti e quelli uniti automaticamente usano le stesse coordinate rettangolari.
     const spans=[...arr(s.spans),...(options.includeAutoMergedCells?autoMergeSpans(s):[])],merge=spans.length?tag('mergeCells',{count:spans.length},spans.map(x=>tag('mergeCell',{ref:rangeAddress(x as Rect)})).join('')):'';
     const tables=arr(s.tables).map(t=>{tableId++;const p=`${base}tables/table${tableId}.xml`;files[p]=writeTable(t,tableId,warnings);parts.push({path:p,type:'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml'});return tag('tablePart',{'r:id':rid(rels,'table','/'+p)});});
     const hyperlinks=writeHyperlinks(cells,rels);let commentDrawing='';if(arr(s.comments).length){const p=`${base}comments${i+1}.xml`,vml=`${base}drawings/comments${i+1}.vml`;files[p]=commentsXml(s.comments);files[vml]=commentsVml(s.comments);rid(rels,'comments','/'+p);commentDrawing=tag('legacyDrawing',{'r:id':rid(rels,'vmlDrawing','/'+vml)});parts.push({path:p,type:'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml'});}
-    // TASK 115: charts (`shapes` shapeType 8) and pictures (`floatingObjects` typeName '1')
-    // go on a per-sheet drawing layer with chart parts and media, like the trial's export.
+    // TASK 115: grafici (`shapes` shapeType 8) e immagini (`floatingObjects` typeName '1')
+    // sono in un layer di disegno per foglio con parti grafiche e media, come nell'export di riferimento.
     let drawingTag='';
     const drawing=writeSheetDrawing(s,{
       file:(p,c)=>{files[p]=c;},
@@ -65,8 +65,8 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
       parts.push({path:dp,type:'application/vnd.openxmlformats-officedocument.drawing+xml'});
       drawingTag=tag('drawing',{'r:id':rid(rels,'drawing','/'+dp)});
     }
-    // Threaded comments (TASK 115): write the MS threadedComments part (+ the workbook
-    // people part) so threads survive import -> export -> import on the official side.
+    // Commenti in thread (TASK 115): scrive la parte MS threadedComments (+ la parte persone del workbook)
+    // affinché i thread sopravvivano a import → export → import nel componente di riferimento.
     if(Object.keys(obj(s.threadedComments)).length){
       const {comments:tXml,people:pXml}=threadedCommentsXml(obj(s.threadedComments));
       const tp=`${base}threadedComments/threadedComment${i+1}.xml`;files[tp]=tXml;
@@ -78,7 +78,7 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
     const print=obj(s.printInfo);let printXml='';for(const k of ['printOptions','pageMargins','pageSetup','headerFooter']){const data=obj(print[k]);if(!Object.keys(data).length)continue;if(k==='headerFooter'){const fields=['oddHeader','oddFooter','evenHeader','evenFooter','firstHeader','firstFooter'];printXml+=tag(k,Object.fromEntries(Object.entries(data).filter(([key])=>!fields.includes(key))),fields.filter(f=>data[f]!==undefined).map(f=>tag(f,{},escapeXml(data[f]))).join(''));}else printXml+=tag(k,data);}
     let af='';
     if(s.rowFilter){
-      // Core row filter JSON stores the rectangular range without the header.
+      // Il JSON del filtro di riga del core contiene l'intervallo rettangolare senza intestazione.
       const r=obj(obj(s.rowFilter).range) as unknown as Rect;
       af=writeAutoFilter(s.rowFilter,{...r,row:Math.max(0,r.row-1),rowCount:r.rowCount+(r.row>0?1:0)});
     }
