@@ -169,6 +169,7 @@ export class RowFilterBase {
     filterJsonRead(this, settings);
   }
   openFilterDialog(hitInfo: unknown): void {
+    // The public hit information is structural; keep the raw coordinates and defaults.
     const hit = hitInfo as { col?: number; x?: number; y?: number; row?: number };
     const view = this.sheet?._view();
     if (!view || !this.range) return;
@@ -185,6 +186,7 @@ export class RowFilterBase {
   onFilter(args: unknown): void {
     const sheet = this.sheet;
     if (!sheet || !this.range) return;
+    // The public callback takes unknown; optional raw row lists retain the existing default.
     const filteredOut = new Set(((args as { filteredOutRows?: number[] })?.filteredOutRows ?? []));
     for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++) this.setRowVisible(row, !filteredOut.has(row));
   }
@@ -193,7 +195,7 @@ export class RowFilterBase {
 export class HideRowFilter extends RowFilterBase {
   override readonly typeName: string = 'HideRowFilter';
   override filterDialogVisibleInfo(visibleInfo?: JsonRecord): JsonRecord | this {
-    return super.filterDialogVisibleInfo(visibleInfo) as JsonRecord | this;
+    return super.filterDialogVisibleInfo(visibleInfo);
   }
 }
 

@@ -27,7 +27,11 @@ export function addFilterValueList(root: HTMLElement, sheet: Worksheet, filter: 
       if (!selected.has(key)) { ctx.strokeStyle = '#6d6d6d'; ctx.lineWidth = .5; ctx.strokeRect(12.25, y + 5.25, 9.5, 9.5); ctx.lineWidth = 1; }
       if (selected.has(key)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(13, y + 10); ctx.lineTo(16, y + 13); ctx.lineTo(21, y + 7); ctx.stroke(); }
       ctx.save(); ctx.beginPath(); ctx.rect(0, y, width - scrollW, 20); ctx.clip();
-      ctx.fillStyle = 'black'; ctx.fillText(value == null || key === '' ? ftext('blanks', '(Blanks)') : value instanceof Date ? sheet.getText(range.row + [...values.keys()].indexOf(key), range.col + column) : key, 27, y + 13);
+      ctx.fillStyle = 'black';
+      let label = key;
+      if (value == null || key === '') label = ftext('blanks', '(Blanks)');
+      else if (value instanceof Date) label = sheet.getText(range.row + [...values.keys()].indexOf(key), range.col + column);
+      ctx.fillText(label, 27, y + 13);
       ctx.restore();
     }
     if (scrollW) {

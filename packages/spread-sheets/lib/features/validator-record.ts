@@ -1,6 +1,7 @@
 import { Range } from '../primitives.ts';
 import { DefaultDataValidator } from './default-data-validator.ts';
-import { deserializeValue, type JsonRecord } from '../serialization.ts';
+import { deserializeValue } from '../serialization.ts';
+import { asRecord } from '../object-access.ts';
 
 import { addressToRange } from './validation-address.ts';
 
@@ -9,7 +10,7 @@ export interface ValidatorRecord {
   validator: DefaultDataValidator;
 }
 export function validatorFromJSON(data: unknown): { record: ValidatorRecord; validator: DefaultDataValidator } {
-  const json = deserializeValue(data) as JsonRecord;
+  const json = asRecord(deserializeValue(data));
   const validator = new DefaultDataValidator();
   validator.fromJSON(json);
   const ranges = json.ranges;

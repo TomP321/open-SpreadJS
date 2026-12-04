@@ -1,11 +1,11 @@
 import type { DataRange } from './data-range.ts';
 import type { IDataProvider } from './data-range-types.ts';
 
-type DataRangeShadowState = {
+interface DataRangeShadowState {
   dataProvider: IDataProvider;
   _box: { row: number, col: number, rowCount: number, colCount: number };
   _shadow: Map<string, unknown>;
-};
+}
 
 export function refreshDataRangeShadow(range: DataRange): void {
   // The original receiver is needed: provider callbacks can change the covered range.

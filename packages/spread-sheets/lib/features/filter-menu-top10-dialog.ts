@@ -52,7 +52,7 @@ export function top10Dialog(rect: Range, apply: (conditions: Condition[]) => voi
     const rank = Math.max(1, Math.trunc(Number(count.value)) || 10);
     const args: Record<string, unknown> = { expected: rank, type: order.value === '1' ? 1 : 0 };
     if (unit.value === '1') args.isPercent = true; // trial stores isPercent only for Percent mode
-    apply([new Condition(CF.ConditionType.top10Condition, args).ranges([rect]) as Condition]);
+    apply([new Condition(CF.ConditionType.top10Condition, args).ranges([rect])]);
     close();
   });
   const cancel = document.createElement('input');

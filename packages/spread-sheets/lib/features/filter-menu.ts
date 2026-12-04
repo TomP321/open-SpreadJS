@@ -15,6 +15,7 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
   const { values, sorted, kind, selected } = filterMenuValues(sheet, filter, range, column);
   const apply = (conditions: Condition[]) => { filter.removeFilterItems(column); filter.addFilterItem(column, conditions); filter.filter(column); close(); };
   const controls = filterMenuControls(root);
+  // The no-argument overload reads the raw dialog visibility record.
   const visible = filter.filterDialogVisibleInfo() as Record<string, boolean>;
   addFilterColorCommands(sheet, filter, range, column, title, close, apply, visible, controls);
   if (visible.filterByValue !== false) addFilterValueCommands(root, filter, range, column, title, kind, sorted, close, mount, apply, controls);

@@ -20,7 +20,7 @@ export function permuteSortedCells(sheet: Worksheet, range: Range, byRows: boole
     const meta = areaData?.cells.peek(r, c);
     if (meta) return meta;
     const numeric = areaData?.cells.getValue(r, c);
-    return numeric === undefined ? undefined : ({ value: numeric } as CellData);
+    return numeric === undefined ? undefined : { value: numeric };
   };
   const changedCells: { row: number; col: number }[] = [];
   const inv = new Int32Array(count);

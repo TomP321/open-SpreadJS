@@ -11,6 +11,6 @@ export function attachFilterMenuInteraction(root: HTMLElement, close: () => void
   });
   root.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const buttons = [...root.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)')]; const index = buttons.indexOf(document.activeElement as HTMLButtonElement); e.preventDefault(); buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const buttons = [...root.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)')]; const focusCandidates: readonly (Element | null)[] = buttons; const index = focusCandidates.indexOf(document.activeElement); e.preventDefault(); buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus(); }
   });
 }

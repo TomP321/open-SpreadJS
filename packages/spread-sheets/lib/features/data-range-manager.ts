@@ -43,7 +43,7 @@ export class DataRangeManager {
     this._ensureLoaded();
     const range = this.ranges.get(String(name));
     if (!range) return; // trial: unknown names are a silent no-op
-    (range.dataProvider as { onDestroy?: () => void } | undefined)?.onDestroy?.();
+    range.dataProvider?.onDestroy?.();
     this.ranges.delete(String(name));
     this._syncJSON();
   }
@@ -51,7 +51,7 @@ export class DataRangeManager {
   clear(): void {
     this._ensureLoaded();
     for (const range of this.ranges.values())
-      (range.dataProvider as { onDestroy?: () => void } | undefined)?.onDestroy?.();
+      range.dataProvider?.onDestroy?.();
     this.ranges.clear();
     this._syncJSON();
   }

@@ -18,14 +18,14 @@ export class DataRange {
     this.options = {
       sticky: { top: Number(options.sticky?.top ?? 0) || 0, ...(options.sticky ?? {}) },
     };
-    const box = range as { row?: number, col?: number, rowCount?: number, colCount?: number };
+    const box = range;
     this._box = {
       row: Number(box.row ?? 0),
       col: Number(box.col ?? 0),
       rowCount: Number(box.rowCount ?? 0),
       colCount: Number(box.colCount ?? 0),
     };
-    (this.dataProvider as { host?: DataRange }).host = this;
+    this.dataProvider.host = this;
   }
 
   private _displayName: string;
@@ -44,7 +44,7 @@ export class DataRange {
   range(range: Range | { row: number, col: number, rowCount: number, colCount: number }): void;
   range(range?: Range | { row: number, col: number, rowCount: number, colCount: number }): Range | void {
     if (range === undefined) return new Range(this._box.row, this._box.col, this._box.rowCount, this._box.colCount);
-    const box = range as { row?: number, col?: number, rowCount?: number, colCount?: number };
+    const box = range;
     this._box = {
       row: Number(box.row ?? 0),
       col: Number(box.col ?? 0),
@@ -91,11 +91,11 @@ export class DataRange {
   }
 
   _toRecord(): DataRangeRecord {
-    const toJSON = (this.dataProvider as { toJSON?: unknown } | undefined)?.toJSON;
+    const toJSON = this.dataProvider?.toJSON;
     return {
       name: this._displayName,
       range: { ...this._box },
-      ...(typeof toJSON === 'function' ? { dataProvider: (this.dataProvider as IDataProvider).toJSON!() } : {}),
+      ...(typeof toJSON === 'function' ? { dataProvider: this.dataProvider.toJSON!() } : {}),
       options: this.options,
     };
   }

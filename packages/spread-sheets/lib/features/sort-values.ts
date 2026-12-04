@@ -22,14 +22,17 @@ export function compareValues(a: unknown, b: unknown): number {
   const rankB = sortRank(b);
   if (rankA !== rankB) return rankA - rankB;
   if (rankA === 0) {
+    // Rank zero guarantees numeric values or dates; sortRank is not a type predicate.
     const numberA = a instanceof Date ? dateToSerial(a) : (a as number);
     const numberB = b instanceof Date ? dateToSerial(b) : (b as number);
-    return numberA === numberB ? 0 : numberA < numberB ? -1 : 1;
+    if (numberA === numberB) return 0;
+    return numberA < numberB ? -1 : 1;
   }
   if (rankA === 3) return Number(a) - Number(b);
   // Text and errors: case-insensitive, by UTF-16 code unit like the trial ("Zulu" < "Éclair",
   // "10" < "9"); equal keys keep their original order (stable sort).
   const textA = String(a).toLowerCase();
   const textB = String(b).toLowerCase();
-  return textA === textB ? 0 : textA < textB ? -1 : 1;
+  if (textA === textB) return 0;
+  return textA < textB ? -1 : 1;
 }

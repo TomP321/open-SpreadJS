@@ -1,6 +1,6 @@
 import { Criteria } from './validator-enums.ts';
 import { Condition } from './conditions.ts';
-import { type JsonRecord } from '../serialization.ts';
+import { asRecord } from '../object-access.ts';
 import { deserializeValue } from '../serialization.ts';
 import { addressToRange } from './validation-address.ts';
 import type { DefaultDataValidator } from './default-data-validator.ts';
@@ -8,7 +8,7 @@ import { validatorState } from './validator-state.ts';
 
 export function readValidatorJSON(receiver: DefaultDataValidator, data: object): void {
   const state = validatorState(receiver);
-  const json = deserializeValue(data) as JsonRecord;
+  const json = asRecord(deserializeValue(data));
   state.reset();
   state.typeValue = Number(json.type ?? Criteria.anyValue);
   if (json.comparisonOperator !== undefined) state.comparisonOperatorValue = Number(json.comparisonOperator);

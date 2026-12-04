@@ -12,6 +12,7 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
    * no effect on the trial either (verified by the probe).
    */
   const keysOf = (item: SortRangeOptions['sortInfo'][number]): { index: number; ascending?: boolean }[] => {
+    // Runtime accepts a wrapper with sortBy, not represented by the flat public type.
     const nested = (item as { sortBy?: { index: number; ascending?: boolean }[] }).sortBy;
     return nested?.length ? nested : [{ index: item.index, ascending: item.ascending }];
   };
@@ -37,38 +38,43 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
     kind: 'value' | 'backColor' | 'foreColor';
   }
   const keySpecs: KeySpec[] = [];
-  for (const item of sortInfo) for (const key of keysOf(item))
-    keySpecs.push({ item, key, kind: item.backColor !== undefined ? 'backColor' : item.fontColor !== undefined ? 'foreColor' : 'value' });
+  for (const item of sortInfo) for (const key of keysOf(item)) {
+    let kind: KeySpec['kind'] = 'value';
+    if (item.backColor !== undefined) kind = 'backColor';
+    else if (item.fontColor !== undefined) kind = 'foreColor';
+    keySpecs.push({ item, key, kind });
+  }
   const keyCache = keySpecs.map(() => new Array<unknown>(count));
   for (let position = 0; position < count; position++)
-    for (let ki = 0; ki < keySpecs.length; ki++) {
-      const spec = keySpecs[ki]!;
-      keyCache[ki]![position] = spec.kind === 'value' ? valueFor(position, spec.key) : colorFor(position, spec.kind, spec.key);
+    for (let keyIndex = 0; keyIndex < keySpecs.length; keyIndex++) {
+      const spec = keySpecs[keyIndex]!;
+      keyCache[keyIndex]![position] = spec.kind === 'value' ? valueFor(position, spec.key) : colorFor(position, spec.kind, spec.key);
     }
   const compare = (a: number, b: number): number => {
-    for (let ki = 0; ki < keySpecs.length; ki++) {
-      const spec = keySpecs[ki]!;
+    for (let keyIndex = 0; keyIndex < keySpecs.length; keyIndex++) {
+      const spec = keySpecs[keyIndex]!;
       const item = spec.item;
       let result: number;
       const fn = item.compare ?? item.compareFunction;
-      if (fn) result = fn(keyCache[ki]![a], keyCache[ki]![b]);
+      if (fn) result = fn(keyCache[keyIndex]![a], keyCache[keyIndex]![b]);
       else if (spec.kind !== 'value') {
         const wanted = item.backColor ?? item.fontColor;
-        const colorA = keyCache[ki]![a] as string | undefined;
-        const colorB = keyCache[ki]![b] as string | undefined;
+        const colorA = keyCache[keyIndex]![a];
+        const colorB = keyCache[keyIndex]![b];
         // An empty wanted color selects cells with no explicit fill/font color.
-        const matches = (color: string | undefined): boolean => color === wanted || (color === undefined && (wanted === '' || wanted === undefined));
-        result = matches(colorA) ? (matches(colorB) ? 0 : -1) : matches(colorB) ? 1 : 0;
+        const matches = (color: unknown): boolean => color === wanted || (color === undefined && (wanted === '' || wanted === undefined));
+        if (matches(colorA)) result = matches(colorB) ? 0 : -1;
+        else result = matches(colorB) ? 1 : 0;
         if (item.order === 'bottom') result = -result;
       } else {
         // Blank cells stay at the bottom whatever the direction (trial probe).
-        const blankA = isBlankSortValue(keyCache[ki]![a]);
-        const blankB = isBlankSortValue(keyCache[ki]![b]);
+        const blankA = isBlankSortValue(keyCache[keyIndex]![a]);
+        const blankB = isBlankSortValue(keyCache[keyIndex]![b]);
         if (blankA || blankB) {
           if (blankA !== blankB) return blankA ? 1 : -1;
           continue;
         }
-        result = compareValues(keyCache[ki]![a], keyCache[ki]![b]);
+        result = compareValues(keyCache[keyIndex]![a], keyCache[keyIndex]![b]);
       }
       if (result) return (spec.key.ascending ?? item.ascending) === false ? -result : result;
     }

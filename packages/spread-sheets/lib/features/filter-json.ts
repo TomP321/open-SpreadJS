@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { serializeValue, deserializeValue, type JsonRecord } from '../serialization.ts';
 
 import { RowFilterBase, HideRowFilter } from './filters.ts';
@@ -6,7 +7,7 @@ import { RowFilterBase, HideRowFilter } from './filters.ts';
 export function filterToJSON(filter: RowFilterBase, tableName?: string): JsonRecord {
   const json = filter.toJSON();
   if (tableName) {
-    json.range = { ...(json.range as JsonRecord) };
+    json.range = { ...asRecord(json.range) };
     json.tableName = tableName;
     const result: JsonRecord = {
       range: json.range,
@@ -22,13 +23,13 @@ export function filterToJSON(filter: RowFilterBase, tableName?: string): JsonRec
     if (json.sortInfo) result.sortInfo = json.sortInfo;
     return result;
   }
-  return serializeValue(json) as JsonRecord;
+  return asRecord(serializeValue(json));
 }
 
 /** Builds a filter from persisted JSON (table or sheet level). */
 export function filterFromJSON(json: unknown, table = false): HideRowFilter {
   const filter = new HideRowFilter();
-  filter.fromJSON(deserializeValue(json) as object);
+  filter.fromJSON(asRecord(deserializeValue(json)));
   void table;
   return filter;
 }

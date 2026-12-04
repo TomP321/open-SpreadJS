@@ -369,9 +369,9 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/data-range.ts` | 102 | eccezione motivata |
 | `features/data-ranges.ts` | 274 → 23 | diviso |
 | `features/data-validation.ts` | 368 → 11 | diviso |
-| `features/default-data-validator.ts` | 182 | eccezione motivata |
+| `features/default-data-validator.ts` | 183 | eccezione motivata |
 | `features/filter-menu.ts` | 384 → 24 | diviso |
-| `features/filters.ts` | 631 → 204 | eccezione motivata |
+| `features/filters.ts` | 631 → 206 | eccezione motivata |
 | `features/floating-object.ts` | 130 | eccezione motivata |
 | `features/floating-objects.ts` | 217 → 3 | diviso |
 | `features/formula-color.ts` | 106 → 75 | diviso |
@@ -533,6 +533,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/task100-conditionalformatting.test.ts test/task100-datavalidation.test.ts test/task108-validation-edit.test.ts test/task134-cf-dv.test.ts test/task140-cf-scale.test.ts`: exit 0; 8 file / 204 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia. Aggiornate le righe dei quattro file già in eccezione (conditional-formatting.ts 233, conditions.ts 201, cf-normal-rule.ts 194, cf-data-bar-rule.ts 109). Condizioni e formattazione condizionale concluse per STD-09; prossima sessione: un altro sottogruppo coerente, ad esempio filtri, validazione e accesso ai dati. STD-09 resta in corso.
+
+- [x] Tranche 7 — filtri, ordinamento, validazione e data range (moduli `features/filter*.ts`, `row-filter-state.ts`, `sort*.ts`, `data-range*.ts`, `data-validation.ts`, `default-data-validator.ts`, `validator*.ts`, `validation-address.ts`; 1.987 righe iniziali): audit TypeScript, condizionali e naming mirato, preservando firme, prototipi, coercizioni JSON, ordinamento e callback. Baseline tranche 6: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 46 sorgenti esaminati, 22 modificati, 2.025 righe finali. Tipizzati i campi del record di restore filtri e le viste di stato interne; riutilizzato asRecord per la deserializzazione permissiva; rimosse asserzioni ridondanti da provider, condizioni, DOM e cache sort. Esplicitati i rami annidati di selezione del filtro, dialoghi, colori e confronto valori; naming mirato sugli indici. Conservati gli accessi raw, il receiver dei callback, l'ordine dei confronti, la semantica di default e la permutazione dei record, senza allocazioni aggiuntive per cella.
+  - Audit AST sui 46 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as (incluse const) 52 → 20, ternari annidati 11 → 0, if/else con >3 rami 0 → 0, alias di oggetti 2 → 0. Confronto sintattico di 199 dichiarazioni/firme/ri-export: 197 invariati, le sole due differenze riguardano RowFilterJSON e RowFilterState, tipi interni non esposti dal barrel; firme delle classi pubbliche invariate. Asserzioni residue motivate nel codice e in `core2-exceptions.md`. Nessuna modifica a test, percorsi import, gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/t80-filter-menu.test.ts test/sort-search-perf-contract.test.ts test/sort-value-order-supervisor.test.ts test/task100-datavalidation.test.ts test/task108-validation-edit.test.ts`: exit 0; 8 file / 96 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia. Aggiornate le righe di filters.ts (206) e default-data-validator.ts (183). Filtri, ordinamento, validazione e data range conclusi per STD-09; prossima sessione: altro sottogruppo coerente, ad esempio sparkline. STD-09 resta in corso.
 
 ## Richieste al supervisore
 

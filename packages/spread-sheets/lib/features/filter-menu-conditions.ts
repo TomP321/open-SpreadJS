@@ -58,7 +58,7 @@ export function dynamicDateCondition(choice: string): Condition | undefined {
 }
 /** Average filter condition (trial stores `type` = AverageConditionType and the filter range). */
 export function averageCondition(rect: Range, type: number): Condition {
-  return new Condition(CF.ConditionType.averageCondition, { type }).ranges([rect]) as Condition;
+  return new Condition(CF.ConditionType.averageCondition, { type }).ranges([rect]);
 }
 /** Predefined comparison submenu entry key -> condition operator index. */
 export const predefinedOperator: Record<string, number> = { equals: 0, doesNotEqual: 1, greaterThan: 2, after: 2, greaterThanOrEqual: 3, lessThan: 4, before: 4, lessThanOrEqual: 5, beginsWith: 6, endsWith: 8, contains: 10, doesNotContain: 11 };
@@ -68,5 +68,8 @@ export function comparison(operator: number, value: string, kind: string): Condi
   const numeric = [CF.ComparisonOperators.equalsTo, CF.ComparisonOperators.notEqualsTo, CF.ComparisonOperators.greaterThan, CF.ComparisonOperators.greaterThanOrEqualsTo, CF.ComparisonOperators.lessThan, CF.ComparisonOperators.lessThanOrEqualsTo];
   const text = [CF.TextCompareType.beginsWith, CF.TextCompareType.doesNotBeginWith, CF.TextCompareType.endsWith, CF.TextCompareType.doesNotEndWith, CF.TextCompareType.contains, CF.TextCompareType.doesNotContain];
   if (operator >= 6) return new Condition(CF.ConditionType.textCondition, { compareType: text[operator - 6], expected: value });
-  return new Condition(CF.ConditionType.cellValueCondition, { compareType: numeric[operator], expected: kind === 'Number' && value !== '' ? Number(value) : kind === 'Date' ? new Date(value) : value });
+  let expected: number | Date | string = value;
+  if (kind === 'Number' && value !== '') expected = Number(value);
+  else if (kind === 'Date') expected = new Date(value);
+  return new Condition(CF.ConditionType.cellValueCondition, { compareType: numeric[operator], expected });
 }

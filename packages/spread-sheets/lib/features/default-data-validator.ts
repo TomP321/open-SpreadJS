@@ -2,6 +2,7 @@ import { Criteria } from './validator-enums.ts';
 import { Range } from '../primitives.ts';
 import { GC } from '../generated/enums.ts';
 import { Condition } from './conditions.ts';
+import { asRecord } from '../object-access.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { writeValidatorJSON, writeValidatorConditionJSON } from './validator-json-write.ts';
 import { readValidatorJSON } from './validator-json-read.ts';
@@ -113,7 +114,7 @@ export class DefaultDataValidator {
   highlightStyle(style?: JsonRecord | string): JsonRecord | string | this {
     if (style === undefined) {
       try {
-        return JSON.parse(this.highlight) as JsonRecord;
+        return asRecord(JSON.parse(this.highlight));
       } catch {
         return this.highlight;
       }

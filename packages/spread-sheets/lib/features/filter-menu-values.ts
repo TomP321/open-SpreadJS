@@ -15,11 +15,13 @@ export function filterMenuValues(sheet: Worksheet, filter: RowFilterBase, range:
     if (blank) return blank;
     return typeof a[1] === 'number' && typeof b[1] === 'number' ? a[1] - b[1] : a[0].localeCompare(b[0]);
   });
-  const kind: 'Text' | 'Number' | 'Date' = sorted.some(([, v]) => v instanceof Date) ? 'Date' : sorted.some(([, v]) => typeof v === 'number') ? 'Number' : 'Text';
+  let kind: 'Text' | 'Number' | 'Date' = 'Text';
+  if (sorted.some(([, value]) => value instanceof Date)) kind = 'Date';
+  else if (sorted.some(([, value]) => typeof value === 'number')) kind = 'Number';
   const columnRange = new Range(range.row, range.col + column, range.rowCount, 1);
   const selected = new Set(sorted.filter(([, value]) => !filter.isFiltered(column) || filter.getFilterItems(column).some(condition => {
     if (!condition.ranges?.().length) condition._setFilterColumnRange?.(columnRange);
-    const json = condition.toJSON?.() as { conType?: number; expected?: unknown } | undefined;
+    const json = condition.toJSON?.();
     // The trial's list dialog treats an area condition with a comma-joined
     // string as an empty selection (only an array marks values as selected).
     if (json?.conType === CF.ConditionType.areaCondition && typeof json.expected === 'string') return false;
