@@ -1,6 +1,6 @@
-import { DESIGNER_MENU_ENTRIES, type DesignerMenuItemData } from './context-menu-registry/entries.ts';
-export { DESIGNER_MENU_ENTRIES } from './context-menu-registry/entries.ts';
-export type { DesignerMenuItemData } from './context-menu-registry/entries.ts';
+import { DESIGNER_MENU_ENTRIES, type DesignerMenuItemData } from './context-menu-registry-data.ts';
+
+export { DESIGNER_MENU_ENTRIES, type DesignerMenuItemData } from './context-menu-registry-data.ts';
 
 /** Default (registry) English text per item name — top level and sub menus, for the "was it customized?" test. */
 const registryTexts = new Map<string, string>();

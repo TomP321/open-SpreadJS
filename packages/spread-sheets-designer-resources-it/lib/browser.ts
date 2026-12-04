@@ -20,6 +20,7 @@ interface DesignerHost {
 }
 
 // `gc` is a declared global in @types/node, so the namespace object is held under another name.
+// GC is an optional script-tag global, not declared by the platform.
 const gcRoot = (globalThis as { GC?: DesignerHost }).GC;
 const sheets = gcRoot?.Spread?.Sheets;
 if (sheets) {

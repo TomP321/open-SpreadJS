@@ -75,6 +75,13 @@ describe('dock side panels reproduce the trial structure (TASK 147)', () => {
     expect(stack().firstElementChild?.className).toContain('gc-designer-dv-stack-tab-container');
     const icons = [...host.querySelectorAll('.gc-designer-dv-stack-icon')].map((e) => e.className.replace('gc-designer-dv-stack-icon ', ''));
     expect(icons).toEqual(['gc-designer-threaded-comment-button-icon', 'gc-designer-selection-pane-ribbon']);
+    const selection = host.querySelector<HTMLButtonElement>('button[aria-label="Selection"]')!;
+    const comments = host.querySelector<HTMLButtonElement>('button[aria-label="Threaded Comments"]')!;
+    expect(selection.getAttribute('aria-pressed')).toBe('true');
+    act(() => comments.click());
+    expect(designer._dockActive).toBe('threaded');
+    expect(host.querySelector('button[aria-label="Threaded Comments"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('button[aria-label="Selection"]')?.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('selection pane nests panel > div > resize-container > panel-dialog-container > [icon close, side panel] (panels.selPane.tree)', () => {
@@ -88,17 +95,52 @@ describe('dock side panels reproduce the trial structure (TASK 147)', () => {
     expect(dialog.className).toContain('gc-designer-panel-right-border');
     expect(pane.firstElementChild?.firstElementChild?.className).toContain('gc-designer-resize-container');
     const close = dialog.firstElementChild as HTMLElement;
-    expect(close.className).toContain('gc-designer-panel-dialog-close-button-container');
-    const image = close.querySelector<HTMLElement>('.gc-designer-panel-dialog-close-button-image')!;
-    expect(image.textContent).toBe(''); // icon only: no "×" text node (the trial's image div is empty)
-    expect(image.querySelector('svg')).toBeTruthy();
+    expect(close.matches('button[aria-label="Close"]')).toBe(true);
+    expect(close.textContent).toBe(''); // the close action remains icon-only
+    expect(close.querySelector('svg')).toBeTruthy();
     const side = dialog.children[1] as HTMLElement;
     expect(side.className).toContain('gc-designer-selection-side-panel');
     expect(side.className).toContain('gc-designer-component-container-vertical');
     expect(side.className).toContain('gc-designer-flex-default');
     expect(side.querySelector('.gc-designer-panel-title .gc-designer-text')?.textContent).toBe('Selection');
-    expect(side.querySelector('.gc-tab-selection-pane-show .gc-image-button .image-container.icon-left .button-text')?.textContent).toBe('Show All');
+    expect([...side.querySelectorAll('button')].find((button) => button.textContent === 'Show All')).toBeTruthy();
     expect(pane.getAttribute('data-open')).toBeNull();
+  });
+
+  it('Selection Pane buttons preserve object selection, visibility and rename', () => {
+    (designer._dockPanes as string[]).push('selection');
+    designer._dockActive = 'selection';
+    const sheet = workbook.getActiveSheet();
+    const object = new GC.Spread.Sheets.FloatingObjects.FloatingObject('Box', 0, 0, 20, 20);
+    sheet.floatingObjects.add(object);
+    render();
+    const byName = (name: string): HTMLButtonElement => {
+      const button = [...host.querySelectorAll('button')].find((candidate) => candidate.textContent === name || candidate.getAttribute('aria-label') === name);
+      if (!button) throw new Error(`Missing button: ${name}`);
+      return button;
+    };
+    act(() => byName('Box').click());
+    expect(object.isSelected()).toBe(true);
+    act(() => byName('Hide All').click());
+    expect(object.isVisible()).toBe(false);
+    act(() => byName('Show All').click());
+    expect(object.isVisible()).toBe(true);
+    act(() => byName('Hide').click());
+    expect(object.isVisible()).toBe(false);
+    expect(object.isSelected()).toBe(false);
+    act(() => byName('Show').click());
+    expect(object.isVisible()).toBe(true);
+
+    act(() => byName('Box').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="Box"]')!;
+    input.value = 'Cancelled';
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(object.name()).toBe('Box');
+    act(() => byName('Box').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+    const rename = host.querySelector<HTMLInputElement>('input[aria-label="Box"]')!;
+    rename.value = 'Renamed';
+    act(() => rename.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(object.name()).toBe('Renamed');
   });
 
   it('comments panel: trial frame, "N items" counter and the checkbox filter dropdown; empty list shows no "No comments" text (panels.comments.tree)', () => {
@@ -109,7 +151,7 @@ describe('dock side panels reproduce the trial structure (TASK 147)', () => {
     const side = pane.querySelector<HTMLElement>('.gc-designer-threaded-comment-side-panel')!;
     expect(side.querySelector(':scope > .gc-designer-panel-title .gc-designer-text')?.textContent).toBe('Threaded Comments');
     const header = side.querySelector<HTMLElement>('.gc-threaded-comment-panel-side-panel .gc-threaded-comment-panel-fixed-header')!;
-    expect(header.querySelector('.gc-tab-threaded-comment-panel-show')?.textContent).toContain('New');
+    expect(header.querySelector('button[aria-label="New"]')?.textContent).toContain('New');
     expect(header.querySelector('.gc-tab-threaded-comment-panel-item')?.textContent).toBe('0 items');
     expect(side.querySelector('.gc-designer-threaded-comment-empty')).toBeNull(); // the trial leaves the list empty
 
@@ -122,24 +164,22 @@ describe('dock side panels reproduce the trial structure (TASK 147)', () => {
     expect(items[0].textContent).toContain('B2');
 
     // funnel -> dropdown: Reset All section, "Filter By" separator, three checkbox options.
-    act(() => (header.querySelector<HTMLElement>('.gc-tab-threaded-comment-panel-filter')!).click());
-    const dd = header.querySelector<HTMLElement>('.gc-threaded-comment-panel-filter-dropdown')!;
-    expect(dd.querySelector('.gc-threaded-comment-panel-filter-reset-text')?.textContent).toBe('Reset All');
-    expect(dd.querySelector('.gc-threaded-comment-panel-filter-separator')?.textContent).toBe('Filter By');
-    const options = [...dd.querySelectorAll('.gc-threaded-comment-panel-filter-checkbox')];
+    act(() => header.querySelector<HTMLButtonElement>('button[aria-label="Filter By"]')!.click());
+    const resetOption = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Reset All')!;
+    expect(resetOption.textContent).toBe('Reset All');
+    const dd = resetOption.parentElement!;
+    expect(dd.textContent).toContain('Filter By');
+    const options = [...dd.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(options.length).toBe(3);
-    expect(dd.textContent).toContain('@mentions Me');
-    expect(dd.textContent).toContain('Active Only');
-    expect(dd.textContent).toContain('Resolved Only');
+    expect(options.map((option) => option.closest('label')?.textContent)).toEqual(['@mentions Me', 'Active Only', 'Resolved Only']);
 
     // checking "Active Only" filters; "Reset All" clears the FILTER and must keep the threads.
-    const activeOption = [...dd.querySelectorAll<HTMLElement>('.gc-threaded-comment-panel-filter-option')].find((o) => o.textContent?.includes('Active Only'))!;
+    const activeOption = options.find((option) => option.closest('label')?.textContent === 'Active Only')!;
     act(() => activeOption.click());
     expect(header.querySelector('.gc-tab-threaded-comment-panel-item')?.textContent).toBe('2 items');
-    expect(header.querySelector('.gc-threaded-comment-panel-filter-checkbox-checked')).toBeTruthy();
-    const resetOption = [...header.querySelectorAll<HTMLElement>('.gc-threaded-comment-panel-filter-option')].find((o) => o.textContent?.includes('Reset All'))!;
+    expect(activeOption.checked).toBe(true);
     act(() => resetOption.click());
     expect(sheet.threadedComments.all().length).toBe(2);
-    expect(header.querySelector('.gc-threaded-comment-panel-filter-checkbox-checked')).toBeNull();
+    expect(options.some((option) => option.checked)).toBe(false);
   });
 });

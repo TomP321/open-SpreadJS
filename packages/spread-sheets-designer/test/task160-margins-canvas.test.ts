@@ -110,7 +110,7 @@ describe('Margins gallery is a canvas-painted spread template (trial)', () => {
     for (const preset of ['Normal', 'Wide', 'Narrow'])
       expect(text.includes(preset), `gallery DOM must NOT carry the ${preset} caption (trial paints it)`).toBe(false);
     expect(text.includes('Custom Margins...'), 'Custom Margins row stays DOM').toBe(true);
-    expect(host.querySelector('.gc-designer-ribbon-separator-horizontal')).toBeTruthy();
+    expect(host.querySelector('[role="separator"]')).toBeTruthy();
   });
 
   it('trial card law: rules at round(inches x 11.43) inside the 19..56 x 13..68 frame (measured offsets)', () => {

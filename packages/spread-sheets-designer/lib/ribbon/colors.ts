@@ -27,11 +27,15 @@ export const tabThemeSwatches = [
 export function tabThemeBases(sheet: Worksheet): string[] {
   try {
     const theme = typeof sheet.currentTheme === 'function' ? sheet.currentTheme() : undefined;
-    const colors = theme && typeof theme.colors === 'function' ? theme.colors() : theme && typeof theme.colors === 'object' ? theme.colors : undefined;
+    let colors;
+    if (theme && typeof theme.colors === 'function') colors = theme.colors();
+    else if (theme && typeof theme.colors === 'object') colors = theme.colors;
     if (!colors) return tabThemeDefaults;
     const read = (value: unknown, fallback: string): string => {
-      if (typeof value === 'function') return read((value as () => unknown)(), fallback);
+      if (typeof value === 'function') return read(value(), fallback);
       if (typeof value === 'string') return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+      // The public theme can return an RGB-like object or a color wrapper; the
+      // shape is not guaranteed, so the optional members are checked before use.
       const color = value as { getColor?: () => unknown; r?: number; g?: number; b?: number } | undefined;
       if (color && typeof color.getColor === 'function') return read(color.getColor(), fallback);
       if (color && typeof color.r === 'number' && typeof color.g === 'number' && typeof color.b === 'number') return `#${[color.r, color.g, color.b].map((channel) => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, '0')).join('')}`;

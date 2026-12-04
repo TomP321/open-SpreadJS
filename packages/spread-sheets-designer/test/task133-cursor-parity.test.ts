@@ -10,20 +10,16 @@ import { resolve } from 'node:path';
 const css = readFileSync(resolve(process.cwd(), 'styles/gc.spread.sheets.designer.light.min.css'), 'utf8');
 
 describe('TASK 133 designer cursor parity', () => {
-  it('ribbon tabs, the File button and interactive controls use the hand cursor', () => {
+  it('remaining legacy ribbon interactive controls use the hand cursor', () => {
+    // Tabs, File and Collapse now use Ant Design; mounted role/name and actions are covered
+    // by ribbon-shell-antd.test.ts (B5.2).
     for (const selector of [
-      '.gc-designer-fileMenuButton',
-      '.gc-designer-ribbon-tab-nav-text',
       '.gc-designer-ribbon-button',
       '.gc-designer-ribbon-icon',
       '.gc-designer-ribbon-list',
-      '.gc-designer-ribbon-list-triangle',
       '.gc-designer-ribbon-check-box',
-      '.gc-designer-combo-container.gc-designer-ribbon-colorPicker',
       '.gc-designer-ribbon-group-indicator',
-      '.gc-designer-ribbon-tab-collapsed-button',
       '.gc-designer-fontsize-arrow',
-      '.sd-text-content',
     ]) {
       const rule = new RegExp(`(^|[\\s,}])${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^{]*\\{[^}]*cursor: pointer`, 'm');
       expect(css, selector).toMatch(rule);

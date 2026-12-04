@@ -26,7 +26,7 @@ export function installDesigner(gc?: GCRoot): GCRoot {
   if (!target?.Spread?.Sheets) throw new Error('GC.Spread.Sheets is required to install the Designer');
   // The trial's Designer embeds a core build whose serialiser is more eager; our shared core
   // switches to that behaviour while the Designer is installed (TASK 75, hidden core hook).
-  (target.Spread.Sheets as { _setDesignerSerialization?: (on: boolean) => void })._setDesignerSerialization?.(true);
+  sheetsNamespace(target)._setDesignerSerialization?.(true);
   const DesignerNamespace: Record<string, unknown> = {
     Designer,
     DefaultConfig,
@@ -40,6 +40,7 @@ export function installDesigner(gc?: GCRoot): GCRoot {
     MessageBoxResult,
     ThemeTokens,
     findControl,
+    // Keep JS property-key coercion (including the "undefined" key for an omitted name).
     getCommand: (name?: string) => getActive()?.getCommand(name) ?? DefaultConfig.commandMap?.[name as string] ?? (name ? undefined : DefaultConfig.commandMap),
     getResources,
     setResources: setGlobalResources,

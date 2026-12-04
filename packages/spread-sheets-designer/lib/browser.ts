@@ -9,6 +9,7 @@ import { englishResources } from './resources.ts';
  * `<script>` tags, and otherwise the core bundled into this file - which is then published as
  * `window.GC`, so the bundle works standalone the way the official browser bundle does.
  */
+// The script-tag entry reads and writes the optional GC global, not declared by the platform.
 const root = globalThis as { GC?: GCRoot };
 
 if (!root.GC?.Spread?.Sheets) {

@@ -5,6 +5,7 @@ import { sheetsNamespace, type GCRoot } from './core-internals.ts';
 import { englishResources } from './resources.ts';
 
 installDesigner(GC);
+// The optional script-tag namespace is not part of the platform globalThis type.
 const globalGC = (globalThis as { GC?: GCRoot }).GC;
 if (globalGC && globalGC !== GC) installDesigner(globalGC);
 const sheets = sheetsNamespace(GC);
@@ -62,3 +63,9 @@ export { closeDialog } from './designer.ts';
 export { showMessageBox } from './designer.ts';
 export { getResources } from './resolve.ts';
 export { setResources } from './resolve.ts';
+export { DesignerContext } from './store.ts';
+export { DesignerProvider } from './DesignerProvider.tsx';
+export type { DesignerProviderProps } from './DesignerProvider.tsx';
+export { useDesignerControls } from './useDesignerControls.ts';
+export type { DesignerControls } from './useDesignerControls.ts';
+export { useDesignerVersion } from './store.ts';

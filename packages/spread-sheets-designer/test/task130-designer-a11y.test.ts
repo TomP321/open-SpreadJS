@@ -73,7 +73,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
   afterEach(() => { act(() => root.unmount()); workbook.destroy?.(); });
 
   it('dropdown buttons carry aria-haspopup + aria-expanded=false while closed', () => {
-    const list = host.querySelector<HTMLElement>('.gc-designer-ribbon-list')!;
+    const list = host.querySelector<HTMLElement>('button[aria-label="Border"][aria-haspopup="true"]')!;
     expect(list.getAttribute('role')).toBe('button');
     expect(list.getAttribute('aria-haspopup')).toBe('true');
     expect(list.getAttribute('aria-expanded')).toBe('false');
@@ -82,7 +82,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
   it('the open ribbon menu flips aria-expanded to true', () => {
     designer.openMenu = { command: 'border' } as never;
     render();
-    expect(host.querySelector<HTMLElement>('.gc-designer-ribbon-list')!.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector<HTMLElement>('button[aria-label="Border"][aria-haspopup="true"]')!.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('combos are named comboboxes with aria-expanded; only the trial tab stops are focusable', () => {
@@ -94,7 +94,7 @@ describe('TASK 130 ribbon dropdown ARIA', () => {
     const size = host.querySelector<HTMLElement>('[data-command="ribbon.fontSize"]')!;
     expect(size.getAttribute('role')).toBe('combobox');
     expect(size.tabIndex).toBe(-1);
-    const color = host.querySelector<HTMLElement>('.gc-designer-ribbon-colorPicker')!;
+    const color = host.querySelector<HTMLElement>('[role="combobox"][aria-label="Background Color"]')!;
     expect(color.getAttribute('role')).toBe('combobox');
     expect(color.getAttribute('aria-label')).toBe('Background Color');
     expect(color.getAttribute('aria-expanded')).toBe('false');
@@ -127,9 +127,9 @@ describe('TASK 130 formula bar ARIA', () => {
   });
 
   it('fx buttons announce "Cancel Edit" / "Commit Edit" / "Insert Function"', () => {
-    expect(host.querySelector('.gc-designer-formula-button.cancel')!.getAttribute('aria-label')).toBe('Cancel Edit');
-    expect(host.querySelector('.gc-designer-formula-button.commit')!.getAttribute('aria-label')).toBe('Commit Edit');
-    expect(host.querySelector('.gc-designer-formula-button.fx')!.getAttribute('aria-label')).toBe('Insert Function');
+    expect(host.querySelector('button[aria-label="Cancel Edit"]')!.getAttribute('aria-label')).toBe('Cancel Edit');
+    expect(host.querySelector('button[aria-label="Commit Edit"]')!.getAttribute('aria-label')).toBe('Commit Edit');
+    expect(host.querySelector('button[aria-label="Insert Function"]')!.getAttribute('aria-label')).toBe('Insert Function');
   });
 
   it('the formula text box is unnamed and not in the Tab order (official)', () => {

@@ -22,7 +22,7 @@ export function syncPageLayoutDefaults(d: Designer, sheet: Worksheet): void {
 }
 /** Opens the Themes / Colors / Fonts gallery anchored at its ribbon button. */
 export function openThemeMenu(d: Designer, command: string): void {
-  const control = d.host.querySelector(`[data-command="ribbon.${command}"]`) as HTMLElement | null;
+  const control = d.host.querySelector<HTMLElement>(`[data-command="ribbon.${command}"]`);
   const rect = control?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
   d._menuOwner = control;
   // Trial toggle (TASK 60 item 1): a press on the control that owns the open gallery dismisses it.
@@ -44,12 +44,14 @@ export function applyWorkbookTheme(d: Designer, name: string): void {
 /** Colors gallery: replaces the colour scheme of every sheet's theme. */
 export function applyThemeColors(d: Designer, name: string): void {
   const schemes = recordView(d.gc.Spread.Sheets.ThemeColors);
+  // The built-in theme registry is indexed by display name; each entry has clone().
   const scheme = schemes[name] as { clone(): unknown } | undefined;
   if (scheme) patchThemeSheets(d, 'colors', scheme);
 }
 /** Fonts gallery: replaces the font scheme of every sheet's theme. */
 export function applyThemeFonts(d: Designer, name: string): void {
   const fonts = recordView(d.gc.Spread.Sheets.ThemeFonts);
+  // The built-in font registry is indexed by display name; each entry has clone().
   const font = fonts[name] as { clone(): unknown } | undefined;
   if (font) patchThemeSheets(d, 'font', font);
 }
@@ -77,6 +79,7 @@ export function showPageSetup(d: Designer, initialTab: 'page' | 'margins' | 'hea
     // Trial (TASK 75 sweep): the seeding of the header-visibility/first-page defaults
     // happens when the dialog commits, not while it is open.
     syncPageLayoutDefaults(d, sheet);
+    // The pageSetupDialog binding supplies a PageSetupDraft through DialogData (unknown).
     applyPageSetupDraft(sheet, (data.draft as PageSetupDraft) ?? draft);
     d.invalidate();
   });

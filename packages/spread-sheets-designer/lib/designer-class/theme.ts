@@ -1,0 +1,37 @@
+import type { Designer } from "../designer.ts";
+import React from "react";
+import { ConfigProvider, type ThemeConfig } from "antd";
+import { defaultTheme } from "../theme-default.ts";
+import { themeToCss } from "../resolve.ts";
+import { DesignerApp } from "../app.tsx";
+import { designerPrivateState } from "./private-state.ts";
+
+export function designerRenderApp(designer: Designer, theme?: ThemeConfig): void {
+  const state = designerPrivateState(designer);
+  // Keep Ant Design's theme context mounted even when no override is set.
+  // Changing between an absent and a present theme can remount its children.
+  state.root.render(
+    React.createElement(ConfigProvider, { theme: theme ?? {} },
+      React.createElement(DesignerApp, { designer: designer }),
+    ),
+  );
+}
+
+export function designerApplyThemeToHost(designer: Designer): void {
+  const state = designerPrivateState(designer);
+  // Only customise tokens that actually differ from the built-in theme: the stylesheet's
+  // `:root` / `[data-theme="dark"]` blocks then keep governing everything the app did not
+  // override, so importing the dark stylesheet (and flipping the theme attribute) darkens
+  // the designer without a JS theme call (TASK 86).
+  const css = themeToCss(state.theme);
+  const defaults = themeToCss(defaultTheme);
+  for (const [key, value] of Object.entries(css)) {
+    if (defaults[key] === value) designer.host.style.removeProperty(key);
+    else designer.host.style.setProperty(key, value);
+  }
+  designer.host.dataset.theme =
+    state.theme.colorBackground === "#1f1f1f" ||
+    state.theme.colorBackground === "#252526"
+      ? "dark"
+      : "light";
+}
