@@ -148,9 +148,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 8, dopo dalle suite della variante finale; nessun retry di test necessario, nessun server avviato.
   - Prossima sessione: proseguire STD-07 nei moduli della radice (ad esempio temi e primitive di stile); 59 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
 
+- [x] 10 – temi workbook, primitive e stili del foglio (`themes.ts`, `primitives.ts`, `sheet-styles.ts`; 2.095 righe iniziali). Separare dati e registri dei temi, classi e serializzazione, primitive geometriche, parsing/composizione font e cache, cascade degli stili, validazione e metadati del foglio. Mantenere punti di ingresso, firme, identità e stato condiviso; nessun cambio a test, configurazioni o barrel pubblico. Baseline tranche 9: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli originari mantenuti come punti di ingresso e 50 nuovi moduli interni (53 file sorgente, 2.339 righe finali, massimo 100 righe). Separati tipi, conversione e riferimenti colore, dati e registri dei temi, metodi delle classi e serializzazione, primitive geometriche, font (token, parser, cache, composizione e canvas), risoluzione della cascata degli stili (stili nominati, colore da formato, temi), accessori di stile/cella, validazione e metadati. I metodi estratti delle tre classi dei temi sono installati una tantum sul prototipo con descrittori e ordine originali; nessuna nuova allocazione per istanza. Il resolver ricorsivo della cascata non crea più una closure per chiamata. Nessun nuovo export nel barrel pubblico, nessuna modifica a test, soglie, configurazioni o file core2; nessuna nuova eccezione o voce changelog.
+  - Evidenza meccanica: confronto AST con HEAD, 110 dichiarazioni top-level invariate salvo export interni, 115 membri delle nove classi identici o con corpo identico nei metodi estratti; unica dichiarazione top-level modificata, `getActualStyle`, separata nei blocchi di risoluzione della cascata, colore da formato, slot colore e font di tema. Confronto esbuild in memoria con HEAD: stessi nomi degli export runtime dei tre moduli, ordine/nomi/arità/costruttibilità/descrittori degli export e prototipi delle classi, chiavi delle istanze, gallerie dei temi e relative serializzazioni/clone, 80 riferimenti colore e 13 casi font (parsing, composizione, cache e clone) coincidenti.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 9, dopo dalle suite della variante finale. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: continuare STD-07 sui moduli della radice (ad esempio strutture, range e transazioni); 56 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 38 divisi, 59 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 41 divisi, 56 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -318,7 +333,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `pivot/source.ts` | 109 | da fare |
 | `pivot/theme.ts` | 427 | da fare |
 | `pivot/types.ts` | 196 | da fare |
-| `primitives.ts` | 710 | da fare |
+| `primitives.ts` | 29 | diviso |
 | `print-doc.ts` | 892 | da fare |
 | `print.ts` | 1079 | da fare |
 | `range.ts` | 563 | da fare |
@@ -340,12 +355,12 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `sheet-shared-formulas.ts` | 101 | da fare |
 | `sheet-shifts.ts` | 868 | da fare |
 | `sheet-state.ts` | 404 | da fare |
-| `sheet-styles.ts` | 679 | da fare |
+| `sheet-styles.ts` | 20 | diviso |
 | `structures.ts` | 654 | da fare |
 | `tablesheet/index.ts` | 834 | da fare |
 | `tablesheet/panel.ts` | 684 | da fare |
 | `tablesheet/rendering.ts` | 269 | da fare |
-| `themes.ts` | 706 | da fare |
+| `themes.ts` | 23 | diviso |
 | `threaded-comments.ts` | 658 | da fare |
 | `touch.ts` | 402 | da fare |
 | `transactions.ts` | 158 | da fare |
@@ -354,4 +369,4 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 
 ## Richieste al supervisore
 
-Nessuna.
+Nessuna richiesta pendente. Ripartizione core/core2 (risposta 2026-12-04 01:05): risolta nella tranche 5, rispettata nelle tranche successive.
