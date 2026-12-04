@@ -14,6 +14,13 @@ interface Accessor {
   (): unknown;
   (value: unknown): CellRange;
 }
+/**
+ * Live view of a rectangular part of a Worksheet, with fluent value and formatting accessors.
+ * Numeric coordinates are zero-based; -1 addresses an entire axis. Accessor getters
+ * read one cell, setters apply to the range and usually return this range.
+ * @example
+ * sheet.getRange(0, 0, 2, 1).value(5).backColor('yellow');
+ */
 export class CellRange {
   declare allowEditInCell: Accessor;
   declare backColor: Accessor;
@@ -97,6 +104,7 @@ export class CellRange {
       this.sheet.resumePaint();
     }
   }
+  /** Read the first cell value or write the same value across the range. */
   value(): unknown;
   value(value: unknown): this;
   value(value?: unknown): unknown {
@@ -105,6 +113,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setValue(r, c, value, this.sheetArea));
     return this;
   }
+  /** Read first-cell display text or parse the supplied text across the range. */
   text(): string;
   text(value: string): this;
   text(value?: string): string | this {
@@ -113,6 +122,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setText(r, c, value, this.sheetArea));
     return this;
   }
+  /** Read the first formula or write a formula across the range, shifting relative references when requested. */
   formula(): string | null;
   formula(value: string, autoAdjustReference?: boolean): this;
   formula(value?: string, autoAdjustReference = false): string | null | this {
@@ -175,6 +185,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setDataValidator(r, c, value, this.sheetArea));
     return this;
   }
+  /** Read or set column widths in pixels. */
   width(): number | undefined;
   width(value: number): this;
   width(value?: number): number | undefined | this {
@@ -183,6 +194,7 @@ export class CellRange {
     setRangeWidth.call(this, range, value);
     return this;
   }
+  /** Read or set row heights in pixels. */
   height(): number | undefined;
   height(value: number): this;
   height(value?: number): number | undefined | this {
@@ -235,9 +247,11 @@ export class CellRange {
   ): void {
     setRangeBorder.call(this, this.extent(), border, options);
   }
+  /** Apply the radius to cells; the options parameter is currently ignored. */
   setBorderRadius(value: string | undefined, _options: object = {}): void {
     this._each((r, c) => this.sheet._setStyleProperty(r, c, 'borderRadius', value, this.sheetArea));
   }
+  /** Clear the selected StorageType mask; omitting the mask is a no-op. */
   clear(type: number): void {
     // Trial probe: without a storage mask `CellRange.clear()` clears nothing
     // (`StorageType` has no `all` member in the trial either).

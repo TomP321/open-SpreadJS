@@ -1,5 +1,6 @@
 import { instanceProperties } from './not-implemented.ts';
 
+/** Pair of x/y coordinates, used for grid and rendering geometry. */
 export class Point {
   constructor(
     public x = 0,

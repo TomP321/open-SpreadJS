@@ -18,6 +18,7 @@ import { PivotNamespace } from './namespace-pivot.ts';
 import { createSheetsNamespace } from './namespace-sheets.ts';
 import { installNamespaceHooks } from './namespace-hidden-hooks.ts';
 
+/** Spreadsheet model, commands, formatting, calculation and report APIs. Use Spread.Sheets to create or edit a workbook. */
 export const Spread = {
   ...Enums.Spread,
   Pivot: PivotNamespace,
@@ -29,6 +30,7 @@ export const Spread = {
   Commands: { ...Enums.Spread.Commands, CommandManager, UndoManager },
   Sheets: createSheetsNamespace(),
 };
+/** Shared pivot API and enumeration namespace, also available through Spread.Pivot. */
 export const Pivot = PivotNamespace;
 /** Shared spreadsheet namespace containing the public Spread, Data and Pivot APIs. */
 export const GC = { ...Enums, Spread, Pivot: PivotNamespace, Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView } };
@@ -41,6 +43,7 @@ installFallbacks(GC);
 // exposes undefined until that add-on patches the shared Workbook constructor.
 for (const method of ['import', 'export', 'open', 'save'])
   Object.defineProperty(Workbook.prototype, method, { value: undefined, writable: true, configurable: true });
+/** Data managers, tables, views and their supporting enumeration values. Shared with GC.Data. */
 export const Data = GC.Data;
 export { designerSerializationMode } from './serialization-mode.ts';
 export { userColor, blocksToText } from './threaded-comments.ts';

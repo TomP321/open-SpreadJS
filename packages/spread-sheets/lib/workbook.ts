@@ -68,6 +68,15 @@ import { isTabSheet } from './workbook/tab-kind.ts';
  */
 export type SheetTab = TableSheet | ReportSheet;
 
+/**
+ * Owns the sheets, calculation service, command history and optional canvas host.
+ * Create one per spreadsheet document; omit the host for model-only use and
+ * destroy the instance when it is no longer needed.
+ * @example
+ * const workbook = new GC.Spread.Sheets.Workbook();
+ * workbook.getActiveSheet().setValue(0, 0, 42);
+ * workbook.destroy();
+ */
 export class Workbook {
   readonly namedCellTemplates = new NamedCellTemplatesManager();
   contextMenu = new ContextMenu();
@@ -148,6 +157,7 @@ export class Workbook {
   private calc?: CalcEngine;
   /** Workbooks the formulas of this workbook read (`=[Book1.xlsx]Sheet1!A1`). */
   private externalRefs = new ExternalReferenceStore();
+  /** A DOM element or its ID, or no host for headless use. Defaults to one worksheet. */
   constructor(host?: HTMLElement | string, options: WorkbookOptions = {}) {
     const sheetCount = options.sheetCount ?? 1;
     count(sheetCount);
@@ -196,6 +206,7 @@ export class Workbook {
   _renderer(): WorkbookRenderer | undefined { return this.renderer; }
   _formulaFunctionNames(sheet: Worksheet): string[] { return this.calc?.formulaFunctionNames(sheet) ?? []; }
   _calcEngine(): CalcEngine | undefined { return this.calc; }
+  /** Request calculation explicitly, including when automatic calculation is disabled. */
   calculate(type = 0, address?: string): void { this.calc?.calculate(type, address); }
   addCustomFunction(fn: import('./calc/functions-api.ts').CalcFunction): void {
     assertCustomFunction(fn);
@@ -306,6 +317,7 @@ export class Workbook {
     const active = this.sheets[this.active];
     for (const sheet of this.sheets) sheet.settings.isSelected = sheet === active;
   }
+  /** Host element; undefined at runtime for a workbook created without a host. */
   getHost(): HTMLElement {
     return this.host!;
   }
@@ -405,6 +417,7 @@ export class Workbook {
   removeSheetTab(indexOrName: number | string): void {
     removeWorkbookSheetTab.call(this, indexOrName);
   }
+  /** Zero-based worksheet index; missing entries yield undefined, or null after destruction. */
   getSheet(index: number): Worksheet {
     // TASK 127 (`.probe/t127` post-destroy matrix): after destroy() the reference returns null
     // from its sheet getters instead of throwing, so app cleanup paths that still hold the
@@ -437,6 +450,7 @@ export class Workbook {
   ): void {
     saveWorkbookPdf(this, successCallback, errorCallback, options, sheetIndex);
   }
+  /** Look up an exact, case-sensitive worksheet name; missing names yield undefined. */
   getSheetFromName(name: string): Worksheet {
     // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
     // the lookup is CASE-SENSITIVE (`getSheetFromName('DATA')` for a `Data` sheet returns
@@ -444,6 +458,7 @@ export class Workbook {
     if (typeof name !== 'string') return undefined as unknown as Worksheet;
     return this.sheets.find((s) => s.name() === name) as Worksheet;
   }
+  /** Zero-based worksheet index for an exact-case name; null at runtime if not found. */
   getSheetIndex(name: string): number {
     // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
     // only an exact-case sheet-name string resolves; every other argument — a missing
@@ -465,9 +480,11 @@ export class Workbook {
   private _rebaseSheetNameCounter(): void {
     this.nameCounter = Math.max(1, this.sheets.length);
   }
+  /** Insert a worksheet at a zero-based index, generating a sheet when none is supplied. */
   addSheet(index?: number, sheet?: Worksheet): void {
     insertWorksheet.call(this, index, sheet);
   }
+  /** Remove a worksheet at its zero-based collection index. */
   removeSheet(index: number): void {
     removeWorksheet.call(this, index);
   }
@@ -493,12 +510,14 @@ export class Workbook {
   getActiveSheetIndex(): number {
     return this.active;
   }
+  /** Activate by exact sheet name; use setActiveSheetIndex for numeric positions. */
   setActiveSheet(sheet: string): void {
     // TASK 158 trial parity: the trial activates by sheet NAME only — a Worksheet
     // object or an index is silently ignored (`.probe/t158/probe-sas.js`).
     const index = typeof sheet === 'string' ? this.getSheetIndex(sheet) : -1;
     if (index >= 0) this.setActiveSheetIndex(index);
   }
+  /** Activate a zero-based worksheet index, with the public active-sheet change events. */
   setActiveSheetIndex(index: number): void {
     this._setActiveSheetIndex(index, false);
   }
@@ -511,6 +530,7 @@ export class Workbook {
   _setActiveSheetIndex(index: number, silent: boolean): void {
     activateWorksheet.call(this, index, silent);
   }
+  /** Read or set the active zero-based worksheet index; the setter returns this workbook. */
   activeSheetIndex(): number;
   activeSheetIndex(value: number): this;
   activeSheetIndex(value?: number): number | this {
@@ -518,6 +538,7 @@ export class Workbook {
     this.setActiveSheetIndex(value);
     return this;
   }
+  /** Read or set the first worksheet index shown in the tab strip; invalid values reset to zero. */
   startSheetIndex(): number;
   startSheetIndex(value: number): this;
   startSheetIndex(value?: number): number | this {
@@ -590,6 +611,7 @@ export class Workbook {
    * (TASK 46 item 5). The trial core (v19.2.5) has no offline AI service: the trial
    * runtime does not expose `injectAI` at all; we store the configuration and issue no
    * request, mirroring what the trial can do offline (see docs/STATUS.md).
+   * @remarks Partial: registration only; no AI requests are implemented.
    */
   injectAI(callbackOrEnv: AIRequestCallbackLike | AIEnvironmentLike): void {
     if (typeof callbackOrEnv === 'function' || (callbackOrEnv !== null && typeof callbackOrEnv === 'object' && callbackOrEnv !== undefined)) {
@@ -640,15 +662,19 @@ export class Workbook {
   _isEventSuspended(): boolean {
     return this.events.depth > 0;
   }
+  /** Suppress workbook event delivery until the matching resumeEvent calls. */
   suspendEvent(): void {
     this.events.depth++;
   }
+  /** Release one event suspension; suppressed events are not replayed. */
   resumeEvent(): void {
     this.events.depth = Math.max(0, this.events.depth - 1);
   }
+  /** Defer workbook and sheet repaint; nesting is supported. */
   suspendPaint(): void {
     this.batch.paint++;
   }
+  /** Release one paint suspension, flushing pending paint when the last suspension ends. */
   resumePaint(): void {
     this.batch.paint = Math.max(0, this.batch.paint - 1);
     if (!this.batch.paint) {
@@ -667,9 +693,11 @@ export class Workbook {
   private applyCalculationMode(): void {
     this.calc?.setManual(this.options.calculationMode === 1);
   }
+  /** Defer recalculation; the ignoreDirty parameter is not implemented. */
   suspendCalcService(_ignoreDirty = false): void {
     this.batch.calc++;
   }
+  /** Release one calculation suspension; the final resume flushes work or recalculates all sheets. */
   resumeCalcService(recalcAll = false): void {
     this.batch.calc = Math.max(0, this.batch.calc - 1);
     if (!this.batch.calc) for (const sheet of this.sheets) sheet._resumeWorkbookCalc(recalcAll);
@@ -680,9 +708,11 @@ export class Workbook {
   _isUndoing(): boolean {
     return !this.history.recording;
   }
+  /** Shared command dispatcher for this workbook; use commands for operations requiring command history. */
   commandManager(): CommandManager {
     return this.manager;
   }
+  /** Access the workbook command history, not a history of every direct model write. */
   undoManager(): UndoManager {
     return this.history;
   }
@@ -723,6 +753,11 @@ export class Workbook {
   focus(focusIn = true): void {
     if (focusIn) (this.renderer?.root ?? this.host)?.focus();    else this.host?.blur();
   }
+  /**
+   * Serialize the workbook and flush pending calculated values.
+   * @remarks Not implemented: saveAsView, rowHeadersAsFrozenColumns, columnHeadersAsFrozenRows,
+   * includeAutoMergedCells, saveR1C1Formula and saveExternalSourcePivotCache options.
+   */
   toJSON(options: SerializationOptions = {}): JsonRecord {
     const result = workbookJSONBase.call(this, options);
     const doneTables = serializePlainSheets.call(this, result, options);
@@ -731,6 +766,10 @@ export class Workbook {
     serializeWorkbookFeatures.call(this, result, options);
     return finalizeWorkbookJSON.call(this, result, doneTables);
   }
+  /**
+   * Replace workbook content with the supplied serialized document, rebuilding calculation state.
+   * @remarks Not implemented: frozenColumnsAsRowHeaders, frozenRowsAsColumnHeaders and incrementalLoading.
+   */
   async fromJSON(data: object, options: JsonRecord = {}): Promise<void> {
     this.assertAlive();
     for (const key of ['frozenColumnsAsRowHeaders', 'frozenRowsAsColumnHeaders', 'incrementalLoading'])
@@ -821,6 +860,7 @@ export class Workbook {
   private _restorePivotTables(json: Record<string, unknown>): void {
     restorePivotTables.call(this, json);
   }
+  /** Dispose of the host integration and model; repeated calls are safe. Do not reuse a destroyed workbook. */
   destroy(): void {
     destroyWorkbook.call(this);
   }

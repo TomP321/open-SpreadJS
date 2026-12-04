@@ -4,6 +4,15 @@ import { styleProperties } from './style-properties.ts';
 import { styleArguments, styleJSONOrder } from './style-slot-order.ts';
 import { getFont, setFont } from './style-font-state.ts';
 
+/**
+ * Cell formatting record. Unassigned properties remain undefined so the worksheet
+ * can resolve defaults and other style layers. Assign a Style instance to a cell
+ * or register it as a named style.
+ * @example
+ * const style = new GC.Spread.Sheets.Style();
+ * style.backColor = 'yellow';
+ * sheet.setStyle(0, 0, style);
+ */
 export class Style {
   [key: string]: unknown;
   get font(): unknown {

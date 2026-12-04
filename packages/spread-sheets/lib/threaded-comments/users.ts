@@ -10,6 +10,11 @@ export function resolveCachedUser(userId: string): { id: string; name: string; c
 /** Avatar background colors assigned to users in first-seen order. */
 const USER_COLORS = ['#26a69a', '#5c8ae6', '#ffb54d', '#e06c75', '#7cc47f', '#b48ead', '#56b6c2', '#d19a66'];
 const userColorIndex = new Map<string, number>();
+/**
+ * Assign an avatar background from the cyclic palette in first-seen order.
+ * @param userId Identifier of the user; repeated calls keep the same color in this module instance.
+ * @returns A CSS hex color, not a persistent user preference.
+ */
 export function userColor(userId: string): string {
   let index = userColorIndex.get(userId);
   if (index === undefined) userColorIndex.set(userId, (index = userColorIndex.size % USER_COLORS.length));

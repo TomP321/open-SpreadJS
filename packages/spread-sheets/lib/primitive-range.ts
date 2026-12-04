@@ -1,5 +1,9 @@
 import { instanceProperties } from './not-implemented.ts';
 
+/**
+ * Value object describing a rectangle of cells using zero-based row/column and counts.
+ * A coordinate of -1 represents a whole axis. Unlike CellRange, it does not edit a sheet.
+ */
 export class Range {
   constructor(
     public row = 0,
@@ -22,6 +26,7 @@ export class Range {
       ['row', 'col', 'rowCount', 'colCount'].every((k) => this[k as keyof Range] === range[k as keyof Range])
     );
   }
+  /** Return the overlap, expanding whole axes using the supplied dimensions, or null for no overlap. */
   getIntersect(range: Range, maxRowCount: number, maxColumnCount: number): Range | null {
     const a = this.normalized(maxRowCount, maxColumnCount),
       b = range.normalized(maxRowCount, maxColumnCount);
@@ -38,6 +43,7 @@ export class Range {
       Number.MAX_SAFE_INTEGER,
     );
   }
+  /** Return a shifted region, with x in columns and y in rows; whole axes stay unchanged. */
   offset(x: number, y: number): Range {
     return new Range(
       this.row === -1 ? -1 : this.row + y,
@@ -46,6 +52,7 @@ export class Range {
       this.colCount,
     );
   }
+  /** Return the bounding rectangle, preserving whole-axis markers. */
   union(range: Range): Range {
     const r = Math.min(this.row, range.row),
       c = Math.min(this.col, range.col);

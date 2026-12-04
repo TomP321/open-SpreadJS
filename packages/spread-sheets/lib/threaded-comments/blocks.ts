@@ -1,7 +1,11 @@
 import { ContentType, type IContentBlock, type ILinkBlock } from './types.ts';
 import { resolveCachedUser } from './users.ts';
 
-/** Convert a list of content blocks into the plain text shown by the UI. */
+/**
+ * Flatten reply content into display text, preserving block order.
+ * @param blocks Text, mention and link blocks from a threaded comment reply.
+ * @returns Concatenated text; mentions use the cached name or user ID, links use their label or URL.
+ */
 export function blocksToText(blocks: IContentBlock[]): string {
   return (blocks ?? [])
     .map((block) => {

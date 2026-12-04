@@ -6,6 +6,7 @@ function qualifyNameRefs(text: string, owner: string): string {
   return qualifyFormulaRefs(text, owner);
 }
 
+/** A sheet- or workbook-scoped custom formula name, with its expression, base cell and metadata. */
 export class NameInfo {
   _onRename?: (previous: string, next: string) => void;
   _onChange?: () => void;
@@ -59,6 +60,7 @@ export class NameInfo {
     if (value !== undefined) this.readOnly = value;
     return this.readOnly;
   }
+  /** Change supplied fields in place; base coordinates are zero-based and omitted fields remain unchanged. */
   set(name?: string, formula?: string, baseRow?: number, baseCol?: number, comment?: string): void {
     if (name !== undefined) {
       this._onRename?.(this.n, name);

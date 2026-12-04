@@ -87,6 +87,15 @@ const VIEW = SheetArea.viewport;
 
 export type { WorkbookHost } from './worksheet/workbook-host.ts';
 
+/**
+ * Sparse worksheet model containing cell contents, dimensions, styles and sheet-scoped managers.
+ * Cell indices are zero-based and address the viewport unless a sheet area is supplied.
+ * Attach the sheet to a Workbook for calculation and the hosted grid.
+ * @example
+ * const sheet = new GC.Spread.Sheets.Worksheet('Sales');
+ * sheet.setValue(0, 0, 125);
+ * sheet.getCell(0, 0).formatter('0.00');
+ */
 export class Worksheet {
   readonly floatingObjects = new FloatingObjectCollection(this);
   readonly pictures = new FloatingObjectCollection(this, '1');
@@ -293,19 +302,24 @@ export class Worksheet {
   private a1Cell(row: unknown, col: unknown, value: unknown): [number, number, unknown] {
     return a1Cell(this, row, col, value);
   }
+  /** Read the value at a zero-based cell, including calculated results; empty cells generally yield null. */
   getValue(row: number, col: number, area = VIEW, valueType = ValueType.normal): unknown {
     return _getValue(this, row, col, area, valueType);
   }
+  /** Write a raw value, not formula text. Out-of-grid coordinates are ignored; ignoreRecalc skips the calculation notification. */
   setValue(row: number, col: number, value: unknown, area = VIEW, ignoreRecalc = false): void {
     if (this._collabRecord) this.parent?.collaboration?._recordValue(this.name(), row, col, value);
     _setValue(this, row, col, value, area, ignoreRecalc);
   }
+  /** Read the formatted display text rather than the underlying value. */
   getText(row: number, col: number, area = VIEW): string {
     return getText(this, row, col, area);
   }
+  /** Set cell content by parsing the supplied display text. */
   setText(row: number, col: number, value: string, area = VIEW): void {
     setText(this, row, col, value, area);
   }
+  /** Read formula text using the active formula language; null when the cell has no formula. */
   getFormula(row: number, col: number, area = VIEW): string | null {
     const canonicalFormula = _getFormula(this, row, col, area);
     if (canonicalFormula === null) return canonicalFormula;
@@ -319,6 +333,7 @@ export class Worksheet {
   _getFormula(row: number, col: number, area = VIEW): string | null {
     return _getFormula(this, row, col, area);
   }
+  /** Store formula text and schedule calculation; pass null to remove the formula. */
   setFormula(row: number, col: number, value: string | null, area = VIEW): void {
     if (this._collabRecord) this.parent?.collaboration?._recordValue(this.name(), row, col, value);
     setFormula(this, row, col, value, area);
@@ -391,6 +406,7 @@ export class Worksheet {
     // an explicit `true` (TASK 132 probes `t132-x1` vs `t132-y1`).
     setDataSource(this, data, reset);
   }
+  /** Bind a zero-based column index to a field of the data source. */
   bindColumn(index: number, column: string | import('./sheet-cells.ts').SheetColumnBinding): void {
     this.boundColumns.set(index, typeof column === 'string' ? { name: column } : column); this.loadBinding();
   }
@@ -400,23 +416,29 @@ export class Worksheet {
   loadBinding(): void {
     loadBinding(this);
   }
+  /** Read a rectangular, row-major array; getFormula selects formula text instead of values. */
   getArray(row: number, col: number, rowCount: number, colCount: number, getFormula = false): unknown[][] {
     return getArray(this, row, col, rowCount, colCount, getFormula);
   }
+  /** Write a row-major array starting at the indicated zero-based cell; optionally interpret entries as formulas. */
   setArray(row: number, col: number, array: unknown[], setFormula = false): void {
     setArray(this, row, col, array, setFormula);
   }
+  /** Return a live single-cell range for fluent value and style access. */
   getCell(row: number, col: number, area = VIEW): CellRange {
     return getCell(this, row, col, area);
   }
+  /** Return a live rectangular range by zero-based coordinates or an A1 address; -1 denotes a whole axis. */
   getRange(row: number, col: number, rowCount?: number, colCount?: number, area?: number): CellRange;
   getRange(address: string, area?: number): CellRange;
   getRange(row: number | string, col = 0, rowCount = 1, colCount = 1, area = VIEW): CellRange {
     return getRange(this, row, col, rowCount, colCount, area);
   }
+  /** Read the stored cell style, which may be null; use getActualStyle for resolved formatting. */
   getStyle(row: number, col: number, area = VIEW): Style | null {
     return getStyle(this, row, col, area);
   }
+  /** Assign a Style instance or clear the stored style with null; plain object literals are ignored. */
   setStyle(row: number, col: number, style: Style | null, area = VIEW): void {
     setWorksheetStyle(this, row, col, style, area);
   }
@@ -435,6 +457,7 @@ export class Worksheet {
   setDefaultStyle(style: Style, area = VIEW): void {
     setDefaultStyle(this, style, area);
   }
+  /** Resolve cell formatting through the style cascade instead of reading only its stored style; sheetStyleOnly is currently ignored. */
   getActualStyle(row: number, col: number, area = VIEW, _sheetStyleOnly = false): Style {
     return getActualStyle(this, row, col, area, _sheetStyleOnly);
   }
@@ -599,22 +622,26 @@ export class Worksheet {
     // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return _columnCount(this, value, area) as number | this;
   }
+  /** Resize the row axis; array-bound viewport rows follow the record count. A nonzero guardContent option is not implemented. */
   setRowCount(value: number, area = VIEW, guardContent?: number): void {
     // TASK 132 (trial `t132-v1/v3/v4`): the row count of an array data-bound sheet is
     // pinned to the record count — `setRowCount` can neither grow nor shrink it.
     if (area === VIEW && Array.isArray(this.source)) value = this.source.length;
     this.resize('row', value, area, guardContent);
   }
+  /** Resize the column axis. A nonzero guardContent option is not implemented. */
   setColumnCount(value: number, area = VIEW, guardContent?: number): void {
     this.resize('col', value, area, guardContent);
   }
   resize(axis: 'row' | 'col', value: number, area: number, guardContent?: number): void {
     resizeAxis(this, axis, value, area, guardContent);
   }
+  /** Read row height in pixels; requesting the dynamic size currently yields undefined. */
   getRowHeight(row: number, area = VIEW, getDynamicSize = false): number | undefined {
     coordinate(row);
     return getDynamicSize ? undefined : this._rowLayout(area).getSize(row);
   }
+  /** Set height in pixels (-1 sets the default); dynamic sizes expressed as strings are not implemented. */
   setRowHeight(row: number, value: number | string, area = VIEW): void {
     this.setDimension('row', row, value, area);
   }
@@ -623,10 +650,12 @@ export class Worksheet {
    * plain worksheets as 20 and by TableSheet/GanttSheet as 30 — probe .probe/t54/probe-t54-gantt-grid.json).
    */
   getDefaultRowHeight(): number { return this.defaults.rowHeight; }
+  /** Read column width in pixels; requesting the dynamic size currently yields undefined. */
   getColumnWidth(col: number, area = VIEW, getDynamicSize = false): number | undefined {
     coordinate(col);
     return getDynamicSize ? undefined : this._columnLayout(area).getSize(col);
   }
+  /** Set width in pixels (-1 sets the default); dynamic sizes expressed as strings are not implemented. */
   setColumnWidth(col: number, value: number | string, area = VIEW): void {
     this.setDimension('col', col, value, area);
   }
@@ -735,17 +764,20 @@ export class Worksheet {
   removeSpan(row: number, col: number, area = VIEW): void {
     removeSpan(this, row, col, area);
   }
+  /** Find the merged-cell span covering a zero-based cell, or null. */
   getSpan(row: number, col: number, area = VIEW): Range | null {
     return getSpan(this, row, col, area);
   }
   getSpans(range?: Range, area = VIEW): Range[] {
     return getSpans(this, range, area);
   }
+  /** Read or set the count of frozen leading rows, optionally starting at topRow. */
   frozenRowCount(): number;
   frozenRowCount(value: number, topRow?: number): void;
   frozenRowCount(value?: number, topRow = 0): number | void {
     return frozenRowCount(this, value, topRow);
   }
+  /** Read or set the count of frozen leading columns, optionally starting at leftCol. */
   frozenColumnCount(): number;
   frozenColumnCount(value: number, leftCol?: number): void;
   frozenColumnCount(value?: number, leftCol = 0): number | void {
@@ -779,6 +811,7 @@ export class Worksheet {
     // The helper returns Worksheet for the setter, but returns this exact receiver (including subclasses).
     return visible(this, value) as number | this;
   }
+  /** Read or set the display scale factor (1 means 100%); the setter clamps to 0.25–4. */
   zoom(): number;
   zoom(value: number): this;
   zoom(value?: number): number | this {
@@ -878,6 +911,7 @@ export class Worksheet {
   getSelections(): Range[] {
     return getSelections(this);
   }
+  /** Replace the selection programmatically, without the user-driven SelectionChanged event. */
   setSelection(row: number, col: number, rowCount: number, colCount: number): void {
     setSelection(this, row, col, rowCount, colCount);
   }
@@ -896,9 +930,11 @@ export class Worksheet {
   getActiveColumnIndex(): number {
     return getActiveColumnIndex(this);
   }
+  /** Set the zero-based active cell without user-driven selection events. */
   setActiveCell(row: number, col: number): void {
     setActiveCell(this, row, col);
   }
+  /** Clear only the requested StorageType bits; omitting the mask clears nothing. */
   clear(
     row: number,
     col: number,
@@ -912,6 +948,7 @@ export class Worksheet {
   ): void {
     clearRange(this, row, col, rowCount, colCount, area, storageType);
   }
+  /** Copy between zero-based rectangles; omitting the CopyToOptions mask transfers nothing. */
   copyTo(
     fromRow: number,
     fromCol: number,
@@ -925,6 +962,7 @@ export class Worksheet {
   ): void {
     this.transfer(fromRow, fromCol, toRow, toCol, rowCount, colCount, option, false);
   }
+  /** Move between zero-based rectangles; omitting the CopyToOptions mask transfers nothing. */
   moveTo(
     fromRow: number,
     fromCol: number,
@@ -948,9 +986,11 @@ export class Worksheet {
   ): void {
     transferRange(this, fr, fc, tr, tc, rc, cc, option, move);
   }
+  /** Size the row to its contents; text measurement requires browser canvas support. */
   autoFitRow(row: number): void {
     autoFitRow(this, row);
   }
+  /** Size the column to its contents; text measurement requires browser canvas support. */
   autoFitColumn(col: number): void {
     autoFitColumn(this, col);
   }
@@ -993,6 +1033,7 @@ export class Worksheet {
   _outlineGutters(): { row: number; col: number } {
     return _outlineGutters(this);
   }
+  /** Get the cell rectangle in pixels; only omitted or main viewport indices (1, 1) are supported. */
   getCellRect(row: number, col: number, rowViewportIndex?: number, colViewportIndex?: number): Rect {
     // TASK 158: the trial accepts 1-based viewport indexes; anything other than the
     // implicit/`1,1` main viewport answers with an all-undefined rectangle.
@@ -1025,6 +1066,7 @@ export class Worksheet {
   isEditing(): boolean {
     return this._view()?.interaction.isEditing || isEditingImpl(this);
   }
+  /** Scroll the hosted viewport by pixel offsets; does nothing without a view. */
   scroll(vPixels: number, hPixels: number): void { this._view()?.scroll(vPixels, hPixels); }
   /**
    * TASK 138 (`.probe/t138/probe6.cjs`, Windows): with the position arguments omitted the trial
@@ -1068,7 +1110,9 @@ export class Worksheet {
     if (frozen) return frozen[1];
     return this._view()?.cols.filter(visibleColumn => visibleColumn.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
   }
+  /** Available hosted viewport height in pixels; currently ignores the band index. */
   getViewportHeight(_index: number): number { const view = this._view(); return view ? view.viewHeight - view.headerHeight : 0; }
+  /** Available hosted viewport width in pixels; currently ignores the band index. */
   getViewportWidth(_index: number): number { const view = this._view(); return view ? view.viewWidth - view.headerWidth : 0; }
   /**
    * Protect the sheet. `password` is optional: an empty or omitted password
@@ -1112,9 +1156,11 @@ export class Worksheet {
   ): void {
     clearPendingChanges(this, info);
   }
+  /** Temporarily suppress dirty tracking for subsequent writes. */
   suspendDirty(): void {
     suspendDirty(this);
   }
+  /** Release one dirty-tracking suspension. */
   resumeDirty(): void {
     resumeDirty(this);
   }
@@ -1166,9 +1212,11 @@ export class Worksheet {
   unbindAll(): void {
     this.events.unbindAll();
   }
+  /** Suppress sheet event delivery until matching resumeEvent calls. */
   suspendEvent(): void {
     this.events.depth++;
   }
+  /** Release one sheet event suspension; suppressed events are not replayed. */
   resumeEvent(): void {
     this.events.depth = Math.max(0, this.events.depth - 1);
   }
@@ -1221,24 +1269,29 @@ export class Worksheet {
   ): void {
     axisChanged(this, axis, index, area, property, old, value, amount);
   }
+  /** Defer repaint for batch edits; nesting is supported. */
   suspendPaint(): void {
     suspendPaint(this);
   }
+  /** Release one paint suspension; pending paint can flush after the final resume. */
   resumePaint(): void {
     resumePaint(this);
   }
   isPaintSuspended(): boolean {
     return isPaintSuspended(this);
   }
+  /** Defer sheet calculation; the ignoreDirty parameter is not implemented. */
   suspendCalcService(_ignoreDirty = false): void {
     suspendCalcService(this, _ignoreDirty);
   }
+  /** Release one calculation suspension, optionally recalculating all formulas. */
   resumeCalcService(recalcAll = false): void {
     resumeCalcService(this, recalcAll);
   }
   _resumeWorkbookCalc(recalcAll = false): void {
     _resumeWorkbookCalc(this, recalcAll);
   }
+  /** Request full sheet recalculation; refreshAll is not separately implemented. */
   recalcAll(_refreshAll = false): void {
     recalcAll(this, _refreshAll);
   }
@@ -1272,6 +1325,7 @@ export class Worksheet {
   invalidateLayout(): void {
     invalidateLayout(this);
   }
+  /** Request paint; the clip rectangle parameter is currently ignored. */
   repaint(_clipRect?: unknown): void {
     repaint(this, _clipRect);
   }
@@ -1381,9 +1435,11 @@ export class Worksheet {
   hitTest(x: number, y: number): HitTestInformation {
     return hitTestImpl(this, x, y);
   }
+  /** Serialize this sheet and its stored settings and features. */
   toJSON(options: SerializationOptions = {}): JsonRecord {
     return worksheetToJSON(this, options);
   }
+  /** Replace this sheet with a serialized sheet, rebuilding its formula state when attached. */
   fromJSON(settings: object): void {
     loadWorksheetJSON(this, settings);
   }
