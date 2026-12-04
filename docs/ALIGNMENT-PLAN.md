@@ -621,7 +621,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [!] bloccato
+- Stato: [ ] da fare (ripresa B8: TypeScript 6.0.x; il tentativo con la 7.0.2 è documentato sotto)
 - Evidenza: 5.9.3 → 7.0.2
 - Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
 - Criterio di accettazione: Typecheck e test consumer ESM/CJS.
@@ -1250,6 +1250,21 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
 - CFG-05: l'ESM pubblicato NON è pre-minificato (la minificazione la fa il bundler del consumer): il primo tentativo, con ESM
   minificato, rompeva i consumer Vite (`ReferenceError` a runtime) ed è stato fermato dal gate drop-in.
 - STD-08, wrapper script-tag: entry dedicati con la sola superficie globale di riferimento (`Column`, `SpreadSheets`, `Worksheet` per React; `Designer` per Designer React, anche debug); context, provider e hook restano export npm ESM/CJS. Il gate drop-in resta invariato.
+
+- Traccia `wrappers` conclusa e integrata (merge `0de1ed7` + `9ce0490d`): STD-08, STD-06, STD-07, STD-09 sui due wrapper React.
+  Il globale script-tag dei wrapper espone solo la superficie di riferimento (`Column`, `SpreadSheets`, `Worksheet`); provider,
+  context e hook sono esportati dal barrel npm. `packages/compat/test/resolution.test.ts`: le quattro costruzioni `new X(props)`
+  sono diventate controlli sui tipi delle prop (i wrapper sono `FC`). Eccezione accettata: un `useLayoutEffect` per wrapper che
+  applica le prop cambiate all'istanza esistente dopo il commit (mount/unmount sono su ref callback).
+- Tracce `core`, `core3` e `designer2` concluse e integrate (merge `30e9ecea`, `4d48a43e`, `689b0ea`), gate completi verdi.
+  Classi pubbliche con molte decine di membri (`Worksheet` 395, `Workbook` 158, `WorkbookRenderer` 123, `GanttSheet`, `TableSheet`…)
+  restano sopra soglia come eccezioni motivate nei file `docs/alignment/*-exceptions.md`: logica estratta in moduli, nella classe
+  restano dichiarazioni e deleghe.
+- Test jsdom del Designer: autorizzato `test/setup-env.ts` con i soli stub delle API del browser assenti in jsdom
+  (`ResizeObserver`, `matchMedia`…), senza mock né soppressione di errori.
+- STD-04 è diviso fra `designer` (dialoghi) e `designer3` (ribbon, menu, backstage, status bar, pannelli, dialoghi pivot).
+- Segnalazione fuori perimetro (da pianificare a parte, non è allineamento): Find/Replace materializza tutte le coppie
+  riga/colonna (`find/collect-results.ts`), O(righe×colonne), già così prima del refactoring.
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
