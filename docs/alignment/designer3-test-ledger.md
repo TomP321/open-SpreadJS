@@ -91,3 +91,7 @@
 ## STD-04, tranche 20 — Conditional Formatting
 
 - Nuovo `test/ribbon-conditional-galleries-antd.test.ts`: otto prove montate verificano tutte le 44 tile ordinate nei gruppi originali, nomi accessibili, identificatori canonici e dispatch/dismiss, separatore e tre azioni More Rules, apertura del flyout misto su hover senza eseguire il comando padre, accettazione del pointerdown/click interno, focus e frecce destra/sinistra con ripristino del focus, Escape e dismiss esterno senza dispatch. Le prove preesistenti dei comandi sul workbook, dei dialoghi e del renderer SVG (task153) restano intatte. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 21 — Named Cell Templates
+
+- Nuovo `test/ribbon-named-templates-antd.test.ts`: quattro prove montate verificano tutte le 21 card nei tre gruppi in ordine, nomi accessibili, identificatori canonici, esempi delle preview, risorse localizzate senza cambiare i valori, tab stop e focus, comportamento informativo senza dispatch, Escape e chiusura esterna, clamp e scroll entro l'host. Nessuna asserzione preesistente modificata.
