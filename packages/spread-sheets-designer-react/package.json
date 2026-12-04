@@ -40,7 +40,8 @@
   "files": [
     "dist",
     "LICENSE.md",
-    "README.md"
+    "README.md",
+    "skills"
   ],
   "scripts": {
     "build": "vite build && vite build --mode script-tag && vite build --mode script-tag-debug",
