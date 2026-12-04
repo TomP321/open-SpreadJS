@@ -150,3 +150,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/workbook-metadata-contract-docs.test.ts` (1 test): innesto dei 19 JSDoc qualificati, distinzione dell'enum ResizeMode, limite del painter tab e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/workbook-metadata-options.test.ts` (4 test): proprietà custom e stili per stato con round-trip e rimozione; persistenza delle preferenze di layout anche non applicate e geometria dei tab; aree delle celle e HTML con intestazioni, policy/unit e selezione API; visibilità e cambio di foglio attivo.
+
+## STD-11 / tranche 27
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/style-enum-contract-docs.test.ts` (1 test): innesto di 14 JSDoc qualificati, distinzione dei due enum target hyperlink, limite NumbersFitMode e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/style-enum-options.test.ts` (4 test): round-trip di allineamenti, direzione e flag decorazione combinati; pittura del pattern tramite enum pubblico; target hyperlink delle due namespace e mapping al nome di finestra; codici pubblici per opzioni non implementate (ListType, NumbersFitMode, VertAlign, VisualState).

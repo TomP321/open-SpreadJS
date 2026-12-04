@@ -315,6 +315,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry delle suite esistenti, nessun server avviato.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 27 — core: 14 enum di stile, allineamento, posizione di scorrimento, decorazioni e target hyperlink. JSDoc originali, distinzione tra rendering effettivo e codici di solo contratto, innesto nei tipi e test mirati. Baseline: core 305 file/6.855 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 14 enum B11 documentati, catalogo enum modificato soltanto nei commenti; 432 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico. Chiariti allineamento, pattern, bordi, decorazioni, direzione, navigazione, contesto hyperlink e limiti dei codici non interpretati dal painter. Due nuovi file/5 test; nessun test esistente modificato. Residuo inventario B11: 16 classi, 41 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 305 file/6.855 test → 307 file/6.860 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
+    - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry e nessun server avviato.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -789,6 +801,21 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Sheets.ShowScrollTip` | workbook-metadata-options.test.ts (persistenza opzione) |
 | `GC.Spread.Sheets.TabStripPosition` | rendering.test.ts, workbook-metadata-options.test.ts (geometria della banda e round-trip) |
 
+| `GC.Spread.Sheets.HorizontalAlign` | style46.test.ts, style-enum-options.test.ts (serializzazione e ripristino) |
+| `GC.Spread.Sheets.HorizontalPosition` | task158-geometry.test.ts (posizionamento orizzontale dopo scorrimento e zoom) |
+| `GC.Spread.Sheets.Hyperlink.HyperlinkTargetType` | style-enum-options.test.ts (record hyperlink e mapping contesto browser) |
+| `GC.Spread.Sheets.HyperlinkTargetType` | style-enum-options.test.ts, task136-clipboard.test.ts (target espliciti e default nuova finestra) |
+| `GC.Spread.Sheets.LineStyle` | task134-shifts.test.ts, t80-rendering-draw.test.ts, task112-gridline-device.test.ts (bordi, rendering e pixel device) |
+| `GC.Spread.Sheets.ListType` | style-enum-options.test.ts (codici pubblici, renderer non implementato) |
+| `GC.Spread.Sheets.NumbersFitMode` | style-enum-options.test.ts (codici pubblici, non interpretati dal painter) |
+| `GC.Spread.Sheets.PatternType` | style-enum-options.test.ts, task111-fill-objects.test.ts (pittura pattern solido e ripetuto) |
+| `GC.Spread.Sheets.TextDecorationType` | task105-cellrange-style.test.ts, style-enum-options.test.ts (flag e combinazione bitwise round-trip) |
+| `GC.Spread.Sheets.TextDirectionType` | style-enum-options.test.ts (direzione memorizzata nel JSON, non resa) |
+| `GC.Spread.Sheets.VertAlign` | style-enum-options.test.ts (codici pubblici, baseline non applicata) |
+| `GC.Spread.Sheets.VerticalAlign` | style46.test.ts, style-enum-options.test.ts (serializzazione e ripristino) |
+| `GC.Spread.Sheets.VerticalPosition` | task158-geometry.test.ts (posizionamento verticale e geometria viewport) |
+| `GC.Spread.Sheets.VisualState` | style-enum-options.test.ts (codici pubblici, selezione visual style non implementata) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -841,6 +868,8 @@ Tranche 24: `scripts/datachart-contract-docs.ts` aggiunge 30 nomi qualificati, c
 Tranche 25: `scripts/gantt-contract-docs.ts` aggiunge 20 nomi qualificati; 399 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico al contratto privo di commenti inclusi extras e named export. Anche gli 11 moduli di libreria modificati hanno AST identico a HEAD precedente. Completato il namespace GanttSheet.
 
 Tranche 26: `scripts/workbook-metadata-contract-docs.ts` aggiunge 19 nomi qualificati, distinguendo Sheets.ResizeMode dall’omonimo Shapes.ResizeMode. Entrambe le dichiarazioni pubblicate ESM/CJS contengono 418 JSDoc; AST identico al contratto privo di commenti, extras e named export inclusi. I tre moduli di libreria modificati hanno AST identico a HEAD precedente.
+
+Tranche 27: `scripts/style-enum-contract-docs.ts` aggiunge 14 nomi qualificati, distinguendo i due HyperlinkTargetType e gli enum di stile omonimi di altri namespace. Le dichiarazioni ESM/CJS contengono 432 JSDoc ciascuna; confronto AST identico al contratto senza commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

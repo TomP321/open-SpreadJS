@@ -2435,6 +2435,7 @@ export enum HeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Horizontal placement of cell text in Style.hAlign. General chooses alignment by value type; distributed spreads text across the cell. @remarks Partial: centerContinuous centers within the cell and justify currently uses left alignment. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -2448,6 +2449,7 @@ export enum HorizontalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Requested horizontal placement of a cell when scrolling via showCell or showColumn. Nearest scrolls only as needed; frozen columns and scroll bounds constrain the result. */
 export enum HorizontalPosition {
 "left" = 0,
 "center" = 1,
@@ -2459,6 +2461,7 @@ export enum HorizontalPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Hyperlink {
+/** Browser browsing context for a cell hyperlink. Blank opens a new context; self, parent and top select the corresponding window target. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2470,6 +2473,7 @@ export enum HyperlinkTargetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Browser window target for Worksheet.setHyperlink. Blank (the default) maps to _blank; the other codes map to _self, _parent and _top. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2600,6 +2604,7 @@ export enum LayoutDisplayAs {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Stroke pattern and weight for LineBorder; empty suppresses that edge. The grid painter resolves competing borders by weight and draws solid, dashed and double lines on the device pixel grid. */
 export enum LineStyle {
 "empty" = 0,
 "thin" = 1,
@@ -2620,6 +2625,7 @@ export enum LineStyle {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Numbering and bullet codes for list formatting. @remarks Not implemented: the core has no list-formatting renderer for these codes. */
 export enum ListType {
 "disc" = 0,
 "circle" = 1,
@@ -2643,6 +2649,7 @@ export enum MentionContextType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects masking or overflow as a number-fitting preference. @remarks Not implemented: the cell painter does not consult this enum; General fitting and clipping use the existing width and style rules. */
 export enum NumbersFitMode {
 "mask" = 0,
 "overflow" = 1,
@@ -2694,6 +2701,7 @@ export enum PasteOperationOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the pattern for an object-valued cell background (type, patternColor and backgroundColor). The canvas painter fills solid color or repeats the selected pattern from the cell origin. */
 export enum PatternType {
 "solid" = 1,
 "darkGray" = 2,
@@ -3776,6 +3784,7 @@ export enum TabStripPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit flags for Style.textDecoration; combine decorations with bitwise OR. @remarks Partial: the grid painter draws underline, double underline, strike-through and overline; accounting underline flags do not draw a line. */
 export enum TextDecorationType {
 "underline" = 1,
 "lineThrough" = 2,
@@ -3789,6 +3798,7 @@ export enum TextDecorationType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Direction preference stored in Style.textDirection. @remarks Partial: preserved by style copy and JSON, but does not change the grid text painter direction. */
 export enum TextDirectionType {
 "context" = 0,
 "leftToRight" = 1,
@@ -3855,6 +3865,7 @@ export enum ValueType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Baseline adjustment codes for normal, superscript and subscript text. @remarks Not implemented: the core text painter does not apply these baseline adjustments. */
 export enum VertAlign {
 "normal" = 0,
 "superscript" = 1,
@@ -3864,6 +3875,7 @@ export enum VertAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Vertical placement of the text block in Style.vAlign. @remarks Partial: top, center and bottom are painted; justify uses the top position. */
 export enum VerticalAlign {
 "top" = 0,
 "center" = 1,
@@ -3874,6 +3886,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Requested vertical placement when scrolling via showCell or showRow. Nearest scrolls only as needed; frozen rows and scroll bounds constrain the result. */
 export enum VerticalPosition {
 "top" = 0,
 "center" = 1,
@@ -3884,6 +3897,7 @@ export enum VerticalPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Interaction-state identifiers for visual styling. @remarks Not implemented: these codes do not select a visual style in the core grid painter. */
 export enum VisualState {
 "normal" = 0,
 "highlight" = 1,
