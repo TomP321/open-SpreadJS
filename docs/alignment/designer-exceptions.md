@@ -225,3 +225,8 @@
   Ant Design esistenti, senza introdurre un nuovo peer taco.
 - STD-10 — `lib/designer.ts`: Date.now è usato per nonce tecnici di dialogo/menu,
   non per date di UI; resta un timestamp numerico.
+
+- STD-07 — `packages/spread-sheets-designer/lib/resources.ts` (3638 righe), `lib/names-generated.ts` (1464), `packages/spread-sheets-designer-resources-it/lib/resources.ts` (3397): cataloghi di risorse e dati generati, non logica; esenzione B7.
+- STD-07 — `packages/spread-sheets-designer/lib/styles.css` (3990): foglio CSS condiviso con designer3; riconciliazione riservata al supervisore dalla risposta 17. Le tre copie CSS pubblicabili sono generate dal build (risposta 13c), non sorgenti da suddividere.
+- STD-07 — `lib/dialogs/NumberTab.tsx` (119 righe, 14 import): singolo editor Number con stato derivato comune a categoria, campione e opzioni, cataloghi/helper estratti. Suddividere ancora le opzioni interdipendenti imporrebbe passaggio di numerose variabili e callback o duplicazione della bozza; mantenuta l'unità dell'editor.
+- STD-07 — `lib/dialogs/BorderTab.tsx` (103 righe, 14 import): il tab coordina selezione delle linee e preset/preview; raggio, icone, rendering SVG e stato già estratti. Il corpo resta sotto la soglia di circa 100 righe di codice, ulteriori frammenti accoppierebbero gli stessi handler e stato.
