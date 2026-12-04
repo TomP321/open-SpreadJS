@@ -25,8 +25,8 @@ export class DocProps {
   /** @internal `docProps` JSON for `toJSON`. */
   _toJSON(): JsonRecord {
     const result: JsonRecord = {
-      docPropsApp: clone(this.app) as JsonRecord,
-      docPropsCore: clone(this.core) as JsonRecord,
+      docPropsApp: clone(this.app),
+      docPropsCore: clone(this.core),
     };
     const custom = this.customDocPropsManager._toJSON();
     if (custom) result.docPropsCustom = custom;
@@ -34,11 +34,12 @@ export class DocProps {
   }
   /** @internal Reads the `docProps` JSON of `fromJSON`. */
   _fromJSON(json: unknown): void {
+    // Raw workbook JSON is read without normalising its property bags.
     const source = json as JsonRecord | undefined;
     for (const key of Object.keys(this.core)) delete this.core[key];
     for (const key of Object.keys(this.app)) delete this.app[key];
-    Object.assign(this.core, (source?.docPropsCore as JsonRecord | undefined) ?? {});
-    Object.assign(this.app, (source?.docPropsApp as JsonRecord | undefined) ?? {});
+    Object.assign(this.core, source?.docPropsCore ?? {});
+    Object.assign(this.app, source?.docPropsApp ?? {});
     this.customDocPropsManager._fromJSON(source?.docPropsCustom);
   }
 }

@@ -25,6 +25,7 @@ export function detachCommentEvents(this: PanelState): void {
 
 export function closeDocumentMenus(this: PanelState, event: Event): void {
   // Trial behaviour: an open card menu closes on any click outside it.
+  // The document click listener supplies a DOM node (EventTarget is wider than Node).
   const target = event.target as Node | null;
   for (const menu of Array.from(this.root?.querySelectorAll<HTMLElement>('.opensheets-tc-menu') ?? [])) {
     if (menu.classList.contains('open') && target && !menu.contains(target)) {

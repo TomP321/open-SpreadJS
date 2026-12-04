@@ -18,16 +18,18 @@ export function icon(name: 'new' | 'filter' | 'more' | 'dots' | 'reopen' | 'clos
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  const d =
-    name === 'new' ? 'M3 3h7l3 3v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3zM10 3v3h3'
-    : name === 'filter' ? 'M3 4h10l-4 4.5V13L7 11v-3.5L3 4z'
-    : name === 'more' ? 'M4 6l4 4 4-4'
-    : name === 'dots' ? 'M3 8.5h.01M8 8.5h.01M13 8.5h.01'
-    : name === 'reopen' ? 'M13 8a5 5 0 1 0-1.5 3.5M13 5v3.5h-3.5'
-    : name === 'close' ? 'M4 4l8 8M12 4l-8 8'
-    : name === 'check' ? 'M3 8.5l3.5 3.5L13 5.5'
-    : 'M2.5 8.5h9M8.5 5l3.5 3.5-3.5 3.5';
-  path.setAttribute('d', d);
+  let pathData: string;
+  switch (name) {
+    case 'new': pathData = 'M3 3h7l3 3v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3zM10 3v3h3'; break;
+    case 'filter': pathData = 'M3 4h10l-4 4.5V13L7 11v-3.5L3 4z'; break;
+    case 'more': pathData = 'M4 6l4 4 4-4'; break;
+    case 'dots': pathData = 'M3 8.5h.01M8 8.5h.01M13 8.5h.01'; break;
+    case 'reopen': pathData = 'M13 8a5 5 0 1 0-1.5 3.5M13 5v3.5h-3.5'; break;
+    case 'close': pathData = 'M4 4l8 8M12 4l-8 8'; break;
+    case 'check': pathData = 'M3 8.5l3.5 3.5L13 5.5'; break;
+    default: pathData = 'M2.5 8.5h9M8.5 5l3.5 3.5-3.5 3.5';
+  }
+  path.setAttribute('d', pathData);
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', 'currentColor');
   path.setAttribute('stroke-width', '1.3');

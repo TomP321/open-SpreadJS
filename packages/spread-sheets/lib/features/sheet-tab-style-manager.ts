@@ -22,21 +22,21 @@ export class SheetTabStyleManager {
   add(state: number, style?: SheetTabStyle, sheetNames?: string[]): void {
     if (!style) return;
     const names = sheetNames?.length ? sheetNames : this._sheetNames();
-    for (const name of names) this._bucket(String(name)).set(Number(state), clone(style) as SheetTabStyle);
+    for (const name of names) this._bucket(String(name)).set(Number(state), clone(style));
   }
   all(sheetNames?: string[]): SheetNameTabStyleMap {
     let wanted: string[] | undefined;
     if (sheetNames !== undefined) {
       // A non-array argument fails inside the trial's own loop; the same failure
       // mode is reproduced instead of quietly accepting it.
-      (sheetNames as string[]).forEach(() => undefined);
+      sheetNames.forEach(() => undefined);
       wanted = sheetNames;
     }
     const result: SheetNameTabStyleMap = {};
     for (const [name, bucket] of this.styles) {
       if (wanted && !wanted.includes(name)) continue;
       const stored: SheetTabStyles = {};
-      for (const [state, style] of bucket) stored[String(state)] = clone(style) as SheetTabStyle;
+      for (const [state, style] of bucket) stored[String(state)] = clone(style);
       if (Object.keys(stored).length) result[name] = stored;
     }
     return result;
@@ -57,14 +57,16 @@ export class SheetTabStyleManager {
   /** @internal Workbook JSON (`sheetTabStylesMap`), `undefined` when empty. */
   _toJSON(): JsonRecord | undefined {
     const map = this.all();
-    return Object.keys(map).length ? (map as JsonRecord) : undefined;
+    return Object.keys(map).length ? map : undefined;
   }
   /** @internal Reads the stored map back from workbook JSON. */
   _fromJSON(json: unknown): void {
     this.styles.clear();
-    for (const [name, states] of Object.entries(json as JsonRecord | undefined ?? {})) {
+    // The outer JSON map and nested state maps are read raw, preserving legacy payloads.
+    for (const [name, states] of Object.entries<unknown>((json ?? {}) as JsonRecord)) {
       const bucket = this._bucket(String(name));
-      for (const [state, style] of Object.entries(states as JsonRecord))
+      // Imported style records are stored verbatim, including legacy optional fields.
+      for (const [state, style] of Object.entries<unknown>(states as JsonRecord))
         bucket.set(Number(state), style as SheetTabStyle);
     }
   }

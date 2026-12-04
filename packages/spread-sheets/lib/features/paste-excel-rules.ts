@@ -13,7 +13,7 @@ export function styleRules(doc: Document, flavor: boolean): { classes: RuleMap; 
         const trimmed = selector.trim();
         const name = trimmed.replace(/^\./, '');
         if (!/^[\w-]+$/.test(name)) continue; // composite/pseudo selectors carry nothing we support
-        const draft = {} as DraftStyle;
+        const draft: DraftStyle = {};
         applyDeclarations(draft, declarations, flavor);
         if (trimmed.startsWith('.')) {
           rules.set(name, Object.assign(rules.get(name) ?? {}, draft));

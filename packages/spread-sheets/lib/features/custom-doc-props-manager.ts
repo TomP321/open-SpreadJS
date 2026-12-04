@@ -83,7 +83,7 @@ export class CustomDocPropsManager {
   }
   /** @internal `docPropsCustom` records, `undefined` while there are none. */
   _toJSON(): JsonRecord[] | undefined {
-    return this.records.size ? [...this.records.values()].map((record) => clone(record) as JsonRecord) : undefined;
+    return this.records.size ? [...this.records.values()].map((record) => clone(record)) : undefined;
   }
   /** @internal Reads imported `docPropsCustom` records back into the store. */
   _fromJSON(records: unknown): void {

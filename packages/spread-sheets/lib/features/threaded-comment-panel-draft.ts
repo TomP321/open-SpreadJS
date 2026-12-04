@@ -37,7 +37,7 @@ export function openDraftCard(this: PanelState): void {
 
 export function postComment(this: PanelState, editor: HTMLElement, thread: ThreadedComment | undefined, draft: { row: number; col: number } | undefined): void {
   const blocks = editorBlocks(editor);
-  const hasText = blocks.some((block) => block.type !== ContentType.text || String((block as { value?: string }).value ?? '').trim());
+  const hasText = blocks.some((block) => block.type !== ContentType.text || String(block.value ?? '').trim());
   if (!hasText) { editor.textContent = ''; this.hideButtons(editor); return; }
   const authorId = UserManager.current() ?? UserManager.guestId() ?? '';
   const reply = { message: blocks, createdAt: new Date(), authorId };

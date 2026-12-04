@@ -10,9 +10,9 @@
  * - Canvas text already drawn is not redrawn by the browser when a face arrives, so each renderer repaints on `loadingdone`.
  * - Italic and bold italic use the browser's synthetic slant of these two faces.
  */
+// Keep the literal tuple type for callers of the font matcher.
 export const DEFAULT_CELL_FACES = ['11pt Calibri', 'bold 11pt Calibri'] as const;
 
-type FontsDocument = Document & { fonts?: FontFaceSet };
 let installing: Promise<boolean> | undefined;
 
 /** `true` when the browser has a real Calibri (or a metric alias): its text width differs from both generic fallbacks. */
@@ -26,7 +26,7 @@ export function hasCalibri(doc: Document = document): boolean {
 
 /** Adds the Calibri fallback faces once per page when Calibri is missing. Resolves `true` when faces were added. */
 export function ensureCalibriFallback(doc: Document = document): Promise<boolean> {
-  const fonts = (doc as FontsDocument).fonts;
+  const fonts = doc.fonts;
   if (!fonts || typeof FontFace === 'undefined' || typeof atob === 'undefined') return Promise.resolve(false);
   installing ??= (async () => {
     if (hasCalibri(doc)) return false;
@@ -51,7 +51,7 @@ function decode(base64: string): ArrayBuffer {
 
 /** Called by each renderer: install the fallback if needed and repaint whenever fonts finish loading. */
 export function watchWebFonts(signal: AbortSignal, repaint: () => void): void {
-  const fonts = typeof document === 'undefined' ? undefined : (document as FontsDocument).fonts;
+  const fonts = typeof document === 'undefined' ? undefined : document.fonts;
   if (!fonts) return;
   if (typeof fonts.addEventListener === 'function') fonts.addEventListener('loadingdone', () => repaint(), { signal });
   void ensureCalibriFallback().then(added => { if (added && !signal.aborted) repaint(); });

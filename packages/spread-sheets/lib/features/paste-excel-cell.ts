@@ -15,7 +15,7 @@ export function cellText(cell: Element): string {
 }
 
 export function pastedCellStyle(td: Element, elementRules: RuleMap, rules: RuleMap, flavor: boolean, pasteDefault: { size: string; family: string }): PastedCellStyle {
-  const draft = {} as DraftStyle;
+  const draft: DraftStyle = {};
   // Element rule first (the trial merges the `td {}` font under everything), then the cell's
   // classes, then the inline `style` attribute.
   const base = elementRules.get(td.tagName === 'TH' ? 'th' : 'td');
@@ -31,7 +31,7 @@ export function pastedCellStyle(td: Element, elementRules: RuleMap, rules: RuleM
   // HTML when it has one, the document default otherwise (see `pasteDefault` above).
   draft.font = [draft.fontWeight === '700' ? '700' : '', draft.fontStyle ?? '', `${draft.sizePx ?? pasteDefault.size}px`, draft.family ?? pasteDefault.family]
     .filter(Boolean).join(' ');
-  const style = { ...draft } as PastedCellStyle & Partial<DraftStyle>;
+  const style = { ...draft };
   delete style.family;
   delete style.sizePx;
   return style;

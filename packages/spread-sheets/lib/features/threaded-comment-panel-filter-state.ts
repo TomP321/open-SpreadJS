@@ -1,5 +1,5 @@
 import type { PanelState } from './threaded-comment-panel-state.ts';
-import { ContentType, ThreadedCommentFilterType, type ThreadedComment, type IMentionBlock } from '../threaded-comments.ts';
+import { ContentType, ThreadedCommentFilterType, type ThreadedComment } from '../threaded-comments.ts';
 import { UserManager } from '../user-manager.ts';
 
 export function filteredThreads(this: PanelState): ThreadedComment[] {
@@ -11,7 +11,7 @@ export function filteredThreads(this: PanelState): ThreadedComment[] {
     if ((this.filter & ThreadedCommentFilterType.MentionsMe) !== 0) {
       if (!me) return false;
       const mentioned = thread.all().some((reply) =>
-        (reply.message ?? []).some((block) => block.type === ContentType.mention && (block as IMentionBlock).userId === me));
+        (reply.message ?? []).some((block) => block.type === ContentType.mention && block.userId === me));
       if (!mentioned) return false;
     }
     return true;

@@ -3,7 +3,8 @@ import { GeneralFormatter, serialToDate } from '../formatter.ts';
 export function formatValue(value: unknown, formatter: unknown): string {
   if (value === null || value === undefined) return '';
   if (value instanceof Date) {
-    const format = formatter instanceof GeneralFormatter ? formatter : new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General');
+    if (formatter instanceof GeneralFormatter) return formatter.format(value);
+    const format = new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General');
     return format.format(value);
   }
   if (formatter instanceof GeneralFormatter) return formatter.format(value);

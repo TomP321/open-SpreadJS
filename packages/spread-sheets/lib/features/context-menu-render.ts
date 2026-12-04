@@ -27,9 +27,18 @@ export function renderMenu(menu: ContextMenu, items: MenuItemData[], execute: (i
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(event.key)) return;
     event.preventDefault(); event.stopPropagation();
     const entries = [...root.querySelectorAll<HTMLElement>('[role=menuitem][aria-disabled=false]')].filter(el => el.closest('[role=menu]') === root && el.offsetParent);
-    const current = entries.indexOf(document.activeElement as HTMLElement);
+    const activeElement = document.activeElement;
+    const current = entries.findIndex(entry => entry === activeElement);
     if (event.key === 'Enter' || event.key === ' ') entries[current]?.click();
-    else entries[event.key === 'Home' ? 0 : event.key === 'End' ? entries.length - 1 : (current + (event.key === 'ArrowUp' ? -1 : 1) + entries.length) % entries.length]?.focus();
+    else {
+      let nextIndex: number;
+      switch (event.key) {
+        case 'Home': nextIndex = 0; break;
+        case 'End': nextIndex = entries.length - 1; break;
+        default: nextIndex = (current + (event.key === 'ArrowUp' ? -1 : 1) + entries.length) % entries.length;
+      }
+      entries[nextIndex]?.focus();
+    }
   });
   return root;
 }

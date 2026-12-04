@@ -40,10 +40,21 @@ export function applyDeclarations(style: DraftStyle, declarations: string, flavo
       case 'color': style.foreColor = toRgb(value); break;
       case 'background': case 'background-color': style.backColor = toRgb(value); break;
       case 'text-align':
-        style.hAlign = /^left$/i.test(value) ? 0 : /^center$/i.test(value) ? 1 : /^right$/i.test(value) ? 2 : /^justify$/i.test(value) ? 6 : undefined;
+        switch (true) {
+          case /^left$/i.test(value): style.hAlign = 0; break;
+          case /^center$/i.test(value): style.hAlign = 1; break;
+          case /^right$/i.test(value): style.hAlign = 2; break;
+          case /^justify$/i.test(value): style.hAlign = 6; break;
+          default: style.hAlign = undefined;
+        }
         break;
       case 'vertical-align':
-        style.vAlign = /^top$/i.test(value) ? 0 : /^(middle|center|absmiddle)$/i.test(value) ? 1 : /^bottom$/i.test(value) ? 2 : undefined;
+        switch (true) {
+          case /^top$/i.test(value): style.vAlign = 0; break;
+          case /^(middle|center|absmiddle)$/i.test(value): style.vAlign = 1; break;
+          case /^bottom$/i.test(value): style.vAlign = 2; break;
+          default: style.vAlign = undefined;
+        }
         break;
       case 'white-space':
         // `white-space:nowrap` (the trial's own copy writes it) keeps the cell unwrapped; anything

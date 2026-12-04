@@ -11,8 +11,9 @@ export interface MenuItemData {
   itemClass?: string; title?: string; needKeepFocus?: boolean; metaData?: object;
 }
 /** Built-in (English) menu texts, keyed by menu item name. */
+const builtInMenuData: MenuItemData[] = defaultData;
 const menuDefaults = new Map<string, string>(
-  (defaultData as MenuItemData[]).flatMap((item): [string, string][] =>
+  builtInMenuData.flatMap((item): [string, string][] =>
     item.name && item.text
       ? [[item.name, item.text], ...(item.subMenu ?? []).flatMap((sub): [string, string][] => sub.name && sub.text ? [[sub.name, sub.text]] : [])]
       : []),
@@ -59,7 +60,7 @@ export class MenuView {
   }
 }
 export class ContextMenu {
-  menuData: MenuItemData[] = clone(defaultData) as MenuItemData[];
+  menuData: MenuItemData[] = clone(builtInMenuData);
   menuView = new MenuView();
   onOpenMenu(_menuData: MenuItemData[], _itemsDataForShown: MenuItemData[], _hitInfo: object, _spread: object): boolean { return false; }
 }

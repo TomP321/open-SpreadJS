@@ -25,12 +25,14 @@ export function detectPastedDateOrText(value: string, text: string): PastedValue
     let year = Number(date[3]);
     if (year < 100) year += year < 30 ? 2000 : 1900;
     if (month < 1 || month > 12 || day < 1 || day > 31) return undefined;
-    const hour = date[4] === undefined ? 0 : Number(date[4]) % 12 + (/pm$/i.test(date[7] ?? '') ? 12 : 0);
+    let hour = 0;
+    if (date[4] !== undefined) hour = Number(date[4]) % 12 + (/pm$/i.test(date[7] ?? '') ? 12 : 0);
     const stamp = new Date(year, month - 1, day, hour, Number(date[5] ?? 0), Number(date[6] ?? 0));
     if (stamp.getMonth() !== month - 1 || stamp.getDate() !== day) return undefined;
     // Measured: the trial caches `M/d/yyyy h:mm` for `12/31/2024 3:45 PM` (no `tt`), unlike the
     // time-only case, which keeps the meridiem (`h:mm tt`).
-    const time = date[4] === undefined ? '' : date[6] !== undefined ? 'h:mm:ss' : 'h:mm';
+    let time = '';
+    if (date[4] !== undefined) time = date[6] !== undefined ? 'h:mm:ss' : 'h:mm';
     return { value: stamp, formatter: time ? `M/d/yyyy ${time}` : 'M/d/yyyy' };
   }
   const shortDate = DATE_MD.exec(value);

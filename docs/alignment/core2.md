@@ -328,13 +328,13 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | File | Righe | Stato |
 | --- | ---: | --- |
 | `datacharts/binding.ts` | 436 → 15 | diviso |
-| `datacharts/config-panel.ts` | 193 → 92 | diviso |
+| `datacharts/config-panel.ts` | 193 → 93 | diviso |
 | `datacharts/data-chart.ts` | 512 → 253 | eccezione motivata |
 | `datacharts/manager.ts` | 127 → 98 | diviso |
 | `datacharts/paint-extra.ts` | 471 → 10 | diviso |
 | `datacharts/paint.ts` | 1128 → 17 | diviso |
 | `datacharts/types.ts` | 465 → 20 | diviso |
-| `features/barcode-args.ts` | 324 → 46 | diviso |
+| `features/barcode-args.ts` | 324 → 47 | diviso |
 | `features/barcode-datamatrix.ts` | 400 → 46 | diviso |
 | `features/barcode-ex.ts` | 166 → 51 | diviso |
 | `features/barcode-linear.ts` | 437 → 14 | diviso |
@@ -354,28 +354,28 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/charts/data-charts.ts` | 238 → 79 | diviso |
 | `features/charts/defaults.ts` | 122 → 7 | diviso |
 | `features/charts/dlabels.ts` | 141 → 23 | diviso |
-| `features/charts/paint-data-charts.ts` | 322 → 60 | diviso |
+| `features/charts/paint-data-charts.ts` | 322 → 57 | diviso |
 | `features/charts/paint-decorations.ts` | 383 → 26 | diviso |
 | `features/charts/paint-model.ts` | 284 → 36 | diviso |
-| `features/charts/paint-series.ts` | 559 → 30 | diviso |
+| `features/charts/paint-series.ts` | 559 → 32 | diviso |
 | `features/charts/paint.ts` | 470 → 86 | diviso |
 | `features/charts/series.ts` | 572 → 85 | diviso |
 | `features/charts/trendlines.ts` | 334 → 52 | diviso |
 | `features/conditional-formatting.ts` | 1466 → 233 | eccezione motivata |
 | `features/conditions.ts` | 658 → 201 | eccezione motivata |
-| `features/context-menu.ts` | 101 → 70 | diviso |
+| `features/context-menu.ts` | 101 → 71 | diviso |
 | `features/controls.ts` | 263 → 13 | diviso |
 | `features/data-range-manager.ts` | 109 | eccezione motivata |
 | `features/data-range.ts` | 102 | eccezione motivata |
 | `features/data-ranges.ts` | 274 → 23 | diviso |
 | `features/data-validation.ts` | 368 → 11 | diviso |
 | `features/default-data-validator.ts` | 183 | eccezione motivata |
-| `features/filter-menu.ts` | 384 → 24 | diviso |
+| `features/filter-menu.ts` | 384 → 25 | diviso |
 | `features/filters.ts` | 631 → 206 | eccezione motivata |
 | `features/floating-object.ts` | 135 | eccezione motivata |
 | `features/floating-objects.ts` | 217 → 3 | diviso |
 | `features/formula-color.ts` | 106 → 75 | diviso |
-| `features/formula-hints.ts` | 113 → 73 | diviso |
+| `features/formula-hints.ts` | 113 → 75 | diviso |
 | `features/formula-panel.ts` | 266 → 156 | eccezione motivata |
 | `features/glyphs.ts` | 742 → 4 | diviso |
 | `features/input-mask.ts` | 189 → 4 | diviso |
@@ -418,7 +418,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/table-theme-professional.ts` | 604 | eccezione motivata |
 | `features/tables.ts` | 1146 → 22 | diviso |
 | `features/threaded-comment-panel.ts` | 735 → 208 | eccezione motivata |
-| `features/used-range.ts` | 101 → 70 | diviso |
+| `features/used-range.ts` | 101 → 72 | diviso |
 | `features/workbook-managers.ts` | 318 → 37 | diviso |
 | `gantt/appearance.ts` | 234 → 6 | diviso |
 | `gantt/mapping.ts` | 109 → 95 | diviso |
@@ -429,18 +429,18 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `gantt/view/chart.ts` | 617 → 75 | diviso |
 | `gantt/view/tiers.ts` | 199 → 13 | diviso |
 | `gantt/work-time.ts` | 130 → 80 | diviso |
-| `pdf/export.ts` | 209 → 65 | diviso |
+| `pdf/export.ts` | 209 → 67 | diviso |
 | `pdf/fonts-manager.ts` | 319 → 79 | diviso |
 | `pdf/pdf-context.ts` | 690 → 32 | diviso |
 | `pdf/pdf-embedded.ts` | 243 → 100 | diviso |
-| `pdf/pdf-fonts.ts` | 232 → 82 | diviso |
+| `pdf/pdf-fonts.ts` | 232 → 90 | diviso |
 | `pdf/pdf-resource-pool.ts` | 111 | eccezione motivata |
 | `pdf/pdf-resources.ts` | 329 → 15 | diviso |
 | `pdf/pdf-writer.ts` | 299 → 93 | diviso |
 | `pdf/truetype-subset.ts` | 465 → 81 | diviso |
 | `pdf/truetype.ts` | 422 → 85 | diviso |
 
-## STD-09 — [~]
+## STD-09 — [x] Adeguamento TypeScript e naming
 
 - [x] Tranche 1 — PDF (intera cartella, 3.451 righe iniziali): audit TypeScript e condizionali, eliminazione delle asserzioni ridondanti, motivazione di quelle richieste dai contratti runtime, eliminazione dei ternari annidati e conversione delle catene oltre tre rami. Naming mirato, conservando notazioni matematiche/PDF e firme pubbliche. Nessuna modifica a percorsi, test, API pubblica o comportamento. Baseline tranche 20: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
 
@@ -687,6 +687,25 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `git diff --check`: exit 0. Prima sequenza anch'essa interamente verde; ripetuta dopo l'eliminazione del ternario residuo in outline-shift.ts. Nessun retry per fallimento, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; formula-panel.ts 155 → 156, nessun nuovo file sopra soglia. Strumenti formula, scenari, outline e controlli conclusi per STD-09. Prossima sessione: gruppo residuo dei moduli features (paste Excel, commenti threaded, gestori workbook, context menu, used range e aggregatori non ancora auditati; circa 2.146 righe); verificare l'inventario finale delle coperture STD-09 e i cataloghi statici. STD-09 resta in corso.
 
+- [x] Tranche 17 — feature residue: paste Excel, commenti threaded, gestori workbook, context menu, used range e aggregatori (44 moduli, 2.146 righe iniziali); audit tipi, condizionali, naming e copertura finale STD-09, inclusi i cataloghi statici. L’audit AST trasversale rileva tre ternari residui in cell-type-value.ts, gantt/sheet/chart-hit.ts e gantt/view/chart-dates.ts: inclusi nella verifica di chiusura, senza riaprire altri sottogruppi. Baseline tranche 16: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 44 sorgenti residui esaminati (2.146 → 2.182 righe), 19 modificati; ulteriori tre correzioni puntuali nell'audit finale di tipi cella e Gantt, per 22 sorgenti modificati complessivamente. Eliminati cast ridondanti, tipizzati i record JSON raw con valori unknown, esplicitati i rami di selezione menu, formati clipboard, icone dei commenti e used range. Conservati i controlli e il dispatch originali, i valori raw, le firme, i prototipi, l'ordine delle letture e delle operazioni DOM/canvas; nessuna allocazione aggiuntiva per cella.
+  - Audit AST dei 44 moduli prima/dopo: any espliciti 0 → 0, asserzioni as (esclusi as const) 36 → 14, ternari annidati 17 → 0, if/else con >3 rami 1 → 0, alias di oggetti 2 → 0. Confronto sintattico di 206 dichiarazioni/firme/ri-export su tutti i 47 moduli considerati (44 residui e tre correzioni finali): 205 invariati, unica differenza DraftStyle, tipo interno convertito da intersezione a interface con gli stessi campi. Nessuna variazione di API, test, gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Audit AST conclusivo su tutte le quattro cartelle: 984 file TypeScript, 52.332 righe; zero ternari annidati e zero catene if/else oltre tre rami; un solo any pubblico (features/charts/types.ts, contratto JSON già motivato). Residui: 796 asserzioni e 14 const assertion, 20 alias di oggetti/intersezione (12 Gantt pubblici, FormulaEditorCommand, 7 utility/intersezioni); motivazioni per proiezioni raw, viste strutturali, costruttori e contratti pubblici nel registro delle eccezioni e nel sorgente. I quattro cataloghi tabellari statici sono invariati, costituiti da import di tipo e dichiarazione di dati letterali, già eccepiti da STD-07. Tutti i gruppi di features e le intere cartelle datacharts, gantt e pdf sono coperti dalle tranche 1–17 di STD-09.
+  - Gate sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Prima sequenza anch'essa verde; ripetuta dopo la tipizzazione esplicita unknown delle voci JSON. Nessun retry per fallimento, nessun server avviato.
+  - Inventario STD-07 ricontrollato con wc -l: esattamente 37 file >100 righe, tutti eccezioni motivate (quattro cataloghi di dati e 33 file di codice); nessun nuovo file sopra soglia, nessun da fare. Aggiornati anche i conteggi obsoleti dei moduli già divisi sotto soglia. STD-07 e STD-09 conclusi nel perimetro core2.
+
 ## Richieste al supervisore
 
 Nessuna.
+
+STATO: TRACCIA COMPLETATA

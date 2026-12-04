@@ -42,7 +42,8 @@ export function runGanttTipLines(this: GanttSheet, hit: { task: Task; zone: 'mov
     };
     const durationText = (): string => {
       const duration = task.duration;
-      return duration ? `${duration.value ?? 0} ${String(duration.unit ?? 'Day').toLowerCase()}${duration.value === 1 ? '' : 's'}` : '';
+      if (!duration) return '';
+      return `${duration.value ?? 0} ${String(duration.unit ?? 'Day').toLowerCase()}${duration.value === 1 ? '' : 's'}`;
     };
     if (hit.zone === 'link' && dragging) {
       const layout = this._chartLayout!;

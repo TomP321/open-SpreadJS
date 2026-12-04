@@ -16,8 +16,9 @@ function decimals(text: string): number {
 
 /** Grouped-number pattern: `#,##0`, with `.00` whenever the text has decimals (trial-measured). */
 function groupedFormat(text: string, percent: boolean, currency: boolean): string {
-  const body = percent ? '0.00%' : currency ? '$#,##0.00;[Red]($#,##0.00)' : decimals(text) > 0 ? '#,##0.00' : '#,##0';
-  return body;
+  if (percent) return '0.00%';
+  if (currency) return '$#,##0.00;[Red]($#,##0.00)';
+  return decimals(text) > 0 ? '#,##0.00' : '#,##0';
 }
 
 /**

@@ -59,7 +59,8 @@ export function taskBarSpan(task: Task): { start: Date; finish: Date } | undefin
     for (const child of kids) walk(child);
   };
   walk(task);
-  return start && finish ? { start, finish: finish ? ceilToDay(finish) : finish } : undefined;
+  if (!start || !finish) return undefined;
+  return { start, finish: ceilToDay(finish) };
 }
 
 /** Earliest/latest displayed bar dates over all project rows (the trial's project gridlines). */

@@ -13,14 +13,15 @@ export function restoreCustomDocProps(this: CustomDocPropsState, records: unknow
   this.props.clear();
   this.records.clear();
   this.pid = 1;
-  for (const raw of (records as JsonRecord[] | undefined) ?? []) {
-    const record = raw as JsonRecord;
+  // Restore accepts raw OOXML records; retain their existing iteration and failure semantics.
+  for (const record of (records as JsonRecord[] | undefined) ?? []) {
     const name = String(record.name ?? '');
     if (!name) continue;
-    const child = record.propertyItemChildElement as JsonRecord | undefined;
-    const entry = Object.entries(child ?? {})[0];
+    const child = record.propertyItemChildElement;
+    // OOXML property child records contain arbitrary value types.
+    const entry = Object.entries<unknown>((child ?? {}) as JsonRecord)[0];
     this.props.set(name, { name, value: entry ? decodeVt(entry[0], entry[1]) : '' });
-    this.records.set(name, clone(record) as JsonRecord);
+    this.records.set(name, clone(record));
     const pid = Number(record.pid ?? 0);
     if (pid > this.pid) this.pid = pid;
   }
