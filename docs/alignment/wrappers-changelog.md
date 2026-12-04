@@ -36,6 +36,8 @@
 
   Alternatively use `workbookInitialized={workbook => …}` or `designerInitialized={designer => …}` without a provider. Do not instantiate marker components manually: use JSX.
 
+- `SpreadSheets` and React `Designer` now initialize and destroy their controls on host ref attachment/detachment, rather than layout-effect mount/cleanup. In React 18 development StrictMode, effect replay no longer creates an extra control; React 19 can replay host refs. Consumers keep the same JSX and callbacks (`workbookInitialized`, `designerInitialized`); no migration is required, and prop updates still preserve the live instance.
+
 ### Added
 - `@opensheets/spread-sheets-react`: `SpreadSheetsContext`, `SpreadSheetsProvider`, `SpreadSheetsProviderProps`, `useSpreadSheets()`.
 - `@opensheets/spread-sheets-designer-react`: `DesignerContext`, `DesignerProvider`, `DesignerProviderProps`, `useDesigner()`.
