@@ -6,11 +6,11 @@ export function paintSunburst(ctx: CanvasRenderingContext2D, width: number, heig
   region: JsonRecord): void {
   const values = data.series[0]?.values ?? [];
   const cats = data.categories;
-  const pts = (region.series?.[0]?.dataPt ?? []) as JsonRecord[];
+  const dataPoints: JsonRecord[] = region.series?.[0]?.dataPt ?? [];
   const items = cats.map((label, i) => ({
     label: String(label),
     value: Math.max(0, Number(values[i] ?? 0)),
-    color: pts[i]?.spPr?.solidFill ? cssOf(pts[i].spPr.solidFill) : `rgb(91,155,213)`,
+    color: dataPoints[i]?.spPr?.solidFill ? cssOf(dataPoints[i].spPr.solidFill) : `rgb(91,155,213)`,
   })).filter(it => it.value > 0).sort((a, b) => b.value - a.value);
   const total = items.reduce((sum, it) => sum + it.value, 0) || 1;
   const top = 38;

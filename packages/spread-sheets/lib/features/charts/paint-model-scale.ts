@@ -28,9 +28,10 @@ export function finishPaintModel(space: JsonRecord, state: PaintModelState): Pai
   const secondaryValueAxis = state.model.some(g => g.axisGroup !== 0 && g.kind !== 'pie' && g.kind !== 'doughnut')
     ? ((space.chart.plotArea.axes ?? []).find((a: JsonRecord) => Number(a.AxisGroup) === 1 && Number(a.axisType) !== 0) ?? {})
     : null;
-  const secondaryScale = secondaryValueAxis
-    ? computeScale(state.secMin, Number.isNaN(state.secMax) ? 1 : state.secMax, { targetIntervals: 5, exactMax: true })
-    : undefined;
+  let secondaryScale: PaintModel['secondaryScale'];
+  if (secondaryValueAxis) {
+    secondaryScale = computeScale(state.secMin, Number.isNaN(state.secMax) ? 1 : state.secMax, { targetIntervals: 5, exactMax: true });
+  }
   return { groups: state.model, scale, xScale, valueAxis: state.primaryValueAxis, categoryAxis: state.primaryCategoryAxis, secondaryScale, secondaryValueAxis,
     bubbleMax: Number.isNaN(state.bubbleMax) ? undefined : state.bubbleMax };
 }

@@ -57,15 +57,13 @@ export function refsFor(rect: RectLike, sheetName: string, orientation: number, 
   const data = regionOf(rect, edges);
   if (!edges.top && !edges.left) {
     // Headless grids never eat a header line: the selection bounds every series.
-    return headlessRefsFor(rect, sheetName, explicitOrientation ? orientation : (rect.rowCount > rect.colCount ? 1 : 0));
+    return headlessRefsFor(rect, sheetName, explicitOrientation ? orientation : Number(rect.rowCount > rect.colCount));
   }
-  const axis = explicitOrientation ? orientation : (data.rowCount > data.colCount ? 1 : 0);
+  const axis = explicitOrientation ? orientation : Number(data.rowCount > data.colCount);
   const both = edges.top && edges.left;
   const topEdge: RectLike = { row: rect.row, col: both ? rect.col + 1 : rect.col, rowCount: 1, colCount: both ? rect.colCount - 1 : rect.colCount };
   const leftEdge: RectLike = { row: both ? rect.row + 1 : rect.row, col: rect.col, rowCount: both ? rect.rowCount - 1 : rect.rowCount, colCount: 1 };
-  return edgeRefsFor(
-    data, sheetName, axis,
-    axis === 1 ? (edges.top ? topEdge : null) : (edges.left ? leftEdge : null),
-    axis === 1 ? (edges.left ? leftEdge : null) : (edges.top ? topEdge : null),
-  );
+  const topHeader = edges.top ? topEdge : null;
+  const leftHeader = edges.left ? leftEdge : null;
+  return edgeRefsFor(data, sheetName, axis, axis === 1 ? topHeader : leftHeader, axis === 1 ? leftHeader : topHeader);
 }

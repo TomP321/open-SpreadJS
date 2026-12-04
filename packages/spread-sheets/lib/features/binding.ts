@@ -3,12 +3,15 @@ function parts(path: string): string[] { return path.replace(/\[(\d+)\]/g, '.$1'
 const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
 export function getPath(source: unknown, path: string): unknown {
   let value = source;
+  // Dynamic binding keys can address properties on any non-nullish value, including primitives.
   for (const part of parts(path)) { if (forbidden.has(part) || value == null) return undefined; value = (value as Record<string, unknown>)[part]; }
   return value;
 }
 export function setPath(source: object, path: string, value: unknown): void {
   const keys = parts(path); if (!keys.length || keys.some(key => forbidden.has(key))) throw new Error('Invalid binding path');
+  // Project the existing receiver and intermediate objects as indexed records without copying.
   let target = source as Record<string, unknown>;
+  // The next receiver is the object just read or created through the binding path.
   for (let i = 0; i < keys.length - 1; i++) { const key = keys[i]; if (!target[key] || typeof target[key] !== 'object') target[key] = /^\d+$/.test(keys[i + 1]) ? [] : {}; target = target[key] as Record<string, unknown>; }
   target[keys[keys.length - 1]] = value;
 }

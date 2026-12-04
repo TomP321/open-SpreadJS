@@ -41,15 +41,21 @@ export function computeLayout(width: number, height: number, options: LayoutInpu
   const inset = options.inset ?? 0;
   const frame: Rect = { x: inset + 0.5, y: inset + 0.5, width: Math.max(1, width - 1 - inset * 2), height: Math.max(1, height - 1 - inset * 2) };
   const hasTitle = !!options.titleText;
-  const topPad = inset + (hasTitle
-    ? (options.pieLike ? 31 : options.horizontal ? 30 : options.areaStackedLike ? 30 : Math.round(options.titleFontSize * 1.35) + 14)
-    : 8) + (options.topPadExtra ?? 0);
+  let titlePad = 8;
+  if (hasTitle) {
+    if (options.pieLike) titlePad = 31;
+    else if (options.horizontal || options.areaStackedLike) titlePad = 30;
+    else titlePad = Math.round(options.titleFontSize * 1.35) + 14;
+  }
+  const topPad = inset + titlePad + (options.topPadExtra ?? 0);
   const showLegend = options.legendVisible;
   const legendTop = showLegend && options.legendPosition === 1;
   const legendBottom = showLegend && options.legendPosition === 4;
   const legendLeft = showLegend && options.legendPosition === 3;
   const legendSide = showLegend && (options.legendPosition === 2 || options.legendPosition === 5 || legendLeft);
-  const bottomPad = inset + options.bottomGutter + (legendBottom ? (options.pieLike ? 52 : 48) : 0);
+  let legendPad = 0;
+  if (legendBottom) legendPad = options.pieLike ? 52 : 48;
+  const bottomPad = inset + options.bottomGutter + legendPad;
   const rightPad = inset + options.rightGutter + (legendSide && !legendLeft ? 82 : 0);
   const leftPad = inset + (legendLeft ? 107 : options.leftGutter);
   let title: Rect | null = null;

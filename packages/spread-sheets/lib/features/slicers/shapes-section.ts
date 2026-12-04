@@ -17,9 +17,9 @@ export function isSlicerShapeJson(json: JsonRecord): boolean {
 
 /** Build the trial-shaped `shapes` entry for one table slicer. */
 export function slicerShapeEntry(slicer: Slicer, index: number): JsonRecord {
-  const a = slicer._anchors();
+  const anchors = slicer._anchors();
   const props = slicer.propsValue();
-  const custom = slicer.customProps as Record<string, unknown>;
+  const custom = slicer.customProps;
   return {
     isLocked: slicer.isLocked() !== false,
     canPrint: custom.canPrint !== false,
@@ -32,8 +32,8 @@ export function slicerShapeEntry(slicer: Slicer, index: number): JsonRecord {
     alt: String(custom.alt ?? ''),
     shapeData: {
       anchorType: 0,
-      startPoint: { row: a.row, col: a.col, rowOffset: a.dy, colOffset: a.dx },
-      endPoint: { row: a.endRow, col: a.endCol, rowOffset: a.endDy, colOffset: a.endDx },
+      startPoint: { row: anchors.row, col: anchors.col, rowOffset: anchors.dy, colOffset: anchors.dx },
+      endPoint: { row: anchors.endRow, col: anchors.endCol, rowOffset: anchors.endDy, colOffset: anchors.endDx },
       editAs: 0,
       graphicFrame: {
         shapeType: SLICER_SHAPE_TYPE,

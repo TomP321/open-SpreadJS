@@ -5,19 +5,19 @@
  * The visual layer lives in `view.ts`; item/state helpers in `state.ts`.
  */
 import { FloatingObject } from '../floating-objects.ts';
-import { Events } from '../../events.ts';
 import { Point } from '../../primitives.ts';
-import { GC } from '../../generated/enums.ts';
 import { SlicerStyle } from './styles.ts';
-import { DEFAULT_SLICER_STYLE, builtInSlicerStyle, slicerItems, slicerToJson, slicerFromJson, imageSource } from './state.ts';
+import { slicerItems, slicerToJson, slicerFromJson, imageSource } from './state.ts';
 import { renderSlicerView, paintSlicerInto } from './view.ts';
 import type { GeneralSlicerData } from './general-data.ts';
 import { SLICER_DEFAULT_HEIGHT, SLICER_DEFAULT_WIDTH, SLICER_DEFAULT_X, SLICER_DEFAULT_Y, type SlicerItem } from './types.ts';
 import type { Worksheet } from '../../worksheet.ts';
 import type { WorkbookRenderer } from '../../rendering.ts';
 import type { JsonRecord } from '../../serialization.ts';
-
-const SortState = GC.Spread.Sheets.SortState;
+import { slicerResolvedStyle } from './slicer-style-resolution.ts';
+import { slicerBindData, slicerRefresh } from './slicer-data-binding.ts';
+import { slicerEmit } from './slicer-events.ts';
+import { slicerDefaults } from './slicer-defaults.ts';
 
 export class Slicer extends FloatingObject {
   override typeName = '2';
@@ -31,31 +31,14 @@ export class Slicer extends FloatingObject {
     super(name || 'slicer1', SLICER_DEFAULT_X, SLICER_DEFAULT_Y, SLICER_DEFAULT_WIDTH, SLICER_DEFAULT_HEIGHT);
     this.slicerData = slicerData ?? null;
     this.columnNameValue = columnName || '';
-    this.customProps = {
-      type: 'table',
-      captionName: this.columnNameValue,
-      disableResizingAndMoving: false,
-      showHeader: true,
-      multiSelect: false,
-      itemHeight: 21,
-      columnCount: 1,
-      sortState: SortState.ascending,
-      showNoDataItems: true,
-      showNoDataItemsInLast: true,
-      visuallyNoDataItems: true,
-      style: DEFAULT_SLICER_STYLE,
-      alt: '',
-      canPrint: true,
-    };
+    this.customProps = slicerDefaults(this.columnNameValue);
     // Slicer-specific anchor defaults differ from plain floating objects.
     this.props.dynamicMove = false;
     this.props.dynamicSize = false;
   }
 
   private emit(propertyName: string): void {
-    const sheet = this._sheet;
-    if (!sheet) return;
-    sheet._emit(Events.SlicerChanged, { sheet, sheetName: sheet.name(), slicer: this, propertyName });
+    slicerEmit(this, propertyName);
   }
 
   private attr(key: string, value?: unknown, shouldCallback?: boolean): unknown {
@@ -67,18 +50,16 @@ export class Slicer extends FloatingObject {
   }
 
   private opt<T>(key: string, value?: T, shouldCallback?: boolean): T | this {
-    const got = this.attr(key, value, shouldCallback);
-    return got === this ? this : (got as T);
+    const result = this.attr(key, value, shouldCallback);
+    // Dynamic property-bag getter: preserve the stored value without coercion.
+    return result === this ? this : (result as T);
   }
 
   sheet(): Worksheet | undefined { return this._sheet; }
   /** Attach this slicer to a worksheet (called by the collection). */
   _bindSheet(sheet?: Worksheet): void { this._sheet = sheet; }
   bindData(data: GeneralSlicerData | null, columnName: string): void {
-    this.slicerData = data;
-    this.columnNameValue = columnName;
-    if (this.customProps.captionName === undefined || this.customProps.captionName === '') this.customProps.captionName = columnName;
-    this.customProps.slicerCacheName = this.nameInFormula();
+    slicerBindData(this, data, columnName);
   }
   captionName(value?: string, shouldCallback?: boolean): string | this { return this.opt('captionName', value, shouldCallback); }
   columnCount(value?: number, shouldCallback?: boolean): number | this {
@@ -98,6 +79,7 @@ export class Slicer extends FloatingObject {
   canPrint(value?: boolean): boolean | this { return this.opt('canPrint', value); }
 
   disableResizingAndMoving(value?: boolean, shouldCallback?: boolean): boolean | this {
+    // Restore keeps raw property-bag values; the public getter promises boolean.
     if (value === undefined) return this.customProps.disableResizingAndMoving as boolean;
     this.allowMove(!value, false);
     this.allowResize(!value, false);
@@ -108,6 +90,7 @@ export class Slicer extends FloatingObject {
   }
 
   override name(value?: string, shouldCallback?: boolean): string | this {
+    // The base getter is typed unknown but the public name getter returns string.
     if (value === undefined) return super.name() as string;
     const previous = super.name() as string;
     this._sheet?.slicers._rename(previous, value);
@@ -117,6 +100,7 @@ export class Slicer extends FloatingObject {
   }
 
   override isLocked(value?: boolean): boolean | this {
+    // Preserve the raw result of the inherited fluent getter (typed unknown).
     if (value === undefined) return super.isLocked() as boolean;
     super.isLocked(value);
     this.emit('isLocked');
@@ -124,6 +108,7 @@ export class Slicer extends FloatingObject {
   }
 
   override isSelected(value?: boolean): boolean | this {
+    // Preserve the raw result of the inherited fluent getter (typed unknown).
     if (value === undefined) return super.isSelected() as boolean;
     if (super.isSelected() === value) return this;
     super.isSelected(value);
@@ -132,6 +117,7 @@ export class Slicer extends FloatingObject {
   }
 
   override isVisible(value?: boolean): boolean | this {
+    // Preserve the raw result of the inherited fluent getter (typed unknown).
     if (value === undefined) return super.isVisible() as boolean;
     super.isVisible(value);
     this.emit('isVisible');
@@ -139,29 +125,30 @@ export class Slicer extends FloatingObject {
   }
 
   override allowMove(value?: boolean, shouldCallback?: boolean): boolean | this {
-    return this.coord('allowMove', value, shouldCallback, (v) => super.allowMove(v)) as boolean | this;
+    return this.coord('allowMove', value, shouldCallback, (v) => super.allowMove(v));
   }
   override allowResize(value?: boolean, shouldCallback?: boolean): boolean | this {
-    return this.coord('allowResize', value, shouldCallback, (v) => super.allowResize(v)) as boolean | this;
+    return this.coord('allowResize', value, shouldCallback, (v) => super.allowResize(v));
   }
   override dynamicMove(value?: boolean, shouldCallback?: boolean): boolean | this {
-    return this.coord('dynamicMove', value, shouldCallback, (v) => super.dynamicMove(v)) as boolean | this;
+    return this.coord('dynamicMove', value, shouldCallback, (v) => super.dynamicMove(v));
   }
   override dynamicSize(value?: boolean, shouldCallback?: boolean): boolean | this {
-    return this.coord('dynamicSize', value, shouldCallback, (v) => super.dynamicSize(v)) as boolean | this;
+    return this.coord('dynamicSize', value, shouldCallback, (v) => super.dynamicSize(v));
   }
-  override x(value?: number, shouldCallback?: boolean): number | this { return this.coord('x', value, shouldCallback, (v) => super.x(v)) as number | this; }
-  override y(value?: number, shouldCallback?: boolean): number | this { return this.coord('y', value, shouldCallback, (v) => super.y(v)) as number | this; }
+  override x(value?: number, shouldCallback?: boolean): number | this { return this.coord('x', value, shouldCallback, (v) => super.x(v)); }
+  override y(value?: number, shouldCallback?: boolean): number | this { return this.coord('y', value, shouldCallback, (v) => super.y(v)); }
   override width(value?: number, shouldCallback?: boolean): number | this {
-    return this.coord('width', value, shouldCallback, (v) => super.width(v)) as number | this;
+    return this.coord('width', value, shouldCallback, (v) => super.width(v));
   }
   override height(value?: number, shouldCallback?: boolean): number | this {
-    return this.coord('height', value, shouldCallback, (v) => super.height(v)) as number | this;
+    return this.coord('height', value, shouldCallback, (v) => super.height(v));
   }
 
-  private coord(key: string, value: number | boolean | undefined, shouldCallback: boolean | undefined, base: (v?: never) => unknown): unknown {
-    if (value === undefined) return base.call(this);
-    base.call(this, value as never);
+  private coord<T extends number | boolean>(key: string, value: T | undefined, shouldCallback: boolean | undefined, base: (v?: T) => unknown): T | this {
+    // The base fluent getter is typed unknown; retain its raw value and virtual dispatch.
+    if (value === undefined) return base.call(this) as T;
+    base.call(this, value);
     if (shouldCallback !== false) this.emit(key);
     return this;
   }
@@ -225,18 +212,15 @@ export class Slicer extends FloatingObject {
     return this;
   }
 
+  // The raw property bag is shared with JSON restore; keep the existing getter contract.
   getStyleName(): string | undefined { return this.customProps.style as string | undefined; }
 
   resolvedStyle(): SlicerStyle {
-    if (this.styleObject) return this.styleObject;
-    const name = String(this.customProps.style ?? DEFAULT_SLICER_STYLE);
-    const custom = (this._sheet?.parent as { customSlicerThemes?: { get(n: string): SlicerStyle | undefined } } | undefined)?.customSlicerThemes?.get?.(name);
-    return custom ?? builtInSlicerStyle(name) ?? builtInSlicerStyle(DEFAULT_SLICER_STYLE)!;
+    return slicerResolvedStyle(this);
   }
 
   refresh(): void {
-    this.slicerData?.refresh();
-    this._sheet?._view()?.schedule();
+    slicerRefresh(this);
   }
 
   /** Public item list (trial: every exclusive value, text-ascending, unaffected by the flags). */
@@ -256,7 +240,7 @@ export class Slicer extends FloatingObject {
   propsValue(): JsonRecord { return this.props; }
 
   /** View state consumed by the painter (kept on the instance for cheap diffs). */
-  viewState = { hoverItem: -1, hoverIcon: 'none' as 'none' | 'multi' | 'clear', first: 0, signature: '' };
+  viewState: { hoverItem: number; hoverIcon: 'none' | 'multi' | 'clear'; first: number; signature: string } = { hoverItem: -1, hoverIcon: 'none', first: 0, signature: '' };
 
   override toJSON(): JsonRecord { return slicerToJson(this); }
 

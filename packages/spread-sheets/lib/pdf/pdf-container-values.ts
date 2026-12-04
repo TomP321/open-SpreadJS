@@ -43,7 +43,8 @@ export function writeValue(value: PdfValue, out: ByteSink): void {
   if (typeof value === 'number') { writeNumber(value, out); return; }
   if (typeof value === 'boolean') { out.pushAscii(value ? 'true' : 'false'); return; }
   if (Array.isArray(value)) { new PdfArray([...value]).write(out); return; }
-  (value as PdfName).write(out);
+  // Array.isArray does not narrow readonly arrays; all remaining PDF objects expose write().
+  (value as Pick<PdfName, 'write'>).write(out);
 }
 
 function writeNumber(value: number, out: ByteSink): void {

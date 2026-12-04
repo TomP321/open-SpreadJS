@@ -16,13 +16,15 @@ import { drawSeriesDecorations } from './paint-decorations.ts';
 
 export function drawGroup(pc: PaintContext, group: PaintGroup): void {
   const plot = pc.layout.plot;
-  if (group.kind === 'bar') drawBars(pc, group, plot);
-  else if (group.kind === 'line' || group.kind === 'area') drawLines(pc, group, plot);
-  else if (group.kind === 'scatter') drawScatter(pc, group, plot);
-  else if (group.kind === 'bubble') drawBubble(pc, group, plot);
-  else if (group.kind === 'radar') drawRadar(pc, group, plot);
-  else if (group.kind === 'stock') drawStock(pc, group, plot);
-  else if (group.kind === 'pie' || group.kind === 'doughnut') drawPie(pc, group, plot);
+  switch (group.kind) {
+    case 'bar': drawBars(pc, group, plot); break;
+    case 'line': case 'area': drawLines(pc, group, plot); break;
+    case 'scatter': drawScatter(pc, group, plot); break;
+    case 'bubble': drawBubble(pc, group, plot); break;
+    case 'radar': drawRadar(pc, group, plot); break;
+    case 'stock': drawStock(pc, group, plot); break;
+    case 'pie': case 'doughnut': drawPie(pc, group, plot); break;
+  }
   // TASK 92: trendlines + error bars sit on top of the series glyphs.
   drawSeriesDecorations(pc, group);
 }

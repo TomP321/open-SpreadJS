@@ -2,6 +2,11 @@ import { DEFAULT_PALETTE } from './data-chart.ts';
 import type { BoundPlot } from './binding.ts';
 import type { Rect } from './paint-types.ts';
 
+export function angularTextAlign(angle: number): CanvasTextAlign {
+    if (Math.abs(Math.cos(angle)) < 0.3) return 'center';
+    return Math.cos(angle) > 0 ? 'left' : 'right';
+}
+
 export function colorAt(palette: string[], index: number): string {
     return palette[index % palette.length] ?? DEFAULT_PALETTE[index % DEFAULT_PALETTE.length];
 }
@@ -49,7 +54,13 @@ export function polarRect(area: Rect, type: string, legendReserve: number): { cx
     const s = Math.min(area.width, area.height) / 308;
     const left = area.x + 68 * s;
     const right = area.x + area.width - legendReserve;
-    const inset = pieLike ? 42 : /^sunburst$/i.test(type) ? 43 : /^rose$/i.test(type) ? 30 : 27;
+    let inset: number;
+    switch (true) {
+        case pieLike: inset = 42; break;
+        case /^sunburst$/i.test(type): inset = 43; break;
+        case /^rose$/i.test(type): inset = 30; break;
+        default: inset = 27;
+    }
     const dy = /^rose$/i.test(type) ? 0 : -2;
     return { cx: (left + right) / 2, cy: area.y + half + dy * s, radius: Math.max(8, half - inset * s) };
 }

@@ -21,6 +21,7 @@ export interface PdfError {
  * documents the `{ errorCode, errorMessage }` shape but no enumeration of
  * values (the reference plugin is not part of the core package), so these
  * codes are ours and follow the validation the browser print path already does.
+ * The const assertion preserves their numeric literal types and readonly properties.
  */
 export const PdfErrorCode = {
   /** The selection produced no printable page (hidden sheet or empty range). */

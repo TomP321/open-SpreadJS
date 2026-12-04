@@ -9,15 +9,15 @@ import { encodeEAN13, encodeEAN8 } from './barcode-ean.ts';
 function applyRatio(modules: string, ratio: number): string {
   if (!modules || !Number.isFinite(ratio) || ratio === 3) return modules;
   const scale = ratio / 3;
-  let out = '';
-  let prev = modules[0];
+  let scaledModules = '';
+  let previousModule = modules[0];
   let run = 0;
   for (const ch of modules) {
-    if (ch === prev) run++;
-    else { out += prev.repeat(Math.max(1, Math.round(run * scale))); prev = ch; run = 1; }
+    if (ch === previousModule) run++;
+    else { scaledModules += previousModule.repeat(Math.max(1, Math.round(run * scale))); previousModule = ch; run = 1; }
   }
-  out += prev.repeat(Math.max(1, Math.round(run * scale)));
-  return out;
+  scaledModules += previousModule.repeat(Math.max(1, Math.round(run * scale)));
+  return scaledModules;
 }
 
 /** Runs of dark/light modules for a linear symbology (starting with dark). */
@@ -30,9 +30,9 @@ export function linearModules(spec: BarcodePaintSpec): number[] | null {
 export function linearModuleString(input: BarcodePaintSpec): string | null {
   // TASK 46: the trial's `nwRatio`/`checkDigit`/`fullASCII` options are honoured here; the
   // encoders themselves keep their standard 3:1 element widths.
-  const spec: BarcodePaintSpec = input.nwRatio === 2 || input.nwRatio === 3
-    ? input
-    : input.nwRatio !== undefined ? { ...input, nwRatio: undefined } : input;
+  const validRatio = input.nwRatio === 2 || input.nwRatio === 3;
+  let spec = input;
+  if (!validRatio && input.nwRatio !== undefined) spec = { ...input, nwRatio: undefined };
   const raw = linearModuleBase(spec);
   if (raw === null || spec.nwRatio === undefined) return raw;
   return applyRatio(raw, spec.nwRatio);

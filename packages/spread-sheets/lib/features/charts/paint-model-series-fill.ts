@@ -6,8 +6,8 @@ export function seriesFillToken(chart: ChartLike, ser: JsonRecord, group: JsonRe
   // The trial ignores custom palette entries for theme scheme 0 (bars keep
   // their accent colours); explicit entries only recolor non-zero schemes.
   const schemeIdx = Number(chart._space.colorScheme?.[0] ?? 0);
-  const list = schemeIdx !== 0 && (chart._space.colorScheme?.[1] as string[] | undefined)?.length
-    ? (chart._space.colorScheme[1] as string[]) : null;
+  const list: string[] | null = schemeIdx !== 0 && chart._space.colorScheme?.[1]?.length
+    ? chart._space.colorScheme[1] : null;
   if (ser.spPr?.solidFill) {
     const fill = ser.spPr.solidFill;
     // A palette-default accent fill follows the current colour scheme (trial
@@ -15,6 +15,7 @@ export function seriesFillToken(chart: ChartLike, ser: JsonRecord, group: JsonRe
     const isDefaultAccent = fill.schemeClr && fill.schemeClr.lumMod === undefined
       && Number(fill.schemeClr.val) === 3 + ((Number(ser.idx ?? 0) % 6) + 1);
     if (!(isDefaultAccent && list)) {
+      // ChartSpace stores RGB channels as an array; keep the raw join without coercion or validation.
       if (fill.srgbClr) return `rgb(${(fill.srgbClr.val as number[]).join(',')})`;
       if (fill.schemeClr) {
         const map: Record<number, string> = { 4: 'accent 1', 5: 'accent 2', 6: 'accent 3', 7: 'accent 4', 8: 'accent 5', 9: 'accent 6' };

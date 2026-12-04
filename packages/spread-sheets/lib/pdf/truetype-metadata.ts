@@ -16,7 +16,9 @@ function postScriptName(view: FontView, table: TableRef | undefined): string {
     const length = view.u16(record + 8);
     const offset = strings + view.u16(record + 10);
     if (offset + length > table.offset + table.length) continue;
-    const score = platform === 3 || platform === 0 ? 2 : platform === 1 ? 1 : 0;
+    let score = 0;
+    if (platform === 3 || platform === 0) score = 2;
+    else if (platform === 1) score = 1;
     if (score <= bestScore) continue;
     const text = score >= 2 ? view.utf16(offset, length) : view.latin1(offset, length);
     if (text) {

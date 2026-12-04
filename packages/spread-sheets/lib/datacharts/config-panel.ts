@@ -1,3 +1,10 @@
+import type { Workbook } from '../workbook.ts';
+import type { DataChart } from './data-chart.ts';
+import { ELEMENT_TAG } from './panel-captions.ts';
+import { instances, resolveHost, ensureElementDefined } from './panel-host.ts';
+import { buildChartPanel } from './panel-template.ts';
+import { chartPanelTabLabel, chartPanelSection } from './panel-widgets.ts';
+
 /**
  * DataChartConfigPanel: side panel for the selected data chart. The trial
  * renders a `<sjs-data-chart-config-editor>` custom element (tabs Inspector /
@@ -6,33 +13,6 @@
  * icons; the functional bits (chart type, title, legend, palette) are wired
  * to the active sheet's selected data chart.
  */
-import type { Workbook } from '../workbook.ts';
-import type { DataChart } from './data-chart.ts';
-import { resolveConfigType } from './data-chart.ts';
-import { ltext } from '../localization.ts';
-
-/** DataChart config-panel captions (`dataChart.*` language namespace; the section lookup keys stay English). */
-const dtext = (key: string, fallback: string, ...args: (string | number)[]) => ltext(`dataChart.${key}`, fallback, ...args);
-
-const instances = new WeakMap<HTMLElement, DataChartConfigPanel>();
-
-function resolveHost(host: HTMLElement | string): HTMLElement | null {
-    if (typeof host !== 'string') return host;
-    return document.getElementById(host) ?? document.querySelector<HTMLElement>(host);
-}
-
-const SECTIONS = ['Chart Style', 'Data Labels', 'Tool Tip', 'Animation', 'Appearance', 'Title', 'Layout', 'Category Axis', 'Value Axis 1 (v1)'];
-
-const ELEMENT_TAG = 'sjs-data-chart-config-editor';
-
-function ensureElementDefined(): void {
-    if (typeof customElements === 'undefined' || customElements.get(ELEMENT_TAG)) return;
-    class DataChartConfigEditor extends HTMLElement {
-        panel: DataChartConfigPanel | null = null;
-        connectedCallback(): void { this.panel?.refresh(); }
-    }
-    customElements.define(ELEMENT_TAG, DataChartConfigEditor);
-}
 
 export class DataChartConfigPanel {
     private root: HTMLElement | null = null;
@@ -92,6 +72,7 @@ export class DataChartConfigPanel {
         if (!element) return null;
         const direct = instances.get(element);
         if (direct) return direct;
+        // The custom editor element has a panel back-reference not declared in HTMLElementTagNameMap.
         const editor = element.querySelector?.(ELEMENT_TAG) as { panel?: DataChartConfigPanel } | null;
         return editor?.panel ?? null;
     }
@@ -99,95 +80,14 @@ export class DataChartConfigPanel {
     // -------------------------------------------------------------- template
 
     private build(): void {
-        const doc = this.host!.ownerDocument ?? document;
-        const root = doc.createElement(ELEMENT_TAG);
-        root.setAttribute('style', 'display:block;width:100%;height:100%;background:#ffffff;color:#333;font:12px/1.5 Calibri,"Segoe UI",Arial,sans-serif;border:1px solid #e3e3e3;box-sizing:border-box;overflow-y:auto');
-        const tabs = doc.createElement('div');
-        tabs.setAttribute('style', 'display:flex;align-items:center;gap:18px;padding:8px 12px;border-bottom:1px solid #eee');
-        tabs.append(this.tabLabel(doc, dtext('inspector', 'Inspector'), true), this.tabLabel(doc, dtext('dataBinding', 'Data Binding'), false));
-        const typeRow = doc.createElement('div');
-        typeRow.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #f2f2f2');
-        const typeLabel = doc.createElement('span');
-        typeLabel.textContent = dtext('chartType', 'Chart Type');
-        const typeSelect = doc.createElement('select');
-        typeSelect.className = 'opensheets-dc-type';
-        typeSelect.setAttribute('style', 'border:1px solid #d9d9d9;padding:2px 4px;background:#fff;color:#333');
-        const enumObject = (doc.defaultView as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } } | undefined)?.GC?.Spread?.Sheets?.DataCharts?.DataChartType
-            ?? (globalThis as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } }).GC?.Spread?.Sheets?.DataCharts?.DataChartType
-            ?? {};
-        for (const [key, value] of Object.entries(enumObject)) {
-            const option = doc.createElement('option');
-            option.value = String(value);
-            option.textContent = key;
-            typeSelect.append(option);
-        }
-        typeSelect.addEventListener('change', () => {
-            const chart = this.chart();
-            if (!chart) return;
-            const config = chart.getChartConfig();
-            if (config.plots[0]) config.plots[0].type = resolveConfigType(typeSelect.value);
-            chart.setChartConfig(config);
-        });
-        typeRow.append(typeLabel, typeSelect);
-        const search = doc.createElement('input');
-        search.setAttribute('placeholder', dtext('searchProperties', 'Search property name here...'));
-        search.setAttribute('style', 'width:calc(100% - 24px);margin:8px 12px;padding:4px 6px;border:1px solid #ddd;border-radius:2px');
-        const list = doc.createElement('div');
-        list.className = 'opensheets-dc-panel-list';
-        for (const name of SECTIONS) {
-            const section = this.section(doc, name);
-            if (name === 'Title') {
-                const titleInput = doc.createElement('input');
-                titleInput.className = 'opensheets-dc-title';
-                titleInput.setAttribute('style', 'width:100%;box-sizing:border-box;padding:3px;border:1px solid #ddd');
-                titleInput.addEventListener('input', () => {
-                    const chart = this.chart();
-                    if (!chart) return;
-                    const config = chart.getChartConfig();
-                    config.config ??= {};
-                    config.config.header ??= {};
-                    config.config.header.title = titleInput.value || undefined;
-                    if (!config.config.header.title) delete config.config.header.title;
-                    chart.setChartConfig(config);
-                });
-                section.append(titleInput);
-            }
-            list.append(section);
-        }
-        search.addEventListener('input', () => {
-            const query = search.value.toLowerCase();
-            for (const child of Array.from(list.children))
-                (child as HTMLElement).style.display = !query || child.textContent!.toLowerCase().includes(query) ? '' : 'none';
-        });
-        root.append(tabs, typeRow, search, list);
-        this.host!.append(root);
-        this.root = root;
-        (root as unknown as { panel: DataChartConfigPanel }).panel = this;
+        buildChartPanel(this);
     }
 
     private tabLabel(doc: Document, text: string, active: boolean): HTMLElement {
-        const span = doc.createElement('span');
-        span.textContent = text;
-        span.setAttribute('style', `cursor:pointer;padding:4px 0;font-size:13px;color:${active ? '#2e8b57' : '#666'};border-bottom:2px solid ${active ? '#2e8b57' : 'transparent'}`);
-        return span;
+        return chartPanelTabLabel(doc, text, active);
     }
 
     private section(doc: Document, name: string): HTMLElement {
-        const wrap = doc.createElement('div');
-        wrap.setAttribute('style', 'border-bottom:1px solid #f2f2f2');
-        const header = doc.createElement('div');
-        header.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;padding:8px 12px;color:#2e8b57;cursor:pointer');
-        header.textContent = dtext(`section.${name}`, name);
-        const arrow = doc.createElement('span');
-        arrow.textContent = '>';
-        arrow.setAttribute('style', 'color:#999');
-        header.append(arrow);
-        const body = doc.createElement('div');
-        body.setAttribute('style', 'display:none;padding:6px 12px');
-        header.addEventListener('click', () => {
-            body.style.display = body.style.display === 'none' ? '' : 'none';
-        });
-        wrap.append(header, body);
-        return wrap;
+        return chartPanelSection(doc, name);
     }
 }

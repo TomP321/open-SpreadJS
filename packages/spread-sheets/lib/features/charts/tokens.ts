@@ -11,7 +11,7 @@ export const SCHEME_PART: Record<string, number> = {
   'accent 1': 4, 'accent 2': 5, 'accent 3': 6, 'accent 4': 7, 'accent 5': 8, 'accent 6': 9,
   hyperlink: 10, 'followed hyperlink': 11,
 };
-const PART_NAMES = Object.fromEntries(Object.entries(SCHEME_PART).map(([name, val]) => [val, name])) as Record<number, string>;
+const PART_NAMES: Record<number, string> = Object.fromEntries(Object.entries(SCHEME_PART).map(([name, val]): [number, string] => [val, name]));
 
 export interface SchemeClr { val: number; lumMod?: number[]; lumOff?: number[] }
 export type ColorObject = { schemeClr: SchemeClr } | { srgbClr: { val: number[] } } | { themeTint?: unknown; type?: string };
@@ -39,6 +39,7 @@ function tintToScheme(val: number, tint: number): SchemeClr {
 }
 
 export function colorObjectToGetter(value: unknown): string {
+  // Color JSON has optional raw scheme/RGB nodes, not a validated discriminated union.
   const record = value as { schemeClr?: SchemeClr; srgbClr?: { val?: number[] } } | null | undefined;
   if (record?.schemeClr) {
     const part = PART_NAMES[record.schemeClr.val] ?? 'accent 1';

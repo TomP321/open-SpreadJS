@@ -6,8 +6,9 @@ export function readRows(chart: DataChart): Row[] | null {
     const config = chart._liveConfig();
     const table = chartTable(chart);
     if (!table) return null;
-    const length = Number((table as unknown as { length(): number }).length?.() ?? 0);
-    const getter = table as unknown as { get(i: number): Row | undefined };
+    // The table is obtained from a loosely typed data manager; use its structural row-access contract.
+    const getter = table as { length?(): number; get(i: number): Row | undefined };
+    const length = Number(getter.length?.() ?? 0);
     const rows: Row[] = [];
     for (let i = 0; i < length; i++) {
         const row = getter.get(i);
@@ -20,15 +21,16 @@ export function readRows(chart: DataChart): Row[] | null {
 export function chartTable(chart: DataChart): unknown | null {
     const name = chart._liveConfig().tableName;
     if (!name) return null;
-    const workbook = (chart as unknown as { _sheet?: { getParent?(): TableWorkbook | null } })._sheet?.getParent?.();
+    // WorkbookHost omits the optional data-manager extension supplied by the live workbook.
+    const workbook = chart._sheet?.getParent?.() as TableWorkbook | null | undefined;
     const table = workbook?.dataManager?.()?.tables?.[name] ?? null;
-    if (table && workbook) hookTableRepaint(table as object, workbook);
+    if (table && workbook) hookTableRepaint(table, workbook);
     return table;
 }
 
 interface TableWorkbook {
-    dataManager?(): { tables?: Record<string, unknown> } | null;
-    _renderer?(): { schedule?(): void } | null;
+    dataManager?(): { tables?: Record<string, object> } | null;
+    _renderer?(): { schedule?(): void } | null | undefined;
 }
 
 /**
@@ -46,19 +48,21 @@ function hookTableRepaint(table: object, workbook: TableWorkbook): void {
     for (const method of ['insertItem', 'updateItem', 'removeItems', 'saveItem', 'resetItem', 'fetch']) {
         const original = (asRecord(table))[method];
         if (typeof original !== 'function') continue;
+        // typeof verifies callability, but cannot express the table's variadic mutation signature.
         const fn = original as (...args: unknown[]) => unknown;
         (asRecord(table))[method] = (...args: unknown[]): unknown => {
             const result = fn.apply(table, args);
             schedule();
-            if (result && typeof (result as Promise<unknown>).then === 'function')
-                (result as Promise<unknown>).then(schedule, schedule);
+            // Mutators may return a duck-typed thenable from another realm.
+            const pending = result as Promise<unknown> | null | undefined;
+            if (pending && typeof pending.then === 'function') pending.then(schedule, schedule);
             return result;
         };
     }
 }
 
 function tableRevision(table: unknown): number {
-    return Number((table as { revision?: number } | null)?.revision ?? 0);
+    return Number(asRecord(table)?.revision ?? 0);
 }
 
 /** Data fingerprint for the paint cache. */

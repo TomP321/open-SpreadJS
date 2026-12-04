@@ -13,6 +13,7 @@
  * combinations observed on the trial (see docs/STATUS.md, TASK 46 item 3); they are
  * deliberately limited to what was measured.
  */
+import { asRecord } from '../object-access.ts';
 import type { BarcodePaintSpec } from './barcode-types.ts';
 import type { BarcodeArgsSource } from './barcode-arg-values.ts';
 import { infoForSymbology } from './barcode-info.ts';
@@ -40,7 +41,7 @@ export function barcodeSpecFromArgs(symbology: string, args: BarcodeArgsSource):
  * or `null` when the record cannot be drawn.
  */
 export function barcodePaintValue(value: unknown): BarcodePaintSpec | null {
-  const record = (value as { value?: Record<string, unknown> } | null | undefined)?.value;
+  const record = asRecord(asRecord(value)?.value);
   if (!record || record.isBarcode !== true || typeof record.type !== 'string') return null;
   return barcodePaintSpec(record.type, record);
 }

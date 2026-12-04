@@ -1,3 +1,4 @@
+// Literal numeric discriminants are part of the trendline type contract.
 export const TRENDLINE_TYPE = {
   exponential: 0,
   linear: 1,

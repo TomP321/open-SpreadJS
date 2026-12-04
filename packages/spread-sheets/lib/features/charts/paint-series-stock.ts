@@ -32,6 +32,7 @@ export function drawStock(pc: PaintContext, group: PaintGroup, plot: Plot): void
     if (vals.every(v => v === null)) return;
     const cx = plot.x + slot * i + slot / 2;
     if (n >= 4) {
+      // Missing open/close values keep the raw JS arithmetic coercion in yOf; narrowing would skip these candles.
       const [open, close] = [vals[0], vals[n - 1]] as number[];
       const present = vals.filter((v): v is number => v !== null);
       const top = yOf(Math.max(...present));

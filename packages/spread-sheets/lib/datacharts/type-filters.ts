@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { ComparisonOperator, StringOperator, LogicalOperation } from './type-enums.ts';
 import type { DataValueType } from './type-style.ts';
 
@@ -18,5 +19,5 @@ export type IFilterOption = IValueFilter | IValueFilterGroup;
 
 /** Type guard used by the manager when validating setChartConfig input. */
 export function isFilterGroup(filter: IFilterOption): filter is IValueFilterGroup {
-    return Array.isArray((filter as IValueFilterGroup).conditions);
+    return Array.isArray(asRecord(filter).conditions);
 }

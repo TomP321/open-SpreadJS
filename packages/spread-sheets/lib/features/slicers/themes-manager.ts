@@ -15,7 +15,8 @@ import type { JsonRecord } from '../../serialization.ts';
 export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle | TimelineStyle> {
   protected styles = new Map<string, SlicerStyle | TimelineStyle>();
   constructor(workbook?: unknown) {
-    super(workbook as never);
+    // The public constructor accepts an opaque workbook; the base does not inspect it.
+    super(workbook as import('../../workbook.ts').Workbook);
   }
   /** The style flavour this manager creates for a plain name (timeline subclass overrides). */
   protected create(): SlicerStyle { return new SlicerStyle(); }
@@ -28,7 +29,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
     return style;
   }
   override all(): (SlicerStyle | TimelineStyle)[] { return [...this.styles.values()]; }
-  override get(name: string): SlicerStyle | undefined { return this.styles.get(name) as SlicerStyle | undefined; }
+  override get(name: string): SlicerStyle | undefined { return this.styles.get(name); }
   override remove(name: string): void { this.styles.delete(name); }
   override update(oldThemeName: string, newTheme: SlicerStyle | TimelineStyle): void {
     if (!this.styles.has(oldThemeName)) return;

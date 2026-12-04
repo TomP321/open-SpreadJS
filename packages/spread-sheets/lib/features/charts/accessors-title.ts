@@ -6,7 +6,7 @@ import { clone, firstText, rPrOf, richText } from './accessors-text.ts';
 export function autoTitleText(space: JsonRecord, resolve?: (ref: string) => string): string {
   // Box-whisker (trial quirk): its getter reports the first series name as the
   // (still default-looking) chart title.
-  const region = space.chart?.plotArea?.plotAreaRegion as JsonRecord | undefined;
+  const region: JsonRecord | undefined = space.chart?.plotArea?.plotAreaRegion;
   if (region && resolve && Number(region.series?.[0]?.layoutId) === 16) {
     const f = region.series[0]?.tx?.txData?.f?.formula;
     if (f) return resolve(String(f)) || 'Chart Title';

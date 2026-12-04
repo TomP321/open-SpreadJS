@@ -1,5 +1,4 @@
 import type { Workbook } from '../workbook.ts';
-import type { Worksheet } from '../worksheet.ts';
 import {
   collectPrintImages,
   collectPrintPages,
@@ -24,7 +23,7 @@ export function resolvePdfSheetIndexes(workbook: Workbook, sheetIndex?: number):
   if (sheetIndex === undefined || sheetIndex === null) {
     return workbook.sheets
       .map((_, index) => index)
-      .filter((index) => (workbook.getSheet(index) as Worksheet).visible() !== 0);
+      .filter((index) => workbook.getSheet(index).visible() !== 0);
   }
   if (!Number.isInteger(sheetIndex) || sheetIndex < 0 || sheetIndex >= workbook.getSheetCount()) {
     throw new PdfExportError(PdfErrorCode.invalidSheetIndex, 'Invalid  sheet index.');

@@ -23,12 +23,13 @@ export function drawAxes(pc: PaintContext, axesInfo: JsonRecord, valueLabels: st
   const showValues = axesInfo.primaryValue?.visible !== false;
   const showCategories = axesInfo.primaryCategory?.visible !== false;
   const majorVisible = model.valueAxis?.majorGridlines !== undefined;
-  const minorGrid = model.valueAxis?.minorGridlines as JsonRecord | undefined;
+  const minorGrid: JsonRecord | undefined = model.valueAxis?.minorGridlines;
   const minorColor = resolveChartColor(minorGrid?.spPr?.ln?.solidFill ?? 'rgb(242,242,242)', pc.sheet, '#f2f2f2') ?? '#f2f2f2';
   // Value/category label fonts follow the axis txPr (trial `style` option).
   const axisFont = (axis: JsonRecord | null | undefined, fallbackSize: number): AxisFont => {
-    const rPr = (axis?.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {}) as JsonRecord;
+    const rPr: JsonRecord = axis?.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {};
     const size = Number(rPr.sz ?? fallbackSize);
+    // ChartSpace stores RGB channels as an array; keep the raw join without coercion or validation.
     const color = rPr.solidFill?.srgbClr ? `rgb(${(rPr.solidFill.srgbClr.val as number[]).join(',')})` : labelColor;
     return { font: `${size}px Calibri, "Segoe UI", Arial, sans-serif`, color };
   };
@@ -44,7 +45,7 @@ export function drawAxes(pc: PaintContext, axesInfo: JsonRecord, valueLabels: st
 function drawPlotArea(pc: PaintContext, plot: Rect): void {
   const { ctx } = pc;
   // plotArea fill / border (set through `plotArea()`).
-  const paSp = (pc.chart._space.chart.plotArea?.spPr ?? {}) as JsonRecord;
+  const paSp: JsonRecord = pc.chart._space.chart.plotArea?.spPr ?? {};
   if (paSp.solidFill) {
     const fill = resolveChartColor(paSp.solidFill, pc.sheet, '') ?? '';
     if (fill) { ctx.fillStyle = fill; ctx.fillRect(plot.x, plot.y, plot.width, plot.height); }

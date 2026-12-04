@@ -21,6 +21,7 @@ export function bindPlot(plot: IPlotOption, allRows: RowList): BoundPlot {
     const rows = applyFilter(allRows, encodings.filter);
     const category = encodings.category;
     const color = encodings.color;
+    // The scalar field view is also passed to category sorting for vector plots; keep the original permissive input.
     const values = (encodings.values ?? []) as IValueEncodingOption[];
 
     if (isStockEncoding(encodings.values)) return bindStock(out, encodings, rows, category, values);

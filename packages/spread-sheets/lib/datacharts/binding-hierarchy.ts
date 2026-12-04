@@ -8,6 +8,7 @@ import { aggregate, aggregateName } from './binding-aggregate.ts';
 export function bindHierarchy(plot: IPlotOption, allRows: RowList): Map<string, Map<string, number>> {
     const result = new Map<string, Map<string, number>>();
     const category = plot.encodings?.category;
+    // Hierarchy plots use scalar field encodings; do not add runtime validation to the existing binding logic.
     const values = (plot.encodings?.values ?? []) as IValueEncodingOption[];
     const spec = values[0];
     if (!category) return result;

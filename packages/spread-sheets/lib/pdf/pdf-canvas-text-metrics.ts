@@ -23,7 +23,7 @@ export abstract class PdfCanvasTextMetrics extends PdfCanvasPaint {
     const font: TrueTypeFont | null = resolveEmbeddedFont(fontFamily, bold, italic);
     const resolved: EmbeddedTrueTypeFont | Base14Key = font
       ? this.pool.embeddedFont(font)
-      : selectFont(firstFontFamily(fontFamily), this.state.fontSize, bold, italic).fontKey as Base14Key;
+      : selectFont(firstFontFamily(fontFamily), this.state.fontSize, bold, italic).fontKey;
     this.textFontCache = resolved;
     this.textFontKey = `${bold}|${italic}|${fontFamily}`;
     return resolved;
@@ -40,19 +40,26 @@ export abstract class PdfCanvasTextMetrics extends PdfCanvasPaint {
     const font = this.textFont();
     const baseline = this.state.textBaseline;
     if (typeof font !== 'string') {
-      if (baseline === 'top') return font.font.canvasBaselineOffset(size, 'top');
-      if (baseline === 'middle') return font.font.canvasBaselineOffset(size, 'middle');
-      if (baseline === 'bottom' || baseline === 'ideographic') return font.font.canvasBaselineOffset(size, 'bottom');
-      if (baseline === 'hanging') return 0.8 * font.font.canvasBaselineOffset(size, 'top'); // Blink's documented fallback
-      return 0;
+      switch (baseline) {
+        case 'top': return font.font.canvasBaselineOffset(size, 'top');
+        case 'middle': return font.font.canvasBaselineOffset(size, 'middle');
+        case 'bottom':
+        case 'ideographic': return font.font.canvasBaselineOffset(size, 'bottom');
+        case 'hanging': return 0.8 * font.font.canvasBaselineOffset(size, 'top'); // Blink's documented fallback
+        default: return 0;
+      }
     }
     const metrics = BASE14_FONTS[font];
     const ascent = (metrics.ascender / 1000) * size;
     const descent = (-metrics.descender / 1000) * size;
-    return baseline === 'top' ? ascent
-      : baseline === 'hanging' ? ascent - 0.05 * size
-        : baseline === 'middle' ? (ascent - descent) / 2
-          : baseline === 'bottom' || baseline === 'ideographic' ? -descent : 0;
+    switch (baseline) {
+      case 'top': return ascent;
+      case 'hanging': return ascent - 0.05 * size;
+      case 'middle': return (ascent - descent) / 2;
+      case 'bottom':
+      case 'ideographic': return -descent;
+      default: return 0;
+    }
   }
 
   /** Colour of a text run: gradients use their mid stop, patterns their average. */

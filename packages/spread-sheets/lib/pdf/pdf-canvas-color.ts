@@ -20,8 +20,14 @@ export function midColor(stops: { offset: number; rgb: number[]; alpha: number }
   ];
 }
 
-export function capOf(value: string): number { return value === 'round' ? 1 : value === 'square' ? 2 : 0; }
-export function joinOf(value: string): number { return value === 'round' ? 1 : value === 'bevel' ? 2 : 0; }
+export function capOf(value: string): number {
+  if (value === 'round') return 1;
+  return value === 'square' ? 2 : 0;
+}
+export function joinOf(value: string): number {
+  if (value === 'round') return 1;
+  return value === 'bevel' ? 2 : 0;
+}
 
 export function normalizeStyle(value: PdfPaintStyle, ctx: PdfCanvasCore, key: string): PdfPaintStyle {
   if (value instanceof PdfLinearGradient || value instanceof PdfPattern) return value;

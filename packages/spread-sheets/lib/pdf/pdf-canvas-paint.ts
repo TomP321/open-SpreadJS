@@ -60,7 +60,8 @@ export abstract class PdfCanvasPaint extends PdfCanvasCurves {
       if (mode === 'stroke') this.writeStrokeState();
     }
     this.emit(this.path);
-    this.write(mode === 'fill' ? (rule === 'evenodd' ? 'f*\n' : 'f\n') : 'S\n');
+    if (mode === 'fill') this.write(rule === 'evenodd' ? 'f*\n' : 'f\n');
+    else this.write('S\n');
   }
 
   fill(rule?: string): void { this.paintPath('fill', rule); }

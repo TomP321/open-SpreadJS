@@ -15,6 +15,7 @@ export function paintDataChartSurface(chart: DataChart, ctx: CanvasRenderingCont
         chart._paintModel = rows ? buildChartModel(chart, rows) : blankModel(String(config.plots?.[0]?.type ?? 'Column'));
         chart._paintFingerprint = fingerprint;
     }
+    // The public internal cache is unknown; both producers above return ChartModel.
     const model = chart._paintModel as ChartModel;
     const dv = config.config?.dvStyle;
     ctx.fillStyle = css(dv?.fill, '#ffffff');
@@ -31,6 +32,7 @@ export function paintDataChartSurface(chart: DataChart, ctx: CanvasRenderingCont
     // (bare-default: 12 + 47.5 + 10 = 69.5 gridline top).
     if (chart._paintedHeader === undefined) {
         const liveHeader = config.config?.header;
+        // JSON cloning preserves the captured header but erases its static type.
         chart._paintedHeader = liveHeader ? JSON.parse(JSON.stringify(liveHeader)) as NonNullable<typeof chart._paintedHeader> : null;
     }
     const header = chart._paintedHeader ?? undefined;

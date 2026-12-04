@@ -1,5 +1,5 @@
-import { GeneralFormatter } from '../formatter.ts';
 import { CalendarSettings, type DurationUnit } from './calendar.ts';
+import { formatDate, parseDate } from './mapping-date.ts';
 
 export type Duration = { value: number; unit: DurationUnit; time: number };
 
@@ -11,7 +11,9 @@ export class GanttMapping {
     if (value == null) return value;
     if (typeof value === 'string') {
       const lower = value.toLowerCase();
-      return lower === 'true' ? true : lower === 'false' ? false : undefined;
+      if (lower === 'true') return true;
+      if (lower === 'false') return false;
+      return undefined;
     }
     return Boolean(value);
   }
@@ -26,11 +28,14 @@ export class GanttMapping {
   parseMode(value: unknown): 'Auto' | 'Manual' | undefined {
     if (typeof value !== 'string') return undefined;
     const lower = value.toLowerCase();
-    return lower === 'auto' ? 'Auto' : lower === 'manual' ? 'Manual' : undefined;
+    if (lower === 'auto') return 'Auto';
+    if (lower === 'manual') return 'Manual';
+    return undefined;
   }
   formatDuration(value: unknown): string {
     if (typeof value === 'string') return value;
     if (!value || typeof value !== 'object') return '';
+    // Bound values can be partial durations; keep permissive property reads and coercion.
     const duration = value as Partial<Duration>;
     const units: DurationUnit[] = ['Minute', 'Hour', 'Day', 'Week', 'Month'];
     const index = Math.max(0, units.indexOf(duration.unit ?? this.settings.defaultDurationUnit));
@@ -48,22 +53,31 @@ export class GanttMapping {
     let value: number | undefined;
     let unit = this.settings.defaultDurationUnit;
     let time: number | undefined;
-    if (typeof input === 'string') {
-      const match = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*([a-z]*)/i.exec(input);
-      if (!match) return null;
-      value = Number(match[1]);
-      const suffix = match[2]!.toLowerCase();
-      if (/^(m|min|mins|minute|minutes)$/.test(suffix)) unit = 'Minute';
-      else if (/^(h|hr|hrs|hour|hours)$/.test(suffix)) unit = 'Hour';
-      else if (/^(w|wk|wks|week|weeks)$/.test(suffix)) unit = 'Week';
-      else if (/^(mo|mon|mons|month|months)$/.test(suffix)) unit = 'Month';
-    } else if (typeof input === 'number') value = input;
-    else if (typeof input === 'object') {
-      const duration = input as Partial<Duration>;
-      unit = duration.unit ?? unit;
-      value = duration.value;
-      time = duration.time;
-    } else return null;
+    switch (typeof input) {
+      case 'string': {
+        const match = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*([a-z]*)/i.exec(input);
+        if (!match) return null;
+        value = Number(match[1]);
+        const suffix = match[2]!.toLowerCase();
+        switch (true) {
+          case /^(m|min|mins|minute|minutes)$/.test(suffix): unit = 'Minute'; break;
+          case /^(h|hr|hrs|hour|hours)$/.test(suffix): unit = 'Hour'; break;
+          case /^(w|wk|wks|week|weeks)$/.test(suffix): unit = 'Week'; break;
+          case /^(mo|mon|mons|month|months)$/.test(suffix): unit = 'Month'; break;
+        }
+        break;
+      }
+      case 'number': value = input; break;
+      case 'object': {
+        // Preserve the existing partial-duration input semantics without stricter runtime validation.
+        const duration = input as Partial<Duration>;
+        unit = duration.unit ?? unit;
+        value = duration.value;
+        time = duration.time;
+        break;
+      }
+      default: return null;
+    }
     const factors: Record<DurationUnit, number> = { Minute: 60000, Hour: 3600000,
       Day: this.settings.hoursPerDay * 3600000, Week: this.settings.hoursPerWeek * 3600000,
       Month: this.settings.daysPerMonth * this.settings.hoursPerDay * 3600000 };
@@ -73,37 +87,9 @@ export class GanttMapping {
     return { value, unit, time: value * factor };
   }
   formatDate(value: unknown, format = 'yyyy/mm/dd hh:mm', culture?: string): string | null {
-    if (value == null || value === '' || value === 0) return null;
-    let date: Date;
-    if (value instanceof Date) date = value;
-    else if ((typeof value === 'number' || typeof value === 'string') && Number.isFinite(Number(value))) {
-      if (Number(value) === 0) return null;
-      date = dateFromSerial(Number(value));
-    } else return null;
-    if (Number.isNaN(date.getTime())) return null;
-    if (date.getFullYear() < 1900) {
-      const surrogate = new Date(date);
-      surrogate.setFullYear(2000);
-      return new GeneralFormatter(format, culture).format(surrogate).replace(/2000/g, String(date.getFullYear()));
-    }
-    return new GeneralFormatter(format, culture).format(date);
+    return formatDate(value, format, culture);
   }
   parseDate(value: unknown, format = 'yyyy/mm/dd hh:mm', culture?: string): Date | undefined {
-    if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value;
-    if (typeof value !== 'string' || !value.trim()) return undefined;
-    const text = value.trim();
-    if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)) return dateFromSerial(Number(text));
-    let input = text;
-    if (/^d{1,2}[^a-z]*m/i.test(format)) {
-      input = text.replace(/^(\d{1,2})([-/.])(\d{1,2})([-/.])(\d{2,4})/, '$3$2$1$4$5');
-    }
-    const parsed = new GeneralFormatter(format, culture).parse(input);
-    return parsed instanceof Date ? parsed : undefined;
+    return parseDate(value, format, culture);
   }
-}
-
-function dateFromSerial(serial: number): Date {
-  const date = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
-  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(),
-    date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
 }

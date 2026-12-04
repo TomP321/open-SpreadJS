@@ -1,3 +1,19 @@
+import { FloatingObject } from '../features/floating-objects.ts';
+import { ownMembers } from '../not-implemented.ts';
+import type { Worksheet } from '../worksheet.ts';
+import type { WorkbookRenderer } from '../rendering.ts';
+import type { IDataChartConfig } from './types.ts';
+import { SHAPE_TYPE, clone, defaultChartConfig } from './chart-default-config.ts';
+import type { AnchorSnapshot } from './chart-anchor-types.ts';
+import { setDataChartConfig } from './chart-config-set.ts';
+import { deriveChartAnchors } from './chart-anchor-derived.ts';
+import { shiftChartAxis } from './chart-anchor-shift.ts';
+import { restoreChartAnchors } from './chart-anchor-restore.ts';
+import { writeDataChartJSON } from './chart-json-write.ts';
+import { restoreDataChart, type DataChartShapeJson } from './chart-json-read.ts';
+import { renderDataChart } from './chart-render.ts';
+import { hoverDataChart } from './chart-tooltip.ts';
+
 /**
  * The DataChart class (GC.Spread.Sheets.DataCharts.DataChart): a floating
  * object bound to a GC.Data table through an IDataChartConfig. Painting
@@ -11,89 +27,9 @@
  * (the chart follows the grid regardless of dynamicMove), row-height changes
  * do not move it.
  */
-import { FloatingObject } from '../features/floating-objects.ts';
-import { ownMembers } from '../not-implemented.ts';
-import type { Worksheet } from '../worksheet.ts';
-import type { WorkbookRenderer } from '../rendering.ts';
-import { GC as ApiEnums } from '../generated/enums.ts';
-import type { IDataChartConfig, IPlotOption, DataChartType, JsonAny } from './types.ts';
-import { paintDataChartSurface } from './paint.ts';
 
-const DataChartTypeValues = ApiEnums.Spread.Sheets.DataCharts.DataChartType as unknown as Record<string, string>;
-
-/** Default plot palette observed from the trial (bare `add`, every type). */
-export const DEFAULT_PALETTE = ['#91cd77', '#5ca4e5', '#f6ca47', '#7783c4', '#f39e36', '#73C1DF'];
-
-export const SHAPE_TYPE = 9;
-
-const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
-const DEFAULT_PLOT_CONFIG = {
-    palette: [...DEFAULT_PALETTE],
-    tooltip: [{
-        style: {
-            fill: { type: 'CssColor' as const, color: '#ffffff' },
-            stroke: { type: 'CssColor' as const, color: '#E0E0E0' },
-            strokeWidth: 1,
-        },
-        textStyle: { color: '#555', fontSize: 12 },
-    }],
-    updateAnimation: { duration: 600 },
-    hoverAnimation: { duration: 100, scale: 1.05 },
-};
-
-/** Extra per-type defaults the trial stamps at construction (pie labels, ...). */
-function perTypePlotConfig(type: string): Record<string, unknown> {
-    if (type === 'Pie' || type === 'Donut')
-        return { text: [{ percentageVisible: true, template: '{PercentageCategory.value:0.00%}' }] };
-    if (type === 'Rose') return { text: [{ valueVisible: true, template: '{valueField.value}' }] };
-    return {};
-}
-
-/** The default config the trial stamps on `add()` before any setChartConfig. */
-export function defaultChartConfig(type?: unknown): IDataChartConfig {
-    const plotType = resolveType(type);
-    const encodings: Record<string, unknown> = {};
-    if (plotType === 'Pie' || plotType === 'Donut' || plotType === 'Rose') encodings.text = [];
-    return {
-        plots: [{
-            type: plotType,
-            encodings: encodings as never,
-            config: { ...clone(DEFAULT_PLOT_CONFIG), ...perTypePlotConfig(plotType) } as never,
-        }],
-        config: {
-            plotAreas: [{ padding: { top: 10, left: 10, right: 10, bottom: 10 } }],
-            header: {
-                title: 'Data Chart Title',
-                padding: { top: 10, left: 10, right: 10, bottom: 10 },
-                textStyle: { fontSize: 18, fontFamily: 'Calibri', color: '#555', alignment: 'Center' as never },
-            },
-            dvStyle: {
-                fill: { type: 'CssColor', color: '#ffffff' },
-                strokeWidth: 1,
-                stroke: { type: 'CssColor', color: '#D8D8D8' },
-            },
-        },
-    };
-}
-
-/** Accept enum keys ('column'), enum values ('Column') or junk (→ Column). */
-export function resolveType(type: unknown): DataChartType {
-    const text = String(type ?? '');
-    const direct = DataChartTypeValues[text as keyof typeof DataChartTypeValues];
-    if (direct) return direct as DataChartType;
-    const byValue = Object.values(DataChartTypeValues).find(value => String(value).toLowerCase() === text.toLowerCase());
-    return (byValue ?? DataChartTypeValues.column) as DataChartType;
-}
-
-export function resolveConfigType(type: unknown): DataChartType {
-    return resolveType(type);
-}
-
-interface AnchorSnapshot {
-    row: number; col: number; dy: number; dx: number;
-    endRow: number; endCol: number; endDy: number; endDx: number;
-}
+export { DEFAULT_PALETTE, SHAPE_TYPE, defaultChartConfig } from './chart-default-config.ts';
+export { resolveType, resolveConfigType } from './chart-config-type.ts';
 
 export class DataChart extends FloatingObject {
     override typeName = String(SHAPE_TYPE);
@@ -129,7 +65,7 @@ export class DataChart extends FloatingObject {
         if (typeof document !== 'undefined') {
             this._canvas = document.createElement('canvas');
             this._canvas.style.cssText = 'width:100%;height:100%;display:block';
-            this.content(this._canvas as unknown as HTMLElement);
+            this.content(this._canvas);
         }
     }
 
@@ -155,23 +91,7 @@ export class DataChart extends FloatingObject {
     }
 
     setChartConfig(config: IDataChartConfig, inferMissingEncodings = false): void {
-        const input = clone(config ?? {});
-        if (!Array.isArray((input as { plots?: unknown }).plots)) throw new TypeError('DataChart config: plots must be an array.');
-        const plots: IPlotOption[] = input.plots;
-        for (const plot of plots) plot.type = resolveConfigType(plot.type);
-        if (inferMissingEncodings) {
-            for (const plot of plots) {
-                const enc = plot.encodings;
-                if (enc && (enc.values?.length ?? 0) && !enc.color) enc.color = { field: 'VALUE_NAMES' };
-            }
-        }
-        const next = {} as IDataChartConfig;
-        if (input.tableName !== undefined) next.tableName = input.tableName;
-        next.plots = plots;
-        next.config = input.config ?? {};
-        this._config = next;
-        this._paintFingerprint = '';
-        this._changed();
+        setDataChartConfig(this, config, inferMissingEncodings);
     }
 
     /** @internal The live config object (no clone) for the painter. */
@@ -190,20 +110,7 @@ export class DataChart extends FloatingObject {
 
     /** Anchor indices/offsets derived from the stored pixel geometry. */
     private _derived(): AnchorSnapshot {
-        const rows = this._rows(), cols = this._cols();
-        const x = Number(this.props.x), y = Number(this.props.y);
-        const endX = x + Number(this.props.width), endY = y + Number(this.props.height);
-        const row = rows?.indexAtOffset(y) ?? Math.floor(y / 20);
-        const col = cols?.indexAtOffset(x) ?? Math.floor(x / 62);
-        const endRow = rows?.indexAtOffset(endY) ?? Math.floor(endY / 20);
-        const endCol = cols?.indexAtOffset(endX) ?? Math.floor(endX / 62);
-        return {
-            row, col, endRow, endCol,
-            dy: y - (rows?.prefixSum(row) ?? row * 20),
-            dx: x - (cols?.prefixSum(col) ?? col * 62),
-            endDy: endY - (rows?.prefixSum(endRow) ?? endRow * 20),
-            endDx: endX - (cols?.prefixSum(endCol) ?? endCol * 62),
-        };
+        return deriveChartAnchors(this);
     }
 
     private _setPixel(key: 'x' | 'y' | 'width' | 'height', value: number): this {
@@ -219,20 +126,8 @@ export class DataChart extends FloatingObject {
      * @internal
      */
     _shiftAxis(axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
-        const layout = axis === 'row' ? this._rows() : this._cols();
-        if (!layout) return;
-        const start = axis === 'row' ? Number(this.props.y) : Number(this.props.x);
-        const startKey = axis === 'row' ? 'y' : 'x';
-        const a = this._derived();
-        const anchorIndex = axis === 'row' ? a.row : a.col;
-        const offset = axis === 'row' ? a.dy : a.dx;
-        const shifted = remove
-            ? (anchorIndex >= index + amount ? anchorIndex - amount : anchorIndex >= index ? index : anchorIndex)
-            : (anchorIndex >= index ? anchorIndex + amount : anchorIndex);
-        this._setPixel(startKey as 'x', (layout.prefixSum(shifted) ?? shifted * (axis === 'row' ? 20 : 62)) + offset);
-        void start;
+        shiftChartAxis(this, axis, index, amount, remove);
     }
-
     // ----------------------------------------------------------- anchors API
 
     private _anchorGet(part: keyof AnchorSnapshot): number { return this._derived()[part]; }
@@ -296,194 +191,40 @@ export class DataChart extends FloatingObject {
     override _captureAnchors(): void { /* geometry is the source of truth */ }
     /** @internal Restore geometry from a serialised anchor pair. */
     override _setAnchors(value: AnchorSnapshot): void {
-        const rows = this._rows(), cols = this._cols();
-        const x = (cols?.prefixSum(value.col) ?? value.col * 62) + value.dx;
-        const y = (rows?.prefixSum(value.row) ?? value.row * 20) + value.dy;
-        const right = (cols?.prefixSum(value.endCol) ?? value.endCol * 62) + value.endDx;
-        const bottom = (rows?.prefixSum(value.endRow) ?? value.endRow * 20) + value.endDy;
-        Object.assign(this.props, { x, y, width: Math.max(1, right - x), height: Math.max(1, bottom - y) });
+        restoreChartAnchors(this, value);
     }
 
     // ---------------------------------------------------------- serialisation
 
     override toJSON(): Record<string, unknown> {
-        const a = this._anchors();
-        const name = String(this.name());
-        const props = this.props;
-        return {
-            isLocked: props.isLocked !== false,
-            canPrint: props.canPrint !== false,
-            dynamicMove: props.dynamicMove !== false,
-            dynamicSize: props.dynamicSize !== false,
-            allowResize: props.allowResize !== false,
-            allowRotate: false,
-            allowMove: props.allowMove !== false,
-            showHandle: true,
-            alt: String(props.alt ?? ''),
-            shapeData: {
-                anchorType: 0,
-                startPoint: { row: a.row, col: a.col, rowOffset: a.dy, colOffset: a.dx },
-                endPoint: { row: a.endRow, col: a.endCol, rowOffset: a.endDy, colOffset: a.endDx },
-                editAs: 0,
-                graphicFrame: {
-                    shapeType: SHAPE_TYPE,
-                    nvGraphicFramePr: {
-                        cNvPr: { id: this._shapeId, name, hidden: this.isVisible() === false, title: '' },
-                        cNvGraphicFramePr: { graphicFrameLocks: { noChangeAspect: false } },
-                    },
-                    xfrm: {
-                        flipH: false, flipV: false, rot: 0,
-                        off: { x: Number(props.x), y: Number(props.y) },
-                        ext: { cx: Number(props.width), cy: Number(props.height) },
-                    },
-                    graphic: { graphicData: { dataChart: { chartConfig: clone(this._config) } } },
-                },
-            },
-            name,
-            shapeType: SHAPE_TYPE,
-        };
+        return writeDataChartJSON(this);
     }
 
     /** Restores a data chart from its `shapes`-section entry (trial JSON). */
     static fromShape(sheet: Worksheet, json: Record<string, unknown>): DataChart {
-        const shapeData = (json.shapeData ?? {}) as JsonAny;
+        // Shape payloads are read permissively; the JSON contract is not validated on restore.
+        const shapeData = (json.shapeData ?? {}) as DataChartShapeJson;
         const frame = shapeData.graphicFrame ?? {};
         const off = frame.xfrm?.off ?? {};
         const ext = frame.xfrm?.ext ?? {};
+        // Preserve imported chart configuration verbatim, including missing plots.
         const chartConfig = (frame.graphic?.graphicData?.dataChart?.chartConfig ?? {}) as IDataChartConfig;
         const chart = new DataChart(sheet, String(json.name ?? 'DataChart1'),
             Number(off.x ?? 0), Number(off.y ?? 0), Number(ext.cx ?? 200), Number(ext.cy ?? 160),
             chartConfig.plots?.[0]?.type);
-        chart._config = chartConfig;
-        chart._shapeId = Number(frame.nvGraphicFramePr?.cNvPr?.id ?? 2);
-        chart.props.isLocked = json.isLocked !== false;
-        chart.props.canPrint = json.canPrint !== false;
-        chart.props.dynamicMove = json.dynamicMove !== false;
-        chart.props.dynamicSize = json.dynamicSize !== false;
-        chart.props.allowResize = json.allowResize !== false;
-        chart.props.allowMove = json.allowMove !== false;
-        chart.props.alt = String(json.alt ?? '');
-        if (frame.nvGraphicFramePr?.cNvPr?.hidden) chart.props.isVisible = false;
-        const start = shapeData.startPoint;
-        const end = shapeData.endPoint;
-        if (start && end) chart._setAnchors({
-            row: Number(start.row), col: Number(start.col), dx: Number(start.colOffset ?? 0), dy: Number(start.rowOffset ?? 0),
-            endRow: Number(end.row), endCol: Number(end.col), endDx: Number(end.colOffset ?? 0), endDy: Number(end.rowOffset ?? 0),
-        });
-        return chart;
+        return restoreDataChart(chart, json, shapeData, frame, chartConfig);
     }
 
     // -------------------------------------------------------------- painting
 
     /** Static-position rendering: x/y/width/height are used as-is. */
     override _render(view: WorkbookRenderer, layer: HTMLElement, zIndex: number): void {
-        if (!this._element) {
-            const element = document.createElement('div');
-            element.className = 'opensheets-floating-object';
-            element.tabIndex = 0;
-            const content = document.createElement('div');
-            content.className = 'opensheets-floating-content';
-            if (this._canvas) content.append(this._canvas);
-            element.append(content);
-            for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) {
-                const handle = document.createElement('div');
-                handle.className = `opensheets-floating-handle handle-${dir}`;
-                handle.dataset.direction = dir;
-                element.append(handle);
-            }
-            element.addEventListener('pointerdown', event => {
-                if (event.button === 2) {
-                    if (!event.ctrlKey) for (const item of [...view.sheet!.charts.all(), ...(view.sheet!.dataCharts?.all() ?? [])]) if ((item as unknown) !== this) item.isSelected(false);
-                    this.isSelected(true);
-                    return;
-                }
-                if (event.button !== 0) return;
-                event.stopPropagation();
-                element.focus({ preventScroll: true });
-                element.setPointerCapture(event.pointerId);
-                if (!event.ctrlKey) for (const item of [...view.sheet!.charts.all(), ...(view.sheet!.dataCharts?.all() ?? [])]) if ((item as unknown) !== this) item.isSelected(false);
-                this.isSelected(true);
-                const dir = (event.target as HTMLElement).dataset.direction;
-                const start = { x: event.clientX, y: event.clientY, left: Number(this.x()), top: Number(this.y()), width: Number(this.width()), height: Number(this.height()) };
-                const move = (e: PointerEvent) => {
-                    const dx = (e.clientX - start.x) / view.zoom, dy = (e.clientY - start.y) / view.zoom;
-                    if (dir && this.allowResize()) {
-                        if (dir.includes('e')) this.width(Math.max(1, start.width + dx));
-                        if (dir.includes('s')) this.height(Math.max(1, start.height + dy));
-                        if (dir.includes('w')) { this.x(Math.max(0, start.left + dx)); this.width(Math.max(1, start.width - dx)); }
-                        if (dir.includes('n')) { this.y(Math.max(0, start.top + dy)); this.height(Math.max(1, start.height - dy)); }
-                    }
-                    else if (this.allowMove()) { this.x(Math.max(0, start.left + dx)); this.y(Math.max(0, start.top + dy)); }
-                };
-                const up = () => {
-                    element.removeEventListener('pointermove', move);
-                    element.removeEventListener('pointerup', up);
-                };
-                element.addEventListener('pointermove', move);
-                element.addEventListener('pointerup', up);
-            });
-            element.addEventListener('pointermove', event => this._hover(event, view));
-            element.addEventListener('pointerleave', () => this._hideTooltip());
-            element.addEventListener('keydown', e => {
-                if (e.key === 'Escape') { this.isSelected(false); view.root.focus(); }
-                if (e.key === 'Delete') this._sheet?.dataCharts?.remove(String(this.name()));
-            });
-            this._element = element;
-        }
-        if (this._element.parentElement !== layer) layer.append(this._element);
-        const x = Number(this.x()), y = Number(this.y());
-        const width = Math.max(1, Number(this.width())), height = Math.max(1, Number(this.height()));
-        Object.assign(this._element.style, {
-            display: this.isVisible() ? '' : 'none',
-            left: `${view.headerWidth + (x - view.scrollX) * view.zoom}px`,
-            top: `${view.headerHeight + (y - view.scrollY) * view.zoom}px`,
-            width: `${width * view.zoom}px`,
-            height: `${height * view.zoom}px`,
-            zIndex: String(zIndex),
-        });
-        this._element.classList.toggle('selected', !!this.isSelected());
-        this._element.classList.toggle('resizable', !!this.allowResize());
-        this._element.setAttribute('aria-label', String(this.alt() ?? this.name()));
-        if (!this._canvas) return;
-        const canvasWidth = Math.max(1, Math.round(width * view.zoom));
-        const canvasHeight = Math.max(1, Math.round(height * view.zoom));
-        const dpr = Math.min(2, (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) || 1);
-        if (this._canvas.width !== Math.round(canvasWidth * dpr) || this._canvas.height !== Math.round(canvasHeight * dpr)) {
-            this._canvas.width = Math.round(canvasWidth * dpr);
-            this._canvas.height = Math.round(canvasHeight * dpr);
-        }
-        const ctx = this._canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.setTransform(canvasWidth / width, 0, 0, canvasHeight / height, 0, 0);
-        paintDataChartSurface(this, ctx, width, height);
+        renderDataChart(this, view, layer, zIndex);
     }
 
     /** Trial-style hover tooltip: white box, light grey border, #555 text. */
     private _hover(event: PointerEvent, view: WorkbookRenderer): void {
-        const element = this._element;
-        if (!element) return;
-        if ((event.target as HTMLElement).dataset.direction) return this._hideTooltip();
-        const rect = element.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / view.zoom;
-        const y = (event.clientY - rect.top) / view.zoom;
-        const hit = this._hits.find(h => x >= h.x && x <= h.x + h.width && y >= h.y && y <= h.y + h.height);
-        if (!hit) return this._hideTooltip();
-        const tip = this._ensureTooltip(element);
-        tip.textContent = '';
-        const title = document.createElement('div');
-        title.textContent = hit.title;
-        title.style.cssText = 'font-weight:bold';
-        tip.append(title);
-        for (const line of hit.lines) {
-            const row = document.createElement('div');
-            const swatch = document.createElement('span');
-            swatch.style.cssText = `display:inline-block;width:8px;height:8px;margin-right:6px;background:${hit.color}`;
-            row.append(swatch, document.createTextNode(line));
-            tip.append(row);
-        }
-        tip.style.display = 'block';
-        tip.style.left = `${Math.min(Number(this.width()) - 8, x + 12)}px`;
-        tip.style.top = `${Math.max(0, y - 12)}px`;
+        hoverDataChart(this, event, view);
     }
 
     private _ensureTooltip(element: HTMLElement): HTMLElement {

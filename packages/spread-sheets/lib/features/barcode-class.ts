@@ -1,4 +1,5 @@
 import { Function as CalcFunctionObject } from '../calc/functions-api.ts';
+import { asRecord } from '../object-access.ts';
 import { BarcodeExValue } from '../calc/values.ts';
 import { drawBarcode } from './barcode.ts';
 import { BARCODE_INFOS, barcodePaintSpec, type BarcodeInfo } from './barcode-args.ts';
@@ -18,11 +19,9 @@ function createFunction(this: SparklineExObject): CalcFunctionObject | null {
 
 /** Draws the stored record exactly like the cell barcode painter. */
 function paint(this: SparklineExObject, context: CanvasRenderingContext2D, value: unknown, x: number, y: number, width: number, height: number): void {
-  const record = value instanceof BarcodeExValue
-    ? value.value
-    : value && typeof value === 'object' && (value as { isBarcode?: boolean }).isBarcode === true
-      ? value as Record<string, unknown>
-      : null;
+  let record: Record<string, unknown> | null = null;
+  if (value instanceof BarcodeExValue) record = value.value;
+  else if (value && typeof value === 'object' && asRecord(value).isBarcode === true) record = asRecord(value);
   if (!record || typeof record.type !== 'string') return;
   drawBarcode(context, barcodePaintSpec(record.type, record), x, y, width, height);
 }
@@ -52,6 +51,7 @@ export interface BarcodeClass {
 }
 
 /** Prototype-wiring seam: an ES5 function typed as its JS constructor (trial emits classes this way). */
+// TypeScript cannot express the construct signature of this callable function; the prototype is wired below.
 export const asClass = (fn: (this: SparklineExObject) => void): BarcodeClass => fn as unknown as BarcodeClass;
 
 export function barcodeClass(typeName: string): BarcodeClass {
@@ -62,6 +62,7 @@ export function barcodeClass(typeName: string): BarcodeClass {
     BarcodeExBase.call(this);
     Object.defineProperty(this, 'barcodeType', { value: typeName, writable: true, enumerable: false, configurable: true });
   });
+  // Object.create inherits the SparklineEx members at runtime but its return type does not describe them.
   ctor.prototype = Object.create(BarcodeExBase.prototype) as SparklineExObject;
   Object.defineProperty(ctor.prototype, 'constructor', { value: ctor, writable: true, enumerable: false, configurable: true });
   Object.defineProperty(ctor.prototype, 'getBarcodeInfo', {

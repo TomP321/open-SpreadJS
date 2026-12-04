@@ -25,7 +25,10 @@ export function polynomialText(coeffs: number[], degree: number): string {
   let text = '';
   terms.forEach((t, index) => {
     const mag = formatCoefficient(Math.abs(t.c));
-    const term = t.p === 0 ? mag : (t.p === 1 ? `${mag}x` : `${mag}x^${t.p}`);
+    let term: string;
+    if (t.p === 0) term = mag;
+    else if (t.p === 1) term = `${mag}x`;
+    else term = `${mag}x^${t.p}`;
     if (index === 0) text += t.c < 0 ? `y = -${term}` : `y = ${term}`;
     else text += `${t.c < 0 ? ' - ' : ' + '}${term}`;
   });

@@ -3,7 +3,8 @@
  * `ChartSpaceJson` is the canonical chart model (same shape the trial
  * serialises under shapeData.graphicFrame.graphic.graphicData.chart.chartSpace).
  */
-/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- chart JSON is dynamically shaped */
+// Public Chart/SeriesCollection JSON signatures require the permissive index signature (B7).
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- public compatibility contract */
 export type JsonRecord = Record<string, any>;
 
 export interface RectLike { row: number; col: number; rowCount: number; colCount: number }
@@ -13,7 +14,7 @@ export const CT_SHAPE_TYPE = 8;
 /** Internal chart-group codes used inside chartSpace (trial-observed). */
 export const GroupType = {
   stock: 0, bar: 6, line: 8, pie: 10, doughnut: 12, area: 4, scatter: 1, radar: 2, bubble: 3,
-} as const;
+} as const; // Literal group codes are used as discriminants by the chart model.
 
 /** Chart-type -> group metadata. `axes`: [category axisType, value axisType]. */
 export interface TypeMeta {
@@ -88,10 +89,12 @@ export function metaFor(chartType: number): TypeMeta {
  * line/area groups: 1 standard, 2 stacked, 0 percent-stacked.
  */
 export function groupStacking(groupType: number, grouping: number, overlap: number): { stacked: boolean; percent: boolean } {
-  const g = Number(grouping ?? 1);
-  if (groupType === 6) return g === 3 ? { stacked: true, percent: false }
-    : g === 0 && Number(overlap) === 100 ? { stacked: true, percent: true } : { stacked: false, percent: false };
-  if (groupType === 8 || groupType === 4) return g === 2 ? { stacked: true, percent: false }
-    : g === 0 ? { stacked: true, percent: true } : { stacked: false, percent: false };
+  const groupingCode = Number(grouping ?? 1);
+  if (groupType === 6 && groupingCode === 3) return { stacked: true, percent: false };
+  if (groupType === 6 && groupingCode === 0 && Number(overlap) === 100) return { stacked: true, percent: true };
+  if (groupType === 8 || groupType === 4) {
+    if (groupingCode === 2) return { stacked: true, percent: false };
+    if (groupingCode === 0) return { stacked: true, percent: true };
+  }
   return { stacked: false, percent: false };
 }

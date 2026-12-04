@@ -9,7 +9,9 @@ export function decodeBase64Font(text: string): Uint8Array | null {
   if (dataUrl) body = body.slice(dataUrl[0].length);
   body = body.replace(/\s+/g, '');
   if (!body || body.length % 4 !== 0) return null;
-  const padding = body.endsWith('==') ? 2 : body.endsWith('=') ? 1 : 0;
+  let padding = 0;
+  if (body.endsWith('==')) padding = 2;
+  else if (body.endsWith('=')) padding = 1;
   const bytes = new Uint8Array((body.length / 4) * 3 - padding);
   let at = 0;
   for (let i = 0; i < body.length; i += 4) {

@@ -1,12 +1,15 @@
+import type { Worksheet } from '../worksheet.ts';
+import { DataChart, resolveType } from './data-chart.ts';
+import type { IDataChartConfig } from './types.ts';
+import { bindDataChartAxisShift } from './manager-axis-shift.ts';
+import { nextDataChartShapeId } from './manager-shape-id.ts';
+import { restoreDataChartShapes } from './manager-json.ts';
+
 /**
  * `sheet.dataCharts`: the DataChartManager — add/get/all/remove/clear/zIndex
  * for the worksheet's data charts. Serialisation goes through the sheet's
  * `shapes` section (shapeType 9), like the trial's datacharts add-on.
  */
-import type { Worksheet } from '../worksheet.ts';
-import { Events } from '../events.ts';
-import { DataChart, SHAPE_TYPE, resolveType } from './data-chart.ts';
-import type { IDataChartConfig } from './types.ts';
 
 export class DataChartManager {
     private items: DataChart[] = [];
@@ -16,21 +19,7 @@ export class DataChartManager {
 
     /** Row/column add/delete shifts the data-chart anchors (trial behaviour). */
     private ensureShiftBound(): void {
-        if (this.shiftBound || !this.sheet) return;
-        this.shiftBound = true;
-        const sheet = this.sheet;
-        const handle = (axis: 'row' | 'col') => (_sender: unknown, info: { sheet?: unknown; propertyName?: unknown; count?: unknown; row?: number; col?: number } | undefined) => {
-            if (!info || sheet !== info.sheet) return;
-            const property = String(info.propertyName ?? '');
-            if (!/^(add|delete)(Rows|Columns)$/.test(property)) return;
-            const index = Number(info[axis] ?? 0);
-            const amount = Number(info.count ?? 0);
-            const remove = property.startsWith('delete');
-            for (const item of this.items) item._shiftAxis(axis, index, amount, remove);
-            sheet._view()?.schedule();
-        };
-        sheet.bind(Events.RowChanged, handle('row') as never);
-        sheet.bind(Events.ColumnChanged, handle('col') as never);
+        bindDataChartAxisShift(this);
     }
 
     /**
@@ -84,15 +73,7 @@ export class DataChartManager {
     }
 
     private _nextShapeId(): number {
-        let max = 1;
-        const sheet = this.sheet;
-        const workbook = sheet?.getParent();
-        const sheets: Worksheet[] = workbook ? [...workbook.sheets] : sheet ? [sheet] : [];
-        for (const other of sheets) {
-            for (const chart of other.charts.all()) max = Math.max(max, Number((chart as unknown as { _shapeId?: number })._shapeId ?? 1));
-            for (const item of (other.dataCharts.all() as DataChart[])) max = Math.max(max, item._shapeId);
-        }
-        return max + 1;
+        return nextDataChartShapeId(this);
     }
 
     /** @internal True when the sheet JSON must carry the shapes section for these. */
@@ -103,13 +84,7 @@ export class DataChartManager {
 
     /** @internal Restores data charts from shapeType-9 entries of the shapes section. */
     _fromShapesJSON(list: Record<string, unknown>[]): void {
-        this.clear();
-        for (const json of list) {
-            if (Number(json.shapeType) !== SHAPE_TYPE) continue;
-            this.items.push(DataChart.fromShape(this.sheet as Worksheet, json));
-        }
-        this.ensureShiftBound();
-        this.sheet?._view()?.schedule();
+        restoreDataChartShapes(this, list);
     }
 
     /** @internal Rebind helper used by tests/tools: refresh bound table data now. */
@@ -119,9 +94,5 @@ export class DataChartManager {
     }
 }
 
-/** Shape entries that belong to data charts. */
-export function isDataChartShapeJson(json: Record<string, unknown>): boolean {
-    return Number(json.shapeType) === SHAPE_TYPE;
-}
-
+export { isDataChartShapeJson } from './manager-json.ts';
 export type { IDataChartConfig };

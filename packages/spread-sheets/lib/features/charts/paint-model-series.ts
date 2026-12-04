@@ -13,8 +13,8 @@ export function buildPaintSeries(chart: ChartLike, sheet: Worksheet, group: Json
   const token = seriesFillToken(chart, ser, group);
   const color = resolveChartColor(token, sheet);
   const pointSchemeIdx = Number(chart._space.colorScheme?.[0] ?? 0);
-  const pointTokenList = pointSchemeIdx !== 0 && (chart._space.colorScheme?.[1] as string[] | undefined)?.length
-    ? (chart._space.colorScheme[1] as string[]) : [];
+  const pointTokenList: string[] = pointSchemeIdx !== 0 && chart._space.colorScheme?.[1]?.length
+    ? chart._space.colorScheme[1] : [];
   const dPt: JsonRecord[] = Array.isArray(ser.dPt) ? ser.dPt : [];
   const pointColors = values.map((_, i) => {
     const point = dPt.find(p => Number(p.idx) === i);
@@ -34,11 +34,12 @@ export function buildPaintSeries(chart: ChartLike, sheet: Worksheet, group: Json
   const marker = ser.marker && Number(ser.marker.symbol ?? 4) !== 4
     ? { shape: Number(ser.marker.symbol), size: Number(ser.marker.size ?? 7), fill: color }
     : null;
-  const sizes = Number(group.chartType) === 3
-    ? (ser.bubbleSize?.numRef
-      ? resolveRefValues(sheet, ser.bubbleSize.numRef.f ?? '', blanksAs)
-      : (Array.isArray(ser.bubbleSize?.numLit?.pt) ? ser.bubbleSize.numLit.pt.map((v: unknown) => Number(v)) : null))
-    : undefined;
+  let sizes: (number | null)[] | null | undefined;
+  if (Number(group.chartType) === 3) {
+    if (ser.bubbleSize?.numRef) sizes = resolveRefValues(sheet, ser.bubbleSize.numRef.f ?? '', blanksAs);
+    else if (Array.isArray(ser.bubbleSize?.numLit?.pt)) sizes = ser.bubbleSize.numLit.pt.map((value: unknown) => Number(value));
+    else sizes = null;
+  }
   if (sizes) for (const value of sizes) {
     if (value === null || Number.isNaN(value)) continue;
     state.bubbleMax = Number.isNaN(state.bubbleMax) ? value : Math.max(state.bubbleMax, value);
@@ -54,10 +55,20 @@ export function buildPaintSeries(chart: ChartLike, sheet: Worksheet, group: Json
       : undefined,
     // TASK 92: carry the raw chartSpace trendline / error-bar entries and the
     // resolved scatter x-domain into the paint model for the decoration pass.
-    trendlines: Array.isArray(ser.trendline) ? (ser.trendline as JsonRecord[])
-      : (Array.isArray(ser.trendlines) ? (ser.trendlines as JsonRecord[]) : null),
-    errBars: Array.isArray(ser.errBars) ? (ser.errBars as JsonRecord[])
-      : (ser.errBars && typeof ser.errBars === 'object' ? [ser.errBars as JsonRecord] : null),
+    trendlines: trendlineEntries(ser),
+    errBars: errorBarEntries(ser),
     dataX: (group.chartType === 1 || group.chartType === 3) && xValues.length ? xValues.map(v => v ?? 0) : undefined,
   };
+}
+
+function trendlineEntries(ser: JsonRecord): JsonRecord[] | null {
+  if (Array.isArray(ser.trendline)) return ser.trendline;
+  if (Array.isArray(ser.trendlines)) return ser.trendlines;
+  return null;
+}
+
+function errorBarEntries(ser: JsonRecord): JsonRecord[] | null {
+  if (Array.isArray(ser.errBars)) return ser.errBars;
+  if (ser.errBars && typeof ser.errBars === 'object') return [ser.errBars];
+  return null;
 }

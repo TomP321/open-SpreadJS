@@ -5,14 +5,17 @@ import { sortCategories } from './binding-sort.ts';
 import { aggregate } from './binding-aggregate.ts';
 
 export function isStockEncoding(values: unknown): values is IStockValueEncodingOption[] {
+    // The vector discriminator reads a structural property on a loosely typed array.
     return Array.isArray(values) && values.length === 1 && !!(values[0] as IStockValueEncodingOption).vectors?.high;
 }
 
 export function isRangeEncoding(values: unknown): values is IRangeValueEncodingOption[] {
+    // The vector discriminator reads a structural property on a loosely typed array.
     return Array.isArray(values) && values.length === 1 && !!(values[0] as IRangeValueEncodingOption).vectors;
 }
 
 export function bindStock(out: BoundPlot, encodings: NonNullable<IPlotOption["encodings"]>, rows: RowList, category: ICategoryEncodingOption | undefined, values: IValueEncodingOption[]): BoundPlot {
+    // Caller selected the stock path via isStockEncoding.
     const vectors = encodings.values![0] as IStockValueEncodingOption;
     const groups = groupBy(rows, row => categoryKey(row, category));
     const cats = sortCategories([...groups.keys()], category, groups, values);
@@ -37,6 +40,7 @@ export function bindRange(out: BoundPlot, encodings: NonNullable<IPlotOption["en
     // vectors render as SUM of the vector fields (the requested aggregates
     // are ignored, like the stock vectors); the column/bar family draws
     // 0..upper and only the area family paints the lower edge.
+    // Caller selected the range path via isRangeEncoding.
     const vectors = (encodings.values![0] as IRangeValueEncodingOption).vectors;
     const groups = groupBy(rows, row => categoryKey(row, category));
     const cats = sortCategories([...groups.keys()], category, groups, values);

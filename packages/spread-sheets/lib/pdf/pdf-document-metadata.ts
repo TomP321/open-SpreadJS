@@ -7,7 +7,8 @@
 export function pdfDate(date: Date, timeZoneOffsetMinutes = 0): string {
   const pad = (n: number, width = 2): string => String(Math.abs(n)).padStart(width, '0');
   const local = new Date(date.getTime() + timeZoneOffsetMinutes * 60000);
-  const sign = timeZoneOffsetMinutes === 0 ? 'Z' : `${timeZoneOffsetMinutes > 0 ? '+' : '-'}${pad(Math.floor(Math.abs(timeZoneOffsetMinutes) / 60))}'${pad(Math.abs(timeZoneOffsetMinutes) % 60)}'`;
+  let sign = 'Z';
+  if (timeZoneOffsetMinutes !== 0) sign = `${timeZoneOffsetMinutes > 0 ? '+' : '-'}${pad(Math.floor(Math.abs(timeZoneOffsetMinutes) / 60))}'${pad(Math.abs(timeZoneOffsetMinutes) % 60)}'`;
   return `D:${pad(local.getUTCFullYear(), 4)}${pad(local.getUTCMonth() + 1)}${pad(local.getUTCDate())}`
     + `${pad(local.getUTCHours())}${pad(local.getUTCMinutes())}${pad(local.getUTCSeconds())}${sign}`;
 }

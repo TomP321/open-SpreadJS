@@ -7,9 +7,10 @@ import { drawLegendIcon } from './paint-legend-icon.ts';
 /** Legend icon+label for one series or trendline (trendline entries carry a dash pattern). */
 
 export function drawLegend(pc: PaintContext, legendInfo: JsonRecord, entries: LegendEntry[]): void {
-  if (legendInfo.visible === false || !entries.length || !pc.layout.legend) return;
+  if (legendInfo.visible === false || !entries.length) return;
   const { ctx, layout } = pc;
-  const band = layout.legend as NonNullable<typeof layout.legend>;
+  const band = layout.legend;
+  if (!band) return;
   const position = Number(legendInfo.position ?? 4);
   const fontSize = Number(legendInfo.fontSize ?? 12);
   ctx.font = `${fontSize}px Calibri, "Segoe UI", Arial, sans-serif`;
@@ -23,7 +24,12 @@ export function drawLegend(pc: PaintContext, legendInfo: JsonRecord, entries: Le
   const radarFilledLegend = (pc.chart._space.chart.plotArea?.chartGroups ?? [])
     .some((g: JsonRecord) => Number(g.chartType) === 2 && Number(g.radarStyle) === 2);
   const icon = (x: number, y: number, entry: LegendEntry): void => drawLegendIcon(ctx, x, y, entry, radarFilledLegend);
-  const advance = (entry: LegendEntry): number => entry.dash || entry.kind === 'line' || entry.kind === 'radar' ? 24 : entry.kind === 'scatter' ? 15 : entry.kind === 'bubble' ? 13 : 14;
+  const advance = (entry: LegendEntry): number => {
+    if (entry.dash || entry.kind === 'line' || entry.kind === 'radar') return 24;
+    if (entry.kind === 'scatter') return 15;
+    if (entry.kind === 'bubble') return 13;
+    return 14;
+  };
   const widthOf = (entry: LegendEntry): number => ctx.measureText(entry.name).width + advance(entry);
   if (position === 3) {
     // Trial stacks the left legend from the plot bottom upward (pitch ~28.5).

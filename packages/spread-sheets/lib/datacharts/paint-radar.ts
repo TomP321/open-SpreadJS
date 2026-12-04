@@ -1,3 +1,4 @@
+import { angularTextAlign } from './polar-layout.ts';
 import type { Rect, PlotStyle } from './paint-types.ts';
 import { niceScale } from './paint-scale.ts';
 import type { BoundPlot } from './binding.ts';
@@ -52,7 +53,7 @@ export function paintPolarRadar(ctx: CanvasRenderingContext2D, bound: BoundPlot,
         ctx.stroke();
         const lx = cx + Math.cos(a) * (rx + 12);
         const ly = cy + Math.sin(a) * (ry + 12);
-        ctx.textAlign = Math.abs(Math.cos(a)) < 0.3 ? 'center' : Math.cos(a) > 0 ? 'left' : 'right';
+        ctx.textAlign = angularTextAlign(a);
         ctx.textBaseline = 'middle';
         ctx.fillText(String(bound.categories[i] ?? ''), lx, ly);
     }

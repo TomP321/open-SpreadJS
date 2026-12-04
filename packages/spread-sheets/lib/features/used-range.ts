@@ -10,44 +10,13 @@
  * `threadedComment`, `conditionFormat`) answer `null`; see docs/STATUS.md.
  */
 import { GC } from '../generated/enums.ts';
-import { Range, Style, getFont } from '../primitives.ts';
+import { Style, getFont, type Range } from '../primitives.ts';
 import type { Worksheet } from '../worksheet.ts';
+import { union, type Box } from './used-range-union.ts';
 
 const USED = GC.Spread.Sheets.UsedRangeType;
 const SheetArea = GC.Spread.Sheets.SheetArea;
 const AREAS = [SheetArea.viewport, SheetArea.rowHeader, SheetArea.colHeader, SheetArea.corner];
-
-interface Box {
-  row: number;
-  col: number;
-  rowCount: number;
-  colCount: number;
-}
-
-/** Union of boxes; a `-1` (whole-axis) extent propagates like the trial's. */
-function union(boxes: Box[]): Range | null {
-  if (!boxes.length) return null;
-  let row = Infinity,
-    col = Infinity,
-    bottom = -Infinity,
-    right = -Infinity,
-    wholeRows = false,
-    wholeColumns = false;
-  for (const box of boxes) {
-    row = Math.min(row, box.row);
-    col = Math.min(col, box.col);
-    if (box.rowCount < 0) wholeRows = true;
-    else bottom = Math.max(bottom, box.row + box.rowCount - 1);
-    if (box.colCount < 0) wholeColumns = true;
-    else right = Math.max(right, box.col + box.colCount - 1);
-  }
-  return new Range(
-    row,
-    col,
-    wholeRows ? -1 : bottom - row + 1,
-    wholeColumns ? -1 : right - col + 1,
-  );
-}
 
 export function usedRange(sheet: Worksheet, type: number | undefined): Range | null {
   if (type === undefined) return null;
@@ -58,13 +27,13 @@ export function usedRange(sheet: Worksheet, type: number | undefined): Range | n
     const data = sheet.area(area);
     if (has(USED.data) || has(USED.formula) || has(USED.style) || has(USED.tag) || has(USED.dataValidation))
       for (const [row, col, cell] of data.cells.entries()) {
-        if (has(USED.data) && (cell.value !== undefined && cell.value !== null || cell.formula || cell.defaultValue !== undefined))
-          boxes.push({ row, col, rowCount: 1, colCount: 1 });
-        else if (has(USED.formula) && cell.formula) boxes.push({ row, col, rowCount: 1, colCount: 1 });
-        else if (has(USED.style) && cell.style && (typeof cell.style === 'string' || Object.keys(cell.style).length || (cell.style instanceof Style && getFont(cell.style) !== undefined)))
-          boxes.push({ row, col, rowCount: 1, colCount: 1 });
-        else if (has(USED.tag) && cell.tag !== undefined) boxes.push({ row, col, rowCount: 1, colCount: 1 });
-        else if (has(USED.dataValidation) && cell.validator) boxes.push({ row, col, rowCount: 1, colCount: 1 });
+        const included =
+          (has(USED.data) && (cell.value !== undefined && cell.value !== null || cell.formula || cell.defaultValue !== undefined)) ||
+          (has(USED.formula) && cell.formula) ||
+          (has(USED.style) && cell.style && (typeof cell.style === 'string' || Object.keys(cell.style).length || (cell.style instanceof Style && getFont(cell.style) !== undefined))) ||
+          (has(USED.tag) && cell.tag !== undefined) ||
+          (has(USED.dataValidation) && cell.validator);
+        if (included) boxes.push({ row, col, rowCount: 1, colCount: 1 });
       }
     if (has(USED.span)) for (const span of data.spans) boxes.push({ row: span.row, col: span.col, rowCount: span.rowCount, colCount: span.colCount });
     if (has(USED.rowStyle)) for (const row of data.rowStyles.keys()) boxes.push({ row, col: 0, rowCount: 1, colCount: -1 });
@@ -74,11 +43,13 @@ export function usedRange(sheet: Worksheet, type: number | undefined): Range | n
   if (has(USED.axis)) {
     // The trial reports the whole grouped run (summary and detail rows) and
     // keeps the `-1` extent on the crossed axis.
+    // Preserve the tuple pairing between each outline and its axis flag.
     for (const [outline, vertical] of [
       [sheet.rowOutlines, true],
       [sheet.columnOutlines, false],
     ] as const) {
-      const items = ((outline.toJSON() as { items?: unknown[] }).items ?? []) as unknown[];
+      // The outline serializer returns the run items in an open JSON record.
+      const items = (outline.toJSON().items as unknown[] | undefined) ?? [];
       let run = -1;
       const flush = (end: number): void => {
         if (run < 0 || end < run) return;

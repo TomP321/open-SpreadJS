@@ -12,7 +12,7 @@ import type { Worksheet } from '../../worksheet.ts';
 export function resolveToken(sheet: Worksheet | undefined, token: string): string | null {
   const match = /^(background [12]|text [12]|accent [1-6]|followed hyperlink|hyperlink)(?: ([+-]?\d+(?:\.\d+)?))?$/i.exec(String(token ?? '').trim());
   if (!match) return null;
-  const theme = sheet?.currentTheme?.() as { getColor?: (name: string) => string } | undefined;
+  const theme = sheet?.currentTheme?.();
   const tint = match[2] === undefined ? 0 : Number(match[2]);
   if (theme?.getColor) {
     const resolved = parseColor(theme.getColor(match[1] + (tint === 0 ? '' : ` ${tint}`)));
@@ -20,6 +20,7 @@ export function resolveToken(sheet: Worksheet | undefined, token: string): strin
   }
   const base = defaultTokenColor(match[1]);
   if (!base) return null;
+  // Keep the existing indexed access to the tint result; changing its representation would change rendered colors.
   const mixed: RGBA = tint === 0 ? base : tintColor({ r: base[0], g: base[1], b: base[2], a: 1 }, tint) as unknown as RGBA;
   return `rgb(${mixed[0]},${mixed[1]},${mixed[2]})`;
 }

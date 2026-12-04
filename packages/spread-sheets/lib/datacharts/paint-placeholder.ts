@@ -1,3 +1,4 @@
+import type { DataChartType, IPlotEncodingsOption } from './types.ts';
 import type { ChartModel } from './paint-types.ts';
 import type { BoundPlot } from './binding.ts';
 
@@ -38,8 +39,10 @@ export function blankModel(type = 'Column'): ChartModel {
             seriesColorIndex: index,
             points: [{ value, count: 1 }],
         }));
+        const encodings: IPlotEncodingsOption & { text: unknown[] } = { text: [] };
         const bound: BoundPlot = {
-            plot: { type: String(type) as never, encodings: { text: [] } as never },
+            // Preserve arbitrary requested type text instead of normalizing it to an enum member.
+            plot: { type: String(type) as DataChartType, encodings },
             categories: [],
             series,
             legend: series.map(s => s.name),
@@ -54,7 +57,8 @@ export function blankModel(type = 'Column'): ChartModel {
         points: points.map(value => ({ value, count: 1 })),
     }));
     const bound: BoundPlot = {
-        plot: { type: String(type) as never, encodings: { values: sample.series.map(([n]) => ({ field: n })) } },
+        // Preserve arbitrary requested type text instead of normalizing it to an enum member.
+        plot: { type: String(type) as DataChartType, encodings: { values: sample.series.map(([n]) => ({ field: n })) } },
         categories: [...sample.cats],
         series,
         legend: sample.series.map(([n]) => n),

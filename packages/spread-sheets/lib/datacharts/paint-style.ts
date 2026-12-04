@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import type { IPaletteItemOption, IDataChartConfig } from './types.ts';
 import { DEFAULT_PALETTE } from './data-chart.ts';
 import type { PlotStyle } from './paint-types.ts';
@@ -7,7 +8,7 @@ const FONT_STACK = 'Calibri, "Segoe UI", Arial, sans-serif';
 
 export function css(color: unknown, fallback: string): string {
     if (typeof color === 'string') return color;
-    const obj = color as { type?: string; color?: string } | undefined;
+    const obj = asRecord(color);
     if (obj && typeof obj.color === 'string') return obj.color;
     return fallback;
 }
@@ -23,7 +24,7 @@ export function font(spec: { fontSize?: number; fontFamily?: string; fontWeight?
 export function paletteFor(plot: { config?: { palette?: string[] } }, _configPalette: IPaletteItemOption[] | undefined): string[] {
     // Trial-measured: only the plot-level palette is honoured; the top-level
     // config.palette does not affect the colours of the marks.
-    if (Array.isArray(plot.config?.palette) && plot.config!.palette!.length) return plot.config!.palette as string[];
+    if (Array.isArray(plot.config?.palette) && plot.config!.palette!.length) return plot.config!.palette!;
     return DEFAULT_PALETTE;
 }
 

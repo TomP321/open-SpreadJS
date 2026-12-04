@@ -31,7 +31,15 @@ export function parseCssFont(font: string): CssFont {
   if (sizeMatch) {
     const value = Number(sizeMatch[2]);
     const unit = sizeMatch[3] ?? 'px';
-    size = value * (unit === 'pt' ? 4 / 3 : unit === 'em' || unit === 'rem' ? 16 : unit === '%' ? 0.16 : 1);
+    let unitScale: number;
+    switch (unit) {
+      case 'pt': unitScale = 4 / 3; break;
+      case 'em':
+      case 'rem': unitScale = 16; break;
+      case '%': unitScale = 0.16; break;
+      default: unitScale = 1;
+    }
+    size = value * unitScale;
     rest = text.slice((sizeMatch.index ?? 0) + sizeMatch[0].length);
   } else if (keywordMatch) {
     size = ABSOLUTE_SIZES[keywordMatch[2].toLowerCase()] ?? 16;

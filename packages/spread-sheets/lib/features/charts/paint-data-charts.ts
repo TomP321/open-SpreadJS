@@ -21,10 +21,10 @@ import { paintTreemap } from './paint-data-treemap.ts';
 export function paintDataChart(chart: Chart, ctx: CanvasRenderingContext2D, width: number, height: number): void {
   const space = chart._space;
   const sheet = chart._sheet;
-  const region = space.chart.plotArea.plotAreaRegion as JsonRecord;
+  const region: JsonRecord = space.chart.plotArea.plotAreaRegion;
   const layoutId = Number(region.series?.[0]?.layoutId ?? 0);
   ctx.clearRect(0, 0, width, height);
-  const area = (space.spPr ?? {}) as JsonRecord;
+  const area: JsonRecord = space.spPr ?? {};
   ctx.fillStyle = resolveChartColor(area.solidFill ?? 'background 1 0', sheet, '#ffffff') ?? '#ffffff';
   ctx.fillRect(0, 0, width, height);
   if (!sheet) return;
@@ -46,15 +46,12 @@ export function paintDataChart(chart: Chart, ctx: CanvasRenderingContext2D, widt
   const data = readSeriesData(sheet, dataSeriesRefs(space), dispBlanksAs);
   const publicType = LAYOUT_PUBLIC_TYPE[layoutId] ?? 0;
   const legend = getLegend(space);
-  if (publicType === 53 || publicType === 55 || publicType === 56) {
-    paintColumnFallback(chart, ctx, width, height, data, publicType, legend);
-  } else if (publicType === 54) {
-    paintFunnel(ctx, width, height, data);
-  } else if (publicType === 59) {
-    paintWaterfall(ctx, width, height, data, region, legend);
-  } else if (publicType === 57) {
-    paintSunburst(ctx, width, height, data, region);
-  } else if (publicType === 58) {
-    paintTreemap(ctx, width, height, data, region, legend);
+  switch (publicType) {
+    case 53: case 55: case 56:
+      paintColumnFallback(chart, ctx, width, height, data, publicType, legend); break;
+    case 54: paintFunnel(ctx, width, height, data); break;
+    case 59: paintWaterfall(ctx, width, height, data, region, legend); break;
+    case 57: paintSunburst(ctx, width, height, data, region); break;
+    case 58: paintTreemap(ctx, width, height, data, region, legend); break;
   }
 }
