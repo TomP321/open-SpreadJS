@@ -4,6 +4,7 @@
  * file only wires them together and keeps the historical re-exports. */
 import React, { useEffect } from 'react';
 import { DesignerContext, useDesignerVersion } from './store.ts';
+import { DesignerShellSurface } from './DesignerShellSurface.tsx';
 import type { DesignerApi as Designer } from './designer-api.ts';
 import { DialogHost } from './dialogs/DialogHost.tsx';
 import { MessageBoxHost } from './dialogs/MessageBoxHost.tsx';
@@ -48,7 +49,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
   }, [designer]);
   return (
-    <div className="gc-designer-panel-container-vertical gc-designer-host" role="main">
+    <DesignerShellSurface>
       <Ribbon />
       {!designer.collapsed && <FormulaBar />}
       <div className="gc-designer-dock-row">
@@ -67,7 +68,7 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
       {designer.commandPaletteOpen && <CommandPalette />}
       <DrawOverlay />
       <ShapeFormatPanel />
-    </div>
+    </DesignerShellSurface>
   );
 }
 

@@ -521,3 +521,13 @@
   template ora hanno il corpo scrollabile a contenuto; la palette
   condivisa resta accessibile anche su viewport stretti. Nessuna
   migrazione API: valori RGB/HSL, binding, azioni e tastiera invariati.
+
+- **STD-05, tranche 19 — Changed:** superficie della shell e contenitore
+  del foglio adottano i token del ConfigProvider effettivo; la tipografia
+  non impone più font e misura globali propri.
+  Prima: shell con font Segoe UI/12px e fondi CSS fissi; dopo: la stessa
+  UI React segue `<ConfigProvider theme={{ token: { fontFamily: 'serif',
+  fontSize: 18, colorBgLayout: '#efefef' } }}>` quando renderizzata
+  nel suo albero. Nessun cambio alle firme pubbliche, ai dati o al
+  rendering canvas. La propagazione del provider attraverso la root
+  React indipendente rimane da integrare con la traccia wrappers.

@@ -163,3 +163,12 @@
   lightness e le tinte delle palette rappresentano colori selezionabili
   come dati del workbook, non skin UI; dimensioni, cornici, spazi e
   superficie del popup derivano invece dai token del consumer.
+
+- STD-05, tranche 19 — `lib/app.tsx`, `DesignerShellSurface.tsx`,
+  `sheet-area.tsx`, `styles.css`: la shell usa la tipografia del
+  ConfigProvider effettivo (variabili locali --designer-font e
+  --designer-font-size). Il contenitore del foglio usa colorBgContainer;
+  il motore canvas, i suoi editor e le proprietà del workbook conservano
+  la propria semantica e tema. La propagazione del provider dal wrapper
+  alla root React imperativa e la dismissione delle regole legacy
+  condivise rimangono da coordinare, non costituiscono eccezioni definitive.

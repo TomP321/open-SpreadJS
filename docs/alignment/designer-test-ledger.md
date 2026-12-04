@@ -574,3 +574,11 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   RGB e dello slider del selettore colore e dei colori del grafico.
   Nessuna asserzione o fixture preesistente modificata. Geometria
   effettiva browser non misurata.
+
+- STD-05, tranche 19 — nuovo `test/designer-shell-theme.test.ts`:
+  «updates typography and both surfaces without recreating the workbook
+  host or stealing focus» verifica i token fontFamily/fontSize, colore
+  testo e fondi al cambio ConfigProvider chiaro/scuro; identità della
+  shell, del contenitore e dell'host del foglio, valore e focus
+  dell'editor, tema imperativo esterno invariati. Nessuna asserzione
+  o fixture preesistente modificata; geometria browser non misurata.
