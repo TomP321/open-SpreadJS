@@ -34,8 +34,6 @@ temi e le deviazioni note. **App eseguibili:** [`examples/`](examples) (`vite-co
 
 Richiede Node.js 20.19+ e pnpm 10.
 
-![Il Designer di examples/vite-designer in esecuzione su OpenSheets](docs/media/designer-demo.gif)
-
 
 ## Uso del core
 
@@ -209,9 +207,7 @@ utenti italiani.
 
 ## Compilare dal codice sorgente
 
-![Compilare OpenSheets da un clone fresco: install, build, test, lint, copertura API](docs/media/build-from-source.gif)
-
-L'animazione è un'esecuzione reale su un clone fresco di questo repository (Linux, Node.js
+Tempi misurati in un'esecuzione reale su un clone fresco di questo repository (Linux, Node.js
 20.20, pnpm 10.34): `pnpm install` ha richiesto 7 s con lo store caldo, `pnpm build` 188 s,
 `pnpm test` 85 s e `pnpm lint` 31 s.
 

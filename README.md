@@ -33,8 +33,6 @@ known deviations. **Runnable apps:** [`examples/`](examples) (`vite-core`, `vite
 
 Requires Node.js 20.19+ and pnpm 10.
 
-![The Designer from examples/vite-designer running on OpenSheets](docs/media/designer-demo.gif)
-
 
 ## Using the core
 
@@ -172,9 +170,7 @@ heap-snapshot verified).
 
 ## Building from source
 
-![Building OpenSheets from a fresh clone: install, build, test, lint, API coverage](docs/media/build-from-source.gif)
-
-The animation is a real run on a fresh clone of this repository (Linux, Node.js 20.20, pnpm 10.34):
+Timings measured in a real run on a fresh clone of this repository (Linux, Node.js 20.20, pnpm 10.34):
 `pnpm install` took 7 s with a warm store, `pnpm build` 188 s, `pnpm test` 85 s and `pnpm lint` 31 s.
 
 1. **Prerequisites** — Node.js 20.19 or newer and pnpm 10 (`corepack enable` gives you pnpm).
