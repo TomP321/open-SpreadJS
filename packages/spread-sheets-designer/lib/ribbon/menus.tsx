@@ -72,6 +72,7 @@ import {
 import { RibbonCommandMenu } from "./menu-controls/RibbonCommandMenu.tsx";
 import { HistoryListMenu } from "./menu-controls/HistoryListMenu.tsx";
 import { ListDropdownMenu } from "./menu-controls/ListDropdownMenu.tsx";
+import { PasteGalleryMenu } from "./paste-controls/PasteGalleryMenu.tsx";
 export { HISTORY_LABELS, historyLabels, historyUndoSteps } from "./menu-controls/history-model.ts";
 export { MENU_ONLY_ICON } from "./menu-controls/menu-only-icons.ts";
 
@@ -316,7 +317,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
       }}
       role="menu"
       aria-label={
-        isChartPreviewGallery(menu.command)
+        (isChartPreviewGallery(menu.command) || menu.command === "pasteAll")
           ? commandTitle(d, command, menu.command) || undefined
           : undefined
       }
@@ -373,7 +374,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
         command.dropdownList.length ? (
         <ListDropdownMenu command={menu.command} />
       ) : menu.command === "pasteAll" ? (
-        <PasteGalleryMenu node={node} />
+        <PasteGalleryMenu node={node} renderGallery={renderMenuGallery} />
       ) : menu.command === "shapeStylesMore" ? (
         <ShapeStylesMoreMenu />
       ) : menu.command === "margins" ? (
@@ -564,98 +565,6 @@ function EditingMenu(): React.ReactElement {
   ];
   return (
     <RibbonCommandMenu nodes={items} renderGallery={renderMenuGallery} />
-  );
-}
-
-/**
- * The Paste split-button gallery. Like the trial it is NOT a submenu tree:
- * bold section captions ("Paste" / "Paste Values" / "Other Paste Options")
- * each followed by a row of icon-only tiles (tooltip = command title),
- * a separator and a plain "Paste Special..." row.
- */
-function PasteGalleryMenu({
-  node,
-}: {
-  node?: ICommandGroup | string;
-}): React.ReactElement {
-  const d = useDesigner();
-  const children = (
-    typeof node === "object" && node
-      ? [...(node.children ?? []), ...(node.commands ?? [])]
-      : []
-  ) as (ICommandGroup | string)[];
-  const tile = (name: string, key: React.Key): React.ReactElement | null => {
-    const cmd = commandOf(d, name);
-    if (!cmd) return null;
-    const state = d.getCommandState(name);
-    if (state.visible === false) return null;
-    const disabled = state.enabled === false;
-    const title = commandTitle(d, cmd, name);
-    return (
-      <div
-        key={key}
-        className={`gc-designer-paste-tile${disabled ? " gc-designer-paste-tile-disabled" : ""}`}
-        role="menuitem"
-        title={title}
-        aria-label={title}
-        data-command={`menu.${name}`}
-        onClick={(event) => {
-          event.stopPropagation();
-          if (disabled) return;
-          d.executeCommand(name, name);
-          d.openMenu = null;
-          d.invalidate();
-        }}
-      >
-        <div className={`gc-designer-ribbon-icon ${cmd.iconClass ?? ""}`}>
-          {cmd.iconClass ? (
-            <DesignerIcon className={cmd.iconClass} size={24} />
-          ) : null}
-        </div>
-      </div>
-    );
-  };
-  return (
-    <div className="gc-designer-ribbon-menu-list gc-designer-paste-gallery">
-      {children.map((child, index) => {
-        if (
-          child === "separator" ||
-          (typeof child === "object" && child && child.type === "separator")
-        )
-          return (
-            <div
-              key={index}
-              className="gc-designer-ribbon-separator-horizontal"
-            />
-          );
-        if (typeof child === "object" && child.type === "group") {
-          // The official default config models the Paste dropdown sections with
-          // `command: { commandName: 'PasteGroup' }`; plain strings appear on the
-          // conditional-formatting submenu groups. Accept both.
-          const cmdProp = child.command as
-            string | { commandName: string } | undefined;
-          const groupName = String(
-            (cmdProp && typeof cmdProp === "object"
-              ? cmdProp.commandName
-              : cmdProp) ?? "",
-          );
-          const groupCmd = commandOf(d, groupName);
-          const title = groupCmd
-            ? commandTitle(d, groupCmd, groupName)
-            : groupName;
-          const items = (child.children ?? []) as (ICommandGroup | string)[];
-          return (
-            <div key={index} className="gc-designer-paste-section">
-              <div className="gc-designer-paste-section-title">{title}</div>
-              <div className="gc-designer-paste-tile-row">
-                {items.map((item, i) => tile(String(item), i))}
-              </div>
-            </div>
-          );
-        }
-        return <MenuItem key={index} node={child} level={0} />;
-      })}
-    </div>
   );
 }
 
@@ -1067,10 +976,6 @@ function MenuList({ node, command, textOnly = false }: {
     ? [...(node.children ?? []), ...(node.commands ?? [])]
     : command?.subCommands ?? [];
   return <RibbonCommandMenu nodes={nodes} textOnly={textOnly} renderGallery={renderMenuGallery} />;
-}
-
-function MenuItem({ node }: { node: ICommandGroup | string; level: number }): React.ReactElement {
-  return <RibbonCommandMenu nodes={[node]} renderGallery={renderMenuGallery} />;
 }
 
 function renderMenuGallery(name: string): React.ReactNode {

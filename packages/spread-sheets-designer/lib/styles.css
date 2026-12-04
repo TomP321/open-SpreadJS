@@ -185,22 +185,6 @@
 .gc-designer-ribbon-list-item-arrow { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #444; margin-right: 6px; }
 .gc-designer-ribbon-separator-horizontal { height: 3px; width: 100%; margin: 1px 0; border-top: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
 .gc-designer-ribbon-menu-group-title { font-weight: 600; padding: 4px 7px 2px; color: #555; font-size: 11px; }
-/* Paste split-button gallery (section caption + icon tiles, trial-style). */
-.gc-designer-paste-gallery { padding: 0; }
-.gc-designer-paste-gallery .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 1px 0; }
-/* TASK 60/63 (trial metrics measured on the live dropdown: groups at content y 123.3,
-   title box 20px with the caption text at +3, tiles 34x34 flush (icon 24x24 at +5/+5),
-   Paste group 2 rows = 88px, single-row groups 54px, separator 3px, total 243px). */
-.gc-designer-paste-section-title { height: 20px; line-height: 14px; padding: 3px 4px 3px; font-size: 13px; font-weight: 700; color: #444; }
-.gc-designer-paste-tile-row { display: flex; flex-direction: row; flex-wrap: wrap; padding: 0; }
-/* Four 34px tiles flush per row, exactly like the trial (no inter-tile gap). */
-.gc-designer-paste-tile { flex: 0 0 34px; width: 34px; height: 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; cursor: default; user-select: none; }
-.gc-designer-paste-tile:hover { background: var(--sjs-color-background-hover); border-color: var(--sjs-color-stroke); }
-.gc-designer-paste-tile .gc-designer-ribbon-icon { display: flex; width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-paste-tile .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
-/* The trial dims an unavailable tile to 0.5 opacity on the tile itself (icon stays full colour). */
-.gc-designer-paste-tile-disabled { opacity: .5; cursor: default; }
-.gc-designer-paste-tile-disabled:hover { background: transparent; border-color: transparent; }
 /* Page Setup Margins gallery (thumbnail + margin value grid). */
 .sd-margins-menu { padding: 2px 0; }
 .sd-margins-item { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; height: 84px; padding: 6px 10px; box-sizing: border-box; cursor: default; user-select: none; }
@@ -2014,13 +1998,6 @@
 .gc-find-options-row { justify-content: flex-end; margin-top: 4px; }
 .gc-find-options-row .gc-dialog-column { flex: 0 0 auto; }
 
-/* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
-   opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
-   re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
-   rules so the gallery icons can never fall back to 16px, and keeps enabled art at 100%. */
-.gc-designer-paste-tile > .gc-designer-ribbon-icon { width: 24px; height: 24px; flex: 0 0 24px; }
-.gc-designer-paste-tile > .gc-designer-ribbon-icon > svg { width: 24px; height: 24px; }
-.gc-designer-paste-tile:not(.gc-designer-paste-tile-disabled) { opacity: 1; }
 /* TASK 65 */
 /* New Table Style dialog (Format Table gallery footer): 589 x 422, a name row,
  * the Table Element list (24 px rows, 394 x 208), Format/Clear under it, and a
@@ -2142,13 +2119,6 @@
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
 .sd-margins-thumb .sd-margins-svg { display: block; margin: 4px auto; }
 .sd-paper-item .sd-paper-check { width: 24px; height: 40px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-/* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
-   opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
-   re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
-   rules so the gallery icons can never fall back to 16px, and keeps enabled art at 100%. */
-.gc-designer-paste-tile > .gc-designer-ribbon-icon { width: 24px; height: 24px; flex: 0 0 24px; }
-.gc-designer-paste-tile > .gc-designer-ribbon-icon > svg { width: 24px; height: 24px; }
-.gc-designer-paste-tile:not(.gc-designer-paste-tile-disabled) { opacity: 1; }
 
 /* TASK 68 — dialog pairwise sweep fixes: sizes, layouts and new dialogs measured
  * against the running v19 trial (?side=official). */
@@ -2323,13 +2293,6 @@
 .gc-dialog-checkbox input[type="checkbox"]:checked::after, .gc-cf-check input[type="checkbox"]:checked::after, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):checked::after { content: ""; position: absolute; left: 2px; top: 0; width: 6px; height: 9px; border: solid #3273c3; border-width: 0 2px 2px 0; transform: rotate(40deg); }
 .gc-dialog-radio input[type="radio"]:checked::after, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):checked::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #3273c3; }
 .gc-dialog-checkbox input[type="checkbox"]:disabled, .gc-dialog-radio input[type="radio"]:disabled, .gc-designer-dialog input[type="checkbox"]:where(:not(.gc-template-checkbox input)):disabled, .gc-designer-dialog input[type="radio"]:where(:not(.gc-template-radio input)):disabled { background: #f4f4f4; border-color: #bdbdbd; cursor: default; }
-/* TASK 67 — Paste-gallery tiles: the 24px clipboard glyphs must render at full size and full
-   opacity for every enabled tile (only .gc-designer-paste-tile-disabled dims, at .5). This
-   re-asserts the tile-box svg size with higher specificity than the generic 16px ribbon-icon
-   rules so the gallery icons can never fall back to 16px, and keeps enabled art at 100%. */
-.gc-designer-paste-tile > .gc-designer-ribbon-icon { width: 24px; height: 24px; flex: 0 0 24px; }
-.gc-designer-paste-tile > .gc-designer-ribbon-icon > svg { width: 24px; height: 24px; }
-.gc-designer-paste-tile:not(.gc-designer-paste-tile-disabled) { opacity: 1; }
 /* TASK 70 — CustomCheckbox role geometry (measured on the trial's Move or Copy dialog): the
    role=checkbox element is a 16x19 box element and the label is its SIBLING (.check-box-label),
    not a wrapper around the text — the paired layout gate measures the role element. The box
@@ -2508,7 +2471,6 @@
 
 /* Ribbon menu captions ----------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
-.gc-designer-container[data-theme="dark"] .gc-designer-paste-section-title { color: var(--sjs-color-foreground); }
 .gc-designer-container[data-theme="dark"] .gc-designer-group-dropdown-title { color: var(--sjs-color-foreground); }
 
 /* Color-picker and gallery labels ------------------------------------------ */

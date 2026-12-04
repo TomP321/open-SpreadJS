@@ -184,9 +184,20 @@ Migrare tutte le liste delle undici categorie Formulas (472 funzioni complessive
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 4200, ribbon/menus.tsx 2647, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
 - STD-04 resta [~]; prossima tranche: gallery Paste oppure Shape Size/preset Page Setup; restano gallery Table/Cell Styles/Conditional Formatting/Named Templates e shell ribbon.
 
+### Tranche 17 — ribbon: gallery Paste [x] (2026-12-04)
+
+Migrare tutte le sezioni della gallery Paste (15 comandi a tile e Paste Special) a Button, Tooltip, Flex, Typography, Divider e Menu Ant Design. Conservare ordine e titoli configurati/localizzati, visibilità, enablement, icone vettoriali, id, dispatch senza payload aggiuntivi, dismiss e accessibilità. La shell resta condivisa col coordinatore ribbon. Baseline 144 file / 1212 test; i tre CSS pubblicabili sono già rigenerati all'avvio e saranno riportati alla baseline dopo verifica. Nessun cambio API/config; rimuovere soltanto CSS esclusivo dei controlli migrati.
+
+**Esito:** migrate tutte le 15 tile delle tre sezioni Paste, Paste Values e Other Paste Options a Button e Tooltip, con Flex, Typography e Divider per i raggruppamenti e Menu Ant Design per Paste Special. Conservati ordine, nomi risorsa, icone originali, visibilità/enablement, id, dispatch, dismiss del coordinatore ribbon e accessibilità (pulsanti nativi nominati). Nessun cambio API/config. Tre moduli interni da 23–32 righe; menus.tsx da 2647 a 2552 righe, rimosse 38 righe di CSS esclusivo incluse tre copie delle regole delle tile.
+
+- Verifiche mirate: 4 file / 44 test passati. Suite completa 145 file / 1219 test passati (prima 144 / 1212, +7). Nessun test preesistente modificato.
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (131,15 s); `npm run lint` inizialmente 1 per il wrapper interno MenuItem rimasto inutilizzato, rimosso senza effetti runtime, retry 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 4162, ribbon/menus.tsx 2552, ribbon/controls.tsx 477, ribbon/chart-controls/chart-preview-glyphs.tsx 288, formula-bar.tsx 280, pivot-panel.tsx 161, ribbon/ribbon.tsx 152.
+- STD-04 resta [~]; prossima tranche: Shape Size e/o Page Setup; restano gallery Table/Cell Styles/Conditional Formatting/Named Templates e shell ribbon.
+
 ## Resta da fare
 
-- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions completate; restano shell, Shape Size, Paste, Page Setup e altre gallery)
+- [~] Ribbon (pulsanti diretti, checkbox/toggle, label e Shape Style, combo/popup ComboMenu, spinner, preset, color picker/palette, trigger tema/gallery temi e stili pivot e tutte le gallery grafici Insert/Chart Design completati; trigger split/dropdown e launcher di gruppo completati; liste generiche, Editing, Add Chart Element, dropdownList, Undo/Redo e relativi sottomenus completati; gallery funzioni e More Functions e gallery Paste completate; restano shell, Shape Size, Page Setup e altre gallery)
 - [x] Backstage
 - [x] Command palette
 - [x] Context menu

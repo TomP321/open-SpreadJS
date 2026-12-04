@@ -74,3 +74,7 @@
 ## STD-04, tranche 16 — gallery funzioni e More Functions
 
 - Nuovo `test/ribbon-function-menus-antd.test.ts`: sedici prove montate per le undici categorie con tutte le 472 opzioni in ordine, nomi accessibili, id e invocazione canonica di Function Arguments; cinque categorie More Functions con icone, hover e selezione nel popup ancorato, apertura su click senza dispatch, Escape dal popup, navigazione da tastiera tra i livelli, localizzazione italiana separata dal payload, Enter/Escape e dismiss su pointerdown esterno. Le prove preesistenti sui cataloghi, localizzazione e comandi restano invariate. Nessuna asserzione preesistente modificata.
+
+## STD-04, tranche 17 — gallery Paste
+
+- Nuovo `test/ribbon-paste-gallery-antd.test.ts`: sette prove montate verificano le tre sezioni e tutte le quindici tile nell’ordine configurato, nomi risorsa, icone, tab stop, separatore e Paste Special; dispatch senza parametri aggiuntivi da ciascuna sezione e da Paste Special, stato live di visibilità/enablement, chiusura alla scelta, Escape e pointerdown esterno senza dispatch. Restano invariate le prove esistenti sui modi di incolla, effetti sul workbook, icone e dismiss. Nessuna asserzione preesistente modificata.
