@@ -1,273 +1,228 @@
 # Sheetsmith
 
-A clean-room, drop-in compatible reimplementation of the
-public API of an existing commercial spreadsheet component (reference version 19.2.5)
-(`GC.Spread.Sheets.*`) — our own TypeScript code, canvas rendering, MIT-licensed.
+Sheetsmith è una libreria TypeScript per integrare fogli di calcolo nelle applicazioni web, scritta da zero e con rendering su canvas. Espone l'API `GC.Spread.Sheets` ed è pensata per sostituire il componente di riferimento (versione 19.2.5) cambiando solo gli alias di installazione, per le funzionalità già implementate.
 
-An application written against the reference component switches to OpenSheets by
-changing **only its install aliases** — no code changes. Replace each placeholder key with the package name already imported by your app (matching the suffix):
+## Caratteristiche principali
+
+- 📊 **Fogli di calcolo interattivi**: celle, formule, stili, selezioni, modifica, undo, eventi e tabelle.
+- 🔍 **Analisi dei dati**: ordinamento, filtri, formattazione condizionale, grafici, pivot e slicer.
+- 📁 **Gestione dei file**: importazione ed esportazione XLSX, CSV, SSJSON e SJS; stampa ed esportazione PDF, con alcuni limiti.
+- 🎛️ **Designer**: ribbon, barra delle formule, pannelli, menu e dialoghi per gestire il workbook.
+- ⚛️ **Integrazione con React**: componenti per ospitare il foglio e il Designer senza re-render a ogni modifica delle celle.
+- 🚀 **Prestazioni**: fogli virtuali fino a 1.000.000 × 16.384 celle, rendering della sola area visibile e ricalcolo incrementale.
+- 🇮🇹 **Lingua italiana**: risorse per il Designer, formati numerici e formule localizzate.
+
+## Installazione
+
+Per installare il pacchetto:
+
+```bash
+npm install @opensheets/spread-sheets
+```
+
+Se usi React, il Designer o altri add-on con un bundler, installa invece i pacchetti tramite gli alias descritti qui sotto, anche per una nuova applicazione. Scegli solo quelli che ti servono dalla tabella [I pacchetti](#i-pacchetti).
+
+### Migrazione di un'app esistente
+
+I pacchetti corrispondono uno a uno per suffisso, tranne le risorse italiane che non hanno un equivalente nel componente di riferimento.
+Se stai sostituendo il componente di riferimento, usa gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del pacchetto corrispondente del componente di riferimento. Se la tua app lo importa già, mantieni gli import originali. Esegui quindi `npm install` (o `pnpm install`).
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<existing spread-sheets-designer-react package name>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-react>": "npm:@opensheets/spread-sheets-react@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-io>": "npm:@opensheets/spread-sheets-io@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@opensheets/spread-sheets-designer@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-react>": "npm:@opensheets/spread-sheets-designer-react@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.1"
   }
 }
 ```
 
-Every package installs under the official name through the `npm:` alias, keeps the same
-`GC` namespace (ESM default/named exports, CommonJS `module.exports = GC`, UMD global
-`window.GC`), the same stylesheet file names, and the same runtime behaviour wherever it is
-implemented (see the status table below). This recipe is verified end-to-end from packed
-tarballs by `pnpm dropin:check` (apps/dropin-check).
+Copia solo le voci che ti servono. Trovi tutti gli alias, i temi e le note per CJS e script tag nella [guida alla migrazione](docs/MIGRATION.md).
 
-**Full migration guide:** [docs/MIGRATION.md](docs/MIGRATION.md) — the alias block for all
-18 packages (17 one-to-one aliases + the Italian core resources package), bundler/CJS/script-tag notes, license-key behaviour, theme CSS names and the
-known deviations. **Runnable apps:** [`examples/`](examples) (`vite-core`, `vite-react`,
-`vite-designer`, `script-tag-umd`).
+## Dipendenze peer
 
-Requires Node.js 20.19+ and pnpm 10.
+Il core non richiede React e funziona anche in Node senza DOM per operazioni su dati e formule.
+I wrapper React richiedono `react` e `react-dom` (>= 16.8). Gli add-on e il Designer usano come peer il core,
+i pacchetti di risorse del Designer e il relativo wrapper React usano il Designer come peer.
 
+Assicurati di risolvere un’unica istanza di ciascun peer attraverso gli alias, anche quando parti da zero:
+gli esempi mostrano i nomi dei pacchetti pubblicati, ma con gli alias usa i nomi già presenti nel tuo progetto.
+Non mescolare import diretti e alias dello stesso core: perderesti l'identità delle istanze (`instanceof` e `findControl`).
 
-## Using the core
+## Quick start
 
-```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-
-const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
-const sheet = workbook.getActiveSheet();
-sheet.setValue(0, 0, 'Total');
-sheet.setValue(0, 1, '=1+2');
-```
-
-The core is framework-agnostic (pure canvas rendering; it also runs headless in Node for
-data work). Sparse row/column storage with Fenwick prefix sums keeps a 1,000,000 x 16,384
-virtual sheet cheap to open, scroll and edit — see [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
-
-## React
-
-```tsx
-import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-
-export default () => (
-  <SpreadSheets>
-    <Worksheet name="Data">
-      <Column width={120} />
-    </Worksheet>
-  </SpreadSheets>
-);
-```
-
-`<SpreadSheets>`, `<Worksheet>` and `<Column>` accept the same props as the official
-wrapper (public React declarations contract). React only hosts the canvas and DOM
-overlays; cell edits never re-render React.
-
-## Designer
-
-With aliases, existing applications keep their original import names; the example below uses the OpenSheets names:
+### Core (TypeScript)
 
 ```ts
 import GC from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 400px';
+document.body.appendChild(host);
+
+const workbook = new GC.Spread.Sheets.Workbook(host);
+const sheet = workbook.getActiveSheet();
+sheet.setValue(0, 0, 'Totale');
+sheet.setFormula(0, 1, '=1+2');
+```
+
+### React
+
+Installa anche `@opensheets/spread-sheets-react`, `react` e `react-dom`, rispettando gli alias descritti sopra.
+
+```tsx
+import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+
+export default function App() {
+  return (
+    <SpreadSheets hostStyle={{ width: '100%', height: '400px' }}>
+      <Worksheet name="Prodotti" dataSource={[{ item: 'Penna', qty: 3 }]}>
+        <Column dataField="item" headerText="Prodotto" width={160} />
+        <Column dataField="qty" headerText="Quantità" width={100} />
+      </Worksheet>
+    </SpreadSheets>
+  );
+}
+```
+
+### Designer
+
+Installa anche `@opensheets/spread-sheets-designer` e `@opensheets/spread-sheets-designer-resources-en`.
+
+```ts
 import { Designer } from '@opensheets/spread-sheets-designer';
 import '@opensheets/spread-sheets-designer-resources-en';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 
-new Designer(document.getElementById('designer-host')!, undefined, undefined, { /* custom spread options */ });
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 600px';
+document.body.appendChild(host);
+
+const designer = new Designer(host);
+designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao');
 ```
 
-The Designer component (ribbon, formula bar, status bar, property panels, dialogs, context
-menus, contextual tabs) follows the public designer API and the same config/command/customization
-structure. React usage: `@opensheets/spread-sheets-designer-react` provides the `<Designer>` React
-component with the official wrapper props (`config`, `initData`, `styleInfo`,
-`designerInitialized`, ...). UI strings come from
-`@opensheets/spread-sheets-designer-resources-en`. See [docs/DESIGNER.md](docs/DESIGNER.md).
+Se usi React, trovi il componente equivalente nel [wrapper del Designer](packages/spread-sheets-designer-react).
+Per le risorse italiane, carica `@opensheets/spread-sheets-designer-resources-it` al posto di quelle inglesi.
 
-## Status
+### Cultura e formule in italiano
 
-API surface (generated from the official public declarations, `pnpm coverage:api`):
-**classes 207/207, methods/functions 1796/1796, enums 252/252, declarations 1369/1369 (100%)**.
-Declaration presence is not behavioral parity — the table below states what is *behaviourally*
-verified. Details and evidence: [docs/STATUS.md](docs/STATUS.md),
-[docs/API_COVERAGE.md](docs/API_COVERAGE.md), [docs/DESIGNER.md](docs/DESIGNER.md),
-[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Se vuoi localizzare anche il foglio, installa `@opensheets/spread-sheets-resources-it` e aggiungi queste righe prima di creare il workbook:
 
-| Module | Status | Notes |
-| --- | --- | --- |
-| Workbook/Worksheet model, sparse storage | done | chunked sparse cells, Fenwick sizes, events, undo |
-| Canvas rendering + interaction | done | viewport-only paint, rAF batching, edit, drag/fill, tabs |
-| Formula engine (494 built-ins) | done | dependency graph, incremental recalc; 1373/1373 differential oracle cases |
-| Styles & number formats | done | named styles, all CellRange accessors; 64-case format table verified vs trial |
-| Tables, sort/filter, conditional formatting | done | 60 built-in table styles, all 20 icon sets vector-drawn |
-| Data validation, cell types, comments, hyperlinks, outlines | done | legacy + threaded comments partial |
-| Charts (12 families + DataCharts) | done | trial-byte-exact chartSpace JSON, canvas painter |
-| Pivot tables (+panel, slicers, timeline) | done | engine + panel; GETPIVOTDATA, grouping, views |
-| Sparklines (24 types), shapes, barcodes | done | EAN/UPC payloads decode with standard readers |
-| Print / PDF | partial | `savePDF` with embedded TrueType subsets; print preview UI partial |
-| IO plugin (XLSX/CSV/SSJSON) | partial | bounded XLSX read/write both directions vs trial; SJS + encryption unsupported |
-| GC.Data (`TableView`), TableSheet, Gantt, ReportSheet | partial | see STATUS.md sections per module |
-| Designer component | done (known deviations) | paired pixel gates vs the official Designer green except the documented DPR-2 text-coverage residuals (STATUS.md, TASK 57) |
-| React / Designer React wrappers | done | same props as the official wrappers |
+```ts
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets-resources-it';
 
-Unsupported declared API members exist for type compatibility and throw/warn
-`NotImplemented` in dev builds; they are listed in the coverage report — nothing is silently stubbed.
+GC.Spread.Common.CultureManager.culture('it-it');
+```
 
-## Packages
+Puoi usare la virgola decimale, date `dd/MM/yyyy`, formati in euro e formule come
+`=SOMMA(A1;A2)` o `=SE(A1>0;"sì";"no")`. I file JSON e XLSX conservano le formule nella forma canonica inglese.
+Vedi il [README delle risorse italiane](packages/spread-sheets-resources-it).
 
-All packages are version `0.1.1` and alias one-to-one (see
-[docs/MIGRATION.md](docs/MIGRATION.md) § 1 for the full alias block):
+<a id="status"></a>
 
-| OpenSheets package | reference package suffix | contents |
-| --- | --- | --- |
-| `@opensheets/spread-sheets` | `spread-sheets` | core: model, sparse storage, canvas renderer, formula engine (494 built-ins), events, undo |
-| `@opensheets/spread-sheets-react` | `spread-sheets-react` | `<SpreadSheets>`, `<Worksheet>`, `<Column>` wrapper (official props) + script-tag UMD |
-| `@opensheets/spread-sheets-io` | `spread-sheets-io` | XLSX / CSV / SSJSON import & export plugin |
-| `@opensheets/spread-sheets-barcode` | `spread-sheets-barcode` | `BC_*` barcode formulas + cell types (EAN/UPC/QR/…) |
-| `@opensheets/spread-sheets-charts` | `spread-sheets-charts` | chart add-in surface (core also paints charts itself) |
-| `@opensheets/spread-sheets-shapes` | `spread-sheets-shapes` | shapes add-in surface (core also draws shapes) |
-| `@opensheets/spread-sheets-print` | `spread-sheets-print` | paginator / print model + preview |
-| `@opensheets/spread-sheets-pdf` | `spread-sheets-pdf` | `savePDF` with embedded TrueType subsets |
-| `@opensheets/spread-sheets-languagepackages` | `spread-sheets-languagepackages` | localized formula/language resources |
-| `@opensheets/spread-sheets-ganttsheet` | `spread-sheets-ganttsheet` | Gantt sheet add-in |
-| `@opensheets/spread-sheets-pivot-addon` | `spread-sheets-pivot-addon` | pivot engine + field-list panel add-in surface |
-| `@opensheets/spread-sheets-reportsheet-addon` | `spread-sheets-reportsheet-addon` | report sheet add-in |
-| `@opensheets/spread-sheets-slicers` | `spread-sheets-slicers` | slicers + timeline add-in surface |
-| `@opensheets/spread-sheets-tablesheet` | `spread-sheets-tablesheet` | `GC.Data` TableSheet add-in |
-| `@opensheets/spread-sheets-designer` | `spread-sheets-designer` | Designer component (ribbon, dialogs, status bar, commands) |
-| `@opensheets/spread-sheets-designer-react` | `spread-sheets-designer-react` | `<Designer>` React wrapper (official props) + script-tag UMD |
-| `@opensheets/spread-sheets-designer-resources-en` | `spread-sheets-designer-resources-en` | English UI strings (side-effect import) |
-| `@opensheets/spread-sheets-resources-it` | *(no official package)* | Italian `it-it` culture + core UI strings (side-effect import, docs/MIGRATION.md § 7) |
+## Comportamento da conoscere
 
-## Performance
+- Il [report API](docs/API_COVERAGE.md) rileva 207/207 classi, 1796/1796 metodi, 252/252 enum e 1369/1369 dichiarazioni, ma **presenza nelle dichiarazioni non significa compatibilità di comportamento**. Gli elementi non supportati possono produrre `NotImplemented`.
+- Gli indici di righe e colonne partono da zero. Dai sempre un'altezza esplicita al contenitore del foglio o del Designer.
+- Il core esporta `GC` come default ESM, espone anche export nominati, supporta CommonJS (`module.exports = GC`) e il globale `window.GC` per script tag.
+- Non serve una licenza di esecuzione: l'assegnazione a `LicenseKey` è accettata ma ignorata; `SetLicenseKey` non è disponibile.
+- Importa il plugin IO prima di usare `import`, `export`, `open` e `save`. La compatibilità dei file e delle opzioni non è completa.
+- L'anteprima di stampa, alcune funzionalità di commenti, GC.Data, TableSheet, Gantt e ReportSheet sono parziali. Restano differenze documentate nei grafici e nel Designer (in particolare il rendering del testo a DPR 2).
+- Gli alias conservano i nomi dei file CSS e dei bundle. Carica risorse e add-on prima di creare i controlli.
+- La libreria è destinata ai browser moderni (Chrome/Edge, Firefox, Safari 16+) su Windows 10+, macOS 12+ e Linux. I confronti automatici usano Chromium, incluse le scorciatoie Ctrl/Cmd, AltGr e lo scaling 125/150/175%. Se non hai Calibri, puoi usare il font Carlito (metriche compatibili); vedi [MIGRATION.md](docs/MIGRATION.md).
 
-Measured against the official trial on the same machine/headless browser, our
-production `dist` builds — full tables in [docs/PERFORMANCE.md](docs/PERFORMANCE.md):
+Per sapere cosa è supportato e quali sono le differenze consulta [STATUS.md](docs/STATUS.md),
+[API_COVERAGE.md](docs/API_COVERAGE.md), [DESIGNER.md](docs/DESIGNER.md) e [MIGRATION.md](docs/MIGRATION.md).
 
-| | @opensheets | official trial 19.2.5 |
-| --- | ---: | ---: |
-| Open a 1,000,000 x 16,384 virtual sheet | **0.3 ms** | 1,164 ms |
-| `setArray` 200,000 x 20 values | **6.9 s** | 230 s (33x) |
-| `setValue` 100k cells (suspendPaint) | **309 ms** | 6,633 ms |
-| Write + recalc a 100k-deep formula chain | **1.1 s** | 8.0 s (7x) |
-| 100k pairwise-distinct `Style` objects + paint | **0.6 s** | ~15 s (24x) |
-| Scroll 1000 rows (p95 per step) | **19.0 ms** | 34.4 ms |
-| JS heap after full benchmark | **131 MiB** | 246 MiB |
-| Core all-in bundle (min/gzip) | **559 KiB gz** | 1.86 MiB gz |
-| Designer bundle (min/gzip) | **819 KiB gz** | 1.96 MiB gz |
+## I pacchetti
 
-Sparse chunked storage with Fenwick prefix sums (O(log n) hit-testing), viewport-only
-canvas painting batched in `requestAnimationFrame`, and a parse-once dependency-graph
-calculation service. `Workbook`/`Designer` create/destroy cycles leak nothing (WeakRef +
-heap-snapshot verified).
+La versione del workspace è `0.1.1`.
 
-## Building from source
+| Pacchetto | A cosa serve |
+| --- | --- |
+| [`@opensheets/spread-sheets`](packages/spread-sheets) | Fogli, celle, formule, stili, rendering su canvas ed eventi |
+| [`@opensheets/spread-sheets-react`](packages/spread-sheets-react) | Componenti React SpreadSheets, Worksheet e Column |
+| [`@opensheets/spread-sheets-io`](packages/spread-sheets-io) | Importazione ed esportazione XLSX, CSV, SSJSON e SJS |
+| [`@opensheets/spread-sheets-barcode`](packages/spread-sheets-barcode) | Formule e tipi di cella per barcode e QR code |
+| [`@opensheets/spread-sheets-charts`](packages/spread-sheets-charts) | Grafici |
+| [`@opensheets/spread-sheets-shapes`](packages/spread-sheets-shapes) | Forme |
+| [`@opensheets/spread-sheets-print`](packages/spread-sheets-print) | Paginazione e stampa |
+| [`@opensheets/spread-sheets-pdf`](packages/spread-sheets-pdf) | Esportazione PDF vettoriale con font TrueType |
+| [`@opensheets/spread-sheets-languagepackages`](packages/spread-sheets-languagepackages) | Lingue del motore di calcolo |
+| [`@opensheets/spread-sheets-ganttsheet`](packages/spread-sheets-ganttsheet) | Fogli Gantt |
+| [`@opensheets/spread-sheets-pivot-addon`](packages/spread-sheets-pivot-addon) | Tabelle pivot e pannello campi |
+| [`@opensheets/spread-sheets-reportsheet-addon`](packages/spread-sheets-reportsheet-addon) | Fogli report |
+| [`@opensheets/spread-sheets-slicers`](packages/spread-sheets-slicers) | Slicer e timeline |
+| [`@opensheets/spread-sheets-tablesheet`](packages/spread-sheets-tablesheet) | TableSheet e GC.Data |
+| [`@opensheets/spread-sheets-designer`](packages/spread-sheets-designer) | Editor con ribbon, pannelli, menu e dialoghi |
+| [`@opensheets/spread-sheets-designer-react`](packages/spread-sheets-designer-react) | Componente React Designer |
+| [`@opensheets/spread-sheets-designer-resources-en`](packages/spread-sheets-designer-resources-en) | Risorse inglesi del Designer |
+| [`@opensheets/spread-sheets-designer-resources-it`](packages/spread-sheets-designer-resources-it) | Risorse italiane del Designer |
+| [`@opensheets/spread-sheets-resources-it`](packages/spread-sheets-resources-it) | Cultura italiana, stringhe del core e formule localizzate |
 
-Timings measured in a real run on a fresh clone of this repository (Linux, Node.js 20.20, pnpm 10.34):
-`pnpm install` took 7 s with a warm store, `pnpm build` 188 s, `pnpm test` 85 s and `pnpm lint` 31 s.
+## Compilare dai sorgenti
 
-1. **Prerequisites** — Node.js 20.19 or newer and pnpm 10 (`corepack enable` gives you pnpm).
-2. **Clone** (use this repository’s clone URL) — `git clone "<repository-url>" opensheets && cd opensheets`
-3. **Install** — `pnpm install` installs the 27 workspace projects (packages, apps, examples).
-4. **Build** — `pnpm build` builds every package with tsup (ESM, CommonJS, UMD/script-tag bundles, `.d.ts`,
-   theme CSS) and the apps/examples with Vite.
-5. **Test** — `pnpm test` runs the Vitest suites of every package (about 3,700 tests: 2,982 in the core, 351 in the
-   Designer, 255 type-conformance tests in `packages/compat`, ...); `pnpm lint` runs ESLint on the whole workspace.
-6. **API coverage** — `pnpm coverage:api` compares our public surface with the reference core public declarations
-   (207/207 classes, 1796/1796 methods, 252/252 enums).
-7. **Run it** — `pnpm --filter vite-designer dev` (or `vite-core`, `vite-react`) starts an example app.
-8. **Optional: drop-in check** — `pnpm setup:compare` downloads Chromium for Playwright, then
-   `pnpm dropin:check -- --pack` packs the packages into tarballs, installs them under the original reference package names
-   in throw-away apps and checks that they build and render.
+Assicurati di avere Node.js 20.19+ e pnpm 10 (puoi abilitarlo con `corepack enable`). Dopo aver clonato il repository, dalla root:
 
-## Development
-
-```sh
+```bash
 pnpm install
-pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint
-pnpm coverage:api      # API surface report
-pnpm dropin:check -- --pack   # install-from-tarball drop-in verification
-pnpm compare           # playground/compare apps (see apps/*/README)
+pnpm -r build
+pnpm -r typecheck
+pnpm -r test
+pnpm lint
 ```
 
-`apps/compare` and `apps/designer-compare` render the official trial package side by side
-with ours in the same browser for black-box pixel/behaviour diffing; the Playwright specs in
-those apps are the visual parity gates. The `examples/` apps are workspace members, so
-`pnpm -r build` typechecks and builds them together with the packages.
+La build genera i bundle ESM, CommonJS, UMD, dichiarazioni TypeScript e CSS, e compila anche le app e gli esempi.
+I tempi misurati in un'esecuzione reale su un clone fresco (Linux, Node.js 20.20, pnpm 10.34) erano: installazione 7 s
+con cache calda, build 188 s, test 85 s e lint 31 s.
 
-## How this project was built
+Per le prestazioni della libreria, queste sono misure storiche delle build di produzione sulla stessa macchina/browser headless:
 
-OpenSheets was written by AI coding agents under the direction of the repository owner. Nobody typed the code by
-hand; the human set the goals, the priorities and the rules, and tested the results.
+| | Sheetsmith | Componente di riferimento (trial) 19.2.5 |
+| --- | ---: | ---: |
+| Apertura foglio virtuale 1.000.000 × 16.384 | **0,3 ms** | 1.164 ms |
+| `setArray` 200.000 × 20 valori | **6,9 s** | 230 s (33x) |
+| `setValue` 100k celle (suspendPaint) | **309 ms** | 6.633 ms |
+| Scrittura e ricalcolo di 100.000 formule concatenate | **1,1 s** | 8,0 s (7x) |
+| 100.000 oggetti `Style` distinti e rendering | **0,6 s** | ~15 s (24x) |
+| Scroll di 1.000 righe (p95 per passo) | **19,0 ms** | 34,4 ms |
+| Heap JS dopo il benchmark | **131 MiB** | 246 MiB |
+| Bundle core (min/gzip) | **559 KiB gz** | 1,86 MiB gz |
+| Bundle Designer (min/gzip) | **819 KiB gz** | 1,96 MiB gz |
 
-**Supervisor — Claude (Anthropic), running in [Claude Code](https://claude.com/claude-code).** The supervisor
-(currently Claude Opus 5.5) never wrote the bulk of the code. It:
+Il dettaglio dei benchmark è in [PERFORMANCE.md](docs/PERFORMANCE.md), inclusa la verifica dei cicli di creazione e distruzione di Workbook e Designer.
 
-- split the roadmap into tasks (`.supervisor/task-FNN.md`, not in this repository) with the clean-room rules, the files
-  each coder may touch, the acceptance gates and the official behaviour to reproduce;
-- launched and watched the coders, audited every result before accepting it (deleted or weakened tests, unsafe
-  `as unknown as` casts, binaries, anything that looked like pixels or code copied from the official product), merged
-  the work in a separate git worktree and re-ran every gate itself (`build`, `coverage:api`, `typecheck`, `test`, `lint`,
-  `dropin:check`);
-- checked the UI with its own eyes through [web-vision](https://github.com/TomP321/web-vision) — official trial and
-  OpenSheets side by side in `apps/designer-compare` — and turned the differences into new tasks.
+## Sviluppo e manutenzione
 
-Claude Code features that made this possible: background shell jobs for the long gate runs, the `Monitor` tool on a
-watcher script (coder stopped, idle for too long, round finished, memory low), a self-paced `/loop` with
-`ScheduleWakeup` as a heartbeat so the work went on day and night, persistent memory files for the project rules and
-lessons learned, git worktrees for clean merges, and the web-vision MCP server for screenshots and browser actions.
+- I punti di ingresso dei pacchetti sono in `packages/*/src/index.ts` (o `index.tsx` per React).
+- Gli [esempi](examples/) mostrano l'uso con Vite, TypeScript, React, Designer e script tag.
+- Le app `apps/compare` e `apps/designer-compare` verificano rendering e comportamento a confronto con il componente di riferimento.
 
-**Coders.**
+```bash
+pnpm coverage:api             # report della superficie API
+pnpm setup:compare            # installa Chromium per Playwright
+pnpm dropin:check -- --pack     # verifica installazione da tarball
+pnpm --filter opensheets-example-vite-designer dev
+pnpm compare
+```
 
-| When | Coder | Model | Where it ran |
-|---|---|---|---|
-| 2026-11-06 → 11-18, on and off | [OpenAI Codex CLI](https://github.com/openai/codex) | OpenAI models (gpt-6.1-terra in the later runs) | cloud |
-| 2026-11-06, briefly | dsh (DeepSeek harness), headless | DeepSeek flash | cloud |
-| 2026-11-08 → today, the only coder since 11-18 | [opencode](https://opencode.ai) **v2.1.4**, `opencode run --auto` | **Strata Qwen3.8-Flash-Next** | **local**, two machines |
+La verifica drop-in avviene su app temporanee installate dai tarball prodotti localmente, senza pubblicare pacchetti.
+Vedi [apps/dropin-check](apps/dropin-check/README.md).
 
-The two local Strata machines:
+### Per agenti AI
 
-| | Machine 1 | Machine 2 |
-|---|---|---|
-| Weights | UD-IQ4_XS v3.1 (4-bit) | GSQ-RCO IQ3_XXS (about 3-bit) |
-| Hardware | 4 × RTX 4060 Ti 16 GB, 118 GB RAM | 1 × RTX 3060 12 GB, 62 GB RAM |
-| Engine | Strata inference server, OpenAI-compatible API, one session (`parallel 1`) | same engine, reached through an SSH tunnel |
-| Context | 512k tokens (524,288) | 512k tokens (524,288) |
-| Speculative decoding | MTP draft layer, 4 draft tokens | MTP draft layer |
-| Throughput | about 38–40 tokens/s | about 40 tokens/s |
-| Reasoning effort | medium | low (the 3-bit weights tended to over-think) |
+Prima di modificare la libreria, leggi [AGENTS.md](AGENTS.md): contiene le convenzioni di sviluppo e le regole dei test.
+Consulta [STATUS.md](docs/STATUS.md) per lo stato delle funzionalità.
 
-**The harness around opencode.** Each machine runs one queue (`feature-queue.sh`):
-
-1. It starts `opencode run --auto` with the task file as the prompt.
-2. It ends the round when the context reaches about 360k tokens or the coder stops early. It then commits a checkpoint
-   and starts a fresh round with a short "continue from the checkpoint" prompt.
-3. At the end it runs the gates and commits.
-
-Because a killed `opencode run` client does not stop its session inside the background `opencode serve` service, the
-queue also deletes the old session (`opencode session delete`). Otherwise two sessions would share one GPU server.
-The coders used web-vision from inside opencode, through its MCP integration plus a small hooks plugin. With it they
-looked at their own UI changes and measured the official Designer as a black box.
-
-**Clean room.** The contract is the public `.d.ts` files and the public documentation. The official trial package was
-used only as a black box, running side by side in `apps/compare` and `apps/designer-compare`. Nobody (neither the
-supervisor nor any coder) opened its minified JavaScript or CSS, and no official pixels, icons or strings files were
-copied. See [Clean-room](#clean-room).
-
-## Clean-room
-
-The implementation was written from the official public **type declarations** and public
-documentation only. Official implementation bundles and stylesheets were never read; the
-official trial was used purely as a black-box reference (screenshots and public API output).
-All icons and glyphs are our own vector drawings. See [AGENTS.md](AGENTS.md).
-
-## License
-
-[MIT](LICENSE) — see the `LICENSE.md` shipped with each package. Independent project, not affiliated with any vendor.
+Licenza [MIT](LICENSE). Progetto indipendente, non affiliato ad alcun fornitore.

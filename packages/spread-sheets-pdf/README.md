@@ -1,68 +1,94 @@
 # @opensheets/spread-sheets-pdf
 
-PDF export add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the reference `spread-sheets-pdf` add-in (matching script-tag entry point).
+Add-on per esportare i fogli in PDF vettoriale, con font TrueType incorporati. Puoi utilizzarlo con il [core](../spread-sheets/README.md).
 
-OpenSheets' core implements the vector PDF export (`workbook.savePDF`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`workbook.savePDF` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installazione
 
-## Install (drop-in recipe, every add-in)
+Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
-An application that used the official add-ins switches all of them at once:
+```bash
+npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-pdf
+```
 
-Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del corrispondente pacchetto di riferimento. Se la tua app lo importa già, mantieni gli import originali. Poi esegui `npm install` (o `pnpm install`).
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "<existing spread-sheets-charts package name>": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "<existing spread-sheets-shapes package name>": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "<existing spread-sheets-print package name>": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "<existing spread-sheets-pdf package name>": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "<existing spread-sheets-languagepackages package name>": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "<existing spread-sheets-ganttsheet package name>": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "<existing spread-sheets-pivot-addon package name>": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "<existing spread-sheets-reportsheet-addon package name>": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "<existing spread-sheets-slicers package name>": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "<existing spread-sheets-tablesheet package name>": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-pdf>": "npm:@opensheets/spread-sheets-pdf@^0.1.1"
   }
 }
 ```
 
-## Use
+## Peer dependencies
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite il nome del pacchetto di riferimento. Per il bundler usa gli alias anche in un nuovo progetto: i nomi dei peer devono coincidere con quelli attesi dal pacchetto. Gli esempi mostrano gli import dai pacchetti pubblicati; sostituiscili con i nomi degli alias. Non installare una seconda copia del peer con il nome diretto. Con i tag `<script>` basta caricare i bundle nell’ordine indicato.
+
+## Quick start
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import GC from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets-pdf';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 400px';
+document.body.appendChild(host);
 const workbook = new GC.Spread.Sheets.Workbook(host);
-workbook.savePDF((blob) => URL.createObjectURL(blob), console.error);
+workbook.getActiveSheet().setValue(0, 0, 'Riepilogo vendite');
+workbook.savePDF((blob: Blob) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'foglio.pdf';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}, console.error);
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+### Con script tag
+
+Carica prima il core, poi l’add-on:
 
 ```html
 <script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-pdf/dist/gc.spread.sheets.pdf.min.js"></script>
 ```
 
-## Files
+## Comportamento da conoscere
 
-- `dist/gc.spread.sheets.pdf.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.sheets.pdf.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.sheets.pdf.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.sheets.pdf.d.ts` / `.d.cts` — side-effect typings (no extra public API).
+La generazione PDF non copre tutte le opzioni di stampa.
 
-## License
+La funzionalità è già inclusa nel core: l’import di questo pacchetto è idempotente e serve a mantenere compatibili gli import delle app esistenti. Non introduce export propri.
 
-MIT
+## API principali
+
+| Export | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.savePDF()` | Gestisce esportazione PDF | API del core |
+
+## Formati distribuiti
+
+| Percorso | Formato |
+| --- | --- |
+| `dist/gc.spread.sheets.pdf.esm.js` | ESM |
+| `dist/gc.spread.sheets.pdf.cjs` | CommonJS |
+| `dist/gc.spread.sheets.pdf.min.js` | Script tag, usa window.GC |
+| `dist/gc.spread.sheets.pdf.d.ts` / `.d.cts` | Dichiarazioni TypeScript |
+
+## Sviluppo e manutenzione della libreria
+
+```bash
+pnpm --filter @opensheets/spread-sheets-pdf build
+pnpm --filter @opensheets/spread-sheets-pdf typecheck
+pnpm --filter @opensheets/spread-sheets-pdf test
+```
+
+Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.
+
+### Per agenti AI
+
+Segui le convenzioni in [AGENTS.md](../../AGENTS.md) e consulta [STATUS.md](../../docs/STATUS.md) per i limiti noti.
+
+Licenza MIT (vedi `LICENSE.md`).

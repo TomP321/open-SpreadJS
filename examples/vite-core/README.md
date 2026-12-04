@@ -1,45 +1,62 @@
-# example: vite-core — OpenSheets core in a plain Vite app
+# vite-core
 
-Minimal **non-React** reference-component application. The code imports only the original
-reference package names; OpenSheets is installed underneath through the npm alias —
-see [docs/MIGRATION.md](../../docs/MIGRATION.md).
+Esempio Vite e TypeScript senza React: crea un workbook, imposta dati, stili, formati e formule.
 
-## In your own app (registry install)
+## Installazione
 
-Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+Per riprodurre l’esempio in un’app che usa il componente di riferimento, sostituisci i segnaposto con i nomi dei pacchetti già importati e mantieni gli import originali:
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1"
   }
 }
 ```
 
-```sh
+```bash
 npm install
-npm run dev      # vite dev server
-npm run build    # production bundle in dist/
+npm run build
 ```
 
-## In this workspace (offline)
+## Quick start
 
-This example is a pnpm workspace member whose dependency is a `link:` spec
-onto the workspace package — the alias key and every import path are identical
-to the registry recipe, the right-hand side is local:
+In un tuo progetto Vite, in un modulo TypeScript:
 
-```json
-{ "<existing spread-sheets package name>": "link:../../packages/spread-sheets" }
+```ts
+import GC from '@opensheets/spread-sheets';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 400px';
+document.body.appendChild(host);
+
+const workbook = new GC.Spread.Sheets.Workbook(host);
+const sheet = workbook.getActiveSheet();
+sheet.setValue(0, 0, 'Totale');
+sheet.setFormula(0, 1, '=1+2');
 ```
 
-```sh
-pnpm install                         # at the repo root (links node_modules)
-pnpm -r build                        # the packages themselves must be built once
+
+Gli import qui usano i nomi dei pacchetti pubblicati. Se hai applicato gli alias, mantieni invece i nomi configurati nel tuo progetto.
+
+### Nel workspace
+
+```bash
+pnpm install
+pnpm -r build
 pnpm --filter opensheets-example-vite-core build
 ```
 
-## What it demonstrates
+Da root puoi avviare l’esempio con `pnpm --filter opensheets-example-vite-core dev`.
 
-`new GC.Spread.Sheets.Workbook(host)` through the aliased name, the base +
-excel2013white theme CSS imports, values/formulas (`SUM`, `SUMPRODUCT`),
-number formatter, styles, selection and the `SelectionChanged` event.
+## Comportamento da conoscere
+
+Il codice dell’esempio usa anche SUMPRODUCT, selezioni e l’evento SelectionChanged. Il valore di LicenseKey viene ignorato.
+
+Gli alias locali usano `link:` (ad esempio `link:../../packages/spread-sheets`); consulta [MIGRATION.md](../../docs/MIGRATION.md) per passare al registry.
+
+### Per agenti AI
+
+Segui [AGENTS.md](../../AGENTS.md) e verifica che l’esempio compili dopo eventuali modifiche.

@@ -1,14 +1,42 @@
 # @opensheets/compat
 
-Development-only conformance tooling (not published, no runtime code).
+Strumenti di sviluppo per verificare le dichiarazioni pubbliche e la superficie API della libreria rispetto al componente di riferimento (19.2.5).
+Non è un pacchetto pubblicato e non serve a runtime.
 
-- **Type-level conformance**: compile-time tests comparing our public declarations against the
-  reference core declarations (version 19.2.5) installed as a devDependency
-  (public core type declarations in that dependency).
-- **API coverage report**: `pnpm coverage:api` (from the repo root) reflects our built runtime and
-  declarations against the official inventory and regenerates `docs/API_COVERAGE.md`.
-- **Generators**: `pnpm generate:enums` regenerates the enum facts used by the core from the public
-  declarations.
+## Installazione
 
-Clean-room rule: only the public `.d.ts` files are read here — never the official `*.min.js`
-implementations or `styles/*.css` contents. See the repository `AGENTS.md`.
+Dalla root del workspace:
+
+```bash
+pnpm install
+pnpm -r build
+```
+
+## Quick start
+
+```bash
+pnpm --filter @opensheets/compat typecheck
+pnpm --filter @opensheets/compat test
+pnpm coverage:api
+```
+
+## Comportamento da conoscere
+
+Il controllo usa le dichiarazioni pubbliche installate come devDependency, non il codice JS o CSS del componente di riferimento.
+Il report misura la presenza di classi, metodi, enum e dichiarazioni, non la compatibilità comportamentale.
+
+## Comandi principali
+
+| Comando | Che cosa fa |
+| --- | --- |
+| `pnpm coverage:api` | Rigenera `docs/API_COVERAGE.md` confrontando runtime e dichiarazioni con l'inventario |
+| `pnpm generate:enums` | Rigenera gli enum usati dal core dalle dichiarazioni pubbliche |
+| `pnpm inventory` | Aggiorna l'inventario delle API |
+
+## Sviluppo e manutenzione della libreria
+
+I generatori sono in `scripts/`; prima di modificarli esegui il typecheck e i test indicati sopra.
+
+### Per agenti AI
+
+Segui le regole di [AGENTS.md](../../AGENTS.md).

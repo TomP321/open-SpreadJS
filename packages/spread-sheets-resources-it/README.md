@@ -1,63 +1,82 @@
 # @opensheets/spread-sheets-resources-it
 
-Italian (it-IT) localisation for the OpenSheets spreadsheet core: the `it-it`
-culture (decimal `,`, thousands `.`, `dd/MM/yyyy`, Italian month and day names,
-€ currency formats) and the Italian UI string table the core paints — context
-menus (cells, rows, columns, sheet tabs, tables, slicers, pivot), the filter and
-sort menus, the comment/threaded-comment UI, the pivot/TableSheet/scenario/DataChart
-panels, the status bar and sheet-list labels.
+Risorse italiane per il core: separatori decimali e delle migliaia, date, euro, nomi di mesi e giorni, stringhe di menu, filtri, commenti, pannelli, barra di stato e lista dei fogli. Attiva anche le formule in italiano.
 
-Optional alias using a reference-style Italian resources package name (the official product has
-no Italian resources package; this package follows the same load model as its
-`-ja`/`-ko`/`-zh` packages):
+## Installazione
 
-Replace the placeholder with your chosen reference-style package name, or install the OpenSheets package directly. Code examples use OpenSheets names; when using aliases, keep the original import names.
+Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
-```json
-"<chosen Italian resources package name>": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+```bash
+npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-resources-it
 ```
 
-## Use
+Non esiste un pacchetto italiano equivalente nel componente di riferimento. Con un bundler usa l’alias del core descritto nel [README del core](../spread-sheets/README.md) e installa direttamente questo pacchetto. Se preferisci, puoi dargli un nome di risorse italiane a tua scelta:
 
-Import it after the core and before creating the workbook (ESM/CJS), or load the
-script-tag file after the core script:
+```json
+{ "<nome scelto per le risorse italiane>": "npm:@opensheets/spread-sheets-resources-it@^0.1.1" }
+```
+
+## Peer dependencies
+
+Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite il nome del pacchetto di riferimento. Per il bundler usa gli alias anche in un nuovo progetto: i nomi dei peer devono coincidere con quelli attesi dal pacchetto. Gli esempi mostrano gli import dai pacchetti pubblicati; sostituiscili con i nomi degli alias. Non installare una seconda copia del peer con il nome diretto. Con i tag `<script>` basta caricare i bundle nell’ordine indicato.
+
+## Quick start
 
 ```ts
 import GC from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets-resources-it';
 
 GC.Spread.Common.CultureManager.culture('it-it');
-const wb = new GC.Spread.Sheets.Workbook(document.getElementById('sheet-host')!);
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 400px';
+document.body.appendChild(host);
+
+const workbook = new GC.Spread.Sheets.Workbook(host);
+const sheet = workbook.getActiveSheet();
+sheet.setValue(0, 0, 'Totale');
+sheet.setFormula(0, 1, '=SOMMA(1;2)');
 ```
+
+## Comportamento da conoscere
+
+- La cultura `it-it` usa virgola decimale, punto per le migliaia, date `dd/MM/yyyy` e formati in euro.
+- Puoi cambiare cultura durante l'esecuzione: menu, filtri e barra di stato leggono quella corrente. I pannelli già costruiti possono mantenere le etichette precedenti.
+- Con la lingua di calcolo italiana attiva, puoi usare `=SOMMA(A1;A2)`, `=SE(A1>0;"sì";"no")` e `=1,5*2`. `getFormula()` mostra la versione localizzata, mentre `toJSON()` e XLSX conservano la forma canonica inglese.
+- L'inglese resta predefinito se non carichi il pacchetto. Usa `GC.Spread.CalcEngine.LanguagePackages.languagePackages('')` per disattivare la lingua di calcolo italiana.
+
+## API principali
+
+| Export | Che cosa fa | Note |
+| --- | --- | --- |
+| `culture`, `cultureName`, `cultureDisplayName` | Descrivono la cultura | it-it, id 1040 |
+| `resources` (anche default) | Stringhe dell'interfaccia | contextMenu, filter, comments, pivotPanel, pivotMenu, tablePanel, scenarios, controls, status, sheets, slicer, dataChart |
+| `registerItalian(gc)` | Registra la cultura e le risorse | Idempotente; restituisce false con avviso se manca il core |
+| `GC.Spread.Common.CultureManager.getCultureInfo('it-it')` | Legge i formati | NumberFormat, DateTimeFormat, predefinedFormats |
+| `GC.Spread.Common.CultureManager.getResources('it-it')` | Legge le stringhe registrate | API del core |
+
+### Con script tag
 
 ```html
-<script src="@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="@opensheets/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
-<script>GC.Spread.Common.CultureManager.culture('it-it');</script>
+<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script>GC.Spread.Common.CultureManager.culture("it-it");</script>
 ```
 
-`CultureManager.culture('it-it')` also switches at runtime: menus, filter dialogs,
-status bar and panel captions are re-read from the current culture on every
-render (panels built once keep the captions of the culture they were built under,
-so build controls after switching). English is the default and is unchanged when
-the package is not loaded.
+## Sviluppo e manutenzione della libreria
 
-Registered entries (public `CultureManager` model, like `addCultureInfo` documents):
+```bash
+pnpm --filter @opensheets/spread-sheets-resources-it build
+pnpm --filter @opensheets/spread-sheets-resources-it typecheck
+pnpm --filter @opensheets/spread-sheets-resources-it test
+```
 
-- `getCultureInfo('it-it')` — id `1040`, name `it-IT`, `NumberFormat`/`DateTimeFormat`
-  with the Italian separators, patterns and names, plus `predefinedFormats`.
-- `getResources('it-it')` — the string table (`contextMenu`, `filter`, `comments`,
-  `pivotPanel`, `pivotMenu`, `tablePanel`, `scenarios`, `controls`, `status`,
-  `sheets`, `slicer`, `dataChart`).
+Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.
 
-Loading this package also activates the **Italian calc language package** (TASK 89): formulas
-are accepted and displayed in Italian Excel grammar — `=SOMMA(A1;A2)`, `=SE(A1>0;"sì";"no")`,
-`=1,5*2` — while `getFormula()` (default), `toJSON()` and XLSX keep the invariant English form,
-so files stay exchangeable with Excel in any language. Without this package (or after
-`GC.Spread.CalcEngine.LanguagePackages.languagePackages('')`) formulas are exactly as before:
-English names, comma separators. See docs/STATUS.md § TASK 89 for the full contract.
+### Per agenti AI
 
-Exports: `culture`, `cultureName`, `cultureDisplayName`, `resources`,
-`registerItalian(gc)` (idempotent; `false` with a warning when no core was found).
+Segui le convenzioni in [AGENTS.md](../../AGENTS.md) e consulta [STATUS.md](../../docs/STATUS.md) per i limiti noti.
 
-Licence: MIT (see `LICENSE.md`).
+Licenza MIT (vedi `LICENSE.md`).

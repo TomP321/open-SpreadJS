@@ -1,47 +1,64 @@
-# example: vite-designer — the reference-compatible Designer in a Vite app
+# vite-designer
 
-Full Designer component (ribbon, formula bar, status bar, property panels,
-dialogs, context menus) installed under the official names through the npm
-alias — the application code is the official designer recipe, unchanged. See
-[docs/MIGRATION.md](../../docs/MIGRATION.md).
+Esempio Vite che integra il Designer completo con un workbook già popolato e le risorse in inglese.
 
-## In your own app (registry install)
+## Installazione
 
-Replace each placeholder key with the package name your app already imports (same suffix). Code examples use OpenSheets names; when using aliases, keep the original import names.
+Per riprodurre l’esempio in un’app che usa il componente di riferimento, sostituisci i segnaposto con i nomi dei pacchetti già importati e mantieni gli import originali:
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@opensheets/spread-sheets-designer@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.1"
   }
 }
 ```
 
-```sh
-npm install && npm run build
+```bash
+npm install
+npm run build
 ```
 
-## In this workspace (offline)
+## Quick start
 
-```sh
-pnpm install                            # repo root
+In un tuo progetto Vite, in un modulo TypeScript:
+
+```ts
+import { Designer } from '@opensheets/spread-sheets-designer';
+import '@opensheets/spread-sheets-designer-resources-en';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+
+const host = document.createElement('div');
+host.style.cssText = 'width: 100%; height: 600px';
+document.body.appendChild(host);
+
+const designer = new Designer(host);
+designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao');
+```
+
+
+Gli import qui usano i nomi dei pacchetti pubblicati. Se hai applicato gli alias, mantieni invece i nomi configurati nel tuo progetto.
+
+### Nel workspace
+
+```bash
+pnpm install
+pnpm -r build
 pnpm --filter opensheets-example-vite-designer build
 ```
 
-All three aliased names are `link:` specs onto the workspace packages. The
-Designer imports the core under the reference package name — the same name your app
-installs — so npm/pnpm resolves **one** core copy and the Designer hosts the
-workbooks your `GC` created (no bridge configuration needed; the old
-GAP-52-1/GAP-52-2 workarounds are obsolete).
+Da root puoi avviare l’esempio con `pnpm --filter opensheets-example-vite-designer dev`.
 
-## What it demonstrates
+## Comportamento da conoscere
 
-`new Designer(host, config, workbook)` bound to an existing **Workbook instance**
-(the official bind pattern — the Designer moves the workbook's host into its
-sheet area), the English resources side-effect import, the
-designer stylesheet, `designer.getWorkbook()` / `designer.activeRibbonTab()` /
-`findControl(host)` and `destroy()` on unload. The React wrapper
-(the reference `spread-sheets-designer-react` package `<Designer config initData
-designerInitialized/>`) works the same way.
+Il codice dell’esempio passa un workbook esistente come terzo argomento di new Designer(host, config, workbook). Il Designer sposta il contenitore del foglio nella propria area; il workbook conserva il proprio ciclo di vita. L’esempio usa getWorkbook(), activeRibbonTab(), findControl(host) e destroy() allo scaricamento. Con gli alias non serve alcun bridge per il core. Se usi React, consulta il [wrapper](../../packages/spread-sheets-designer-react).
+
+Gli alias locali usano `link:` (ad esempio `link:../../packages/spread-sheets`); consulta [MIGRATION.md](../../docs/MIGRATION.md) per passare al registry.
+
+### Per agenti AI
+
+Segui [AGENTS.md](../../AGENTS.md) e verifica che l’esempio compili dopo eventuali modifiche.
