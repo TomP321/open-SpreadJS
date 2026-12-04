@@ -1,0 +1,207 @@
+# Registro allineamento — core2
+
+Branch: `align/core2`; perimetro: lib/features, lib/datacharts, lib/gantt, lib/pdf e soli percorsi import nei test core.
+Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso esistenti; niente modifiche fuori perimetro.
+
+## STD-07 — [~] Suddivisione file
+
+- [x] Tranche 1 — font PDF: `fonts-manager.ts` (319), `truetype.ts` (422), `truetype-subset.ts` (465), `pdf-embedded.ts` (243), `pdf-fonts.ts` (232): 1.681 righe iniziali. Separare lettura, registrazione, selezione, subsetting e scrittura delle risorse, mantenendo export e import pubblici. Nessun cambio di comportamento o API; nessuna voce changelog consumer.
+- Baseline documentata nel piano (STD-03): core 256 file / 6.768 test + 1 skip preesistente, Designer 125 / 1.106, compat 4 / 255.
+
+  - Esito: 5 moduli originali mantenuti come entry point e 24 moduli interni estratti (29 file sorgente; 1.817 righe finali; massimo 100 righe). Suddivisione per metriche Base-14 e WinAnsi, parsing CSS, registry e fallback, directory/cmap/metadata/baseline TrueType, selezione e metriche dei glifi, ricostruzione e serializzazione delle tabelle e oggetti PDF.
+  - API: confronto AST prima/dopo dei nomi esportati nei cinque entry point (24 export complessivi invariati); firme originali, identità della classe del manager e relativi override, ordine di scrittura delle risorse PDF e cache conservati. Nessun cambio al barrel pubblico, ai test (neppure agli import), ai gate, alle configurazioni o al comportamento visibile; nessuna voce di changelog o eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato. Conteggi prima da baseline STD-03, dopo dalle suite di questa tranche.
+  - Restano 90 file sopra 100 righe da trattare (inventario aggiornato con `wc -l`); prossima sessione ancora STD-07, ad esempio il sottogruppo PDF rimanente (context, risorse, writer ed export).
+
+- [x] Tranche 2 — pipeline PDF restante: `export.ts` (209), `pdf-context.ts` (690), `pdf-resources.ts` (329), `pdf-writer.ts` (299): 1.527 righe iniziali. Separare orchestrazione export, serializzazione dei valori e degli stream, registro risorse/rasterizzazione, trasformazioni e operatori del canvas. Mantenere i quattro punti di ingresso e le firme esistenti, senza modifiche fuori perimetro. Baseline: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255 (tranche 1).
+
+  - Esito: mantenuti i quattro entry point, 30 moduli interni estratti (34 file sorgente; 1.634 righe finali). Writer separato in valori scalari/composti, buffer, codifica, compressione e metadata; export in tipi, metadata, costruzione documento e callback; risorse in stili, report, rasterizzazione, dizionari e registro; contesto canvas in livelli interni astratti distinti per stato, attributi/CTM, path, curve, paint, metriche/testo e registrazione immagini/stream.
+  - Decisione tecnica: il contesto canvas è una classe interna (non esposta da `main.ts` o `internals.ts`); i livelli condividono la stessa istanza e stato, senza oggetti/callback aggiuntivi per le operazioni di disegno. I soli membri privati usati da altri livelli diventano `protected`; il costruttore concreto e il punto d'ingresso restano `PdfCanvasContext`. Confronto AST: tutti i 45 nomi esportati dai quattro entry point e tutti i 93 membri/firme/corpi del contesto conservati (salvo la visibilità interna); nessun cambio del barrel o della superficie API pubblica. Nessun test, import di test, gate, configurazione o changelog consumer modificato.
+  - Eccezione: `pdf/pdf-resource-pool.ts` (111 righe, classe di 100 righe) resta unitario dopo aver estratto i costruttori dei dizionari/stream; interning, contatori, ordine di assegnazione dei riferimenti e flush formano un'unica responsabilità. Vedi `core2-exceptions.md`. Tutti gli altri file PDF sono ≤100 righe.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/pdf.test.ts test/pdf-truetype.test.ts`: exit 0; 5 file / 93 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario aggiornato con `wc -l`: 87 file >100 righe complessivi, 86 da fare e 1 eccezione motivata. PDF concluso; prossima sessione ancora STD-07 (ad esempio `datacharts/`).
+
+- [x] Tranche 3 — datacharts: 4 file oltre soglia (2.500 righe): pipeline binding, tipi di configurazione e renderer (paint e paint-extra). Separazione per responsabilità; modello a oggetti, manager e pannello rinviati a tranche successiva per preservare identità dei prototipi; entry point invariati; baseline core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255 (tranche 2).
+
+  - Esito: 4 entry point conservati e 51 moduli interni estratti (55 file sorgente, 2.751 righe finali, massimo 96 righe). Tipi suddivisi in enum, stili, testo, mark, assi, layout, encodings, filtri e configurazioni; binding in formattazione, aggregazione, filtri, categorie, ordinamento, vettori stock/range, dettagli e gerarchia; painting in modello/cache, scale, layout, grid, legenda e famiglie di plot. Separati i blocchi di rendering per pie/donut, rose/radial, sunburst, polar bars, funnel/waterfall e barre stacked/grouped.
+  - Verifica AST: 122 nomi esportati invariati nei quattro entry point (85 + 11 + 22 + 4); 178 dichiarazioni originali identiche, quattro funzioni con soli blocchi estratti in helper (bindPlot, paintCartesian, paintFunnelWaterfall, paintPolar). Nessuna modifica a classi pubbliche, barrel pubblico, test, import dei test, gate, configurazioni o comportamento consumer. Nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0; 3 file / 34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario aggiornato con `wc -l`: 83 file >100 righe complessivi, 82 da fare e 1 eccezione motivata. Rimangono in datacharts il modello DataChart (512), il pannello (193) e il manager (127); potranno essere trattati insieme a un sottogruppo delle feature collegate ai grafici.
+
+- [x] Tranche 4 — barcode: `barcode-args.ts` (324), `barcode-datamatrix.ts` (400), `barcode-ex.ts` (166), `barcode-linear.ts` (437), `barcode-pdf417.ts` (328), `barcode.ts` (625): 2.280 righe iniziali. Separazione per famiglia di codifica, correzione di errore, compattazione, disposizione moduli, argomenti e layout/disegno. I sei entry point e le firme restano invariati; nessun intervento fuori perimetro. Baseline tranche 3: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 6 entry point conservati e 42 moduli interni estratti (48 file sorgente, 2.298 righe finali; massimo 100 righe). Separati descrittori, conversione/validazione argomenti, costruzione record di paint, classe funzione e wiring prototipi; encoder lineari per simbologia, compattazioni PDF417 e ECC, DataMatrix (codeword, ECC, placement, finder, lettura), QR (dati/ECC, griglia, maschere), geometria e disegno canvas.
+  - Verifica AST: 64 nomi esportati invariati nei sei entry point (23 + 13 + 9 + 3 + 10 + 6); 160 dichiarazioni/istruzioni top-level originali identiche, al netto del modificatore export. Le 56 istruzioni originali di encodeQR e le 8 del ramo PDF417 di barcodeArgsAccepted sono conservate nei rispettivi helper, in ordine. Identità delle classi e wiring del prototipo conservati. Nessun cambio al barrel pubblico, ai test (anche import), ai gate, alle configurazioni o al comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/barcode.test.ts test/barcode46.test.ts test/task101-barcode.test.ts test/task124-barcode.test.ts`: exit 0; 7 file / 261 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario; nessun server avviato.
+  - Inventario verificato con `wc -l`: 77 file >100 righe complessivi, 76 da fare e 1 eccezione motivata. Tranche successiva ancora STD-07.
+
+- [x] Tranche 5 — rendering grafici: `features/charts/paint-data-charts.ts` (322), `paint-decorations.ts` (383), `paint-series.ts` (559), `paint.ts` (470), `trendlines.ts` (334): 2.068 righe iniziali. Separare plot per famiglia, decorazioni, assi, legenda, layout e regressioni; entry point, firme e ordine operazioni canvas invariati. Baseline tranche 4: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255. Il modello paint-model resta per la tranche seguente.
+
+  - Esito: 5 entry point conservati e 44 moduli interni estratti (49 file sorgente, 2.295 righe finali, massimo 95 righe). Separati il layout del grafico e le bande degli assi, griglia e titoli degli assi, voci e icone della legenda; plot per famiglia, coordinate, marker ed etichette; decorazioni (trendline ed error bar) e regressioni lineare/polinomiale, media mobile e formattazione delle equazioni.
+  - Verifica AST: 19 nomi esportati invariati nei cinque entry point (1 + 2 + 2 + 4 + 10); 74 dichiarazioni top-level originali identiche su 77 (al netto del modificatore export). In `paintChart`, `drawAxes` e `drawLegend` i soli blocchi di layout, tracciamento assi e icona legenda sono estratti in helper, con ordine delle operazioni e ritorno anticipato per scatter/bubble preservati. Nessun cambio a barrel pubblici, classi, test (neppure agli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-trendlines.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 9 file / 143 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 72 file >100 righe complessivi, 71 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (modello paint e accessori grafici, oppure altro gruppo coerente).
+
+- [x] Tranche 6 — modello e serializzazione grafici: `features/charts/accessors.ts` (293), `chart-space.ts` (446), `color-schemes.ts` (107), `data-charts.ts` (238), `defaults.ts` (122), `dlabels.ts` (141), `paint-model.ts` (284): 1.631 righe iniziali. Separare accessori, riferimenti, creazione gruppi/serie/assi, stili, modello paint e scale, mantenendo gli entry point e le firme. Baseline tranche 5: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 7 entry point conservati e 33 moduli interni estratti (40 file sorgente, 1.772 righe finali; massimo 96 righe). Separati conversioni titolo/legenda/assi e testo, palette e tinte, label, default per assi e getter, rilevamento header/orientamento, riferimenti, costruzione delle serie e dei gruppi (incluso stock con volume), struttura e stili DataCharts, modello paint (tipi, colori, serie, gruppi e scale).
+  - Verifica AST: 52 nomi esportati invariati nei sette entry point (7 + 9 + 4 + 9 + 14 + 5 + 4); 88 dichiarazioni top-level su 90 identiche, al netto del modificatore export. In `buildChartSpace` estratto il blocco di validazione e composizione stock; in `buildPaintModel` estratti raccolta serie/gruppi e calcolo scale, con un solo accumulatore locale per chart, senza allocazioni aggiuntive per cella e con ordine delle operazioni preservato. Identità della classe ColorSchemes e delle palette condivise mantenuta. Nessuna modifica a barrel pubblico, test (inclusi gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog né eccezione necessaria.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-accessors.test.ts test/chart-space.test.ts test/chart-headless.test.ts test/chart-series.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 12 file / 150 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario verificato con `wc -l`: 65 file >100 righe complessivi, 64 da fare e 1 eccezione motivata. Prossima sessione ancora STD-07 (rimangono in charts le classi chart e series; in datacharts il modello, il manager e il pannello).
+
+## Inventario STD-07
+
+Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
+
+| File | Righe | Stato |
+| --- | ---: | --- |
+| `datacharts/binding.ts` | 436 → 15 | diviso |
+| `datacharts/config-panel.ts` | 193 | da fare |
+| `datacharts/data-chart.ts` | 512 | da fare |
+| `datacharts/manager.ts` | 127 | da fare |
+| `datacharts/paint-extra.ts` | 471 → 10 | diviso |
+| `datacharts/paint.ts` | 1128 → 17 | diviso |
+| `datacharts/types.ts` | 465 → 20 | diviso |
+| `features/barcode-args.ts` | 324 → 46 | diviso |
+| `features/barcode-datamatrix.ts` | 400 → 46 | diviso |
+| `features/barcode-ex.ts` | 166 → 51 | diviso |
+| `features/barcode-linear.ts` | 437 → 14 | diviso |
+| `features/barcode-pdf417.ts` | 328 → 64 | diviso |
+| `features/barcode.ts` | 625 → 23 | diviso |
+| `features/cell-extras.ts` | 375 | da fare |
+| `features/cell-types.ts` | 1191 | da fare |
+| `features/cf-base.ts` | 185 | da fare |
+| `features/charts/accessors.ts` | 293 → 9 | diviso |
+| `features/charts/chart-space.ts` | 446 → 17 | diviso |
+| `features/charts/chart.ts` | 685 | da fare |
+| `features/charts/color-schemes.ts` | 107 → 9 | diviso |
+| `features/charts/data-charts.ts` | 238 → 79 | diviso |
+| `features/charts/defaults.ts` | 122 → 7 | diviso |
+| `features/charts/dlabels.ts` | 141 → 23 | diviso |
+| `features/charts/paint-data-charts.ts` | 322 → 60 | diviso |
+| `features/charts/paint-decorations.ts` | 383 → 26 | diviso |
+| `features/charts/paint-model.ts` | 284 → 36 | diviso |
+| `features/charts/paint-series.ts` | 559 → 30 | diviso |
+| `features/charts/paint.ts` | 470 → 86 | diviso |
+| `features/charts/series.ts` | 572 | da fare |
+| `features/charts/trendlines.ts` | 334 → 52 | diviso |
+| `features/conditional-formatting.ts` | 1466 | da fare |
+| `features/conditions.ts` | 658 | da fare |
+| `features/context-menu.ts` | 101 | da fare |
+| `features/controls.ts` | 263 | da fare |
+| `features/data-ranges.ts` | 274 | da fare |
+| `features/data-validation.ts` | 368 | da fare |
+| `features/filter-menu.ts` | 384 | da fare |
+| `features/filters.ts` | 631 | da fare |
+| `features/floating-objects.ts` | 217 | da fare |
+| `features/formula-color.ts` | 106 | da fare |
+| `features/formula-hints.ts` | 113 | da fare |
+| `features/formula-panel.ts` | 266 | da fare |
+| `features/glyphs.ts` | 742 | da fare |
+| `features/input-mask.ts` | 189 | da fare |
+| `features/menu-icons.ts` | 382 | da fare |
+| `features/outline-column.ts` | 213 | da fare |
+| `features/outlines.ts` | 501 | da fare |
+| `features/paste-excel.ts` | 475 | da fare |
+| `features/scenario-panel.ts` | 305 | da fare |
+| `features/scenarios.ts` | 394 | da fare |
+| `features/shape-geometry.ts` | 1431 | da fare |
+| `features/shapes.ts` | 1827 | da fare |
+| `features/slicers/collection.ts` | 224 | da fare |
+| `features/slicers/dom-slicer.ts` | 164 | da fare |
+| `features/slicers/general-data.ts` | 438 | da fare |
+| `features/slicers/install.ts` | 192 | da fare |
+| `features/slicers/paint.ts` | 475 | da fare |
+| `features/slicers/pivot-slicer.ts` | 666 | da fare |
+| `features/slicers/slicer.ts` | 264 | da fare |
+| `features/slicers/state.ts` | 176 | da fare |
+| `features/slicers/styles.ts` | 243 | da fare |
+| `features/slicers/table-data.ts` | 186 | da fare |
+| `features/slicers/timeline-view.ts` | 658 | da fare |
+| `features/slicers/view.ts` | 425 | da fare |
+| `features/sparkline-draw.ts` | 712 | da fare |
+| `features/sparkline-ex.ts` | 780 | da fare |
+| `features/sparklines.ts` | 222 | da fare |
+| `features/table-ops.ts` | 294 | da fare |
+| `features/table-style.ts` | 422 | da fare |
+| `features/table-theme-dark.ts` | 585 | da fare |
+| `features/table-theme-data.ts` | 160 | da fare |
+| `features/table-theme-light.ts` | 1392 | da fare |
+| `features/table-theme-medium.ts` | 2155 | da fare |
+| `features/table-theme-professional.ts` | 604 | da fare |
+| `features/tables.ts` | 1146 | da fare |
+| `features/threaded-comment-panel.ts` | 735 | da fare |
+| `features/used-range.ts` | 101 | da fare |
+| `features/workbook-managers.ts` | 318 | da fare |
+| `gantt/appearance.ts` | 234 | da fare |
+| `gantt/mapping.ts` | 109 | da fare |
+| `gantt/project.ts` | 804 | da fare |
+| `gantt/sheet/index.ts` | 919 | da fare |
+| `gantt/view/arrows.ts` | 226 | da fare |
+| `gantt/view/chart.ts` | 617 | da fare |
+| `gantt/view/tiers.ts` | 199 | da fare |
+| `gantt/work-time.ts` | 130 | da fare |
+| `pdf/export.ts` | 209 → 65 | diviso |
+| `pdf/fonts-manager.ts` | 319 → 79 | diviso |
+| `pdf/pdf-context.ts` | 690 → 32 | diviso |
+| `pdf/pdf-embedded.ts` | 243 → 100 | diviso |
+| `pdf/pdf-fonts.ts` | 232 → 82 | diviso |
+| `pdf/pdf-resource-pool.ts` | 111 | eccezione motivata |
+| `pdf/pdf-resources.ts` | 329 → 15 | diviso |
+| `pdf/pdf-writer.ts` | 299 → 93 | diviso |
+| `pdf/truetype-subset.ts` | 465 → 81 | diviso |
+| `pdf/truetype.ts` | 422 → 85 | diviso |
+
+## STD-09 — [ ]
+
+## Richieste al supervisore
+
+Nessuna.
