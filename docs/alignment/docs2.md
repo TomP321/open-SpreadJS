@@ -59,7 +59,26 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-io`, `npm run typecheck -w @opensheets/spread-sheets-io`, `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (`wc -l`, lib/test): `test/task115-xlsx.test.ts` 235, `test/task115-drawings.test.ts` 216, `test/task128-csv-import.test.ts` 108 (preesistenti, intatti), `lib/install.ts` 106 (da 99, solo JSDoc: eccezione B11.5), `lib/xlsx-write.ts` 98, `lib/xlsx-write-rows.ts` 97, `lib/xlsx-read.ts` 93.
   - Prossima tranche: 04 — spread-sheets-barcode.
-- [ ] 04 — spread-sheets-barcode
+- [!] 04 — spread-sheets-barcode (2026-12-04): tranche bloccata da comportamento del core rilevato dai nuovi test del package ESM pubblico. Tentativo: JSDoc originale di modulo, README con peer alias e migrazione del default del core, esempio TS, limiti di rendering (CODE49 placeholder); il barrel è side-effect-only (0 export) e le dichiarazioni ESM/CJS contengono solo import del peer ed `export {};`. Modifiche ripristinate integralmente, nessun test preesistente modificato.
+  - Baseline: 2 file / 6 test verdi; coverage API 207/207 classi, 1796/1796 metodi, 252/252 enum, 1369/1369 dichiarazioni (100%). Build e typecheck della tranche exit 0. Test della tranche: 2 file verdi / 1 fallito, 7 test verdi / 11 falliti (exit 1); tutti i 6 precedenti verdi e il nuovo caso EAN-13 non valido verde. Lint e coverage non raggiunti dalla catena seriale della tranche; eseguiti dopo il ripristino, entrambi exit 0, coverage identica alla baseline.
+  - Evidenza: nuovo `test/public-entry.test.ts`, casi `registers BC_<...> through the public package entry and evaluates a referenced payload`. Import di namespace del package ESM e peer tipizzato, namespace del plugin vuoto; `sheet.setValue(0, 0, payload); sheet.setFormula(0, 1, '=BC_...(A1)')`. Atteso record con nome della formula, typeName SparklineExValue, `value: { text: payload, type: symbology, isBarcode: true }`; ottenuto:
+    | Caso | Payload atteso | Ottenuto |
+    | --- | --- | --- |
+    | BC_QRCODE | Inventory-42 | record QRCode con text vuoto |
+    | BC_EAN13 | 4006381333931 | CalcError #VALUE! |
+    | BC_EAN8 | 96385074 | CalcError #VALUE! |
+    | BC_CODABAR | 1234-5678 | CalcError #VALUE! |
+    | BC_CODE39 | STOCK-42 | record Code39 con text vuoto |
+    | BC_CODE93 | STOCK-42 | record Code93 con text vuoto |
+    | BC_CODE128 | Item-42 | CalcError #VALUE! |
+    | BC_GS1_128 | 00310279198643 | record GS1_128 con text vuoto |
+    | BC_CODE49 | STOCK42 | record Code49 con text vuoto |
+    | BC_PDF417 | Warehouse 42 | CalcError #VALUE! |
+    | BC_DATAMATRIX | Bin 42 | record DataMatrix con text vuoto |
+  - Nessun adattamento dei test falliti, come richiesto. Il nuovo file di test è rimosso esclusivamente per ripristinare l'intera tranche fallita; i test preesistenti restano identici. Richiesta al supervisore sotto.
+  - Inventario baseline: 0 export; `test/addon.test.ts` verifica registrazione CommonJS, ESM, script-tag, idempotenza, QRCode/Code128 con letterali, errore Codabar e host incompatibile; `test/core-only.test.ts` verifica #NAME? prima della registrazione per tutte le 11 formule e hook non pubblico.
+  - File maggiori rimasti (lib/test, wc -l): `test/addon.test.ts` 111 (preesistente, intatto), `test/core-only.test.ts` 39, `lib/install.ts` 30, `lib/browser.ts` 23, `lib/main.ts` 23.
+  - Prossima tranche: 05 — spread-sheets-charts.
 - [ ] 05 — spread-sheets-charts
 - [ ] 06 — spread-sheets-ganttsheet
 - [ ] 07 — spread-sheets-languagepackages
@@ -78,3 +97,5 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
 ## Richieste al supervisore
 
 - [ ] STD-11 — `packages/compat/scripts/generate.ts` genera `packages/spread-sheets-react/lib/props.ts` senza commenti; per rispettare il vincolo precedente di non modificarlo manualmente, i JSDoc originali di SpreadSheetsProp, WorksheetProp, ColumnProp e IEventTypeObj sono sul barrel, ma non compaiono nei tipi bundlati. Richiesta: integrare nel generatore i quattro commenti originali già presenti in `packages/spread-sheets-react/lib/main.tsx` sulle rispettive dichiarazioni, senza modificare le firme né leggere commenti del fornitore; verificare build e conformità, quindi segnare risolta. Il resto della tranche è concluso.
+
+- [ ] STD-11 — barcode: valutare nel core il comportamento delle formule con riferimento a una cella singola (evidenza tranche 04: payload ignorato o #VALUE! dopo registrazione ESM). La correzione del calcolo non compete a docs2; indicare se riprendere la tranche dopo un fix separato o documentare il limite con esempi di soli letterali. Nessuna correzione del core o dei test esistenti eseguita.
