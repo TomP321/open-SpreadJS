@@ -1,5 +1,5 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
-import type { Sheet } from './shared.ts';
+import type { Sheet, Table } from './shared.ts';
 import { repaint, text } from './shared.ts';
 import { isBoundTable, markDataTable, renameTable, tableRecords } from './table-binding.ts';
 import { tableFlag, tableStyleFlags } from './table-flags.ts';
@@ -61,7 +61,7 @@ export function executeTableCommand(d: Designer, name: string, value: unknown, s
        * converted table reads back `bindingPath()` '' with a named binding source
        * (`.probe/t74/convert42-official.json`), and our core resolves a source-less bind the same way
        * its own workbook loader does. */
-      const columns = (table as { columns?: never[] }).columns ?? [];
+      const columns = (table as { columns?: Parameters<Table['bind']>[0] }).columns ?? [];
       table.bind(columns, undefined, records);
       markDataTable(d, table, true);
       repaint(d);
@@ -73,6 +73,7 @@ export function executeTableCommand(d: Designer, name: string, value: unknown, s
     if (!table) return true;
     d.showMessageBox(text(d, 'ribbon.tableDesign.convertFromDataTableConfirm', 'Do you want to convert the data table to a regular table?'), 'SpreadJS Designer', 2, (result) => {
       if (result !== 1) return;
+      // The core binding source is writable but not exposed as a property by the contract.
       const tableExtra = table as { dataSource?: unknown };
       tableExtra.dataSource = null;
       table.bindingPath('');

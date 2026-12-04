@@ -1,10 +1,8 @@
-import type { GC } from '@mescius/spread-sheets';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { Sheet } from './shared.ts';
 import { repaint } from './shared.ts';
 import { activeFormulaSparkline, activeSparkline, selectedSparklines } from './spark-selection.ts';
 import { sparklineShowFlags, sparklineTypeCommands, updateSparkSetting } from './spark-settings.ts';
-import type { SparkGroup } from './spark-types.ts';
 import { pixelsOf, pointsOf, showSparklineWeightDialog, weightPoints } from './spark-weight.ts';
 
 export function executeSparklineCommand(d: Designer, name: string, value: unknown, sheet: Sheet): boolean {
@@ -16,9 +14,9 @@ export function executeSparklineCommand(d: Designer, name: string, value: unknow
   }
   if (name in sparklineShowFlags) {
     for (const spark of selectedSparklines(d)) {
-      const setting = spark.setting() as GC.Spread.Sheets.Sparklines.SparklineSetting;
+      const setting = spark.setting();
       const key = sparklineShowFlags[name];
-      updateSparkSetting(spark, { [key]: !(setting.options as Record<string, unknown>)?.[key] });
+      updateSparkSetting(spark, { [key]: !(setting.options /* The option keys are resolved from the command catalog at runtime. */ as Record<string, unknown>)?.[key] });
     }
     repaint(d);
     return true;
@@ -36,7 +34,7 @@ export function executeSparklineCommand(d: Designer, name: string, value: unknow
     const points = weightPoints(value);
     if (points === 'custom') {
       const spark = activeSparkline(d) ?? selectedSparklines(d)[0];
-      showSparklineWeightDialog(d, pointsOf(Number((spark?.setting() as GC.Spread.Sheets.Sparklines.SparklineSetting | undefined)?.options?.lineWeight ?? 1)));
+      showSparklineWeightDialog(d, pointsOf(Number(spark?.setting()?.options?.lineWeight ?? 1)));
       return true;
     }
     if (points === null) return true;
@@ -47,14 +45,14 @@ export function executeSparklineCommand(d: Designer, name: string, value: unknow
   }
   if (name === 'sparklineGroup') {
     const sparks = selectedSparklines(d);
-    if (sparks.length > 1) sheet.groupSparkline(sparks as never);
+    if (sparks.length > 1) sheet.groupSparkline(sparks);
     repaint(d);
     return true;
   }
   if (name === 'sparklineUnGroup') {
     const spark = activeSparkline(d) ?? selectedSparklines(d)[0];
-    const group = spark ? (spark.group() as SparkGroup) : null;
-    if (group) sheet.ungroupSparkline(group as never);
+    const group = spark ? spark.group() : null;
+    if (group) sheet.ungroupSparkline(group);
     repaint(d);
     return true;
   }
@@ -64,14 +62,14 @@ export function executeSparklineCommand(d: Designer, name: string, value: unknow
     return true;
   }
   if (name === 'clearSelectedSparklineGroups') {
-    const groups = new Set(selectedSparklines(d).map((spark) => spark.group() as SparkGroup));
+    const groups = new Set(selectedSparklines(d).map((spark) => spark.group()));
     for (const group of groups) for (const spark of [...(group?._members ?? [])]) sheet.removeSparkline(spark.row, spark.column);
     repaint(d);
     return true;
   }
   if (name === 'formulaSparklineSetting') {
-    const function_name = activeFormulaSparkline(d) ?? 'LINESPARKLINE';
-    d.showSparklineDialog(function_name);
+    const functionName = activeFormulaSparkline(d) ?? 'LINESPARKLINE';
+    d.showSparklineDialog(functionName);
     return true;
   }
   return false;

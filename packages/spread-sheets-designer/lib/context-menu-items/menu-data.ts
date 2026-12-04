@@ -14,7 +14,7 @@ interface MenuDataEntry { name?: string; text?: string; disable?: boolean; subMe
  * loaded language package keeps working (same rule the core renderer applies via `menuText`).
  */
 export function applyMenuData(d: Designer, items: ContextItem[]): ContextItem[] {
-  const menu = d.getWorkbook() as unknown as { contextMenu?: { menuData?: MenuDataEntry[] } };
+  const menu = d.getWorkbook();
   const data = menu.contextMenu?.menuData;
   if (!Array.isArray(data)) return items;
   const find = (name: string | undefined): MenuDataEntry | undefined => {

@@ -5,9 +5,9 @@ import type { Bounds, Table } from './shared.ts';
 
 /** "Resize Table" dialog: the trial prefills the table's own range and keeps its header row. */
 export function showResizeTableDialog(d: Designer, table: Table): void {
-  const range = table.range() as Bounds;
+  const range = table.range();
   const current = toA1(range, true);
-  const data = { table: table.name(), range: current };
+  const data: { table: unknown; range: string } = { table: table.name(), range: current };
   d.showDialog('resizeTableDialogTemplate', data, (submitted) => {
     const reference = String(submitted.range ?? '').trim();
     let next: Bounds;
@@ -27,5 +27,5 @@ export function showResizeTableDialog(d: Designer, table: Table): void {
       return;
     }
     d.runUndoable('resizeTableRange', { data: { table: table.name(), row: next.row, col: next.col, rowCount: next.rowCount, colCount: next.colCount } });
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'resizeTable', 'Resize Table'), 3); });
+  }, (error) => { if (/* Dialog rejections expose message on Error or an error-like object. */ (error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'resizeTable', 'Resize Table'), 3); });
 }

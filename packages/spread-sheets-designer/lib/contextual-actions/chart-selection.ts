@@ -21,9 +21,9 @@ export function hasSelectedObject(d: Designer): boolean {
   const sheet = activeSheet(d);
   if (hasSelectedChart(d)) return true;
   if (d.hasSelectedShapes()) return true;
-  const pictures = (sheet as { pictures?: { all(): Array<{ isSelected?(): unknown }> } }).pictures?.all?.() ?? [];
+  const pictures = sheet.pictures?.all?.() ?? [];
   if (pictures.some((item) => item.isSelected?.() === true)) return true;
-  const floating = (sheet as { floatingObjects?: { all(): Array<{ isSelected?(): unknown }> } }).floatingObjects?.all?.() ?? [];
+  const floating = sheet.floatingObjects?.all?.() ?? [];
   return floating.some((item) => item.isSelected?.() === true);
 }
 export function eachSelectedChart(d: Designer, run: (chart: GC.Spread.Sheets.Charts.Chart) => void): void {

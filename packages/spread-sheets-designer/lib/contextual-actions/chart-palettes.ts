@@ -37,7 +37,7 @@ export const chartColorPalettes: Record<string, [number, string[]]> = {
  */
 export function paletteStripColors(d: Designer, key: string): string[] {
   const palette = chartColorPalettes[key];
-  const bases = tabThemeBases(activeSheet(d) as never);
+  const bases = tabThemeBases(activeSheet(d));
   const columns: Record<string, number> = { 'background 1': 0, 'text 1': 1, 'background 2': 2, 'text 2': 3 };
   const resolve = (token: string, tint = 0): string => {
     const tinted = /^(background 1|text 1|background 2|text 2|accent \d)\s+(-?\d+)$/.exec(token);
@@ -47,7 +47,8 @@ export function paletteStripColors(d: Designer, key: string): string[] {
       return tabSwatchColor(bases, column, Number(tinted[2]) + tint);
     }
     const accent = /^accent (\d)$/.exec(token);
-    const column = accent ? 4 + Number(accent[1]) - 1 : token in columns ? columns[token] : 1;
+    if (accent) return tabSwatchColor(bases, 4 + Number(accent[1]) - 1, tint);
+    const column = token in columns ? columns[token] : 1;
     return tabSwatchColor(bases, column, tint);
   };
   const tokens = palette?.[1] ?? [];

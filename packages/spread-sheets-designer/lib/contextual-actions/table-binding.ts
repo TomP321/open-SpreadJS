@@ -1,6 +1,6 @@
 import { activeSheet } from '../commands/base.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
-import type { Bounds, Sheet, Table } from './shared.ts';
+import type { Sheet, Table } from './shared.ts';
 import { repaint, text } from './shared.ts';
 import { activeTable } from './table-selection.ts';
 
@@ -41,11 +41,11 @@ export function markDataTable(d: Designer, table: Table, converted: boolean): vo
 /** Records of the table's data area (Convert to Data Table builds the data source from them). */
 export function tableRecords(sheet: Sheet, table: Table): Record<string, unknown>[] {
   const header = table.headerIndex();
-  const range = table.range() as Bounds;
+  const range = table.range();
   const names = Array.from({ length: range.colCount }, (_, index) =>
     String(header >= 0 ? sheet.getValue(header, range.col + index) ?? table.getColumnName(index) : table.getColumnName(index)));
   const out: Record<string, unknown>[] = [];
-  const dataRange = table.dataRange() as Bounds;
+  const dataRange = table.dataRange();
   for (let r = 0; r < dataRange.rowCount; r++) {
     const record: Record<string, unknown> = {};
     for (let c = 0; c < range.colCount; c++) record[names[c] ?? `Column${c + 1}`] = sheet.getValue(dataRange.row + r, range.col + c);
@@ -57,7 +57,7 @@ export function renameTable(d: Designer, table: Table, name: string): void {
   const trimmed = name.trim();
   const previous = String(table.name());
   if (!trimmed || trimmed === previous) return;
-  const sheetName = activeSheet(d).name();
+  const sheetName: string = activeSheet(d).name();
   const converted = isDataTable(d, table);
   try {
     table.name(trimmed);

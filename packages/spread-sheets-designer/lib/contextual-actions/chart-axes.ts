@@ -2,8 +2,8 @@ import type { GC } from '@mescius/spread-sheets';
 
 /** `axes` element patch helper: the trial's four axis toggles plus the titles. */
 function patchChartAxes(chart: GC.Spread.Sheets.Charts.Chart, patch: Record<string, unknown>): void {
-  const current = (chart.axes() as Record<string, unknown> | undefined) ?? {};
-  chart.axes({ ...current, ...patch } as GC.Spread.Sheets.Charts.IAxes);
+  const current: Record<string, unknown> = chart.axes() ?? {};
+  chart.axes({ ...current, ...patch });
 }
 
 /**
@@ -18,8 +18,8 @@ export function axisKeyOf(name: string): 'primaryCategory' | 'primaryValue' | 's
 }
 
 export function axisOf(chart: GC.Spread.Sheets.Charts.Chart, key: string): Record<string, unknown> {
-  const axes = (chart.axes() as Record<string, unknown> | undefined) ?? {};
-  return (axes[key] as Record<string, unknown> | undefined) ?? {};
+  const axes: Record<string, Record<string, unknown> | undefined> = chart.axes() ?? {};
+  return axes[key] ?? {};
 }
 
 export function patchChartAxis(chart: GC.Spread.Sheets.Charts.Chart, key: string, patch: Record<string, unknown>): void {

@@ -12,6 +12,7 @@ export function executeChartElementCommand(d: Designer, name: string): boolean {
       const axis = isGrid ? gridAxisKeyOf(name) : axisKeyOf(name);
       if (isTitle) {
         const value = axisOf(chart, axis);
+        // Axis option records expose title through an unknown-valued key.
         const title = (value.title as { text?: string } | undefined) ?? {};
         patchChartAxis(chart, axis, { title: { ...title, text: title.text ? '' : axisTitleText(name) } });
         return;
@@ -19,6 +20,7 @@ export function executeChartElementCommand(d: Designer, name: string): boolean {
       if (isGrid) {
         /* The trial's gridline rows name the lines, not the axis object (see gridAxisKeyOf). */
         const key = name.includes('Minor') ? 'minorGridLine' : 'majorGridLine';
+        // The selected gridline is a record under a dynamic axis option key.
         const line = (axisOf(chart, axis)[key] as { visible?: boolean } | undefined) ?? {};
         patchChartAxis(chart, axis, { [key]: { ...line, visible: line.visible !== true } });
         return;
@@ -33,7 +35,7 @@ export function executeChartElementCommand(d: Designer, name: string): boolean {
   }
   if (name === 'chartTitleNone' || name === 'chartTitleAboveChart') {
     eachSelectedChart(d, (chart) => {
-      const current = (chart.title() as { text?: string; fontSize?: number } | undefined) ?? {};
+      const current: { text?: string; fontSize?: number } = chart.title() ?? {};
       /* The trial removes the title object entirely; our core keeps an auto-title
        * getter, so "none" is written as an empty 0pt title (invisible, STATUS note). */
       chart.title({ ...current, text: name === 'chartTitleAboveChart' ? current.text || 'Chart Title' : '', fontSize: name === 'chartTitleAboveChart' ? current.fontSize || 18.67 : 0 });
@@ -57,7 +59,7 @@ export function executeChartElementCommand(d: Designer, name: string): boolean {
      * labels' current position, and a fresh chart reads the type default 6). */
     const positions: Record<string, number> = { dataLabelsCenter: 2, dataLabelsInsideBase: 3, dataLabelsInsideEnd: 4, dataLabelsOutsideEnd: 6, dataLabelShow: 6, dataLabelsLeft: 5, dataLabelsRight: 7, dataLabelsAbove: 8, dataLabelsBelow: 1, dataLabelBestFit: 0 };
     eachSelectedChart(d, (chart) => {
-      const current = (chart.dataLabels() as Record<string, unknown> | undefined) ?? {};
+      const current: Record<string, unknown> = chart.dataLabels() ?? {};
       const showValue = name !== 'dataLabelsNone';
       writeDataLabels(chart, showValue, Number(positions[name] ?? current.position ?? 6), current);
     });
@@ -72,7 +74,7 @@ export function executeChartElementCommand(d: Designer, name: string): boolean {
     /* The trial writes (measure24): None -> {visible:false, position:2}, then the position rows. */
     const positions: Record<string, number> = { legendNone: 2, legendRight: 2, legendTop: 1, legendLeft: 3, legendBottom: 4 };
     eachSelectedChart(d, (chart) => {
-      const current = (chart.legend() as Record<string, unknown> | undefined) ?? {};
+      const current: Record<string, unknown> = chart.legend() ?? {};
       const position = positions[name] ?? 4;
       chart.legend({ ...current, visible: name !== 'legendNone', position });
     });

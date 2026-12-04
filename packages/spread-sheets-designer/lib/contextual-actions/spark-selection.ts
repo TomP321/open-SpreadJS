@@ -7,7 +7,7 @@ import type { Spark } from './spark-types.ts';
 export function activeSparkline(d: Designer): Spark | null {
   const sheet = activeSheet(d);
   const { row, col } = cursor(d);
-  return (sheet.getSparkline(row, col) as Spark | null) ?? null;
+  return (sheet.getSparkline(row, col) /* The core sparkline getter supplies the concrete Spark view. */ as Spark | null) ?? null;
 }
 
 export function hasActiveSparkline(d: Designer): boolean { return activeSparkline(d) !== null; }
@@ -39,6 +39,7 @@ export function selectedSparklines(d: Designer): Spark[] {
   for (const range of activeRanges(sheet)) {
     for (let row = range.row; row < range.row + range.rowCount; row++) {
       for (let col = range.col; col < range.col + range.colCount; col++) {
+        // The core sparkline getter supplies the concrete Spark view.
         const spark = sheet.getSparkline(row, col) as Spark | null;
         if (spark) out.push(spark);
       }

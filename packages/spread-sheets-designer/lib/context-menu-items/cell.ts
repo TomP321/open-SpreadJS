@@ -13,11 +13,11 @@ export function buildCellItems(d: Designer, sheet: Worksheet, menu: ContextMenuS
   // not only when the right-clicked cell is inside one. Right-clicking an empty cell with the
   // whole sheet selected gives the table menu; a plain multi-cell range outside a table keeps
   // the dialog-style Insert.../Delete... + Transform Cells.
-  const touchesTable = (t: Table): boolean => sheet.getSelections().some((s) => {
-    const r = t.range();
-    const sr = s.row < 0 ? 0 : s.row, src = s.row < 0 || s.rowCount < 0 ? sheet.getRowCount() : s.rowCount;
-    const sc = s.col < 0 ? 0 : s.col, scc = s.col < 0 || s.colCount < 0 ? sheet.getColumnCount() : s.colCount;
-    return sr < r.row + r.rowCount && sr + src > r.row && sc < r.col + r.colCount && sc + scc > r.col;
+  const touchesTable = (table: Table): boolean => sheet.getSelections().some((selection) => {
+    const range = table.range();
+    const startRow = selection.row < 0 ? 0 : selection.row, rowCount = selection.row < 0 || selection.rowCount < 0 ? sheet.getRowCount() : selection.rowCount;
+    const startCol = selection.col < 0 ? 0 : selection.col, colCount = selection.col < 0 || selection.colCount < 0 ? sheet.getColumnCount() : selection.colCount;
+    return startRow < range.row + range.rowCount && startRow + rowCount > range.row && startCol < range.col + range.colCount && startCol + colCount > range.col;
   });
   const selectionTable = sheet.tables.all().find(touchesTable);
   const inTable = tableAt(sheet, menu.row, menu.col) ?? (selectionTable ? { table: selectionTable, range: selectionTable.range() } : null);
@@ -57,7 +57,7 @@ export function buildCellItems(d: Designer, sheet: Worksheet, menu: ContextMenuS
     { id: 'format', label: res(d, 'formatCells', 'Format Cells...'), menuName: 'formatCells', icon: 'context-format-cells', action: run(() => d.showFormatCells()) },
   );
   if (!inTable && !inPivot) items.push({ id: 'transform', label: cm('transformCells'), menuName: 'transformCells', icon: 'context-transform-cells', action: run(() => d.showTransformCells()) });
-  const linkedCell = sheet.getHyperlink(menu.row, menu.col) as { url?: string; target?: number } | null;
+  const linkedCell = sheet.getHyperlink(menu.row, menu.col);
   if (linkedCell?.url) {
     /* TASK 157 item 6 (`.probe/t157/k46-link-comment.mjs`, 19.2.5 trial, real right-click on a
      * cell that carries a hyperlink): the trial replaces the "Link..." row with
@@ -68,7 +68,12 @@ export function buildCellItems(d: Designer, sheet: Worksheet, menu: ContextMenuS
       {
         id: 'openHyperlink', label: cm('openHyperlink'), menuName: 'openHyperlink',
         action: () => {
-          const name = linkedCell.target === 1 ? '_self' : linkedCell.target === 2 ? '_parent' : linkedCell.target === 3 ? '_top' : '_blank';
+          let name = '_blank';
+          switch (linkedCell.target) {
+            case 1: name = '_self'; break;
+            case 2: name = '_parent'; break;
+            case 3: name = '_top'; break;
+          }
           window.open(String(linkedCell.url), name);
         },
       },

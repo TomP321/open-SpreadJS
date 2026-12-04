@@ -1,4 +1,3 @@
-import type { GC } from '@mescius/spread-sheets';
 import { selectedShapes } from '../commands/insert.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { CommandState } from '../types.ts';
@@ -7,7 +6,6 @@ import { hasSelectedChart, selectedCharts } from './chart-selection.ts';
 import { isContextualCommand } from './execute.ts';
 import { activeSparkline, hasActiveFormulaSparkline, hasActiveSparkline, selectedSparklines } from './spark-selection.ts';
 import { sparklineShowFlags, sparklineTypeCommands } from './spark-settings.ts';
-import type { SparkGroup } from './spark-types.ts';
 import { pointsOf, weightDisplayText } from './spark-weight.ts';
 import { isDataTable } from './table-binding.ts';
 import { tableFlag, tableStyleFlags } from './table-flags.ts';
@@ -25,7 +23,7 @@ export function contextualCommandEnabled(d: Designer, name: string): boolean | u
   if (/^(sparklineGroup|sparklineUnGroup|clearSparkline|clearSelected)/.test(name)) {
     const sparks = selectedSparklines(d);
     if (name === 'sparklineGroup') return sparks.length > 1;
-    if (name === 'sparklineUnGroup') return sparks.some((spark) => ((spark.group() as SparkGroup)?.count?.() ?? 1) > 1);
+    if (name === 'sparklineUnGroup') return sparks.some((spark) => (spark.group()?.count?.() ?? 1) > 1);
     return sparks.length > 0;
   }
   if (/^(lineSparkline|columnSparkline|winLossSparkline|show|sparklineColor|sparklineMarkerColor|sparklineWeight)/.test(name)) return hasActiveSparkline(d);
@@ -64,16 +62,24 @@ export function contextualCommandState(d: Designer, name: string): CommandState 
     if (!chart) return state;
     if (name === 'chartTitleNone') state.checked = chartTitleRemoved(chart);
     if (name === 'chartTitleAboveChart') state.checked = !chartTitleRemoved(chart);
-    if (name === 'legendNone') state.checked = !(chart.legend() as { visible?: boolean } | undefined)?.visible;
-    if (name.startsWith('legend')) state.checked = name === 'legendNone' ? !(chart.legend() as { visible?: boolean } | undefined)?.visible : !!(chart.legend() as { visible?: boolean } | undefined)?.visible;
-    if (name.startsWith('dataLabel')) state.checked = name === 'dataLabelsNone' ? !(chart.dataLabels() as { showValue?: boolean } | undefined)?.showValue : !!(chart.dataLabels() as { showValue?: boolean } | undefined)?.showValue;
+    if (name === 'legendNone') state.checked = !(chart.legend() /* The getter returns an untyped option bag. */ as { visible?: boolean } | undefined)?.visible;
+    if (name.startsWith('legend')) {
+      const legend: { visible?: boolean } | undefined = chart.legend();
+      state.checked = name === 'legendNone' ? !legend?.visible : !!legend?.visible;
+    }
+    if (name.startsWith('dataLabel')) {
+      const labels: { showValue?: boolean } | undefined = chart.dataLabels();
+      state.checked = name === 'dataLabelsNone' ? !labels?.showValue : !!labels?.showValue;
+    }
+    // The core plot-area getter carries gridline visibility beyond the contract.
     if (name === 'gridLinesPrimaryMajorHorizontal') state.checked = !!((chart.plotArea() as { majorGridlines?: { visible?: boolean } } | undefined)?.majorGridlines?.visible);
   }
   if (name in sparklineShowFlags || name === 'sparklineWeight' || name === 'sparklineColor' || name === 'sparklineMarkerColor') {
     const spark = activeSparkline(d) ?? selectedSparklines(d)[0];
     state.enabled = !!spark;
     if (!spark) return state;
-    const options = ((spark.setting() as GC.Spread.Sheets.Sparklines.SparklineSetting)?.options ?? {}) as Record<string, unknown>;
+    // The option interface has no index signature for the catalog’s runtime keys.
+    const options = (spark.setting()?.options ?? {}) as Record<string, unknown>;
     if (name in sparklineShowFlags) state.checked = !!options[sparklineShowFlags[name]];
     if (name === 'sparklineWeight') state.value = weightDisplayText(pointsOf(Number(options.lineWeight ?? 1)));
     if (name === 'sparklineColor') state.color = String(options.seriesColor ?? '#244062');

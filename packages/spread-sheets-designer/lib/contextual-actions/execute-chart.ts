@@ -21,6 +21,7 @@ export function executeChartCommand(d: Designer, name: string, value: unknown): 
     return true;
   }
   if (name === 'quickLayout' || name === 'quickLayoutListContent') {
+    // Gallery values can carry the layout identifier in an otherwise opaque object.
     const raw = Number(typeof value === 'object' ? (value as { layout?: unknown })?.layout : value);
     const index = Number.isFinite(raw) && raw >= 1 && raw <= 10 ? raw : 1;
     const preset = quickLayoutPresets[index - 1];

@@ -4,6 +4,7 @@
 export const CHART_ELEMENT_ROWS = ['axes', 'axisTitles', 'chartTitle', 'errorBars', 'gridLines', 'dataLabels', 'legend', 'trendline'];
 
 /** Public `GC.Spread.Sheets.Charts.ChartType` values used to classify a chart. */
+// Keep literal chart ids for the typed catalog keys.
 const CHART_TYPES = {
   combo: 0, xyScatter: 1, radar: 2, doughnut: 3, area: 8, line: 9, pie: 10, bubble: 11,
   columnClustered: 12, columnStacked: 13, columnStacked100: 14, barClustered: 18, barStacked: 19,
@@ -60,6 +61,7 @@ export function chartElementDataLabelItems(chartType: number): string[] {
 /** True when the chart plots at least one series on the secondary axis. */
 export type ChartSeriesHost = { series(): { get?: () => unknown[] } };
 export function chartHasSecondaryAxis(chart: ChartSeriesHost): boolean {
+  // The series host deliberately exposes opaque entries; the chart model supplies axisGroup.
   const series = (chart.series().get?.() ?? []) as Array<{ axisGroup?: number }>;
   return series.some((item) => Number(item.axisGroup) === 1);
 }

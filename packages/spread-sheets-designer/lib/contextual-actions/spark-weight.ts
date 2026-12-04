@@ -71,5 +71,5 @@ export function showSparklineWeightDialog(d: Designer, currentPoints: number): v
     if (points === null || points === 'custom') return;
     for (const spark of selectedSparklines(d)) updateSparkSetting(spark, { lineWeight: pixelsOf(points) });
     repaint(d);
-  }, (error) => { if ((error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'sparklineWeight', 'Sparkline Weight'), 3); });
+  }, (error) => { if (/* Dialog rejections expose message on Error or an error-like object. */ (error as Error)?.message !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'sparklineWeight', 'Sparkline Weight'), 3); });
 }
