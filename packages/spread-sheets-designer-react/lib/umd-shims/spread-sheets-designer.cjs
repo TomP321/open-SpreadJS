@@ -4,8 +4,11 @@
  * `window.GC.Spread.Sheets.Designer` namespace installed by the designer's
  * script-tag bundle. Named imports (`Designer`) resolve to its properties.
  */
-var g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : {};
-var designer = g.GC && g.GC.Spread && g.GC.Spread.Sheets && g.GC.Spread.Sheets.Designer;
+var root;
+if (typeof globalThis !== 'undefined') root = globalThis;
+else if (typeof window !== 'undefined') root = window;
+else root = {};
+var designer = root.GC && root.GC.Spread && root.GC.Spread.Sheets && root.GC.Spread.Sheets.Designer;
 if (!designer || typeof designer.Designer !== 'function')
   throw new Error('OpenSheets Designer React UMD: the page must load the SpreadJS Designer bundle (GC.Spread.Sheets.Designer) before this script.');
 module.exports = designer;
