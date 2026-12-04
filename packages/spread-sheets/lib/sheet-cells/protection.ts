@@ -14,6 +14,7 @@ export function protect(sheet: Worksheet, password?: string): void {
       sheet._passwordVerifier = { algorithmName: 'SHA-512', ...hashSheetPassword(password), spinCount: 100000 };
     } else {
       sheet._passwordVerifier = undefined;
+      // The options bag can include serialized verifier fields beyond the declared protection options.
       const options: JsonRecord = { ...(sheet.options.protectionOptions as JsonRecord | undefined) };
       delete options.hashValue; delete options.saltValue; delete options.algorithmName;
       sheet.options.protectionOptions = options;
@@ -24,6 +25,7 @@ export function protect(sheet: Worksheet, password?: string): void {
 
 export function unprotect(sheet: Worksheet, password?: string): boolean {
     if (!sheet.options.isProtected) return true;
+    // The legacy options bag can carry serialized verifier fields not represented by the public options type.
     const verifier = sheet._passwordVerifier
       ?? (isRealPasswordVerifier(sheet.options.protectionOptions as JsonRecord | undefined)
         ? sheet.options.protectionOptions as JsonRecord : undefined);
@@ -45,6 +47,7 @@ export function _isEditableCell(sheet: Worksheet, row: number, col: number, area
 
 export function _isSelectableCell(sheet: Worksheet, row: number, col: number): boolean {
     if (!sheet.options.isProtected) return true;
+    // The options bag accepts dynamic JSON keys; retain the permissive property lookup.
     const options = (sheet.options.protectionOptions ?? {}) as JsonRecord;
     const locked = sheet.getActualStyle(row, col).locked !== false;
     return locked ? options.allowSelectLockedCells !== false : options.allowSelectUnlockedCells !== false;

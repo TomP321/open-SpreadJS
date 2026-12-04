@@ -332,6 +332,22 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
   - Prossima sessione: STD-09 su sheet-cells, sheet-layout e sheet-selection (o altro gruppo coerente residuo). Nessuna nuova richiesta al supervisore.
 
+- [x] 8 – operazioni del foglio: `sheet-cells`, `sheet-layout`, `sheet-selection`, `sheet-shifts`, `sheet-print`, `sheet-shared-formulas` (moduli radice e cartelle omonime, 3.292 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto; mantenere le firme, i fast path di accesso ai valori, lo storage sparso, l'ordine delle mutazioni e degli eventi. Baseline STD-09 tranche 7: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+
+  - Esito: 85 moduli esaminati, 25 sorgenti modificati; da 3.292 a 3.306 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 50 → 24 (residui motivati localmente: bag JSON e slot di estensione, tuple, contratti overload/rect e viste strutturali dello stato privato), ternari annidati complessivi 14 → 0, catene if/else con più di tre rami 0 → 0, alias oggetto interno 1 → 0. Reso esplicito il dispatch delle dimensioni predefinite, degli eventi, della traslazione degli assi, del trasferimento dei valori/formule/stili e della visibilità; rimosse assertion ridondanti sugli accessor di stampa, il tipo del motore e il binding; usato il tipo effettivo del validatore al posto di `as never`. Chiariti i nomi locali dei valori e delle coordinate nei blocchi interessati.
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate e firme identiche in tutti gli 85 moduli. Conservati coercizioni, priorità dei rami, guardie short-circuit, chiamate sul ricevitore originale, ordine degli eventi e mutazioni dello storage sparso; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test o configurazioni; nessuna voce di changelog (nessun cambio visibile al consumer). Inventario STD-07 verificato con wc -l: tutti i moduli di questa tranche ≤89 righe, nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (anche controllo preliminare).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `npm run lint`: exit 0.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: STD-09 su threaded-comments e transactions, eventualmente con workbook o worksheet entro una tranche coerente. Restano questi quattro gruppi di file del perimetro core3; nessuna nuova richiesta al supervisore.
+
 ## Richieste al supervisore
 
 Nessuna richiesta pendente. Risposta 2026-12-04 03:15 (ripartizione core3 e mantenimento punti di import): risolta quanto alla definizione del perimetro; applicata alla tranche 1.

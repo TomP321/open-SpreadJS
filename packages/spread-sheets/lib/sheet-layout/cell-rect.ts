@@ -16,7 +16,9 @@ export function getCellRect(sheet: Worksheet, row: number, col: number) {
     // (headers, frozen bands, scroll offset, hidden items, spans) scaled by the sheet zoom,
     // independent of the last painted frame, and answers with an all-undefined rectangle
     // when the cell has no laid-out position (out of range, scrolled past or off viewport).
-    const empty = { x: undefined as unknown as number, y: undefined as unknown as number, width: undefined as unknown as number, height: undefined as unknown as number };
+    // The public rectangle type promises numbers, but unlaid-out cells return undefined in every field.
+    const emptyCoordinate = undefined as unknown as number;
+    const empty = { x: emptyCoordinate, y: emptyCoordinate, width: emptyCoordinate, height: emptyCoordinate };
     const rows = sheet._rowLayout(VIEW), cols = sheet._columnLayout(VIEW);
     // TASK 158: the trial answers the layout of the PAINTED (active) sheet only — a
     // rectangle for an inactive sheet comes back all-undefined (`.probe/t158/probe-fresh.js`).

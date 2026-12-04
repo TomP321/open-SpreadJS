@@ -10,8 +10,11 @@ export function changed(sheet: Worksheet,
     newValue: unknown,
   ): void {
     sheet.parent?._renderer()?.invalidateCell(row, col);
-    const type = row < 0 ? Events.ColumnChanged : col < 0 ? Events.RowChanged : Events.CellChanged;
-    if (sheet.events.has(type) || sheet.parent?._hasEvent(type)) sheet._emit(type, {
+    let eventType: string;
+    if (row < 0) eventType = Events.ColumnChanged;
+    else if (col < 0) eventType = Events.RowChanged;
+    else eventType = Events.CellChanged;
+    if (sheet.events.has(eventType) || sheet.parent?._hasEvent(eventType)) sheet._emit(eventType, {
       sheet: sheet,
       sheetName: sheet.sheetName,
       row,

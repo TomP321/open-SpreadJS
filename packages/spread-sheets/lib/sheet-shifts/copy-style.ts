@@ -8,7 +8,7 @@ import { Style } from '../primitives.ts';
  */
 export function materializeCopyStyle(style: unknown): Style {
   const base = typeof style === 'string' ? Object.assign(new Style(), { parentName: style }) : style;
-  const source = base instanceof Style ? base.clone() : Object.assign(new Style(), (base ?? {}) as object);
+  const source = base instanceof Style ? base.clone() : Object.assign(new Style(), base ?? {});
   if (source.hAlign === undefined || source.hAlign === null) source.hAlign = 3;
   if (source.vAlign === undefined || source.vAlign === null) source.vAlign = 0;
   if (source.themeFont === undefined || source.themeFont === null) source.themeFont = 'Body';

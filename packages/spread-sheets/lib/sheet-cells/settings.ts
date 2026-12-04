@@ -20,16 +20,13 @@ export function _defaultsProxy(sheet: Worksheet, target: Worksheet['dimensions']
         if (DIMENSIONS.has(key) && (typeof value !== 'number' || !Number.isFinite(value) || value < 0))
           throw new RangeError('Invalid default dimension');
         Reflect.set(t, key, value);
-        const axis =
-          key === 'rowHeight'
-            ? sheet.rows
-            : key === 'colWidth'
-              ? sheet.cols
-              : key === 'colHeaderRowHeight'
-                ? sheet.headerRows
-                : key === 'rowHeaderColumnWidth'
-                  ? sheet.headerCols
-                  : undefined;
+        let axis: Worksheet['rows'] | undefined;
+        switch (key) {
+          case 'rowHeight': axis = sheet.rows; break;
+          case 'colWidth': axis = sheet.cols; break;
+          case 'colHeaderRowHeight': axis = sheet.headerRows; break;
+          case 'rowHeaderColumnWidth': axis = sheet.headerCols; break;
+        }
         if (axis) {
           axis.defaultSize = value;
           sheet.invalidateLayout();

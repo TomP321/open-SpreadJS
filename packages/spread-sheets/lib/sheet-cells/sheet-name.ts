@@ -1,5 +1,4 @@
 import type { Worksheet, WorkbookHost } from '../worksheet.ts';
-import type { ICalcEngine } from '../calc.ts';
 
 export function name(sheet: Worksheet, value?: string): string | Worksheet {
     if (value === undefined) return sheet.sheetName;
@@ -25,5 +24,5 @@ export function getParent(sheet: Worksheet, ): WorkbookHost {
 
 export function _attach(sheet: Worksheet, parent?: WorkbookHost): void {
     sheet.parent = parent;
-    sheet.calcEngine = parent?._calcEngine() as ICalcEngine | undefined;
+    sheet.calcEngine = parent?._calcEngine();
 }

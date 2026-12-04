@@ -14,17 +14,16 @@ export function copyCrossCells(target: Worksheet, sdata: AreaData, from: Range, 
     const bound = (option & CopyToOptions.value) !== 0 && isBoundDataCell(target, nr, nc);
     if (bound) boundWrites.push([nr, nc, cell]);
     for (const [key, flag] of flags)
-      if (option & flag && cell[key] !== undefined && !(bound && (key === 'value' || key === 'formula')))
-        Object.assign(dest, {
-          [key]:
-            key === 'formula'
-              ? target.calcEngine?.translateFormula
-                ? target.calcEngine.translateFormula(String(cell[key]), dr, dc)
-                : adjustFormula(String(cell[key]), dr, dc)
-              : key === 'style' && materialize
-                ? materializeCopyStyle(cell[key])
-                : cell[key],
-        });
+      if (option & flag && cell[key] !== undefined && !(bound && (key === 'value' || key === 'formula'))) {
+        let transferredValue: unknown;
+        if (key === 'formula') {
+          transferredValue = target.calcEngine?.translateFormula
+            ? target.calcEngine.translateFormula(String(cell[key]), dr, dc)
+            : adjustFormula(String(cell[key]), dr, dc);
+        } else if (key === 'style' && materialize) transferredValue = materializeCopyStyle(cell[key]);
+        else transferredValue = cell[key];
+        Object.assign(dest, { [key]: transferredValue });
+      }
     if (materialize && option & CopyToOptions.style) dest.style = materializeCopyStyle(cell.style);
     target.prune(nr, nc);
     touched.push([nr, nc]);

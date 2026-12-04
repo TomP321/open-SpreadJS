@@ -24,6 +24,7 @@ export function setArray(sheet: Worksheet, row: number, col: number, array: unkn
       // TASK 107: the trial also accepts a FLAT array — every element becomes a row of one cell
       // written downward (`setArray(14, 1, ['one','two','three'])` fills 15B, 16B and 17B).
       // Ours threw `values?.forEach is not a function` on that input.
+      // The matrix branch retains permissive mixed-array input; the cast describes its existing row traversal.
       const rows: unknown[][] = Array.isArray(array) && array.length > 0 && !array.some((entry) => Array.isArray(entry))
         ? array.map((value) => [value])
         : (array as unknown[][]);

@@ -22,10 +22,10 @@ export function printInfo(sheet: Worksheet, value?: PrintInfo | Record<string, u
       // A print area set on an unbound instance becomes sheet sheet's name.
       if (next._hasTouched('rowStart')) {
         sheet._setPrintAreaRange(
-          Math.max(0, Math.min(next.rowStart() as number, next.rowEnd() as number)),
-          Math.max(0, Math.min(next.columnStart() as number, next.columnEnd() as number)),
-          Math.max(0, Math.max(next.rowStart() as number, next.rowEnd() as number)),
-          Math.max(0, Math.max(next.columnStart() as number, next.columnEnd() as number)),
+          Math.max(0, Math.min(next.rowStart(), next.rowEnd())),
+          Math.max(0, Math.min(next.columnStart(), next.columnEnd())),
+          Math.max(0, Math.max(next.rowStart(), next.rowEnd())),
+          Math.max(0, Math.max(next.columnStart(), next.columnEnd())),
         );
       }
     } else next._fromJSON(value);

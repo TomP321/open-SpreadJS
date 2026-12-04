@@ -49,6 +49,7 @@ export function setText(sheet: Worksheet, row: number, col: number, value: strin
  * deliberately stricter API path (TASK 134: percent/currency/paren text stays a string there).
  */
 export function parseEditText(sheet: Worksheet, row: number, col: number, text: string, area = VIEW): unknown {
+    // Style extension slots store unknown values; the editor consumes the mask payload as MaskOptions.
     const mask = sheet.getActualStyle(row, col, area).mask as MaskOptions | undefined;
     if (mask?.pattern) return applyMask(text, mask);
     if (!text) return null;

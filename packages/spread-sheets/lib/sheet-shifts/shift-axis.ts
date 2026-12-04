@@ -53,7 +53,7 @@ export function shiftAxis(sheet: Worksheet,
         if (Array.isArray(sheet.source)) {
           if (remove) removedRecords = sheet.source.splice(index, amount);
           else if (index <= sheet.source.length)
-            sheet.source.splice(index, 0, ...Array.from({ length: amount }, () => ({} as Record<string, unknown>)));
+            sheet.source.splice(index, 0, ...Array.from({ length: amount }, () => ({})));
         }
         noteRowChange(sheet, index, amount, remove);
         if (removedRecords) removedRecords.forEach((item, i) => sheet.deletedItems.set(index + i, item));

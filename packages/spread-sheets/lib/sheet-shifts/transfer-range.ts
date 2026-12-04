@@ -3,7 +3,6 @@ import { validateTransfer } from './validate-transfer.ts';
 import { Range, clone } from '../primitives.ts';
 import type { CellData } from '../sheet-common.ts';
 import { rememberTransferValues } from './transfer-values.ts';
-import type { JsonRecord } from '../serialization.ts';
 import { writeTransferredCells } from './write-cells.ts';
 import { transferAxisStylesAndSpans } from './axis-styles-spans.ts';
 import { transferValidations } from './transfer-validations.ts';
@@ -54,9 +53,10 @@ export function transferRange(sheet: Worksheet,
       .filter(([r, c]) => from.contains(r, c))
       .map(([r, c, v]) => {
         const copy = clone(v);
-        const source = v.hyperlink as JsonRecord | undefined;
+        const source = v.hyperlink;
         if (copy.hyperlink && source && Object.prototype.hasOwnProperty.call(source, '_fresh'))
           Object.defineProperty(copy.hyperlink, '_fresh', { value: true, enumerable: false, configurable: true });
+        // Preserve the readonly coordinate/cell tuple expected by writeTransferredCells.
         return [r, c, copy] as const;
       });
     // TASK 134 (`A.copy_span`): the trial copies every span that OVERLAPS the source

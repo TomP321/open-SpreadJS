@@ -4,6 +4,7 @@ import { Comment } from '../comments.ts';
 import { Events } from '../events.ts';
 
 export function snapshotRanges(sheet: Worksheet, ranges: Range[]): () => void {    const data = sheet.area(), contains = (row: number, col: number) => ranges.some(range => range.contains(row, col));
+    // The const assertion retains the coordinate/payload tuple for restoring the snapshot.
     const cells = [...data.cells.entries()].filter(([row, col]) => contains(row, col)).map(([row, col, cell]) => [row, col, clone(cell)] as const);
     const spans = data.spans.filter(span => ranges.some(range => range.intersect(span.row, span.col, span.rowCount, span.colCount))).map(clone);
     const notes = sheet.comments.all().filter(note => contains(note.rowIndex(), note.colIndex())).map(note => note.toJSON());

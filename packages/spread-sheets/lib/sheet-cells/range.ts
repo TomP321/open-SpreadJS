@@ -7,13 +7,14 @@ const VIEW = SheetArea.viewport;
 
 export function a1Cell(sheet: Worksheet, row: unknown, col: unknown, value: unknown): [number, number, unknown] {
     if (typeof row === 'string') {
-      const m = /^\$?([A-Za-z]{1,3})\$?(\d{1,7})$/.exec(row.trim());
-      if (m) {
-        let c = 0;
-        for (const ch of m[1].toUpperCase()) c = c * 26 + (ch.charCodeAt(0) - 64);
-        return [Number(m[2]) - 1, c - 1, col];
+      const addressMatch = /^\$?([A-Za-z]{1,3})\$?(\d{1,7})$/.exec(row.trim());
+      if (addressMatch) {
+        let columnNumber = 0;
+        for (const ch of addressMatch[1].toUpperCase()) columnNumber = columnNumber * 26 + (ch.charCodeAt(0) - 64);
+        return [Number(addressMatch[2]) - 1, columnNumber - 1, col];
       }
     }
+    // Preserve the numeric overload fallback, including malformed runtime arguments for downstream validation.
     return [row as number, col as number, value];
 }
 

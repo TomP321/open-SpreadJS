@@ -1,7 +1,6 @@
 import type { Worksheet } from '../worksheet.ts';
 import type { AreaData, CellData } from '../sheet-common.ts';
 import { Range, Style } from '../primitives.ts';
-import type { JsonRecord } from '../serialization.ts';
 import { isBoundDataCell } from './bound-cell.ts';
 import { adjustFormula } from '../range.ts';
 import { materializeCopyStyle } from './copy-style.ts';
@@ -21,7 +20,7 @@ export function writeTransferredCells(sheet: Worksheet, data: AreaData, from: Ra
         nc = c - from.col + tc;
       const dest = sheet.ensure(nr, nc);
       if (option & CopyToOptions.formula && cell.formula) delete dest.value;
-      const sourceHyperlink = cell.hyperlink as JsonRecord | undefined;
+      const sourceHyperlink = cell.hyperlink;
       // TASK 136 (battery key ui-paste-over-table): bound target cells take the value through the
       // data source (via setValue), never as a cell-store literal.
       const bound = (option & CopyToOptions.value) !== 0 && isBoundDataCell(sheet, nr, nc);
@@ -30,17 +29,16 @@ export function writeTransferredCells(sheet: Worksheet, data: AreaData, from: Ra
       // the hyperlink flag MOVES the hyperlink on a move (the source loses it through the clearing
       // pass above) and keeps the source on a copy — also on the internal cut+paste path.
       for (const [key, flag] of flags)
-        if (option & flag && cell[key] !== undefined && !(bound && (key === 'value' || key === 'formula')) && !(boundWrite && key === 'value'))
-          Object.assign(dest, {
-            [key]:
-              key === 'formula' && !move
-                ? sheet.calcEngine?.translateFormula
-                  ? sheet.calcEngine.translateFormula(String(cell[key]), nr - r, nc - c)
-                  : adjustFormula(String(cell[key]), nr - r, nc - c)
-                : key === 'style' && materialize
-                  ? materializeCopyStyle(cell[key])
-                  : cell[key],
-          });
+        if (option & flag && cell[key] !== undefined && !(bound && (key === 'value' || key === 'formula')) && !(boundWrite && key === 'value')) {
+          let transferredValue: unknown;
+          if (key === 'formula' && !move) {
+            transferredValue = sheet.calcEngine?.translateFormula
+              ? sheet.calcEngine.translateFormula(String(cell[key]), nr - r, nc - c)
+              : adjustFormula(String(cell[key]), nr - r, nc - c);
+          } else if (key === 'style' && materialize) transferredValue = materializeCopyStyle(cell[key]);
+          else transferredValue = cell[key];
+          Object.assign(dest, { [key]: transferredValue });
+        }
       if (sourceHyperlink && dest.hyperlink && Object.prototype.hasOwnProperty.call(sourceHyperlink, '_fresh'))
         Object.defineProperty(dest.hyperlink, '_fresh', { value: true, enumerable: false, configurable: true });
       // TASK 136 / 136b (probe P5/P7 in `.probe/t136b/probe1.mjs`): with the style bit EVERY

@@ -10,6 +10,7 @@ export function getHyperlink(sheet: Worksheet, row: number, col: number, area = 
     const hyperlink = sheet.cell(row, col, area)?.hyperlink;
     if (!hyperlink) return null;
     const fresh = Object.prototype.hasOwnProperty.call(hyperlink, '_fresh');
+    // CellData stores extension payloads as unknown; hyperlink records use dynamic JSON keys.
     const record = clone(hyperlink as JsonRecord);
     delete record._fresh;
     if (fresh) return { command: '', drawUnderline: true, isVisited: false, target: 0, tooltip: '', url: '', ...record };
@@ -24,13 +25,13 @@ export function setHyperlink(sheet: Worksheet, row: number, col: number, value: 
       // the canonical IHyperlink members in the cell record — extra members of the input object are
       // dropped (measured: `setHyperlink(0,1,{text:'hp',link:'…',tooltip:'tt'})` serialises as
       // {url:"",tooltip:"tt",target:0,drawUnderline:true,command:""}).
-      const stored = {
+      const stored: JsonRecord = {
         command: '',
         drawUnderline: true,
         target: 0,
         tooltip: '',
         url: '',
-      } as JsonRecord;
+      };
       for (const key of ['url', 'tooltip', 'linkColor', 'visitedLinkColor', 'target', 'drawUnderline', 'command'])
         if (value[key] !== undefined) stored[key] = clone(value[key]);
       Object.defineProperty(stored, '_fresh', { value: true, enumerable: false, configurable: true });

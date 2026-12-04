@@ -28,7 +28,8 @@ export function shiftAxisBand(sheet: Worksheet,
           const end = start + size,
             removed = Math.max(0, Math.min(end, index + amount) - Math.max(start, index));
           nextSize -= removed;
-          nextStart = start >= index + amount ? start - amount : start >= index ? index : start;
+          if (start >= index + amount) nextStart = start - amount;
+          else if (start >= index) nextStart = index;
         } else if (index <= start) nextStart += amount;
         else if (index < start + size) nextSize += amount;
         if (nextSize <= 0) return [];

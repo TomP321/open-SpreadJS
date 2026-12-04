@@ -7,14 +7,9 @@ import type { Worksheet } from '../worksheet.ts';
  * Mirrors the bound-cell detection of `setCell`/setValue (TASK 132).
  */
 export function isBoundDataCell(sheet: Worksheet, row: number, col: number): boolean {
-  const anySheet = sheet as unknown as {
-    cellSource?: unknown; hasBoundValues?: boolean; source?: unknown[] | null;
-    boundColumns?: Map<number, unknown>;
-    tables: { _hasAny(): boolean; find(row: number, col: number): { _isBoundDataCell(row: number, col: number): boolean } | undefined };
-  };
-  if (anySheet.cellSource) return false;
-  const table = anySheet.tables._hasAny() ? anySheet.tables.find(row, col) : undefined;
-  if (table && anySheet.hasBoundValues && table._isBoundDataCell(row, col)) return true;
-  if (anySheet.hasBoundValues && anySheet.source && row < anySheet.source.length && anySheet.boundColumns?.has(col)) return true;
+  if (sheet.cellSource) return false;
+  const table = sheet.tables._hasAny() ? sheet.tables.find(row, col) : undefined;
+  if (table && sheet.hasBoundValues && table._isBoundDataCell(row, col)) return true;
+  if (sheet.hasBoundValues && sheet.source && row < sheet.source.length && sheet.boundColumns?.has(col)) return true;
   return false;
 }

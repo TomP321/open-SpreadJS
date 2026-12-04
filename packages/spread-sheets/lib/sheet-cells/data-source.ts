@@ -33,7 +33,7 @@ function setDataSourceInner(sheet: Worksheet, data: Record<string, unknown>[] | 
       // back to 'A','B','C'. Error-path only, and the trial is inconsistent there (its row count
       // resets to the 200 default only when an object was stored before the array bind).
       if (sheet.objectSource === data) return;
-      sheet.objectSource = data as object;
+      sheet.objectSource = data;
       // The trial's `B5_fifthSameObj`/`C4_ds`: a rejected object bind clears the array source that
       // a previous bind had installed (getDataSource answers the object).
       sheet.source = null;
@@ -43,6 +43,7 @@ function setDataSourceInner(sheet: Worksheet, data: Record<string, unknown>[] | 
     // length whatever `reset` says. Default/`true` clears the bindings and regenerates
     // them from the data keys when autoGenerateColumns is on; an explicit `true` forces
     // regeneration even with the flag off and flips it back on. `false` keeps bindings.
+    // The CellBindingSource branch returned through sheet.cellSource; TypeScript cannot correlate that property with data.
     sheet.source = data as Record<string, unknown>[] | null;
     // TASK 140 (probe `.probe/t140/dsobj3.mjs` B4→B5, D2→D3): a bind that installs an array
     // source — or `null` — leaves the "already bound" state, so binding the previously rejected

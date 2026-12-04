@@ -4,6 +4,7 @@ import { Range, clone, Style } from '../primitives.ts';
 import { CopyToOptions } from './enums.ts';
 
 export function transferAxisStylesAndSpans(sheet: Worksheet, data: AreaData, from: Range, target: Range, tr: number, tc: number, option: number, move: boolean, materialize: boolean, wholeColumns: boolean, wholeRows: boolean, spans: Range[]): void {
+    // The const assertions retain heterogeneous axis tuples and index/style pairs during sparse transfer.
     if (option & CopyToOptions.style)
       for (const [styles, whole, start, end, destination] of [
         [data.colStyles, wholeColumns, from.col, from.col + from.colCount, tc],

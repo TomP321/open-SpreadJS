@@ -3,8 +3,11 @@ import { Events } from '../events.ts';
 
 export function visible(sheet: Worksheet, value?: number | boolean): number | Worksheet {
     if (value === undefined) return Number(sheet.settings.visible);
-    const old = sheet.settings.visible,
-      next = value === true ? 1 : value === false ? 0 : value;
+    const old = sheet.settings.visible;
+    let next: number;
+    if (value === true) next = 1;
+    else if (value === false) next = 0;
+    else next = value;
     const info = {
       sheetName: sheet.sheetName,
       sheetIndex: sheet.parent?.getSheetIndex(sheet.sheetName) ?? -1,
@@ -21,6 +24,7 @@ export function visible(sheet: Worksheet, value?: number | boolean): number | Wo
       // ACTIVE sheet moves the activation — the first VISIBLE sheet after the hidden index,
       // else the last visible one before it; when no sheet stays visible the trial leaves the
       // workbook with `getActiveSheetIndex() === -1` and `getActiveSheet()` without a result.
+      // The narrow WorkbookHost does not declare the activation hooks and private active index used by this path.
       const wb = sheet.parent as unknown as {
         getActiveSheetIndex?: () => number;
         getSheet?: (i: number) => Worksheet | undefined;

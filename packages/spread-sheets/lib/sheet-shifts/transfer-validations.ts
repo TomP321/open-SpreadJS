@@ -10,10 +10,10 @@ import { _setValidatorRecord } from '../sheet-styles.ts';
  * the record's own ranges is skipped.
  */
 export function transferValidations(source: Worksheet, target: Worksheet, from: Range, deltaR: number, deltaC: number, move: boolean): void {
-  type Hit = { validator: unknown; portions: Range[]; shifted: Range[] };
-  const hits: Hit[] = [];
+  interface ValidatorHit { validator: Worksheet['validationRecords'][number]['validator']; portions: Range[]; shifted: Range[] }
+  const hits: ValidatorHit[] = [];
   for (const record of source.validationRecords) {
-    let hit: Hit | undefined;
+    let hit: ValidatorHit | undefined;
     for (const range of record.ranges) {
       const r1 = Math.max(range.row, from.row), c1 = Math.max(range.col, from.col);
       const r2 = Math.min(range.row + range.rowCount, from.row + from.rowCount), c2 = Math.min(range.col + range.colCount, from.col + from.colCount);
@@ -29,5 +29,5 @@ export function transferValidations(source: Worksheet, target: Worksheet, from: 
   }
   if (!hits.length) return;
   if (move) for (const hit of hits) for (const portion of hit.portions) _setValidatorRecord(source, portion, null);
-  for (const hit of hits) for (const shifted of hit.shifted) _setValidatorRecord(target, shifted, hit.validator as never);
+  for (const hit of hits) for (const shifted of hit.shifted) _setValidatorRecord(target, shifted, hit.validator);
 }
