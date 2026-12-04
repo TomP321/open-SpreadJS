@@ -1249,6 +1249,7 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
   (STD-12 e integrazione).
 - CFG-05: l'ESM pubblicato NON è pre-minificato (la minificazione la fa il bundler del consumer): il primo tentativo, con ESM
   minificato, rompeva i consumer Vite (`ReferenceError` a runtime) ed è stato fermato dal gate drop-in.
+- STD-08, wrapper script-tag: entry dedicati con la sola superficie globale di riferimento (`Column`, `SpreadSheets`, `Worksheet` per React; `Designer` per Designer React, anche debug); context, provider e hook restano export npm ESM/CJS. Il gate drop-in resta invariato.
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.

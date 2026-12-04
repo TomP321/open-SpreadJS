@@ -8,7 +8,7 @@ export default libraryConfig({
   name: 'index',
   esmFile: 'index.js',
   external: [reactPeerExternal, '@mescius/spread-sheets'],
-  browserEntry: 'lib/main.tsx',
+  browserEntry: 'lib/browser.tsx',
   browserFile: 'gc.spread.sheets.react.min.js',
   browserName: '__openSheetsReactUMD',
   browserAliases: {

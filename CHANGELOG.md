@@ -27,6 +27,8 @@ All notable changes to the OpenSheets packages. The format follows
 
 ### Fixed
 
+- Preserve the script-tag wrapper namespaces after STD-08: `GC.Spread.Sheets.React` exposes only `Column`, `SpreadSheets`, `Worksheet` (previously also `SpreadSheetsContext`, `SpreadSheetsProvider`, `useSpreadSheets`); `GC.Spread.Sheets.Designer.React` exposes only `Designer` (previously also `DesignerContext`, `DesignerProvider`, `useDesigner`). Use the npm ESM/CJS entry points for context, provider and hook exports; existing script-tag component usage is unchanged.
+
 - Update the IO ZIP/XLSX dependency `fflate` from 0.8.2 to 0.8.3 to address a security advisory. Public API and consumer usage are unchanged.
 
 ## 0.1.1 — 2026-12-02

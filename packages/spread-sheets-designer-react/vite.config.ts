@@ -8,7 +8,7 @@ export default libraryConfig({
   name: 'gc.spread.sheets.designer.react',
   esmFile: 'gc.spread.sheets.designer.react.esm.js',
   external: [reactPeerExternal, '@mescius/spread-sheets', '@mescius/spread-sheets-designer'],
-  browserEntry: 'lib/main.tsx',
+  browserEntry: 'lib/browser.tsx',
   browserFile: 'gc.spread.sheets.designer.react.min.js',
   browserName: '__openSheetsDesignerReactUMD',
   browserAliases: {
