@@ -508,3 +508,18 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   dei token di bordo e dimensione in Barcode, Move Chart, Slicer e Page Margins,
   preservando valori, focus, identità dei campi e assenza di aggiornamenti del draft.
   Geometria effettiva browser non misurata.
+
+### STD-05 — tranche 13 (Go To, Go To Special e Series)
+
+- `test/task148-dialog-frame.test.ts`, «Go To Special level groups keep their named choices and existing layout margins»:
+  prima asseriva esclusivamente per la geometria i margini CSS 4.2px/0
+  dei livelli e 6px/3.9px dei filtri. Dopo «Go To Special level groups
+  keep their named choices in a wrapping named group»: verifica il gruppo
+  Select con legend e la presenza dei sei radiogroup. Restano intatte
+  tutte le asserzioni su Direct only / All levels, valori checked, disabled
+  e Tab stop; B5.2 per i margini legacy dei controlli già migrati.
+- Nuovo `test/goto-series-layout-theme.test.ts`: tre prove di cambio
+  ConfigProvider verificano altezza delle opzioni, bordo e rientri dei
+  gruppi, larghezza flessibile degli editor, selezioni e stati disabled,
+  identità, focus e valori dei campi, assenza di modifiche del draft.
+  Geometria effettiva browser non misurata.

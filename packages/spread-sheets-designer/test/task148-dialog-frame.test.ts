@@ -591,9 +591,7 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(d.dialog!.name).toBe('columnWidthDialogTemplate');
   });
 
-  it('Go To Special level groups keep their named choices and existing layout margins', () => {
-    expect(ruleFor('.gc-goto-levels')).toContain('margin-top: 4.2px');
-    expect(ruleFor('.gc-goto-levels')).toContain('margin-bottom: 0');
+  it('Go To Special level groups keep their named choices in a wrapping named group', () => {
     const root = createRoot(host);
     roots.push(root);
     act(() => root.render(React.createElement(GoToSpecialBody, {
@@ -604,7 +602,8 @@ describe('TASK 148 round 5: dialog stacking, Go To Special y-pitch, hidden filte
     expect(levels.map((radio) => radio.getAttribute('aria-label'))).toEqual(['Direct only', 'All levels']);
     expect(levels.map((radio) => radio.checked)).toEqual([true, false]);
     expect(levels.every((radio) => !radio.disabled && radio.tabIndex === 0)).toBe(true);
-    expect(one).toMatch(/\.gc-goto-filters \{ margin-top: 6px; margin-bottom: 3\.9px; \}/);
+    expect(host.querySelector('fieldset legend')?.textContent).toBe('Select');
+    expect(host.querySelectorAll('.gc-goto-columns [role="radiogroup"]')).toHaveLength(6);
   });
 
   it('the Name Manager filter exposes a named combo and seven visible options', () => {

@@ -19,7 +19,7 @@
  * `Worksheet.fillAuto`.
  */
 import { DialogOptionList } from './DialogOptionList.tsx';
-import { Input } from 'antd';
+import { Flex, Input, Typography } from 'antd';
 import React, { useState, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { internals, recordView, type Worksheet } from '../core-internals.ts';
@@ -30,6 +30,7 @@ import { T } from './t.ts';
 import { SeriesValueFields } from './SeriesValueFields.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { SeriesTrendCheckbox } from './SeriesTrendCheckbox.tsx';
+import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 
 /* ------------------------------------------------------- shared helpers -- */
 
@@ -515,14 +516,14 @@ export const GoToBody: FC<GoToBodyProps> = ({ data, update }) => {
   const names = (data.names as string[]) ?? [];
   const [selected, setSelected] = useState(-1);
   return (
-    <div className="gc-goto-dialog">
-      <div className="gc-dialog-label">{T('goTo2', 'Go to:')}</div>
+    <Flex vertical gap="small" className="gc-goto-dialog" style={{ minWidth: 0 }}>
+      <Typography.Text>{T('goTo2', 'Go to:')}</Typography.Text>
       <DialogOptionList visibleRows={6} label={T('goTo2', 'Go to:')}
         options={names.map((name, index) => ({ key: index, label: name, selected: index === selected }))}
         onSelect={(index) => { setSelected(index); update('reference', names[index]); }} />
-      <div className="gc-dialog-label">{T('reference', 'Reference:')}</div>
+      <Typography.Text>{T('reference', 'Reference:')}</Typography.Text>
       <Input size="small" className="gc-dialog-input gc-template-input gc-goto-reference" aria-label={T('reference', 'Reference:')} value={String(data.reference ?? '')} onChange={(event) => update('reference', event.target.value)} autoFocus />
-    </div>
+    </Flex>
   );
 };
 
@@ -621,32 +622,29 @@ export const SeriesBody: FC<SeriesBodyProps> = ({ data, update }) => {
   const trend = data.trend === true;
   const isDate = type === 'date';
   return (
-    <div className="gc-series-dialog">
-      <div className="gc-series-groups">
-        <div className="gc-dialog-groupbox gc-series-in">
-          <legend>{T('seriesIn', 'Series in')}</legend>
+    <Flex vertical gap="middle" className="gc-series-dialog" style={{ minWidth: 0 }}>
+      <Flex wrap gap="small" className="gc-series-groups">
+        <TemplateGroupBox className="gc-series-in" label={T('seriesIn', 'Series in')}>
           <TemplateRadio label={T('rows', 'Rows')} checked={String(data.seriesIn) === 'rows'} onSelect={() => update('seriesIn', 'rows')} />
           <TemplateRadio label={T('columns', 'Columns')} checked={String(data.seriesIn) !== 'rows'} onSelect={() => update('seriesIn', 'columns')} />
-        </div>
-        <div className="gc-dialog-groupbox gc-series-type">
-          <legend>{T('type', 'Type')}</legend>
+        </TemplateGroupBox>
+        <TemplateGroupBox className="gc-series-type" label={T('type', 'Type')}>
           <TemplateRadio label={T('linear', 'Linear')} checked={type === 'linear'} onSelect={() => update('type', 'linear')} />
           <TemplateRadio label={T('growth', 'Growth')} checked={type === 'growth'} onSelect={() => update('type', 'growth')} />
           <TemplateRadio label={T('date2', 'Date')} checked={type === 'date'} onSelect={() => update('type', 'date')} />
           <TemplateRadio label={T('autoFill', 'AutoFill')} checked={type === 'autoFill'} onSelect={() => update('type', 'autoFill')} />
-        </div>
-        <div className="gc-dialog-groupbox gc-series-unit">
-          <legend>{T('dateUnit', 'Date unit')}</legend>
+        </TemplateGroupBox>
+        <TemplateGroupBox className="gc-series-unit" label={T('dateUnit', 'Date unit')}>
           {(['day', 'weekday', 'month', 'year'] as const).map((unit) => (
             <TemplateRadio key={unit} label={T(unit, unit[0]!.toUpperCase() + unit.slice(1))} disabled={!isDate}
               checked={String(data.unit ?? 'day') === unit} onSelect={() => update('unit', unit)} />
           ))}
-        </div>
-      </div>
+        </TemplateGroupBox>
+      </Flex>
       <SeriesTrendCheckbox checked={trend} onChange={(value) => update('trend', value)} />
       <SeriesValueFields disabled={trend} step={String(data.step ?? '')} stop={String(data.stop ?? '')}
         onStepChange={(value) => update('step', value)} onStopChange={(value) => update('stop', value)} />
-    </div>
+    </Flex>
   );
 };
 

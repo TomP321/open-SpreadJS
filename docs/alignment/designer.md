@@ -59,6 +59,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 10: Chart Type (Insert/Change, Combo) e Cell States (manager/create), layout e token consumer.
   - [x] tranche 11: famiglia Conditional Formatting (New Formatting Rule, Rules Manager e quick rules), flusso e token consumer.
   - [x] tranche 12: famiglia InsertDialogs (Barcode, Move Chart, Insert Slicer e Page Setup), layout flessibile e token consumer.
+  - [x] tranche 13: famiglia Go To, Go To Special e Series, layout a flusso e token consumer.
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
@@ -625,6 +626,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati 4 file / 49 test, exit 0. Una sola asserzione puramente geometrica sostituita secondo B5.2; aggiunte tre nuove prove DOM di tema, identità e focus dei campi e stabilità dei dati. Test comportamentali preesistenti invariati; changelog, ledger ed eccezioni aggiornati.
 - Gate sequenziali sul workspace `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti direttive use client); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (152 file / 1217 test → 153 / 1220, 131.21s; warning jsdom canvas noto); `npm run lint` 0; `git diff --check` 0. Nessun server, gate visuale, versione, tooling o lock modificati. Geometria effettiva browser non misurata.
 - STD-05 resta [~]: prossime famiglie Go To, Name Manager, Function, Table/Pivot Style, residui e app/sheet-area; cablaggio provider assegnato a designer (risposta 12); STD-07 non iniziato. Maggiori sorgenti rimasti (wc -l): styles.css 4139, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1406, config.ts 1274, pivot-designer.ts 1266 (designer2); InsertDialogs 439.
+
+### STD-05 — tranche 13, 2026-12-04 [x]
+
+- Base `476ab61`, working tree pulito; baseline Designer 153 file / 1220 test. Migrare Go To, Go To Special e Series: etichette, gruppi, rientri, colonne adattabili ed editor valore a token; rimuovere geometrie fisse della famiglia. Conservare ordine dei gruppi radio, Tab/frecce, stati disabled, selezione, binding e azioni. Nessuna modifica alla logica dei comandi/date, file designer2/3, wrapper, API o tooling. Solo asserzioni puramente geometriche dei controlli migrati aggiornabili ai sensi di B5.2, nel ledger. Gate sequenziali Designer e lint root.
+
+- Go To ha etichette Typography e lista a misura dei token; Go To Special usa fieldset tematico condiviso, colonne Flex con wrap e rientri a token, mantenendo i sei radiogroup e gli stati disabled. Series usa gruppi e editor Flex adattabili con etichette e bordi del provider. Rimossi solo i rettangoli fissi e i margini legacy di questa famiglia; tre copie CSS pubblicabili OpenSheets rigenerate dal finalize, cmp 0. Logica dei comandi di selezione, riferimenti e riempimento invariata; nessuna nuova eccezione.
+- Mirati 7 file / 54 test (0); aggiunte tre prove DOM di cambio tema. Sostituiti esclusivamente i tre pin geometrici dei rientri dei controlli già migrati, secondo B5.2; tutte le asserzioni comportamentali preesistenti intatte. Ledger e changelog aggiornati.
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccante direttive use client); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (153 file / 1220 test → 154 / 1223, 143.67s; warning jsdom canvas noto); `npm run lint` 0; `git diff --check` 0. Nessun server, gate visuale, core, versione, lock, configurazione o file designer2/3/wrappers modificato. Geometria effettiva browser non misurata.
+- STD-05 resta [~]: prossime famiglie Name Manager, Function, Table/Pivot Style, residui e app/sheet-area; cablaggio provider assegnato a designer (risposta 12), coordinamento wrapper ancora aperto. Maggiori sorgenti rimasti (wc -l): styles.css 4118, resources.ts Designer 3638 (dati), ribbon/menus.tsx 3469 (designer3), resources.ts IT 3397 (dati), icons.tsx 3133, commands/index.ts 2169 (designer2), designer.ts 1793, ribbon/controls.tsx 1557 (designer3), names-generated.ts 1464 (dati), dialogs/FormatDialog.tsx 1406, config.ts 1274, pivot-designer.ts 1266 (designer2); GoToDialogs 731. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

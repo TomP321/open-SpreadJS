@@ -461,3 +461,11 @@
   Analogamente `barcodeDialogTemplate`, `moveChartDialogTemplate`
   e `insertSlicerDialogTemplate` mantengono API, nomi, binding,
   callback e tastiera. Nessuna migrazione API; colori del barcode come dati.
+
+- **STD-05, tranche 13 — Changed:** Go To, Go To Special e Series
+  adottano layout adattabile, colori e misure del ConfigProvider effettivo.
+  Prima: `designer.showDialog('gotoSpecialDialogTemplate', data, callback)`
+  usava una superficie di dimensioni fisse, colonne e rientri in pixel.
+  Dopo: la stessa chiamata presenta gruppi a flusso con spazi da token.
+  Anche `gotoDialogTemplate` e `fillSeriesDialogTemplate` conservano
+  API, azioni, nomi, binding e tastiera; nessuna migrazione necessaria.
