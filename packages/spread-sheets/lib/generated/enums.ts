@@ -1049,6 +1049,7 @@ export enum TrendlineType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.clearPendingChanges: discard dirty-cell, inserted-row or deleted-row tracking independently (or combine with bitwise OR). This acknowledges changes; it does not revert cell values. A call without arguments clears all three lists. */
 export enum ClearPendingChangeType {
 "dirty" = 1,
 "insert" = 2,
@@ -1058,6 +1059,7 @@ export enum ClearPendingChangeType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Action codes in ClipboardChanging and ClipboardPasting events: copy or cut, with reset announcing a discarded internal clipboard. ClipboardChanged itself reports the copied data rather than an action. */
 export enum ClipboardActionType {
 "copy" = 1,
 "cut" = 2,
@@ -1067,6 +1069,7 @@ export enum ClipboardActionType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects which parts of clipboard data to paste. @remarks Partial: the core clipboard handler announces all, transfers the entire internal cell payload and does not dispatch specialized paste modes from pasteOption (some context-menu commands have a separate subset-transfer path). */
 export enum ClipboardPasteOptions {
 "all" = 0,
 "values" = 1,
@@ -1690,6 +1693,7 @@ export enum Top10ConditionType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for row and column headers in clipboard output and CellRange.toHtml. Interactive copy honors the flags for whole-row or whole-column selections; toHtml supports headers on whole-axis ranges and defaults to noHeaders. */
 export enum CopyPasteHeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -1700,6 +1704,7 @@ export enum CopyPasteHeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.copyTo and moveTo; combine the desired cell payloads with bitwise OR. The value flag copies calculated values, formula transfers references, style includes validation, and conditionalFormat is independent. @remarks Partial: outline, sparkline and scenario bits are not transferred by these methods. */
 export enum CopyToOptions {
 "value" = 1,
 "formula" = 2,
@@ -2519,6 +2524,7 @@ export enum ImeMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Direction code for shifting cells during an insertion (right or down). @remarks Not implemented: the core clipboard paste handler does not execute a shiftCells insertion. */
 export enum InsertShiftCell {
 "right" = 0,
 "down" = 1,
@@ -2527,6 +2533,7 @@ export enum InsertShiftCell {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Classifies the intended reason for an InvalidOperation notification. @remarks Partial: the core emits an error message when an axis shift would split an array formula; it does not dispatch the full set of reason codes. */
 export enum InvalidOperationType {
 "setFormula" = 0,
 "copyPaste" = 1,
@@ -2689,6 +2696,7 @@ export enum OutlineState {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes for arithmetic and transform operations applied while pasting. @remarks Not implemented: the core clipboard handler transfers or parses cells without applying these operations. */
 export enum PasteOperationOptions {
 "none" = 0,
 "add" = 1,
@@ -2901,6 +2909,7 @@ export enum PrintVisibilityType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Reason code in RangeChanged notifications, including clearing, sorting, clipboard paste and formula evaluation. @remarks Partial: not all mutation paths emit a RangeChanged notification for their corresponding named action. */
 export enum RangeChangedAction {
 "dragDrop" = 0,
 "dragFill" = 1,
@@ -2914,6 +2923,7 @@ export enum RangeChangedAction {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls parsing and display of cell references via Workbook.options.referenceStyle: A1 uses letters and row numbers; R1C1 uses row and column numbers. The option invalidates the calculation engine reference-style cache. */
 export enum ReferenceStyle {
 "a1" = 0,
 "r1c1" = 1,
@@ -3694,6 +3704,7 @@ export enum SparklineType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask selecting data to remove through Worksheet.clear or CellRange.clear. The data bit removes values and formulas, style includes validation, comment includes threads, and axis resets whole-axis layout metadata. @remarks Partial: sparkline and threadedComment bits alone do not clear those objects. */
 export enum StorageType {
 "data" = 1,
 "style" = 2,
@@ -3819,6 +3830,7 @@ export enum ContentType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes describing how an intended paste transform is grouped (cell, row, column or range). @remarks Not implemented: the core clipboard path does not execute transform operations. */
 export enum TransformScope {
 "byCell" = 0,
 "byRow" = 1,
@@ -3829,6 +3841,7 @@ export enum TransformScope {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.getUsedRange, which returns a bounding range or null; formulas count as data and whole-axis metadata can yield a -1 extent. @remarks Partial: the core scans stored cell data, formula, style, tag, validation, spans, row/column styles, outlines and classic comments, not the other object categories. */
 export enum UsedRangeType {
 "all" = 4294967295,
 "axis" = 1,
@@ -3857,6 +3870,7 @@ export enum UsedRangeType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the representation returned by Worksheet.getValue. normal returns a stored or computed value; richText returns null because a separate rich-text value representation is not implemented. */
 export enum ValueType {
 "normal" = 0,
 "richText" = 1,

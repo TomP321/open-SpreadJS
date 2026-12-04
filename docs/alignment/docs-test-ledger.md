@@ -156,3 +156,10 @@ Nessun test preesistente modificato, rimosso o indebolito.
 Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/style-enum-contract-docs.test.ts` (1 test): innesto di 14 JSDoc qualificati, distinzione dei due enum target hyperlink, limite NumbersFitMode e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/style-enum-options.test.ts` (4 test): round-trip di allineamenti, direzione e flag decorazione combinati; pittura del pattern tramite enum pubblico; target hyperlink delle due namespace e mapping al nome di finestra; codici pubblici per opzioni non implementate (ListType, NumbersFitMode, VertAlign, VisualState).
+
+## STD-11 / tranche 28
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/cell-mutation-contract-docs.test.ts` (1 test): innesto dei 14 JSDoc qualificati, testo dei limiti e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/cell-mutation-options.test.ts` (3 test): cancellazione selettiva del tracking senza ripristino dei valori, intestazioni HTML whole-axis per le quattro opzioni, codici pubblici di inserimento/trasformazione/paste operation e InvalidOperationType senza dichiarare funzionalità assenti.
+- Nuovo `packages/spread-sheets/test/clipboard-public-options.test.ts` (1 test): azioni copy/cut/reset e paste all negli eventi della clipboard, spostamento della cella e svuotamento della sorgente.
