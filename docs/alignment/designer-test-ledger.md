@@ -650,3 +650,18 @@ Nuovo `test/designer-shell-lifecycle.test.ts`, due regressioni sul Designer real
 
 Nessuna asserzione o fixture preesistente modificata. Restano invariati anche
 i test del picker degli argomenti, della tastiera e del tema della shell.
+
+## STD-06 — tranche 3 (lifecycle DialogHost)
+
+Nuovo `test/dialog-host-lifecycle.test.ts`, tre regressioni in StrictMode:
+- «adopts externally replaced drafts without clobbering the controller data or moving focus on re-render»:
+  l'oggetto sostituito dal controller rimane quello corrente, l'editor mantiene nodo
+  e focus, la modifica è pubblicata sincronicamente con il percorso toccato.
+- «uses the same active tab for a refreshed modeless draft, its body, and footer»:
+  sostituendo la bozza della finestra modeless la tab attiva, il contenuto e il
+  pulsante primario restano coerenti; il click cambia il binding e il footer.
+- «keeps a single keyboard listener across StrictMode commits and removes it on detach»:
+  un solo callback Escape dopo più commit e nessuna chiamata dopo lo smontaggio.
+
+Nessuna asserzione o fixture preesistente modificata. Restano invariati i test
+di keyboard, focus, commit degli spinner, frame e template.

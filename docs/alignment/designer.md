@@ -69,9 +69,10 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 20: palette dei pittogrammi UI dal ConfigProvider (risposta 13b); anteprime e campioni del workbook invariati.
   - [x] tranche 21: ponte del tema consumer alla root imperativa del Designer, senza modificare i wrapper.
   - [x] fix gate: typecheck dei pacchetti risorse EN/IT (risposta 14).
-- [~] STD-06 — lifecycle
+- [x] STD-06 — lifecycle (parte assegnata; helper ribbon e altre UI/wrapper alle rispettive tracce)
   - [x] tranche 1: tutte le anteprime canvas dei dialoghi (grafici, stili tabella/pivot, Format Cells e Text to Columns).
   - [x] tranche 2: lifecycle della shell, host del foglio e range picker Function Arguments tramite ref callback.
+  - [x] tranche 3: DialogHost e TabControl, fonte dati unica e lifecycle tastiera/focus.
 - [ ] STD-08 — context, hook, FC
 - [ ] STD-10 — date UI
 - [ ] STD-07 — inventario e divisioni
@@ -752,6 +753,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Mirati: 4 file / 8 test (0), incluse due nuove regressioni sul Designer reale (F9/Shift+F9 dopo render e destroy; F10 keydown/keypress in capture e cleanup). Nessuna asserzione preesistente modificata; ledger aggiornato, nessuna voce changelog necessaria.
 - Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (162 file / 1272 test → 163 / 1274, 144.87s; noto warning jsdom canvas); `npm run lint` 0; `git diff --check` 0. Tre CSS pubblicabili rigenerati e coincidenti con lib/styles.css (cmp 0), esclusi dal commit secondo risposta 13c. Nessun core, wrapper, file designer2/3, tooling, lock, versione o server toccato.
 - STD-06 resta [~]: rimangono sette effetti in DialogHost/TabControl (rg sui file propri), prossima tranche. L'effetto di useRibbonWidth in app-helpers.ts riguarda il ribbon (richiesta di coordinamento sotto). Maggiori sorgenti propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1402, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 730; FunctionDialogs 116, sheet-area 112, app 81, DesignerShellSurface 26. STD-07 non iniziato.
+
+### STD-06 — tranche 3, 2026-12-04 [x]
+
+- Base `91e53a2`, baseline Designer 163 file / 1274 test. Working tree iniziale: solo i tre CSS pubblicabili generati, esclusi (risposta 13c). Eliminare i sette effetti residui di DialogHost/TabControl: usare dialog.data come fonte dei dati, aggiornamento sincrono negli handler (anche blur prima della conferma), tab derivata dai dati, ref callback per montaggio/cleanup tastiera, focus iniziale e preparazione degli stop. Conservare aggiornamenti esterni, stack, callback e selezione tab. Nessun cambio di API pubblica, markup funzionale, tema, o file delle altre tracce. Test di regressione mirati e gate sequenziali Designer/lint.
+
+- Eliminati tutti e sette gli effetti residui: `useDialogData` legge la bozza imperativa corrente, pubblica i campi modificati e i percorsi toccati in modo sincrono (anche più modifiche nello stesso evento), inizializza titolo e tab senza sovrascrivere una bozza sostituita dal controller. Il TabControl legge la selezione dalla stessa bozza del footer e la modifica nell'handler; il Format Cells conserva il proprio modello. `useDialogKeyboard` lega il listener e il focus alla ref stabile delle tre frame, rimuove il listener al detach; la ref del contenuto prepara i Tab stop dopo ciascun commit. Conservati contratti pubblici, scorciatoie, callback e foglio. Nessuna voce changelog necessaria.
+- Mirati: 6 file / 86 test, exit 0; 3 nuove regressioni StrictMode (bozza sostituita, tab/body/footer, singolo listener e cleanup), exit 0. Nessuna asserzione o fixture esistente modificata; ledger aggiornato.
+- Gate sequenziali su `@opensheets/spread-sheets-designer`: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti use client antd); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (163 file / 1274 test → 164 / 1277, 148.99s; noto warning jsdom canvas); `npm run lint` 0; `git diff --check` 0. I tre CSS pubblicabili generati esclusi/ripristinati (risposta 13c). Nessun core, wrapper, file designer2/3, tooling, gate, lock, versione o server toccato.
+- STD-06 della traccia [x]: `rg -n '\buse(Layout)?Effect\b' lib/{dialogs,app.tsx,sheet-area.tsx,icons.tsx,designer.ts,store.ts,config.ts,types.ts,theme-default.ts}` non restituisce occorrenze. Resta aperta al supervisore la coordinazione di `app-helpers.ts:useRibbonWidth` e dei file assegnati ad altre tracce. Prossima sessione: STD-08 interno al Designer. Maggiori sorgenti propri rimasti (wc -l): styles.css 3990 (condiviso), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1402, config.ts 1274, dialogs/extra-templates.ts 908, dialogs/GoToDialogs.tsx 731, dialogs/DialogHost.tsx 612 (prima 730); useDialogData 76, useDialogKeyboard 60. STD-07 non iniziato.
 
 ## Richieste al supervisore
 

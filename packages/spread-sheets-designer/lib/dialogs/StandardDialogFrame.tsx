@@ -10,6 +10,7 @@ interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children
   activeTab?: string;
   closeLabel: string;
   dialogRef: RefObject<HTMLDivElement | null>;
+  onDialogRoot?: (root: HTMLDivElement | null) => void;
   onKeyDown: KeyboardEventHandler;
   onPointerDown: PointerEventHandler<HTMLDivElement>;
   onPointerMove: PointerEventHandler<HTMLDivElement>;
@@ -18,7 +19,7 @@ interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children
 
 /** Standard modal shell; only the as-yet-unmigrated template body retains legacy styling. */
 export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
-  title, name, activeTab, closeLabel, dialogRef, onKeyDown, onCancel,
+  title, name, activeTab, closeLabel, dialogRef, onDialogRoot, onKeyDown, onCancel,
   onPointerDown, onPointerMove, onPointerUp, footer, children,
 }) => {
   const titleId = useId();
@@ -28,7 +29,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
-    if (!dialog) return;
+    if (!dialog) { onDialogRoot?.(null); return; }
     dialog.dataset.template = name;
     // Keep references local to this instance, including when the UI library
     // supplies the same generated title id for multiple mounted dialogs in tests.
@@ -38,7 +39,8 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       label.id = titleId;
       dialog.setAttribute('aria-labelledby', titleId);
     }
-  }, [dialogRef, name, titleId]);
+    onDialogRoot?.(dialog);
+  }, [dialogRef, name, titleId, onDialogRoot]);
   const focusBody = () => {
     const root = dialogRef.current;
     if (root && (!root.contains(document.activeElement) || document.activeElement === root)) {

@@ -1,5 +1,5 @@
 import { Button, Divider, Flex, Input, Radio, theme } from 'antd';
-import React, { useEffect, useRef, useState, type FC } from 'react';
+import React, { useRef, useState, type FC } from 'react';
 import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
 import { resolveText, getResources, uiKey } from '../resolve.ts';
@@ -42,7 +42,9 @@ import { ValidationRangeField } from './ValidationRangeField.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 import { StandardDialogFrame } from './StandardDialogFrame.tsx';
 import { ModelessDialogFrame } from './ModelessDialogFrame.tsx';
-import { focusDialogBody, prepareDialogTabStops } from './focus-dialog-body.ts';
+import { prepareDialogTabStops } from './focus-dialog-body.ts';
+import { useDialogKeyboard } from './useDialogKeyboard.ts';
+import { useDialogData, type TabItem } from './useDialogData.ts';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -58,17 +60,6 @@ function getPath(object: Record<string, unknown>, path?: string): unknown {
   }
   return current;
 }
-function setPath(object: Record<string, unknown>, path: string | undefined, value: unknown): void {
-  if (!path) return;
-  const parts = path.split('.');
-  let current: Record<string, unknown> = object;
-  for (const part of parts.slice(0, -1)) {
-    const next = current[part];
-    if (next == null || typeof next !== 'object') current[part] = {};
-    current = current[part] as Record<string, unknown>;
-  }
-  current[parts[parts.length - 1]!] = value;
-}
 
 function interpolate(value: unknown, data: Record<string, unknown>, resources: unknown): string {
   if (value == null) return '';
@@ -80,10 +71,6 @@ function interpolate(value: unknown, data: Record<string, unknown>, resources: u
   return out;
 }
 
-/** TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
- * Function do not close on Escape even with focus inside — Cancel/Close are the only way out. */
-const DIALOGS_IGNORING_ESCAPE = ['gotoDialogTemplate', 'gotoSpecialDialogTemplate', 'insertFunctionDialogTemplate'];
-
 interface DialogHostProps {
   designer: Designer;
   entry?: DialogState;
@@ -92,79 +79,8 @@ interface DialogHostProps {
 export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const dialog = entry ?? designer.dialog!;
   const template = dialog.template;
-  // TASK 148 (trial accessibility names: "New Name - Refer to:", "Create Table"): the trial's
-  // placeholders can reference the DIALOG TITLE via {dialogTitle}; seed it into the dialog data
-  // (same resolution as the header) so interpolate() finds it.
-  const withTitle = (incoming: DialogData): DialogData => ({ ...incoming, dialogTitle: incoming.dialogTitle ?? String(resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name) });
-  const [data, setData] = useState<DialogData>(() => withTitle(dialog.data));
-  const [, setNonce] = useState(0);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  // Adopt data replaced from OUTSIDE the host (the Rules Manager's scope dropdown and `Apply`
-  // re-read the live rules via designer.refreshConditionalRuleManager, which assigns a fresh
-  // dialog.data object): without this sync the dialog body would keep showing the old snapshot.
-  // `hostData` tracks the object WE published, so the write-back below never bounces back.
-  const hostData = useRef<DialogData | null>(dialog.data);
-  useEffect(() => { if (dialog.data !== hostData.current) setData(dialog.data); }, [dialog.data]);
-  useEffect(() => { dialog.data = data; hostData.current = data; }, [data, dialog]);
-  useEffect(() => {
-    // Ignore Enter/Escape keydowns that began before this dialog existed: the command
-    // palette (and other ribbon triggers) open dialogs synchronously from a keydown, so
-    // the same physical key press must not immediately submit the freshly opened dialog.
-    const openedAt = performance.now();
-    const key = (event: KeyboardEvent): void => {
-      if (event.type === 'keydown' && event.timeStamp < openedAt - 1) return;
-      // TASK 148 (real-keyboard measurement on the trial): the trial's Enter/Escape handling is
-      // scoped to the dialog — after a Tab walk moves focus OUT of the dialog (the trial does not
-      // trap focus), Escape no longer closes it. Handle the keys only while the event target is
-      // inside the dialog (or the event has no target at all, e.g. synthetic dispatches).
-      const root = dialogRef.current;
-      const target = event.target;
-      if (root && target instanceof Node && target !== document && !root.contains(target)) return;
-      // TASK 152 (kbd battery escClosed, both themes): the trial's Go To, Go To Special and Insert
-      // Function never close on Escape — not even with focus INSIDE (battery escClosed false on all
-      // three while Find/Format Cells/… close); they close via Cancel/Close only.
-      if (event.key === 'Escape' && !DIALOGS_IGNORING_ESCAPE.includes(dialog.name)) designer.closeDialog(dialog.name, false);
-      // TASK 121: Enter activates the dialog's DEFAULT button — OK on most dialogs, but
-      // "Find Next" on Find (which stays open), so Enter must CLICK the primary footer
-      // button instead of always submitting with OK. Enter on a focused button belongs to
-      // that control (native click), as does Enter on a list option or in a textarea.
-      // (Measured on the trial's Format Cells and Find and Replace dialogs.)
-      if (event.key === 'Enter' && !event.defaultPrevented) {
-        const enterTarget = event.target;
-        if (enterTarget instanceof HTMLElement
-          && (enterTarget.tagName === 'BUTTON' || enterTarget.tagName === 'TEXTAREA')) {
-          // Migrated standalone range buttons keep the former div's default-Enter behaviour.
-          if (!enterTarget.hasAttribute('data-dialog-default-enter')) return;
-          event.preventDefault();
-        }
-        // TASK 152 (kbd battery, enterClosed): the trial's Go To, Go To Special and Remove Duplicates
-        // have NO working default button — Enter with the caret on their editors/radios/toolbar cells
-        // does nothing (measured false on all three), while every other dialog submits its primary.
-        if (dialog.name === 'gotoDialogTemplate' || dialog.name === 'gotoSpecialDialogTemplate' || dialog.name === 'removeDuplicatesTemplate') return;
-        const dialogRoot = dialogRef.current;
-        const primary = dialogRoot?.querySelector<HTMLElement>(':is([data-dialog-footer], .gc-dialog-footer) :is([data-dialog-primary], .gc-dialog-button-primary):not([disabled])');
-        if (primary) primary.click();
-        else designer.closeDialog(dialog.name, true);
-      }
-    };
-    document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); };
-  }, [designer, dialog.name]);
-  // TASK 121: every list option and radio cell of a dialog body is a keyboard stop (the trial's
-  // Format Cells category list does exactly this); widgets that already manage their own keyboard
-  // model (CustomSelect, the Name Manager filter) carry a tabIndex and are skipped. Runs before
-  // the initial-focus effect below so a freshly opened dialog can land on an option.
-  useEffect(() => {
-    prepareDialogTabStops(dialogRef.current);
-  });
-  // TASK 121: initial focus, as the trial does it: opening a dialog moves focus into its body
-  // (Format Cells → the selected category item, Find → the "Find what" input).
-  // TASK 148 (real focus measurement on the trial): closing does NOT restore focus — after close
-  // document.activeElement is BODY on the trial, so the old "restore the previous element" cleanup
-  // was our own invention and is removed.
-  useEffect(() => {
-    focusDialogBody(dialogRef.current, dialog.name);
-  }, [dialog.name]);
+  const { data, update, rerender, publishData } = useDialogData(designer, dialog);
+  const { dialogRef, bindDialog } = useDialogKeyboard(designer, dialog.name);
   // TASK 121: dialog-wide arrow/Space keyboard model for those option/radio rows: arrows move
   // the caret (and the selection, as in the trial's single-selection lists), Space activates.
   // Enter deliberately bubbles: DialogHost's document handler submits the dialog's default
@@ -195,26 +111,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
       activateRow(target);
     }
   };
-  const update = (path: string | undefined, value: unknown): void => {
-    if (!path) return;
-    setData((previous) => {
-      const next = { ...previous };
-      setPath(next, path, value);
-      // TASK 149 (ex/fc-alignment indent-1/abc-official): the trial records an EDIT even when the
-      // committed value equals the current one (an invalid spinner entry commits as the default and
-      // still writes the style group). `__touched` carries the edited paths to the OK callback.
-      const touched = new Set<string>((next.__touched as string[] | undefined) ?? []);
-      touched.add(path);
-      next.__touched = Array.from(touched);
-      // TASK 149 (ex/fc-alignment indent-abc-official): `closeDialog` submits `dialog.data`, which
-      // the write-back effect republishes only after the next render. A spinner commit from the
-      // blur that precedes an OK click must be visible to the submit right away, so publish here.
-      dialog.data = next;
-      hostData.current = next;
-      return next;
-    });
-  };
-  const ctx = { designer, data, update, rerender: () => setNonce((n) => n + 1) };
+  const ctx = { designer, data, update, rerender };
   const allButtons = template.buttons ?? [
     { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
     { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
@@ -276,7 +173,11 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const onHeaderPointerUp = (): void => { headerDrag.current = null; };
   const title = String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name);
   const content = (
-    <div className="gc-dialog-content">
+    <div className="gc-dialog-content" ref={(element) => {
+      if (!element) return;
+      publishData();
+      prepareDialogTabStops(element.closest<HTMLDivElement>('[role="dialog"]'));
+    }}>
       {dialog.name === FORMAT_CELLS_TEMPLATE
         ? <FormatDialogContent designer={designer} data={data} update={update} />
         : template.content.map((component, index) => (
@@ -286,7 +187,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   );
   if (template.chrome === 'sheet') {
     return <SheetDialogFrame title={title} name={dialog.name} resources={designer.resources}
-      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
       onCancel={() => designer.closeDialog(dialog.name, false)}
       buttons={template.hideFooter ? [] : buttons} onButtonClick={footerClick}>
       {content}
@@ -296,7 +197,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   if (template.modal !== false) {
     return <StandardDialogFrame title={title} name={dialog.name} activeTab={activeTab}
       closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
-      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
       onCancel={() => designer.closeDialog(dialog.name, false)}
       onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
       onPointerUp={onHeaderPointerUp} footer={footer}>
@@ -305,7 +206,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   }
   return <ModelessDialogFrame title={title} name={dialog.name} activeTab={activeTab}
     closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
-    dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+    dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
     onCancel={() => designer.closeDialog(dialog.name, false)}
     onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
     onPointerUp={onHeaderPointerUp} footer={footer}>
@@ -662,9 +563,6 @@ function NumberOptions({ designer, data, update }: { designer: Designer; data: R
 /** A `ComboBox`/`List` item as templates and dialog data carry them. */
 interface ListItem { value?: unknown; text?: string }
 
-/** The tab items of a `TabControl` component. */
-interface TabItem { key?: string; text?: string; children?: IComponentRenderType[] }
-
 /** The render context `DialogHost` builds and threads through the component tree. */
 interface DialogContext {
   designer: Designer;
@@ -687,30 +585,14 @@ function normalizeColor(value: string): string {
 
 function TabControl({ component, data, ctx, update }: { component: IComponentRenderType; data: DialogData; ctx: DialogContext; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
   const items = (component.items as TabItem[]) ?? [];
-  const [active, setActive] = useState(() => {
-    const initial = ctx.designer.dialog?.initialTab;
-    const found = items.findIndex((item) => item.key === initial);
-    return found >= 0 ? found : 0;
-  });
-  // Publish the active tab key so the dialog footer can follow it (`visibleWhen` buttons).
-  // The guard keeps this stable even though `update` is recreated on every parent render.
-  useEffect(() => {
-    const key = items[active]?.key ?? active;
-    if (data.activeTab !== key) update('activeTab', key);
-  }, [active, update, data, items]);
-  useEffect(() => {
-    const initial = ctx.designer.dialog?.initialTab;
-    if (initial) {
-      const index = items.findIndex((item) => item.key === initial);
-      if (index >= 0) setActive(index);
-    }
-  }, [items, ctx.designer.dialog]);
+  const selected = items.findIndex((item, index) => (item.key ?? index) === data.activeTab);
+  const active = Math.max(0, selected);
   const current = items[active];
   return (
     <div className={`gc-dialog-tabs${component.className ? ` ${component.className}` : ''}`}>
       <FormatTabStrip className="gc-dialog-tab-bar"
         items={items.map((item, index) => ({ key: String(index), label: interpolate(item.text, data, ctx.designer.resources) }))}
-        active={String(active)} onSelect={(key) => setActive(Number(key))} />
+        active={String(active)} onSelect={(key) => update('activeTab', items[Number(key)]?.key ?? Number(key))} />
       <div className="gc-dialog-tab-panel" role="tabpanel">
         {(current?.children ?? []).map((child: IComponentRenderType, index: number) => <ComponentRenderer key={`${active}-${index}`} component={child} data={data} ctx={ctx} update={update} />)}
       </div>
