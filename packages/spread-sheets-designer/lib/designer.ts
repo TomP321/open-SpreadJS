@@ -1,4 +1,4 @@
-import { type ThemeConfig } from "antd";
+import type { DesignerConfigProviderTheme } from "./config-provider-theme.ts";
 import { createRoot, type Root } from "react-dom/client";
 import type {
   CommandState,
@@ -1372,15 +1372,15 @@ export class Designer implements DesignerApi {
    * Pass the effective `ConfigProvider.ConfigContext` theme whenever it changes,
    * or omit it to use Ant Design defaults. Does not change workbook formatting
    * or the legacy imperative theme returned by `getTheme()`.
-   * @param theme Ant Design configuration, including token and component overrides.
+   * @param theme Accepts an Ant Design ThemeConfig, including token and component overrides.
    * @example
    * designer.setConfigProviderTheme({ token: { fontSize: 16 } });
    */
-  setConfigProviderTheme(theme?: ThemeConfig): void {
+  setConfigProviderTheme(theme?: DesignerConfigProviderTheme): void {
     if (this.disposed) return;
     this.renderApp(theme);
   }
-  private renderApp(theme?: ThemeConfig): void {
+  private renderApp(theme?: DesignerConfigProviderTheme): void {
     designerRenderApp(this, theme);
   }
   setTheme(theme: Partial<ITheme> | null): void {

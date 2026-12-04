@@ -1,17 +1,20 @@
 import type { Designer } from "../designer.ts";
 import React from "react";
 import { ConfigProvider, type ThemeConfig } from "antd";
+import type { DesignerConfigProviderTheme } from "../config-provider-theme.ts";
 import { defaultTheme } from "../theme-default.ts";
 import { themeToCss } from "../resolve.ts";
 import { DesignerApp } from "../app.tsx";
 import { designerPrivateState } from "./private-state.ts";
 
-export function designerRenderApp(designer: Designer, theme?: ThemeConfig): void {
+export function designerRenderApp(designer: Designer, theme?: DesignerConfigProviderTheme): void {
   const state = designerPrivateState(designer);
   // Keep Ant Design's theme context mounted even when no override is set.
   // Changing between an absent and a present theme can remount its children.
+  // The structural public contract accepts ThemeConfig without importing UI peer types;
+  // narrow to the peer type only at this internal handoff to ConfigProvider.
   state.root.render(
-    React.createElement(ConfigProvider, { theme: theme ?? {} },
+    React.createElement(ConfigProvider, { theme: (theme ?? {}) as ThemeConfig },
       React.createElement(DesignerApp, { designer: designer }),
     ),
   );

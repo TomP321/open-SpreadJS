@@ -1263,6 +1263,7 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
   `examples/vite-react`). Motivo: TS2430 dentro `@rc-component/image/es/PreviewGroup.d.ts`, presente in tutte le versioni ammesse dal
   range di antd 6 e anche in antd 5; non correggibile da noi senza patchare tipi installati. `tsconfig.base.json` resta
   `skipLibCheck: false`; core, compat, I/O e add-on restano col controllo completo. Il nostro codice resta `strict`.
+- STD-04, tipi pubblicati: Designer e wrapper React non espongono tipi antd/dayjs/@rc-component; il tema usa il contratto strutturale `DesignerConfigProviderTheme`, compatibile con `ThemeConfig`. Il gate drop-in mantiene `skipLibCheck: false` e non cambia.
 - STD-04, test: `task130-designer-a11y` «dialog roots keep role=dialog + aria-label but no aria-modal/aria-labelledby» si riscrive
   per ruolo + nome accessibile (antd `Modal` espone sempre `aria-modal` e `aria-labelledby`); voce nel test ledger. Per
   `task128-file-ui` può cambiare solo il modo di raggiungere il controllo, non le asserzioni su valori e callback.

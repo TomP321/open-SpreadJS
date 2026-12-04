@@ -16,6 +16,7 @@ export { Spread } from '@mescius/spread-sheets';
 export { Data } from '@mescius/spread-sheets';
 export { Pivot } from '@mescius/spread-sheets';
 export { Designer };
+export type { DesignerConfigProviderTheme } from './config-provider-theme.ts';
 export { DefaultConfig };
 export { ToolBarModeConfig };
 export { CommandNames };
