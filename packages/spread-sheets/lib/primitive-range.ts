@@ -1,8 +1,8 @@
 import { instanceProperties } from './not-implemented.ts';
 
 /**
- * Value object describing a rectangle of cells using zero-based row/column and counts.
- * A coordinate of -1 represents a whole axis. Unlike CellRange, it does not edit a sheet.
+ * Oggetto che descrive un rettangolo di celle con indici di riga/colonna da zero e relative quantità.
+ * Una coordinata pari a -1 indica l’intero asse. A differenza di CellRange, non modifica il foglio.
  */
 export class Range {
   constructor(
@@ -26,7 +26,7 @@ export class Range {
       ['row', 'col', 'rowCount', 'colCount'].every((k) => this[k as keyof Range] === range[k as keyof Range])
     );
   }
-  /** Return the overlap, expanding whole axes using the supplied dimensions, or null for no overlap. */
+  /** Restituisce l’intersezione, espandendo gli interi assi secondo le dimensioni passate, oppure null se non si sovrappongono. */
   getIntersect(range: Range, maxRowCount: number, maxColumnCount: number): Range | null {
     const a = this.normalized(maxRowCount, maxColumnCount),
       b = range.normalized(maxRowCount, maxColumnCount);
@@ -43,7 +43,7 @@ export class Range {
       Number.MAX_SAFE_INTEGER,
     );
   }
-  /** Return a shifted region, with x in columns and y in rows; whole axes stay unchanged. */
+  /** Restituisce un intervallo traslato, con x in colonne e y in righe; gli interi assi non cambiano. */
   offset(x: number, y: number): Range {
     return new Range(
       this.row === -1 ? -1 : this.row + y,
@@ -52,7 +52,7 @@ export class Range {
       this.colCount,
     );
   }
-  /** Return the bounding rectangle, preserving whole-axis markers. */
+  /** Restituisce il rettangolo che racchiude entrambi gli intervalli, preservando gli indicatori di intero asse. */
   union(range: Range): Range {
     const r = Math.min(this.row, range.row),
       c = Math.min(this.col, range.col);

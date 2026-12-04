@@ -18,8 +18,10 @@ export function setDesignerSerializationMode(on: boolean): void {
 }
 
 /**
- * Read the module-wide serialization mode; loading the Designer can enable additional JSON fields.
- * @returns Whether Designer-specific eager serialization is currently enabled.
+ * Legge la modalità di serializzazione condivisa dal modulo; caricando il Designer si possono abilitare campi JSON aggiuntivi.
+ * @returns {boolean} - True se è attiva la serializzazione estesa del Designer, altrimenti false.
+ * @example
+ * const extended = designerSerializationMode();
  */
 export function designerSerializationMode(): boolean {
   return designerMode;

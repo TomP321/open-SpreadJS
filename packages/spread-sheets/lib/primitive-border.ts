@@ -1,4 +1,4 @@
-/** Cell-edge formatting with a color and numeric line style (LineStyle); empty colors become black. */
+/** Formattazione del bordo di una cella con colore e stile numerico della linea (LineStyle); un colore vuoto diventa nero. */
 export class LineBorder {
   constructor(
     public color = 'black',

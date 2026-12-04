@@ -2,9 +2,11 @@ import { ContentType, type IContentBlock, type ILinkBlock } from './types.ts';
 import { resolveCachedUser } from './users.ts';
 
 /**
- * Flatten reply content into display text, preserving block order.
- * @param blocks Text, mention and link blocks from a threaded comment reply.
- * @returns Concatenated text; mentions use the cached name or user ID, links use their label or URL.
+ * Converte il contenuto di una risposta in testo da visualizzare, rispettando l’ordine dei blocchi.
+ * @param {IContentBlock[]} blocks - Blocchi di testo, menzioni e link di una risposta a un commento in thread.
+ * @returns {string} - Testo concatenato; per le menzioni usa il nome in cache o l’ID utente, per i link l’etichetta o l’URL.
+ * @example
+ * const text = blocksToText([]); // ''
  */
 export function blocksToText(blocks: IContentBlock[]): string {
   return (blocks ?? [])

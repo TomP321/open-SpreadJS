@@ -1010,6 +1010,25 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] AGT-02 concluso per il core: skill presente nell'artefatto npm, esempi compilati e gate verdi.
 
 
-## Richieste al supervisore
-Nessuna richiesta pendente. Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta.
+## Ripasso italiano — decisione 2026-12-05 00:00
+- [x] Ripasso 1 — ingresso nel core (tranche STD-11 n. 1): README, sette export del barrel, primitive e JSDoc dei membri Workbook/Worksheet/CellRange. Solo documentazione, nessuna modifica a firme o comportamento. Baseline sul ramo integrato: core 315 file/6.877 test passati + 1 skip preesistente, Designer 202/1.451 (piano, STD-05), compat 4/255. I due JSDoc di classe Workbook/Worksheet sono vincolati a frasi inglesi letterali in `contract-docs.test.ts`: restano temporaneamente invariati in attesa della decisione richiesta sotto; non si aggira il gate. Skill e aree successive da ripassare nelle prossime tranche.
+  - Esito: README italiano secondo i riferimenti tofu/bento/guacamole, con titolo `spread-sheets`, quick start con percorso CSS reale, catalogo, contratti e migrazione. Tradotti i JSDoc dei sette export del barrel, delle primitive e dei membri introdotti nella tranche 1 (12 sorgenti, 3.175 righe); tag tipizzati ed esempi per le funzioni del barrel. Nessuna firma o comportamento modificati: confronto AST senza commenti identico per tutti i 12 file; nessuna nuova eccezione dimensionale. I due commenti di classe Workbook/Worksheet restano da tradurre per il vincolo documentale descritto sotto.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test, invariati rispetto al ramo integrato.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - Compilazione strict degli esempi README e JSDoc del barrel con tipi pubblicati per GC/Spread/Data/Pivot, e in sorgente per i tre helper solo runtime: exit 0. Al primo tentativo questi ultimi non risultavano dichiarati nel pacchetto, come già registrato in docs-exceptions.md; la fixture in sorgente richiede inoltre i tipi ambientali Node (esplicitati nella verifica). Fixture temporanee rimosse, configurazioni e tipi invariati.
+    - `git diff --check`: exit 0. Nessun test modificato, nessun retry delle suite, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
+- [ ] Residuo ripasso 1 — JSDoc di classe Workbook e Worksheet (vincolo asserzioni documentali).
+- [ ] Ripasso aree STD-11 2–31 e skill consumer (AGT-02).
 
+## Richieste al supervisore
+Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta, poi recepita nel merge ff18c3dd. Risposte 23:20, 23:40, 23:50 e 00:00: applicate nell’area del ripasso 1, ancora in corso sul resto del core.
+
+
+- [ ] Ripasso italiano: autorizzare il solo aggiornamento delle stringhe attese nei test documentali `*contract-docs.test.ts` (es. `contract-docs.test.ts`, righe 16–17: “Owns the sheets, calculation service” e “Sparse worksheet model” → rispettive traduzioni). Sono asserzioni letterali sui JSDoc, non su comportamento o tipi. Si manterrebbero esattamente le verifiche di selezione, contenuto e AST e il numero di test; senza decisione esplicita i commenti vincolati restano in inglese. Il problema ricorre nelle successive aree.

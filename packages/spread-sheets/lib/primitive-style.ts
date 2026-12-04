@@ -5,9 +5,9 @@ import { styleArguments, styleJSONOrder } from './style-slot-order.ts';
 import { getFont, setFont } from './style-font-state.ts';
 
 /**
- * Cell formatting record. Unassigned properties remain undefined so the worksheet
- * can resolve defaults and other style layers. Assign a Style instance to a cell
- * or register it as a named style.
+ * Descrive la formattazione di una cella. Le proprietà non assegnate restano undefined,
+ * così il foglio può risolvere i valori predefiniti e gli altri livelli di stile.
+ * Assegna un’istanza di Style a una cella oppure registrala come stile con nome.
  * @example
  * const style = new GC.Spread.Sheets.Style();
  * style.backColor = 'yellow';
