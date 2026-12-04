@@ -19,13 +19,8 @@ import {
 import { currentMarginPreset, currentPaperName } from "../designer-state.ts";
 import { paintCanvas } from "../dialogs/DataDialogs.tsx";
 import { MARGIN_PRESETS, PAPER_ITEMS } from "../page-setup.ts";
-import {
-  functionCategoryDisplay,
-  functionDisplayName,
-  functionGalleryCategories,
-  moreFunctionCategories,
-  ribbonFunctions,
-} from "../function-library.ts";
+import { functionGalleryCategories } from "../function-library.ts";
+import { FunctionGalleryMenu } from "./function-controls/FunctionGalleryMenu.tsx";
 import {
   FormControlGalleryMenu,
   ShapeGalleryMenu,
@@ -199,7 +194,7 @@ function MenuPopup({ menu }: { menu: RibbonMenuState }): React.ReactElement {
     menu.command === "moreFunctions" ||
     menu.command in functionGalleryCategories;
   if (isFunctionGallery)
-    return <FunctionGalleryMenu command={menu.command} left={left} top={top} />;
+    return <FunctionGalleryMenu command={menu.command} left={left} top={top} hostRef={hostRef} />;
   // TASK 157 item 8 (`.probe/t157/k41-undolist-labels.mjs`): the Undo/Redo list leaves open a
   // history list built from the workbook's undo manager (rows 92x28 at the leaf's left).
   if (menu.command === "undoList" || menu.command === "redoList")
@@ -542,192 +537,6 @@ function GroupMenu({ command }: { command: string }): React.ReactElement {
       <div className="gc-designer-group-dropdown-title">
         {groupLabel(group.label ?? group.buttonGroupName ?? "")}
       </div>
-    </div>
-  );
-}
-
-/**
- * Formulas tab function galleries. The trial draws plain text rows (no icons)
- * and sizes the popup to the longest function name; the More Functions gallery
- * lists categories that fly out to their own function list. Choosing a function
- * opens the Function Arguments dialog instead of typing into the cell.
- */
-/**
- * TASK 159: the More Functions flyout's category glyphs (`.probe/t159/w14-official-morefn.png`
- * measures an 18x18 slot per row: line chart / calipers / clock / cylinder / globe). Every path
- * here is our own drawing (clean-room), sized 18px to match the trial's rows.
- */
-function categoryGlyph(category: string): React.ReactElement | null {
-  const frame = { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': true } as const;
-  switch (category) {
-    case 'Statistical':
-      return (
-        <svg {...frame}>
-          <path d="M3 2.5v12h12.5" fill="none" stroke="#5a6f86" strokeWidth="1.2" />
-          <path d="M4.5 12 7 8.5l2.5 2L14 4.5" fill="none" stroke="#c3372b" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'Engineering':
-      return (
-        <svg {...frame}>
-          <path d="M9 2.5 4.5 15M9 2.5 13.5 15" fill="none" stroke="#c3372b" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M6.4 10.2h5.2" fill="none" stroke="#c3372b" strokeWidth="1.1" />
-          <circle cx="9" cy="3.1" r="1.5" fill="#3b5f8a" />
-        </svg>
-      );
-    case 'Information':
-      return (
-        <svg {...frame}>
-          <circle cx="9" cy="9" r="6.2" fill="#eef3fa" stroke="#2f6fb5" strokeWidth="1.4" />
-          <path d="M9 5.6V9l2.4 1.7" fill="none" stroke="#2f6fb5" strokeWidth="1.3" strokeLinecap="round" />
-        </svg>
-      );
-    case 'Database':
-      return (
-        <svg {...frame}>
-          <path d="M4 4.6c0-1.2 2.2-2.1 5-2.1s5 .9 5 2.1v8.8c0 1.2-2.2 2.1-5 2.1s-5-.9-5-2.1z" fill="#dfeaf7" stroke="#2f6fb5" strokeWidth="1.2" />
-          <path d="M4 7.9c0 1.2 2.2 2.1 5 2.1s5-.9 5-2.1M4 11.4c0 1.2 2.2 2.1 5 2.1s5-.9 5-2.1" fill="none" stroke="#2f6fb5" strokeWidth="1" />
-        </svg>
-      );
-    case 'Web':
-      return (
-        <svg {...frame}>
-          <circle cx="9" cy="9" r="6.2" fill="#e8f1fb" stroke="#2f6fb5" strokeWidth="1.3" />
-          <path d="M9 2.8c-2.1 1.7-3.1 4-3.1 6.2S6.9 13.5 9 15.2c2.1-1.7 3.1-4 3.1-6.2S11.1 4.5 9 2.8zM3 9h12" fill="none" stroke="#2f6fb5" strokeWidth="1" />
-        </svg>
-      );
-    default:
-      return null;
-  }
-}
-
-function FunctionGalleryMenu({
-  command,
-  left,
-  top,
-}: {
-  command: string;
-  left: number;
-  top: number;
-}): React.ReactElement | null {
-  const d = useDesigner();
-  const wrap = (
-    children: React.ReactNode,
-    label: string,
-  ): React.ReactElement => (
-    <div
-      className="gc-designer-root en gc-designer-ribbon-dropdown gc-designer-function-menu sd-fit-content"
-      style={{ left, top, zIndex: 10000 }}
-      role="menu"
-      aria-label={label}
-    >
-      {children}
-    </div>
-  );
-  const [hovered, setHovered] = useState<string | null>(null);
-  if (command === "moreFunctions") {
-    return wrap(
-      <div className="gc-designer-ribbon-menu-list" role="menu">
-        {moreFunctionCategories.map((entry) => (
-          <div
-            key={entry.command}
-            className="gc-designer-ribbon-list-item-container gc-list-control-hassubitem gc-designer-function-category gc-designer-list-content-item-focusable"
-            role="menuitem"
-            title={resource(d, entry.label)}
-            aria-label={resource(d, entry.label)}
-            data-command={`ribbon.${command}`}
-            data-value={entry.category}
-            onMouseEnter={() => setHovered(entry.category)}
-            onMouseLeave={() =>
-              setHovered((current) =>
-                current === entry.category ? null : current,
-              )
-            }
-          >
-            <div className="gc-designer-ribbon-list-item-left">
-              {/* TASK 159 (`.probe/t159/w14-official-morefn.png`): the trial draws an 18px glyph per
-                *  category (line chart, calipers, clock, cylinder, globe). Our own SVGs, same size
-                *  and meaning; the old "no glyph" reading (TASK 153) was a text-probe blind spot. */}
-              <div className="gc-designer-ribbon-icon">{categoryGlyph(entry.category)}</div>
-            </div>
-            <div className="gc-designer-ribbon-list-item-center">
-              <div className="gc-designer-ribbon-text">
-                {resource(d, entry.label)}
-              </div>
-            </div>
-            <div className="gc-designer-ribbon-list-item-arrow" />
-            {hovered === entry.category ? (
-              <div
-                className="gc-designer-ribbon-dropdown gc-designer-submenu gc-designer-function-menu sd-fit-content"
-                style={{ left: "calc(100% + 1px)", top: -5 }}
-                role="menu"
-                aria-label={resource(d, entry.label)}
-                onMouseEnter={() => setHovered(entry.category)}
-                onMouseLeave={() =>
-                  setHovered((current) =>
-                    current === entry.category ? null : current,
-                  )
-                }
-              >
-                <FunctionGalleryList
-                  command={command}
-                  category={entry.category}
-                  flyout
-                />
-              </div>
-            ) : null}
-          </div>
-        ))}
-      </div>,
-      mt(d, "moreFunctions", "More Functions"),
-    );
-  }
-  const category = functionGalleryCategories[command];
-  if (!category) return null;
-  return wrap(
-    <FunctionGalleryList command={command} category={category} />,
-    functionCategoryDisplay(d.resources, category),
-  );
-}
-
-function FunctionGalleryList({
-  command,
-  category,
-  flyout,
-}: {
-  command: string;
-  category: string;
-  flyout?: boolean;
-}): React.ReactElement {
-  const d = useDesigner();
-  return (
-    <div
-      className={`gc-designer-ribbon-menu-list gc-designer-function-list${flyout ? " gc-designer-function-flyout-list" : ""}`}
-      role="menu"
-    >
-      {ribbonFunctions(category).map((name) => (
-        <div
-          key={name}
-          className="gc-designer-ribbon-list-item-container gc-designer-function-item gc-designer-list-content-item-focusable"
-          role="menuitem"
-          title={functionDisplayName(name)}
-          aria-label={functionDisplayName(name)}
-          data-command={`ribbon.${command}`}
-          data-value={name}
-          data-text={functionDisplayName(name)}
-          onClick={() => {
-            d.openMenu = null;
-            d.openFunctionArguments(name);
-            d.invalidate();
-          }}
-        >
-          <div className="gc-designer-ribbon-list-item-center">
-            <div className="gc-designer-ribbon-text">
-              {functionDisplayName(name)}
-            </div>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

@@ -70,3 +70,7 @@
 ## STD-04, tranche 15 — liste comandi, sottomenus e cronologia
 
 - Nuovo `test/ribbon-command-menus-antd.test.ts`: sei prove (cinque montate e una sul modello) per visibilità/disabilitazione/checked, id e icona vettoriale, separatori/titoli/gruppi/config, riga con sola freccia decorativa, hover e invocazione del figlio senza dispatch del padre, frecce destra/sinistra con ripristino del focus ed Escape, selezione con payload numerico originale, Undo/Redo al secondo livello con valori e profondità degli stack verificati sul workbook reale. Le prove esistenti su palette annidata e pruning dei grafici restano invariate. Nessuna asserzione di test preesistente modificata.
+
+## STD-04, tranche 16 — gallery funzioni e More Functions
+
+- Nuovo `test/ribbon-function-menus-antd.test.ts`: sedici prove montate per le undici categorie con tutte le 472 opzioni in ordine, nomi accessibili, id e invocazione canonica di Function Arguments; cinque categorie More Functions con icone, hover e selezione nel popup ancorato, apertura su click senza dispatch, Escape dal popup, navigazione da tastiera tra i livelli, localizzazione italiana separata dal payload, Enter/Escape e dismiss su pointerdown esterno. Le prove preesistenti sui cataloghi, localizzazione e comandi restano invariate. Nessuna asserzione preesistente modificata.

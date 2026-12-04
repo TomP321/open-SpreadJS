@@ -1383,24 +1383,6 @@
 .gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-url,
 .gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-tooltip { flex: 1; width: auto; }
 
-/* Formulas tab function galleries ---------------------------------------- */
-/* Trial metrics: plain text rows (no icons), 28px in a gallery and 24px inside
-   a More Functions flyout, popup width fitted to the longest function name and
-   the popup capped at the bottom of the host. */
-.gc-designer-ribbon-dropdown.sd-fit-content { width: max-content; max-width: none; }
-.gc-designer-function-menu { padding: 4px; max-height: 80%; overflow-y: auto; }
-.gc-designer-function-list { max-height: inherit; overflow-y: visible; padding: 0; }
-.gc-designer-ribbon-dropdown .gc-designer-function-item { height: 28px !important; min-height: 28px !important; margin-bottom: 0; padding: 0 !important; display: flex; align-items: center; }
-.gc-designer-function-menu .gc-designer-function-item .gc-designer-ribbon-list-item-center { padding: 0; }
-.gc-designer-function-menu .gc-designer-function-item .gc-designer-ribbon-text { padding: 0 5px 0 8px; font-size: 12px; line-height: 26px; }
-/* The More Functions category rows: 28px plus the trial's leading icon. */
-.gc-designer-ribbon-dropdown.gc-designer-function-menu .gc-designer-function-category { height: 28px !important; min-height: 28px !important; margin-bottom: 0; padding: 0 5px !important; }
-.gc-designer-function-menu .gc-designer-function-category .gc-designer-ribbon-list-item-center { padding: 0; }
-.gc-designer-function-menu .gc-designer-function-category .gc-designer-ribbon-text { padding: 0 4px; line-height: 26px; }
-.gc-designer-function-menu .gc-list-control-hassubitem .gc-designer-ribbon-list-item-center { padding: 0; }
-.gc-designer-ribbon-dropdown .gc-designer-function-flyout-list .gc-designer-function-item { height: 24px !important; min-height: 24px !important; }
-.gc-designer-function-flyout-list .gc-designer-ribbon-text { line-height: 22px; }
-
 /* Compact dialog chrome (the trial's dialogs use a 34px title bar). */
 .gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-header,
 .gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-header,
