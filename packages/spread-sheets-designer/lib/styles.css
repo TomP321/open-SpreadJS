@@ -497,12 +497,6 @@
 .gc-designer-group-dropdown .gc-designer-ribbon-button-vertical { height: 80px; }
 
 /* Context menu */
-.gc-designer-context-menu { position: absolute; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); box-shadow: var(--sjs-shadow-8); border-radius: 4px; padding: 4px; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { padding: 0; }
-.gc-designer-context-menu { max-height: none; overflow: visible; }
-.gc-designer-context-item { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 2px; cursor: default; user-select: none; }
-.gc-designer-context-item:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled):hover { background: #d3f0e0; }
 /* Ant Design owns the context menu controls; only the pointer anchor is ours. */
 .os-context-surface { position: absolute; z-index: 12000; width: max-content; max-width: 100vw; }
 .os-context-menu-list, .os-context-flyout { max-height: 70vh; overflow-y: auto; }
@@ -911,12 +905,6 @@
 .gc-tab-color-spectrum { width: 200px; height: 160px; cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .gc-tab-color-editor .gc-tab-color-lightness { height: auto; align-self: stretch; }
 
-.gc-tab-no-color, .gc-tab-more-colors { position: relative; margin: 1px; height: 24px; border-bottom: 1px solid transparent; font-size: 12px; color: #242424; cursor: default; user-select: none; }
-.gc-tab-no-color { border-bottom-color: #d1d1d1; }
-.gc-tab-no-color-icon { position: absolute; left: 8px; top: 6px; width: 12px; height: 12px; box-sizing: content-box; border: 1px solid #c3c3c3; background: #fff; }
-.gc-tab-more-colors-icon { position: absolute; left: 8px; top: 5px; width: 14px; height: 14px; }
-.gc-tab-no-color > span:last-child { position: absolute; left: 27px; top: 5px; height: 16px; line-height: 14px; padding-left: 5px; border-left: 1px solid #d3d3d3; }
-.gc-tab-more-colors > span:last-child { position: absolute; left: 26px; top: 5px; height: 16px; line-height: 14px; padding-left: 5px; border-left: 1px solid #d3d3d3; }
 
 /* Threaded comments dock panel ------------------------------------------- */
 .gc-designer-dock-row { display: flex; flex-direction: row; flex: 1 1 auto; min-height: 0; min-width: 0; }
@@ -1731,12 +1719,6 @@
 /* Formula bar --------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
 .gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
-/* Legacy pivot-style tile menu (ribbon gallery). */
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu { background: #ffffff; border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); color: #444444; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-item { color: #444444; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-item:hover { background: #d3f0e0; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { border-radius: 0; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); }
-.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled) { color: #444444; border-color: transparent; font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; }
 /* Dialogs ------------------------------------------------------------------- */
 /* Legacy non-migrated frames keep the historical dark palette until their
  * own migration. Ant Design surfaces inherit their consumer theme instead. */

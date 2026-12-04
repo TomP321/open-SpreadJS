@@ -112,3 +112,7 @@
 ## STD-05, tranche 3
 
 - Nuovo `test/backstage-theme.test.ts`: prova montata del cambio live dei token chiari/scuri del consumer, con font (anche variabile CSS ereditata), superfici, separatore, padding e scala delle icone, anteprima Print e pagina corrente mantenute senza rimontaggio, nome del file conservato tornando a Save. Nessun test preesistente modificato, incluse le prove dei flag/IO e dell'orientamento di stampa.
+
+## STD-05, tranche 4
+
+- Nuovo `test/popup-theme.test.ts`: due prove montate di cambio live del ConfigProvider (incluso darkAlgorithm) per font, colore, superficie, radius e dimensioni dei glifi, senza rimontare la command palette o il menu contestuale. Conservati query, highlight e focus della palette, highlight da tastiera del menu, azione Hide sul foglio cliccato e dismiss. Nessuna modifica ai test preesistenti.

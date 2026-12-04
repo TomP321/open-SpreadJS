@@ -1,4 +1,4 @@
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex, Typography, theme } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from './store.ts';
 import { DesignerIcon } from './icons.tsx';
@@ -21,6 +21,7 @@ interface PaletteResultGroupProps extends Omit<CommandPaletteResultsProps, 'grou
 
 const PaletteResultGroup: FC<PaletteResultGroupProps> = ({ group, startIndex, activeIndex, onHighlight, onRun }) => {
   const { resources } = useDesigner();
+  const { token } = theme.useToken();
   const title = resolveText(group.label, resources);
   return (
     <Flex vertical role="group" aria-label={title}>
@@ -36,7 +37,7 @@ const PaletteResultGroup: FC<PaletteResultGroupProps> = ({ group, startIndex, ac
           color={startIndex + offset === activeIndex ? 'primary' : 'default'}
           variant={startIndex + offset === activeIndex ? 'filled' : 'text'}
           className="os-command-palette-option"
-          icon={item.iconClass ? <DesignerIcon className={item.iconClass} size={16} /> : undefined}
+          icon={item.iconClass ? <DesignerIcon className={item.iconClass} size={token.fontSizeLG} /> : undefined}
           onMouseEnter={() => onHighlight(startIndex + offset)}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onRun(item)}

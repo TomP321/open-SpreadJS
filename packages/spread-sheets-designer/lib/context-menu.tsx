@@ -1,5 +1,5 @@
 import { Menu, theme } from 'antd';
-import { type FC, useCallback, useRef } from 'react';
+import { type CSSProperties, type FC, useCallback, useRef } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { placeMenu, BOTTOM_RESERVE } from './menu-placement.ts';
 import { resolveText } from './resolve.ts';
@@ -22,13 +22,19 @@ export const DesignerContextMenu: FC = () => {
   const mountMenu = useCallback((element: HTMLDivElement | null): void => {
     cleanup.current();
     if (!element) return;
-    const host = d.host.getBoundingClientRect();
-    const bounds = { innerWidth: window.innerWidth, innerHeight: window.innerHeight, minTop: d.sheetHost.getBoundingClientRect().top };
-    const list = element.querySelector<HTMLElement>('.os-context-menu-list');
-    if (list) list.style.maxHeight = `${Math.max(0, bounds.innerHeight - bounds.minTop - BOTTOM_RESERVE)}px`;
-    const place = placeMenu(menu.x, menu.y, element.offsetWidth, element.offsetHeight, bounds);
-    element.style.left = `${place.left - host.left}px`;
-    element.style.top = `${place.top - host.top}px`;
+    const updatePosition = (): void => {
+      const host = d.host.getBoundingClientRect();
+      const bounds = { innerWidth: window.innerWidth, innerHeight: window.innerHeight, minTop: d.sheetHost.getBoundingClientRect().top };
+      const list = element.querySelector<HTMLElement>('.os-context-menu-list');
+      if (list) list.style.maxHeight = `${Math.max(0, bounds.innerHeight - bounds.minTop - BOTTOM_RESERVE)}px`;
+      const place = placeMenu(menu.x, menu.y, element.offsetWidth, element.offsetHeight, bounds);
+      element.style.left = `${place.left - host.left}px`;
+      element.style.top = `${place.top - host.top}px`;
+    };
+    updatePosition();
+    // Font and control tokens can resize an open menu; keep its pointer anchor clamped.
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null;
+    observer?.observe(element);
     const onDown = (event: PointerEvent): void => {
       const target = event.target;
       if (!(target instanceof Element) || element.contains(target)) return;
@@ -44,6 +50,7 @@ export const DesignerContextMenu: FC = () => {
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     cleanup.current = () => {
+      observer?.disconnect();
       document.removeEventListener('pointerdown', onDown, true);
       document.removeEventListener('keydown', onKey, true);
     };
@@ -58,10 +65,21 @@ export const DesignerContextMenu: FC = () => {
       if (!nested) close();
     },
     (key) => nav.handleOpenChange(key === 'contextMenu.tabPosition' && nav.openKeys.includes(key) ? [] : [key]),
+    token,
   );
+  const surfaceStyle: CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily,
+    fontFamily: token.fontFamily,
+    fontSize: token.fontSize,
+    lineHeight: token.lineHeight,
+    color: token.colorText,
+    boxShadow: token.boxShadowSecondary,
+    borderRadius: token.borderRadiusLG,
+    background: token.colorBgElevated,
+  };
   return (
     <div ref={mountMenu} className="os-context-surface"
-      style={{ boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadiusLG, background: token.colorBgElevated }}
+      style={surfaceStyle}
       onContextMenu={(event) => event.preventDefault()}>
       <Menu
         mode="vertical"

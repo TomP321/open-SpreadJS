@@ -1,5 +1,5 @@
 import { Card, Flex, Input, Button, theme, type InputRef } from 'antd';
-import { type FC, type KeyboardEvent, useRef, useState } from 'react';
+import { type CSSProperties, type FC, type KeyboardEvent, useRef, useState } from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { resolveText } from './resolve.ts';
 import { buildPaletteGroups, PALETTE_SUGGESTIONS, type PaletteItem } from './command-palette-model.ts';
@@ -10,8 +10,9 @@ export { buildPaletteGroups, PALETTE_GROUPS } from './command-palette-model.ts';
 export type { PaletteGroup, PaletteItem } from './command-palette-model.ts';
 
 const PaletteSearchIcon: FC = () => {
+  const { token } = theme.useToken();
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+    <svg width={token.fontSizeLG} height={token.fontSizeLG} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
       <circle cx="7" cy="7" r="4.6" />
       <path d="M10.6 10.6 14 14" />
     </svg>
@@ -58,12 +59,23 @@ export const CommandPalette: FC = () => {
   const handleQueryChange = (value: string): void => { setQuery(value); setIndex(0); };
   const searchLabel = resolveText('${res.panels.paletteSearch}', designer.resources) || 'Search for actions, text, and more';
   const clearLabel = resolveText('${res.clear}', designer.resources) || 'Clear';
+  // Nested inputs and buttons still read the host's legacy font variable.
+  const surfaceStyle: CSSProperties & { '--designer-font': string } = {
+    '--designer-font': token.fontFamily,
+    background: token.colorBgElevated,
+    color: token.colorText,
+    fontFamily: token.fontFamily,
+    fontSize: token.fontSize,
+    lineHeight: token.lineHeight,
+    borderRadius: token.borderRadiusLG,
+    boxShadow: token.boxShadowSecondary,
+  };
   return (
     <div className="gc-designer-command-palette-mask" onMouseDown={close}>
       <Card
         className="gc-designer-command-palette gc-command-palette"
         size="small"
-        style={{ boxShadow: token.boxShadowSecondary }}
+        style={surfaceStyle}
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
