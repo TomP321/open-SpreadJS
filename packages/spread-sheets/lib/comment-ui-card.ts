@@ -75,6 +75,7 @@ export const commentCardMethods = {
     row.append(this.svgButton('pencil', ctext('editComment', 'Edit comment'), () => this.editReply(thread)));
     row.append(this.svgButton('trash', ctext('deleteThreadTip', 'Delete thread'), () => this.deleteThread()));
     row.addEventListener('click', (event) => {
+      // The pointer originates in the card's HTML controls.
       if ((event.target as HTMLElement).closest('button')) return;
       thread.resolved(false);
       this.reopenCard();

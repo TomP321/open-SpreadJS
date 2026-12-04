@@ -76,8 +76,7 @@ export function autoFormatOfText(text: string, value: unknown): string | undefin
   const datePattern = CultureManager.getCultureInfo(CultureManager.culture())?.DateTimeFormat?.shortDatePattern ?? 'M/d/yyyy';
   const date = DATE_YMD.exec(typed) ?? DATE_DMY.exec(typed);
   if (date) {
-    const stamp = value as Date;
-    const hasTime = stamp.getHours() !== 0 || stamp.getMinutes() !== 0 || stamp.getSeconds() !== 0;
+    const hasTime = value.getHours() !== 0 || value.getMinutes() !== 0 || value.getSeconds() !== 0;
     // Measured: a typed date-time caches `M/d/yyyy h:mm` (the meridiem is dropped), while a
     // time-only text keeps it (`3:45 PM` → `h:mm tt`).
     return hasTime ? `${datePattern} ${timePattern(typed).replace(' tt', '')}` : datePattern;

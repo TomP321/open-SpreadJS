@@ -278,7 +278,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
-| `auto-format.ts` | 88 | diviso |
+| `auto-format.ts` | 87 | diviso |
 | `calc/api.ts` | 79 | diviso |
 | `calc/ast.ts` | 10 | diviso |
 | `calc/custom-names.ts` | 76 | diviso |
@@ -614,9 +614,24 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry per test falliti, nessun server avviato.
   - Prossima sessione: STD-09 nei 240 moduli residui della radice A–N (11.059 righe), ad esempio commenti/eventi/csv o formatter/cultura. Nessuna nuova richiesta al supervisore.
 
+- [x] 10 – Commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici (`lib/{comment,csv,event,fill,external,auto}*.ts`, 62 moduli, 3.131 righe iniziali). Revisione di cast, condizionali e naming senza nuovi comportamenti o cambi API, mantenendo payload, semantica legacy, rendering, eventi e percorsi caldi. Baseline STD-09/9: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 62 moduli revisionati, 25 modificati (3.161 righe finali, massimo 100 righe di codice salvo catalogo statico degli eventi, 173 righe ed eccezione già registrata). Rimossi cast ridondanti mediante narrowing, tipi di record/tuple e generici DOM; asserzioni residue motivate per payload JSON aperti, proprietà legacy, target DOM, estensioni del renderer, callback e record di gradienti. Eliminato il ternario annidato nell'export CSV, resi espliciti alcuni nomi locali nel range dei commenti, nell'auto-merge e nella generazione delle serie. Conservati ordine dei controlli, valori legacy (senza introdurre nuove coercizioni o validazioni), payload, eventi, firma pubblica e allocazioni nei percorsi caldi. Nessuna modifica a test, configurazioni, barrel o file delle altre tracce; nessuna voce changelog o nuova eccezione.
+  - Evidenza AST (TypeScript, 62 moduli, confronto HEAD/working tree): `AnyKeyword` 0 → 0, `AsExpression` 48 → 24 (tutti motivati), condizionali annidati 1 → 0, alias oggetto 0 → 0, catene if/else oltre tre rami 0 → 0. Soglia ~100 confermata con `wc -l`; aggiornate le righe di auto-format.ts nell'inventario STD-07.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Nessun retry necessario; nessun server avviato.
+  - Prossima sessione: STD-09 sui 178 moduli residui della radice A–N (7.928 righe), ad esempio cultura/formatter e gruppi interaction. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-09
 
-Rilevazione AST dopo la tranche 9 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
+Rilevazione AST dopo la tranche 10 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
 | Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -630,7 +645,8 @@ Rilevazione AST dopo la tranche 9 sui sorgenti TypeScript tracciati del perimetr
 | pivot (infrastruttura: esclusi pivot-table*) | 83 | 3524 | 0 | 44 | 0 | 2 | revisionato (tranche 7; cast motivati, 2 alias di contratto esentati) |
 | pivot (pivot-table*) | 91 | 4181 | 0 | 72 | 0 | 0 | revisionato (tranche 8; cast motivati) |
 | radice (comandi e collaborazione) | 63 | 2839 | 0 | 76 | 0 | 0 | revisionato (tranche 9; cast motivati) |
-| radice A–N (rimanenti) | 240 | 11059 | 0 | 162 | 77 | 4 | da fare |
+| radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici) | 62 | 3161 | 0 | 24 | 0 | 0 | revisionato (tranche 10; cast motivati) |
+| radice A–N (rimanenti) | 178 | 7928 | 0 | 114 | 76 | 4 | da fare |
 
 ## Richieste al supervisore
 

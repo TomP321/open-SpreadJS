@@ -16,6 +16,7 @@ export const commentLayerMethods = {
       // click resets the internal clipboard. Route clicks that land on the box DOM to the hook.
       this.layer.addEventListener('pointerdown', (event) => {
         if (!this.box || this.box.kind !== 'comment') return;
+        // This DOM listener receives a node in the overlay, not a generic EventTarget.
         if (!this.layer || !this.layer.contains(event.target as Node)) return;
         this.pointerHook?.(this.box.row, this.box.col);
       });

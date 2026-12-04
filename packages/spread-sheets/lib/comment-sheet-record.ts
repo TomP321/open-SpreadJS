@@ -42,6 +42,7 @@ export const commentSheetRecordMethods = {
       }
     }
     if (record.location) {
+      // The open sheet record carries a nested location; coordinates are coerced below.
       const location = record.location as JsonRecord;
       this.locationValue = { x: Number(location.x ?? 9), y: Number(location.y ?? -18) };
       this.locationSet = true;

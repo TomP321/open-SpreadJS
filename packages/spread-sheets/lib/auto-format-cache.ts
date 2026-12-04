@@ -1,8 +1,9 @@
 /** The cached automatic format inside a stored cell style record (either spelling). */
 export function autoFormatterCache(style: unknown): string | undefined {
   if (!style || typeof style !== 'object') return undefined;
-  const cache = (style as { _autoFormatter?: { formatCached?: unknown }; autoFormatter?: { formatCached?: unknown } })._autoFormatter
-    ?? (style as { autoFormatter?: { formatCached?: unknown } }).autoFormatter;
+  // The stored style is an open record; both private cache spellings are supported.
+  const storedStyle = style as { _autoFormatter?: { formatCached?: unknown }; autoFormatter?: { formatCached?: unknown } };
+  const cache = storedStyle._autoFormatter ?? storedStyle.autoFormatter;
   return typeof cache?.formatCached === 'string' && cache.formatCached ? cache.formatCached : undefined;
 }
 

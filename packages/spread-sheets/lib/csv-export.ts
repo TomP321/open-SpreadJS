@@ -26,7 +26,8 @@ function bound(name: 'rowCount' | 'columnCount', value: number, limit: number): 
 function cellText(sheet: Worksheet, row: number, col: number): string {
   if (row < 0 || col < 0 || row >= sheet.getRowCount() || col >= sheet.getColumnCount()) return '';
   const text = sheet.getText(row, col);
-  return typeof text === 'string' ? text : text === undefined || text === null ? '' : String(text);
+  if (typeof text === 'string') return text;
+  return text === undefined || text === null ? '' : String(text);
 }
 
 export function getCsv(

@@ -8,13 +8,13 @@ export const commentManagerRangeMethods = {
    */
   getUsedRange(): { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } {
     const out: { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } = {};
-    let any = false;
+    let hasComments = false;
     for (const [row, col] of this.store.entries()) {
-      out.minRow = any ? Math.min(out.minRow!, row) : row;
-      out.minCol = any ? Math.min(out.minCol!, col) : col;
-      out.maxRow = any ? Math.max(out.maxRow!, row) : row;
-      out.maxCol = any ? Math.max(out.maxCol!, col) : col;
-      any = true;
+      out.minRow = hasComments ? Math.min(out.minRow!, row) : row;
+      out.minCol = hasComments ? Math.min(out.minCol!, col) : col;
+      out.maxRow = hasComments ? Math.max(out.maxRow!, row) : row;
+      out.maxCol = hasComments ? Math.max(out.maxCol!, col) : col;
+      hasComments = true;
     }
     return out;
   },
@@ -24,6 +24,7 @@ export const commentManagerRangeMethods = {
    * hit-testing needs the painted comment boxes, so without a view this is null).
    */
   hitTest(x: number, y: number): Comment | null {
+    // Hit testing is an optional renderer extension not declared on WorkbookRenderer.
     const hit = (this.sheet?._view() as { commentAtPoint?: (x: number, y: number) => Comment | null } | undefined)?.commentAtPoint;
     return hit ? hit(x, y) : null;
   },

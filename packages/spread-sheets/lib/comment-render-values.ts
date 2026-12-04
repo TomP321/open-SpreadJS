@@ -7,6 +7,7 @@ export const commentRenderMethods = {
     return `${String(this.prop('fontStyle'))} ${String(this.prop('fontWeight'))} ${String(this.prop('fontSize'))} ${String(this.prop('fontFamily'))}`;
   },
   _padding(): { top: number; right: number; bottom: number; left: number } {
+    // Padding is stored in the open property map; its sides are coerced below.
     const padding = this.props.padding as JsonRecord | undefined;
     return {
       top: Number(padding?.top ?? 4),

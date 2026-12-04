@@ -32,11 +32,11 @@ export const commentBoxLayoutMethods = {
     // Do not create the overlay layer just for sheets without visible comments (trial parity).
     if (!this.layer && !sheet.comments.all().some(c => c.displayMode() === 1 && c.commentState() === 3)) return;
     const layer = this.ensureLayer();
-    for (const node of [...layer.querySelectorAll('[data-os-always]')]) {
-      const row = Number((node as HTMLElement).dataset.row), col = Number((node as HTMLElement).dataset.col);
+    for (const node of [...layer.querySelectorAll<HTMLElement>('[data-os-always]')]) {
+      const row = Number(node.dataset.row), col = Number(node.dataset.col);
       const comment = sheet.comments.get(row, col);
       const shown = !!comment && comment.displayMode() === 1 && comment.commentState() === 3;
-      (node as HTMLElement).style.display = shown ? '' : 'none';
+      node.style.display = shown ? '' : 'none';
     }
     for (const comment of sheet.comments.all()) {
       if (comment.displayMode() !== 1 || comment.commentState() !== 3) continue;

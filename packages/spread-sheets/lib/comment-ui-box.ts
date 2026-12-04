@@ -53,7 +53,7 @@ export const commentBoxMethods = {
         width: '100%', height: '100%', border: 'none', outline: 'none', resize: 'none',
         background: '#FFFFE1', fontFamily: 'Arial', fontSize: '12px', padding: '1px 2px', margin: '0',
         position: 'absolute', inset: '0', boxSizing: 'border-box', color: 'black',
-      } as CSSStyleDeclaration);
+      });
       textarea.value = edit;
       textarea.addEventListener('keydown', (event) => {
         event.stopPropagation();

@@ -22,7 +22,7 @@ export const commentConnectorMethods = {
     if (!this.connectorSvg) {
       this.connectorSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       this.connectorSvg.setAttribute('class', 'os-comment-connector');
-      Object.assign(this.connectorSvg.style, { position: 'absolute', left: '0', top: '0', overflow: 'visible', pointerEvents: 'none' } as CSSStyleDeclaration);
+      Object.assign(this.connectorSvg.style, { position: 'absolute', left: '0', top: '0', overflow: 'visible', pointerEvents: 'none' });
       layer.prepend(this.connectorSvg);
     }
     const width = this.view.root.clientWidth || 0;

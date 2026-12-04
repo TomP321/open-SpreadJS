@@ -16,8 +16,7 @@ export const mod = (n: number, count: number): number => ((n % count) + count) %
  */
 export function calendarCycle(values: unknown[]): string[] | null {
   if (!values.length || !values.every((v) => typeof v === 'string')) return null;
-  const strings = values as string[];
   for (const list of [MONTH_NAMES, MONTHS_FULL, WEEK_DAYS, WEEK_DAYS_ABBR])
-    if (strings.every((v) => list.includes(v))) return list;
+    if (values.every((v) => list.includes(v))) return list;
   return null;
 }

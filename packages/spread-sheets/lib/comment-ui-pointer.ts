@@ -3,7 +3,8 @@ import type { CommentUiState } from './comment-ui-state.ts';
 export const commentPointerMethods = {
   /** True while the given pointer event targets our overlay (grid must ignore it). */
   consumes(target: EventTarget | null): boolean {
-    const node = target as HTMLElement | null;
+    // Callers pass the grid pointer event target, whose DOM node type is erased.
+    const node = target as Node | null;
     return !!(node && this.layer && this.layer.contains(node));
   },
 

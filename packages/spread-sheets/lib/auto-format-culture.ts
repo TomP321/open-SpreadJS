@@ -2,6 +2,7 @@ import { CultureManager } from './culture.ts';
 
 /** The culture's separators (the trial reads the typed text through the CURRENT culture). */
 function separators(): { dec: string; grp: string } {
+  // The legacy capitalized properties are carried by the open NumberCulture record.
   const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as
     | { NumberDecimalSeparator?: string; NumberGroupSeparator?: string }
     | undefined;
@@ -27,6 +28,7 @@ export function decimals(text: string): number {
 
 /** The culture's currency symbol (en-US `$`); the trial only recognises ITS own symbol. */
 export function currencySymbol(): string {
+  // CurrencySymbol is the legacy capitalized property of the open culture record.
   const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as { CurrencySymbol?: string } | undefined;
   return format?.CurrencySymbol ?? '$';
 }

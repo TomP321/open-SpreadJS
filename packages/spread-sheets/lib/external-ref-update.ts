@@ -6,6 +6,7 @@ export function updateExternalReference(store: ExternalReferenceStore, name: str
     if (filePath && filePath !== entry.path) return false;
     if (filePath) entry.path = filePath;
     if (!payload || typeof payload !== 'object') return false;
+    // The update contract accepts a dynamic map keyed by sheet name.
     const record = payload as Record<string, unknown>;
     // A workbook JSON payload is not a value block; the trial loads values from
     // the file itself, which needs a file system this build does not have.
@@ -23,11 +24,13 @@ export function updateExternalReference(store: ExternalReferenceStore, name: str
           if (cells.size) rows.set(rowIndex, cells);
         });
       } else if (value && typeof value === 'object') {
-        for (const [rowKey, rowValue] of Object.entries(value as Record<string, unknown>)) {
+        const rowEntries: [string, unknown][] = Object.entries(value);
+        for (const [rowKey, rowValue] of rowEntries) {
           const rowIndex = Number(rowKey);
           if (!Number.isFinite(rowIndex) || !rowValue || typeof rowValue !== 'object') continue;
           const cells = merge ? (rows.get(rowIndex) ?? new Map()) : new Map<number, unknown>();
-          for (const [colKey, cell] of Object.entries(rowValue as Record<string, unknown>)) {
+          const cellEntries: [string, unknown][] = Object.entries(rowValue);
+          for (const [colKey, cell] of cellEntries) {
             const colIndex = Number(colKey);
             if (!Number.isFinite(colIndex) || cell === undefined) continue;
             cells.set(colIndex, cell);

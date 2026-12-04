@@ -20,6 +20,7 @@ export class EventHub {
   private bindings: Binding[] = [];
   constructor(private target: object) {}
   bind(types: string, data?: unknown, fn?: EventHandler): void {
+    // The two-argument bind overload takes a handler in the open data slot.
     const handler = fn ?? (typeof data === 'function' ? (data as EventHandler) : undefined);
     if (!handler) return;
     for (const token of types.trim().split(/\s+/)) {

@@ -38,9 +38,9 @@ interface FillOptions {
 }
 
 export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range, options: FillOptions): void {
-  const isRange = (r: unknown): r is Range =>
-    !!r && typeof (r as Range).row === 'number' && typeof (r as Range).col === 'number'
-    && typeof (r as Range).rowCount === 'number' && typeof (r as Range).colCount === 'number';
+  const isRange = (range: Range): boolean =>
+    !!range && typeof range.row === 'number' && typeof range.col === 'number'
+    && typeof range.rowCount === 'number' && typeof range.colCount === 'number';
   if (!isRange(startRange) || !isRange(wholeRange)) return;
   for (const r of [startRange, wholeRange])
     if (!Number.isSafeInteger(r.row) || !Number.isSafeInteger(r.col) || !Number.isSafeInteger(r.rowCount) || !Number.isSafeInteger(r.colCount)

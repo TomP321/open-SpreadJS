@@ -32,6 +32,7 @@ export const commentMenuMethods = {
     else item(ctext('resolveThread', 'Resolve Thread'), 'check', () => { thread.resolved(true); this.closeCard(); });
     this.ensureLayer().append(menu);
     const rect = this.view.root.getBoundingClientRect();
+    // The menu opens from an HTML control; currentTarget has the generic EventTarget type.
     const anchor = (event.currentTarget as HTMLElement | undefined)?.getBoundingClientRect();
     const cardRight = this.card ? this.card.getBoundingClientRect().right : event.clientX + 20;
     const menuWidth = menu.offsetWidth || 118;
@@ -43,6 +44,7 @@ export const commentMenuMethods = {
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
     const dismiss = (ev: PointerEvent) => {
+      // A document pointer event targets a DOM node.
       if (!menu.contains(ev.target as Node)) { menu.remove(); document.removeEventListener('pointerdown', dismiss, true); }
     };
     setTimeout(() => document.addEventListener('pointerdown', dismiss, true), 0);

@@ -21,6 +21,7 @@ export function isFillObject(backColor: unknown): boolean {
  * `ax`/`ay` are the cell origin the pattern waves anchor to when the rect itself is a
  * bleed box (the caller expands fills by a pixel to swallow gridlines). */
 export function paintFillObject(ctx: CanvasRenderingContext2D, back: Record<string, unknown>, x: number, y: number, w: number, h: number, resolve: ColorFn, ax = x, ay = y): void {
+  // The open fill object contains gradient-stop records; the painter handles their optional fields.
   const stops = Array.isArray(back.stops) ? (back.stops as GradientStop[]) : undefined;
   if (stops && stops.length) {
     paintGradient(ctx, back, stops, x, y, w, h, resolve);
