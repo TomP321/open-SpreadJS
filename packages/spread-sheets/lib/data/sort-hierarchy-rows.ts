@@ -9,7 +9,12 @@ export function sortHierarchyRows(this: ViewState, rows: Row[], parents: Map<Row
         const comparison = sort.compare(left, right, sort.ascending !== false);
         if (comparison) return comparison;
       } else {
-        const comparison = left === right ? 0 : left == null ? -1 : right == null ? 1 : left < right ? -1 : 1;
+        let comparison = 0;
+        if (left !== right) {
+          if (left == null) comparison = -1;
+          else if (right == null) comparison = 1;
+          else comparison = left < right ? -1 : 1;
+        }
         if (comparison) return sort.ascending === false ? -comparison : comparison;
       }
     }

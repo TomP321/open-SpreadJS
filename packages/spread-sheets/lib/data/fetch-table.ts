@@ -13,11 +13,14 @@ export function loadTableRows(this: TableState, data: unknown): Row[] {
     }
   }
   if (schema?.dataPath) {
+    // The configured path addresses dynamic properties; keep optional property access, including on primitives.
     for (const part of schema.dataPath.split('.')) data = (data as Record<string, unknown> | null)?.[part];
   }
   if (!Array.isArray(data)) return notImplemented('GC.Data.Table.fetch non-array data');
   this.revision++;
-  this.sourceRows = data as Row[];
+  // The data schema supplies row objects; Array.isArray verifies the container, not its elements.
+  const sourceRows = data as Row[];
+  this.sourceRows = sourceRows;
   this.sourceItems.clear();
   this.childParents.clear();
   const hierarchy = schema?.hierarchy;
@@ -28,10 +31,11 @@ export function loadTableRows(this: TableState, data: unknown): Row[] {
       sources.push(item);
       if (parent) sourceParents.set(item, parent);
       const children = hierarchy?.type === 'ChildrenPath' ? item[hierarchy.column] : undefined;
+      // ChildrenPath declares the nested arrays to be rows under the same schema.
       if (Array.isArray(children)) visit(children as Row[], item);
     }
   };
-  visit(data as Row[]);
+  visit(sourceRows);
   if (schema?.columns) {
     this.rows = sources.map(source => {
       const aliases = new Map(Object.entries(schema.columns!).map(([name, column]) => [String(column.dataName ?? name), name]));
@@ -47,7 +51,7 @@ export function loadTableRows(this: TableState, data: unknown): Row[] {
       return row;
     });
   } else {
-    this.rows = hierarchy?.type === 'ChildrenPath' ? sources : data as Row[];
+    this.rows = hierarchy?.type === 'ChildrenPath' ? sources : sourceRows;
     if (hierarchy?.type === 'ChildrenPath') for (const row of sources) this.sourceItems.set(row, row);
   }
   if (hierarchy?.type === 'ChildrenPath') {

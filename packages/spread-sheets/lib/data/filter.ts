@@ -8,6 +8,7 @@ export function matchesFilter(value: unknown, filter: Filter): boolean {
   switch (filter.operator ?? 'eq') {
     case 'eq': return expected == null ? value == null : value === expected;
     case 'neq': return expected == null ? value != null : value !== expected;
+    // Assertions preserve JavaScript relational coercion for schema values (including strings); Number() would change it.
     case 'gt': return (value as number) > (expected as number);
     case 'gte': return (value as number) >= (expected as number);
     case 'lt': return (value as number) < (expected as number);

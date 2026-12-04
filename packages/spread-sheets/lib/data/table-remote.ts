@@ -16,6 +16,7 @@ export function saveTableItem(this: TableState, index: number): void {
       Object.assign(row, saved);
       if (typeof response === 'object') {
         for (const key of Object.keys(this.columns ?? {})) {
+          // The response is an object with the checked own column key; its value stays unknown.
           if (Object.prototype.hasOwnProperty.call(response, key)) row[key] = (response as Row)[key];
         }
       }

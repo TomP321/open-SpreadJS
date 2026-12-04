@@ -55,10 +55,14 @@ export class View {
     this.defaultColumns = !columns || (columns.length === 0 && includeDefaultColumns !== false);
     this.explicitColumns = columns?.map(column => typeof column === 'string' ? column : { ...column });
     const defaults = Object.values(table?.columns ?? {});
-    this.columnInfos = (columns?.length ? columns : this.defaultColumns ? defaults : []).map(column =>
-      typeof column === 'string' ? { name: column, value: column, width: this.options?.defaultColumnWidth ?? 60 }
-        : { ...column, ...(column.value?.startsWith('=') ? { name: column.name ?? column.value, readonly: true } : {}),
-          width: column.width ?? this.options?.defaultColumnWidth ?? 60 });
+    let selectedColumns: (string | Column)[];
+    if (columns?.length) selectedColumns = columns;
+    else selectedColumns = this.defaultColumns ? defaults : [];
+    this.columnInfos = selectedColumns.map(column => {
+      if (typeof column === 'string') return { name: column, value: column, width: this.options?.defaultColumnWidth ?? 60 };
+      return { ...column, ...(column.value?.startsWith('=') ? { name: column.name ?? column.value, readonly: true } : {}),
+        width: column.width ?? this.options?.defaultColumnWidth ?? 60 };
+    });
   }
   async fetch(reload?: boolean): Promise<Row[][]> {
     if (!this.table) return notImplemented('GC.Data.View.fetch without table');
@@ -94,6 +98,7 @@ export class View {
     return index === undefined ? columns : columns[index]!;
   }
   togglePinnedColumns(indexes: number[]): number {
+    // getColumn without an index returns the column array; keep its public union signature intact.
     const columns = this.getColumn() as Column[];
     for (const index of new Set(indexes)) {
       const column = columns[index];
@@ -107,6 +112,7 @@ export class View {
   }
   removeColumn(column: string): void { this.columnInfos = this.columnInfos.filter(info => info.name !== column); }
   _moveColumn(from: number, to: number): void {
+    // The no-index call returns the array in display order, not a single column.
     const columns = this.getColumn() as Column[];
     const source = columns[from], target = columns[to];
     if (!source || !target || source === target) return;
@@ -167,7 +173,9 @@ export class View {
   }
   filter(filters?: Filter | Filter[]): number {
     this.cachedRows = undefined;
-    const next = filters ? (Array.isArray(filters) ? filters : [filters]) : [];
+    let next: Filter[];
+    if (!filters) next = [];
+    else next = Array.isArray(filters) ? filters : [filters];
     if (!next.length) this.filters = [];
     else this.filters.push(...next.map(filter => ({ ...filter })));
     return this.visibleLength();
@@ -178,6 +186,7 @@ export class View {
     const result: Row = {};
     this.groups.forEach((group, index) => {
       result[`${group.field}__${index}`] = this.table!.resolveValue(row, group.field);
+      // GroupDescription exposes dynamic metadata; summaryFields carries formula descriptors by contract.
       const summaries = (group.summaryFields ?? []) as { formula: string }[];
       if (!summaries.length) return;
       const existing = this.summaryValues.get(row);

@@ -47,12 +47,13 @@ export class Table {
     let data = this.options.data;
     if (this.options.remote) {
       const read = this.options.remote.read;
-      data = typeof read === 'function'
-        ? await (read as (options: object) => Promise<unknown>)({
+      if (typeof read === 'function') {
+        // The dynamic remote-read option is callable; the transport contract supplies its argument shape.
+        data = await (read as (options: object) => Promise<unknown>)({
           method: 'GET', ...(fromRefresh ? { fromRefreshRemoteData: true } : {}), reload,
           requestType: undefined, requestData: undefined,
-        })
-        : await readRemote(read);
+        });
+      } else data = await readRemote(read);
     }
     return loadTableRows.call(tableState(this), data);
   }
@@ -98,6 +99,7 @@ export class Table {
       const relation = table.relatedTables().find(r => (r.sourceTable === table ? r.sourceRelationshipName : r.targetRelationshipName) === part);
       if (!relation) {
         const nested = Array.isArray(current) && /^\d+$/.test(part) ? current[Number(part) - 1] : current[part];
+        // The resolver reads arbitrary object/array fields via the configured path, without a fixed schema.
         return nested != null && typeof nested === 'object' ? resolve(table, nested as Row, offset + 1) : undefined;
       }
       const forward = relation.sourceTable === table;

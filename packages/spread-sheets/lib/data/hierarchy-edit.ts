@@ -45,54 +45,68 @@ export function hierarchyEdit(this: ViewState, operation: string, index: number,
       const rank = siblings.indexOf(row);
       return rank >= 0 ? rank : NaN;
     };
-    const a = anchor(before);
-    const b = anchor(after);
-    return Number.isNaN(a) ? (Number.isNaN(b) ? 0 : b - 1) : Number.isNaN(b) ? a + 1 : (a + b) / 2;
+    const beforeOrder = anchor(before);
+    const afterOrder = anchor(after);
+    if (Number.isNaN(beforeOrder)) return Number.isNaN(afterOrder) ? 0 : afterOrder - 1;
+    if (Number.isNaN(afterOrder)) return beforeOrder + 1;
+    return (beforeOrder + afterOrder) / 2;
   };
-  if (operation.startsWith('add') && item) {
-    addHierarchyRow.call(this, operation, item, index, table, hierarchy, key, order, rows, all, parents, selected, parent, siblings, siblingIndex, update, between);
-  } else if (operation === 'promote' && parent) {
-    promoteHierarchyRow(table, hierarchy, key, order, rows, index, parents, selected, parent, siblings, siblingIndex, update, between);
-  } else if (operation === 'demote' && (siblingIndex > 0 || this.sorts?.length)) {
-    // A sorted view selects the row, but the trial chooses its new parent
-    // from the underlying row-order sequence rather than the displayed sort.
-    const previous = this.sorts?.length
-      ? all.filter(row => parents.get(row) === parent && Number(row[order]) < Number(selected[order]))
-        .sort((a, b) => Number(b[order]) - Number(a[order]))[0]
-      : siblings[siblingIndex - 1];
-    if (!previous) return;
-    if (hierarchy.type === 'Level') {
-      const level = Number(selected[hierarchy.column]);
-      for (const row of rows.slice(index)) {
-        if (row !== selected && (Number(row[hierarchy.column]) <= level || !withChildren)) break;
-        update(row, { [hierarchy.column]: Number(row[hierarchy.column]) + 1 });
-      }
-    } else if (hierarchy.type === 'ChildrenPath') {
-      if (!withChildren) for (const child of rows.filter(row => parents.get(row) === selected)) {
-        table.reparentHierarchyRow(child, parent);
-      }
-      table.reparentHierarchyRow(selected, previous);
-    } else {
-      if (!withChildren) for (const child of rows.filter(row => parents.get(row) === selected)) {
-        update(child, { [hierarchy.column]: parent?.[key!] ?? null });
-      }
-      update(selected, { [hierarchy.column]: previous[key!] });
+  switch (true) {
+    case operation.startsWith('add') && !!item: {
+      addHierarchyRow.call(this, operation, item, index, table, hierarchy, key, order, rows, all, parents, selected, parent, siblings, siblingIndex, update, between);
+      break;
     }
-  } else if (operation === 'up' && siblingIndex > 0) {
-    const previous = siblings[siblingIndex - 1]!;
-    const nextOrder = this.sorts?.length
-      ? all.filter(row => parents.get(row) === parent && Number(row[order]) > Number(previous[order]))
-        .sort((a, b) => Number(a[order]) - Number(b[order]))[0]
-      : undefined;
-    // Trial (.probe/api-sweep-item4d/f.json parent:moveUp(4)): a root group without a
-    // predecessor row anchors at the previous sibling's own order value.
-    update(selected, { [order]: this.sorts?.length
-      ? between(previous, nextOrder) : between(siblings[siblingIndex - 2] ?? parent ?? previous, previous) });
-  } else if (operation === 'down' && siblingIndex >= 0 && siblingIndex + 1 < siblings.length) {
-    // Trial (parent/level:moveDown(1)): the upper anchor is the DISPLAY row after the
-    // next sibling (a subtree child counts: '1.2'->child '1.2.1' anchors 2.5, '4'->'5' 3.5).
-    const nextSibling = siblings[siblingIndex + 1]!;
-    update(selected, { [order]: between(nextSibling, rows[rows.indexOf(nextSibling) + 1]) });
+    case operation === 'promote' && !!parent: {
+      promoteHierarchyRow(table, hierarchy, key, order, rows, index, parents, selected, parent, siblings, siblingIndex, update, between);
+      break;
+    }
+    case operation === 'demote' && (siblingIndex > 0 || !!this.sorts?.length): {
+      // A sorted view selects the row, but the trial chooses its new parent
+      // from the underlying row-order sequence rather than the displayed sort.
+      const previous = this.sorts?.length
+        ? all.filter(row => parents.get(row) === parent && Number(row[order]) < Number(selected[order]))
+          .sort((a, b) => Number(b[order]) - Number(a[order]))[0]
+        : siblings[siblingIndex - 1];
+      if (!previous) return;
+      if (hierarchy.type === 'Level') {
+        const level = Number(selected[hierarchy.column]);
+        for (const row of rows.slice(index)) {
+          if (row !== selected && (Number(row[hierarchy.column]) <= level || !withChildren)) break;
+          update(row, { [hierarchy.column]: Number(row[hierarchy.column]) + 1 });
+        }
+      } else if (hierarchy.type === 'ChildrenPath') {
+        if (!withChildren) for (const child of rows.filter(row => parents.get(row) === selected)) {
+          table.reparentHierarchyRow(child, parent);
+        }
+        table.reparentHierarchyRow(selected, previous);
+      } else {
+        if (!withChildren) for (const child of rows.filter(row => parents.get(row) === selected)) {
+          update(child, { [hierarchy.column]: parent?.[key!] ?? null });
+        }
+        update(selected, { [hierarchy.column]: previous[key!] });
+      }
+      break;
+    }
+    case operation === 'up' && siblingIndex > 0: {
+      const previous = siblings[siblingIndex - 1]!;
+      const nextOrder = this.sorts?.length
+        ? all.filter(row => parents.get(row) === parent && Number(row[order]) > Number(previous[order]))
+          .sort((a, b) => Number(a[order]) - Number(b[order]))[0]
+        : undefined;
+      // Trial (.probe/api-sweep-item4d/f.json parent:moveUp(4)): a root group without a
+      // predecessor row anchors at the previous sibling's own order value.
+      update(selected, { [order]: this.sorts?.length
+        ? between(previous, nextOrder) : between(siblings[siblingIndex - 2] ?? parent ?? previous, previous) });
+      break;
+    }
+    case operation === 'down' && siblingIndex >= 0 && siblingIndex + 1 < siblings.length: {
+      // Trial (parent/level:moveDown(1)): the upper anchor is the DISPLAY row after the
+      // next sibling (a subtree child counts: '1.2'->child '1.2.1' anchors 2.5, '4'->'5' 3.5).
+      const nextSibling = siblings[siblingIndex + 1]!;
+      update(selected, { [order]: between(nextSibling, rows[rows.indexOf(nextSibling) + 1]) });
+      break;
+    }
+    default: break;
   }
   // Sorted hierarchy edits retain the display order until the next refresh.
   // Moves reposition the selected subtree within that existing order.

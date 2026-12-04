@@ -13,8 +13,9 @@ export function addHierarchyRow(this: ViewState, operation: string, item: Row, i
     : siblings;
   const sourceIndex = sourceSiblings.indexOf(selected);
   const newParent = operation === 'addBelow' ? selected : parent;
-  const before = operation === 'addBelow' ? children.at(-1) ?? selected
-    : after ? selected : sourceSiblings[sourceIndex - 1] ?? parent;
+  let before: Row | undefined;
+  if (operation === 'addBelow') before = children.at(-1) ?? selected;
+  else before = after ? selected : sourceSiblings[sourceIndex - 1] ?? parent;
   let end = index + 1;
   while (end < rows.length) {
     let ancestor = parents.get(rows[end]!);
@@ -22,17 +23,22 @@ export function addHierarchyRow(this: ViewState, operation: string, item: Row, i
     if (!ancestor) break;
     end++;
   }
-  const next = operation === 'addBelow'
-    ? all.filter(row => Number(row[order]) > Number((children.at(-1) ?? selected)[order]))
-      .sort((a, b) => Number(a[order]) - Number(b[order]))[0]
-    : after ? sourceSiblings[sourceIndex + 1] : selected;
+  let next: Row | undefined;
+  if (operation === 'addBelow') {
+    next = all.filter(row => Number(row[order]) > Number((children.at(-1) ?? selected)[order]))
+      .sort((a, b) => Number(a[order]) - Number(b[order]))[0];
+  } else next = after ? sourceSiblings[sourceIndex + 1] : selected;
   // Trial key order: hierarchy column, then the rowOrder column (probe
   // .probe/tablesheet-comparison-chunkA/C.json: inserted rows serialize
   // `{...item, parentId|level, order}`).
-  const values = { ...item, ...(hierarchy.type === 'Level'
-    ? { [hierarchy.column]: Number(selected[hierarchy.column]) + (operation === 'addBelow' ? 1 : 0) }
-    : hierarchy.type === 'Parent' ? { [hierarchy.column]: newParent?.[key!] ?? null } : {}),
-    [order]: between(before, next) };
+  const hierarchyValues = (): Row => {
+    switch (hierarchy.type) {
+      case 'Level': return { [hierarchy.column]: Number(selected[hierarchy.column]) + (operation === 'addBelow' ? 1 : 0) };
+      case 'Parent': return { [hierarchy.column]: newParent?.[key!] ?? null };
+      default: return {};
+    }
+  };
+  const values = { ...item, ...hierarchyValues(), [order]: between(before, next) };
   let position = table.indexOf(selected);
   if (after) {
     position++;

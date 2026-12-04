@@ -26,6 +26,7 @@ function threadedText(thread: { all(): { message?: unknown }[] }): string {
       return;
     }
     if (node && typeof node === 'object') {
+      // Thread blocks have dynamic keys; only the object shape is known and values remain unknown.
       const record = node as Record<string, unknown>;
       // A text block is `{ type: ContentType.text, value: 'the text' }`.
       if (typeof record.value === 'string') parts.push(record.value);

@@ -42,6 +42,7 @@ export function removeTableItems(this: TableState, indexes: number[]): void {
         const parentSource = parent && this.sourceItems.get(parent);
         const children = parentSource && this.options.schema?.hierarchy
           ? parentSource[this.options.schema.hierarchy.column] : undefined;
+        // ChildrenPath stores source rows in the checked nested array.
         const container = Array.isArray(children) ? children as Row[] : this.sourceRows;
         const sourceIndex = container.indexOf(source);
         if (sourceIndex >= 0) container.splice(sourceIndex, 1);

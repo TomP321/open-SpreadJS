@@ -26,8 +26,9 @@ export function insertCustomHierarchyItem(this: ViewState, operation: string, in
   const childGroup = natural(selected);
   const sourceIndex = siblingGroup.indexOf(selected);
   const after = operation === 'addAfter' || operation === 'addBelow';
-  const before = operation === 'addBelow' ? childGroup.at(-1) ?? selected
-    : after ? selected : siblingGroup[sourceIndex - 1] ?? parent;
+  let before: Row | undefined;
+  if (operation === 'addBelow') before = childGroup.at(-1) ?? selected;
+  else before = after ? selected : siblingGroup[sourceIndex - 1] ?? parent;
   // Trial (.probe/api-sweep-item4b.json nestedCustom:addHierarchyItemAfter): the successor
   // for the rowOrder allocation is the natural-order row after the anchor across ALL rows
   // (a child counts - '1.2' at 2 gets 2.5 between it and its child '1.2.1' at 3).
@@ -36,11 +37,15 @@ export function insertCustomHierarchyItem(this: ViewState, operation: string, in
     ? all.filter(candidate => Number(candidate[order]) > nextThreshold)
       .sort((a, b) => Number(a[order]) - Number(b[order]))[0]
     : selected;
-  const a = before ? Number(before[order]) : undefined;
-  const b = next ? Number(next[order]) : undefined;
-  const value = a === undefined ? (b ?? 1) - 1 : b === undefined ? a + 1 : (a + b) / 2;
-  const siblingIndex = operation === 'addBelow' ? childGroup.length
-    : operation === 'addBefore' ? sourceIndex : sourceIndex + 1;
+  const beforeOrder = before ? Number(before[order]) : undefined;
+  const afterOrder = next ? Number(next[order]) : undefined;
+  let value: number;
+  if (beforeOrder === undefined) value = (afterOrder ?? 1) - 1;
+  else if (afterOrder === undefined) value = beforeOrder + 1;
+  else value = (beforeOrder + afterOrder) / 2;
+  let siblingIndex: number;
+  if (operation === 'addBelow') siblingIndex = childGroup.length;
+  else siblingIndex = operation === 'addBefore' ? sourceIndex : sourceIndex + 1;
   const id = unparse({ data: undefined, index: siblingIndex, parentData: parent });
   let position = table.indexOf(selected);
   if (after) {

@@ -5,7 +5,7 @@ Regole B1/B7: una tranche per sessione, API e comportamento invariati, punti di 
 Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
 - [x] STD-07 – Suddivisione file monolitici (11 tranche verificate; inventario completo)
-- [ ] STD-09 – Stile TypeScript (dopo STD-07)
+- [~] STD-09 – Stile TypeScript
 
 ## Tranche STD-07
 
@@ -180,9 +180,9 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | File (relativo a lib/) | Righe | Stato |
 |---|---:|---|
 | `data/index.ts` | 38 | diviso |
-| `data/hierarchy-edit.ts` | 105 | eccezione motivata |
-| `data/table.ts` | 157 | eccezione motivata |
-| `data/view.ts` | 241 | eccezione motivata |
+| `data/hierarchy-edit.ts` | 119 | eccezione motivata |
+| `data/table.ts` | 159 | eccezione motivata |
+| `data/view.ts` | 250 | eccezione motivata |
 | `print-doc.ts` | 39 | diviso |
 | `print.ts` | 22 | diviso |
 | `print/print-info.ts` | 287 | eccezione motivata |
@@ -218,6 +218,23 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 | `transactions.ts` | 31 | diviso |
 | `workbook.ts` | 837 | eccezione motivata |
 | `worksheet.ts` | 1386 | eccezione motivata |
+
+## Tranche STD-09
+
+- [x] 1 – data e ricerca: `data/`, `search.ts`, `search/` (1.878 righe). Audit AST di any, assertion e ternari; eliminare i ternari annidati, motivare le assertion indispensabili e chiarire i nomi locali nel codice interessato. Preservare firme, coercizioni, ordine di valutazione, identità dei dati e percorsi caldi. Baseline tranche STD-07 n. 11: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
+
+  - Esito: 38 moduli esaminati, 16 sorgenti modificati; da 1.878 a 1.956 righe. Audit AST prima/dopo: `any` espliciti 0 → 0; assertion `as` 40 → 38 (con motivazione locale, incluse quelle già commentate); ternari annidati 20 → 0; catene if/else con più di tre rami 2 → 0. Switch a guardie booleane per conservare l'ordine dei predicati e i fallback delle operazioni gerarchiche; nomi degli anchor di ordinamento resi espliciti; due tipi oggetto esclusivamente interni convertiti in interface. Alias oggetto esposti nelle firme mantenuti per non modificare il contratto di tipi (eccezione registrata).
+  - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate per nome, firme, campi e ordine dei membri delle classi identici in tutti i 38 moduli. Conservati ordine di valutazione, coercizioni relazionali/date, chiavi di serializzazione, attese del trasporto e identità degli array sorgente; nessuna nuova allocazione/indirezione per cella. Nessuna modifica al barrel pubblico, test o configurazioni; nessuna voce changelog necessaria (nessuna variazione per il consumer).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 (prima esecuzione TS2678 su due guardie promote durante la conversione a switch; esplicitata la condizione booleana, poi ripetuti build e typecheck).
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6.768 test → 256 file/6.768 test passati; 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/performance.test.ts test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 4 file/39 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato.
+  - Prossima sessione: continuare STD-09 con report (ed eventualmente tablesheet, entro una tranche coerente). Restano report, tablesheet e gli altri file P–Z e relativi moduli estratti (eccetto search). Nessuna nuova richiesta al supervisore.
 
 ## Richieste al supervisore
 

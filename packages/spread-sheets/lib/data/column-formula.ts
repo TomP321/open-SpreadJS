@@ -18,9 +18,11 @@ export function evaluateColumnFormula(this: TableState, row: Row, formula: AstNo
       if (!field) return notImplemented('GC.Data calculated column reference');
       const valueAt = (index: number): Value => {
         const target = this.get(index);
+        // The evaluator accepts the existing dynamic column values; narrowing here would discard supported inputs.
         return (target ? this.resolveValue(target, field, evaluating) : undefined) as Value;
       };
       if (column) return new CalcArray(scope
+        // Preserve the same dynamic column values when supplying a formula array.
         ? scope.map(item => [this.resolveValue(item, field, evaluating) as Value])
         : Array.from({ length: this.rowCount() }, (_, i) => [valueAt(i)]));
       if (selection && !absolute) {
@@ -48,9 +50,10 @@ export function evaluateColumnFormula(this: TableState, row: Row, formula: AstNo
         }
         return new CalcArray(indices.map(index => [valueAt(index)]));
       }
-      const index = relative ? this.indexOf(row) + Number(relative[1])
-        : absolute ? (absolute[1]!.toLowerCase() === 'last' ? this.rowCount() - 1 : Number(absolute[1]) - 1)
-          : this.indexOf(row);
+      let index: number;
+      if (relative) index = this.indexOf(row) + Number(relative[1]);
+      else if (absolute) index = absolute[1]!.toLowerCase() === 'last' ? this.rowCount() - 1 : Number(absolute[1]) - 1;
+      else index = this.indexOf(row);
       return valueAt(index);
     },
     getCustomFunction: () => undefined,
