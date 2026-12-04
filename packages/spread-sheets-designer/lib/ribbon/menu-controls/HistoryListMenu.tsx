@@ -20,7 +20,7 @@ export const HistoryListMenu: FC<HistoryListMenuProps> = ({ menu }) => {
     return {
       key: String(steps), label, 'aria-label': label,
       onClick: () => {
-        for (let i = 0; i < steps; i++) {
+        for (let stepIndex = 0; stepIndex < steps; stepIndex++) {
           if (undo) manager.undo();
           else manager.redo();
         }

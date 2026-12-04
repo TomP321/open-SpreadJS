@@ -14,12 +14,12 @@ export const ColorMenu: FC<ColorMenuProps> = ({ command }) => {
   const { token } = theme.useToken();
   const text = (key: string, fallback: string): string =>
     resolveText(`\${res.ribbon.menus.${key}}`, designer.resources) || fallback;
-  const apply = (value: unknown): void => {
+  const handleApply = (value: unknown): void => {
     designer.executeCommand(command, command, value);
     designer.openMenu = null;
     designer.invalidate();
   };
-  const moreColors = (): void => {
+  const handleMoreColors = (): void => {
     designer.openMenu = null;
     designer.invalidate();
     designer.showDialog(
@@ -27,13 +27,13 @@ export const ColorMenu: FC<ColorMenuProps> = ({ command }) => {
       { red: '', green: '', blue: '', current: '#FFFFFF' },
       (data: Record<string, unknown>) => {
         if (['red', 'green', 'blue'].every((key) => data[key] === '' || data[key] === undefined)) {
-          apply(null);
+          handleApply(null);
           return;
         }
         const hex = ['red', 'green', 'blue'].map((key) =>
           Math.max(0, Math.min(255, Number(data[key]) || 0)).toString(16).padStart(2, '0'),
         ).join('');
-        apply(`#${hex}`.toUpperCase());
+        handleApply(`#${hex}`.toUpperCase());
       },
     );
   };
@@ -46,14 +46,14 @@ export const ColorMenu: FC<ColorMenuProps> = ({ command }) => {
   return (
     <Flex vertical gap={token.paddingXS} style={{ padding: token.paddingXS }}
       onClick={(event) => event.stopPropagation()}>
-      <ColorPaletteGroup title={text('themeColors', 'Theme Colors')} options={themed} onPick={apply} />
-      <ColorPaletteGroup title={text('standardColors', 'Standard Colors')} options={standard} onPick={apply} />
+      <ColorPaletteGroup title={text('themeColors', 'Theme Colors')} options={themed} onPick={handleApply} />
+      <ColorPaletteGroup title={text('standardColors', 'Standard Colors')} options={standard} onPick={handleApply} />
       <Divider style={{ marginBlock: token.marginXXS }} />
       {command !== 'focusCellColor' &&
         <Button type="text" block role="menuitem" aria-label={text('noColor', 'No Color')} style={{ justifyContent: 'flex-start' }}
-          onClick={() => apply(null)}>{text('noColor', 'No Color')}</Button>}
+          onClick={() => handleApply(null)}>{text('noColor', 'No Color')}</Button>}
       <Button type="text" block role="menuitem" aria-label={text('moreColors', 'More Colors...')} style={{ justifyContent: 'flex-start' }}
-        onClick={moreColors}>{text('moreColors', 'More Colors...')}</Button>
+        onClick={handleMoreColors}>{text('moreColors', 'More Colors...')}</Button>
     </Flex>
   );
 };

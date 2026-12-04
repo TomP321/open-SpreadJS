@@ -48,6 +48,10 @@ export function popupLayout(
     && !["dataBar", "colorScalesList", "iconSetList", "pasteAll",
       "margins"].includes(menu.command);
   const explicitWidth = popupExplicitWidth(menu, command, galleryWidth, isCombo);
+  let popupMaxWidth = isGallery ? styleGalleryWidth : galleryWidth || maxWidth;
+  if ((isCommandList || isConditionalGallery) && availableWidth > 0) popupMaxWidth = availableWidth;
+  let popupWidth: CSSProperties["width"] = isGallery ? styleGalleryWidth : explicitWidth;
+  if (isCommandList) popupWidth = "max-content";
   return {
     isColor, isCombo, isGroupMenu,
       // TASK 113: the trial clamps the Format Table gallery to the space left under the
@@ -57,16 +61,12 @@ export function popupLayout(
         left,
         top,
         minWidth: explicitWidth && !isGallery && !isCommandList ? explicitWidth : undefined,
-        maxWidth: (isCommandList || isConditionalGallery) && availableWidth > 0 ? availableWidth : isGallery
-          ? styleGalleryWidth
-          : galleryWidth || maxWidth,
+        maxWidth: popupMaxWidth,
         maxHeight: isGallery || isConditionalGallery
           ? formatTableMaxHeight
           : (insertGalleryMaxHeight ?? galleryHeight),
         overflowY: isGallery || isConditionalGallery || insertGalleryMaxHeight ? "auto" : undefined,
-        width: isCommandList ? "max-content" : isGallery
-          ? styleGalleryWidth
-          : explicitWidth,
+        width: popupWidth,
         zIndex: 10000,
       },
   };

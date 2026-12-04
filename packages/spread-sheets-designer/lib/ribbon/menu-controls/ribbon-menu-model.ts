@@ -36,7 +36,8 @@ export function ribbonMenuEntries(designer: DesignerApi, nodes: MenuNode[], pref
     if (typeof node === 'object' && typeof node.command === 'object') {
       return [{ kind: 'heading', key, title: resource(designer, node.command.title ?? node.command.commandName ?? '') }];
     }
-    const name = typeof node === 'string' ? node : typeof node.command === 'string' ? node.command : undefined;
+    const nodeCommand = typeof node === 'string' ? node : node.command;
+    const name = typeof nodeCommand === 'string' ? nodeCommand : undefined;
     if (!name) {
       if (typeof node === 'object') return ribbonMenuEntries(designer, node.children ?? node.commands ?? [], key + ':');
       return [];
@@ -46,7 +47,8 @@ export function ribbonMenuEntries(designer: DesignerApi, nodes: MenuNode[], pref
     if (state.visible === false) return [];
     const title = commandTitle(designer, command, name);
     const text = command?.text && !command.text.startsWith('=') ? commandText(designer, command) || title : title;
-    const icon = radioRows.has(name) ? (state.checked ? 'context-check-green' : undefined) : MENU_ONLY_ICON[name] ?? command?.iconClass;
+    const checkedIcon = state.checked ? 'context-check-green' : undefined;
+    const icon = radioRows.has(name) ? checkedIcon : MENU_ONLY_ICON[name] ?? command?.iconClass;
     const children = (typeof node === 'object' ? node.children ?? node.commands : command?.subCommands) ?? [];
     const color = command?.type === 'colorPicker';
     return [{

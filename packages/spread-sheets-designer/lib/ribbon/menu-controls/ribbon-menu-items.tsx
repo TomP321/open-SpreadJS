@@ -17,10 +17,11 @@ export function ribbonMenuItems(
   return entries.map((entry) => {
     if (entry.kind === 'divider') return { type: 'divider', key: entry.key };
     if (entry.kind === 'heading') return { type: 'group', key: entry.key, label: entry.title, children: [] };
+    const iconSize = entry.large ? token.controlHeightSM : token.fontSizeLG;
     const hasSubmenu = hasFlyout(entry);
     return {
       key: entry.key, label: entry.text, title: entry.title, disabled: entry.disabled,
-      icon: !textOnly && entry.icon ? <DesignerIcon className={entry.icon} size={entry.large ? token.controlHeightSM : token.fontSizeLG} /> : undefined,
+      icon: !textOnly && entry.icon ? <DesignerIcon className={entry.icon} size={iconSize} /> : undefined,
       extra: entry.arrow ? <span aria-hidden="true">›</span> : undefined,
       ...{
         'aria-label': entry.title,

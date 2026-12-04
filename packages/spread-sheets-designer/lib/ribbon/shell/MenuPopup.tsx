@@ -21,11 +21,11 @@ interface MenuPopupProps {
 }
 
 export const MenuPopup: FC<MenuPopupProps> = ({ menu, isLeaf }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const hostRef = useRibbonPopupRef(menu, isLeaf);
-  const command = commandOf(d, menu.command);
-  const node = findNode(d, menu.command);
-  const { hostRect, left, top } = popupAnchor(d, menu);
+  const command = commandOf(designer, menu.command);
+  const node = findNode(designer, menu.command);
+  const { hostRect, left, top } = popupAnchor(designer, menu);
   const gallery = popupGallery(menu);
   const isGallery =
     menu.command === "formatTable2" || menu.command === "cellStyles" || menu.command === "namedCellTemplates";
@@ -58,7 +58,7 @@ export const MenuPopup: FC<MenuPopupProps> = ({ menu, isLeaf }) => {
       role="menu"
       aria-label={
         (isChartPreviewGallery(menu.command) || menu.command === "pasteAll" || isGallery || isConditionalGallery)
-          ? commandTitle(d, command, menu.command) || undefined
+          ? commandTitle(designer, command, menu.command) || undefined
           : undefined
       }
     >

@@ -13,15 +13,15 @@ interface GroupMenuProps {
 }
 
 export const GroupMenu: FC<GroupMenuProps> = ({ command }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const { token } = theme.useToken();
   const [, panelId, ...labelParts] = command.split(":");
   const label = labelParts.join(":");
-  const group = findGroup(d, panelId, label);
+  const group = findGroup(designer, panelId, label);
   if (!group) return <div className="gc-designer-ribbon-menu-list" />;
-  const groupLabel = (en: string): string => {
-    const path = ribbonGroupLabelResources[en];
-    return (path ? resource(d, `\${res.${path}}`) : "") || en;
+  const groupLabel = (englishLabel: string): string => {
+    const path = ribbonGroupLabelResources[englishLabel];
+    return (path ? resource(designer, `\${res.${path}}`) : "") || englishLabel;
   };
   const layout = groupItems(group);
   return (

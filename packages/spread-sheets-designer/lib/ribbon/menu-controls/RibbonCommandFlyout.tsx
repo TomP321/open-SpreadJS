@@ -16,7 +16,7 @@ export const RibbonCommandFlyout: FC<RibbonCommandFlyoutProps> = ({ anchor, cont
   const focused = useRef(false);
   const row = anchor.getBoundingClientRect();
   const parent = container.getBoundingClientRect();
-  const place = (element: HTMLElement | null): void => {
+  const placeFlyout = (element: HTMLElement | null): void => {
     if (!element) return;
     const bounds = element.getBoundingClientRect();
     const viewport = document.documentElement.clientWidth;
@@ -28,7 +28,7 @@ export const RibbonCommandFlyout: FC<RibbonCommandFlyoutProps> = ({ anchor, cont
       focused.current = !!first;
     }
   };
-  return <Flex vertical ref={place} role="menu" aria-label={title}
+  return <Flex vertical ref={placeFlyout} role="menu" aria-label={title}
     className="gc-designer-ribbon-dropdown gc-designer-submenu"
     onKeyDown={(event) => {
       if (event.key !== 'ArrowLeft') return;

@@ -14,15 +14,15 @@ interface ToolbarPanelProps {
 export const ToolbarPanel: FC<ToolbarPanelProps> = ({
   panel,
 }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   return (
     <>
       {panel.buttonGroups.map((group, index) => (
         <ToolbarGroup key={index} group={group} />
       ))}
-      <Tooltip title={resource(d, "${res.ribbon.menus.moreOptions}") || "More Options"}>
+      <Tooltip title={resource(designer, "${res.ribbon.menus.moreOptions}") || "More Options"}>
         <Button type="text" size="small" className="gc-designer-ribbon-toolbar-overflow"
-          aria-label={resource(d, "${res.ribbon.menus.moreOptions}") || "More Options"} tabIndex={-1}>
+          aria-label={resource(designer, "${res.ribbon.menus.moreOptions}") || "More Options"} tabIndex={-1}>
           ⋯
         </Button>
       </Tooltip>

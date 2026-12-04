@@ -6,12 +6,12 @@ import { ribbonGroupLabelResources } from "../label-resources.ts";
  * The English label stays the config identity (thresholds, metrics, command ids);
  * only the displayed text follows the loaded resource language. */
 export const groupLabel = (
-  d: Parameters<typeof resource>[0],
+  designer: Parameters<typeof resource>[0],
   group: IButtonGroup,
 ): string => {
   const fallback = group.label ?? group.buttonGroupName ?? "";
   const path = ribbonGroupLabelResources[fallback];
-  return (path ? resource(d, `\${res.${path}}`) : "") || fallback;
+  return (path ? resource(designer, `\${res.${path}}`) : "") || fallback;
 };
 
 export function groupItems(group: IButtonGroup): {
@@ -28,7 +28,7 @@ export function groupItems(group: IButtonGroup): {
     !children[0].command &&
     (children[0].children || children[0].commands)
   ) {
-    const node = children[0] as ICommandGroup;
+    const node = children[0];
     return {
       items: node.children ?? node.commands ?? [],
       direction: node.direction ?? "row",
@@ -37,7 +37,7 @@ export function groupItems(group: IButtonGroup): {
     };
   }
   return {
-    items: children as (ICommandGroup | string)[],
+    items: children,
     direction: raw.direction ?? "row",
     className: raw.className,
   };

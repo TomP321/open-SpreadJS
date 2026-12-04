@@ -13,14 +13,14 @@ import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis
  * registered); the flyout is filtered here at render time.
  */
 export function pruneAddChartElementMenu(
-  d: Designer,
+  designer: Designer,
   node?: ICommandGroup | string,
 ): ICommandGroup | string | undefined {
-  const chart = selectedCharts(d)[0];
+  const chart = selectedCharts(designer)[0];
   if (!chart || typeof node !== "object" || !node) return node;
-  const type = Number(chart.chartType());
-  const rows = chartElementMenuRows(type);
-  const labelItems = chartElementDataLabelItems(type);
+  const chartType = Number(chart.chartType());
+  const rows = chartElementMenuRows(chartType);
+  const labelItems = chartElementDataLabelItems(chartType);
   const secondary = chartHasSecondaryAxis(chart);
   const rowOf = (name: string): string => {
     if (name.startsWith("axisTitles")) return "axisTitles";
@@ -37,13 +37,13 @@ export function pruneAddChartElementMenu(
     item === "separator" ||
     (typeof item === "object" &&
       !!item &&
-      (item as ICommandGroup).type === "separator");
+      item.type === "separator");
   const keep = (item: ICommandGroup | string): boolean => {
     if (isSeparator(item)) return true;
     const name =
       typeof item === "string"
         ? item
-        : String((item as ICommandGroup).command ?? "");
+        : String(item.command ?? "");
     if (/Secondary/.test(name)) return secondary;
     const row = rowOf(name);
     if (!rows.includes(row)) return false;
@@ -70,18 +70,18 @@ export function pruneAddChartElementMenu(
         !isSeparator(item) || index === 0 || !isSeparator(kept[index - 1]),
     );
   };
-  const mapChildren = (group: ICommandGroup): ICommandGroup =>
-    Array.isArray(group.children)
-      ? {
-          ...group,
-          children: tidy(group.children as (ICommandGroup | string)[]).map(
-            (child) =>
-              typeof child === "object" &&
-              Array.isArray((child as ICommandGroup).children)
-                ? mapChildren(child as ICommandGroup)
-                : child,
-          ),
-        }
-      : group;
-  return mapChildren(node as ICommandGroup);
+  const mapChildren = (group: ICommandGroup): ICommandGroup => {
+    if (!Array.isArray(group.children)) return group;
+    return {
+      ...group,
+      children: tidy(group.children).map(
+        (child) =>
+          typeof child === "object" &&
+          Array.isArray(child.children)
+            ? mapChildren(child)
+            : child,
+      ),
+    };
+  };
+  return mapChildren(node);
 }

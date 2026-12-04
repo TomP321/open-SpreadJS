@@ -30,7 +30,7 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
   const expanded = designer.openMenu?.command === name;
   const overflow = !command?.iconClass && !text && name !== 'pasteAll';
   const showText = !!text && (inGroupFlyout || labeledCommands.has(name) || node?.command === 'mergeCenter' || currentRibbon(designer).ribbonHeight < 115);
-  const open = (event: MouseEvent): void => {
+  const handleOpen = (event: MouseEvent): void => {
     event.stopPropagation();
     if (disabled) return;
     const owner = event.currentTarget.closest<HTMLElement>('.gc-designer-ribbon-list');
@@ -40,7 +40,7 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
     event.stopPropagation();
     if (disabled) return;
     const action = dropdownDefaultCommand(name, command, big, node);
-    if (action === null) open(event);
+    if (action === null) handleOpen(event);
     else {
       designer.executeCommand(action, name);
       designer.invalidate();
@@ -58,7 +58,7 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
   return (
     <Tooltip title={title} placement="bottom" zIndex={10001}>
       <Flex className={classes} data-buttontype="dropdown" data-command={`ribbon.${name}`}
-        role="group" aria-label={title} onClick={open}>
+        role="group" aria-label={title} onClick={handleOpen}>
         {!overflow && <Button className="ribbon-split-btn" size="small" type="text" aria-label={title}
           disabled={disabled} tabIndex={-1} onClick={handleMain}
           style={{ minWidth: 0, paddingInline: token.paddingXXS }}>
@@ -68,7 +68,7 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
         <Button className="dropdown-btn" size="small" color="default" variant={expanded ? 'filled' : 'text'}
           role="button" aria-haspopup="true" aria-expanded={expanded} aria-label={title} disabled={disabled} tabIndex={-1}
           style={{ minWidth: 0, paddingInline: token.paddingXXS, height: big ? 'auto' : undefined }}
-          onClick={open}>
+          onClick={handleOpen}>
           <DropdownCaption text={big ? text : undefined} vertical={big} />
         </Button>
       </Flex>

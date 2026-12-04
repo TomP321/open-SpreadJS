@@ -22,7 +22,7 @@ export const ConfigNode: FC<ConfigNodeProps> = ({
   node,
   rootLevel,
 }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   if (typeof node === "string") {
     if (node === "separator")
       return rootLevel ? (
@@ -36,15 +36,8 @@ export const ConfigNode: FC<ConfigNodeProps> = ({
   }
   if (node.type === "separator") {
     const compact = !rootLevel || !!node.className?.startsWith("rb-sep");
-    return compact ? (
-      <div
-        className={`gc-designer-component-separator-vertical${node.className ? ` ${node.className}` : ""}`}
-      />
-    ) : (
-      <div
-        className={`gc-designer-ribbon-separator${node.className ? ` ${node.className}` : ""}`}
-      />
-    );
+    const separatorClass = compact ? "gc-designer-component-separator-vertical" : "gc-designer-ribbon-separator";
+    return <div className={`${separatorClass}${node.className ? ` ${node.className}` : ""}`} />;
   }
   const commandName =
     typeof node.command === "string" ? node.command : undefined;
@@ -52,14 +45,14 @@ export const ConfigNode: FC<ConfigNodeProps> = ({
   if (node.command && typeof node.command === "object") {
     return (
       <Typography.Text strong>
-        {resource(d, node.command.title ?? node.command.commandName ?? "")}
+        {resource(designer, node.command.title ?? node.command.commandName ?? "")}
       </Typography.Text>
     );
   }
   if (node.children || node.commands) {
     if (commandName) {
-      const cmd = commandOf(d, commandName);
-      if (cmd?.type === "comboBox" || cmd?.type === "editableSelect")
+      const command = commandOf(designer, commandName);
+      if (command?.type === "comboBox" || command?.type === "editableSelect")
         return <CommandControl name={commandName} />;
       return <DropdownControl name={commandName} node={node} />;
     }

@@ -27,17 +27,17 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
   const entries = ribbonMenuEntries(designer, nodes);
   const commands = entries.filter((entry) => entry.kind === 'command');
   const active = commands.find((entry) => entry.key === open?.key && !entry.disabled);
-  const close = (): void => setOpen(null);
-  const openEntry = (entry: RibbonMenuCommand, target: EventTarget | null, focus = false): void => {
+  const handleClose = (): void => setOpen(null);
+  const handleOpenEntry = (entry: RibbonMenuCommand, target: EventTarget | null, focus = false): void => {
     if (!(target instanceof HTMLElement) || entry.disabled || !hasFlyout(entry)) {
-      close();
+      handleClose();
       return;
     }
     setOpen({ key: entry.key, anchor: target, focus });
   };
-  const goBack = (): void => {
+  const handleBack = (): void => {
     open?.anchor.focus();
-    close();
+    handleClose();
   };
   const handleKey = (event: KeyboardEvent<HTMLElement>): void => {
     const target = event.target;
@@ -52,31 +52,31 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
     if (!entry || entry.disabled || !hasFlyout(entry)) return;
     event.stopPropagation();
     event.preventDefault();
-    openEntry(entry, target.closest('[data-ribbon-entry]'), true);
+    handleOpenEntry(entry, target.closest('[data-ribbon-entry]'), true);
   };
   const items = ribbonMenuItems(entries, textOnly, active?.key, token, {
-    onHover: (entry, event) => openEntry(entry, event.currentTarget),
+    onHover: (entry, event) => handleOpenEntry(entry, event.currentTarget),
     onActivate: (entry, event) => {
       event.stopPropagation();
       if (entry.disabled) return;
       if (!hasFlyout(entry)) runRibbonMenuCommand(designer, entry.name);
-      else if (open?.key === entry.key) close();
-      else openEntry(entry, event.currentTarget, event.type === 'keydown');
+      else if (open?.key === entry.key) handleClose();
+      else handleOpenEntry(entry, event.currentTarget, event.type === 'keydown');
     },
   });
   return (
     <Flex vertical className="os-ribbon-command-menu" ref={container}
-      onMouseLeave={close}
+      onMouseLeave={handleClose}
       onMouseOver={(event) => {
         if (event.target instanceof Element && event.target.closest('.os-ribbon-command-menu') === container.current
-          && event.target.closest('[role="menuitem"][aria-disabled="true"]')) close();
+          && event.target.closest('[role="menuitem"][aria-disabled="true"]')) handleClose();
       }}
       onKeyDown={handleKey} style={{ position: 'relative' }}>
       <Menu mode="vertical" items={items} selectedKeys={commands.filter((entry) => entry.checked).map((entry) => entry.key)}
         style={{ borderInlineEnd: 0 }} />
       {active && open && container.current && <RibbonCommandFlyout key={active.key} anchor={open.anchor} container={container.current}
-        title={active.title} focus={open.focus} onBack={goBack}>
-        <RibbonCommandFlyoutContent entry={active} onBack={goBack} />
+        title={active.title} focus={open.focus} onBack={handleBack}>
+        <RibbonCommandFlyoutContent entry={active} onBack={handleBack} />
       </RibbonCommandFlyout>}
     </Flex>
   );

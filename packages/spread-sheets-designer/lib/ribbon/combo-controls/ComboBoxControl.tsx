@@ -32,6 +32,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
     if (disabled || !owner.current) return;
     openRibbonMenu(designer, name, owner.current.getBoundingClientRect(), owner.current);
   };
+  const handleInputClick = name === 'ribbonNumberFormat' ? handleOpen : undefined;
   const handleCommit = (): void => {
     if (disabled) return;
     const next = draft ?? String(value);
@@ -59,7 +60,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
             </Button>
           ) : (
             <Input size="small" aria-label={title} disabled={disabled} value={draft ?? display}
-              onClick={name === 'ribbonNumberFormat' ? handleOpen : undefined}
+              onClick={handleInputClick}
               onFocus={() => setDraft(String(value))}
               onChange={(event) => setDraft(event.target.value)}
               onPressEnter={handleCommit}

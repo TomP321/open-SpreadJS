@@ -39,72 +39,57 @@ interface MenuPopupContentsProps {
   isCombo: boolean;
 }
 export const MenuPopupContents: FC<MenuPopupContentsProps> = ({ menu, node, command, isGallery, isColor, isCombo }) => {
-  const d = useDesigner();
-  return (
-      menu.command.startsWith("group:") ? (
-        <GroupMenu command={menu.command} />
-      ) : menu.command === "ribbonGroupEditing" ? (
-        <EditingMenu />
-      ) : isChartPreviewGallery(menu.command) ? (
-        <ChartPreviewGallery command={menu.command} />
-      ) : menu.command === "insertShape" ||
-        menu.command === "shapeFormatInsertShapes" ? (
-        <ShapeGalleryMenu />
-      ) : menu.command === "shapeSize" ? (
-        <ShapeSizeMenu />
-      ) : menu.command === "sparklineGallery" ? (
-        <SparklineGalleryMenu />
-      ) : menu.command === "pivotTableStyle" ? (
-        <PivotStyleGalleryMenu />
-      ) : menu.command === "quickLayout" ||
-        menu.command === "quickLayoutListContent" ? (
-        <QuickLayoutGallery />
-      ) : menu.command === "changeColors" ? (
-        <ChangeColorsGallery />
-      ) : menu.command === "chartStyle" ? (
-        <ChartStyleGallery />
-      ) : menu.command === "insertFormControlShape" ? (
-        <FormControlGalleryMenu />
-      ) : menu.command === "ThemeSetting" ||
-        menu.command === "ThemeColors" ||
-        menu.command === "ThemeFonts" ? (
-        <ThemeGalleryMenu command={menu.command} />
-      ) : menu.command === "namedCellTemplates" ? (
-        <NamedCellTemplatesMenu />
-      ) : isGallery && menu.command === "formatTable2" ? (
-        <TableGallery />
-      ) : isGallery ? (
-        <CellStylesGallery />
-      ) : isColor ? (
-        <ColorMenu command={menu.command} />
-      ) : isCombo ? (
-        <ComboMenu command={menu.command} />
-      ) : menu.command === "dataBar" ||
-        menu.command === "colorScalesList" ||
-        menu.command === "iconSetList" ? (
-        <ConditionalFormattingFlyout command={menu.command} />
-      ) : menu.command === "addChartElement" ? (
-        <MenuList
-          node={pruneAddChartElementMenu(d, node)}
-          command={command}
-        />
-      ) : Array.isArray(command?.dropdownList) &&
-        command.dropdownList.length ? (
-        <ListDropdownMenu command={menu.command} />
-      ) : menu.command === "pasteAll" ? (
-        <PasteGalleryMenu node={node} />
-      ) : menu.command === "shapeStylesMore" ? (
-        <ShapeStylesMoreMenu />
-      ) : menu.command === "margins" ? (
-        <MarginsMenu />
-      ) : menu.command === "paperSize" ? (
-        <PaperSizeMenu />
-      ) : (
-        <MenuList
-          node={node}
-          command={command}
-          textOnly={TEXT_ONLY_ICONS_MENUS.has(menu.command)}
-        />
-      )
-  );
+  const designer = useDesigner();
+  if (menu.command.startsWith("group:")) return <GroupMenu command={menu.command} />;
+  if (menu.command === "ribbonGroupEditing") return <EditingMenu />;
+  if (isChartPreviewGallery(menu.command)) return <ChartPreviewGallery command={menu.command} />;
+
+  switch (menu.command) {
+    case "insertShape":
+    case "shapeFormatInsertShapes":
+      return <ShapeGalleryMenu />;
+    case "shapeSize":
+      return <ShapeSizeMenu />;
+    case "sparklineGallery":
+      return <SparklineGalleryMenu />;
+    case "pivotTableStyle":
+      return <PivotStyleGalleryMenu />;
+    case "quickLayout":
+    case "quickLayoutListContent":
+      return <QuickLayoutGallery />;
+    case "changeColors":
+      return <ChangeColorsGallery />;
+    case "chartStyle":
+      return <ChartStyleGallery />;
+    case "insertFormControlShape":
+      return <FormControlGalleryMenu />;
+    case "ThemeSetting":
+    case "ThemeColors":
+    case "ThemeFonts":
+      return <ThemeGalleryMenu command={menu.command} />;
+    case "namedCellTemplates":
+      return <NamedCellTemplatesMenu />;
+  }
+  if (isGallery && menu.command === "formatTable2") return <TableGallery />;
+  if (isGallery) return <CellStylesGallery />;
+  if (isColor) return <ColorMenu command={menu.command} />;
+  if (isCombo) return <ComboMenu command={menu.command} />;
+  switch (menu.command) {
+    case "dataBar":
+    case "colorScalesList":
+    case "iconSetList":
+      return <ConditionalFormattingFlyout command={menu.command} />;
+    case "addChartElement":
+      return <MenuList node={pruneAddChartElementMenu(designer, node)} command={command} />;
+  }
+  if (Array.isArray(command?.dropdownList) && command.dropdownList.length)
+    return <ListDropdownMenu command={menu.command} />;
+  switch (menu.command) {
+    case "pasteAll": return <PasteGalleryMenu node={node} />;
+    case "shapeStylesMore": return <ShapeStylesMoreMenu />;
+    case "margins": return <MarginsMenu />;
+    case "paperSize": return <PaperSizeMenu />;
+    default:
+      return <MenuList node={node} command={command} textOnly={TEXT_ONLY_ICONS_MENUS.has(menu.command)} />;
+  }
 };

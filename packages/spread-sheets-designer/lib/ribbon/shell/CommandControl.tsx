@@ -23,8 +23,8 @@ export const CommandControl: FC<CommandControlProps> = ({
   name,
   node,
 }) => {
-  const d = useDesigner();
-  const resolved = resolveCommandControl(d, name);
+  const designer = useDesigner();
+  const resolved = resolveCommandControl(designer, name);
   if (!resolved) return null;
   const { command, state, type, label, title, disabled } = resolved;
   // TASK 135: the official draws Sheet Options dividers as context-guarded
@@ -105,7 +105,7 @@ export const CommandControl: FC<CommandControlProps> = ({
     node?.commands
   )
     return <DropdownControl name={name} node={node} />;
-  const big = isBig(d, command);
+  const big = isBig(designer, command);
   return (
     <RibbonCommandButton
       name={name}

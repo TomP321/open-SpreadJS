@@ -12,12 +12,12 @@ interface ClassicGroupProps {
 export const ClassicGroup: FC<ClassicGroupProps> = ({
   group,
 }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const { token } = theme.useToken();
   const layout = groupItems(group);
   const vertical = layout.direction === "vertical";
   const rootClass = `gc-designer-component-container gc-designer-flex-default${vertical ? " gc-designer-component-container-vertical" : ""}${layout.className ? ` ${layout.className}` : ""}`;
-  const label = groupLabel(d, group);
+  const label = groupLabel(designer, group);
   return (
     <div
       className={`gc-designer-ribbon-group${group.class ? ` ${group.class}` : ""}`}
@@ -45,13 +45,13 @@ export const ClassicGroup: FC<ClassicGroupProps> = ({
               indicatorNumbers: "number",
             };
             const tab = tabs[group.indicator!];
-            if (tab) d.showFormatCells(tab);
+            if (tab) designer.showFormatCells(tab);
             else if (
               group.indicator === "indicatorPage" ||
               group.indicator === "indicatorSheet"
             )
-              d.showPageSetup("page");
-            else d.executeCommand(group.indicator!);
+              designer.showPageSetup("page");
+            else designer.executeCommand(group.indicator!);
           }}
         >
           <span aria-hidden="true">↘</span>

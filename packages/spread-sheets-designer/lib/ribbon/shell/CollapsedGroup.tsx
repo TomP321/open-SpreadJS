@@ -16,7 +16,7 @@ export const CollapsedGroup: FC<CollapsedGroupProps> = ({
   panelId,
   suffix = "",
 }) => {
-  const d = useDesigner();
+  const designer = useDesigner();
   const commandId = `ribbon.ribbonGroupId.${group.thumbnailGroupId ?? group.label ?? "group"}${suffix}`;
   const metrics = collapsedGroupMetrics[group.label ?? ""] ?? {
     width: 55,
@@ -24,6 +24,6 @@ export const CollapsedGroup: FC<CollapsedGroupProps> = ({
   };
   return (
     <CollapsedGroupTrigger group={group} commandId={commandId} metrics={metrics}
-      menuKey={`group:${panelId}:${group.label ?? ""}`} shown={groupLabel(d, group)} />
+      menuKey={`group:${panelId}:${group.label ?? ""}`} shown={groupLabel(designer, group)} />
   );
 };

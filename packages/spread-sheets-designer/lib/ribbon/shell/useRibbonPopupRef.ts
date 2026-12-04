@@ -20,20 +20,21 @@ export function useRibbonPopupRef(menu: RibbonMenuState, isLeaf: boolean): RefCa
 
     if (!isLeaf) return;
     // Capture pointerdown even when the grid cancels it and suppresses mousedown.
-    const close = (event: PointerEvent): void =>
-      // Pointer targets in the ribbon and grid are DOM elements (including SVG icon descendants).
+    const handlePointerDown = (event: PointerEvent): void =>
+      // The DOM EventTarget type lacks closest(); pointer targets in this UI are elements
+      // (including SVG descendants), and the shared dismissal helper only needs Element methods.
       dismissRibbonMenu(designer, menu, event.target as HTMLElement);
-    const key = (event: KeyboardEvent): void => {
+    const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         designer.openMenu = null;
         designer.invalidate();
       }
     };
-    document.addEventListener('pointerdown', close, true);
-    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown);
     cleanup.current = () => {
-      document.removeEventListener('pointerdown', close, true);
-      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [designer, menu, isLeaf]);
 }

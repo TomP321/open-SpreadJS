@@ -56,3 +56,6 @@
 - STD-07 — `styles.css` (2895 righe): foglio CSS strutturale condiviso fra tracce; non è un monolite TypeScript e la separazione in fogli richiederebbe intervenire su ordine/import e regole non assegnate. Le eccezioni del layout e delle anteprime sono già registrate in B5/STD-05.
 
 - STD-07 — `context-menu-registry-data.ts` (144 righe): catalogo statico di definizioni menuData e relativo tipo, estratto senza cambiare ordine o contenuti; eccezione B7 per file di soli dati. Il codice di registrazione/lookup resta in `context-menu-registry.ts` (37 righe).
+
+- STD-09 — `ribbon/colors.ts`: cast di un valore tema dinamico verso la forma strutturale opzionale RGB/getColor (API tema eterogenea); controlli interni sui tipi di tutti i membri utilizzati, fallback invariato anche per valori non conformi.
+- STD-09 — `ribbon/shell/useRibbonPopupRef.ts`: cast EventTarget a HTMLElement per la firma esistente di dismissRibbonMenu; il pointer target nel Designer è un elemento DOM (anche SVG) e l'helper usa soltanto closest/contains. Non restringere con instanceof HTMLElement, che escluderebbe le icone SVG e altererebbe la chiusura dei menu.

@@ -6,25 +6,18 @@ export function popupFlipWidth(menu: RibbonMenuState, command: ICommand | undefi
   // button left unless that overflows). Unknown-width menus must not flip on an estimate
   // (TASK 51: cellsFormat is really 171.7px wide and opens at its button); they are corrected
   // after render instead, which is exactly the trial behaviour.
-  const flipWidth =
-    galleryWidth ||
-    (menu.command === "cellStyles"
-      ? 644
-      : menu.command === "formatTable2"
-        ? 520
-        : menu.command === "pasteAll"
-          ? 175
-          : menu.command === "margins"
-            ? 270
-            : menu.command === "paperSize"
-              ? 170
-              : menu.command === "conditionFormat" ||
-                  menu.command === "ribbonNumberFormat"
-                ? 185.72
-                : menu.command === "fontFamily"
-                  ? 131.578
-                  : (command?.dropdownMaxWidth ?? 0));
-  return flipWidth;
+  if (galleryWidth) return galleryWidth;
+  switch (menu.command) {
+    case "cellStyles": return 644;
+    case "formatTable2": return 520;
+    case "pasteAll": return 175;
+    case "margins": return 270;
+    case "paperSize": return 170;
+    case "conditionFormat":
+    case "ribbonNumberFormat": return 185.72;
+    case "fontFamily": return 131.578;
+    default: return command?.dropdownMaxWidth ?? 0;
+  }
 }
 
 export function popupExplicitWidth(menu: RibbonMenuState, command: ICommand | undefined, galleryWidth: number, isCombo: boolean) {
@@ -33,23 +26,17 @@ export function popupExplicitWidth(menu: RibbonMenuState, command: ICommand | un
   const narrowWidths: Record<string, number> = {
     calculationOptionsPanel: 108.36,
   };
-  const explicitWidth =
-    galleryWidth ||
-    (menu.command === "fontFamily"
-      ? 131.578
-      : menu.command === "sparklineWeight"
-        ? 147
-        : menu.command === "ribbonNumberFormat" ||
-            menu.command === "conditionFormat"
-          ? 185.72
-          : menu.command === "pasteAll"
-            ? 175
-            : menu.command === "margins"
-              ? 270
-              : menu.command === "paperSize"
-                ? 170
-                : isCombo && command?.comboWidth
-                  ? command.comboWidth + 3.36
-                  : narrowWidths[menu.command]);
-  return explicitWidth;
+  if (galleryWidth) return galleryWidth;
+  switch (menu.command) {
+    case "fontFamily": return 131.578;
+    case "sparklineWeight": return 147;
+    case "ribbonNumberFormat":
+    case "conditionFormat": return 185.72;
+    case "pasteAll": return 175;
+    case "margins": return 270;
+    case "paperSize": return 170;
+    default:
+      if (isCombo && command?.comboWidth) return command.comboWidth + 3.36;
+      return narrowWidths[menu.command];
+  }
 }

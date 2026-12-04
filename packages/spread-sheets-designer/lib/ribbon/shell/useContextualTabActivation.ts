@@ -5,7 +5,7 @@ import { contextualTabsWithoutActivation } from '../../contextual-ribbon.ts';
 import type { IRibbonPanel } from '../../types.ts';
 
 export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<HTMLDivElement> {
-  const d = useDesigner();
+  const designer = useDesigner();
   // Contextual tabs (Shape Format / Table Design / Chart Design / Sparkline /
   // PivotTable Analyze): the trial activates a tab that just appeared and keeps
   // the current one while it stays visible; when the active tab vanishes it
@@ -18,28 +18,28 @@ export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<
   // A new ref per commit observes the latest panels without mutating the Designer during render.
   return (element) => {
     if (!element) return;
-    const contextual = panels.filter((p) => p.contextual);
-    const visible = new Set(contextual.map((p) => p.id));
+    const contextual = panels.filter((panel) => panel.contextual);
+    const visible = new Set(contextual.map((panel) => panel.id));
     const previous = seenContextual.current;
     seenContextual.current = visible;
-    const fresh = contextual.filter((p) => !previous.has(p.id) && !contextualTabsWithoutActivation.has(p.id));
-    const activeIsContextualAndVisible = contextual.some((p) => p.id === d.activeTab);
-    const activeStillExists = panels.some((p) => p.id === d.activeTab);
+    const fresh = contextual.filter((panel) => !previous.has(panel.id) && !contextualTabsWithoutActivation.has(panel.id));
+    const activeIsContextualAndVisible = contextual.some((panel) => panel.id === designer.activeTab);
+    const activeStillExists = panels.some((panel) => panel.id === designer.activeTab);
     if (fresh.length && !activeIsContextualAndVisible) {
       const triggers = new Set(fresh.map((panel) => contextualTrigger(panel)));
       const picked = triggers.size === 1 ? fresh[0]! : fresh[fresh.length - 1]!;
-      d.activeTab = picked.id;
-      d.invalidate();
+      designer.activeTab = picked.id;
+      designer.invalidate();
     } else if (!activeStillExists) {
       /* The tab under the user's feet closed (mix-on-shape: clicking a shape while
        * Chart Design is active — the trial lands on the remaining Shape Format tab,
        * not on Home). Prefer a still-visible activatable contextual tab; Home only
        * when none is left. */
-      const candidates = contextual.filter((p) => !contextualTabsWithoutActivation.has(p.id));
+      const candidates = contextual.filter((panel) => !contextualTabsWithoutActivation.has(panel.id));
       const triggers = new Set(candidates.map((panel) => contextualTrigger(panel)));
       const picked = triggers.size === 1 ? candidates[0]! : candidates[candidates.length - 1];
-      d.activeTab = picked ? picked.id : 'home';
-      d.invalidate();
+      designer.activeTab = picked ? picked.id : 'home';
+      designer.invalidate();
     }
   };
 }
