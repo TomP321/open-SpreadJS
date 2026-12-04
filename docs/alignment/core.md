@@ -102,14 +102,29 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 5, dopo dalle suite della variante finale; nessun server avviato.
   - Prossima sessione: continuare STD-07 sui moduli calc residui (engine, evaluate, api, functions-api); 68 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova eccezione o richiesta al supervisore.
 
+- [x] 7 – valutatore, coercioni e API calc (`calc/{evaluate,api,functions-api}.ts`, 1.696 righe iniziali). Estrarre tipi, coercioni, operazioni matriciali e scalari, metodi del valutatore e API di espressioni, range e funzioni custom; preservare classi, descrittori, cache e registro globale. Il motore `engine.ts` resta alla tranche successiva. Baseline tranche 6: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli di ingresso preservati e 36 moduli interni estratti (39 file sorgente, 1.856 righe finali, massimo 100 righe). Separati contesto di valutazione, coercione, intersezione, operazioni matriciali e scalari, riferimenti e cache, dispatch AST, funzioni custom/lambda, argomenti lazy e registry; API di espressioni, goal seek, range e funzioni asincrone. I metodi del valutatore sono installati una sola volta sul prototipo, come nella tranche 6: stesso ordine, stato, descrittori e arità, senza deleghe o nuove allocazioni sui percorsi caldi. Il barrel pubblico resta invariato, nessun cambio visibile al consumer o voce changelog; nessuna modifica a test, soglie, configurazioni o file core2.
+  - Evidenza meccanica: confronto AST con HEAD, 68 dichiarazioni identiche salvo aggiunta/rimozione di export interni; 19 corpi di metodo identici salvo annotazioni di tipo necessarie alla vista interna del valutatore e alias di import. Confronto esbuild in memoria HEAD/variante finale: stessi nomi degli export runtime dei tre moduli, chiavi/ordine/descrittori/arità dei prototipi, chiavi dell'istanza Evaluator, identità delle classi nei namespace e funzionamento del registry globale. Nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 6, dopo dalla variante finale. Nessun retry delle suite necessario; nessun server avviato.
+  - Prossima sessione: proseguire STD-07 dal motore `calc/engine.ts` e dai moduli collegati; 65 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 29 divisi, 68 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 32 divisi, 65 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
 | `auto-format.ts` | 135 | da fare |
-| `calc/api.ts` | 469 | da fare |
+| `calc/api.ts` | 79 | diviso |
 | `calc/ast.ts` | 10 | diviso |
 | `calc/custom-names.ts` | 76 | diviso |
 | `calc/engine-ast.ts` | 11 | diviso |
@@ -118,9 +133,9 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/engine-introspect.ts` | 15 | diviso |
 | `calc/engine-structured.ts` | 13 | diviso |
 | `calc/engine.ts` | 1126 | da fare |
-| `calc/evaluate.ts` | 1048 | da fare |
+| `calc/evaluate.ts` | 17 | diviso |
 | `calc/function-catalog.ts` | 613 | eccezione motivata |
-| `calc/functions-api.ts` | 179 | da fare |
+| `calc/functions-api.ts` | 6 | diviso |
 | `calc/functions/common-number-modes.ts` | 120 | eccezione motivata |
 | `calc/functions/common.ts` | 13 | diviso |
 | `calc/functions/database.ts` | 20 | diviso |
