@@ -4,6 +4,7 @@ import type { PivotSheet } from './pivot-table-sheet.ts';
 import { builtInPivotTheme, builtInPivotThemeKey } from './theme-statics.ts';
 import { themeFromValue } from '../themes.ts';
 /** Every writable style member, in merge order (font parts before shorthand). */
+// Preserve the exact readonly property-name tuple for indexed merging.
 export const PIVOT_STYLE_KEYS = ['backColor', 'foreColor', 'borderLeft', 'borderTop', 'borderRight', 'borderBottom',
   'borderHorizontal', 'borderVertical', 'textDecoration', 'fontStyle', 'fontWeight', 'fontSize', 'fontFamily', 'font'] as const;
 
@@ -39,10 +40,11 @@ export function getBuiltInTheme(key: string): PivotTableTheme | undefined {
 }
 
 export function paletteOf(sheet: PivotSheet): { getColor(name: string): string } | undefined {
-  const host = asRecord(sheet) as { _themeValue?: () => unknown };
+  const host = asRecord(sheet);
   if (typeof host._themeValue !== 'function') return undefined;
   try {
-    return themeFromValue(host._themeValue() as never)._colorsValue();
+    // The optional host theme accessor returns the worksheet theme payload at runtime.
+    return themeFromValue(host._themeValue() as Parameters<typeof themeFromValue>[0])._colorsValue();
   } catch {
     return undefined;
   }

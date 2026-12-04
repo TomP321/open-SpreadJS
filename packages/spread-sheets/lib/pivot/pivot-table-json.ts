@@ -1,10 +1,8 @@
-import type { IPivotTableOption } from './types.ts';
 import { indexToLetters } from './source.ts';
 import { GrandTotalPosition, PivotTableFieldType, PivotTableLayoutType } from './types.ts';
 import { jsonFields } from './pivot-table-json-fields.ts';
 import { capitalize, ooxmlSubtotal } from './pivot-table-json-utils.ts';
 import { VALUES_CAPTION } from './pivot-table-defaults.ts';
-import { asRecord } from '../object-access.ts';
 import { SHOW_DATA_AS_NAMES } from './pivot-table-show-as-names.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotJsonMethods = {
@@ -12,7 +10,7 @@ export const pivotJsonMethods = {
 
   /** Trial-compatible `sheet.toJSON().pivotTables[i]` entry. */
   _toJSON(): Record<string, unknown> {
-    const options = this.options as IPivotTableOption;
+    const options = this.options;
     const range = this.getRange();
     const ref = range.content
       ? `${indexToLetters(range.content.col)}${range.content.row + 1}:${indexToLetters(range.content.col + range.content.colCount - 1)}${range.content.row + range.content.rowCount}`
@@ -81,7 +79,7 @@ export const pivotJsonMethods = {
         // TASK 116 (trial measurement): the show-as mode is carried as the enum NAME on the
         // dataFields entry (`showDataAs:"percentOfTotal"` for % of Grand Total).
         ...(() => {
-          const mode = (asRecord(model).showDataAsInfo as { showDataAs?: number } | undefined)?.showDataAs ?? 0;
+          const mode = model.showDataAsInfo?.showDataAs ?? 0;
           return mode ? { showDataAs: SHOW_DATA_AS_NAMES[mode] ?? 'normal' } : {};
         })(),
       })).filter(entry => entry.fld >= 0),

@@ -64,8 +64,10 @@ export function subtotalFromName(name: unknown): SubtotalType {
 }
 
 export function stripFilterKind<T>(filter: unknown): T {
+  // Spread the open filter payload unchanged, including extra properties.
   const copy = { ...(filter as Record<string, unknown>) };
   delete copy.kind;
   delete copy.slicerManaged;
+  // The caller selects the matching public filter shape; only the internal tags were removed.
   return copy as T;
 }

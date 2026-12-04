@@ -22,15 +22,16 @@ export const pivotWriteCellsMethods = {
     else this.sheet.setValue(row, col, null);
     const { style, formatter: areaFormatter } = this.stylesFor(cell);
     if (style) {
-      const written = style._toSheetStyle(paletteOf(this.sheet)) as Style & { textIndent?: number };
+      const written: Style & { textIndent?: number } = style._toSheetStyle(paletteOf(this.sheet));
       if (cell.indent) written.textIndent = cell.indent;
       this.sheet.setStyle(row, col, written);
     } else this.sheet.setStyle(row, col, null);
     // Dialog number formats (TASK 47): value cells / row labels of a formatted field.
     if (this.sheet.setFormatter) {
-      const fmt = cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue'
-        ? this.formatterForValue(cell.node?.valueInfo) ?? areaFormatter
-        : cell.kind === 'rowLabel' ? this.formatterForLabel(cell.node?.fieldInfos) ?? areaFormatter : areaFormatter;
+      let fmt = areaFormatter;
+      if (cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue')
+        fmt = this.formatterForValue(cell.node?.valueInfo) ?? areaFormatter;
+      else if (cell.kind === 'rowLabel') fmt = this.formatterForLabel(cell.node?.fieldInfos) ?? areaFormatter;
       if (fmt) { this.sheet.setFormatter(row, col, fmt); this._formatterWritten.add(`${row},${col}`); }
       else if (this._formatterWritten.has(`${row},${col}`)) { this.sheet.setFormatter(row, col, 'General'); this._formatterWritten.delete(`${row},${col}`); }
     }

@@ -39,7 +39,7 @@ export const pivotRowItemsJsonMethods = {
     };
     const walk = (level: number, path: string[]): void => {
       const model = fields[level]!;
-      const under = path.map((item, i) => [fields[i]!.sourceName, item] as const);
+      const under = path.map((item, i) => [fields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
       const isLeaf = level === fields.length - 1;
       for (const item of this.visibleItems(model, under)) {
         const itemPath = [...path, item];

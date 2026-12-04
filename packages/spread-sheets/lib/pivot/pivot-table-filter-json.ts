@@ -10,12 +10,13 @@ export const pivotFilterJsonMethods = {
     const items = this.cache.fields[index]!.items.slice();
     if (model.isGroup && !model.sortInfo) return items;
     // The trial's serialized item list is canonical (ascending), not sorted.
-    return sortItems(this.cache, { ...model, sortInfo: undefined } as PivotFieldModel, items);
+    return sortItems(this.cache, { ...model, sortInfo: undefined }, items);
   },
   /** One trial `pivotFilters[]` entry for a field's value/top-10 filter. */
   pivotFilterJson(model: PivotFieldModel, cacheFields: string[]): Record<string, unknown> | undefined {
     const filter = model.valueFilter;
     if (!filter) return undefined;
+    // Filter conditions have several public forms plus an open record; serialization reads their dynamic keys.
     const condition = filter.condition as Record<string, unknown>;
     const conType = Number(condition.conType);
     const dataFields = this.areaFields(PivotTableFieldType.valueField);
@@ -43,7 +44,7 @@ export const pivotFilterJsonMethods = {
       };
       return base;
     }
-    const values = Array.isArray(condition.val) ? condition.val as unknown[] : [condition.val];
+    const values: unknown[] = Array.isArray(condition.val) ? condition.val : [condition.val];
     base.operator = Number(condition.operator);
     base.autoFilter = {
       filterItemMap: [{

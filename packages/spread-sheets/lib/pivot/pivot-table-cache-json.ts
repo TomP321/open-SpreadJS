@@ -10,6 +10,7 @@ export const pivotCacheJsonMethods = {
     const cacheId = Number(this.cacheId) || 1;
     const { rawItems, numberGrouped } = cacheRawItems.call(this);
     const { fields, calculatedItems, calcItemCount } = cacheFieldsJson.call(this, rawItems, numberGrouped);
+    // Every cacheFieldsJson entry carries an entities array; its open JSON record type omits that guarantee.
     const entityCounts = new Map<string, number>(fields.map(entry => [String(entry.name), (entry.entities as unknown[]).length]));
     const out: Record<string, unknown> = {
       cacheId,

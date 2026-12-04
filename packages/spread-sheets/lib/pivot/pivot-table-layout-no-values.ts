@@ -14,7 +14,7 @@ export function layoutNoValues(this: PivotTableState, cells: LayoutCell[], rowFi
   for (const model of rowFields) {
     const next: string[][] = [];
     for (const path of paths) {
-      const under = path.map((item, i) => [rowFields[i]!.sourceName, item] as const);
+      const under = path.map((item, i) => [rowFields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
       for (const item of this.visibleItems(model, under)) next.push([...path, item]);
     }
     paths.length = 0;

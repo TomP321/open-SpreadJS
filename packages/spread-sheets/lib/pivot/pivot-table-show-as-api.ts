@@ -4,7 +4,7 @@ export const pivotShowAsApiMethods = {
   showDataAs(fieldName: string, showDataAsInfo?: { showDataAs: number; baseFieldName?: string; baseFieldItemType?: number; baseFieldItem?: string }): unknown {
     const model = this.fieldFor(fieldName);
     if (!model) return undefined;
-    if (showDataAsInfo === undefined) return model.showDataAsInfo as never ?? { showDataAs: 0 };
+    if (showDataAsInfo === undefined) return model.showDataAsInfo ?? { showDataAs: 0 };
     asRecord(model).showDataAsInfo = showDataAsInfo;
     /* TASK 116 (re-measured on the trial, apps/designer-compare 5188): `showDataAs` writes the
      * raw ratio into the cells and changes NOTHING else — no number format is attached

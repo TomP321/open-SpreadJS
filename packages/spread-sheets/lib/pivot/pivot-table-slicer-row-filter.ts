@@ -27,7 +27,9 @@ export const pivotSlicerRowFilterMethods = {
         const rows: number[] = [];
         for (let row = 0; row < this.cache.rows.length; row++) {
           const value = this.cache.displayValue(row, index);
-          const time = value instanceof Date ? value.getTime() : typeof value === 'number' ? value : Number(value);
+          let time: number;
+          if (value instanceof Date) time = value.getTime();
+          else time = typeof value === 'number' ? value : Number(value);
           if (Number.isFinite(time) && time >= from && time <= to) rows.push(row);
         }
         keep(rows);

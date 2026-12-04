@@ -13,9 +13,11 @@ export const pivotFormattersMethods = {
     const model = this.fieldFor(fieldName);
     if (!model) return undefined;
     const store = asRecord(model);
+    // The optional formatter slot is maintained dynamically; preserve the original read without coercion.
     if (formatter === undefined) return (store.formatter as string | null | undefined) ?? undefined;
     store.formatter = formatter && formatter !== 'General' ? formatter : null;
     this._apply();
+    // Read the same dynamically stored formatter after applying the pivot.
     return (store.formatter as string | null | undefined) ?? undefined;
   },
   /** @internal formatter of the value field a layout node shows (name + subtotal match). */
@@ -24,6 +26,7 @@ export const pivotFormattersMethods = {
     for (const model of this.models) {
       if (model.area === PivotTableFieldType.valueField && model.subtotal === valueInfo.subtotalType
         && (model.sourceName === valueInfo.sourceName || model.displayName === valueInfo.sourceName)) {
+        // Dialog formatters are stored on the model as an optional dynamic string slot.
         return asRecord(model).formatter as string | undefined;
       }
     }
@@ -33,6 +36,7 @@ export const pivotFormattersMethods = {
   formatterForLabel(fieldInfos?: { fieldName: string }[]): string | undefined {
     for (const info of fieldInfos ?? []) {
       const model = this.models.find((candidate) => candidate.displayName === info.fieldName || candidate.sourceName === info.fieldName);
+      // The dialog formatter is an optional dynamic string slot on the field.
       const fmt = model && (asRecord(model).formatter as string | undefined);
       if (fmt) return fmt;
     }

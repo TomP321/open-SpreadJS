@@ -23,8 +23,10 @@ export const pivotLayoutMethods = {
     // formatter the slicer items use. The CACHE type decides: derived group
     // fields (Years/Qtr1/Jan, '50-99') are string items even though the field
     // metadata keeps the origin's date type.
-    const label = (field: PivotFieldModel | undefined, key: string | undefined): string =>
-      key === undefined ? '' : field && this.cacheType(field.sourceName) === PivotDataType.date ? String(usDateFromKey(key)) : String(key);
+    const label = (field: PivotFieldModel | undefined, key: string | undefined): string => {
+      if (key === undefined) return '';
+      return field && this.cacheType(field.sourceName) === PivotDataType.date ? String(usDateFromKey(key)) : String(key);
+    };
     const compact = this.layout === PivotTableLayoutType.compact;
     const tabular = this.layout === PivotTableLayoutType.tabular;
     const showFilter = options.showFilter !== false;
@@ -58,9 +60,13 @@ export const pivotLayoutMethods = {
     const grandColumn = ((options.grandTotalPosition ?? GrandTotalPosition.both) & GrandTotalPosition.col) !== 0 && colFields.length > 0;
     const valuesOuter = valueFields.length > 1;
     const showValuesRow = colFields.length > 0 && (valuesOuter || options.hideValuesRow === false);
-    const headerRows = colFields.length > 0 ? colFields.length + 1 + (showValuesRow ? 1 : 0) : 1;
-    const levelRowBase = colFields.length > 0 ? (showValuesRow ? 2 : 1) : 0;
-    const labelCols = rowFields.length === 0 ? 1 : compact ? 1 : rowFields.length;
+    let headerRows = 1;
+    let levelRowBase = 0;
+    if (colFields.length > 0) {
+      headerRows = colFields.length + 1 + (showValuesRow ? 1 : 0);
+      levelRowBase = showValuesRow ? 2 : 1;
+    }
+    const labelCols = rowFields.length === 0 || compact ? 1 : rowFields.length;
     this.axis = {
       headerRows, labelCols, valuesOuter, colFields: colFields.length, valueFields: valueFields.length,
       contentTop: Math.max(0, pageFields.length + 1 - this.row),

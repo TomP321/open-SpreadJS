@@ -15,7 +15,7 @@ export const pivotLabelMetadataMethods = {
     return pairs.map(([sourceName, item]) => ({
       fieldName: this.models.find(model => model.sourceName === sourceName)?.displayName ?? sourceName,
       // Trial: item texts that came from numeric cells of a mixed column are
-      // exposed as numbers.
+      // exposed as numbers despite the public string type; do not coerce them.
       fieldItem: this._typedItem(sourceName, item) as string,
     }));
   },

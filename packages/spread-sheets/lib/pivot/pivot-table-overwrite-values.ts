@@ -1,5 +1,4 @@
 import type { IPivotNodeInfo, IPivotOverwriteNodeInfo } from './types.ts';
-import { SubtotalType } from './types.ts';
 import type { LayoutCell } from './layout.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotOverwriteValuesMethods = {
@@ -13,7 +12,7 @@ export const pivotOverwriteValuesMethods = {
             return { fieldName: fieldName!, fieldItem: fieldItem! };
           })
         : [];
-      return { fieldInfos, valueInfo: { sourceName: sourceName!, subtotalType: Number(subtotalType) as SubtotalType }, value };
+      return { fieldInfos, valueInfo: { sourceName: sourceName!, subtotalType: Number(subtotalType) }, value };
     });
   },
   clearOverwriteList(): void {

@@ -5,7 +5,7 @@ import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotAppearanceMethods = {
   layoutType(type?: PivotTableLayoutType): PivotTableLayoutType {
     if (type === undefined) return this.layout;
-    this.layout = type as PivotTableLayoutType;
+    this.layout = type;
     this._apply();
     return this.layout;
   },

@@ -13,7 +13,8 @@ export const pivotFieldUpdateMethods = {
       const oldSiblings = this.areaFields(model.area).filter(m => m !== model);
       oldSiblings.forEach((sibling, i) => { sibling.index = i; });
     }
-    if (area === (-1 as PivotTableFieldType)) { model.area = -1; model.index = -1; }
+    const targetArea: number = area;
+    if (targetArea === -1) { model.area = -1; model.index = -1; }
     else this.add(model.sourceName, model.displayName, area, model.subtotal, index);
     this._apply();
   },
@@ -28,6 +29,7 @@ export const pivotFieldUpdateMethods = {
   remove(fieldName: string): void {
     const model = this.models.find(m => (m.sourceName === fieldName || m.displayName === fieldName) && m.area !== -1);
     if (!model) return;
+    // The find predicate excludes the unplaced -1 sentinel.
     const area = model.area as PivotTableFieldType;
     model.area = -1;
     model.index = -1;

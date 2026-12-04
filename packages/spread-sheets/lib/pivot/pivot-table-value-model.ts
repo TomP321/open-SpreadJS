@@ -11,7 +11,7 @@ export const pivotValueModelMethods = {
     if (this.calcFields.has(name)) return this.models.find(model => model.sourceName === name);
     const plain = this.models.find(model => model.sourceName === name && model.area === -1);
     if (plain || this.cache.fieldIndex.has(name))
-      return { sourceName: name, displayName: name, area: -1, index: -1, dataType: PivotDataType.number, isShowSubtotalTop: false, subtotal: SubtotalType.sum } as PivotFieldModel;
+      return { sourceName: name, displayName: name, area: -1, index: -1, dataType: PivotDataType.number, isShowSubtotalTop: false, subtotal: SubtotalType.sum };
     return undefined;
   },
 } satisfies ThisType<PivotTableState>;

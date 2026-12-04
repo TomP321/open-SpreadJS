@@ -11,25 +11,31 @@ export const pivotGroupApiMethods = {
    * field in place and `textGroup` creates the named group field.
    */
   group(groupInfo: ITextGroupInfo | INumberGroupInfo | IDateGroupsInfo): void {
-    const info = groupInfo as Partial<IDateGroupsInfo & INumberGroupInfo & ITextGroupInfo>;
+    const info: Partial<IDateGroupsInfo & INumberGroupInfo & ITextGroupInfo> = groupInfo;
     if (!info || !info.originFieldName) return;
     const origin = String(info.originFieldName);
     if (!this.cache.fieldIndex.has(origin)) return;
-    if (Array.isArray(info.dateGroups)) {
-      for (const spec of info.dateGroups) {
-        const name = dateGroupName(Number(spec.by), origin);
-        this.groups = this.groups.filter(g => !(g.kind === 'date' && g.origin === origin && g.name === name));
-        this.groups.unshift({ name, kind: 'date', origin, spec: asRecord({ ...spec }) });
+    switch (true) {
+      case Array.isArray(info.dateGroups): {
+        for (const spec of info.dateGroups) {
+          const name = dateGroupName(Number(spec.by), origin);
+          this.groups = this.groups.filter(g => !(g.kind === 'date' && g.origin === origin && g.name === name));
+          this.groups.unshift({ name, kind: 'date', origin, spec: asRecord({ ...spec }) });
+        }
+        break;
       }
-    } else if (info.numberGroup) {
-      this.groups = this.groups.filter(g => !(g.kind === 'number' && g.origin === origin));
-      this.groups.push({ name: origin, kind: 'number', origin, spec: asRecord({ ...info.numberGroup }) });
-    } else if (info.textGroup) {
-      const name = String(info.textGroup.fieldName);
-      this.groups = this.groups.filter(g => g.name !== name);
-      this.groups.push({ name, kind: 'text', origin, spec: asRecord({ ...info.textGroup }) });
-    } else {
-      return;
+      case !!info.numberGroup: {
+        this.groups = this.groups.filter(g => !(g.kind === 'number' && g.origin === origin));
+        this.groups.push({ name: origin, kind: 'number', origin, spec: asRecord({ ...info.numberGroup }) });
+        break;
+      }
+      case !!info.textGroup: {
+        const name = String(info.textGroup.fieldName);
+        this.groups = this.groups.filter(g => g.name !== name);
+        this.groups.push({ name, kind: 'text', origin, spec: asRecord({ ...info.textGroup }) });
+        break;
+      }
+      default: return;
     }
     this._buildCache();
     this._apply();

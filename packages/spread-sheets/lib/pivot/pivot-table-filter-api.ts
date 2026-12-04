@@ -14,14 +14,15 @@ export const pivotFilterApiMethods = {
     const model = this.fieldFor(fieldName);
     if (!model) return undefined;
     if (filterInfo === undefined) return model.labelFilter ? stripFilterKind(model.labelFilter) : undefined;
-    model.labelFilter = filterInfo ? ({ ...filterInfo, kind: 'textItem' in filterInfo ? 'text' : 'condition' } as never) : undefined;
+    if (filterInfo) model.labelFilter = { ...filterInfo, kind: 'textItem' in filterInfo ? 'text' : 'condition' };
+    else model.labelFilter = undefined;
     this._apply();
   },
   valueFilter(fieldName: string, filterInfo?: IPivotConditionFilterInfo | null): IPivotConditionFilterInfo | void {
     const model = this.fieldFor(fieldName);
     if (!model) return undefined;
     if (filterInfo === undefined) return model.valueFilter ? stripFilterKind(model.valueFilter) : undefined;
-    model.valueFilter = filterInfo ? { ...filterInfo, kind: 'condition' } as never : undefined;
+    model.valueFilter = filterInfo ? { ...filterInfo, kind: 'condition' } : undefined;
     this._apply();
   },
   // --------------------------------------------------------------- sorting
@@ -29,7 +30,7 @@ export const pivotFilterApiMethods = {
   sort(fieldName: string, sortInfo: IPivotViewSortInfo): IPivotViewSortInfo | void {
     const model = this.fieldFor(fieldName);
     if (!model) return undefined;
-    if (sortInfo === undefined) return model.sortInfo as never;
+    if (sortInfo === undefined) return model.sortInfo;
     model.sortInfo = sortInfo;
     this._apply();
     return model.sortInfo;

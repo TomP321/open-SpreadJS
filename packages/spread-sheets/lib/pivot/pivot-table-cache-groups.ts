@@ -10,21 +10,26 @@ export const pivotCacheGroupsMethods = {
       const origin = this.cache.fields[originIndex]!;
       const values = this.cache.rows.map(row => row[originIndex]);
       if (group.kind === 'date') {
+        // The group kind identifies the date spec stored in the open record.
         const spec = group.spec as { by: number; groupInterval?: number; start?: Date; end?: Date };
         const derived = buildDateGroups(values, spec.by, spec);
         this.cache.addDerivedField(group.name, derived.column, PivotDataType.string, derived.items);
         this.cache.fields[this.cache.fieldIndex.get(group.name)!]!.fieldGroup = derived.fieldGroup;
         // the origin field gains the trial's `fieldGroup: { par: 2 }` marker
+        // Numeric derived groups always supply the array of group items.
         origin.fieldGroup = { par: 2 };
         origin.dataType = PivotDataType.date;
         this.derived.set(group.name, { ...derived, kind: 'date', origin: group.origin });
       } else if (group.kind === 'number') {
+        // Number groups store numeric bounds in their open spec.
         const spec = group.spec as { by: number; start?: number; end?: number };
         const derived = buildNumberGroups(values, spec);
         this.cache.regroupField(group.origin, derived.column, derived.items);
+        // Numeric derived groups always supply the array of group items.
         origin.fieldGroup = { ...derived.fieldGroup, groupItems: (derived.fieldGroup.groupItems as unknown[]) };
         this.derived.set(group.origin, { ...derived, kind: 'number', origin: group.origin });
       } else {
+        // Text groups store the named item map in their open spec.
         const spec = group.spec as { fieldName: string; groupItems: Record<string, (string | number)[]> };
         const derived = buildTextGroups(values, spec, origin.items);
         this.cache.addDerivedField(group.name, derived.column, PivotDataType.string);
@@ -40,6 +45,7 @@ export const pivotCacheGroupsMethods = {
         derived.fieldGroup.base = originIndex;
       if (derived.kind === 'number') {
         const origin = this.cache.fields[originIndex!]!;
+        // Numeric derived groups always supply the array of group items.
         origin.fieldGroup = derived.fieldGroup;
       }
     }

@@ -30,7 +30,7 @@ export const pivotSerializeMethods = {
       const entry = collapseItems[field] ??= {};
       for (const item of items) if (entry[item] === undefined) entry[item] = false;
     }
-    const optionsOut = { ...(this.options as Record<string, unknown>) };
+    const optionsOut: Record<string, unknown> = { ...this.options };
     // The trial writes both spellings of the subtotals-position option.
     if (optionsOut.subtotalsPosition !== undefined && optionsOut.subTotalsPosition === undefined)
       optionsOut.subTotalsPosition = optionsOut.subtotalsPosition;
@@ -45,13 +45,14 @@ export const pivotSerializeMethods = {
       fieldSortMap: { sortMaps, sortTypes },
     };
     if (this.customStyles.length) info.styles = this.customStyles.map(entry => ({ pivotArea: entry.pivotArea, style: entry.style }));
-    if (this._showDataAsList.length) info.showDataAsList = this._showDataAsList.map(entry => ({ ...entry })) as never;
+    // The runtime list retains opaque show-as payloads; serialization exposes them without normalization.
+    if (this._showDataAsList.length) info.showDataAsList = this._showDataAsList.map(entry => ({ ...entry })) as ISerializeInfo['showDataAsList'];
     const dimensionSubtotalsInfo: Record<string, IDimensionSubtotalsInfo> = {};
     for (const model of this.models) if (model.dimensionSubtotals) dimensionSubtotalsInfo[model.sourceName] = model.dimensionSubtotals;
     if (Object.keys(dimensionSubtotalsInfo).length) info.dimensionSubtotalsInfo = dimensionSubtotalsInfo;
     if (this._showNoData.size) {
       info.showNoDataInfo = {};
-      for (const [field, shown] of this._showNoData) (info.showNoDataInfo as Record<string, unknown>)[field] = shown;
+      for (const [field, shown] of this._showNoData) info.showNoDataInfo[field] = shown;
     }
     return info;
   },

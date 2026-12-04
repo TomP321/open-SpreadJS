@@ -9,6 +9,7 @@ export const pivotAreaMatchingMethods = {
      * descriptors (the trial serializes them as `{"0": {...}}`), and a measure is named as
      * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]`. Match when ANY part matches. */
     const parts = areaParts(area);
+    // The legacy array/numbered-object descriptors normalize to single pivot areas, without validation.
     if (parts.length > 1) return parts.some((part) => this.matchesArea(cell, part as IPivotArea));
     if (parts.length === 1 && parts[0] !== area) return this.matchesArea(cell, parts[0] as IPivotArea);
     if (area.type !== undefined) {
@@ -37,6 +38,7 @@ export const pivotAreaMatchingMethods = {
      * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]` (the trial's own serialization of
      * the area, see `.probe/t116`), and an area that names a measure only paints that
      * measure's value cells — not the labels or the headers. */
+    // The runtime area payload has an extra data-measure array not represented by IPivotArea.
     const measures = (area as Record<string, unknown>).data as
       { field?: string; subtotalTypes?: number[] }[] | undefined;
     if (Array.isArray(measures) && measures.length) {
@@ -47,7 +49,7 @@ export const pivotAreaMatchingMethods = {
         const names = [measure.field, model?.sourceName, model?.displayName].filter(Boolean);
         if (!names.includes(info.sourceName)) return false;
         if (Array.isArray(measure.subtotalTypes) && measure.subtotalTypes.length)
-          return measure.subtotalTypes.includes(info.subtotalType as number);
+          return measure.subtotalTypes.includes(info.subtotalType);
         return true;
       });
       if (!matched) return false;

@@ -22,7 +22,7 @@ export function areaParts(area: unknown): unknown[] {
   if (!area) return [];
   if (Array.isArray(area)) return area;
   if (typeof area === 'object') {
-    const entries = Object.entries(area as Record<string, unknown>);
+    const entries = Object.entries(area);
     if (entries.length && entries.every(([key]) => /^\d+$/.test(key))) return entries.map(([, value]) => value);
   }
   return [area];

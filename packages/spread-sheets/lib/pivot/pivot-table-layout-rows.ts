@@ -6,7 +6,7 @@ export function layoutRows(this: PivotTableState, rowFields: PivotFieldModel[], 
   const rows: RowEntry[] = [];
   const walkRows = (level: number, path: string[], firstOf: boolean[]): void => {
     const model = rowFields[level]!;
-    const under = path.map((item, i) => [rowFields[i]!.sourceName, item] as const);
+    const under = path.map((item, i) => [rowFields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
     const isLeafLevel = level === rowFields.length - 1;
     this.visibleItems(model, under).forEach((item, order) => {
       const itemPath = [...path, item];

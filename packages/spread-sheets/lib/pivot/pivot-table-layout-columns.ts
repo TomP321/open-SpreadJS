@@ -9,7 +9,7 @@ export function layoutColumns(this: PivotTableState, colFields: PivotFieldModel[
       return;
     }
     const model = colFields[level]!;
-    const under = path.map((item, i) => [colFields[i]!.sourceName, item] as const);
+    const under = path.map((item, i) => [colFields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
     for (const item of this.visibleItems(model, under)) {
       const child = [...path, item];
       if (showDrill && this.isCollapsedItem(model.sourceName, item)) {

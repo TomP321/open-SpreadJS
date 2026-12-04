@@ -26,31 +26,35 @@ export function cacheFieldsJson(this: PivotTableState, rawItems: Map<string, Raw
     const numberSet = field.dataType === PivotDataType.number
       ? new Set(entityItems)
       : field.numericKeys ?? new Set<string>();
+    let numberInfo: Record<string, unknown>;
+    if (field.dataType === PivotDataType.number) {
+      numberInfo = {
+        containsNumber: true,
+        minValue: field.min,
+        maxValue: field.max,
+        containsInteger: entityItems.every(item => Number.isInteger(Number(item))),
+        containsString: false,
+        // Trial: a numeric field with missing cells drops the
+        // containsSemiMixedTypes key instead of setting it.
+        ...(blanks > 0 ? {} : { containsSemiMixedTypes: false }),
+      };
+    } else numberInfo = {};
+    let dateInfo: Record<string, unknown>;
+    if (field.dataType === PivotDataType.date) {
+      dateInfo = {
+        containsDate: true,
+        minDate: usDateFromKey(entityItems[0]),
+        maxDate: usDateFromKey(entityItems[entityItems.length - 1]),
+        containsString: false,
+        containsNonDate: false,
+        containsSemiMixedTypes: false,
+        ...(blanks > 0 ? { containsBlank: true } : {}),
+      };
+    } else dateInfo = {};
     const entry: Record<string, unknown> = {
       name,
-      ...(field.dataType === PivotDataType.number
-        ? {
-          containsNumber: true,
-          minValue: field.min,
-          maxValue: field.max,
-          containsInteger: entityItems.every(item => Number.isInteger(Number(item))),
-          containsString: false,
-          // Trial: a numeric field with missing cells drops the
-          // containsSemiMixedTypes key instead of setting it.
-          ...(blanks > 0 ? {} : { containsSemiMixedTypes: false }),
-        }
-        : {}),
-      ...(field.dataType === PivotDataType.date
-        ? {
-          containsDate: true,
-          minDate: usDateFromKey(entityItems[0]),
-          maxDate: usDateFromKey(entityItems[entityItems.length - 1]),
-          containsString: false,
-          containsNonDate: false,
-          containsSemiMixedTypes: false,
-          ...(blanks > 0 ? { containsBlank: true } : {}),
-        }
-        : {}),
+      ...numberInfo,
+      ...dateInfo,
       ...(field.fieldGroup ? { fieldGroup: field.fieldGroup } : {}),
       containsString: field.dataType === PivotDataType.string,
       ...(blanks > 0 ? { containsBlank: true } : {}),

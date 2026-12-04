@@ -12,11 +12,13 @@ export const pivotSlicerSelectionMethods = {
     const allCount = this._cacheItemCount(model.sourceName);
     const filtered = set !== null && set.size < allCount ? set : null;
     if (model.area !== -1) {
+      // The label-filter payload has a private slicer ownership flag absent from the public filter type.
       const managed = (model.labelFilter as { slicerManaged?: boolean } | undefined)?.slicerManaged;
       if (filtered) {
         const index = this.cache.fieldIndex.get(model.sourceName);
         const list = index === undefined ? [] : this.cache.fields[index]!.items.filter(item => filtered.has(item));
-        model.labelFilter = { kind: 'text', textItem: { list, isAll: false }, slicerManaged: true } as never;
+        const managedFilter: NonNullable<typeof model.labelFilter> & { slicerManaged: boolean } = { kind: 'text', textItem: { list, isAll: false }, slicerManaged: true };
+        model.labelFilter = managedFilter;
       }
       else if (managed) delete model.labelFilter;
     }

@@ -6,8 +6,10 @@ export const pivotCacheBuildMethods = {
 
   _buildCache(): void {
     try {
-      this.resolved = resolveSource(this.sheet as never, this.sourceInput);
+      // PivotSheet is the structural view of the worksheet instance expected by resolveSource.
+      this.resolved = resolveSource(this.sheet as Parameters<typeof resolveSource>[0], this.sourceInput);
     } catch {
+      // PivotSheet is the structural view of the worksheet instance expected by resolveSource.
       this.resolved = { ref: '', fields: [], rows: [], autoRefresh: false };
     }
     this._autoRefresh = this.resolved.autoRefresh;
@@ -44,6 +46,7 @@ export const pivotCacheBuildMethods = {
           if (group.start) model.groupStart = group.start;
           if (group.end) model.groupEnd = group.end;
         } else if (group.kind === 'number') {
+          // Number grouping stores numeric bounds in its open JSON record.
           model.groupStart = group.fieldGroup.startNum as number;
           model.groupEnd = group.fieldGroup.endNum as number;
         }

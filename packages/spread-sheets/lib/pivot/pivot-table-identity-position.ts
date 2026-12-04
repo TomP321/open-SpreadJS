@@ -18,6 +18,7 @@ export const pivotIdentityPositionMethods = {
       return { row: top, col: left, sheetName: this.sheet.name() };
     }
     if (sheetName && this.sheet.parent?.getSheetFromName) {
+      // The workbook lookup is opaque to the structural sheet interface; it returns a sheet or null.
       const target = this.sheet.parent.getSheetFromName(sheetName) as PivotSheet | null;
       if (target && target !== this.sheet) {
         const manager = this.sheet.pivotTables;

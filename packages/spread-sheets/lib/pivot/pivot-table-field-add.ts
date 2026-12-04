@@ -3,7 +3,7 @@ import type { PivotFieldModel } from './engine.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotFieldAddMethods = {
   add(sourceName: string, displayName: string, area: number, subtotal?: SubtotalType, index?: number): void {
-    const areaValue = area as PivotTableFieldType;
+    const areaValue: PivotTableFieldType = area;
     let model: PivotFieldModel | undefined;
     if (areaValue === PivotTableFieldType.valueField) {
       // The same source field can sit in the data area several times.

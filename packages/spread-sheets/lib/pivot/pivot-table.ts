@@ -84,6 +84,7 @@ export class PivotTable {
     _layoutModel?: unknown,
   ) {
     this.pivotName = String(name ?? '');
+    // The public constructor accepts an opaque sheet; internally only the structural pivot surface is used.
     this.sheet = sheet as PivotSheet;
     this.row = row ?? 0;
     this.col = col ?? 0;
@@ -91,7 +92,7 @@ export class PivotTable {
      * layout type yields layoutType() === PivotTableLayoutType.outline (the JSON carries
      * compact:false, outline:true). Compact is only selected explicitly (or on JSON restore
      * without the trial's flags). */
-    this.layout = (layout ?? PivotTableLayoutType.outline) as PivotTableLayoutType;
+    this.layout = layout ?? PivotTableLayoutType.outline;
     this.options = { ...DEFAULT_OPTIONS, ...(options ?? {}) };
     this.themeKey = 'light0';
     this.themeObject = resolveTheme(style, this.sheet);

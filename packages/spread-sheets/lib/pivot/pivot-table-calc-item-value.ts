@@ -15,6 +15,7 @@ export const pivotCalcItemValueMethods = {
         const target = this.fieldFor(name);
         const source = target?.sourceName ?? name;
         if (!this.cache.fieldIndex.has(source)) return null;
+        // The fallback is a partial measure descriptor; the aggregation path reads only its supplied fields.
         return this.rawAggregate(pairs, this.valueModelNamed(source) ?? { sourceName: source, subtotal: valueModel.subtotal } as PivotFieldModel);
       },
       item: (field, refItem): CalcValue => {

@@ -39,7 +39,7 @@ export const pivotColumnItemsJsonMethods = {
       };
       const walkCol = (level: number, path: string[]): void => {
         const model = colFields[level]!;
-        const under = path.map((item, i) => [colFields[i]!.sourceName, item] as const);
+        const under = path.map((item, i) => [colFields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
         for (const item of this.visibleItems(model, under)) {
           const child = [...path, item];
           if (showDrill && this.isCollapsedItem(model.sourceName, item)) {
@@ -60,7 +60,7 @@ export const pivotColumnItemsJsonMethods = {
     if (grandColumn)
       groups.forEach((_value, valueIndex) => {
         const entry: Record<string, unknown> = {
-          pivotItemIndexes: [valuesOuter ? (valueIndex === 0 ? null : valueIndex) : null],
+          pivotItemIndexes: [valuesOuter && valueIndex !== 0 ? valueIndex : null],
           type: 'grand',
         };
         if (valuesOuter && valueIndex > 0) entry.dataFieldIndex = valueIndex;

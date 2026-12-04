@@ -15,11 +15,12 @@ export function layoutBodyCells(this: PivotTableState, cells: LayoutCell[], rows
     const size = Math.max(1, Number(theme?.firstRowStripSize() ?? 1));
     return Math.floor(position / size) % 2 === 0 ? 'firstRowStripeStyle' : 'secondRowStripeStyle';
   };
-  const rowLabelSlot = (entry: RowEntry, col: number, stripe: string | undefined): string =>
-    entry.kind === 'grand' ? 'grandTotalRowStyle'
-      : entry.kind === 'subtotal' ? `subtotalRow${Math.min(3, Math.max(1, entry.level + 1))}Style`
-      : entry.kind === 'group' && (compact || col === entry.level) ? `rowSubheading${Math.min(3, entry.level + 1)}Style`
-      : stripe ?? 'wholeTableStyle';
+  const rowLabelSlot = (entry: RowEntry, col: number, stripe: string | undefined): string => {
+    if (entry.kind === 'grand') return 'grandTotalRowStyle';
+    if (entry.kind === 'subtotal') return `subtotalRow${Math.min(3, Math.max(1, entry.level + 1))}Style`;
+    if (entry.kind === 'group' && (compact || col === entry.level)) return `rowSubheading${Math.min(3, entry.level + 1)}Style`;
+    return stripe ?? 'wholeTableStyle';
+  };
   rows.forEach((entry, rowIndex) => {
     const gridRow = bodyTop + rowIndex;
     if (entry.kind === 'blank') {

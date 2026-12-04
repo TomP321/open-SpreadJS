@@ -1,4 +1,4 @@
-import type { IPivotTableOption, ISerializeInfo } from './types.ts';
+import type { ISerializeInfo } from './types.ts';
 import { DEFAULT_OPTIONS } from './pivot-table-defaults.ts';
 import { PivotDataType, PivotTableFieldType, PivotTableLayoutType } from './types.ts';
 import { getBuiltInTheme } from './pivot-table-style-utils.ts';
@@ -6,7 +6,7 @@ import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotDeserializeMethods = {
   deserialize(serializeInfo: ISerializeInfo): void {
     if (!serializeInfo) return;
-    this.options = { ...DEFAULT_OPTIONS, ...(serializeInfo.options ?? {}) } as IPivotTableOption;
+    this.options = { ...DEFAULT_OPTIONS, ...(serializeInfo.options ?? {}) };
     this.layout = serializeInfo.layoutType ?? PivotTableLayoutType.compact;
     if (Array.isArray(serializeInfo.pivotTablePosition) && serializeInfo.pivotTablePosition.length >= 2) {
       this.row = Number(serializeInfo.pivotTablePosition[0]);
@@ -18,6 +18,7 @@ export const pivotDeserializeMethods = {
     this.collapsed.clear();
     this.expanded.clear();
     for (const [field, items] of Object.entries(serializeInfo.collapseItems ?? {})) {
+      // Legacy collapse state accepts both arrays and keyed flags; retain the fixed tuples and dynamic record.
       const entries = Array.isArray(items)
         ? items.map(x => [String(x), true] as const)
         : Object.entries(items as Record<string, unknown>).map(([name, on]) => [name, !!on] as const);
@@ -28,7 +29,8 @@ export const pivotDeserializeMethods = {
     }
     this.overwrite.clear();
     this.customStyles = serializeInfo.styles ?? [];
-    this._showDataAsList = (serializeInfo.showDataAsList ?? []) as never;
+    this._showDataAsList = serializeInfo.showDataAsList ?? [];
+    // The serialized show-no-data map holds boolean flags in an open public record; preserve the raw values.
     this._showNoData = new Map(Object.entries(serializeInfo.showNoDataInfo ?? {}) as [string, boolean][]);
     for (const model of this.models) {
       model.area = -1; model.index = -1; model.subtotal = undefined; model.labelFilter = undefined;
@@ -51,8 +53,10 @@ export const pivotDeserializeMethods = {
         model.area = areas[area]!;
         model.index = index;
         model.subtotal = entry.subtotal;
-        model.labelFilter = entry.labelFilter as never;
-        model.valueFilter = entry.valueFilter as never;
+        // Serialized filters may carry internal kind tags not declared in the public JSON type.
+        // Restore the original payload (do not synthesize a tag or otherwise normalize it).
+        model.labelFilter = entry.labelFilter as typeof model.labelFilter;
+        model.valueFilter = entry.valueFilter as typeof model.valueFilter;
         model.sortInfo = entry.sortInfo;
         model.isShowSubtotalTop = entry.isShowSubtotalTop === true;
         if (entry.isShowSubtotal !== undefined) model.isShowSubtotal = entry.isShowSubtotal;

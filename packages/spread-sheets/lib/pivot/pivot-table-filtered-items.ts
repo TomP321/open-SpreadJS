@@ -15,7 +15,7 @@ export const pivotFilteredItemsMethods = {
         ?? this.areaFields(PivotTableFieldType.valueField)[0];
       const subtotal = valueField?.subtotal ?? SubtotalType.sum;
       const sourceName = valueField?.sourceName;
-      items = valueFilterItems(model.valueFilter as never, items, item => {
+      items = valueFilterItems(model.valueFilter, items, item => {
         if (!sourceName) return null;
         const rows = this.rowsFor([[model.sourceName, item]]);
         return aggregateRows(this.cache, rows, sourceName, subtotal);

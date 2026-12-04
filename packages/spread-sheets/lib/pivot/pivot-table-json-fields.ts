@@ -3,8 +3,14 @@ import { PivotTableFieldType } from './types.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 import { sortTypeName } from './pivot-table-json-utils.ts';
 import { asRecord } from '../object-access.ts';
-const axisOf = (model: PivotFieldModel): string | undefined =>
-  model.area === PivotTableFieldType.rowField ? 'axisRow' : model.area === PivotTableFieldType.columnField ? 'axisCol' : model.area === PivotTableFieldType.filterField ? 'axisPage' : undefined;
+const axisOf = (model: PivotFieldModel): string | undefined => {
+  switch (model.area) {
+    case PivotTableFieldType.rowField: return 'axisRow';
+    case PivotTableFieldType.columnField: return 'axisCol';
+    case PivotTableFieldType.filterField: return 'axisPage';
+    default: return undefined;
+  }
+};
 
 export function jsonFields(this: PivotTableState, cacheFields: string[], compactLayout: boolean, tabularLayout: boolean, pivotFilters: Record<string, unknown>[]): Record<string, unknown>[] {
   const fields = cacheFields.map((name, index) => {

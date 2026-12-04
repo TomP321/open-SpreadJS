@@ -9,7 +9,7 @@ export const pivotNodeValuesMethods = {
     return `${fields}\u0002${valueInfo.sourceName}\u0003${valueInfo.subtotalType}`;
   },
   getRange(): IPivotTableRange {
-    if (!this.layoutModel) return { page: null, content: null as never };
+    if (!this.layoutModel) return { page: null, content: null };
     const model = this.layoutModel;
     const contentRange = new Range(this.row + model.contentTop, this.col + model.contentLeft, model.contentRowCount, model.contentColCount);
     const page = model.pageRowCount > 0
@@ -22,11 +22,12 @@ export const pivotNodeValuesMethods = {
     return cell?.node ? { fieldInfos: cell.node.fieldInfos.map(info => ({ ...info })), valueInfo: { ...cell.node.valueInfo } } : undefined;
   },
   getNodeValue(nodeInfo: IPivotNodeInfo): number {
+    // The public numeric signature is narrower than the legacy null/undefined sentinels.
     if (!nodeInfo) return undefined as never;
     const key = this.nodeKey(nodeInfo.fieldInfos ?? [], nodeInfo.valueInfo);
     const value = this.overwrite.get(key);
     if (value !== undefined) return value;
-    // The trial reports null for calculated fields/items without an overwrite.
+    // The trial reports null for calculated fields/items without an overwrite, despite the numeric signature.
     const cell = this.findValueCell(nodeInfo);
     if (cell?.node) {
       const valueModel = this.fieldFor(nodeInfo.valueInfo?.sourceName ?? '');
@@ -34,7 +35,7 @@ export const pivotNodeValuesMethods = {
       if ((nodeInfo.fieldInfos ?? []).some(info => this.fieldFor(info.fieldName)?.calcItems?.size))
         return null as never;
     }
-    return undefined as never;
+    return undefined as never; // No overwrite: preserve the legacy sentinel.
   },
   setNodeValue(nodeInfo: IPivotNodeInfo, value?: number): void {
     if (!nodeInfo) return;

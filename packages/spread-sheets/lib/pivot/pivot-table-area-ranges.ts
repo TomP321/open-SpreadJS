@@ -6,9 +6,10 @@ import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotAreaRangesMethods = {
   getPivotDetails(pivotItemInfo: IPivotItemInfo[]): unknown[][] | void {
     if (!this.resolved) return;
+    // Preserve the fixed two-element readonly path tuple expected by filterRows.
     const path = (pivotItemInfo ?? []).map(info => [info.fieldName, String(info.fieldItem)] as const);
     const rows = filterRows(this.cache, path);
-    const out: unknown[][] = [this.resolved.fields.slice() as unknown[]];
+    const out: unknown[][] = [this.resolved.fields.slice()];
     for (const r of rows) out.push(this.resolved.rows[r]!.slice());
     return out;
   },

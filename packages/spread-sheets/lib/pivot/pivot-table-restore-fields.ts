@@ -9,7 +9,7 @@ export const pivotRestoreFieldsMethods = {
   _restoreFields(entry: Record<string, unknown>, cache: Record<string, unknown> | undefined): void {
     this.restoreGroupingAndCalc(cache);
     this.views._restore(entry.views);
-    const fields = Array.isArray(entry.fields) ? entry.fields as Record<string, unknown>[] : [];
+    const fields: Record<string, unknown>[] = Array.isArray(entry.fields) ? entry.fields : [];
     const sourceNameByIndex = new Map<number, string>();
     for (const field of fields) sourceNameByIndex.set(Number(field.fld), String(field.name));
     const areas: [string, PivotTableFieldType][] = [
@@ -18,9 +18,10 @@ export const pivotRestoreFieldsMethods = {
       ['pageFields', PivotTableFieldType.filterField],
     ];
     for (const [key, area] of areas) {
-      const list = Array.isArray(entry[key]) ? entry[key] as unknown[] : [];
+      const list: unknown[] = Array.isArray(entry[key]) ? entry[key] : [];
       list.forEach((raw, order) => {
         // The trial writes `pageFields` as full field definitions.
+        // Object-form page field entries carry the field index as a dynamic property.
         const fieldIndex = raw && typeof raw === 'object'
           ? Number((raw as Record<string, unknown>).fld) : Number(raw);
         const sourceName = sourceNameByIndex.get(fieldIndex);
@@ -31,7 +32,7 @@ export const pivotRestoreFieldsMethods = {
         model.index = order;
       });
     }
-    const dataFields = Array.isArray(entry.dataFields) ? entry.dataFields as Record<string, unknown>[] : [];
+    const dataFields: Record<string, unknown>[] = Array.isArray(entry.dataFields) ? entry.dataFields : [];
     dataFields.forEach((dataField, order) => {
       const sourceName = sourceNameByIndex.get(Number(dataField.fld));
       if (!sourceName) return;
@@ -40,7 +41,7 @@ export const pivotRestoreFieldsMethods = {
       // TASK 116: restore the show-as mode written as the trial's enum name.
       const mode = typeof dataField.showDataAs === 'string'
         ? Number(Object.keys(SHOW_DATA_AS_NAMES).find(key => SHOW_DATA_AS_NAMES[key] === dataField.showDataAs) ?? 0) : undefined;
-      if (mode) this.showDataAs(String(dataField.name ?? sourceName), { showDataAs: mode } as never);
+      if (mode) this.showDataAs(String(dataField.name ?? sourceName), { showDataAs: mode });
     });
     // item order (trial `fields[].items`) doubles as sort/label-filter state
     for (const field of fields) {
@@ -52,7 +53,8 @@ export const pivotRestoreFieldsMethods = {
       const order: string[] = [];
       const visible: string[] = [];
       let collapsedAny = false;
-      for (const item of field.items as Record<string, unknown>[]) {
+      const items: Record<string, unknown>[] = field.items;
+      for (const item of items) {
         if (item.type === 'default') continue;
         const text = cacheField.items[Number(item.indexValue)];
         if (text === undefined) continue;
@@ -63,16 +65,18 @@ export const pivotRestoreFieldsMethods = {
       }
       if (order.length) model.itemOrder = order;
       if (visible.length && visible.length !== order.length)
-        model.labelFilter = { textItem: { list: visible, isAll: false }, kind: 'text' } as never;
+        model.labelFilter = { textItem: { list: visible, isAll: false }, kind: 'text' };
       if (collapsedAny) {
         const set = this.collapsed.get(sourceName) ?? new Set<string>();
-        for (const item of field.items as Record<string, unknown>[])
+        for (const item of items)
           if (item.collapse === true) set.add(cacheField.items[Number(item.indexValue)]!);
         this.collapsed.set(sourceName, set);
       }
       if (typeof field.sortType === 'string') {
-        const sortType = field.sortType === 'descending' ? 1 : field.sortType === 'manual' ? 2 : 0;
-        model.sortInfo = { sortType } as never;
+        let sortType = 0;
+        if (field.sortType === 'descending') sortType = 1;
+        else if (field.sortType === 'manual') sortType = 2;
+        model.sortInfo = { sortType };
       }
       if (typeof field.subtotalTop === 'boolean') model.isShowSubtotalTop = field.subtotalTop;
       // TASK 116: restore the field's dialog number format (trial `numberFormat`).
