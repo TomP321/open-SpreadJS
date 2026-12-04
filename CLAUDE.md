@@ -118,7 +118,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 28/38 item
+Ultimo aggiornamento: 2026-12-04 – Avanzamento: 27/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -146,7 +146,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-13 – Major @types/react (P1; 19.3.3, fixture JSX/ref verde)
 - [x] DEP-14 – Major @types/react-dom (P1; 19.3.0, fixture mount/portal verde)
 - [x] DEP-10 – Major tsup (P1; rimosso con CFG-04, esbuild 0.28.2, audit produzione 0 vulnerabilità)
-- [x] DEP-11 – Major TypeScript (P1; 6.0.3 deduplicata, tipi ambientali B10 espliciti, build/typecheck/lint e consumer ESM/CJS verdi; 7.0.2 fuori peer)
+- [!] DEP-11 – Major TypeScript (P1; TS 6.0.3 incompatibile con moduleResolution node10 del gate drop-in CommonJS, TS5107; ripristinata 5.9.3)
 - [x] DEP-12 – Major Vite (P1; 8.4.1, peer esbuild deduplicato e fixture oracle offline verdi)
 - [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, esbuild Low eliminato da CFG-04, 0 High/Critical; 2 Moderate solo dev documentati in DEP-10)
 - [x] STD-01 – Migrare a npm workspaces (P1; npm 10.8.2, lock v3, 28 workspace, gate e pack/consumer verdi)

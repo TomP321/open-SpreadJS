@@ -22,7 +22,7 @@
     "@opensheets/spread-sheets": "^0.1.1",
     "@opensheets/spread-sheets-designer": "^0.1.1",
     "@opensheets/spread-sheets-designer-resources-en": "^0.1.1",
-    "typescript": "~6.0.3",
+    "typescript": "~5.9.3",
     "vite": "^8.4.1"
   }
 }
