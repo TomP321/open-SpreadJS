@@ -16,7 +16,8 @@ export function layoutButtons(buttons: ResolvedButton[], rect: CellBox, font: st
   for (const button of buttons) {
     const side = button.position === 0 || button.position === 2 ? 'left' : 'right';
     const gap = 2 * zoom;
-    const image = button.imageType === 0 ? 0 : button.imageType === 1 ? button.imageWidth * zoom : 16 * zoom;
+    let image = 0;
+    if (button.imageType !== 0) image = button.imageType === 1 ? button.imageWidth * zoom : 16 * zoom;
     const caption = button.caption ? measure(button.caption, font) : 0;
     const auto = image && caption ? image + 4 * zoom + caption : image || caption || 16 * zoom;
     const width = (button.width ?? auto) * zoom + (button.useButtonStyle ? 4 * zoom : 0);

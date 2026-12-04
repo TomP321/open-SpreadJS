@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Base } from './cell-type-base.ts';
 import { Style, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -41,14 +42,14 @@ export class CheckBox extends Base {
   textTrue(value?: string): unknown { return this.prop('textTrue', value); }
   /** Toggle-switch artwork; a partial object is merged over the trial defaults. */
   toggleOptions(value?: JsonRecord): unknown {
-    if (value === undefined) return { ...(TOGGLE_DEFAULTS as object), ...((this.props.toggleOptions as object) ?? {}) };
+    if (value === undefined) return { ...TOGGLE_DEFAULTS, ...(asRecord(this.props.toggleOptions) ?? {}) };
     // Trial behaviour (probe f40ct-checkboxlist): a null artwork is rejected.
     if (value === null) throw new TypeError("Cannot read properties of null (reading 'width')");
-    this.props.toggleOptions = { ...((this.props.toggleOptions as object) ?? {}), ...(value as object) };
+    this.props.toggleOptions = { ...(asRecord(this.props.toggleOptions) ?? {}), ...value };
     return this;
   }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of ['caption', 'textTrue', 'textIndeterminate', 'textFalse', 'isThreeState', 'boxSize', 'textAlign', 'mode', 'hitTestMode', 'textEditable', 'toggleOptions'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }

@@ -1,9 +1,10 @@
+import { asRecord } from '../object-access.ts';
 import { enumValue } from './cell-extra-enum.ts';
 
-const POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText'] as const;
-const VISIBILITIES = ['always', 'onSelected', 'onEditing'] as const;
-const IMAGE_TYPES = ['none', 'custom', 'clear', 'cancel', 'ok', 'dropdown', 'ellipsis', 'left', 'right', 'plus', 'minus', 'undo', 'redo', 'search', 'separator', 'spinLeft', 'spinRight', 'collapse', 'expand'] as const;
-const CAPTION_ALIGNS = ['left', 'right'] as const;
+const POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText'];
+const VISIBILITIES = ['always', 'onSelected', 'onEditing'];
+const IMAGE_TYPES = ['none', 'custom', 'clear', 'cancel', 'ok', 'dropdown', 'ellipsis', 'left', 'right', 'plus', 'minus', 'undo', 'redo', 'search', 'separator', 'spinLeft', 'spinRight', 'collapse', 'expand'];
+const CAPTION_ALIGNS = ['left', 'right'];
 
 export interface ResolvedButton {
   index: number;
@@ -29,8 +30,8 @@ export interface ResolvedButton {
 
 /** Normalize one style.cellButtons entry into the resolved shape used for painting and hit-testing. */
 export function resolveButton(option: unknown, index: number): ResolvedButton {
-  const source = (option ?? {}) as Record<string, unknown>;
-  const imageSize = (source.imageSize ?? {}) as Record<string, unknown>;
+  const source = asRecord(option ?? {});
+  const imageSize = asRecord(source.imageSize ?? {});
   return {
     index,
     option: source,

@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -20,7 +21,7 @@ export class Button extends Base {
   marginTop(value?: number): unknown { return this.prop('marginTop', value); }
   text(value?: string): unknown { return this.prop('text', value); }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of ['marginRight', 'marginBottom', 'marginLeft', 'marginTop', 'text', 'buttonBackColor'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
@@ -52,6 +53,7 @@ export class Button extends Base {
     ctx.strokeStyle = '#707070';
     ctx.lineWidth = 1;
     ctx.strokeRect(left + 0.5, top + 0.5, Math.max(0, right - left - 1), Math.max(0, bottom - top - 1));
+    // Style stores raw formatter values; the virtual format method must receive the original value unchanged.
     const text = String(this.props.text ?? '') || this.format(value, (style.formatter as string) ?? 'General');
     ctx.font = canvasFont(style);
     ctx.fillStyle = resolveColor(String(style.foreColor ?? 'black'));

@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -26,7 +27,7 @@ export class HyperLink extends Base {
   activeOnClick(value?: boolean): unknown { return this.prop('activeOnClick', value); }
   onClickAction(value?: (...args: unknown[]) => unknown): unknown { return this.prop('onClickAction', value); }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of ['text', 'linkColor', 'visitedLinkColor', 'linkToolTip', 'target', 'activeOnClick'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
@@ -49,7 +50,8 @@ export class HyperLink extends Base {
     style: Style,
     context?: unknown,
   ): void {
-    const link = (context as { hyperlink?: { url?: string } } | undefined)?.hyperlink;
+    const link = asRecord(context)?.hyperlink;
+    // Style stores raw formatter values; the virtual format method must receive the original value unchanged.
     const text = String(this.props.text ?? '') || this.format(value, (style.formatter as string) ?? 'General');
     ctx.save();
     ctx.beginPath();

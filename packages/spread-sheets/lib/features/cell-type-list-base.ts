@@ -1,9 +1,10 @@
+import { asRecord } from '../object-access.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
 export abstract class ItemListBase extends Base {
   protected props: JsonRecord = {
-    items: [] as unknown[],
+    items: [],
     direction: 0,
     isFlowLayout: true,
     maxColumnCount: 0,
@@ -20,7 +21,7 @@ export abstract class ItemListBase extends Base {
   items(items?: unknown[]): unknown {
     if (items === undefined) return this.props.items;
     this.props.items = items.map((item) =>
-      item && typeof item === 'object' ? { ...(item as JsonRecord) } : { text: String(item), value: item },
+      item && typeof item === 'object' ? { ...asRecord(item) } : { text: String(item), value: item },
     );
     return this;
   }
@@ -32,12 +33,14 @@ export abstract class ItemListBase extends Base {
   boxSize(value?: number | string): unknown { return this.prop('boxSize', value); }
   textAlign(value?: number): unknown { return this.prop('textAlign', value); }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of ['items', 'direction', 'isFlowLayout', 'maxColumnCount', 'maxRowCount', 'itemSpacing', 'boxSize', 'textAlign', 'selectedBackColor', 'selectedForeColor', 'padding', 'selectionMode'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
   protected itemLayout(x: number, y: number, w: number, h: number): { x: number; y: number; size: number }[] {
+    // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const count = (this.props.items as unknown[]).length;
+    // Spacing is read without coercion to preserve the existing layout for raw JSON values.
     const spacing = (this.props.itemSpacing as { horizontal?: number; vertical?: number }) ?? {};
     const horizontal = spacing.horizontal ?? 5;
     const vertical = spacing.vertical ?? 5;

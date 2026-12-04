@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Base } from './cell-type-base.ts';
 import type { JsonRecord } from '../serialization.ts';
 import { cachedImage } from './image-cache.ts';
@@ -43,7 +44,7 @@ export class Picture extends Base {
     return result;
   }
   override fromJSON(json: unknown): void {
-    const data = json as JsonRecord;
+    const data = asRecord(json);
     for (const key of Object.keys(this.props)) if (data[key] !== undefined) this.props[key] = data[key];
   }
 }

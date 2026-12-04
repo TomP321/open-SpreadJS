@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
@@ -21,7 +22,7 @@ export class ButtonList extends ItemListBase {
   selectionMode(value?: number): unknown { return this.prop('selectionMode', value); }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
-    if ((this.props.items as unknown[]).length) result.items = clone(this.props.items);
+    if (asRecord(this.props.items).length) result.items = clone(this.props.items);
     result.itemSpacing = clone(this.props.itemSpacing);
     result.boxSize = this.props.boxSize ?? 0;
     if (this.props.direction) result.direction = this.props.direction;
@@ -33,15 +34,16 @@ export class ButtonList extends ItemListBase {
   }
   override paint(ctx: CanvasRenderingContext2D, value: unknown, x: number, y: number, w: number, h: number, style: Style): void {
     const selected = this.valueSet(value).map(String);
+    // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];
     ctx.save();
     ctx.font = canvasFont(style);
     ctx.textBaseline = 'middle';
     const padding = Number(this.padding()) || 5;
-    const spacing = Number((this.itemSpacing() as JsonRecord | undefined)?.horizontal ?? 5);
+    const spacing = Number(asRecord(this.itemSpacing())?.horizontal ?? 5);
     let px = x + 1;
     items.forEach((item, index) => {
-      const text = String((item as JsonRecord)?.text ?? item);
+      const text = String(asRecord(item)?.text ?? item);
       const active = selected.includes(String(text)) || selected.includes(String(index));
       const width = ctx.measureText(text).width + padding * 2;
       if (active) {

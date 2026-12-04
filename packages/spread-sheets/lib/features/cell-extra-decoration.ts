@@ -1,14 +1,15 @@
+import { asRecord } from '../object-access.ts';
 import { cachedImage } from './image-cache.ts';
 import type { CellBox } from './cell-extra-insets.ts';
 import { enumValue } from './cell-extra-enum.ts';
 
-const ICON_POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText', 'outsideLeft', 'outsideRight'] as const;
+const ICON_POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText', 'outsideLeft', 'outsideRight'];
 
 /** Draw `decoration` (corner fold + icons) over a cell rect. */
 export function drawDecoration(ctx: CanvasRenderingContext2D, style: Record<string, unknown>, rect: CellBox, zoom: number, onImage: () => void): void {
-  const decoration = style.decoration as Record<string, unknown> | undefined;
+  const decoration = asRecord(style.decoration);
   if (!decoration || typeof decoration !== 'object') return;
-  const fold = decoration.cornerFold as Record<string, unknown> | undefined;
+  const fold = asRecord(decoration.cornerFold);
   if (fold) {
     const size = Number(fold.size ?? 0) * zoom;
     const position = enumValue(fold.position, ['leftTop', 'rightTop', 'leftBottom', 'rightBottom'], 1, { leftTop: 1, rightTop: 2, leftBottom: 4, rightBottom: 8 });
@@ -43,7 +44,7 @@ export function drawDecoration(ctx: CanvasRenderingContext2D, style: Record<stri
   const icons = decoration.icons;
   if (Array.isArray(icons)) {
     for (const raw of icons) {
-      const icon = (raw ?? {}) as Record<string, unknown>;
+      const icon = asRecord(raw ?? {});
       const src = String(icon.src ?? '');
       if (!src) continue;
       const image = cachedImage(src, onImage);
@@ -53,7 +54,9 @@ export function drawDecoration(ctx: CanvasRenderingContext2D, style: Record<stri
       const position = enumValue(icon.position, ICON_POSITIONS, 1, Object.fromEntries(ICON_POSITIONS.map((name, i) => [name, i])));
       const left = position === 0 || position === 2 || position === 4;
       const outside = position === 4 || position === 5;
-      const x = left ? (outside ? rect.x - width : rect.x) : rect.x + rect.width - width;
+      let x: number;
+      if (left) x = outside ? rect.x - width : rect.x;
+      else x = rect.x + rect.width - width;
       const y = rect.y + (rect.height - height) / 2;
       ctx.save();
       ctx.beginPath();

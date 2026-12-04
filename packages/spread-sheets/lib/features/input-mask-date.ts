@@ -27,7 +27,9 @@ export function applyDateMask(text: string, options: MaskOptions, editing: boole
       const width = DATE_WIDTHS[token[0]];
       if (token[0] === 'tt' || token[0] === 't') {
         const rest = chars.slice(cursor).join('').trimStart().toLowerCase();
-        const meridiem = rest.startsWith('p') ? (token[0] === 't' ? 'P' : 'PM') : rest.startsWith('a') ? (token[0] === 't' ? 'A' : 'AM') : '';
+        let meridiem = '';
+        if (rest.startsWith('p')) meridiem = token[0] === 't' ? 'P' : 'PM';
+        else if (rest.startsWith('a')) meridiem = token[0] === 't' ? 'A' : 'AM';
         if (meridiem) { out += meridiem; cursor += rest.startsWith('pm') || rest.startsWith('am') ? 2 : 1; }
         else if (editing || !options.excludePlaceholder) out += placeholder.repeat(width.min);
         continue;

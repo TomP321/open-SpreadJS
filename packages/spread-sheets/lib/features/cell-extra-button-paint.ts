@@ -31,7 +31,8 @@ export function drawButton(ctx: CanvasRenderingContext2D, item: ButtonRect, font
   ctx.fillStyle = '#595959';
   ctx.strokeStyle = '#595959';
   const cy = y + height / 2;
-  const image = button.imageType === 0 ? 0 : button.imageType === 1 ? button.imageWidth * zoom : 16 * zoom;
+  let image = 0;
+  if (button.imageType !== 0) image = button.imageType === 1 ? button.imageWidth * zoom : 16 * zoom;
   const captionWidth = button.caption ? measure(button.caption, font) : 0;
   const total = image && captionWidth ? image + 4 * zoom + captionWidth : image || captionWidth;
   let cursor = x + Math.max(2 * zoom, (width - total) / 2);

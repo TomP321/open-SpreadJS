@@ -21,7 +21,8 @@ function parseNumberText(text: string): number | undefined {
   const percent = text.endsWith('%');
   const core = (percent ? text.slice(0, -1) : text).replace(/[,$]/g, '');
   const value = Number(core);
-  return Number.isFinite(value) ? (percent ? value / 100 : value) : undefined;
+  if (!Number.isFinite(value)) return undefined;
+  return percent ? value / 100 : value;
 }
 
 /** True when a format string is a date/time pattern (ignoring quoted and bracket sections). */

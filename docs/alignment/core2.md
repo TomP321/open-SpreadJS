@@ -341,7 +341,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/barcode-pdf417.ts` | 328 → 64 | diviso |
 | `features/barcode.ts` | 625 → 23 | diviso |
 | `features/cell-extras.ts` | 375 → 21 | diviso |
-| `features/cell-type-base.ts` | 122 | eccezione motivata |
+| `features/cell-type-base.ts` | 126 | eccezione motivata |
 | `features/cell-types.ts` | 1191 → 17 | diviso |
 | `features/cf-base.ts` | 185 → 6 | diviso |
 | `features/cf-data-bar-rule.ts` | 108 | eccezione motivata |
@@ -502,6 +502,22 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/barcode.test.ts test/barcode46.test.ts test/task101-barcode.test.ts test/task124-barcode.test.ts`: exit 0; 7 file / 261 test passati.
     - `git diff --check`: exit 0. Nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra 100 righe (massimo barcode 100). Barcode concluso per STD-09; prossima sessione: altro sottogruppo coerente di features, ad esempio cell types ed extras. STD-09 resta in corso.
+
+- [x] Tranche 5 — tipi di cella, accessori e maschere di input (tutti i moduli `features/cell-*.ts` e `features/input-mask*.ts`, 2.015 righe iniziali): audit TypeScript, condizionali e naming mirato, conservando firme, prototipi, parsing Excel, layout e disegno. Baseline tranche 4: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+
+  - Esito: 45 file esaminati, 28 sorgenti modificati, 2.103 righe finali. Riutilizzato asRecord per le letture dinamiche e il restore JSON; rimosse asserzioni ridondanti e inferenze any nei record degli stati; nessuna nuova validazione o coercizione runtime. Conversione dei ternari annidati in layout, disegno e formati cella, case folding, meridiem e quantificatori delle maschere; switch per allineamento checkbox e parsing della grammatica. Naming mirato e conversione dell'alias interno Entry in interface. Conservati ordine dei rami, valori raw, dispatch degli editor/formatter e prototipi.
+  - Audit AST sui 45 sorgenti prima/dopo: `any` espliciti 0 → 0, asserzioni `as` 68 → 14, ternari annidati 19 → 0, if/else con >3 rami 2 → 0, alias di oggetti 1 → 0. Confronto sintattico di 290 dichiarazioni/firme e ri-export invariato (inclusi il tipo JsonRecord di defaults e props, senza asserzioni ridondanti). Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna modifica a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/cell-extras.test.ts test/cell-types-api.test.ts test/task100-celltypes.test.ts test/task100-statusbar-inputmask.test.ts`: exit 0; 7 file / 209 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia; cell-type-base.ts 122 → 126 righe. Tipi cella, accessori, stati e maschere conclusi per STD-09; prossima sessione: altro sottogruppo coerente (ad esempio conditional formatting e conditions). STD-09 resta in corso.
 
 ## Richieste al supervisore
 

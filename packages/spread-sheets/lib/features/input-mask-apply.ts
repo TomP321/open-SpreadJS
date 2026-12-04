@@ -17,7 +17,10 @@ export function applyMaskInfo(text: string, options: MaskOptions, editing = fals
       const ch = chars[cursor++];
       if (ch === placeholder) { if (editing || !options.excludePlaceholder) result += placeholder; consumed++; continue; }
       if (!unit.test?.test(ch)) continue;
-      result += unit.transform === 'upper' ? ch.toUpperCase() : unit.transform === 'lower' ? ch.toLowerCase() : ch; consumed++; caret = result.length;
+      if (unit.transform === 'upper') result += ch.toUpperCase();
+      else if (unit.transform === 'lower') result += ch.toLowerCase();
+      else result += ch;
+      consumed++; caret = result.length;
     }
     if (consumed < unit.min && (editing || !options.excludePlaceholder)) result += placeholder.repeat(Math.min(10000, unit.min - consumed));
   }

@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Base } from './cell-type-base.ts';
 import { Text } from './cell-type-text.ts';
 import { ColumnHeader, RowHeader, Corner } from './cell-type-headers.ts';
@@ -13,7 +14,6 @@ import { Diagonal } from './cell-type-diagonal.ts';
 import { FileUpload } from './cell-type-file-upload.ts';
 import { RangeTemplate } from './cell-type-range-template.ts';
 import { Picture } from './cell-type-picture.ts';
-import type { JsonRecord } from '../serialization.ts';
 
 const REGISTRY: Record<string, () => Base> = {
   '1': () => new Text(),
@@ -37,7 +37,7 @@ export function cellTypeFromJSON(value: unknown): Base | null {
   if (!value) return null;
   if (value instanceof Base) return value;
   if (typeof value !== 'object') return null;
-  const json = value as JsonRecord;
+  const json = asRecord(value);
   const typeName = String(json.typeName ?? '1');
   const factory = REGISTRY[typeName] ?? (() => new Text());
   const instance = factory();
@@ -49,5 +49,5 @@ export function defaultCellType(): Text {
   return new Text();
 }
 export function isDefaultCellType(value: unknown): boolean {
-  return !value || (value as Base).typeName === '1';
+  return !value || asRecord(value).typeName === '1';
 }

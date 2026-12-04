@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -23,10 +24,10 @@ export class CheckBoxList extends ItemListBase {
   }
   /** Toggle-switch artwork; a partial object is merged over the trial defaults. */
   toggleOptions(value?: JsonRecord): unknown {
-    if (value === undefined) return { ...(TOGGLE_DEFAULTS as object), ...((this.props.toggleOptions as object) ?? {}) };
+    if (value === undefined) return { ...TOGGLE_DEFAULTS, ...(asRecord(this.props.toggleOptions) ?? {}) };
     // Trial behaviour (probe f40ct-checkboxlist): a null artwork is rejected.
     if (value === null) throw new TypeError("Cannot read properties of null (reading 'width')");
-    this.props.toggleOptions = { ...((this.props.toggleOptions as object) ?? {}), ...(value as object) };
+    this.props.toggleOptions = { ...(asRecord(this.props.toggleOptions) ?? {}), ...value };
     return this;
   }
 
@@ -40,31 +41,32 @@ export class CheckBoxList extends ItemListBase {
   override textAlign(value?: number): unknown { return super.textAlign(value); }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
-    if ((this.props.items as unknown[]).length) result.items = clone(this.props.items);
+    if (asRecord(this.props.items).length) result.items = clone(this.props.items);
     if (this.props.mode !== 'checkbox') result.mode = this.props.mode;
-    if (this.props.toggleOptions) result.toggleOptions = clone(this.toggleOptions() as JsonRecord);
+    if (this.props.toggleOptions) result.toggleOptions = clone(this.toggleOptions());
     if (this.props.boxSize) result.boxSize = this.props.boxSize;
     if (this.props.direction) result.direction = this.props.direction;
     if (this.props.isFlowLayout === false) result.isFlowLayout = false;
     if (this.props.maxColumnCount) result.maxColumnCount = this.props.maxColumnCount;
     if (this.props.maxRowCount) result.maxRowCount = this.props.maxRowCount;
     if (this.props.textAlign !== 2) result.textAlign = this.props.textAlign;
-    const spacing = this.props.itemSpacing as { horizontal?: number; vertical?: number };
+    const spacing = asRecord(this.props.itemSpacing);
     if (spacing && (spacing.horizontal !== 5 || spacing.vertical !== 5)) result.itemSpacing = clone(spacing);
     return result;
   }
   override fromJSON(settings: unknown): void {
     super.fromJSON(settings);
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     if (json.mode !== undefined) this.props.mode = json.mode;
     if (json.toggleOptions !== undefined) this.props.toggleOptions = json.toggleOptions;
   }
   override paint(ctx: CanvasRenderingContext2D, value: unknown, x: number, y: number, w: number, h: number, style: Style): void {
     const selected = this.valueSet(value).map(String);
+    // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];
     const size = Number(this.props.boxSize) || 13;
     const toggleMode = String(this.props.mode) === 'toggle';
-    const artwork = (this.props.toggleOptions as JsonRecord) ?? {};
+    const artwork = asRecord(this.props.toggleOptions) ?? {};
     const boxWidth = toggleMode ? Number(artwork.width ?? TOGGLE_DEFAULTS.width) || 30 : size;
     const boxHeight = toggleMode ? Number(artwork.height ?? TOGGLE_DEFAULTS.height) || 15 : size;
     ctx.save();
@@ -74,7 +76,7 @@ export class CheckBoxList extends ItemListBase {
     let px = x + 1;
     let line = y + 3;
     items.forEach((item, index) => {
-      const text = String((item as JsonRecord)?.text ?? item);
+      const text = String(asRecord(item)?.text ?? item);
       const checked = selected.includes(String(text)) || selected.includes(String(index));
       const advance = boxWidth + 6 + ctx.measureText(text).width + 18;
       // The trial flows the items to the next line inside the cell and clips what falls out.

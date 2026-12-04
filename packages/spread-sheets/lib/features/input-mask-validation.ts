@@ -50,7 +50,9 @@ function scanMaskGrammar(input: string): boolean {
       const maxText = quantifier?.[3] ?? '';
       if (!quantifier || (!minText && !maxText)) throw new Error(MASK_QUANTIFIER);
       const min = minText ? Number(minText) : 1;
-      const max = maxText ? Number(maxText) : hasComma ? Number.MAX_SAFE_INTEGER : min;
+      let max: number;
+      if (maxText) max = Number(maxText);
+      else max = hasComma ? Number.MAX_SAFE_INTEGER : min;
       if (!hasComma && min < 1) throw new Error(MASK_QUANTIFIER);
       if (min > max) throw new Error(MASK_QUANTIFIER);
       i += match[0].length;

@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Style, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { instanceProperties } from '../not-implemented.ts';
@@ -40,7 +41,7 @@ export class Base {
     return parseCellText(text, formatStr);
   }
   fromJSON(settings: unknown): void {
-    if (settings && typeof settings === 'object') for (const [key, value] of Object.entries(settings as JsonRecord)) if (key !== 'typeName') (this as JsonRecord)[key] = deserializeValue(value);
+    if (settings && typeof settings === 'object') for (const [key, value] of Object.entries(asRecord(settings))) if (key !== 'typeName') asRecord(this)[key] = deserializeValue(value);
   }
   getAutoFitHeight(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
     return cellAutoFitHeight(text, cellStyle, zoomFactor);
@@ -49,12 +50,14 @@ export class Base {
     return cellAutoFitWidth(text, cellStyle, zoomFactor);
   }
   getEditorValue(editorContext: HTMLElement, _context?: unknown): unknown {
+    // Custom editors may expose input-like members even on a generic HTMLElement.
     return (editorContext as HTMLInputElement).value ?? editorContext.textContent;
   }
   setEditorValue(editorContext: HTMLElement, value: unknown, _context?: unknown): void {
     setCellEditorValue(editorContext, value);
   }
   selectAll(editorContext: HTMLElement, _context?: unknown): void {
+    // Custom editors may expose input-like members even on a generic HTMLElement.
     (editorContext as HTMLInputElement).select?.();
   }
   updateEditor(_editorContext: HTMLElement, _cellStyle: Style, cellRect: CellRect): CellRect {
@@ -105,6 +108,7 @@ export class Base {
     style: Style,
     _context?: unknown,
   ): void {
+    // Style stores raw formatter values; the virtual format method must receive the original value unchanged.
     const text = this.format(value, (style.formatter as string) ?? 'General');
     paintCellText(ctx, text, x, y, w, h, style);
   }

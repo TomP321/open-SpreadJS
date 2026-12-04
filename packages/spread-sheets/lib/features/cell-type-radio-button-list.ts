@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
@@ -16,18 +17,19 @@ export class RadioButtonList extends ItemListBase {
   override textAlign(value?: number): unknown { return super.textAlign(value); }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
-    if ((this.props.items as unknown[]).length) result.items = clone(this.props.items);
+    if (asRecord(this.props.items).length) result.items = clone(this.props.items);
     if (this.props.boxSize) result.boxSize = this.props.boxSize;
     if (this.props.direction) result.direction = this.props.direction;
     if (this.props.textAlign !== 2) result.textAlign = this.props.textAlign;
     if (this.props.maxColumnCount) result.maxColumnCount = this.props.maxColumnCount;
     if (this.props.maxRowCount) result.maxRowCount = this.props.maxRowCount;
-    const spacing = this.props.itemSpacing as { horizontal?: number; vertical?: number };
+    const spacing = asRecord(this.props.itemSpacing);
     if (spacing && (spacing.horizontal !== 5 || spacing.vertical !== 5)) result.itemSpacing = clone(spacing);
     return result;
   }
   override paint(ctx: CanvasRenderingContext2D, value: unknown, x: number, y: number, w: number, h: number, style: Style): void {
     const selected = this.valueSet(value).map(String);
+    // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];
     const size = Number(this.props.boxSize) || 13;
     ctx.save();
@@ -36,7 +38,7 @@ export class RadioButtonList extends ItemListBase {
     let px = x + 1;
     const top = y + 2;
     items.forEach((item, index) => {
-      const text = String((item as JsonRecord)?.text ?? item);
+      const text = String(asRecord(item)?.text ?? item);
       const checked = selected.includes(String(text)) || selected.includes(String(index));
       const cx = px + size / 2, cy = top + size / 2;
       ctx.beginPath();

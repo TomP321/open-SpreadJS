@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { Base } from './cell-type-base.ts';
 import { GC } from '../generated/enums.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -13,7 +14,7 @@ export class Text extends Base {
     this.editorType = editorType ?? EditorType.editableDiv ?? 1;
   }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     if (json.allowOverflow !== undefined) this.allowOverflow = !!json.allowOverflow;
     if (json.editorType !== undefined) this.editorType = Number(json.editorType);
   }

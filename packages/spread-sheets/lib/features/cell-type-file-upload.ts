@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 import { instanceProperties } from '../not-implemented.ts';
@@ -47,9 +48,10 @@ export class FileUpload extends Base {
     return this;
   }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of Object.keys(this.props)) if (json[key] !== undefined) this.props[key] = json[key];
     if (json.valuePath === null) this.props.valuePath = null;
+    // JSON restore preserves the raw command; rejecting it here would change the public restore behavior.
     if (json.previewCommand !== undefined) this.previewCommand = json.previewCommand as string | ((file: unknown) => void);
   }
   override toJSON(): JsonRecord {
@@ -61,7 +63,7 @@ export class FileUpload extends Base {
     return result;
   }
   /** Serialisation baseline: the trial only writes what differs from these values. */
-  static readonly defaults = { accept: '', isClearEnabled: true, isDownloadEnabled: true, isPreviewEnabled: true, marginBottom: 2, marginLeft: 2, marginRight: 2, marginTop: 2, maxSize: 2048, valuePath: 'dataUrl' } as JsonRecord;
+  static readonly defaults: JsonRecord = { accept: '', isClearEnabled: true, isDownloadEnabled: true, isPreviewEnabled: true, marginBottom: 2, marginLeft: 2, marginRight: 2, marginTop: 2, maxSize: 2048, valuePath: 'dataUrl' };
 }
 // The contract declares `previewCommand` as a data property; the accessor keeps it discoverable
 // on the prototype until a value is assigned.

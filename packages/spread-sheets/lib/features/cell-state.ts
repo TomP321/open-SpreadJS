@@ -1,7 +1,8 @@
+import { asRecord } from '../object-access.ts';
 import { clone, Range, type Style } from '../primitives.ts';
 import type { Worksheet } from '../worksheet.ts';
 
-type Entry = { range: Range; state: number; style: Partial<Style>; area: number; owner?: string };
+interface Entry { range: Range; state: number; style: Partial<Style>; area: number; owner?: string }
 
 export class CellStateManager {
   private entries: Entry[] = [];
@@ -25,15 +26,15 @@ export class CellStateManager {
   clear(range: Range, area = 3): void {
     this.entries = this.entries.flatMap(entry => {
       if (entry.area !== area) return [entry];
-      const r = entry.range;
-      const top = Math.max(r.row, range.row), left = Math.max(r.col, range.col);
-      const bottom = Math.min(r.row + r.rowCount, range.row + range.rowCount);
-      const right = Math.min(r.col + r.colCount, range.col + range.colCount);
+      const storedRange = entry.range;
+      const top = Math.max(storedRange.row, range.row), left = Math.max(storedRange.col, range.col);
+      const bottom = Math.min(storedRange.row + storedRange.rowCount, range.row + range.rowCount);
+      const right = Math.min(storedRange.col + storedRange.colCount, range.col + range.colCount);
       if (top >= bottom || left >= right) return [entry];
-      const pieces = [new Range(r.row, r.col, top - r.row, r.colCount),
-        new Range(bottom, r.col, r.row + r.rowCount - bottom, r.colCount),
-        new Range(top, r.col, bottom - top, left - r.col),
-        new Range(top, right, bottom - top, r.col + r.colCount - right)];
+      const pieces = [new Range(storedRange.row, storedRange.col, top - storedRange.row, storedRange.colCount),
+        new Range(bottom, storedRange.col, storedRange.row + storedRange.rowCount - bottom, storedRange.colCount),
+        new Range(top, storedRange.col, bottom - top, left - storedRange.col),
+        new Range(top, right, bottom - top, storedRange.col + storedRange.colCount - right)];
       return pieces.filter(piece => piece.rowCount > 0 && piece.colCount > 0).map(piece => ({ ...entry, range: piece }));
     });
     this.sheet._invalidate();
@@ -66,14 +67,17 @@ export class CellStateManager {
   _fromJSON(value: unknown): void {
     this.entries = [];
     if (!value || typeof value !== 'object') return;
-    for (const [state, rawAreas] of Object.entries(value)) {
+    for (const [state, rawAreas] of Object.entries(asRecord(value))) {
       if (!rawAreas || typeof rawAreas !== 'object') continue;
-      for (const [area, rawEntries] of Object.entries(rawAreas)) {
+      for (const [area, rawEntries] of Object.entries(asRecord(rawAreas))) {
         if (!Array.isArray(rawEntries)) continue;
-        for (const raw of rawEntries) {
-          const range = raw?.range;
-          if (!range || !raw.style) continue;
-          this.add(new Range(range.row, range.col, range.rowCount, range.colCount), Number(state), raw.style, Number(area));
+        const entries: unknown[] = rawEntries;
+        for (const raw of entries) {
+          // Restore accepts raw range/style fields without imposing new runtime validation.
+          const entry = raw as { range?: Range; style?: Partial<Style> } | null | undefined;
+          const range = entry?.range;
+          if (!range || !entry.style) continue;
+          this.add(new Range(range.row, range.col, range.rowCount, range.colCount), Number(state), entry.style, Number(area));
         }
       }
     }

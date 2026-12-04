@@ -1,3 +1,4 @@
+import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
@@ -6,7 +7,7 @@ import { Base } from './cell-type-base.ts';
 export class ComboBox extends Base {
   override typeName = '7';
   private props: JsonRecord = {
-    items: [] as unknown[],
+    items: [],
     editable: true,
     editorValueType: 0,
     itemHeight: 20,
@@ -22,7 +23,7 @@ export class ComboBox extends Base {
   items(items?: unknown[]): unknown {
     if (items === undefined) return this.props.items;
     this.props.items = items.map((item) =>
-      item && typeof item === 'object' ? { ...(item as JsonRecord) } : item,
+      item && typeof item === 'object' ? { ...asRecord(item) } : item,
     );
     return this;
   }
@@ -33,14 +34,14 @@ export class ComboBox extends Base {
   allowFloat(value?: boolean): unknown { return this.prop('allowFloat', value); }
   dataBinding(value?: JsonRecord): unknown { return this.prop('dataBinding', value); }
   override fromJSON(settings: unknown): void {
-    const json = deserializeValue(settings) as JsonRecord;
+    const json = asRecord(deserializeValue(settings));
     for (const key of ['items', 'editable', 'editorValueType', 'itemHeight', 'maxDropDownItems', 'allowFloat', 'dataBinding'])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     if (this.props.editorValueType) result.editorValueType = this.props.editorValueType;
-    if ((this.props.items as unknown[]).length) result.items = this.props.items;
+    if (asRecord(this.props.items).length) result.items = this.props.items;
     if (this.props.editable !== undefined && this.props.editable !== true) result.editable = this.props.editable;
     if (this.props.allowFloat === false) result.allowFloat = false;
     if (this.props.dataBinding) result.dataBinding = clone(this.props.dataBinding);
@@ -79,17 +80,18 @@ export class ComboBox extends Base {
     ctx.restore();
   }
   displayText(value: unknown): string {
+    // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];
     const editorValueType = Number(this.props.editorValueType ?? 0);
     if (editorValueType === 0) return value == null ? '' : String(value);
     if (editorValueType === 1) {
       const index = Number(value);
       const item = items[index];
-      return item == null ? '' : String((item as JsonRecord).text ?? item);
+      return item == null ? '' : String(asRecord(item).text ?? item);
     }
     const item = items.find((candidate) =>
-      typeof candidate === 'object' && candidate ? (candidate as JsonRecord).value === value : candidate === value,
+      typeof candidate === 'object' && candidate ? asRecord(candidate).value === value : candidate === value,
     );
-    return item == null ? String(value ?? '') : String((item as JsonRecord).text ?? item);
+    return item == null ? String(value ?? '') : String(asRecord(item).text ?? item);
   }
 }
