@@ -13,3 +13,5 @@
 - `packages/spread-sheets-languagepackages/test/addon.test.ts` (133 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
 - `packages/spread-sheets-pdf/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. I metodi di esportazione e gestione font appartengono al core (fuori perimetro docs2), descritti nel README.
 - `packages/spread-sheets-pdf/test/addon.test.ts` (106 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.
+- `packages/spread-sheets-print/lib/main.ts`: modulo a soli effetti collaterali, senza simboli esportati; JSDoc originale di modulo nel sorgente, dichiarazioni aggregate ESM/CJS limitate all'import del peer e `export {};`. Le API di stampa appartengono al core (fuori perimetro docs2), descritte nel README.
+- `packages/spread-sheets-print/test/addon.test.ts` (116 righe): suite preesistente intatta per B11.4; nessuna divisione o riscrittura dei test.

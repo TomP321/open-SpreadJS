@@ -15,11 +15,10 @@ interface CoreView {
 }
 
 /**
- * Verifies that `gc` is an OpenSheets core (or any SpreadJS-shaped core: every feature this
- * package represents is already there, so no foreign-core special case exists). Returns
- * `true` when a core was found, `false` when the host loaded nothing — never throws: an
- * add-on must not break the host page, so a missing core produces a warning that names the
- * fix instead.
+ * Checks for a workbook constructor without changing the host namespace.
+ * @param gc Namespace supplied by the loader.
+ * @returns Whether the workbook constructor is present; otherwise logs an
+ * installation diagnostic and returns false.
  */
 export function install(gc: unknown): boolean {
   // The host supplies an untyped namespace; probe its optional members without imposing a concrete core class.

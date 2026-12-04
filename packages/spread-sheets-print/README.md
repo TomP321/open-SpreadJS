@@ -1,67 +1,112 @@
 # @opensheets/spread-sheets-print
 
-Print add-in for [OpenSheets](../spread-sheets/README.md) — a clean-room, drop-in
-replacement for the SpreadJS add-in `@mescius/spread-sheets-print` (script file
-`gc.spread.sheets.print.min.js`).
+Browser printing add-in for OpenSheets. The spreadsheet core already provides
+print settings, page splitting and the browser print renderer. Loading this
+package checks the shared workbook host; it adds no methods and repeated
+loading is harmless.
 
-OpenSheets' core implements the print pipeline (`workbook.print / GC.Spread.Sheets.Print`) itself, so — exactly like the
-official add-in after it is loaded — importing or script-tagging this package makes
-`workbook.print / GC.Spread.Sheets.Print` work in the application; the difference is that ours finds the feature already
-inside the core. Loading is harmless and idempotent (twice, or from two bundles, is fine),
-and the package adds no public API of its own: everything lives under the documented
-`GC.Spread.Sheets.*` namespace of the core.
+## Installation
 
-## Install (drop-in recipe, every add-in)
+Install the add-in and its `@mescius/spread-sheets` peer with npm aliases:
 
-An application that used the official add-ins switches all of them at once:
-
-```json
-{
-  "dependencies": {
-    "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-    "@mescius/spread-sheets-io": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "@mescius/spread-sheets-charts": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "@mescius/spread-sheets-shapes": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
-  }
-}
+```sh
+npm install @mescius/spread-sheets@npm:@opensheets/spread-sheets@^0.1.0 @mescius/spread-sheets-print@npm:@opensheets/spread-sheets-print@^0.1.0
 ```
 
-## Use
+The add-in has no named or default exports. Import it for its side effect;
+all print APIs belong to the spreadsheet core.
 
-Bundler (ESM or CommonJS) — importing the package is all it takes (any order after the core):
+## Example (TypeScript)
+
+Populate a sheet, enable grid lines and insert a page break before the third
+row. Inspect the page rectangles without opening a browser print dialog.
 
 ```ts
 import * as GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-print';
 
-const workbook = new GC.Spread.Sheets.Workbook(host);
-workbook.print(); // paginated print pages through the browser print pipeline
+const workbook = new GC.Spread.Sheets.Workbook();
+try {
+  const sheet = workbook.getActiveSheet();
+  sheet.setArray(0, 0, [
+    ['Item', 'Qty'],
+    ['Pen', 3],
+    ['Pad', 2],
+    ['Ruler', 1],
+  ]);
+  const settings = new GC.Spread.Sheets.Print.PrintInfo();
+  settings.showGridLine(true);
+  sheet.printInfo(settings);
+  sheet.setRowPageBreak(2, true);
+
+  console.log(workbook.pageInfo(0));
+  // { pages: [
+  //   { row: 0, column: 0, rowCount: 2, columnCount: 2 },
+  //   { row: 2, column: 0, rowCount: 2, columnCount: 2 },
+  // ] }
+} finally {
+  workbook.destroy();
+}
 ```
 
-Script tags — official file names, official order (core first, this add-in after it):
+In a browser application, call `workbook.print(0)` on the live workbook
+(for example from a print button). Printing starts asynchronously and opens
+the native print dialog; keep the workbook alive while printing.
+
+## Main API
+
+| API (on the core) | Usage |
+| --- | --- |
+| `sheet.printInfo()` / `sheet.printInfo(settings)` | Retrieve the current settings or copy an existing `GC.Spread.Sheets.Print.PrintInfo` into the sheet. |
+| `PrintInfo` | Set paper size, orientation, margins, grid lines, header/footer, zoom, fit-to-page settings and print ranges. Setters return the settings instance. |
+| `sheet.setRowPageBreak(row, enabled)` / `setColumnPageBreak(column, enabled)` | Add or remove a manual break before a zero-based row or column. |
+| `workbook.pageInfo(sheetIndex?)` | Return page rectangles with zero-based cell coordinates; omit the index for an array of per-sheet results. This describes pagination, not the filtered print run. |
+| `workbook.print(sheetIndex?)` | Print the zero-based sheet index or, without an index, all visible sheets. Invalid indices throw synchronously. |
+
+Print margins and custom paper dimensions use hundredths of an inch.
+Print-area start/end indices are zero-based and inclusive. The print
+renderer applies `PrintInfo.pageRange()` as a selection of one-based page
+numbers (for example, `'1,3-4'`); it does not change the full geometry returned
+by `pageInfo()`.
+
+The browser renderer paints pages on canvases in a hidden iframe. Actual
+printing requires a browser with canvas and native print support; for
+headless inspection use `pageInfo()` instead. The core also exposes
+`Print.WorksheetPaginator` and `Print.WorkbookPaginator` at runtime, but these
+helpers are not declared in the current public TypeScript contract.
+
+## Migration from earlier imports
+
+The side-effect import is unchanged. Replace the former default import of
+the core with a namespace or named import:
+
+```ts
+// Before
+import GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-print';
+
+// After
+import * as GC from '@mescius/spread-sheets';
+import '@mescius/spread-sheets-print';
+```
+
+## Package layout
+
+| Path | Format |
+| --- | --- |
+| `dist/gc.spread.sheets.print.esm.js` | ESM side-effect entry |
+| `dist/gc.spread.sheets.print.cjs` | CommonJS entry |
+| `dist/gc.spread.sheets.print.min.js` | Browser script tag (AMD/CommonJS aware) |
+| `dist/gc.spread.sheets.print.d.ts` / `.d.cts` | Side-effect type declarations |
+
+For browser script tags, load the OpenSheets core before the add-in:
 
 ```html
 <script src="./node_modules/@mescius/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/@mescius/spread-sheets-print/dist/gc.spread.sheets.print.min.js"></script>
 ```
 
-## Files
+Without a core global, the browser entry throws a load-order error; a
+namespace lacking a workbook constructor produces a diagnostic warning.
 
-- `dist/gc.spread.sheets.print.esm.js` — ESM entry (imports the core peer).
-- `dist/gc.spread.sheets.print.cjs` — CommonJS entry (requires the core peer).
-- `dist/gc.spread.sheets.print.min.js` — script-tag build, attaches to `window.GC`
-  (the official package's file name).
-- `dist/gc.spread.sheets.print.d.ts` / `.d.cts` — side-effect typings (no extra public API).
-
-## License
-
-MIT
+Licence: MIT (see `LICENSE.md`).

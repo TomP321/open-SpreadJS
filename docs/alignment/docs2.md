@@ -163,7 +163,22 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - File maggiori rimasti (wc -l, lib/test): `test/addon.test.ts` 118 (preesistente, intatto), `lib/install.ts` 32, `lib/main.ts` 24, `lib/browser.ts` 23.
   - Lint e coverage API (raggiunti dopo il ripristino, exit 0); coverage identica alla baseline: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - Richiesta al supervisore sotto. Prossima tranche: 10 — spread-sheets-print.
-- [ ] 10 — spread-sheets-print
+- [x] 10 — spread-sheets-print (2026-12-04): JSDoc originale di modulo e verifica host; README con peer via alias, esempio TypeScript di impostazioni e paginazione senza DOM, API principali, unità, indici, filtro di stampa, lifecycle della stampa browser, ordine script-tag e migrazione del default import del core. Nessun cambio di firma o comportamento.
+  - Il barrel è side-effect-only (0 export nominati/default); l'add-in verifica il costruttore Workbook, mentre il core contiene già il motore di stampa. JSDoc originale di modulo nel sorgente; le dichiarazioni aggregate ESM/CJS pubblicate contengono il solo import del peer e `export {};` (verificate entrambe, eccezione registrata). I paginator sono presenti a runtime ma non dichiarati nel contratto TS del core: l'esempio usa `workbook.pageInfo()`, senza cast o modifiche ai tipi.
+  - Inventario della superficie pubblica side-effect → test (percorsi relativi a `packages/spread-sheets-print/test/`):
+
+    | Superficie | Test |
+    | --- | --- |
+    | Entry ESM senza export | public-entry.test.ts — namespace vuoto ed esempio README con tipi del peer |
+    | Entry ESM/CJS e browser globale | addon.test.ts — doppio caricamento, valutazione formula, paginazione e namespace stabile |
+    | `Print.PrintInfo`, `Worksheet.printInfo`, `setRowPageBreak` / `getRowPageBreak`, `Workbook.pageInfo` | public-entry.test.ts — impostazioni applicate e due rettangoli di pagina esatti; rimozione dell'interruzione e ricalcolo a una pagina |
+    | `Print.WorksheetPaginator`,  `Workbook.print` | addon.test.ts — due pagine con interruzione manuale ed esistenza metodo; public-entry.test.ts — indice non valido rifiutato sincronicamente |
+    | Diagnostica host incompatibile | addon.test.ts — warning su CJS senza host valido |
+
+  - Test prima 1 file / 4 test verdi; dopo 2 file / 6 test verdi. Due nuovi test, nessun test preesistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-print`, `npm run typecheck -w @opensheets/spread-sheets-print`, `npm test -w @opensheets/spread-sheets-print -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (wc -l, lib/test): `test/addon.test.ts` 116 (preesistente, intatto), `test/public-entry.test.ts` 52, `lib/install.ts` 31, `lib/browser.ts` 23, `lib/main.ts` 16. Nessun nuovo file di codice >100 righe.
+  - Prossima tranche: 11 — spread-sheets-reportsheet-addon.
 - [ ] 11 — spread-sheets-reportsheet-addon
 - [ ] 12 — spread-sheets-resources-it
 - [ ] 13 — spread-sheets-shapes

@@ -46,3 +46,9 @@
   - `exports a populated sheet to a PDF Blob through the public package entry`: entry ESM pubblica senza export, esempio README con dati, Blob effettivo, MIME, header PDF 1.7, titolo, numero di pagine e EOF.
   - `reports an invalid sheet index to the error callback`: indice fuori intervallo con codice 2 e messaggio, rifiuto di un'eventuale callback di successo.
   - `configures a shared PDF font fallback and rejects missing font faces`: impostazione fallback, rifiuto di registrazione senza facce e reset. Nella prima esecuzione, il solo nuovo caso falliva per un refuso nella regex del messaggio (virgolette intorno a "font"); renderla esatta e più specifica (nomi delle quattro facce) conserva e rafforza l'asserzione, senza alcun cambio di comportamento atteso o dei test preesistenti.
+
+## STD-11 — spread-sheets-print
+- Nessun test preesistente modificato.
+- Aggiunto `packages/spread-sheets-print/test/public-entry.test.ts` (B11.4):
+  - `configures and paginates the README sheet through the public package entry`: entry ESM pubblica senza export, esempio README con dati effettivi, applicazione delle impostazioni PrintInfo, verifica del break e dei due rettangoli di pagina esatti; rimozione del break e ricalcolo a una pagina.
+  - `rejects an invalid sheet index before starting the print pipeline`: verifica che la stampa di un indice fuori intervallo lanci sincronicamente il diagnostico previsto.
