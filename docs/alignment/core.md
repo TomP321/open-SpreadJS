@@ -132,9 +132,25 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 7, dopo dalla variante finale. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: STD-07 prosegue nei moduli della radice (ad esempio formattazione, cultura, temi), senza anticipare STD-09; 62 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
 
+- [x] 9 – formattazione celle, cultura e adattamento del formato General alla larghezza (`formatter.ts`, `culture.ts`, `general-fit.ts`; 1.673 righe iniziali). Isolare seriali e token, riscritture numeriche, frazioni, localizzazione e parsing, classi e registrazione culture, fitting e diagnostica. Preservare export, descrittori, ordine delle inizializzazioni e semantica dei formati; nessuna modifica ai test, barrel o configurazioni. Baseline tranche 8: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 3 moduli originali mantenuti come punti di ingresso e 34 nuovi moduli interni (37 file sorgente, 1.834 righe finali, massimo 98 righe). Separati seriali e date, token/condizioni, frazioni e scaling, riscrittura sezioni numeriche, SSF e localizzazione, parsing, base e metodi GeneralFormatter, classi/registro culture e fitting. I metodi estratti sono installati una volta sul prototipo, senza allocazioni per istanza; mantenuti i descrittori, l'ordine e le firme dei metodi. Nessun nuovo export nel barrel pubblico, nessun cambio visibile al consumer, nessuna voce di changelog o eccezione necessaria; test, soglie, configurazioni e file core2 invariati.
+  - Evidenza meccanica: confronto AST con HEAD, 66 dichiarazioni e corpi di metodo identici salvo export interni; le due funzioni estese (`officialNumberSection` e `GeneralFormatter.format`) delegano i blocchi estratti di tokenizzazione, riscrittura decimale e rendering date/numeri. Confronto esbuild in memoria con nomi preservati: stessi export runtime, chiavi delle istanze, ordine/arità/descrittori dei prototipi, dati dei tre culture package e 2.853 casi di format/parse/fit (inclusi dati di formattazione) coincidenti con HEAD.
+  - La prima variante è risultata verde per build, typecheck e tutte e tre le suite; lint ha segnalato due errori `@typescript-eslint/no-unsafe-declaration-merging` per la fusione classe/interfaccia GeneralFormatter. Spostata la dichiarazione nel modulo di installazione metodi, con augmentation del modulo come per CalcEngine; lint mirato ed equivalenza runtime verdi, ripetuti tutti i gate sulla variante finale. Nessuna regola di lint cambiata.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 8, dopo dalle suite della variante finale; nessun retry di test necessario, nessun server avviato.
+  - Prossima sessione: proseguire STD-07 nei moduli della radice (ad esempio temi e primitive di stile); 59 file da fare nel perimetro core, esclusi quelli assegnati a core2. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 35 divisi, 62 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 38 divisi, 59 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -182,7 +198,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `comment-ui.ts` | 869 | da fare |
 | `comments.ts` | 448 | da fare |
 | `csv.ts` | 284 | da fare |
-| `culture.ts` | 225 | da fare |
+| `culture.ts` | 4 | diviso |
 | `data/index.ts` | 1221 | da fare |
 | `datacharts/binding.ts` | 436 | assegnato a core2 |
 | `datacharts/config-panel.ts` | 193 | assegnato a core2 |
@@ -266,7 +282,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `features/workbook-managers.ts` | 318 | assegnato a core2 |
 | `fill-auto.ts` | 273 | da fare |
 | `fill-objects.ts` | 106 | da fare |
-| `formatter.ts` | 1295 | da fare |
+| `formatter.ts` | 14 | diviso |
 | `gantt/appearance.ts` | 234 | assegnato a core2 |
 | `gantt/mapping.ts` | 109 | assegnato a core2 |
 | `gantt/project.ts` | 804 | assegnato a core2 |
@@ -275,7 +291,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `gantt/view/chart.ts` | 617 | assegnato a core2 |
 | `gantt/view/tiers.ts` | 199 | assegnato a core2 |
 | `gantt/work-time.ts` | 130 | assegnato a core2 |
-| `general-fit.ts` | 153 | da fare |
+| `general-fit.ts` | 33 | diviso |
 | `generated/enums.ts` | 3678 | eccezione motivata |
 | `interaction.ts` | 3669 | da fare |
 | `io-core.ts` | 136 | da fare |
