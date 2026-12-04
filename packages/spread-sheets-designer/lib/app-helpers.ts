@@ -37,7 +37,7 @@ export function commandModifier(event: { ctrlKey?: boolean; metaKey?: boolean })
  */
 export function designerKeyChord(designer: Designer, event: KeyboardEvent): boolean {
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
   const control = commandModifier(event);
   if (control && !event.shiftKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
@@ -111,7 +111,7 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
  */
 export function designerOutlineChord(designer: Designer, event: KeyboardEvent): boolean {
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
   if (!event.shiftKey || !event.altKey || commandModifier(event)) return false;
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return false;
@@ -153,7 +153,7 @@ interface WorksheetLike {
 export function designerRibbonAccessKey(designer: Designer, event: KeyboardEvent): boolean {
   void designer;
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
+  if (target?.closest?.('.gc-designer-dialog, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
   if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
   // Headless Chromium reserves F10: some embedders deliver it only as a legacy `keypress`
   // (with `key` empty), so accept the F10 keyCode from any keyboard event we are given.

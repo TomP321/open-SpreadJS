@@ -567,7 +567,7 @@
 
 /* Dialogs ---------------------------------------------------------------- */
 .gc-designer-dialog-overlay {
-  position: absolute; inset: 0; z-index: 11000; background: rgba(240, 240, 240, .3); /* nested (sheet) overlay keeps rgba; see the :empty rule at the end of this file for the sibling overlay */ display: flex;
+  position: absolute; inset: 0; z-index: 11000; background: rgba(240, 240, 240, .3); /* Legacy overlays; see the :empty rule for the sibling overlay. */ display: flex;
   align-items: flex-start; justify-content: center;
 }
 /* TASK 148 (official parity): the trial centers every dialog in the VIEWPORT (`position: fixed`,
@@ -776,7 +776,6 @@
 .gc-designer-dialog[data-template="hyperlinkDialogTemplate"] { width: 438px; height: 529px; min-height: 529px; margin-top: 96px; }
 /* Task 61: the trial sizes of the context-menu dialogs. */
 .gc-designer-dialog[data-template="insertCellsDialogTemplate"], .gc-designer-dialog[data-template="deleteCellsDialogTemplate"] { width: 228px; height: 257px; min-height: 257px; margin-top: 232px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] { width: 401px; height: 328px; min-height: 328px; margin-top: 196px; }
 .gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
 .gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
 .gc-designer-dialog[data-template="richTextDialogTemplate"] { width: 668px; height: 432px; min-height: 432px; margin-top: 144px; }
@@ -3060,14 +3059,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
    checkbox row at y266 sits ABOVE the y294 footer — measured black-box, 401x328 dialog).
    Our shared widgets stack inline-flex and default to 20px content padding / 24px rows, so
    scope the trial metrics to this template instead of changing the global widget rules. */
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-content { padding: 0 9px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-header { height: 38px; flex: 0 0 38px; padding-top: 8px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-text { line-height: 16px; padding: 0 0 8px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set { gap: 0; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set:last-of-type { margin-top: 8px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-radio { display: flex; height: 19px; min-height: 0; margin-left: 9px; }
-.gc-designer-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-checkbox { height: 19px; margin-left: 8px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-content { padding: 0 9px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-text { line-height: 16px; padding: 0 0 8px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set { gap: 0; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-dialog-column-set:last-of-type { margin-top: 8px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-radio { display: flex; height: 19px; min-height: 0; margin-left: 9px; }
+.gc-designer-sheet-dialog[data-template="pasteSpecialDialogTemplate"] .gc-custom-checkbox { height: 19px; margin-left: 8px; }
 
 /* TASK 74 */
 /* Contextual tabs (Table Design / Chart Design / Sparkline / Shape Design):
@@ -4165,15 +4162,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-format-label-color-wrap { position: relative; display: inline-flex; }
 .gc-format-label-color-grid { position: absolute; z-index: 30; top: 24px; left: 0; display: grid; grid-template-columns: repeat(5, 18px); gap: 2px; padding: 4px; background: #fff; border: 1px solid #c8c8c8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
 .gc-format-color-swatch { width: 16px; height: 16px; border: 1px solid #d1d1d1; cursor: pointer; }
-/* TASK 146 (paste/openPasteSpecialDialog): the trial's Paste Special is a sheet dialog — title and
- * footer are text spans (no button elements), close is a `×` span, OK/Cancel are plain bordered
- * buttons (not the designer's green primary). Our chrome variant reproduces that structure. */
-.gc-dialog-sheet .gc-dialog-header { padding: 6px 12px 2px; }
-.gc-sjs-dialog-title { position: relative; display: flex; align-items: center; justify-content: center; }
-.gc-sjs-dialog-title .sjs-cancel-icon { position: absolute; right: 0; top: 0; cursor: pointer; font-size: 15px; line-height: 1; color: #5f5f5f; }
-.gc-sjs-dialog-footer { display: flex; align-items: center; justify-content: space-between; }
-.gc-sjs-dialog-button { display: inline-block; min-width: 52px; padding: 5px 14px; border: 1px solid #c8c8c8; background: #fff; color: #242424; text-align: center; cursor: pointer; }
-.gc-sjs-footer-right .gc-sjs-dialog-button { margin-left: 6px; }
 .gc-custom-radio:focus { outline: none; }
 
 /* TASK 146 */

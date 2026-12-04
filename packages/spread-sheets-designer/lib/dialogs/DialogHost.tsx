@@ -25,6 +25,7 @@ import { sheetSettingTabs, spreadSettingTabs } from '../settings-model.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
 import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect } from './custom-widgets.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
+import { SheetDialogFrame } from './SheetDialogFrame.tsx';
 
 /** TASK 87: caption helper for the dialog-host-internal bodies (`dialogs` subtree). */
 function dh(designer: { resources: Record<string, unknown> } | undefined, key: string, fallback: string): string {
@@ -284,44 +285,34 @@ export function DialogHost({ designer, entry }: { designer: Designer; entry?: Di
     root.style.setProperty('top', `${clamp(event.clientY - at.dy, root.offsetHeight, window.innerHeight)}px`, 'important');
   };
   const onHeaderPointerUp = (): void => { headerDrag.current = null; };
-  const dialogNode = (
-    <div ref={dialogRef} onKeyDown={onDialogKeyDown} tabIndex={-1} className={`gc-designer-dialog gc-dialog${template.chrome === 'sheet' ? ' gc-dialog-sheet' : ''}`} role="dialog" aria-label={String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name)} data-template={dialog.name} data-active-tab={activeTab}>
-        <div className="gc-dialog-header" onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp}>
-          {template.chrome === 'sheet' ? (
-            /* TASK 146 (paste/openPasteSpecialDialog): the trial's sheet dialog chrome — the title is
-             * plain text spans and the close is a `×` span (data-cmd=close), no button elements. */
-            <div className="gc-sjs-dialog-title"><span className="gc-sjs-dialog-title-text">{String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources))}</span><span className="sjs-cancel-icon" data-cmd="close" onClick={() => designer.closeDialog(dialog.name, false)}>×</span></div>
-          ) : (
-            <>
-              <div className="gc-dialog-title">{String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources))}</div>
-              <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
-            </>
-          )}
-        </div>
-        <div className="gc-dialog-content">
-          {dialog.name === FORMAT_CELLS_TEMPLATE
-            ? <FormatDialogContent designer={designer} data={data} update={update} />
-            : template.content.map((component, index) => (
-              <ComponentRenderer key={index} component={component} data={data} ctx={ctx} update={update} />
-            ))}
-        </div>
-        {!template.hideFooter && (template.chrome === 'sheet' ? (
-          /* TASK 146 (paste/openPasteSpecialDialog): the trial's sheet-dialog footer: `<span>` text
-           * buttons, the extra commands (Paste Link) in a left group, OK/Cancel in a right group —
-           * the innerText lines come out as "Paste Link" / "OK Cancel" exactly like the trial. */
-          <div className="gc-dialog-footer gc-sjs-dialog-footer">
-            <span className="gc-sjs-footer-left">{buttons.filter((button) => button.buttonType !== 'Ok' && button.buttonType !== 'Cancel').map((button, index) => <span key={index} className={`gc-sjs-dialog-button${button.className ? ` ${button.className}` : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span>)}</span>
-            <span className="gc-sjs-footer-right">{buttons.filter((button) => button.buttonType === 'Ok' || button.buttonType === 'Cancel').map((button, index) => <React.Fragment key={index}>{index > 0 ? ' ' : ''}<span className={`gc-sjs-dialog-button${button.buttonType === 'Ok' ? ' gc-sjs-dialog-button-ok' : ''}`} onClick={() => footerClick(button)}>{resolveText(button.text, designer.resources)}</span></React.Fragment>)}</span>
-          </div>
-        ) : <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />)}
+  const title = String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name);
+  const content = (
+    <div className="gc-dialog-content">
+      {dialog.name === FORMAT_CELLS_TEMPLATE
+        ? <FormatDialogContent designer={designer} data={data} update={update} />
+        : template.content.map((component, index) => (
+          <ComponentRenderer key={index} component={component} data={data} ctx={ctx} update={update} />
+        ))}
     </div>
   );
-  // TASK 148 (trial DOM structure): sheet dialogs keep the nested centring overlay; modal dialogs
-  // render the overlay as a SIBLING before the dialog (both fixed z-2000, the dialog stacks on
-  // top); the modeless Find/Replace gets NO overlay.
   if (template.chrome === 'sheet') {
-    return <div className="gc-designer-dialog-overlay" data-template={dialog.name} role="presentation">{dialogNode}</div>;
+    return <SheetDialogFrame title={title} name={dialog.name} resources={designer.resources}
+      dialogRef={dialogRef} onKeyDown={onDialogKeyDown}
+      onCancel={() => designer.closeDialog(dialog.name, false)}
+      buttons={template.hideFooter ? [] : buttons} onButtonClick={footerClick}>
+      {content}
+    </SheetDialogFrame>;
   }
+  const dialogNode = (
+    <div ref={dialogRef} onKeyDown={onDialogKeyDown} tabIndex={-1} className="gc-designer-dialog gc-dialog" role="dialog" aria-label={title} data-template={dialog.name} data-active-tab={activeTab}>
+        <div className="gc-dialog-header" onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp}>
+          <div className="gc-dialog-title">{title}</div>
+          <button className="gc-dialog-close" aria-label={resolveText('${res.close}', designer.resources) || 'Close'} onClick={() => designer.closeDialog(dialog.name, false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button>
+        </div>
+        {content}
+        {!template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />}
+    </div>
+  );
   if (template.modal === false) return dialogNode;
   return (
     <>

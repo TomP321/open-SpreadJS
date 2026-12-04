@@ -50,3 +50,13 @@
   Le automazioni che usavano `.gc-dialog-footer .gc-dialog-button` devono cercare
   il pulsante per ruolo e nome accessibile all'interno del dialogo.
   La variante sheet e i footer dei dialoghi specializzati sono ancora legacy.
+
+- **Changed (STD-04):** la variante sheet dei dialoghi del Designer (Paste Special)
+  usa Ant Design Modal e Button; titolo e comandi hanno nomi accessibili, il
+  layout e la maschera seguono Ant Design. Prima e dopo resta
+  `designer.showDialog('pasteSpecialDialogTemplate', data, onConfirm)`;
+  il template conserva `chrome: 'sheet'`, i valori, le azioni Paste Link/OK/Cancel
+  e il modello di tastiera. Per automazioni DOM, prima
+  `.gc-dialog-sheet .gc-sjs-dialog-button` e `.sjs-cancel-icon`, dopo dialogo
+  per ruolo/nome e pulsanti per nome accessibile. La maschera non chiude il
+  dialogo; la shell resta non trascinabile.

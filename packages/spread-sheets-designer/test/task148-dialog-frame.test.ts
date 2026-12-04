@@ -92,10 +92,48 @@ describe('dialog frame: overlay is a sibling of the dialog (trial DOM)', () => {
     expect(src).toMatch(/const findTemplate: IDialogTemplate = \{[\s\S]{0,600}?modal: false/);
   });
 
-  it('keeps the sheet-chrome dialog (Paste Special) nested in the centring overlay', () => {
-    mount(fakeDesigner({ templateName: 'pasteSpecialDialogTemplate', title: 'P', chrome: 'sheet', content: [] }));
-    const dialog = host.querySelector('.gc-dialog-sheet');
-    expect(dialog?.parentElement?.className).toContain('gc-designer-dialog-overlay');
+  it('sheet-chrome dialog (Paste Special) is named, modal and exposes its distinct actions', () => {
+    const link = vi.fn(() => false);
+    const designer = fakeDesigner({
+      templateName: 'pasteSpecialDialogTemplate', title: 'Paste Special', chrome: 'sheet',
+      content: [{ type: 'TextEditor', bindingPath: 'value' }],
+      buttons: [
+        { text: 'Paste Link', closeAfterClick: false, click: link },
+        { text: 'OK', buttonType: 'Ok' },
+        { text: 'Cancel', buttonType: 'Cancel' },
+      ],
+    }, {}, 'pasteSpecialDialogTemplate');
+    mount(designer);
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Paste Special');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.dataset.template).toBe('pasteSpecialDialogTemplate');
+    const maskSurface = dialog.parentElement!;
+    act(() => maskSurface.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    const input = dialog.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    const getButton = (label: string) => dialog.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    for (const label of ['Close', 'Paste Link', 'OK', 'Cancel']) {
+      expect(getButton(label)).not.toBeNull();
+      expect(getButton(label).tabIndex).toBe(-1);
+    }
+    act(() => getButton('Paste Link').click());
+    expect(link).toHaveBeenCalledOnce();
+    expect(designer.closeDialog).not.toHaveBeenCalled();
+    act(() => getButton('OK').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', true);
+    act(() => getButton('Cancel').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', false);
+    act(() => getButton('Close').click());
+    expect(designer.closeDialog).toHaveBeenLastCalledWith('pasteSpecialDialogTemplate', false);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('pasteSpecialDialogTemplate', true);
+    designer.closeDialog.mockClear();
+    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith('pasteSpecialDialogTemplate', false);
   });
 });
 
@@ -489,8 +527,8 @@ describe('TASK 148 round 5: header drag moves the dialog with a 10px viewport cl
 
   it('sheet-chrome dialogs never drag', () => {
     mount(dragDesigner('sheet'));
-    const dialog = host.querySelector<HTMLElement>('.gc-dialog-sheet')!;
-    const header = dialog.querySelector<HTMLElement>('.gc-dialog-header')!;
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const header = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
     act(() => {
       pointer(header, 'pointerdown', 100, 100);
       pointer(header, 'pointermove', 200, 200);

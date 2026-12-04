@@ -13,7 +13,8 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 6: applicare decisione 00:55 sul typecheck e riprendere il dialogo Save File (Modal, Input, Select, Button antd).
   - [x] tranche 7: MessageBoxHost e test accessibilità shell (decisione 00:55 punto 5).
   - [x] tranche 8: footer generico DialogHost (pulsanti Ant Design, stati e azioni).
-  - [ ] tranche successive: shell DialogHost generico (involucro, close, variante sheet), controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
+  - [x] tranche 9: shell DialogHost variante sheet (Paste Special).
+  - [ ] tranche successive: shell DialogHost generico (involucro, close, modale/modeless), controlli generici dei template, dialoghi specializzati, ribbon/pannelli/menu/backstage/status bar.
 - [ ] STD-05 — tema
 - [ ] STD-06 — lifecycle
 - [ ] STD-08 — context, hook, FC
@@ -152,6 +153,17 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Test mirati (tranche in corso): task121 e task148 2 file / 52 test, 0. Adattati due selettori e sostituita una prova esclusivamente geometrica con verifica dei callback e della differenza tra disabilitazione visiva ed effettiva; ledger e changelog aggiornati. Nessuna asserzione di comportamento rimossa.
 - Gate finali sequenziali sul solo workspace `@opensheets/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client antd); typecheck 0; test --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 72.35s); lint root 0; git diff --check 0. Core, wrapper, configurazioni e drop-in non toccati; nessun server.
 - STD-04 resta [~]: prossima tranche shell DialogHost (913 righe) con variante sheet, close, stack, focus e drag. File TS/TSX maggiori rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
+
+### STD-04 — tranche 9, 2026-12-04 [x]
+
+- Base `7ec560e`, ramo `align/designer`, working tree iniziale pulito. Risposte 00:20 e 00:55 già applicate. Baseline Designer 125 file / 1106 test.
+- Perimetro: sola variante `chrome: 'sheet'` del DialogHost (Paste Special): Modal Ant Design, close e footer con pulsanti accessibili. Conservare configurazione, callback, ordine azioni, focus/tastiera, maschera non dismissibile e assenza di drag. Gli host modale standard/modeless, le regole CSS dei controlli legacy del body e lo stack generale restano distinti dalla tranche. Nessuna API pubblica, gate o configurazione modificati.
+- Verifica dei test DOM della variante sheet nei soli limiti B5.2, senza toccare asserzioni sui comandi e sul template. Gate Designer e lint root sequenziali.
+
+- Estratto `SheetDialogFrame` (73 righe): Modal Ant Design con destroyOnHidden, titolo accessibile, focus iniziale, mask non dismissibile, assenza di drag, Flex e Button per il gruppo Paste Link e OK/Cancel. Mantiene la gestione dei tasti del DialogHost (Invio/Escape, Tab stop dei controlli), i callback e la configurazione; il ref della shell conserva identificazione per template e scope delle scorciatoie. Nessun nuovo useEffect. Rimossi CSS esclusivi del frame sheet e adattati solo i selettori dei controlli body ancora legacy; rigenerate le tre copie CSS pubblicate. Livello zIndex transitorio, gestione focus e classi interne annotati nelle eccezioni; changelog della traccia aggiornato.
+- Test mirati: task148, task121, paste-modes 3 file / 67 test, 0. Nel primo test sostituita l'asserzione esclusivamente DOM dell'overlay con verifica di ruolo/nome, mask, focus, comandi e tastiera; nel test di assenza drag aggiornati i soli selettori senza cambiare l'atteso. Ledger aggiornato; restano invariati test template, comportamento workbook e API.
+- Gate finali sequenziali sul workspace `@opensheets/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client antd); typecheck 0; test --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 70.61s); lint root 0; git diff --check 0. Core, wrapper, configurazioni e drop-in non toccati; nessun server avviato.
+- STD-04 resta [~]: prossima tranche shell DialogHost standard/modale e modeless (904 righe) con close, drag, stack e focus. File TS/TSX maggiori rimasti (wc -l): Designer resources.ts 3638, ribbon/menus.tsx 3469, risorse IT resources.ts 3397, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793.
 
 ## Richieste al supervisore
 
