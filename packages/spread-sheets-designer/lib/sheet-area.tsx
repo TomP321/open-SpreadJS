@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, type FC } from 'react';
+import { theme } from 'antd';
 import { useDesigner } from './store.ts';
 import { internals, shapesOf, type DesignerShape } from './core-internals.ts';
 import { hostElementsOf, type HostableObject } from './app-helpers.ts';
@@ -13,11 +14,10 @@ export function tabStripMenuTarget(workbook: unknown, x: number, y: number): num
   return typeof idx === 'number' && idx >= 0 ? idx : null;
 }
 
-export function SheetArea(): React.ReactElement {
+export const SheetArea: FC = () => {
   const d = useDesigner();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const target = ref.current;
+  const { token } = theme.useToken();
+  const bindSheetArea = useCallback((target: HTMLDivElement | null): void => {
     if (!target) return;
     if (d.sheetHost.parentElement !== target) target.appendChild(d.sheetHost);
   }, [d]);
@@ -108,5 +108,5 @@ export function SheetArea(): React.ReactElement {
       d.invalidate();
     }
   };
-  return <div className="gc-designer-sheet-area" ref={ref} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick} />;
-}
+  return <div className="gc-designer-sheet-area" style={{ background: token.colorBgContainer }} ref={bindSheetArea} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick} />;
+};

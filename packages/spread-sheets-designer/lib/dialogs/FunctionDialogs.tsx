@@ -7,8 +7,8 @@
  * opens `Function Arguments`, which edits one row per parameter, previews
  * `Formula = NAME(...)` and writes the formula into the active cell on OK.
  */
-import { Button, Flex, Input, Typography } from 'antd';
-import { useEffect, useMemo, useState, type FC } from 'react';
+import { Button, Flex, Input, Typography, theme } from 'antd';
+import { useCallback, useMemo, useState, type FC } from 'react';
 import { FunctionOptionList } from './FunctionOptionList.tsx';
 import { FunctionArgumentField } from './FunctionArgumentField.tsx';
 import type { DesignerApi as Designer } from '../designer-api.ts';
@@ -42,6 +42,7 @@ interface FunctionDialogProps {
 }
 
 export const InsertFunctionBody: FC<FunctionDialogProps> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const search = String(data.search ?? '');
   const categories = dialogCategories(search);
   const category = categories.includes(String(data.category)) ? String(data.category) : categories[0];
@@ -61,11 +62,11 @@ export const InsertFunctionBody: FC<FunctionDialogProps> = ({ designer, data, up
     if (first) select(first);
   };
   return (
-    <Flex vertical gap="middle">
+    <Flex vertical gap="middle" style={{ minWidth: 0 }}>
       <Typography.Text>{T('searchForAFunction', 'Search for a function:')}</Typography.Text>
-      <Flex align="center" gap="small">
+      <Flex align="center" gap="small" wrap>
         <Input aria-label={T('searchForAFunction', 'Search for a function:')}
-          value={search} onChange={(event) => handleSearch(event.target.value)} />
+          style={{ flex: `1 1 ${token.controlHeight * 8}px`, minWidth: 0 }} value={search} onChange={(event) => handleSearch(event.target.value)} />
         {search && <Button aria-label={T('clear', 'Clear')} onClick={() => handleSearch('')}>
           {T('clear', 'Clear')}
         </Button>}
@@ -78,8 +79,8 @@ export const InsertFunctionBody: FC<FunctionDialogProps> = ({ designer, data, up
           selected={selected} displayName={functionDisplayName} onSelect={select}
           onOpen={(name) => designer.openFunctionArguments(name)} />
       </Flex>
-      <Typography.Text strong>{signature}</Typography.Text>
-      <Typography.Paragraph>{selected ? functionDescriptionLocalized(designer.resources, selected) : ''}</Typography.Paragraph>
+      <Typography.Text strong style={{ overflowWrap: 'anywhere' }}>{signature}</Typography.Text>
+      <Typography.Paragraph style={{ overflowWrap: 'anywhere' }}>{selected ? functionDescriptionLocalized(designer.resources, selected) : ''}</Typography.Paragraph>
     </Flex>
   );
 };
@@ -89,14 +90,17 @@ export const FunctionArgumentsBody: FC<FunctionDialogProps> = ({ designer, data,
   const parameters = useMemo(() => functionArgumentRows(name), [name]);
   const args = useMemo(() => parameters.map((_, index) => String((data.args ?? [])[index] ?? '')), [parameters, data.args]);
   const [picking, setPicking] = useState(-1);
-  useEffect(() => {
+  // The callback detaches before re-arming with the latest argument values.
+  const bindPicker = useCallback((element: HTMLDivElement | null): void => {
+    if (!element) {
+      designer.functionArgumentPicker(-1, () => undefined);
+      return;
+    }
     designer.functionArgumentPicker(picking, (address) => update('args', args.map((value, index) => (index === picking ? `=${address}` : value))));
-    return () => designer.functionArgumentPicker(-1, () => undefined);
-    // Re-arm the picker with the current argument values after each edit.
   }, [picking, designer, args, update]);
   const setArg = (index: number, value: string): void => update('args', args.map((current, at) => (at === index ? value : current)));
   return (
-    <Flex vertical gap="middle">
+    <Flex ref={bindPicker} vertical gap="middle" style={{ minWidth: 0 }}>
       <Typography.Title level={5}>{functionDisplayName(name)}</Typography.Title>
       <Flex vertical gap="small">
         {parameters.map((parameter, index) => (
@@ -105,8 +109,8 @@ export const FunctionArgumentsBody: FC<FunctionDialogProps> = ({ designer, data,
             onChange={(value) => setArg(index, value)} onToggle={() => setPicking(picking === index ? -1 : index)} />
         ))}
       </Flex>
-      <Typography.Paragraph>{functionDescriptionLocalized(designer.resources, name)}</Typography.Paragraph>
-      <Typography.Text>{preview(name, args)}</Typography.Text>
+      <Typography.Paragraph style={{ overflowWrap: 'anywhere' }}>{functionDescriptionLocalized(designer.resources, name)}</Typography.Paragraph>
+      <Typography.Text style={{ overflowWrap: 'anywhere' }}>{preview(name, args)}</Typography.Text>
     </Flex>
   );
 };

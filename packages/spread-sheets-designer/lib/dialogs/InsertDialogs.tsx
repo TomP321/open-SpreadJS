@@ -1,8 +1,9 @@
 /* TASK 68 dialog bodies: Barcode (common fields + per-type options),
  * Move Chart and Insert Slicer.
  * All artwork here is drawn by us (plain SVG paths). */
-import React from 'react';
+import React, { type FC } from 'react';
 import { Button, Checkbox, Divider, Flex, Input, Typography, theme } from 'antd';
+import { TemplateGroupBox } from './TemplateGroupBox.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
@@ -15,11 +16,16 @@ import { PAPER_ITEMS } from '../page-setup.ts';
 import { definedNames } from '../defined-names.ts';
 import { T } from './t.ts';
 import { uiKey } from '../resolve.ts';
+import { cultureDateLabel } from './culture-display.ts';
+
+export { cultureDateLabel } from './culture-display.ts';
 
 /** TASK 149 (probe6-hlink, official): the "Or select a place in this document:" picker of the
  *  hyperlink dialog — group captions plus the sheet list under "Cell Reference" and the defined
  *  names under "Defined Names"; a sheet click writes `<name>!A1` into the reference field. */
-export function HyperlinkPlaceBody({ designer, update }: { designer: Designer; update: (path: string | undefined, value: unknown) => void }): React.ReactElement {
+export interface HyperlinkPlaceBodyProps { designer: Designer; update: (path: string | undefined, value: unknown) => void }
+
+export const HyperlinkPlaceBody: FC<HyperlinkPlaceBodyProps> = ({ designer, update }) => {
   const wb = designer.getWorkbook();
   const sheets = Array.from({ length: wb.getSheetCount() }, (_, i) => wb.getSheet(i));
   const names = definedNames(wb).filter((entry) => !entry.readOnly && entry.name);
@@ -34,7 +40,7 @@ export function HyperlinkPlaceBody({ designer, update }: { designer: Designer; u
       places={names.map((entry) => ({ id: String(entry.id), label: entry.name, reference: `=${entry.name}` }))}
       onSelect={select} />
   </Flex>;
-}
+};
 
 type BarcodeField = [label: string, path: string, editor: 'text' | 'number' | 'color' | 'combo', options?: string[]];
 const barcodeTypeItems = ['QRCODE', 'EAN13', 'EAN8', 'CODABAR', 'CODE39', 'CODE93', 'CODE128', 'GS1_128', 'CODE49', 'PDF417', 'DATAMATRIX'];
@@ -91,7 +97,9 @@ const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({ field: [label, path, 
 /** Barcode dialog: the trial's nine common fields; the type-specific options
  *  only appear once a Barcode Type is selected (like the trial, which keeps
  *  the option groups hidden in its template until the combo has a value). */
-export function BarcodeBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface BarcodeBodyProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const BarcodeBody: FC<BarcodeBodyProps> = ({ data, update }) => {
   const render = (field: BarcodeField) => <BarcodeFieldRow key={field[1]} field={field} data={data} update={update} />;
   const type = String(data.barcodeType ?? '');
   const isQr = type === 'QRCODE' || type === 'DATAMATRIX';
@@ -114,7 +122,7 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
         {render(['Quiet Zone Bottom', 'quietBottom', 'number'])}
       </div>
     </div>
-    {type && <fieldset className="gc-dialog-groupbox gc-barcode-options"><legend>{T('barcodeOptions', 'Barcode Options')}</legend>
+    {type && <TemplateGroupBox className="gc-dialog-groupbox gc-barcode-options" label={T('barcodeOptions', 'Barcode Options')}>
       <div className="gc-barcode-columns">
         <div className="gc-barcode-column">{(isQr ? barcodeQrOptions.slice(0, 2) : barcodeLineOptions.slice(0, 2)).map(render)}</div>
         <div className="gc-barcode-column">{(isQr ? barcodeQrOptions.slice(2) : barcodeLineOptions.slice(2, 4)).map(render)}</div>
@@ -123,54 +131,60 @@ export function BarcodeBody({ data, update }: { data: DialogData; update: (path:
         <div className="gc-barcode-column">{barcodeLineOptions.slice(4, 7).map(render)}</div>
         <div className="gc-barcode-column">{barcodeLineOptions.slice(7).map(render)}</div>
       </div>}
-    </fieldset>}
+    </TemplateGroupBox>}
   </div>;
-}
+};
 
 /**
  * Move Chart dialog body (TASK 68): the trial offers "New sheet:" with a name
  * editor and "Object in:" with the sheet dropdown; the thumbnails are our own
  * SVGs. Data: { mode, newSheetName, sheetName, sheets, chartSheet }.
  */
-export function MoveChartBody({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface MoveChartBodyProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const MoveChartBody: FC<MoveChartBodyProps> = ({ data, update }) => {
   const mode = String(data.mode ?? 'object');
+  const { token } = theme.useToken();
   return <CustomRadioGroup className="gc-move-chart-body" name="gc-move-chart-mode">
     <div className="gc-move-chart-option">
-      <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
-        <rect x="4" y="1" width="28" height="20" fill="#fff" stroke="#9a9a9a" />
-        <rect x="8" y="12" width="4" height="6" fill="#5b9bd5" />
-        <rect x="15" y="8" width="4" height="10" fill="#70ad47" />
-        <rect x="22" y="10" width="4" height="8" fill="#5b9bd5" />
-        <path d="M1 22h34v7H1z" fill="#fff" stroke="#9a9a9a" />
+      <svg className="gc-move-chart-thumb" style={{ width: token.controlHeight, height: token.controlHeight }} viewBox="0 0 36 30" aria-hidden="true">
+        <rect x="4" y="1" width="28" height="20" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <rect x="8" y="12" width="4" height="6" fill={token.colorPrimary} />
+        <rect x="15" y="8" width="4" height="10" fill={token.colorSuccess} />
+        <rect x="22" y="10" width="4" height="8" fill={token.colorPrimary} />
+        <path d="M1 22h34v7H1z" fill={token.colorBgContainer} stroke={token.colorBorder} />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode === 'new'} label={T('newSheet', 'New sheet:')} onSelect={() => update('mode', 'new')} />
       <Input size="small" className="gc-move-chart-name" type="text" aria-label={T('newSheetName', 'New sheet name')} disabled={mode !== 'new'} value={String(data.newSheetName ?? '')} onChange={(event) => update('newSheetName', event.target.value)} />
     </div>
     <div className="gc-move-chart-option">
-      <svg className="gc-move-chart-thumb" viewBox="0 0 36 30" aria-hidden="true">
-        <rect x="2" y="2" width="32" height="26" fill="#fff" stroke="#9a9a9a" />
-        <path d="M2 9h32M2 16h32M2 23h32M12 2v26M22 2v26" stroke="#d0d0d0" />
-        <rect x="8" y="6" width="18" height="13" fill="#fff" stroke="#9a9a9a" />
-        <rect x="11" y="12" width="3" height="5" fill="#5b9bd5" />
-        <rect x="16" y="9" width="3" height="8" fill="#70ad47" />
-        <rect x="21" y="11" width="3" height="6" fill="#5b9bd5" />
+      <svg className="gc-move-chart-thumb" style={{ width: token.controlHeight, height: token.controlHeight }} viewBox="0 0 36 30" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="26" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <path d="M2 9h32M2 16h32M2 23h32M12 2v26M22 2v26" stroke={token.colorBorderSecondary} />
+        <rect x="8" y="6" width="18" height="13" fill={token.colorBgContainer} stroke={token.colorBorder} />
+        <rect x="11" y="12" width="3" height="5" fill={token.colorPrimary} />
+        <rect x="16" y="9" width="3" height="8" fill={token.colorSuccess} />
+        <rect x="21" y="11" width="3" height="6" fill={token.colorPrimary} />
       </svg>
       <TemplateRadio className="gc-radio" checked={mode !== 'new'} onSelect={() => update('mode', 'object')} label={T('objectIn', 'Object in:')} />
       <DialogCombo className="gc-move-chart-sheet" ariaLabel="Object in" disabled={mode === 'new'} value={String(data.sheetName ?? '')} options={((data.sheets as string[]) ?? []).map((name) => ({ text: name, value: name }))} onChange={(next) => update('sheetName', String(next))} />
     </div>
   </CustomRadioGroup>;
-}
+};
 
 /**
  * Insert Slicer dialog body (TASK 68): the trial lists the pivot-table fields
  * that can get a slicer; the list stays empty (like the trial) when the sheet
  * has none. Data: { fields: [{ id, pivot, field, checked }] }.
  */
-export function SlicerFieldList({ data, update }: { data: DialogData; update: (path: string, value: unknown) => void }): React.ReactElement {
+export interface SlicerFieldListProps { data: DialogData; update: (path: string, value: unknown) => void }
+
+export const SlicerFieldList: FC<SlicerFieldListProps> = ({ data, update }) => {
   const fields = (data.fields as { id: string; pivot: string; field: string; checked?: boolean }[]) ?? [];
   const { token } = theme.useToken();
   return <Flex vertical gap="small" className="gc-slicer-field-list" role="listbox" aria-label={T('slicerFields', 'Slicer fields')}
-    style={{ background: token.colorBgContainer, padding: token.paddingSM }}>
+    style={{ background: token.colorBgContainer, padding: token.paddingSM, maxHeight: token.controlHeight * 12,
+      overflowY: 'auto', border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius }}>
     {fields.map((item, index) => (
       <Checkbox key={item.id} className="gc-template-checkbox" aria-label={item.field} checked={!!item.checked}
         skipGroup onChange={(event) => {
@@ -179,14 +193,16 @@ export function SlicerFieldList({ data, update }: { data: DialogData; update: (p
         }}>{item.field}</Checkbox>
     ))}
   </Flex>;
-}
+};
 
 /** Page Setup: orientation, scaling, paper size, quality and first-page draft. */
-export function PageSetupPage({ data, ctx, update }: {
+export interface PageSetupPageProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageSetupPage: FC<PageSetupPageProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
   const scaling = String(draft.scaling ?? 'adjust');
   return <div className="gc-page-setup-page">
@@ -229,15 +245,18 @@ export function PageSetupPage({ data, ctx, update }: {
     </div>
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /** Margins tab: six quarter-step margin fields, page preview and centering options. */
-export function PageMargins({ data, ctx, update }: {
+export interface PageMarginsProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageMargins: FC<PageMarginsProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, Record<string, number>> & Record<string, unknown>;
+  const { token } = theme.useToken();
   const margin = (key: string): number => Number(draft.margins?.[key] ?? 0);
   const field = (key: string, label: string): React.ReactElement => (
     <div className="gc-margin-field" key={key}><span className="gc-margin-label">{psLabel(label)}</span>
@@ -253,17 +272,17 @@ export function PageMargins({ data, ctx, update }: {
       {field('bottom', 'Bottom:')}
       {field('footer', 'Footer:')}
     </div>
-    <svg className="gc-margin-preview" viewBox="0 0 92 127" width="92" height="127" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="91" height="126" fill="#fff" stroke="#1f1f1f" />
-      <rect x="6.5" y="17.5" width="80" height="92" fill="none" stroke="#b5b5b5" />
-      <path d="M6.5 33.5h80M6.5 41.5h80M6.5 49.5h80M6.5 57.5h80M6.5 65.5h80M6.5 73.5h80M6.5 81.5h80M6.5 89.5h80M6.5 97.5h80M26.5 33.5v64M46.5 33.5v64M66.5 33.5v64" stroke="#d5d5d5" />
+    <svg className="gc-margin-preview" viewBox="0 0 92 127" width={token.controlHeight * 3} height={token.controlHeight * 4} aria-hidden="true">
+      <rect x="0.5" y="0.5" width="91" height="126" fill={token.colorBgContainer} stroke={token.colorText} />
+      <rect x="6.5" y="17.5" width="80" height="92" fill="none" stroke={token.colorBorder} />
+      <path d="M6.5 33.5h80M6.5 41.5h80M6.5 49.5h80M6.5 57.5h80M6.5 65.5h80M6.5 73.5h80M6.5 81.5h80M6.5 89.5h80M6.5 97.5h80M26.5 33.5v64M46.5 33.5v64M66.5 33.5v64" stroke={token.colorBorderSecondary} />
     </svg>
     <Typography.Text strong>{T('centerOnPage', 'Center on page')}</Typography.Text>
     <TemplateCheckbox className="gc-ps-check gc-ps-center-h" label={T('horizontally', 'Horizontally')} checked={!!draft.centerH} onChange={(v) => update('draft.centerH', v)} />
     <TemplateCheckbox className="gc-ps-check gc-ps-center-v" label={T('vertically', 'Vertically')} checked={!!draft.centerV} onChange={(v) => update('draft.centerV', v)} />
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /* TASK 149 (it enum, page-setup Pagina/Margini/Foglio tabs): the Page Setup field captions and
  * check-box labels are dialog resources (transcribed from the trial) — `?lang=it` translates them. */
@@ -298,8 +317,6 @@ export function hfPresets(sheetName: string, dateLabel: string): { label: string
   ];
 }
 
-/** TASK 149 (enum-it/page-setup Header: preset labels, official): the trial formats the preset
- *  date label with the workbook culture's short date pattern (en-US: 12/1/2026, it-it: 01/12/2026). */
 /** TASK 149 (ex/page-hf crash probe): the &F workbook name read must tolerate both shapes —
  *  the official exposes no `Workbook.name()` (it comes from `options().name`), ours a `name` property. */
 function workbookName(wb: unknown): string {
@@ -310,29 +327,18 @@ function workbookName(wb: unknown): string {
   return '';
 }
 
-interface CultureGc { Spread?: { Common?: { CultureManager?: { culture?: () => string; cultureInfo?: (name: string) => { DateTimeFormat?: { shortDatePattern?: string } } } } } }
-export function cultureDateLabel(gc: unknown, date: Date): string {
-  const manager = (gc as CultureGc | undefined)?.Spread?.Common?.CultureManager;
-  let pattern = 'M/d/yyyy';
-  try { pattern = manager?.cultureInfo?.(manager?.culture?.() ?? 'en-US')?.DateTimeFormat?.shortDatePattern ?? pattern; } catch { /* default pattern */ }
-  return pattern
-    .replace(/yyyy/g, String(date.getFullYear()))
-    .replace(/MM/g, String(date.getMonth() + 1).padStart(2, '0'))
-    .replace(/M/g, String(date.getMonth() + 1))
-    .replace(/dd/g, String(date.getDate()).padStart(2, '0'))
-    .replace(/d/g, String(date.getDate()));
-}
 /** Header/Footer tab: preset selection, previews, custom editor and page-specific options. */
-export function PageHeaderFooter({ data, ctx, update }: {
+export interface PageHeaderFooterProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageHeaderFooter: FC<PageHeaderFooterProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, Record<string, string>> & Record<string, unknown>;
   const wb = ctx.designer.getWorkbook();
   const sheetName = wb.getActiveSheet().name();
-  const now = new Date();
-  const dateLabel = cultureDateLabel((ctx.designer as unknown as { gc?: unknown }).gc, now);
+  const dateLabel = cultureDateLabel(ctx.designer.gc);
   const presets = hfPresets(sheetName, dateLabel);
   const decode = (text: string): string => String(text ?? '')
     .replace(/&P/g, '1').replace(/&N/g, '?').replace(/&A/g, sheetName).replace(/&F/g, workbookName(wb) || 'Workbook').replace(/&D/g, dateLabel);
@@ -376,15 +382,18 @@ export function PageHeaderFooter({ data, ctx, update }: {
     </div>
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};
 
 /** Sheet tab: print ranges, repeat titles, print options and page order. */
-export function PageSheetTab({ data, ctx, update }: {
+export interface PageSheetTabProps {
   data: DialogData;
   ctx: { designer: Designer };
   update: (path: string | undefined, value: unknown) => void;
-}): React.ReactElement {
+}
+
+export const PageSheetTab: FC<PageSheetTabProps> = ({ data, ctx, update }) => {
   const draft = (data.draft ?? {}) as Record<string, unknown>;
+  const { token } = theme.useToken();
   const pickRow = (path: string, label: string): React.ReactElement => (
     <div className={`gc-sheet-pick gc-sheet-pick-${String(path.split('.')[1])}`} key={path}>
       <span className="gc-ps-label-text">{psLabel(label)}</span>
@@ -396,12 +405,12 @@ export function PageSheetTab({ data, ctx, update }: {
     </div>
   );
   const orderIcon = (horizontal: boolean): React.ReactElement => (
-    <svg className="gc-page-order-icon" viewBox="0 0 44 24" aria-hidden="true">
-      {[2, 17, 32].map((x) => <g key={x}><rect x={x} y="2" width="10" height="20" fill="#fff" stroke="#9a9a9a" />{[6, 10, 14, 18].map((y) => <path key={y} d={`M${x} ${y}h10`} stroke="#d5d5d5" />)}</g>)}
+    <svg className="gc-page-order-icon" style={{ width: token.controlHeight * 2, height: token.controlHeight }} viewBox="0 0 44 24" aria-hidden="true">
+      {[2, 17, 32].map((x) => <g key={x}><rect x={x} y="2" width="10" height="20" fill={token.colorBgContainer} stroke={token.colorBorder} />{[6, 10, 14, 18].map((y) => <path key={y} d={`M${x} ${y}h10`} stroke={token.colorBorderSecondary} />)}</g>)}
       {horizontal
-        ? <path d="M8 8v8h24" fill="none" stroke="#2e8b87" strokeWidth="2" />
-        : <path d="M7 6v12M7 6h0" fill="none" stroke="#2e8b87" strokeWidth="2" />}
-      <path d={horizontal ? 'M28 14l4 2-4 2z' : 'M7 4l3 4H4z'} fill="#2e8b87" />
+        ? <path d="M8 8v8h24" fill="none" stroke={token.colorPrimary} strokeWidth="2" />
+        : <path d="M7 6v12M7 6h0" fill="none" stroke={token.colorPrimary} strokeWidth="2" />}
+      <path d={horizontal ? 'M28 14l4 2-4 2z' : 'M7 4l3 4H4z'} fill={token.colorPrimary} />
     </svg>
   );
   return <div className="gc-page-sheet">
@@ -431,4 +440,4 @@ export function PageSheetTab({ data, ctx, update }: {
     {orderIcon(Number(draft.pageOrder) === 2)}
     <div className="gc-page-preview-row"><Button className="gc-page-preview" onClick={() => ctx.designer.print()}>{T('printPreview', 'Print Preview')}</Button></div>
   </div>;
-}
+};

@@ -14,7 +14,7 @@
  * Every widget is our own markup/CSS; only the functional labels of the product
  * contract are reproduced. */
 import React, { type FC } from 'react';
-import { Button, Checkbox, Input, Space, theme } from 'antd';
+import { Button, Checkbox, Divider, Flex, Input, Space, Typography, theme } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { ParkedClipboardEditors } from './custom-widgets.tsx';
 import { DialogCombo } from './DialogCombo.tsx';
@@ -26,6 +26,7 @@ import { CfColorPicker } from './CfColorPicker.tsx';
 import { CfManagerTable } from './CfManagerTable.tsx';
 import { cellStateTypeLabel, CELL_STATE_TYPES, cellStateSwatchCss } from './CellStatesDialogs.tsx';
 import { T } from './t.ts';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 /** TASK 87: deferred dialog-label placeholder (resolved when the option renders). */
 import { uiKey } from '../resolve.ts';
 
@@ -119,41 +120,49 @@ export interface RuleRow {
 
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
-const L = (props: { children: React.ReactNode; className?: string }): React.ReactElement =>
-  <span className={props.className ?? 'gc-dialog-label'}>{props.children}</span>;
+interface LProps { children: React.ReactNode; className?: string }
+
+const L: FC<LProps> = (props) =>
+  <Typography.Text className={props.className ?? 'gc-dialog-label'}>{props.children}</Typography.Text>;
 
 /** Rule dropdown with explicit keyboard commit and an optional sample color. */
-const Sel = (props: { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string; className?: string; swatch?: React.CSSProperties; fieldTabIndex?: number }): React.ReactElement =>
+interface SelProps { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string; className?: string; swatch?: React.CSSProperties; fieldTabIndex?: number }
+
+const Sel: FC<SelProps> = (props) =>
   <DialogCombo className={`gc-cf-combo${props.className ? ` ${props.className}` : ''}`} ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} swatchStyle={props.swatch} fieldTabIndex={props.fieldTabIndex} />;
 
 /** The Format Cells... launcher of every editor (round-trips through the draft).
  * TASK 152 (`domp-official.json` cfT1): the trial's row is "Preview:" 46x40 + a 202x42 formatted
  * cell preview + the 80x26 "Format..." button — the same content for all rule types. */
-function FormatButton({ designer, style }: { designer: Designer; style?: Record<string, unknown> }): React.ReactElement {
+interface FormatButtonProps { designer: Designer; style?: Record<string, unknown> }
+
+const FormatButton: FC<FormatButtonProps> = ({ designer, style }) => {
   return (
-    <span className="gc-cf-format-row">
+    <Flex align="center" wrap gap="small" className="gc-cf-format-row">
       <span className="preview-label">{T('preview', 'Preview:')}</span>
       <span className="gc-cell-states-swatch gc-cf-preview-swatch" style={style ? cellStateSwatchCss(style) : undefined}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
       <Button size="small" className="gc-cf-format" onClick={() => designer.editConditionalRuleStyle()}>{T('format', 'Format...')}</Button>
-    </span>
+    </Flex>
   );
-}
+};
 
 /* TASK 152 (`domp-official.json` cfT1/cfDefault): the trial's editable value field is
  * `span.gc-designer-range-select > input.gc-designer-range-select-input (114x16 or 128x16,
  * transparent) + div[role=button].gc-designer-range-select-button (22x22, range-picker glyph)` —
  * the battery keys both by their aria-label, which on the trial falls back to the DIALOG TITLE
  * ("New Formatting Rule"). `title` carries that string here. */
-function CfRangeInput({ value, onChange, title, className, disabled }: {
+interface CfRangeInputProps {
   value: string; onChange: (value: string) => void; title: string; className?: string; disabled?: boolean;
-}): React.ReactElement {
+}
+
+const CfRangeInput: FC<CfRangeInputProps> = ({ value, onChange, title, className, disabled }) => {
   return (
     <Space.Compact className={`gc-cf-range-select${className ? ` ${className}` : ''}`}>
       <Input size="small" aria-label={title} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
       <RangePickerTrigger aria-label={title} tabIndex={-1} disabled={disabled} data-dialog-default-enter />
     </Space.Compact>
   );
-}
+};
 
 /** TASK 68: the trial's scale editor grid: Minimum/(Midpoint)/Maximum columns
  *  with Type/Value/Color rows and a full-width gradient Preview bar. */
@@ -165,32 +174,32 @@ function scaleGrid(columns: ('min' | 'mid' | 'max')[], data: Record<string, unkn
   const colors = columns.map((role) => (/^#([0-9a-f]{6})$/i.test(String(data[`${role}Color`])) ? String(data[`${role}Color`]) : defaults[role]));
   const title = String(data.dialogTitle ?? 'New Formatting Rule');
   return <div className="gc-cf-scale-editor">
-    <div className="gc-cf-scale-labels">
-      <span />
-      <span>{T('type2', 'Type')}</span>
-      <span>{T('value2', 'Value')}</span>
-      <span>{T('color2', 'Color')}</span>
-    </div>
     {columns.map((role) => (
       <div key={role} className="gc-cf-scale-col">
-        <span className="gc-cf-scale-title">{titles[role]}</span>
+        <Typography.Text strong className="gc-cf-scale-title">{titles[role]}</Typography.Text>
+        <L>{T('type2', 'Type')}</L>
         {/* TASK 152 round 6: the trial's COLOR combo carries the SAME accessible name "Type:" as
           * the type combo above it (battery keys combobox:Type:,Type:#2,#3,#4) — and the `type2`
           * resource already includes the colon (aria was "Type::"). */}
         <Sel className="gc-cf-scale-select" ariaLabel={T('type2', 'Type')} value={String(type(role))} options={CF_SCALE_TYPES.map((item) => ({ text: T(uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update(`${role}Type`, Number(next))} />
+        <L>{T('value2', 'Value')}</L>
         <CfRangeInput title={title} value={String(data[`${role}Value`] ?? '') || `(${typeLabel(role)})`} onChange={(next) => update(`${role}Value`, next)} />
+        <L>{T('color2', 'Color')}</L>
         <Sel className="gc-cf-scale-select gc-cf-scale-color-combo" ariaLabel={T('type2', 'Type')} value={/^#([0-9a-f]{6})$/i.test(String(data[`${role}Color`])) ? String(data[`${role}Color`]) : defaults[role]}
           swatch={{ background: /^#([0-9a-f]{6})$/i.test(String(data[`${role}Color`])) ? String(data[`${role}Color`]) : defaults[role] }}
           options={SCALE_COLORS.map((color) => ({ text: color, value: color }))} onChange={(next) => update(`${role}Color`, String(next))} />
       </div>
     ))}
-    <span className="gc-cf-scale-preview-label">{T('scalePreview', 'Preview')}</span>
-    <span className="gc-cf-scale-preview" style={{ background: `linear-gradient(90deg, ${colors.join(', ')})` }} />
+    <Flex vertical gap="small" className="gc-cf-scale-preview-row">
+      <Typography.Text>{T('scalePreview', 'Preview')}</Typography.Text>
+      <span className="gc-cf-scale-preview" style={{ background: `linear-gradient(90deg, ${colors.join(', ')})` }} />
+    </Flex>
   </div>;
 }
 
 /** The body of the "New Formatting Rule" dialog. */
 export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => {
+  const surface = useDialogSurfaceStyle();
   const type = Math.max(0, Math.min(CF_RULE_TYPES.length - 1, Number(data.type ?? 0)));
   const style = (data.style ?? undefined) as Record<string, unknown> | undefined;
   const valueFormat = String(data.valueFormat ?? 'Style');
@@ -208,7 +217,7 @@ export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => 
     </div>
   );
   return (
-    <div className="gc-cf-rule-dialog" data-cf-type={type}>
+    <Flex vertical gap="small" className="gc-cf-rule-dialog" style={surface} data-cf-type={type}>
       {/* TASK 152 (`.probe/t152/dom.json`, `batt-official-*`): the trial has no field set here — a
         * plain "Select a Rule Type:" line at (14,45) 436x14, then a 1px-bordered list
         * (`.rule-type-list` 436x228 @14,64) whose `role=listbox` is (dialog−30)x210 with 28px rows
@@ -216,10 +225,10 @@ export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => 
         * #ebebeb and a hovered row #f5f5f5 (dark: #ffffff / #383838 / #3d3d3d). Ours had legends
         * instead of the label lines and 24px rows in a padded field set, so every row of the list
         * — and everything under it — sat above the trial's. */}
-      <div className="gc-dialog-text gc-cf-types-label">{T('selectARuleType', 'Select a Rule Type:')}</div>
+      <Typography.Text strong className="gc-dialog-text gc-cf-types-label">{T('selectARuleType', 'Select a Rule Type:')}</Typography.Text>
       <CfRuleTypeList labels={CF_RULE_TYPES.map((label) => T(uiKey(label), label) || label)} selected={type}
         onSelect={(index) => update('type', index)} />
-      <div className="gc-dialog-text gc-cf-desc-label">{T('editTheRuleDescription', 'Edit the Rule Description:')}</div>
+      <Typography.Text strong className="gc-dialog-text gc-cf-desc-label">{T('editTheRuleDescription', 'Edit the Rule Description:')}</Typography.Text>
       <div className="gc-cf-rule-desc-wrap">
       <fieldset className="gc-cf-rule-description gc-designer-label-container">
         {/* TASK 152 (domp cfDefault): the trial's description field set opens with a plain TEXT
@@ -280,7 +289,7 @@ export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => 
               <span className="gc-cf-and">{T('and2', 'and')}</span>
               <CfRangeInput className="gc-cf-range2" title={title} value={text('value2')} onChange={(next) => update('value2', next)} />
             </>}
-            <fieldset className="gc-designer-labelLine gc-cf-separator"><legend className="gc-designer-labelLine-text">&nbsp;</legend></fieldset>
+            <Divider className="gc-cf-separator" />
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -331,7 +340,7 @@ export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => 
       {/* TASK 152: the trial's rule-description list keeps its core clipboard editor parked at the
        * viewport origin (measured 166x36, invisible). */}
       <ParkedClipboardEditors />
-    </div>
+    </Flex>
   );
 };
 
@@ -341,6 +350,7 @@ export const cfStateLabel = (state: number): string => cellStateTypeLabel(state)
 /** The body of the "Conditional Formatting Rules Manager" dialog. */
 export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
   const { token } = theme.useToken();
+  const surface = useDialogSurfaceStyle();
   const rows = (data.rules ?? []) as RuleRow[];
   // The trial lists rules with the highest priority first — newest added at the top.
   const shown = [...rows].reverse();
@@ -355,7 +365,7 @@ export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
     const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
     return (
       <span className="gc-cf-tool-icon" aria-hidden="true">
-        <svg width="14" height="16" viewBox="0 0 14 16">
+        <svg width="1em" height="1em" viewBox="0 0 14 16">
           {kind === 'add' && <><path d="M2 1.5h6.5L12 5v9.5H2z" {...stroke} /><path d="M5.3 8.4h3.4M7 6.7v3.4" {...stroke} /></>}
           {kind === 'edit' && <><path d="M2 13.9h10.5" {...stroke} /><path d="M3 11.2 9.6 4.6l1.8 1.8L4.8 13 3 13.9z" {...stroke} /></>}
           {kind === 'del' && <><path d="M2 1.5h6.5L12 5v9.5H2z" {...stroke} /><path d="M4.6 8.4h4.8" {...stroke} /></>}
@@ -376,14 +386,14 @@ export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
     </Button>
   );
   return (
-    <div className="gc-cf-manager">
-      <div className="gc-cf-manager-scope">
+    <Flex vertical gap="small" className="gc-cf-manager" style={surface}>
+      <Flex align="center" wrap gap="small" className="gc-cf-manager-scope">
         {/* TASK 152 (battery key `combobox:Show formatting rules for:  `): the trial's aria-label
           * carries the label text INCLUDING its trailing space; the field is not a Tab stop there. */}
         <L>{T('showFormattingRulesFor', 'Show formatting rules for:')}</L>
         <Sel ariaLabel={`${T('showFormattingRulesFor', 'Show formatting rules for:')} `} fieldTabIndex={-1} value={String(data.scope ?? 'selection')} options={[{ text: T('currentSelection', 'Current Selection'), value: 'selection' }, { text: T('thisSheet', 'This Sheet'), value: 'sheet' }, ...(() => { const wb = designer.getWorkbook(); const active = wb.getActiveSheet().name(); return Array.from({ length: wb.getSheetCount() }, (_, i) => wb.getSheet(i).name()).filter((n) => n !== active).map((n) => ({ text: `${T('sheetScopePrefix', 'Sheet:')} ${n}`, value: `sheet:${n}` })); })()]} onChange={(next) => designer.refreshConditionalRuleManager(String(next))} />
-      </div>
-      <div className="gc-cf-manager-toolbar">
+      </Flex>
+      <Flex wrap gap="small" className="gc-cf-manager-toolbar">
         {tool(T('newRule', 'New Rule...'), false, () => designer.newConditionalRule(), 'add')}
         {/* TASK 146 (cf/conditionFormatManageRule.disabled Edit/Delete): the trial renders these
          * toolbar buttons ENABLED even with zero rules; the click is a no-op without a selection. */}
@@ -391,12 +401,12 @@ export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
         {tool(T('deleteRule', 'Delete Rule'), false, () => { if (selected >= 0) designer.deleteConditionalRule(selectedIndex); }, 'del')}
         {tool('', selected < 0 || selected === 0, () => { if (selected >= 0) designer.moveConditionalRule(selectedIndex, 1); }, 'up', 'up')}
         {tool('', selected < 0 || selected >= shown.length - 1, () => { if (selected >= 0 && selected < shown.length - 1) designer.moveConditionalRule(selectedIndex, -1); }, 'down', 'down')}
-      </div>
+      </Flex>
       {/* TASK 146 (cf/conditionFormatManageRule ctrl "textarea"): the trial keeps an off-screen
        * cell editor attached to its canvas rule list; ours keeps the same hidden-editing slot. */}
       <textarea className="gc-cf-manager-editor" aria-hidden="true" tabIndex={-1} value="" readOnly />
       <CfManagerTable rows={shown} selected={selected} onSelect={(index) => update('selected', index)}
         onToggle={(row) => designer.toggleConditionalRuleStop(row.index, !row.stopIfTrue)} />
-    </div>
+    </Flex>
   );
 };

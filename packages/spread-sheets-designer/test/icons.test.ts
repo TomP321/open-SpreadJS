@@ -45,10 +45,10 @@ describe('independently authored ribbon artwork', () => {
   it('draws open action marks with strokes, so checks, links and plus signs remain visible', () => {
     for (const className of ['ribbon-button-insert', 'gc-ribbon-control-dropdown-datavalidationsmall', 'ribbon-button-hyperlink']) {
       const svg = renderToStaticMarkup(React.createElement(DesignerIcon, { className }));
-      expect(svg, className).toMatch(/<path[^>]*fill="none"[^>]*stroke="#[\da-f]+"[^>]*stroke-width="[\d.]+"/i);
+      expect(svg, className).toMatch(/<path[^>]*fill="none"[^>]*stroke="var\(--designer-icon-[a-zA-Z]+\)"[^>]*stroke-width="[\d.]+"/i);
     }
     // Grow Font (supervisor redraw 2026-12-01): like the official it carries a SOLID grey up-triangle, not a stroked plus.
     const grow = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-button-increaseFontSize' }));
-    expect(grow).toContain('<path d="M27 2.5 31.5 8H22.5Z" fill="#666666">');
+    expect(grow).toContain('<path d="M27 2.5 31.5 8H22.5Z" fill="var(--designer-icon-text)">');
   });
 });

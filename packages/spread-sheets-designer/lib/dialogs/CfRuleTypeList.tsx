@@ -28,17 +28,17 @@ function navigate(event: KeyboardEvent<HTMLElement>): void {
 export const CfRuleTypeList: FC<CfRuleTypeListProps> = ({ labels, selected, onSelect }) => {
   const { token } = theme.useToken();
   return <Flex vertical role="listbox" aria-label={T('selectARuleType', 'Select a Rule Type:')} onKeyDown={navigate}>
-    <Listy items={labels.map((label, index) => ({ label, index }))} rowKey="index" virtual={false} height={222}
+    <Listy items={labels.map((label, index) => ({ label, index }))} rowKey="index" virtual={false} height={token.controlHeight * 7}
       styles={{ item: { padding: 0 } }}
       itemRender={({ label, index }) => (
         <Flex role="option" tabIndex={0} aria-selected={index === selected} data-value={String(index)}
-          aria-label={`►${label}`} style={{ padding: token.paddingXS, cursor: 'pointer', background: index === selected ? token.controlItemBgActive : undefined }}
+          aria-label={`►${label}`} style={{ minHeight: token.controlHeight, paddingInline: token.paddingXS, alignItems: 'center', cursor: 'pointer', background: index === selected ? token.controlItemBgActive : undefined }}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             onSelect(index);
             if (index !== selected && document.activeElement instanceof HTMLElement) document.activeElement.blur();
           }}>
-          <Typography.Text ellipsis>►{label}</Typography.Text>
+          <Typography.Text ellipsis={{ tooltip: label }}>►{label}</Typography.Text>
         </Flex>
       )} />
   </Flex>;

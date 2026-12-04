@@ -9,6 +9,7 @@ interface SheetDialogFrameProps {
   name: string;
   resources: Record<string, unknown>;
   dialogRef: RefObject<HTMLDivElement | null>;
+  onDialogRoot?: (root: HTMLDivElement | null) => void;
   onKeyDown: KeyboardEventHandler;
   onCancel: () => void;
   buttons: IComponentDialogButtonOption[];
@@ -18,7 +19,7 @@ interface SheetDialogFrameProps {
 
 /** Sheet dialogs are modal, non-draggable and retain their separate command group. */
 export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
-  title, name, resources, dialogRef, onKeyDown, onCancel, buttons, onButtonClick, children,
+  title, name, resources, dialogRef, onDialogRoot, onKeyDown, onCancel, buttons, onButtonClick, children,
 }) => {
   const surfaceStyle = useDialogSurfaceStyle();
   const { token } = theme.useToken();
@@ -34,7 +35,8 @@ export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
         .find((button) => button.getAttribute('aria-label') === closeLabel);
       if (close) close.tabIndex = -1;
     }
-  }, [dialogRef, name, closeLabel]);
+    onDialogRoot?.(dialog ?? element);
+  }, [dialogRef, name, closeLabel, onDialogRoot]);
   const focusBody = () => {
     const root = dialogRef.current;
     const first = root?.querySelector<HTMLElement>('.gc-dialog-content :is(input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex="0"])');

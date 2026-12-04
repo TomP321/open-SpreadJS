@@ -2,9 +2,11 @@
  * panels, the status bar and the floating hosts (menus, dialogs, overlays).
  * Every control lives in its own module (ribbon/, context-menu, panels); this
  * file only wires them together and keeps the historical re-exports. */
-import React, { useEffect } from 'react';
-import { DesignerContext, useDesignerVersion } from './store.ts';
-import type { DesignerApi as Designer } from './designer-api.ts';
+import { useCallback, useRef, type FC } from 'react';
+import { useDesigner, useDesignerVersion } from './store.ts';
+import { DesignerProvider } from './DesignerProvider.tsx';
+import { DesignerShellSurface } from './DesignerShellSurface.tsx';
+import type { Designer } from './designer.ts';
 import { DialogHost } from './dialogs/DialogHost.tsx';
 import { MessageBoxHost } from './dialogs/MessageBoxHost.tsx';
 import { SaveFileHost } from './dialogs/SaveFileHost.tsx';
@@ -22,22 +24,29 @@ import { CommandPalette } from './command-palette.tsx';
 import { FormulaEditorPanel } from './formula-editor-panel.tsx';
 import { designerKeyChord, designerOutlineChord, designerRibbonAccessKey } from './app-helpers.ts';
 
-export function DesignerApp({ designer }: { designer: Designer }): React.ReactElement {
-  return (
-    <DesignerContext.Provider value={designer}>
-      <DesignerShell designer={designer} />
-    </DesignerContext.Provider>
-  );
+interface DesignerAppProps {
+  designer: Designer;
 }
 
-function DesignerShell({ designer }: { designer: Designer }): React.ReactElement {
+export const DesignerApp: FC<DesignerAppProps> = ({ designer }) => (
+  <DesignerProvider designer={designer}>
+    <DesignerShell />
+  </DesignerProvider>
+);
+
+const DesignerShell: FC = () => {
+  const designer = useDesigner();
   useDesignerVersion();
   // Trial parity: F9 recalculates the workbook, Shift+F9 the active sheet;
   // Ctrl+F / Ctrl+H open the Find and Replace dialog; Cmd+1 / Ctrl+1 opens the
   // Format Cells dialog (the trial handles the chords even while the cell editor
   // has focus, so only our own dialog inputs keep the keystroke). The chord table
   // itself lives in `designerKeyChord` (unit-tested in task111-shortcuts).
-  useEffect(() => {
+  const releaseKeyboard = useRef<(() => void) | null>(null);
+  const bindShell = useCallback((element: HTMLDivElement | null): void => {
+    releaseKeyboard.current?.();
+    releaseKeyboard.current = null;
+    if (!element) return;
     const onKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
     // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
     // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
@@ -45,10 +54,10 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
     document.addEventListener('keydown', onKey);
     document.addEventListener('keydown', onCapture, true);
     document.addEventListener('keypress', onCapture, true);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
+    releaseKeyboard.current = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onCapture, true); document.removeEventListener('keypress', onCapture, true); };
   }, [designer]);
   return (
-    <div className="gc-designer-panel-container-vertical gc-designer-host" role="main">
+    <DesignerShellSurface shellRef={bindShell}>
       <Ribbon />
       {!designer.collapsed && <FormulaBar />}
       <div className="gc-designer-dock-row">
@@ -67,9 +76,9 @@ function DesignerShell({ designer }: { designer: Designer }): React.ReactElement
       {designer.commandPaletteOpen && <CommandPalette />}
       <DrawOverlay />
       <ShapeFormatPanel />
-    </div>
+    </DesignerShellSurface>
   );
-}
+};
 
 /* Historical public surface of app.tsx, kept for existing imports. */
 export { Ribbon, FormulaBar, StatusBar };

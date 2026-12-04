@@ -1,4 +1,4 @@
-import { Button, Flex, theme } from 'antd';
+import { Button, Flex, Typography, theme } from 'antd';
 import type { FC, KeyboardEvent } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { definedNameValue, definedNames, matchNameFilter, nameFilterLabel, nameFilters, type DefinedNameEntry } from '../defined-names.ts';
@@ -47,15 +47,15 @@ export const NameManager: FC<NameManagerProps> = ({ designer, data, update }) =>
       run();
     }
   };
-  return <Flex vertical gap="small" className="gc-name-manager">
+  return <Flex vertical gap="small" className="gc-name-manager" style={{ minWidth: 0 }}>
     <Flex gap="small" align="center" wrap className="gc-name-toolbar">
       {actions.map((action) => <Button key={action.label} size="small" aria-label={action.label}
         aria-disabled={action.disabled || undefined} disabled={action.disabled} tabIndex={action.disabled ? -1 : 0}
         onClick={action.run} onKeyDown={(event) => handleActionKey(event, action.run)}>{action.label}</Button>)}
-      <Flex align="center" gap="small" style={{ marginInlineStart: 'auto' }}>
-        {filterCaption}
+      <Flex align="center" gap="small" wrap style={{ marginInlineStart: 'auto', maxWidth: '100%', minWidth: 0 }}>
+        <Typography.Text>{filterCaption}</Typography.Text>
         <DialogCombo ariaLabel={filterCaption} value={filter} displayText={filterLabel} initialHighlight={0}
-          style={{ minWidth: token.controlHeight * 5 }} options={options} onChange={(value) => update('filter', value)} />
+          style={{ width: token.controlHeight * 6, maxWidth: '100%' }} options={options} onChange={(value) => update('filter', value)} />
       </Flex>
     </Flex>
     <NameManagerTable label={caption('nameManager', 'Name Manager')} entries={visible} columns={columns}

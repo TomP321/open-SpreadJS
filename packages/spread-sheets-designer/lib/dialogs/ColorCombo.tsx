@@ -41,7 +41,7 @@ export const ColorCombo: FC<ColorComboProps> = ({ value, width, ariaLabel, desig
         <Button ref={field} size="small" role="combobox" aria-haspopup="true" aria-expanded={open} aria-label={ariaLabel}
           onKeyDown={handleKey} style={{ flex: 1, minWidth: 0 }}>
           <span aria-hidden="true" style={{ display: 'block', width: '100%', height: token.controlHeightSM / 2,
-            background: value || 'transparent', border: `1px solid ${token.colorBorder}` }} />
+            background: value || 'transparent', border: `${token.lineWidth}px solid ${token.colorBorder}` }} />
         </Button>
         <Button size="small" aria-label={ariaLabel} tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()} onClick={() => field.current?.focus()}>

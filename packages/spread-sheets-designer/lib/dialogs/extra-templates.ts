@@ -579,13 +579,13 @@ const richTextTemplate: IDialogTemplate = {
 
 /** One row of the Header Cells property grid (label + editor). */
 const headerRow = (label: string, editor: IComponentRenderType): IComponentRenderType =>
-  row([text(label, 'gc-dialog-label gc-header-label'), col([editor], '220px')], 'gc-header-row');
+  row([text(label, 'gc-dialog-label gc-header-label'), col([editor])], 'gc-header-row');
 const headerBorderItems = [{ text: sr('none'), value: 'none' }, { text: sr('thin'), value: 'thin' }, { text: sr('medium'), value: 'medium' }, { text: sr('thick'), value: 'thick' }, { text: sr('dotted'), value: 'dotted' }, { text: sr('dashed'), value: 'dashed' }];
 /** The trial's Header Cells dialog: a Row Header / Column Header tab pair over the header cell's style grid. */
 const headerFields = (prefix: string): IComponentRenderType[] => [
   headerRow('Value', editor(`${prefix}value`, 'gc-header-value')),
-  headerRow('BackColor', { type: 'ColorPicker', bindingPath: `${prefix}backColor` }),
-  headerRow('ForeColor', { type: 'ColorPicker', bindingPath: `${prefix}foreColor` }),
+  headerRow('BackColor', { type: 'ColorPicker', bindingPath: `${prefix}backColor`, className: 'gc-header-color' }),
+  headerRow('ForeColor', { type: 'ColorPicker', bindingPath: `${prefix}foreColor`, className: 'gc-header-color' }),
   headerRow('Font', editor(`${prefix}font`, 'gc-header-font')),
   headerRow('Formatter', editor(`${prefix}formatter`, 'gc-header-formatter')),
   headerRow('HAlign', select(`${prefix}hAlign`, [{ text: sr('general'), value: 'general' }, { text: sr('left'), value: 'left' }, { text: sr('center'), value: 'center' }, { text: sr('right'), value: 'right' }], 'gc-header-halign')),

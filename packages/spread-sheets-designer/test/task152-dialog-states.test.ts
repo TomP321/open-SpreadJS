@@ -220,10 +220,18 @@ describe('Alt accelerators: the official dialog react to NONE', () => {
 });
 
 describe('CF New Formatting Rule (rework to the trial layout)', () => {
-  it('the dialog keeps its top-left corner while resizing per rule type (trial x=468 for every width)', () => {
-    // Every side needs !important: the t148 rule `.gc-designer-dialog:not(.gc-dialog-sheet)` pins
-    // `inset: 0 !important`; a plain `left: 50%` lost and pushed the dialog off-screen (x=-232).
-    expect(one).toMatch(/\.gc-designer-dialog\[data-template="newFormattingRuleDialogTemplate"\] \{ left: calc\(50% - 232px\) !important; right: auto !important; top: calc\(50% - 288px\) !important; bottom: auto !important; \}/);
+  it('the rule dialog has a consistent token-based width across rule types and an accessible title', () => {
+    const name = 'newFormattingRuleDialogTemplate';
+    const layout = ruleFor(`.gc-dialog-template-body[data-template="${name}"]`);
+    expect(layout).toContain('width: calc(var(--sjs-dialog-control-height) * 19)');
+    expect(layout).toContain('height: auto; min-height: 0');
+    const designer = fakeDesigner({ templateName: name, title: 'New Formatting Rule', modal: true,
+      content: [{ type: 'NewFormattingRuleEditor' }], buttons: [] }, { type: 0 }, name);
+    mount(designer);
+    const dialog = host.querySelector('[role=dialog]')!;
+    expect(dialog).not.toBeNull();
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('New Formatting Rule');
+    expect(dialog.querySelector('[role=listbox]')?.getAttribute('aria-label')).toBe('Select a Rule Type:');
   });
   it('clicking a rule-type row BLURS to BODY (battery types[*].initialFocus official {"tag":"BODY"})', () => {
     const designer: any = { resources: {}, editConditionalRuleStyle: () => undefined };
@@ -302,7 +310,21 @@ describe('Page Setup controls and remaining layout', () => {
       expect(s.match(new RegExp(`aria-label="${label}"`, 'g'))).toHaveLength(2);
     }
   });
-  it('CSS pins remaining tab/panel geometry', () => {
-    expect(one).toContain('.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }');
+  it('Page Setup tabs size to content and expose the named tabs and active panel', () => {
+    expect(ruleFor('.gc-page-setup-tabs')).toContain('height: auto');
+    expect(ruleFor('.gc-page-setup-tabs')).not.toContain('position: absolute');
+    mount(fakeDesigner({
+      templateName: 'pageSetupDialog', title: 'Page Setup', modal: true,
+      content: [{ type: 'TabControl', className: 'gc-page-setup-tabs', items: [
+        { key: 'page', text: 'Page', children: [{ type: 'PageSetupPage' }] },
+        { key: 'margins', text: 'Margins', children: [{ type: 'PageMargins' }] },
+      ] }], buttons: [],
+    }, { draft: {} }, 'pageSetupDialog'));
+    const tabs = host.querySelector('[role=tablist]')!;
+    expect(tabs).not.toBeNull();
+    expect([...tabs.querySelectorAll('[role=tab]')].map((tab) => tab.textContent)).toEqual(['Page', 'Margins']);
+    expect(host.querySelector('[role=tabpanel] input[aria-label="Portrait"]')).not.toBeNull();
+    act(() => tabs.querySelectorAll<HTMLElement>('[role=tab]')[1]!.click());
+    expect(host.querySelector('[role=tabpanel] input[aria-label="Top:"]')).not.toBeNull();
   });
 });

@@ -412,3 +412,186 @@
   `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
   nell'albero React effettivo. Firme, template, dati e binding delle opzioni,
   selezioni, callback e tastiera non cambiano.
+
+- **STD-05 (Data dialogs):** Sort e Sort Options, Remove Duplicates, Text to
+  Columns, Subtotal e Validation Highlight adottano contenitori flessibili,
+  collezioni scrollabili e token Ant Design del provider effettivo. Prima
+  gli stessi template (`customSortDialogTemplate`, `removeDuplicatesTemplate`,
+  `textToColumnDialogWizardStep1Template`, `subTotalDialogTemplate` e
+  `dataValidationDialogTemplate`, sezione Highlight Style) consumavano
+  rettangoli e colori CSS fissi; dopo gli stessi nomi, binding e chiamate
+  `designer.showDialog(...)` seguono il tema e lo spazio disponibile. Nessuna
+  migrazione API; l'anteprima canvas continua a supportare le selezioni e il
+  righello di larghezza fissa.
+
+- **Changed (STD-05, tranche 9):** Select Data Source, Add/Edit Series,
+  Axis Labels e Hidden and Empty Cell Settings seguono il tema Ant Design
+  effettivo. Prima: `designer.showDialog('selectDataDialogTemplate', data, callback)`
+  con pannelli e sotto-dialoghi a dimensioni CSS fisse; dopo: la stessa
+  chiamata, con pannelli e liste dimensionati dai token del provider e
+  toolbar che vanno a capo. Nomi dei template, binding, firme, ordine delle
+  azioni e tastiera invariati; nessuna migrazione API.
+
+- **Changed (STD-05, tranche 10):** Insert/Change Chart Type, Custom
+  Combination e Manage/Create Cell States adottano un layout a flusso e
+  i token del provider Ant Design effettivo per misure, bordi, selezioni
+  e glifi. Prima: `designer.showDialog('insertChartDialogTemplate', data, callback)`
+  e `designer.showDialog('cellStateManagerTemplate', data, callback)`
+  consumavano geometrie e skin fisse; dopo: le stesse chiamate con layout
+  adattabile e tema consumer. Nomi, binding, callback, tastiera e API
+  invariati; nessuna migrazione. I colori espliciti degli stili del
+  workbook non sono sostituiti dal tema.
+
+- **Changed (STD-05, tranche 11):** New Formatting Rule, Conditional
+  Formatting Rules Manager e quick rules adottano i token del provider
+  Ant Design effettivo. Prima: `designer.showDialog('newFormattingRuleDialogTemplate', data, callback)`
+  usava dimensioni e offset fissi variabili per tipo, con editor e
+  anteprime vincolati a geometrie legacy; dopo: stessa chiamata, corpo
+  adattabile, colonne a flusso e liste scrollabili. Anche
+  `ruleManagerDialogTemplate` e `conditionalFormatQuickRuleDialogTemplate`
+  mantengono nomi, binding, callback e tastiera; nessuna migrazione API.
+  I colori espliciti delle regole e dei preset restano dati del workbook.
+
+- **STD-05, tranche 12 — Changed:** Barcode, Move Chart, Insert Slicer e
+  Page Setup seguono la dimensione dei controlli, gli spazi e i colori
+  del `ConfigProvider` effettivo; colonne e schede non dipendono più
+  dai rettangoli fissi legacy. Prima: `designer.showDialog('pageSetupDialog', data, callback)`
+  usava tab e pannelli con offset e dimensioni in pixel fissi.
+  Dopo: stessa chiamata, tab e pannelli in flusso e anteprime a token.
+  Analogamente `barcodeDialogTemplate`, `moveChartDialogTemplate`
+  e `insertSlicerDialogTemplate` mantengono API, nomi, binding,
+  callback e tastiera. Nessuna migrazione API; colori del barcode come dati.
+
+- **STD-05, tranche 13 — Changed:** Go To, Go To Special e Series
+  adottano layout adattabile, colori e misure del ConfigProvider effettivo.
+  Prima: `designer.showDialog('gotoSpecialDialogTemplate', data, callback)`
+  usava una superficie di dimensioni fisse, colonne e rientri in pixel.
+  Dopo: la stessa chiamata presenta gruppi a flusso con spazi da token.
+  Anche `gotoDialogTemplate` e `fillSeriesDialogTemplate` conservano
+  API, azioni, nomi, binding e tastiera; nessuna migrazione necessaria.
+
+- **STD-05, tranche 14 — Changed:** Table/Pivot Style, Name Manager e
+  Insert Function/Function Arguments seguono i colori e le misure del
+  ConfigProvider effettivo, con colonne adattabili e liste scrollabili.
+  Prima: `designer.showDialog('tableStyleDialogTemplate', data, callback)`
+  presentava misure fisse e bordi propri per gli elementi e l'anteprima.
+  Dopo: la stessa chiamata usa superfici a token e gruppi che vanno a capo.
+  Anche `pivoTtableStyleDialogTemplate`, `nameManagerDialogTemplate`,
+  `insertFunctionDialogTemplate` e `moreFunctionDialogTemplate`
+  mantengono API, nomi, binding, azioni e tastiera. Nessuna migrazione API.
+
+- **STD-05, tranche 15 — Changed:** New/Edit Name, Data Validation, i
+  dialoghi Formula Sparkline e Cell Type Settings seguono misure e
+  spazi del ConfigProvider effettivo, con righe adattabili e contenuto
+  a flusso. Prima: `designer.showDialog('newNameTemplate', data, callback)`
+  aveva una colonna etichette e una cornice in pixel fissi; dopo: stessa
+  chiamata, etichette e campi dimensionati dai token. Anche
+  `dataValidationDialogTemplate`, `formulaSparklineDialogTemplate` e
+  i template `*CellTypeDialogTemplate` mantengono API, binding, callback,
+  nomi accessibili e tastiera. Nessuna migrazione API.
+
+- **STD-05, tranche 16 — Changed:** i dialoghi di protezione, Row Height /
+  Column Width (incluse le dimensioni standard), Create Table, Goal Seek
+  (e Status) e Format Comment seguono i token del ConfigProvider effettivo.
+  Prima: `designer.showDialog('protectSheetDialogTemplate', data, callback)`
+  apriva una cornice di misura fissa con rientri e colori propri; dopo:
+  stessa chiamata, corpo scrollabile con larghezza derivata da controlHeight,
+  spazi e campi adattabili. Step/Pause restano disabilitati nel footer
+  Goal Seek Status, senza posizionamento assoluto. Nessuna migrazione API:
+  nomi dei template, dati, binding, azioni e tastiera invariati.
+
+- **STD-05, tranche 17 — Changed:** i template contestuali di celle e
+  fogli (tag, valore predefinito, Rich Text, Transform Cells, Header Cells,
+  Outline Column, Cell Template, New Cell Style, Shape Hyperlink,
+  Group/Ungroup, Rename Sheet, Move/Copy e Unhide) seguono le misure
+  e gli spazi del ConfigProvider effettivo.
+  Prima: `designer.showDialog('headerCellsDialogTemplate', data, callback)`
+  usava una cornice e una griglia di proprietà a larghezze fisse.
+  Dopo: stessa chiamata, corpo scrollabile, colonne adattabili e campi
+  dimensionati dai token. Nessuna migrazione API: nomi, binding, valori,
+  azioni e tastiera invariati.
+
+- **STD-05, tranche 18 — Changed:** More Colors, i picker colore dei
+  template e i dialoghi Size and Position, Camera, Format Chart Area,
+  Resize Table, Sparkline Weight e Chart Alt Text seguono le misure e
+  gli spazi del ConfigProvider effettivo. Prima:
+  `designer.showDialog('tabColorDialog', data, callback)` apriva un
+  selettore H/S di 200×160 px; dopo: stessa chiamata, spettro flessibile
+  con altezza da controlHeight e campi RGB che vanno a capo. Gli altri
+  template ora hanno il corpo scrollabile a contenuto; la palette
+  condivisa resta accessibile anche su viewport stretti. Nessuna
+  migrazione API: valori RGB/HSL, binding, azioni e tastiera invariati.
+
+- **STD-05, tranche 19 — Changed:** superficie della shell e contenitore
+  del foglio adottano i token del ConfigProvider effettivo; la tipografia
+  non impone più font e misura globali propri.
+  Prima: shell con font Segoe UI/12px e fondi CSS fissi; dopo: la stessa
+  UI React segue `<ConfigProvider theme={{ token: { fontFamily: 'serif',
+  fontSize: 18, colorBgLayout: '#efefef' } }}>` quando renderizzata
+  nel suo albero. Nessun cambio alle firme pubbliche, ai dati o al
+  rendering canvas. La propagazione del provider attraverso la root
+  React indipendente rimane da integrare con la traccia wrappers.
+
+- STD-05 (tranche 20): i pittogrammi dei controlli della UI del Designer
+  seguono i colori del ConfigProvider effettivo, inclusi testo, fondi,
+  bordi e accenti semantici; le anteprime di formati e le palette campione
+  del documento conservano i loro colori. Prima: i glifi usavano una
+  palette fissa anche con un tema scuro/custom. Dopo: il tema aggiorna
+  i glifi senza rimontarli né cambiare i loro ID, dimensioni o geometria.
+  Interfaccia prima/dopo invariata (iconClass nei comandi e nei template);
+  nessuna migrazione delle configurazioni.
+
+- **STD-05, tranche 21 — Added:** `Designer#setConfigProviderTheme(theme?: ThemeConfig)`
+  trasmette il tema Ant Design del consumer alla root React indipendente del
+  Designer, incluso l'algoritmo chiaro/scuro. Il cambio di tema mantiene
+  workbook, componenti montati e dialoghi aperti; senza argomento ripristina
+  il tema predefinito Ant Design. `getTheme/setTheme` rimangono separati.
+
+  Prima:
+  ```ts
+  const designer = new Designer(host);
+  // Il ConfigProvider esterno non raggiunge la root imperativa.
+  ```
+  Dopo:
+  ```ts
+  const designer = new Designer(host);
+  designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm });
+  // Ripristino del default Ant Design:
+  designer.setConfigProviderTheme();
+  ```
+  Il wrapper React dovrà passare il valore di
+  `useContext(ConfigProvider.ConfigContext).theme` alla creazione
+  dell'istanza e a ogni cambio del tema (integrazione della traccia wrappers).
+  Nessuna migrazione obbligatoria per i consumer imperativi.
+
+- **STD-08, tranche 1 — Added:** accesso React programmatico a un Designer
+  esistente tramite `DesignerProvider`, `DesignerContext`,
+  `useDesignerControls(): DesignerControls` e `useDesignerVersion(): number`.
+  Il provider non assume la proprietà del Designer; il hook dei controlli
+  non sottoscrive il rendering, mentre il hook della versione aggiorna
+  esplicitamente sui cambi della UI. Le operazioni e l'API imperativa
+  preesistenti rimangono invariate.
+
+  Prima (passaggio esplicito via prop):
+  ```tsx
+  <DesignerActions designer={designer} />
+  // Nel componente: designer.getWorkbook()
+  ```
+  Dopo (accesso all'istanza nello scope del provider):
+  ```tsx
+  import { DesignerProvider, useDesignerControls } from '@opensheets/spread-sheets-designer';
+  <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
+  // Nel componente: useDesignerControls().getWorkbook()
+  ```
+  Opzionale: `useDesignerVersion()` per aggiornare un componente alla
+  revisione della UI. Entrambi i hook lanciano un errore fuori dal context.
+  Nessuna migrazione obbligatoria (aggiunta retrocompatibile).
+
+- **Changed (STD-10):** nel dialogo Page Setup, Header/Footer usa la cultura del
+  workbook per formattare le date delle anteprime e dei preset; Zoom localizza le
+  etichette percentuali in sola lettura. Prima: data `12/1/2026` anche quando
+  CultureManager esponeva `getCultureInfo('it-IT')`, zoom `75%` fisso. Dopo:
+  data `01/12/2026` con it-IT; zoom `75 %` con fr-FR, `75%` con en-US.
+  API e valori d'ingresso/uscita invariati: il preset continua a scrivere
+  `&D` e la scelta zoom continua a fornire `'75'` (punti percentuali).
+  Nessuna migrazione richiesta.

@@ -1,4 +1,5 @@
 import React from "react";
+import { ConfigProvider, type ThemeConfig } from "antd";
 import { createRoot, type Root } from "react-dom/client";
 import type {
   CommandState,
@@ -441,7 +442,7 @@ export class Designer implements DesignerApi {
       this.resolveInitialized = resolve;
     });
     this.root = createRoot(this.host);
-    this.root.render(React.createElement(DesignerApp, { designer: this }));
+    this.renderApp();
     registerBuiltinTemplates(this);
     // The registry module keeps the last-created Designer (`getActiveDesigner()`); storing `this` here
     // is the intended registry, not a this-alias workaround.
@@ -1686,6 +1687,28 @@ export class Designer implements DesignerApi {
   }
   getTemplate(name: string): IDialogTemplate | null {
     return getTemplate(name);
+  }
+  /**
+   * Applies the consumer's Ant Design theme to the Designer's independent React root.
+   * Pass the effective `ConfigProvider.ConfigContext` theme whenever it changes,
+   * or omit it to use Ant Design defaults. Does not change workbook formatting
+   * or the legacy imperative theme returned by `getTheme()`.
+   * @param theme Ant Design configuration, including token and component overrides.
+   * @example
+   * designer.setConfigProviderTheme({ token: { fontSize: 16 } });
+   */
+  setConfigProviderTheme(theme?: ThemeConfig): void {
+    if (this.disposed) return;
+    this.renderApp(theme);
+  }
+  private renderApp(theme?: ThemeConfig): void {
+    // Keep Ant Design's theme context mounted even when no override is set.
+    // Changing between an absent and a present theme can remount its children.
+    this.root.render(
+      React.createElement(ConfigProvider, { theme: theme ?? {} },
+        React.createElement(DesignerApp, { designer: this }),
+      ),
+    );
   }
   setTheme(theme: Partial<ITheme> | null): void {
     this.theme = theme ? { ...this.theme, ...theme } : { ...defaultTheme };

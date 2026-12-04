@@ -9,10 +9,11 @@
  *  - Like the trial, both dialogs work on a copy: the sheet's `cellStates` only change
  *    when the manager's OK commits them, through the public `cellStates.clear` +
  *    `cellStates.add` API (`GC.Spread.Sheets.Range`/`Style`/`SheetArea.viewport`). */
-import { Button, Input } from 'antd';
+import { Button, Flex, Input, Typography, theme } from 'antd';
 import type { FC } from 'react';
 import React from 'react';
 import type { GC } from '@mescius/spread-sheets';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { DialogCombo } from './DialogCombo.tsx';
 import { CellStatesTable } from './CellStatesTable.tsx';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
@@ -131,52 +132,55 @@ interface Props { designer: Designer; data: Record<string, unknown>; update: (pa
 
 /** The manager body: the toolstrip, the three-column list and its selection. */
 export const CellStatesManagerBody: FC<Props> = ({ designer, data, update }) => {
+  const surface = useDialogSurfaceStyle();
   const rows = (data.rows ?? []) as CellStateRow[];
   const selected = Number(data.selected ?? -1);
   return (
-    <div className="gc-cell-states-manager">
-      <div className="gc-cell-states-title">{T('cellStateList', 'Cell State list:')}</div>
-      <div className="gc-cell-states-toolbar">
+    <Flex vertical gap="small" className="gc-cell-states-manager" style={surface}>
+      <Typography.Text className="gc-cell-states-title">{T('cellStateList', 'Cell State list:')}</Typography.Text>
+      <Flex wrap gap="small" className="gc-cell-states-toolbar">
         <Button size="small" icon={<span aria-hidden="true">+</span>} onClick={() => designer.addCellState()}>
           {T('addCellStates', 'Add Cell States')}
         </Button>
         <Button size="small" icon={<span aria-hidden="true">−</span>} onClick={() => designer.removeCellState()}>
           {T('removeCellState', 'Remove Cell State')}
         </Button>
-      </div>
+      </Flex>
       <CellStatesTable rows={rows} selected={selected} onSelect={(index) => update('selected', index)} />
-    </div>
+    </Flex>
   );
 };
 
 /** The Create Cell States body (opened by the manager's "Add Cell States"). */
 export const CreateCellStateBody: FC<Props> = ({ designer, data, update }) => {
+  const surface = useDialogSurfaceStyle();
+  const { token } = theme.useToken();
   const style = (data.style ?? {}) as Record<string, unknown>;
   const keys = Object.keys(style);
   const styled = keys.some((key) => ['backColor', 'foreColor', 'font', 'fontFamily', 'fontWeight', 'fontSize'].includes(key) && style[key] !== undefined && style[key] !== '');
   return (
-    <div className="gc-create-cell-state">
-      <div className="gc-create-cell-state-type">
+    <Flex vertical gap="small" className="gc-create-cell-state" style={surface}>
+      <Flex wrap align="center" gap="small" className="gc-create-cell-state-type">
         <label className="gc-dialog-label">{T('selectACellStateType', 'Select a cell state type')}</label>
-        <DialogCombo style={{ flex: 1, minWidth: 0 }} ariaLabel="Select a cell state type"
+        <DialogCombo style={{ flex: `1 1 ${token.controlHeight * 6}px`, minWidth: 0 }} ariaLabel="Select a cell state type"
           value={String(data.state ?? 1)} options={CELL_STATE_TYPES.map((item) => ({ text: resolveText(item.label, getResources()) || item.label, value: item.value }))} onChange={(next) => update('state', Number(next))} />
-      </div>
-      <fieldset className="gc-create-cell-state-range">
+      </Flex>
+      <fieldset className="gc-create-cell-state-range" style={{ margin: 0, minWidth: 0, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius, padding: token.paddingSM }}>
         <legend>{T('chooseRange', 'Choose Range')}</legend>
-        <div className="gc-create-cell-state-range-row">
+        <Flex align="center" wrap gap="small" className="gc-create-cell-state-range-row">
           <label className="gc-dialog-label" htmlFor="gc-cell-state-range">{T('range2', 'Range:')}</label>
-          <Input size="small" id="gc-cell-state-range" aria-label={T('range2', 'Range:')} value={String(data.range ?? '')} onChange={(event) => update('range', event.target.value)} />
+          <Input size="small" id="gc-cell-state-range" style={{ flex: `1 1 ${token.controlHeight * 5}px`, minWidth: 0 }} aria-label={T('range2', 'Range:')} value={String(data.range ?? '')} onChange={(event) => update('range', event.target.value)} />
           <RangePickerTrigger aria-label={T('rangePicker', 'Range Picker')} onClick={() => designer.pickCellStateRange()} />
-        </div>
+        </Flex>
       </fieldset>
-      <fieldset className="gc-create-cell-state-style">
+      <fieldset className="gc-create-cell-state-style" style={{ margin: 0, minWidth: 0, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius, padding: token.paddingSM }}>
         <legend>{T('setStyle', 'Set style')}</legend>
-        <div className="gc-create-cell-state-style-row">
+        <Flex align="center" wrap gap="small" className="gc-create-cell-state-style-row">
           <span className="gc-dialog-label">{T('preview', 'Preview:')}</span>
           <span className="gc-cell-states-swatch gc-create-cell-state-swatch" style={styled ? cellStateSwatchCss(style) : undefined}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
           <Button size="small" onClick={() => designer.editCellStateStyle()}>{T('format', 'Format...')}</Button>
-        </div>
+        </Flex>
       </fieldset>
-    </div>
+    </Flex>
   );
 };

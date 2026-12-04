@@ -1,4 +1,5 @@
 import React from 'react';
+import { themedIcon, useIconStyle } from './icon-theme.ts';
 
 /**
  * Hand-authored, multi-colour ribbon icon set. Every glyph is vector geometry
@@ -3094,11 +3095,17 @@ icons['context-paste-values-formatting'] = <><path d="M2.5 4.5H29.5V15.5H25V9H7V
 icons['context-paste-formula-formatting'] = <><path d="M2.5 4.5H29.5V15.5H25V9H7V26.5H11V31H2.5Z" fill="#ffca00"/><path d="M11 1H21V7.5H11Z" fill="#595959"/><path d="M13.2 3.2H18.8V5.3H13.2Z" fill="#ffffff"/><path d="M13.59 11.47Q13.59 11.93 13.45 12.29Q13.32 12.65 13.08 12.9Q12.85 13.15 12.55 13.28Q12.24 13.41 11.91 13.41Q11.55 13.41 11.24 13.28Q10.93 13.15 10.71 12.9Q10.49 12.65 10.36 12.29Q10.23 11.93 10.23 11.47Q10.23 11 10.36 10.63Q10.49 10.26 10.71 10.01Q10.93 9.76 11.24 9.63Q11.55 9.5 11.91 9.5Q12.26 9.5 12.57 9.63Q12.88 9.76 13.11 10.01Q13.33 10.26 13.46 10.63Q13.59 11 13.59 11.47ZM12.81 11.47Q12.81 11.11 12.74 10.86Q12.67 10.61 12.55 10.45Q12.43 10.29 12.26 10.22Q12.09 10.15 11.91 10.15Q11.72 10.15 11.56 10.22Q11.39 10.29 11.27 10.45Q11.15 10.61 11.08 10.86Q11.01 11.11 11.01 11.47Q11.01 11.82 11.08 12.07Q11.15 12.31 11.27 12.46Q11.39 12.62 11.56 12.69Q11.72 12.75 11.91 12.75Q12.09 12.75 12.26 12.69Q12.43 12.62 12.55 12.46Q12.67 12.31 12.74 12.07Q12.81 11.82 12.81 11.47ZM17.77 15.55Q17.77 16.01 17.63 16.37Q17.5 16.74 17.26 16.99Q17.03 17.24 16.73 17.37Q16.42 17.5 16.09 17.5Q15.73 17.5 15.42 17.37Q15.11 17.24 14.89 16.99Q14.66 16.74 14.53 16.37Q14.41 16.01 14.41 15.55Q14.41 15.08 14.53 14.72Q14.66 14.35 14.89 14.1Q15.11 13.85 15.42 13.72Q15.73 13.58 16.09 13.58Q16.44 13.58 16.75 13.72Q17.06 13.85 17.28 14.1Q17.51 14.35 17.64 14.72Q17.77 15.08 17.77 15.55ZM16.99 15.55Q16.99 15.2 16.92 14.95Q16.85 14.69 16.73 14.54Q16.6 14.38 16.44 14.31Q16.27 14.24 16.09 14.24Q15.9 14.24 15.74 14.31Q15.57 14.38 15.45 14.54Q15.33 14.69 15.26 14.95Q15.19 15.2 15.19 15.55Q15.19 15.91 15.26 16.16Q15.33 16.4 15.45 16.56Q15.57 16.71 15.74 16.78Q15.9 16.84 16.09 16.84Q16.27 16.84 16.44 16.78Q16.6 16.71 16.73 16.56Q16.85 16.4 16.92 16.16Q16.99 15.91 16.99 15.55ZM11.61 17.11Q11.51 17.29 11.38 17.34Q11.25 17.4 11.09 17.4L10.66 17.4L16.25 9.92Q16.34 9.75 16.47 9.67Q16.6 9.58 16.79 9.58L17.22 9.58Z" fill="#555555" stroke="#555555" strokeWidth={0.15} strokeLinejoin="round"/><path d="M19.08 30.5L17.75 30.5L19.55 20.18L18.25 20.18L18.32 19.79L19.67 19.48L19.77 18.95Q20.09 17.17 20.84 16.33Q21.6 15.5 22.88 15.5Q23.5 15.5 24 15.65L23.72 17.22L23.32 17.22L23.17 16.31Q22.94 16.14 22.5 16.14Q22.01 16.14 21.73 16.56Q21.46 16.98 21.22 18.26L20.98 19.51L22.65 19.51L22.54 20.18L20.87 20.18ZM23.24 26.35Q23.24 26.57 23.58 26.66L23.52 27.02L22.04 27.02Q21.91 26.91 21.91 26.67Q21.91 26.45 22.16 26.12Q22.41 25.8 23 25.25L25.19 23.22L23.81 20.07L22.96 19.87L23.02 19.51L25 19.51L26.16 22.37L27.15 21.43Q27.66 20.94 27.87 20.66Q28.08 20.38 28.08 20.18Q28.08 20.1 28 20.04Q27.93 19.98 27.61 19.87L27.67 19.51L29.08 19.51Q29.25 19.64 29.25 19.85Q29.25 20.32 28.15 21.37L26.44 22.98L27.97 26.49L28.9 26.66L28.84 27.02L26.79 27.02L25.46 23.82L24.09 25.13Q23.65 25.56 23.45 25.83Q23.24 26.11 23.24 26.35Z" fill="#555555" stroke="#555555" strokeWidth={0.15} strokeLinejoin="round"/></>;
 icons['context-paste-options'] = <><path d="M2.5 4.5H29.5V20H11V31H2.5Z" fill="#ffca00"/><path d="M11 1H21V7.5H11Z" fill="#595959"/><path d="M13.2 3.2H18.8V5.3H13.2Z" fill="#ffffff"/><path d="M12 12H22.5L28 17.5V30.5H12Z" fill="#ffffff" stroke="#666666" strokeWidth={1.6} strokeLinejoin="round"/><path d="M22.5 12V17.5H28" fill="none" stroke="#666666" strokeWidth={1.4} strokeLinejoin="round"/></>;
 
+const themedIcons: Record<string, React.ReactNode> = Object.fromEntries(
+  Object.entries(icons).map(([name, content]) => [name, themedIcon(name, content)]),
+);
+const themedFallback = themedIcon('', fallbackIcons.default);
+
 export function iconColourCount(className?: string): number {
-  const node = icons[className ?? ''];
+  const node = themedIcons[className ?? ''];
   if (!node) return 0;
   const colours = new Set<string>();
   const visit = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(visit); return; }
     if (!React.isValidElement(value)) return;
     const props = value.props as Record<string, unknown>;
     for (const key of ['fill', 'stroke']) if (typeof props[key] === 'string' && props[key] !== 'none') colours.add(props[key] as string);
@@ -3110,11 +3117,13 @@ export function iconColourCount(className?: string): number {
 
 export function hasIcon(className?: string): boolean { return !!className && !!icons[className]; }
 
-export function DesignerIcon({ className, size = 16 }: IconProps): React.ReactElement {
-  const content = icons[className ?? ''] ?? fallbackIcons.default;
+export const DesignerIcon: React.FC<IconProps> = ({ className, size = 16 }) => {
+  const style = useIconStyle();
+  const content = themedIcons[className ?? ''] ?? themedFallback;
   return (
     <svg
       className={className}
+      style={style}
       width={size}
       height={size}
       viewBox="0 0 32 32"
@@ -3128,6 +3137,6 @@ export function DesignerIcon({ className, size = 16 }: IconProps): React.ReactEl
       {content}
     </svg>
   );
-}
+};
 
 export const iconClassToName = (iconClass?: string): string => iconClass ?? '';

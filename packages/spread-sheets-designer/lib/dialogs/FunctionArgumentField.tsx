@@ -1,4 +1,4 @@
-import { Flex, Input, Typography } from 'antd';
+import { Flex, Input, Typography, theme } from 'antd';
 import type { FC } from 'react';
 import { RangePickerTrigger } from './RangePickerTrigger.tsx';
 import { T } from './t.ts';
@@ -14,10 +14,11 @@ interface FunctionArgumentFieldProps {
 
 export const FunctionArgumentField: FC<FunctionArgumentFieldProps> = ({
   parameter, value, picking, onFocus, onChange, onToggle,
-}) => (
-  <Flex align="center" gap="small" wrap>
+}) => {
+  const { token } = theme.useToken();
+  return <Flex align="center" gap="small" wrap>
     <Typography.Text>{parameter}</Typography.Text>
-    <Flex align="center" gap="small" flex={1}>
+    <Flex align="center" gap="small" style={{ flex: `1 1 ${token.controlHeight * 8}px`, minWidth: 0 }}>
       <Input size="small" aria-label={parameter} value={value.startsWith('=') ? value : `=${value}`}
         onFocus={onFocus} onChange={(event) => onChange(event.target.value)} />
       <RangePickerTrigger aria-label={parameter} aria-pressed={picking} tabIndex={0}
@@ -30,5 +31,5 @@ export const FunctionArgumentField: FC<FunctionArgumentFieldProps> = ({
           }
         }} />
     </Flex>
-  </Flex>
-);
+  </Flex>;
+};

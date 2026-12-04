@@ -1,4 +1,4 @@
-import { Checkbox } from 'antd';
+import { Checkbox, Flex, Typography } from 'antd';
 import type { FC } from 'react';
 import { CustomRadioGroup } from './custom-widgets.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
@@ -22,19 +22,21 @@ export const HiddenEmptyCellsBody: FC<HiddenEmptyCellsBodyProps> = ({ data, upda
     { key: 'hidden', label: T('showHiddenData', 'Show data in hidden rows and columns') },
   ];
   return (
-    <div className="sd-hidden-empty-body">
-      <div className="sd-hidden-empty-line">
-        <span className="sd-hidden-empty-caption">{T('showEmptyCellAs', 'Show empty cell as:')}</span>
+    <Flex vertical gap="middle" className="sd-hidden-empty-body" style={{ minWidth: 0 }}>
+      <Flex wrap gap="middle" align="start" className="sd-hidden-empty-line">
+        <Typography.Text className="sd-hidden-empty-caption">{T('showEmptyCellAs', 'Show empty cell as:')}</Typography.Text>
         <CustomRadioGroup className="sd-hidden-empty-radios" name="sd-blanks">
-          {choices.map(({ value, label }) => (
-            <TemplateRadio key={value} label={label} checked={blanks === value} onSelect={() => update('blanks', value)} />
-          ))}
+          <Flex vertical gap="small">
+            {choices.map(({ value, label }) => (
+              <TemplateRadio key={value} label={label} checked={blanks === value} onSelect={() => update('blanks', value)} />
+            ))}
+          </Flex>
         </CustomRadioGroup>
-      </div>
+      </Flex>
       {checks.map(({ key, label }) => (
         <Checkbox key={key} className="gc-template-checkbox" aria-label={label} checked={data[key] === true}
           skipGroup onChange={(event) => update(key, event.target.checked)}>{label}</Checkbox>
       ))}
-    </div>
+    </Flex>
   );
 };

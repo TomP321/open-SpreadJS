@@ -34,7 +34,8 @@ function navigate(event: KeyboardEvent<HTMLElement>): void {
 
 export const ChartCategoryList: FC<ChartCategoryListProps> = ({ selected, onSelect }) => {
   const { token } = theme.useToken();
-  return <Flex vertical className="gc-chart-type-categories" role="listbox" aria-label={T('chartCategory', 'Chart category')} onKeyDown={navigate}>
+  return <Flex vertical className="gc-chart-type-categories" role="listbox" aria-label={T('chartCategory', 'Chart category')} onKeyDown={navigate}
+    style={{ flex: `1 1 ${token.controlHeight * 5}px`, maxHeight: token.controlHeight * 14, overflowY: 'auto', minWidth: 0 }}>
     <Listy items={CHART_TYPE_CATEGORIES.map((name) => ({ name }))} rowKey="name" virtual={false}
       styles={{ item: { padding: 0 } }}
       itemRender={({ name }) => <Flex gap="small" align="center" role="option" tabIndex={0} aria-selected={name === selected}

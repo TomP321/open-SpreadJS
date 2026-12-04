@@ -108,3 +108,125 @@
   `settings-model.ts` rimangono intatte (designer2 e test del modello);
   non sono più utilizzate per dimensionare la UI. I colori selezionati
   con ColorCombo e le mappe icone/stili sono dati del workbook, non tema UI.
+
+- STD-05 (tranche 8), `lib/dialogs/DataDialogs.tsx` (PreviewGrid): il
+  righello e la griglia di anteprima Text to Columns sono canvas interattivi,
+  senza equivalente Ant Design per la modifica delle interruzioni. I colori
+  di bordo, testo e selezione seguono i token; le metriche del righello e
+  del testo delle celle restano coordinate di disegno/hit-test condivise,
+  non dimensioni della UI React. Lo scroll orizzontale è considerato
+  nell'hit-test; i colori scelti per l'evidenziazione dati sono valori del
+  workbook e non si sostituiscono con token UI.
+
+- STD-05 (tranche 9), `lib/dialogs/SelectDataDialogs.tsx`: le icone SVG di
+  azioni e orientamento sono glifi disegnati, non controlli UI autonomi;
+  dimensione relativa al font e colori da currentColor/token.colorPrimary.
+  I pulsanti restano Ant Design. Le frecce decorative legacy sono rimosse.
+
+- STD-05 (tranche 10), `lib/dialogs/ChartTypeDialogs.tsx`: i glifi e le
+  anteprime delle tipologie di grafico sono gallerie disegnate (B5), non
+  editor equivalenti Ant Design; i glifi derivano i colori e le dimensioni
+  dai token, le preview canvas conservano coordinate intrinseche e dati/
+  palette demo, ma sfondo, griglia, assi e font family seguono il provider.
+  I ruoli e il modello di tastiera delle gallerie restano quelli esistenti.
+  In `CellStatesDialogs.tsx` le proprietà visive dei campioni di stile
+  costituiscono dati del workbook, non skin UI; il contorno e la spaziatura
+  adottano i token.
+
+- STD-05 (tranche 11), `lib/dialogs/ConditionalFormattingDialogs.tsx`,
+  `CfQuickRuleDialog.tsx` e `useCfManagerTableColumns.tsx`: i colori delle
+  scale, delle regole e dei preset sono dati di formattazione del workbook,
+  non colori del tema della UI; le cornici, la spaziatura e le parti prive
+  di un colore esplicito nell'anteprima quick rule seguono i token.
+  I glifi originali della toolbar restano SVG con coordinate intrinseche
+  e dimensione relativa al font. Il textarea tecnico parcheggiato, non
+  visibile e non tabbabile, conserva il contratto dell'editor nascosto
+  condiviso; non costituisce skin di un controllo visibile.
+
+- STD-05, tranche 12 — `lib/dialogs/InsertDialogs.tsx`: il colore esplicito
+  del barcode proviene dal draft, non dal tema UI. Le coordinate intrinseche
+  degli SVG schematici di Move Chart, margini e ordine di stampa restano
+  coordinate di disegno (viewBox), non dimensioni di layout: la misura
+  esterna e i colori dei glifi seguono i token consumer.
+
+- STD-05, tranche 14 — `lib/dialogs/TableStyleDialogs.tsx`: il painter
+  condiviso con la gallery rappresenta lo stile del workbook; colore di
+  riempimento, testo, bordi, fallback della griglia campione e coordinate
+  di disegno sono dati/anteprima (B5), non skin dei controlli React. I
+  contenitori, gruppi e dimensioni esterne della preview del dialogo
+  seguono invece i token del consumer. Nessun cambio al painter o alle
+  chiamate delle gallery assegnate a designer3.
+
+- STD-05, tranche 18 — `lib/dialogs/ColorSpectrum.tsx`,
+  `TabColorEditor.tsx`, `ColorCombo.tsx`, `ColorComboPalette.tsx` e
+  `lib/styles.css` (spettro H/S): i gradienti dello spettro e della
+  lightness e le tinte delle palette rappresentano colori selezionabili
+  come dati del workbook, non skin UI; dimensioni, cornici, spazi e
+  superficie del popup derivano invece dai token del consumer.
+
+- STD-05, tranche 19 — `lib/app.tsx`, `DesignerShellSurface.tsx`,
+  `sheet-area.tsx`, `styles.css`: la shell usa la tipografia del
+  ConfigProvider effettivo (variabili locali --designer-font e
+  --designer-font-size). Il contenitore del foglio usa colorBgContainer;
+  il motore canvas, i suoi editor e le proprietà del workbook conservano
+  la propria semantica e tema. La propagazione del provider dal wrapper
+  alla root React imperativa e la dismissione delle regole legacy
+  condivise rimangono da coordinare, non costituiscono eccezioni definitive.
+
+- STD-05, tranche 20 — `lib/icons.tsx`, `lib/icon-theme.ts`:
+  i campioni di tema, formato condizionale, tipi/serie/stili di grafico,
+  stili forma, colore sparkline/marker e selettore colore, elencati in
+  `workbookPreviews` (più `ribbon-shape-style-*`), mantengono gli
+  inchiostri propri: sono esempi di dati/stili applicabili al documento,
+  non decorazioni dei controlli. Le due anteprime di ordine delle forme
+  mantengono il contrasto fra le forme campione per identificarne la
+  posizione. Nel glifo colore testo è preservato solo il nero del
+  campione, non il pittogramma. Tutti gli altri riempimenti/tratti
+  decorativi sono associati a ruoli di colore del ConfigProvider
+  effettivo (anche error/success/warning); le coordinate SVG sono
+  geometria vettoriale, non dimensioni di layout.
+
+- STD-05, tranche 21 — `lib/designer.ts`: la root imperativa separata non
+  può ereditare un React Context da un'altra root. Il ConfigProvider interno
+  non impone un tema della libreria: riceve il ThemeConfig effettivo del
+  consumer, o una configurazione vuota (default Ant Design). Mantenerlo
+  sempre montato, anche senza override, evita il rimontaggio dei figli di
+  antd al passaggio da tema assente a definito. Il tema storico
+  `setTheme/getTheme` e il CSS legacy delle altre tracce restano separati
+  fino all'integrazione; non sono la fonte dei token della UI migrata.
+
+
+- STD-05, fix gate — `packages/spread-sheets-designer-resources-en/tsconfig.json`
+  e `packages/spread-sheets-designer-resources-it/tsconfig.json`: risposta 14
+  estende la deroga della risposta 4 (`skipLibCheck: true` locale) per il TS2430
+  nelle dichiarazioni di @rc-component/image, raggiunte attraverso il barrel
+  Designer. I resource pack registrano le risorse tramite import runtime
+  (`setResources`, `englishResources`); separare solo i tipi non eliminerebbe
+  tali import né quelli dei test, e cambiare il contratto di registrazione non
+  è necessario. Strict e typecheck dei sorgenti restano invariati, verificati
+  con TS2322 su un file temporaneo per ciascun workspace. Nessuna deroga alla
+  base condivisa o agli altri workspace.
+
+- STD-10 — `lib/dialogs/GoToDialogs.tsx`: `asDate`, `addDateUnit` e
+  `applySeriesFill` sono logica di comando sul workbook, non formattazione
+  React; conservare Date al confine con il foglio e le regole di incremento
+  (incluse normalizzazione dei mesi, anni e giorni feriali) per non cambiare
+  le celle prodotte. `lib/designer-data-dialogs.ts` (solo audit): la conversione
+  dei limiti Data Validation alimenta il validator/OADate; non sostituire la
+  coercizione con il parsing locale dayjs, che cambierebbe i valori serializzati
+  (B6; test task149-validation-name-sort).
+- STD-10 — `lib/dialogs/FormatDialog.tsx`, `lib/dialogs/number-format.ts`:
+  campioni e cataloghi Date/Time, Currency, Accounting e Percentage rappresentano
+  formati Excel (anche seriali, codici personalizzati e durate oltre 24 ore);
+  conservare il formatter del workbook, non Intl o dayjs. Le percentuali in input
+  dei dialoghi Zoom e Page Setup sono punti interi di ingrandimento/stampa, gli
+  altri limiti percentuali sono parametri dei formati/regole Excel, non importi
+  monetari o percentuali finanziarie; preservare la forma dei valori e i controlli
+  Ant Design esistenti, senza introdurre un nuovo peer taco.
+- STD-10 — `lib/designer.ts`: Date.now è usato per nonce tecnici di dialogo/menu,
+  non per date di UI; resta un timestamp numerico.
+
+- STD-07 — `packages/spread-sheets-designer/lib/resources.ts` (3638 righe), `lib/names-generated.ts` (1464), `packages/spread-sheets-designer-resources-it/lib/resources.ts` (3397): cataloghi di risorse e dati generati, non logica; esenzione B7.
+- STD-07 — `packages/spread-sheets-designer/lib/styles.css` (3990): foglio CSS condiviso con designer3; riconciliazione riservata al supervisore dalla risposta 17. Le tre copie CSS pubblicabili sono generate dal build (risposta 13c), non sorgenti da suddividere.
+- STD-07 — `lib/dialogs/NumberTab.tsx` (119 righe, 14 import): singolo editor Number con stato derivato comune a categoria, campione e opzioni, cataloghi/helper estratti. Suddividere ancora le opzioni interdipendenti imporrebbe passaggio di numerose variabili e callback o duplicazione della bozza; mantenuta l'unità dell'editor.
+- STD-07 — `lib/dialogs/BorderTab.tsx` (103 righe, 14 import): il tab coordina selezione delle linee e preset/preview; raggio, icone, rendering SVG e stato già estratti. Il corpo resta sotto la soglia di circa 100 righe di codice, ulteriori frammenti accoppierebbero gli stessi handler e stato.

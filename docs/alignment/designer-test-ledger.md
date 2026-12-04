@@ -447,3 +447,272 @@ CSS residui non dipendenti dal markup migrato restano per STD-05.
   tema, binding del draft e assenza di scrittura sul workbook. Nessuna
   asserzione preesistente modificata, inclusi i pin del modello e delle
   classi wide-group. Geometria effettiva in browser non misurata in jsdom.
+
+### STD-05 — tranche 8 (Data dialogs)
+
+- Nuovo `test/data-layout-theme.test.ts`: cinque prove sui token dei
+  contenitori Sort, Remove Duplicates e Subtotal, sui bordi/altezza della
+  preview Text to Columns, sull'identità degli editor e dei draft durante
+  il cambio di tema e sull'inserimento di una separazione tramite il
+  righello dopo scroll orizzontale. Nessuna asserzione o fixture
+  preesistente modificata; la geometria effettiva in browser non è
+  misurata in jsdom.
+
+### STD-05 — tranche 9 (Select Data Source)
+
+- Nuovo `test/chart-data-layout-theme.test.ts`: due prove DOM del cambio
+  tema su Select Data Source e Hidden and Empty Cell Settings. Verificano
+  dimensione base dei pannelli, colore del bordo/indicatore SVG derivati
+  dal tema, identità di editor e liste, selezione, focus e valori delle
+  opzioni radio/checkbox. Nessuna asserzione o fixture preesistente
+  modificata; geometria effettiva browser non misurata in jsdom.
+
+### STD-05 — tranche 10 (Chart Type / Cell States)
+
+- Nuovo `test/chart-type-cell-state-theme.test.ts`: tre prove DOM del cambio
+  tema in Insert Chart, Change Chart Type/Combo e Manage/Create Cell States.
+  Controllano token di dimensione/layout, tinta dei glifi, altezza delle
+  liste, bordo dei gruppi, identità e focus degli editor, mantenimento di
+  selezione/binding e dei colori del workbook. Nessuna fixture o asserzione
+  preesistente modificata; geometria effettiva browser non misurata in jsdom.
+
+### STD-05 — tranche 11 (Conditional Formatting)
+
+- `test/task152-dialog-states.test.ts`, «the dialog keeps its top-left
+  corner while resizing per rule type (trial x=468 for every width)»:
+  prima regex su left/top fissi (232/288px) della shell legacy.
+  Dopo «the rule dialog has a consistent token-based width across rule
+  types and an accessible title»: un'unica larghezza da controlHeight,
+  altezza a contenuto, verifica DOM del ruolo dialog e nome accessibile
+  «New Formatting Rule», e listbox «Select a Rule Type:». B5.2:
+  sostituzione del pin puramente geometrico della shell già migrata ad
+  Ant Design Modal; nessuna asserzione di tastiera, selezione, binding
+  o azione viene modificata.
+- Nuovo `test/conditional-layout-theme.test.ts`: tre prove DOM verificano
+  cambio tema, token di dimensione, viewport del manager, identità e
+  focus dei campi, selezione, valori, gradiente e preset senza riscrivere
+  i dati del workbook. Geometria effettiva browser non misurata.
+
+### STD-05 — tranche 12 (Insert e Page Setup)
+
+- `test/task152-dialog-states.test.ts`, «CSS pins remaining tab/panel geometry»:
+  prima un'unica asserzione sulla regola CSS di posizionamento assoluto
+  (left 14px, top 85px, width 536px, height 415px).
+  Dopo «Page Setup tabs size to content and expose the named tabs and active panel»:
+  verifica altezza a contenuto, assenza del posizionamento assoluto del contenitore,
+  ruoli tablist/tab/tabpanel, nomi Page e Margins e presenza dei rispettivi campi
+  Portrait e Top: dopo il cambio scheda. B5.2: il test precedente misurava
+  esclusivamente geometria legacy del controllo schede già migrato ad antd;
+  tutte le asserzioni comportamentali preesistenti rimangono intatte.
+- Nuovo `test/insert-layout-theme.test.ts`: tre prove DOM verificano la variazione
+  dei token di bordo e dimensione in Barcode, Move Chart, Slicer e Page Margins,
+  preservando valori, focus, identità dei campi e assenza di aggiornamenti del draft.
+  Geometria effettiva browser non misurata.
+
+### STD-05 — tranche 13 (Go To, Go To Special e Series)
+
+- `test/task148-dialog-frame.test.ts`, «Go To Special level groups keep their named choices and existing layout margins»:
+  prima asseriva esclusivamente per la geometria i margini CSS 4.2px/0
+  dei livelli e 6px/3.9px dei filtri. Dopo «Go To Special level groups
+  keep their named choices in a wrapping named group»: verifica il gruppo
+  Select con legend e la presenza dei sei radiogroup. Restano intatte
+  tutte le asserzioni su Direct only / All levels, valori checked, disabled
+  e Tab stop; B5.2 per i margini legacy dei controlli già migrati.
+- Nuovo `test/goto-series-layout-theme.test.ts`: tre prove di cambio
+  ConfigProvider verificano altezza delle opzioni, bordo e rientri dei
+  gruppi, larghezza flessibile degli editor, selezioni e stati disabled,
+  identità, focus e valori dei campi, assenza di modifiche del draft.
+  Geometria effettiva browser non misurata.
+
+- STD-05, tranche 14 — nuovo `test/style-name-function-layout-theme.test.ts`:
+  quattro prove DOM del cambio ConfigProvider (Table Style, Pivot Style,
+  Name Manager, ricerca e argomenti delle funzioni). Verificano che dimensioni
+  dei gruppi, lista, canvas e editor seguano i token, senza perdere identità,
+  focus, selezione, valori del draft e dati live del workbook; nessun
+  aggiornamento del draft causato dal tema. Nessun test preesistente cambiato.
+  Geometria effettiva browser non misurata.
+
+- STD-05, tranche 15 — `test/task148-dialog-frame.test.ts`,
+  «New Name: 72px label column, bound Refer-to and multiline Comment
+  editors»: prima presenza CSS della colonna fissa 72px; dopo presenza
+  CSS della colonna flessibile con flex-basis pari a tre controlHeight
+  del provider. Nome del test aggiornato per la sola geometria.
+  In «Create Table and New Name range controls keep accessible names and
+  distinct tab stops; remaining CSS pins»: prima padding-top fisso 10px,
+  dopo padding dai token nella superficie condivisa delle famiglie.
+  Motivo B5.2: layout degli editor Ant Design, non contratto geometrico
+  legacy. Tutte le asserzioni su ruoli, focus, tab stop, accessibilità,
+  valori, binding e interazioni restano intatte.
+- STD-05, tranche 15 — nuovo `test/name-validation-specialized-theme.test.ts`:
+  quattro prove DOM di cambio ConfigProvider, per Edit Name, Data
+  Validation, Formula Sparkline e Cell Type Settings: token della
+  superficie, bordo e padding del gruppo, flex-basis dei campi,
+  preservazione dei valori del draft, focus, nome accessibile e stati
+  checkbox. La superficie sparkline non riceve più una width inline
+  misurata per tipo. Geometria effettiva browser non misurata.
+
+- STD-05, tranche 16 — nuovo `test/compact-dialog-layout-theme.test.ts`:
+  tredici prove DOM: crescita della superficie al variare di controlHeight e
+  del gap del provider, altezza a contenuto con limite viewport, identità,
+  focus e valori degli editor di dimensioni, Create Table, Goal Seek,
+  protezione e commenti; preservati i 18 permessi e il relativo binding,
+  i campi password mascherati, i valori Goal Seek Status e gli stati disabled
+  di Step/Pause nel footer. Nessun test preesistente modificato.
+  Geometria effettiva browser non misurata.
+
+- STD-05, tranche 17 — nuovo `test/contextual-dialog-layout-theme.test.ts`:
+  quindici prove DOM sul cambio ConfigProvider, dimensionamento a
+  controlHeight, corpo scrollabile a contenuto, persistenza di identità,
+  focus e draft degli editor; binding dei radio Group/Ungroup, selezione
+  e focus delle liste Move/Copy e Unhide. Nessuna asserzione o fixture
+  preesistente modificata. Geometria effettiva browser non misurata.
+
+- STD-05, tranche 18 — nuovo `test/residual-dialog-layout-theme.test.ts`:
+  sette prove DOM sul dimensionamento a controlHeight, cambio del
+  ConfigProvider, persistenza di identità, focus e draft degli editor
+  di forma, camera, resize, sparkline e alt text, persistenza dei valori
+  RGB e dello slider del selettore colore e dei colori del grafico.
+  Nessuna asserzione o fixture preesistente modificata. Geometria
+  effettiva browser non misurata.
+
+- STD-05, tranche 19 — nuovo `test/designer-shell-theme.test.ts`:
+  «updates typography and both surfaces without recreating the workbook
+  host or stealing focus» verifica i token fontFamily/fontSize, colore
+  testo e fondi al cambio ConfigProvider chiaro/scuro; identità della
+  shell, del contenitore e dell'host del foglio, valore e focus
+  dell'editor, tema imperativo esterno invariati. Nessuna asserzione
+  o fixture preesistente modificata; geometria browser non misurata.
+
+### STD-05, tranche 20 — pittogrammi UI (risposta 13b / B5.2)
+
+Sostituzione dei soli pin cromatici della UI con riferimenti al ruolo
+tematico corrispondente (di seguito `text`, `primary`, ecc. indicano
+`var(--designer-icon-<ruolo>)` sull'attributo SVG). Il numero e la
+struttura degli elementi, i path, le misure, le soglie, i mapping dei
+comandi e le asserzioni sui campioni di dati restano invariati.
+
+| File | Nome del test | Prima → dopo (solo colore) |
+| --- | --- | --- |
+| icons.test.ts | draws open action marks with strokes, so checks, links and plus signs remain visible | stroke hex → stroke con variabile di tema (path, fill none e stroke-width invariati); caret fill #666666 → text (path invariato) |
+| home-icons-supervisor.test.ts | double underline draws two bars and orientation keeps its orange arrow | #fa7541 → fill warning; due barre invariate |
+| home-icons-supervisor.test.ts | draws fx, Sigma and the Themes Aa as filled serif outlines, with the font licence recorded | fill #367fc9 → primary per fx/Sigma; Themes #44546a e serie colori invariati; outline e licenza intatti |
+| icons151.test.ts | redrawn resizeTable fills the 16px box like the reference (16x14 ink) and keeps the corner-handle motif | #ee8815 → warning; span invariato |
+| icons151.test.ts | convertToRange keeps the official 14x12 motif (framed table + orange arrow) | #ee8815 → warning; span invariato |
+| icons151.test.ts | group/un-group redrawn to the reference motif fills the 16px box | fill #367fc9 → primary, stroke #666666 → text, #d9534a → error; span invariato |
+| icons151.test.ts | clearSparkline has its own eraser glyph (no longer the Home Clear reuse) | fill #e0704a → warning; mapping e span invariati |
+| icons151.test.ts | line/column/win-loss type glyphs carry the axis pair and the enlarged motif | stroke #7f7f7f → secondary; span invariato |
+| task153-menu-icons.test.ts | all seven menu tiles exist and paint the yellow board and the grey clip | fill #ffca00 → warning (stesso conteggio minimo); fill #595959 → text |
+| task153-menu-icons.test.ts | letter/digit badges are font outlines (Carlito / Liberation Serif), never hand strokes | stroke #666666 → text; font outline invariato |
+| task153-menu-icons.test.ts | New Threaded Comment and Insert Comment are outline glyphs with a small coloured plus | stroke #666666 → text, #3fa65f → success, #367fc9 → primary |
+| task153-menu-icons.test.ts | Format Cells menu row paints the bordered square with four blue marks | stroke #595959 → text, fill #367fc9 → primary (esattamente quattro come prima) |
+| task153-menu-icons.test.ts | Link menu row uses the grey interlocking-link variant | stroke #595959 → text |
+| task153-menu-icons.test.ts | Rich text row gained an icon where the trial has one (outline box + Carlito A) | stroke #595959 → text; font outline invariato |
+| task153-menu-icons.test.ts | General / Currency / Accounting render their measured motifs | #367fc9 → primary, #595959 → text, #ef9c12 → warning; font outline invariato |
+| task153-menu-icons.test.ts | Column Width row mirrors Row Height (orange horizontal double arrow) | #fa7541 → warning, fill #ffffff → surface |
+| task153-menu-icons.test.ts | every row the trial paints has an icon, drawn as vector geometry with the measured grey frame | stroke #595959 → text, #fa7541 → warning; copertura, geometria e assenza text invariate |
+| task153-menu-icons.test.ts | the letter sets ("ab", "abc" + white "a" chip, "A" hyperlink) are Carlito font outlines | fill #ffffff → surface (conteggio 1 invariato); font outline invariato |
+
+Nuovo `test/icon-theme.test.ts`:
+- «updates decorative paints from the active provider without changing
+  geometry or identity» verifica in DOM le variabili realmente collegate
+  ai token effettivi, i tratti/riempimenti che le consumano, il cambio
+  chiaro/scuro, identità del nodo SVG e della forma, viewBox e aria-hidden.
+- «preserves chart and workbook colour sample paints while adapting the
+  surrounding glyph» verifica palette e geometria campione immutate nei
+  due temi, preservando il campione nero anche quando il testo cambia.
+Nessuna asserzione preesistente sulle gallery CF, color scale, marker,
+serie di grafici e ordine forme modificata; nessun gate visuale eseguito.
+
+## STD-05 — tranche 21 (ponte tema della root imperativa)
+
+Nuovo `test/designer-config-provider-theme.test.ts`, tre prove sul Designer
+reale con canvas stub già disponibile:
+- «applies consumer light, dark and default themes without recreating the
+  workbook or shell»: token di font/sfondo/testo, reset, identità shell e
+  workbook, host del foglio, valore di cella e getTheme legacy invariati.
+- «preserves the draft, focus and Save File result during theme updates»:
+  apertura del dialogo, digitazione, aggiornamento dark e reset, identità
+  e focus del campo, conferma Enter con nome e tipo CSV originali.
+- «ignores theme updates after destroy»: nessun errore né nuova shell
+  dopo la distruzione dell'istanza.
+
+Nessuna asserzione o fixture preesistente modificata (B5.1–B5.5).
+
+## STD-06 — tranche 2 (lifecycle shell e Function Arguments)
+
+Nuovo `test/designer-shell-lifecycle.test.ts`, due regressioni sul Designer reale:
+- «keeps one global shortcut listener across renders and releases it on destroy»:
+  F9/Shift+F9 producono una sola chiamata a calculate per evento anche dopo
+  l'aggiornamento del tema; dopo destroy nessuna chiamata, host foglio rimosso.
+- «handles F10 in both capture phases before the target and releases both listeners»:
+  keydown/keypress sono intercettati prima del target e portano il focus alla
+  shell; dopo destroy gli eventi raggiungono il target senza essere consumati.
+
+Nessuna asserzione o fixture preesistente modificata. Restano invariati anche
+i test del picker degli argomenti, della tastiera e del tema della shell.
+
+## STD-06 — tranche 3 (lifecycle DialogHost)
+
+Nuovo `test/dialog-host-lifecycle.test.ts`, tre regressioni in StrictMode:
+- «adopts externally replaced drafts without clobbering the controller data or moving focus on re-render»:
+  l'oggetto sostituito dal controller rimane quello corrente, l'editor mantiene nodo
+  e focus, la modifica è pubblicata sincronicamente con il percorso toccato.
+- «uses the same active tab for a refreshed modeless draft, its body, and footer»:
+  sostituendo la bozza della finestra modeless la tab attiva, il contenuto e il
+  pulsante primario restano coerenti; il click cambia il binding e il footer.
+- «keeps a single keyboard listener across StrictMode commits and removes it on detach»:
+  un solo callback Escape dopo più commit e nessuna chiamata dopo lo smontaggio.
+
+Nessuna asserzione o fixture preesistente modificata. Restano invariati i test
+di keyboard, focus, commit degli spinner, frame e template.
+
+## STD-08 — tranche 1 (provider e hook pubblici)
+
+Nuovo `test/designer-provider.test.ts`, due regressioni:
+- «throws when either hook is used outside a provider»: entrambi gli hook
+  pubblici segnalano la mancanza del context.
+- «scopes controls, subscribes only on request and releases the subscription in StrictMode»:
+  due Designer reali e provider annidati; identità del context e dei controlli,
+  scrittura sul solo workbook più vicino, nessun render dei controlli quando
+  cambia la revisione, aggiornamento opt-in e cleanup della sottoscrizione,
+  workbook ancora operativo allo smontaggio del provider. Il numero di
+  sottoscrizioni della shell è misurato separatamente da quello della probe
+  React, senza alterare la logica o le asserzioni dei test esistenti.
+
+Nessuna asserzione o fixture preesistente modificata.
+
+## STD-08 — tranche 2 (FC e context locale dei template)
+
+Nuovo `test/template-render-context.test.ts`, una regressione in StrictMode:
+- «isolates nested template editors and tabs across simultaneous dialog hosts»:
+  due DialogHost aperti sullo stesso Designer, template con Container, TabControl
+  e GroupBox annidati; leggere e modificare il primo editor aggiorna solo la
+  relativa bozza e il percorso toccato; cambiare tab nel secondo pubblica solo
+  la selezione relativa, lascia il primo editor montato e il suo valore invariato.
+
+Nessuna asserzione o fixture preesistente modificata.
+
+## STD-08 — tranche 3 (context delle composizioni specializzate)
+
+Nuovo `test/specialized-dialog-context.test.ts`, due regressioni in StrictMode:
+- «scopes Settings rows and actions to their dialog and reads replacement drafts»:
+  due SettingsBody indipendenti; lettura e modifica della riga numerica,
+  preservazione degli altri valori della bozza, sostituzione della bozza senza
+  rimontaggio dell'input, azione Manage Icons sul solo Designer interessato.
+- «scopes Format Cells tab edits and replacement data to their own dialog»:
+  due FormatDialogContent sullo stesso Designer; modifica dei decimali nella
+  seconda istanza tramite callback controllata, sostituzione esterna della
+  prima bozza, input preservato e valori/azioni isolati.
+
+Nessuna asserzione o fixture preesistente modificata.
+
+### STD-10 — tranche 1
+
+Nuovo file `packages/spread-sheets-designer/test/culture-display.test.ts`:
+- «uses the active workbook culture without changing print tokens»: verifica
+  CultureManager reale en-US, it-it, ja-JP e preset localizzato con token `&D` invariato.
+- «keeps the local calendar day at midnight and preserves literal culture separators»:
+  bisestile a mezzanotte locale, cultura con separatori non latini e fallback en-US.
+- «formats zoom percentages for the active locale and falls back for unknown locale names»:
+  percentuali en-US/fr-FR, nome cultura non BCP 47 e default.
+Nessuna asserzione o fixture preesistente modificata.

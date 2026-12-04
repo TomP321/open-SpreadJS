@@ -42,7 +42,7 @@ export const FunctionOptionList: FC<FunctionOptionListProps> = ({
 }) => {
   const { token } = theme.useToken();
   return (
-    <Flex vertical style={{ flex: 1, minWidth: 0 }}>
+    <Flex vertical style={{ flex: `1 1 ${token.controlHeight * 8}px`, minWidth: 0 }}>
       <Typography.Text>{label}</Typography.Text>
       <Flex vertical role="listbox" aria-label={label} onKeyDown={handleNavigation}>
         <Listy items={names.map((name) => ({ name }))} rowKey="name"

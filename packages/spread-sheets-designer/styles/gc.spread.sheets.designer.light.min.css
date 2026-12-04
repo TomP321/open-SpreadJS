@@ -21,7 +21,6 @@
   --sjs-border-radius-xl: 8px;
   --sjs-shadow-4: rgba(0, 0, 0, .12) 0px 0px 2px, rgba(0, 0, 0, .14) 0px 2px 4px;
   --sjs-shadow-8: rgba(0, 0, 0, .12) 0px 0px 2px, rgba(0, 0, 0, .14) 0px 4px 8px;
-  --designer-font: "Segoe UI", Helvetica, Verdana, sans-serif;
 }
 
 .gc-designer-container {
@@ -32,24 +31,23 @@
   overflow: hidden;
   color: var(--sjs-color-foreground);
   background: var(--sjs-color-background);
-  font-family: var(--designer-font);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: inherit;
   box-sizing: border-box;
 }
 .gc-designer-container *, .gc-designer-container *::before, .gc-designer-container *::after { box-sizing: border-box; }
-.gc-designer-container button, .gc-designer-container input, .gc-designer-container select { font-family: var(--designer-font); }
+:where(.gc-designer-container) :where(button, input, select) { font-family: inherit; font-size: inherit; }
 
 .gc-designer-host {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--sjs-color-background-2); /* TASK 86: tokenised — light value unchanged (#f5f5f5), dark now follows the theme */
   position: relative;
 }
 
 /* Ribbon ----------------------------------------------------------------- */
-.gc-designer-ribbon { flex: 0 0 auto; padding: 3px 8px; display: flex; flex-direction: column; }
+.gc-designer-ribbon { flex: 0 0 auto; display: flex; flex-direction: column; }
 .gc-designer-ribbon-tabs { display: flex; flex-direction: column; position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; width: 100%; max-width: 100%; }
 .gc-designer-ribbon-scrollbar-container { display: flex; position: relative; width: 100%; height: 100%; }
 
@@ -71,7 +69,7 @@
 .gc-designer-ribbon-group-content { display: flex; flex-direction: row; align-items: center; height: 85px; margin: 0 0 2px; flex: 1 1 auto; }
 .gc-designer-ribbon-group-content > .gc-designer-component-container { height: 90%; align-items: flex-start; flex: 0 0 auto; }
 .gc-designer-ribbon-group-title {
-  max-width: 100%; padding: 0 5px; white-space: nowrap;
+  max-width: 100%; white-space: nowrap;
 }
 .gc-designer-ribbon-group-indicator { position: absolute; right: 3px; bottom: 2px; }
 
@@ -98,12 +96,11 @@
 /* Buttons and checks ----------------------------------------------------- */
 .gc-designer-ribbon-button {
   width: 24px; height: 24px; min-width: 24px; padding: 0; display: flex; align-items: center; justify-content: center;
-  flex-direction: column; border-radius: 4px; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
+  flex-direction: column; cursor: default; flex: 0 1 auto; position: relative; user-select: none;
 }
-.gc-designer-ribbon-button:hover { background: var(--sjs-color-background-hover); }
 .gc-designer-ribbon-button-disable { opacity: .5; }
 .gc-designer-ribbon-button-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
-.gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; color: var(--sjs-color-brand-background); flex: 0 0 16px; }
+.gc-designer-ribbon-icon { width: 16px; height: 16px; display: block; flex: 0 0 16px; }
 .gc-designer-ribbon-icon svg { display: block; width: 100%; height: 100%; }
 .gc-designer-ribbon-icon-large, .gc-designer-ribbon-list-large .gc-designer-ribbon-list-icon .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
 
@@ -117,7 +114,7 @@
 /* Lists / split buttons -------------------------------------------------- */
 .gc-designer-ribbon-list {
   display: flex; flex-direction: row; align-items: center; margin: 1px; border: 1px solid transparent;
-  border-radius: 4px; flex: 0 1 auto; position: relative; user-select: none; cursor: default; box-sizing: content-box;
+  flex: 0 1 auto; position: relative; user-select: none; cursor: default; box-sizing: content-box;
 }
 .gc-designer-ribbon-list-horizontal { height: 22px; }
 .gc-designer-ribbon-list-overflow { flex: 0 0 auto; }
@@ -128,14 +125,12 @@
 }
 .gc-designer-ribbon-list-horizontal > .ribbon-split-btn { flex: 0 1 auto; min-width: 0; }
 .gc-designer-ribbon-list-horizontal > .dropdown-btn { flex: 0 0 auto; }
-.gc-designer-ribbon-list-horizontal .gc-designer-ribbon-text { font-size: 12px; line-height: normal; white-space: nowrap; padding: 2px 4px; }
 .gc-designer-ribbon-list-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn { width: 100%; height: 30px; display: flex; align-items: center; justify-content: center; flex: 0 0 30px; }
 .gc-designer-ribbon-list-large > .ribbon-split-btn .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
 .gc-designer-ribbon-list-large > .dropdown-btn {
   width: 100%; flex: 0 0 auto;
 }
-.gc-designer-ribbon-list-large .gc-designer-ribbon-text { font-size: 12px; line-height: normal; width: auto; max-width: 100%; text-align: center; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 2px 4px; box-sizing: border-box; }
 .gc-designer-ribbon-paste-dropdown > .dropdown-btn { height: 42px; }
 .gc-designer-ribbon-paste-dropdown > .ribbon-split-btn { height: 30px; }
 
@@ -147,22 +142,7 @@
   min-width: 120px; max-height: 500px; overflow-y: auto; overflow-x: visible;
 }
 .gc-designer-ribbon-menu-list { display: flex; flex-direction: column; }
-.gc-designer-ribbon-list-item-container {
-  display: flex; flex-direction: row; align-items: center; min-height: 30px; padding: 2px; position: relative;
-  border-radius: 2px; cursor: default; user-select: none;
-}
-.gc-designer-ribbon-list-item-container:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-ribbon-list-item-selected { background: var(--sjs-color-background-selected) !important; }
-.gc-designer-ribbon-list-item-disabled { opacity: .5; }
-.gc-designer-ribbon-list-item-left { width: 16px; height: 16px; margin: 0 5px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
-.gc-designer-menu-spacer { width: 16px; height: 16px; display: block; }
-.gc-designer-ribbon-list-item-center { flex: 1 1 auto; min-width: 0; padding: 3px 3.5px; }
-.gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { font-size: 12px; line-height: 18px; padding: 2px 4px; white-space: nowrap; }
-.gc-designer-ribbon-list-item-arrow { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #444; margin-right: 6px; }
-.gc-designer-ribbon-separator-horizontal { height: 3px; width: 100%; margin: 1px 0; border-top: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
-.gc-designer-ribbon-menu-group-title { font-weight: 600; padding: 4px 7px 2px; color: #555; font-size: 11px; }
 .gc-designer-submenu { position: absolute; left: calc(100% + 1px); top: -4px; z-index: 10001; }
-.gc-designer-color-menu-title { font-size: 12px; font-weight: 600; padding: 4px 2px; }
 
 /* Galleries -------------------------------------------------------------- */
 .gc-designer-table-preview { width: 61px; height: 46px; display: flex; flex-direction: column; border: 1px solid #bfbfbf; }
@@ -331,23 +311,21 @@
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-header, .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: 100% 100%; background-repeat: repeat; background-position: 0 0; }
 .gc-designer-table-preview.sd-col-bands .gc-designer-table-preview-row { background-image: repeating-linear-gradient(90deg, rgba(110, 110, 110, 0.65) 0 5px, transparent 5px 9px), repeating-linear-gradient(90deg, transparent 0 19px, rgba(120, 120, 120, 0.55) 19px 20px); background-size: calc(100% - 6px) 1.5px, 100% 100%; background-repeat: no-repeat, repeat; background-position: 3px 55%, 0 0; }
 /* Formula bar ------------------------------------------------------------ */
-.gc-designer-formula-panel { flex: 0 0 37px; }
-.gc-designer-formula-panel .gc-designer-panel { height: 37px; }
-.gc-designer-formula-bar { display: flex; flex-direction: row; align-items: flex-start; height: 22px; margin-top: 3px; padding: 0 8px; }
+.gc-designer-formula-bar { display: flex; flex-direction: row; align-items: flex-start; min-width: 0; }
 .gc-designer-formula-bar-nameBox { width: 140px; flex: 0 0 140px; }
 .gc-name-box-options { max-height: 260px; overflow-y: auto; }
-.gc-designer-formula-bar-splitter { width: 32px; height: 24px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 1px; cursor: w-resize; }
-.gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: #666; display: block; }
+.gc-designer-formula-bar-splitter { width: 32px; flex: 0 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: w-resize; }
+.gc-designer-formula-bar-splitter i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; display: block; }
 .gc-designer-formula-bar-button-group { flex: 0 0 auto; }
-.gc-designer-formula-bar-text-box { flex: 1 1 auto; height: 24px; margin-left: 4px; margin-right: 0; margin-top: 1px; border: 1px solid var(--sjs-color-stroke); background: var(--sjs-color-background); padding: 2px 0 0 3px; box-sizing: border-box; }
+.gc-designer-formula-bar-text-box { flex: 1 1 auto; min-width: 0; height: 100%; box-sizing: border-box; }
 .gc-designer-formula-input {
-  width: 100%; height: 20px; border: 0; background: var(--sjs-color-background); font-size: 12px; padding: 0; outline: none; color: var(--sjs-color-foreground);
+  border: 0; background: transparent; outline: none; color: inherit; caret-color: inherit;
 }
 .gc-designer-resize-container-vertical-handle { height: 10px; position: relative; cursor: ns-resize; }
-.gc-designer-resize-container-vertical-handle::after { content: ""; position: absolute; left: 50%; top: 4px; width: 30px; height: 2px; background: #dfe3e6; transform: translateX(-50%); }
+.gc-designer-resize-container-vertical-handle::after { content: ""; position: absolute; left: 50%; top: 4px; width: 30px; height: 2px; background: currentColor; transform: translateX(-50%); }
 
 /* Sheet + status --------------------------------------------------------- */
-.gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: #fff; }
+.gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 .gc-designer-sheet-host { width: 100%; height: 100%; overflow: hidden; }
 .gc-designer-sheet-host .opensheets-host { width: 100%; height: 100%; }
 .gc-designer-status-panel { flex: 0 0 auto; }
@@ -448,22 +426,15 @@
 .gc-format-protection-note { color: #555; max-width: 520px; padding-top: 8px; }
 
 /* Toolbar mode ----------------------------------------------------------- */
-.gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid #e1e1e1; flex: 0 0 auto; }
+.gc-designer-ribbon-toolbar-group { display: flex; flex-direction: row; align-items: center; height: 38px; padding: 0 4px; border-right: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
 .gc-designer-ribbon-toolbar-group:last-of-type { border-right: 0; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-button { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-list { margin: 0 1px; }
 .gc-designer-ribbon-toolbar-group .gc-designer-ribbon-check-box { margin: 0 1px; }
-.gc-designer-ribbon-toolbar-group .gc-designer-ribbon-text { font-size: 12px; }
 .gc-designer-ribbon-toolbar-overflow { margin-left: auto; }
 
 /* Dark theme ------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] { --sjs-color-foreground: #f3f3f3; --sjs-color-background: #1f1f1f; --sjs-color-background-hover: #333; --sjs-color-background-selected: #444; --sjs-color-background-2: #2b2b2b; --sjs-color-stroke: #555; }
-
-/* Combo dropdown menus */
-.gc-designer-combo-icon-item { height: 30px !important; min-height: 30px !important; padding: 0 !important; margin-bottom: 2px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-left { margin: 0 4px 0 5px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding: 3px 5px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-text { padding: 2px 4px; line-height: 18px; }
 
 .gc-designer-ribbon-toolbar .gc-designer-ribbon-tabs-content { height: 52px; flex-basis: 52px; align-items: center; }
 .gc-designer-ribbon-toolbar .gc-designer-ribbon-group-container,
@@ -474,37 +445,27 @@
 .gc-format-category-label { padding-top: 7px; padding-bottom: 1px; }
 
 
-/* M6b: formula bar height (official splitter leaves 37px, sheet starts at 179) */
-.gc-designer-formula-panel { flex: 0 0 37px; height: 37px; min-height: 0; overflow: hidden; }
-.gc-designer-formula-panel > .gc-designer-panel { height: 37px; overflow: hidden; }
+/* Formula bar: keep the elastic editor and resize handle contained. */
+.gc-designer-formula-panel { flex: 0 0 auto; min-height: 0; overflow: hidden; }
+.gc-designer-formula-panel > .gc-designer-panel { overflow: hidden; }
 
 /* M6b: adaptive group buttons */
 .gcd-ribbon-group { width: 55px; height: 100px; padding: 4px 0 0; flex: 0 0 55px; position: relative; }
 .gcd-ribbon-group::after { content: ''; position: absolute; right: 0; top: 0; width: 1px; height: 100px; background: var(--sjs-color-stroke); }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { height: 72px; width: 52px; min-width: 52px; max-width: 52px; margin: 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gcd-ribbon-group .gc-designer-ribbon-text { font-size: 12px; padding: 2px 1px; max-width: 50px; }
 
 /* M6b: big plain buttons, labels and spinners */
-/* The trial paints ribbon captions in its own UI stack (Segoe UI -> Helvetica ->
- * Verdana); matching it keeps centered caption ink at the same x on both sides. */
-.gc-designer-ribbon .gc-designer-ribbon-text { font-family: "Segoe UI", Helvetica, Verdana, sans-serif; }
 
 
 /* Group dropdown */
-.gc-designer-group-dropdown { min-width: 220px; max-width: 780px; padding: 6px; }
-.gc-designer-group-dropdown-content { align-items: flex-start; gap: 4px; }
+.gc-designer-group-dropdown { min-width: 220px; max-width: 780px; }
+.gc-designer-group-dropdown-content { align-items: flex-start; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { height: 74px; }
 .gc-designer-group-dropdown .gc-designer-ribbon-group-content { height: auto; }
 .gc-designer-group-dropdown .gc-designer-ribbon-button-vertical { height: 80px; }
 
 /* Context menu */
-.gc-designer-context-menu { position: absolute; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); box-shadow: var(--sjs-shadow-8); border-radius: 4px; padding: 4px; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { padding: 0; }
-.gc-designer-context-menu { max-height: none; overflow: visible; }
-.gc-designer-context-item { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 2px; cursor: default; user-select: none; }
-.gc-designer-context-item:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled):hover { background: #d3f0e0; }
 /* Ant Design owns the context menu controls; only the pointer anchor is ours. */
 .os-context-surface { position: absolute; z-index: 12000; width: max-content; max-width: 100vw; }
 .os-context-menu-list, .os-context-flyout { max-height: 70vh; overflow-y: auto; }
@@ -512,49 +473,7 @@
 /* M6b dialogs */
 .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
 .gc-dialog-textarea.gc-template-input { resize: vertical; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 160px; }
-/* Task 61: the trial sizes of the context-menu dialogs. */
-.gc-designer-dialog[data-template="cellTagDialogTemplate"] { width: 334px; height: 191px; min-height: 191px; margin-top: 265px; }
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] { width: 313px; height: 129px; min-height: 129px; margin-top: 296px; }
-.gc-designer-dialog[data-template="richTextDialogTemplate"] { width: 668px; height: 432px; min-height: 432px; margin-top: 144px; }
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] { width: 414px; height: 168px; min-height: 168px; margin-top: 276px; }
-.gc-designer-dialog[data-template="headerCellsDialogTemplate"] { width: 738px; height: 717px; min-height: 717px; margin-top: 0; }
-.gc-designer-dialog[data-template="outlineColumnDialogTemplate"] { width: 377px; height: 189px; min-height: 189px; margin-top: 266px; }
-.gc-designer-dialog[data-template="cellTemplateDialogTemplate"] { width: 320px; height: 200px; min-height: 200px; margin-top: 260px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { width: 231px; height: 122px; min-height: 122px; margin-top: 299px; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 244px; height: 122px; min-height: 122px; margin-top: 299px; }
-/* Compact dialogs: the trial keeps the title and the button row tight. */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="defaultValueDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="transformCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-header-row { align-items: center; gap: 8px; }
-.gc-header-label { width: 120px; }
-.gc-rich-text-content { min-height: 280px; }
 .gc-paste-link-button { margin-right: auto; }
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 560px; height: 440px; min-height: 440px; margin-top: 130px; }
-/* The trial's New Name window is small and compact. */
-.gc-designer-dialog[data-template="newNameTemplate"] { width: 388px; height: 291px; min-height: 291px; margin-top: 214px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 240px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 520px; height: 540px; min-height: 540px; margin-top: 90px; }
-.gc-designer-dialog[data-template="customSortDialogTemplate"] { width: 520px; height: 360px; min-height: 360px; margin-top: 150px; }
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] { width: 440px; height: 300px; min-height: 300px; margin-top: 170px; }
-.gc-designer-dialog[data-template="textToColumnDialogWizardStep2DelimitedTemplate"] { width: 440px; height: 300px; min-height: 300px; margin-top: 170px; }
-.gc-designer-dialog[data-template="subtotalDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 420px; height: 300px; min-height: 300px; margin-top: 170px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 460px; height: 560px; min-height: 560px; margin-top: 80px; }
-.gc-designer-dialog[data-template="protectWorkbookDialog"] { width: 420px; height: 280px; min-height: 280px; margin-top: 180px; }
-.gc-designer-dialog[data-template="formatCommentDialogTemplate"] { width: 440px; height: 340px; min-height: 340px; margin-top: 160px; }
-.gc-designer-dialog[data-template="pageSetupDialog"] { width: 480px; height: 480px; min-height: 480px; margin-top: 110px; }
-.gc-function-list { height: 180px; }
-.gc-insert-table-range, .gc-name-editor, .gc-name-comment { width: 280px; }
-.gc-comment-text { min-height: 150px; }
 
 /* M6b layout calibration */
 .gc-designer-ribbon-group-content > .gc-designer-component-container > .gc-designer-component-container-vertical { align-items: flex-start; }
@@ -626,33 +545,27 @@
 /* M6b collapsed group sizing (official keeps the label width, capped at 72px) */
 .gcd-ribbon-group { width: auto; flex: 0 0 auto; }
 .gcd-ribbon-group .gc-designer-ribbon-list-large { width: auto; min-width: 52px; max-width: 72px; height: auto; min-height: 74px; }
-.gcd-ribbon-group .gc-designer-ribbon-text { max-width: 66px; white-space: normal; line-height: 14px; }
 
 /* M6b collapsed label padding */
-.gcd-ribbon-group .gc-designer-ribbon-text { padding-left: 4px; padding-right: 4px; }
 
 /* M6b collapsed metrics */
-.gcd-ribbon-group .gc-designer-ribbon-text { padding-left: 3px; padding-right: 3px; }
 
 /* M6b collapsed popup geometry */
-.gc-designer-group-dropdown { min-width: 0; max-width: none; padding: 6px 8px 0; }
-.gc-designer-group-dropdown-content { gap: 2px; align-items: flex-start; }
+.gc-designer-group-dropdown { min-width: 0; max-width: none; }
+.gc-designer-group-dropdown-content { align-items: flex-start; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { box-sizing: border-box; height: 74px; width: auto; min-width: 50px; max-width: 72px; margin: 0; }
-.gc-designer-group-dropdown .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; text-align: center; white-space: normal; max-width: 66px; padding: 2px 4px; }
 /* TASK 60 item 4: the trial's group caption sits CENTRED under the flyout and is one point
    smaller than the ribbon labels (measured: "Styles" box 37x11, "Editing" 41x11, "Cells" 32x11
    at x=951/980/908 - each centred in its 378/219/176px flyout, 2px below the content row). */
-.gc-designer-group-dropdown-title { text-align: center; padding: 0 2px; }
+.gc-designer-group-dropdown-title { text-align: center; }
 
 /* M6b popup exact widths (superseded by the TASK 60 item 4 rules below) */
-.gc-designer-group-dropdown { padding: 2px 8px 0; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large { width: 72px; min-width: 72px; max-width: 72px; }
 .gc-designer-group-dropdown [data-command="ribbon.cellStyles"] { width: 66.69px; min-width: 66.69px; max-width: 66.69px; }
 .gc-designer-group-dropdown [data-command="ribbon.cellEditors"] { width: 71.36px; min-width: 71.36px; max-width: 71.36px; }
 .gc-designer-group-dropdown [data-command="ribbon.namedCellTemplates"] { width: 72px; min-width: 72px; max-width: 72px; }
 
 /* M6b popup padding/position */
-.gc-designer-group-dropdown { padding: 2px 4px 0; }
 .gc-designer-ribbon-dropdown.gc-designer-group-menu { padding: 3px 3px 0; }
 
 /* TASK 60 item 4 — the trial's collapsed-group flyouts HUG their content.
@@ -669,7 +582,6 @@
 .gc-designer-group-dropdown .gc-designer-ribbon-list-large > .dropdown-btn { width: 100%; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-horizontal { width: 75px; min-width: 75px; max-width: 75px; height: 24px; box-sizing: border-box; }
 .gc-designer-group-dropdown .gc-designer-ribbon-list-horizontal > .ribbon-split-btn { width: 59px; flex: 0 0 59px; }
-.gc-designer-group-dropdown { padding: 1px 4px 0; }
 .gc-designer-group-dropdown-content { padding: 1px 0; }
 .gc-designer-group-dropdown .gc-designer-component-container-vertical { width: 75px; padding: 0; height: auto; justify-content: flex-start; gap: 2px; }
 
@@ -785,34 +697,6 @@
 
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-footer { padding-right: 13px; padding-top: 9px; }
 
-/* Number-format combo menu metrics */
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding: 5px 5px 3px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { height: 2px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 4px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 3.5px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 3.25px; }
-
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { height: 3px; margin-top: -1px; margin-bottom: 0; }
-
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { margin-top: 0; margin-bottom: 1px; }
-
-/* Conditional-format menu item metrics */
-.gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { min-height: 30px; height: 30px; padding: 0 2px; }
-
-.gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { margin-bottom: 2px; }
-
-/* Conditional-format menu text metrics */
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0; }
-
-
-
-
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { padding: 0 4px; }
-
 /* Page layout text internals */
 
 /* The Page Layout panel uses a composited scroller in the trial. */
@@ -843,7 +727,6 @@
  * transform differ from the trial (matrix vs none). Removed. */
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-button-primary { border-color: #d1d1d1; }
 
-.gcd-ribbon-group .gc-designer-ribbon-text { display: block; overflow: visible; padding: 2px 4px; line-height: normal; max-width: none; flex-shrink: 0; box-sizing: content-box; }
 .gcd-ribbon-group .dropdown-btn { flex: 0 0 auto; }
 [data-command="ribbon.group"] .ribbon-split-btn, [data-command="ribbon.ungroup"] .ribbon-split-btn { gap: 3px; padding-right: 0; }
 [data-command="ribbon.group"] .gc-designer-ribbon-text, [data-command="ribbon.ungroup"] .gc-designer-ribbon-text { padding: 2px 4px; line-height: normal; }
@@ -876,85 +759,29 @@
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group { transform: translateZ(0); }
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-header { background: #fff; border-radius: 8px 8px 0 0; }
 /* Data Validation: four observed tabs and persistent validation/message state. */
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] { width: 598px; height: 526.7px; min-height: 526.7px; /* TASK 148: trial frame measures 598 x 526.7. */ margin-top: 96px; border-radius: 8px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-header { height: 40px; flex-basis: 40px; background: #fff; border-radius: 8px 8px 0 0; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-content { padding: 7px 23px 0; }
-.gc-validation-tabs .gc-dialog-tab-bar { margin: 0 0 10px; height: 27px; }
-.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { margin: 8px 0 4px; }
-.gc-validation-tabs .gc-dialog-textarea { width: 100%; resize: none; }
-.gc-validation-tabs .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 100px; }
-.gc-validation-tabs .gc-dialog-input:where(:not(.gc-template-input)), .gc-validation-tabs .gc-dialog-select { height: 24px; }
-.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-input, .gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-select { width: 250px; }
-.gc-validation-criteria fieldset { height: 16px; border: 0; border-top: 1px solid #d1d1d1; padding: 0; margin: 0 0 12px; }
-.gc-validation-criteria legend { padding-right: 4px; }
-.gc-dv-field { display: flex; flex-direction: column; width: 250px; gap: 3px; margin-bottom: 3px; }
-.gc-dv-range-field { width: 400px; max-width: 100%; }
-.gc-dv-range-field input { min-width: 0; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-footer { height: 46px; flex-basis: 46px; padding: 8px 13px; gap: 10px; align-items: center; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button { width: 80px; height: 29px; border-radius: 4px; }
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] .gc-dialog-button:first-child { width: 90px; }
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-footer { flex-basis: 50px; height: 50px; padding: 12px 14px; }
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-button { height: 29px; border-radius: 4px; }
 
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] { width: 328px; height: 254px; min-height: 254px; margin-top: 0; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-content { padding: 0 14px; }
 
-.gc-designer-dialog-overlay[data-template="moveOrCopySheetDialog"] { align-items: center; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { height: 34px; min-height: 34px; flex: 0 0 34px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-content { padding: 10px 14px 0; flex: 1 1 auto; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-text { height: 14px; min-height: 14px; line-height: 14px; margin: 0; padding: 0; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox { height: 20px; min-height: 20px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-footer { height: 46px; min-height: 46px; flex: 0 0 46px; padding: 8px 14px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-button { height: 30px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { padding-top: 2px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-title { font-weight: 500; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-footer { gap: 10px; padding-right: 18px; }
-.gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox input { width: 16px; height: 16px; }
-.gc-tab-color-spectrum { width: 200px; height: 160px; cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
+.gc-tab-color-spectrum { cursor: crosshair; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .gc-tab-color-editor .gc-tab-color-lightness { height: auto; align-self: stretch; }
 
-.gc-tab-no-color, .gc-tab-more-colors { position: relative; margin: 1px; height: 24px; border-bottom: 1px solid transparent; font-size: 12px; color: #242424; cursor: default; user-select: none; }
-.gc-tab-no-color { border-bottom-color: #d1d1d1; }
-.gc-tab-no-color-icon { position: absolute; left: 8px; top: 6px; width: 12px; height: 12px; box-sizing: content-box; border: 1px solid #c3c3c3; background: #fff; }
-.gc-tab-more-colors-icon { position: absolute; left: 8px; top: 5px; width: 14px; height: 14px; }
-.gc-tab-no-color > span:last-child { position: absolute; left: 27px; top: 5px; height: 16px; line-height: 14px; padding-left: 5px; border-left: 1px solid #d3d3d3; }
-.gc-tab-more-colors > span:last-child { position: absolute; left: 26px; top: 5px; height: 16px; line-height: 14px; padding-left: 5px; border-left: 1px solid #d3d3d3; }
 
 /* Threaded comments dock panel ------------------------------------------- */
 .gc-designer-dock-row { display: flex; flex-direction: row; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .gc-designer-dock-row .gc-designer-sheet-area { min-width: 0; }
 .gc-designer-panel.gc-designer-threaded-comment-panel {
   width: 315px; flex: 0 0 315px; display: flex; flex-direction: column; min-height: 0;
-  background: #fff; border-left: 1px solid #d4d4d4; font-size: 12px; color: #333;
 }
-.gc-designer-threaded-comment-header {
-  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; flex: 0 0 auto;
-  border-bottom: 1px solid #e3e3e3; background: #fafafa;
-}
-.gc-designer-dock-panel-title { flex: 1 1 auto; font-size: 13px; font-weight: 600; }
-.gc-designer-threaded-comment-header button { border: none; background: transparent; cursor: pointer; font: inherit; color: #444; }
-.gc-designer-threaded-comment-new { padding: 3px 10px; border-radius: 2px; border: 1px solid #c9c9c9 !important; background: #fff !important; }
-.gc-designer-threaded-comment-new:hover { background: #f0f0f0 !important; }
-.gc-designer-dock-panel-close { width: 22px; height: 22px; font-size: 15px !important; line-height: 1; }
-.gc-designer-threaded-comment-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #ececec; flex: 0 0 auto; position: relative; }
-.gc-designer-threaded-comment-toolbar button { border: none; background: transparent; cursor: pointer; font: inherit; color: #2680c2; padding: 2px 4px; }
-.gc-designer-threaded-comment-toolbar button:hover { text-decoration: underline; }
-.gc-designer-threaded-comment-filter { position: relative; }
-.gc-designer-threaded-comment-filter-menu { position: absolute; left: 0; top: 24px; z-index: 30; min-width: 150px; }
-.gc-designer-threaded-comment-list { flex: 1 1 auto; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-.gc-designer-threaded-comment-empty { color: #999; text-align: center; padding: 24px 0; }
 .gc-designer-threaded-comment-reply-body { flex: 1 1 auto; min-width: 0; }
-.gc-designer-threaded-comment-text { white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+.gc-designer-threaded-comment-text { white-space: pre-wrap; word-break: break-word; }
 
 /* Selection Pane (View tab) */
 .gc-designer-selection-pane {
   width: 315px; flex: 0 0 315px; position: relative; display: flex; flex-direction: column; min-height: 0;
-  background: #fff; border-left: 1px solid #d4d4d4; font-size: 12px; color: #242424;
 }
-.gc-designer-selection-pane .gc-designer-selection-side-panel { padding: 10px; min-height: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
-.gc-designer-selection-pane .gc-designer-panel-title { margin: 2px 0 10px; }
-.gc-designer-selection-pane .gc-designer-panel-title .gc-designer-text { font-size: 16px; color: #242424; }
-.gc-designer-selection-pane .gc-tab-selection-buttons { display: flex; align-items: flex-start; margin-bottom: 9px; flex: 0 0 auto; }
+.gc-designer-selection-pane .gc-designer-selection-side-panel { min-height: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
+.gc-designer-selection-pane .gc-tab-selection-buttons { display: flex; align-items: flex-start; flex: 0 0 auto; }
 
 /* ---- PivotTable field list dock panel (TASK 47 item 2). Geometry measured
  * from the trial at viewport 1280x720: 314px wide, top at the sheet-area top,
@@ -962,7 +789,6 @@
  * (its CSS carries the trial's internal geometry). */
 .gc-designer-panel.gc-designer-pivot-table-panel {
   width: 314px; flex: 0 0 314px; position: relative; display: flex; flex-direction: column; min-height: 0;
-  background: #f5f5f5; box-shadow: -1px 0 0 #d4d4d4; font-size: 12px; color: #242424;
 }
 .gc-designer-pivot-table-fields { flex: 1 1 auto; min-height: 0; position: relative; }
 .gc-designer-pivot-table-fields-host { flex: 1 1 auto; min-height: 0; overflow: hidden; }
@@ -1013,9 +839,9 @@
 /* The trial's PivotTable Styles dropdown: a 520px popup (border 1 + padding 4) with 510-wide
    sections; the 69x57 tiles sit at x=1/y=+1 inside a 1px grid padding with 2px gaps. */
 
-.gc-designer-selection-pane .gc-designer-selection-panel { flex: 1 1 auto; overflow-y: auto; padding-top: 6px; }
+.gc-designer-selection-pane .gc-designer-selection-panel { flex: 1 1 auto; overflow-y: auto; }
 .gc-designer-selection-pane .gc-designer-shape-node {
-  margin-left: 10px; display: flex; align-items: center; user-select: none;
+  display: flex; align-items: center; user-select: none;
 }
 .gc-designer-selection-pane .gc-designer-shape-node-shape-name,
 .gc-designer-selection-pane .gc-designer-shape-node-shape-name-edit { flex: 1 1 auto; min-width: 0; overflow: hidden; }
@@ -1031,7 +857,6 @@
 .os-command-palette-option { justify-content: flex-start; }
 
 /* Formula Editor bottom dock panel */
-.gc-designer-formula-editor-panel { height: 84px; flex: 0 0 84px; }
 .gc-designer-formula-editor-panel > .gc-designer-formula-editor-panel-header { flex: 0 0 auto; flex-direction: row; }
 .gc-designer-formula-editor-panel-input { flex: 1 1 auto; min-height: 0; resize: none; }
 
@@ -1050,45 +875,28 @@
 .gc-list-control-item-icon { width: 20px; height: 20px; margin: 4px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
-.opensheets-draw-preview { border: 1px dashed #4472c4; background: rgba(68, 114, 196, 0.08); pointer-events: none; z-index: 9600; }
+.opensheets-draw-preview { pointer-events: none; z-index: 9600; }
 .gc-format-shape-panel {
   position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; max-width: 100%; z-index: 400; overflow-y: auto;
 }
 
-/* Insert-tab dialog geometry measured from the trial. */
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] { width: 660px; height: 393px; min-height: 393px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-content { display: flex; gap: 26px; padding: 6px 16px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column { flex: 1; min-width: 0; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-column-set { align-items: center; margin-bottom: 4px; gap: 10px; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-text { flex: 0 0 46%; white-space: nowrap; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input,
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-barcode-combo { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='barcodeDialogTemplate'] .gc-dialog-input:where(:not(.gc-template-input)) { height: 24px; }
-.gc-designer-dialog[data-template='cameraShapeDialogTemplate'] { width: 322px; height: 154px; min-height: 154px; }
-.gc-designer-dialog[data-template='cameraShapeDialogTemplate'] .gc-camera-reference { flex: 1; width: auto; }
+/* Other Insert-tab dialogs. */
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-data,
 .gc-designer-dialog[data-template='createSparklinesDialogTemplate'] .gc-sparklines-location { flex: 1; width: auto; }
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] { width: 390px; height: 178px; min-height: 178px; }
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-url,
-.gc-designer-dialog[data-template='shapeHyperlinkDialogTemplate'] .gc-shape-link-tooltip { flex: 1; width: auto; }
 
-/* Compact dialog chrome (the trial's dialogs use a 34px title bar). */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-header { height: 34px; flex: 0 0 34px; padding-top: 2px; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-close,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-close,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-close { width: 35px; height: 34px; right: 0; top: 0; }
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-footer { flex: 0 0 50px; height: 50px; align-items: flex-start; padding: 10px 14px 0 0; }
 
-/* Function dialogs size to their Ant Design content; scroll on short viewports. */
-.gc-designer-dialog[data-template="insertFunctionDialogTemplate"],
-.gc-designer-dialog[data-template="moreFunctionDialogTemplate"] { height: auto; max-height: 75vh; }
 
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] { width: 610px; height: 375px; min-height: 375px; margin-top: 173px; }
-.gc-designer-dialog[data-template="nameManagerDialogTemplate"] .gc-dialog-content { padding: 10px 14px 0; overflow: hidden; }
+
+/* Name and function dialogs use the same token-driven surface as other editors. */
+.gc-dialog-template-body:is([data-template="insertFunctionDialogTemplate"], [data-template="nameManagerDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 20); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="moreFunctionDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 16); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="insertFunctionDialogTemplate"], [data-template="moreFunctionDialogTemplate"], [data-template="nameManagerDialogTemplate"]) > .gc-dialog-content {
+  padding: var(--sjs-dialog-padding); margin: 0; overflow: visible;
+}
 .gc-range-select { display: flex; align-items: center; box-sizing: border-box; width: 280px; height: 28px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; padding: 1px; }
 .gc-range-select:focus-within { border-color: #217346; }
 .gc-designer-labelLine { border: 0; border-top: 1px solid #e1e1e1; margin: 0 0 10px; padding: 0; height: 0; }
@@ -1128,90 +936,37 @@
 .gc-setting-custom-list > .gc-setting-col:first-child { flex-grow: 2; }
 .gc-custom-list-entries, .gc-setting-pattern-text { resize: vertical; }
 
-/* Data tab dialogs (Sort, Remove Duplicates, Text to Columns, Subtotal) ---- */
-.gc-designer-dialog[data-template="customSortDialogTemplate"] { width: 788px; height: 417px; min-height: 417px; }
-.gc-designer-dialog[data-template="customSortDialogTemplate"] .gc-dialog-footer { flex-basis: 56px; padding-bottom: 7px; }
-.gc-designer-dialog[data-template="customSortDialogTemplate"] .gc-dialog-button { width: 80px; height: 30px; border-radius: 4px; }
-.gc-custom-sort-dialog { display: flex; flex-direction: column; height: 100%; }
-.gc-custom-sort-toolbar { flex: 0 0 auto; }
+/* Data tab dialogs: content-sized frames and scrollable collections. */
+.gc-dialog-template-body[data-template="customSortDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 24); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="removeDuplicatesTemplate"], [data-template="textToColumnDialogWizardStep1Template"], [data-template="textToColumnDialogWizardStep2DelimitedTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 17); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="subTotalDialogTemplate"], [data-template="subtotalDialog"]) {
+  width: calc(var(--sjs-dialog-control-height) * 12); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="customSortDialogTemplate"], [data-template="removeDuplicatesTemplate"], [data-template="textToColumnDialogWizardStep1Template"], [data-template="textToColumnDialogWizardStep2DelimitedTemplate"], [data-template="subTotalDialogTemplate"], [data-template="subtotalDialog"]) > .gc-dialog-content {
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+}
+.gc-custom-sort-dialog, .gc-remove-duplicates, .gc-subtotal-dialog, .gc-text-to-columns,
+.gc-dv-highlight { min-width: 0; max-width: 100%; }
+.gc-t2c-type-cols > .gc-t2c-hint-col { flex-basis: calc(var(--sjs-dialog-control-height) * 8); }
+.gc-t2c-intro, .gc-t2c-format-help { white-space: normal; overflow-wrap: anywhere; }
+.gc-t2c-format-radios { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); }
+.gc-t2c-advanced-field { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sjs-dialog-column-gap); }
+.gc-t2c-preview-group { overflow: auto; }
+.gc-dv-row > * { max-width: 100%; }
 .gc-image-button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border: 1px solid #d1d1d1; background: #fff; font-size: 12px; cursor: default; user-select: none; box-sizing: border-box; }
 .gc-image-button:hover { background: #f5f5f5; }
 .gc-image-button.disable { color: #a6a6a6; pointer-events: none; border-color: #e5e5e5; }
 .gc-image-button.icon-only { padding: 0 5px; min-width: 28px; justify-content: center; }
 .gc-image-button svg { flex: 0 0 auto; color: #217346; }
-.gc-custom-sort-header-spacer { flex: 1 1 auto; }
-.gc-custom-sort-headers { flex: 0 0 auto; }
-.gc-custom-sort-list { flex: 1 1 auto; overflow-y: auto; margin-top: 5px; }
 
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] { width: 508px; height: 301px; min-height: 301px; }
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-button { width: 80px; height: 30px; border-radius: 4px; }
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-button + .gc-dialog-button { width: 82px; }
-.gc-remove-duplicates { display: flex; flex-direction: column; }
-.gc-rd-note { margin-bottom: 4px; }
-.gc-rd-header-spacer { flex: 1 1 auto; }
-.gc-rd-list { border: 1px solid #d1d1d1; width: 320px; height: 128px; overflow-y: auto; box-sizing: border-box; padding: 8px 0 8px 10px; display: flex; flex-direction: column; }
 
-.gc-designer-dialog[data-template="textToColumnDialogWizardStep1Template"] { width: 548px; height: 525px; min-height: 525px; }
-.gc-text-to-columns { display: flex; flex-direction: column; height: 100%; }
-.gc-t2c-intro { white-space: pre-line; }
-.gc-t2c-type { margin: 6px 0 0; min-height: 117px; box-sizing: border-box; }
-.gc-t2c-radio-row { display: flex; align-items: center; gap: 8px; height: 24px; }
-.gc-t2c-hint { color: #242424; }
-.gc-t2c-preview { border: 1px solid #d1d1d1; height: 111px; overflow-y: auto; margin-bottom: 8px; font-size: 12px; }
-.gc-t2c-line { display: flex; gap: 8px; padding: 0 6px; line-height: 16px; }
-.gc-t2c-line-number { width: 14px; text-align: right; color: #242424; }
-.gc-t2c-columns { display: flex; gap: 24px; margin-top: 6px; }
-.gc-t2c-delimiters { display: grid; grid-template-columns: auto auto; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 0 8px; align-content: start; min-width: 100px; }
-.gc-t2c-other { width: 3em; }
-.gc-t2c-delimiters .gc-t2c-other { grid-column: 2; grid-row: 5; }
-.gc-t2c-qualifier { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
-.gc-t2c-qualifier-row { display: flex; align-items: center; gap: 8px; }
-.gc-t2c-qualifier-combo { min-width: 7em; }
-.gc-t2c-preview-group { margin: 12px 0 8px; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 130px; }
-.gc-t2c-grid { border-top: 1px solid #e1e1e1; font-family: Calibri, sans-serif; font-size: 12px; }
-.gc-t2c-grid-row { display: flex; }
-.gc-t2c-grid-cell { min-width: 90px; border: 1px solid #e1e1e1; border-top: 0; padding: 1px 4px; height: 17px; box-sizing: border-box; white-space: pre; overflow: hidden; }
-.gc-t2c-grid-head .gc-t2c-grid-cell { background: #fff; border-top: 1px solid #e1e1e1; cursor: pointer; }
-.gc-t2c-grid-head .gc-t2c-grid-cell.selected { background: #242424; color: #fff; }
-.gc-t2c-fixed { position: relative; font-family: Consolas, monospace; font-size: 12px; padding-bottom: 4px; }
-.gc-t2c-ruler { position: relative; height: 10px; border-bottom: 1px solid #d1d1d1; }
-.gc-t2c-tick { position: absolute; bottom: 0; width: 1px; height: 5px; background: #d1d1d1; }
-.gc-t2c-breaks { position: absolute; left: 0; right: 0; top: 10px; bottom: 0; pointer-events: none; }
-.gc-t2c-break { position: absolute; top: 0; bottom: 0; width: 1px; background: #242424; pointer-events: auto; cursor: ew-resize; }
-.gc-t2c-fixed-line { margin: 0; font: inherit; line-height: 17px; padding-left: 8px; white-space: pre; }
-.gc-t2c-format { margin: 6px 0; display: flex; flex-direction: column; gap: 2px; }
-.gc-t2c-date-row { display: flex; align-items: center; gap: 8px; }
-.gc-t2c-date-type { min-width: 7em; }
-.gc-t2c-format-help { overflow-wrap: anywhere; }
-.gc-t2c-advanced { width: 80px; margin-top: 10px; }
-.gc-t2c-advanced-panel { display: flex; gap: 16px; padding: 6px 8px; border: 1px solid #e1e1e1; margin: 4px 0; }
-.gc-t2c-advanced-field { display: flex; align-items: center; gap: 6px; }
-.gc-t2c-advanced-field input { width: 3em; }
-.gc-t2c-destination-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.gc-t2c-destination { width: 320px; }
-.gc-t2c-footer { flex: 0 0 46px; }
-.gc-t2c-footer .gc-dialog-button { width: 82px; height: 30px; border-radius: 4px; }
-.gc-t2c-footer .gc-dialog-button.disable { color: #a6a6a6; }
-.gc-t2c-footer .gc-dialog-button-primary:disabled { opacity: 1; }
 .gc-dialog-button[disabled] { color: #a6a6a6; }
 
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] { width: 300px; height: 380px; min-height: 380px; }
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-content { padding: 0 12px; }
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-footer { flex-basis: 46px; }
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-button { width: 80px; height: 30px; border-radius: 4px; }
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-button:first-child { width: 90px; }
-.gc-designer-dialog[data-template="subTotalDialogTemplate"] .gc-dialog-button:nth-child(3) { width: 82px; }
-.gc-subtotal-dialog { display: flex; flex-direction: column; height: 100%; }
-.gc-subtotal-dialog .gc-dialog-label { padding: 2px 0; }
-.gc-subtotal-dialog :is(.gc-subtotal-group, .gc-subtotal-function) { width: 100%; margin-bottom: 4px; }
-.gc-subtotal-columns { height: 100px; border: 0; display: flex; flex-direction: column; gap: 0; overflow-y: auto; }
 
-.gc-dv-highlight { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; }
-.gc-dv-row { align-items: center; gap: 0; }
-.gc-dv-row > .gc-dialog-text { width: 100px; padding: 0; }
-.gc-dv-row :is(.gc-dv-highlight-type, .gc-dv-highlight-position) { min-width: 12em; }
-.gc-dv-row .gc-dialog-color input[type="color"] { width: 150px; height: 23px; }
-.gc-dv-select-icon { width: 150px; }
 
 /* Page Layout Themes / Colors / Fonts galleries (TASK 7). */
 
@@ -1314,30 +1069,9 @@
 .gc-fill-sample-box { height: calc(var(--sjs-dialog-control-height) * 2); }
 .gc-fill-sample-box svg { display: block; width: 100%; height: 100%; }
 
-/* TASK 55 — Conditional Formatting flyout pass 2. Trial measurements (LIVE DOM probe,
-   .probe/t55/tmp-measure-official2.mjs): menu 185.72x324, 4px padding; rows 5x40, then
-   2px-gap + 3px divider + 2px-gap groups (2 gaps of 7px total), small rows 30; category rows carry a 24px icon, small rows 16px;
-   every submenu parent (incl. Clear Rules) shows a #666 right arrow. */
-.gc-designer-condition-menu { padding: 4px; overflow: visible; } /* overflow:auto would clip the flyouts (TASK 55) */
-/* Every dropdown that can host a nested flyout must not clip it (trial behaviour, TASK 55). */
+/* Ribbon flyouts must not clip nested menus. */
+.gc-designer-condition-menu { overflow: visible; }
 .gc-designer-submenu { overflow: visible; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container { min-height: 40px; height: 40px; margin-bottom: 2px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container:last-child { min-height: 30px; height: 30px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-left { width: 24px; height: 24px; flex: 0 0 24px; margin: 0 8px; }
-/* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center { flex-grow: 0; min-width: 0; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center { padding: 0 2px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-arrow { border-left-color: #666666; margin-right: 1px; margin-left: auto; } /* TASK 57: trial arrow sits ~5px from the menu edge */
-/* TASK 58: the trial's CF-menu separator occupies 5px of pitch — a 3px box (1px hairline
-   painted at its TOP row, rest transparent) with 0 top / 1px bottom margins — the 2px
-   space above it comes from the item's own 2px bottom gap (official DOM:
-   separators at menu-relative y=89/219 h=3 margin 1/1; hairlines at y=92/222 in
-   t51/out/official/menu-Home__ribbon.conditionFormat.png; total menu height 324 px).
-   A 1px box (pitch 3) lost 2 px and shifted every lower row. */
-.gc-designer-condition-menu .gc-designer-ribbon-separator-horizontal { height: 3px; margin: 0 0 1px; border: 0; background: linear-gradient(var(--sjs-color-stroke) 0 1px, transparent 1px); }
 
 /* Named Cell Templates: miniature sample data (not control styling). */
 .sd-named-template-preview { width: 105px; max-width: 100%; height: 56px; background: #ffffff; padding: 4px 5px; box-sizing: border-box; overflow: hidden; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #333333; }
@@ -1365,104 +1099,96 @@
 
 /* Sort dialog: bordered level list, column rules, no solid-blue row. */
 
-/* Go To dialog (trial size: 338 x 330). */
-.gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 338px; height: 330px; min-height: 0; }
-.gc-goto-dialog { display: flex; flex-direction: column; height: 100%; }
-.gc-goto-reference { width: 100%; flex: 0 0 auto; }
 
-/* Go To Special dialog: two columns of radio groups. */
-.gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 338px; height: 330px; min-height: 0; }
-.gc-goto-special { width: 100%; }
-.gc-goto-select-group { border: 0; padding: 0; margin: 0; }
-.gc-goto-select-group > legend { font-size: 12px; color: #242424; padding: 0; margin-bottom: 4px; border-bottom: 1px solid #e3e3e3; width: 100%; }
-.gc-goto-columns { display: grid; grid-template-columns: 168px 1fr; column-gap: 0; }
-.gc-goto-column, .gc-goto-column .gc-radio-group { display: flex; flex-direction: column; }
-.gc-goto-filters, .gc-goto-levels { margin: 2px 0 2px 20px; display: flex; flex-direction: column; }
+
+/* Go To and Series dialog layout follows the consumer's token surface. */
+.gc-dialog-template-body[data-template="gotoDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 12); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="gotoSpecialDialogTemplate"], [data-template="fillSeriesDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 17); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="gotoDialogTemplate"], [data-template="gotoSpecialDialogTemplate"], [data-template="fillSeriesDialogTemplate"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important; background: transparent;
+}
+.gc-goto-column .gc-radio-group { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); }
 .gc-goto-filters.disabled, .gc-goto-levels.disabled { pointer-events: none; }
+.gc-series-groups > fieldset { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); }
 
-/* Series dialog: three group boxes side by side, then Trend and step/stop (trial size: 400 x 270). */
-.gc-designer-dialog[data-template="fillSeriesDialogTemplate"] { width: 400px; height: 270px; min-height: 0; }
-.gc-series-dialog { width: 100%; }
-.gc-series-groups { display: flex; gap: 10px; margin-bottom: 10px; }
-.gc-series-groups .gc-dialog-groupbox { border: 1px solid #d1d1d1; padding: 4px 8px 6px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.gc-series-groups .gc-dialog-groupbox > legend { font-size: 12px; padding: 0 3px; color: #242424; }
-.gc-series-steps { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; }
-.gc-series-steps .gc-template-input { min-width: 0; }
-
-
-/* TASK 65 */
-/* New Table Style dialog (Format Table gallery footer): 589 x 422, a name row,
- * the Table Element list (24 px rows, 394 x 208), Format/Clear under it, and a
- * right column with the 121 x 101 preview canvas and the stripe-size combo. */
-.gc-designer-dialog[data-template="tableStyleDialogTemplate"] { width: 589px; height: 422px; min-height: 422px; }
-.gc-designer-dialog[data-template="tableStyleDialogTemplate"] .gc-dialog-content { padding: 10px 12px; }
-.gc-table-style-dialog { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
-.gc-table-style-name { display: flex; align-items: center; gap: 8px; width: 100%; }
-.gc-table-style-name .gc-dialog-label { flex: 0 0 auto; }
-.gc-table-style-name-input { flex: 1 1 auto; }
-.gc-table-style-elements { flex: 0 0 418px; margin: 0; border: 1px solid #d0d0d0; padding: 6px 10px 10px; }
-.gc-table-style-elements legend, .gc-table-style-preview legend, .gc-table-style-stripe legend { padding: 0 4px; font-size: 12px; }
-.gc-table-style-list { width: 394px; max-width: 100%; height: 208px; box-sizing: border-box; }
-.gc-table-style-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
-.gc-table-style-right { flex: 1 1 135px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gc-table-style-preview, .gc-table-style-stripe { margin: 0; border: 1px solid #d0d0d0; padding: 5px; }
-.gc-table-style-preview canvas { display: block; }
-.gc-table-style-stripe-size { width: 118px; }
+/* Table style editors wrap their element list and preview to the available width. */
+.gc-dialog-template-body:is([data-template="tableStyleDialogTemplate"], [data-template="pivoTtableStyleDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 20); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="tableStyleDialogTemplate"], [data-template="pivoTtableStyleDialogTemplate"]) > .gc-dialog-content {
+  padding: var(--sjs-dialog-padding); margin: 0; overflow: visible;
+}
+.gc-table-style-dialog fieldset legend { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.gc-table-style-preview canvas { flex: none; margin-inline: auto; }
 /* The gallery's Custom section tile: same box as a built-in table tile. */
 .gc-designer-custom-table-tile { display: flex; align-items: center; justify-content: center; }
 .gc-designer-custom-table-tile canvas { pointer-events: none; }
 
-/* Manage Cell States: 547 x 396; toolstrip (26 px buttons) over the three-column
- * list (Range 151 / Style 151 / State 201). */
-.gc-designer-dialog[data-template="cellStateManagerTemplate"] { width: 547px; height: 396px; min-height: 396px; }
-.gc-cell-states-manager { display: flex; flex-direction: column; gap: 6px; height: 100%; }
-.gc-cell-states-title { font-size: 12px; }
-.gc-cell-states-toolbar { display: flex; gap: 4px; }
-.gc-cell-states-list { flex: 1 1 auto; overflow: auto; min-height: 0; }
-.gc-cell-states-swatch { display: inline-block; min-width: 64px; padding: 1px 6px; border: 1px solid #9e9e9e; background: #fff; color: #000; text-align: center; font-size: 12px; }
+/* Cell State dialogs: keep the preview colors of the workbook, theme its frame. */
+.gc-dialog-template-body[data-template="cellStateManagerTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 18); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="newCellStateTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 14); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="cellStateManagerTemplate"], [data-template="newCellStateTemplate"]) > .gc-dialog-content {
+  margin: 0; padding: var(--sjs-dialog-padding);
+}
+.gc-cell-states-swatch {
+  display: inline-block; min-width: calc(var(--sjs-dialog-control-height) * 2);
+  padding: var(--sjs-dialog-column-gap); border: 1px solid var(--sjs-color-stroke);
+  border-radius: var(--sjs-border-radius-m); background: var(--sjs-color-background);
+  color: var(--sjs-color-foreground); text-align: center; overflow-wrap: anywhere;
+}
+.gc-create-cell-state-swatch { flex: 1 1 calc(var(--sjs-dialog-control-height) * 3); }
+.gc-cell-states-toolbar > button, .gc-create-cell-state-style-row > button { max-width: 100%; height: auto; white-space: normal; }
 
-/* Create Cell States: 380 x 268; the type combo, Choose Range and Set style boxes. */
-.gc-designer-dialog[data-template="newCellStateTemplate"] { width: 380px; height: 268px; min-height: 268px; }
-.gc-create-cell-state { display: flex; flex-direction: column; gap: 8px; }
-.gc-create-cell-state-type { display: flex; align-items: center; gap: 8px; }
-.gc-create-cell-state-range, .gc-create-cell-state-style { margin: 0; border: 1px solid #d0d0d0; padding: 6px 10px 10px; }
-.gc-create-cell-state-range-row, .gc-create-cell-state-style-row { display: flex; align-items: center; gap: 8px; }
-.gc-create-cell-state-swatch { min-width: 120px; flex: 1 1 auto; }
-
-/* New Formatting Rule (430 x 390) and the Rules Manager. */
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { width: 430px; height: 390px; min-height: 390px; }
-.gc-cf-rule-dialog { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.gc-cf-rule-description { margin: 0; min-width: 0; padding: 8px; border: 0; }
-.gc-cf-editor { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-.gc-cf-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.gc-cf-format-row { display: flex; align-items: center; gap: 8px; }
-.gc-cf-preview-swatch { min-width: 96px; }
-.gc-cf-scale-row { display: flex; align-items: center; gap: 6px; }
-.gc-cf-scale-value { width: 64px; }
-.gc-cf-value { width: 64px; }
-.gc-cf-rank { width: 48px; }
+/* Conditional formatting dialogs: a consistent, token-based body across rule types. */
+.gc-dialog-template-body[data-template="newFormattingRuleDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 19); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="ruleManagerDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 22); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="conditionalFormatQuickRuleDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 16); height: auto; min-height: 0;
+}
+.gc-designer-dialog.gc-dialog-template-body:is([data-template="newFormattingRuleDialogTemplate"], [data-template="ruleManagerDialogTemplate"], [data-template="conditionalFormatQuickRuleDialogTemplate"]) > .gc-dialog-content {
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+}
+.gc-cf-rule-dialog .gc-dialog-text { font-size: inherit; line-height: inherit; padding: 0; }
+.gc-cf-rule-description {
+  margin: 0; min-width: 0; padding: var(--sjs-dialog-padding);
+  border: 1px solid var(--sjs-color-stroke); border-radius: var(--sjs-border-radius-m);
+}
+.gc-cf-editor { display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); }
+.gc-cf-line, .gc-cf-scale-row { display: flex; align-items: center; gap: var(--sjs-dialog-container-gap); flex-wrap: wrap; }
+.gc-cf-preview-swatch { flex: 1 1 calc(var(--sjs-dialog-control-height) * 3); }
+.gc-cf-scale-value { width: calc(var(--sjs-dialog-control-height) * 3); max-width: 100%; }
 .gc-cf-formula { flex: 1 1 100%; }
-.gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 640px; height: 420px; min-height: 420px; }
-.gc-cf-manager { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.gc-cf-manager-scope { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.gc-cf-separator { flex: 1 0 100%; margin: var(--sjs-dialog-column-gap) 0; }
+.gc-cf-bar, .gc-cf-iconset, .gc-cf-sparkline { display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); }
+.gc-cf-format-swatch { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-width: 0; }
+.gc-cf-manager-table table { min-width: calc(var(--sjs-dialog-control-height) * 14); }
+.gc-cf-tool { max-width: 100%; height: auto; white-space: normal; }
 
-/* Change Chart Type (the trial's category list + tile row + Custom Combination). */
-.gc-designer-dialog[data-template="changeChartTypeDialogTemplate"] { width: 640px; height: 500px; min-height: 500px; }
-.gc-chart-type-dialog { display: flex; gap: 12px; height: 100%; }
-.gc-chart-type-categories { flex: 0 0 150px; overflow-y: auto; }
-.gc-insert-chart-dialog .gc-chart-type-category { height: 28px; line-height: 28px; padding: 0 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }
-.gc-insert-chart-dialog .gc-chart-type-category:hover { background: #f2f7fb; }
-.gc-insert-chart-dialog .gc-chart-type-category.selected { background: #e8e8e8; }
-.gc-chart-type-right { flex: 1 1 auto; display: flex; flex-direction: column; }
-.gc-chart-type-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
-.gc-change-chart-type-tile { height: auto; padding: 2px; }
-.gc-chart-type-tile { padding: 2px; border: 1px solid transparent; background: #fff; cursor: pointer; }
-.gc-chart-type-tile:hover { border-color: #9dc3e6; }
-.gc-chart-type-tile.selected { border-color: #4f81bd; box-shadow: inset 0 0 0 1px #b7d2ea; }
-.gc-chart-type-caption { font-size: 12px; margin-top: 4px; }
-.gc-chart-type-separator { border-bottom: 1px solid #d0d0d0; margin: 8px 0; }
-.gc-chart-type-custom { font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
-.gc-chart-type-series { overflow-y: auto; max-height: 220px; }
+/* Chart type galleries and combination editor: flow with the consumer's controls. */
+.gc-dialog-template-body:is([data-template="changeChartTypeDialogTemplate"], [data-template="insertChartDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 22); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="changeChartTypeDialogTemplate"], [data-template="insertChartDialogTemplate"]) > .gc-dialog-content {
+  margin: 0; padding: var(--sjs-dialog-padding);
+}
+.gc-chart-type-dialog { display: flex; gap: var(--sjs-dialog-gap); flex-wrap: wrap; align-items: flex-start; }
+.gc-chart-type-right { flex: 3 1 calc(var(--sjs-dialog-control-height) * 12); min-width: 0; display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); }
+.gc-chart-type-tiles { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-container-gap); }
+.gc-chart-type-caption { overflow-wrap: anywhere; }
+.gc-chart-type-separator { border-bottom: 1px solid var(--sjs-color-stroke); }
 
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
@@ -1473,96 +1199,35 @@
 
 .gc-designer-dialog[data-template="zoomDialogTemplate"] .gc-zoom-magnification-label { display: none; }
 
-/* Standard Height / Standard Width (defaultRowHeight / defaultColumnWidth). */
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] { width: 280px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] { width: 294px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.gc-designer-dialog[data-template="defaultRowHeightDialogTemplate"] .gc-dialog-input,
-.gc-designer-dialog[data-template="defaultColumnWidthDialogTemplate"] .gc-dialog-input { width: 120px; }
 
-/* Goal Seek: 338 wide, separators and the two numeric option rows. */
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] { width: 338px; height: 298px; min-height: 298px; margin-top: 170px; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-dialog-column-set { align-items: center; gap: 8px; margin-bottom: 8px; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-dialog-label { flex: 0 0 110px; text-align: right; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-cell,
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-changing { flex: 1 1 auto; width: auto; }
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-iterations,
-.gc-designer-dialog[data-template="GoalSeekDialogTemplate"] .gc-goal-tolerance { width: 120px; flex: 0 0 120px; }
-
-/* Create Table: the trial's small dialog. */
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 204px; height: 160px; min-height: 160px; margin-top: 240px; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-dialog-content { padding: 10px 14px 0; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 8px; white-space: nowrap; }
-.gc-create-table-range-row { align-items: center; gap: 0; }
-.gc-create-table-range { flex: 1 1 auto; width: auto; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
-
-/* Barcode: 660x281 with the common fields only (options appear per type). */
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] { width: 660px; height: 281px; min-height: 281px; }
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] .gc-dialog-content { padding: 8px 16px 0; }
-.gc-barcode-body { display: flex; flex-direction: column; gap: 6px; }
-.gc-barcode-body .gc-barcode-row { align-items: center; gap: 10px; }
-.gc-barcode-body .gc-dialog-label { flex: 0 0 118px; white-space: nowrap; }
-.gc-barcode-body .gc-barcode-input { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-barcode-body .gc-barcode-combo { flex: 1 1 auto; min-width: 0; }
-.gc-barcode-columns { display: flex; gap: 34px; }
-.gc-barcode-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gc-barcode-options { margin-top: 6px; }
-.gc-designer-dialog[data-template="barcodeDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
-
-/* Move Chart: thumbnails + the two radio options (438x282). */
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] { width: 438px; height: 282px; min-height: 282px; margin-top: 190px; }
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] .gc-dialog-content { padding: 12px 16px 0; }
-.gc-move-chart-body { display: flex; flex-direction: column; gap: 26px; margin-top: 18px; }
-.gc-move-chart-option { display: flex; align-items: center; gap: 12px; }
-.gc-move-chart-thumb { width: 36px; height: 30px; flex: 0 0 auto; }
-.gc-move-chart-name { flex: 1 1 auto; width: auto; min-width: 0; }
-.gc-move-chart-sheet { flex: 1 1 auto; min-width: 0; }
-.gc-designer-dialog[data-template="moveChartDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
-
-/* Insert Slicer: tall list box (292x496). */
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] { width: 292px; height: 496px; min-height: 496px; margin-top: 80px; }
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] .gc-dialog-content { padding: 10px 12px 0; }
-.gc-slicer-field-list { max-height: 404px; overflow-y: auto; }
-.gc-designer-dialog[data-template="insertSlicerDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
-
-/* Page Setup: the trial's 564x552 window with the re-done Page tab. */
-.gc-designer-dialog[data-template="pageSetupDialog"] { width: 564px; height: 552px; min-height: 552px; margin-top: 90px; }
-.gc-page-setup-page { padding: 6px 4px 0; }
-.gc-page-setup-page .gc-dialog-groupbox { margin: 4px 0 10px; }
-.gc-page-orientation-row { display: flex; align-items: center; gap: 40px; }
-.gc-page-orientation-icon { width: 15px; height: 17px; margin: 0 8px 0 4px; vertical-align: middle; }
-.gc-page-scaling-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.gc-page-adjust, .gc-page-fit-wide, .gc-page-fit-tall { width: 52px; height: 22px; }
-.gc-page-separator { margin: 4px 0 12px; border-top: 1px solid #e1e1e1; }
-.gc-page-field-row { align-items: center; gap: 8px; margin-bottom: 10px; }
-.gc-page-field-row .gc-dialog-label { flex: 0 0 118px; }
-.gc-page-setup-page .gc-page-size { flex: 1 1 auto; width: auto; }
-.gc-page-quality, .gc-page-first-number { width: 84px; }
-.gc-page-first-number { height: 22px; }
-.gc-page-preview-row { display: flex; justify-content: flex-end; }
-
-/* New Formatting Rule + CF Rules Manager: the trial's full heights. */
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { width: 464px; height: 576px; min-height: 576px; }
-.gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 768px; height: 406px; min-height: 406px; }
-
-/* Row Height / Column Width: match the trial's compact widths. */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { width: 232px; height: 122px; min-height: 122px; margin-top: 280px; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 246px; height: 122px; min-height: 122px; margin-top: 280px; }
-
-/* TASK 68 (cont.) — Protect Sheet (278 wide), CF Manager restructure, Find. */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] { width: 278px; height: 536px; min-height: 536px; margin-top: 60px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password-label { color: #1a4d8f; text-decoration: underline; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-footer { flex-basis: 52px; }
-
-/* CF Rules Manager: top toolbar + New/Edit/Delete/▲▼ and 4 columns, OK/Close/Apply footer. */
-.gc-designer-dialog[data-template="ruleManagerDialogTemplate"] .gc-dialog-footer { flex: 0 0 52px; }
-
-/* New Formatting Rule scale grid: Min/(Mid)/Max columns, Type/Value/Color/Preview rows. */
-.gc-cf-scale-preview { height: 22px; }
-
-/* TASK 68 (cont. 2) — New Formatting Rule group + scale grid widths, CF manager header. */
+/* Insert dialogs: body dimensions and layout follow the dialog token surface. */
+.gc-dialog-template-body:is([data-template="barcodeDialogTemplate"], [data-template="pageSetupDialog"]) {
+  width: calc(var(--sjs-dialog-control-height) * 21); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="moveChartDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 15); height: auto; min-height: 0;
+}
+.gc-dialog-template-body[data-template="insertSlicerDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 10); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="barcodeDialogTemplate"], [data-template="moveChartDialogTemplate"], [data-template="insertSlicerDialogTemplate"], [data-template="pageSetupDialog"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important; background: transparent;
+}
+.gc-barcode-body, .gc-barcode-column, .gc-move-chart-body {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); min-width: 0;
+}
+.gc-barcode-columns, .gc-barcode-row, .gc-move-chart-option {
+  display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-gap); align-items: center; min-width: 0;
+}
+.gc-barcode-columns { align-items: flex-start; }
+.gc-barcode-column { flex: 1 1 calc(var(--sjs-dialog-control-height) * 9); }
+.gc-barcode-row .gc-dialog-label { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); overflow-wrap: anywhere; }
+.gc-barcode-row :is(.gc-barcode-input, .gc-barcode-combo), .gc-move-chart-option :is(.gc-move-chart-name, .gc-move-chart-sheet) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%; width: auto;
+}
+.gc-move-chart-thumb { flex: none; }
+.gc-page-preview-row { display: flex; justify-content: flex-end; flex-wrap: wrap; }
 
 /* TASK 68 (cont. 3) — dialog sweep: the declarative templates (Data Validation,
  * Zoom, Page Setup, Spread/Workbook Settings, Protect, Hyperlink, Insert Table…)
@@ -1611,21 +1276,6 @@
    Pack the column from the top like the trial. */
 .gc-designer-ribbon-dropdown.gc-designer-group-menu [data-direction="vertical"],
 .gc-designer-ribbon-dropdown.gc-designer-group-menu .gc-designer-component-container-vertical { justify-content: flex-start; gap: 0; }
-/* TASK 70 — Page Setup > Header/Footer: the trial's two Custom... buttons are separate innerText
-   lines (canvas-block layout); ours were inline-block siblings glued into one text line, which
-   changed the dialog's token set vs the trial. Flex makes the items block-level (own text lines)
-   while keeping the trial's centered side-by-side look (gap measured ~25px on the trial). */
-.gc-hf-button-row { display: flex; justify-content: center; gap: 25px; }
-/* TASK 70 — Create Table dialog: the trial's outer dialog is 196..203px wide; ours rendered 204
-   which lands in the next 12px size bucket. One pixel class narrower matches the trial band. */
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 200px; }
-/* TASK 70 — CF Rules Manager: the trial dialog is 767x405; our 768 landed in the next 12px
-   bucket. Match the trial's column model measured from its 734px grid: Rule flexible,
-   Format ~160, Applies to ~212, Stop If True ~135, header 28px with light vertical rules,
-   the Rule header green bold over the pale-green cell. */
-.gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 764px; }
-.gc-cf-format-swatch { display: inline-flex; align-items: center; justify-content: center; width: 92%; height: 20px; }
-
 /* TASK 70 */
 /* Paste Special: the trial lays the group's radios as two vertical columns on a 19px pitch
    (left column x18, right column x193 rel. dialog; "Operation" rows at y198/217/236; the
@@ -1644,10 +1294,6 @@
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
-/* The Resize Table + Alt Text dialogs reuse the shared dialog widgets (TASK 74 templates). */
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-question { padding-bottom: 6px; }
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-note { font-size: 11px; color: #666; padding-top: 10px; }
-.gc-designer-dialog[data-template="chartAltTextDialogTemplate"] .gc-alt-text-question { max-width: 320px; }
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
@@ -1668,19 +1314,15 @@
  * Formula Editor panel floats over the sheet area instead: the trial's toggle leaves the grid
  * viewport untouched (measured: viewport height unchanged, no dock row appears). */
 .gc-designer-dv-stack-container { display: flex; flex-direction: row; flex: 0 0 auto; min-width: 0; min-height: 0; }
-.gc-designer-dv-stack-tab-container { width: 39px; flex: 0 0 39px; background: #fff; display: flex; flex-direction: column; }
+.gc-designer-dv-stack-tab-container { width: 39px; flex: 0 0 39px; display: flex; flex-direction: column; }
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; z-index: 40; flex: 0 0 auto; }
 /* TASK 74 */
 /* Sparkline ▸ Clear split button: the trial row is 86px wide (icon + "Clear" + caret). */
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] { width: 86px; max-width: 86px; }
 .gc-designer-ribbon-list[data-command="ribbon.clearSparkline"] .ribbon-split-btn { flex: 1 1 auto; min-width: 0; }
-/* The Resize Table + Alt Text dialogs reuse the shared dialog widgets (TASK 74 templates). */
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-question { padding-bottom: 6px; }
-.gc-designer-dialog[data-template="resizeTableDialogTemplate"] .gc-resize-table-note { font-size: 11px; color: #666; padding-top: 10px; }
-.gc-designer-dialog[data-template="chartAltTextDialogTemplate"] .gc-alt-text-question { max-width: 320px; }
 /* TASK 69 — ribbon/menu icon pass: Size menu shows proportional page outlines;
    Margins menu thumbnails carry the trial's page frame + margin guide rules;
    Orientation menu rows use the trial's 24px fold-corner glyphs at 40px rows. */
@@ -1701,11 +1343,11 @@
  * Formula Editor panel floats over the sheet area instead: the trial's toggle leaves the grid
  * viewport untouched (measured: viewport height unchanged, no dock row appears). */
 .gc-designer-dv-stack-container { display: flex; flex-direction: row; flex: 0 0 auto; min-width: 0; min-height: 0; }
-.gc-designer-dv-stack-tab-container { width: 39px; flex: 0 0 39px; background: #fff; display: flex; flex-direction: column; }
+.gc-designer-dv-stack-tab-container { width: 39px; flex: 0 0 39px; display: flex; flex-direction: column; }
 .gc-designer-dv-stack-tab { width: 39px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-dv-stack-icon svg { width: 20px; height: 20px; }
-.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 40; flex: 0 0 auto; }
+.gc-designer-formula-editor-panel { position: absolute; left: 0; right: 0; z-index: 40; flex: 0 0 auto; }
 
 /* TASK 86 -----------------------------------------------------------------
  * Dark theme parity with the official dark designer stylesheet. All values below
@@ -1742,27 +1384,8 @@
 }
 
 /* Shell ------------------------------------------------------------------ */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-toolbar-group { border-right-color: var(--sjs-color-stroke); }
-
-/* Glyphs that must flip to the foreground colour in the dark chrome ------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-designer-resize-container-vertical-handle::after { background: var(--sjs-color-stroke); }
-
-/* Ribbon menu captions ----------------------------------------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
-
-/* Color-picker and gallery labels ------------------------------------------ */
 
 /* Formula bar --------------------------------------------------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-formula-bar-splitter i { background: var(--sjs-color-stroke); }
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .spinner-input,
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-tabs-content .gc-designer-text-input { background: transparent; color: #ffffff; }
-/* Legacy pivot-style tile menu (ribbon gallery). */
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu { background: #ffffff; border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); color: #444444; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-item { color: #444444; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-item:hover { background: #d3f0e0; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { border-radius: 0; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); }
-.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled) { color: #444444; border-color: transparent; font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; }
 /* Dialogs ------------------------------------------------------------------- */
 /* Legacy non-migrated frames keep the historical dark palette until their
  * own migration. Ant Design surfaces inherit their consumer theme instead. */
@@ -1839,32 +1462,23 @@
 /* TASK 91 */
 /* Formula bar syntax colouring: the coloured segments render in a layer behind the input;
  * while the text is a formula (`=` / `{=`) the input's own glyphs are transparent so the
- * layer shows through. Both share one explicit font so the overlay aligns glyph-for-glyph. */
+ * layer shows through. Both inherit the same token font and padding so the overlay aligns glyph-for-glyph. */
 .gc-designer-formula-bar-text-box { position: relative; overflow: hidden; }
 .gc-designer-formula-input,
-.gc-designer-formula-color-layer { font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif; font-size: 12px; }
 .gc-designer-formula-color-layer {
-  position: absolute; left: 3px; top: 2px; right: 0; height: 20px; line-height: 20px;
-  white-space: pre; overflow: hidden; pointer-events: none; background: transparent;
-  color: var(--sjs-color-foreground); box-sizing: border-box;
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  font: inherit; padding: inherit; box-sizing: border-box;
 }
-.gc-designer-formula-input.colored { color: transparent; caret-color: var(--sjs-color-foreground); }
+.gc-designer-formula-color-layer {
+  white-space: pre; overflow: hidden; pointer-events: none; background: transparent;
+  color: inherit;
+}
+.gc-designer-formula-input.colored { color: transparent; }
 
 /* TASK 93: PivotTable Styles gallery — Custom section tiles + the tile
    right-click menu (61x49 canvas thumbs, 160px menu like the trial's). */
 /* TASK 93: the per-type formula-sparkline dialogs (field rows like the trial's
    label + 19px input + range picker; widths per measured dialog size). */
-.gc-formula-sparkline-dialog { display: flex; flex-direction: column; font-size: 12px; color: var(--sjs-color-foreground, #444); padding: 10px 16px; }
-.gc-formula-sparkline-row { display: flex; align-items: center; margin-top: 6px; }
-.gc-formula-sparkline-label { min-width: 120px; }
-.gc-formula-sparkline-combo { width: 180px; }
-.gc-sparkline-field-editor { flex: 1 1 auto; min-width: 0; }
-.gc-sparkline-field-editor .gc-template-input { width: 180px; min-width: 0; flex: 0 1 auto; }
-.gc-sparklines-formula-check { margin-top: 8px; }
-/* TASK 93: the New/Modify Pivot Table Style dialog is 589x417 in the trial
-   (the table variant above is 589x422); the 25-item list scrolls. */
-.gc-designer-dialog[data-template="pivoTtableStyleDialogTemplate"] { width: 589px; height: 417px; min-height: 417px; }
-.gc-designer-dialog[data-template="pivoTtableStyleDialogTemplate"] .gc-dialog-content { padding: 10px 12px; }
 /* TASK 94 */
 /* Format Cells tab strip: the trial keeps the fixed per-tab widths (the F50 nth-child
    rules) and lets a caption wider than the box overflow into its own 10px padding —
@@ -1877,40 +1491,15 @@
 /* TASK 98 */
 
 
-/* TASK 109 */
-/* Conditional Format quick-rule dialogs (Greater Than…, Between…, Top 10 Items…, A Date
-   Occurring…, Duplicate Values…, Above/Below Average…). Sizes are the trial's measured
-   outer dialog boxes (paired probes 2026-11-24, docs/STATUS.md TASK 109): 460x159 for the
-   single-value rules, 681x159 for Between, 464x159 for Equal To / Text That Contains,
-   419x156 for A Date Occurring, 389x156 for Duplicate Values and the two Average rules,
-   442x156 for Top/Bottom 10 Items and 456x156 for the % variants. All markup, spacing and
-   the preview square below are our own. */
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"] { width: 460px; height: 159px; min-height: 159px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-between) { width: 681px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-equalTo),
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-textContains) { width: 464px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-dateOccurring) { width: 419px; height: 156px; min-height: 156px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-duplicate),
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-aboveAverage),
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-belowAverage) { width: 389px; height: 156px; min-height: 156px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-top10),
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-bottom10) { width: 442px; height: 156px; min-height: 156px; }
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-top10Percent),
-.gc-designer-dialog[data-template="conditionalFormatQuickRuleDialogTemplate"]:has(.gc-cf-quick-bottom10Percent) { width: 456px; height: 156px; min-height: 156px; }
-.gc-cf-quick { display: flex; flex-direction: column; gap: 14px; padding: 4px 18px 0 18px; }
-.gc-cf-quick-prompt { font-weight: bold; line-height: 14px; }
-.gc-cf-quick-line { display: flex; align-items: center; gap: 8px; }
-.gc-cf-quick-value { width: 159px; }
-.gc-cf-quick-between .gc-cf-quick-value { width: 250px; }
-.gc-cf-quick-rank { width: 82px; }
-.gc-cf-quick-percent { margin-left: -4px; }
-.gc-cf-quick-preview { flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 2px; }
-.gc-cf-quick-select { width: 200px; }
-.gc-cf-quick-dateOccurring .gc-cf-quick-select,
-.gc-cf-quick-duplicate .gc-cf-quick-select { width: 100px; }
-.gc-cf-quick-aboveAverage .gc-cf-quick-select,
-.gc-cf-quick-belowAverage .gc-cf-quick-select { width: 176px; }
-.gc-cf-quick-range { white-space: nowrap; }
+/* Quick-rule editors flow without fixed per-rule frame sizes. */
+.gc-cf-quick-value-wrap { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; }
+.gc-cf-quick-rank { width: calc(var(--sjs-dialog-control-height) * 3); max-width: 100%; }
+.gc-cf-quick-preview {
+  flex: 0 0 var(--sjs-dialog-control-height-sm);
+  width: var(--sjs-dialog-control-height-sm); height: var(--sjs-dialog-control-height-sm);
+  box-sizing: border-box; border-radius: var(--sjs-border-radius-m);
+}
+.gc-cf-quick-select { flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0; }
 
 /* TASK 109 */
 /* Ribbon dropdowns that host a nested flyout must not clip it (trial behaviour): the base
@@ -1922,27 +1511,11 @@
  * flyout-hosting menu. */
 .gc-designer-ribbon-dropdown:has(.gc-designer-submenu) { overflow: visible; }
 
-/* TASK 109 (paired Playwright measurement pivot-designer.spec.ts, font probe
- * .probe/t109/font-probe.mjs, and computed-style reads on the trial panel DOM): the trial
- * renders the WHOLE pivot panel with its system stack `-apple-system, …, Helvetica, Arial`
- * (12/16px -> Arial/Liberation metrics: 'PivotTable Fields' 130.4 x 17, 'Choose fields to
- * add to report' 157.4, 'Filters' 32.7), while our Calibri-first stack resolves to the
- * metric-compatible substitute (111 x 19 etc.). The trial's pivot DIALOGS conversely use
- * Calibri-family metrics (12px 'Source Name:' at 68). Both stacks are plain font-family
- * choices for OUR elements; no official CSS was read. */
+/* The add-on panel inherits the consumer font from the Designer's dock frame. */
 .gc-designer-pivot-table-fields,
 .gc-designer-pivot-table-fields .gc-panel-all,
-.gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.gc-designer-pivot-table-fields .gc-panel-header h2 { font-family: inherit; }
 
-/* TASK 109: the Insert ▸ Charts dialog (trial box measured 658x568, category rows 30px
- * with a 30x22 own-vector icon, the two preview boxes ~195x125, the selected one framed
- * with a dotted outline). All sizes from black-box measurement; all art our own. */
-.gc-designer-dialog[data-template="insertChartDialogTemplate"] { width: 658px; height: 568px; min-height: 568px; }
-.gc-insert-chart-category { display: flex; align-items: center; gap: 8px; height: 30px; line-height: 30px; padding: 0 8px; }
-.gc-insert-chart-category-icon { flex: 0 0 30px; display: inline-flex; align-items: center; }
-.gc-insert-chart-previews { display: flex; gap: 30px; margin-top: 10px; }
-.gc-insert-chart-preview { width: 195px; height: 125px; border: 1px solid #e4e4e4; background: #fff; }
-.gc-insert-chart-preview.selected { border-style: dotted; border-color: #7f7f7f; }
 /* Backstage page layout and print canvas (painted by the workbook renderer). */
 .gc-designer-backstage-formats { display: flex; flex-direction: column; }
 .gc-designer-backstage-info { max-width: 36rem; }
@@ -1951,26 +1524,9 @@
 .gc-designer-backstage-setting { height: auto; text-align: start; white-space: normal; }
 .gc-designer-backstage-setting-text { min-width: 0; flex: 1; }
 .gc-designer-backstage-preview { flex: 1 1 320px; min-width: 0; min-height: 300px; }
-.gc-designer-backstage-preview-area { flex: 1 1 auto; overflow: auto; display: flex; justify-content: center; padding: 20px; }
+.gc-designer-backstage-preview-area { flex: 1 1 auto; overflow: auto; display: flex; justify-content: center; }
 .gc-designer-backstage-preview-canvas { background: #fff; flex: 0 0 auto; }
 
-/* TASK 108 */
-.gc-remove-duplicates .gc-rd-header-spacer { flex: 0 0 12px; }
-.gc-rd-list { width: auto; height: 128px; margin-top: 2px; }
-/* TASK 108 (trial probe): Group.../Ungroup... — a small card, Rows/Columns radios, OK/Cancel centered. */
-.gc-designer-dialog[data-template="group"], .gc-designer-dialog[data-template="ungroup"] { width: 204px; height: 188px; min-height: 188px; }
-.gc-designer-dialog[data-template="group"] .gc-dialog-footer, .gc-designer-dialog[data-template="ungroup"] .gc-dialog-footer { justify-content: center; padding: 0 12px 10px; flex-basis: 44px; }
-.gc-outline-axis { display: flex; flex-direction: column; gap: 6px; }
-.gc-outline-axis .gc-dialog-radio { min-height: 20px; }
-/* TASK 108 (trial probe): Goal Seek Status — a 405x198 card; message top-left (wraps),
-   Target value / Current value rows (bold values), Step + Pause stacked top-right, OK/Cancel bottom-right. */
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] { width: 405px; height: 198px; min-height: 198px; }
-.gc-goal-seek-message { font-size: 12px; line-height: 16px; padding: 0 110px 0 0; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-column-set { align-items: center; gap: 8px; margin-top: 8px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-dialog-label { flex: 0 0 90px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-value { font-weight: 700; flex: 1 1 auto; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-step { position: absolute; top: 44px; right: 16px; width: 83px; }
-.gc-designer-dialog[data-template="GoalSeekStatusDialogTemplate"] .gc-goal-seek-pause { position: absolute; top: 74px; right: 16px; width: 83px; }
 
 /* TASK 111 */
 /* Fill Effect: theme-driven fields and responsive preview groups. */
@@ -1998,47 +1554,23 @@
 .gc-setting-group-wide { width: 100%; box-sizing: border-box; }
 .gc-setting-group-cols { display: flex; flex-wrap: wrap; align-items: flex-start; }
 
-/* TASK 116 --------------------------------------------------------------- */
-/* Select Data Source dialog (Chart Design ▸ Data). Geometry transcribed from the
- * trial's dialog box (706x448: full-width data-range row, centred Switch Row/Column
- * button with the two curved arrows, a 300px Legend Entries panel and a 320px
- * Horizontal (Category) Axis Labels panel, Hidden and Empty Cells under them). */
-.sd-select-data { display: flex; flex-direction: column; gap: 8px; min-width: 674px; padding: 4px 0 0; }
-.sd-select-data-range { display: flex; align-items: center; gap: 10px; }
-.sd-select-data-range > .gc-template-input { flex: 1 1 auto; min-width: 0; }
-.sd-select-data-range > label { font-size: 13px; white-space: nowrap; }
-.sd-select-data-switch { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; }
-.sd-switch-arrow { width: 62px; height: 34px; border: 1px solid #b6b6b6; border-bottom: 0; border-right: 0; }
-.sd-switch-arrow-left { border-radius: 0 0 0 14px; border-left: 0; }
-.sd-switch-arrow-right { border-radius: 0 0 14px 0; border-right: 0; }
-.sd-select-data-panels { display: flex; gap: 34px; }
-.sd-select-data-panel { display: flex; flex-direction: column; gap: 4px; }
-.sd-select-data-panel:first-child { width: 302px; }
-.sd-select-data-panel:last-child { width: 320px; }
-.sd-select-data-panel-title { font-size: 13px; }
-.sd-select-data-toolbar { display: flex; align-items: center; gap: 2px; height: 26px; }
-.sd-caret { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
-.sd-caret-up { border-bottom: 6px solid #808080; }
-.sd-caret-down { border-top: 6px solid #808080; }
-.sd-hidden-empty { align-self: flex-start; }
-.sd-hidden-empty-body { display: flex; flex-direction: column; gap: 10px; min-width: 240px; padding: 4px 2px; }
-.sd-hidden-empty-line { display: flex; gap: 14px; align-items: flex-start; }
-.sd-hidden-empty-caption { font-size: 12px; white-space: nowrap; }
-.sd-hidden-empty-radios { display: flex; flex-direction: column; gap: 6px; }
-.gc-designer-dialog[data-template="selectDataDialogTemplate"] { width: 706px; height: 448px; min-height: 448px; margin-top: 136px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"],
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] { width: 213px; height: 181px; min-height: 181px; }
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] { width: 213px; height: 148px; min-height: 148px; }
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] { width: 330px; height: 208px; min-height: 208px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-header,
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-header { flex-basis: 34px; height: 34px; padding-top: 7px; }
-.gc-designer-dialog[data-template="addSeriesDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="editSeriesDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="chartCategoryLabelsDialogTemplate"] .gc-dialog-footer,
-.gc-designer-dialog[data-template="hiddenEmptyCellsDialogTemplate"] .gc-dialog-footer { flex-basis: 44px; padding-bottom: 6px; }
-.sd-series-field { width: 159px; }
+/* Chart data dialogs: sizes follow consumer controls, panels and fields reflow. */
+.gc-dialog-template-body[data-template="selectDataDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 22); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"], [data-template="hiddenEmptyCellsDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 12); height: auto; min-height: 0;
+}
+.gc-dialog-template-body:is([data-template="selectDataDialogTemplate"], [data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"], [data-template="hiddenEmptyCellsDialogTemplate"]) > .gc-dialog-content {
+  margin: 0; padding: var(--sjs-dialog-padding);
+}
+.gc-dialog-template-body:is([data-template="addSeriesDialogTemplate"], [data-template="editSeriesDialogTemplate"], [data-template="chartCategoryLabelsDialogTemplate"]) .gc-template-column,
+.gc-dialog-template-body[data-template="chartCategoryLabelsDialogTemplate"] .gc-template-row {
+  flex: 1 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap;
+}
+.sd-series-field { width: 100%; min-width: 0; }
+.sd-select-data-toolbar > button, .sd-hidden-empty { white-space: normal; height: auto; max-width: 100%; }
+.sd-select-data-panel-title, .sd-hidden-empty-caption { overflow-wrap: anywhere; }
 
 /* TASK 121: keyboard-only operation on Windows — focus rings for every dialog control,
    the context-menu keyboard highlight and the combo-box popup highlight.
@@ -2114,7 +1646,6 @@
   margin: 3px 4px;
   border: 1px solid #c8c8c8;
 }
-.gc-cf-quick-value-wrap { position: relative; display: inline-flex; align-items: center; }
 .gc-cf-manager-editor {
   position: absolute;
   left: -9999px;
@@ -2155,10 +1686,6 @@
 .gc-custom-radio:focus { outline: none; }
 
 /* TASK 146 */
-/* protectSheet/ok (probe: official Confirm Password measures 328 x 205 on the win layout). */
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] { width: 328px; height: 205px; min-height: 205px; }
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-confirm-password { margin-top: 8px; }
-.gc-designer-dialog[data-template="confirmPasswordDialogTemplate"] .gc-dialog-footer { flex-basis: 48px; }
 
 /* Dialog close button hover (reported by the user 2026-11-30, measured on the trial: Format Cells, Insert Function, Name Manager,
  * Data Validation all turn the 35x34 close button RED rgb(255,0,0) with a WHITE glyph and a 0 8px 0 0 corner on hover).
@@ -2173,7 +1700,7 @@
 /* TASK 147 */
 /* TASK 147: expanded formula bar — the text box fills the dragged height and wraps. */
 .gc-designer-formula-bar[data-expanded="true"] { align-items: flex-start; }
-.gc-designer-formula-bar-text-box[data-expanded="true"] { height: calc(100% - 1px); overflow: auto; }
+.gc-designer-formula-bar-text-box[data-expanded="true"] { overflow: auto; }
 .gc-designer-formula-bar-text-box textarea.gc-designer-formula-input { height: 100%; resize: none; white-space: pre-wrap; word-break: break-word; }
 .gc-designer-formula-bar-text-box[data-expanded="true"] .gc-designer-formula-color-layer { white-space: pre-wrap; word-break: break-word; }
 
@@ -2184,7 +1711,7 @@
 .gc-designer-dock-panel .gc-designer-resize-container { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .gc-designer-dock-panel .gc-designer-panel-dialog-container { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .gc-designer-dock-panel .gc-designer-panel-dialog-close-button-container {
-  position: absolute; top: 10px; right: 10px; z-index: 2;
+  position: absolute; z-index: 2;
 }
 .gc-designer-dv-stack-container { display: flex; flex-direction: row-reverse; flex: 0 0 auto; min-width: 0; min-height: 0; align-items: stretch; }
 /* TASK 147: the trial scopes the ribbon container classes to the ribbon; inside the dock stack they
@@ -2196,17 +1723,15 @@
 /* TASK 147: Threaded Comments panel rebuilt on the trial's structure: title row, then the core
    side-panel (fixed header: icon New button, "N items", icon-only funnel with checkbox dropdown;
    scrollable card list inside panel-item > ui-container). */
-.gc-designer-threaded-comment-side-panel { padding: 10px; min-height: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
-.gc-designer-threaded-comment-side-panel > .gc-designer-panel-title { margin: 2px 0 10px; }
-.gc-designer-threaded-comment-side-panel > .gc-designer-panel-title .gc-designer-text { font-size: 16px; color: #242424; }
+.gc-designer-threaded-comment-side-panel { min-height: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
 .gc-designer-threaded-comment-side-panel > .gc-designer-threaded-comment-panel { flex: 1 1 auto; min-height: 0; display: flex; }
 .gc-threaded-comment-panel-side-panel { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .gc-threaded-comment-panel-title { display: none; } /* the visible caption is the designer panel-title above */
 .gc-threaded-comment-panel-fixed-header { flex: 0 0 auto; }
-.gc-tab-threaded-comment-buttons { display: flex; align-items: center; gap: 8px; height: 30px; margin-bottom: 8px; }
-.gc-tab-threaded-comment-panel-item { flex: 1 1 auto; text-align: center; color: #444; font-size: 12px; min-width: 0; }
+.gc-tab-threaded-comment-buttons { display: flex; align-items: center; }
+.gc-tab-threaded-comment-panel-item { flex: 1 1 auto; text-align: center; min-width: 0; }
 .gc-threaded-comment-panel-scrollable-container { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.gc-threaded-comment-panel-scrollable-container > .gc-threaded-comment-panel { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.gc-threaded-comment-panel-scrollable-container > .gc-threaded-comment-panel { display: flex; flex-direction: column; }
 .gc-threaded-comment-panel-item { flex: 0 0 auto; }
 .gc-ui-threaded-comment-container { min-width: 0; }
 
@@ -2263,19 +1788,6 @@
 .gc-designer-dialog-overlay { position: fixed !important; inset: 0 !important; }
 /* TASK 148: with `height` fixed and the dialog centered, the legacy per-template `min-height` only adds noise. */
 .gc-designer-dialog { min-height: 0 !important; }
-/* TASK 148 geometry pass (all values = trial measurements at 1400x900 and 1920x1080): */
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] .gc-dialog-input,
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] .gc-dialog-input { flex: 0 0 120px; width: 120px; margin-left: auto; }
-.gc-designer-dialog[data-template="columnWidthDialogTemplate"] { width: 244px; height: 121.7px; }
-.gc-designer-dialog[data-template="rowHeightDialogTemplate"] { height: 121.7px; }
-.gc-designer-dialog[data-template="gotoDialogTemplate"] { width: 332px; height: 333.7px; }
-.gc-designer-dialog[data-template="gotoSpecialDialogTemplate"] { width: 340.1px; height: 321.6px; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] { width: 203px; height: 158.7px; }
-.gc-insert-table-range { width: 159px; }
-.gc-validation-tabs .gc-dialog-tab-bar { height: 30px; }
-.gc-validation-tabs .gc-dialog-tab-panel { padding: 4px 0 0 10px; }
-/* New Name: keep the legacy row layout. */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-editor { width: 280px; }
 /* TASK 148 round 3 — trial measurements of the dialog controls (light + dark, both viewports):
  * image buttons keep the plain look with radius 4 and the pointer cursor; the trial dims only via
  * `opacity: .6` (Name Manager Edit/Delete) or not at all (Sort Move Up/Down) — never via text or
@@ -2289,7 +1801,6 @@
 .gc-custom-radio.disabled { color: inherit; }
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field,
 .gc-designer-container[data-theme="dark"] .gc-custom-select.disabled .gc-custom-select-field { color: var(--sjs-color-foreground); background: var(--sjs-color-background); } /* TASK 148: the trial dims disabled combos via OPACITY only (measured white text); in dark the disabled combo keeps the SURFACE background (Data Validation "Data:" computes rgb(41,41,41), not #141414). */
-.gc-designer-dialog[data-template="dataValidationDialogTemplate"] [role=checkbox] { cursor: default; }
 /* Dialog tabs: the trial uses NO border on the tab (h30, `padding: 0 10px`, pointer cursor); the
  * selection is the brand underline drawn inside the 30px box. */
 .gc-designer-dialog .gc-dialog-tab { border-bottom: 0; }
@@ -2301,18 +1812,6 @@
 /* Format Cells: the trial's tab strip sits at the content edge (x=14) — our extra 8px left pad
  * on the content wrapper pushed tabs to 20 and categories to 31. */
 .gc-format-dialog-content { padding-left: 0; }
-/* Go To Special: the trial starts the radio group 12px lower (legend block) and indents the
- * sub-checks to x=37 (ours 34). */
-.gc-goto-select-group > legend { margin-bottom: 15.1px; }
-.gc-goto-filters, .gc-goto-levels { margin-left: 22px; }
-/* Keep the level groups indented; radio sizes now follow Ant Design. */
-.gc-goto-levels { margin-top: 4.2px; margin-bottom: 0; }
-/* Protect Sheet: the trial keeps ONE checkbox column at x=24 with a 20px pitch and a 250px password box. */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-password { width: 250px; flex: 0 0 auto; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-custom-checkbox { display: flex; width: fit-content; margin-left: 10px; min-height: 20px; }
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-template-checkbox { display: flex; width: fit-content; margin-left: 10px; }
-/* Data Validation: the tab panel has no top padding on the trial (combo y=130.7, ours 134). */
-.gc-validation-tabs .gc-dialog-tab-panel { padding-top: 0; }
 /* Insert Function: the trial search row is 24px tall and the lists start at x=20 / y=120. */
 
 /* TASK 148 round 2 — remaining frame/state/keyboard diffs, all measured black-box on the trial
@@ -2362,52 +1861,22 @@
 .gc-designer-dialog .gc-image-button > svg { flex: 0 0 auto; margin: 5px; }
 .gc-designer-dialog .gc-image-button > span { padding: 3px; }
 .gc-designer-dialog .gc-image-button.icon-only > svg { margin: 5px; }
-.gc-rd-buttons .gc-rd-header-spacer { display: none; }
 /* Sort dialog: the trial row is a 281/231/231 grid (x of the combos 103.3/301/532 at 1400x900),
  * label 70px at x=25, combo wrappers 180/210/207 with margin-left 5; our CustomSelect wrapper is a
  * flex box so the field must stretch to the wrapper width (it collapsed to 64px otherwise). */
 .gc-custom-select > .gc-custom-select-field { width: 100%; min-width: 0; }
-/* Remove Duplicates (trial DOM: the rows use the same skinned 16x19 check boxes as the rest of the
- * dialogs, pitch 20, and the row buttons are 97/122 wide at x=20/127). Skinning the native inputs
- * keeps them keyboard-operable exactly like the trial's custom widget. */
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-note { height: 24px; line-height: 12px; }
-/* New Name: keep the legacy label column; editors now use Ant Design. */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set { gap: 8px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set > .gc-dialog-label { flex: 0 0 72px; width: 72px; }
-/* Protect Sheet: the trial's note lines are 14px blocks with no padding, so the password box sits
- * at y=59 and the checkbox group at y=110 (ours started 12px lower per text line). */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-dialog-text { height: 14px; line-height: 14px; padding: 0; }
 /* Insert Function: the trial's search editor is a 510px rounded box at x=19, y=63 (label 14px at
  * y=45) with a transparent 476px input; the gallery sits at x=19 y=115 (margin-top 28) and its rows
  * are 20px content + 2px padding + 2px margin (pitch 26, text inset 2). */
 /* TASK 148 round 2b — second battery pass on the overlay fix (the :empty sibling must share the
  * dialog's z-index 2000, otherwise it swallows every hover/click of the dialog beneath it): */
-/* TASK 148 (battery y): the trial leaves 23.8px from the last indented check (Errors 186.2) to
- * the next radio (Blanks 210.0) — 20px check row + 3.8 gap; ours had 2px. */
-.gc-goto-filters { margin-top: 6px; margin-bottom: 3.9px; }
-/* Protect Sheet: the trial starts the check column 13px under the "allow" caption (group padding). */
-.gc-designer-dialog[data-template="protectSheetDialogTemplate"] .gc-protect-allow-label { margin-bottom: 13px; }
-/* Insert Table: the 159px range input is a flex item — without flex-basis it shrank to 154px. */
-.gc-insert-table-range { flex: 0 0 auto; }
 /* TASK 148 round 3 — trial micro-geometry (diff .probe/t148/diff-1400x900.txt round 2): */
 /* the trial paints no focus ring anywhere in a dialog (the focused Go To Special radio computes
  * `1px auto` on ours); the combo popup's keyboard highlight is class-driven, not :focus. */
 .gc-designer-dialog :focus, .gc-designer-dialog :focus-visible { outline: none; }
 /* Sort header check box: the trial's row ends 3px further left (x=636.6). */
-/* New Name: first control row starts 2px under the content edge; rows breathe 4/6/9px. */
-/* TASK 148 round 3 (battery): the trial's New Name content padding is the generic 10px; the rows
- * land at y=47/75/103/138 (Name input carries a 2px top offset, 4px gaps, the Refer-to row is a
- * 280x26 `.gc-designer-range-select` box, Comment 9px below it). */
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-content { padding-top: 10px !important; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(1) { margin-top: 2px; margin-bottom: 2px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(2) { margin-bottom: 2px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-dialog-column-set:nth-of-type(3) { margin-bottom: 9px; }
-.gc-designer-dialog[data-template="newNameTemplate"] .gc-name-scope { width: 100px; }
 .gc-range-picker-editor { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .gc-range-picker-editor .gc-template-input { flex: 1 1 auto; min-width: 0; }
-/* Remove Duplicates: the trial pill sits directly under the 24px note (buttons land at y=70). */
-.gc-designer-dialog[data-template="removeDuplicatesTemplate"] .gc-rd-buttons { margin-top: -4px; padding-left: 5px; }
 
 /* TASK 148 round 3 — DOM-level widget parity (native radio inputs, Go To Special and Remove
  * Duplicates check boxes, Create Table range editor, Insert Function search row) plus the last
@@ -2425,15 +1894,6 @@
 .gc-custom-radio input.gc-radio-button:focus, .gc-custom-radio input.gc-radio-button:focus-visible { outline: none; }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button::before { border-color: #c8c8c8; background: var(--sjs-color-background); }
 .gc-designer-container[data-theme="dark"] .gc-custom-radio input.gc-radio-button:checked::after { background: var(--sjs-color-foreground); }
-
-/* Remove Duplicates: the column list rows sit at y=130 on a 20px pitch (trial), the role box at
- * x=24 inside the row; the header check aligns with the 26px buttons at y=74. */
-.gc-rd-list { padding-top: 16px; padding-left: 8px; }
-.gc-rd-header-check { margin-left: -1px; }
-
-.gc-create-table-range-row .gc-insert-table-range { flex: 1 1 auto; min-width: 0; width: auto; }
-.gc-designer-dialog[data-template="insertTableDialogTemplate"] .gc-create-table-question { margin-bottom: 3px; }
-
 
 /* The focused DIALOG ROOT itself (the trial's tab-strip click lands focus there): the trial's
  * root computes `3px none` (no ring), ours `1px auto` — kill the ring on the element itself. */
@@ -2470,96 +1930,59 @@
 /* TASK 153 (paperSize dropdown, DPR3 pair vs the trial): the trial's Size list is 142 px wide at
    the same anchor; ours measured 146 px (418 vs 412 right edge). Trim the row padding to match. */
 
-/* TASK 152 — Insert Chart dialog: the trial's list-control geometry and states.
- * Measured on `?side=official&platform=win` (`.probe/t152/dom.json`, `detail-official-{light,dark}.json`,
- * `hov.mjs` hover sweep), dialog-relative, both viewports:
- *   column set 620x461 @19,50 (margin 5px inside the 630x471 container);
- *   category menu 150x390 @29,60, rows 150x28 with a 2px pitch gap (30px step), 18x18 icon @+5,+5,
- *     text line 24 tall @+27 (padding 5px 10px, 12px font), no border on the list;
- *   right pane @189 (border-left 1px), inner content @200; tile menu @200,65 429x56 with 61x54 rows
- *     (50x50 icon @+5,+2) above a 1px rule; caption 14 tall right under it; preview group 449x360
- *     @190,151 (padding 10) with two 202x126 radio boxes (190x114 icon, 5px margin) 10px apart.
- * Colours (light): row rest transparent / selected #ebebeb / hover #f5f5f5 (hover wins), text #242424,
- *   rules #d1d1d1, preview selected #c5c5c5 + 1px #000000, unselected 1px #ffffff, hover #d3d3d3.
- * Colours (dark): text #ffffff, rules #666666, row selected #383838 / hover #3d3d3d; the preview boxes
- *   keep the light values (measured identical in the dark theme). */
-.gc-insert-chart-dialog { padding: 5px; display: block; gap: 0; height: 100%; }
-.gc-insert-chart-dialog .gc-insert-chart-cols { display: flex; align-items: stretch; height: 100%; }
-.gc-insert-chart-dialog .gc-insert-chart-col-left { flex: 0 0 150px; width: 150px; margin: 10px 0 0 10px; }
-.gc-insert-chart-dialog .gc-insert-chart-col-left .gc-container,
-.gc-insert-chart-dialog .gc-insert-chart-col-left .gc-designer-list-control,
-.gc-insert-chart-dialog .gc-insert-chart-col-left .gc-list-alignment-vertical { width: 150px; height: 390px; }
-.gc-insert-chart-dialog .gc-list-alignment-vertical { overflow: hidden; }
-.gc-insert-chart-dialog .gc-insert-chart-category { display: flex; align-items: flex-start; justify-content: flex-start; box-sizing: border-box; width: 150px; height: 28px; margin: 0 0 2px; padding: 0; gap: 0; border-radius: 0; line-height: normal; font-size: 12px; color: #242424; background: transparent; cursor: pointer; white-space: nowrap; }
-.gc-insert-chart-dialog .gc-insert-chart-category:last-child { margin-bottom: 0; }
-.gc-insert-chart-dialog .gc-insert-chart-category.selected,
-.gc-insert-chart-dialog .gc-insert-chart-category.gc-list-control-selected-item { background: #ebebeb; }
-.gc-insert-chart-dialog .gc-insert-chart-category:hover { background: #f5f5f5; }
-.gc-insert-chart-dialog .gc-insert-chart-category-icon { flex: 0 0 18px; width: 18px; height: 18px; margin: 5px 0 0 5px; display: block; }
-.gc-insert-chart-dialog .gc-insert-chart-category-icon svg { display: block; width: 18px; height: 18px; }
-.gc-insert-chart-dialog .gc-list-control-item-text { height: 14px; line-height: 14px; padding: 5px 0; margin: 2px 0 0 4px; font-size: 12px; color: inherit; }
-.gc-insert-chart-dialog .gc-insert-chart-col-right { flex: 1 1 auto; box-sizing: border-box; border-left: 1px solid #d1d1d1; margin-left: 10px; padding: 0 10px; }
-.gc-insert-chart-dialog .gc-insert-chart-tiles-box { box-sizing: border-box; margin-top: 10px; padding-top: 5px; height: 81px; }
-.gc-insert-chart-dialog .gc-insert-chart-tiles-box > .gc-container { height: 76px; }
-.gc-insert-chart-dialog .gc-horizontal-bottom-line { box-sizing: border-box; height: 62px; border-bottom: 1px solid #d1d1d1; }
-.gc-insert-chart-dialog .gc-list-alignment-horizontal { display: flex; align-items: flex-start; height: 56px; }
-.gc-insert-chart-dialog .gc-chart-type-tile { display: flex; align-items: flex-start; justify-content: flex-start; box-sizing: border-box; width: 61px; height: 54px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-.gc-insert-chart-dialog .gc-chart-type-tile.selected,
-.gc-insert-chart-dialog .gc-chart-type-tile.gc-list-control-selected-item { background: #ebebeb; box-shadow: none; }
-.gc-insert-chart-dialog .gc-chart-type-tile:hover { background: #f5f5f5; border-color: transparent; }
-.gc-insert-chart-dialog .gc-chart-type-tile .gc-list-control-item-icon { width: 50px; height: 50px; margin: 2px 0 0 5px; display: block; }
-.gc-insert-chart-dialog .gc-chart-type-tile .gc-list-control-item-icon svg { display: block; width: 50px; height: 50px; }
-.gc-insert-chart-dialog .gc-chart-type-caption { height: 14px; margin: 0; line-height: 14px; font-size: 12px; color: #242424; }
-.gc-insert-chart-dialog .gc-insert-chart-previews-box { box-sizing: border-box; margin: 10px 0 0 -10px; padding: 10px; width: calc(100% + 20px); height: 360px; }
-.gc-insert-chart-dialog .preview_container { width: 429px; }
-.gc-insert-chart-dialog .select-chart-type-description { height: 0; }
-.gc-insert-chart-dialog .preview_images { display: flex; gap: 10px; width: 429px; height: 126px; }
-.gc-insert-chart-dialog .select-chart-type-preview-item { box-sizing: border-box; width: 202px; height: 126px; padding: 0; border: 1px solid #ffffff; background: transparent; cursor: pointer; }
-.gc-insert-chart-dialog .select-chart-type-preview-item.chart-selected,
-.gc-insert-chart-dialog .select-chart-type-preview-item.selected { border-color: #000000; background: #c5c5c5; }
-.gc-insert-chart-dialog .select-chart-type-preview-item:hover { background: #d3d3d3; }
-.gc-insert-chart-dialog .chart-type-preview-icon { display: block; width: 190px; height: 114px; margin: 5px; }
-.gc-insert-chart-dialog .gc-insert-chart-preview-canvas { display: block; width: 190px; height: 114px; }
-/* Dark theme: the rules and ink flip; the preview boxes keep the trial's light values (measured). */
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-category { color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-category.selected,
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-category.gc-list-control-selected-item { background: #383838; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-category:hover { background: #3d3d3d; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-category.selected:hover { background: #3d3d3d; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-insert-chart-col-right { border-left-color: #666666; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-horizontal-bottom-line { border-bottom-color: #666666; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-chart-type-caption { color: #ffffff; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-chart-type-tile.selected,
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-chart-type-tile.gc-list-control-selected-item { background: #383838; }
-.gc-designer-container[data-theme="dark"] .gc-insert-chart-dialog .gc-chart-type-tile:hover { background: #3d3d3d; }
+/* Insert Chart: menu and preview layout, using the same token surface. */
+.gc-insert-chart-dialog .gc-insert-chart-cols { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-gap); align-items: flex-start; width: 100%; }
+.gc-insert-chart-dialog .gc-insert-chart-col-left {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0;
+  max-height: calc(var(--sjs-dialog-control-height) * 14); overflow-y: auto;
+}
+.gc-insert-chart-dialog .gc-insert-chart-col-right {
+  flex: 3 1 calc(var(--sjs-dialog-control-height) * 12); min-width: 0;
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+}
+.gc-insert-chart-dialog .gc-list-alignment-vertical { display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap); }
+.gc-insert-chart-dialog .gc-insert-chart-category {
+  width: 100%; height: auto; min-height: var(--sjs-dialog-control-height);
+  justify-content: flex-start; gap: var(--sjs-dialog-container-gap);
+  padding: var(--sjs-dialog-container-gap); border-radius: var(--sjs-border-radius-m); cursor: pointer;
+}
+.gc-insert-chart-dialog .gc-insert-chart-category-icon { display: flex; flex: 0 0 auto; }
+.gc-insert-chart-dialog .gc-list-control-item-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-insert-chart-dialog .gc-horizontal-bottom-line {
+  border-bottom: 1px solid var(--sjs-color-stroke); padding-bottom: var(--sjs-dialog-container-gap);
+  margin-bottom: var(--sjs-dialog-container-gap);
+}
+.gc-insert-chart-dialog .gc-list-alignment-horizontal { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-container-gap); }
+.gc-insert-chart-dialog .gc-chart-type-tile {
+  width: auto; height: auto; padding: var(--sjs-dialog-column-gap);
+  border: 1px solid var(--sjs-color-stroke); border-radius: var(--sjs-border-radius-m);
+  background: var(--sjs-color-background); cursor: pointer;
+}
+.gc-insert-chart-dialog :is(.gc-insert-chart-category, .gc-chart-type-tile).selected {
+  background: var(--sjs-color-background-selected);
+}
+.gc-insert-chart-dialog .gc-chart-type-tile.selected { border-color: var(--sjs-color-brand-background); }
+.gc-insert-chart-dialog :is(.gc-insert-chart-category, .gc-chart-type-tile):hover {
+  background: var(--sjs-color-background-hover);
+}
+.gc-insert-chart-dialog .gc-list-control-item-icon svg { display: block; }
+.gc-insert-chart-dialog .preview_images { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-container-gap); }
+.gc-insert-chart-dialog .select-chart-type-preview-item {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0;
+  max-width: calc(var(--sjs-dialog-control-height) * 9); box-sizing: border-box;
+  padding: var(--sjs-dialog-container-gap); border: 1px solid var(--sjs-color-stroke);
+  border-radius: var(--sjs-border-radius-m); background: var(--sjs-color-background);
+}
+.gc-insert-chart-dialog .select-chart-type-preview-item.chart-selected {
+  border-color: var(--sjs-color-brand-background); background: var(--sjs-color-background-selected);
+}
+.gc-insert-chart-dialog .select-chart-type-preview-item:hover { background: var(--sjs-color-background-hover); }
+.gc-insert-chart-dialog .chart-type-preview-icon { display: block; }
 /* TASK 152 — disabled dialog footer buttons: the trial repaints them, it does not dim them
  * (`?side=official` measured: "< Back" on step 1 = bg rgb(240,240,240) / color rgb(189,189,189) /
  * cursor not-allowed; the dark theme measures bg rgb(20,20,20) / color rgb(179,179,179)). */
 .gc-designer-container .gc-dialog-footer .gc-dialog-button[disabled] { background: #f0f0f0; color: #bdbdbd; cursor: not-allowed; }
 .gc-designer-container[data-theme="dark"] .gc-dialog-footer .gc-dialog-button[disabled] { background: #141414; color: #b3b3b3; border-color: #666666; }
-
-/* TASK 152 — Convert Text to Columns wizard: the trial's step-1 block (`.probe/t152/dom.json`,
- * `detail-official-{light,dark}.json`, `t2csteps-official.json`), dialog-relative:
- *   intro lines 14 tall at (14,45)/(14,59); the "Original data type" field set (14,75) 520x117 with
- *   the legend on its border at (20,75) and the description line at (20,99); the radio/hint column
- *   set at (30,123) 488x48 (radios 24px apart, input 16x14 @31,127 + label @48; hint text @136.7);
- *   "Preview of selected data:" at (22,243) 512x14 and the preview box at (22,261) 502x111.
- *   Step 1/3 dialogs measure 548x525, the step-2 Delimited one 548x517 (content 430). */
-.gc-designer-dialog[data-template="textToColumnDialogWizardStep1Template"]:has(.gc-text-to-columns[data-step="2"][data-mode="Delimited"]) { height: 517px; min-height: 517px; }
-.gc-text-to-columns { gap: 0; }
-.gc-text-to-columns .gc-t2c-intro { height: auto; margin: 0; line-height: 14px; }
-.gc-text-to-columns .gc-t2c-type-wrap { margin: 0; }
-.gc-text-to-columns .gc-t2c-type { margin: 2px 0 0; padding: 0 6px 6px; width: 520px; height: 117px; min-height: 117px; box-sizing: border-box; border: 1px solid #d1d1d1; border-radius: 4px; }
-.gc-text-to-columns .gc-t2c-type > legend { margin: 0 0 0 6px; padding: 0 2px; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-text-to-columns .gc-t2c-desc { margin: 10px 0 0; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-text-to-columns .gc-t2c-type-cols { display: flex; gap: 8px; margin: 10px 0 0 10px; }
-.gc-text-to-columns .gc-t2c-radio-col { flex: 0 0 auto; }
-.gc-text-to-columns .gc-radio-group { display: flex; flex-direction: column; }
-.gc-text-to-columns .gc-t2c-hint-col { flex: 1; min-width: 0; }
-.gc-text-to-columns .gc-t2c-preview-label { margin: 49px 8px 0; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-text-to-columns .gc-t2c-step1-preview { box-sizing: border-box; width: 502px; height: 111px; margin: 4px 0 0 8px; border: 1px solid #d1d1d1; border-radius: 0; font-size: 12px; }
-.gc-designer-container[data-theme="dark"] .gc-text-to-columns .gc-t2c-type { border-color: #666666; }
-.gc-designer-container[data-theme="dark"] .gc-text-to-columns .gc-t2c-step1-preview { border-color: #666666; }
 
 /* TASK 152 — Conditional Formatting dialogs (`.probe/t152/dom.json`, `batt-official-*-1400.json`
  * `groups.extras.cfNewRule.types[*]`, `detail-official-{light,dark}.json`), dialog-relative:
@@ -2572,15 +1995,7 @@
  *   Rules Manager: 767x405; scope label 150x20 at (14,50) with the combo 150x24 at (164,45);
  *   the toolbar row (16,75) 737x38 holds 96x28 buttons at y=80 (glyph 13.7x16 at +6,+6, caption at
  *   +24.7; the two move buttons are 32 wide, glyph only); the rule list (16,113) 737x240. */
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { width: 430px; height: 530px; min-height: 530px; }
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"]:has(.gc-cf-rule-dialog[data-cf-type="0"]) { width: 464px; height: 576px; min-height: 576px; }
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"]:has(.gc-cf-rule-dialog[data-cf-type="1"]) { width: 675px; height: 530px; min-height: 530px; }
-.gc-cf-rule-dialog { display: flex; flex-direction: column; }
-.gc-cf-rule-dialog .gc-cf-types-label,
-.gc-cf-rule-dialog .gc-cf-desc-label { margin: 0; height: 14px; line-height: 14px; font-size: 12px; }
-.gc-cf-rule-desc-wrap { margin-top: 5px; }
 
-.gc-designer-dialog[data-template="ruleManagerDialogTemplate"] { width: 767px; height: 405px; min-height: 405px; }
 /* The trial's hidden cell editor of the canvas rule list: 166x36 parked at the viewport origin
  * (measured dialog-relative (−316.5,−247.7) @1400x900), never visible, never focusable. TASK 152
  * (batt cfManager/cfNewRule `ctrl textarea`): it computes WHITE with a 1px #767676 border even
@@ -2712,49 +2127,46 @@
 /* ---- radio groups: the trial wraps each group in div[role=radiogroup].gc-radio-group. ---- */
 .gc-designer-dialog .gc-radio-group { min-width: 0; }
 
-/* ---- CF "New Formatting Rule": the trial keeps the dialog's TOP-LEFT corner fixed while the
- * size jumps 430x530/464x576/675x530 per rule type (x=468, y=162 in every battery dump): pin the
- * corner at the CENTRE-OFFSET OF THE SIZE THE DIALOG OPENS WITH (type 0 = 464x576 → 232/288).
- * !important on every side: the t148 rule `.gc-designer-dialog:not(.gc-dialog-sheet)` pins
- * `inset: 0 !important` and auto margins, which would otherwise win over a plain left/top. ---- */
-.gc-designer-dialog[data-template="newFormattingRuleDialogTemplate"] { left: calc(50% - 232px) !important; right: auto !important; top: calc(50% - 288px) !important; bottom: auto !important; }
-
-/* ---- Page Setup: tabs container + all four tab bodies at the trial's dialog coordinates. ---- */
-.gc-designer-dialog[data-template="pageSetupDialog"] .gc-dialog-content { overflow: visible; padding: 0; margin: 0; }
-.gc-page-setup-tabs { position: static; }
-.gc-page-setup-tabs > .gc-dialog-tab-panel { position: absolute; left: 14px; top: 85px; width: 536px; height: 415px; box-sizing: border-box; }
-.gc-page-setup-tabs > .gc-dialog-tab-bar { position: absolute; left: 14px; top: 45px; width: 536px; display: flex; }
+/* Page Setup: the Ant Design tabs and each panel stay in normal document flow. */
+.gc-page-setup-tabs { height: auto; min-width: 0; }
+.gc-page-setup-tabs :is(.gc-dialog-tab-panel, [role="tabpanel"]) { min-width: 0; }
 .gc-page-setup-page, .gc-page-margins, .gc-page-hf, .gc-page-sheet {
-  display: flex; flex-direction: column; gap: 8px; max-height: 100%; overflow-y: auto; padding: 0 8px;
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap); min-width: 0;
 }
+.gc-ps-orientation, .gc-ps-scaling, .gc-ps-scale-row, .gc-ps-row, .gc-margin-field, .gc-sheet-pick {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-ps-scaling { align-items: flex-start; }
+.gc-ps-scaling-radios, .gc-ps-scaling-fields, .gc-hf-checks, .gc-sheet-checks, .gc-ps-order {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-ps-scaling-fields { flex: 1 1 calc(var(--sjs-dialog-control-height) * 9); }
+.gc-ps-spin-adjust, .gc-ps-spin-wide, .gc-ps-spin-tall { width: calc(var(--sjs-dialog-control-height) * 4); max-width: 100%; }
+.gc-ps-row .gc-ps-label-text, .gc-sheet-pick .gc-ps-label-text {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); overflow-wrap: anywhere;
+}
+.gc-ps-row :is(.gc-page-size, .gc-ps-spin-quality, .gc-ps-spin-first), .gc-page-range-input {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0; max-width: 100%;
+}
+.gc-ps-margins-fields { display: flex; flex-wrap: wrap; gap: var(--sjs-dialog-container-gap); }
+.gc-margin-field { flex: 1 1 calc(var(--sjs-dialog-control-height) * 8); }
+.gc-margin-label { flex: 1 1 calc(var(--sjs-dialog-control-height) * 2); }
+.gc-ps-spin-margin { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%; }
+.gc-page-margins .gc-margin-preview { align-self: center; max-width: 100%; }
+.gc-hf-preview {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+  min-height: calc(var(--sjs-dialog-control-height) * 2); gap: var(--sjs-dialog-column-gap);
+  padding: var(--sjs-dialog-padding); border: 1px solid var(--sjs-color-stroke);
+  border-radius: var(--sjs-border-radius-m); background: var(--sjs-color-background-2);
+}
+.gc-hf-preview > span { overflow-wrap: anywhere; min-width: 0; }
+.gc-hf-preview-center { text-align: center; }
+.gc-hf-preview-right { text-align: right; }
+.gc-hf-button-row { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sjs-dialog-gap); }
 .gc-designer-dialog .gc-designer-labelLine { border: 0; border-top: 1px solid var(--sjs-color-stroke); height: auto; margin: 0; padding: 0; }
 .gc-designer-dialog .gc-designer-labelLine > .gc-designer-labelLine-text { display: block; float: left; margin: -7px 0 0; padding: 0 3px 0 0; background: var(--sjs-color-background); color: var(--sjs-color-foreground); font-size: 12px; line-height: 14px; height: 14px; }
-.gc-ps-orientation { display: flex; flex-wrap: wrap; gap: 16px; }
-.gc-ps-scaling { display: flex; align-items: start; gap: 8px; flex-wrap: wrap; }
-.gc-ps-scaling-radios { display: flex; flex-direction: column; gap: 12px; }
-.gc-ps-scaling-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.gc-ps-scale-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.gc-ps-spin-adjust, .gc-ps-spin-wide, .gc-ps-spin-tall { width: 120px; }
-.gc-ps-spin-text { white-space: nowrap; }
-.gc-ps-row { display: flex; align-items: center; gap: 8px; }
-.gc-ps-row .gc-ps-label-text { flex: 0 0 110px; }
-.gc-ps-row .gc-page-size, .gc-ps-spin-quality, .gc-ps-spin-first { flex: 1; min-width: 0; }
-.gc-ps-margins-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.gc-margin-field { display: flex; align-items: center; gap: 8px; }
-.gc-margin-label { flex: 0 0 45px; }
-.gc-ps-spin-margin { flex: 1; min-width: 0; }
-.gc-page-margins .gc-margin-preview { align-self: center; }
-.gc-page-hf .gc-hf-preview { position: relative; height: 60px; box-sizing: border-box; background: #ffffff; padding: 6px 8px 0; flex-shrink: 0; }
-.gc-page-hf .gc-hf-preview::before { content: ''; position: absolute; inset: 5px; border: 1px solid #000000; pointer-events: none; }
-.gc-page-hf .gc-hf-preview-header::before { border-bottom-width: 0; }
-.gc-page-hf .gc-hf-preview-footer::before { border-top-width: 0; }
-.gc-hf-checks, .gc-sheet-checks, .gc-ps-order { display: flex; flex-direction: column; gap: 4px; }
-.gc-sheet-pick { display: flex; align-items: center; gap: 8px; }
-.gc-sheet-pick .gc-ps-label-text { flex: 0 0 145px; }
-.gc-page-range-input { flex: 1; min-width: 0; }
-.gc-page-sheet .gc-page-order-icon { width: 44px; height: 24px; }
 
-.gc-cf-editor-typename { margin-bottom: 8px; }
+.gc-cf-editor-typename { margin-bottom: var(--sjs-dialog-container-gap); }
 
 /* TASK 152 (round 5) — fixes driven by `.probe/t152/diff-{light,dark}-1400.txt` (battery re-run
  * after r3/r4). Measured facts encoded here (official first in every pair):
@@ -2785,7 +2197,7 @@
 textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: var(--sjs-color-stroke); }
 .gc-insert-table-range:where(:not(.gc-template-input)) { border-color: currentColor; }
 .gc-designer-dialog input.gc-insert-table-range:where(:not(.gc-template-input)):hover { border-color: currentColor; }
-.gc-cf-rule-desc-wrap { width: 100%; margin: 4px 0 0 0; }
+.gc-cf-rule-desc-wrap { width: 100%; min-width: 0; }
 
 /* TASK 152 (round 6) — second fix wave, all values from `.probe/t152/diff-{light,dark}-r6.txt`
  * (fresh r9 dumps, live-verified CSS). Encoded measurements (official first in every pair):
@@ -2819,8 +2231,6 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-dialog-content .gc-spinner .gc-designer-input-group-addon { top: -1px; }
 .gc-dialog-content .gc-spinner .gc-designer-input-group-addon i[role=button]:first-child { border-bottom: 1px solid var(--sjs-color-stroke); }
 .gc-designer-dialog button.gc-dialog-secondary:where(:not(.gc-template-button)):hover { background: var(--sjs-color-background-hover); }
-.gc-page-setup-tabs > .gc-dialog-tab-bar { top: 44px; }
-.gc-t2c-type { margin: -2px 0 0 -1px; }
 /* The trial's parked editors are opacity-0 REAL inputs (hover matched); visibility:hidden made
  * ours invisible to :hover (battery T2C/cfNewRule "textarea hover: official=true ours=false"). */
 .gc-cf-manager-editor, .gc-parked-clipboard-editor { visibility: visible; pointer-events: auto; opacity: 0; }
@@ -2853,23 +2263,21 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 /* Color values in theme previews represent workbook data. */
 .gc-designer-theme-swatch { display: inline-block; width: 1em; height: 1em; }
 
-/* Conditional formatting: controls follow the dialog content flow and Ant Design theme. */
-.gc-cf-manager-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-.gc-cf-manager-scope { flex-wrap: wrap; }
-.gc-cf-manager-scope .gc-cf-combo { flex: 1 1 150px; max-width: 280px; }
-.gc-cf-editor .gc-cf-combo { flex: 1 1 120px; min-width: 0; }
+/* Conditional format editor rows and scale columns wrap independently. */
+.gc-cf-manager-scope .gc-cf-combo { flex: 1 1 calc(var(--sjs-dialog-control-height) * 5); min-width: 0; }
+.gc-cf-editor .gc-cf-combo { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; }
 .gc-cf-editor-contain, .gc-cf-editor-rank, .gc-cf-editor-state { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.gc-cf-format-row { flex: 1 0 100%; flex-wrap: wrap; }
-.gc-cf-range-select { flex: 1 1 120px; min-width: 0; }
-.gc-cf-rank-spin { max-width: 140px; }
-.gc-cf-scale-editor { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
-.gc-cf-scale-col, .gc-cf-scale-labels { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.gc-cf-scale-col { flex: 1 1 80px; }
+.gc-cf-format-row { flex: 1 0 100%; min-width: 0; }
+.gc-cf-range-select { flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; }
+.gc-cf-rank-spin { max-width: calc(var(--sjs-dialog-control-height) * 4); }
+.gc-cf-scale-editor { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sjs-dialog-container-gap); }
+.gc-cf-scale-col {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-column-gap);
+  min-width: 0; flex: 1 1 calc(var(--sjs-dialog-control-height) * 4);
+}
 .gc-cf-scale-col .gc-cf-range-select, .gc-cf-scale-col .gc-cf-combo { flex: none; }
-.gc-cf-scale-labels > span { min-height: 24px; display: flex; align-items: center; }
-.gc-cf-scale-title { min-height: 24px; }
-.gc-cf-scale-preview { flex: 1 0 75%; }
-.gc-cf-quick-line { flex-wrap: wrap; }
+.gc-cf-scale-preview-row { flex: 1 0 100%; min-width: 0; }
+.gc-cf-scale-preview { height: var(--sjs-dialog-control-height-sm); border-radius: var(--sjs-border-radius-m); border: 1px solid var(--sjs-color-stroke); }
 
 /* Format dialog: layout for Ant Design step controls. */
 .gc-format-spinner { position: relative; width: 80px; }
@@ -3041,3 +2449,79 @@ textarea.gc-dialog-input:where(:not(.gc-template-input)):hover { border-color: v
 .gc-format-flow .gc-format-icons-grid table { min-width: calc(var(--sjs-dialog-control-height) * 12); }
 .gc-format-flow .gc-format-mask-placeholder { max-width: calc(var(--sjs-dialog-control-height) * 4); }
 .gc-format-flow :is(.gc-format-mask-keywords, .gc-format-mask-examples) [role="option"] > div { flex-wrap: wrap; overflow-wrap: anywhere; min-width: 0; }
+
+/* Name, validation, formula sparkline and cell type settings flow with the
+ * consumer's typography and control size instead of fixed dialog rectangles. */
+.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) {
+  width: calc(var(--sjs-dialog-control-height) * 14); height: auto;
+}
+.gc-dialog-template-body[data-template="dataValidationDialogTemplate"] {
+  width: calc(var(--sjs-dialog-control-height) * 17); height: auto;
+}
+.gc-dialog-template-body:is([data-template="newNameTemplate"], [data-template="dataValidationDialogTemplate"], [data-template="formulaSparklineDialogTemplate"], [data-template$="CellTypeDialogTemplate"]) > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+  background: transparent;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row {
+  align-items: center;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > .gc-dialog-label {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 3); min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.gc-dialog-template-body[data-template="newNameTemplate"] .gc-template-row > :is(.gc-template-input, .gc-template-combo, .gc-range-picker-editor) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0; max-width: 100%;
+}
+.gc-validation-tabs { height: auto; gap: var(--sjs-dialog-gap); min-width: 0; }
+.gc-validation-tabs .gc-dialog-tab-panel {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+.gc-validation-tabs .gc-dialog-tab-panel > :is(.gc-template-input, .gc-template-combo) { width: 100%; min-width: 0; }
+.gc-validation-tabs .gc-dialog-tab-panel > .gc-dialog-text { white-space: normal; overflow-wrap: anywhere; }
+.gc-dv-field { gap: var(--sjs-dialog-column-gap); width: calc(var(--sjs-dialog-control-height) * 7); max-width: 100%; }
+.gc-dv-range-field { min-width: 0; max-width: 100%; }
+.gc-dv-range-field input { min-width: 0; }
+
+/* Compact declarative templates: the body grows with its fields; labels and
+ * editors wrap independently, including translated protection captions. */
+.gc-dialog-compact-flow > .gc-dialog-content {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-gap);
+  margin: 0 !important; padding: var(--sjs-dialog-padding) !important;
+  background: transparent;
+}
+.gc-dialog-compact-flow .gc-template-row { align-items: center; gap: var(--sjs-dialog-container-gap); }
+.gc-dialog-compact-flow .gc-template-row > .gc-dialog-label {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.gc-dialog-compact-flow .gc-template-row > .gc-template-input {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%;
+}
+.gc-dialog-compact-flow > .gc-dialog-content > .gc-template-input { width: 100%; min-width: 0; }
+.gc-dialog-compact-flow .gc-template-checkbox { align-self: flex-start; max-width: 100%; margin-inline: 0; overflow-wrap: anywhere; }
+.gc-dialog-compact-flow .gc-goal-seek-value { font-weight: 600; flex: 1 1 auto; min-width: 0; }
+
+/* Contextual cell and sheet templates use the same reflow as compact forms. */
+.gc-dialog-compact-flow .gc-template-row > :is(.gc-template-combo, .gc-template-column) {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 4); min-width: 0; max-width: 100%;
+}
+.gc-dialog-compact-flow .gc-template-row > :is(.gc-rich-text-size, .gc-outline-maxlevel, .gc-header-index) {
+  width: auto; max-width: 100%;
+}
+.gc-dialog-compact-flow .gc-template-column > :is(.gc-template-input, .gc-template-combo) {
+  width: 100%; min-width: 0;
+}
+.gc-dialog-compact-flow .gc-rich-text-content { min-height: calc(var(--sjs-dialog-control-height) * 6); }
+.gc-dialog-compact-flow .gc-header-tabs { height: auto; min-width: 0; gap: var(--sjs-dialog-gap); }
+.gc-dialog-compact-flow .gc-header-tabs .gc-dialog-tab-panel {
+  display: flex; flex-direction: column; gap: var(--sjs-dialog-container-gap); min-width: 0;
+}
+
+/* Object and chart templates use the same responsive field flow as cell forms. */
+.gc-dialog-compact-flow .gc-resize-table-question {
+  flex: 0 1 calc(var(--sjs-dialog-control-height) * 6); min-width: 0;
+}
+.gc-dialog-compact-flow .gc-dialog-color {
+  flex: 1 1 calc(var(--sjs-dialog-control-height) * 3); min-width: 0;
+}

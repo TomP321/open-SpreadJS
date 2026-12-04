@@ -29,7 +29,7 @@ describe('supervisor Home icon redraw', () => {
     const du = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-button-double-underline', size: 16 }));
     expect(du).toContain('M6.5 23.5H25.5V25.3H6.5ZM6.5 27.8H25.5V29.6H6.5Z');
     const or = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-button-orientation', size: 16 }));
-    expect(or).toContain('#fa7541');
+    expect(or).toContain('fill="var(--designer-icon-warning)"');
   });
   it('records the font licence and exposes named font-size and font-name caret buttons', () => {
     const src = fs.readFileSync(resolve(process.cwd(), 'lib/icons.tsx'), 'utf8');
@@ -59,7 +59,10 @@ describe('supervisor serif glyph redraw (Insert Function, AutoSum, Themes)', () 
   it('draws fx, Sigma and the Themes Aa as filled serif outlines, with the font licence recorded', () => {
     for (const name of ['ribbon-button-insertfunction', 'ribbon-button-autosum', 'ribbon-thumbnail-themes']) {
       const html = renderToStaticMarkup(React.createElement(DesignerIcon, { className: name, size: 24 }));
-      expect(html, name).toMatch(/<path d="M[^"]+Q[^"]+" fill="#(367fc9|44546a)"/);
+      const paintedOutline = name === 'ribbon-thumbnail-themes'
+        ? /<path d="M[^"]+Q[^"]+" fill="#44546a"/
+        : /<path d="M[^"]+Q[^"]+" fill="var\(--designer-icon-primary\)"/;
+      expect(html, name).toMatch(paintedOutline);
       expect(html, name).not.toMatch(/<text/);
     }
     const themes = renderToStaticMarkup(React.createElement(DesignerIcon, { className: 'ribbon-thumbnail-themes', size: 32 }));

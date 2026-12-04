@@ -1,6 +1,6 @@
 import { Button, Card, Flex, Typography, theme, type CardProps } from 'antd';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
-import type { FC, KeyboardEventHandler, PointerEventHandler, ReactNode, RefObject } from 'react';
+import { useCallback, type FC, type KeyboardEventHandler, type PointerEventHandler, type ReactNode, type RefObject } from 'react';
 
 interface ModelessDialogFrameProps extends Pick<CardProps, 'children'> {
   title: string;
@@ -8,6 +8,7 @@ interface ModelessDialogFrameProps extends Pick<CardProps, 'children'> {
   activeTab?: string;
   closeLabel: string;
   dialogRef: RefObject<HTMLDivElement | null>;
+  onDialogRoot?: (root: HTMLDivElement | null) => void;
   onKeyDown: KeyboardEventHandler;
   onCancel: () => void;
   onPointerDown: PointerEventHandler<HTMLDivElement>;
@@ -18,15 +19,19 @@ interface ModelessDialogFrameProps extends Pick<CardProps, 'children'> {
 
 /** A floating, non-modal dialog: the workbook and outside focus remain available. */
 export const ModelessDialogFrame: FC<ModelessDialogFrameProps> = ({
-  title, name, activeTab, closeLabel, dialogRef, onKeyDown, onCancel,
+  title, name, activeTab, closeLabel, dialogRef, onDialogRoot, onKeyDown, onCancel,
   onPointerDown, onPointerMove, onPointerUp, footer, children,
 }) => {
   const { token } = theme.useToken();
   const surfaceStyle = useDialogSurfaceStyle();
+  const bindDialog = useCallback((element: HTMLDivElement | null) => {
+    dialogRef.current = element;
+    onDialogRoot?.(element);
+  }, [dialogRef, onDialogRoot]);
   // Modal always supplies modal semantics; a Card exposes a non-modal
   // dialog without a viewport-wide intercepting layer or focus management.
   return (
-    <Card ref={dialogRef} className="gc-designer-modeless" role="dialog"
+    <Card ref={bindDialog} className="gc-designer-modeless" role="dialog"
       aria-label={title} tabIndex={-1} data-template={name} data-active-tab={activeTab}
       onKeyDown={onKeyDown}
       style={{ boxShadow: token.boxShadowSecondary, maxWidth: `calc(100vw - ${token.margin * 2}px)`, maxHeight: `calc(100dvh - ${token.margin * 2}px)` }}

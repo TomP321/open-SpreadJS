@@ -9,8 +9,9 @@
  * Axis checkbox). All tile art is our own inline SVG geometry, sized to the
  * measured tile box; series changes go through the public `chart.series()` API
  * with a per-series `chartType`/`axisGroup`, exactly like the trial's insert. */
-import React, { useEffect, useRef } from 'react';
-import { Button } from 'antd';
+import { useCallback, type FC } from 'react';
+import { Button, Flex, theme } from 'antd';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { chartsNamespace } from '../core-internals.ts';
 import { ChartCategoryList } from './ChartCategoryList.tsx';
@@ -155,28 +156,32 @@ export function comboSeriesRows(
 
 /** The 46 x 34 preview of a tile — our own paths, sized to the measured box.
  *  `sm` scales the same geometry down for the TASK 109 insert-dialog category icons. */
-export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }): React.ReactElement {
-  const stroke = '#7f7f7f';
-  const blue = '#4f81bd';
-  const orange = '#f08b3a';
-  const common = { width: sm ? 30 : 46, height: sm ? 22 : 34, viewBox: '0 0 46 34' };
+export interface ChartTileArtProps { kind: ChartTileKind; sm?: boolean }
+
+export const ChartTileArt: FC<ChartTileArtProps> = ({ kind, sm }) => {
+  const { token } = theme.useToken();
+  const stroke = token.colorTextSecondary;
+  const blue = token.colorPrimary;
+  const orange = token.colorWarning;
+  const common = { width: sm ? token.fontSizeLG * 2 : token.controlHeight * 1.5,
+    height: sm ? token.fontSizeLG * 1.5 : token.controlHeight, viewBox: '0 0 46 34' };
   switch (kind) {
     case 'column': return (
       <svg {...common} aria-hidden="true">
-        <rect x="6" y="14" width="7" height="14" fill={blue} /><rect x="16" y="9" width="7" height="19" fill="#f2f2f2" stroke={stroke} />
-        <rect x="26" y="17" width="7" height="11" fill={blue} /><rect x="36" y="6" width="7" height="22" fill="#f2f2f2" stroke={stroke} />
+        <rect x="6" y="14" width="7" height="14" fill={blue} /><rect x="16" y="9" width="7" height="19" fill={token.colorFillSecondary} stroke={stroke} />
+        <rect x="26" y="17" width="7" height="11" fill={blue} /><rect x="36" y="6" width="7" height="22" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     case 'columnStacked': return (
       <svg {...common} aria-hidden="true">
-        <rect x="7" y="16" width="8" height="12" fill={blue} /><rect x="7" y="9" width="8" height="7" fill="#f2f2f2" stroke={stroke} />
-        <rect x="20" y="18" width="8" height="10" fill={blue} /><rect x="20" y="12" width="8" height="6" fill="#f2f2f2" stroke={stroke} />
-        <rect x="33" y="14" width="8" height="14" fill={blue} /><rect x="33" y="7" width="8" height="7" fill="#f2f2f2" stroke={stroke} />
+        <rect x="7" y="16" width="8" height="12" fill={blue} /><rect x="7" y="9" width="8" height="7" fill={token.colorFillSecondary} stroke={stroke} />
+        <rect x="20" y="18" width="8" height="10" fill={blue} /><rect x="20" y="12" width="8" height="6" fill={token.colorFillSecondary} stroke={stroke} />
+        <rect x="33" y="14" width="8" height="14" fill={blue} /><rect x="33" y="7" width="8" height="7" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     case 'bar': return (
       <svg {...common} aria-hidden="true">
-        <rect x="6" y="6" width="20" height="6" fill={blue} /><rect x="6" y="14" width="30" height="6" fill="#f2f2f2" stroke={stroke} />
+        <rect x="6" y="6" width="20" height="6" fill={blue} /><rect x="6" y="14" width="30" height="6" fill={token.colorFillSecondary} stroke={stroke} />
         <rect x="6" y="22" width="14" height="6" fill={blue} />
       </svg>
     );
@@ -200,19 +205,19 @@ export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }
     case 'areaStacked': return (
       <svg {...common} aria-hidden="true">
         <polygon points="4,30 4,22 16,17 28,21 42,15 42,30" fill={blue} opacity="0.75" />
-        <polygon points="4,17 16,11 28,15 42,8 42,15 28,21 16,17 4,22" fill="#f2f2f2" stroke={stroke} />
+        <polygon points="4,17 16,11 28,15 42,8 42,15 28,21 16,17 4,22" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     case 'pie': return (
       <svg {...common} aria-hidden="true">
         <circle cx="23" cy="17" r="12" fill={blue} />
-        <path d="M23,17 L23,5 A12,12 0 0,1 34,12 Z" fill="#f2f2f2" stroke={stroke} />
+        <path d="M23,17 L23,5 A12,12 0 0,1 34,12 Z" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     case 'doughnut': return (
       <svg {...common} aria-hidden="true">
-        <circle cx="23" cy="17" r="12" fill={blue} /><circle cx="23" cy="17" r="5" fill="#ffffff" />
-        <path d="M23,17 L23,5 A12,12 0 0,1 34,12 L26,16 Z" fill="#f2f2f2" stroke={stroke} />
+        <circle cx="23" cy="17" r="12" fill={blue} /><circle cx="23" cy="17" r="5" fill={token.colorBgContainer} />
+        <path d="M23,17 L23,5 A12,12 0 0,1 34,12 L26,16 Z" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     case 'scatter': return (
@@ -234,12 +239,12 @@ export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }
           {area
             ? <polygon points="6,30 6,20 16,14 28,19 40,12 40,30" fill={blue} opacity="0.6" />
             : <>
-              <rect x="6" y="16" width="7" height="14" fill={blue} /><rect x="17" y="10" width="7" height="20" fill="#f2f2f2" stroke={stroke} />
+              <rect x="6" y="16" width="7" height="14" fill={blue} /><rect x="17" y="10" width="7" height="20" fill={token.colorFillSecondary} stroke={stroke} />
               <rect x="28" y="19" width="7" height="11" fill={blue} />
             </>}
           <polyline points="6,14 18,8 30,13 40,5" fill="none" stroke={orange} />
           {combo && <line x1="43" y1="4" x2="43" y2="30" stroke={stroke} strokeDasharray="2 2" />}
-          {kind === 'comboCustom' && <path d="M34,30 l7,-7 4,4 -7,7 z" fill="#6f6f6f" />}
+          {kind === 'comboCustom' && <path d="M34,30 l7,-7 4,4 -7,7 z" fill={stroke} />}
         </svg>
       );
     }
@@ -254,13 +259,13 @@ export function ChartTileArt({ kind, sm }: { kind: ChartTileKind; sm?: boolean }
     );
     case 'treemap': return (
       <svg {...common} aria-hidden="true">
-        <rect x="6" y="6" width="18" height="22" fill={blue} /><rect x="26" y="6" width="14" height="10" fill="#f2f2f2" stroke={stroke} />
-        <rect x="26" y="18" width="8" height="10" fill={blue} opacity="0.55" /><rect x="36" y="18" width="4" height="10" fill="#f2f2f2" stroke={stroke} />
+        <rect x="6" y="6" width="18" height="22" fill={blue} /><rect x="26" y="6" width="14" height="10" fill={token.colorFillSecondary} stroke={stroke} />
+        <rect x="26" y="18" width="8" height="10" fill={blue} opacity="0.55" /><rect x="36" y="18" width="4" height="10" fill={token.colorFillSecondary} stroke={stroke} />
       </svg>
     );
     default: return <svg {...common} aria-hidden="true" />;
   }
-}
+};
 
 /** The icon glyph each category row of the TASK 109 insert dialog shows (trial list order). */
 export const CHART_CATEGORY_ICONS: Record<string, ChartTileKind> = {
@@ -283,11 +288,12 @@ const chartTileIconSlug = (label: string): string =>
 
 /* ----------------------------------------------------------------- body --- */
 
-interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
+export interface ChartTypeDialogProps { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 /** The body: category list, tiles, caption and the Custom Combination editor. */
-export function ChangeChartTypeBody({ designer, data, update }: Props): React.ReactElement {
-  void designer;
+export const ChangeChartTypeBody: FC<ChartTypeDialogProps> = ({ designer, data, update }) => {
+  const surface = useDialogSurfaceStyle();
+  const { token } = theme.useToken();
   const category = String(data.category ?? 'Column');
   const tiles = CHART_TYPE_TILES[category] ?? [];
   const tileIndex = Math.min(tiles.length - 1, Math.max(0, Number(data.tile ?? 0)));
@@ -298,13 +304,16 @@ export function ChangeChartTypeBody({ designer, data, update }: Props): React.Re
     return SERIES_CHART_TYPES.find((item) => Number(enums[item.typeName]) === value)?.typeName ?? SERIES_CHART_TYPES[0].typeName;
   };
   return (
-    <div className="gc-chart-type-dialog">
+    <Flex wrap gap="middle" className="gc-chart-type-dialog" style={surface}>
       <ChartCategoryList selected={category} onSelect={(name) => update('category', name)} />
       <div className="gc-chart-type-right">
         <div className="gc-chart-type-tiles">
           {tiles.map((item, index) => (
             <Button key={item.label} title={T(uiKey(item.label), item.label)}
-              type={index === tileIndex ? 'primary' : 'default'} className="gc-change-chart-type-tile"
+              type="default" aria-pressed={index === tileIndex} className="gc-change-chart-type-tile"
+              style={{ height: 'auto', padding: token.paddingXXS,
+                borderColor: index === tileIndex ? token.colorPrimary : undefined,
+                background: index === tileIndex ? token.controlItemBgActive : undefined }}
               onClick={() => {
                 update('tile', index);
                 /* Trial: a Combo preset seeds the series table (see comboSeriesRows). */
@@ -320,9 +329,9 @@ export function ChangeChartTypeBody({ designer, data, update }: Props): React.Re
           <SeriesPlanTable displayName={(name) => displayName(designer, name)} series={series} update={update} typeNameOf={typeNameOf} />
         )}
       </div>
-    </div>
+    </Flex>
   );
-}
+};
 
 /* -------------------------------------------------- insert-dialog previews --- */
 
@@ -349,26 +358,27 @@ function displayName(designer: Designer, ref: string): string {
  * as pixels. Same here (our own drawing code, no bitmaps): the labels are canvas text so the DOM
  * stays label-free, exactly like the trial. */
 const CHART_PREVIEW_DEMO: number[][] = [[100, 60, 80, 70], [80, 90, 60, 40], [40, 30, 20, 95]];
-function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactElement {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
+interface ChartPreviewCanvasProps { kind: ChartTileKind }
+
+const ChartPreviewCanvas: FC<ChartPreviewCanvasProps> = ({ kind }) => {
+  const { token } = theme.useToken();
+  const paintPreview = useCallback((canvas: HTMLCanvasElement | null) => {
     const ctx2d = canvas?.getContext('2d');
     if (!ctx2d) return;
     const w = 190, h = 114;
     const plot = { x: 29, y: 20, width: 148, height: 66 };
     const bottom = plot.y + plot.height;
-    const axis = '#7f7f7f';
+    const axis = token.colorTextSecondary;
     ctx2d.clearRect(0, 0, w, h);
     ctx2d.fillStyle = axis;
-    ctx2d.font = '9px "Segoe UI", Arial, sans-serif';
+    ctx2d.font = `9px ${token.fontFamily}`;
     ctx2d.textAlign = 'center';
     ctx2d.fillText('Chart Title', w / 2, 14);
     const max = 100;
     ctx2d.textAlign = 'right';
-    ctx2d.font = '7px "Segoe UI", Arial, sans-serif';
+    ctx2d.font = `7px ${token.fontFamily}`;
     [1, 2 / 3, 1 / 3, 0].forEach((f, index) => ctx2d.fillText(String(Math.round(max * f)), plot.x - 4, plot.y + (plot.height * index) / 3 + 3));
-    ctx2d.strokeStyle = '#d7d7d7';
+    ctx2d.strokeStyle = token.colorBorderSecondary;
     for (let i = 0; i < 3; i++) { ctx2d.beginPath(); ctx2d.moveTo(plot.x, plot.y + (plot.height * i) / 3); ctx2d.lineTo(plot.x + plot.width, plot.y + (plot.height * i) / 3); ctx2d.stroke(); }
     ctx2d.strokeStyle = axis;
     ctx2d.beginPath(); ctx2d.moveTo(plot.x, plot.y); ctx2d.lineTo(plot.x, bottom); ctx2d.lineTo(plot.x + plot.width, bottom); ctx2d.stroke();
@@ -378,7 +388,7 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
       ctx2d.beginPath(); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 30, 0, Math.PI * 2); ctx2d.fill();
       ctx2d.fillStyle = '#f2f2f2'; ctx2d.strokeStyle = axis;
       ctx2d.beginPath(); ctx2d.moveTo(plot.x + plot.width / 2, plot.y + plot.height / 2); ctx2d.lineTo(plot.x + plot.width / 2, plot.y + plot.height / 2 - 30); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 30, -Math.PI / 2, -Math.PI / 6); ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke();
-      if (kind === 'doughnut') { ctx2d.fillStyle = '#fff'; ctx2d.beginPath(); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 13, 0, Math.PI * 2); ctx2d.fill(); }
+      if (kind === 'doughnut') { ctx2d.fillStyle = token.colorBgContainer; ctx2d.beginPath(); ctx2d.arc(plot.x + plot.width / 2, plot.y + plot.height / 2, 13, 0, Math.PI * 2); ctx2d.fill(); }
     } else {
       const n = CHART_PREVIEW_DEMO[0].length;
       const slot = plot.width / n;
@@ -402,11 +412,13 @@ function ChartPreviewCanvas({ kind }: { kind: ChartTileKind }): React.ReactEleme
         ctx2d.fillStyle = axis; ctx2d.fillText(name, x + 10, h - 6);
       });
     }
-  }, [kind]);
-  return <canvas ref={ref} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true" />;
-}
+  }, [kind, token.colorTextSecondary, token.fontFamily, token.colorBorderSecondary, token.colorBgContainer]);
+  return <canvas ref={paintPreview} className="gc-insert-chart-preview-canvas" width={190} height={114} aria-hidden="true"
+    style={{ display: 'block', width: '100%', height: 'auto', background: token.colorBgContainer }} />;
+};
 
-export function InsertChartBody({ designer, data, update }: Props): React.ReactElement {
+export const InsertChartBody: FC<ChartTypeDialogProps> = ({ designer, data, update }) => {
+  const surface = useDialogSurfaceStyle();
   const category = String(data.category ?? 'Column');
   const tiles = CHART_TYPE_TILES[category] ?? [];
   const tileIndex = Math.min(tiles.length - 1, Math.max(0, Number(data.tile ?? 0)));
@@ -419,14 +431,7 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
     ? comboSeriesRows(category, tileIndex, series, data, (name) => Number(enums[name] ?? 12))
     : series;
   return (
-    /* TASK 152 (`.probe/t152/dom.json` + `batt-official-*` dumps): the trial builds this dialog
-     * from its list-control widgets — a vertical `role=menu` (aria-label "category") of
-     * 150x28 `role=menuitemradio` rows (18x18 icon + 24px text line, 30px pitch) for the
-     * categories, a horizontal menu of 61x54 tiles (50x50 icon, aria-label = the type name)
-     * above a 1px rule with the 14px caption under it, and a `role=radiogroup` of two 202x126
-     * preview boxes (190x114 icon) — every one of them a real Tab stop. Ours had plain
-     * role=option rows, button-less tiles and 195x125 previews at the wrong offsets. */
-    <div className="gc-chart-type-dialog gc-insert-chart-dialog gc-chart-container gc-designer-component-container">
+    <div className="gc-chart-type-dialog gc-insert-chart-dialog gc-chart-container gc-designer-component-container" style={surface}>
       <div className="gc-column-set gc-insert-chart-cols">
         <div className="gc-flex-component gc-insert-chart-col-left">
           <div className="gc-container">
@@ -500,4 +505,4 @@ export function InsertChartBody({ designer, data, update }: Props): React.ReactE
       </div>
     </div>
   );
-}
+};
