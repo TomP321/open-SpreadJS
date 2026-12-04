@@ -146,7 +146,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-13 – Major @types/react (P1; 19.3.3, fixture JSX/ref verde)
 - [x] DEP-14 – Major @types/react-dom (P1; 19.3.0, fixture mount/portal verde)
 - [x] DEP-10 – Major tsup (P1; rimosso con CFG-04, esbuild 0.28.2, audit produzione 0 vulnerabilità)
-- [!] DEP-11 – Major TypeScript (P1; TS 6.0.3 incompatibile con moduleResolution node10 del gate drop-in CommonJS, TS5107; ripristinata 5.9.3)
+- [ ] DEP-11 – Major TypeScript (P1; terza ripresa: 6.0.3 con B10 (tsconfig) e B10 bis (una riga autorizzata nello scenario drop-in d); 7.0.2 fuori peer)
 - [x] DEP-12 – Major Vite (P1; 8.4.1, peer esbuild deduplicato e fixture oracle offline verdi)
 - [x] SEC-02 – Bonificare advisory tooling (P1; ws 8.23.1, esbuild Low eliminato da CFG-04, 0 High/Critical; 2 Moderate solo dev documentati in DEP-10)
 - [x] STD-01 – Migrare a npm workspaces (P1; npm 10.8.2, lock v3, 28 workspace, gate e pack/consumer verdi)

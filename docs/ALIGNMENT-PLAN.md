@@ -621,7 +621,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [!] bloccato (gate drop-in CommonJS TS5107; ripristinato TypeScript 5.9.3)
+- Stato: [ ] da fare (terza ripresa: TypeScript 6.0.3 con B10 e B10 bis)
 - Evidenza: 5.9.3 → 7.0.2
 - Azione: Verificare compatibilità ESLint, generazione d.ts e opzioni rimosse.
 - Criterio di accettazione: Typecheck e test consumer ESM/CJS.
@@ -1291,6 +1291,17 @@ Dove una decisione autorizza a modificare test o gate, l'autorizzazione vale SOL
 - Se dopo questo restano errori di tipo reali nel NOSTRO codice dovuti a controlli più severi di TS 6, si correggono nel codice.
   Se restano errori dentro dichiarazioni di terze parti, l'item torna `[!]` con l'evidenza.
 - La 7.0.x resta fuori (peer di `typescript-eslint` `<6.1.0`).
+
+### B10 bis – DEP-11 e lo scenario drop-in (d) CommonJS (2026-12-04)
+- Evidenza: con TypeScript 6.0.3 lo scenario `d-cjs-node` fallisce in `tsc --noEmit` NON per i nostri tipi ma perché il
+  `tsconfig.json` dell'app di prova usa `"moduleResolution": "node10"`, che TS 6 tratta come opzione deprecata (errore finché non è
+  dichiarato `ignoreDeprecations`). Tutti gli altri gate e gli altri 8 scenari erano verdi.
+- DECISIONE DI GATE (supervisore), limitata a una riga: in `apps/dropin-check/templates/d-cjs-node/tsconfig.json` si aggiunge
+  `"ignoreDeprecations": "6.0"` in `compilerOptions`. Nient'altro cambia in `apps/dropin-check`: `module: CommonJS`,
+  `moduleResolution: node10`, `strict`, `skipLibCheck: false`, i sorgenti dell'app e le asserzioni restano identici. È ciò che un
+  consumer CommonJS reale deve fare passando a TypeScript 6; lo scenario continua a misurare che un'app CJS con risoluzione
+  classica tipizzi contro i tipi installati (`.d.cts`) e giri sotto Node e nel browser.
+- Se con quella riga `tsc --noEmit` dello scenario segnala errori nei NOSTRI tipi, si correggono i tipi (non lo scenario).
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
