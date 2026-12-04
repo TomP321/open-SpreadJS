@@ -3,7 +3,8 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Designer } from '../lib/designer.ts';
-import { NewPivotStyleBody, NewTableStyleBody } from '../lib/dialogs/TableStyleDialogs.tsx';
+import { emptyTableElementStyle, NewPivotStyleBody, NewTableStyleBody, PIVOT_STYLE_ELEMENTS, TABLE_STYLE_ELEMENTS } from '../lib/dialogs/TableStyleDialogs.tsx';
+import { uiKey } from '../lib/resolve.ts';
 import { T } from '../lib/dialogs/t.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
@@ -78,5 +79,37 @@ describe('style dialog name and element actions', () => {
     expect(clear).toHaveBeenLastCalledWith(secondElement);
     expect(otherEdit).not.toHaveBeenCalled();
     expect(otherClear).not.toHaveBeenCalled();
+  });
+});
+
+describe('style dialog element lists', () => {
+  it.each([
+    { Body: NewTableStyleBody, elements: TABLE_STYLE_ELEMENTS, label: T('tableElement', 'Table Element:'), count: 13 },
+    { Body: NewPivotStyleBody, elements: PIVOT_STYLE_ELEMENTS, label: T('pivotTableElement', 'Pivot Table Element:'), count: 25 },
+  ])('keeps all $count elements selectable in the $label list', ({ Body, elements, label, count }) => {
+    const update = vi.fn();
+    const designer: Designer = Object.create(Designer.prototype);
+    const styles = { [elements[2].key]: emptyTableElementStyle() };
+    const render = (element: number) => act(() => root.render(createElement(Body, {
+      designer, data: { element, styles }, update,
+    })));
+    render(0);
+
+    const list = host.querySelector('[role="listbox"]')!;
+    expect(list.getAttribute('aria-label')).toBe(label);
+    const options = () => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+    expect(options()).toHaveLength(count);
+    expect(options().map((option) => option.dataset.value)).toEqual(elements.map((element) => element.key));
+    expect(options().map((option) => option.textContent)).toEqual(elements.map((element) => T(uiKey(element.label), element.label) || element.label));
+    expect(options().filter((option) => option.getAttribute('aria-selected') === 'true')).toEqual([options()[0]]);
+    expect(options().every((option) => option.tabIndex === -1)).toBe(true);
+    expect(options()[2].querySelector('strong')?.textContent).toBe(options()[2].textContent);
+    expect(options()[0].querySelector('strong')).toBeNull();
+
+    act(() => options()[count - 1].click());
+    expect(update).toHaveBeenLastCalledWith('element', count - 1);
+    render(count - 1);
+    expect(options().filter((option) => option.getAttribute('aria-selected') === 'true')).toEqual([options()[count - 1]]);
+    expect(options()[2].querySelector('strong')).not.toBeNull();
   });
 });

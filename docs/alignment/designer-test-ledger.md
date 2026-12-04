@@ -149,3 +149,12 @@ Setup `test/setup-env.ts` (decisione supervisore 02:35 punto 7): aggiunto matchM
 | `test/style-dialog-controls.test.ts` — preserves name binding and selected element actions for pivot style | Nessuna prova DOM dedicata a Name/Format/Clear | Stesse verifiche per la variante pivot, incluse chiavi specifiche e assenza di chiamate delle azioni tabella | Copertura aggiuntiva dei controlli pivot; nessuna modifica ai test esistenti. |
 
 `task65-dialogs.test.ts`, `task93-pivot-styles.test.ts` e gli altri test di workbook, comandi e API restano invariati. Nessun nuovo setup jsdom.
+
+## STD-04 — tranche 23 (liste elementi stile tabella/pivot)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/style-dialog-controls.test.ts` — keeps all 13 elements selectable in the Table Element: list | La prova Name/Format/Clear esistente verificava il click sulla seconda opzione | Nuova prova indipendente: ruolo e nome, 13 opzioni ordinate con chiavi ed etichette localizzabili, selezione esclusiva, assenza di Tab stop, evidenza degli elementi formattati, click sull'ultima opzione e binding numerico | Copertura addizionale durante la migrazione a Listy; la prova precedente resta invariata. |
+| `test/style-dialog-controls.test.ts` — keeps all 25 elements selectable in the Pivot Table Element: list | Come sopra per la variante pivot | Nuova prova indipendente con 25 opzioni e chiavi pivot, stesse garanzie di interazione, stato ed enfasi | Copertura addizionale della variante pivot; nessuna asserzione preesistente modificata. |
+
+`task65-dialogs.test.ts`, `task93-pivot-styles.test.ts` e tutte le altre prove esistenti restano intatte. Nessun nuovo setup.

@@ -2696,11 +2696,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-table-style-name-input { flex: 1 1 auto; }
 .gc-table-style-elements { flex: 0 0 418px; margin: 0; border: 1px solid #d0d0d0; padding: 6px 10px 10px; }
 .gc-table-style-elements legend, .gc-table-style-preview legend, .gc-table-style-stripe legend { padding: 0 4px; font-size: 12px; }
-.gc-table-style-list { width: 394px; height: 208px; overflow-y: auto; border: 1px solid #c9c9c9; background: #fff; box-sizing: border-box; }
-.gc-table-style-list-item { height: 24px; line-height: 24px; padding: 0 6px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; }
-.gc-table-style-list-item:hover { background: #f2f7fb; }
-.gc-table-style-list-item.selected { background: #e8e8e8; }
-.gc-table-style-list-item.styled { font-weight: 600; }
+.gc-table-style-list { width: 394px; max-width: 100%; height: 208px; box-sizing: border-box; }
 .gc-table-style-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
 .gc-table-style-right { flex: 1 1 135px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .gc-table-style-preview, .gc-table-style-stripe { margin: 0; border: 1px solid #d0d0d0; padding: 5px; }

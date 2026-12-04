@@ -184,3 +184,14 @@
   `.gc-table-style-format` / `.gc-table-style-clear`, dopo usare
   pulsante per ruolo e nome accessibile; il campo Name conserva
   l'associazione alla label. Nessuna modifica al contratto pubblico.
+
+- **Changed (STD-04):** le liste degli elementi dei dialoghi New Table
+  Style e New Pivot Table Style usano Listy Ant Design, con evidenza
+  dell'elemento selezionato e degli elementi già formattati. Prima
+  l'aspetto era definito dal CSS legacy; dopo segue i token Ant Design.
+  Prima e dopo `designer.showNewTableStyleDialog()` e
+  `designer.showNewPivotTableStyleDialog()` espongono lo stesso binding
+  `element` (indice) e le stesse azioni Format/Clear. Per automazioni DOM
+  usare il ruolo `listbox` con il nome del gruppo e le relative `option`
+  con `aria-selected` (anziché `.gc-table-style-list-item.selected`).
+  Nessuna migrazione dell'API.

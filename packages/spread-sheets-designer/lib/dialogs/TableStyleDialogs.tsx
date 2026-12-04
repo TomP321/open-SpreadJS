@@ -15,10 +15,10 @@ import React, { useEffect, useRef, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
 import { CustomSelect } from './custom-widgets.tsx';
-import { uiKey } from '../resolve.ts';
 import { T } from './t.ts';
 import { StyleNameField } from './StyleNameField.tsx';
 import { StyleElementActions } from './StyleElementActions.tsx';
+import { StyleElementList } from './StyleElementList.tsx';
 
 /** The table-theme style key of every element of the trial's element list. */
 export const TABLE_STYLE_ELEMENTS: { label: string; key: string; stripe?: string }[] = [  { label: 'Whole Table', key: 'wholeTableStyle' },
@@ -288,14 +288,8 @@ export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
         onChange={(value) => update('name', value)} />
       <fieldset className="gc-table-style-elements">
         <legend>{T('tableElement', 'Table Element:')}</legend>
-        <div className="gc-table-style-list" role="listbox" aria-label={T('tableElement', 'Table Element:')}>
-          {TABLE_STYLE_ELEMENTS.map((item, index) => (
-            <div key={item.key} role="option" aria-selected={index === Number(data.element ?? 0)}
-              className={`gc-table-style-list-item${styles[item.key] ? ' styled' : ''}${index === Number(data.element ?? 0) ? ' selected' : ''}`}
-              data-value={item.key}
-              onClick={() => update('element', index)}>{T(uiKey(item.label), item.label) || item.label}</div>
-          ))}
-        </div>
+        <StyleElementList label={T('tableElement', 'Table Element:')} elements={TABLE_STYLE_ELEMENTS}
+          selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
         <StyleElementActions onFormat={() => designer.editTableStyleElement(element.key)}
           onClear={() => designer.clearTableStyleElement(element.key)} />
       </fieldset>
@@ -443,14 +437,8 @@ export const NewPivotStyleBody: FC<PivotProps> = ({ designer, data, update }) =>
         onChange={(value) => update('name', value)} />
       <fieldset className="gc-table-style-elements">
         <legend>{T('pivotTableElement', 'Pivot Table Element:')}</legend>
-        <div className="gc-table-style-list" role="listbox" aria-label={T('pivotTableElement', 'Pivot Table Element:')}>
-          {PIVOT_STYLE_ELEMENTS.map((item, index) => (
-            <div key={item.key} role="option" aria-selected={index === Number(data.element ?? 0)}
-              className={`gc-table-style-list-item${styles[item.key] ? ' styled' : ''}${index === Number(data.element ?? 0) ? ' selected' : ''}`}
-              data-value={item.key}
-              onClick={() => update('element', index)}>{T(uiKey(item.label), item.label) || item.label}</div>
-          ))}
-        </div>
+        <StyleElementList label={T('pivotTableElement', 'Pivot Table Element:')} elements={PIVOT_STYLE_ELEMENTS}
+          selected={Number(data.element ?? 0)} styles={styles} onSelect={(index) => update('element', index)} />
         <StyleElementActions onFormat={() => designer.editPivotStyleElement(element.key)}
           onClear={() => designer.clearPivotStyleElement(element.key)} />
       </fieldset>
