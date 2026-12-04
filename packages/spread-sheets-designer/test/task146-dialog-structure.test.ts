@@ -82,16 +82,16 @@ describe('TASK 146 Format Cells Padding tab (battery format-cells/formatCells ta
     const { host, cleanup } = renderTab('padding');
     const combo = host.querySelector('.gc-format-label-font-family-combo [role=combobox]')!;
     const field = host.querySelector('input.gc-format-label-font-family')!;
-    const caret = Array.from(host.querySelectorAll('[role=button]')).find((e) => e.getAttribute('aria-label') === 'Font Family' && e.classList.contains('gc-custom-select-arrow'));
+    const caret = host.querySelector('button[aria-label="Font Family"]:not([role=combobox])');
     expect(combo.getAttribute('aria-label')).toBe('Font Family');
     expect(field.getAttribute('aria-label')).toBe('Font Family');
     expect(caret).toBeTruthy();
     cleanup();
   });
-  it('Bold/Italic/Font Color are icon buttons with no DOM letters', () => {
+  it('Bold/Italic/Font Color expose named buttons and toggle states', () => {
     const { host, cleanup } = renderTab('padding');
-    expect((host.querySelector('.gc-format-label-bold') as HTMLElement).textContent).toBe('');
-    expect((host.querySelector('.gc-format-label-italic') as HTMLElement).textContent).toBe('');
+    expect(host.querySelector('button[aria-label="Bold"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('button[aria-label="Italic"]')?.getAttribute('aria-pressed')).toBe('false');
     const color = host.querySelector('.gc-format-label-color')!;
     expect(color.tagName).toBe('BUTTON');
     expect(color.getAttribute('aria-label')).toBe('Font Color');
@@ -152,8 +152,7 @@ describe('TASK 146 Page Setup page tab (battery page-setup/__pageSetup)', () => 
     const first = host.querySelector('input[aria-label="First page number:"]') as HTMLInputElement;
     expect(first).toBeTruthy();
     expect(first.value).toBe('Auto');
-    // TASK 152: the spinner is the trial's `i[role=button]` stack now, not <button> elements.
-    const spinButtons = Array.from(first.parentElement!.querySelectorAll('[role=button]')).map((b) => b.getAttribute('aria-label'));
+    const spinButtons = Array.from(first.closest('.gc-ps-spin-first')!.querySelectorAll('button, [role=button]')).map((b) => b.getAttribute('aria-label'));
     expect(spinButtons).toContain('Increase');
     expect(spinButtons).toContain('Decrease');
     expect((host.querySelector('input[aria-label="% normal size"]') as HTMLInputElement).value).toBe('100');
@@ -187,8 +186,8 @@ describe('TASK 146 CF rules manager + Paste Special chrome (battery cf/condition
     const designer: any = { gc: GC, resources: {}, getWorkbook: () => new GC.Spread.Sheets.Workbook() };
     const { host, cleanup } = renderNode(React.createElement(RuleManagerBody, { designer, data: { rows: [], scope: 'selection' }, update: () => undefined }));
     for (const label of ['Move Up', 'Move Down']) {
-      // TASK 152 (battery kbd cfManager walk): the trial's toolbar tools are div[role=button], not <button>.
-      const btn = Array.from(host.querySelectorAll('[role=button]')).find((b) => b.getAttribute('aria-label') === label)!;
+      // Accept the implicit button role as well as its explicit equivalent.
+      const btn = Array.from(host.querySelectorAll('button, [role=button]')).find((b) => b.getAttribute('aria-label') === label)!;
       expect(btn.hasAttribute('disabled')).toBe(false);
       expect(btn.getAttribute('aria-disabled')).toBeNull();
     }
@@ -207,7 +206,8 @@ describe('TASK 146 Find dialog Look-in options + WorkBook label (battery find-go
     const { host, cleanup } = renderNode(React.createElement(FindOptions, { data, designer, update: () => undefined }));
     const combo = host.querySelector('[role=combobox][aria-label="Look in:"]') as HTMLElement;
     act(() => { combo.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    const options = Array.from(host.querySelectorAll('[role=option]')).map((o) => (o.textContent || '').trim());
+    const list = document.getElementById(combo.getAttribute('aria-controls') ?? '');
+    const options = Array.from(list!.querySelectorAll('[role=option]')).map((o) => (o.textContent || '').trim());
     expect(options).toEqual(['Values', 'Formulas', 'Cell Tags', 'Comments', 'Threaded Comments']);
     cleanup();
   });

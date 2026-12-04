@@ -199,3 +199,251 @@ Nessun altro test o setup modificato. Prima esecuzione mirata: 62/63, errore del
 | `test/goto-special-radios.test.ts` — preserves the subordinate level bindings and availability when changing main choices | Nessuna prova DOM dedicata ai livelli subordinati | Nuova prova di click radio e label, frecce/Space, binding dei livelli, disabilitazione e conservazione dei valori | Copertura aggiuntiva. |
 
 Prima esecuzione mirata: 70/71, il nuovo test della callback senza argomenti rilevava l'evento Ant Design. Corretto l'adattatore di produzione (non il test), retry 71/71. Nessun altro test o setup modificato.
+
+## STD-04 — tranche 28 (Select Data Source / Hidden and Empty Cell Settings)
+
+Nessuna modifica o rimozione di test preesistenti, soglie o setup. Nuovo file `test/chart-data-dialog-controls.test.ts`:
+- «preserves range editing, picking, ordered actions and series/category lists»: prima nessuna prova DOM dedicata; dopo nomi/ordine/Tab stop dei nove pulsanti, binding e picker del range, nomi e selezione delle serie, frecce/Space/Enter, categorie in sola lettura, spostamento/rimozione, apertura Add/Edit/Category e cambio orientamento.
+- «opens the hidden-cell settings and commits chart properties only on confirmation»: prima nessuna prova DOM dedicata; dopo apertura per nome, draft iniziale, Cancel invariato, OK aggiorna le tre proprietà del grafico e invalida una volta.
+- «keeps blank-display radio values, native group and checkbox toggles»: prima nessuna prova DOM dedicata; dopo gruppo/nome, Tab stop, selezione numerica, frecce/Space/Enter e binding delle due checkbox.
+
+## STD-04 — tranche 29 (InsertDialogs)
+
+| File / test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task146-dialog-structure.test.ts` — First page number is a spinner with Increase/Decrease and the trial aria names | Cerca i due i[role=button] nel parent immediato dell'input | Cerca i pulsanti nel gruppo del campo First page number; asserzioni sui nomi, `Auto`, 100, campi Fit vuoti e Paper size invariate | B5.2: Ant Design usa button nativi e Space.Compact. |
+| `test/task152-dialog-states.test.ts` — orientation: role=radiogroup with the 26px icon + 16x14 native input + label items | Pin CSS delle due icone | Due radio con lo stesso nome, Portrait checked; gruppo, nomi Portrait/Landscape e altre asserzioni mantenuti | B5.2: rimosse le icone decorative della skin del radio. |
+| `test/task152-dialog-states.test.ts` — scaling/paper/quality/first-page use the trial spinner DOM with the trial accessible names | Pin classe spinner-input | Cinque azioni Increase e cinque Decrease per nome; asserzioni sui nomi degli editor e tipo input invariate | B5.2: classe interna sostituita. |
+| `test/task152-dialog-states.test.ts` — Margins: six fields Top/Header/Left/Right/Bottom/Footer with 0.25-step spinners; Sheet: range-inputs + 22x22 pickers named by their row | Pin classe range-input | Due controlli per ogni nome del range; tutti i nomi originali dei campi Margins e Sheet invariati; passo 0.25 verificato anche nel nuovo test | B5.2: markup Input/Button Ant Design. |
+| `test/task152-dialog-states.test.ts` — CSS pins the trial geometry: tabs 60px min, panel origin (14,85), the CF/Page-Setup key rows | Pin larghezze/coordinate assolute `.gc-ps-spin-quality .spinner-input` e `.gc-sheet-print-area .range-input` | Solo i due pin geometrici dei controlli sostituiti cadono; pin tab, pannello e lista funzione invariati. Le verifiche funzionali di spinner e picker sono nel nuovo test | B5.2: layout in flusso dei controlli migrati. |
+
+Nuovo file `test/insert-dialog-controls.test.ts` (5 prove):
+- Barcode: editing text/number/color con tipo stringa, opzioni condizionali QR/lineari.
+- Move Chart e Slicer: nomi, selezione, gruppo, frecce, focus, availability, aggiornamento campi e singola callback.
+- Hyperlink: due liste e selezione click/frecce, quoting del foglio e binding del nome definito.
+- Spinner: clamp, step 0.25, disabled/vuoto, Increase/Decrease e Auto.
+- Page Setup: orientamento, scaling, stampa, margini, print area, gridlines, ordine, custom header e checkbox. La prima prova nuova attendeva B2:C3 per il range 2×2; il calcolo preesistente di PageSheetTab restituisce B2:C2 (riga finale zero-based). Verificato nel sorgente HEAD e fissato nella sola prova nuova come baseline comportamentale: nessuna correzione del calcolo nell'allineamento.
+
+Probe temporanea Select Ant Design puro (rimossa): ArrowDown su opzione B seguito da Tab con valore iniziale A ha chiamato onChange('B', {label:'B',value:'B'}) una volta anziché zero. La migrazione CustomSelect richiede un adattatore condiviso, non un cambio dei test tavola/tastiera. I CustomSelect del file restano invariati; la probe non è un test preesistente né un gate. Nessuna soglia, setup o asserzione workbook modificata.
+
+### STD-04 — tranche 30 (combo InsertDialogs)
+
+- `test/dialog-combo.test.ts` (nuovo): 3 prove DOM. Prima: non esisteva la prova dell'adattatore antd; dopo: «starts on the selected option, clamps arrows, supports Home/End and commits only on Enter/Space» (ruolo/nome, opzioni ordinate, selected vs active, focus, clamp, Home/End, Enter/Space e no-op del valore corrente), «Tab closes without committing or preventing navigation, Escape does not reach the dialog» (keyCode nativi, propagazione, nessun commit e focus), «caret click, pointer selection, repeated current choice, outside click and disabled» (caret a -1, click, hover, chiusura esterna, disabled). Motivo: regressione del modello tastiera evidenziata nella tranche 29; nessun test sostituito.
+- `test/insert-dialog-controls.test.ts`, «keeps all Insert combo option sets and their original value bindings» (nuovo): verifica le opzioni e le callback di ogni campo combo Barcode (QR e lineare), Move Chart (incluso disabled) e Page Setup (paper size e preset di header/footer con token di stampa). Prima: copertura dei campi non combo, cataloghi e altri controlli; dopo: anche la scelta reale DOM delle combo residue. Le 5 prove esistenti sono intatte. B5.1/B5.5, nessun adeguamento di asserzioni preesistenti.
+
+### STD-04 — tranche 31 (Settings)
+
+- `test/settings-dialog-controls.test.ts` (nuovo): 6 prove DOM. Prima: test del modello Settings, nessuna prova DOM diretta della famiglia dopo migrazione; dopo: «keeps typed settings drafts, all tabs, native named radio groups and settings actions» (ordine e Tab stop, effetto sul draft ma non sul workbook, input numerici con min e vuoto, callback combo tipizzata, Manage Icons e gruppo radio); «preserves custom list selection, keyboard navigation, add and protected deletion» (ruolo/selected, frecce/focus, protezione built-in, eliminazione e aggiunta); «maintains named pattern rows and adds, replaces and deletes entries without applying to the workbook» (selezione, editing e CRUD del draft); «resolves workbook theme colors and opens the palette with Enter» (ruoli/nome, apertura tastiera e valore tema), «clears the gridline color with No Color» (click e stringa vuota), «opens the custom color dialog and switches header subtabs» (callback dialogo custom e subtab). Motivo: verifica dei binding e della tastiera conservati dal passaggio ad antd. Primo mirato 13/14: nuova prova No Color interrogava il vecchio nodo popup distrutto alla chiusura; corretto solo il selettore della nuova prova. Suite completa iniziale: 1136/1137, timeout 5000ms sulla nuova prova cumulativa colore; suddivisa in tre prove indipendenti (una apertura popup ciascuna), mantenendo tutte le verifiche e il timeout originale. Nessuna asserzione preesistente o setup alterati.
+
+### STD-04 — tranche 32 (DataDialogs)
+
+- `test/task148-dialog-frame.test.ts`, «CSS: no background/padding of its own, svg margin 5 + caption padding 3, 5px row gap, measured widths»: rimossi soltanto i pin del gap 5px e delle 6 larghezze dei pulsanti Sort/Remove Duplicates sostituiti da Button antd; restano le altre asserzioni CSS condivise non migrate. B5.2.
+- Stesso file, «Sort toolbar buttons are div[role=button][tabindex=-1] like the trial (never Tab stops, focus() on open yes)»: prima conteggio >=6 dei div CSS gc-image-button a -1 e due caption; dopo sei Button nel DOM con tutti i nomi accessibili nell'ordine e tutti a -1. «opening the Sort dialog focuses "Add Level" (trial firstActive), not the header check box»: classe gc-image-button → tag Button, testo/focus Add Level invariati; apertura reale ancora testata. B5.1/B5.2.
+- Stesso file, «Sort combos: the CustomSelect field stretches to its fixed wrapper (trial 180/210/207px) in the 281/231/231 grid»: pin del grid pixel → tabella con tre combobox nominate in ordine; la regola CSS condivisa CustomSelect resta verificata. B5.2.
+- Stesso file, «Remove Duplicates rows: the trial role=checkbox boxes with the column names as aria-labels»: prima markup statico role=checkbox, aria-label ColumnA e My data has headers, -1 sul box, assenza input nativo; dopo DOM nativo Checkbox, quattro nomi accessibili in ordine, tab stop effettivo 0 (prima sul wrapper), stato false/true/true/true. B5.2; test aggiuntivo verifica Enter sul controllo e binding.
+- `test/data-dialog-controls.test.ts` (nuovo): 8 prove DOM: «keeps sort level edits, copy, order, deletion and header binding»; «keeps color ordering and the secondary orientation dialog bindings»; «keeps the Remove Duplicates checkboxes and select/unselect all actions»; «preserves Text to Columns mode and delimiter bindings with the original Tab stops»; «keeps the last wizard step formats and date type»; «keeps the last wizard step separators and destination editing»; «keeps Subtotal typed function and group bindings and native checkboxes»; «opens the Validation Highlight icon modal with only the icon choices and close action». Prima mancava la copertura diretta dei nuovi controlli; dopo sono verificati azioni/binding/stati, ordine, Tab stop, frecce, input e popup, immutabilità del workbook prima della conferma. L'ultima prova verifica realmente il contenuto della Modal Select Icon dopo il montaggio (il precedente SSR in task149-round4 rimane intatto, e non materializza necessariamente i popup antd). Prima suite completa: timeout 5000ms sulla nuova prova cumulativa del terzo step (5071ms); suddivisa in due prove indipendenti conservando tutte le asserzioni e il timeout predefinito. Nessuna asserzione dei comandi, del workbook o dei canvas modificata, nessuna soglia o setup cambiati.
+
+### STD-04 — tranche 33 (Conditional Formatting)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — toolbar buttons carry data-cf-act (the trial-width override hook) and press to the dialog surface (#ffffff light / #292929 dark) | Conteggio di 5 data-cf-act e pin sui due colori CSS :active | Stesso conteggio e presenza dei nomi delle cinque azioni New Rule, Edit Rule, Delete Rule, Move Up, Move Down | B5.2: Ant Design gestisce l'aspetto del Button; solo i due pin cromatici sono sostituiti. Le prove di callback, disponibilità, selezione e tastiera restano. |
+
+Nuovo file `test/conditional-dialog-controls.test.ts` (6 prove DOM):
+- Scelta tipo con frecce, focus/blur, rank, Increase e percentuale non tabbabile con Space.
+- Quick Rule Between: coppia input, valori stringa, apertura Custom Format tramite combo e assenza di modifica del preset.
+- Operatore numerico, formula stringa e apertura Format Cells.
+- Scala colori: cambio tipo numerico, valore e colore della palette finita.
+- Data Bar: apertura del ColorPicker ed Escape confinato al popup.
+- Manager: nome della tabella, ordine di priorità inverso, Tab stop, Edit in assenza di selezione no-op, selezione riga, toggle Stop If True senza variazione della selezione, Move Up e Delete sull'indice originario.
+
+Nessuna modifica alle asserzioni sui comandi, al workbook o ai gate; il setup non cambia.
+
+- `test/task146-dialog-structure.test.ts`, «Move Up/Move Down carry no disabled/aria-disabled state»: prima cercava esclusivamente elementi con attributo esplicito `[role=button]`; dopo trova anche il ruolo implicito del tag `button`, sempre per nome. Attese `disabled` assente e `aria-disabled` null intatte. B5.2: il primo gate completo ha ottenuto undefined dal selettore legacy, non un diverso stato del controllo.
+
+### STD-04 — tranche 34 (dialoghi specializzati con tabelle)
+
+Nuovo file `test/specialized-dialog-tables.test.ts`: prima mancavano prove DOM dirette dei controlli migrati; dopo:
+- «selects Cell States rows and preserves the manager actions»: nome tabella, range, Tab stop, selezione, callback Add/Remove.
+- «retains the numeric cell-state type, range binding and picker/format callbacks»: combo e binding numerico, modifica range e callback.
+- «preserves chart category Tab stops and arrow selection»: 13 opzioni, stato selezionato, Tab stop, cambio categoria e focus con ArrowDown.
+- «keeps the Custom Combination series index, type name and numeric axis binding»: nome tabella, due serie, callback con indice e tipo, toggle asse numerico.
+- «keeps the icon option map and removes only the selected row»: modifica URL e rimozione dalla mappa.
+- «preserves other style properties when editing the tab state map»: tre stati, modifica colore, preservazione degli altri attributi.
+Motivo: verifica aggiuntiva B5.1/B5.5 dopo migrazione dei controlli. Nessuna asserzione preesistente modificata, nessuna modifica a soglie, setup o gate.
+
+### STD-04 — tranche 35 (Format Cells)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task146-dialog-structure.test.ts` — Font Family is an editable combo: combobox + named input + caret button | Il caret era cercato per role=button esplicito e classe gc-custom-select-arrow | Cercato per ruolo implicito button, nome Font Family ed esclusione del combobox; le altre asserzioni sul campo e sul combobox restano | B5.2: sostituzione CustomSelect con DialogCombo. Il primo mirato otteneva undefined dal selettore legacy. |
+| `test/task146-dialog-structure.test.ts` — Bold/Italic/Font Color are icon buttons with no DOM letters | Bold/Italic con textContent vuoto (glifi CSS); Color tag BUTTON, aria-label, nessun combobox | Bold/Italic button nominati con aria-pressed=false; le tre asserzioni sul Color rimangono identiche | B5.2: i glifi non sono più pseudo-elementi CSS, i nuovi pulsanti hanno nome e stato. Il primo mirato otteneva B anziché stringa vuota. |
+
+Nuovo file `test/format-dialog-controls.test.ts`:
+- Input dei decimali, clamp a 30, Decrease, checkbox separatore e callback/stato.
+- Spinner con valore iniziale NaN: draft stabile e modifica valida, senza ciclo di render (Object.is mantiene la semantica precedente del dependency array).
+- Combo Horizontal: Tab senza commit, scelta Center con binding numerico. Prima prova nuova fallita perché la fixture non caricava le risorse inglesi (opzione Center assente); fixture corretta con englishResources, nessuna asserzione preesistente cambiata.
+- Table Decoration: editing dimensione numerica della riga e azioni Add/Delete con binding dell'array.
+- Picker Font: scelta del token Accent 1 (non conversione in esadecimale) e tracciamento del campo touched.
+- Fill Effect: cambiamento shading confinato alla Modal, Cancel senza callback, riapertura con draft originale, conferma gradiente verticale.
+Il modello di tastiera del tab principale, frecce e blur della categoria, campioni dei numeri, stati disabilitati e hidden editors restano coperti dai test esistenti invariati, inclusi task121, task148, task156 e task146. Nessuna modifica ad asserzioni workbook, API, gate, soglie o setup.
+
+### STD-04 — tranche 36 (combo residue dei template e dialoghi)
+
+- `test/task146-dialog-structure.test.ts`, «Look in lists the trial targets: Values, Formulas, Cell Tags, Comments, Threaded Comments»: prima ricerca delle option dentro host del dialogo, dopo ricerca dentro il listbox indicato da aria-controls del combobox (popup portale Ant Design). L'apertura con click e la lista esatta di cinque valori rimangono intatte. B5.2, solo cambio di percorso DOM.
+- `test/remaining-dialog-combos.test.ts` (nuovo): otto prove DOM per tipi/opzioni ComboBox, LineStylePicker, focus e mancata conferma del dialogo; sette opzioni Allow, Data disabilitato e operatore numerico; tre combo Find; checkbox Cell Type con tabIndex=-1, Space e click e le due opzioni stringa; token stringa Sparkline; Stripe Size Table/Pivot da 1 a 7 e binding numerico; format code stringa e decimali numerici; radio Zoom, frecce con wrap, focus e campo Custom numerico. Prima mancava la copertura DOM diretta dei binding migrati; dopo vengono esercitati i controlli reali. Le prove dirette dei widget legacy restano intatte. Nessuna modifica a gate, soglie, setup, test workbook o asserzioni di comportamento.
+
+### STD-04 — tranche 37 (FunctionDialogs)
+
+| File e test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Assert CSS `.gc-function-search` con width 510px / height 30px | Rimossa la sola asserzione geometrica del search migrato; nome, valori e focus degli altri campi, outline e freccia filtro invariati. La ricerca è coperta dalla nuova prova DOM. | B5.2: Input/Button Ant Design non dipendono più dal contenitore custom. |
+| `test/task152-dialog-states.test.ts` — CSS pins remaining tab/panel and function-list geometry | Assert CSS `.gc-function-category-list` con height 312px / overflow hidden | Resta la verifica dei tab/panel Page Setup; nuova prova DOM sulle categorie e lista virtualizzata. | B5.2: Listy usa altezza derivata dai token, non il CSS precedente. |
+
+Nuovo `test/function-dialog-controls.test.ts`: due prove DOM sul vero DialogHost.
+- Ricerca XLOOKUP, categorie accessibili e localizzate, lista virtualizzata, doppio click per aprire gli argomenti, Clear, frecce su categorie e funzioni, focus e mancato submit.
+- Valori dei campi argomento, attivazione del picker con Space, callback intervallo, anteprima formula, disarmo con Enter senza conferma del dialogo e cleanup allo smontaggio.
+Primo mirato 95/96: la nuova fixture creata senza costruttore non aveva l'arrow field `functionArgumentPicker`; inizializzato il campo nella sola fixture nuova come delegato della selezione. Retry delle nuove prove 2/2. Nessuna asserzione preesistente di comportamento modificata, nessuna modifica a gate/soglie/setup.
+
+### STD-04 — tranche 38 (liste e tab dei template)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task152-dialog-states.test.ts` — CSS pins remaining tab/panel geometry | Assert CSS `.gc-page-setup-tabs .gc-dialog-tab` min-width 60px e geometria del pannello | Rimossa soltanto l'asserzione della larghezza minima del controllo tab; resta il pin geometrico del pannello. | B5.2: i tab Button Ant Design non usano più la larghezza fissa precedente; la navigazione resta coperta integralmente da task121. |
+
+Nuovo `test/template-list-controls.test.ts`: quattro prove DOM su List tipizzato
+(focus, frecce, Space, Invio e valore), Move/Copy (ordine, scelta finale, binding),
+Go To (nomi, freccia, focus, riferimento e nessun submit) e Unhide (Shift/Ctrl,
+Home/End, cursore, Space e multi-selezione). Nessuna modifica a test di
+comportamento preesistenti, soglie, setup o gate.
+
+### STD-04 — tranche 39 (famiglia Name Manager)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task148-dialog-frame.test.ts` — CSS: no background/padding of its own, svg margin 5 + caption padding 3, 5px row gap, measured widths | Pin CSS del background trasparente della toolbar Name Manager | Rimossa solo quella asserzione; tutte le altre regole verificate intatte. | B5.2: il background dei Button deriva da Ant Design. |
+| `test/task148-dialog-frame.test.ts` — Name Manager toolbar buttons are div[role=button] with the caption as aria-label (trial firstActive) | Tag DIV con role=button, aria-label New..., tabIndex 0, Edit aria-disabled, focus iniziale | Button nativo individuato per nome accessibile, stesse asserzioni su aria-label, tabIndex, aria-disabled e focus; aggiunto disabled effettivo di Edit. | B5.2: cambio del tag e del percorso DOM, comportamento intatto. |
+| `test/task148-dialog-frame.test.ts` — Create Table and New Name range controls keep accessible names and distinct tab stops; remaining CSS pins | Pin CSS cursor:pointer della freccia del filtro | Rimossa la sola asserzione CSS del controllo migrato, tutte le altre asserzioni invariate. | B5.2: il filtro usa Button della combo Ant Design. |
+| `test/task148-dialog-frame.test.ts` — the Name Manager filter keeps the trial 166x36 hidden editor at the VIEWPORT origin (both themes) | Posizione, dimensione e colore CSS del textarea nascosto | Combo non-editabile con nome accessibile Filter with:, placeholder Filter, popup listbox con stesso nome e tutte le sette opzioni nell'ordine originale. | B5.2: il nuovo filtro non ha bisogno dell'editor invisibile. |
+
+Nuovo `test/name-manager-controls.test.ts`: due prove DOM sul DialogHost con workbook reale.
+- Colonne Value, ordinamento crescente/decrescente e binding sort, frecce e selezione, focus iniziale, Enter per New/Edit, click Edit/Delete e mancata chiusura del dialogo.
+- Filtro con placeholder, Escape senza commit, scelta tastiera Workbook/Clear, aggiornamento delle righe dopo modifica dei nomi live.
+Il primo mirato ha evidenziato che il sorter integrato di Table imposta aria-label=Name (invece di Name sort) e tabindex=0; sostituito con l'hook pubblico onHeaderCell e controlli Ant Design per mantenere l'ordine di Tab e il nome accessibile, non adattata l'asserzione. Retry nuovo file 2/2. Nessun cambio di test workbook, API, gate, soglie o setup.
+
+### STD-04 — tranche 40 (famiglia More Colors)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/tab-color-editor.test.ts` — starts with empty channels and selects a color using lightness and spectrum | Slider individuato per classe CSS e click/pointermove sulla superficie; spettro individuato per classe | Slider individuato dal ruolo e nome Lightness (root per la geometria jsdom); spettro dal nome Color spectrum; mousedown/mouseup e drag effettivo sul handle con mousemove di documento. Le asserzioni su campi vuoti, rosso, ciano e nero restano identiche e quella sul nero precede il mouseup. | B5.2: diversa struttura e interazione DOM del controllo Ant Design, stessa verifica del comportamento anche durante il drag. |
+
+Due nuove prove nello stesso file: conversione HSL in RGB (sei settori, wrap,
+arrotondamento, bianco/nero/grigio) e digitazione dei tre canali con valori
+stringa, pickerSelected=false, limiti e cancellazione del campo. Mirato
+con `settings-dialog-controls.test.ts`: 2 file, 9 test, exit 0. Nessun altro
+test, setup, scenario, soglia o gate modificato.
+
+### STD-04 — tranche 41 (widget legacy dei dialoghi)
+
+| Test | Prima | Dopo | Motivo |
+| --- | --- | --- | --- |
+| `test/task121-keyboard.test.ts` — opens on ArrowDown, moves the highlight, selects on Enter | Listbox dentro host, singola classe active e indice 1/2; listbox assente alla chiusura | Listbox collegato via aria-controls, option attiva via aria-activedescendant con testo B/C; alla chiusura aria-expanded=false e nessun aria-controls | B5.2: popup Ant Design in portale e highlight via nome/ruolo. Stessi eventi, valore finale e chiusura. |
+| `test/task121-keyboard.test.ts` — Escape closes only the popup and is never seen by the dialog handler | Listbox dentro host/null | Listbox collegato via aria-controls; aria-expanded=false e nessun aria-controls alla chiusura | B5.2: portale, stessa verifica che Escape non raggiunge il dialogo. |
+| `test/task121-keyboard.test.ts` — every radio is a Tab stop and the arrow keys move the selection | input.gc-radio-button | input[type=radio] | B5.2: classe Ant Design, invariati Tab stop, selezioni, focus, frecce e Space. |
+| `test/task121-keyboard.test.ts` — Space toggles and the keystroke does not submit the dialog | span[role=checkbox], aria-checked=true | input[type=checkbox] con nome Wrap, checked=true | B5.2: ruolo implicito del controllo nativo; Tab stop -1 e callback invariati. |
+| `test/task68-widgets.test.ts` — opens on click, marks the current option selected, and commits the picked value | option dentro host e assenza al termine | option nel listbox collegato via aria-controls, aria-expanded=false al termine | B5.2: portale; ordine esatto, selezione e valore 4 invariati. |
+| `test/task68-widgets.test.ts` — keeps a disabled combo inert | Assenza option dentro host | Assenza option nell'intero documento | B5.2: portale; disabled, aria-expanded=false e nessun callback invariati. |
+| `test/task68-widgets.test.ts` — renders no native checkbox, is controlled, and reports toggles through onChange | nessun input, span con aria-checked false/true | checkbox nativa con nome Wrap text, checked false/true | B5.2: cambia tag, non stato controllato o callback. |
+| `test/task68-widgets.test.ts` — renders the trial's native input.gc-radio-button and fires onChange from input or label | classe gc-radio-button, click sul wrapper del caption | radio nativa, click sul label associato | B5.2: cambia classe/markup, nome, stato iniziale e i due callback invariati. |
+| `test/task148-dialog-frame.test.ts` — CustomRadio renders a native input.gc-radio-button (trial: 16x14, Tab stop, label sibling) | regex markup, classe e pin CSS misura/sfondo/cursore | input radio con nome Entire row, tabIndex=0 e label associato | B5.2: skin e struttura sostituite da Radio Ant Design. |
+| `test/task149-alignment-commits.test.ts` — picking the already-selected option fires no change event | helper pickOption cerca le option dentro host | helper cerca nel documento (portale) | B5.2: stessa scelta con click e callback [] / [1]. |
+| `test/task152-dialog-states.test.ts` — DOM: span.gc-spinner > input.spinner-input + span.gc-designer-input-group-addon > i[role=button] Increase/Decrease (domp pageSetup) | classi span/input e i con role=button, nomi Increase/Decrease e type=text | editor nativo type=text con nome % normal size e due button con gli stessi nomi | B5.2: PageSetupSpinner usa Input/Button; i test decimali, Auto, incremento, gruppi radio e nomi restano intatti. |
+
+Nessuna asserzione sul workbook, gate, soglia o setup modificata. I pin
+CSS residui non dipendenti dal markup migrato restano per STD-05.
+
+## STD-05 — tranche 1
+
+- Nuovo `test/dialog-theme.test.ts`, tre prove DOM parametrizzate sulle shell
+  standard, modeless, sheet: verifica token colore/superficie/font del
+  ConfigProvider, margine responsive, aggiornamento con darkAlgorithm senza
+  sostituzione del contenuto, isolamento dai token/attributo tema dell'host
+  e callback di chiusura. Nessuna prova preesistente modificata.
+- `task148-dialog-frame.test.ts`, «pointerdown+move on the header switches the
+  dialog to explicit left/top and follows 1:1»: nel mirato iniziale passavano
+  gli assert di drag (coordinate), non il pin CSS esatto
+  `.gc-dialog-drag-handle { cursor: move; user-select: none; touch-action: none; }`
+  (era stato aggiunto min-width nella stessa regola); conservata la regola
+  e applicata separatamente la misura al Flex, senza cambiare l'asserzione.
+
+## STD-05 — tranche 2
+
+- Nuovo `test/template-layout-theme.test.ts`: due prove DOM per i cambi di
+  token del GroupBox (bordo, raggio, padding, font, aggiornamento dark senza
+  rimontaggio o perdita del binding radio) e per le primitive generiche
+  (spaziature token, larghezza dichiarata limitata dal contenitore,
+  tipografia e separatore). Nessun test preesistente modificato.
+
+## STD-05 — tranche 3
+
+- `test/task111-find-replace-size.test.ts`, «grows the dialog on the Replace
+  tab in the stylesheet»: prima tre regex sulle dimensioni del vecchio
+  frame (527×241/301/517 px); dopo «expands on Replace to include the second
+  editor, options and results», con DOM del template reale: clic sulla
+  scheda Replace, data-active-tab, editor Replace with, apertura Option,
+  3 combo/4 checkbox, Find All su workbook e valore North nella tabella,
+  dimensioni dei controlli da token e risultati scrollabili. B5.2: Card antd
+  ha sostituito il frame legacy, l'altezza è a flusso.
+- Stesso file, «keeps the Find tab sizes from TASK 68»: prima tre regex
+  su 508×205/265/481 px; dopo «expands on Find to reveal options and results
+  while keeping one editor», con stesso flusso sulla scheda Find, assenza
+  del secondo editor e aggiornamento delle dimensioni dei controlli al
+  cambio token senza perdita della ricerca. B5.2, solo pin geometrici
+  sostituiti; il pin sorgente data-active-tab resta identico. Il percorso
+  di lettura di quest'ultimo usa resolve/cwd perché l'ambiente jsdom
+  necessario ai due test DOM non fornisce un URL file Node.
+- Nuovo `test/hyperlink-layout-theme.test.ts`: verifica dimensioni colore
+  e token aggiornati, identità del campo testo, passaggio a This Document,
+  selezione del foglio con nome quotato e conservazione del binding.
+  Nessun altro test preesistente modificato. Le verifiche jsdom coprono
+  contenuto e token, non misure effettive di layout browser.
+
+### STD-05 — tranche 4 (Format Cells: Number, Alignment, Font, Protection)
+
+- Nuovo `test/format-layout-theme.test.ts`: quattro casi parametrizzati
+  montano le schede con ConfigProvider, verificano i token del corpo e il
+  loro aggiornamento senza rimontare gli editor o modificare valori e binding;
+  confermano anche l'anteprima numerica e l'azione Locked. Nessun test
+  preesistente modificato. La verifica jsdom non misura geometrie browser.
+
+### STD-05 — tranche 5 (Format Cells: Border, Fill, popup colore/gradiente)
+
+- `test/format-layout-theme.test.ts`: aggiunte tre prove DOM. Border verifica
+  token, colore del glifo Outline, identità e valore dell'editor raggio dopo
+  cambio tema e payload del preset; Fill verifica i token nel popup portaled
+  e il valore applicativo Accent 1; Fill Effect verifica il cambio tema con
+  scelta Vertical in corso, senza commit fino a OK. Esteso l'helper di render
+  con un token opzionale colorPrimary usato solo dalla nuova prova Border.
+  Nessuna asserzione, soglia, interazione o fixture di comportamento già
+  esistente modificata. Le verifiche jsdom non misurano la geometria browser.
+
+### STD-05 — tranche 6 (Format Cells: Cell Button, Padding, Decoration, Mask)
+
+- `test/format-layout-theme.test.ts`: aggiunto gruppo parametrizzato con
+  quattro test, unicamente nuove asserzioni. Verifica token consumer
+  (controlHeight, padding, foreground), identità e valore degli editor
+  dopo cambio tema e assenza di aggiornamenti spuri. Azioni verificate:
+  Delete di Cell Button, Bold di Padding, Add icona di Decoration
+  ed Exclude Literal di Mask, con payload applicativi invariati.
+  Nessuna fixture, asserzione o soglia preesistente cambiata. Nessuna
+  verifica della geometria browser in jsdom.
+
+### STD-05 — tranche 7 (Spread/Sheet Settings)
+
+- Nuovo `test/settings-layout-theme.test.ts`: quattro test, sui gruppi
+  condivisi e sul fieldset Selection Policy, e due casi parametrizzati sugli
+  editor Custom Lists e Named Patterns. Verificano wrap, semantica dei gruppi,
+  bordi e spaziature dai token, identità e valori degli editor al cambio di
+  tema, binding del draft e assenza di scrittura sul workbook. Nessuna
+  asserzione preesistente modificata, inclusi i pin del modello e delle
+  classi wide-group. Geometria effettiva in browser non misurata in jsdom.

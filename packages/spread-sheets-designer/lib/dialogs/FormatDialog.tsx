@@ -1,11 +1,22 @@
 /* Custom Format Cells body. The shell geometry follows the running v19 trial:
  * 678 x 576.7 dialog, 34 px header, 30 px tab strip and 45.7 px footer. */
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { Button, Input as AntInput, Dropdown, Flex, Modal, Space, theme } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GCRoot } from '../core-internals.ts';
 import { getResources, resolveText, uiKey } from '../resolve.ts';
 import { CUSTOM_CODES, DATE_TYPES, FRACTION_TYPES, LOCALE_ITEMS, NUMBER_CATEGORIES, SPECIAL_TYPES, SYMBOL_ITEMS, TIME_TYPES, numberFormatterFor } from './number-format.ts';
-import { CustomCheckbox, CustomRadio, CustomSelect } from './custom-widgets.tsx';
+import { CustomRadioGroup } from './custom-widgets.tsx';
+import { TemplateRadio } from './TemplateRadio.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
+import { FormatInput as Input } from './FormatInput.tsx';
+import { FormatSelect as Select } from './FormatSelect.tsx';
+import { FormatCheck as Check } from './FormatCheck.tsx';
+import { FormatSpinner as Spinner } from './FormatSpinner.tsx';
+import { FormatOptionList } from './FormatOptionList.tsx';
+import { DecorationIconTable } from './DecorationIconTable.tsx';
+import { FormatTabStrip } from './FormatTabStrip.tsx';
+import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { ColorCombo } from './ColorCombo.tsx';
 import { GRADIENT_SHADINGS, buildGradientObject, gradientCss, readGradientState, type GradientState } from './fill-effect.ts';
 import { T } from './t.ts';
@@ -81,19 +92,6 @@ const DESCRIPTIONS: Record<string, string> = {
 function Label({ text, className }: { text: string; className?: string }): React.ReactElement {
   return <div className={`gc-dialog-label${className ? ` ${className}` : ''}`}>{text}</div>;
 }
-function Input({ value, onChange, className, type, 'aria-label': ariaLabel }: { value: unknown; onChange: (v: string) => void; className?: string; type?: string; 'aria-label'?: string }): React.ReactElement {
-  return <input className={`gc-dialog-input${className ? ` ${className}` : ''}`} type={type} aria-label={ariaLabel} value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} />;
-}
-function Select({ value, onChange, items, className, 'aria-label': ariaLabel }: { value: unknown; onChange: (v: string) => void; items: { text: string; value: string }[]; className?: string; 'aria-label'?: string }): React.ReactElement {
-  return <CustomSelect className={`gc-dialog-select${className ? ` ${className}` : ''}`} ariaLabel={ariaLabel ?? ''} value={value} options={items} onChange={(next) => onChange(String(next))} />;
-}
-function Check({ text, checked, onChange, className }: { text: string; checked: boolean; onChange: (v: boolean) => void; className?: string }): React.ReactElement {
-  // TASK 152 (fcTabs sweep): the trial's Cell Button / Decoration / Mask check rows are the same
-  // `div[role=checkbox]` 16x19 box + outside caption as the rest of the Designer, with the ROW
-  // wrapper as the Tab stop — delegate to the shared widget.
-  return <CustomCheckbox label={text} checked={checked} onChange={onChange} className={className} tabStop />;
-}
-
 /* Number tab, positioned like the trial (dialog-px minus the (12,85) tab-content origin):
  * Category list left; Sample fieldset + a per-category editor on the right; the category
  * description under the list. Options: Decimal places spinner + "Use 1000 Separator(,)" +
@@ -104,6 +102,7 @@ function Check({ text, checked, onChange, className }: { text: string; checked: 
 const TYPE_LISTS: Record<string, string[]> = { Date: DATE_TYPES, Time: TIME_TYPES, Fraction: FRACTION_TYPES, Special: SPECIAL_TYPES };
 
 function NumberTab({ designer, data, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const category = String(data.category ?? 'General');
   const decimals = Math.round(Number(data.decimals ?? 2));
   const separator = !!data.separator;
@@ -148,89 +147,62 @@ function NumberTab({ designer, data, update }: Props): React.ReactElement {
 
   return (
     <div className="gc-format-number-layout">
-      <div className="gc-num-cat-label">{fmt(designer, 'category', 'Category:')}</div>
-      {/* The trial frames the category list in its own bordered box (150x382, bottom edge
-          46px below the last item); the role=listbox list is the inner 336px column. */}
-      <div className="gc-num-cat-frame">
-        {/* TASK 121 (measured on the trial): every category option is its own Tab stop (`ti=0`),
-          * ArrowUp/Down moves the selection (and the sample), Enter is the dialog default (OK). */}
-        <div className="gc-num-cat-list" role="listbox" aria-label={fmt(designer, 'category', 'Category:')}>
-          {/* TASK 148 (battery firstActive probe): the trial's options carry the visible caption as
-            * an explicit aria-label (measured: focused "General" reports aria "General"). */}
-          {CATEGORIES.map((name) => <div key={name} role="option" aria-selected={category === name} title={CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name} aria-label={CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name} className={`gc-num-cat-item${category === name ? ' selected' : ''}`}
-            {...optionRow(() => choose(name))}
-            onClick={() => choose(name)}>{CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name}</div>)}
+      <Flex vertical gap="small" className="gc-format-category-column">
+        <div className="gc-num-cat-label">{fmt(designer, 'category', 'Category:')}</div>
+        <div className="gc-num-cat-frame">
+          {/* TASK 121 (measured on the trial): every category option is its own Tab stop (`ti=0`),
+            * ArrowUp/Down moves the selection (and the sample), Enter is the dialog default (OK). */}
+          <FormatOptionList className="gc-num-cat-list" itemClass="gc-num-cat-item" listbox keyboard height={token.controlHeight * 10}
+            label={fmt(designer, 'category', 'Category:')} onSelect={choose}
+            options={CATEGORIES.map((name) => ({
+              key: name, label: CATEGORY_KEYS[name] ? fmt(designer, CATEGORY_KEYS[name]!, name) : name,
+              selected: category === name,
+            }))} />
         </div>
-      </div>
-      <fieldset className="gc-num-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend><div className="gc-num-sample-text">{sampleText}</div></fieldset>
-      {(category === 'General' || category === 'Text') && <div className="gc-num-comment">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
-      {hasSpinner && <>
-        <div className="gc-num-label gc-num-dec-label">{fmt(designer, 'decimalPlaces', 'Decimal places:')}</div>
-        <Spinner className="gc-num-dec-spinner" ariaLabel={fmt(designer, 'decimalPlaces', 'Decimal places:')} min={0} max={30} value={decimals} onChange={(v) => update('decimals', v)} />
-      </>}
-      {category === 'Number' && <BoxCheck className="gc-num-sep" text={T('use1000Separator', 'Use 1000 Separator(,)')} checked={separator} onChange={(v) => update('separator', v)} />}
-      {(category === 'Currency' || category === 'Accounting') && <>
-        <div className="gc-num-label gc-num-sym-label">{fmt(designer, 'symbol', 'Symbol:')}</div>
-        <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text: symbolLabel(designer, text), value: String(i) }))} />
-      </>}
-      {negativeList !== undefined && <>
-        <div className="gc-num-label gc-num-neg-label">{fmt(designer, 'negativeNumbers', 'Negative numbers:')}</div>
-        <div className="gc-num-list gc-num-neg-list">
-          {negativeLabels.map((label, i) => <div key={i} role="option" aria-selected={negative === i} className={`gc-num-list-row${negative === i ? ' selected' : ''}${i % 2 === 1 ? ' negative-item' : ''}`} onClick={() => update('negative', i)}>{label}</div>)}
-        </div>
-      </>}
-      {typeItems && <>
-        <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
-        <div className="gc-num-list gc-num-type-list">
-          {typeItems.map((label, i) => <div key={i} role="option" aria-selected={type === i} title={T(uiKey(label), label)} className={`gc-num-list-row${type === i ? ' selected' : ''}`} onClick={() => update('type', i)}>{T(uiKey(label), label)}</div>)}
-        </div>
-      </>}
-      {(category === 'Date' || category === 'Time' || category === 'Special') && <>
-        <div className="gc-num-label gc-num-locale-label">{T('localeLocation', 'locale (location):')}</div>
-        <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text: displayName(designer, text), value: String(i) }))} />
-      </>}
-      {category === 'Custom' && <>
-        <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
-        <div className="gc-num-custom">
-          {/* TASK 111: on a General cell the trial's Type box shows the literal `General` (our data keeps
-            * an empty code so an untouched dialog still writes no change; the fallback is display-only). */}
-          <input className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code || 'General'} onChange={(event) => update('formatCode', event.target.value)} />
-          <div className="gc-num-custom-list" role="listbox">
-            {CUSTOM_CODES.map((item) => <div key={item} role="option" aria-selected={code === item} title={item} className={`gc-num-list-row${code === item ? ' selected' : ''}`} onClick={() => update('formatCode', item)}>{item}</div>)}
+      </Flex>
+      <Flex vertical gap="small" className="gc-format-detail-column">
+        <fieldset className="gc-num-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend><div className="gc-num-sample-text">{sampleText}</div></fieldset>
+        {(category === 'General' || category === 'Text') && <div className="gc-num-comment">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+        {hasSpinner && <>
+          <div className="gc-num-label gc-num-dec-label">{fmt(designer, 'decimalPlaces', 'Decimal places:')}</div>
+          <Spinner className="gc-num-dec-spinner" ariaLabel={fmt(designer, 'decimalPlaces', 'Decimal places:')} min={0} max={30} value={decimals} onChange={(v) => update('decimals', v)} />
+        </>}
+        {category === 'Number' && <Check className="gc-num-sep" text={T('use1000Separator', 'Use 1000 Separator(,)')} checked={separator} onChange={(v) => update('separator', v)} />}
+        {(category === 'Currency' || category === 'Accounting') && <>
+          <div className="gc-num-label gc-num-sym-label">{fmt(designer, 'symbol', 'Symbol:')}</div>
+          <Select className="gc-format-align-combo gc-num-sym-combo" value={symbol} onChange={(v) => update('symbol', Number(v))} items={SYMBOL_ITEMS.map((text, i) => ({ text: symbolLabel(designer, text), value: String(i) }))} />
+        </>}
+        {negativeList !== undefined && <>
+          <div className="gc-num-label gc-num-neg-label">{fmt(designer, 'negativeNumbers', 'Negative numbers:')}</div>
+          <FormatOptionList className="gc-num-list gc-num-neg-list" itemClass="gc-num-list-row" height={token.controlHeight * 4}
+            options={negativeLabels.map((label, i) => ({ key: String(i), label, selected: negative === i, className: i % 2 === 1 ? 'negative-item' : undefined }))}
+            onSelect={(key) => update('negative', Number(key))} />
+        </>}
+        {typeItems && <>
+          <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
+          <FormatOptionList className="gc-num-list gc-num-type-list" itemClass="gc-num-list-row" height={token.controlHeight * 4}
+            options={typeItems.map((label, i) => ({ key: String(i), label: T(uiKey(label), label), selected: type === i }))}
+            onSelect={(key) => update('type', Number(key))} />
+        </>}
+        {(category === 'Date' || category === 'Time' || category === 'Special') && <>
+          <div className="gc-num-label gc-num-locale-label">{T('localeLocation', 'locale (location):')}</div>
+          <Select className="gc-format-align-combo gc-num-locale-combo" value={locale} onChange={(v) => update('locale', Number(v))} items={LOCALE_ITEMS.map((text, i) => ({ text: displayName(designer, text), value: String(i) }))} />
+        </>}
+        {category === 'Custom' && <>
+          <div className="gc-num-label gc-num-type-label">{fmt(designer, 'type', 'Type:')}</div>
+          <div className="gc-num-custom">
+            {/* TASK 111: on a General cell the trial's Type box shows the literal `General` (our data keeps
+              * an empty code so an untouched dialog still writes no change; the fallback is display-only). */}
+            <AntInput size="small" className="gc-num-custom-input" aria-label={fmt(designer, 'type', 'Type:')} value={code || 'General'} onChange={(event) => update('formatCode', event.target.value)} />
+            <FormatOptionList className="gc-num-custom-list" itemClass="gc-num-list-row" listbox height={token.controlHeight * 4}
+              options={CUSTOM_CODES.map((item) => ({ key: item, label: item, selected: code === item }))}
+              onSelect={(item) => update('formatCode', item)} />
+            <Button size="small" htmlType="button" className="gc-num-delete" disabled={!code || CUSTOM_CODES.includes(code)} onClick={() => update('formatCode', '')}>{resolveText('${res.delete}', designer.resources) || 'Delete'}</Button>
           </div>
-          <button type="button" className="gc-num-delete" disabled={!code || CUSTOM_CODES.includes(code)} onClick={() => update('formatCode', '')}>{resolveText('${res.delete}', designer.resources) || 'Delete'}</button>
-        </div>
-      </>}
-      {showDesc && <div className="gc-num-desc">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+        </>}
+        {showDesc && <div className="gc-num-desc">{T(uiKey(DESCRIPTIONS[category]), DESCRIPTIONS[category])}</div>}
+      </Flex>
     </div>
-  );
-}
-
-/* Spinner like the trial's: 80x24 box, plain input plus a 19px column with stacked up/down
- * arrow buttons (own SVG triangles); values are integers clamped to [min, max]. TASK 111:
- * the trial commits every fully-typed integer live (its Sample box re-renders while the
- * field keeps focus), so a valid number also commits on each keystroke; Enter/blur still
- * clamp and revert junk. */
-function Spinner({ value, onChange, className, min = -90, max = 999, ariaLabel }: { value: number; onChange: (v: number) => void; className?: string; min?: number; max?: number; ariaLabel?: string }): React.ReactElement {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
-  const clamp = (v: number): number => Math.min(max, Math.max(min, Math.round(v)));
-  const commit = (): void => {
-    const n = Math.round(Number(text));
-    if (text.trim() === '' || !Number.isFinite(n)) { setText(String(value)); onChange(clamp(Number(value))); }
-    else { const next = clamp(n); setText(String(next)); onChange(next); }
-  };
-  const step = (delta: number): void => onChange(clamp(Number(value) + delta));
-  return (
-    <span className={`gc-format-spinner${className ? ` ${className}` : ''}`}>
-      <input className="gc-format-spinner-input" aria-label={ariaLabel} value={text}
-        onChange={(event) => { const next = event.target.value; setText(next); const n = Math.round(Number(next)); if (next.trim() !== '' && Number.isFinite(n)) onChange(clamp(n)); }} onBlur={commit}
-        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commit(); } }} />
-      <span className="gc-format-spinner-buttons">
-        <button type="button" aria-label={T('increase', 'Increase')} onClick={() => step(1)}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></button>
-        <button type="button" aria-label={T('decrease', 'Decrease')} onClick={() => step(-1)}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 5.5 0.5 0.5h8z" /></svg></button>
-      </span>
-    </span>
   );
 }
 
@@ -239,6 +211,7 @@ function Spinner({ value, onChange, className, min = -90, max = 999, ariaLabel }
  * a line rotating around the arc centre, and a red diamond marker at the current angle.
  * Clicking or dragging along the arc sets an integer angle clamped to [-90, 90]. */
 function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: number) => void }): React.ReactElement {
+  const { token } = theme.useToken();
   const CX = 11.5, CY = 74.5, R = 67;
   const dragging = useRef(false);
   const setFrom = (event: React.PointerEvent<SVGSVGElement>): void => {
@@ -255,9 +228,9 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
     const x = CX + R * Math.cos(rad), y = CY - R * Math.sin(rad);
     if (a % 45 === 0) {
       const side = 5.02;
-      marks.push(<rect key={a} x={x - side / 2} y={y - side / 2} width={side} height={side} transform={`rotate(45 ${x} ${y})`} fill="#242424" />);
+      marks.push(<rect key={a} x={x - side / 2} y={y - side / 2} width={side} height={side} transform={`rotate(45 ${x} ${y})`} fill={token.colorText} />);
     } else {
-      marks.push(<circle key={a} cx={x} cy={y} r={1.2} fill="#242424" />);
+      marks.push(<circle key={a} cx={x} cy={y} r={1.2} fill={token.colorText} />);
     }
   }
   const markerX = CX + R;
@@ -272,8 +245,8 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
     >
       {marks}
       <g transform={`rotate(${-angle} ${CX} ${CY})`}>
-        <text x={CX - 2.5} y={CY + 3} fontSize="12" fill="#242424">{`${T('text', 'Text')} \u2014\u2014\u2014`}</text>
-        <rect x={markerX - 2.51} y={CY + 1 - 2.51} width="5.02" height="5.02" transform={`rotate(45 ${markerX} ${CY + 1})`} fill="#ff0000" />
+        <text x={CX - 2.5} y={CY + 3} fontSize={token.fontSizeSM} fill={token.colorText}>{`${T('text', 'Text')} \u2014\u2014\u2014`}</text>
+        <rect x={markerX - 2.51} y={CY + 1 - 2.51} width="5.02" height="5.02" transform={`rotate(45 ${markerX} ${CY + 1})`} fill={token.colorPrimary} />
       </g>
     </svg>
   );
@@ -284,10 +257,6 @@ function OrientationDial({ angle, onChange }: { angle: number; onChange: (a: num
  * color:currentColor in both themes), the caption is a sibling OUTSIDE the role element, and the
  * ROW wrapper is the Tab stop (the trial's `div.gc-check-box-container[tabindex=0]`; the battery's
  * Tab walk reports `div|<caption>` for it). Same widget as the shared CustomCheckbox, so delegate. */
-function BoxCheck({ text, checked, onChange, className }: { text: string; checked: boolean; onChange: (v: boolean) => void; className?: string }): React.ReactElement {
-  return <CustomCheckbox label={text} checked={checked} onChange={onChange} className={className} tabStop />;
-}
-
 const H_ALIGN_ITEMS = [
   { text: '${res.formatDialog.generalAlign}', value: '3' }, { text: '${res.formatDialog.left}', value: '0' }, { text: '${res.formatDialog.center}', value: '1' }, { text: '${res.formatDialog.right}', value: '2' },
   { text: '${res.formatDialog.centerContinuous}', value: '4' }, { text: '${res.formatDialog.distributed}', value: '5' }, { text: '${res.formatDialog.justify}', value: '6' },
@@ -317,33 +286,37 @@ function AlignmentTab({ data, update, designer }: Props): React.ReactElement {
   const direction = data.textDirection;
   return (
     <div className="gc-format-alignment-layout">
-      <div className="gc-align-head gc-align-head-ta"><span>{T('textAlignment', 'Text alignment')}</span></div>
-      <div className="gc-align-lbl gc-align-lbl-h">{fmt(designer, 'horizontalAlignment', 'Horizontal:')}</div>
-      <Select className="gc-format-align-combo gc-format-halign" aria-label={fmt(designer, 'horizontalAlignment', 'Horizontal:')} value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
-      <div className="gc-align-lbl gc-align-lbl-v">{fmt(designer, 'verticalAlignment', 'Vertical:')}</div>
-      <Select className="gc-format-align-combo gc-format-valign" aria-label={fmt(designer, 'verticalAlignment', 'Vertical:')} value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
-      <div className="gc-align-lbl gc-align-lbl-i">{fmt(designer, 'indent', 'Indent:')}</div>
-      <Spinner className="gc-format-indent-spinner" ariaLabel={fmt(designer, 'indent', 'Indent:')} value={Number(data.indent ?? 0)} min={0} max={255} onChange={(v) => update('indent', v)} />
-      <div className="gc-align-head gc-align-head-tc"><span>{T('textControl', 'Text control')}</span></div>
-      <BoxCheck className="gc-align-check-wrap" text={fmt(designer, 'wrapText', 'Wrap text')} checked={bool('wrapText')} onChange={(v) => update('wrapText', v)} />
-      <BoxCheck className="gc-align-check-shrink" text={fmt(designer, 'shrink', 'Shrink to fit')} checked={bool('shrinkToFit')} onChange={(v) => update('shrinkToFit', v)} />
-      <BoxCheck className="gc-align-check-merge" text={fmt(designer, 'merge', 'Merge cells')} checked={bool('mergeCells')} onChange={(v) => update('mergeCells', v)} />
-      <BoxCheck className="gc-align-check-ellipsis" text={T('showEllipsis', 'Show Ellipsis')} checked={bool('showEllipsis')} onChange={(v) => update('showEllipsis', v)} />
-      <div className="gc-align-head gc-align-head-rtl"><span>{T('rightToLeft', 'Right-to-left')}</span></div>
-      <div className="gc-align-lbl gc-align-lbl-d">{fmt(designer, 'textDirection', 'Text direction:')}</div>
-      <Select className="gc-format-align-combo gc-format-direction" aria-label={fmt(designer, 'textDirection', 'Text direction:')} value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
-      <div className="gc-format-orientation-group">
-        <div className="gc-format-orientation-title">{fmt(designer, 'orientation', 'Orientation')}</div>
+      <Flex vertical gap="small" className="gc-format-detail-column">
+        <div className="gc-align-head gc-align-head-ta"><span>{T('textAlignment', 'Text alignment')}</span></div>
+        <div className="gc-align-lbl gc-align-lbl-h">{fmt(designer, 'horizontalAlignment', 'Horizontal:')}</div>
+        <Select className="gc-format-align-combo gc-format-halign" aria-label={fmt(designer, 'horizontalAlignment', 'Horizontal:')} value={data.hAlign ?? 3} onChange={(v) => update('hAlign', Number(v))} items={loc(H_ALIGN_ITEMS)} />
+        <div className="gc-align-lbl gc-align-lbl-v">{fmt(designer, 'verticalAlignment', 'Vertical:')}</div>
+        <Select className="gc-format-align-combo gc-format-valign" aria-label={fmt(designer, 'verticalAlignment', 'Vertical:')} value={data.vAlign ?? 0} onChange={(v) => update('vAlign', Number(v))} items={loc(V_ALIGN_ITEMS)} />
+        <div className="gc-align-lbl gc-align-lbl-i">{fmt(designer, 'indent', 'Indent:')}</div>
+        <Spinner className="gc-format-indent-spinner" ariaLabel={fmt(designer, 'indent', 'Indent:')} value={Number(data.indent ?? 0)} min={0} max={255} onChange={(v) => update('indent', v)} />
+        <div className="gc-align-head gc-align-head-tc"><span>{T('textControl', 'Text control')}</span></div>
+        <Check className="gc-align-check-wrap" text={fmt(designer, 'wrapText', 'Wrap text')} checked={bool('wrapText')} onChange={(v) => update('wrapText', v)} />
+        <Check className="gc-align-check-shrink" text={fmt(designer, 'shrink', 'Shrink to fit')} checked={bool('shrinkToFit')} onChange={(v) => update('shrinkToFit', v)} />
+        <Check className="gc-align-check-merge" text={fmt(designer, 'merge', 'Merge cells')} checked={bool('mergeCells')} onChange={(v) => update('mergeCells', v)} />
+        <Check className="gc-align-check-ellipsis" text={T('showEllipsis', 'Show Ellipsis')} checked={bool('showEllipsis')} onChange={(v) => update('showEllipsis', v)} />
+        <div className="gc-align-head gc-align-head-rtl"><span>{T('rightToLeft', 'Right-to-left')}</span></div>
+        <div className="gc-align-lbl gc-align-lbl-d">{fmt(designer, 'textDirection', 'Text direction:')}</div>
+        <Select className="gc-format-align-combo gc-format-direction" aria-label={fmt(designer, 'textDirection', 'Text direction:')} value={direction === undefined || direction === null ? '' : String(direction)} onChange={(v) => update('textDirection', v === '' ? undefined : Number(v))} items={loc(TEXT_DIRECTION_ITEMS)} />
+      </Flex>
+      <fieldset className="gc-format-orientation-group">
+        <legend className="gc-format-orientation-title">{fmt(designer, 'orientation', 'Orientation')}</legend>
+        <Flex gap="small" align="stretch" wrap>
         {/* TASK 146 (format-cells tab "Alignment"): the trial exposes the vertical-text widget as a
          * button named "Text" whose innerText is the single string "T e x t" (letters stacked by
          * vertical writing mode); our own rendering reproduces both. */}
-        <div className={`gc-format-vertical-text${bool('verticalText') ? ' selected' : ''}`} role="button" aria-pressed={bool('verticalText')} aria-label={fmt(designer, 'textWord', 'Text')} onClick={toggleVertical}>
+        <Button size="small" className={`gc-format-vertical-text${bool('verticalText') ? ' selected' : ''}`} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter type={bool('verticalText') ? "primary" : "default"} aria-pressed={bool('verticalText')} aria-label={fmt(designer, 'textWord', 'Text')} onClick={toggleVertical}>
           <span className="gc-format-vertical-text-inner">T e x t</span>
-        </div>
+        </Button>
         <OrientationDial angle={angle} onChange={setAngle} />
+        </Flex>
         <Spinner className="gc-format-degrees-spinner" ariaLabel={fmt(designer, 'degrees', 'Degrees')} value={angle} min={-90} max={90} onChange={setAngle} />
         <div className="gc-format-degrees-label">{fmt(designer, 'degrees', 'Degrees')}</div>
-      </div>
+      </fieldset>
     </div>
   );
 }
@@ -377,8 +350,9 @@ function paletteColor(gc: GCRoot, name: string): string {
 }
 
 export function PaletteGrid({ gc, onPick, onNoColor, onMoreColors }: { gc: GCRoot; onPick: (name: string) => void; onNoColor?: () => void; onMoreColors?: () => void }): React.ReactElement {
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className="gc-num-palette" role="listbox" aria-label={T('color2', 'Color:')}>
+    <div className="gc-num-palette" style={surfaceStyle} role="listbox" aria-label={T('color2', 'Color:')}>
       {/* TASK 149 (probe-official20/21, ex/fc-border color-nocolor): the trial's color dropdown groups
        * its swatches under "Theme Colors" / "Standard Colors" captions and ends with a "No Color"
        * button and a "More Colors..." button (font and border pickers verified). */}
@@ -393,8 +367,8 @@ export function PaletteGrid({ gc, onPick, onNoColor, onMoreColors }: { gc: GCRoo
         </React.Fragment>
       ))}
       {onNoColor && <div className="gc-num-palette-space" />}
-      {onNoColor && <div role="button" tabIndex={0} aria-label={T('noColor', 'No Color')} className="gc-num-dd-nocolor" onClick={onNoColor}><span className="gc-num-dd-nocolor-icon" aria-hidden="true" />{T('noColor', 'No Color')}</div>}
-      {onMoreColors && <div role="button" tabIndex={0} aria-label={T('moreColors', 'More Colors...')} className="gc-num-dd-morecolors" onClick={onMoreColors}><svg className="gc-num-dd-morecolors-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#ffca00" /><circle cx="2.5" cy="3.2" r="0.8" fill="#b5ba84" /><circle cx="3.3" cy="4.2" r="0.8" fill="#bbbb7d" /><circle cx="5" cy="2.8" r="1.2" fill="#3a81ca" /><circle cx="8.8" cy="2.9" r="1.25" fill="#4abb72" /><circle cx="9.6" cy="4" r="0.9" fill="#c1d05e" /><circle cx="2.9" cy="5.9" r="1.25" fill="#fa7947" /></svg>{T('moreColors', 'More Colors...')}</div>}
+      {onNoColor && <Button size="small" tabIndex={0} data-dialog-default-enter aria-label={T('noColor', 'No Color')} className="gc-num-dd-nocolor" onClick={onNoColor}><span className="gc-num-dd-nocolor-icon" aria-hidden="true" />{T('noColor', 'No Color')}</Button>}
+      {onMoreColors && <Button size="small" tabIndex={0} data-dialog-default-enter aria-label={T('moreColors', 'More Colors...')} className="gc-num-dd-morecolors" onClick={onMoreColors}><svg className="gc-num-dd-morecolors-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#ffca00" /><circle cx="2.5" cy="3.2" r="0.8" fill="#b5ba84" /><circle cx="3.3" cy="4.2" r="0.8" fill="#bbbb7d" /><circle cx="5" cy="2.8" r="1.2" fill="#3a81ca" /><circle cx="8.8" cy="2.9" r="1.25" fill="#4abb72" /><circle cx="9.6" cy="4" r="0.9" fill="#c1d05e" /><circle cx="2.9" cy="5.9" r="1.25" fill="#fa7947" /></svg>{T('moreColors', 'More Colors...')}</Button>}
     </div>
   );
 }
@@ -414,21 +388,23 @@ function ColorDropdown({ gc, value, onChange, className, ariaLabel, designer }: 
       onChange(`#${hex}`.toUpperCase());
     });
   };
+  const { token } = theme.useToken();
   return (
-    <div className={`gc-num-colordd${className ? ` ${className}` : ''}`}>
-      <div className="gc-num-colordd-button" role="combobox" aria-label={ariaLabel} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, value === '' ? '#000000' : value) }} />
-        {/* TASK 146 (format-cells tabs Font/Border/Fill ctrl "button|Color:"): the trial carries a
-         * separate dropdown button with the row's accessible name next to the swatch combo. */}
-        <button type="button" className="gc-num-colordd-caret" aria-label={ariaLabel} onClick={(event) => { event.stopPropagation(); setOpen(!open); }}>
-          <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M0.5 0.5h8L4.5 5.5z" /></svg>
-        </button>
-      </div>
-      {open && <>
-        <div className="gc-num-dd-mask" onClick={() => setOpen(false)} />
-        <div className="gc-num-colordd-popup"><PaletteGrid gc={gc} onPick={(name) => { onChange(name); setOpen(false); }} onNoColor={() => { onChange(''); setOpen(false); }} onMoreColors={designer ? moreColors : undefined} /></div>
-      </>}
-    </div>
+    <Dropdown open={open} onOpenChange={setOpen} trigger={['click']} destroyOnHidden
+      popupRender={() => <Flex style={{ background: token.colorBgElevated, padding: token.paddingXS,
+        boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadius }}>
+        <PaletteGrid gc={gc} onPick={(name) => { onChange(name); setOpen(false); }}
+          onNoColor={() => { onChange(''); setOpen(false); }} onMoreColors={designer ? moreColors : undefined} />
+      </Flex>}>
+      <Flex className={`gc-num-colordd${className ? ` ${className}` : ''}`}>
+        <Space.Compact block>
+          <Button size="small" role="combobox" aria-label={ariaLabel} aria-expanded={open} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter style={{ flex: 1, minWidth: 0 }}>
+            <Flex style={{ background: paletteColor(gc, value === '' ? '#000000' : value), flex: 1, height: token.controlHeightSM / 2 }} />
+          </Button>
+          <Button size="small" aria-label={ariaLabel}>▾</Button>
+        </Space.Compact>
+      </Flex>
+    </Dropdown>
   );
 }
 
@@ -455,6 +431,7 @@ function readFontState(data: Record<string, unknown>): FontState {
 }
 
 function FontTab({ data, update, designer }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const state = readFontState(data);
   const gc = designer.gc;
   // Like the trial, OK writes only the font members the user actually touched on this tab.
@@ -465,33 +442,47 @@ function FontTab({ data, update, designer }: Props): React.ReactElement {
   const previewFont = `${state.style.includes('Italic') ? 'italic' : 'normal'} ${state.style.startsWith('Bold') ? 'bold' : 'normal'} ${state.size || '11'}pt ${state.family || 'Calibri'}`;
   return (
     <div className="gc-format-font-layout">
-      <div className="gc-font-lbl gc-font-lbl-family">{fmt(designer, 'font', 'Font')}:</div>
-      <input className="gc-dialog-input gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
-      <div className="gc-font-list gc-font-family-list" aria-label={`${fmt(designer, 'font', 'Font')}:`}>
-        {FONT_LISTS.map((name) => <div key={name} role="option" aria-selected={state.family === name} title={name} className={`gc-font-list-item${state.family === name ? ' selected' : ''}`} style={{ fontFamily: name }} onClick={() => edit({ family: name })}>{name}</div>)}
-      </div>
-      <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>
-      {/* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial's Font style is a
-       *  list-EDITOR — typing a style is accepted and committed (probed "Italic"/"Bold Italic"). */}
-      <input className="gc-dialog-input gc-font-input gc-font-style-input" aria-label={fmt(designer, 'fontStyle', 'Font style:')} value={state.style} onChange={(event) => edit({ style: event.target.value })} />
-      <div className="gc-font-list gc-font-style-list" aria-label={fmt(designer, 'fontStyle', 'Font style:')}>
-        {FONT_STYLES.map((name) => <div key={name} role="option" aria-selected={state.style === name} title={displayName(designer, name)} className={`gc-font-list-item${state.style === name ? ' selected' : ''}`} onClick={() => edit({ style: name })}>{displayName(designer, name)}</div>)}
-      </div>
-      <div className="gc-font-lbl gc-font-lbl-size">{fmt(designer, 'size', 'Size:')}</div>
-      <input className="gc-dialog-input gc-font-input gc-font-size-input" aria-label={fmt(designer, 'size', 'Size:')} value={state.size} onChange={(event) => edit({ size: event.target.value.trim() })} />
-      <div className="gc-font-list gc-font-size-list" aria-label={fmt(designer, 'size', 'Size:')}>
-        {FONT_SIZES.map((name) => <div key={name} role="option" aria-selected={state.size === name} title={name} className={`gc-font-list-item${state.size === name ? ' selected' : ''}`} onClick={() => edit({ size: name })}>{name}</div>)}
-      </div>
-      <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
-      <Select className="gc-format-align-combo gc-font-underline" aria-label={fmt(designer, 'underline', 'Underline:')} value={state.underline} onChange={(v) => edit({ underline: Number(v) })} items={UNDERLINE_ITEMS.map((text, i) => ({ text: i === 0 ? fmt(designer, 'none', text) : text, value: String(i) }))} />
-      <fieldset className="gc-font-effects"><legend>{fmt(designer, 'effects', 'Effects')}</legend>
-        <BoxCheck className="gc-font-strike" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
-      </fieldset>
-      <div className="gc-font-lbl gc-font-lbl-color">{fmt(designer, 'color', 'Color:')}</div>
-      <ColorDropdown className="gc-font-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'color', 'Color:')} onChange={(v) => edit({ color: v })} />
-      <fieldset className="gc-font-preview-group"><legend>{fmt(designer, 'preview', 'Preview')}</legend>
-        <div className="gc-font-preview" style={{ font: previewFont, color: paletteColor(gc, state.color === '' ? '#000000' : state.color), textDecoration: state.strike ? 'line-through' : 'none' }}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</div>
-      </fieldset>
+      <Flex gap="small" wrap>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-family">{fmt(designer, 'font', 'Font')}:</div>
+          <AntInput size="small" className="gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
+          <FormatOptionList className="gc-font-list gc-font-family-list" itemClass="gc-font-list-item"
+            label={`${fmt(designer, 'font', 'Font')}:`} height={token.controlHeight * 4} onSelect={(name) => edit({ family: name })}
+            options={FONT_LISTS.map((name) => ({ key: name, label: name, style: { fontFamily: name }, selected: state.family === name }))} />
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>
+          {/* TASK 149 (ex/fc font-style-italic/bold/bolditalic-ok, official): the trial's Font style is a
+           *  list-EDITOR — typing a style is accepted and committed (probed "Italic"/"Bold Italic"). */}
+          <AntInput size="small" className="gc-font-input gc-font-style-input" aria-label={fmt(designer, 'fontStyle', 'Font style:')} value={state.style} onChange={(event) => edit({ style: event.target.value })} />
+          <FormatOptionList className="gc-font-list gc-font-style-list" itemClass="gc-font-list-item"
+            label={fmt(designer, 'fontStyle', 'Font style:')} height={token.controlHeight * 4} onSelect={(name) => edit({ style: name })}
+            options={FONT_STYLES.map((name) => ({ key: name, label: displayName(designer, name), selected: state.style === name }))} />
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-editor">
+          <div className="gc-font-lbl gc-font-lbl-size">{fmt(designer, 'size', 'Size:')}</div>
+          <AntInput size="small" className="gc-font-input gc-font-size-input" aria-label={fmt(designer, 'size', 'Size:')} value={state.size} onChange={(event) => edit({ size: event.target.value.trim() })} />
+          <FormatOptionList className="gc-font-list gc-font-size-list" itemClass="gc-font-list-item"
+            label={fmt(designer, 'size', 'Size:')} height={token.controlHeight * 4} onSelect={(name) => edit({ size: name })}
+            options={FONT_SIZES.map((name) => ({ key: name, label: name, selected: state.size === name }))} />
+        </Flex>
+      </Flex>
+      <Flex gap="small" wrap>
+        <Flex vertical gap="small" className="gc-format-font-detail">
+          <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
+          <Select className="gc-format-align-combo gc-font-underline" aria-label={fmt(designer, 'underline', 'Underline:')} value={state.underline} onChange={(v) => edit({ underline: Number(v) })} items={UNDERLINE_ITEMS.map((text, i) => ({ text: i === 0 ? fmt(designer, 'none', text) : text, value: String(i) }))} />
+          <fieldset className="gc-font-effects"><legend>{fmt(designer, 'effects', 'Effects')}</legend>
+            <Check className="gc-font-strike" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
+          </fieldset>
+        </Flex>
+        <Flex vertical gap="small" className="gc-format-font-detail">
+          <div className="gc-font-lbl gc-font-lbl-color">{fmt(designer, 'color', 'Color:')}</div>
+          <ColorDropdown className="gc-font-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'color', 'Color:')} onChange={(v) => edit({ color: v })} />
+          <fieldset className="gc-font-preview-group"><legend>{fmt(designer, 'preview', 'Preview')}</legend>
+            <div className="gc-font-preview" style={{ font: previewFont, color: paletteColor(gc, state.color === '' ? '#000000' : state.color), textDecoration: state.strike ? 'line-through' : 'none' }}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</div>
+          </fieldset>
+        </Flex>
+      </Flex>
     </div>
   );
 }
@@ -608,21 +599,16 @@ function PreviewTextCanvas(): React.ReactElement {
 }
 
 function RadiusApplyIcon({ mode }: { mode: string }): React.ReactElement {
-  // Trial icons (measured): None = pale grey dashed 3x3 grid; All = four blue outlined rounded
-  // cells (no fill); Outer = blue rounded square with a pale dashed grey cross (drawn from scratch).
+  const { token } = theme.useToken();
+  // Grid and rounding glyphs use the active consumer accent and border colors.
   if (mode === 'all')
-    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{[[0.5, 0.5], [7.5, 0.5], [0.5, 7.5], [7.5, 7.5]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="2" fill="none" stroke="#8fb6e2" strokeWidth="1" />)}</svg>;
+    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{[[0.5, 0.5], [7.5, 0.5], [0.5, 7.5], [7.5, 7.5]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="2" fill="none" stroke={token.colorPrimary} strokeWidth="1" />)}</svg>;
   if (mode === 'outer')
-    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="4" fill="none" stroke="#85b0dc" strokeWidth="1" /><line x1="7.5" y1="2.5" x2="7.5" y2="11.5" stroke="#c8d0d8" strokeWidth="1" strokeDasharray="3 1" /><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke="#c8d0d8" strokeWidth="1" strokeDasharray="3 1" /></svg>;
-  return gridIcon(14, [1.5, 7.5, 13.5], { outer: { stroke: '#d0d0d0', dash: '3 1' }, cross: { stroke: '#d0d0d0', dash: '3 1' } });
+    return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="4" fill="none" stroke={token.colorPrimary} strokeWidth="1" /><line x1="7.5" y1="2.5" x2="7.5" y2="11.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke={token.colorBorder} strokeWidth="1" strokeDasharray="3 1" /></svg>;
+  return gridIcon(14, [1.5, 7.5, 13.5], { outer: { stroke: token.colorBorder, dash: '3 1' }, cross: { stroke: token.colorBorder, dash: '3 1' } });
 }
 
-/* Preset/line-button glyphs re-measured from the trial dialog pixels (2026-11-17): the preset
- * glyph is a 27px 3x3 grid (crisp 1px lines at centers 0.5/13.5/26.5, dash "3 1", #a8a8a8;
- * solid #367fc9 where the preset applies; disabled states use #e5e5e5 grid + #c2d8ef blue).
- * The small line-button glyph is the same grid at 15px extent (centers 1.5/8.5/15.5 in a 16px
- * box so the 45/26px buttons center it on integer device pixels) with a solid 1px blue line at
- * the button's edge. */
+/* Own grid glyphs: stroke geometry conveys the selected border edges. */
 function gridIcon(width: number, at: number[], lines: { outer: { stroke: string; dash?: string }; cross: { stroke: string; dash?: string } }, extra?: React.ReactNode): React.ReactElement {
   const [a0, a1, a2] = at;
   const line = (x1: number, y1: number, x2: number, y2: number, style: { stroke: string; dash?: string }, key: string): React.ReactElement =>
@@ -637,8 +623,9 @@ function gridIcon(width: number, at: number[], lines: { outer: { stroke: string;
 }
 
 function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; disabled?: boolean }): React.ReactElement {
-  const gray = disabled ? '#e5e5e5' : '#a8a8a8';
-  const blue = disabled ? '#c2d8ef' : '#367fc9';
+  const { token } = theme.useToken();
+  const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
+  const blue = disabled ? token.colorTextDisabled : token.colorPrimary;
   const dashed = { stroke: gray, dash: '3 1' };
   const outer = kind === 'outline' ? { stroke: blue } : dashed;
   const cross = kind === 'inside' ? { stroke: blue } : dashed;
@@ -646,9 +633,10 @@ function PresetIcon({ kind, disabled }: { kind: 'none' | 'outline' | 'inside'; d
 }
 
 function EdgeButtonIcon({ edge, disabled }: { edge: string; active: boolean; disabled?: boolean }): React.ReactElement {
-  // 15px dashed grid + solid 1px blue accent on the edge the button applies (trial-measured).
-  const gray = disabled ? '#e5e5e5' : '#a8a8a8';
-  const blue = disabled ? '#c2d8ef' : '#367fc9';
+  // Dashed grid and consumer accent on the edge the button applies.
+  const { token } = theme.useToken();
+  const gray = disabled ? token.colorBorderSecondary : token.colorBorder;
+  const blue = disabled ? token.colorTextDisabled : token.colorPrimary;
   const grid = { outer: { stroke: gray, dash: '3 1' }, cross: { stroke: gray, dash: '3 1' } };
   const accent = (x1: number, y1: number, x2: number, y2: number): React.ReactElement =>
     <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={blue} strokeWidth={1} />;
@@ -718,62 +706,68 @@ function BorderTab({ data, update, designer }: Props): React.ReactElement {
         <ColorDropdown className="gc-bd-color-dd" gc={gc} designer={designer} value={state.color} ariaLabel={fmt(designer, 'borderColor', 'Color:')} onChange={(v) => edit({ color: v })} />
       </fieldset>
       <div className="gc-bd-presets-area">
-        <fieldset className="gc-bd-line-group gc-bd-presets-group"><legend>{fmt(designer, 'presets', 'Presets')}</legend></fieldset>
-        <div className="gc-bd-presets">
-          {(['none', 'outline', 'inside'] as const).map((preset) => (
-            <div key={preset} className="gc-bd-preset-item">
-              <div role="button" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></div>
-              <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
+        <fieldset className="gc-bd-line-group gc-bd-presets-group"><legend>{fmt(designer, 'presets', 'Presets')}</legend>
+          <div className="gc-bd-presets">
+            {(['none', 'outline', 'inside'] as const).map((preset) => (
+              <div key={preset} className="gc-bd-preset-item">
+                <Button size="small" tabIndex={0} aria-label={fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')} className={`gc-bd-preset${preset === 'inside' && !multi ? ' disabled' : ''}`} onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !(preset === 'inside' && !multi)) { event.preventDefault(); event.stopPropagation(); applyPreset(preset); } }} onClick={() => { if (preset !== 'inside' || multi) applyPreset(preset); }}><PresetIcon kind={preset} disabled={preset === 'inside' && !multi} /></Button>
+                <div className="gc-bd-preset-label">{fmt(designer, preset, preset === 'none' ? 'None' : preset === 'outline' ? 'Outline' : 'Inside')}</div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="gc-bd-line-group gc-bd-line-fieldset"><legend>{fmt(designer, 'line', 'Line')}</legend>
+          <div className="gc-bd-preview-row">
+            <div className="gc-bd-small-buttons">
+              {/* TASK 149 (it enum, formatCells/Bordo): the trial's edge-button accessible names are dialog
+               * resources (the five lower buttons already resolve them) — `?lang=it` translates these three too. */}
+              {([['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']] as [BorderEdge, string][]).map(([edge, label]) => (
+                <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, label)} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'hInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'hInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'hInside' && !multi} /></Button>
+              ))}
             </div>
-          ))}
-        </div>
-        <fieldset className="gc-bd-line-group gc-bd-line-fieldset"><legend>{fmt(designer, 'line', 'Line')}</legend></fieldset>
-        <div className="gc-bd-small-buttons">
-          {/* TASK 149 (it enum, formatCells/Bordo): the trial's edge-button accessible names are dialog
-           * resources (the five lower buttons already resolve them) — `?lang=it` translates these three too. */}
-          {([['top', 'Top Line'], ['hInside', 'Horizontal Inner Line'], ['bottom', 'Bottom Line']] as [BorderEdge, string][]).map(([edge, label], i) => (
-            <div key={edge} role="button" aria-label={displayName(designer, label)} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'hInside' && !multi) ? ' disabled' : ''}`} style={{ top: i * 42 }} onClick={() => { if (edge !== 'hInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'hInside' && !multi} /></div>
-          ))}
-        </div>
-        <div className="gc-bd-preview-wrap"><BorderPreviewSvg gc={gc} state={state} onToggle={toggle} /><PreviewTextCanvas /></div>
-        <div className="gc-bd-bottom-buttons">
-          {([['diagonalUp', 6], ['left', 56], ['vInside', 136], ['right', 206], ['diagonalDown', 236]] as [BorderEdge, number][]).map(([edge, left]) => (
-            <div key={edge} role="button" aria-label={displayName(designer, EDGE_NAMES[edge])} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'vInside' && !multi) ? ' disabled' : ''}`} style={{ left }} onClick={() => { if (edge !== 'vInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'vInside' && !multi} /></div>
-          ))}
-        </div>
+            <div className="gc-bd-preview-wrap"><BorderPreviewSvg gc={gc} state={state} onToggle={toggle} /><PreviewTextCanvas /></div>
+          </div>
+          <div className="gc-bd-bottom-buttons">
+            {(['diagonalUp', 'left', 'vInside', 'right', 'diagonalDown'] as const).map((edge) => (
+              <Button size="small" key={edge} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-pressed={!!shown(edge)} type={shown(edge) ? "primary" : "default"} aria-label={displayName(designer, EDGE_NAMES[edge])} className={`gc-bd-small${shown(edge) ? ' selected' : ''}${(edge === 'vInside' && !multi) ? ' disabled' : ''}`} onClick={() => { if (edge !== 'vInside' || multi) toggle(edge); }}><EdgeButtonIcon edge={edge} active={!!shown(edge)} disabled={edge === 'vInside' && !multi} /></Button>
+            ))}
+          </div>
+        </fieldset>
       </div>
       <fieldset className="gc-bd-radius-group"><legend>{T('radius', 'Radius')}</legend>
         <div className="gc-bd-radius-apply-label">{T('applyTo', 'Apply to')}</div>
         <div className="gc-bd-radius-apply">
-          {(['none', 'all', 'outer'] as const).map((mode, i) => (
-            <div key={mode} className="gc-bd-radius-item" style={{ left: 7 + i * 44 }}>
-              <div role="button" aria-label={T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')} className={`gc-bd-radius-button${state.radiusMode === mode ? ' checked' : ''}`} onClick={() => edit({ radiusMode: mode })}>
+          {(['none', 'all', 'outer'] as const).map((mode) => (
+            <div key={mode} className="gc-bd-radius-item">
+              <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')} type={state.radiusMode === mode ? "primary" : "default"} aria-pressed={state.radiusMode === mode} className={`gc-bd-radius-button${state.radiusMode === mode ? ' checked' : ''}`} onClick={() => edit({ radiusMode: mode })}>
                 <RadiusApplyIcon mode={mode} />
-              </div>
+              </Button>
               <div className="gc-bd-radius-text">{T(mode === 'none' ? 'none' : mode === 'all' ? 'all' : 'outer', mode === 'none' ? 'None' : mode === 'all' ? 'All' : 'Outer')}</div>
             </div>
           ))}
         </div>
         <div className="gc-bd-radius-corner-label">{T('corner', 'Corner')}</div>
-        {([0, 1, 2, 3] as const).map((index) => (
-          <div key={index} className={`gc-bd-corner gc-bd-corner-${index}`}>
-            <span className={`gc-bd-corner-icon gc-bd-corner-icon-${index}`} />
-            <span className="gc-bd-corner-editor">
-              <input className="gc-dialog-input gc-bd-corner-input" aria-label={T(['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'][index], `${['Top left', 'Top right', 'Bottom left', 'Bottom right'][index]} radius`)} value={state.corners[index]} onChange={(event) => {
-                const value = Math.max(0, Math.round(Number(event.target.value) || 0));
-                const corners = state.linked ? state.corners.map(() => value) : state.corners.map((c, i) => (i === index ? value : c));
-                edit({ corners, radiusTouched: true });
-              }} />
-              <span className="gc-bd-corner-spin">
-                <button type="button" aria-label={T('increase', 'Increase')} onClick={() => { const step = (v: number) => { const corners = state.linked ? state.corners.map(() => v + 1) : state.corners.map((c, i) => (i === index ? c + 1 : c)); edit({ corners }); }; step(state.corners[index]); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></button>
-                <button type="button" aria-label={T('decrease', 'Decrease')} onClick={() => { const corners = state.linked ? state.corners.map((c) => Math.max(0, c - 1)) : state.corners.map((c, i) => (i === index ? Math.max(0, c - 1) : c)); edit({ corners }); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 5.5 0.5 0.5h8z" /></svg></button>
+        <div className="gc-bd-corners">
+          {([0, 1, 2, 3] as const).map((index) => (
+            <div key={index} className={`gc-bd-corner gc-bd-corner-${index}`}>
+              <span className={`gc-bd-corner-icon gc-bd-corner-icon-${index}`} />
+              <span className="gc-bd-corner-editor">
+                <AntInput size="small" className="gc-bd-corner-input" aria-label={T(['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'][index], `${['Top left', 'Top right', 'Bottom left', 'Bottom right'][index]} radius`)} value={state.corners[index]} onChange={(event) => {
+                  const value = Math.max(0, Math.round(Number(event.target.value) || 0));
+                  const corners = state.linked ? state.corners.map(() => value) : state.corners.map((c, i) => (i === index ? value : c));
+                  edit({ corners, radiusTouched: true });
+                }} />
+                <span className="gc-bd-corner-spin">
+                  <Button size="small" htmlType="button" aria-label={T('increase', 'Increase')} onClick={() => { const step = (v: number) => { const corners = state.linked ? state.corners.map(() => v + 1) : state.corners.map((c, i) => (i === index ? c + 1 : c)); edit({ corners }); }; step(state.corners[index]); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 0.5 8.5 5.5H0.5z" /></svg></Button>
+                  <Button size="small" htmlType="button" aria-label={T('decrease', 'Decrease')} onClick={() => { const corners = state.linked ? state.corners.map((c) => Math.max(0, c - 1)) : state.corners.map((c, i) => (i === index ? Math.max(0, c - 1) : c)); edit({ corners }); }}><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M4.5 5.5 0.5 0.5h8z" /></svg></Button>
+                </span>
               </span>
-            </span>
-          </div>
-        ))}
-        <div role="button" aria-label={state.linked ? fmt(designer, 'unlinkRadius', 'Unlink corner radius values') : fmt(designer, 'linkRadius', 'Link corner radius values')} className={`gc-bd-radius-link${state.linked ? ' checked' : ''}`} onClick={() => edit({ linked: !state.linked })}>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M4.5 3.5H3a2 2 0 0 0 0 5h1.5M7.5 3.5H9a2 2 0 0 1 0 5H7.5" fill="none" stroke="#242424" strokeWidth="1.1" /></svg>
+            </div>
+          ))}
         </div>
+        <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={state.linked ? fmt(designer, 'unlinkRadius', 'Unlink corner radius values') : fmt(designer, 'linkRadius', 'Link corner radius values')} type={state.linked ? "primary" : "default"} aria-pressed={state.linked} className={`gc-bd-radius-link${state.linked ? ' checked' : ''}`} onClick={() => edit({ linked: !state.linked })}>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M4.5 3.5H3a2 2 0 0 0 0 5h1.5M7.5 3.5H9a2 2 0 0 1 0 5H7.5" fill="none" stroke="currentColor" strokeWidth="1.1" /></svg>
+        </Button>
       </fieldset>
       <div className="gc-bd-note">{fmt(designer, 'borderNote', 'The selected border style can be applied by clicking the presets, preview diagram, or the buttons above.')}</div>
       {/* TASK 146 (format-cells tab "Border" ctrl textarea): the trial keeps its off-screen
@@ -836,7 +830,7 @@ function PatternPreview({ type, fg, bg, width, height }: { type: number | undefi
     }
   };
   return (
-    <svg width={width} height={height} aria-hidden="true">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <defs>{patternDef()}</defs>
       <rect width={width} height={height} fill={bg} />
       {type ? <rect width={width} height={height} fill={`url(#${id})`} /> : null}
@@ -857,28 +851,36 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
   const fillGradient = (v: string) => edit({ bg: v, patternType: undefined, ...clearGradient });
   return (
     <div className="gc-format-fill-layout">
-      <div className="gc-fill-lbl gc-fill-lbl-bg">{fmt(designer, 'backColor', 'Background Color:')}</div>
-      <div role="button" aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null, patternType: undefined, ...clearGradient })}>{T('noColor', 'No Color')}</div>
-      <div className="gc-fill-palette">
-        {PALETTE_ROWS.map((row, rowIndex) => (
-          <React.Fragment key={rowIndex}>
-            {rowIndex === 1 || rowIndex === PALETTE_ROWS.length - 1 ? <div className="gc-num-palette-space" /> : null}
-            <div className="gc-num-palette-row">
-              {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => fillGradient(name)} />)}
-            </div>
-          </React.Fragment>
-        ))}
-      </div>
-      <div role="button" aria-label={T('fillEffect', 'Fill Effect...')} className="gc-fill-effect-button" onClick={() => setEffectOpen(true)}>{T('fillEffect', 'Fill Effect...')}</div>
-      <div role="button" aria-label={T('moreColors', 'More Colors...')} className="gc-fill-morecolors-button" onClick={() => setMoreOpen(true)}>{T('moreColors', 'More Colors...')}</div>
-      <div className="gc-fill-lbl gc-fill-lbl-patcol">{fmt(designer, 'patternColor', 'Pattern Color:')}</div>
-      <ColorDropdown className="gc-fill-patcol-dd" gc={gc} designer={designer} value={state.patternColor} ariaLabel={fmt(designer, 'patternColor', 'Pattern Color:')} onChange={(v) => edit({ patternColor: v })} />
-      <div className="gc-fill-lbl gc-fill-lbl-patstyle">{fmt(designer, 'patternStyle', 'Pattern Style:')}</div>
-      <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v, ...clearGradient })} />
+      <Flex wrap align="start" gap="middle">
+        <Flex vertical gap="small" className="gc-fill-column">
+          <div className="gc-fill-lbl gc-fill-lbl-bg">{fmt(designer, 'backColor', 'Background Color:')}</div>
+          <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('noColor', 'No Color')} className="gc-fill-nocolor" onClick={() => edit({ bg: null, patternType: undefined, ...clearGradient })}>{T('noColor', 'No Color')}</Button>
+          <div className="gc-fill-palette">
+            {PALETTE_ROWS.map((row, rowIndex) => (
+              <React.Fragment key={rowIndex}>
+                {rowIndex === 1 || rowIndex === PALETTE_ROWS.length - 1 ? <div className="gc-num-palette-space" /> : null}
+                <div className="gc-num-palette-row">
+                  {row.map((name) => <div key={name} role="option" aria-label={paletteName(designer, name)} title={paletteName(designer, name)} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => fillGradient(name)} />)}
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+          <Flex wrap gap="small">
+            <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('fillEffect', 'Fill Effect...')} className="gc-fill-effect-button" onClick={() => setEffectOpen(true)}>{T('fillEffect', 'Fill Effect...')}</Button>
+            <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={T('moreColors', 'More Colors...')} className="gc-fill-morecolors-button" onClick={() => setMoreOpen(true)}>{T('moreColors', 'More Colors...')}</Button>
+          </Flex>
+        </Flex>
+        <Flex vertical gap="small" className="gc-fill-column">
+          <div className="gc-fill-lbl gc-fill-lbl-patcol">{fmt(designer, 'patternColor', 'Pattern Color:')}</div>
+          <ColorDropdown className="gc-fill-patcol-dd" gc={gc} designer={designer} value={state.patternColor} ariaLabel={fmt(designer, 'patternColor', 'Pattern Color:')} onChange={(v) => edit({ patternColor: v })} />
+          <div className="gc-fill-lbl gc-fill-lbl-patstyle">{fmt(designer, 'patternStyle', 'Pattern Style:')}</div>
+          <FillPatternCombo value={state.patternType} patternColor={patternForeground} backgroundColor={bgValue === '' ? 'transparent' : background} onChange={(v) => edit({ patternType: v, ...clearGradient })} />
+        </Flex>
+      </Flex>
       <fieldset className="gc-fill-sample"><legend>{fmt(designer, 'sample', 'Sample')}</legend>
         <div className="gc-fill-sample-box">
           {state.gradient && state.gradientState
-            ? <div style={{ width: '100%', height: 60, background: gradientCss((name) => paletteColor(gc, name), state.gradientState!) }} />
+            ? <div style={{ width: '100%', height: '100%', background: gradientCss((name) => paletteColor(gc, name), state.gradientState!) }} />
             : <PatternPreview type={state.patternType} fg={patternForeground} bg={background} width={600} height={60} />}
         </div>
       </fieldset>
@@ -900,26 +902,26 @@ function FillTab({ data, update, designer }: Props): React.ReactElement {
 function FillPatternCombo({ value, patternColor, backgroundColor, onChange }: { value: number | undefined; patternColor: string; backgroundColor: string; onChange: (v: number | undefined) => void }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const current = PATTERN_STYLES.find((item) => item.type === value);
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className="gc-fill-patstyle">
-      <div role="combobox" aria-label={T('patternStyle', 'Pattern Style:')} aria-expanded={open} className="gc-fill-patstyle-button" onClick={() => setOpen(!open)}>
-        {current ? <PatternPreview type={current.type} fg={patternColor} bg={backgroundColor === 'transparent' ? '#ffffff' : backgroundColor} width={160} height={16} /> : null}
-        {/* TASK 146 (format-cells tab "Fill" button|Pattern Style:): trial combo + dropdown button. */}
-        <button type="button" className="gc-num-colordd-caret" aria-label={T('patternStyle', 'Pattern Style:')} onClick={(event) => { event.stopPropagation(); setOpen(!open); }}>
-          <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M0.5 0.5h8L4.5 5.5z" /></svg>
-        </button>
-      </div>
-      {open && <>
-        <div className="gc-num-dd-mask" onClick={() => setOpen(false)} />
-        <div className="gc-fill-patstyle-popup" role="listbox" aria-label={T('patternStyle', 'Pattern Style:')}>
-          {PATTERN_STYLES.map((item) => (
-            <div key={item.type} role="option" aria-selected={value === item.type} title={T(uiKey(item.name), item.name)} className={`gc-fill-patstyle-item${value === item.type ? ' selected' : ''}`} onClick={() => { onChange(item.type); setOpen(false); }}>
-              <PatternPreview type={item.type} fg={patternColor} bg={backgroundColor === 'transparent' ? '#ffffff' : backgroundColor} width={160} height={16} />
-            </div>
-          ))}
-        </div>
-      </>}
-    </div>
+    <Dropdown open={open} onOpenChange={setOpen} trigger={['click']} destroyOnHidden
+      popupRender={() => <Flex vertical className="gc-fill-patstyle-popup" style={surfaceStyle} role="listbox" aria-label={T('patternStyle', 'Pattern Style:')}>
+        {PATTERN_STYLES.map((item) => (
+          <Button size="small" key={item.type} role="option" aria-selected={value === item.type} title={T(uiKey(item.name), item.name)}
+            type={value === item.type ? 'primary' : 'default'} onClick={() => { onChange(item.type); setOpen(false); }}>
+            <PatternPreview type={item.type} fg={patternColor} bg={backgroundColor === 'transparent' ? '#ffffff' : backgroundColor} width={160} height={16} />
+          </Button>
+        ))}
+      </Flex>}>
+      <Flex className="gc-fill-patstyle">
+        <Space.Compact block>
+          <Button size="small" role="combobox" aria-label={T('patternStyle', 'Pattern Style:')} aria-expanded={open} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter style={{ flex: 1, minWidth: 0 }}>
+            {current ? <PatternPreview type={current.type} fg={patternColor} bg={backgroundColor === 'transparent' ? '#ffffff' : backgroundColor} width={160} height={16} /> : null}
+          </Button>
+          <Button size="small" aria-label={T('patternStyle', 'Pattern Style:')}>▾</Button>
+        </Space.Compact>
+      </Flex>
+    </Dropdown>
   );
 }
 
@@ -930,20 +932,25 @@ function MoreColorsPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [hex, setHex] = useState(/^#[0-9a-f]{6}$/i.test(initial) ? initial : '#000000');
+  const { token } = theme.useToken();
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className="gc-num-dd-mask gc-fill-subdialog-mask" onClick={onClose}>
-      <div role="dialog" aria-label={T('colors', 'Colors')} className="gc-fill-subdialog" onClick={(event) => event.stopPropagation()}>
-        <div className="gc-fill-subdialog-title">{T('colors', 'Colors')}</div>
-        <div className="gc-num-palette-row" style={{ marginBottom: 8 }}>{STANDARD_COLORS.map((name) => <div key={name} role="option" aria-label={name} title={name} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => onPick(name)} />)}</div>
-        <div className="gc-num-label" style={{ position: 'static', width: 90, display: 'inline-block' }}>{T('hex', 'Hex:')}</div>
-        <input className="gc-dialog-input" aria-label={T('hexColor', 'Hex color')} value={hex} style={{ width: 90 }} onChange={(event) => setHex(event.target.value)} />
-        <span className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, hex), width: 24, height: 24, display: 'inline-block', marginLeft: 6, verticalAlign: 'middle', border: '1px solid #d1d1d1' }} />
-        <div className="gc-fill-subdialog-buttons">
-          <button type="button" className="gc-dialog-primary gc-fill-subdialog-ok" onClick={() => onPick(hex)}>{okText}</button>
-          <button type="button" className="gc-dialog-secondary" onClick={onClose}>{cancelText}</button>
-        </div>
-      </div>
-    </div>
+    <Modal open destroyOnHidden centered width={token.controlHeight * 12} style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }} title={T('colors', 'Colors')}
+      getContainer={false} keyboard={false} closable={false} scrollLock={false}
+      focusable={{ trap: false, focusTriggerAfterClose: false }} mask={{ closable: true }}
+      zIndex={2100} onCancel={onClose} footer={[
+        <Button key="ok" type="primary" onClick={() => onPick(hex)}>{okText}</Button>,
+        <Button key="cancel" onClick={onClose}>{cancelText}</Button>,
+      ]}>
+      <Flex vertical gap="middle" style={surfaceStyle}>
+        <div className="gc-num-palette-row">{STANDARD_COLORS.map((name) => <div key={name} role="option" aria-label={name} title={name} className="gc-num-palette-swatch" style={{ background: paletteColor(gc, name) }} onClick={() => onPick(name)} />)}</div>
+        <Flex align="center" gap="small">
+          <span>{T('hex', 'Hex:')}</span>
+          <AntInput size="small" aria-label={T('hexColor', 'Hex color')} value={hex} onChange={(event) => setHex(event.target.value)} />
+          <span className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, hex), minWidth: token.controlHeightSM }} />
+        </Flex>
+      </Flex>
+    </Modal>
   );
 }
 
@@ -959,21 +966,28 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
   const okText = resolveText('${res.ok}', designer.resources) || 'OK';
   const cancelText = resolveText('${res.cancel}', designer.resources) || 'Cancel';
   const [fill, setFill] = useState<GradientState>(initial);
+  const { token } = theme.useToken();
+  const surfaceStyle = useDialogSurfaceStyle();
   const resolve = (name: string): string => paletteColor(gc, name);
   return (
-    <div className="gc-num-dd-mask gc-fill-subdialog-mask" onClick={onClose}>
-      <div role="dialog" aria-label={T('fillEffect2', 'Fill Effect')} className="gc-fill-effect-dialog" onClick={(event) => event.stopPropagation()}>
-        <div className="gc-designer-dialog-header gc-fill-effect-title"><span className="gc-designer-dialog-title">{T('fillEffect2', 'Fill Effect')}</span><span className="gc-fill-effect-close" role="button" aria-label={T('close', 'Close')} onClick={onClose} /></div>
-        <div className="gc-fill-effect-tabs" role="tablist">
-          <span role="tab" aria-selected className="gc-designer-tabs-nav-item selected">{T('gradient', 'Gradient')}</span>
-          <span role="tab" aria-selected={false} aria-disabled className="gc-designer-tabs-nav-item gc-fill-effect-tab-disabled">{T('gradientTabColor', 'Color')}</span>
-        </div>
-        <div className="gc-fill-effect-body">
-          <div className="gc-fill-effect-colors">
-            <CustomRadio checked={false} disabled onChange={() => undefined} label={T('oneColor', 'One color')} />
-            <CustomRadio checked onChange={() => undefined} label={T('twoColor', 'Two color')} />
-            <CustomRadio checked={false} disabled onChange={() => undefined} label={T('preset', 'Preset')} />
-          </div>
+    <Modal open destroyOnHidden centered width={token.controlHeight * 17} style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }} title={T('fillEffect2', 'Fill Effect')}
+      getContainer={false} keyboard={false} scrollLock={false}
+      focusable={{ trap: false, focusTriggerAfterClose: false }} mask={{ closable: true }}
+      closable={{ 'aria-label': T('close', 'Close') }} zIndex={2100} onCancel={onClose}
+      footer={[
+        <Button key="ok" type="primary" onClick={() => onPick(fill)}>{okText}</Button>,
+        <Button key="cancel" onClick={onClose}>{cancelText}</Button>,
+      ]}>
+        <FormatTabStrip active="gradient" announceSelection items={[
+          { key: 'gradient', label: T('gradient', 'Gradient') },
+          { key: 'color', label: T('gradientTabColor', 'Color'), disabled: true },
+        ]} />
+        <div className="gc-fill-effect-body" style={surfaceStyle}>
+          <CustomRadioGroup className="gc-fill-effect-colors">
+            <TemplateRadio checked={false} disabled onSelect={() => undefined} label={T('oneColor', 'One color')} />
+            <TemplateRadio checked onSelect={() => undefined} label={T('twoColor', 'Two color')} />
+            <TemplateRadio checked={false} disabled onSelect={() => undefined} label={T('preset', 'Preset')} />
+          </CustomRadioGroup>
           <div className="gc-fill-effect-c1">
             <div className="gc-num-label gc-fe-c1-label">{T('color1', 'Color 1')}</div>
             <ColorDropdown className="gc-fe-color1-dd" gc={gc} designer={designer} value={fill.color1} ariaLabel={T('color1', 'Color 1')} onChange={(v) => setFill({ ...fill, color1: v })} />
@@ -982,10 +996,10 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
             <div className="gc-num-label gc-fe-c2-label">{T('gradientColor2', 'Color 2')}</div>
             <ColorDropdown className="gc-fe-color2-dd" gc={gc} designer={designer} value={fill.color2} ariaLabel={T('color2', 'Color 2')} onChange={(v) => setFill({ ...fill, color2: v })} />
           </div>
-          <fieldset className="gc-fe-shading"><legend>{T('shadingStyles', 'Shading styles')}</legend>
+          <fieldset className="gc-fe-shading"><legend>{T('shadingStyles', 'Shading styles')}</legend><CustomRadioGroup>
             {GRADIENT_SHADINGS.map((name) => (
-              <CustomRadio key={name} checked={fill.shading === name} onChange={() => setFill({ ...fill, shading: name })} label={T(uiKey(name), name)} />
-            ))}
+              <TemplateRadio key={name} checked={fill.shading === name} onSelect={() => setFill({ ...fill, shading: name })} label={T(uiKey(name), name)} />
+            ))}</CustomRadioGroup>
           </fieldset>
           <fieldset className="gc-fe-variants"><legend>{T('variants', 'Variants')}</legend>
             {(['Diagonal up', 'Diagonal down', 'From corner', 'From center'] as const).map((name) => (
@@ -998,12 +1012,7 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
             <div className="gc-fe-sample-box" style={{ background: gradientCss(resolve, fill) }} />
           </fieldset>
         </div>
-        <div className="gc-fill-subdialog-buttons">
-          <button type="button" className="gc-dialog-primary gc-fill-subdialog-ok" onClick={() => onPick(fill)}>{okText}</button>
-          <button type="button" className="gc-dialog-secondary" onClick={onClose}>{cancelText}</button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -1014,9 +1023,9 @@ function FillEffectPopup({ gc, designer, initial, onPick, onClose }: { gc: GCRoo
 function ProtectionTab({ data, update, designer }: Props): React.ReactElement {
   return (
     <div className="gc-format-protection-layout">
-      <BoxCheck className="gc-prot-locked" text={fmt(designer, 'locked', 'Locked')} checked={data.locked !== false} onChange={(v) => update('locked', v)} />
-      <BoxCheck className="gc-prot-hidden" text={fmt(designer, 'hidden', 'Hidden')} checked={!!data.hidden} onChange={(v) => update('hidden', v)} />
-      <BoxCheck className="gc-prot-allowedit" text={T('allowEditInCell', 'Allow Edit in Cell')} checked={data.allowEdit !== false} onChange={(v) => update('allowEdit', v)} />
+      <Check className="gc-prot-locked" text={fmt(designer, 'locked', 'Locked')} checked={data.locked !== false} onChange={(v) => update('locked', v)} />
+      <Check className="gc-prot-hidden" text={fmt(designer, 'hidden', 'Hidden')} checked={!!data.hidden} onChange={(v) => update('hidden', v)} />
+      <Check className="gc-prot-allowedit" text={T('allowEditInCell', 'Allow Edit in Cell')} checked={data.allowEdit !== false} onChange={(v) => update('allowEdit', v)} />
       <div className="gc-prot-note gc-prot-note1">{fmt(designer, 'protectionText', "Locking cells or hiding formulas has no effect until you protect the worksheet(Home tab, Cells group, 'Protect Sheet' button).")}</div>
       <div className="gc-prot-note gc-prot-note2">{T('allowEditInCellIndicatesWhetherTheCellCanEnterEditModeForEditing', 'Allow Edit in Cell indicates whether the cell can enter edit mode for editing.')}</div>
     </div>
@@ -1048,10 +1057,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const FORMAT_COLOR_PRESETS = ['#000000', '#ffffff', '#ff0000', '#00b050', '#0070c0', '#ffc000', '#7030a0', '#808080'];
 
 function ColorField({ value, onChange, label, designer }: { value: unknown; onChange: (v: string) => void; label: string; className?: string; designer: Designer }): React.ReactElement {
-  return <ColorCombo width={92} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
+  const { token } = theme.useToken();
+  return <ColorCombo width={token.controlHeight * 4} ariaLabel={label} designer={designer} value={normalizeHex(value)} onChange={(next) => onChange(String(next))} />;
 }
 
 function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const buttons = (data.cellButtons ?? []) as Record<string, unknown>[];
   const [selected, setSelected] = useState(0);
   const index = Math.min(selected, Math.max(0, buttons.length - 1));
@@ -1091,16 +1102,16 @@ function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
   return (
     <div className="gc-format-buttons-layout">
       <div className="gc-format-buttons-toolbar">
-        <div role="button" tabIndex={0} className="gc-format-button-add" onClick={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}>{T('add', 'Add')}</div>
+        <Button size="small" tabIndex={0} data-dialog-default-enter className="gc-format-button-add" onClick={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}>{T('add', 'Add')}</Button>
         {/* TASK 146 (format-cells tab "Cell Button" disabled Delete/Move): the trial keeps these
          * toolbar buttons plain enabled <button>s (dimming is styling only); the click is a no-op without a button. */}
-        <button className={`gc-format-button-delete${button ? '' : ' disable'}`} onClick={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}>{T('delete', 'Delete')}</button>
-        <button className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="#5f5f5f" /></svg></button>
-        <button className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="#5f5f5f" /></svg></button>
+        <Button size="small" className={`gc-format-button-delete${button ? '' : ' disable'}`} onClick={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}>{T('delete', 'Delete')}</Button>
+        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="currentColor" /></svg></Button>
+        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="currentColor" /></svg></Button>
       </div>
-      <div className="gc-dialog-list gc-format-buttons-list">
-        {buttons.map((_, i) => <div key={i} role="option" aria-selected={i === index} className={`gc-dialog-list-item${i === index ? ' selected' : ''}`} onClick={() => setSelected(i)}>Cell Button {i}</div>)}
-      </div>
+      <FormatOptionList className="gc-format-buttons-list" height={token.controlHeight * 8}
+        options={buttons.map((_, i) => ({ key: String(i), label: `Cell Button ${i}`, selected: i === index }))}
+        onSelect={(key) => setSelected(Number(key))} />
       <div className="gc-format-buttons-detail">
         {button && <>
           {/* TASK 146: the trial keeps the editor in the DOM but invisible until a button is selected
@@ -1122,7 +1133,7 @@ function CellButtonTab({ data, designer, update }: Props): React.ReactElement {
             <Field label={T('imageSrc', 'Image Src')}><span className="gc-format-button-src-row"><Input className={`gc-format-button-imagesrc${raw ? '' : ' gc-format-button-imagesrc-empty'}`} value={button.imageSrc} onChange={(v) => edit('imageSrc', v)} />
               {/* TASK 146: the trial exposes a named "Select File" button; its file input carries
                * role="none" in the accessibility tree (battery control kind `none`). */}
-              <button type="button" className="gc-format-button-select-file" onClick={() => fileInput.current?.click()}>{T('selectFile', 'Select File')}</button>
+              <Button size="small" htmlType="button" className="gc-format-button-select-file" onClick={() => fileInput.current?.click()}>{T('selectFile', 'Select File')}</Button>
               <input ref={fileInput} className="gc-format-button-file" type="file" role="none" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => edit('imageSrc', String(reader.result ?? '')); reader.readAsDataURL(file); }} /></span></Field>
             <Field label={T('captionAlign', 'CaptionAlign')}><Select className="gc-format-button-captionalign" aria-label={T('captionAlign', 'CaptionAlign')} value={Number(button.captionAlign)} onChange={(v) => edit('captionAlign', Number(v))} items={[{ text: T('left', 'Left'), value: '0' }, { text: T('right', 'Right'), value: '1' }]} /></Field>
             <Field label={T('imageWidth', 'ImageWidth')}><Spinner className="gc-format-button-imagewidth" value={Number(button.imageWidth ?? 0)} onChange={(v) => edit('imageWidth', v)} ariaLabel={T('imageWidth', 'ImageWidth')} /></Field>
@@ -1146,6 +1157,7 @@ const LABEL_ALIGNMENTS = [
 ];
 
 function PaddingTab({ data, update, designer }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const [colorOpen, setColorOpen] = useState(false);
   const marginKeys = ['labelMarginTop', 'labelMarginRight', 'labelMarginBottom', 'labelMarginLeft'] as const;
   const margin = marginKeys.map((key) => Number(data[key] ?? 0));
@@ -1159,7 +1171,7 @@ function PaddingTab({ data, update, designer }: Props): React.ReactElement {
         <Label text={T('alignment', 'Alignment')} />
         <div className="gc-format-label-alignment" role="radiogroup" aria-label={T('alignment', 'Alignment')}>
           {/* TASK 149 (ex/fc-padding-align-topleft-ok, official): clicking the ALREADY selected alignment radio is a no-op — the trial writes nothing (probed). */}
-          {LABEL_ALIGNMENTS.map((item, index) => <button key={item.value} role="radio" aria-checked={alignment === Number(item.value)} aria-label={resolveText(item.text, designer?.resources)} title={resolveText(item.text, designer?.resources)} className={`gc-format-alignment-icon gc-format-alignment-${item.value}${alignment === Number(item.value) ? ' selected' : ''}`} {...radioCell(alignment === Number(item.value), LABEL_ALIGNMENTS.some((entry) => alignment === Number(entry.value)), index, () => update('labelAlignment', Number(item.value)))} onClick={() => { if (alignment !== Number(item.value)) update('labelAlignment', Number(item.value)); }}><i /></button>)}
+          {LABEL_ALIGNMENTS.map((item, index) => <Button size="small" key={item.value} role="radio" type={alignment === Number(item.value) ? "primary" : "default"} aria-checked={alignment === Number(item.value)} aria-label={resolveText(item.text, designer?.resources)} title={resolveText(item.text, designer?.resources)} className={`gc-format-alignment-icon gc-format-alignment-${item.value}${alignment === Number(item.value) ? ' selected' : ''}`} {...radioCell(alignment === Number(item.value), LABEL_ALIGNMENTS.some((entry) => alignment === Number(entry.value)), index, () => update('labelAlignment', Number(item.value)))} onClick={() => { if (alignment !== Number(item.value)) update('labelAlignment', Number(item.value)); }}><i /></Button>)}
         </div>
         <Label text={T('fonts', 'Fonts')} />
         <div className="gc-format-label-fonts">
@@ -1167,20 +1179,20 @@ function PaddingTab({ data, update, designer }: Props): React.ReactElement {
            * (combobox + named text field + caret button); reproduce that trio — the visible input
            * carries the value and the CustomSelect provides the dropdown list. */}
           <span className="gc-format-label-font-family-wrap">
-            <CustomSelect className="gc-dialog-select gc-format-label-font-family-combo" ariaLabel={T('fontFamily2', 'Font Family')} value={String(data.labelFontFamily ?? 'Calibri')} options={FONT_LISTS.map((name) => ({ text: name, value: name }))} onChange={(v) => update('labelFontFamily', String(v))} />
-            <input className="gc-dialog-input gc-format-label-font-family" aria-label={T('fontFamily2', 'Font Family')} value={String(data.labelFontFamily ?? 'Calibri')} onChange={(event) => update('labelFontFamily', event.target.value)} />
+            <DialogCombo className="gc-format-label-font-family-combo" ariaLabel={T('fontFamily2', 'Font Family')} value={String(data.labelFontFamily ?? 'Calibri')} options={FONT_LISTS.map((name) => ({ text: name, value: name }))} onChange={(v) => update('labelFontFamily', String(v))} />
+            <AntInput size="small" className="gc-format-label-font-family" aria-label={T('fontFamily2', 'Font Family')} value={String(data.labelFontFamily ?? 'Calibri')} onChange={(event) => update('labelFontFamily', event.target.value)} />
           </span>
-          <CustomSelect className="gc-dialog-select gc-format-label-font-size" ariaLabel={T('fontSize2', 'Font Size')} value={String(data.labelFontSize ?? '11')} options={FONT_SIZES.map((size) => ({ text: size, value: size }))} onChange={(v) => update('labelFontSize', String(v))} />
+          <DialogCombo className="gc-format-label-font-size" ariaLabel={T('fontSize2', 'Font Size')} value={String(data.labelFontSize ?? '11')} options={FONT_SIZES.map((size) => ({ text: size, value: size }))} onChange={(v) => update('labelFontSize', String(v))} />
           {/* TASK 146: the trial's Bold/Italic toggles are icon buttons (no DOM letters — the glyph
            * is rendered by CSS, so no extra innerText lines). */}
-          <button className={`gc-format-label-bold${bold ? ' selected' : ''}`} aria-label={T('bold', 'Bold')} onClick={() => update('labelBold', !bold)} />
-          <button className={`gc-format-label-italic${italic ? ' selected' : ''}`} aria-label={T('italic', 'Italic')} onClick={() => update('labelItalic', !italic)} />
+          <Button size="small" className={`gc-format-label-bold${bold ? ' selected' : ''}`} aria-label={T('bold', 'Bold')} aria-pressed={bold} type={bold ? "primary" : "default"} onClick={() => update('labelBold', !bold)}>B</Button>
+          <Button size="small" className={`gc-format-label-italic${italic ? ' selected' : ''}`} aria-label={T('italic', 'Italic')} aria-pressed={italic} type={italic ? "primary" : "default"} onClick={() => update('labelItalic', !italic)}>I</Button>
           {/* TASK 146: the trial exposes Font Color as a single icon button (an "A" with the colour
            * underline, caption on the canvas) that opens a small colour grid — not a combobox. */}
           <span className="gc-format-label-color-wrap">
-            <button className={`gc-format-label-color${colorOpen ? ' selected' : ''}`} aria-label={T('fontColor', 'Font Color')} style={{ borderBottom: `3px solid ${normalizeHex(data.labelForeColor)}` }} onClick={() => setColorOpen(!colorOpen)} />
+            <Button size="small" className={`gc-format-label-color${colorOpen ? ' selected' : ''}`} aria-label={T('fontColor', 'Font Color')} style={{ borderBottom: `${token.lineWidthBold}px solid ${normalizeHex(data.labelForeColor)}` }} onClick={() => setColorOpen(!colorOpen)}>A</Button>
             {colorOpen && (
-              <div className="gc-format-label-color-grid" role="listbox" aria-label={T('fontColor', 'Font Color')}>
+              <div className="gc-format-label-color-grid" style={{ zIndex: token.zIndexPopupBase }} role="listbox" aria-label={T('fontColor', 'Font Color')}>
                 {FORMAT_COLOR_PRESETS.map((hex) => <div key={hex} role="option" aria-selected={normalizeHex(data.labelForeColor).toLowerCase() === hex.toLowerCase()} className="gc-format-color-swatch" style={{ background: hex }} title={hex} onClick={() => { update('labelForeColor', hex); setColorOpen(false); }} />)}
               </div>
             )}
@@ -1276,20 +1288,11 @@ function DecorationTab({ data, update, designer }: Props): React.ReactElement {
       </fieldset>
       <fieldset className="gc-format-icons-group"><legend>{T('icons', 'Icons')}</legend>
         <div className="gc-format-icons-toolbar">
-          <button className="gc-format-icon-add" onClick={() => setIcons([...icons, { src: '', position: 1, width: 16, height: 16 }])}>{T('add', 'Add')}</button>
-          <button className={`gc-format-icon-delete${icons.length ? '' : ' disable'}`} onClick={() => icons.length && setIcons(icons.slice(0, -1))}>{T('delete', 'Delete')}</button>
+          <Button size="small" className="gc-format-icon-add" onClick={() => setIcons([...icons, { src: '', position: 1, width: 16, height: 16 }])}>{T('add', 'Add')}</Button>
+          <Button size="small" className={`gc-format-icon-delete${icons.length ? '' : ' disable'}`} onClick={() => icons.length && setIcons(icons.slice(0, -1))}>{T('delete', 'Delete')}</Button>
         </div>
-        <div className="gc-format-icons-grid" role="table" aria-label={T('icons', 'Icons')}>
-          <div role="row" className="gc-format-icons-head"><span role="columnheader">{T('src', 'Src')}</span><span role="columnheader">{T('position2', 'Position')}</span><span role="columnheader">{T('width', 'Width')}</span><span role="columnheader">{T('height', 'Height')}</span></div>
-          {icons.map((icon, i) => (
-            <div key={i} role="row" className="gc-format-icons-row">
-              <span role="cell"><Input aria-label={T('src', 'Src')} value={icon.src} onChange={(value) => setIcons(icons.map((item, j) => j === i ? { ...item, src: value } : item))} /></span>
-              <span role="cell"><Select aria-label={T('position2', 'Position')} value={Number(icon.position ?? 1)} onChange={(v) => setIcons(icons.map((item, j) => j === i ? { ...item, position: Number(v) } : item))} items={ICON_POSITIONS.map((item) => ({ ...item, text: resolveText(item.text, designer.resources) }))} /></span>
-              <span role="cell"><Input aria-label={T('width', 'Width')} type="number" value={icon.width ?? 16} onChange={(v) => setIcons(icons.map((item, j) => j === i ? { ...item, width: Number(v) } : item))} /></span>
-              <span role="cell"><Input aria-label={T('height', 'Height')} type="number" value={icon.height ?? 16} onChange={(v) => setIcons(icons.map((item, j) => j === i ? { ...item, height: Number(v) } : item))} /></span>
-            </div>
-          ))}
-        </div>
+        <DecorationIconTable icons={icons} onChange={setIcons}
+          positions={ICON_POSITIONS.map((item) => ({ ...item, text: resolveText(item.text, designer.resources) }))} />
       </fieldset>
     </div>
   );
@@ -1313,63 +1316,39 @@ const MASK_EXAMPLES = [
 ];
 
 function MaskTab({ data, update }: Props): React.ReactElement {
+  const { token } = theme.useToken();
   const pattern = String(data.maskPattern ?? '');
   const placeholder = String(data.maskPlaceholder ?? '');
   return (
     <div className="gc-format-mask-layout">
       <div className="gc-format-mask-left">
         <fieldset><legend>{T('settings', 'Settings')}</legend>
-          <Label text={T('pattern', 'Pattern')} /><textarea className="gc-dialog-input gc-format-mask-pattern" aria-label={T('pattern', 'Pattern')} value={pattern} onChange={(event) => update('maskPattern', event.target.value)} />
+          <Label text={T('pattern', 'Pattern')} /><AntInput.TextArea className="gc-format-mask-pattern" autoSize={{ minRows: 2 }} aria-label={T('pattern', 'Pattern')} value={pattern} onChange={(event) => update('maskPattern', event.target.value)} />
           {/* TASK 146 (format-cells tab "Mask"): the trial keeps a hidden list-editor textarea
            * right after the Pattern field and another in the Keyword List panel. */}
           <textarea className="gc-format-hidden-editor" tabIndex={-1} readOnly value="" />
           <Label text={T('patternExample', 'Pattern Example')} />
-          <div className="gc-format-mask-examples" aria-label={T('patternExample', 'Pattern Example')}>
-            {pattern && MASK_EXAMPLES.filter(([name]) => String(name).toLowerCase().includes(pattern.toLowerCase())).map(([name, example]) => <div key={name} role="option" className="gc-dialog-list-item"><span>{resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name}</span><span>{example}</span></div>)}
-          </div>
+          <FormatOptionList className="gc-format-mask-examples" label={T('patternExample', 'Pattern Example')} height={token.controlHeight * 4}
+            options={pattern ? MASK_EXAMPLES.filter(([name]) => String(name).toLowerCase().includes(pattern.toLowerCase())).map(([name, example]) => ({
+              key: name, label: (resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name) + " " + example,
+              content: <Flex gap="small"><span>{resolveText(`\${res.maskExamples.${uiKey(name)}}`, getResources()) || name}</span><span>{example}</span></Flex>,
+            })) : []} />
         </fieldset>
         <fieldset><legend>{T('optional', 'Optional')}</legend>
-          <Label text={T('placeholder', 'Placeholder')} /><input className="gc-dialog-input gc-format-mask-placeholder" type="text" aria-label={T('placeholder', 'Placeholder')} value={placeholder} onChange={(event) => update('maskPlaceholder', event.target.value)} />
+          <Label text={T('placeholder', 'Placeholder')} /><AntInput size="small" className="gc-format-mask-placeholder" type="text" aria-label={T('placeholder', 'Placeholder')} value={placeholder} onChange={(event) => update('maskPlaceholder', event.target.value)} />
           <Check text={T('excludeLiteral', 'Exclude Literal')} checked={!!data.maskExcludeLiteral} onChange={(v) => update('maskExcludeLiteral', v)} />
           <Check text={T('excludePlaceholder', 'Exclude Placeholder')} checked={!!data.maskExcludePlaceholder} onChange={(v) => update('maskExcludePlaceholder', v)} />
         </fieldset>
       </div>
       <fieldset className="gc-format-mask-keywords"><legend>{T('keywordList', 'Keyword List')}</legend>
         <textarea className="gc-format-hidden-editor" tabIndex={-1} readOnly value="" />
-        <div className="gc-format-mask-keywords-list" role="listbox" aria-label={T('keywordList', 'Keyword List')}>
-          {pattern && MASK_KEYWORDS.filter(([keyword]) => pattern.includes(keyword)).map(([keyword, description]) => <div key={keyword} role="option" className="gc-dialog-list-item"><span>{keyword}</span><span>{description}</span></div>)}
-        </div>
+        <FormatOptionList className="gc-format-mask-keywords-list" listbox label={T('keywordList', 'Keyword List')} height={token.controlHeight * 9}
+          options={pattern ? MASK_KEYWORDS.filter(([keyword]) => pattern.includes(keyword)).map(([keyword, description]) => ({
+            key: keyword, label: keyword + " " + description, content: <Flex gap="small"><span>{keyword}</span><span>{description}</span></Flex>,
+          })) : []} />
       </fieldset>
     </div>
   );
-}
-
-/** TASK 121: `role=option` rows the trial exposes as individual Tab stops — arrow keys move
- * the caret between siblings, Space selects; Enter belongs to the dialog's default button. */
-function optionRow(select: () => void): React.DOMAttributes<HTMLElement> & { tabIndex: number } {
-  return {
-    tabIndex: 0,
-    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
-      const el = event.currentTarget;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault(); event.stopPropagation();
-        const siblings = el.parentElement?.children;
-        if (!siblings || siblings.length === 0) return;
-        const at = Array.prototype.indexOf.call(siblings, el);
-        const next = siblings[Math.max(0, Math.min(siblings.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))] as HTMLElement | undefined;
-        if (!next) return;
-        next.focus();
-        // Single-selection lists on the trial move the selection with the caret (ArrowDown in
-        // the category list switches to Number and repaints the Sample), so the row is clicked.
-        next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        // TASK 148 (real ArrowDown on the trial): after the category switches, the trial re-renders
-        // the panel and document.activeElement becomes BODY — Enter/Escape then do nothing (the
-        // dialog's key handling is dialog-scoped, so this reproduces the trial exactly).
-        (document.activeElement as HTMLElement | null)?.blur();
-      }
-      else if (event.key === ' ') { event.preventDefault(); event.stopPropagation(); select(); }
-    },
-  };
 }
 
 /** TASK 121: `role=radio` cells of the trial's icon grids: one Tab stop for the group (the
@@ -1404,34 +1383,12 @@ export function FormatDialogContent({ designer, data, update }: Props): React.Re
   const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.key === initial));
   const [active, setActive] = useState(initialIndex);
   const tab = tabs[active] ?? tabs[0];
-  // TASK 86: the trial's tab slots are fixed widths (its own measured layout); a caption
-  // only slightly wider than its content window still stays inside the box. A label wider
-  // than the whole slot (longer-language captions, TASK 87) must expand instead of
-  // overlapping its neighbours, so probe each caption once against the fixed slot and mark
-  // the tabs that need the expansion (the CSS min-width: max-content applies to those only).
-  const tabBarRef = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const bar = tabBarRef.current;
-    if (!bar) return undefined;
-    const items = [...bar.querySelectorAll<HTMLElement>('.gc-dialog-tab')];
-    for (const el of items) el.classList.remove('gc-dialog-tab-wide');
-    for (const el of items) {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const textWidth = Array.from(range.getClientRects()).reduce((sum, rect) => sum + rect.width, 0);
-      if (textWidth > el.getBoundingClientRect().width + 0.5) el.classList.add('gc-dialog-tab-wide');
-    }
-    return undefined;
-  }, [tabs]);
+  const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className={`gc-format-dialog-content gc-format-tab-${tab.key}`}>
-      <div className="gc-dialog-tab-bar gc-format-tab-bar" role="tablist" ref={tabBarRef}>
-        {/* TASK 148 (real keyboard + DOM probe on the trial): the strip contributes NO Tab stop
-          * (every tab tabIndex=-1, no aria-selected — `selected` class only) and the trial does
-          * not switch Format Cells tabs on ArrowLeft/Right either; the old "keep one stop" and
-          * arrow switching were our own deviations. */}
-        {tabs.map((item, index) => <div key={item.key} role="tab" className={`gc-dialog-tab${index === active ? ' selected' : ''}`} onClick={() => setActive(index)}>{resolveText(item.text, designer.resources) || item.text}</div>)}
-      </div>
+    <div className={`gc-format-dialog-content gc-format-tab-${tab.key} gc-format-flow`} style={surfaceStyle}>
+      <FormatTabStrip active={tab.key} items={tabs.map((item) => ({
+        key: item.key, label: resolveText(item.text, designer.resources) || item.text,
+      }))} onSelect={(key) => setActive(tabs.findIndex((item) => item.key === key))} />
       <div className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`} role="tabpanel">
         {tab.key === 'number' && <NumberTab designer={designer} data={data} update={update} />}
         {tab.key === 'alignment' && <AlignmentTab designer={designer} data={data} update={update} />}

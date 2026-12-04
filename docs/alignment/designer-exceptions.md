@@ -28,3 +28,83 @@
 - STD-04 — `packages/spread-sheets-designer/lib/dialogs/RowCheckbox.tsx`, `SeriesTrendCheckbox.tsx`, `GoToDialogs.tsx`, `lib/styles.css`: il wrapper Flex conserva il Tab stop delle checkbox di filtro anche quando disabilitate; l'input Checkbox ha tabIndex=-1 e disabled nativo. Space/Enter sono intercettati solo se abilitato; click su riga, etichetta o input aggiorna una volta sola. Resta il layout del gruppo (indentazione, margini e blocco degli eventi pointer quando disabilitato) fino a STD-05, mentre l'aspetto della checkbox segue antd. I radio Go To Special restano alla prossima tranche.
 
 - STD-04 — `packages/spread-sheets-designer/lib/dialogs/GoToSpecialBody.tsx`, `SpecialRadio.tsx`, `lib/styles.css`: riuso di TemplateRadio Ant Design e del provider interno CustomRadioGroup, qui solo contenitore semantico del nome nativo; i binding controllati attraversano quattro gruppi di opzioni principali e due gruppi subordinati, perciò non si introduce un nuovo stato Radio.Group. Restano griglia, indentazione e margini dei gruppi fino a STD-05; misure, colore, cursore e stato disabled dei radio seguono Ant Design. Nessuna modifica a logica di selezione del foglio.
+
+- STD-04 — `packages/spread-sheets-designer/lib/dialogs/ChartDataList.tsx`, `HiddenEmptyCellsBody.tsx`, `SelectDataDialogs.tsx`, `lib/styles.css`: Listy non virtualizzato mantiene nel DOM tutte le righe; le serie hanno opzioni selezionabili e tabbabili, le categorie conservano la sola lettura. Il wrapper gestisce frecce e Space attraverso le righe di Listy (il gestore delegato del DialogHost operava su fratelli DOM diretti), lasciando Enter al dialogo. Il layout dei pannelli, l'altezza di 182px delle liste e gli SVG decorativi originali restano fino a STD-05; i controlli non usano più le regole di aspetto legacy.
+
+- STD-04, tranche 29 — `lib/dialogs/PageSetupSpinner.tsx`: Input testuale e Button Ant Design (anziché InputNumber) preservano il valore libero `Auto`, il draft digitabile, il commit/clamp, la rappresentazione vuota quando disabilitato e due azioni Increase/Decrease con Tab stop distinti. Lo swatch Barcode mostra un colore del dato dell'utente, non una palette di tema della libreria.
+
+- STD-04, tranche 30 — `lib/dialogs/DialogCombo.tsx`, `DialogComboOptions.tsx`: la composizione Ant Design Dropdown/Button/Space.Compact/Listy (non virtualizzato) sostituisce il Select diretto perché il suo modello di tastiera conferma su Tab e non consente Home/End, Space e frecce con clamp secondo il contratto esistente (probe tranche 29). L'indice attivo non modifica il valore selezionato fino a Enter/Space/click; il popup mantiene ruolo listbox e opzioni nominate, il campo mantiene il ruolo combobox e il caret separato non tabbabile. Nessuna API privata antd; layout residuo dei dialoghi fino a STD-05.
+
+- STD-04, tranche 31 — `lib/dialogs/SettingsDialog.tsx`, `SettingsList.tsx`, `NamedPatternTable.tsx`: Input type=number mantiene il tipo numerico nativo, min/max e il valore 0 su campo svuotato (InputNumber ha un diverso modello di commit). I tab usano Button Ant Design con role=tab e aria-selected: ogni tab deve restare un Tab stop nativo, a differenza della gestione roving di Tabs. Listy non virtualizzato e gestione locale frecce/Space conservano la navigazione delle opzioni; Table mantiene ruolo option e selezione delle righe. Le dimensioni di layout dei gruppi provengono dal modello Settings esistente e restano fino a STD-05, senza cambiare i modelli assegnati a designer2.
+
+- STD-04, tranche 31 — `lib/dialogs/ColorCombo.tsx`, `ColorComboPalette.tsx`: Dropdown e Button Ant Design con swatch derivati dai colori del workbook; ColorPicker diretto non rappresenta il menu tematico con valori risolti esatti, ruoli menuitem preesistenti, No Color (stringa vuota) e apertura del dialogo tabColorDialog tramite More Colors. La griglia dei campioni resta una composizione Flex di Button, non un tema della libreria; il colore della UI e lo spazio derivano dai token. Il trigger mantiene il ruolo combobox e il caret a -1. L'eccezione vale anche per i dialoghi che riusano il ColorCombo.
+
+- STD-04, tranche 32 — `lib/dialogs/DataDialogs.tsx`, `SortLevelTable.tsx`, `SortOptionsDialog.tsx`: i widget combo riusano DialogCombo (eccezione tranche 30); le righe Sort sono una Table editabile senza selezione checkbox o Tab stop aggiuntivi. Le azioni Sort sono Button non tabbabili con Enter delegato al dialogo; le checkbox Sort e Text to Columns restano a -1 e quelle Remove Duplicates a 0. I gruppi di radio dei template mantengono il nome nativo tramite CustomRadioGroup. Le Modal secondarie Sort Options e Select Icon sono inline, senza trap/scroll lock e con z-index 11001 per lo stack misto preesistente: rivisitare in STD-05. Le anteprime dati e il righello Text to Columns sono canvas, gli editor clipboard parcheggiati non sono widget interattivi, i glifi degli indicatori sono dati del workbook (SVG propri); nessun cambiamento a tali rendering. Layout residuo dei gruppi alla STD-05.
+
+- STD-04, tranche 33 — `lib/dialogs/ConditionalFormattingDialogs.tsx`, `CfQuickRuleDialog.tsx`, `DialogCombo.tsx`, `CfColorPicker.tsx`, `CfRuleTypeList.tsx`, `CfManagerTable.tsx`: riuso DialogCombo (eccezione tranche 30), esteso con lo swatch del valore di regola (non colore di tema UI). I colori effettivi e gli stili nelle anteprime restano dati applicativi, così come le forme dei glifi. Il ColorPicker scrive i valori esadecimali RGB senza alpha, la lista usa Listy senza virtualizzazione per mantenere tutti i Tab stop e il blur al cambio tipo. Le azioni del manager non diventano disabled quando prive di selezione: la disponibilità è visiva e le guardie del modello restano invariate; Enter resta delegato al default del dialogo. I picker di riferimento già privi di azione non acquistano una callback nuova. Gli editor clipboard parcheggiati e il textarea nascosto non sono widget utente; restano invariati. Misure residue dei contenitori e tema restante a STD-05.
+
+- STD-04, tranche 34 — `lib/dialogs/CellStatesDialogs.tsx`, `ChartTypeDialogs.tsx`, `IconStyleEditors.tsx` e tabelle associate: il campione di stile delle celle e le illustrazioni dei grafici rappresentano dati/anteprime applicative, non il tema UI; la gallery grafica Insert Chart con canvas e menuitemradio resta custom (B5: gallery disegnata), inclusi ruoli e tastiera. I campi colore di Sheet Tab Styles restano Input testuali: la mappa accetta stringhe CSS libere e vuote, non soltanto colori RGB normalizzati. DialogCombo preserva il commit esplicito; Table mantiene indici originali e Tab stop, Listy non virtualizzato mantiene tutte le categorie e navigazione con frecce/Space, Enter delegato alla shell. Layout dei contenitori residuo a STD-05.
+
+- STD-04, tranche 35 — `lib/dialogs/FormatDialog.tsx`, `FormatTabStrip.tsx`, `FormatSpinner.tsx`, `FormatOptionList.tsx`, `DecorationIconTable.tsx`: un Tabs Ant Design diretto espone `aria-selected` e un tab con tabIndex=0 (probe SSR: Number true/0, Alignment false/-1), mentre task121 impone assenza di aria-selected, zero Tab stop e nessun cambio con ArrowRight sulla strip principale. La strip usa Button/Flex Ant Design con role=tab, tabIndex=-1 e mouse-down senza spostamento del focus; la strip secondaria mantiene l'indicazione di selezione e il tab Color disabilitato. Gli spinner mantengono Input testuale e due Button distinti per commit live/clamp/blur e Tab stop (InputNumber ha semantica diversa). Le combo riusano DialogCombo; Listy resta non virtualizzato, le frecce della categoria selezionano e lasciano il focus su BODY. Dropdown di palette/pattern preservano i token tematici e i valori di pattern, che non sono colori UI; restano custom le gallery di swatch/pattern, i dial, le preview SVG/canvas, il file input nascosto per il selettore nativo e i textarea clipboard parcheggiati. Le sottofinestre Modal restano inline senza trap/scroll lock per lo stack misto; le dimensioni/layout dei contenitori sono rinviate a STD-05. I Button che sostituiscono div non tabbabili usano marker per non introdurre focus iniziale e per delegare Enter alla shell dove prima era il default.
+
+- STD-04 — `lib/dialogs/DialogHost.tsx` / `FormatTabStrip.tsx`: TabControl
+  usa Button/Flex Ant Design invece di Tabs (Tabs impone un Tab stop e
+  selezione con frecce, incompatibili con il modello tastiera del template
+  misurato in task121). Il pannello e i binding pubblici non cambiano.
+
+- STD-04, `lib/dialogs/useNameManagerTableColumns.tsx`: intestazioni Table ordinabili tramite `onHeaderCell` (non sorter integrato): il sorter di Ant Design aggiunge un Tab stop per colonna e sostituisce il nome accessibile, cambiando il modello di tastiera del dialogo. L'ordinamento, il nome e il binding restano quelli esistenti; la tabella è comunque Ant Design.
+- STD-04, `lib/dialogs/NameManager.tsx`: filtro non-editabile su DialogCombo (Button/Dropdown/Listy Ant Design), con placeholder e highlight iniziale separati dal valore selezionato, per non alterare il commit esplicito del filtro.
+
+- STD-04, tranche 40 — `lib/dialogs/TabColorEditor.tsx`, `ColorSpectrum.tsx`: Input Ant Design con type=number (non InputNumber) conserva il binding della stringa digitata, il vuoto e i limiti nativi; Slider Ant Design conserva il lightness indipendente e il Tab stop a -1. Lo spettro H/S bidimensionale è una gallery disegnata (B5): il ColorPicker integrato ha coordinate di saturazione/valore e non mantiene la selezione H/S indipendente dalla luminosità. Spettro, gradiente della rail e swatch sono dati del colore selezionato, non un tema UI; l'altezza dello slider segue quella della gallery. Bordi, raggi, campi e spaziatura provengono dai token Ant Design.
+
+- STD-04, tranche 41 — `lib/dialogs/custom-widgets.tsx`, `radio-name-context.ts`, `TemplateRadio.tsx`: il gruppo semantico conserva il name nativo condiviso senza imporre uno stato Radio.Group ai binding indipendenti dei template. Le quattro implementazioni legacy, precedentemente usate ormai solo dai test, sono ricondotte ai controlli Ant Design (alias DialogCombo/PageSetupSpinner, adapter TemplateRadio e Checkbox). Rimangono gli editor clipboard invisibili/parcheggiati e l'input file tecnico di FormatDialog (non controlli esposti all'utente), le gallery disegnate di chart/pattern/gradient/border/color, canvas e dial SVG (B5). `app.tsx` è il contenitore della shell e `sheet-area.tsx` l'host DOM del motore canvas, senza controlli HTML da convertire. Le regole CSS legacy ancora oggetto di pin visuali e il layout dei contenitori saranno trattati in STD-05, nei soli file assegnati; nessun CSS di designer3 modificato.
+
+- STD-05, tranche 1 — `lib/styles.css`, `lib/theme-default.ts`, `lib/designer.ts`:
+  il tema storico e la API `setTheme/getTheme` restano per la shell non ancora
+  allineata, incluse le parti assegnate a designer3; le variabili legacy nelle
+  superfici dei dialoghi standard/modeless/sheet sono invece derivate localmente
+  dai token Ant Design. La palette wildcard dark è circoscritta ai frame non
+  migrati. Non rimuovere CSS condiviso con pivot-dialogs prima dell'integrazione.
+  Le misure specifiche dei layout interni e i colori hardcoded residui sono
+  lavoro STD-05 ancora da fare, non eccezioni definitive.
+
+- STD-05, tranche 2 — `lib/dialogs/TemplateGroupBox.tsx`: il fieldset/legend
+  nativo conserva la semantica di gruppo nominato anche per i template con
+  binding indipendenti; Ant Design non offre l'equivalente di una fieldset
+  con legend e contenuti eterogenei. La disposizione interna è Flex e tutti
+  gli stili di bordo, spazio e testo vengono dai token consumer. Le larghezze
+  esplicite di `Column.width` sono dati del template e restano rispettate entro
+  il limite del contenitore; non sono misure del tema.
+
+- STD-05 (tranche 4), `lib/dialogs/FormatDialog.tsx`: le coordinate interne
+  SVG del dial di orientamento restano coordinate del disegno e del calcolo
+  pointer → angolo, non misure di layout del dialogo; i colori UI del dial
+  seguono i token. Il rosso delle alternative numero negative e i font/colori
+  del campione Font rappresentano i dati del formato cella, non il tema React
+  (B5). Le altre sei schede e i popup colore/gradiente condivisi saranno
+  migrati per famiglia, senza modificare il frame pivot assegnato a designer3.
+
+- STD-05 (tranche 5), `lib/dialogs/FormatDialog.tsx`: le coordinate SVG dei
+  campioni linea, pattern, glyph e hotspot, il canvas del campione testo e i
+  colori effettivi dei bordi, della palette, dei pattern e dei gradienti
+  rappresentano dati/anteprime del workbook, non la skin dei controlli (B5).
+  La geometria del contenitore, la selezione/hover della gallery, i glifi UI e
+  il chrome dei menu e delle finestre seguono invece i token del provider.
+  Il textarea tecnico nascosto conserva la precedente eccezione.
+
+- STD-05 (tranche 6), `lib/dialogs/FormatDialog.tsx` e `lib/styles.css`:
+  il canvas di Padding rappresenta una cella campione (sfondo bianco,
+  font del contenuto/etichetta, coordinate interne e colore dell'etichetta
+  propri del workbook); il contenitore e i controlli seguono invece i token.
+  I colori della palette Font Color sono valori applicativi; i bordi e la
+  selezione seguono il tema. Restano i textarea tecnici parcheggiati,
+  l'input file nativo per la selezione immagine e la sovrapposizione
+  dell'input editabile al campo Font Family (modello tastiera/DOM esistente,
+  larghezza derivata dai token).
+
+- STD-05 (tranche 7), `lib/dialogs/SettingsGroup.tsx`: fieldset/legend nativi
+  per conservare semantica e nome dei gruppi; Ant Design Flex e token
+  forniscono spaziature, bordo e tipografia. Le metriche storiche di
+  `settings-model.ts` rimangono intatte (designer2 e test del modello);
+  non sono più utilizzate per dimensionare la UI. I colori selezionati
+  con ColorCombo e le mappe icone/stili sono dati del workbook, non tema UI.

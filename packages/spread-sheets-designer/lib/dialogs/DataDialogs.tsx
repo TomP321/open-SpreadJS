@@ -2,14 +2,22 @@
  * Columns wizard, Subtotal, Data Validation highlight). The visual structure
  * follows the trial's runtime DOM observed as black box; all artwork is our
  * own inline SVG. */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { Button, Checkbox, Input, Modal, Space, Flex } from 'antd';
 import type { DesignerApi as Designer, DialogData } from '../designer-api.ts';
 import type { Worksheet } from '../core-internals.ts';
 import {
   columnLabels, currentRegion, lineLooksLikeHeader, splitRows,
   type Bounds, type SortLevel, type TextColumnFormat, type TextToColumnsData,
 } from '../data-engine.ts';
-import { CustomCheckbox, CustomRadio, CustomRadioGroup, CustomSelect, ParkedClipboardEditors } from './custom-widgets.tsx';
+import { CustomRadioGroup, ParkedClipboardEditors } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
+import { TemplateCheckbox } from './TemplateCheckbox.tsx';
+import { TemplateRadio } from './TemplateRadio.tsx';
+import { ValidationCheckbox } from './ValidationCheckbox.tsx';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
+import { SortOptionsDialog } from './SortOptionsDialog.tsx';
+import { SortLevelTable } from './SortLevelTable.tsx';
 import { ColorCombo } from './ColorCombo.tsx';
 import { T } from './t.ts';
 import { resolveText, uiKey } from '../resolve.ts';
@@ -60,22 +68,15 @@ export function effectiveDataRange(sheet: Worksheet, selection: Bounds): Bounds 
   return selection.rowCount === 1 && selection.colCount === 1 ? currentRegion(sheet, selection) : selection;
 }
 
-function Combo({ value, options, onChange, className, ariaLabel }: {
-  value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; className?: string; ariaLabel?: string;
-}): React.ReactElement {
-  return <CustomSelect className={`gc-dialog-select${className ? ` ${className}` : ''}`} ariaLabel={ariaLabel} value={value} options={options} onChange={onChange} />;
-}
-
 /* ------------------------------------------------------------- sort ---- */
 
-export function SortDialogBody({ designer, data, update }: BodyProps): React.ReactElement {
+export const SortDialogBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
   const region = data.region as Bounds;
   const hasHeaders = data.hasHeaders !== false;
   const levels = (data.levels ?? []) as SortLevel[];
   const selected = Number(data.selected ?? 0);
   const labels = useMemo(() => columnLabels(sheet, region, hasHeaders, true), [sheet, region, hasHeaders]);
-  const columnIndex = (level: SortLevel): number => level.column;
   const setLevel = (index: number, patch: Partial<SortLevel>): void => {
     const next = levels.map((level, position) => (position === index ? { ...level, ...patch } : level));
     update('levels', next);
@@ -84,7 +85,7 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
     const skip = hasHeaders ? 1 : 0;
     const colors = new Map<string, string>();
     for (let r = region.row + skip; r < region.row + region.rowCount; r++) {
-      const style = sheet.getActualStyle?.(r, region.col + columnIndex(level));
+      const style = sheet.getActualStyle?.(r, region.col + level.column);
       const value = level.sortOn === 'Font Color' ? style?.foreColor : style?.backColor;
       if (typeof value === 'string' && value && value !== 'transparent') colors.set(value.toLowerCase(), value);
     }
@@ -116,56 +117,21 @@ export function SortDialogBody({ designer, data, update }: BodyProps): React.Rea
   };
   return (
     <div className="gc-custom-sort-dialog" data-testid="custom-sort-dialog">
-      <div className="gc-custom-sort-toolbar gc-column-set">
-        <div className="gc-image-button" role="button" tabIndex={-1} onClick={addLevel}>{addIcon}<span>{T('addLevel', 'Add Level')}</span></div>
-        <div tabIndex={-1} className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={deleteLevel}>{removeIcon}<span>{T('deleteLevel', 'Delete Level')}</span></div>
-        <div tabIndex={-1} className={`gc-image-button${levels.length ? '' : ' disable'}`} role="button" onClick={copyLevel}>{copyIcon}<span>{T('copyLevel', 'Copy Level')}</span></div>
-        {/* TASK 107 (trial probe E): the trial's Move Up / Move Down are icon-only toolbar
-         * buttons that carry the accessible names "Move Up" and "Move Down". */}
-        <div className={`gc-image-button icon-only${selected > 0 ? '' : ' disable'}`} role="button" tabIndex={-1} aria-label={T('moveUp', 'Move Up')} title={T('moveUp', 'Move Up')} onClick={() => move(-1)}>{upIcon}</div>
-        <div className={`gc-image-button icon-only${selected >= 0 && selected < levels.length - 1 ? '' : ' disable'}`} role="button" tabIndex={-1} aria-label={T('moveDown', 'Move Down')} title={T('moveDown', 'Move Down')} onClick={() => move(1)}>{downIcon}</div>
-        <div className="gc-image-button" role="button" tabIndex={-1} onClick={() => update('optionsOpen', true)}><span>{T('options', 'Options...')}</span></div>
-        <span className="gc-custom-sort-header-spacer" />
-        <CustomCheckbox label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
-      </div>
-      <div className="gc-custom-sort-list">
-        <div className="gc-custom-sort-row gc-custom-sort-head"><span>{T('sortBy', 'SortBy')}</span><span>{T('sortOn', 'SortOn')}</span><span>{T('sortOrder', 'SortOrder')}</span></div>
-        {levels.map((level, index) => (
-          <div key={index} className={`gc-custom-sort-row${index === selected ? ' selected' : ''}`} onClick={() => update('selected', index)}>
-            <span className="gc-custom-sort-by">
-              <span className="gc-custom-sort-label">{index === 0 ? T('sortByLabel', 'Sort by') : T('thenBy', 'Then by')}</span>
-              <CustomSelect className="gc-sort-column" ariaLabel={T('sortByLabel', 'Sort by')} value={level.column} options={columnOptions} onChange={(value) => setLevel(index, { column: Number(value) })} />
-            </span>
-            <CustomSelect className="gc-sort-on" ariaLabel="SortOn" value={level.sortOn} options={['Values', 'Cell Color', 'Font Color'].map(sortOption)}
-              onChange={(sortOn) => setLevel(index, { sortOn: sortOn as SortLevel['sortOn'], order: sortOn === 'Values' ? 'A to Z' : 'On Top', color: '' })} />
-            {level.sortOn === 'Values'
-              ? <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['A to Z', 'Z to A'].map(sortOption)} onChange={(order) => setLevel(index, { order: String(order) })} />
-              : <span className="gc-sort-color-order">
-                <CustomSelect className="gc-sort-color" ariaLabel="Color" value={level.color} options={colorOptions(level)} onChange={(color) => setLevel(index, { color: String(color) })} />
-                <CustomSelect className="gc-sort-order" ariaLabel="SortOrder" value={level.order} options={['On Top', 'On Bottom'].map(sortOption)} onChange={(order) => setLevel(index, { order: String(order) })} />
-              </span>}
-          </div>
-        ))}
-      </div>
-      {data.optionsOpen === true && (
-        <div className="gc-sort-options-overlay" role="dialog" aria-label={T('sortOptions', 'Sort Options')}>
-          <div className="gc-sort-options-dialog">
-            <div className="gc-dialog-header"><div className="gc-dialog-title">{T('sortOptions', 'Sort Options')}</div>
-              <button className="gc-dialog-close" aria-label="Close" onClick={() => update('optionsOpen', false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button></div>
-            <fieldset className="gc-dialog-groupbox"><legend>{T('orientation', 'Orientation')}</legend>
-              <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-sort-orientation" checked={data.byRows !== false} onChange={() => update('byRows', true)} /><span>{T('sortTopToBottom', 'Sort top to bottom')}</span></label>
-              <label className="gc-dialog-radio gc-radio"><input type="radio" name="gc-sort-orientation" checked={data.byRows === false} onChange={() => update('byRows', false)} /><span>{T('sortLeftToRight', 'Sort left to right')}</span></label>
-            </fieldset>
-            <div className="gc-dialog-footer">
-              <button className="gc-dialog-button gc-dialog-button-primary" onClick={() => update('optionsOpen', false)}>OK</button>
-              <button className="gc-dialog-button" onClick={() => update('optionsOpen', false)}>{T('cancel', 'Cancel')}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Flex className="gc-custom-sort-toolbar" align="center" wrap gap="small">
+        <Button size="small" tabIndex={-1} data-dialog-default-enter icon={addIcon} onClick={addLevel}>{T('addLevel', 'Add Level')}</Button>
+        <Button size="small" tabIndex={-1} data-dialog-default-enter disabled={!levels.length} icon={removeIcon} onClick={deleteLevel}>{T('deleteLevel', 'Delete Level')}</Button>
+        <Button size="small" tabIndex={-1} data-dialog-default-enter disabled={!levels.length} icon={copyIcon} onClick={copyLevel}>{T('copyLevel', 'Copy Level')}</Button>
+        <Button size="small" tabIndex={-1} data-dialog-default-enter disabled={selected <= 0} aria-label={T('moveUp', 'Move Up')} title={T('moveUp', 'Move Up')} icon={upIcon} onClick={() => move(-1)} />
+        <Button size="small" tabIndex={-1} data-dialog-default-enter disabled={selected < 0 || selected >= levels.length - 1} aria-label={T('moveDown', 'Move Down')} title={T('moveDown', 'Move Down')} icon={downIcon} onClick={() => move(1)} />
+        <Button size="small" tabIndex={-1} data-dialog-default-enter onClick={() => update('optionsOpen', true)}>{T('options', 'Options...')}</Button>
+        <ValidationCheckbox label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
+      </Flex>
+      <SortLevelTable levels={levels} selected={selected} columnOptions={columnOptions}
+        sortOption={sortOption} colorOptions={colorOptions} onLevelChange={setLevel} onSelect={(index) => update('selected', index)} />
+      {data.optionsOpen === true && <SortOptionsDialog data={data} update={update} />}
     </div>
   );
-}
+};
 
 export function sortDataFromSelection(designer: Designer, previous?: { levels?: SortLevel[]; hasHeaders?: boolean; byRows?: boolean } | null): DialogData {
   const selection = boundsFromSelection(designer);
@@ -205,7 +171,7 @@ export function sortDataFromSelection(designer: Designer, previous?: { levels?: 
 
 /* ------------------------------------------------- remove duplicates -- */
 
-export function RemoveDuplicatesBody({ designer, data, update }: BodyProps): React.ReactElement {
+export const RemoveDuplicatesBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
   const region = data.region as Bounds;
   const hasHeaders = data.hasHeaders === true;
@@ -216,28 +182,28 @@ export function RemoveDuplicatesBody({ designer, data, update }: BodyProps): Rea
   return (
     <div className="gc-remove-duplicates" data-testid="remove-duplicates-dialog">
       <div className="gc-dialog-text gc-rd-note">{T('toDeleteDuplicateValuesSelectOneOrMoreColumnsThatContainDuplicates', 'To delete duplicate values, select one or more columns that contain duplicates.')}</div>
-      <div className="gc-column-set gc-rd-buttons">
+      <Flex className="gc-rd-buttons" align="center" wrap gap="small">
         {/* TASK 152 (kbd removeDuplicates walk): the trial's Select All / Unselect All here ARE Tab
          * stops (walk: Select All → Unselect All → rows) — unlike the Sort toolbar (148, -1). */}
-        <div className="gc-image-button" role="button" tabIndex={0} onClick={() => setAll(true)}>{selectAllIcon}<span>{T('selectAll', 'Select All')}</span></div>
-        <div className="gc-image-button" role="button" tabIndex={0} onClick={() => setAll(false)}>{unselectAllIcon}<span>{T('unselectAll', 'Unselect All')}</span></div>
+        <Button size="small" data-dialog-default-enter icon={selectAllIcon} onClick={() => setAll(true)}>{T('selectAll', 'Select All')}</Button>
+        <Button size="small" data-dialog-default-enter icon={unselectAllIcon} onClick={() => setAll(false)}>{T('unselectAll', 'Unselect All')}</Button>
         <span className="gc-rd-header-spacer" />
         {/* TASK 148 (real-event DOM probe on the trial): both "My data has headers" and the column
          * rows use the shared `div[role=checkbox]` 16x19 box (tabIndex -1) with the label OUTSIDE
          * the role element, rows on a 20px pitch — battery keys `checkbox:ColumnA` on both sides.
          * TASK 152 (kbd walk): the trial's rows are Tab stops — tabStop puts tabindex=0 on the
          * wrapper (the trial's `div.gc-check-box-container[tabindex=0]`), the box keeps -1. */}
-        <CustomCheckbox className="gc-rd-header-check" label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} tabStop />
-      </div>
+        <TemplateCheckbox className="gc-rd-header-check" label={T('myDataHasHeaders', 'My data has headers')} checked={hasHeaders} onChange={(value) => update('hasHeaders', value)} />
+      </Flex>
       <div className="gc-dialog-text">{T('columns', 'Columns')}</div>
       <div className="gc-rd-list">
         {labels.map((label, index) => (
-          <CustomCheckbox key={index} className="gc-rd-item" label={columnLabelDisplay(designer, label, 'columnLabelsCompact')} checked={!!checked[index]} onChange={() => toggle(index)} tabStop />
+          <TemplateCheckbox key={index} className="gc-rd-item" label={columnLabelDisplay(designer, label, 'columnLabelsCompact')} checked={!!checked[index]} onChange={() => toggle(index)} />
         ))}
       </div>
     </div>
   );
-}
+};
 
 export function duplicateDataFromSelection(designer: Designer): DialogData {
   const sheet = designer.getWorkbook().getActiveSheet();
@@ -259,7 +225,7 @@ export function textToColumnsStep(update: (path: string, value: unknown) => void
   update('dialogTitle', T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', String(step)));
 }
 
-export function TextToColumnsWizard({ designer, data, update }: BodyProps): React.ReactElement {
+export const TextToColumnsWizard: FC<BodyProps> = ({ designer, data, update }) => {
   const wizard = data as TextToColumnsData & { step: number; selectedColumn: number; advancedOpen?: boolean };
   const step = Number(data.step ?? 1);
   const texts = useMemo(() => readColumnTexts(designer, wizard.region), [data]);
@@ -321,8 +287,8 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
                 {/* TASK 152 round 7: the trial wraps step 1's pair in a real radiogroup box
                   * (radiogroup:Delimited 82x48 @30,123) — same widget class as step 3's. */}
                 <CustomRadioGroup className="gc-t2c-format-radios">
-                  <CustomRadio className="gc-radio" label={T('delimited', 'Delimited')} checked={data.mode === 'Delimited'} onChange={() => update('mode', 'Delimited')} />
-                  <CustomRadio className="gc-radio" label={T('fixedWidth', 'Fixed width')} checked={data.mode === 'Fixed width'} onChange={() => update('mode', 'Fixed width')} />
+                  <TemplateRadio label={T('delimited', 'Delimited')} checked={data.mode === 'Delimited'} onSelect={() => update('mode', 'Delimited')} />
+                  <TemplateRadio label={T('fixedWidth', 'Fixed width')} checked={data.mode === 'Fixed width'} onSelect={() => update('mode', 'Fixed width')} />
                 </CustomRadioGroup>
               </div>
               <div className="gc-t2c-hint-col">
@@ -347,17 +313,17 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
             * @86,186; Text-qualifier combo 150x24 @232,123) — the native inputs we used keyed as
             * `input:checkbox` 13x13 and never matched. */}
           <fieldset className="gc-dialog-groupbox gc-t2c-delimiters"><legend>{T('delimiters', 'Delimiters')}</legend>
-            <CustomCheckbox label={T('tab', 'Tab')} checked={!!wizard.delimiters.tab} onChange={(v) => update('delimiters', { ...wizard.delimiters, tab: v })} />
-            <CustomCheckbox label={T('semicolon', 'Semicolon')} checked={!!wizard.delimiters.semicolon} onChange={(v) => update('delimiters', { ...wizard.delimiters, semicolon: v })} />
-            <CustomCheckbox label={T('comma', 'Comma')} checked={!!wizard.delimiters.comma} onChange={(v) => update('delimiters', { ...wizard.delimiters, comma: v })} />
-            <CustomCheckbox label={T('space', 'Space')} checked={!!wizard.delimiters.space} onChange={(v) => update('delimiters', { ...wizard.delimiters, space: v })} />
-            <CustomCheckbox label={T('other', 'Other')} checked={!!wizard.delimiters.other} onChange={(v) => update('delimiters', { ...wizard.delimiters, other: v ? ' ' : '' })} />
-            <input className="gc-dialog-input gc-t2c-other" type="text" maxLength={1} aria-label="otherChar" value={String(wizard.delimiters.other ?? '')} onChange={(event) => update('delimiters', { ...wizard.delimiters, other: event.target.value })} />
+            <ValidationCheckbox label={T('tab', 'Tab')} checked={!!wizard.delimiters.tab} onChange={(v) => update('delimiters', { ...wizard.delimiters, tab: v })} />
+            <ValidationCheckbox label={T('semicolon', 'Semicolon')} checked={!!wizard.delimiters.semicolon} onChange={(v) => update('delimiters', { ...wizard.delimiters, semicolon: v })} />
+            <ValidationCheckbox label={T('comma', 'Comma')} checked={!!wizard.delimiters.comma} onChange={(v) => update('delimiters', { ...wizard.delimiters, comma: v })} />
+            <ValidationCheckbox label={T('space', 'Space')} checked={!!wizard.delimiters.space} onChange={(v) => update('delimiters', { ...wizard.delimiters, space: v })} />
+            <ValidationCheckbox label={T('other', 'Other')} checked={!!wizard.delimiters.other} onChange={(v) => update('delimiters', { ...wizard.delimiters, other: v ? ' ' : '' })} />
+            <Input size="small" className="gc-t2c-other" type="text" maxLength={1} aria-label="otherChar" value={String(wizard.delimiters.other ?? '')} onChange={(event) => update('delimiters', { ...wizard.delimiters, other: event.target.value })} />
           </fieldset>
           <div className="gc-t2c-qualifier">
-            <CustomCheckbox className="gc-t2c-consecutive" label={T('treatConsecutiveDelimitersAsOne', 'Treat consecutive delimiters as one')} checked={!!wizard.consecutive} onChange={(v) => update('consecutive', v)} />
+            <ValidationCheckbox label={T('treatConsecutiveDelimitersAsOne', 'Treat consecutive delimiters as one')} checked={!!wizard.consecutive} onChange={(v) => update('consecutive', v)} />
             <div className="gc-t2c-qualifier-row"><span>{T('textQualifier', 'Text qualifier:')}</span>
-              <Combo className="gc-t2c-qualifier-combo" ariaLabel="Text qualifier:" value={wizard.qualifier} options={[{ text: '"', value: '"' }, { text: "'", value: "'" }, { text: T('none2', '(none)'), value: '' }]} onChange={(value) => update('qualifier', String(value))} /></div>
+              <DialogCombo className="gc-t2c-qualifier-combo" ariaLabel="Text qualifier:" value={wizard.qualifier} options={[{ text: '"', value: '"' }, { text: "'", value: "'" }, { text: T('none2', '(none)'), value: '' }]} onChange={(value) => update('qualifier', String(value))} /></div>
           </div>
         </div>
         <fieldset className="gc-dialog-groupbox gc-t2c-preview-group"><legend>{T('dataPreview', 'Data preview')}</legend>
@@ -378,21 +344,21 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
          * (`radiogroup:General@32,93 168x96`, radios 16x14 at x=33, 24px pitch). */}
         <fieldset className="gc-dialog-groupbox gc-t2c-format gc-designer-label-container"><legend className="gc-designer-label-container-text">{T('columnDataFormat', 'Column data format')}</legend>
           <CustomRadioGroup className="gc-t2c-format-radios">
-            <CustomRadio className="gc-radio" label={T('general', 'General')} checked={(formats[wizard.selectedColumn] ?? formats[0])?.format === 'General'} onChange={() => setFormat({ format: 'General' })} />
-            <CustomRadio className="gc-radio" label={T('text', 'Text')} checked={formats[wizard.selectedColumn]?.format === 'Text'} onChange={() => setFormat({ format: 'Text' })} />
+            <TemplateRadio label={T('general', 'General')} checked={(formats[wizard.selectedColumn] ?? formats[0])?.format === 'General'} onSelect={() => setFormat({ format: 'General' })} />
+            <TemplateRadio label={T('text', 'Text')} checked={formats[wizard.selectedColumn]?.format === 'Text'} onSelect={() => setFormat({ format: 'Text' })} />
             <span className="gc-t2c-date-row">
-              <CustomRadio className="gc-radio" label={T('date', 'Date:')} checked={formats[wizard.selectedColumn]?.format === 'Date'} onChange={() => setFormat({ format: 'Date' })} />
-              <Combo className="gc-t2c-date-type" ariaLabel="Date type" value={formats[wizard.selectedColumn]?.dateType ?? 'MDY'} options={DATE_TYPES.map((text) => ({ text, value: text }))} onChange={(value) => setFormat({ dateType: String(value) })} /></span>
-            <CustomRadio className="gc-radio" label={T('doNotImportColumnSkip', 'Do not import column (skip)')} checked={formats[wizard.selectedColumn]?.format === 'Skip'} onChange={() => setFormat({ format: 'Skip' })} />
+              <TemplateRadio label={T('date', 'Date:')} checked={formats[wizard.selectedColumn]?.format === 'Date'} onSelect={() => setFormat({ format: 'Date' })} />
+              <DialogCombo className="gc-t2c-date-type" ariaLabel="Date type" value={formats[wizard.selectedColumn]?.dateType ?? 'MDY'} options={DATE_TYPES.map((text) => ({ text, value: text }))} onChange={(value) => setFormat({ dateType: String(value) })} /></span>
+            <TemplateRadio label={T('doNotImportColumnSkip', 'Do not import column (skip)')} checked={formats[wizard.selectedColumn]?.format === 'Skip'} onSelect={() => setFormat({ format: 'Skip' })} />
           </CustomRadioGroup>
           <div className="gc-t2c-format-help">&apos;General&apos; converts numeric values to numbers, date values to dates, and all remaining values to text</div>
-          <button className="gc-dialog-secondary gc-t2c-advanced" onClick={() => update('advancedOpen', !data.advancedOpen)}>{T('advanced', 'Advanced...')}</button>
+          <Button size="small" className="gc-t2c-advanced" onClick={() => update('advancedOpen', !data.advancedOpen)}>{T('advanced', 'Advanced...')}</Button>
         </fieldset>
         {data.advancedOpen === true && <div className="gc-t2c-advanced-panel">
-          <label className="gc-dialog-checkbox gc-t2c-advanced-field"><span>{T('thousandsSeparator', 'Thousands separator:')}</span><input className="gc-dialog-input" type="text" maxLength={1} value={String(formats[wizard.selectedColumn]?.thousandsSeparator ?? '')} onChange={(event) => setFormat({ thousandsSeparator: event.target.value })} /></label>
-          <label className="gc-dialog-checkbox gc-t2c-advanced-field"><span>{T('decimalSymbol', 'Decimal symbol:')}</span><input className="gc-dialog-input" type="text" maxLength={1} value={String(formats[wizard.selectedColumn]?.decimalSeparator ?? '')} onChange={(event) => setFormat({ decimalSeparator: event.target.value })} /></label>
+          <label className="gc-t2c-advanced-field"><span>{T('thousandsSeparator', 'Thousands separator:')}</span><Input size="small" type="text" maxLength={1} value={String(formats[wizard.selectedColumn]?.thousandsSeparator ?? '')} onChange={(event) => setFormat({ thousandsSeparator: event.target.value })} /></label>
+          <label className="gc-t2c-advanced-field"><span>{T('decimalSymbol', 'Decimal symbol:')}</span><Input size="small" type="text" maxLength={1} value={String(formats[wizard.selectedColumn]?.decimalSeparator ?? '')} onChange={(event) => setFormat({ decimalSeparator: event.target.value })} /></label>
         </div>}
-        <div className="gc-t2c-destination-row"><span>{T('destination', 'Destination')}</span><input className="gc-dialog-input gc-t2c-destination" value={String(wizard.destination)} onChange={(event) => update('destination', event.target.value)} /><span className="gc-t2c-destination-glyph" role="button" onClick={() => update('destination', selectionAddress(designer))} /></div>
+        <div className="gc-t2c-destination-row"><span>{T('destination', 'Destination')}</span><Input size="small" aria-label={T('destination', 'Destination')} className="gc-t2c-destination" value={String(wizard.destination)} onChange={(event) => update('destination', event.target.value)} /><RangePickerTrigger tabIndex={-1} data-dialog-default-enter aria-label={T('destination', 'Destination')} onClick={() => update('destination', selectionAddress(designer))} /></div>
         <fieldset className="gc-dialog-groupbox gc-t2c-preview-group"><legend>{T('dataPreview', 'Data preview')}</legend>
           <PreviewGrid fields={fields.slice(0, 10)} formats={formats} selectedColumn={wizard.selectedColumn} onColumnClick={(index) => update('selectedColumn', index)} /></fieldset>
       </>}
@@ -403,7 +369,7 @@ export function TextToColumnsWizard({ designer, data, update }: BodyProps): Reac
         * on the template buttons (`disabledWhen` / `primaryWhen`). */}
     </div>
   );
-}
+};
 
 function readColumnTexts(designer: Designer, region: Bounds): string[] {
   const sheet = designer.getWorkbook().getActiveSheet();
@@ -601,7 +567,7 @@ export function textToColumnsDataFromSelection(designer: Designer): DialogData {
 
 /* -------------------------------------------------------- subtotal ---- */
 
-export function SubtotalDialogBody({ designer, data, update }: BodyProps): React.ReactElement {
+export const SubtotalDialogBody: FC<BodyProps> = ({ designer, data, update }) => {
   const sheet = designer.getWorkbook().getActiveSheet();
   const region = data.region as Bounds;
   const labels = useMemo(() => columnLabels(sheet, region, true), [sheet, region]);
@@ -610,7 +576,7 @@ export function SubtotalDialogBody({ designer, data, update }: BodyProps): React
   return (
     <div className="gc-subtotal-dialog" data-testid="subtotal-dialog">
       <div className="gc-dialog-text gc-dialog-label">{T('atEachChangeIn', 'At each change in:')}</div>
-      <Combo className="gc-subtotal-group" ariaLabel="At each change in:" value={groupColumn} options={labels.map((label, index) => ({ text: label, value: index }))}
+      <DialogCombo className="gc-subtotal-group" ariaLabel="At each change in:" value={groupColumn} options={labels.map((label, index) => ({ text: label, value: index }))}
         onChange={(value) => {
           const index = Number(value);
           update('groupColumn', index);
@@ -618,19 +584,19 @@ export function SubtotalDialogBody({ designer, data, update }: BodyProps): React
         }} />
       <div className="gc-dialog-text gc-dialog-label">{T('useFunction', 'Use function:')}</div>
       {/* TASK 122: subtotal function names follow the language package (dialogs.sum/count/...); the raw token is the data value. */}
-      <Combo className="gc-subtotal-function" ariaLabel="Use function:" value={data.fn ?? 'Sum'} options={['Sum', 'Count', 'Average', 'Max', 'Min', 'Product'].map((text) => ({ text: T(uiKey(text), text), value: text }))} onChange={(value) => update('fn', String(value))} />
+      <DialogCombo className="gc-subtotal-function" ariaLabel="Use function:" value={data.fn ?? 'Sum'} options={['Sum', 'Count', 'Average', 'Max', 'Min', 'Product'].map((text) => ({ text: T(uiKey(text), text), value: text }))} onChange={(value) => update('fn', String(value))} />
       <div className="gc-dialog-text gc-dialog-label">{T('addSubtotalTo', 'Add subtotal to:')}</div>
       <div className="gc-subtotal-columns">
         {labels.map((label, index) => (
-          <label key={index} className="gc-dialog-checkbox"><input type="checkbox" checked={!!checked[index]} onChange={(event) => update('checked', checked.map((value, position) => (position === index ? event.target.checked : value)))} /><span>{label}</span></label>
+          <Checkbox className="gc-template-checkbox" key={index} checked={!!checked[index]} onChange={(event) => update('checked', checked.map((value, position) => (position === index ? event.target.checked : value)))}>{label}</Checkbox>
         ))}
       </div>
-      <label className="gc-dialog-checkbox"><input type="checkbox" checked={data.replace !== false} onChange={(event) => update('replace', event.target.checked)} /><span>{T('replaceCurrentSubtotals', 'Replace current subtotals')}</span></label>
-      <label className="gc-dialog-checkbox"><input type="checkbox" checked={!!data.pageBreak} onChange={(event) => update('pageBreak', event.target.checked)} /><span>{T('pageBreakBetweenGroups', 'Page break between groups')}</span></label>
-      <label className="gc-dialog-checkbox"><input type="checkbox" checked={data.summaryBelow !== false} onChange={(event) => update('summaryBelow', event.target.checked)} /><span>{T('summaryBelowData', 'Summary below data')}</span></label>
+      <Checkbox className="gc-template-checkbox" checked={data.replace !== false} onChange={(event) => update('replace', event.target.checked)}>{T('replaceCurrentSubtotals', 'Replace current subtotals')}</Checkbox>
+      <Checkbox className="gc-template-checkbox" checked={!!data.pageBreak} onChange={(event) => update('pageBreak', event.target.checked)}>{T('pageBreakBetweenGroups', 'Page break between groups')}</Checkbox>
+      <Checkbox className="gc-template-checkbox" checked={data.summaryBelow !== false} onChange={(event) => update('summaryBelow', event.target.checked)}>{T('summaryBelowData', 'Summary below data')}</Checkbox>
     </div>
   );
-}
+};
 
 export function subtotalDataFromSelection(designer: Designer): DialogData {
   const sheet = designer.getWorkbook().getActiveSheet();
@@ -650,27 +616,27 @@ export const HIGHLIGHT_POSITIONS = ['Top Left', 'Top Right', 'Bottom Right', 'Bo
 // resources — `?lang=it` translates them (T resolves the `dialogs` subtree).
 const HIGHLIGHT_POSITION_KEYS = ['topLeft', 'topRight', 'bottomRight', 'bottomLeft', 'outsideLeft', 'outsideRight'];
 
-export function ValidationHighlightBody({ designer, data, update }: BodyProps): React.ReactElement {
+export const ValidationHighlightBody: FC<BodyProps> = ({ designer, data, update }) => {
   const type = Number(data.highlightType ?? 0);
   const position = Number(data.highlightPosition ?? 4);
   return (
     <div className="gc-dv-highlight">
       <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('style2', 'Style:')}</span>
-        <Combo className="gc-dv-highlight-type" ariaLabel={T('style2', 'Style:')} value={type} options={[{ text: T('circle', 'Circle'), value: 0 }, { text: T('dogear', 'Dogear'), value: 1 }, { text: T('icon', 'Icon'), value: 2 }]} onChange={(value) => update('highlightType', Number(value))} /></div>
+        <DialogCombo className="gc-dv-highlight-type" ariaLabel={T('style2', 'Style:')} value={type} options={[{ text: T('circle', 'Circle'), value: 0 }, { text: T('dogear', 'Dogear'), value: 1 }, { text: T('icon', 'Icon'), value: 2 }]} onChange={(value) => update('highlightType', Number(value))} /></div>
       <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('color2', 'Color:')}</span>
         {/* TASK 149 (enum/validation Highlight Style ctrl "combobox|Color:"): the trial shows a swatch
          * combo (theme + standard colour gallery), not a native color input. */}
         <ColorCombo width={78} ariaLabel={T('color2', 'Color:')} designer={designer} value={normalizeHex(String(data.highlightColor ?? 'red'))} onChange={(value) => update('highlightColor', String(value))} /></div>
       {type === 2 && <>
         <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('position', 'Position:')}</span>
-          <Combo className="gc-dv-highlight-position" ariaLabel={T('position', 'Position:')} value={position} options={HIGHLIGHT_POSITIONS.map((text, value) => ({ text: T(HIGHLIGHT_POSITION_KEYS[value], text), value }))} onChange={(value) => update('highlightPosition', Number(value))} /></div>
+          <DialogCombo className="gc-dv-highlight-position" ariaLabel={T('position', 'Position:')} value={position} options={HIGHLIGHT_POSITIONS.map((text, value) => ({ text: T(HIGHLIGHT_POSITION_KEYS[value], text), value }))} onChange={(value) => update('highlightPosition', Number(value))} /></div>
         <div className="gc-column-set gc-dv-row"><span className="gc-dialog-text">{T('icon', 'Icon')}</span>
-          <span className="gc-dv-icon-row"><button className="gc-dialog-secondary gc-dv-select-icon" onClick={() => update('iconPickerOpen', true)}>{T('selectIcon', 'Select Icon')}</button></span></div>
+          <span className="gc-dv-icon-row"><Button size="small" className="gc-dv-select-icon" onClick={() => update('iconPickerOpen', true)}>{T('selectIcon', 'Select Icon')}</Button></span></div>
       </>}
       {data.iconPickerOpen === true && <IconPicker designer={designer} data={data} update={update} />}
     </div>
   );
-}
+};
 
 /** Built-in invalid-data flags; every glyph is drawn by this file. */
 export const DV_ICONS: { name: string; path: string }[] = [
@@ -684,28 +650,26 @@ export const DV_ICONS: { name: string; path: string }[] = [
   { name: 'star', path: 'm12 3 2.6 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.3 6.6 19.4l1.2-5.9L3.4 9.3l6-.7z' },
 ];
 
-function IconPicker({ data, update }: BodyProps): React.ReactElement {
+const IconPicker: FC<BodyProps> = ({ data, update }) => {
   const color = String(data.highlightColor ?? 'red');
   return (
-    <div className="gc-dv-icon-overlay">
-      <div className="gc-dv-icon-dialog">
-        <div className="gc-dialog-header"><div className="gc-dialog-title">{T('selectIcon', 'Select Icon')}</div>
-          <button className="gc-dialog-close" aria-label="Close" onClick={() => update('iconPickerOpen', false)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" /></svg></button></div>
-        <div className="gc-dv-icon-grid">
-          <span className="gc-dv-icon-item" role="button" onClick={() => { update('highlightImage', ''); update('iconPickerOpen', false); }} title={T('default', 'Default')} />
-          {DV_ICONS.map((icon) => (
-            <span key={icon.name} role="button" className="gc-dv-icon-item" title={icon.name} onClick={() => { update('highlightImage', iconDataUrl(icon.path, color)); update('iconPickerOpen', false); }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d={icon.path} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </span>
-          ))}
-        </div>
-        {/* TASK 149 (ex/dv-highlight hl-icon-cancel, official): the trial's Select Icon gallery carries no
-         * own OK/Cancel button — closing is by picking an icon or the X, and the dialog's Cancel always
-         * closes the whole Data Validation dialog. Our footer Cancel used to intercept Cancel clicks. */}
-      </div>
-    </div>
+    <Modal open centered destroyOnHidden getContainer={false}
+      title={T('selectIcon', 'Select Icon')} footer={null} keyboard={false} scrollLock={false}
+      focusable={{ trap: false, focusTriggerAfterClose: false }} mask={{ closable: false }}
+      closable={{ 'aria-label': 'Close' }} onCancel={() => update('iconPickerOpen', false)} zIndex={11001}>
+      <Space wrap>
+        <Button tabIndex={-1} data-dialog-default-enter title={T('default', 'Default')} aria-label={T('default', 'Default')}
+          onClick={() => { update('highlightImage', ''); update('iconPickerOpen', false); }} />
+        {DV_ICONS.map((icon) => (
+          <Button key={icon.name} tabIndex={-1} data-dialog-default-enter title={icon.name} aria-label={icon.name}
+            onClick={() => { update('highlightImage', iconDataUrl(icon.path, color)); update('iconPickerOpen', false); }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d={icon.path} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </Button>
+        ))}
+      </Space>
+    </Modal>
   );
-}
+};
 
 export function iconDataUrl(path: string, color: string): string {
   const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${path}" fill="none" stroke="${encodeURIComponent(color)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

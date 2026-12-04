@@ -18,6 +18,7 @@
  * Step/Stop editors; OK fills the selection through the core's
  * `Worksheet.fillAuto`.
  */
+import { DialogOptionList } from './DialogOptionList.tsx';
 import { Input } from 'antd';
 import React, { useState, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
@@ -516,16 +517,9 @@ export const GoToBody: FC<GoToBodyProps> = ({ data, update }) => {
   return (
     <div className="gc-goto-dialog">
       <div className="gc-dialog-label">{T('goTo2', 'Go to:')}</div>
-      <div className="gc-goto-list-box">
-        {/* TASK 152 (battery goto): the trial exposes NO listbox control here (the empty names list
-         * computes 302x0) — the rows keep role=option, the container is a plain div. */}
-        <div className="gc-dialog-list gc-goto-list" aria-label={T('goTo2', 'Go to:')}>
-          {names.map((name, index) => (
-            <div key={name} role="option" aria-selected={index === selected} className={`gc-dialog-list-item${index === selected ? ' selected' : ''}`}
-              onClick={() => { setSelected(index); update('reference', name); }}>{name}</div>
-          ))}
-        </div>
-      </div>
+      <DialogOptionList visibleRows={6} label={T('goTo2', 'Go to:')}
+        options={names.map((name, index) => ({ key: index, label: name, selected: index === selected }))}
+        onSelect={(index) => { setSelected(index); update('reference', names[index]); }} />
       <div className="gc-dialog-label">{T('reference', 'Reference:')}</div>
       <Input size="small" className="gc-dialog-input gc-template-input gc-goto-reference" aria-label={T('reference', 'Reference:')} value={String(data.reference ?? '')} onChange={(event) => update('reference', event.target.value)} autoFocus />
     </div>

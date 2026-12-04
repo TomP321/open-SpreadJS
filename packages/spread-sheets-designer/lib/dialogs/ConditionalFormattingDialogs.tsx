@@ -13,9 +13,17 @@
  *    New Rule.../Edit Rule.../Duplicate/Delete buttons and OK/Cancel.
  * Every widget is our own markup/CSS; only the functional labels of the product
  * contract are reproduced. */
-import React from 'react';
+import React, { type FC } from 'react';
+import { Button, Checkbox, Input, Space, theme } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
-import { CustomCheckbox, CustomSelect, ParkedClipboardEditors, TrialSpinner } from './custom-widgets.tsx';
+import { ParkedClipboardEditors } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
+import { PageSetupSpinner } from './PageSetupSpinner.tsx';
+import { ValidationCheckbox } from './ValidationCheckbox.tsx';
+import { RangePickerTrigger } from './RangePickerTrigger.tsx';
+import { CfRuleTypeList } from './CfRuleTypeList.tsx';
+import { CfColorPicker } from './CfColorPicker.tsx';
+import { CfManagerTable } from './CfManagerTable.tsx';
 import { cellStateTypeLabel, CELL_STATE_TYPES, cellStateSwatchCss } from './CellStatesDialogs.tsx';
 import { T } from './t.ts';
 /** TASK 87: deferred dialog-label placeholder (resolved when the option renders). */
@@ -114,10 +122,9 @@ interface Props { designer: Designer; data: Record<string, unknown>; update: (pa
 const L = (props: { children: React.ReactNode; className?: string }): React.ReactElement =>
   <span className={props.className ?? 'gc-dialog-label'}>{props.children}</span>;
 
-/** A New Formatting Rule dropdown: the trial's CustomSelect, kept on the shared
- *  `gc-dialog-select` width classes so the CF grid sizes stay measured-accurate. */
+/** Rule dropdown with explicit keyboard commit and an optional sample color. */
 const Sel = (props: { value: unknown; options: { text: string; value: unknown }[]; onChange: (value: unknown) => void; ariaLabel: string; className?: string; swatch?: React.CSSProperties; fieldTabIndex?: number }): React.ReactElement =>
-  <CustomSelect className={`gc-dialog-select${props.className ? ` ${props.className}` : ''}`} ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} swatchStyle={props.swatch} fieldTabIndex={props.fieldTabIndex} />;
+  <DialogCombo className={`gc-cf-combo${props.className ? ` ${props.className}` : ''}`} ariaLabel={props.ariaLabel} value={props.value} options={props.options} onChange={props.onChange} swatchStyle={props.swatch} fieldTabIndex={props.fieldTabIndex} />;
 
 /** The Format Cells... launcher of every editor (round-trips through the draft).
  * TASK 152 (`domp-official.json` cfT1): the trial's row is "Preview:" 46x40 + a 202x42 formatted
@@ -127,7 +134,7 @@ function FormatButton({ designer, style }: { designer: Designer; style?: Record<
     <span className="gc-cf-format-row">
       <span className="preview-label">{T('preview', 'Preview:')}</span>
       <span className="gc-cell-states-swatch gc-cf-preview-swatch" style={style ? cellStateSwatchCss(style) : undefined}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
-      <button type="button" className="gc-dialog-secondary gc-cf-format" onClick={() => designer.editConditionalRuleStyle()}>{T('format', 'Format...')}</button>
+      <Button size="small" className="gc-cf-format" onClick={() => designer.editConditionalRuleStyle()}>{T('format', 'Format...')}</Button>
     </span>
   );
 }
@@ -141,12 +148,10 @@ function CfRangeInput({ value, onChange, title, className, disabled }: {
   value: string; onChange: (value: string) => void; title: string; className?: string; disabled?: boolean;
 }): React.ReactElement {
   return (
-    <span className={`gc-designer-range-select${disabled ? ' gc-designer-range-select-disable' : ''}${className ? ` ${className}` : ''}`}>
-      <input className="gc-designer-range-select-input" aria-label={title} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
-      <div role="button" tabIndex={-1} className="gc-designer-range-select-button" aria-label={title}>
-        <span aria-hidden="true"><svg width="14" height="12" viewBox="0 0 14 12"><rect x="0.5" y="0.5" width="13" height="11" fill="#ffffff" stroke="#666666" /><path d="M0.5 3.5h13M4.5 3.5v8" stroke="#666666" strokeWidth="0.8" fill="none" /></svg></span>
-      </div>
-    </span>
+    <Space.Compact className={`gc-cf-range-select${className ? ` ${className}` : ''}`}>
+      <Input size="small" aria-label={title} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+      <RangePickerTrigger aria-label={title} tabIndex={-1} disabled={disabled} data-dialog-default-enter />
+    </Space.Compact>
   );
 }
 
@@ -158,21 +163,17 @@ function scaleGrid(columns: ('min' | 'mid' | 'max')[], data: Record<string, unkn
   const type = (role: 'min' | 'mid' | 'max'): number => Number(data[`${role}Type`] ?? (role === 'min' ? 1 : role === 'max' ? 2 : 4));
   const typeLabel = (role: 'min' | 'mid' | 'max'): string => CF_SCALE_TYPES.find((item) => item.value === type(role))?.label ?? 'Lowest Value';
   const colors = columns.map((role) => (/^#([0-9a-f]{6})$/i.test(String(data[`${role}Color`])) ? String(data[`${role}Color`]) : defaults[role]));
-  // TASK 152 (`domp-official.json` cfDefault): the trial places the scale editor with DIALOG-level
-  // absolute coordinates (the dialog root is the containing block): Minimum/Maximum titles at
-  // (100/290,377), the Type/Value/Color label column at (20,391/421/451) 80x30 rows, each value
-  // column at (100/290,394): 150x24 type combo + 154x26 value range-select (128x16 input + 22x22
-  // picker) + 150x24 color combo (swatch preview), 6px apart; "Preview" at (20,483) and the
-  // 340x25 gradient at (100,486). Three-column scales share the columns at 100/190/290 — the
-  // battery (round 6) measures the COMBO boxes at x=100/290, y=394, so the wrapper origin moves
-  // 1px up/left (99/289 + top 393) and every control lands on the trial's coordinate.
-  const xs = columns.length === 3 ? [99, 189, 289] : [99, 289];
   const title = String(data.dialogTitle ?? 'New Formatting Rule');
   return <div className="gc-cf-scale-editor">
-    {columns.map((role, i) => <span key={`t-${role}`} className="gc-cf-scale-title" style={{ left: xs[i] + 1 }}>{titles[role]}</span>)}
-    {(['type', 'value', 'color'] as const).map((row, r) => <span key={row} className="gc-cf-scale-label" style={{ top: 391 + r * 30 }}>{row === 'type' ? T('type2', 'Type') : row === 'value' ? T('value2', 'Value') : T('color2', 'Color')}</span>)}
-    {columns.map((role, i) => (
-      <div key={role} className="gc-cf-scale-col" style={{ left: xs[i] }}>
+    <div className="gc-cf-scale-labels">
+      <span />
+      <span>{T('type2', 'Type')}</span>
+      <span>{T('value2', 'Value')}</span>
+      <span>{T('color2', 'Color')}</span>
+    </div>
+    {columns.map((role) => (
+      <div key={role} className="gc-cf-scale-col">
+        <span className="gc-cf-scale-title">{titles[role]}</span>
         {/* TASK 152 round 6: the trial's COLOR combo carries the SAME accessible name "Type:" as
           * the type combo above it (battery keys combobox:Type:,Type:#2,#3,#4) — and the `type2`
           * resource already includes the colon (aria was "Type::"). */}
@@ -189,7 +190,7 @@ function scaleGrid(columns: ('min' | 'mid' | 'max')[], data: Record<string, unkn
 }
 
 /** The body of the "New Formatting Rule" dialog. */
-export function NewFormattingRuleBody({ designer, data, update }: Props): React.ReactElement {
+export const NewFormattingRuleBody: FC<Props> = ({ designer, data, update }) => {
   const type = Math.max(0, Math.min(CF_RULE_TYPES.length - 1, Number(data.type ?? 0)));
   const style = (data.style ?? undefined) as Record<string, unknown> | undefined;
   const valueFormat = String(data.valueFormat ?? 'Style');
@@ -202,9 +203,8 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
     <div className="gc-cf-scale-row" key={role}>
       <L>{role === 'min' ? 'Min:' : role === 'max' ? 'Max:' : 'Midpoint:'}</L>
       <Sel ariaLabel={`${role} type`} value={String(data[`${role}Type`] ?? (role === 'min' ? 1 : role === 'max' ? 2 : 3))} options={CF_SCALE_TYPES.map((item) => ({ text: T(item.key ?? uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update(`${role}Type`, Number(next))} />
-      {showValue && <input className="gc-dialog-input gc-cf-scale-value" aria-label={`${role} value`} value={text(`${role}Value`)} onChange={(event) => update(`${role}Value`, event.target.value)} />}
-      <input type="color" className="gc-cf-color" aria-label={`${role} color`} value={hex6(String(data[`${role}Color`]), role === 'min' ? '#ff0000' : role === 'max' ? '#008800' : '#ffff00')}
-        onChange={(event) => update(`${role}Color`, event.target.value)} />
+      {showValue && <Input size="small" className="gc-cf-scale-value" aria-label={`${role} value`} value={text(`${role}Value`)} onChange={(event) => update(`${role}Value`, event.target.value)} />}
+      <CfColorPicker aria-label={`${role} color`} value={hex6(String(data[`${role}Color`]), role === 'min' ? '#ff0000' : role === 'max' ? '#008800' : '#ffff00')} onChange={(color) => update(`${role}Color`, color)} />
     </div>
   );
   return (
@@ -217,26 +217,8 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
         * instead of the label lines and 24px rows in a padded field set, so every row of the list
         * — and everything under it — sat above the trial's. */}
       <div className="gc-dialog-text gc-cf-types-label">{T('selectARuleType', 'Select a Rule Type:')}</div>
-      <div className="gc-cf-rule-types gc-rule-type-list">
-        <div className="rule-type-list">
-          <div className="gc-designer-list-control gc-list-control-allSelection">
-            <div className="gc-cf-rule-type-list gc-list-control-container gc-list-alignment-vertical" role="listbox" aria-label={T('selectARuleType', 'Select a Rule Type:')}>
-              {CF_RULE_TYPES.map((label, index) => (
-                <div key={label} role="option" tabIndex={0} aria-selected={index === type} data-value={String(index)}
-                  aria-label={`►${T(uiKey(label), label) || label}`}
-                  className={`gc-cf-rule-type gc-list-control-item${index === type ? ' gc-list-control-selected-item selected' : ''}`}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => { update('type', index); /* TASK 152 round 6 (battery cfNewRule.types[*]):
-                    * clicking ANOTHER rule type re-renders the list and the trial lands on BODY,
-                    * while clicking the ALREADY-selected row keeps the row focused (types[0]). */
-                    if (index !== type) (document.activeElement as HTMLElement | null)?.blur?.(); }}>
-                  <div className="gc-list-control-item-text">►{T(uiKey(label), label) || label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      <CfRuleTypeList labels={CF_RULE_TYPES.map((label) => T(uiKey(label), label) || label)} selected={type}
+        onSelect={(index) => update('type', index)} />
       <div className="gc-dialog-text gc-cf-desc-label">{T('editTheRuleDescription', 'Edit the Rule Description:')}</div>
       <div className="gc-cf-rule-desc-wrap">
       <fieldset className="gc-cf-rule-description gc-designer-label-container">
@@ -256,10 +238,9 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
                 {scaleRow('max', false)}
                 <div className="gc-cf-scale-row">
                   <L>{T('color2', 'Color:')}</L>
-                  <input type="color" className="gc-cf-color" aria-label={T('barColor', 'Bar color')} value={hex6(text('barColor'), '#638ec6')}
-                    onChange={(event) => update('barColor', event.target.value)} />
+                  <CfColorPicker aria-label={T('barColor', 'Bar color')} value={hex6(text('barColor'), '#638ec6')} onChange={(color) => update('barColor', color)} />
                 </div>
-                <label className="gc-cf-check"><input type="checkbox" checked={!!data.showBarOnly} onChange={(event) => update('showBarOnly', event.target.checked)} /> Show Bar Only</label>
+                <Checkbox className="gc-template-checkbox" checked={!!data.showBarOnly} onChange={(event) => update('showBarOnly', event.target.checked)}>Show Bar Only</Checkbox>
               </div>
             )}
             {(valueFormat === '2-Color Scale' || valueFormat === '3-Color Scale') && scaleGrid(valueFormat === '3-Color Scale' ? ['min', 'mid', 'max'] : ['min', 'max'], data, update)}
@@ -269,7 +250,7 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
                   <L>{T('iconStyle', 'Icon Style:')}</L>
                   <Sel ariaLabel="Icon Style" value={String(num('iconSetType', 0))} options={CF_ICON_SETS.map((item) => ({ text: T(uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update('iconSetType', Number(next))} />
                 </div>
-                <label className="gc-cf-check"><input type="checkbox" checked={!!data.showIconOnly} onChange={(event) => update('showIconOnly', event.target.checked)} /> Show Icon Only</label>
+                <Checkbox className="gc-template-checkbox" checked={!!data.showIconOnly} onChange={(event) => update('showIconOnly', event.target.checked)}>Show Icon Only</Checkbox>
               </div>
             )}
             {valueFormat === 'Sparkline' && (
@@ -280,8 +261,7 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
                 </div>
                 <div className="gc-cf-line">
                   <L>{T('color2', 'Color:')}</L>
-                  <input type="color" className="gc-cf-color" aria-label={T('sparklineColor', 'Sparkline color')} value={hex6(text('sparklineColor'), '#638ec6')}
-                    onChange={(event) => update('sparklineColor', event.target.value)} />
+                  <CfColorPicker aria-label={T('sparklineColor', 'Sparkline color')} value={hex6(text('sparklineColor'), '#638ec6')} onChange={(color) => update('sparklineColor', color)} />
                 </div>
               </div>
             )}
@@ -310,8 +290,8 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
            * "% of selected range" is the shared 16x19 role=checkbox box @239,349.5. */
           <div className="gc-cf-editor gc-cf-editor-rank">
             <Sel className="gc-cf-type-combo gc-cf-rank-combo" ariaLabel="type" value={data.isTop === false ? 'bottom' : 'top'} options={[{ text: 'top', value: 'top' }, { text: 'bottom', value: 'bottom' }]} onChange={(next) => update('isTop', String(next) === 'top')} />
-            <TrialSpinner className="gc-cf-rank-spin" ariaLabel={T('rank', 'rank')} value={Number(text('rank') || 10)} min={1} max={1000} onChange={(v) => update('rank', String(v))} />
-            <CustomCheckbox className="gc-cf-percent" label="% of selected range" checked={!!data.isPercent} onChange={(v) => update('isPercent', v)} />
+            <PageSetupSpinner className="gc-cf-rank-spin" ariaLabel={T('rank', 'rank')} value={Number(text('rank') || 10)} min={1} max={1000} onChange={(v) => update('rank', String(v))} />
+            <ValidationCheckbox label="% of selected range" checked={!!data.isPercent} onChange={(v) => update('isPercent', v)} />
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -353,20 +333,14 @@ export function NewFormattingRuleBody({ designer, data, update }: Props): React.
       <ParkedClipboardEditors />
     </div>
   );
-}
+};
 
 /** The label of a state rule's state, mirroring the trial's column. */
 export const cfStateLabel = (state: number): string => cellStateTypeLabel(state);
 
-/** A cell label of the rule grid. The trial draws the whole list (header and rule
- *  rows) on a canvas, so its text is visible but never part of the DOM text; we
- *  reproduce that with CSS generated content — same look, same text exposure. */
-function CfLabel({ label }: { label: string }): React.ReactElement {
-  return <span className="gc-cf-gen" data-label={label} />;
-}
-
 /** The body of the "Conditional Formatting Rules Manager" dialog. */
-export function RuleManagerBody({ designer, data, update }: Props): React.ReactElement {
+export const RuleManagerBody: FC<Props> = ({ designer, data, update }) => {
+  const { token } = theme.useToken();
   const rows = (data.rules ?? []) as RuleRow[];
   // The trial lists rules with the highest priority first — newest added at the top.
   const shown = [...rows].reverse();
@@ -392,14 +366,14 @@ export function RuleManagerBody({ designer, data, update }: Props): React.ReactE
     );
   };
   const tool = (label: string, disabled: boolean, onClick: () => void, act: 'add' | 'edit' | 'del' | 'up' | 'down', arrow?: 'up' | 'down'): React.ReactElement => (
-    /* TASK 146 (cf/conditionFormatManageRule.disabled Move Up/Down): the trial's toolbar buttons are
-     * never disabled elements and never carry aria-disabled — the greyed state is pure CSS. */
-    /* TASK 152 (batt kbd cfManager walk OFF div|... OUR button|...): the trial's toolbar buttons
-     * are `div[role=button][tabindex=0]`, never <button> elements. */
-    <div role="button" tabIndex={0} data-cf-act={act} className={`gc-dialog-secondary gc-cf-tool${arrow ? ' gc-cf-move' : ''}${disabled ? ' disable' : ''}`} onClick={onClick}
-      aria-label={arrow ? T(arrow === 'up' ? 'moveUp' : 'moveDown', arrow === 'up' ? 'Move Up' : 'Move Down') : undefined}>
-      {arrow ? <span className={`gc-cf-arrow ${arrow}`} aria-hidden="true" /> : <>{toolIcon(act)}<span className="gc-cf-tool-text">{label}</span></>}
-    </div>
+    // Unavailable actions remain focusable and visually subdued; the caller
+    // keeps the original no-op guards and Enter still submits the dialog.
+    <Button size="small" data-dialog-default-enter onKeyDown={(event) => { if (event.key === ' ') event.preventDefault(); }} data-cf-act={act} className="gc-cf-tool" onClick={onClick}
+      style={{ color: disabled ? token.colorTextDisabled : undefined }}
+      aria-label={arrow ? T(arrow === 'up' ? 'moveUp' : 'moveDown', arrow === 'up' ? 'Move Up' : 'Move Down') : undefined}
+      icon={toolIcon(act)}>
+      {arrow ? undefined : label}
+    </Button>
   );
   return (
     <div className="gc-cf-manager">
@@ -421,34 +395,8 @@ export function RuleManagerBody({ designer, data, update }: Props): React.ReactE
       {/* TASK 146 (cf/conditionFormatManageRule ctrl "textarea"): the trial keeps an off-screen
        * cell editor attached to its canvas rule list; ours keeps the same hidden-editing slot. */}
       <textarea className="gc-cf-manager-editor" aria-hidden="true" tabIndex={-1} value="" readOnly />
-      <div className="gc-cf-manager-list" role="table" aria-label={T('conditionalFormattingRules', 'Conditional Formatting Rules')}>
-        <div className="gc-cf-manager-row gc-cf-manager-head" role="row">
-          <span role="columnheader" className="gc-cf-manager-desc"><CfLabel label={T('ruleAppliedInOrderShown', 'Rule (applied in order shown)')} /></span>
-          <span role="columnheader" className="gc-cf-manager-format"><CfLabel label={T('format3', 'Format')} /></span>
-          <span role="columnheader" className="gc-cf-manager-range"><CfLabel label={T('appliesTo', 'Applies to')} /></span>
-          <span role="columnheader" className="gc-cf-manager-stop"><CfLabel label={T('stopIfTrue', 'Stop If True')} /></span>
-        </div>
-        <div className="gc-cf-manager-body">
-          {shown.map((item, index) => (
-            <div key={index} role="row" aria-selected={index === selected} tabIndex={0}
-              className={`gc-cf-manager-row${index === selected ? ' selected' : ''}`}
-              onClick={() => update('selected', index)}>
-              <span role="cell" className="gc-cf-manager-desc">{item.description}</span>
-              <span role="cell" className="gc-cf-manager-format">
-                {item.style
-                  ? <span className="gc-cell-states-swatch gc-cf-format-swatch" style={cellStateSwatchCss(item.style)}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
-                  : null}
-              </span>
-              <span role="cell" className="gc-cf-manager-range">{item.appliesTo}</span>
-              <span role="cell" className="gc-cf-manager-stop">
-                <span role="checkbox" aria-label={T('stopIfTrue2', 'stop if true')} aria-checked={item.stopIfTrue}
-                  className={`gc-cf-stop-box${item.stopIfTrue ? ' checked' : ''}`}
-                  onClick={(event) => { event.stopPropagation(); designer.toggleConditionalRuleStop(item.index, !item.stopIfTrue); }} />
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <CfManagerTable rows={shown} selected={selected} onSelect={(index) => update('selected', index)}
+        onToggle={(row) => designer.toggleConditionalRuleStop(row.index, !row.stopIfTrue)} />
     </div>
   );
-}
+};

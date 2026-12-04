@@ -224,3 +224,191 @@
   `option`, `dependentsLevel` e `formatLevel`; i due gruppi subordinati
   conservano disponibilità e valori. Nessuna migrazione di API, template
   o comandi.
+
+- **Changed (STD-04):** Select Data Source e Hidden and Empty Cell
+  Settings usano Input, Button, Radio, Checkbox e Listy Ant Design
+  al posto dei controlli nativi stilizzati e delle liste custom.
+  Restano gli stessi riferimenti di cella, azioni sulle serie,
+  selezione e ordine, categorie in sola lettura, binding `blanks`,
+  `naAsBlank` e `hidden` e apertura delle finestre secondarie.
+  Nessuna migrazione di API, template o comandi.
+
+- **Changed (STD-04):** Barcode, Move Chart, Insert Slicer, Hyperlink
+  e Page Setup usano Input, Button, Radio, Checkbox e Listy Ant Design
+  nei campi, nelle azioni e nelle liste al posto dei controlli HTML/custom.
+  Prima: spinner e picker stilizzati nel Designer; dopo: campi Ant Design
+  con azioni Increase/Decrease, testo Auto, picker di range nominati e
+  layout a flusso. Binding, stringhe Barcode, opzioni di stampa, nomi dei
+  template e azioni sul workbook invariati. Nessuna migrazione dell'API.
+  Le combo residue sono completate nella voce successiva.
+
+- **Changed (STD-04):** le combo di Barcode, Move Chart e Page Setup
+  sono ora composte da controlli Ant Design (Dropdown, Button e Listy),
+  invece del dropdown custom. Il modello di tastiera resta invariato:
+  frecce, Home/End, selezione esplicita con Enter/Space, Tab ed Escape senza
+  conferma. Le opzioni, i binding (`barcodeType`, parametri Barcode,
+  `sheetName`, `draft.paperName`, `draft.header`/`draft.footer`), i template
+  e le API restano invariati; nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** i dialoghi Spread Settings e Sheet Settings
+  usano Input, Checkbox, Radio, Button, Dropdown, Listy e Table Ant Design.
+  Prima: editor e liste HTML/custom; dopo: controlli tematizzabili, combo con
+  conferma esplicita, palette dei colori del workbook con azioni No Color e
+  More Colors, liste e pattern con selezione accessibile. Restano i nomi dei
+  template, le opzioni, i tipi dei valori, il draft e l'applicazione tramite OK.
+  Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Sort, Remove Duplicates, Text to Columns, Subtotal e
+  Validation Highlight usano Button, Input, Checkbox, Radio, DialogCombo,
+  Table e Modal Ant Design. Prima: controlli custom e campi HTML, liste
+  e finestre secondarie con stile proprietario; dopo: controlli tematizzabili,
+  tabella editabile dei livelli e popup con ruoli e nomi accessibili.
+  Restano gli stessi template, le opzioni, i binding (`levels`, `checked`,
+  `delimiters`, `formats`, `destination`, `fn`, `highlightImage`), le
+  anteprime canvas, la conferma esplicita e l'applicazione dei comandi al workbook.
+  Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** New Formatting Rule, Conditional Formatting Rules
+  Manager e i dialoghi Quick Rules usano DialogCombo, Input, Button,
+  Checkbox, Listy, Table e ColorPicker Ant Design. Prima: liste/custom
+  combo, picker nativi e toolbar con stile proprietario; dopo: controlli
+  tematizzabili e selezione accessibile, con commit esplicito delle combo.
+  Template, nomi, binding (tipo e valori della regola, preset, colori,
+  indice e priorità, Stop If True), callback e comandi workbook restano
+  invariati. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Manage/Create Cell States, Change/Insert Chart Type
+  (Custom Combination) e gli editor Built-in File Icons e Sheet Tab Styles
+  usano Table, Input, Button, Checkbox, DialogCombo e Listy Ant Design.
+  Prima: tabelle e controlli HTML/custom con stile proprietario; dopo:
+  tabelle tematizzabili, campi e azioni accessibili per nome, lista categorie
+  Change Chart Type con selezione da tastiera. Restano i template, le mappe
+  `icons`/`styles`, gli indici `selected`, `seriesType.<index>` e
+  `seriesAxis.<index>`, i valori di `state` e `range`, i callback e le
+  anteprime grafiche; nessun cambio del codice consumer.
+
+- **Changed (STD-04):** Format Cells adotta Input/TextArea, Button,
+  Checkbox, radio, combo, liste, Table e Modal Ant Design. Prima: editor,
+  spinner, tab e popup custom o HTML nativi; dopo: controlli tematizzabili,
+  con gli stessi nomi accessibili, regole di navigazione e conferma esplicita.
+  Restano l'API e il template `formatDialogTemplate`, i binding delle dieci
+  schede (inclusi `category`, `font`, `border`, `fill`, `cellButtons`,
+  `decoration` e `maskPattern`), i token colore del workbook, le anteprime
+  e la semantica dei formati Excel. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** le combo dei template `ComboBox` e `LineStylePicker`,
+  di Find/Replace, Data Validation, Sparkline, Cell Type e Stripe Size
+  (stili Table/Pivot) adottano DialogCombo basato su Ant Design; i radio Zoom,
+  il campo Custom, gli editor NumberOptions e le checkbox Cell Type adottano
+  Radio/Input/Checkbox Ant Design. Prima: controlli HTML e widget con skin
+  proprietaria; dopo: controlli Ant Design con apertura da tastiera,
+  selezione esplicita, Tab/Escape senza commit e i valori originali.
+  Il contratto di template, comandi e binding rimane invariato, incluse le
+  opzioni numeriche, i token formula e la percentuale Zoom. Nessuna modifica
+  necessaria al codice consumer.
+
+- **Changed (STD-04):** Insert Function e Function Arguments adottano Input,
+  Button, Listy e Typography Ant Design. Prima: ricerca, liste e picker
+  intervallo con markup e stili custom; dopo: controlli tematizzabili dalle
+  preferenze del consumer e lista funzioni virtualizzata. Restano i template
+  `insertFunctionDialogTemplate` / `moreFunctionDialogTemplate`, i binding
+  `search`, `category`, `function`, `args`, la ricerca localizzata,
+  la selezione da tastiera e il picker di intervalli con anteprima formula.
+  Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** Le liste dei template, Move or Copy, Unhide e Go To
+  usano Listy Ant Design; le tab generiche condividono i pulsanti Ant Design
+  dei dialoghi Format. Prima: righe e tab con markup e stili custom; dopo:
+  colori, controlli e dimensioni di lista governati dal tema del consumer.
+  Restano `List` / `TabControl`, gli stessi item e binding, selezione multipla
+  con modificatori, navigazione da tastiera e tab senza Tab stop; nessuna
+  migrazione del codice consumer.
+
+- **Changed (STD-04):** Name Manager adotta Button, DialogCombo e Table
+  Ant Design. Prima: toolbar, filtro e tabella con markup e skin custom;
+  dopo: controlli tematizzabili, filtro con sette scelte, intestazioni
+  ordinabili e selezione delle righe. Restano il template
+  `nameManagerDialogTemplate`, i binding `filter`, `sort`, `selected`,
+  i valori live del workbook, la tastiera e il ritorno al medesimo dialogo
+  dopo New/Edit/Delete. Nessuna migrazione del codice consumer.
+
+- **Changed (STD-04):** More Colors usa Input, Slider, Flex e Typography
+  Ant Design per i tre editor RGB, il lightness e le relative anteprime.
+  Prima: campi HTML e slider disegnato; dopo: componenti tematizzabili dal
+  consumer, spettro H/S indipendente e aggiornamento live al click/drag.
+  Restano il template `tabColorDialog`, i binding `red`, `green`, `blue`
+  (stringhe per edit manuale, numeri per il picker), `pickerSelected`,
+  i valori vuoti e i nomi accessibili. Nessuna migrazione consumer.
+
+- **Changed (STD-05, tranche 1):** le shell dei dialoghi standard, modeless e sheet
+  usano i token Ant Design effettivamente presenti nel proprio albero (anche per
+  le variabili CSS del contenuto legacy); i titoli lunghi sono troncabili, le azioni
+  e le schede possono andare a capo, i contenitori non eccedono la viewport.
+  Prima: colori del body determinati da `Designer.setTheme(...)` e dal foglio CSS
+  storico. Dopo: nelle shell React sotto un `ConfigProvider theme={{ token: {
+  colorPrimary: '#2457ab', fontSize: 17 } }}` il body segue il provider, senza
+  riscrivere i token del workbook/host. Firme API e modello tastiera invariati;
+  `setTheme/getTheme` restano per le parti legacy. La propagazione del provider
+  dal consumer al Designer costruito in una root React separata è un intervento
+  di integrazione ancora da completare con la traccia wrappers.
+
+- **Changed (STD-05, tranche 2):** i template dei dialoghi generici usano la
+  tipografia, le spaziature, i bordi dei gruppi e i separatori del ConfigProvider.
+  Zoom, Insert/Delete Cells e Create Sparklines adottano un body a dimensione
+  dipendente dal contenuto, non una geometria fissa. Prima: ad esempio un
+  `{ type: 'GroupBox', text: 'Options', children: [...] }` era impaginato con
+  colori e misure legacy; dopo: la stessa dichiarazione segue
+  `<ConfigProvider theme={{ token: { borderRadius: 11, paddingSM: 19, fontSize: 20 } }}>`
+  nell'albero React che ospita il dialogo. Nessun cambio a firme, binding,
+  className dichiarative dei template, nomi accessibili o modello tastiera.
+  Le misure specifiche dei dialoghi specializzati restano da migrare.
+
+- **Changed (STD-05, tranche 3):** Find/Replace e Insert Hyperlink non
+  impongono più dimensioni fisse ai campi e ai contenitori: le righe vanno
+  a capo, l'altezza segue il contenuto e i risultati della ricerca scorrono.
+  Prima: dimensioni e distanze fissate dalla skin storica; dopo: lo stesso
+  template (`findDialogTemplate` o `hyperlinkDialogTemplate`) usa i token,
+  ad esempio `<ConfigProvider theme={{ token: { controlHeight: 40 } }}>`
+  nell'albero React che ospita il dialogo. API, template, opzioni, risultati,
+  binding, navigazione e azioni rimangono invariati.
+
+- **Changed (STD-05, tranche 4):** le schede Number, Alignment, Font e
+  Protection di Format Cells non dipendono più da rettangoli assoluti:
+  colonne e gruppi vanno a capo, liste e spinner seguono la dimensione dei
+  controlli, bordi, testo e spaziature seguono il tema consumer.
+  Prima: `designer.showDialog('formatDialogTemplate', data, callback)`
+  con un corpo di geometria fissa; dopo: la stessa chiamata, con i token
+  del `<ConfigProvider theme={{ token: { controlHeight: 40, paddingSM: 19 } }}>`
+  effettivamente presente nell'albero del dialogo. Firme, categorie,
+  anteprime del formato, valori, callback e modello tastiera invariati.
+  Le altre schede e i popup condivisi restano nella prossima tranche.
+
+- **Changed (STD-05, tranche 5):** Border e Fill di Format Cells, il menu
+  colore condiviso e i popup More Colors/Fill Effect seguono i token del
+  ConfigProvider effettivo; gruppi, campi e anteprime si adattano al contenuto
+  e alla larghezza disponibile. Prima:
+  `designer.showDialog('formatDialogTemplate', data, callback)` con
+  posizionamenti e skin fissi; dopo: stessa chiamata sotto
+  `<ConfigProvider theme={{ token: { controlHeight: 48, colorPrimary: '#176a42' } }}>`
+  nell'albero React del dialogo. La selezione di bordi, colori (compresi i nomi
+  tema del workbook), pattern e gradienti, i callback e le firme non cambiano.
+
+- **Changed (STD-05, tranche 6):** Cell Button, Padding, Decoration e Mask
+  completano il layout a flusso di Format Cells. Prima:
+  `designer.showDialog('formatDialogTemplate', data, callback)` con
+  geometria e colori UI fissi; dopo: la stessa chiamata, con
+  `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
+  effettivamente presente nell'albero React del dialogo. Liste, gruppi,
+  campi, glifi e palette seguono il tema; le anteprime dei dati, le firme,
+  i binding, gli id, la selezione e le callback restano invariati.
+
+- **Changed (STD-05, tranche 7):** Spread Settings, Sheet Settings,
+  Custom Lists, Named Patterns e gli editor Manage Icons/Manage Style
+  seguono il tema consumer; gruppi, colonne, campi e tabelle si adattano
+  al contenuto con wrap e scroll. Prima:
+  `designer.showDialog('spreadSettingDialogTemplate', data, callback)`
+  (analogamente `sheetSettingDialogTemplate`), con metriche fisse del
+  modello; dopo: la stessa chiamata, con un
+  `<ConfigProvider theme={{ token: { controlHeight: 48, paddingSM: 19 } }}>`
+  nell'albero React effettivo. Firme, template, dati e binding delle opzioni,
+  selezioni, callback e tastiera non cambiano.

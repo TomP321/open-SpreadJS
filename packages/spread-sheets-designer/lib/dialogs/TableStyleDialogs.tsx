@@ -14,7 +14,7 @@
 import React, { useEffect, useRef, type FC } from 'react';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { recordView } from '../core-internals.ts';
-import { CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 import { T } from './t.ts';
 import { StyleNameField } from './StyleNameField.tsx';
 import { StyleElementActions } from './StyleElementActions.tsx';
@@ -301,7 +301,7 @@ export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
         {element.stripe && (
           <fieldset className="gc-table-style-stripe">
             <legend>{T('stripeSize', 'Stripe Size')}</legend>
-            <CustomSelect className="gc-dialog-select gc-table-style-stripe-size" ariaLabel="Stripe Size"
+            <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
               value={String(sizes[element.stripe] ?? 1)}
               options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
           </fieldset>
@@ -450,7 +450,7 @@ export const NewPivotStyleBody: FC<PivotProps> = ({ designer, data, update }) =>
         {element.stripe && (
           <fieldset className="gc-table-style-stripe">
             <legend>{T('stripeSize', 'Stripe Size')}</legend>
-            <CustomSelect className="gc-dialog-select gc-table-style-stripe-size" ariaLabel="Stripe Size"
+            <DialogCombo className="gc-table-style-stripe-size" ariaLabel="Stripe Size"
               value={String(sizes[element.stripe] ?? 1)}
               options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ text: String(value), value }))} onChange={(next) => update(`sizes.${element.stripe}`, Number(next))} />
           </fieldset>

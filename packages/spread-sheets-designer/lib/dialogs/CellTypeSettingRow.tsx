@@ -1,6 +1,6 @@
-import { Input } from 'antd';
+import { Checkbox, Input } from 'antd';
 import type { FC, ReactNode } from 'react';
-import { CustomCheckbox, CustomSelect } from './custom-widgets.tsx';
+import { DialogCombo } from './DialogCombo.tsx';
 
 const LABELS: Record<string, string> = {
   caption: 'Caption:', text: 'Text:', sourceList: 'Source List:', items: 'Items:',
@@ -33,9 +33,11 @@ export const CellTypeSettingRow: FC<CellTypeSettingRowProps> = ({ fieldKey, valu
   const options = fieldKey === 'direction' ? DIRECTION_OPTIONS : CHECKBOX_TYPE_OPTIONS;
   let editor: ReactNode;
   if (typeof value === 'boolean') {
-    editor = <CustomCheckbox checked={value} label="" onChange={(next) => update(fieldKey, next)} />;
+    editor = <Checkbox id={inputId} checked={value} aria-label={label} tabIndex={-1}
+      onChange={(event) => update(fieldKey, event.target.checked)}
+      onKeyDown={(event) => { if (event.key === ' ') { event.preventDefault(); event.stopPropagation(); update(fieldKey, !value); } }} />;
   } else if (fieldKey === 'direction' || fieldKey === 'checkBoxType') {
-    editor = <CustomSelect className="gc-dialog-select" ariaLabel={label}
+    editor = <DialogCombo ariaLabel={label}
       value={String(value ?? options[0].value)} options={options}
       onChange={(next) => update(fieldKey, String(next))} />;
   } else {

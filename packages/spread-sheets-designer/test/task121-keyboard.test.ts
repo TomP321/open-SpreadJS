@@ -170,16 +170,18 @@ describe('CustomSelect keyboard model', () => {
     act(() => root.render(React.createElement(Pick)));
     const field = host.querySelector<HTMLElement>('[role=combobox]')!;
     key(field, 'ArrowDown');
-    expect(host.querySelector('[role=listbox]')).not.toBeNull();
+    expect(document.getElementById(field.getAttribute('aria-controls') ?? '')).not.toBeNull();
     // the highlighted option starts at the selected one (B)
-    expect(host.querySelectorAll('.gc-custom-select-list .active')).toHaveLength(1);
-    expect(host.querySelectorAll('.gc-dialog-list-item')[1]!.classList.contains('active')).toBe(true);
+    const active = () => document.getElementById(field.getAttribute('aria-activedescendant') ?? '');
+    expect(active()?.getAttribute('role')).toBe('option');
+    expect(active()?.textContent).toBe('B');
     key(field, 'ArrowDown');
-    expect(host.querySelectorAll('.gc-dialog-list-item')[2]!.classList.contains('active')).toBe(true);
+    expect(active()?.textContent).toBe('C');
     key(field, 'ArrowUp');
     key(field, 'Enter');
     expect(value).toBe('b');
-    expect(host.querySelector('[role=listbox]')).toBeNull();
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    expect(field.hasAttribute('aria-controls')).toBe(false);
     act(() => root.unmount());
   });
 
@@ -191,13 +193,14 @@ describe('CustomSelect keyboard model', () => {
     act(() => root.render(React.createElement(CustomSelect, { value: 'a', options, ariaLabel: 'x', onChange: () => undefined })));
     const field = host.querySelector<HTMLElement>('[role=combobox]')!;
     key(field, 'ArrowDown');
-    expect(host.querySelector('[role=listbox]')).not.toBeNull();
+    expect(document.getElementById(field.getAttribute('aria-controls') ?? '')).not.toBeNull();
     act(() => {
       // React's synthetic `stopPropagation` in the widget's handler must keep the native
       // event from reaching document-level dialog handlers (the real-world wiring).
       field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     });
-    expect(host.querySelector('[role=listbox]')).toBeNull();
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    expect(field.hasAttribute('aria-controls')).toBe(false);
     expect(seen).toEqual([]);
     document.removeEventListener('keydown', onDocumentKey);
     act(() => root.unmount());
@@ -216,9 +219,8 @@ describe('CustomRadio group keyboard model', () => {
       })));
     }
     act(() => root.render(React.createElement(Zoom)));
-    // TASK 148 (real-event DOM probe on the trial): the radios are native inputs (no role attr),
-    // every one a Tab stop, class `gc-radio-button` like the trial.
-    const radios = () => [...host.querySelectorAll<HTMLInputElement>('input.gc-radio-button')];
+    // The Ant Design radios retain native controls and the existing Tab stops.
+    const radios = () => [...host.querySelectorAll<HTMLInputElement>('input[type=radio]')];
     expect(radios().map((r) => r.tabIndex)).toEqual([0, 0, 0]);
     expect(radios()[1]!.checked).toBe(true);
     act(() => radios()[1]!.focus());
@@ -242,13 +244,13 @@ describe('CustomCheckbox keyboard model', () => {
       return React.createElement(CustomCheckbox, { checked, label: 'Wrap', onChange: (next) => { checked = next; force((n) => n + 1); } });
     }
     act(() => root.render(React.createElement(Box)));
-    const box = host.querySelector<HTMLElement>('[role=checkbox]')!;
+    const box = host.querySelector<HTMLInputElement>('input[type=checkbox][aria-label=Wrap]')!;
     // TASK 148 (real-event DOM probe on the trial): the role=checkbox box is tabIndex=-1 (the
     // trial's `.check-box-container` is not a Tab stop); Space still works when it has focus.
     expect(box.tabIndex).toBe(-1);
     key(box, ' ');
     expect(checked).toBe(true);
-    expect(box.getAttribute('aria-checked')).toBe('true');
+    expect(box.checked).toBe(true);
     act(() => root.unmount());
   });
 });
