@@ -181,9 +181,25 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 10, dopo dalle suite finali; nessun retry delle suite necessario, nessun server avviato.
   - Prossima sessione: proseguire STD-07 nel perimetro aggiornato (ad esempio moduli dei commenti, collaborazione ed eventi, o resto del pivot). Restano 18 file da fare; non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 12 – commenti e overlay DOM, collaborazione, comandi ed eventi (`comments.ts`, `comment-ui.ts`, `collaboration.ts`, `commands.ts`, `events.ts`; 1.900 righe iniziali). Suddividere modelli, serializzazione, azioni, overlay per note/thread, gestione batch, undo/redo e dispatch eventi; isolare il catalogo statico dei nomi evento (eccezione B7). Conservare punti di ingresso, firme, stato, ordine e descrittori dei membri; niente modifiche a test, configurazioni, barrel pubblico o perimetri core2/core3. Baseline tranche 11: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+
+  - Esito: 5 moduli originali mantenuti come punti di ingresso e 43 moduli interni estratti (48 file sorgente, 2.326 righe finali; massimo 88 righe di codice). Separati modello, proprietà, serializzazione e azioni undo dei commenti, overlay (layer, puntatore, connettori, box classico, titoli, reply, menu e editor dei thread), collaborazione (tipi, modello, batch/snapshot), tipi comandi, undo manager e dispatch, catalogo eventi e hub. Il catalogo statico `event-names.ts` (173 righe) è l'unica nuova eccezione B7. I metodi estratti sono installati una tantum sui prototipi con ordine e descrittori originali, senza nuove allocazioni per istanza. Stato, firme e nomi di export originali conservati; barrel pubblico, test, soglie, configurazioni e file core2/core3 invariati. Nessuna voce changelog (nessun effetto visibile al consumer).
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche, 149 corpi dei metodi e 224 dichiarazioni/inizializzazioni identici. Confronto esbuild in memoria con HEAD: stessi export runtime, nomi, arità, ordine e descrittori dei prototipi, valori e ordine delle costanti evento, chiavi delle istanze; coincidenti gli scenari di serializzazione/clone commenti, range e record sheet, formattazione e padding, undo/redo, binding/dispatch eventi, batch/snapshot e parsing menzioni. Verifica preliminare typecheck: corretti tre auto-import generati dalla prima estrazione e i tipi dei default numerici di `commit`; nessun intervento sui consumer.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 11, dopo dalle suite finali. Nessun retry di test necessario; nessun server avviato.
+  - Prossima sessione: continuare STD-07 (ad esempio `command-constants.ts` o il gruppo pivot residuo). Restano 13 file da fare nel perimetro core, esclusi i file assegnati a core2/core3. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 48 divisi, 18 sopra 100 righe da fare (inclusi possibili file dati da classificare), 5 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 53 divisi, 13 sopra 100 righe da fare (inclusi possibili file dati da classificare), 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -225,11 +241,11 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `calc/parser.ts` | 42 | diviso |
 | `calc/sheet-name.ts` | 58 | diviso |
 | `calc/values.ts` | 23 | diviso |
-| `collaboration.ts` | 167 | da fare |
+| `collaboration.ts` | 20 | diviso |
 | `command-constants.ts` | 2062 | da fare |
-| `commands.ts` | 163 | da fare |
-| `comment-ui.ts` | 869 | da fare |
-| `comments.ts` | 448 | da fare |
+| `commands.ts` | 4 | diviso |
+| `comment-ui.ts` | 54 | diviso |
+| `comments.ts` | 9 | diviso |
 | `csv.ts` | 284 | da fare |
 | `culture.ts` | 4 | diviso |
 | `data/index.ts` | 1221 | assegnato a core3 |
@@ -240,7 +256,8 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `datacharts/paint-extra.ts` | 471 | assegnato a core2 |
 | `datacharts/paint.ts` | 1128 | assegnato a core2 |
 | `datacharts/types.ts` | 465 | assegnato a core2 |
-| `events.ts` | 253 | da fare |
+| `event-names.ts` | 173 | eccezione motivata |
+| `events.ts` | 4 | diviso |
 | `external-refs.ts` | 100 | diviso |
 | `features/barcode-args.ts` | 324 | assegnato a core2 |
 | `features/barcode-datamatrix.ts` | 400 | assegnato a core2 |
