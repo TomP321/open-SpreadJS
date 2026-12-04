@@ -67,6 +67,7 @@ export class Chart extends FloatingObject {
       dataRange: String(dataRange ?? ''),
       canPrint: true, alt: '',
     });
+    // The public input accepts a raw color scheme tuple without runtime validation.
     this._rebuildSpace(colorScheme as [number, string[]] | undefined);
     // The trial runs a deferred initial layout pass a moment after creation;
     // that pass stamps plotArea.spPr.ln (visible from the next snapshot on).
@@ -78,7 +79,7 @@ export class Chart extends FloatingObject {
     if (typeof document !== 'undefined') {
       this._canvas = document.createElement('canvas');
       this._canvas.style.cssText = 'width:100%;height:100%;display:block';
-      this.content(this._canvas as unknown as HTMLElement);
+      this.content(this._canvas);
     }
   }
 
@@ -149,11 +150,11 @@ export class Chart extends FloatingObject {
   }
 
   private _lnReady = false;
-  private _lnTimer?: unknown;
+  private _lnTimer?: ReturnType<typeof setTimeout>;
 
   /** @internal Cancels the deferred layout stamp when the chart is removed. */
   override _dispose(): void {
-    if (this._lnTimer !== undefined && typeof clearTimeout === 'function') clearTimeout(this._lnTimer as ReturnType<typeof setTimeout>);
+    if (this._lnTimer !== undefined && typeof clearTimeout === 'function') clearTimeout(this._lnTimer);
     this._lnTimer = undefined;
     super._dispose();
   }
@@ -169,6 +170,7 @@ export class Chart extends FloatingObject {
 
   colorScheme(value?: unknown): unknown {
     if (value === undefined) return this._space.colorScheme;
+    // The public setter accepts the raw tuple; keep its existing indexing and fallback semantics.
     const scheme = value as [number, string[]];
     this._space.colorScheme = [Number(scheme?.[0]) || 0, [...(scheme?.[1] ?? [])]];
     this._changed();
@@ -199,7 +201,7 @@ export class Chart extends FloatingObject {
 
   axes(value?: JsonRecord): JsonRecord | this {
     if (value === undefined) {
-      const out = getAxes(this._space, this._loaded) as JsonRecord;
+      const out = getAxes(this._space, this._loaded);
       // The trial's getter reports the value axis of every 100%-stacked chart
       // with the `0%` number format even though the JSON keeps `General`.
       if ([14, 20, 25, 28, 38].includes(Number(this.props.chartType)) && out?.primaryValue) out.primaryValue.format = '0%';
@@ -303,7 +305,10 @@ export class Chart extends FloatingObject {
 
   toImageSrcAsync(): Promise<string> { return Promise.resolve(this.toImageSrc()); }
 
-  override cloneContent(): HTMLElement { return (this.content() as HTMLElement ?? document.createElement('div')).cloneNode(true) as HTMLElement; }
+  override cloneContent(): HTMLElement {
+    // The inherited fluent content getter also types the setter receiver; cloning the element preserves the runtime host.
+    return (this.content() as HTMLElement ?? document.createElement('div')).cloneNode(true) as HTMLElement;
+  }
   override refreshContent(): void { this._changed(); }
 
   // -------------------------------------------------------------- serialisation

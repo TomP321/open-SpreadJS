@@ -44,7 +44,7 @@ export class ChartCollection {
     if (index < 0) return;
     // Trial (TASK 54 `remove` probe): removing a chart runs a layout pass that stamps the
     // detached chart's `plotArea.spPr.ln = { noFill: true }`.
-    if (this.items[index]) refreshPlotAreaSpPr((this.items[index] as unknown as { _space: JsonRecord })._space);
+    if (this.items[index]) refreshPlotAreaSpPr(this.items[index]._space);
     this.items[index]._dispose();
     this.items.splice(index, 1);
     this.sheet?._view()?.schedule();
@@ -84,6 +84,7 @@ export class ChartCollection {
     this.clear();
     for (const json of list) {
       if (Number(json.shapeType) !== CT_SHAPE_TYPE) continue;
+      // The restore contract assumes a worksheet; passing the stored receiver preserves the existing dispatch.
       const chart = Chart.fromShape(this.sheet as Worksheet, json);
       this.items.push(chart);
     }

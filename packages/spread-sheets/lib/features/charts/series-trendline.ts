@@ -14,7 +14,7 @@ export function chartSeriesName(chart: ChartLike, ser: JsonRecord): string {
 /** chartSpace `c:trendline` entry -> public TrendlineItem (idempotent). */
 export function trendlineToPublic(tl: JsonRecord, seriesName = ''): JsonRecord {
   if (tl.trendlineType === undefined && tl.type !== undefined) return { ...tl };
-  const ln = (tl.spPr?.ln ?? {}) as JsonRecord;
+  const ln: JsonRecord = tl.spPr?.ln ?? {};
   const out: JsonRecord = {
     type: Number(tl.trendlineType ?? 1),
     order: Number(tl.order ?? 2),
@@ -50,7 +50,7 @@ export function trendlineToOoxml(tl: JsonRecord): JsonRecord {
   o.dispEq = tl.displayEquation === true;
   o.dispRSqr = tl.displayRSquared === true;
   if (tl.name !== undefined) o.name = String(tl.name);
-  const style = (tl.style ?? {}) as JsonRecord;
+  const style: JsonRecord = tl.style ?? {};
   const ln: JsonRecord = { w: Number(style.width ?? 2), prstDash: Number(style.dashStyle ?? 8) };
   // TASK 94 bug 2: the trial parses any user colour token the chart API accepts — `style.color: 'red'`
   // serialises as `srgbClr [255,0,0]` and reads back as `rgb(255,0,0)`. Scheme tokens still go through

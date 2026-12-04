@@ -40,9 +40,10 @@ export function buildChartSpace(input: BuildInput, colorScheme?: [number, string
       axes.push(categoryAxis(axIds[0], axIds[1], meta.group === GroupType.bar && meta.barDir === 0 ? 1 : 0), valueAxis(axIds[1], axIds[0]));
     }
   }
-  const refs = rect
-    ? (meta.group === GroupType.bubble ? bubbleRefsFor(rect, input.sheetName, input.orientation) : refsFor(rect, input.sheetName, input.orientation, sheet, input.explicitOrientation))
-    : [];
+  let refs: JsonRecord[] = [];
+  if (rect) {
+    refs = meta.group === GroupType.bubble ? bubbleRefsFor(rect, input.sheetName, input.orientation) : refsFor(rect, input.sheetName, input.orientation, sheet, input.explicitOrientation);
+  }
   // Stock families (trial-measured): validation + VHLC/VOHLC split into a
   // volume BAR group (primary axis) + a stock group on a secondary pair.
   if (meta.group === GroupType.stock && rect) {

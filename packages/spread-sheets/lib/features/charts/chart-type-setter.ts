@@ -8,7 +8,7 @@ export function chartTypeValue<T extends Chart>(receiver: T, value?: number): nu
   if (Number(value) === 0) throw new Error('Can not set combo chart type!');
   state.props.chartType = Number(value);
   state._typeBroken = false;
-  const scheme = state._space.colorScheme as [number, string[]] | undefined;
+  const scheme: [number, string[]] | undefined = state._space.colorScheme;
   state._rebuildSpace(scheme);
   state._changed();
   return receiver;

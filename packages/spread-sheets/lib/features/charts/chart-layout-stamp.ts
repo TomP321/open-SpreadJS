@@ -17,5 +17,6 @@ export function armChartLayoutStamp(receiver: Chart): void {
     refreshPlotAreaSpPr(state._space);
     state._sheet?._view()?.schedule();
   }, 2000);
+  // Node timers support unref; browser timers are numbers with no such method.
   (state._lnTimer as { unref?: () => void }).unref?.();
 }

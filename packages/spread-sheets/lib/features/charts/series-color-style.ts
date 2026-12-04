@@ -8,7 +8,7 @@ export function seriesColor(chart: ChartLike, ser: JsonRecord, group?: JsonRecor
   if (ser.spPr?.solidFill) return colorObjectToGetter(ser.spPr.solidFill);
   // A line series without an explicit fill paints black (trial behaviour).
   if (group && group.chartType === GroupType.line) return 'rgb(0,0,0)';
-  const list = (chart._space.colorScheme?.[1] as string[] | undefined)?.length ? (chart._space.colorScheme[1] as string[]) : DEFAULT_COLOR_LIST;
+  const list: string[] = chart._space.colorScheme?.[1]?.length ? chart._space.colorScheme[1] : DEFAULT_COLOR_LIST;
   return list[Number(ser.idx ?? 0) % list.length] ?? list[0];
 }
 
@@ -24,12 +24,18 @@ export function borderFor(chart: ChartLike, group: JsonRecord, ser: JsonRecord):
   // Radar lines do the same, but only while the line is visible (trial:
   // radarFilled with `ln {w:0}` still reports the plain black default).
   // Stock series report the line-style default `{color:'',width:2}`.
-  const list = (chart._space.colorScheme?.[1] as string[] | undefined)?.length ? (chart._space.colorScheme[1] as string[]) : DEFAULT_COLOR_LIST;
-  const fallback = stock ? ''
-    : lineFamily || scatter ? (list[Number(ser.idx ?? 0) % list.length] ?? 'accent 1 0')
-    : radar ? (width > 0 ? (list[Number(ser.idx ?? 0) % list.length] ?? 'accent 1 0') : 'rgb(0,0,0)')
-    : pie ? 'rgb(255,255,255)' : 'rgb(0,0,0)';
-  const color = ln?.solidFill ? colorObjectToGetter(ln.solidFill) : ln?.noFill ? '' : fallback;
+  const list: string[] = chart._space.colorScheme?.[1]?.length ? chart._space.colorScheme[1] : DEFAULT_COLOR_LIST;
+  let fallback = 'rgb(0,0,0)';
+  switch (true) {
+    case stock: fallback = ''; break;
+    case lineFamily || scatter || (radar && width > 0):
+      fallback = list[Number(ser.idx ?? 0) % list.length] ?? 'accent 1 0'; break;
+    case radar: break;
+    case pie: fallback = 'rgb(255,255,255)'; break;
+  }
+  let color: string;
+  if (ln?.solidFill) color = colorObjectToGetter(ln.solidFill);
+  else color = ln?.noFill ? '' : fallback;
   return { color, transparency: 0, lineType: Number(ln?.prstDash ?? 0), width };
 }
 

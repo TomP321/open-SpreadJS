@@ -24,6 +24,11 @@ export interface DataLabelWrite {
 }
 
 /** Builds the new `ser.dLbls` node for one series. */
+function labelFontSize(value: JsonRecord, oldRPr: JsonRecord): JsonRecord {
+  if (value.fontSize !== undefined) return { sz: Number(value.fontSize) };
+  return oldRPr.sz !== undefined ? { sz: oldRPr.sz } : {};
+}
+
 export function buildDataLabelEntry(w: DataLabelWrite): JsonRecord {
   const pie = w.chartType === 10 || w.chartType === 3;
   const existing = w.existing ?? null;
@@ -37,26 +42,28 @@ export function buildDataLabelEntry(w: DataLabelWrite): JsonRecord {
   // numFmt / txPr expansion on re-write happens for pie-family only, and only
   // when the options object carries a `format` (the trial's getter proxy does).
   const expand = !create && pie && w.value.format !== undefined;
-  const numFmt = existing?.numFmt ? { ...(existing.numFmt as JsonRecord) } : null;
+  const numFmt = existing?.numFmt ? { ...existing.numFmt } : null;
   if (w.value.format && w.value.format !== 'General') entry.numFmt = { formatCode: String(w.value.format), sourceLinked: false };
   else if (numFmt) entry.numFmt = numFmt;
   else if (expand) entry.numFmt = { formatCode: 'General' };
   if (entry.numFmt && w.value.numberFormatLinked === false) entry.numFmt.sourceLinked = false;
-  if (!create || (!pie || w.idx === 0)) entry.spPr = existing?.spPr ? { ...(existing.spPr as JsonRecord) } : { ...SP_PR };
+  if (!create || (!pie || w.idx === 0)) entry.spPr = existing?.spPr ? { ...existing.spPr } : { ...SP_PR };
   // Font/colour options write a `txPr` run-properties template (trial: the
   // latin typeface stays `+mn-lt`, the colour becomes srgbClr); a plain
   // rewrite preserves the existing template.
   const styled = w.value.fontSize !== undefined || w.value.fontBold !== undefined || w.value.color !== undefined || w.value.fontFamily !== undefined;
   if (styled) {
-    const old = existing?.txPr as JsonRecord | undefined;
-    const oldRPr = (old?.p?.[0]?.elements?.[0]?.rPr ?? {}) as JsonRecord;
+    const old: JsonRecord | undefined = existing?.txPr;
+    const oldRPr: JsonRecord = old?.p?.[0]?.elements?.[0]?.rPr ?? {};
     const rPr: JsonRecord = {
       latin: { typeface: String(w.value.fontFamily ?? oldRPr.latin?.typeface ?? '+mn-lt') },
-      ...(w.value.fontSize !== undefined ? { sz: Number(w.value.fontSize) } : oldRPr.sz !== undefined ? { sz: oldRPr.sz } : {}),
+      ...labelFontSize(w.value, oldRPr),
       b: w.value.fontBold !== undefined ? !!w.value.fontBold : !!oldRPr.b,
     };
-    const fill = w.value.color !== undefined ? userColorToObject(w.value.color)
-      : oldRPr.solidFill ? oldRPr.solidFill : { schemeClr: { val: 1, lumMod: [65000], lumOff: [35000] } };
+    let fill: unknown;
+    if (w.value.color !== undefined) fill = userColorToObject(w.value.color);
+    else if (oldRPr.solidFill) fill = oldRPr.solidFill;
+    else fill = { schemeClr: { val: 1, lumMod: [65000], lumOff: [35000] } };
     if (fill) rPr.solidFill = fill;
     entry.txPr = { p: [{ elements: [{ elementType: 0, t: '', rPr }], pPr: { defRPr: { ...rPr } }, endParaRPr: {} }] };
   }
@@ -75,8 +82,8 @@ export function buildDataLabelEntry(w: DataLabelWrite): JsonRecord {
   entry.separator = w.value.separator ?? existing?.separator ?? ', ';
   if (pie) {
     entry.extLst = { ext: [{ ...EXT_LST.ext[0] }] };
-    if (w.idx === 0) entry.leaderLines = existing?.leaderLines ? { ...(existing.leaderLines as JsonRecord) } : JSON.parse(JSON.stringify(LEADER_LINES));
+    if (w.idx === 0) entry.leaderLines = existing?.leaderLines ? { ...existing.leaderLines } : JSON.parse(JSON.stringify(LEADER_LINES));
   }
-  if (!pie) delete (entry as Record<string, unknown>).extLst;
+  if (!pie) delete entry.extLst;
   return entry;
 }

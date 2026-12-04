@@ -349,7 +349,7 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 | `features/cf-rule-base.ts` | 126 | eccezione motivata |
 | `features/charts/accessors.ts` | 293 → 9 | diviso |
 | `features/charts/chart-space.ts` | 446 → 17 | diviso |
-| `features/charts/chart.ts` | 685 → 347 | eccezione motivata |
+| `features/charts/chart.ts` | 685 → 352 | eccezione motivata |
 | `features/charts/color-schemes.ts` | 107 → 9 | diviso |
 | `features/charts/data-charts.ts` | 238 → 79 | diviso |
 | `features/charts/defaults.ts` | 122 → 7 | diviso |
@@ -580,6 +580,21 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
     - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-trendlines.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 9 file / 143 test passati.
     - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; nessun nuovo file sopra soglia (massimo della tranche 99). Prossima sessione: modello e serializzazione grafici classici, incluso il tipo condiviso JsonRecord. STD-09 resta in corso.
+
+- [x] Tranche 10 — modello e serializzazione dei grafici classici (moduli `features/charts/*.ts` esclusi paint e trendline, 3.560 righe iniziali): audit tipi, condizionali e naming; preservare il contratto pubblico dei record Chart/SeriesCollection e le forme JSON raw. Baseline tranche 9: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
+
+  - Esito: 71 sorgenti esaminati, 41 modificati, 3.661 righe finali. Tipizzate le proiezioni locali di gruppi, palette, assi, label e serie, i valori cella raw come unknown, i rettangoli parsed e il timer privato; rimossi cast ridondanti, esplicitati i rami di orientamento, mapping stock, gruppi, stili, getter, scale e layout mantenendo ordine dei campi, valori raw e formule. Nessuna allocazione aggiuntiva per cella.
+  - Audit AST sui 71 sorgenti prima/dopo: any espliciti 1 → 1 (solo indice permissivo di JsonRecord nelle firme pubbliche Chart/SeriesCollection, conservato B7; il modello raw condiviso continua a usare lo stesso contratto), asserzioni as 86 → 16, ternari annidati 50 → 0, if/else con >3 rami 3 → 0, alias di oggetti 0 → 0. Confronto sintattico di 256 dichiarazioni/firme/ri-export: 255 identici, unica differenza interna ChartPrivateState._lnTimer (unknown → ReturnType<typeof setTimeout>); firme pubbliche invariate. Eccezioni residue motivate nel sorgente e in core2-exceptions.md. Nessuna modifica ai test, import di test, gate, configurazioni o comportamento consumer; nessuna voce changelog.
+  - Gate sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file / 6.768 test → 256 file / 6.768 test passati, +1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file / 1.106 test → 125 file / 1.106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file / 255 test → 4 file / 255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts test/chart-accessors.test.ts test/chart-space.test.ts test/chart-headless.test.ts test/chart-series.test.ts test/charts-family-data.test.ts test/charts-family-elements.test.ts test/charts-family-scatter.test.ts test/charts-family-stacked.test.ts test/charts-family-stock.test.ts`: exit 0; 12 file / 150 test passati.
+    - `git diff --check`: exit 0. Nessun retry dei test necessario, nessun server avviato.
+  - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; chart.ts 347 → 352, nessun nuovo file sopra soglia (altri file della tranche ≤100). Modello e serializzazione grafici conclusi per STD-09 con l'eccezione dell'indice JSON pubblico documentata; prossima sessione: altro sottogruppo coerente di features (ad esempio floating objects e shapes). STD-09 resta in corso.
 
 ## Richieste al supervisore
 

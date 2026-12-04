@@ -20,8 +20,11 @@ export function groupsOf(chart: ChartLike): JsonRecord[] {
 
 export function flattenSeries(chart: ChartLike): { group: JsonRecord, ser: JsonRecord }[] {
   const out: { group: JsonRecord, ser: JsonRecord }[] = [];
-  const region = chart._space.chart.plotArea.plotAreaRegion as JsonRecord | undefined;
-  if (region?.series) return (region.series as JsonRecord[]).map(ser => ({ group: region, ser }));
+  const region: JsonRecord | undefined = chart._space.chart.plotArea.plotAreaRegion;
+  if (region?.series) {
+    const series: JsonRecord[] = region.series;
+    return series.map(ser => ({ group: region, ser }));
+  }
   for (const group of groupsOf(chart)) for (const ser of group.ser ?? []) out.push({ group, ser });
   return out;
 }

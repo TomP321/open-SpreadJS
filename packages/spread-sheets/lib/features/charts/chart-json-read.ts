@@ -12,7 +12,7 @@ import { ChartType } from './chart-type-enum.ts';
 
 export function restoreChart(receiver: Chart, sheet: Worksheet, json: JsonRecord, frame: JsonRecord): Chart {
   const chart = chartState(receiver);
-  chart._space = (frame.graphic?.graphicData?.chart?.chartSpace ?? chart._space) as JsonRecord;
+  chart._space = frame.graphic?.graphicData?.chart?.chartSpace ?? chart._space;
   // Loading a serialised chart re-lays-it-out in the trial (plotArea `ln`).
   chart._lnReady = true;
   refreshPlotAreaSpPr(chart._space);
@@ -22,7 +22,7 @@ export function restoreChart(receiver: Chart, sheet: Worksheet, json: JsonRecord
   for (const key of ['isLocked', 'canPrint', 'dynamicMove', 'dynamicSize', 'allowResize', 'allowMove'])
     if (json[key] !== undefined) chart.props[key] = !!json[key];
   chart.props.alt = String(json.alt ?? '');
-  const region = (chart._space.chart?.plotArea?.plotAreaRegion ?? undefined) as JsonRecord | undefined;
+  const region: JsonRecord | undefined = chart._space.chart?.plotArea?.plotAreaRegion ?? undefined;
   const primary = (chart._space.chart?.plotArea?.chartGroups ?? [])[0];
   const allGroups: JsonRecord[] = chart._space.chart?.plotArea?.chartGroups ?? [];
   const sers: JsonRecord[] = region
@@ -31,7 +31,7 @@ export function restoreChart(receiver: Chart, sheet: Worksheet, json: JsonRecord
       val: { numRef: { f: ser.formulaObj?.numDim } },
       tx: { strRef: { f: ser.tx?.txData?.f?.formula } },
     }))
-    : allGroups.flatMap(g => (g.ser ?? []) as JsonRecord[]);
+    : allGroups.flatMap((g): JsonRecord[] => g.ser ?? []);
   const rects = sers.flatMap(ser => {
     const cat = (ser.cat?.strRef ?? ser.cat?.numRef ?? ser.xVal?.numRef ?? {}).f;
     const val = (ser.val?.numRef ?? ser.xVal?.numRef ?? ser.yVal?.numRef ?? {}).f;
@@ -51,8 +51,9 @@ export function restoreChart(receiver: Chart, sheet: Worksheet, json: JsonRecord
   } else if (stockGroup) {
     // Trial restores the exact stock ChartType from the group structure:
     // volume bar group present -> VHLC/VOHLC, otherwise HLC/OHLC.
-    const n = (stockGroup.ser ?? []).length;
-    chart.props.chartType = allGroups.length > 1 ? (n >= 4 ? 52 : 51) : (n >= 4 ? 50 : 49);
+    const seriesCount = (stockGroup.ser ?? []).length;
+    if (allGroups.length > 1) chart.props.chartType = seriesCount >= 4 ? 52 : 51;
+    else chart.props.chartType = seriesCount >= 4 ? 50 : 49;
   } else {
     chart.props.chartType = primary ? groupPublicType(primary) : ChartType.columnClustered;
   }

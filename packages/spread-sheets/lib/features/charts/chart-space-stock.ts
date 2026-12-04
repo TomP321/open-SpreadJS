@@ -8,15 +8,17 @@ export function buildStockChartSpace(space: JsonRecord, input: BuildInput, refs:
   /* Trial (TASK 75 r5 probe `.probe/t75r5/p4.json`, all four stock types over 1..5 data
    * columns): the number of SERIES must match the stock family EXACTLY — HLC accepts 3,
    * OHLC and VHLC 4, VOHLC 5; more or fewer columns all throw. */
-  const need = kind === 49 ? 3 : kind === 50 ? 4 : kind === 51 ? 4 : 5;
-  if (refs.length !== need) {
-    const order = kind === 49
-      ? 'high price, low price, closing price'
-      : kind === 50
-        ? 'opening price, high price, low price, closing price'
-        : kind === 51
-          ? 'volume traded, high price, low price, closing price'
-          : 'volume traded, opening price, high price, low price, closing price';
+  let requiredSeries = 5;
+  if (kind === 49) requiredSeries = 3;
+  else if (kind === 50 || kind === 51) requiredSeries = 4;
+  if (refs.length !== requiredSeries) {
+    let order: string;
+    switch (kind) {
+      case 49: order = 'high price, low price, closing price'; break;
+      case 50: order = 'opening price, high price, low price, closing price'; break;
+      case 51: order = 'volume traded, high price, low price, closing price'; break;
+      default: order = 'volume traded, opening price, high price, low price, closing price';
+    }
     throw new Error(`To create this stock chart, arrange the data on your sheet in this order: ${order}. Use dates or stock names as labels.`);
   }
   if (kind === 51 || kind === 52) {

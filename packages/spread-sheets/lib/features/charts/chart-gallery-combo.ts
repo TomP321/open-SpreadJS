@@ -6,11 +6,12 @@ import { chartState } from './chart-state.ts';
 
 export function applyGalleryComboStyle(receiver: Chart): void {
   const state = chartState(receiver);
-  const groups = (state._space.chart?.plotArea?.chartGroups ?? []) as JsonRecord[];
+  const groups: JsonRecord[] = state._space.chart?.plotArea?.chartGroups ?? [];
   for (const group of groups) {
     const kind = Number(group.chartType);
-    for (const ser of (group.ser ?? []) as JsonRecord[]) {
-      const spPr = (ser.spPr = ser.spPr ?? {}) as JsonRecord;
+    const series: JsonRecord[] = group.ser ?? [];
+    for (const ser of series) {
+      const spPr: JsonRecord = ser.spPr = ser.spPr ?? {};
       if (spPr.solidFill === undefined) spPr.solidFill = ACCENT_SOLID(Number(ser.idx ?? 0) + 1);
       if (kind === GroupType.bar) {
         spPr.ln = { solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 };

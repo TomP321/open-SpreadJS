@@ -4,6 +4,17 @@ import { colorObjectToGetter } from './tokens.ts';
 import { DEFAULT_COLOR_LIST } from './color-schemes.ts';
 import type { ChartLike } from './series-model.ts';
 
+function dataSeriesColor(ser: JsonRecord, layoutId: number, list: string[], index: number): string {
+  if (ser.spPr?.solidFill) return colorObjectToGetter(ser.spPr.solidFill);
+  return layoutId === 22 ? 'auto' : list[index % list.length] ?? list[0];
+}
+
+function dataSeriesBorder(layoutId: number, pieLike: boolean): JsonRecord {
+  if (layoutId === 22) return { color: 'auto', transparency: 0, lineType: 0, width: 0 };
+  if (pieLike) return { color: 'rgb(255,255,255)', transparency: 0, lineType: 0, width: 2 };
+  return { color: 'rgb(0,0,0)', transparency: 0, lineType: 0, width: 0 };
+}
+
 /**
  * Series getter for the DataCharts types (53..59, trial-measured): the view
  * carries the `formulaObj` refs, the public type, type-specific extras
@@ -13,23 +24,20 @@ import type { ChartLike } from './series-model.ts';
 export function dataSeriesGetter(chart: ChartLike, region: JsonRecord, ser: JsonRecord, points = 0): JsonRecord {
   const layoutId = Number(ser.layoutId);
   const publicType = LAYOUT_PUBLIC_TYPE[layoutId] ?? 0;
-  const list = (chart._space.colorScheme?.[1] as string[] | undefined)?.length ? (chart._space.colorScheme[1] as string[]) : DEFAULT_COLOR_LIST;
+  const list: string[] = chart._space.colorScheme?.[1]?.length ? chart._space.colorScheme[1] : DEFAULT_COLOR_LIST;
   const idx = Number(ser.dataId?.val ?? 0);
   const pieLike = layoutId === 20 || layoutId === 21;
-  const catAxis = ((chart._space.chart.plotArea.axes ?? []) as JsonRecord[]).find(a => a.catScaling) ?? {};
+  const axes: JsonRecord[] = chart._space.chart.plotArea.axes ?? [];
+  const catAxis = axes.find(a => a.catScaling) ?? {};
   const out: JsonRecord = {
     name: ser.tx?.txData?.f?.formula ?? '',
     xValues: ser.formulaObj?.strDim ?? '',
     yValues: ser.formulaObj?.numDim === undefined ? '' : ser.formulaObj.numDim,
     chartType: publicType,
     axisGroup: 0,
-    backColor: ser.spPr?.solidFill ? colorObjectToGetter(ser.spPr.solidFill) : layoutId === 22 ? 'auto' : list[idx % list.length] ?? list[0],
+    backColor: dataSeriesColor(ser, layoutId, list, idx),
     backColorTransparency: 0,
-    border: layoutId === 22
-      ? { color: 'auto', transparency: 0, lineType: 0, width: 0 }
-      : pieLike
-        ? { color: 'rgb(255,255,255)', transparency: 0, lineType: 0, width: 2 }
-        : { color: 'rgb(0,0,0)', transparency: 0, lineType: 0, width: 0 },
+    border: dataSeriesBorder(layoutId, pieLike),
     errorBars: null,
     trendlines: null,
     dataLabels: pieLike

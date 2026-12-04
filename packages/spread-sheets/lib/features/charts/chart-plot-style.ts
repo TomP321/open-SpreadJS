@@ -19,7 +19,7 @@ export function chartPlotStyle<T extends Chart>(receiver: T, value?: JsonRecord)
     return out;
   }
   if (value.layout) {
-    const l = value.layout as JsonRecord;
+    const l: JsonRecord = value.layout;
     area.layout = { manualLayout: { x: Number(l.x ?? 0), y: Number(l.y ?? 0), w: Number(l.width ?? 0), h: Number(l.height ?? 0), xMode: 0, yMode: 0, layoutTarget: 0 } };
     area.spPr = { noFill: true, ln: { noFill: true } };
   }

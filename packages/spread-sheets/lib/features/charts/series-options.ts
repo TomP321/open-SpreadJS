@@ -45,12 +45,12 @@ export function applySeriesOptions(chart: ChartLike, group: JsonRecord, ser: Jso
   }
   if (options.border !== undefined) {
     ser.spPr = ser.spPr ?? {};
-    const border = options.border as JsonRecord;
+    const border: JsonRecord = options.border;
     ser.spPr.ln = { ...(border.color ? { solidFill: tokenToColorObject(border.color) ?? ACCENT_SOLID(1) } : { noFill: true }), w: Number(border.width ?? 0), prstDash: Number(border.lineType ?? 0) };
     if (ser.spPr.ln.noFill) delete ser.spPr.ln.solidFill;
   }
   if (options.dataLabels !== undefined) {
-    const d = options.dataLabels as JsonRecord;
+    const d: JsonRecord = options.dataLabels;
     ser.dLbls = buildDataLabelEntry({
       existing: ser.dLbls, chartType: groupPublicType(group), idx: Number(ser.idx ?? 0),
       position: d.position, value: d, overwrite: true,
@@ -60,12 +60,15 @@ export function applySeriesOptions(chart: ChartLike, group: JsonRecord, ser: Jso
   // the chartSpace `c:trendline` / `c:errBars` the trial stores (and renders).
   if (options.trendlines !== undefined) {
     if (!options.trendlines) delete ser.trendline;
-    else ser.trendline = (options.trendlines as JsonRecord[]).map(trendlineToOoxml);
+    else {
+      const trendlines: JsonRecord[] = options.trendlines;
+      ser.trendline = trendlines.map(trendlineToOoxml);
+    }
   }
   if (options.errorBars !== undefined) {
     if (!options.errorBars) delete ser.errBars;
     else {
-      const arr = errBarsToOoxml(options.errorBars as JsonRecord);
+      const arr = errBarsToOoxml(options.errorBars);
       if (arr.length) ser.errBars = arr; else delete ser.errBars;
     }
   }
@@ -76,7 +79,7 @@ export function applySeriesOptions(chart: ChartLike, group: JsonRecord, ser: Jso
   if (options.invertIfNegative !== undefined) ser.invertIfNegative = !!options.invertIfNegative;
   if (options.smooth !== undefined) ser.smooth = !!options.smooth;
   if (options.symbol !== undefined) {
-    const s = options.symbol as JsonRecord;
+    const s: JsonRecord = options.symbol;
     ser.marker = { ...(ser.marker ?? {}), symbol: Number(s.shape ?? 0), size: Number(s.size ?? 7) };
   }
 }

@@ -12,5 +12,5 @@ export function rebuildChartSpace(receiver: Chart, colorScheme?: [number, string
     chartType: Number(state.props.chartType), dataRange: state._normalizedDataRange(),
     sheetName, orientation: Number(state.props.dataOrientation), name: String(state.name()),
     explicitOrientation: !!state.props.explicitOrientation,
-  }, colorScheme ?? ([0, [...DEFAULT_COLOR_LIST]] as [number, string[]]), state._sheet);
+  }, colorScheme ?? [0, [...DEFAULT_COLOR_LIST]], state._sheet);
 }

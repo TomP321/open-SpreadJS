@@ -11,15 +11,16 @@ export interface SeriesData {
   values: (number | null)[];
 }
 
-function readRect(sheet: Worksheet, rect: Rect): (string | number | null | Date)[] {
+function readRect(sheet: Worksheet, rect: Rect): unknown[] {
   /* TASK 109: a `Sheet!$A$1`-qualified reference reads its OWN sheet (a chart moved
    * to another sheet keeps plotting the original source, like the trial). */
+  // The structural sheet host does not guarantee the optional workbook lookup.
   const source = rect.sheet
     ? (sheet.parent as { getSheetFromName?: (name: string) => Worksheet | null } | undefined)?.getSheetFromName?.(rect.sheet) ?? sheet
     : sheet;
-  const out: (string | number | null | Date)[] = [];
+  const out: unknown[] = [];
   for (let r = 0; r < rect.rowCount; r++)
-    for (let c = 0; c < rect.colCount; c++) out.push(source.getValue(rect.row + r, rect.col + c) as string | number | null | Date);
+    for (let c = 0; c < rect.colCount; c++) out.push(source.getValue(rect.row + r, rect.col + c));
   return out;
 }
 
@@ -31,8 +32,9 @@ function textOf(value: unknown): string {
 
 function numberOf(value: unknown, displayBlanksAs: number): number | null {
   if (value === null || value === undefined || value === '') return displayBlanksAs === 2 ? 0 : null;
-  const n = value instanceof Date ? value.getTime() / 86400000 + 25569 : Number(value);
-  return Number.isFinite(n) ? n : (displayBlanksAs === 2 ? 0 : null);
+  const numericValue = value instanceof Date ? value.getTime() / 86400000 + 25569 : Number(value);
+  if (Number.isFinite(numericValue)) return numericValue;
+  return displayBlanksAs === 2 ? 0 : null;
 }
 
 /** Resolve a single-cell or range reference into display text (series name). */

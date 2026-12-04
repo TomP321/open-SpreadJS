@@ -6,7 +6,7 @@ export interface ChartPrivateState {
     element?: HTMLElement;
     _canvas?: HTMLCanvasElement;
     _lnReady: boolean;
-    _lnTimer?: unknown;
+    _lnTimer?: ReturnType<typeof setTimeout>;
     _normalizedDataRange(): string;
     _rebuildSpace(colorScheme?: [number, string[]]): void;
 }

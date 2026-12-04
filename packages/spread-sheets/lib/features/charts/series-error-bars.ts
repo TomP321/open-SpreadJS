@@ -4,7 +4,7 @@ import { colorObjectToGetter, userColorToObject } from './tokens.ts';
 /** chartSpace `c:errBars` entry -> public ErrorBarItem (idempotent). */
 function errBarItemToPublic(eb: JsonRecord): JsonRecord {
   if (eb.errValType === undefined && eb.valueType !== undefined) return { ...eb };
-  const ln = (eb.spPr?.ln ?? {}) as JsonRecord;
+  const ln: JsonRecord = eb.spPr?.ln ?? {};
   const out: JsonRecord = {
     type: Number(eb.errBarType ?? 0),
     valueType: Number(eb.errValType ?? 1),
@@ -41,14 +41,14 @@ function errBarItemToOoxml(item: JsonRecord, dir: number): JsonRecord {
     noEndCap: !!item.noEndCap,
   };
   if (item.value !== undefined) o.val = Number(item.value);
-  const style = (item.style ?? {}) as JsonRecord;
+  const style: JsonRecord = item.style ?? {};
   const ln: JsonRecord = { w: Number(style.width ?? 1) };
   const fill = userColorToObject(style.color);
   if (fill) ln.solidFill = fill;
   if (style.dashStyle) ln.prstDash = Number(style.dashStyle);
   o.spPr = { ln };
   if (Number(item.valueType ?? 1) === 0 && item.custom) {
-    const c = item.custom as JsonRecord;
+    const c: JsonRecord = item.custom;
     o.plus = { numRef: { f: String(c.positive ?? ''), numCache: { formatCode: 'General' } } };
     o.minus = { numRef: { f: String(c.negative ?? ''), numCache: { formatCode: 'General' } } };
   }
@@ -58,7 +58,7 @@ function errBarItemToOoxml(item: JsonRecord, dir: number): JsonRecord {
 /** public ErrorBarItems {vertical, horizontal} -> chartSpace `c:errBars[]`. */
 export function errBarsToOoxml(items: JsonRecord): JsonRecord[] {
   const arr: JsonRecord[] = [];
-  if (items.vertical) arr.push(errBarItemToOoxml(items.vertical as JsonRecord, 1));
-  if (items.horizontal) arr.push(errBarItemToOoxml(items.horizontal as JsonRecord, 0));
+  if (items.vertical) arr.push(errBarItemToOoxml(items.vertical, 1));
+  if (items.horizontal) arr.push(errBarItemToOoxml(items.horizontal, 0));
   return arr;
 }

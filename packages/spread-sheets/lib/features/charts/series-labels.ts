@@ -13,7 +13,7 @@ export function dataLabelsFor(chart: ChartLike, group: JsonRecord, ser: JsonReco
     return minimal;
   }
   const d = ser.dLbls;
-  const rPr = (d.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {}) as JsonRecord;
+  const rPr: JsonRecord = d.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {};
   const out: JsonRecord = {
     showValue: !!d.showVal, showSeriesName: !!d.showSerName, showCategoryName: !!d.showCatName,
     position: Number(d.dLblPos ?? typeDefaultLabelPosition(groupPublicType(group))), format: d.numFmt?.formatCode ?? 'General',

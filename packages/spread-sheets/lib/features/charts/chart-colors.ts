@@ -1,7 +1,10 @@
 import type { JsonRecord } from './types.ts';
 
 export function colorText(colorObj: JsonRecord): string {
-  if (colorObj.srgbClr) return `rgb(${(colorObj.srgbClr.val as number[]).join(',')})`;
+  if (colorObj.srgbClr) {
+    const channels: number[] = colorObj.srgbClr.val;
+    return `rgb(${channels.join(',')})`;
+  }
   const part = (['background 1', 'text 1', 'background 2', 'text 2', 'accent 1', 'accent 2', 'accent 3', 'accent 4', 'accent 5', 'accent 6', 'hyperlink', 'followed hyperlink'])[Number(colorObj.schemeClr?.val ?? 1)] ?? 'text 1';
   const mod = (colorObj.schemeClr?.lumMod?.[0] ?? 100000) / 1000;
   const off = (colorObj.schemeClr?.lumOff?.[0] ?? 0) / 1000;

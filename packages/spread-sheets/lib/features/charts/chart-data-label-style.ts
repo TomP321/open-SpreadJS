@@ -10,7 +10,7 @@ export function chartDataLabelStyle<T extends Chart>(receiver: T, value?: JsonRe
   const sers = flattenSeries(state);
   if (value === undefined) {
     const first = sers.find(entry => entry.ser.dLbls);
-    const dl0 = sers[0]?.ser.dataLabels as JsonRecord | undefined;
+    const dl0: JsonRecord | undefined = sers[0]?.ser.dataLabels;
     if (dl0 && sers[0].group.plotSurface !== undefined) {
       // DataCharts: the getter mirrors the first series' label template.
       return {
@@ -27,8 +27,8 @@ export function chartDataLabelStyle<T extends Chart>(receiver: T, value?: JsonRe
       if (pie) minimal.showPercentage = false;
       return minimal;
     }
-    const out = first.ser.dLbls as JsonRecord;
-    const rPr = (out.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {}) as JsonRecord;
+    const out: JsonRecord = first.ser.dLbls;
+    const rPr: JsonRecord = out.txPr?.p?.[0]?.elements?.[0]?.rPr ?? {};
     const result: JsonRecord = {
       showValue: !!out.showVal, showSeriesName: !!out.showSerName, showCategoryName: !!out.showCatName,
       position: Number(out.dLblPos ?? typeDefaultLabelPosition(Number(state.props.chartType))),

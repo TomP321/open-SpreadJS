@@ -3,6 +3,11 @@ import { GETTER_DEFAULTS } from './defaults.ts';
 import { colorObjectToGetter } from './tokens.ts';
 import { clone, firstText, rPrOf } from './accessors-text.ts';
 
+function axisTitleFill(axis: JsonRecord): unknown {
+  if (rPrOf(axis.title.tx?.rich ?? axis.title.txPr)?.solidFill?.srgbClr) return rPrOf(axis.title.tx?.rich ?? axis.title.txPr)!.solidFill;
+  return undefined;
+}
+
 export function getAxes(space: JsonRecord, loaded = false): JsonRecord {
   // DataCharts types (53..59) report a fixed default category+value pair no
   // matter what the (minimal) `plotAreaRegion.axes` carry (trial-measured).
@@ -50,7 +55,7 @@ export function getAxes(space: JsonRecord, loaded = false): JsonRecord {
         : { visible: false },
       title: axis.title ? {
         text: firstText(axis.title.tx?.rich ?? axis.title.txPr),
-        color: colorObjectToGetter(rPrOf(axis.title.tx?.rich ?? axis.title.txPr)?.solidFill?.srgbClr ? rPrOf(axis.title.tx?.rich ?? axis.title.txPr)!.solidFill : undefined) || 'rgb(89,89,89)',
+        color: colorObjectToGetter(axisTitleFill(axis)) || 'rgb(89,89,89)',
         fontFamily: 'Calibri', fontSize: Number(rPrOf(axis.title.tx?.rich ?? axis.title.txPr)?.sz ?? 13.33), transparency: 0,
       } : { text: '' },
       style: loaded ? { color: 'text 1 35', fontFamily: 'Calibri', fontSize: 12, transparency: 0 } : clone(GETTER_DEFAULTS.axisStyle),
@@ -69,7 +74,8 @@ export function getAxes(space: JsonRecord, loaded = false): JsonRecord {
     value.scaling = { orientation: Number(axis.scaling?.orientation ?? 1) === 1 ? 0 : 1 };
     if (axis.scaling?.logBase !== undefined) value.scaling.logBase = axis.scaling.logBase;
     if (kind === 'Category') {
-      value.crossPoint = Number(axis.crosses ?? 1) === 1 ? 'auto' : Number(axis.crosses) === 2 ? 'min' : 'max';
+      if (Number(axis.crosses ?? 1) === 1) value.crossPoint = 'auto';
+      else value.crossPoint = Number(axis.crosses) === 2 ? 'min' : 'max';
       // The trial reports a category axis' crossPoint from the paired value axis.
       const pair = (space.chart.plotArea.axes ?? []).find((a: JsonRecord) => a.axId === axis.crossAx);
       if (Number(pair?.crosses) === 2) value.crossPoint = 'max';

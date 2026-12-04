@@ -7,14 +7,19 @@ export function groupPublicType(group: JsonRecord): number {
   const markerOn = markerSymbol !== undefined && markerSymbol !== 4;
   switch (group.chartType) {
     case GroupType.bar:
-      return (group.barDir ?? 1) === 1
-        ? (group.grouping === 3 ? 13 : group.grouping === 0 && group.overlap === 100 ? 14 : 12)
-        : (group.grouping === 3 ? 19 : group.grouping === 0 && group.overlap === 100 ? 20 : 18);
+      if ((group.barDir ?? 1) === 1) {
+        if (group.grouping === 3) return 13;
+        return group.grouping === 0 && group.overlap === 100 ? 14 : 12;
+      }
+      if (group.grouping === 3) return 19;
+      return group.grouping === 0 && group.overlap === 100 ? 20 : 18;
     case GroupType.line:
-      return group.grouping === 2 ? (markerOn ? 27 : 24)
-        : group.grouping === 0 ? (markerOn ? 28 : 25) : (markerOn ? 26 : 9);
+      if (group.grouping === 2) return markerOn ? 27 : 24;
+      if (group.grouping === 0) return markerOn ? 28 : 25;
+      return markerOn ? 26 : 9;
     case GroupType.area:
-      return group.grouping === 2 ? 37 : group.grouping === 0 ? 38 : 8;
+      if (group.grouping === 2) return 37;
+      return group.grouping === 0 ? 38 : 8;
     case GroupType.scatter: {
       const style = Number(group.scatterStyle ?? 2);
       if (style === 5) return markerOn ? 33 : 34;
@@ -25,7 +30,8 @@ export function groupPublicType(group: JsonRecord): number {
       return group.ser?.[0]?.spPr?.ln?.noFill ? 1 : 35;
     }
     case GroupType.radar:
-      return group.radarStyle === 2 ? 43 : markerOn ? 42 : 2;
+      if (group.radarStyle === 2) return 43;
+      return markerOn ? 42 : 2;
     case GroupType.bubble: return 11;
     case GroupType.stock: return 9; // trial reports stock series as line
     case GroupType.pie: return 10;

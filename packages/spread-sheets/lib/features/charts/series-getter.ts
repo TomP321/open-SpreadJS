@@ -11,6 +11,24 @@ import { dataSeriesGetter } from './series-data-getter.ts';
 import { chartSeriesName, trendlineToPublic } from './series-trendline.ts';
 import { errBarsToPublic } from './series-error-bars.ts';
 
+function bubbleOptions(group: JsonRecord, ser: JsonRecord): JsonRecord {
+  if (group.chartType !== GroupType.bubble) return {};
+  return { ...(ser.bubbleSize?.numRef?.f ? { bubbleSizes: ser.bubbleSize.numRef.f } : {}), bubbleScale: Number(group.bubbleScale ?? 100) };
+}
+
+function seriesTransparency(ser: JsonRecord, isPie: boolean, isDoughnut: boolean, idx: number): JsonRecord {
+  if (!isPie && !isDoughnut || idx === 0 || (isDoughnut ? idx > 0 : !!ser.dLbls?.spPr)) {
+    return { backColorTransparency: Number(ser.spPr?.solidFill?.alphaMod ? (100000 - ser.spPr.solidFill.alphaMod) / 1000 : 0) };
+  }
+  return {};
+}
+
+function seriesTrendlines(chart: ChartLike, ser: JsonRecord): JsonRecord[] | null {
+  if (Array.isArray(ser.trendline) && ser.trendline.length) return ser.trendline.map((t: JsonRecord) => trendlineToPublic(t, chartSeriesName(chart, ser)));
+  if (Array.isArray(ser.trendlines) && ser.trendlines.length) return ser.trendlines.map((t: JsonRecord) => trendlineToPublic(t, chartSeriesName(chart, ser)));
+  return null;
+}
+
 export function seriesGetter(chart: ChartLike, group: JsonRecord, ser: JsonRecord, points = 0): JsonRecord {
   if (group.plotSurface !== undefined) return dataSeriesGetter(chart, group, ser, points);
   const isBar = group.chartType === GroupType.bar;
@@ -23,24 +41,20 @@ export function seriesGetter(chart: ChartLike, group: JsonRecord, ser: JsonRecor
     yValues: (ser.val?.numRef ?? ser.val?.strRef ?? ser.yVal?.numRef ?? {}).f ?? '',
     chartType: groupPublicType(group),
     axisGroup: axisGroupOf(chart, group),
-    ...(group.chartType === GroupType.bubble
-      ? { ...(ser.bubbleSize?.numRef?.f ? { bubbleSizes: ser.bubbleSize.numRef.f } : {}), bubbleScale: Number(group.bubbleScale ?? 100) } : {}),
+    ...bubbleOptions(group, ser),
     backColor: isPie || isDoughnut ? 'auto' : seriesColor(chart, ser, group),
     // Pie/doughnut series report backColorTransparency only past the first ring
     // once the series owns a styled label entry — trial quirk measured black-box.
-    ...(!isPie && !isDoughnut || idx === 0 || (isDoughnut ? idx > 0 : !!ser.dLbls?.spPr)
-      ? { backColorTransparency: Number(ser.spPr?.solidFill?.alphaMod ? (100000 - ser.spPr.solidFill.alphaMod) / 1000 : 0) } : {}),
+    ...seriesTransparency(ser, isPie, isDoughnut, idx),
     border: borderFor(chart, group, ser),
-    errorBars: Array.isArray(ser.errBars) && (ser.errBars as JsonRecord[]).length ? errBarsToPublic(ser.errBars as JsonRecord[]) : null,
-    trendlines: Array.isArray(ser.trendline) && (ser.trendline as JsonRecord[]).length
-      ? (ser.trendline as JsonRecord[]).map(t => trendlineToPublic(t, chartSeriesName(chart, ser)))
-      : (Array.isArray(ser.trendlines) && (ser.trendlines as JsonRecord[]).length ? (ser.trendlines as JsonRecord[]).map(t => trendlineToPublic(t, chartSeriesName(chart, ser))) : null),
+    errorBars: Array.isArray(ser.errBars) && ser.errBars.length ? errBarsToPublic(ser.errBars) : null,
+    trendlines: seriesTrendlines(chart, ser),
     dataLabels: dataLabelsFor(chart, group, ser),
     dataPoints: {},
     plotVisibleOnly: chart._ignoreHidden !== undefined ? !!chart._ignoreHidden : ser.plotVisOnly !== false,
   };
   const makePoint = (i: number): JsonRecord => {
-    const palette = (chart._space.colorScheme?.[1] as string[] | undefined)?.length ? (chart._space.colorScheme[1] as string[]) : DEFAULT_COLOR_LIST;
+    const palette: string[] = chart._space.colorScheme?.[1]?.length ? chart._space.colorScheme[1] : DEFAULT_COLOR_LIST;
     const dpt = (ser.dPt ?? []).find((p: JsonRecord) => Number(p.idx) === i);
     return {
       backColor: dpt?.spPr?.solidFill ? colorObjectToGetter(dpt.spPr.solidFill) : (palette[i % palette.length] ?? 'accent 1 0'),

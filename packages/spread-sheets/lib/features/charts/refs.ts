@@ -43,8 +43,8 @@ function parseSegment(text: string): Rect | null {
     col: columnFromLetters(match[1]),
     row: match[2] ? Number(match[2]) - 1 : 0,
   });
-  const a = read(found[0] as RegExpExecArray);
-  const b = found[1] ? read(found[1] as RegExpExecArray) : a;
+  const a = read(found[0]);
+  const b = found[1] ? read(found[1]) : a;
   const row = Math.min(a.row, b.row), col = Math.min(a.col, b.col);
   return { row, col, rowCount: Math.abs(b.row - a.row) + 1, colCount: Math.abs(b.col - a.col) + 1, ...(sheet ? { sheet } : {}) };
 }

@@ -35,6 +35,7 @@ function applyTint(base: string, tint: number): string {
 }
 
 export function getColor(colorScheme: unknown, index: number, count?: number): string {
+  // The public scheme is a raw tuple; the array check is the existing validation boundary.
   const scheme = Array.isArray(colorScheme) ? (colorScheme as [number, string[]]) : undefined;
   const rule = Number(scheme?.[0] ?? 0), list = scheme?.[1] ?? [];
   if (!list.length) return DEFAULT_COLOR_LIST[Math.abs(index) % DEFAULT_COLOR_LIST.length];

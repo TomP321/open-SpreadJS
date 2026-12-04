@@ -14,7 +14,7 @@ export function rebuildRefs(space: JsonRecord, input: BuildInput, withStyle = tr
   const rect = parseRanges(input.dataRange)[0];
   if (!rect) return;
   if (space.chart.plotArea.plotAreaRegion) {
-    rebuildDataRefs(space, { ...input, colorSchemeList: space.colorScheme?.[1] as string[] | undefined }, sheet);
+    rebuildDataRefs(space, { ...input, colorSchemeList: space.colorScheme?.[1] }, sheet);
     return;
   }
   const group = space.chart.plotArea.chartGroups[0];

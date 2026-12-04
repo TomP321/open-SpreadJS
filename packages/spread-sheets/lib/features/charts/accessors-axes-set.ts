@@ -13,7 +13,7 @@ export function setAxes(space: JsonRecord, options: JsonRecord): void {
     delete axis.minorUnit;
   }
   for (const [key, rawValue] of Object.entries(options ?? {})) {
-    const value = rawValue as JsonRecord;
+    const value: JsonRecord = rawValue;
     const secondary = key.startsWith('secondary');
     const category = key.endsWith('Category');
     const axis = axes.find(a => (Number(a.AxisGroup) === 1) === secondary
@@ -31,9 +31,12 @@ export function setAxes(space: JsonRecord, options: JsonRecord): void {
     if (value.max !== undefined) axis.scaling = { ...(axis.scaling ?? {}), max: Number(value.max) };
     if (value.scaling?.orientation !== undefined) axis.scaling = { ...(axis.scaling ?? {}), orientation: Number(value.scaling.orientation) === 1 ? 0 : 1 };
     if (value.scaling?.logBase !== undefined) axis.scaling = { ...(axis.scaling ?? {}), logBase: Number(value.scaling.logBase) };
-    if (value.crossPoint !== undefined) axis.crosses = value.crossPoint === 'auto' ? 1 : value.crossPoint === 'min' ? 2 : 3;
+    if (value.crossPoint !== undefined) {
+      if (value.crossPoint === 'auto') axis.crosses = 1;
+      else axis.crosses = value.crossPoint === 'min' ? 2 : 3;
+    }
     if (value.majorGridLine) {
-      const grid = value.majorGridLine as JsonRecord;
+      const grid: JsonRecord = value.majorGridLine;
       if (grid.visible === false) delete axis.majorGridlines;
       else {
         const node = (axis.majorGridlines ??= { spPr: { ln: { solidFill: { srgbClr: { val: [217, 217, 217] } }, w: 1 }, effectLst: {} } });
@@ -43,7 +46,7 @@ export function setAxes(space: JsonRecord, options: JsonRecord): void {
       }
     }
     if (value.minorGridLine) {
-      const grid = value.minorGridLine as JsonRecord;
+      const grid: JsonRecord = value.minorGridLine;
       if (grid.visible === false) delete axis.minorGridlines;
       else {
         const node = (axis.minorGridlines ??= { spPr: { ln: { solidFill: { srgbClr: { val: [242, 242, 242] } }, w: 1 }, effectLst: {} } });
@@ -53,7 +56,7 @@ export function setAxes(space: JsonRecord, options: JsonRecord): void {
       }
     }
     if (value.lineStyle) {
-      const line = value.lineStyle as JsonRecord;
+      const line: JsonRecord = value.lineStyle;
       axis.spPr = axis.spPr ?? {};
       axis.spPr.ln = axis.spPr.ln ?? {};
       if (line.width !== undefined) axis.spPr.ln.w = Number(line.width);

@@ -21,8 +21,8 @@ export function targetGroup(chart: ChartLike, chartType: number, axisGroup: numb
   let axIds: number[];
   if (axisGroup === 1) {
     const next = (axes.reduce((max, a) => Math.max(max, Number(a.axId ?? 0)), 0) || 90000000) + 11;
-    const cat: JsonRecord = meta.hasAxes ? { ...(axes.find(a => Number(a.AxisGroup) === 0 && Number(a.axisType) === 0) ?? {}), axId: next, AxisGroup: 1, axPos: 3 } : null as never;
-    const val: JsonRecord = meta.hasAxes ? { ...(axes.find(a => Number(a.AxisGroup) === 0 && Number(a.axisType) === 3) ?? {}), axId: next + 1, AxisGroup: 1, axPos: 2 } : null as never;
+    const cat: JsonRecord | null = meta.hasAxes ? { ...(axes.find(a => Number(a.AxisGroup) === 0 && Number(a.axisType) === 0) ?? {}), axId: next, AxisGroup: 1, axPos: 3 } : null;
+    const val: JsonRecord | null = meta.hasAxes ? { ...(axes.find(a => Number(a.AxisGroup) === 0 && Number(a.axisType) === 3) ?? {}), axId: next + 1, AxisGroup: 1, axPos: 2 } : null;
     if (cat && val) {
       cat.crossAx = val.axId; val.crossAx = cat.axId;
       cat.delete = true;
@@ -35,13 +35,21 @@ export function targetGroup(chart: ChartLike, chartType: number, axisGroup: numb
     axIds = axes.length ? [axes[0].axId, (axes.find(a => Number(a.axisType) === 3) ?? axes[0]).axId] : [];
   }
   const group: JsonRecord = { chartType: meta.group };
-  if (meta.group === GroupType.bar) Object.assign(group, { axId: axIds, barDir: meta.barDir, grouping: meta.grouping, gapWidth: meta.gapWidth, varyColors: false, overlap: meta.overlap });
-  else if (meta.group === GroupType.line) Object.assign(group, { axId: axIds, grouping: meta.grouping ?? 1, varyColors: false, smooth: false, marker: meta.marker !== null && meta.marker !== undefined && meta.marker.symbol !== 4 });
-  else if (meta.group === GroupType.area) Object.assign(group, { axId: axIds, grouping: meta.grouping ?? 1, varyColors: false });
-  else if (meta.group === GroupType.scatter) Object.assign(group, { axId: axIds.slice().reverse(), scatterStyle: meta.scatterStyle ?? 2, varyColors: false });
-  else if (meta.group === GroupType.radar) Object.assign(group, { axId: axIds, radarStyle: meta.radarStyle ?? 1, varyColors: false });
-  else if (meta.group === GroupType.bubble) Object.assign(group, { axId: axIds.slice().reverse(), varyColors: false, bubbleScale: 100, sizeRepresents: 0 });
-  else Object.assign(group, { varyColors: true, firstSliceAng: 0 });
+  switch (meta.group) {
+    case GroupType.bar: Object.assign(group, { axId: axIds, barDir: meta.barDir, grouping: meta.grouping, gapWidth: meta.gapWidth, varyColors: false, overlap: meta.overlap });
+      break;
+    case GroupType.line: Object.assign(group, { axId: axIds, grouping: meta.grouping ?? 1, varyColors: false, smooth: false, marker: meta.marker !== null && meta.marker !== undefined && meta.marker.symbol !== 4 });
+      break;
+    case GroupType.area: Object.assign(group, { axId: axIds, grouping: meta.grouping ?? 1, varyColors: false });
+      break;
+    case GroupType.scatter: Object.assign(group, { axId: axIds.slice().reverse(), scatterStyle: meta.scatterStyle ?? 2, varyColors: false });
+      break;
+    case GroupType.radar: Object.assign(group, { axId: axIds, radarStyle: meta.radarStyle ?? 1, varyColors: false });
+      break;
+    case GroupType.bubble: Object.assign(group, { axId: axIds.slice().reverse(), varyColors: false, bubbleScale: 100, sizeRepresents: 0 });
+      break;
+    default: Object.assign(group, { varyColors: true, firstSliceAng: 0 });
+  }
   if (meta.group === GroupType.doughnut) group.holeSize = 75;
   group.ser = [];
   groups.push(group);
