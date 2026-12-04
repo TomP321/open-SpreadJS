@@ -20,33 +20,38 @@ export function xlookupFunction(args: Args, ctx: EvalContext): Value {
   if (singleRow) for (let col = 0; col < lookupArray.colCount; col++) lookupValues.push(lookupArray.at(0, col));
   else for (let row = 0; row < lookupArray.rowCount; row++) lookupValues.push(lookupArray.at(row, 0));
   let index = -1;
-  if (matchMode === 0) {
-    if (searchMode === -1) {
-      for (let position = lookupValues.length - 1; position >= 0; position--)
-        if (exactMatch(lookupValues[position]!, lookup, false)) {
-          index = position;
-          break;
-        }
-    } else {
-      for (let position = 0; position < lookupValues.length; position++)
-        if (exactMatch(lookupValues[position]!, lookup, false)) {
-          index = position;
-          break;
-        }
-    }
-  } else if (matchMode === 2) {
-    for (let position = 0; position < lookupValues.length; position++) {
-      const candidate = lookupValues[position]!;
-      if (typeof candidate === 'string' && typeof lookup === 'string' && wildcardToRegExp(lookup).test(candidate)) {
-        index = position;
-        break;
+  switch (matchMode) {
+    case 0: {
+      if (searchMode === -1) {
+        for (let position = lookupValues.length - 1; position >= 0; position--)
+          if (exactMatch(lookupValues[position]!, lookup, false)) {
+            index = position;
+            break;
+          }
+      } else {
+        for (let position = 0; position < lookupValues.length; position++)
+          if (exactMatch(lookupValues[position]!, lookup, false)) {
+            index = position;
+            break;
+          }
       }
+      break;
     }
-  } else if (matchMode === -1) {
-    index = approximateIndex(lookupValues, lookup, 'next-smaller');
-  } else if (matchMode === 1) {
-    index = approximateIndex(lookupValues, lookup, 'next-larger');
-    // approximateIndex picks the smallest >= lookup; that is "next larger".
+    case 2: {
+      for (let position = 0; position < lookupValues.length; position++) {
+        const candidate = lookupValues[position]!;
+        if (typeof candidate === 'string' && typeof lookup === 'string' && wildcardToRegExp(lookup).test(candidate)) {
+          index = position;
+          break;
+        }
+      }
+      break;
+    }
+    case -1: index = approximateIndex(lookupValues, lookup, 'next-smaller'); break;
+    case 1:
+      index = approximateIndex(lookupValues, lookup, 'next-larger');
+      // approximateIndex picks the smallest >= lookup; that is "next larger".
+      break;
   }
   if (index < 0) {
     if (!args.isMissing(3)) return args.value(3);

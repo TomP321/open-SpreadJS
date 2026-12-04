@@ -12,13 +12,13 @@ export const LOOKUP_SELECTION_FUNCTIONS: DefinedFunction[] = [
     // value is returned uncoerced (HYPERLINK(1,2) -> 2 as a number); references answer
     // #VALUE! and an error argument propagates.
     for (let index = 0; index < 2 && index < args.count; index++) {
-      let value = args.value(index);
+      let value: unknown = args.value(index);
       if (value instanceof ReferenceValue) {
         const areas = value.areas;
         // TASK 124 (measured): a single-cell reference is scalarized (HYPERLINK(D1,1) -> #DIV/0!).
         if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
           const area = areas[0]!;
-          value = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1) ?? value;
+          value = area.sheet._fastValue?.(area.r1, area.c1) ?? value;
         }
       }
       if (isError(value)) return value;

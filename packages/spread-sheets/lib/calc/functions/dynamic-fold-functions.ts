@@ -1,6 +1,6 @@
 import { define, type DefinedFunction } from './common.ts';
 import { gate, arrayOf } from './dynamic-coercion.ts';
-import { isLambda, error, ErrorCode, Value, ScalarValue, isError, CalcArray } from '../values.ts';
+import { isLambda, error, ErrorCode, Value, CalcArray } from '../values.ts';
 import { mapLambda } from './dynamic-map-functions.ts';
 
 export const DYNAMIC_FOLD_FUNCTIONS: DefinedFunction[] = [
@@ -35,12 +35,12 @@ export const DYNAMIC_FOLD_FUNCTIONS: DefinedFunction[] = [
       const lambda = args.value(2);
       if (!isLambda(lambda)) return error(ErrorCode.value);
       let accumulator: Value = initial;
-      const result: ScalarValue[][] = [];
+      const result: Value[][] = [];
       for (let row = 0; row < array.rowCount; row++) {
-        const line: ScalarValue[] = [];
+        const line: Value[] = [];
         for (let col = 0; col < array.colCount; col++) {
           accumulator = mapLambda(args, ctx, lambda, [accumulator, array.at(row, col)]);
-          line.push(isError(accumulator) ? accumulator : (accumulator as ScalarValue));
+          line.push(accumulator);
         }
         result.push(line);
       }

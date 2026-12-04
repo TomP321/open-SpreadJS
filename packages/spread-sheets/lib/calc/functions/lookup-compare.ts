@@ -16,14 +16,23 @@ export function lookupCompare(a: ScalarValue, b: ScalarValue): number {
   const rankA = rank(a);
   const rankB = rank(b);
   if (rankA !== rankB) return rankA - rankB;
-  if (typeof a === 'number' && typeof b === 'number') return a === b ? 0 : a < b ? -1 : 1;
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
+  }
   if (typeof a === 'string' && typeof b === 'string') return compareText(a, b);
   if (a instanceof Date || b instanceof Date) {
+    // Equal ranks also include null and objects; keep their original JS comparison coercion.
     const x = a instanceof Date ? dateToSerial(a) : (a as number);
+    // The same coercion applies to the right operand.
     const y = b instanceof Date ? dateToSerial(b) : (b as number);
-    return x === y ? 0 : x < y ? -1 : 1;
+    if (x === y) return 0;
+    return x < y ? -1 : 1;
   }
-  if (typeof a === 'boolean' && typeof b === 'boolean') return a === b ? 0 : a ? 1 : -1;
+  if (typeof a === 'boolean' && typeof b === 'boolean') {
+    if (a === b) return 0;
+    return a ? 1 : -1;
+  }
   return 0;
 }
 
@@ -68,9 +77,7 @@ export function approximateIndex(
     const usable =
       mode === 'ascending' || mode === 'next-smaller'
         ? comparison <= 0
-        : mode === 'descending'
-          ? comparison >= 0
-          : comparison >= 0;
+        : comparison >= 0;
     if (!usable) continue;
     if (best < 0) best = index;
     else {

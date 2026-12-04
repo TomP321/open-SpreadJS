@@ -10,7 +10,7 @@
  */
 import type { Args, BuiltinFunction } from '../evaluate.ts';
 import { registerFunctions, raiseError } from '../evaluate.ts';
-import { BarcodeExValue, CalcArray, CalcError, ErrorCode, ReferenceValue, isError, raise } from '../values.ts';
+import { BarcodeExValue, CalcArray, ErrorCode, ReferenceValue, isError, raise } from '../values.ts';
 import type { BarcodePaintSpec } from '../../features/barcode.ts';
 import { linearModuleString } from '../../features/barcode.ts';
 import {
@@ -37,7 +37,7 @@ export function barcodeParse(symbology: string, args: Args): { name: string; rec
   // (BC_PDF417(0,-1,1e10,0.5) -> #VALUE!, BC_EAN13(0,-1,...) -> #VALUE!) while EAN8 accepts
   // single numeric digits (BC_EAN8(1,2,3) and BC_EAN8(0,-1,...) -> object) and EAN13 accepts
   // a single non-zero digit (BC_EAN13(1,2,3) -> object).
-  const payload = String((parsed.spec as { data?: unknown }).data ?? '');
+  const payload = String(parsed.spec.data ?? '');
   if ((symbology === 'EAN13' || symbology === 'PDF417') && (payload === '' || payload === '0')) return null;
   const singleDigit = /^[0-9]$/.test(payload);
   const singleDigitPass = singleDigit && (symbology === 'EAN8' || symbology === 'EAN13');
@@ -67,11 +67,11 @@ export const BARCODE_FUNCTIONS: BuiltinFunction[] = BARCODE_TYPES.map(symbology 
       const areas = raw.areas;
       if (areas.length !== 1 || areas[0]!.r2 > areas[0]!.r1 || areas[0]!.c2 > areas[0]!.c1) raise(ErrorCode.value);
       const area = areas[0]!;
-      const cell = (area.sheet as { _fastValue?: (r: number, c: number) => unknown })._fastValue?.(area.r1, area.c1);
-      if (isError(cell)) raiseError(cell as CalcError);
+      const cell = area.sheet._fastValue?.(area.r1, area.c1);
+      if (isError(cell)) raiseError(cell);
     } else if (raw instanceof CalcArray) {
       if (raw.rowCount > 1 && raw.colCount > 1) raise(ErrorCode.value);
-    } else if (isError(raw)) raiseError(raw as CalcError);
+    } else if (isError(raw)) raiseError(raw);
     const parsed = barcodeParse(symbology, args);
     if (!parsed) raise(ErrorCode.value);
     return new BarcodeExValue(parsed.name, parsed.record);

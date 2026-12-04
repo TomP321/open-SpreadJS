@@ -18,15 +18,18 @@ export function* entries(args: Args, ctx: EvalContext, index: number): Iterable<
     for (const area of value.areas)
       for (let row = area.r1; row <= area.r2; row++)
         for (let col = area.c1; col <= area.c2; col++)
+          // Raw worksheet storage is unknown; the iterator preserves uncoerced cell values.
           yield { value: area.sheet._fastValue(row, col) as ScalarValue, fromReference: true };
     return;
   }
   if (value instanceof CalcArray) {
     for (const row of value.array)
+      // CalcArray stores Value variants; preserve the scalar iterator contract without coercion.
       for (const item of row) yield { value: item as ScalarValue, fromReference: true, fromArray: true };
     return;
   }
   if (value instanceof ReferenceValue) return;
+  // The legacy scalar iterator passes through even non-scalar argument variants.
   yield { value: value as ScalarValue, fromReference: false };
 }
 

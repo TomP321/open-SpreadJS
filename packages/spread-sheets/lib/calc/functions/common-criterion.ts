@@ -20,7 +20,7 @@ export function makeCriterion(criteria: ScalarValue): Criterion {
     return { match: (value) => value === null || value === '' };
   }
   if (typeof criteria === 'number' || typeof criteria === 'boolean' || criteria instanceof Date) {
-    const target = typeof criteria === 'number' ? criteria : criteria instanceof Date ? dateToSerial(criteria) : criteria;
+    const target = criteria instanceof Date ? dateToSerial(criteria) : criteria;
     return { match: (value) => equalsLiteral(value, target) };
   }
   let text = String(criteria);
@@ -28,14 +28,17 @@ export function makeCriterion(criteria: ScalarValue): Criterion {
   op = '=';
   const operator = /^(<=|>=|<>|=|<|>)/.exec(text);
   if (operator) {
+    // The regex's capture lists exactly the six supported operators.
     op = operator[1] as '=' | '<>' | '<' | '>' | '<=' | '>=';
     text = text.slice(operator[1]!.length);
   }
   let target: ScalarValue;
-  if (/^(TRUE|FALSE)$/i.test(text)) target = text.toUpperCase() === 'TRUE';
-  else if (text === '') target = null;
-  else if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text)) target = Number(text);
-  else target = text;
+  switch (true) {
+    case /^(TRUE|FALSE)$/i.test(text): target = text.toUpperCase() === 'TRUE'; break;
+    case text === '': target = null; break;
+    case /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text): target = Number(text); break;
+    default: target = text;
+  }
   if (op === '=' && typeof target === 'string' && /[*?~]/.test(target)) {
     const pattern = wildcardToRegExp(target);
     return {

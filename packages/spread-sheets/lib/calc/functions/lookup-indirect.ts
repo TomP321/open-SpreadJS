@@ -57,8 +57,10 @@ function convertR1C1(text: string, row: number, col: number): string | undefined
   const normalized = text.toUpperCase();
   const cell = /^R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?(?::R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?)?$/.exec(normalized);
   if (!cell) return undefined;
-  const parse = (bracket: string | undefined, absolute: string | undefined, base: number) =>
-    absolute !== undefined ? Number(absolute) - 1 : base + (bracket !== undefined ? Number(bracket.slice(1, -1)) : 0);
+  const parse = (bracket: string | undefined, absolute: string | undefined, base: number) => {
+    if (absolute !== undefined) return Number(absolute) - 1;
+    return base + (bracket !== undefined ? Number(bracket.slice(1, -1)) : 0);
+  };
   const r1 = parse(cell[1], cell[3], row);
   const c1 = parse(cell[4], cell[6], col);
   const r2 = cell[7] !== undefined ? parse(cell[7], cell[9], row) : r1;
