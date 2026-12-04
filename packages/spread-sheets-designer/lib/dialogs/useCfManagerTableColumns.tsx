@@ -1,5 +1,5 @@
 import { Checkbox, type TableColumnsType } from 'antd';
-import type { RuleRow } from './ConditionalFormattingDialogs.tsx';
+import type { RuleRow } from './cf-rule-row.ts';
 import { cellStateSwatchCss } from './CellStatesDialogs.tsx';
 import { T } from './t.ts';
 

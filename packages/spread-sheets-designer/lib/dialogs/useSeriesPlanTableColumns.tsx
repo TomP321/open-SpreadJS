@@ -1,5 +1,5 @@
 import { Checkbox, type TableColumnsType } from 'antd';
-import { SERIES_CHART_TYPES, type ChartSeriesPlan } from './ChartTypeDialogs.tsx';
+import { SERIES_CHART_TYPES, type ChartSeriesPlan } from './chart-series-plan.ts';
 import { DialogCombo } from './DialogCombo.tsx';
 import { uiKey } from '../resolve.ts';
 import { T } from './t.ts';

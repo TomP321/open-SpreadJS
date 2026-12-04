@@ -82,6 +82,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
 - [~] STD-07 — inventario e divisioni
   - [x] tranche 1: famiglia Format Cells (FormatDialog, number-format, style-bridge: 1848 righe).
   - [x] tranche 2: Go To / Series, Data e Select Data (1744 righe).
+  - [x] tranche 3: Chart Type, Table/Pivot Style e Conditional Formatting (1591 righe).
 - [ ] STD-09 — stile TypeScript
 
 La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
@@ -822,13 +823,21 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning antd use client già noto); `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (157,42 s). Benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0, 1 file / 3 test (8,26 s). Primo lint: 1 import inutilizzato introdotto dalla divisione (svg in ValidationIconPicker), rimosso; `npm run lint` 0. Dopo la sola correzione dell'import: build, typecheck e suite Designer ripetuti, tutti 0 (168 file / 1285 test, 161,67 s; warning canvas jsdom noto). `git diff --check` 0. Ripristinate solo le tre copie CSS generate (13c); nessun file di altre tracce modificato.
 - STD-07 resta [~]: prossima tranche famiglia Chart Type / Table Style / CF oppure template e DialogHost. Maggiori sorgenti propri rimasti (wc -l): icons.tsx 3142, designer.ts 1816, config.ts 1274, dialogs/extra-templates.ts 908, designer-data-dialogs.ts 624, dialogs/DialogHost.tsx 619.
 
+### STD-07 — tranche 3, 2026-12-04 [x]
+
+- Base `0fc7461`; baseline Designer 168 file / 1285 test. Famiglie Chart Type / Table Style / Conditional Formatting (incluse quick rules): 508 + 487 + 412 + 184 = 1591 righe. Separazione per responsabilità (cataloghi, modelli, painter, corpi e controlli), mantenendo i quattro moduli d'ingresso e tutti i loro export. Nessun cambio di API/comportamento/test.
+- Risposta 18 del supervisore: da questa tranche solo `lib/dialogs/` e moduli estratti; riassegnati a designer3 i file di radice e i pacchetti risorse. Aggiornamento inventario a fine tranche. Le tre copie CSS generate già sporche all'inizio non sono parte del commit (13c).
+- Separati cataloghi e piani delle serie, grafica delle tessere e preview canvas, menu Insert Chart e body Change/Insert; conversioni dello stile e costruzione dei temi Table/Pivot, regole e disegno della preview, draft, gallery e body; cataloghi CF, editor per valore/stile, manager e quick rules. I quattro punti d'ingresso passano rispettivamente da 508→26, 487→39, 412→26 e 184→19 righe; 44 nuovi moduli (max 93 righe). Aggiornati 5 import interni per evitare dipendenze circolari. Confronto AST degli export: 15/15, 26/26, 11/11, 9/9 identici; barrel pubblico invariato. Nessuna modifica ai test, API o stili; changelog e ledger invariati, nessuna nuova eccezione.
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` 0; `npm run typecheck -w @opensheets/spread-sheets-designer` 0; `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (169,36 s; warning canvas jsdom noto). Benchmark B7 `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts` 0, 1 file / 3 test (8,80 s). `npm run lint` 0; `git diff --check` 0. Ripristinate le sole tre copie CSS generate (13c); nessun file di altre tracce modificato.
+- STD-07 resta [~]: in seguito DialogHost e template, poi dialoghi Insert/Settings/Cell States/Function/Combo. Maggiori sorgenti propri rimasti (wc -l): extra-templates.ts 908, DialogHost.tsx 619, InsertDialogs.tsx 443, SettingsDialog.tsx 339, templates.ts 272, CellStatesDialogs.tsx 186. Restano 8 file da fare sopra ~100 righe, oltre alle due eccezioni già motivate.
+
 ### STD-07 — inventario sorgenti (soglia ~100 righe)
 
-Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
+Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla risposta 18 questa traccia tratta soltanto `spread-sheets-designer/lib/dialogs/`; tutte le radici di lib e i pacchetti risorse già propri sono ora assegnati a designer3. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
 
 | File (relativo a packages/ per i pacchetti, al repo per app/esempi) | Righe | Stato |
 | --- | ---: | --- |
-| `spread-sheets-designer-resources-it/lib/resources.ts` | 3397 | eccezione motivata — dati |
+| `spread-sheets-designer-resources-it/lib/resources.ts` | 3397 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/app-helpers.ts` | 327 | assegnato a designer3 |
 | `spread-sheets-designer/lib/backstage.tsx` | 659 | assegnato a designer3 |
 | `spread-sheets-designer/lib/command-palette.tsx` | 134 | assegnato a designer3 |
@@ -841,7 +850,7 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/commands/insert.ts` | 801 | assegnato a designer2 |
 | `spread-sheets-designer/lib/commands/sheet-actions.ts` | 454 | assegnato a designer2 |
 | `spread-sheets-designer/lib/commands/style-actions.ts` | 656 | assegnato a designer2 |
-| `spread-sheets-designer/lib/config.ts` | 1274 | da fare |
+| `spread-sheets-designer/lib/config.ts` | 1274 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/context-menu-items.ts` | 494 | assegnato a designer2 |
 | `spread-sheets-designer/lib/context-menu-registry.ts` | 178 | assegnato a designer2 |
 | `spread-sheets-designer/lib/context-menu.tsx` | 349 | assegnato a designer3 |
@@ -854,20 +863,20 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/designer-commands.ts` | 909 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-conditional-formatting.ts` | 557 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-custom-styles.ts` | 386 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-data-dialogs.ts` | 624 | da fare |
-| `spread-sheets-designer/lib/designer-dialogs.ts` | 383 | da fare |
+| `spread-sheets-designer/lib/designer-data-dialogs.ts` | 624 | assegnato a designer3 (risposta 18) |
+| `spread-sheets-designer/lib/designer-dialogs.ts` | 383 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/designer-events.ts` | 256 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-file.ts` | 388 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-shapes.ts` | 662 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-sheet-dialogs.ts` | 504 | da fare |
+| `spread-sheets-designer/lib/designer-sheet-dialogs.ts` | 504 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/designer-state.ts` | 673 | assegnato a designer2 |
 | `spread-sheets-designer/lib/designer-undo.ts` | 237 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer.ts` | 1816 | da fare |
+| `spread-sheets-designer/lib/designer.ts` | 1816 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 103 | eccezione motivata — singolo tab, 14 righe import |
 | `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx` | 186 | da fare |
-| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 184 | da fare |
-| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 508 | da fare |
-| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 412 | da fare |
+| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 19 | diviso (prima 184) |
+| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 26 | diviso (prima 508) |
+| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 26 | diviso (prima 412) |
 | `spread-sheets-designer/lib/dialogs/DataDialogs.tsx` | 20 | diviso (prima 693) |
 | `spread-sheets-designer/lib/dialogs/DialogCombo.tsx` | 103 | da fare |
 | `spread-sheets-designer/lib/dialogs/DialogHost.tsx` | 619 | da fare |
@@ -878,7 +887,7 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 119 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
 | `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 22 | diviso (prima 320) |
 | `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 339 | da fare |
-| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 487 | da fare |
+| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 39 | diviso (prima 487) |
 | `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 908 | da fare |
 | `spread-sheets-designer/lib/dialogs/number-format.ts` | 6 | diviso (prima 252) |
 | `spread-sheets-designer/lib/dialogs/style-bridge.ts` | 41 | diviso (prima 151) |
@@ -886,15 +895,15 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/find.ts` | 247 | assegnato a designer2 |
 | `spread-sheets-designer/lib/formula-bar.tsx` | 345 | assegnato a designer3 |
 | `spread-sheets-designer/lib/function-library.ts` | 575 | assegnato a designer2 |
-| `spread-sheets-designer/lib/icons.tsx` | 3142 | da fare |
+| `spread-sheets-designer/lib/icons.tsx` | 3142 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/insert-ui.tsx` | 516 | assegnato a designer3 |
-| `spread-sheets-designer/lib/names-generated.ts` | 1464 | eccezione motivata — dati |
+| `spread-sheets-designer/lib/names-generated.ts` | 1464 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/page-setup.ts` | 326 | assegnato a designer2 |
 | `spread-sheets-designer/lib/pivot-designer.ts` | 1266 | assegnato a designer2 |
 | `spread-sheets-designer/lib/pivot-dialogs.tsx` | 470 | assegnato a designer3 |
 | `spread-sheets-designer/lib/pivot-panel.tsx` | 248 | assegnato a designer3 |
 | `spread-sheets-designer/lib/pivot-ribbon.ts` | 562 | assegnato a designer2 |
-| `spread-sheets-designer/lib/resources.ts` | 3638 | eccezione motivata — dati |
+| `spread-sheets-designer/lib/resources.ts` | 3638 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
 | `spread-sheets-designer/lib/ribbon/chart-design-galleries.tsx` | 245 | assegnato a designer3 |
 | `spread-sheets-designer/lib/ribbon/chart-galleries.tsx` | 412 | assegnato a designer3 |
 | `spread-sheets-designer/lib/ribbon/controls.tsx` | 1557 | assegnato a designer3 |
@@ -904,12 +913,12 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–17. Conteggio
 | `spread-sheets-designer/lib/ribbon/theme-galleries.tsx` | 268 | assegnato a designer3 |
 | `spread-sheets-designer/lib/selection-pane.tsx` | 113 | assegnato a designer3 |
 | `spread-sheets-designer/lib/settings-model.ts` | 579 | assegnato a designer2 |
-| `spread-sheets-designer/lib/sheet-area.tsx` | 112 | da fare |
-| `spread-sheets-designer/lib/sparkline-dialog-specs.ts` | 201 | da fare |
+| `spread-sheets-designer/lib/sheet-area.tsx` | 112 | assegnato a designer3 (risposta 18) |
+| `spread-sheets-designer/lib/sparkline-dialog-specs.ts` | 201 | assegnato a designer3 (risposta 18) |
 | `spread-sheets-designer/lib/status-bar.tsx` | 329 | assegnato a designer3 |
 | `spread-sheets-designer/lib/styles.css` | 3990 | eccezione motivata — CSS condiviso, integrazione supervisore |
 | `spread-sheets-designer/lib/threaded-comments.tsx` | 186 | assegnato a designer3 |
-| `spread-sheets-designer/lib/types.ts` | 436 | da fare |
+| `spread-sheets-designer/lib/types.ts` | 436 | assegnato a designer3 (risposta 18) |
 
 | `spread-sheets-react/lib/components.tsx` | 152 | assegnato a wrappers |
 | `spread-sheets-react/lib/props.ts` | 166 | assegnato a wrappers |

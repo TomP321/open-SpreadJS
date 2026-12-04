@@ -1,6 +1,8 @@
 import { Flex, Listy, Typography, theme } from 'antd';
 import type { FC, KeyboardEvent } from 'react';
-import { CHART_CATEGORY_ICONS, CHART_TYPE_CATEGORIES, ChartTileArt } from './ChartTypeDialogs.tsx';
+import { CHART_CATEGORY_ICONS } from './chart-category-icons.ts';
+import { CHART_TYPE_CATEGORIES } from './chart-type-catalog.ts';
+import { ChartTileArt } from './ChartTileArt.tsx';
 import { T } from './t.ts';
 
 interface ChartCategoryListProps {
