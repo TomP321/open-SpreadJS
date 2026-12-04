@@ -144,22 +144,7 @@
   min-width: 120px; max-height: 500px; overflow-y: auto; overflow-x: visible;
 }
 .gc-designer-ribbon-menu-list { display: flex; flex-direction: column; }
-.gc-designer-ribbon-list-item-container {
-  display: flex; flex-direction: row; align-items: center; min-height: 30px; padding: 2px; position: relative;
-  border-radius: 2px; cursor: default; user-select: none;
-}
-.gc-designer-ribbon-list-item-container:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-ribbon-list-item-selected { background: var(--sjs-color-background-selected) !important; }
-.gc-designer-ribbon-list-item-disabled { opacity: .5; }
-.gc-designer-ribbon-list-item-left { width: 16px; height: 16px; margin: 0 5px; display: flex; align-items: center; justify-content: center; flex: 0 0 16px; }
-.gc-designer-menu-spacer { width: 16px; height: 16px; display: block; }
-.gc-designer-ribbon-list-item-center { flex: 1 1 auto; min-width: 0; padding: 3px 3.5px; }
-.gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { font-size: 12px; line-height: 18px; padding: 2px 4px; white-space: nowrap; }
-.gc-designer-ribbon-list-item-arrow { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #444; margin-right: 6px; }
-.gc-designer-ribbon-separator-horizontal { height: 3px; width: 100%; margin: 1px 0; border-top: 1px solid var(--sjs-color-stroke); flex: 0 0 auto; }
-.gc-designer-ribbon-menu-group-title { font-weight: 600; padding: 4px 7px 2px; color: #555; font-size: 11px; }
 .gc-designer-submenu { position: absolute; left: calc(100% + 1px); top: -4px; z-index: 10001; }
-.gc-designer-color-menu-title { font-size: 12px; font-weight: 600; padding: 4px 2px; }
 
 /* Galleries -------------------------------------------------------------- */
 .gc-designer-table-preview { width: 61px; height: 46px; display: flex; flex-direction: column; border: 1px solid #bfbfbf; }
@@ -452,12 +437,6 @@
 
 /* Dark theme ------------------------------------------------------------- */
 .gc-designer-container[data-theme="dark"] { --sjs-color-foreground: #f3f3f3; --sjs-color-background: #1f1f1f; --sjs-color-background-hover: #333; --sjs-color-background-selected: #444; --sjs-color-background-2: #2b2b2b; --sjs-color-stroke: #555; }
-
-/* Combo dropdown menus */
-.gc-designer-combo-icon-item { height: 30px !important; min-height: 30px !important; padding: 0 !important; margin-bottom: 2px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-left { margin: 0 4px 0 5px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding: 3px 5px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-text { padding: 2px 4px; line-height: 18px; }
 
 .gc-designer-ribbon-toolbar .gc-designer-ribbon-tabs-content { height: 52px; flex-basis: 52px; align-items: center; }
 .gc-designer-ribbon-toolbar .gc-designer-ribbon-group-container,
@@ -761,34 +740,6 @@
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-footer { margin-top: 1px; }
 
 .gc-designer-dialog[data-template="formatDialogTemplate"] .gc-dialog-footer { padding-right: 13px; padding-top: 9px; }
-
-/* Number-format combo menu metrics */
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding: 5px 5px 3px; }
-.gc-designer-combo-icon-item .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { height: 2px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 4px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 3.5px; }
-
-.gc-designer-combo-icon-item .gc-designer-ribbon-list-item-center { padding-top: 3.25px; }
-
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { height: 3px; margin-top: -1px; margin-bottom: 0; }
-
-.gc-designer-ribbon-menu-list > .gc-designer-ribbon-separator-horizontal { margin-top: 0; margin-bottom: 1px; }
-
-/* Conditional-format menu item metrics */
-.gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { min-height: 30px; height: 30px; padding: 0 2px; }
-
-.gc-designer-ribbon-dropdown .gc-designer-ribbon-list-item-container { margin-bottom: 2px; }
-
-/* Conditional-format menu text metrics */
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0; }
-
-
-
-
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { padding: 0 4px; }
 
 /* Page layout text internals */
 
@@ -1262,30 +1213,9 @@
 .gc-fill-sample-box { height: calc(var(--sjs-dialog-control-height) * 2); }
 .gc-fill-sample-box svg { display: block; width: 100%; height: 100%; }
 
-/* TASK 55 — Conditional Formatting flyout pass 2. Trial measurements (LIVE DOM probe,
-   .probe/t55/tmp-measure-official2.mjs): menu 185.72x324, 4px padding; rows 5x40, then
-   2px-gap + 3px divider + 2px-gap groups (2 gaps of 7px total), small rows 30; category rows carry a 24px icon, small rows 16px;
-   every submenu parent (incl. Clear Rules) shows a #666 right arrow. */
-.gc-designer-condition-menu { padding: 4px; overflow: visible; } /* overflow:auto would clip the flyouts (TASK 55) */
-/* Every dropdown that can host a nested flyout must not clip it (trial behaviour, TASK 55). */
+/* Ribbon flyouts must not clip nested menus. */
+.gc-designer-condition-menu { overflow: visible; }
 .gc-designer-submenu { overflow: visible; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container { min-height: 40px; height: 40px; margin-bottom: 2px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-container:last-child { min-height: 30px; height: 30px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-list-item-left { width: 24px; height: 24px; flex: 0 0 24px; margin: 0 8px; }
-/* Task 55: Shape Styles quick strip — seven large "Abc" tiles + spinner (trial Shape Format tab). */
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon { width: 24px; height: 24px; flex-basis: 24px; }
-.gc-designer-condition-menu .gc-designer-submenu .gc-designer-ribbon-icon svg { width: 24px; height: 24px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center { flex-grow: 0; min-width: 0; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center { padding: 0 2px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-center .gc-designer-ribbon-text { line-height: 18px; padding: 0 4px; }
-.gc-designer-condition-menu .gc-designer-ribbon-list-item-arrow { border-left-color: #666666; margin-right: 1px; margin-left: auto; } /* TASK 57: trial arrow sits ~5px from the menu edge */
-/* TASK 58: the trial's CF-menu separator occupies 5px of pitch — a 3px box (1px hairline
-   painted at its TOP row, rest transparent) with 0 top / 1px bottom margins — the 2px
-   space above it comes from the item's own 2px bottom gap (official DOM:
-   separators at menu-relative y=89/219 h=3 margin 1/1; hairlines at y=92/222 in
-   t51/out/official/menu-Home__ribbon.conditionFormat.png; total menu height 324 px).
-   A 1px box (pitch 3) lost 2 px and shifted every lower row. */
-.gc-designer-condition-menu .gc-designer-ribbon-separator-horizontal { height: 3px; margin: 0 0 1px; border: 0; background: linear-gradient(var(--sjs-color-stroke) 0 1px, transparent 1px); }
 
 /* Named Cell Templates: miniature sample data (not control styling). */
 .sd-named-template-preview { width: 105px; max-width: 100%; height: 56px; background: #ffffff; padding: 4px 5px; box-sizing: border-box; overflow: hidden; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #333333; }
@@ -1690,14 +1620,6 @@
 }
 
 /* Shell ------------------------------------------------------------------ */
-
-/* Glyphs that must flip to the foreground colour in the dark chrome ------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-list-item-arrow { border-left-color: #ffffff; }
-
-/* Ribbon menu captions ----------------------------------------------------- */
-.gc-designer-container[data-theme="dark"] .gc-designer-ribbon-menu-group-title { color: var(--sjs-color-foreground-disabled); }
-
-/* Color-picker and gallery labels ------------------------------------------ */
 
 /* Formula bar --------------------------------------------------------------- */
 /* Dialogs ------------------------------------------------------------------- */

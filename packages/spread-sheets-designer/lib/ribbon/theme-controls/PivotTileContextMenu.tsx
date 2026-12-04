@@ -43,10 +43,13 @@ export const PivotTileContextMenu: FC<PivotTileContextMenuProps> = ({ target, on
   const items = actions.filter(({ key }) => !target.builtIn || key === 'apply' || key === 'duplicate' || key === 'default');
   return (
     <div ref={menuRef} style={{ position: 'fixed', left: target.x, top: target.y,
-      zIndex: token.zIndexPopupBase + 11000, boxShadow: token.boxShadowSecondary }}
+      zIndex: token.zIndexPopupBase + 11000, boxShadow: token.boxShadowSecondary,
+      background: token.colorBgElevated, borderRadius: token.borderRadiusLG, padding: token.paddingXXS,
+      border: `1px solid ${token.colorBorderSecondary}` }}
       onContextMenu={(event) => event.preventDefault()}>
       <Menu selectable={false} mode="vertical" aria-label="Pivot table style actions"
         items={items.map(({ key, label }) => ({ key, label }))}
+        style={{ borderInlineEnd: 0 }}
         onClick={({ key }) => {
           onClose();
           items.find((item) => item.key === key)?.run();

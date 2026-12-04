@@ -17,6 +17,7 @@ interface ComboOptionProps {
 
 const ComboOption: FC<ComboOptionProps> = ({ entry, command, simple, state }) => {
   const designer = useDesigner();
+  const { token } = theme.useToken();
   const value = entry.value ?? entry.text;
   const selected = String(state.value ?? '') === String(value)
     || String(state.value ?? '') === String(entry.text)
@@ -25,7 +26,7 @@ const ComboOption: FC<ComboOptionProps> = ({ entry, command, simple, state }) =>
   return (
     <Button block variant={selected ? 'filled' : 'text'} color="default"
       role={simple ? 'option' : 'menuitem'} aria-selected={simple ? selected : undefined}
-      icon={!simple && icon ? <DesignerIcon className={icon} /> : undefined}
+      icon={!simple && icon ? <DesignerIcon className={icon} size={token.fontSizeLG} /> : undefined}
       style={{ justifyContent: 'flex-start' }}
       onClick={() => {
         designer.executeCommand(command, command, value);

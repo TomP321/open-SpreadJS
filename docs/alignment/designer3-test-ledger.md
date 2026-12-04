@@ -124,3 +124,7 @@
 ## STD-05, tranche 6
 
 - Nuovo `test/ribbon-surface-theme.test.ts`: due prove montate (Classic e Toolbar) di cambio live dei token light/dark, font ereditato, separatori, padding e radius della shell/popup di gruppo, conservando le superfici DOM, il valore del combo, lo stato del menu e il dispatch del comando. Nessuna modifica ai test preesistenti, incluse le sei prove di `ribbon-shell-antd.test.ts`.
+
+## STD-05, tranche 7
+
+- Nuovo `test/ribbon-gallery-theme.test.ts`: tre prove montate aggiornano il ConfigProvider light/dark, verificano spaziatura e padding della gallery chart con artwork invariato e dispatch, misura delle icone di menu/azione e colori dei glifi funzione, radius e padding del menu degli stili pivot con anchor e scelta mantenuti. Nessuna modifica ai test preesistenti, compresi task160 e task153 sui painter.

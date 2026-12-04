@@ -1,4 +1,4 @@
-import { Menu } from 'antd';
+import { Menu, theme } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { commandOf, resource } from '../../app-helpers.ts';
@@ -14,6 +14,7 @@ interface ListDropdownMenuProps {
 
 export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
   const designer = useDesigner();
+  const { token } = theme.useToken();
   const state = designer.getCommandState(command);
   const list = commandOf(designer, command)?.dropdownList ?? [];
   const selectedKeys: string[] = [];
@@ -24,7 +25,7 @@ export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
     if (String(state.value ?? '') === value) selectedKeys.push(key);
     return {
       key, label, 'aria-label': label,
-      icon: entry.iconClass ? <DesignerIcon className={entry.iconClass} /> : undefined,
+      icon: entry.iconClass ? <DesignerIcon className={entry.iconClass} size={token.fontSizeLG} /> : undefined,
       onClick: () => {
         designer.openMenu = null;
         if (functionCategoryCommands.has(command)) designer.insertFunctionText(value);
