@@ -1,6 +1,6 @@
-# OpenSheets
+# Sheetsmith
 
-Una reimplementatione clean-room della API pubblica di
+Una reimplementazione clean-room della API pubblica di
 un componente spreadsheet commerciale (versione di riferimento 19.2.5) (`GC.Spread.Sheets.*`),
 compatibile "drop-in" — codice TypeScript nostro, rendering su canvas, licenza MIT.
 

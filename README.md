@@ -1,4 +1,4 @@
-# OpenSheets
+# Sheetsmith
 
 A clean-room, drop-in compatible reimplementation of the
 public API of an existing commercial spreadsheet component (reference version 19.2.5)
