@@ -3,7 +3,7 @@
 Branch: `align/core` (base ec36e81, working tree iniziale pulito).
 Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di registrazione invariati.
 
-- [~] STD-07 – Suddivisione file monolitici
+- [x] STD-07 – Suddivisione file monolitici (tranche 1–17; nessun file da fare nel perimetro core)
 - [ ] STD-09 – Stile TypeScript (dopo STD-07)
 
 ## Tranche STD-07
@@ -257,9 +257,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 15, dopo dalle suite finali. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: completare STD-07 con l'unico file ancora da fare (`interaction.ts`, 3.669 righe). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 17 – interazione griglia, tastiera, editing e clipboard (`interaction.ts`, 3.669 righe iniziali). Separare registrazione listener e comandi, navigazione, puntatori/touch, editor, clipboard e menu; mantenere modulo originale, identità della classe, firme, campi e ordine dei descrittori. Nessuna modifica a test, barrel pubblico, configurazioni o perimetri core2/core3. Baseline tranche 16: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: modulo originale e 108 moduli interni estratti (109 file sorgente, 4.706 righe finali; massimo 100 righe per modulo estratto). Separati registrazione dei listener, pipeline wheel Chromium/Firefox, comandi, navigazione, selezione, editor/formula, interazione mouse/touch/Gantt, menu, copia/incolla e transazioni. Il guscio nominale originale conserva 43 campi, costruttore e dichiarazioni private (215 righe, eccezione B7 motivata). Installazione dei metodi e dell'accessor una sola volta, in ordine originale e con descrittori della classe; modulo delle dipendenze in ordine di valutazione originale. Nessuna nuova allocazione per cella o modifica a barrel pubblico, test, soglie, configurazioni o file core2/core3; nessun effetto visibile al consumer, nessuna voce changelog.
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche: 108 firme di metodo/accessor identiche, 99 corpi identici; i 9 variati (`registerCommands`, `keydown`, `_fillSelection`, `pointerDown`, `handleM4Hit`, `pointerMove`, `copy`, `copyHtml`, `_pasteCells`) delegano blocchi contigui estratti; le sole variazioni di controllo sono il ritorno booleano del rilevamento outline e le asserzioni non-null di editing già verificato dal chiamante. Tutti i 43 campi originali identici nello stesso ordine. Confronto esbuild in memoria: 7 export runtime, 109 chiavi del prototipo (nomi, ordine, descrittori, arità e nomi funzione) identici a HEAD.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 16, dopo dalle suite finali. Nessun retry dei test necessario; nessun server avviato.
+  - STD-07 concluso nel perimetro della traccia: inventario verificato con `wc -l` su tutti i file sorgente tracciati e nuovi. Prossima sessione: iniziare STD-09 su un gruppo coerente di file del perimetro aggiornato (risposta 03:15), rispettando B7; non anticipato in questa sessione. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 1 sopra 100 righe da fare, 7 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e il guscio nominale di PivotTable, motivato nelle eccezioni. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 0 da fare, 8 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e i gusci nominali di PivotTable e Interaction, motivati nelle eccezioni. STD-07 concluso; STD-09 dalla prossima sessione.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -403,7 +418,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `gantt/work-time.ts` | 130 | assegnato a core2 |
 | `general-fit.ts` | 33 | diviso |
 | `generated/enums.ts` | 3678 | eccezione motivata |
-| `interaction.ts` | 3669 | da fare |
+| `interaction.ts` | 215 | eccezione motivata |
 | `io-core.ts` | 46 | diviso |
 | `named-cell-templates.ts` | 52 | diviso |
 | `namespace.ts` | 45 | diviso |
