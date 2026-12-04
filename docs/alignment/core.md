@@ -212,9 +212,24 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
     - `git diff --check`: exit 0. Conteggi prima dalla tranche 12, dopo dalle suite finali; nessun retry delle suite necessario, nessun server avviato.
   - Prossima sessione: continuare STD-07 sui 12 file rimasti (ad esempio csv, fill, IO, named-cell-templates, namespace e not-implemented). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
+- [x] 14 – servizi di radice e composizione namespace (`csv.ts`, `fill-auto.ts`, `fill-objects.ts`, `io-core.ts`, `named-cell-templates.ts`, `namespace.ts`, `not-implemented.ts`; 1.473 righe iniziali). Separare parsing e scrittura CSV, serie e riempimento, rendering dei riempimenti, riferimenti IO, applicazione template, gruppi contigui del namespace e installazione dei fallback. Conservare punti di import, firme, ordine delle chiavi e dei hook, semantica e descrittori; nessun cambio del barrel pubblico, test, configurazioni o file core2/core3. Baseline tranche 13: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
+
+  - Esito: 7 moduli originali mantenuti come punti di ingresso e 30 moduli interni estratti (37 file sorgente, 1.692 righe finali, massimo 100 righe). Separati delimitatori e conversione CSV, parsing e trattamento del campo unterminato, scrittura CSV, rilevamento delle serie e riempimento per linea, gradienti e pattern, tipi e selezione dei riferimenti IO, gestione e applicazione dei template, membri dei prototipi e fallback. Il namespace è composto per gruppi contigui, con modulo che conserva l'ordine originario di valutazione delle dipendenze e installazione dei hook nascosti dopo i fallback. Nessuna allocazione per cella aggiunta; firme, identità degli oggetti, ordine delle proprietà e descrittori invariati. Nessuna modifica al barrel pubblico, test, soglie, configurazioni o file core2/core3; nessuna nuova eccezione o voce changelog (nessun effetto visibile al consumer).
+  - Evidenza meccanica: confronto AST con HEAD prima della tranche: 62 dichiarazioni identiche (salvo export interni); le 3 variate sono `parseRows` (estrazione del campo unterminato), `getPartialValues` (estrazione del filtro sulle aree referenziate) e `Spread` (composizione). Tutte le 61 proprietà di `Sheets` identiche e nello stesso ordine, così come le 74 dipendenze statiche del namespace. Typecheck preliminare verde; rimossi quattro import superflui individuati nella revisione dell'estrazione prima dei gate conclusivi.
+  - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0, 256 file/6768 test → 256 file/6768 test passati + 1 file/test skip preesistente invariato.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0, 125 file/1106 test → 125 file/1106 test passati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0, 4 file/255 test → 4 file/255 test passati.
+    - `npm run lint`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts`: exit 0, 3 file/34 test passati.
+    - `git diff --check`: exit 0. Conteggi prima dalla tranche 13, dopo dalle suite finali; nessun retry necessario, nessun server avviato.
+  - Prossima sessione: continuare STD-07 sui 5 file rimasti (`interaction.ts`, `pivot/{interaction,panel,pivot-table,theme}.ts`). Non anticipare STD-09. Nessuna nuova richiesta al supervisore.
+
 ## Inventario STD-07
 
-Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 54 divisi, 12 sopra 100 righe da fare (inclusi possibili file dati da classificare), 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
+Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 61 divisi, 5 sopra 100 righe da fare, 6 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia salvo i cataloghi statici esentati. Non anticipare STD-09.
 
 | File | Righe (wc -l) | Stato |
 | --- | ---: | --- |
@@ -261,7 +276,7 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `commands.ts` | 4 | diviso |
 | `comment-ui.ts` | 54 | diviso |
 | `comments.ts` | 9 | diviso |
-| `csv.ts` | 284 | da fare |
+| `csv.ts` | 76 | diviso |
 | `culture.ts` | 4 | diviso |
 | `data/index.ts` | 1221 | assegnato a core3 |
 | `datacharts/binding.ts` | 436 | assegnato a core2 |
@@ -345,8 +360,8 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `features/threaded-comment-panel.ts` | 735 | assegnato a core2 |
 | `features/used-range.ts` | 101 | assegnato a core2 |
 | `features/workbook-managers.ts` | 318 | assegnato a core2 |
-| `fill-auto.ts` | 273 | da fare |
-| `fill-objects.ts` | 106 | da fare |
+| `fill-auto.ts` | 100 | diviso |
+| `fill-objects.ts` | 36 | diviso |
 | `formatter.ts` | 14 | diviso |
 | `gantt/appearance.ts` | 234 | assegnato a core2 |
 | `gantt/mapping.ts` | 109 | assegnato a core2 |
@@ -359,10 +374,10 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 | `general-fit.ts` | 33 | diviso |
 | `generated/enums.ts` | 3678 | eccezione motivata |
 | `interaction.ts` | 3669 | da fare |
-| `io-core.ts` | 136 | da fare |
-| `named-cell-templates.ts` | 145 | da fare |
-| `namespace.ts` | 404 | da fare |
-| `not-implemented.ts` | 125 | da fare |
+| `io-core.ts` | 46 | diviso |
+| `named-cell-templates.ts` | 52 | diviso |
+| `namespace.ts` | 45 | diviso |
+| `not-implemented.ts` | 83 | diviso |
 | `pdf/export.ts` | 209 | assegnato a core2 |
 | `pdf/fonts-manager.ts` | 319 | assegnato a core2 |
 | `pdf/pdf-context.ts` | 690 | assegnato a core2 |
