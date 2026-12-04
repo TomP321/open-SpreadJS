@@ -1,9 +1,12 @@
 import { type Worksheet } from '../worksheet.ts';
 
 /**
- * Goal seek: adjusts a cell until a formula reaches the desired result.
- * TASK 108: secant iteration like the trial (a proportional 1%-of-residual step needed
- * hundreds of iterations and did not converge on the default sheet within 200).
+ * Adjust a numeric input cell by repeated writes until a dependent formula reaches the target.
+ * @param changingRow Zero-based input row; changingColumn is also zero-based.
+ * @param formulaRow Zero-based result row; formulaColumn is also zero-based.
+ * @returns True on convergence or when a synchronous callback returns true.
+ * @remarks Defaults to 200 iterations and tolerance 0.001. Writes remain on failure;
+ * no rollback or undo transaction is provided. Promise callbacks are not awaited.
  */
 export function goalSeek(
   changingSheet: Worksheet,

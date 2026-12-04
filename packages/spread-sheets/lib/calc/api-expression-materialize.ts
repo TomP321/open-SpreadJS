@@ -24,7 +24,11 @@ function materialize(raw: unknown): Expression {
   return expression;
 }
 
-/** Builds a public Expression tree from a formula. */
+/**
+ * Parse formula text into Expression nodes using the active calculation language.
+ * @param useR1C1 Choose R1C1 syntax instead of A1 syntax.
+ * @remarks baseRow and baseColumn are currently ignored; this does not evaluate the formula.
+ */
 export function formulaToExpression(
   context: object,
   formula: string,

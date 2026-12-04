@@ -231,6 +231,18 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. I due lanci mirati durante la scrittura dei nuovi test hanno evidenziato gli offset del report, la necessità di collocare il campo raggruppato e impostare un tema esplicito, e il limite bottom del layout; i nuovi test caratterizzano il codice reale, senza cambiare codice funzionale o test preesistenti.
   - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi di dati esclusi. Nessuna nuova eccezione dimensionale.
+- [x] Tranche 20 — core: API di calcolo e funzioni personalizzate (23 simboli B11 nei namespace CalcEngine e modalità di calcolo). JSDoc originali, vincoli e limiti effettivi, propagazione nel contratto, inventario e nuovi test per lacune. Baseline: core 291 file/6.830 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
+  - Esito: 23 simboli B11 documentati (6 classi, 5 enum, 12 funzioni), 14 moduli di libreria modificati solo nei commenti. Esplicitati coordinate, maschere, binding, errori, modalità e limiti delle API async e goal seek. Aggiunti 2 file/3 test; nessun test esistente modificato; AST del contratto e della libreria invariato. Residuo inventario B11 (classi/enum/funzioni): 72 classi, 112 enum, 4 funzioni.
+  - Verifiche sequenziali:
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 291 file/6.830 test → 293 file/6.833 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. Il primo lancio mirato dei nuovi test ha evidenziato il limite regular in modalità manuale, descritto nel ledger; la caratterizzazione verifica ora regular e minimal.
+  - File maggiori rimasti (eccezioni STD-07): worksheet.ts 1.466, workbook.ts 883, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518; cataloghi dati esclusi. Nuova eccezione esclusivamente documentale: calc/custom-function.ts (113 righe, prima 92).
 - [ ] Tranche successive: inventario namespace residuo (classi/enum/funzioni, membri parziali); documentazione per aree e coperture, completare la verifica B11.
 
 ### Inventario export documentati e test associati
@@ -558,6 +570,31 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Pivot.PivotTableLayoutType` | `pivot.test.ts`, `pivot42.test.ts` (layout e viste) |
 | `GC.Spread.Pivot.SubtotalsPosition` | `pivot.test.ts`, `task102-pivot.test.ts` (posizioni subtotali) |
 
+
+| `GC.Spread.CalcEngine.AsyncEvaluateContext` | `task102-formulapanel-calcengine.test.ts` (callback del risultato; non integrato nell'evaluator) |
+| `GC.Spread.CalcEngine.CalcArray` | `task102-formulapanel-calcengine.test.ts` (dimensioni e valori) |
+| `GC.Spread.CalcEngine.CalcError` | `task102-formulapanel-calcengine.test.ts`, `calc/engine.test.ts` (parse, errori di formula) |
+| `GC.Spread.CalcEngine.Expression` | `task102-formulapanel-calcengine.test.ts`, `calc/engine.test.ts` (costruzione, nodi e round-trip) |
+| `GC.Spread.CalcEngine.ExpressionType` | `calc/engine.test.ts` (tag funzione) |
+| `GC.Spread.CalcEngine.Functions.AsyncFunction` | `task102-formulapanel-calcengine.test.ts`, `calc-public-modes.test.ts` (hook di base; chiamata sincrona e hook async non invocato) |
+| `GC.Spread.CalcEngine.Functions.AsyncFunctionEvaluateMode` | `calc-public-modes.test.ts` (codici di scheduling; non implementato) |
+| `GC.Spread.CalcEngine.Functions.Function` | `calc/engine.test.ts`, `formula-api.test.ts`, `task102-formulapanel-calcengine.test.ts` (registrazione, valutazione, lazy branch e contesto) |
+| `GC.Spread.CalcEngine.Functions.defineGlobalCustomFunction` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (registrazione e formula) |
+| `GC.Spread.CalcEngine.Functions.findGlobalFunction` | `task102-formulapanel-calcengine.test.ts` (lookup case-insensitive ed elenco) |
+| `GC.Spread.CalcEngine.Functions.removeGlobalFunction` | `task102-formulapanel-calcengine.test.ts`, `calc/engine.test.ts` (rimozione dal registro) |
+| `GC.Spread.CalcEngine.LanguagePackages.languagePackages` | `calc/language-package.test.ts`, `task114-win-it.test.ts` (attivazione, localizzazione e reset) |
+| `GC.Spread.Sheets.CalcEngine.evaluateFormula` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (valore scalare e matrice) |
+| `GC.Spread.Sheets.CalcEngine.evaluateFormulaAsync` | `task102-formulapanel-calcengine.test.ts`, `calc-public-modes.test.ts` (risoluzione Promise, valutazione immediata) |
+| `GC.Spread.Sheets.CalcEngine.expressionToFormula` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (testo della formula) |
+| `GC.Spread.Sheets.CalcEngine.formulaToExpression` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (struttura dei nodi) |
+| `GC.Spread.Sheets.CalcEngine.formulaToRanges` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (range e sheetName) |
+| `GC.Spread.Sheets.CalcEngine.goalSeek` | `task102-formulapanel-calcengine.test.ts` (convergenza scrivendo l'input) |
+| `GC.Spread.Sheets.CalcEngine.RangeReferenceRelative` | `calc/engine.test.ts` (maschera endRowRelative nella formattazione) |
+| `GC.Spread.Sheets.CalcEngine.rangesToFormula` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (unione di riferimenti) |
+| `GC.Spread.Sheets.CalcEngine.rangeToFormula` | `calc/engine.test.ts`, `task102-formulapanel-calcengine.test.ts` (A1, R1C1 e dollari) |
+| `GC.Spread.Sheets.CalculationMode` | `calc-public-modes.test.ts`, `task159-calc-mode.test.ts` (modalità auto/manual/partial) |
+| `GC.Spread.Sheets.CalculationType` | `calc/recalc-order.test.ts`, `task159-calc-mode.test.ts`, `calc-public-modes.test.ts` (all, rebuild, minimal e limite regular) |
+
 Per le dichiarazioni pubblicate: `scripts/contract-docs.ts` estrae solo i JSDoc scritti sulle classi della nostra implementazione, con una mappa classe → sorgente, e li inserisce nel contratto già privato dei commenti in `scripts/finalize.ts`. Applicato a nove classi del modello in ESM e CJS. Il test `contract-docs.test.ts` controlla la selezione per namespace e l'identità della sintassi priva di commenti. Verifica sul prodotto di build: 9 JSDoc di classe per ciascuno di `.d.ts` e `.d.cts`; confronto AST con il contratto generato senza commenti identico. Per le prossime tranche aggiungere mappe per le aree residue e combinarle con quella del modello, senza attingere a commenti esterni.
 
 Tranche 2: `scripts/formatting-contract-docs.ts` aggiunge 11 nomi qualificati alla mappa del modello; l'estrazione usa esclusivamente i JSDoc della nostra dichiarazione (classe o statement di variabile per i valori costruttori). I commenti dei membri restano in sorgente. Confermato dal prodotto di build: 20 JSDoc di classe in ciascuna delle dichiarazioni pubblicate, AST del contratto senza commenti identico; 11 file di libreria identici al commit precedente al netto dei commenti. Il test `formatting-contract-docs.test.ts` copre il nuovo innesto.
@@ -596,6 +633,8 @@ Tranche 17: `scripts/tablesheet-contract-docs.ts` aggiunge 9 nomi qualificati, c
 Tranche 18: `scripts/pivot-class-contract-docs.ts` aggiunge 10 nomi qualificati, incluso il namespace unito PivotTable.PivotTableViewManager. Le dichiarazioni ESM/CJS contengono 256 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. I 26 moduli di libreria hanno AST identico a HEAD precedente. I 26 enum GC.Pivot e GC.Spread.Pivot restano da documentare.
 
 Tranche 19: `scripts/pivot-enum-contract-docs.ts` aggiunge 26 nomi qualificati (15 GC.Pivot, 11 GC.Spread.Pivot). Le dichiarazioni ESM/CJS contengono 282 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente. Completati gli enum e le classi del namespace Pivot.
+
+Tranche 20: `scripts/calc-contract-docs.ts` aggiunge 23 nomi qualificati. Le dichiarazioni ESM/CJS contengono 305 JSDoc ciascuna, con confronto AST identico al contratto privo di commenti, incluse le aggiunte e i named export. I 14 moduli di libreria hanno AST identico a HEAD precedente. Completate le aree CalcEngine e le modalità di ricalcolo.
 
 ## AGT-02
 - [ ] Skill consumer del core e pack (dopo STD-11).

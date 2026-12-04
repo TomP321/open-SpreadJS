@@ -7,7 +7,12 @@ export interface FormulaRange extends Range {
   sheetName?: string;
 }
 
-/** Returns the ranges referenced by a formula. */
+/**
+ * Resolve formula references against an attached worksheet.
+ * @param baseRow Zero-based reference origin row.
+ * @param baseCol Zero-based reference origin column.
+ * @returns Ranges with zero-based coordinates and an additional sheetName; empty without a calculation engine.
+ */
 export function formulaToRanges(
   sheet: Worksheet,
   formula: string,

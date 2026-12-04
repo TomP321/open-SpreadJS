@@ -524,6 +524,11 @@ export enum RangeReferenceRelative {
 }
 export namespace Spread {
 export namespace Sheets {
+/**
+ * Workbook recalculation policy: manual defers dependent updates until calculate.
+ * New formulas still evaluate themselves; leaving manual does not trigger a flush.
+ * @remarks partial currently behaves like auto.
+ */
 export enum CalculationMode {
 "auto" = 0,
 "manual" = 1,
@@ -533,6 +538,11 @@ export enum CalculationMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/**
+ * Scope of Workbook.calculate: all recalculates stored formulas, rebuild also
+ * reparses them and refreshes custom function bindings; minimal processes dirty work.
+ * @remarks regular does not drain the dirty queue accumulated in manual mode.
+ */
 export enum CalculationType {
 "all" = 0,
 "rebuild" = 1,

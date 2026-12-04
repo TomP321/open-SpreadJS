@@ -75,7 +75,12 @@ function expressionToAst(expression: unknown): unknown {
   }
 }
 
-/** Renders an Expression tree back to formula text. */
+/**
+ * Render an Expression tree as formula text without a leading equals sign.
+ * @param useR1C1 Select the output reference syntax.
+ * @remarks baseRow and baseColumn are currently ignored. Arbitrary node records are
+ * only partially decoded; prefer trees produced by formulaToExpression.
+ */
 export function expressionToFormula(
   context: object,
   expression: Expression,

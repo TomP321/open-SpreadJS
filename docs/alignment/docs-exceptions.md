@@ -105,3 +105,8 @@
 
 - `lib/generated/enums.ts` (3.841 righe, prima 3.815): catalogo dati già esentato dalla soglia STD-07, crescita di 26 righe esclusivamente documentale. Nessuna nuova eccezione dimensionale.
 - Limiti documentati, non corretti: le unità data inferiori al giorno ricadono nei bucket giornalieri; filtri data specifici e riferimento/asse area non implementati; confronti inclusivi caption invertiti; il filtro bottom usa il ranking su dati già filtrati nel secondo passaggio del layout, e con tipo sum la soglia è calcolata dai punteggi discendenti; configurazione ordine dei filtri pagina solo metadato; showDataAs relativo non applicato; area button priva di slot o di matching dedicato.
+
+## STD-11, tranche 20
+
+- `lib/calc/custom-function.ts` (113 righe, prima 92): eccezione B11 per la crescita esclusivamente documentale. Il catalogo `lib/generated/enums.ts` resta esentato. Nessun codice funzionale aggiunto o spostato.
+- Limiti documentati, non corretti: il motore non invoca evaluateAsync né installa timer o worker; minArgs/maxArgs sono metadati di validazione, acceptsMissingArgument non fa da gate; i riferimenti dei nodi arbitrari sono decodificati solo in parte e gli offset base sono ignorati in formulaToExpression/expressionToFormula; la formattazione R1C1 sottrae l'origine anche ai componenti assoluti. Goal seek scrive più volte la cella, non fa rollback e non attende callback Promise. Partial equivale ad auto, regular non svuota la coda dirty manuale; minimal sì. Il registro globale non invalida i binding già compilati.

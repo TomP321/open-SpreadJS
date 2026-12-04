@@ -108,3 +108,9 @@ Nessun test preesistente modificato, rimosso o indebolito.
 - Nuovo `packages/spread-sheets/test/pivot-enum-contract-docs.test.ts` (1 test): innesto dei 26 enum qualificati in entrambi i namespace, esclusione del SortType omonimo estraneo e confronto AST senza commenti.
 - Nuovo `packages/spread-sheets/test/pivot-enums.test.ts` (5 test): filtri caption/value/top10 tramite le costanti pubbliche, gruppi date e metadati, rapporti numerici e opzioni relative non applicate, esclusione calcoli e flag JSON del layout filtri, codici non implementati e lookup degli stili. Nel nuovo test di caratterizzazione il filtro bottom restituisce Alice nell'evaluator isolato ma il layout mostra Carol, a causa della valutazione ripetuta sui record già filtrati; si documenta il limite preesistente, senza modificare algoritmi o test preesistenti.
 - Nuovo `packages/spread-sheets/test/pivot-panel-enums.test.ts` (1 test): combinazione dei flag di visibilità e cambio classe di layout senza ricreazione del DOM.
+
+## STD-11 / tranche 20
+
+Nessun test preesistente modificato, rimosso o indebolito.
+- Nuovo `packages/spread-sheets/test/calc-contract-docs.test.ts` (1 test): verifica dei 23 JSDoc innestati nel contratto generato e confronto AST senza commenti.
+- Nuovo `packages/spread-sheets/test/calc-public-modes.test.ts` (2 test): uso delle costanti di calcolo manual/auto/partial, regular rispetto a minimal, codici di scheduling async e verifica che l'evaluator invoca evaluate e non evaluateAsync. Durante la stesura il primo lancio mirato del nuovo test aveva ipotizzato che regular aggiornasse il valore da 6 a 12: il sorgente engine-recalculate.ts conferma che solo minimal drena la coda dirty manuale; il test di caratterizzazione ora verifica esplicitamente entrambi i casi. Nessuna modifica funzionale né a test esistenti.
