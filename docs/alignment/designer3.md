@@ -27,11 +27,23 @@ Migrare tutta la status bar: menu contestuale (10 opzioni), pulsanti Zoom In/Out
 - Maggiori file nel perimetro rimasti (wc -l): styles.css 5171, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, chart-galleries.tsx 412, context-menu.tsx 349, formula-bar.tsx 345. Status bar suddivisa in 8 file da 29–86 righe.
 - STD-04 resta [~]; prossima sessione: un'altra area non migrata (es. command palette e context menu).
 
+### Tranche 3 — menu contestuali [x] (2026-12-04)
+
+Intera area context-menu: menu per celle/righe/colonne/corner, oggetti/chart, schede, sottomenus, opzioni incolla e colori scheda. Sostituire righe, sottomenus e separatori con Menu Ant Design, preservando comandi, menuData, valori colore (nomi tema inclusi), azioni sul target cliccato, ESC/frecce/Invio e dismiss senza cambio selezione. La command palette resta per una tranche successiva. Baseline ereditata 131 file / 1123 test; i tre CSS pubblicabili erano già rigenerati localmente all'inizio, da riportare alla baseline dopo build. Solo CSS esclusivo del menu migrato; le regole condivise con gallery e dialoghi restano.
+
+**Esito:** menu per griglia, schede e oggetti migrati a Menu Ant Design (voci, gruppi, icone, separatori e sollevamento dei flyout), con palette scheda di opzioni nominate e Badge. Conservati id e azioni di menuData, target su foglio cliccato, opzioni incolla, nomi tematici/tinte, dialogo More Colors e comportamento undoable. Il modello mantiene focus sul workbook, gestione di ESC, frecce, Home/End/Invio e click di sola chiusura sulla griglia; i popup Ant Design sono contenuti nella shell ancorata al puntatore. Ridotto context-menu.tsx da 349 a 79 righe e separati i sei moduli interni (48–62 righe); 119 righe nette di CSS legacy rimosse, preservando quelle condivise con la gallery pivot o altri picker.
+
+- Verifiche mirate: 3/4 nei primi due giri (popup colori non ancora montato durante l'animazione), poi 4/4 attendendo il mount asincrono reale. Aggiunte quattro prove (nessun test esistente adattato). Suite completa 132 file / 1127 test passati (prima 131 / 1123, +4).
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning noti use client di antd), `npm run typecheck -w @opensheets/spread-sheets-designer` inizialmente 2 per il tipo del fixture di installazione menuData (TS2345), risolto con bridge di tipi identico al costruttore Designer; retry 0. `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (128,17 s); retry mirato dopo il solo cambio di tipo 4/4; `npm run lint` 0; `git diff --check` 0. Nessun server avviato.
+- Maggiori file nel perimetro rimasti (wc -l): styles.css 5052, ribbon/menus.tsx 3469, ribbon/controls.tsx 1557, backstage.tsx 659, insert-ui.tsx 516, pivot-dialogs.tsx 470, ribbon/chart-galleries.tsx 412, formula-bar.tsx 345.
+- STD-04 resta [~]; prossima tranche: command palette oppure un'intera area residua.
+
 ## Resta da fare
 
 - [ ] Ribbon (controls, menus, ribbon, gallery)
 - [ ] Backstage
-- [ ] Command palette, context menu
+- [ ] Command palette
+- [x] Context menu
 - [ ] Formula bar, formula editor panel
 - [ ] Insert UI
 - [ ] Pivot panel (menu), pivot dialogs

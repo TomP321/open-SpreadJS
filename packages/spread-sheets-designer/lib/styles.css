@@ -743,17 +743,14 @@
 
 /* Context menu */
 .gc-designer-context-menu { position: absolute; background: var(--sjs-color-background); border: 1px solid var(--sjs-color-stroke); box-shadow: var(--sjs-shadow-8); border-radius: 4px; padding: 4px; }
-/* TASK 9: grid-area menus carry no container padding in the trial (items sit on the border) and
-   are never scroll-clipped — the trial always flips them to stay fully visible. */
 .gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { padding: 0; }
-.gc-designer-context-menu, .gc-designer-context-submenu { max-height: none; overflow: visible; }
+.gc-designer-context-menu { max-height: none; overflow: visible; }
 .gc-designer-context-item { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 2px; cursor: default; user-select: none; }
-/* TASK 156 item 5: the trial wraps each row's icon+label in a `gc-ui-contextmenu-menuitem-content`
- * element. `display: contents` gives us its DOM shape with zero layout change — the row keeps
- * painting its own icon/text/arrow exactly as measured. */
-.gc-ui-contextmenu-menuitem-content { display: contents; }
 .gc-designer-context-item:hover { background: var(--sjs-color-background-hover); }
-.gc-designer-context-shortcut { color: #777; font-size: 11px; margin-left: 24px; }
+.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled):hover { background: #d3f0e0; }
+/* Ant Design owns the context menu controls; only the pointer anchor is ours. */
+.os-context-surface { position: absolute; z-index: 12000; width: max-content; max-width: 100vw; }
+.os-context-menu-list, .os-context-flyout { max-height: 70vh; overflow-y: auto; }
 
 /* M6b dialogs */
 .gc-dialog-textarea:where(:not(.gc-template-input)) { min-height: 120px; resize: vertical; font-family: var(--designer-font); padding: 6px; }
@@ -1422,36 +1419,10 @@
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-footer { flex-basis: 50px; height: 50px; padding: 12px 14px; }
 .gc-designer-dialog[data-template="nameManagerDialog"] .gc-dialog-button { height: 29px; border-radius: 4px; }
 
-/* The tab menu uses the trial's full-bleed 26px item rows. */
-.gc-designer-context-menu-tab { padding: 0; }
-.gc-designer-context-menu-tab .gc-designer-context-item { height: 26px; min-height: 26px; margin: 0; padding: 0 12px 0 33px; border-radius: 0; }
-.gc-designer-context-menu-tab .gc-designer-context-item:last-child { margin-bottom: 0; }
-.gc-designer-context-menu-tab .gc-designer-context-item { position: relative; }
-.gc-designer-context-arrow { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 4px solid currentColor; }
-.gc-designer-context-submenu { position: absolute; left: 100%; top: 0; width: 150px; z-index: 1; padding: 2px; }
-.gc-designer-context-submenu-left { left: auto; right: 100%; }
-/* Grid-area (cell/row/col/corner) menus: 26px rows with icons, like the trial. */
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab) .gc-designer-context-item { position: relative; height: 26px; min-height: 26px; padding: 0 8px 0 6px; gap: 6px; }
-.gc-designer-context-submenu .gc-designer-context-item { justify-content: flex-start; }
-.gc-designer-context-sub-icon { width: 16px; height: 16px; margin-right: 6px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab) .gc-designer-context-item > span:first-of-type { flex: 1; }
-.gc-designer-paste-options { padding: 2px 0 4px; }
-/* Task 55 pair check: the trial's Paste Options header row is 30px (menu height +4 over ours). */
-.gc-designer-paste-options-label { display: block; font-size: 12px; color: #444; height: 30px; line-height: 30px; padding-left: 3px; }
-.gc-designer-paste-options-row { display: flex; align-items: center; height: 46px; padding-left: 29px; gap: 2px; }
-.gc-designer-paste-option { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; cursor: pointer; }
-.gc-designer-paste-option:hover { border-color: #cbe1f2; background: #eaf4fd; }
-.gc-designer-context-menu .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #aaa; cursor: default; }
-
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] { width: 328px; height: 254px; min-height: 254px; margin-top: 0; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-content { padding: 0 14px; }
 .gc-move-copy-list { height: 100px; padding: 0; }
 .gc-move-copy-list .gc-dialog-list-item { height: 20px; padding: 0 5px; }
-
-.gc-tab-menu-icon { position: absolute; left: 7px; width: 16px; height: 16px; fill: none; stroke: #666; stroke-width: 1; }
-.gc-tab-color-menu input[type="color"] { width: 1px; height: 1px; opacity: 0; }
-.gc-designer-context-menu-tab .gc-designer-context-item { font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; color: #444; line-height: 16px; padding-left: 33px; }
-.gc-designer-context-menu-tab .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #aaa; }
 
 .gc-designer-dialog-overlay[data-template="moveOrCopySheetDialog"] { align-items: center; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { height: 34px; min-height: 34px; flex: 0 0 34px; }
@@ -1465,12 +1436,6 @@
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-header { padding-top: 2px; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-title { font-weight: 500; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-footer { gap: 10px; padding-right: 18px; }
-.gc-designer-context-menu-tab .gc-designer-context-item { line-height: normal; }
-.gc-designer-context-menu-tab .gc-designer-context-item > span:first-of-type { height: 16px; }
-.gc-designer-context-menu-tab .gc-designer-context-item.gc-designer-ribbon-list-item-disabled { color: #b1b1b1; opacity: 1; }
-.gc-designer-context-menu-tab .gc-tab-menu-icon { left: 5px; top: 5px; transform: none; }
-.gc-designer-context-menu-tab .gc-designer-context-arrow { border: 0; width: 4px; height: 7px; background: #000; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translate(2px, 0.5px); }
-.gc-designer-context-menu-tab { border-radius: 0; }
 .gc-designer-dialog[data-template="moveOrCopySheetDialog"] .gc-dialog-checkbox input { width: 16px; height: 16px; }
 .gc-designer-dialog[data-template="tabColorDialog"] { width: 338px; height: 362px; min-height: 362px; }
 .gc-designer-dialog[data-template="tabColorDialog"] .gc-dialog-content { padding: 10px 16px; }
@@ -1483,33 +1448,6 @@
 .gc-tab-color-preview { width: 65px; text-align: center; }
 .gc-tab-color-preview div { height: 25px; border: 1px solid #aaa; }
 
-/* Tab menu submenus (SheetTab Position, Tab Color) overflow the menu box. */
-.gc-designer-context-menu-tab { overflow: visible; }
-
-/* Trial-faithful sheet-tab context menu + submenus (Tab Color / SheetTab Position). */
-.gc-designer-context-menu-tab { border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); }
-/* Task 55 pair check: the trial highlights the hovered row of EVERY context menu in light
-   green (sampled #d3f0e0 from official/menu-cell-sub7.png), not only the tab menu. */
-.gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled):hover { background: #d3f0e0; }
-.gc-designer-context-submenu { width: 190px; padding: 0; left: calc(100% + 1px); top: -1px; border: 1px solid #c6c6c6; border-radius: 0; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); overflow: visible; }
-/* TASK 58: the trial renders tab-menu submenus (SheetTab Position) more compactly than
-   the main tab menu: rows inset 2px from the menu border, content height 22px with a
-   4px gap (pitch 26, first row y=3, box 190x106), text ink starts at x=34.
-   Measured from the live trial DOM (Left/Right/Bottom/Top rows y=3/29/55/81 h=22). */
-.gc-designer-context-menu-tab .gc-designer-context-submenu:not(.gc-tab-color-menu) { padding: 2px; }
-.gc-designer-context-menu-tab .gc-designer-context-submenu:not(.gc-tab-color-menu) .gc-designer-context-item { height: 22px; min-height: 22px; margin: 0 0 4px; padding: 0 3px 2px 30px; } /* bottom 2px lifts the flex-centered 16px line box so the ink sits at y=12 like the trial; 30px keeps the ink column at x=39 */
-.gc-designer-context-menu-tab .gc-designer-context-submenu:not(.gc-tab-color-menu) .gc-designer-context-item:last-child { margin-bottom: 0; }
-.gc-designer-context-submenu-left { left: auto; right: calc(100% + 1px); }
-.gc-designer-context-menu-tab .gc-designer-context-submenu .gc-designer-context-item { height: 26px; min-height: 26px; margin: 0; border: 1px solid transparent; border-radius: 0; padding: 4px 10px 6px 32px; }
-.gc-tab-color-menu { width: 228px; padding: 0; }
-.gc-tab-color-inner { border: 1px solid transparent; }
-.gc-tab-color-list { display: flow-root; }
-.gc-tab-color-menu .gc-designer-color-menu-title { font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif; font-size: 12px; font-weight: 700; line-height: 1.3; padding: 3px 4px; color: #242424; background: #fff; }
-.gc-tab-theme-row { height: 28px; padding: 2px; margin-bottom: 2px; }
-.gc-tab-tint-rows { height: 100px; padding: 2px; margin-bottom: 2px; }
-.gc-tab-color-menu .gc-tab-color-grid { display: grid; grid-template-columns: repeat(10, 18px); column-gap: 4px; row-gap: 0; grid-auto-rows: 18px; padding: 0 2px; margin: 3px 0; }
-.gc-tab-color-menu .gc-designer-color-cell { width: 16px; height: 16px; box-sizing: content-box; border: 1px solid transparent; margin: 0; }
-.gc-tab-color-menu .gc-designer-color-cell:hover { border-color: #f5ab5d; }
 .gc-tab-no-color, .gc-tab-more-colors { position: relative; margin: 1px; height: 24px; border-bottom: 1px solid transparent; font-size: 12px; color: #242424; cursor: default; user-select: none; }
 .gc-tab-no-color { border-bottom-color: #d1d1d1; }
 .gc-tab-no-color-icon { position: absolute; left: 8px; top: 6px; width: 12px; height: 12px; box-sizing: content-box; border: 1px solid #c3c3c3; background: #fff; }
@@ -1854,7 +1792,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-format-shape-field input, .gc-format-shape-field select { border: 1px solid #c8c8c8; border-radius: 2px; height: 22px; font: inherit; }
 .gc-format-shape-field input[type=number] { width: 70px; }
 .gc-format-shape-field input[type=color] { width: 60px; height: 22px; padding: 0; border: 1px solid #c8c8c8; }
-.gc-designer-context-menu-shape .gc-designer-context-item { display: flex; align-items: center; }
 
 /* Insert-tab dialog geometry measured from the trial. */
 .gc-designer-dialog[data-template='barcodeDialogTemplate'] { width: 660px; height: 393px; min-height: 393px; }
@@ -2494,20 +2431,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .sd-cf-more { height: 26px; line-height: 22px; padding: 2px 8px; font-size: 12px; }
 .sd-cf-databar .gc-designer-ribbon-separator-horizontal, .sd-cf-iconsets .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 3px 0; border: 0; background: #d1d1d1; }
 .sd-cf-colorscales .gc-designer-ribbon-separator-horizontal { height: 1px; margin: 4px 0 2px; border: 0; background: #d1d1d1; }
-
-/* TASK 55 — context-menu paste block: the trial draws a gray caption band (clipboard icon +
-   bold label, full menu width) above the six tiles. */
-.gc-designer-context-menu .gc-designer-paste-options { margin: 0; padding: 0; }
-.gc-designer-context-menu .gc-designer-paste-options-label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #333; height: 30px; padding: 0 8px 0 6px; background: #d9d9d9; }
-.gc-designer-context-menu .gc-designer-paste-options-label .gc-designer-ribbon-icon,
-.gc-designer-context-menu .gc-designer-paste-options-label svg { width: 16px; height: 16px; flex: 0 0 16px; }
-.gc-designer-context-menu .gc-designer-paste-options-row { height: 48px; padding-left: 32px; gap: 3px; }
-/* Submenu rows keep the trial's icon-left/text-left layout (the first span must not stretch). */
-/* Task 55 pair fix: (0,3,1) of the icon-column rule above beats the plain submenu selector;
-   raise specificity so submenu rows keep icon|label left-aligned (trial behaviour). */
-.gc-designer-context-menu .gc-designer-context-submenu .gc-designer-context-item > span:first-of-type { flex: 0 0 auto; }
-.gc-designer-context-menu .gc-designer-context-submenu .gc-designer-context-item > [data-label] { flex: 1 1 auto; }
-.gc-designer-context-menu-tab .gc-designer-context-submenu .gc-designer-context-item { height: 26px; padding: 0 12px 0 33px; }
 
 /* TASK 55 — Named Cell Templates gallery: captioned preview cards in bold-title sections
    (trial layout: 5 cards per row, 105x56 preview with the caption underneath). */
@@ -3281,49 +3204,12 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-designer-container[data-theme="dark"] .gc-name-box-dropdown-item:hover { background: #f0f8f4; }
 .gc-designer-container[data-theme="dark"] .gc-name-box-dropdown-empty { color: #777777; }
 
-/* Cell/tab context menus are core-owned in the trial: light in both themes. Measured from the
- * live trial pages (dark and light probes agree): #fff on #c6c6c6 border, radius 0,
- * shadow 1px 2px 5px rgba(0,0,0,.40), item text #444444 (NOT the container default #242424),
- * hover band #d3f0e0 (the same light-green token the CF Rule column uses), group band #dddddd
- * with #444444 bold text, item font the trial's "Segoe UI, Calibri, Thonburi, ..." stack.
- * The item/band/geometry values are theme-independent, so the shared rules below apply to the
- * light theme too (the previous light values #242424 text, #333 label, #d9d9d9 band, 4px corner
- * radius and the .12/.14 layered shadow were measured off our own page, not the trial's). */
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu,
-.gc-designer-container[data-theme="dark"] .gc-designer-context-submenu { background: #ffffff; border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); color: #444444; }
+/* Legacy pivot-style tile menu (ribbon gallery). */
+.gc-designer-container[data-theme="dark"] .gc-designer-context-menu { background: #ffffff; border-color: #c6c6c6; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); color: #444444; }
 .gc-designer-container[data-theme="dark"] .gc-designer-context-item { color: #444444; }
 .gc-designer-container[data-theme="dark"] .gc-designer-context-item:hover { background: #d3f0e0; }
-/* Shared (light + dark) context-menu chrome, scoped to the generic cell menu (the tab menu's
- * own Task 26/61 measurements already use the same border/shadow pair). */
 .gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) { border-radius: 0; box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.4); }
-/* The trial items carry an explicit transparent border (computed border-top-color rgba(0,0,0,0));
- * without it the initial `currentColor` would resolve the probe to the #444 ink. */
 .gc-designer-context-menu .gc-designer-context-item:not(.gc-designer-ribbon-list-item-disabled) { color: #444444; border-color: transparent; font-family: "Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"; }
-.gc-designer-context-menu .gc-designer-paste-options-label { color: #444444; border-color: transparent; background: #dddddd; }
-/* Paste-options block geometry (trial-measured, theme-independent): the trial's #ddd band is a
- * 242x28 box inset 2 px from the row (x3, y55..83) with 5 px padding, a 16 px icon at x9 and the
- * bold caption starting at x37; the six option buttons are flush 34x34 boxes stepping 34 px from
- * x36 (their 24 px icons centre at x41). Ours had a flush 246x30 band (icon x7, ink x29) and
- * 33.2 px buttons stepping 36.2 with 3 px gaps, so every icon edge and the band border landed on
- * different pixels than the trial's. */
-.gc-designer-context-menu .gc-designer-paste-options-label { margin: 2px 2px 0 2px; height: 28px; padding: 6px 5px 5px 6px; gap: 12px; align-items: flex-start; line-height: normal; }
-.gc-designer-context-menu .gc-designer-paste-options-row { padding-left: 35px; gap: 0; }
-.gc-designer-context-menu .gc-designer-paste-options-row .gc-designer-paste-option { flex: 0 0 34px; width: 34px; }
-/* Cell-menu row metrics (trial-measured, theme-independent; the trial nests text in a span with
- * a 16px line box — ink y6 in a 26px row — reserves the 16x16 icon slot even on icon-less rows
- * and keeps a 12px icon-to-text gap so every caption starts at menu-x34; ours had a 6px gap,
- * no slot without an icon (the `Insert...` row's ink landed at x7) and a 14px line box (ink y7). */
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) > .gc-designer-context-item { gap: 11px; align-items: flex-start; padding-top: 5px; padding-bottom: 5px; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) > .gc-designer-context-item > span[data-label] { flex: 1 1 auto; min-width: 0; }
-.gc-designer-context-icon-blank { width: 16px; flex: 0 0 16px; }
-.gc-designer-context-menu:not(.gc-designer-context-menu-tab):not(.gc-designer-context-menu-shape) > .gc-designer-context-item > .gc-designer-context-icon-blank { flex: 0 0 16px; line-height: normal; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu .gc-designer-ribbon-list-item-arrow,
-.gc-designer-container[data-theme="dark"] .gc-designer-context-submenu .gc-designer-ribbon-list-item-arrow { border-left-color: #444444; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu .gc-designer-ribbon-separator-horizontal,
-.gc-designer-container[data-theme="dark"] .gc-designer-context-submenu .gc-designer-ribbon-separator-horizontal { border-top-color: #d1d1d1; }
-.gc-designer-container[data-theme="dark"] .gc-designer-context-menu .gc-designer-ribbon-menu-group-title,
-.gc-designer-container[data-theme="dark"] .gc-designer-context-submenu .gc-designer-ribbon-menu-group-title { color: #555555; }
-
 /* Backstage -----------------------------------------------------------------
  * Official measurement (dark): the backstage fills `.gc-designer-full-panels` with #292929
  * (= colorBackground) and the 180px category column is #141414 (= colorBackground2) — the same
@@ -3898,11 +3784,6 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-name-filter-field:focus-visible {
   outline: none; /* TASK 148: the trial has no focus ring in dialogs (measured). */
 }
-.gc-designer-context-item-active {
-  background: var(--sjs-color-background-hover);
-}
-.gc-designer-container[data-theme="dark"] .gc-designer-context-item-active { background: #d3f0e0; }
-
 /* TASK 122: Italian captions longer than the 70px cap of the big-command buttons
  * (Orientamento, Matematiche, Associazione foglio). min-width:min-content widens a
  * button only when a single unbreakable word is wider than today's cap; every
