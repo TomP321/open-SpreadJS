@@ -3,11 +3,15 @@ import { Designer as DesignerComponent } from '@mescius/spread-sheets-designer';
 import type { IDesignerConfig } from '@mescius/spread-sheets-designer';
 import { useDesigner_private } from './hooks/useDesigner_private.ts';
 
-/** Configuration and host properties of the Designer wrapper. */
+/** Options for mounting a Designer and accessing its underlying control. */
 export interface DesignerProp {
+  /** Configuration passed to the control; a new defined value updates the existing instance. */
   config?: IDesignerConfig;
+  /** CSS size and other styles for the host, overriding its default 100% width and height. */
   styleInfo?: CSSProperties;
+  /** Initial workbook options forwarded when the control is constructed. */
   spreadOptions?: Record<string, unknown>;
+  /** Receives the control after construction, before it is published to the context. */
   designerInitialized?: (designer: DesignerComponent) => void;
   children?: ReactNode;
   className?: string;
@@ -16,6 +20,11 @@ export interface DesignerProp {
 /**
  * Hosts a Designer control, applying configuration changes without recreating it.
  * Access the control through designerInitialized or useDesigner inside a DesignerProvider.
+ * The control is destroyed when the host unmounts; spreadOptions are construction-only.
+ * @example
+ * <Designer styleInfo={{ height: 480 }} designerInitialized={designer => {
+ *   designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');
+ * }} />
  */
 export const Designer: FC<DesignerProp> = (props) => {
   const { config, styleInfo, children, className } = props;

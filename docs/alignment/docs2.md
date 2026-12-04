@@ -25,7 +25,23 @@ Branch `align/docs2`, base 1c4fb04e. Decisioni B11 e risposta del supervisore de
   - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-react`, `npm run typecheck -w @opensheets/spread-sheets-react`, `npm test -w @opensheets/spread-sheets-react -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
   - File maggiori (`wc -l`, lib/test): `lib/props.ts` 166 (generato), `test/lifecycle.test.tsx` 118 (intatto), `lib/WorkbookController.tsx` 87, `test/public-exports.test.tsx` 82, `test/strict-mode.test.tsx` 74. Nessun nuovo file di codice >100 righe.
   - Prossima tranche: 02 — spread-sheets-designer-react.
-- [ ] 02 — spread-sheets-designer-react
+- [x] 02 — spread-sheets-designer-react (2026-12-04): JSDoc originale dei sei export, con esempi per host, provider e hook e descrizione dei vincoli di lifecycle e aggiornamento delle prop (config aggiornabile, spreadOptions solo al mount). README con installazione tramite alias dei due peer, esempio TSX con altezza definita, tabella API, accesso programmatico e prima/dopo classe → FC. Nessun cambio di firma o comportamento.
+  - 6/6 export del barrel documentati nel sorgente e nelle dichiarazioni pubblicate ESM/CJS (verificati i nostri `dist/gc.spread.sheets.designer.react.d.ts` e `.d.cts`). Nessuna eccezione nuova; richiesta relativa ai tipi generati del pacchetto React della tranche 01 ancora in attesa di risposta.
+  - Inventario export → test (percorsi relativi a `packages/spread-sheets-designer-react/test/`, tipi espliciti verificati dal typecheck):
+
+    | Export | Test |
+    | --- | --- |
+    | Designer | lifecycle.test.tsx, provider.test.tsx, public-exports.test.tsx |
+    | DesignerProp | public-exports.test.tsx — config, opzioni core, host e callback |
+    | DesignerContext | public-exports.test.tsx — undefined/null/istanza condivisa |
+    | DesignerProvider | provider.test.tsx, public-exports.test.tsx |
+    | DesignerProviderProps | public-exports.test.tsx — children tipizzati e mount/unmount |
+    | useDesigner | provider.test.tsx, public-exports.test.tsx |
+
+  - Test prima 2 file / 3 test verdi; dopo 3 file / 4 test verdi. Un test nuovo del contratto React con controllo simulato (come nei test preesistenti); nessun test esistente modificato.
+  - Gate seriali exit 0: `npm run build -w @opensheets/spread-sheets-designer-react`, `npm run typecheck -w @opensheets/spread-sheets-designer-react`, `npm test -w @opensheets/spread-sheets-designer-react -- --maxWorkers=4`, `npm run lint`, `npm run coverage:api` (anche prima, exit 0). Coverage identica: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%).
+  - File maggiori (`wc -l`, lib/test): `test/public-exports.test.tsx` 83, `lib/Designer.tsx` 68, `test/provider.test.tsx` 54, `test/lifecycle.test.tsx` 53, `lib/providers/DesignerProvider.tsx` 26. Nessun file di codice >100 righe.
+  - Prossima tranche: 03 — spread-sheets-io.
 - [ ] 03 — spread-sheets-io
 - [ ] 04 — spread-sheets-barcode
 - [ ] 05 — spread-sheets-charts
